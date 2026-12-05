@@ -371,36 +371,54 @@ join the LIT's text to MorphGNT's word numbering, which is CC BY-SA.
 
 1. **For BVJ, in review:** the shape as a whole, and whether he is content with the rules he already
    follows being load-bearing (see "BVJ's part" above).
-2. **What version 2 needs for exact parity, from the iOS app (2026-12-03).** None of it is urgent:
-   the apps keep drawing from version 1 until after the synced notebook launches.
+2. **What version 2 needs for exact parity, from the iOS app (2026-12-03; updated 2026-12-04).**
+   None of it is urgent: the apps keep drawing from version 1 until after the synced notebook
+   launches.
 
-   **How it was found.** The iOS app rebuilt every chapter's paragraphs from version 2 and compared
-   them with what its reader builds from version 1 today, on content version `v20261124.5231cad2`
-   (`Scripts/v2-paragraph-census.sh` in the iOS repo). 207 of 260 chapters match exactly. **No word
-   moves anywhere,** so every reader's highlight and note would land where it lands today. The seven
-   chapters version 1 used to misread (Matthew 26 and 28, Luke 6, John 1 and 11, 1 Corinthians 16,
-   2 Corinthians 6) all match now.
+   **How it was found.** The iOS app rebuilds every chapter's paragraphs from version 2 and compares
+   them with what its reader builds from version 1 (`Scripts/v2-paragraph-census.sh` in the iOS repo,
+   one of its release checks since 2026-12-03). On content version `v20261204.75192b4b`, after #781,
+   209 of 260 chapters match exactly, and **the words match in all 2,306 paragraphs**, so every
+   reader's highlight and note would land where it lands today. The seven chapters version 1 used to
+   misread (Matthew 26 and 28, Luke 6, John 1 and 11, 1 Corinthians 16, 2 Corinthians 6) all match.
 
-   **In the chapters, for exact parity:**
-   - **The "still in progress" notice** on an unfinished chapter (Acts 2–28 and all of Revelation:
-     49 chapters). Version 1 serves the art and then the notice ("This page is still in progress…");
-     version 2 serves only the art. A second figure or a field of its own would carry it.
-   - **Which side of a verse number a footnote letter sits on,** when both are at the same place in
-     `text`. Two letters need it:
-     - **Colossians 4:1:** version 1 has letter `a` before the verse number. Version 2 gives both
-       the same position, so an app can't tell the order.
-     - **John 7:53:** letter `ff` stands after the opening `⟦`, at the start of a paragraph.
-       Version 2 counts it as the end of verse 52, so an app would draw it at the end of the
-       paragraph before.
+   **Done in #781 (2026-12-04):** the trailing spaces in Ephesians 1:1 and 1:2, and Matthew 12:21's
+   stray comma. Thank you.
 
-     One optional key on the footnote would settle both, say `"before": "verse"`. Moving the two
-     letters after the verse number in the source would settle them too.
+   **Two questions left, each a choice for BVJ.** Either answer works for the apps.
 
-   **In the source, not the format:**
-   - A space at the end of Ephesians 1:1's paragraph and of 1:2's. Version 2 trims it; version 1
-     keeps it.
-   - A stray comma in Matthew 12:21, after the period and between letters `n` and `o` ("him.,"), in
-     both versions.
+   - **(a) The "still in progress" notice on the 49 unfinished chapters** (Acts 2–28 and all of
+     Revelation). Version 1 serves the art and then the notice, newly worded in #781; version 2 serves
+     only the art (see `figures`, above). Since #781 says only the apps show the notice now, there are
+     two ways to go:
+     - **Serve it in version 2:** an optional `notice` on a placeholder chapter, holding the
+       heading's HTML as version 1 has it. It is additive (rule 1 under "Adding more later"), and an
+       app that doesn't know it skips it.
+     - **Or the apps work out their own line,** as `DraftPage.astro` does on the website ("1 of the
+       28 chapters of Acts is published so far"), from the chapters' `indexed` flags, which version
+       2 already serves. Then version 2 needs nothing, and the hand-written notice can retire with
+       version 1.
+
+     Which would you rather?
+
+   - **(b) Where a footnote letter is drawn, when it stands just before a verse number.** Two letters,
+     both drawn before the verse number in version 1:
+     - **Colossians 4:1:** `a` is at `0`, and verse 1 starts at `0`. Nothing says the letter comes
+       first, so an app draws `¹ᵃ`, where version 1 shows `ᵃ¹`.
+     - **John 7:53:** `ff` stands after the opening `⟦`, before verse 53's number, at the start of a
+       paragraph. Its `at` is `5681`, the end of verse 52, which is right for filing it: it belongs to
+       verse 52, the verse in progress, which is where the iOS app files a pinned footnote today. But verse
+       52's paragraph ends there too, so an app draws the letter at the end of the paragraph before.
+
+     **Proposed: an optional `beforeVerse` on the footnote,** the number of the verse whose number
+     the letter is drawn just before: `"beforeVerse": 1` on Colossians 4's `a`, and `"beforeVerse":
+     53` on John 7's `ff`. `at` doesn't change, so no letter changes the verse it's filed under and no
+     pin moves. It's additive, and an app that doesn't know the key draws what it draws today. The
+     build would set it wherever a letter sits right before a verse marker in `paragraphs`. Today
+     that is these two letters.
+
+     **Or move the two letters in the source,** after the verse number. That settles it without a
+     key, but it changes what the website shows. That one is a translation call, and yours.
 
    **When convenient, so that version 1 could one day be switched off.** BDR decided on 2026-10-22
    to keep version 1 indefinitely, so there's no hurry on these:
