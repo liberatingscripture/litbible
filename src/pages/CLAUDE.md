@@ -141,7 +141,10 @@ questions are as the old page had them. Rules:
    Home's always stack, "Traditionally" over "In the LIT" (E248), and that
    each pair's words, and "Read the glossary," start where a card's words
    do (24px inside a 1px edge, the pair's unseen, and the cards' 24px
-   between columns; Q460). **The letter's first line is Home's one
+   between columns; Q460). In OpenDyslexic, stacked, “Righteousness” (9.3em)
+   is wider than that leaves on a phone, so the pair's unseen right side
+   is its words' room and, under a 350px window, its title follows the
+   pair's width (`cqi`); the words still start where a card's do. **The letter's first line is Home's one
    flourish** (`SITE-FEATHERBOA.md`, "The dares," viii: one textual gesture
    on a page that is neither scripture nor legal), and its last four are
    Fraunces 300 at 26px (E247); an italic word such as “for” is emphasis,

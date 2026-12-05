@@ -530,7 +530,8 @@ html[data-desk="on"] .home-card--study {
 /* ---------- OpenDyslexic ----------
    The face is far wider than Source Sans 3, so the largest lines follow
    their column's width where it can't hold their longest word, the pairs
-   take wider columns, and a button's words may wrap. Nothing else is made
+   take wider columns (and on a phone their titles follow the pair's
+   width), and a button's words may wrap. Nothing else is made
    smaller, and no word is broken (src/styles/CLAUDE.md, the font's rules 3
    and 4). */
 html[data-font="dyslexic"] .home-claim {
@@ -570,6 +571,22 @@ html[data-font="dyslexic"] .home-questions__title {
 
 html[data-font="dyslexic"] .home-pairs__list {
   --pair-min: calc(9.8 * var(--size-heading) * var(--heading-scale, 1));
+}
+
+/* Stacked, a pair's longest word ("Righteousness," 9.3em here) is wider than
+   its words' room on a phone, and under a 325px window wider than the
+   screen. Its right side is unseen, so it is the words' room first; then
+   its title follows the pair's width (cqi), from about a 350px window down.
+   Its words still start where a card's do. */
+@media (max-width: 819px) {
+  html[data-font="dyslexic"] .home-pair {
+    container-type: inline-size;
+    padding-inline-end: 0;
+  }
+
+  html[data-font="dyslexic"] .home-pair__title {
+    font-size: min(calc(var(--size-heading) * var(--heading-scale, 1)), 10.7cqi);
+  }
 }
 
 /* A button's words may wrap ("Continue: 1 Thessalonians 5" is wider than a
