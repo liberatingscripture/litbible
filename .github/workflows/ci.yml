@@ -2,6 +2,14 @@
 # pre-commit hook, which --no-verify, GitHub web edits, and hookless clones
 # all bypass. This validates every chapter and does a full production build
 # (topics/verse/API generation + Astro + Pagefind) on each push and PR.
+#
+# Each run does only what its change can affect (.github/CLAUDE.md, "What CI
+# runs, and when"): `build` first lists the changed files
+# (scripts/ci-changes.mjs), runs only the Claude docs test for a docs-only
+# change, and tells each Worker job whether its Worker was touched. Nothing
+# filters the workflow by path: `build` is the ruleset's required check, and
+# a workflow skipped by a `paths` filter leaves its checks pending forever,
+# while a step or job skipped by `if:` still reports success.
 name: CI
 
 on:
@@ -18,42 +26,84 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    # What the Worker jobs read to decide whether to run. An output that is
+    # missing (this job failed before it was set) counts as "run".
+    outputs:
+      contact-form: ${{ steps.changes.outputs.contact-form }}
+      notebook-service: ${{ steps.changes.outputs.notebook-service }}
+      csp-reports: ${{ steps.changes.outputs.csp-reports }}
     steps:
+      # Depth 2: a pull request's checkout is GitHub's merge commit, and the
+      # change is its diff against its first parent, the base branch's tip;
+      # a push of one commit is likewise HEAD against HEAD^1.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 2
 
+      # These two run on the runner's own Node: they import nothing but
+      # Node's built-ins, and setup-node's npm cache would fail its post step
+      # on a run that never installs. Fail-safe: when the changed files can't
+      # be listed exactly, every output is true and everything runs.
+      - name: Decide what this change needs
+        id: changes
+        env:
+          CI_BEFORE: ${{ github.event.before }}
+        run: node scripts/ci-changes.mjs
+
+      # A docs-only change (root *.md, or a CLAUDE.md outside src/pages/ and
+      # src/content/) can't move the build. The one test that reads the docs
+      # still runs.
+      - name: Check the Claude docs (docs-only change)
+        if: steps.changes.outputs.site == 'false'
+        run: node --test test/claude-docs.test.js
+
+      # Every step below runs unless the change is docs-only.
       # Astro 6 requires Node >= 22.12; use 24 (current LTS, matches local dev).
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        if: steps.changes.outputs.site != 'false'
         with:
           node-version: 24
           cache: npm
 
       - name: Install dependencies
+        if: steps.changes.outputs.site != 'false'
         run: npm ci
 
       - name: Validate chapter JSON
+        if: steps.changes.outputs.site != 'false'
         run: npm run validate:chapters
 
       - name: Type-check
+        if: steps.changes.outputs.site != 'false'
         run: npm run check
 
       - name: Run unit tests
+        if: steps.changes.outputs.site != 'false'
         run: npm test
 
       # fetch:podcast (first build step) is non-fatal by design — a feed
       # outage reuses the committed XML snapshot and the build continues.
       - name: Build site
+        if: steps.changes.outputs.site != 'false'
         run: npm run build
 
       # Verify every internal href/#fragment in dist/ resolves (no network).
       - name: Check internal links
+        if: steps.changes.outputs.site != 'false'
         run: npm run check:links
 
   # The contact-form Worker is a separate package with its own dependency tree
   # (deliberately — it keeps vitest/workerd out of the site's root deps), so the
   # root `npm ci` above never installs it and its tests need their own job.
+  #
+  # Each Worker job waits for `build` to say whether its Worker was touched
+  # (scripts/ci-changes.mjs), and is skipped when it wasn't. `!cancelled()`
+  # lets it run even when `build` failed, so a site failure never hides a
+  # Worker's.
   worker-tests:
+    needs: build
+    if: ${{ !cancelled() && needs.build.outputs.contact-form != 'false' }}
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -83,6 +133,8 @@ jobs:
   # touched: `npm run check` is a dry-run bundle, the proof that the config and
   # the bundle are sound before anyone deploys.
   notebook-service-tests:
+    needs: build
+    if: ${{ !cancelled() && needs.build.outputs.notebook-service != 'false' }}
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -113,6 +165,8 @@ jobs:
   # migration and the limiter its config declares. No Cloudflare account is
   # touched.
   csp-reports-tests:
+    needs: build
+    if: ${{ !cancelled() && needs.build.outputs.csp-reports != 'false' }}
     runs-on: ubuntu-latest
     defaults:
       run:

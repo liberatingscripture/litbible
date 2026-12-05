@@ -273,6 +273,32 @@ test("footnote refs: Read View strips <sup class=\"fn-ref\"> entirely", () => {
   assert.ok(out.includes("Some text more."));
 });
 
+test("footnote refs: Study keeps two letters on one word on one line (Matthew 15:4)", () => {
+  const fn = (l) => `<sup class="fn-ref"><a id="fnref-${l}" href="#fn-${l}" role="doc-noteref">${l}</a></sup>`;
+  const vn = (n) => `<span class="vglue"><sup id="v${n}" class="vn">${n}</sup>&nbsp;</span>`;
+  const html = `<p id="p1">${vn(4)}they should certainly die.’${fn("b")} ${fn("c")} ${vn(5)}Instead.</p>`;
+  const out = prepareStudyParagraph(html, "matthew", 15, new Set(), freshState());
+  // A no-break space between the two letters, so no line break falls there;
+  // the space after the pair stays breakable, and `c` stays in verse 4.
+  assert.ok(out.includes(`${fn("b")}&nbsp;${fn("c")} </span>`), out);
+  assert.match(out, /<span data-verse="4">(?:(?!data-verse)[\s\S])*fnref-c/);
+  // Three in a row, and a space already written as &nbsp;.
+  const three = prepareStudyParagraph(
+    `<p id="p1">${vn(1)}Word${fn("a")} ${fn("b")}&nbsp;${fn("c")} more.</p>`, "matthew", 15, new Set(), freshState());
+  assert.ok(three.includes(`${fn("a")}&nbsp;${fn("b")}&nbsp;${fn("c")} more.`), three);
+  // A letter and a word, or two letters with no space, are left alone.
+  const plain = `<p id="p1">${vn(1)}Word${fn("a")} more${fn("b")}${fn("c")} words.</p>`;
+  const plainOut = prepareStudyParagraph(plain, "matthew", 15, new Set(), freshState());
+  assert.ok(plainOut.includes(`${fn("a")} more${fn("b")}${fn("c")} words.`), plainOut);
+});
+
+test("footnote refs: Read View drops a pair of letters without leaving a no-break space", () => {
+  const fn = (l) => `<sup class="fn-ref"><a id="fnref-${l}" href="#fn-${l}" role="doc-noteref">${l}</a></sup>`;
+  const html = `<p id="p1"><span class="vglue"><sup id="v4" class="vn">4</sup>&nbsp;</span>die.’${fn("b")} ${fn("c")} Instead.</p>`;
+  const out = prepareReadParagraph(html, "matthew", 15, new Set());
+  assert.ok(out.includes("die.’  Instead."), out); // two ordinary spaces, which HTML draws as one
+});
+
 /* ── 5. Verse state carrying across paragraphs ───────────────────────── */
 
 test("verse state: one verseState threaded across calls carries currentVerse into an unnumbered continuation", () => {

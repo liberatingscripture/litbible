@@ -76,6 +76,8 @@ because nothing carried them there. This file is what carries them now.
    the same 32 bytes on iPadOS 26.5 and in Safari on a Mac.
    **Android, 2026-11-29**: not run yet, and what it waits on (the entry
    of that date in the list).
+   **Android 17 too** (2026-12-04, under Android's entry of 2026-11-29):
+   the same 32 bytes in the app, on an emulator, and in Chrome on a Mac.
 6. **BDR, you are second to answer when the service breaks**, after BVJ
    (BVJ, 2026-11-23). Say here if that doesn't work. **How you roll the
    service back is chosen** (BVJ, 2026-11-23: “Let's go with the GitHub
@@ -2777,6 +2779,36 @@ screen lock, and the same account in Chrome. It has not been run. **Android
 9 to 13**: there is no such device with a Google account here, and a web
 search found nothing from Google on this point either way, so no answer is
 claimed. BDR decides when both are run.
+
+**Ask 5, Android's half: yes, run on 2026-12-04.** One passkey gave the
+same 32-byte secret in the Android app and in Chrome on a Mac.
+
+| Where | Passkey (start of its id) | Input | Secret (fingerprint) |
+|---|---|---|---|
+| The app, making the passkey and a new test account on the preview | `d_vjnGOABu…` | the plain 18 bytes | `8cb7272bb60c5bb8` |
+| The same passkey read again in the app, with no service | `d_vjnGOABu…` | the same | `8cb7272bb60c5bb8` |
+| Chrome 158 on BDR's Mac, macOS 27.3, on a `https://litbible.net` page | not printed | the same | `8cb7272bb60c5bb8` |
+
+A fingerprint is the first 8 bytes of SHA-256, as hex, as in iOS's
+tables. The secret itself was never shown, logged, or kept.
+
+- **An emulator, not a phone**: Android 17 (API 37) with Google Play
+  services 26.44.32, signed in to BDR's Google account. The passkey was
+  saved in Google Password Manager through Credential Manager and reached
+  Chrome on the Mac through that account. The app was a debug build of
+  `feat/notebook-sync` signed with the upload key (`D5:FC:11:49…`).
+- **No change to the spec.** The app hands Credential Manager the plain
+  18 bytes and never hashes them (`data/notebook/crypto/Holders.kt:21`).
+- The secret came back when the passkey was made, not only when it was
+  used, as on iOS 27.3. The passkey's own flags say that it syncs and is
+  backed up, and the preview accepted it.
+
+**Not covered:** a real Android phone; Chrome on an Android phone; a
+phone maker's own password manager, such as Samsung Pass; and **Android 9
+to 13**, still unanswered. The only older Android here is an Android 11
+emulator without the Play Store, whose Google services can't be updated
+the way a phone's are, so it can't stand in for one. The test passkey was
+deleted afterwards.
 
 **Ask 12, the certificates.**
 

@@ -151,6 +151,24 @@ function markVerseGap(html: string): string {
 }
 
 /**
+ * Two footnote letters on one word are set apart by a space so they read as
+ * two notes, not one label (Matthew 15:4's `’ᵇ ᶜ`; BVJ, 2026-12-04). A plain
+ * space lets a line break fall between them, which would leave the second
+ * letter opening the next line, reading as a note on what follows (in
+ * Matthew 15 the next thing is verse 5's number). A no-break space keeps the
+ * pair on one line. Chapter View only: Read View drops the letters.
+ */
+const FN_REF_SUP = `<sup\\b[^>]*class=(['"])[^'"]*\\bfn-ref\\b[^'"]*\\1[^>]*>[\\s\\S]*?<\\/sup>`;
+const FN_REF_PAIR = new RegExp(
+  `(${FN_REF_SUP})(?:\\s|&nbsp;|&#160;)+(?=<sup\\b[^>]*class=['"][^'"]*\\bfn-ref\\b)`,
+  "gi",
+);
+
+function keepFootnotePairsTogether(html: string): string {
+  return String(html ?? "").replace(FN_REF_PAIR, "$1&nbsp;");
+}
+
+/**
  * Wrap each verse's inline content in `<span data-verse="N">` so verse
  * boundaries are DOM containers (CSS-targetable highlighting, trivial text
  * extraction in chapter-tools.js) instead of runtime TreeWalker
@@ -330,7 +348,9 @@ export function prepareStudyParagraph(
       addHbqAria(
         markVerseGap(
           normalizeHbqVerseGlue(
-            normalizeStudyVerseGlue(dropDuplicateVerseIds(html, seenVerseIds)),
+            normalizeStudyVerseGlue(
+              keepFootnotePairsTogether(dropDuplicateVerseIds(html, seenVerseIds)),
+            ),
           ),
         ),
       ),

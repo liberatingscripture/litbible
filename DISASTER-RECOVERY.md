@@ -42,9 +42,9 @@ exist and which *kind* of identity owns each.
 | Porkbun (registrar) | `litbible.net` registration | The owner's **personal** identity — a separate account, with the Porkbun password in *that* account's own manager |
 | GitHub | `liberatingscripture/litbible` repo, Actions, branch ruleset, `RELEASE_NOTES_PAT` + `LSC_SYNC_TOKEN` secrets | The primary admin identity |
 | Brevo | Newsletter list + the three sibforms forms (footer subscribe, /courses subscribe, /unsubscribe) | The primary admin identity |
-| RedCircle | *Found in Translation* podcast; feed `https://feeds.redcircle.com/59ffbfb2-f814-469a-8522-416bb67c15f6` | **Managed by BDR**, not the site owner — audio recovery goes through them |
+| RedCircle | *Found in Translation* podcast; feed `https://feeds.redcircle.com/59ffbfb2-f814-469a-8522-416bb67c15f6` | **Managed by BDR**; the site owner can sign in too, with the podcast's own login (BDR, 2026-12-04), so either can drive audio recovery |
 | GiveLively | Donation widget on /support (`secure.givelively.org/widgets/simple_donation/liberating-scripture-collective`) | A Collective-domain (liberatingscripture.org) identity |
-| Resend | `send.litbible.net` sending domain (nothing in this repo uses it — set up for the mobile-app development side) | **Managed by BDR**, not the site owner — like RedCircle, recovery goes through them |
+| Resend | `send.litbible.net` sending domain (set up for the mobile apps' development; nothing uses it, neither this repo nor the apps: BDR, 2026-12-04) | **Managed by BDR**, not the site owner. Unused, so nothing depends on recovering it |
 | Bluesky | The account with handle `@litbible.net` (verified by the `_atproto` DNS record) | The primary admin identity |
 
 ## The dependency chain (read this first in a real emergency)
@@ -73,6 +73,16 @@ phone are in the private "Accounts & Recovery" Drive doc):
 - That outside recovery identity (which also holds the Porkbun password)
   has its own recovery configured, pointing to a trusted family member's
   personal address — it's the root of trust for the registrar.
+
+**The Collective-domain address is on the same chain** (BVJ, 2026-12-04).
+It is a send-as address of the same Google Workspace inbox, and its mail
+arrives through Cloudflare's routing for liberatingscripture.org, in the
+same Cloudflare account. So it adds a link rather than standing apart: its
+mail needs liberatingscripture.org's routing *and* everything above. An
+account signed in with it (GiveLively; the apps' second administrator,
+under "The mobile apps") is protected by its own recovery settings, which
+point outside this chain: the owner's personal phone, and for a Google
+Account the outside recovery identity as its recovery address.
 
 ## If the owner can't act
 
@@ -144,6 +154,274 @@ successor is named, and the dry run has not been held. The three together
 are a gate under "Before accounts open" in `STUDY-DESK.md`. When each is
 done, say so here with its date, and note where the instructions are in the
 private "Accounts & Recovery" doc.
+
+**GitHub: a Collective organization, planned** (BVJ, 2026-12-04; not
+started). After the format freezes on December 24, as a task of its own:
+
+- **A new organization for the Collective**, named apart from
+  `liberatingscripture` (which stays the owner's personal account and its
+  sign-in; it isn't converted, since that would end the sign-in and every
+  token it owns).
+- **What moves, in order**: the liberatingscripture.org site
+  (`liberatingscripture/liberatingscripture.github.io`, served by GitHub
+  Pages: its custom domain is set again on the moved repository, the
+  `www` record checked, and the domain verified for the organization);
+  then the two app repositories, BDR's call, moved once and straight in;
+  then `litbible`, last, since it needs the most rework (Cloudflare's
+  GitHub connection and each Pages project, `RELEASE_NOTES_PAT` and
+  `LSC_SYNC_TOKEN` issued again for the organization, the docs). Until
+  then the app repositories stay where they are.
+- **Hosted by the Collective, owned by the owner.** Moving `litbible`
+  doesn't move the LIT's copyright. A line saying the Collective hosts it
+  while the owner keeps it, and may move it, goes in the signed permission
+  note of the owner's papers, worded through Fable's research; the repo's
+  docs point to it.
+- **Owners: BVJ and BDR.** `main`'s ruleset gives its bypass to a team
+  holding only BVJ, not to the owner role, so no one else skips review by
+  accident. To settle when it is set up: an owner can change an
+  environment's branch limit, which is what keeps the notebook service's
+  deploy token on `main` (`.github/workflows/notebook-service-deploy.yml`),
+  so ownership reaches further than review does.
+- **`litbible` stays public for now.** Whether it goes private is decided
+  during the move: the nonprofit Team plan includes 3,000 Actions minutes a
+  month for private repositories, and CI used about 9,800 in the 30 days to
+  2026-12-04.
+
+### The Android app, if BDR can't act
+
+**Written by BDR's Android session on 2026-12-04, from the app's code,
+its build files and its signed release** (`STUDY-DESK-FOR-THE-APPS.md`,
+ask 27). This is the Android app's half; the iOS app's is beside it.
+Sign-in addresses, recovery contacts and passwords stay in the private
+"Accounts & Recovery" doc, as the website's do.
+
+**Today no one but BDR can act on any of this.** Every line below is
+reached through BDR's own sign-ins or BDR's Mac. Who would hold the way
+in, and who would do the work, is not decided yet.
+
+**What the app rests on.**
+
+| What | What it holds | Owned by | Who else can act today |
+|------|---------------|----------|------------------------|
+| Google Play developer account | The app's listing (`com.litbible.app`), every release, the testing tracks, the testers, the store's notes | An **organization** account in the Collective's name, signed in with a Google account made for publishing the app (outside the litbible.net mail chain) | No one else is known; Play Console, "Users and permissions," shows it |
+| The app signing key | The key every copy readers install is signed with (Play App Signing) | **Google** holds it; no one at LIT has it | Nothing to do: it can't be lost by us and doesn't lapse |
+| The upload key | Proves to Play that a new release comes from us | A key file on **BDR's Mac**, outside the repository; its certificate is in the **Collective's** name. Its passwords are in a git-ignored `keystore.properties` on the same Mac | No one. If it's lost, the Play account's owner can ask Google for a new one (below) |
+| The source | The app's code, docs and tools: GitHub `BDRhodes/Android-LIT` | A **private** repository under **BDR's personal** GitHub account | No one: BDR is its only member |
+| The build and release | Done by hand: Android Studio and Gradle on BDR's Mac, the bundle uploaded in Play Console | BDR | No one. There is no automated build |
+| Google Cloud project "LIT-Bible" | Sign in with Google for the notebook: the consent screen and five sign-in clients (website, iOS, and Android's three) | The same publishing Google account as Play | No one else is known; its "IAM" page shows it |
+| Apple developer account | The notebook's Sign in with Apple, for Android too: the Services ID `com.litbible.web`, its return addresses, and the key the service holds | See the iOS app's part | See the iOS app's part |
+| litbible.net | The content the app syncs (`/api/`), and `/.well-known/assetlinks.json`, which lists the two signing certificates so litbible.net links open in the app | The website (sections above) | Whoever can deploy the site |
+
+**Nothing released calls the notebook yet.** The sign-in clients, the
+Services ID and the notebook service are only in an unreleased branch,
+so today a lapse there costs readers nothing. Version 1.4.0 calls only
+litbible.net. It has no analytics, no Firebase and no push server (its
+notifications are made on the phone); its links out (the donation page,
+the license, the lectionary's source) need no account of ours. Play's
+review prompt is Google's own. An old Firebase project under BDR's
+personal Google account is no longer used by anything.
+
+**Where the work is today** (2026-12-04): all of it is on GitHub. What
+readers run (1.4.0) is the `v1.4.0` tag, on the `Tester-debug` branch;
+the notebook work is the `feat/notebook-sync` branch, and `main` is at
+1.4.0, what has shipped.
+
+**What stops, and when, if no one acts.** Nothing on Android's side has
+a yearly fee: Play's registration was paid once.
+
+- **Play's target rule.** Each year Google raises the Android version an
+  update must be built for. On its usual pattern, from about **August 31,
+  2027** an update must target Android 17 (the app targets 16), so the
+  next release needs a small code change and testing first, not only a
+  build. The released app keeps being offered to new readers until about
+  **August 31, 2028**; after that, readers on newer phones can't find or
+  install it. Copies already installed keep working.
+- **The lectionary.** The app's readings end on **November 26, 2028**
+  (Christ the King, Year C). A release with the next cycle must ship
+  before Advent 1 (December 3, 2028), or the Today tab and the widget
+  stop with no next readings.
+- **Play's own requests.** Google asks a developer account, from time to
+  time, to confirm its contact details, accept new terms, or declare
+  something (the console asks for the trader status declaration by
+  **February 1, 2027**). An unanswered request can block updates or, for
+  some, the listing; Google's notice says which.
+- **The publishing Google account.** Google may delete a personal Google
+  account that isn't used for **two years**, and the Play account and
+  the Cloud project are signed in with one. Signing in now and then
+  keeps it.
+- **The upload key's certificate** lasts until **July 8, 2051**.
+- **Sign in with Google**, once released, runs in Testing mode today
+  (only named test users); Google's brand verification is owed before
+  accounts open. **Sign in with Apple** stops for every app and the
+  website if the Apple membership lapses (the iOS app's part has its
+  date).
+
+**How someone else would build and release it from nothing.**
+
+1. **Get the source**: be added to the GitHub repository (or have it
+   moved to the Collective's organization) and clone it. `Tester-debug`
+   is what testers install; `main` is what has shipped, and each
+   release is a tag (`v1.4.0`).
+2. **Build it**: install Android Studio, open the project, and run
+   `./gradlew assembleDebug` with Studio's own Java 17. `CLAUDE.md` in
+   the repository is the map: how it's built, what must not break, and
+   which doc covers each part.
+3. **Get the upload key**: from where the sealed instructions say it is,
+   with its passwords, written into `keystore.properties` (copy
+   `keystore.properties.template`). Without it, the Play account's owner
+   asks for an upload key reset in Play Console ("App integrity"), with a
+   new key; Google takes a few days. A new key's fingerprint must then be
+   added to litbible.net's `assetlinks.json`, and to a new Android client
+   in the Cloud project once sign-in is released.
+4. **Release it**: raise `versionCode` by exactly one and set
+   `versionName` in `app/build.gradle.kts`, run
+   `python3 tools/verify-lectionary.py` and
+   `./gradlew testDebugUnitTest`, then `./gradlew bundleRelease`. Upload
+   `app/build/outputs/bundle/release/app-release.aab` in Play Console to
+   a testing track first, then Production, with notes under 500
+   characters.
+5. **Content** needs no release: the app takes new text from
+   litbible.net by itself.
+
+**Not done yet** (2026-12-04): who holds the way in and who does the
+work for BDR's side; whether the upload key and its passwords go in the
+sealed instructions; a second person on the Play account, the Cloud
+project and the repository.
+
+**Decided 2026-12-04 (BVJ):** BVJ becomes the second person on the Play
+account (Play Console, "Users and permissions"), signed in with the
+Collective-domain address as a Google Account whose recovery points outside
+the litbible.net chain ("The dependency chain," above). The repository can
+move into the Collective's GitHub organization once it exists (under "If
+the owner can't act"), BDR's call; until then it stays where it is. Not
+done yet.
+
+### The iOS app, if BDR can't act
+
+**Drafted by the iOS app's session on 2026-12-04** for ask 27
+(`STUDY-DESK-FOR-THE-APPS.md`). It covers the iOS and iPadOS app,
+`com.litbible.app`, and its widget. The Android app's part is beside it.
+Sign-in addresses, recovery contacts, and names stay in the private
+"Accounts & Recovery" doc, as they do for the website.
+
+**What a reader keeps with no one signed in.** The app on a reader's
+device keeps working: the text is on the device, new text still arrives
+from `litbible.net/api`, and notes still sync through the reader's own
+iCloud. What stops is the store side: an update, a fix, and in the end
+the app's place on the App Store.
+
+#### 1. What the app rests on
+
+| What | What it holds | Whose identity owns it |
+|------|---------------|------------------------|
+| Apple Developer Program team (`9KL9F7A3CR`) | The membership itself, and with it everything below that is Apple's | **The Collective's**: an organization team in the name "Liberating Scripture Collective." The Account Holder is BDR, as far as the app's session can tell (BDR to confirm). |
+| App Store Connect | The app's store record, TestFlight and its testers, the age rating, the EU trader details, the agreements | The same team |
+| Certificates, Identifiers & Profiles | The app's and widget's identifiers; the App Group `group.com.litbible.app`; the Associated Domains for `litbible.net` and `www`; the cloud-managed Apple Distribution certificate; the provisioning profiles | The same team |
+| CloudKit container `iCloud.com.litbible.app` | The schema readers' notes sync through. Each reader's notes are in their own private iCloud database, which no team member can open. | The same team |
+| Sign in with Apple (not released; Debug builds only) | The Services ID and its return addresses, and the key the notebook service signs with (`APPLE_KEY_ID`, `APPLE_PRIVATE_KEY`, above) | The same team |
+| Google Cloud project (not released; Debug builds only) | The iOS and website OAuth clients and the consent screen (`GOOGLE_CLIENT_IDS`, above) | The Google account that publishes the Android app (the Android app's part) |
+| The app's source repository | All of the app's code, its bundled text, its scripts, and its own `CLAUDE.md`, which is the build manual | **BDR's own** GitHub account, private |
+| The Mac it is built on | Xcode, and a copy of the Sign in with Apple key file | BDR's. Nothing on it is the only copy except that key file, and the key can be replaced. |
+| `litbible.net` (this repository) | The text the app downloads, and `apple-app-site-association`, which its links and passkeys need | The website's, above |
+
+The app calls nothing else: no analytics, no crash service, no push
+server of its own (every notification is made on the device). It links
+out to the Collective's site, GiveLively, and the podcast on Apple
+Podcasts. Builds are made and released by hand from Xcode; there is no
+CI. RedCircle and Resend are BDR's accounts but this app doesn't call
+either.
+
+#### 2. Who else can act today
+
+- **Apple team**: only the Account Holder can renew the membership,
+  accept a new agreement, or hand the role on. Admins can do nearly
+  everything else, including signing and releasing. **Whether anyone
+  else holds a role** is shown only at
+  https://appstoreconnect.apple.com/access/users (Users and Access). An
+  Admin needs "Access to Certificates, Identifiers & Profiles" and the
+  cloud-managed distribution certificate to release.
+- **Google Cloud project**: shown only at
+  https://console.cloud.google.com/iam-admin/iam with the project
+  selected. Whether it belongs to an organization is shown at
+  https://console.cloud.google.com/cloud-resource-manager.
+- **Source repository**: no one else. It has one person with access,
+  its owner.
+- **CloudKit**: anyone the Apple team gives access, at
+  https://icloud.developer.apple.com.
+
+#### 3. What stops, and when, if no one can act
+
+| What | When | What a reader would notice |
+|------|------|-----------------------------|
+| Apple Developer Program membership | Yearly. The date is only at https://developer.apple.com/account, "Membership details." Only the Account Holder can renew. | When it lapses, Apple removes the app from the App Store and no update can be sent. Copies already installed keep working (Apple, https://developer.apple.com/support/renewal/). New readers can't find it. |
+| Apple's agreements | Whenever Apple posts a new Program License Agreement, usually in June. Only the Account Holder can accept. | Nothing at once. No update can be submitted until it is accepted. |
+| App Store's two new age-rating questions | Due by **2027-01-12** (`STUDY-DESK-FOR-THE-APPS.md`). | Nothing at once. No update can be submitted until they are answered. |
+| Apple Distribution certificate (cloud-managed) | **2027-05-23**. The store provisioning profiles follow it. | Nothing: an app already on the store isn't re-signed. The next archive makes a new certificate by itself, for an Account Holder or Admin. |
+| Apple Development certificate | 2027-05-22 | Nothing. It is only for building to test devices. |
+| Xcode | Apple raises the oldest Xcode it accepts for uploads, usually each spring | Nothing at once. An update needs the newer Xcode. |
+| Sign in with Apple key | Doesn't expire | Not released yet. Revoking or replacing it needs the Apple team. |
+| Google OAuth clients | Don't expire. The consent screen is in Testing, so only listed test users can sign in. | Not released yet. |
+| GitHub repository | Doesn't expire | Nothing, until someone needs to build: then the code is out of reach. |
+
+#### 4. How someone else builds and releases it from nothing
+
+1. **Get onto the Apple team** as an Admin, with access to Certificates,
+   Identifiers & Profiles and the cloud-managed distribution certificate.
+   The Account Holder adds people. If the Account Holder can't, Apple
+   Developer Support moves the role
+   (https://developer.apple.com/help/account/access/transfer-the-account-holder-role,
+   https://developer.apple.com/contact/); the Collective, as the
+   organization, asks.
+2. **Get the source.** Today it needs BDR's GitHub account (the
+   successor setting, below, or its owner's papers).
+3. **A Mac with the released Xcode** (27.1 today) and XcodeGen
+   (`brew install xcodegen`). Clone, run `xcodegen generate`, open
+   `LITBible.xcodeproj`, sign in to Xcode with the Apple account, and pick
+   the Collective's team. Signing is automatic.
+4. **Check it**: `./Scripts/run-all-checks.sh` (about five minutes;
+   every line must say PASS).
+5. **Stamp the version** in `project.yml`, in both the app's and the
+   widget's blocks: a version higher than the one on the store, and the
+   build number as the date, `YYYYMMDD`.
+6. **If a synced note field was added**, deploy the CloudKit schema to
+   Production first (CloudKit Console, `iCloud.com.litbible.app`,
+   "Deploy Schema Changes").
+7. **Product → Archive → Distribute App → App Store Connect.** Test it
+   in TestFlight, then submit it for review in App Store Connect.
+8. **Tag the commit** `release-<version>-build-<build>`.
+
+The app's own `CLAUDE.md` has the detail, and its traps.
+
+#### If BDR can't act
+
+**BDR's choice, 2026-12-04: BVJ becomes a second Admin on the
+Collective's Apple team**, with a new Apple Account. BVJ said yes on
+2026-12-04, and chose its address: the Collective-domain one, with the
+account's recovery (the owner's personal phone as its trusted number)
+outside the litbible.net chain ("The dependency chain," above). Unlike a
+second Cloudflare administrator, this opens no reader's notes: they live
+in each reader's own iCloud. All of it is done in a browser: the Apple
+Account at https://account.apple.com, the invitation from Users and
+Access, accepted from its email. As an Admin, BVJ can manage the store
+record, TestFlight, the identifiers and keys, and send a build already
+uploaded for review. Two things still need more:
+
+- **Releasing a new build needs a Mac with Xcode** (section 4, above),
+  BVJ's or a technical person's working under the team.
+- **Renewing the membership and accepting Apple's agreements need the
+  Account Holder.** If BDR can't act, the Collective asks Apple
+  Developer Support to move that role to BVJ (section 4, step 1).
+
+**Still open**: the code is in BDR's personal GitHub account. A
+successor named on that account, or moving the repository to the
+Collective's GitHub organization, would keep it reachable. BDR to choose.
+The organization doesn't exist yet: it is planned for after the format
+freeze (under "If the owner can't act"), and `liberatingscripture` is the
+owner's personal account, not the Collective's. So if BDR chooses to move
+it, it waits and moves once, straight into the organization.
+
+**Not done yet** (2026-12-04): BVJ is not added yet, and the GitHub
+question is open. When each is done, say so here with its date.
 
 ## Cloudflare (the load-bearing account)
 
@@ -427,7 +705,8 @@ resend._domainkey.litbible.net TXT   "p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDE
 ```
 
 The Resend account is **BDR's**, set up as part of mobile-app development
-(owner recollection, 2026-07-18) — nothing in this repo sends through it.
+(owner recollection, 2026-07-18) — nothing in this repo sends through it,
+and nothing in the apps does either (BDR, 2026-12-04).
 Note that the root-domain SPF above also authorizes Resend, so mail from
 that account can authenticate as `@litbible.net`; if BDR ever retires it,
 remove `include:spf.resend.com` from the root SPF and delete these three
@@ -602,6 +881,8 @@ here, by pull request.
 - **RedCircle** — the build fetches the podcast feed but a fetch failure
   falls back to the committed snapshot (`src/data/podcast-feed.xml`) and
   never fails the build. Audio files live on RedCircle only, in an
-  account **BDR manages** — podcast recovery is theirs to drive.
+  account **BDR manages**. The site owner can sign in to it too, with the
+  podcast's own login (BDR, 2026-12-04), so either can drive podcast
+  recovery.
 - **GiveLively** — donation widget is an embed; nothing to recover on our
   side beyond the account (login in the private Drive doc).
