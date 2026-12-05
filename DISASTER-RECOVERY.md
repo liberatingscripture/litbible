@@ -246,6 +246,126 @@ work for BDR's side; whether the upload key and its passwords go in the
 sealed instructions; a second person on the Play account, the Cloud
 project and the repository.
 
+### The iOS app, if BDR can't act
+
+**Drafted by the iOS app's session on 2026-12-04** for ask 27
+(`STUDY-DESK-FOR-THE-APPS.md`). It covers the iOS and iPadOS app,
+`com.litbible.app`, and its widget. The Android app's part is beside it.
+Sign-in addresses, recovery contacts, and names stay in the private
+"Accounts & Recovery" doc, as they do for the website.
+
+**What a reader keeps with no one signed in.** The app on a reader's
+device keeps working: the text is on the device, new text still arrives
+from `litbible.net/api`, and notes still sync through the reader's own
+iCloud. What stops is the store side: an update, a fix, and in the end
+the app's place on the App Store.
+
+#### 1. What the app rests on
+
+| What | What it holds | Whose identity owns it |
+|------|---------------|------------------------|
+| Apple Developer Program team (`9KL9F7A3CR`) | The membership itself, and with it everything below that is Apple's | **The Collective's**: an organization team in the name "Liberating Scripture Collective." The Account Holder is BDR, as far as the app's session can tell (BDR to confirm). |
+| App Store Connect | The app's store record, TestFlight and its testers, the age rating, the EU trader details, the agreements | The same team |
+| Certificates, Identifiers & Profiles | The app's and widget's identifiers; the App Group `group.com.litbible.app`; the Associated Domains for `litbible.net` and `www`; the cloud-managed Apple Distribution certificate; the provisioning profiles | The same team |
+| CloudKit container `iCloud.com.litbible.app` | The schema readers' notes sync through. Each reader's notes are in their own private iCloud database, which no team member can open. | The same team |
+| Sign in with Apple (not released; Debug builds only) | The Services ID and its return addresses, and the key the notebook service signs with (`APPLE_KEY_ID`, `APPLE_PRIVATE_KEY`, above) | The same team |
+| Google Cloud project (not released; Debug builds only) | The iOS and website OAuth clients and the consent screen (`GOOGLE_CLIENT_IDS`, above) | The Google account that publishes the Android app (the Android app's part) |
+| The app's source repository | All of the app's code, its bundled text, its scripts, and its own `CLAUDE.md`, which is the build manual | **BDR's own** GitHub account, private |
+| The Mac it is built on | Xcode, and a copy of the Sign in with Apple key file | BDR's. Nothing on it is the only copy except that key file, and the key can be replaced. |
+| `litbible.net` (this repository) | The text the app downloads, and `apple-app-site-association`, which its links and passkeys need | The website's, above |
+
+The app calls nothing else: no analytics, no crash service, no push
+server of its own (every notification is made on the device). It links
+out to the Collective's site, GiveLively, and the podcast on Apple
+Podcasts. Builds are made and released by hand from Xcode; there is no
+CI. RedCircle and Resend are BDR's accounts but this app doesn't call
+either.
+
+#### 2. Who else can act today
+
+- **Apple team**: only the Account Holder can renew the membership,
+  accept a new agreement, or hand the role on. Admins can do nearly
+  everything else, including signing and releasing. **Whether anyone
+  else holds a role** is shown only at
+  https://appstoreconnect.apple.com/access/users (Users and Access). An
+  Admin needs "Access to Certificates, Identifiers & Profiles" and the
+  cloud-managed distribution certificate to release.
+- **Google Cloud project**: shown only at
+  https://console.cloud.google.com/iam-admin/iam with the project
+  selected. Whether it belongs to an organization is shown at
+  https://console.cloud.google.com/cloud-resource-manager.
+- **Source repository**: no one else. It has one person with access,
+  its owner.
+- **CloudKit**: anyone the Apple team gives access, at
+  https://icloud.developer.apple.com.
+
+#### 3. What stops, and when, if no one can act
+
+| What | When | What a reader would notice |
+|------|------|-----------------------------|
+| Apple Developer Program membership | Yearly. The date is only at https://developer.apple.com/account, "Membership details." Only the Account Holder can renew. | When it lapses, Apple removes the app from the App Store and no update can be sent. Copies already installed keep working (Apple, https://developer.apple.com/support/renewal/). New readers can't find it. |
+| Apple's agreements | Whenever Apple posts a new Program License Agreement, usually in June. Only the Account Holder can accept. | Nothing at once. No update can be submitted until it is accepted. |
+| App Store's two new age-rating questions | Due by **2027-01-12** (`STUDY-DESK-FOR-THE-APPS.md`). | Nothing at once. No update can be submitted until they are answered. |
+| Apple Distribution certificate (cloud-managed) | **2027-05-23**. The store provisioning profiles follow it. | Nothing: an app already on the store isn't re-signed. The next archive makes a new certificate by itself, for an Account Holder or Admin. |
+| Apple Development certificate | 2027-05-22 | Nothing. It is only for building to test devices. |
+| Xcode | Apple raises the oldest Xcode it accepts for uploads, usually each spring | Nothing at once. An update needs the newer Xcode. |
+| Sign in with Apple key | Doesn't expire | Not released yet. Revoking or replacing it needs the Apple team. |
+| Google OAuth clients | Don't expire. The consent screen is in Testing, so only listed test users can sign in. | Not released yet. |
+| GitHub repository | Doesn't expire | Nothing, until someone needs to build: then the code is out of reach. |
+
+#### 4. How someone else builds and releases it from nothing
+
+1. **Get onto the Apple team** as an Admin, with access to Certificates,
+   Identifiers & Profiles and the cloud-managed distribution certificate.
+   The Account Holder adds people. If the Account Holder can't, Apple
+   Developer Support moves the role
+   (https://developer.apple.com/help/account/access/transfer-the-account-holder-role,
+   https://developer.apple.com/contact/); the Collective, as the
+   organization, asks.
+2. **Get the source.** Today it needs BDR's GitHub account (the
+   successor setting, below, or its owner's papers).
+3. **A Mac with the released Xcode** (27.1 today) and XcodeGen
+   (`brew install xcodegen`). Clone, run `xcodegen generate`, open
+   `LITBible.xcodeproj`, sign in to Xcode with the Apple account, and pick
+   the Collective's team. Signing is automatic.
+4. **Check it**: `./Scripts/run-all-checks.sh` (about five minutes;
+   every line must say PASS).
+5. **Stamp the version** in `project.yml`, in both the app's and the
+   widget's blocks: a version higher than the one on the store, and the
+   build number as the date, `YYYYMMDD`.
+6. **If a synced note field was added**, deploy the CloudKit schema to
+   Production first (CloudKit Console, `iCloud.com.litbible.app`,
+   "Deploy Schema Changes").
+7. **Product → Archive → Distribute App → App Store Connect.** Test it
+   in TestFlight, then submit it for review in App Store Connect.
+8. **Tag the commit** `release-<version>-build-<build>`.
+
+The app's own `CLAUDE.md` has the detail, and its traps.
+
+#### If BDR can't act
+
+**BDR's choice, 2026-12-04: BVJ becomes a second Admin on the
+Collective's Apple team**, with a new Apple Account of his own. Unlike a
+second Cloudflare administrator, this opens no reader's notes: they live
+in each reader's own iCloud. All of it is done in a browser: the Apple
+Account at https://account.apple.com, the invitation from Users and
+Access, accepted from its email. As an Admin, BVJ can manage the store
+record, TestFlight, the identifiers and keys, and send a build already
+uploaded for review. Two things still need more:
+
+- **Releasing a new build needs a Mac with Xcode** (section 4, above), his
+  or a technical person's working under the team.
+- **Renewing the membership and accepting Apple's agreements need the
+  Account Holder.** If BDR can't act, the Collective asks Apple
+  Developer Support to move that role to BVJ (section 4, step 1).
+
+**Still open**: the code is in BDR's personal GitHub account. A
+successor named on that account, or moving the repository to the
+Collective's GitHub organization, would keep it reachable. BDR to choose.
+
+**Not done yet** (2026-12-04): BVJ is not added yet, and the GitHub
+question is open. When each is done, say so here with its date.
+
 ## Cloudflare (the load-bearing account)
 
 Losing this account is the worst case — it holds five distinct things:
