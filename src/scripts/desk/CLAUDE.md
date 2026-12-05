@@ -725,7 +725,10 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        the verse menu leaves it out of Remove and offers "Leave it here" and
        Edit, a verse holds **one bookmark that stays put and one that moves**
        (`followChoices`, `planBookmark`), and it counts as that verse's one
-       that moves, never left where another moves (`anotherMovesOn`; Q485). Marks: red
+       that moves (Q485), never resting where another moves: it waits on the
+       nearest verse before (`restingPlace`; Q486), so a follow that ends by
+       a closed tab, which runs no code, leaves no verse with two, and
+       `anotherMovesOn` keeps one a merge brought there from stopping. Marks: red
        outline for a followed one, solid red for a mover not followed, gold for
        one that stays put (`bookmark-mark.js`); **the rows carry the same
        colors** (E28; BVJ, 2026-11-06: `drawBookmarkLine`, `bookmarkLook`).

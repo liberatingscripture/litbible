@@ -55,7 +55,7 @@ test("E153: a second LIT tab taking the lead and scrolling on from the bookmark 
   const writes = [];
   const store = {
     change: async (build) => {
-      const plan = await build({ get: async (id) => (id === record.id ? record : null), all: async () => [record] });
+      const plan = await build({ get: async (id) => (id === record.id ? record : null), all: async () => [record], byChapter: async () => [record] });
       if (plan) writes.push(plan);
       return plan;
     },

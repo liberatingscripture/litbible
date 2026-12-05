@@ -100,7 +100,11 @@ function fakeStore(records, { onGet = null } = {}) {
       }),
     change: (build, opts) =>
       serial(async () => {
-        const plan = await build({ get: read, all: async () => [...map.values()] });
+        const plan = await build({
+          get: read,
+          all: async () => [...map.values()],
+          byChapter: async (bookKey, chapter) => [...map.values()].filter((r) => r.bookKey === bookKey && r.chapter === chapter),
+        });
         if (!plan) return null;
         for (const r of plan.put) map.set(r.id, r);
         writes.push({ plan, opts });
@@ -239,6 +243,44 @@ test("a jump pauses the bookmark where it was and tells the reader once; reading
   assert.equal(JSON.parse(session.getItem("lit-desk-follow")).paused, undefined);
   assert.equal(store.map.get("r1").chapter, 9);
   assert.equal(told.length, 1);
+});
+
+test("Q486: the followed bookmark never rests on a verse that already has one that moves: it waits a verse back, or on at a chapter's start", async () => {
+  const session = storage({ "lit-desk-follow": flagFor(bookmark()) });
+  const store = fakeStore([
+    bookmark(),
+    bookmark({ id: "r2", label: "Tuesday group", verse: 32, endVerse: 32 }),
+    bookmark({ id: "r3", label: "Kept", follow: false, verse: 33, endVerse: 33 }),
+    bookmark({ id: "r4", label: "Sunday", chapter: 9, verse: 1, endVerse: 1 }),
+    bookmark({ id: "r5", label: "Friday", bookKey: "john", chapter: 3, verse: 16, endVerse: 16 }),
+  ]);
+  // Each step is a page of its own, as the follower writes at most every few seconds.
+  const read = async (path, at) => {
+    tab(path, { session });
+    saveLastRead({ ...at, view: "study" });
+    const page = await loadFollower();
+    page.initBookmarkFollow({ store, ctx });
+    await settle();
+    return page;
+  };
+  const where = () => {
+    const r = store.map.get("r1");
+    return `${r.bookKey} ${r.chapter}:${r.verse}`;
+  };
+
+  await read("/romans-8/", { book: "romans", chapter: 8, verse: 32 });
+  assert.equal(where(), "romans 8:31", "8:32 has another that moves: it waits a verse back");
+  await read("/romans-8/", { book: "romans", chapter: 8, verse: 33 });
+  assert.equal(where(), "romans 8:33", "one that stays put leaves room");
+  await read("/romans-9/", { book: "romans", chapter: 9, verse: 1 });
+  assert.equal(where(), "romans 9:2", "at a chapter's start, a verse on");
+  assert.equal(store.map.get("r4").verse, 1, "the other is never moved");
+
+  // Paused by a jump to John 3:16, where another moves: “Move it here” steps aside too.
+  const page = await read("/john-3/", { book: "john", chapter: 3, verse: 16 });
+  assert.equal(JSON.parse(session.getItem("lit-desk-follow")).paused, true);
+  assert.equal(await page.moveItHereNow(), true);
+  assert.equal(where(), "john 3:15");
 });
 
 test("a far page that reports twice before the first check still pauses, never moves the bookmark", async () => {

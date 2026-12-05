@@ -13,6 +13,8 @@
 // builds its own plan; planWrite is what checks it before the shell commits it.
 
 import { BOOK_ORDER, bookKeyToLabel } from "../data/books.js";
+import { verseCount } from "../data/verse-counts.js";
+import { isVerseGap } from "../data/verse-gaps.js";
 import { chapterPath, isChapterAddress } from "./desk-passage.mjs";
 import { editRecord, emptyTrashRecord, restoreFromTrash, trashRecord, validateRecord } from "./desk-records.mjs";
 
@@ -146,6 +148,27 @@ export function planBookmark(records, record) {
  */
 export function anotherMovesOn(records, record) {
   return bookmarksOn(records, record).some((r) => r.id !== record.id && movesKind(r));
+}
+
+/**
+ * Where the bookmark this tab follows rests when the reader is at `pos`
+ * (`{ bookKey, chapter, verse }`): that verse, unless another bookmark that
+ * moves is on it. Then it steps aside to the nearest verse before it in the
+ * chapter without one, or at a chapter's start the nearest after it, passing
+ * over a verse the LIT leaves out (BVJ, 2026-12-05, Q486). So however a
+ * follow ends, a closed tab included, which runs no code, its verse is left
+ * with one bookmark that moves. Null when every verse of the chapter has one.
+ * `records` are the chapter's.
+ */
+export function restingPlace(records, record, pos) {
+  const free = (verse) =>
+    !isVerseGap(pos.bookKey, pos.chapter, verse) &&
+    !anotherMovesOn(records, { id: record.id, bookKey: pos.bookKey, chapter: pos.chapter, verse });
+  if (free(pos.verse)) return pos;
+  for (let verse = pos.verse - 1; verse >= 1; verse--) if (free(verse)) return { ...pos, verse };
+  const last = verseCount(pos.bookKey, pos.chapter);
+  for (let verse = pos.verse + 1; verse <= last; verse++) if (free(verse)) return { ...pos, verse };
+  return null;
 }
 
 /**

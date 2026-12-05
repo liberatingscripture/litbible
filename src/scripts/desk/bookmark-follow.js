@@ -18,7 +18,10 @@
 // otherwise undo reading instead of the reader's last deliberate change. It is
 // written at most once every few seconds and only when the verse changed, and
 // read and written in one transaction, so a rename made in another tab in
-// between isn't saved over (BA102).
+// between isn't saved over (BA102). It never rests on a verse that already has
+// another bookmark that moves: it waits on the nearest verse before it
+// (`restingPlace`; BVJ, 2026-12-05, Q486), so a follow that ends anywhere, by
+// a closed tab too, leaves no verse with two.
 //
 // It moves only to where *this page* says the reader is (pageLastRead and the
 // event), never to what storage holds: `lit_last_read` is shared by every tab
@@ -58,7 +61,7 @@ import {
   followStep,
   throttleDelay,
 } from "../../lib/desk-bookmarks.mjs";
-import { anotherMovesOn, MOVE_KIND } from "../../lib/desk-store-core.mjs";
+import { anotherMovesOn, MOVE_KIND, restingPlace } from "../../lib/desk-store-core.mjs";
 import { pageLastRead } from "../last-read.js";
 import { glyph } from "./glyphs.js";
 
@@ -226,7 +229,9 @@ export async function moveItHereNow() {
  * The bookmark this tab follows, when it can't stop following where it rests:
  * its verse already has another bookmark that moves (BVJ, 2026-12-05, Q485:
  * "it can't be made to stop following if there is already a moving mark
- * there"), else null. Null too where this page follows no one.
+ * there"), else null. Null too where this page follows no one. Since Q486
+ * the follower never rests there, so only two that a merged copy of the
+ * notebook (a sync, an import) brought together meet this.
  */
 export async function stopRefused() {
   return env ? env.refused() : null;
@@ -302,6 +307,18 @@ export function restedAt(id, bookKey) {
   writeFlag({ ...mine, bookKey });
   env?.followed(null);
   syncBookmarkLines();
+}
+
+/**
+ * The move that takes the followed bookmark to where the reader is, or beside
+ * it: a verse that already has another bookmark that moves is never where it
+ * rests (`restingPlace`; BVJ, 2026-12-05, Q486). Null when it is there
+ * already, or the chapter has no verse free. `byChapter` reads in the
+ * change's transaction, so two tabs' followers can't both take one verse.
+ */
+async function stepAsideChanges(record, pos, byChapter) {
+  if (!followMoveChanges(record, pos)) return null;
+  return followMoveChanges(record, restingPlace(await byChapter(pos.bookKey, pos.chapter), record, pos));
 }
 
 /** Whether `href` is this page, its hash aside. */
@@ -415,7 +432,7 @@ export function initBookmarkFollow({ store, ctx, tell = null, page: pageKind = n
     let held = null;
     try {
       await store.change(
-        async ({ get }) => {
+        async ({ get, byChapter }) => {
           const record = await get(id);
           // Deleted (or no longer moving, or kept by a newer client): stop following.
           if (!isFollowing(record) || !canEdit(record)) {
@@ -427,7 +444,7 @@ export function initBookmarkFollow({ store, ctx, tell = null, page: pageKind = n
           // where it was, and reading on from there resumes it (BVJ, 2026-11-04).
           step = followStep(flag, record, pos, before, { otherPane });
           if (step === "pause" || step === "stay") return null;
-          const changes = followMoveChanges(record, pos);
+          const changes = await stepAsideChanges(record, pos, byChapter);
           if (!changes) return null;
           moved = true;
           // A move writes the place group only (bookKey, chapter, verses and the text they were read on),
@@ -466,10 +483,10 @@ export function initBookmarkFollow({ store, ctx, tell = null, page: pageKind = n
     const pos = (place ? positionOnPage(place(), pageNow()) : null) ?? latest;
     if (!mine || !pos) return false;
     let plan = null;
-    await store.change(async ({ get }) => {
+    await store.change(async ({ get, byChapter }) => {
       const record = await get(mine.id);
       if (!isFollowing(record) || !canEdit(record)) return null;
-      const changes = followMoveChanges(record, pos);
+      const changes = await stepAsideChanges(record, pos, byChapter);
       if (!changes) return null;
       plan = { put: [editRecord(record, { ...changes, contentVersion: ctx().contentVersion }, { now: new Date().toISOString(), client: ctx().client })], remove: [] };
       return plan;

@@ -36,6 +36,7 @@ import {
   planUndo,
   planWrite,
   readChangeKinds,
+  restingPlace,
   readChangeMessage,
   readMetaMessage,
   recordHref,
@@ -632,6 +633,28 @@ test("a verse holds one bookmark that stays put and one that moves; the one bein
   const plan = planUnbookmark([stays, moves], HERE, context, { id: moves.id });
   assert.deepEqual(plan.remove, [moves.id]);
   assert.equal(planUnbookmark([stays, moves], HERE, context, { id: moves.id, except: moves.id }), null, "the resting one is never removed from the verse menu, and nothing else goes with it");
+});
+
+test("Q486: the bookmark being followed never rests where another moves: it waits a verse back, or on at a chapter's start", () => {
+  const at = (verse, extra = {}) => bookmark({ bookKey: "romans", chapter: 8, verse }, extra);
+  const followed = at(1, { follow: true });
+  const pos = (verse) => ({ bookKey: "romans", chapter: 8, verse });
+  const other = at(12, { follow: true });
+
+  assert.deepEqual(restingPlace([followed, other], followed, pos(11)), pos(11), "a free verse is where the reader is");
+  assert.deepEqual(restingPlace([followed, other], followed, pos(12)), pos(11), "a verse with another that moves: the one before it");
+  assert.deepEqual(restingPlace([followed, other, at(11, { follow: true })], followed, pos(12)), pos(10), "the nearest free one before it");
+  assert.deepEqual(restingPlace([followed, at(12)], followed, pos(12)), pos(12), "one that stays put leaves room");
+  assert.deepEqual(restingPlace([{ ...followed, verse: 12, endVerse: 12 }], followed, pos(12)), pos(12), "itself doesn't count");
+  assert.deepEqual(restingPlace([followed, at(1, { follow: true }), at(2, { follow: true })], followed, pos(1)), pos(3), "at a chapter's start, the nearest after it");
+
+  // A verse the LIT leaves out is passed over (Matthew 17:21).
+  const there = (verse, extra = {}) => bookmark({ bookKey: "matthew", chapter: 17, verse }, extra);
+  assert.deepEqual(restingPlace([there(22, { follow: true })], followed, { bookKey: "matthew", chapter: 17, verse: 22 }), { bookKey: "matthew", chapter: 17, verse: 20 });
+
+  // Every verse of the chapter taken: nowhere to rest, so it stays where it is.
+  const full = Array.from({ length: 25 }, (_, i) => bookmark({ bookKey: "philemon", chapter: 1, verse: i + 1 }, { follow: true }));
+  assert.equal(restingPlace(full, followed, { bookKey: "philemon", chapter: 1, verse: 10 }), null);
 });
 
 test("a change message carries a saved sheet whole, and only a sheet it names (DI8-4)", async () => {

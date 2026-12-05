@@ -275,6 +275,7 @@ export async function openStore({ ctx }) {
           plan = await build({
             get: async (id) => current(await request(objects.get(id))),
             all: async () => current(await request(objects.getAll())),
+            byChapter: async (bookKey, chapter) => current(await request(objects.index("chapter").getAll([bookKey, chapter]))),
           });
         } finally {
           reading.delete(tx);
@@ -421,8 +422,10 @@ export async function openStore({ ctx }) {
 
     /**
      * A change that depends on what the notebook holds now, read and written
-     * in one transaction. `build({ get, all })` reads through those two and
-     * nothing else, and returns the plan, or null to write nothing. The plan
+     * in one transaction. `build({ get, all, byChapter })` reads through
+     * those and nothing else, and returns the plan, or null to write nothing.
+     * (`byChapter` is for the follower, which reads as often as the reader
+     * moves a verse: Q486.) The plan
      * is written as it is, so a caller writing the reader's own record checks
      * it first (planSave, planWrite). Resolves to what `build` returned.
      * Remembered for the history unless `record` is false. `kinds`, when
