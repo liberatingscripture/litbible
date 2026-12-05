@@ -48,6 +48,7 @@
 //     verses, colours and every other field still count; a stamp alone
 //     isn't a change anyone made.
 
+import { COLLECTION_FORMAT, addRemoved, memberIds } from "./desk-collection-format.mjs";
 import { cleanSheetText } from "./desk-sheet-format.mjs";
 import { canEdit, laterThanAll, newId as freshId, trashRecord } from "./desk-records.mjs";
 import { deepEqual, kindName, takeOff, liveRecords, recordReference, touched } from "./desk-store-core.mjs";
@@ -74,8 +75,18 @@ function content(record) {
     delete rest.placedAt;
     delete rest.editedAt;
   }
+  // A collection put back carries its stamp, its `removed`, and new ids for
+  // members it had taken out (`revived`), none of which the reader changed.
+  if (record.kind === "collection") {
+    delete rest.editedAt;
+    delete rest.removed;
+    delete rest.collectionFormat;
+    if (Array.isArray(rest.members)) rest.members = rest.members.map((m) => (m && typeof m === "object" ? withoutId(m) : m));
+  }
   return rest;
 }
+
+const withoutId = ({ id: _id, ...rest }) => rest;
 
 /** Whether two records hold the same thing, a stamp apart or not. */
 const sameRecord = (a, b) => deepEqual(content(a), content(b));
@@ -157,7 +168,28 @@ function restamped(record, replaced, { now, client } = {}) {
   // An undo puts the whole bookmark back, so both of its group stamps move with it.
   const stamps = record.kind === "bookmark" ? { placedAt: at, editedAt: at } : {};
   // A sheet's "before" may hold span fonts since narrowed; what is written back is cleaned as an edit is (DI3-6).
-  return { ...snapshot(cleanSheetText(record)), modified: at, ...by, ...stamps };
+  const out = { ...snapshot(cleanSheetText(record)), modified: at, ...by, ...stamps };
+  return record.kind === "collection" ? revived(out, replaced[0], at) : out;
+}
+
+/**
+ * A collection put back over `current` (collectionFormat 2): the whole
+ * collection as it was, stamped as changed now (`editedAt`), so its order
+ * outranks the one it goes back over. What it takes out goes on `removed`, as
+ * any change's does, and a member it brings back whose id is on `removed`
+ * gets a new one, since another copy's `removed` would take that id out
+ * again when the copies merge.
+ */
+function revived(collection, current, at) {
+  const has = new Set(memberIds(collection.members));
+  const was = current?.kind === "collection" ? current : null;
+  const gone = was ? memberIds(was.members).filter((id) => !has.has(id)) : [];
+  const taken = new Set([...(Array.isArray(collection.removed) ? collection.removed : []), ...(Array.isArray(was?.removed) ? was.removed : [])]);
+  const members = Array.isArray(collection.members)
+    ? collection.members.map((m) => (m && typeof m === "object" && taken.has(m.id) ? { ...m, id: freshId() } : m))
+    : collection.members;
+  const removed = addRemoved([...taken], gone);
+  return { ...collection, collectionFormat: COLLECTION_FORMAT, members, editedAt: at, ...(removed.length ? { removed } : {}) };
 }
 
 /**
@@ -168,6 +200,10 @@ function restamped(record, replaced, { now, client } = {}) {
  */
 function planFor(states, over, ctx) {
   const was = lookup(over);
+  // What the notebook holds now, where the caller read it (ctx.current): a
+  // collection put back lists what it takes out of that, ids an undo minted
+  // since the entry was made included, or a copy holding them brings them back.
+  const live = ctx.current ? lookup(ctx.current) : null;
   const trashOver = new Map();
   for (const { record } of over) if (record?.kind === "trash" && record.deletedId) trashOver.set(record.deletedId, record);
   const put = [];
@@ -178,7 +214,9 @@ function planFor(states, over, ctx) {
       continue;
     }
     const other = record.kind === "trash" ? was(record.deletedId) : trashOver.get(id);
-    put.push(restamped(record, [was(id), other], ctx));
+    const replaced = [live?.(id) ?? was(id), other];
+    if (live) replaced.push(was(id));
+    put.push(restamped(record, replaced, ctx));
   }
   return { put, remove };
 }
@@ -193,7 +231,9 @@ function planFor(states, over, ctx) {
  * @param {{ before: { id: string, record: object | null }[],
  *   after: { id: string, record: object | null }[],
  *   undoTrash?: { id: string, trashId: string }[] }} entry
- * @param {{ now?: string, client?: string, contentVersion?: string }} [ctx]
+ * @param {{ now?: string, client?: string, contentVersion?: string,
+ *   current?: Map<string, object | null> | object }} [ctx] `current`: what the
+ *   notebook holds now under the entry's ids, as stillCurrent takes it
  * @returns {{ put: object[], remove: string[] }}
  */
 export function inversePlan(entry, ctx = {}) {

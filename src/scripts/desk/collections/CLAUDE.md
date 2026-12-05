@@ -18,9 +18,12 @@ notes, highlights, bookmarks, pinned footnotes and sheets by id (`item`
 members), whole verses (`passage`), every bookmark with a label, highlight in
 a color, or note with a marker (`rule`; the last two since Q415, BVJ
 2026-12-01), and headings that divide their own order (`heading`). It is **one record of kind
-`collection`**, so it is deleted, trashed, restored, merged and undone whole,
+`collection`**, so it is deleted, trashed, restored and undone whole,
 and adding or removing something writes only the collection, never the record
-it holds. Computer only; the apps carry it untouched.
+it holds. **Two copies merge member by member** ("Two copies meet," below).
+Computers do everything; from their 2.3 the apps may make one, add members,
+and remove them (BVJ, 2026-12-04, for BDR to confirm), and an app that edits
+none carries it untouched.
 
 **Featherboa opens a collection as a place of its own in Study** (the
 desk's new name; `SITE-FEATHERBOA.md`, "Study and its places";
@@ -173,7 +176,8 @@ its first home, forwards there since Phase 11d, and its code went in 11e.
   back …" per record left out (`bringBack`, which puts it back where it
   was: E201, `leaveOut` keeps the item's place in the rule's `exceptAt`
   and `bringBack` reads it and forgets it, so it outlives a reload; a
-  record only the rule brought in has no place and comes back at the end);
+  record only the rule brought in has no place and comes back as an item at
+  the end, under a new id, as one whose old id is on `removed` does);
   a rule whose label is gone says so and can only be removed. A record a
   rule brings in says how in its kind line (`ruleWords`' `from`: "· from
   Advent," "· by its color," "· by its Question marker") and has "Leave it
@@ -533,6 +537,28 @@ Test: `test/desk-collections-pane.test.js`.
   `except`, so the survivor is in or out as it was. Every bar and line
   takes its words from `ruleWords`, `ruleAddedWords`, and
   `ruleStoppedWords`.
+- **Two copies meet member by member** (collectionFormat 2; BVJ,
+  2026-12-04, for the apps' 2.3; the format's kind 12, "When two copies
+  meet," for BDR to confirm; `mergeCollection` in `desk-merge.mjs`, merge
+  vectors version 10, `test/desk-collection-merge.test.js`). Every change
+  goes through `editRecord`, whose `collectionStamps`
+  (`desk-collection-format.mjs`) puts the ids of the members it took out on
+  `removed` and moves `editedAt` only for a change to the collection
+  itself (`collectionEdited`: name, description, order, `arranged`,
+  headings, the order of what it held, a member put anywhere but at the
+  end). So a new change to a collection needs nothing more, **but three
+  rules are easy to break**:
+  1. **An id on `removed` is never written as a member again**: anything
+     put back gets a new id (`bringBack`, the history's `revived`), or
+     another copy's list takes it out again.
+  2. **A record brought back is an item**, never a rule's `except` alone,
+     since the merge joins both copies' `except` and only an item takes a
+     record off it.
+  3. **Undo and redo hand the plan the live records** (`ctx.current`,
+     `desk/history.js`), so `revived` lists the ids an earlier undo minted.
+  `pruneMembers` lists what it drops. Known and accepted: an undone "Leave
+  it out" of a record only a rule reached is lost to a copy that still
+  leaves it out.
 - **Names needn't differ**, so restoring from the trash never refuses.
 - **"The five used most recently"** are the five changed last, by `modified`,
   as Add to sheet's are: adding writes the collection, so no key is kept.

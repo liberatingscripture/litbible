@@ -133,7 +133,8 @@ export function createHistory({ store, ctx }) {
           overtaken = true;
           return null;
         }
-        return planWrite(side === "undo" ? inversePlan(entry, stamp) : redoPlan(entry, stamp));
+        const now = { ...stamp, current: have };
+        return planWrite(side === "undo" ? inversePlan(entry, now) : redoPlan(entry, now));
       },
       { record: false },
     );

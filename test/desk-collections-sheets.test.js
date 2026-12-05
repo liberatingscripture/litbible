@@ -244,7 +244,7 @@ test("E201: Bring back puts a left-out bookmark back where it was, after a reloa
   c = addRule(c, advent.id, [advent, ...marks], opCtx());
   c = { ...c, order: "mine" };
   await save(c);
-  const before = c.members.map((m) => m.id);
+  const before = c.members.map((m) => m.recordId ?? m.type);
   const { root, page } = await mount(`?id=${c.id}`);
   await until(() => root.querySelectorAll(".collection-page__member").length === 3, 3000, "three bookmarks");
   const middle = root.querySelector(`[data-focus-key="remove-${c.members[1].id}--${page.paneId}"]`);
@@ -262,7 +262,8 @@ test("E201: Bring back puts a left-out bookmark back where it was, after a reloa
   await settle();
   await until(() => again.root.querySelectorAll(".collection-page__member").length === 3, 3000, "three again");
   const back = (await collections())[0];
-  assert.deepEqual(back.members.map((m) => m.id), before, "the same members in the same order");
+  assert.deepEqual(back.members.map((m) => m.recordId ?? m.type), before, "the same members in the same order");
+  assert.ok(!back.members.some((m) => back.removed.includes(m.id)), "under a new id, the old one being on removed");
   assert.equal("exceptAt" in back.members.find((m) => m.type === "rule"), false, "the place is forgotten");
   again.page.destroy();
 });

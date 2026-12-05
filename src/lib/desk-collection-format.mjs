@@ -29,8 +29,21 @@ import { passageVerseProblems } from "./desk-sheet-format.mjs";
  */
 export const RULE_MATCHES = Object.freeze({ bookmark: "label", highlight: "color", note: "marker" });
 
-/** The version of the collection section of the format this code writes. */
-export const COLLECTION_FORMAT = 1;
+/**
+ * The version of the collection section of the format this code writes. 2
+ * since collections merge member by member (BVJ, 2026-12-04): a client that
+ * knows only 1 shows a collection of 2 and doesn't edit it, so it can't take
+ * members out without putting their ids on `removed`, or arrange without
+ * moving `editedAt`.
+ */
+export const COLLECTION_FORMAT = 2;
+
+/**
+ * How many member ids `removed` keeps, the oldest dropped first: the member
+ * limit, so a copy that missed a whole collection's worth of removals is the
+ * only one that can bring one back. About 39 KB at most, inside the 512 KB.
+ */
+export const REMOVED_LIMIT = 1000;
 
 /** `bytes` is the collection as JSON; the text limits count characters (code points). */
 export const COLLECTION_LIMITS = Object.freeze({
@@ -68,12 +81,97 @@ export function collectionTooBig(error) {
   return message.includes(TOO_BIG) || message.includes(TOO_MANY);
 }
 
-/* ── Checking a collection ───────────────────────────────────────────── */
-
 /** The length of a string in characters (code points), as a reader counts them. */
 const chars = (s) => Array.from(s).length;
 const isObject = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 const nonEmpty = (v) => typeof v === "string" && v.length > 0;
+
+/* ── What a change leaves for the merge (collectionFormat 2) ─────────── */
+//
+// Two copies of a collection merge member by member (STUDY-DESK-FORMAT.md,
+// kind 12, "When two copies meet"; BVJ, 2026-12-04): every member of both,
+// less the ids either copy lists in `removed`, with everything else from the
+// copy whose `editedAt` is later. So every change records two things: the
+// ids of the members it took out, and whether it changed the collection
+// itself (its name, description, order, arrangement, or headings) rather
+// than only what it holds. editRecord calls collectionStamps for every
+// change to a collection; nothing else needs to.
+
+/** The ids of a list of members, in order, leaving out a member with none. */
+export const memberIds = (members) => (Array.isArray(members) ? members.filter(isObject).map((m) => m.id).filter(nonEmpty) : []);
+
+/**
+ * `list` with the ids of `more` after it, each id once, cut to REMOVED_LIMIT
+ * by dropping the oldest (those first in the list).
+ */
+export function addRemoved(list, more) {
+  const out = (Array.isArray(list) ? list : []).filter(nonEmpty);
+  const seen = new Set(out);
+  for (const id of more ?? []) {
+    if (!nonEmpty(id) || seen.has(id)) continue;
+    seen.add(id);
+    out.push(id);
+  }
+  return out.length > REMOVED_LIMIT ? out.slice(out.length - REMOVED_LIMIT) : out;
+}
+
+/** A field compared as JSON, an absent one and `null` alike. */
+const same = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+
+/**
+ * Whether going from `prev` to `next` changed the collection itself, which
+ * moves its `editedAt`: its name, description, order or `arranged`; a heading
+ * added, taken out or reworded; or its arrangement, which is the order of the
+ * members both hold, and a member put anywhere but after all of them (a
+ * highlight's new piece beside it, a record brought back to its place). A
+ * member added at the end, a member taken out, and a rule's `except` are what
+ * it holds, and move nothing.
+ */
+export function collectionEdited(prev, next) {
+  for (const f of ["name", "description", "order", "arranged"]) {
+    if (!same(prev?.[f], next?.[f])) return true;
+  }
+  const headings = (c) =>
+    (Array.isArray(c?.members) ? c.members : []).filter((m) => isObject(m) && m.type === "heading").map((m) => [m.id, m.text]);
+  if (!same(headings(prev), headings(next))) return true;
+  const before = memberIds(prev?.members);
+  const after = memberIds(next?.members);
+  const had = new Set(before);
+  const has = new Set(after);
+  const kept = (ids, other) => ids.filter((id) => other.has(id));
+  if (!same(kept(before, has), kept(after, had))) return true;
+  // A new member before one it already held is an arrangement too.
+  const firstNew = after.findIndex((id) => !had.has(id));
+  return firstNew >= 0 && after.slice(firstNew).some((id) => had.has(id));
+}
+
+/**
+ * The fields a change to a collection writes besides `modified` (editRecord
+ * spreads them in): `collectionFormat` as this code writes it; `removed` with
+ * the ids of the members the change took out (left absent while there are
+ * none); and `editedAt`, the change's own time when it changed the collection
+ * itself (`collectionEdited`), else the time it had, which is its `modified`
+ * for a collection written before the field.
+ *
+ * @param {object} prev the collection before the change
+ * @param {object} next the collection after it, before these fields
+ * @param {string} at the change's `modified`
+ */
+export function collectionStamps(prev, next, at) {
+  const has = new Set(memberIds(next?.members));
+  const gone = memberIds(prev?.members).filter((id) => !has.has(id));
+  const out = { collectionFormat: COLLECTION_FORMAT };
+  if (gone.length || Array.isArray(next?.removed)) out.removed = addRemoved(next?.removed, gone);
+  out.editedAt = collectionEdited(prev, next) ? at : editedTime(prev);
+  return out;
+}
+
+/** When a collection itself last changed: its `editedAt`, or for one written before the field, its `modified`. */
+export function editedTime(c) {
+  return typeof c?.editedAt === "string" && !Number.isNaN(Date.parse(c.editedAt)) ? c.editedAt : c?.modified;
+}
+
+/* ── Checking a collection ───────────────────────────────────────────── */
 
 /** A place's three ids, each an id, null or absent (E201). */
 const placeId = (v) => v == null || nonEmpty(v);
@@ -120,6 +218,13 @@ export function validateCollection(r) {
   // An order this code doesn't know is kept, and shown as Bible order.
   need(r?.order == null || typeof r.order === "string", "order is not text");
   need(r?.arranged == null || typeof r.arranged === "boolean", "arranged is not true or false");
+  // collectionFormat 2's two fields for the merge. A list past REMOVED_LIMIT is
+  // kept as it is (the merge cuts it), so only its form is checked.
+  need(r?.removed == null || (Array.isArray(r.removed) && r.removed.every(nonEmpty)), "removed is not a list of IDs");
+  need(
+    r?.editedAt == null || (typeof r.editedAt === "string" && /Z$/.test(r.editedAt) && !Number.isNaN(Date.parse(r.editedAt))),
+    "editedAt is not an ISO 8601 UTC time",
+  );
 
   if (!Array.isArray(r?.members)) {
     problems.push("members is not a list");

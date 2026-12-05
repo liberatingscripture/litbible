@@ -118,7 +118,8 @@ test("a highlight's popover has its color's rule as a group of boxes; a tick add
   assert.equal(ruleBoxes(panel)[0].checked, true);
   tick(itemBoxes(panel)[0], true);
   await until(async () => (await fresh(c.id)).members[0].except?.length === 0, "brought back");
-  assert.equal((await fresh(c.id)).members.length, 1, "by the rule alone, as it came");
+  // As an item at the end, which outlasts another copy still leaving it out (collectionFormat 2).
+  assert.deepEqual((await fresh(c.id)).members.map((m) => m.recordId ?? m.type), ["rule", first.id]);
 });
 
 test("unticking the rule's box keeps what it held as items, says so, and one undo puts the rule back", async () => {
