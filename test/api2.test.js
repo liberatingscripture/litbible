@@ -17,9 +17,12 @@ import { readFileSync, readdirSync } from "node:fs";
 import { chapterAnchorText, ANCHOR_SPEC_VERSION } from "../scripts/lib/anchor-text.mjs";
 import {
   API_VERSION,
+  BEFORE_VERSE_REVIEWED,
   addV2ToManifest,
   assertV1FilesMap,
+  beforeVerseReport,
   buildChapterV2,
+  lettersBeforeVerses,
   wordsChanges,
   wordsHash,
 } from "../scripts/lib/api2-core.mjs";
@@ -162,6 +165,54 @@ test("a ⟦ ahead of a verse number starts its mark at that verse", () => {
   }
   const john8 = buildChapterV2(corpus.find((x) => x.slug === "john-8").data);
   assert.deepEqual([john8.marks[0].start, john8.marks[0].opens, john8.marks[0].closes], [0, false, true]);
+});
+
+// ── beforeVerse: a letter drawn before a verse number ────────────────────
+
+test("a letter is before a verse number only when it follows no word", () => {
+  const vn = (n) => `<span class="vglue"><sup id="v${n}" class="vn">${n}</sup>&nbsp;`;
+  const fn = (l) => `<sup class="fn-ref"><a id="fnref-${l}" href="#fn-${l}" role="doc-noteref">${l}</a></sup>`;
+  const find = (...paragraphs) => Object.fromEntries(lettersBeforeVerses(paragraphs));
+  // Opening the paragraph (Colossians 4:1), and after an opening ⟦ (John 7:53).
+  assert.deepEqual(find(`<p id="t-p1">${fn("a")} ${vn(1)}Lords,</span> be just.</p>`), { "fn-a": 1 });
+  assert.deepEqual(find(`<p id="t-p2">⟦${fn("ff")} ${vn(53)}Then</span> home.</p>`), { "fn-ff": 53 });
+  assert.deepEqual(find(`<p id="t-p2">⟦ ${fn("ff")} ${vn(53)}Then</span> home.</p>`), { "fn-ff": 53 });
+  // Two letters together, and one standing between two spaces.
+  assert.deepEqual(find(`<p id="t-p1">${fn("a")}${fn("b")} ${vn(1)}One.</span></p>`), { "fn-a": 1, "fn-b": 1 });
+  assert.deepEqual(find(`<p id="t-p1">${vn(1)}One.</span>${fn("a")} ${fn("b")} ${vn(2)}Two.</span></p>`), { "fn-b": 2 });
+  // The usual place: after a word, then the next verse. Not before the number.
+  assert.deepEqual(find(`<p id="t-p1">${vn(1)}One.</span>${fn("a")} ${vn(2)}Two.</span></p>`), {});
+  assert.deepEqual(find(`<p id="t-p1">${vn(1)}One</span> two.⟧${fn("a")} ${vn(2)}Three.</span></p>`), {});
+  // Something drawn between the letter and the number.
+  assert.deepEqual(find(`<p id="t-p1">${fn("a")} Word ${vn(1)}One.</span></p>`), {});
+  assert.deepEqual(find(`<p id="t-p1">${fn("a")} ⟦${vn(1)}One.</span></p>`), {});
+  // A paragraph boundary: the letter ends the paragraph before.
+  assert.deepEqual(find(`<p id="t-p1">${vn(1)}One. ${fn("a")}</span></p>`, `<p id="t-p2">${vn(2)}Two.</span></p>`), {});
+  // A letter right after a verse number belongs to that verse's first word.
+  assert.deepEqual(find(`<p id="t-p1">${vn(1)}</span>${fn("a")} One.</p>`), {});
+});
+
+test("beforeVerse is set on the two letters that stand before a verse number, and `at` is unchanged", () => {
+  const cases = { "colossians-4": ["fn-a", 1, 0], "john-7": ["fn-ff", 53, 5681] };
+  for (const [slug, [id, verse, at]] of Object.entries(cases)) {
+    const c = buildChapterV2(corpus.find((x) => x.slug === slug).data);
+    const f = c.footnotes.find((x) => x.id === id);
+    assert.equal(f.beforeVerse, verse, slug);
+    assert.equal(f.at, at, `${slug} ${id}: at`);
+    assert.match(c.text.slice(f.at, c.verses.find((v) => v.v === verse).start), /^\s*$/, slug);
+    // Additive: the key sits after `at`, and every other key is where it was.
+    assert.deepEqual(Object.keys(f), ["id", "refId", "label", "at", "beforeVerse", "html", "text"], slug);
+  }
+  const report = beforeVerseReport(corpus.map((x) => buildChapterV2(x.data)));
+  for (const key of BEFORE_VERSE_REVIEWED) {
+    assert.ok(report.reviewed.some((r) => r.startsWith(`${key} `)), `${key} is no longer found`);
+  }
+  // Every other footnote has no key at all (not null, not false).
+  for (const { data } of corpus) {
+    for (const f of buildChapterV2(data).footnotes) {
+      if (!("beforeVerse" in f)) assert.deepEqual(Object.keys(f), ["id", "refId", "label", "at", "html", "text"]);
+    }
+  }
 });
 
 test("no <figure> in an indexed chapter", () => {

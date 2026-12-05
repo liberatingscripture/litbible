@@ -162,7 +162,9 @@ with the same serialization, and leaves `build-api-manifest.mjs` itself untouche
                    "lines": [ { "start": 813, "end": 869 }, … ] } ],
   "runs":      [ { "kind": "em", "start": 2191, "end": 2195 } ],
   "footnotes": [ { "id": "fn-a", "refId": "fnref-a", "label": "a", "at": 97,
-                   "html": "…as in version 1…", "text": "…the footnote's anchor text…" } ],
+                   "html": "…as in version 1…", "text": "…the footnote's anchor text…" },
+                 { "id": "fn-ff", "refId": "fnref-ff", "label": "ff", "at": 5681,
+                   "beforeVerse": 53, "html": "…", "text": "…" } ],   // optional key
   "marks":     [ { "kind": "disputed", "start": 1045, "end": 2584, "opens": true, "closes": true } ],
   "figures":   [ { "after": null, "html": "<figure>…</figure>" } ]
 }
@@ -204,6 +206,22 @@ Field by field:
   earlier in the chapter; the stable identity is the verse plus `text`, as the format has it. A
   letter ahead of the chapter's first verse marker (Colossians 4) is at `0`, the first verse's start,
   as the format files it.
+
+  **`beforeVerse`** (optional, added 2026-12-04; BVJ, PR #790): the number of the verse whose number
+  the letter is drawn just before, as in `ᵃ ¹` rather than `¹ ᵃ`. A letter normally follows a word and
+  is drawn after it; this key is present only on a letter that follows no word (it opens its
+  paragraph, or follows a space or an opening `⟦`) and is followed in the same paragraph by verse N's
+  number, with nothing drawn between them. **An app that knows the key draws the letter just before
+  verse N's number**, wherever it puts that number (after a `⟦` drawn at the verse's start, the letter
+  goes between the bracket and the number, as the website shows John 7:53). **`at` is unchanged**,
+  and is still where the letter is filed: the verse a pinned footnote belongs to doesn't move, and
+  nothing but spaces lies between `at` and verse N's `start` (in John 7, `at` is verse 52's end and
+  the paragraph break follows it). The key is absent, not `null` or `false`, on every other letter,
+  and an app that doesn't know it draws the letter at `at`, as before. On 2026-12-04 it is on
+  Colossians 4:1's `a` (`"beforeVerse": 1`, the note on the chapter break), John 7:53's `ff`
+  (`"beforeVerse": 53`, the note on 7:53 to 8:11), and Matthew 15:5's `c`, which is awaiting a look
+  (under "Open," item 2 (b)). The build sets it by rule (`lettersBeforeVerses` in
+  `scripts/lib/api2-core.mjs`) and warns loudly about any case not yet reviewed.
 - **`marks`**: the `⟦ ⟧` spans, which the anchor rule strips from `text`. A mark starts at the first
   word after its `⟦` and ends after the last word before its `⟧`, so a `⟦` standing ahead of a verse
   number starts at that verse. `opens` and `closes` say whether the chapter holds the `⟦` and the
@@ -237,7 +255,8 @@ has none today:
 | Edge | What version 2 does | Vector |
 |---|---|---|
 | A footnote letter at a verse's first word | `at` = the verse's `start` | `john-5` (fn-c, 5:5, which also explains the 5:4 gap) |
-| A letter ahead of the first verse marker | `at` 0 | `colossians-4` (fn-a) |
+| A letter ahead of the first verse marker | `at` 0, `beforeVerse` 1 | `colossians-4` (fn-a) |
+| A letter after a `⟦`, before a verse number that opens a paragraph | `at` the previous verse's end, `beforeVerse` the verse | `john-7` (fn-ff, 7:53) |
 | A `⟦` ahead of a verse number | the mark's `start` = the verse's `start` | `mark-16` (16:9), `john-7` (7:53) |
 | A mid-verse `⟧` | the spaces either side collapse to one; the mark ends before it | `john-9` (9:39) |
 | A `⟦` running straight into the verse | as above | `john-11` (john-11-p16) |
@@ -325,7 +344,7 @@ chapters (the words, the SHA-256 and every verse span). A record's verse-and-wor
 from that text when the record is written, with nothing new stored. In December Android runs
 `api2-vectors.json` as a test, so the agreement holds. After its first synced release (Ash Wednesday
 2027) it reads version 2's files, keeping their hashes apart from version 1's, and draws the reader from
-`text` with `verses`, `blocks` with `lines`, `runs`, `footnotes` with `at`, and `marks` (not `figures`).
+`text` with `verses`, `blocks` with `lines`, `runs`, `footnotes` with `at` (and `beforeVerse`), and `marks` (not `figures`).
 Version 1 stays needed until then.
 
 **The website**: nothing. Its pages keep rendering from the chapter JSON; `/desk` already works in
@@ -429,6 +448,19 @@ join the LIT's text to MorphGNT's word numbering, which is CC BY-SA.
      the section that begins there (Colossians 4:1's on the chapter break, John 7:53's on the
      passage 7:53 to 8:11), so standing before the verse number is part of what they say. The
      website's side builds it and adds it to the vectors; until then, version 2 doesn't carry the key.
+
+     **Done (2026-12-04):** version 2 serves `beforeVerse` (see `footnotes`, above), and
+     `api2-vectors.json` carries both letters in its `colossians-4` and `john-7` chapters, so the apps
+     can build to it.
+
+     **One more letter, found by the rule: for BVJ.** Matthew 15:4 ends `…they should certainly
+     die.’ᵇ ᶜ ⁵`: the `c` (the citation of Exodus 21:17 and Leviticus 20:9) stands alone between two
+     spaces, so by the rule it is drawn before 15:5's number, and version 2 now says so
+     (`"beforeVerse": 5`), which is also how the website draws it. The note is about verse 4's quote,
+     so the space before it looks like a stray one in the source. If it is, removing it (a typo fix in
+     `matthew-15.json`) makes the `c` follow `b` and the key goes away by itself; if the `c` belongs
+     where it is, `matthew-15:5` joins `BEFORE_VERSE_REVIEWED` in `scripts/lib/api2-core.mjs`. Until
+     one or the other, the build warns about it.
 
    **When convenient, so that version 1 could one day be switched off.** BDR decided on 2026-10-22
    to keep version 1 indefinitely, so there's no hurry on these:

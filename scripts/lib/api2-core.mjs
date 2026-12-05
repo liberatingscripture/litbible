@@ -315,6 +315,83 @@ function splitVerseCells(cells) {
   return byVerse;
 }
 
+/* ── Letters drawn before a verse number ──────────────────────────────── */
+
+// One paragraph's HTML as tokens: a whole footnote reference (group 1, its
+// quote in group 2), a verse marker's opening tag (its number in group 3),
+// any other tag, or a run of text.
+const LETTER_TOKENS = new RegExp(
+  `(<sup\\b[^>]*class=(['"])[^'"]*\\bfn-ref\\b[^'"]*\\2[^>]*>[\\s\\S]*?<\\/sup>)` +
+    `|<sup\\b[^>]*\\bid="v(\\d+)"[^>]*>|<[^>]*>|[^<]+`,
+  "gi",
+);
+
+/** The letters before a verse number that have been looked at with the apps,
+ *  as `<book>-<chapter>:<verse>`. This list does not set the key (the rule in
+ *  lettersBeforeVerses does); it is what build-api-v2.mjs compares against, so
+ *  a new case is reported loudly in the build until someone has looked at it
+ *  (a stray space in the source is fixed there; a real one is added here). */
+export const BEFORE_VERSE_REVIEWED = ["colossians-4:1", "john-7:53"];
+
+/** Every `beforeVerse` in built chapters, as `<slug>:<verse> <footnote id>`
+ *  lines, split into those in BEFORE_VERSE_REVIEWED and those not. */
+export function beforeVerseReport(chapters) {
+  const reviewed = [];
+  const unreviewed = [];
+  for (const c of chapters) {
+    for (const f of c.footnotes) {
+      if (f.beforeVerse === undefined) continue;
+      const key = `${c.bookKey}-${c.chapter}:${f.beforeVerse}`;
+      (BEFORE_VERSE_REVIEWED.includes(key) ? reviewed : unreviewed).push(`${key} ${f.id}`);
+    }
+  }
+  return { reviewed, unreviewed };
+}
+
+/**
+ * The footnote letters that stand just before a verse number rather than
+ * after a word. A letter normally follows a word with no space between
+ * (`word.ᵃ ²`), and belongs to it. One that follows no word (it opens its
+ * paragraph, or follows a space or an opening ⟦) and is followed in the same
+ * paragraph by verse N's marker, with nothing between them but whitespace,
+ * tags that draw nothing (the verse's `vglue` span) and other such letters,
+ * is drawn before N's number: Colossians 4:1's `a` (the note on the chapter
+ * break) and John 7:53's `ff` (after its ⟦, the note on 7:53 to 8:11). `at`
+ * alone can't say so: a letter and the verse after it can share a position,
+ * or the letter's position can end the paragraph before (BVJ, 2026-12-04,
+ * PR #790). A word or a bracket between the letter and the marker means the
+ * letter is not before the number.
+ *
+ * @param {string[]} paragraphs a chapter's `paragraphs`
+ * @returns {Map<string, number>} footnote id (`fn-a`) → verse number
+ */
+export function lettersBeforeVerses(paragraphs) {
+  const out = new Map();
+  for (const html of paragraphs ?? []) {
+    let free = true; // no word right before this point: a letter here follows nothing
+    let pending = [];
+    for (const m of html.matchAll(LETTER_TOKENS)) {
+      if (m[1]) {
+        const id = /href="#([^"]+)"/.exec(m[1])?.[1];
+        if (id && free) pending.push(id);
+      } else if (m[3]) {
+        for (const id of pending) out.set(id, Number(m[3]));
+        pending = [];
+        free = false; // the number itself
+      } else if (m[0][0] !== "<") {
+        const visible = m[0].replace(/&nbsp;|&#160;/g, " ").replace(INVISIBLE, "");
+        if (/\S/.test(visible)) {
+          pending = [];
+          free = /(?:\s|⟦|\[\|)$/.test(visible);
+        } else {
+          free = true;
+        }
+      }
+    }
+  }
+  return out;
+}
+
 /* ── A chapter ────────────────────────────────────────────────────────── */
 
 const isSpace = (ch) => /\s/.test(ch);
@@ -436,14 +513,26 @@ export function buildChapterV2(data) {
     if (letterAt.has(e.id)) throw new Error(`${slug}: footnote ${e.id} anchored twice`);
     letterAt.set(e.id, e.pos);
   }
-  const footnotes = (data.footnotes ?? []).map((f) => ({
-    id: f.id,
-    refId: f.refId,
-    label: f.label,
-    at: letterAt.get(f.id) ?? null,
-    html: f.html,
-    text: footnoteText(f.html),
-  }));
+  // `beforeVerse` (optional): the letter is drawn just before that verse's
+  // number. `at` is left as it is, so the verse a letter is filed under never
+  // moves; only nothing but spaces may lie between `at` and the verse's start.
+  const before = lettersBeforeVerses(paragraphs);
+  const footnotes = (data.footnotes ?? []).map((f) => {
+    const at = letterAt.get(f.id) ?? null;
+    const note = { id: f.id, refId: f.refId, label: f.label, at };
+    if (before.has(f.id)) {
+      const n = before.get(f.id);
+      const verse = verses.find((v) => v.v === n);
+      if (!verse) throw new Error(`${slug}: ${f.id} stands before verse ${n}, which has no words`);
+      if (at === null || at > verse.start || /\S/.test(text.slice(at, verse.start))) {
+        throw new Error(`${slug}: ${f.id} stands before verse ${n}'s number, but its place (${at}) is not at that verse`);
+      }
+      note.beforeVerse = n;
+    }
+    note.html = f.html;
+    note.text = footnoteText(f.html);
+    return note;
+  });
   for (const id of letterAt.keys()) {
     if (!footnotes.some((f) => f.id === id)) throw new Error(`${slug}: a letter for ${id}, which has no footnote`);
   }

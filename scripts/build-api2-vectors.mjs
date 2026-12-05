@@ -59,10 +59,10 @@ for (const name of readdirSync(CHAPTERS).filter((n) => n.endsWith(".json")).sort
 
 // ── Chapters, whole ────────────────────────────────────────────────────────
 const SAMPLE = [
-  ["colossians-4", "a footnote letter ahead of the first verse marker: `at` 0, the first verse's start"],
+  ["colossians-4", "a footnote letter ahead of the first verse marker: `at` 0, the first verse's start, and `beforeVerse` 1, so it is drawn before the number"],
   ["john-5", "a footnote letter at a verse's first word (fn-c, at 5:5's start), which also explains the gap where 5:4 would be"],
   ["mark-16", "a ⟦ ahead of a verse marker: the mark starts at 16:9's start, and ends after the last word before ⟧"],
-  ["john-7", "a ⟦ opening 7:53 at the foot of the chapter, with no ⟧ in the chapter (`closes` false, `end` the text's end)"],
+  ["john-7", "a ⟦ opening 7:53 at the foot of the chapter, with no ⟧ in the chapter (`closes` false, `end` the text's end); its letter ff, after the ⟦, has `at` at 7:52's end and `beforeVerse` 53"],
   ["john-8", "a ⟧ with no ⟦ in the chapter (`opens` false, `start` 0)"],
   ["john-9", "a mid-verse ⟧ (9:39): the space either side of it collapses to one, and the mark ends before it"],
   ["john-11", "a quote inside a vglue span (11:8), and a ⟦ running straight into the verse (john-11-p16)"],

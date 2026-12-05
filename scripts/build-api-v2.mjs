@@ -25,6 +25,10 @@
  * Every chapter's text and verse spans are checked against the anchor text
  * (scripts/lib/anchor-text.mjs) before anything is written; a difference fails
  * the build.
+ *
+ * A footnote letter that stands before a verse number rather than after a word
+ * carries `beforeVerse`; any such letter not yet reviewed is reported with a
+ * loud warning (BEFORE_VERSE_REVIEWED in lib/api2-core.mjs).
  */
 
 import { promises as fs } from "node:fs";
@@ -33,7 +37,7 @@ import { fileURLToPath } from "node:url";
 
 import { BOOKS, BOOK_ORDER, bookKeyToLabel } from "../src/data/books.js";
 import { ANCHOR_SPEC_VERSION } from "./lib/anchor-text.mjs";
-import { API_VERSION, addV2ToManifest, buildChapterV2, sha256 } from "./lib/api2-core.mjs";
+import { API_VERSION, addV2ToManifest, beforeVerseReport, buildChapterV2, sha256 } from "./lib/api2-core.mjs";
 
 const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const chaptersDir = path.join(projectRoot, "src", "data", "chapters");
@@ -115,6 +119,21 @@ async function main() {
     content: contentSha,
   });
   await fs.writeFile(manifestPath, JSON.stringify(withV2, null, 2));
+
+  // `beforeVerse`: a letter drawn before a verse number, not after a word.
+  // The rule sets it; a case nobody has looked at yet is reported loudly, since
+  // it is as likely a stray space in the source as a real one.
+  const { reviewed, unreviewed } = beforeVerseReport(chapters);
+  console.log(`   beforeVerse (a letter before a verse number): ${reviewed.join(", ") || "none"}`);
+  if (unreviewed.length) {
+    console.warn(
+      `⚠️  ⚠️  ⚠️  A footnote letter stands before a verse number in a place nobody has reviewed:\n` +
+        unreviewed.map((u) => `   ${u}`).join("\n") +
+        `\n   It is served with "beforeVerse", so the apps draw it before that verse's number.` +
+        `\n   If the letter belongs to the word before (a stray space in the source), fix the chapter;` +
+        `\n   if it belongs before the number, add it to BEFORE_VERSE_REVIEWED in scripts/lib/api2-core.mjs.`,
+    );
+  }
 
   const published = chapters.filter((c) => c.indexed).length;
   console.log(
