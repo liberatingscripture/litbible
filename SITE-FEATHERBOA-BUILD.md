@@ -6849,6 +6849,30 @@ From BVJ's messages after Checkpoint B (2026-12-01):
   to 3:22, which has one of each, the followed one lands there, “Leave it
   here” is unavailable with its reason, and the row's “Stop following”
   shows the bar and keeps the follow. Cost: none left.
+- **Q486. The bookmark you follow steps aside from a verse that already
+  has one that moves** (`desk-store-core.mjs`, `bookmark-follow.js`,
+  `store.js`; E9, Q485). BVJ, 2026-12-05: “In the off chance that following
+  gets paused while it's resting on a slot with a moving bookmark, we need a
+  rule for what happens to it if the user leaves the site and it
+  automatically stops following,” and “forcing the user to go back and take
+  care of it is asking too much. The solution should be automatic.” Closing
+  a tab ends a follow without running any of the site's code, so no rule
+  applied as a follow ends could cover it. Claude offered two automatic
+  ways, the followed bookmark stepping aside or the next visit repairing it,
+  and recommended the first. BVJ: “your recommendation.” Built (54efa3b2):
+  the follower and “Move it here” never put it on a verse that already has
+  another bookmark that moves. It waits on the nearest verse before it in
+  the chapter, or at a chapter's start the nearest after it, passing over a
+  verse the LIT leaves out (`restingPlace`); where every verse has one, it
+  stays where it is. The move reads the chapter in its own transaction
+  (`byChapter`, new among `store.change`'s reads), so two tabs' followers
+  can't both take one verse. Q485's refusals stay, for two that a merged
+  copy of the notebook (a sync, an import) brings together. The help page
+  says it in its paragraph on a bookmark that follows. On the built site at
+  1536, with one that moves on John 3:22 and the followed one reading on
+  from 3:20: at 3:22 it waits on 3:21, whose menu offers “Leave it here,”
+  and left there, 3:21 and 3:22 each hold one that moves. Cost: in that one
+  case its mark sits a verse back from where the reader is.
 
 ## Questions answered before the run
 
@@ -7193,8 +7217,9 @@ with its last commit when done; never delete a line.
   (Q482), c7335170. A reference anywhere previews over an open panel
   (Q483), d75346fe. Bookmark works again on a verse holding one that
   moves (Q484), ad198e25. The bookmark you follow counts on its verse,
-  and isn't left where another moves (Q485), 7fb21d90. Its record in
-  00bc9ea8 and after; queue Q419 to Q485
+  and isn't left where another moves (Q485), 7fb21d90. The bookmark you
+  follow steps aside from a verse that already has one that moves (Q486),
+  54efa3b2. Its record in 00bc9ea8 and after; queue Q419 to Q486
 
 **Baselines** (Phase 0), from a build of `main` at `18166ff7`, gzip at
 level 9, a page counting its HTML, its stylesheets, and the scripts it loads
