@@ -145,6 +145,107 @@ are a gate under "Before accounts open" in `STUDY-DESK.md`. When each is
 done, say so here with its date, and note where the instructions are in the
 private "Accounts & Recovery" doc.
 
+### The Android app, if BDR can't act
+
+**Written by BDR's Android session on 2026-12-04, from the app's code,
+its build files and its signed release** (`STUDY-DESK-FOR-THE-APPS.md`,
+ask 27). This is the Android app's half; the iOS app's is beside it.
+Sign-in addresses, recovery contacts and passwords stay in the private
+"Accounts & Recovery" doc, as the website's do.
+
+**Today no one but BDR can act on any of this.** Every line below is
+reached through BDR's own sign-ins or BDR's Mac. Who would hold the way
+in, and who would do the work, is not decided yet.
+
+**What the app rests on.**
+
+| What | What it holds | Owned by | Who else can act today |
+|------|---------------|----------|------------------------|
+| Google Play developer account | The app's listing (`com.litbible.app`), every release, the testing tracks, the testers, the store's notes | An **organization** account in the Collective's name, signed in with a Google account made for publishing the app (outside the litbible.net mail chain) | No one else is known; Play Console, "Users and permissions," shows it |
+| The app signing key | The key every copy readers install is signed with (Play App Signing) | **Google** holds it; no one at LIT has it | Nothing to do: it can't be lost by us and doesn't lapse |
+| The upload key | Proves to Play that a new release comes from us | A key file on **BDR's Mac**, outside the repository; its certificate is in the **Collective's** name. Its passwords are in a git-ignored `keystore.properties` on the same Mac | No one. If it's lost, the Play account's owner can ask Google for a new one (below) |
+| The source | The app's code, docs and tools: GitHub `BDRhodes/Android-LIT` | A **private** repository under **BDR's personal** GitHub account | No one: BDR is its only member |
+| The build and release | Done by hand: Android Studio and Gradle on BDR's Mac, the bundle uploaded in Play Console | BDR | No one. There is no automated build |
+| Google Cloud project "LIT-Bible" | Sign in with Google for the notebook: the consent screen and five sign-in clients (website, iOS, and Android's three) | The same publishing Google account as Play | No one else is known; its "IAM" page shows it |
+| Apple developer account | The notebook's Sign in with Apple, for Android too: the Services ID `com.litbible.web`, its return addresses, and the key the service holds | See the iOS app's part | See the iOS app's part |
+| litbible.net | The content the app syncs (`/api/`), and `/.well-known/assetlinks.json`, which lists the two signing certificates so litbible.net links open in the app | The website (sections above) | Whoever can deploy the site |
+
+**Nothing released calls the notebook yet.** The sign-in clients, the
+Services ID and the notebook service are only in an unreleased branch,
+so today a lapse there costs readers nothing. Version 1.4.0 calls only
+litbible.net. It has no analytics, no Firebase and no push server (its
+notifications are made on the phone); its links out (the donation page,
+the license, the lectionary's source) need no account of ours. Play's
+review prompt is Google's own. An old Firebase project under BDR's
+personal Google account is no longer used by anything.
+
+**Where the work is today** (2026-12-04): all of it is on GitHub. What
+readers run (1.4.0) is the `v1.4.0` tag, on the `Tester-debug` branch;
+the notebook work is the `feat/notebook-sync` branch, and `main` is at
+1.4.0, what has shipped.
+
+**What stops, and when, if no one acts.** Nothing on Android's side has
+a yearly fee: Play's registration was paid once.
+
+- **Play's target rule.** Each year Google raises the Android version an
+  update must be built for. On its usual pattern, from about **August 31,
+  2027** an update must target Android 17 (the app targets 16), so the
+  next release needs a small code change and testing first, not only a
+  build. The released app keeps being offered to new readers until about
+  **August 31, 2028**; after that, readers on newer phones can't find or
+  install it. Copies already installed keep working.
+- **The lectionary.** The app's readings end on **November 26, 2028**
+  (Christ the King, Year C). A release with the next cycle must ship
+  before Advent 1 (December 3, 2028), or the Today tab and the widget
+  stop with no next readings.
+- **Play's own requests.** Google asks a developer account, from time to
+  time, to confirm its contact details, accept new terms, or declare
+  something (the console asks for the trader status declaration by
+  **February 1, 2027**). An unanswered request can block updates or, for
+  some, the listing; Google's notice says which.
+- **The publishing Google account.** Google may delete a personal Google
+  account that isn't used for **two years**, and the Play account and
+  the Cloud project are signed in with one. Signing in now and then
+  keeps it.
+- **The upload key's certificate** lasts until **July 8, 2051**.
+- **Sign in with Google**, once released, runs in Testing mode today
+  (only named test users); Google's brand verification is owed before
+  accounts open. **Sign in with Apple** stops for every app and the
+  website if the Apple membership lapses (the iOS app's part has its
+  date).
+
+**How someone else would build and release it from nothing.**
+
+1. **Get the source**: be added to the GitHub repository (or have it
+   moved to the Collective's organization) and clone it. `Tester-debug`
+   is what testers install; `main` is what has shipped, and each
+   release is a tag (`v1.4.0`).
+2. **Build it**: install Android Studio, open the project, and run
+   `./gradlew assembleDebug` with Studio's own Java 17. `CLAUDE.md` in
+   the repository is the map: how it's built, what must not break, and
+   which doc covers each part.
+3. **Get the upload key**: from where the sealed instructions say it is,
+   with its passwords, written into `keystore.properties` (copy
+   `keystore.properties.template`). Without it, the Play account's owner
+   asks for an upload key reset in Play Console ("App integrity"), with a
+   new key; Google takes a few days. A new key's fingerprint must then be
+   added to litbible.net's `assetlinks.json`, and to a new Android client
+   in the Cloud project once sign-in is released.
+4. **Release it**: raise `versionCode` by exactly one and set
+   `versionName` in `app/build.gradle.kts`, run
+   `python3 tools/verify-lectionary.py` and
+   `./gradlew testDebugUnitTest`, then `./gradlew bundleRelease`. Upload
+   `app/build/outputs/bundle/release/app-release.aab` in Play Console to
+   a testing track first, then Production, with notes under 500
+   characters.
+5. **Content** needs no release: the app takes new text from
+   litbible.net by itself.
+
+**Not done yet** (2026-12-04): who holds the way in and who does the
+work for BDR's side; whether the upload key and its passwords go in the
+sealed instructions; a second person on the Play account, the Cloud
+project and the repository.
+
 ## Cloudflare (the load-bearing account)
 
 Losing this account is the worst case — it holds five distinct things:
