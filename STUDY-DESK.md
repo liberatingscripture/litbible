@@ -6840,6 +6840,8 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
      device, once `src/lib/news.mjs` holds an entry; it holds none, so
      nothing is kept yet, and `test/news.test.js` fails if an entry goes in
      before /privacy names the key. BVJ words that line in this phase.
+     **Worded** (BVJ, 2026-12-04, Featherboa's Q479), with the window's
+     cookie, `lit_launch_study-opening`.
    - **The rest of /privacy's words, before the merge** (BVJ's; Featherboa's
      Q382, Q385, and Q294, answered “yes” on 2026-12-01: step SK5 takes
      them, and the policy's date moves once, with those words. If BVJ times

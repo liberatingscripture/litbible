@@ -144,17 +144,23 @@ import "../styles/pages/privacy.css";
         </p>
         <p>
           <strong>Cookies and browser storage:</strong> The site sets one
-          cookie of its own, a small flag (<code>lit_apps_launch_v1</code>)
-          that remembers you have closed the announcement of the LIT Bible
-          apps, so it doesn’t reappear. It contains no personal data and
-          expires after 365 days. A few settings are kept in your browser’s
+          cookie of its own, a small flag (<code>lit_launch_study-opening</code>)
+          that remembers you have closed the announcement of Study, the
+          site’s study tools, so it doesn’t reappear. It is set only on a
+          computer, where Study runs, contains no personal data, and expires
+          after 365 days. An earlier flag like it
+          (<code>lit_apps_launch_v1</code>) remembered the announcement of the
+          LIT Bible apps; the site no longer sets it, and one already in your
+          browser expires on its own. A few settings are kept in your browser’s
           local storage and never leave your device: your display settings
           (font, theme, text size, line spacing, justification, and what the page shows),
           whether you have turned keyboard shortcuts off, the chapter you last read (so the site
-          can offer to take you back to it), and whether you have closed the
+          can offer to take you back to it), which of the site’s news you have
+          already seen (<code>lit-news-seen</code>, so a “New” mark in a menu
+          goes away once you have opened it), and whether you have closed the
           Android app banner (which comes back after 90 days). A count of the pages you’ve viewed in the current tab is
           kept in session storage, which your browser clears when the tab
-          closes, so the app announcement can wait until your second page.
+          closes, so the announcement can wait until your second page.
         </p>
         <p>
           <strong>The Study Desk:</strong> On a computer, the Study Desk, the

@@ -26,6 +26,9 @@
 // BEFORE IT IS SET: the mark is a news entry, so /privacy must name
 // lit-news-seen (src/lib/news.mjs), and a window writes its own cookie, which
 // /privacy must name too. test/launch.test.js fails on either until it is so.
+// /privacy names both for Study's opening (BVJ, 2026-12-04, Q479), the
+// cookie as lit_launch_study-opening, so that launch's id is study-opening
+// unless /privacy changes with it.
 //
 // Pure: no DOM, no storage.
 

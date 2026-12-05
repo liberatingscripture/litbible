@@ -29,6 +29,7 @@ import { join } from "node:path";
 import { STATE_KEY as LAYOUT_KEY } from "../src/lib/desk-study.mjs";
 import { GREEK_NOTES_KEY } from "../src/lib/desk-greek-notes.mjs";
 import { SYNC_DB } from "../src/lib/desk-sync-link.mjs";
+import { LAUNCH, launchCookie } from "../src/lib/launch.mjs";
 
 const privacy = readFileSync(new URL("../src/pages/privacy.astro", import.meta.url), "utf8");
 const SRC = new URL("../src", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1");
@@ -134,9 +135,18 @@ test("every allowlisted key is still in the code and not already named on /priva
 // lit-desk-remind) at Featherboa's Checkpoint A (queue Q134).
 const NAMED_UNTIL_BVJ_EDITS = new Set([]);
 
+// The launch's window writes lit_launch_<id> through launchCookie, so the
+// name /privacy gives it, ahead of the launch's words, is never quoted whole
+// in the code: it is held to that function, and to the launch's id once
+// LAUNCH is set (BVJ, 2026-12-04, Q479).
+const isLaunchCookie = (key) =>
+  /^lit_launch_[a-z0-9][a-z0-9-]*$/.test(key) &&
+  launchCookie({ id: key.slice("lit_launch_".length) }) === key &&
+  (!LAUNCH || launchCookie(LAUNCH) === key);
+
 test("every key /privacy names in code is still in the code", () => {
   for (const key of privacyCodeKeys().filter((k) => KEY_START.test(k) && !NAMED_UNTIL_BVJ_EDITS.has(k))) {
-    assert.ok(inCode(key), `/privacy names ${key}, which the code no longer uses`);
+    assert.ok(inCode(key) || isLaunchCookie(key), `/privacy names ${key}, which the code no longer uses`);
   }
 });
 
@@ -160,12 +170,12 @@ test("the synced notebook's storage is named on /privacy, and it adds no local o
   }
 });
 
-// Cookies /privacy still names though the component that sets them is
-// retired, counted with the live ones until BVJ words the page again: the
-// apps' window left the page on 2026-12-04 (BVJ, Q479), and /privacy's line
-// on cookies changes with the words of Study's announcement, which brings a
-// cookie of its own (test/launch.test.js). A name comes out with BVJ's words.
-const NAMED_THOUGH_RETIRED = ["lit_apps_launch_v1"];
+// The launch's window (LaunchPopover.astro, src/scripts/launch-window.js)
+// writes a cookie of its own, lit_launch_<id> (launchCookie), through no
+// COOKIE_NAME, so it is counted here while Layout renders the window, and
+// /privacy names it ahead of the launch's words (BVJ, 2026-12-04, Q479);
+// test/launch.test.js holds the exact name once LAUNCH is set.
+const LAYOUT = readFileSync(new URL("../src/layouts/Layout.astro", import.meta.url), "utf8");
 
 test("every cookie a rendered component sets is named on /privacy, and the page counts them right", () => {
   // A component sets a cookie through `COOKIE_NAME = "…"`; it is rendered when
@@ -184,12 +194,10 @@ test("every cookie a rendered component sets is named on /privacy, and the page 
     (imported ? live : kept).push(name);
   }
   assert.ok(live.length + kept.length >= 1, "the scan finds the components that set a cookie");
-  for (const name of NAMED_THOUGH_RETIRED) {
-    assert.ok(kept.includes(name), `${name} is set by a rendered component again, or by none: take it out of NAMED_THOUGH_RETIRED`);
-    assert.ok(privacy.includes(`<code>${name}</code>`), `/privacy no longer names ${name}: take it out of NAMED_THOUGH_RETIRED`);
-  }
   for (const name of live) assert.ok(privacy.includes(`<code>${name}</code>`), `/privacy doesn't name the cookie ${name}`);
-  const count = live.length + NAMED_THOUGH_RETIRED.length;
+  const launchWindow = LAYOUT.includes("<LaunchPopover />") ? 1 : 0;
+  if (launchWindow) assert.match(privacy, /<code>lit_launch_[a-z0-9-]+<\/code>/, "/privacy names the launch window's cookie");
+  const count = live.length + launchWindow;
   const words = ["no", "one", "two", "three"];
   assert.match(privacy, new RegExp(String.raw`sets ${words[count]}\s+cookies? of its own`), `/privacy should say the site sets ${words[count]} cookie(s) of its own`);
 });

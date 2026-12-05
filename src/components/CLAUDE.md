@@ -235,9 +235,10 @@ introduction on a phone has the phone's two bars instead
   browser hasn't seen, and opening the menu sees it (the dot goes at once,
   the rest when the menu closes), kept in `localStorage['lit-news-seen']`.
   **An empty list draws nothing and reads no storage.** Before the first
-  entry the What's New page must exist and `/privacy` must name the key:
-  `test/news.test.js` fails otherwise, and `test/desk-storage-keys.test.js`
-  allows the key until then. News may mark any of the four: an app update
+  entry the What's New page must exist and `/privacy` must name the key
+  (it does, since BVJ's words of 2026-12-04, Q479): `test/news.test.js`
+  fails otherwise, and `test/desk-storage-keys.test.js` allows the key. News
+  may mark any of the four: an app update
   marks Read's Apps row (HD-32), and About has no "What's new" row (NX-29).
   The menu sheet draws the same
   marks on its groups and rows, and each "Menu" button a dot while a place
@@ -373,7 +374,10 @@ above; `SITE-FEATHERBOA.md`, "Nothing interrupts the reader").
   or tablet) and only through the launch's last day. Its cookie is
   `lit_launch_<id>`, a fresh one for each launch, and `/privacy` must name
   it before the words go in, as it must name `lit-news-seen` before the
-  mark does (`test/launch.test.js`, `test/news.test.js`).
+  mark does (`test/launch.test.js`, `test/news.test.js`). It names both for
+  Study's opening (BVJ, 2026-12-04, Q479), the cookie as
+  `lit_launch_study-opening`, so that launch's id is `study-opening` unless
+  `/privacy` changes with it.
 
 - **One announcement popover at a time.** `Layout.astro` renders at most
   ONE popover component (none until the launch's window has words).
@@ -424,7 +428,6 @@ above; `SITE-FEATHERBOA.md`, "Nothing interrupts the reader").
   timestamp in `lit_app_banner_dismissed`). On a computer it showed a QR code
   to `/apps` (`public/images/apps-qr.svg`, from `npm run build:apps-qr`,
   kept with it), and it showed on phones too: the owner declined a "not on
-  phones" rule. **`/privacy` still names its cookie** until BVJ words that
-  line again, as Study's announcement needs anyway for its own cookie;
-  `NAMED_THOUGH_RETIRED` in `test/desk-storage-keys.test.js` counts it till
-  then.
+  phones" rule. `/privacy` says the site no longer sets its cookie (BVJ,
+  2026-12-04, Q479), and `test/desk-storage-keys.test.js` counts the
+  launch's cookie in its place while Layout renders the launch's window.
