@@ -160,11 +160,20 @@ test("the synced notebook's storage is named on /privacy, and it adds no local o
   }
 });
 
+// Cookies /privacy still names though the component that sets them is
+// retired, counted with the live ones until BVJ words the page again: the
+// apps' window left the page on 2026-12-04 (BVJ, Q479), and /privacy's line
+// on cookies changes with the words of Study's announcement, which brings a
+// cookie of its own (test/launch.test.js). A name comes out with BVJ's words.
+const NAMED_THOUGH_RETIRED = ["lit_apps_launch_v1"];
+
 test("every cookie a rendered component sets is named on /privacy, and the page counts them right", () => {
   // A component sets a cookie through `COOKIE_NAME = "…"`; it is rendered when
-  // some other file imports it (WelcomePopover.astro is kept but retired).
+  // some other file imports it (AppsLaunchPopover.astro and WelcomePopover.astro
+  // are kept but retired).
   const files = sources(SRC);
   const live = [];
+  const kept = [];
   for (const file of files) {
     const text = readFileSync(file, "utf8");
     if (!text.includes("document.cookie =")) continue;
@@ -172,10 +181,15 @@ test("every cookie a rendered component sets is named on /privacy, and the page 
     assert.ok(name, `${file} sets a cookie without a COOKIE_NAME`);
     const base = file.replaceAll("\\", "/").split("/").pop();
     const imported = files.some((f) => f !== file && readFileSync(f, "utf8").includes(`/${base}"`));
-    if (imported) live.push(name);
+    (imported ? live : kept).push(name);
   }
-  assert.ok(live.length >= 1);
+  assert.ok(live.length + kept.length >= 1, "the scan finds the components that set a cookie");
+  for (const name of NAMED_THOUGH_RETIRED) {
+    assert.ok(kept.includes(name), `${name} is set by a rendered component again, or by none: take it out of NAMED_THOUGH_RETIRED`);
+    assert.ok(privacy.includes(`<code>${name}</code>`), `/privacy no longer names ${name}: take it out of NAMED_THOUGH_RETIRED`);
+  }
   for (const name of live) assert.ok(privacy.includes(`<code>${name}</code>`), `/privacy doesn't name the cookie ${name}`);
+  const count = live.length + NAMED_THOUGH_RETIRED.length;
   const words = ["no", "one", "two", "three"];
-  assert.match(privacy, new RegExp(String.raw`sets ${words[live.length]}\s+cookies? of its own`), `/privacy should say the site sets ${words[live.length]} cookie(s) of its own`);
+  assert.match(privacy, new RegExp(String.raw`sets ${words[count]}\s+cookies? of its own`), `/privacy should say the site sets ${words[count]} cookie(s) of its own`);
 });

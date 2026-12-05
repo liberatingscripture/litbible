@@ -2,10 +2,10 @@
 // LaunchPopover: the launch's announcement window (src/lib/launch.mjs;
 // SITE-FEATHERBOA.md, "Nothing interrupts the reader"; NX-32, NX-33). It
 // announces Study's opening and the What's New page in one, in BVJ's words
-// (STUDY-DESK.md, Phase 6, "The announcement"), so Layout renders it in the
-// apps' announcement's place only while LAUNCH holds a window: the slot
-// still holds one announcement at a time, and AppsLaunchPopover.astro comes
-// back by itself when the launch's words come out.
+// (STUDY-DESK.md, Phase 6, "The announcement"), and Layout renders it only
+// while LAUNCH holds a window: the slot holds one announcement at a time,
+// and none otherwise, since the apps' window (AppsLaunchPopover.astro)
+// retired (BVJ, 2026-12-04, Q479).
 //
 // Its words are the launch's; what it always carries is the way to the
 // What's New page (NX-33: the window announcing it is how readers learn it

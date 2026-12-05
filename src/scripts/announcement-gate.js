@@ -1,9 +1,10 @@
 // src/scripts/announcement-gate.js
 //
 // When the site's announcement popover may open. Layout.astro renders one
-// announcement at a time (AppsLaunchPopover today; WelcomePopover is a
-// retired one kept for reuse), and every one of them inherits these rules,
-// whatever it is about:
+// announcement at a time (a launch's window, LaunchPopover, while
+// src/lib/launch.mjs holds its words; AppsLaunchPopover and WelcomePopover
+// are retired ones kept for reuse), and every one of them inherits these
+// rules, whatever it is about:
 //
 //   - never on a session's first pageview (lit_pv). A modal on a
 //     search-landing page is what Google's intrusive-interstitial penalty

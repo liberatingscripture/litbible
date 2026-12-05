@@ -136,8 +136,8 @@
   (`.place-line a[rel]`, `.phone-bar a[rel]`, `.chapter-ctas a.chapter-cta`)
   at `moderate` eagerness. Don't upgrade it to
   prerender: a prerendered page runs its scripts, so it would count a pageview
-  toward the app popover's `lit_pv` gate (`src/components/CLAUDE.md`, "One announcement popover at a time"), could
-  open the popover in a page nobody has seen yet, and may log an analytics visit
+  toward the announcement's `lit_pv` gate (`src/components/CLAUDE.md`, "One announcement popover at a time"), could
+  open the announcement in a page nobody has seen yet, and may log an analytics visit
   for a chapter nobody opened. None of those scripts check
   `document.prerendering`. With JavaScript a chapter's page loads the
   chapters around it into itself (read-on.js: `fetch` and `DOMParser`, so

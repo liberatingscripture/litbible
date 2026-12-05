@@ -363,10 +363,11 @@ above; `SITE-FEATHERBOA.md`, "Nothing interrupts the reader").
   Q4): its id, its last day, and any of its mark (above), Home's band
   (`src/pages/CLAUDE.md`, "The front page"), and its window. **The window
   is `LaunchPopover.astro`** (NX-32, NX-33), which `Layout.astro` renders
-  in the apps' window's place while `LAUNCH.window` holds words, so the
-  slot still holds one and the apps' comes back by itself when they come
-  out. It announces Study's opening and the What's New page in one: its
-  own words, and always "See what’s new →." `src/scripts/launch-window.js`
+  while `LAUNCH.window` holds words, and nothing in its place until then:
+  the apps' window retired (BVJ, 2026-12-04, Q479: “It'll be replaced by a
+  Study announcement before launch”). It announces Study's opening and the
+  What's New page in one: its own words, and always "See what’s new →."
+  `src/scripts/launch-window.js`
   opens it under `shouldAnnounce`, with two rules of its own passed as
   `skip`: only where Study runs (`html[data-desk]`, so never on a phone
   or tablet) and only through the launch's last day. Its cookie is
@@ -374,12 +375,13 @@ above; `SITE-FEATHERBOA.md`, "Nothing interrupts the reader").
   it before the words go in, as it must name `lit-news-seen` before the
   mark does (`test/launch.test.js`, `test/news.test.js`).
 
-- **One announcement popover at a time.** `Layout.astro` renders exactly ONE
-  popover component (currently `AppsLaunchPopover.astro`, the iOS/Android
-  launch). Retiring an announcement means swapping that import and leaving the
-  old component in the repo **unimported**, not deleting it
-  (`WelcomePopover.astro` is the retired Collective announcement) — so a past
-  one can be brought back by swapping the import back. Two rules for any
+- **One announcement popover at a time.** `Layout.astro` renders at most
+  ONE popover component (none until the launch's window has words).
+  Retiring an announcement means removing its import and leaving the old
+  component in the repo **unimported**, not deleting it
+  (`WelcomePopover.astro` is the retired Collective announcement, and
+  `AppsLaunchPopover.astro` the apps' launch) — so a past one can be
+  brought back by importing it again. Two rules for any
   replacement: (1) give it a **fresh cookie name**, or everyone who dismissed
   the previous announcement never sees the new one; (2) gate it with
   **`shouldAnnounce`** from `src/scripts/announcement-gate.js`, which holds the
@@ -416,11 +418,13 @@ above; `SITE-FEATHERBOA.md`, "Nothing interrupts the reader").
   arrives at the site”).
   What belongs to one announcement stays in its component, passed to the gate
   as `skip` or kept in its own markup, so the slot never learns about apps.
-  The app announcement adds one such rule (owner, 2026-09-28). Its dismissal
-  (the 365-day `lit_apps_launch_v1` cookie) is separate from the Android
-  banner's (`AppInstallBanner.astro`, a 90-day timestamp in
-  `lit_app_banner_dismissed`); closing either leaves the other alone. On a
-  computer it shows a QR code to `/apps` (`public/images/apps-qr.svg`, from
-  `npm run build:apps-qr`), hidden on a phone or tablet by the same device
-  check (`isAppPlatform`) and lazy-loaded so a closed dialog never fetches it. It
-  does show on phones: the owner declined a "not on phones" rule.
+  The apps' window added one such rule of its own (owner, 2026-09-28): its
+  dismissal (the 365-day `lit_apps_launch_v1` cookie) was separate from the
+  Android banner's (`AppInstallBanner.astro`, still on every page, a 90-day
+  timestamp in `lit_app_banner_dismissed`). On a computer it showed a QR code
+  to `/apps` (`public/images/apps-qr.svg`, from `npm run build:apps-qr`,
+  kept with it), and it showed on phones too: the owner declined a "not on
+  phones" rule. **`/privacy` still names its cookie** until BVJ words that
+  line again, as Study's announcement needs anyway for its own cookie;
+  `NAMED_THOUGH_RETIRED` in `test/desk-storage-keys.test.js` counts it till
+  then.

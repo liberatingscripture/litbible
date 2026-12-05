@@ -69,9 +69,10 @@ test("before a window is set, /privacy must name its cookie (as news.test.js hol
   assert.ok(read("src/pages/privacy.astro").includes(`<code>${launchCookie(LAUNCH)}</code>`), `/privacy must name ${launchCookie(LAUNCH)}: BVJ words it`);
 });
 
-test("one announcement at a time: the launch's window takes the apps' place only while it has words", () => {
+test("one announcement at a time: the launch's window, only while it has words; the apps' is retired (Q479)", () => {
   const layout = read("src/layouts/Layout.astro");
-  assert.ok(layout.includes("{LAUNCH?.window ? <LaunchPopover /> : <AppsLaunchPopover />}"));
+  assert.ok(layout.includes("{LAUNCH?.window && <LaunchPopover />}"));
+  assert.ok(!layout.includes("AppsLaunchPopover"), "the apps' window left the page (BVJ, 2026-12-04)");
   const popover = read("src/components/LaunchPopover.astro");
   assert.ok(popover.includes('<a class="kit-btn kit-btn--plain" href={WHATS_NEW_HREF}>See what’s new →</a>'), "the window links the What's New page (NX-33)");
   assert.ok(popover.includes('import "../scripts/launch-window.js";'));

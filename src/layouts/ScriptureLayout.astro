@@ -151,8 +151,8 @@ const deskSurface = pagefindType === "scripture" ? "chapter" : pagefindType === 
   {/* Fetch the previous or next chapter as soon as a reader shows intent
       (hover, or pointer-down on touch), so the page is already here when the
       click lands. Prefetch, never prerender: a prerendered page runs its
-      scripts, which would count a pageview toward the app popover's lit_pv
-      gate, could arm the popover itself, and might log an analytics visit
+      scripts, which would count a pageview toward the announcement's lit_pv
+      gate, could arm the announcement itself, and might log an analytics visit
       for a chapter nobody opened. Browsers without speculation rules ignore
       this. */}
   <script is:inline type="speculationrules" slot="head">

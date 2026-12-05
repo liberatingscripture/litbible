@@ -5,8 +5,8 @@
  * hidden on iOS and desktop, and gone for 90 days once dismissed (a timestamp
  * in localStorage).
  *
- * Its dismissal is its own: the app announcement (AppsLaunchPopover.astro)
- * keeps a separate, longer one, and closing either leaves the other alone.
+ * Its dismissal is its own, apart from any announcement's (the apps' window,
+ * AppsLaunchPopover.astro, kept a separate, longer one until it retired).
  *
  * iOS is handled separately by Apple's Smart App Banner (the apple-itunes-app
  * <meta> tag in Layout.astro), which can hand an already-installed app the

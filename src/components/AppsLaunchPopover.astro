@@ -3,10 +3,11 @@
 // visitor (cookie lit_apps_launch_v1, 365-day expiry), under the rules every
 // announcement shares (src/scripts/announcement-gate.js: never on a session's
 // first pageview, a shared verse link, /apps or /privacy, or over scripture).
-// This is the site's single active announcement slot: Layout renders exactly
-// one popover component, and retired ones (see WelcomePopover.astro) stay in
-// the repo unimported so a past announcement can be brought back by swapping
-// the import in Layout.astro.
+// RETIRED (2026-12-04; BVJ, SITE-FEATHERBOA-BUILD.md, Q479): "It'll be
+// replaced by a Study announcement before launch" (LaunchPopover.astro).
+// Kept unimported, as WelcomePopover.astro is, so it can be brought back by
+// importing it in Layout.astro again. /privacy names its cookie until BVJ
+// words that line again (test/desk-storage-keys.test.js).
 //
 // Its own rule, which belongs to this announcement and not to the slot:
 //   - a QR code on a computer only, pointing at /apps

@@ -6820,7 +6820,9 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
      whether the site's one announcement popover, now the apps' launch,
      changes to the Study Desk for a while; it never shows over scripture
      (`src/components/CLAUDE.md`), and a desk announcement would have to
-     skip phones and tablets, which never get the desk. **The launch's words
+     skip phones and tablets, which never get the desk. **Decided** (BVJ,
+     2026-12-04, Featherboa's Q479): the apps' window has left the page,
+     and Study's takes the slot at launch. **The launch's words
      and times are decided here** (BVJ, 2026-11-28, at Featherboa's
      Checkpoint A, `SITE-FEATHERBOA-BUILD.md`, Q4 and Q5): the
      announcement window's words, the green band's and the header's news

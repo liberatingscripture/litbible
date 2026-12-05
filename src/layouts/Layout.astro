@@ -12,7 +12,6 @@ import { placeOf } from "../lib/places.mjs";
 import sourceSansLatinUrl from "@fontsource-variable/source-sans-3/files/source-sans-3-latin-wght-normal.woff2";
 import frauncesLatinUrl from "@fontsource-variable/fraunces/files/fraunces-latin-full-normal.woff2";
 import SiteFooter from "../components/SiteFooter.astro";
-import AppsLaunchPopover from "../components/AppsLaunchPopover.astro";
 import LaunchPopover from "../components/LaunchPopover.astro";
 import { LAUNCH } from "../lib/launch.mjs";
 import AppInstallBanner from "../components/AppInstallBanner.astro";
@@ -367,7 +366,7 @@ const deskChapter = deskPanel && deskSurface === READING_SURFACES[0].kind;
     <SiteFooter hideNewsletter={hideFooterNewsletter} />
     {/* One announcement at a time (src/components/CLAUDE.md, "The
         announcement popover"): the launch's window while src/lib/launch.mjs
-        holds its words, and the apps' otherwise. */}
-    {LAUNCH?.window ? <LaunchPopover /> : <AppsLaunchPopover />}
+        holds its words, and none otherwise, since the apps' retired (Q479). */}
+    {LAUNCH?.window && <LaunchPopover />}
   </body>
 </html>

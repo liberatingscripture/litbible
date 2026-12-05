@@ -49,8 +49,7 @@ reader. Six things to keep:
 5. **`/privacy` names every storage key the site writes**
    (`test/desk-storage-keys.test.js`), and its security reports paragraph
    carries the counts' retention (`test/csp-reporting.test.js`). `/terms/`
-   uses `/privacy`'s stylesheets as they are, as `/delete-account/` does,
-   and the app announcement stays off both (`announcement-gate.js`).
+   uses `/privacy`'s stylesheets as they are, as `/delete-account/` does.
 6. **No lawyer for now** (BVJ, 2026-11-26). A question that would go to a
    lawyer (the wording of a promise, a law that may apply, what the stores
    ask) gets a thorough research pass by Fable instead, and Fable's
