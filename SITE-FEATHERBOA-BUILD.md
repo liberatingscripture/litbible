@@ -6814,6 +6814,41 @@ From BVJ's messages after Checkpoint B (2026-12-01):
   place on its verse, is E9's rule (settled with BVJ, 2026-11-06: the
   verse it rests on doesn't count as bookmarked), and is put to BVJ;
   nothing changed. Cost: none left.
+- **Q485. The bookmark you follow counts on its verse, and isn't left
+  where another moves** (`desk-store-core.mjs`, `desk-bookmark-change.mjs`,
+  `desk/actions.js`, `bookmark-stop.js`; E9). BVJ, 2026-12-05: “It allowed
+  me to create two moving bookmarks (plus a stationary one) on the same
+  verse,” “It seems like the one that was following didn't take up a slot.
+  Is that how it should be?” Since E9 (BVJ, 2026-11-06) the verse a followed
+  bookmark rests on didn't count it. Answered: “Yes it should count.” Of the
+  followed one landing, as the reader reads, on a verse that already has
+  one of each: “maybe a simpler fix is just that it can't be made to stop
+  following if there is already a moving mark there.” Built (7fb21d90): the
+  bookmark this tab follows counts as its verse's one that moves
+  (`followChoices`, `planBookmark`, `roomAt`, and `planBookmarkEdit` take no
+  `except`), so where it rests the menu's Add bookmark is for one that
+  stays put, its switch fixed, and the form refuses to make another one
+  move there or move one there; Remove and the menu's lines still leave it
+  out (`bookmarksOn`'s `except`), as E9 has it. It still lands on any verse
+  as the reader reads. On a verse that already has another that moves
+  (`anotherMovesOn`), the menu's “Leave it here” is unavailable, its reason
+  added to the resting line (“This verse already has a bookmark that
+  moves, so it can’t be left here.”), and the Notebook row's “Stop
+  following” says in the bar “John 3:22 already has a bookmark that moves,
+  so this one can’t stop following there. Read on to another verse first.”
+  and follows on. Claude's calls: the words, and that only those two stops
+  refuse; a follow that ends there another way (following another
+  bookmark, a pause running out, another tab taking it) leaves the two, as
+  E9 accepts. BVJ also asked that “only one bookmark should be able to have
+  following turned on at a time,” and then: “I meant only one followed, but
+  I suppose if there are more than one tab open, then each can have a
+  following. It sounds like it's already built that way.” It is: one per
+  tab (BVJ, 2026-10-29). The help page says it in its paragraph on a
+  bookmark that follows. On the built site at 1536: John 3:20 with one that
+  stays put and the followed one resting offers no Add bookmark; read on
+  to 3:22, which has one of each, the followed one lands there, “Leave it
+  here” is unavailable with its reason, and the row's “Stop following”
+  shows the bar and keeps the follow. Cost: none left.
 
 ## Questions answered before the run
 
@@ -7157,8 +7192,9 @@ with its last commit when done; never delete a line.
   (Q481), d55fb682. A bookmark's mark shows its row in the Notebook
   (Q482), c7335170. A reference anywhere previews over an open panel
   (Q483), d75346fe. Bookmark works again on a verse holding one that
-  moves (Q484), ad198e25. Its record in 00bc9ea8 and after; queue Q419
-  to Q484
+  moves (Q484), ad198e25. The bookmark you follow counts on its verse,
+  and isn't left where another moves (Q485), 7fb21d90. Its record in
+  00bc9ea8 and after; queue Q419 to Q485
 
 **Baselines** (Phase 0), from a build of `main` at `18166ff7`, gzip at
 level 9, a page counting its HTML, its stylesheets, and the scripts it loads
