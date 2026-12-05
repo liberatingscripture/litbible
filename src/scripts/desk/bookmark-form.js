@@ -55,7 +55,6 @@ import {
   isFollowedHere,
   isPausedHere,
   restedAt,
-  restingId,
   stopFollowing,
 } from "./bookmark-follow.js";
 import { collectionLink } from "./collections/add-passage.js";
@@ -187,7 +186,7 @@ export function openBookmarkForm({ trigger, store, ctx, record, restoreFocus = n
       .byChapter(place.bookKey, place.chapter)
       .then((records) => {
         if (n !== looking) return;
-        const room = roomAt(records, record, place, { except: restingId() });
+        const room = roomAt(records, record, place);
         if (room.moves && room.stays) return freeSwitch();
         // A verse holding both kinds takes neither: Save says so.
         if (!room.moves && !room.stays) return own ? fixSwitch(record.follow === true) : freeSwitch();
@@ -408,7 +407,6 @@ export function openBookmarkForm({ trigger, store, ctx, record, restoreFocus = n
           record.id,
           choice?.labels ? { ...change, labels: choice.labels } : change,
           stamp,
-          { except: restingId() },
         );
         if (outcome.problem) return null;
         const put = [...(choice?.made ?? []), ...(outcome.plan?.put ?? [])];

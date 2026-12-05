@@ -219,14 +219,15 @@ test("E46: a verse that already holds one of its kind refuses, saying which", as
   assert.equal(both.plan.put[0].verse, 5);
 });
 
-test("E46: the bookmark this tab is following only rests where it is, so it doesn't fill that verse", async () => {
+test("Q485: the bookmark this tab is following fills its verse's place for one that moves", async () => {
+  // BVJ, 2026-12-05: "Yes it should count." It was left out (E46), so another
+  // that moves could be moved onto the verse where it rested.
   const resting = bookmark("f", { follow: true }, 6);
   const s = fake([bookmark("b", { follow: true }, 2), resting]);
   const to6 = { place: { bookKey: "john", chapter: 3, verse: 6 } };
   assert.equal((await planBookmarkEdit(s, "b", to6, stampNow)).problem, "John 3:6 already has a bookmark that moves as you read.");
-  assert.equal((await planBookmarkEdit(s, "b", to6, stampNow, { except: "f" })).problem, null);
   // And the followed one may itself be moved, which moves where it rests.
-  const moved = await planBookmarkEdit(s, "f", { place: { bookKey: "mark", chapter: 1, verse: 1 } }, stampNow, { except: "f" });
+  const moved = await planBookmarkEdit(s, "f", { place: { bookKey: "mark", chapter: 1, verse: 1 } }, stampNow);
   assert.equal(moved.problem, null);
   assert.equal(moved.plan.put[0].bookKey, "mark");
   assert.equal(moved.plan.put[0].follow, true);

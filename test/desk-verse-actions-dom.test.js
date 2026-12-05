@@ -48,10 +48,16 @@ const { openStore } = await import("../src/scripts/desk/store.js");
 const { createHistory } = await import("../src/scripts/desk/history.js");
 const { initActions, lastHighlightColor } = await import("../src/scripts/desk/actions.js");
 const { hideUndo } = await import("../src/scripts/desk/undo-bar.js");
+const { followBookmark, initBookmarkFollow, restingId, stopFollowing } = await import("../src/scripts/desk/bookmark-follow.js");
+const { cantStopWords, followLinkButton } = await import("../src/scripts/desk/bookmark-stop.js");
+const { createRecord: makeRecord } = await import("../src/lib/desk-records.mjs");
 
 const store = await openStore({ ctx });
 createHistory({ store, ctx });
 initActions({ store, ctx, showVerse: () => {} });
+// The page follows the reader, as a chapter's page does: a bookmark that moves
+// offers "Start following," and one can be followed.
+initBookmarkFollow({ store, ctx });
 
 const recordsOn = async (kind, verse) => (await store.byChapter("john", 3)).filter((r) => r.kind === kind && r.verse === verse);
 const choiceButton = (panel, words) => [...panel.querySelectorAll(".lit-panel__choices button")].find((b) => b.textContent.trim() === words);
@@ -198,8 +204,6 @@ test("Q484: on a verse holding a bookmark that moves, Bookmark shows its lines, 
   // doesn't work but it doesn't tell you why." Start following's name read a
   // variable Q413 took away, so any verse with a bookmark that moves, where
   // this page follows the reader, threw before the lines were drawn.
-  const { initBookmarkFollow } = await import("../src/scripts/desk/bookmark-follow.js");
-  initBookmarkFollow({ store, ctx });
   let panel = await openVerse(8);
   act(panel, "bookmark").click();
   await until(() => menu.currentPanel()?.kind === "bookmark-form", "the bookmark's form");
@@ -223,6 +227,70 @@ test("Q484: on a verse holding a bookmark that moves, Bookmark shows its lines, 
   ]);
   assert.equal(choiceButton(panel, "Start following").getAttribute("aria-label"), "Start following bookmark that moves");
   menu.closePanel({ force: true });
+});
+
+/** A bookmark written straight to the notebook on John 3:`verse`, as a sync or a follow leaves one. */
+async function putBookmark(verse, follow) {
+  const record = makeRecord("bookmark", { bookKey: "john", chapter: 3, verse, endVerse: verse, ...(follow ? { follow: true } : {}) }, { now: new Date().toISOString(), ...ctx() });
+  await store.change(() => ({ put: [record], remove: [] }));
+  return record;
+}
+
+test("Q485: the bookmark this tab follows counts as its verse's one that moves", async () => {
+  // BVJ, 2026-12-05: with one that stays put and the followed one resting on a
+  // verse, "Add bookmark" made a second that moves. "Yes it should count."
+  await putBookmark(12, false);
+  const followed = await putBookmark(12, true);
+  followBookmark(followed);
+  assert.equal(restingId(), followed.id);
+  const panel = await openVerse(12);
+  act(panel, "bookmark").click();
+  await until(() => choiceWords(panel).length > 0, "Bookmark's choices");
+  assert.deepEqual(choiceWords(panel), ["Remove bookmark", "Edit bookmark…", "Leave it here", "Edit bookmark…"], "no Add bookmark: the verse holds one of each");
+  assert.equal(choiceButton(panel, "Leave it here").getAttribute("aria-disabled"), null, "nothing else moves here, so it may be left");
+  menu.closePanel({ force: true });
+
+  // Resting alone, it leaves room for one that stays put, its switch fixed.
+  await putBookmark(13, true).then((r) => followBookmark(r));
+  const alone = await openVerse(13);
+  act(alone, "bookmark").click();
+  await until(() => choiceWords(alone).length > 0, "Bookmark's choices");
+  assert.deepEqual(choiceWords(alone), ["Add bookmark", "Leave it here", "Edit bookmark…"]);
+  choiceButton(alone, "Add bookmark").click();
+  await until(() => menu.currentPanel()?.kind === "bookmark-form", "the new one's form");
+  assert.deepEqual((await recordsOn("bookmark", 13)).map((b) => b.follow === true).sort(), [false, true]);
+  menu.closePanel({ force: true });
+  stopFollowing();
+});
+
+test("Q485: the followed bookmark can't be left on a verse that already has one that moves, in the menu or the Notebook", async () => {
+  // BVJ, 2026-12-05: "it can't be made to stop following if there is already
+  // a moving mark there." It lands there as the reader reads, and goes on.
+  await putBookmark(14, false);
+  await putBookmark(14, true);
+  const followed = await putBookmark(14, true);
+  followBookmark(followed);
+  const panel = await openVerse(14);
+  act(panel, "bookmark").click();
+  await until(() => choiceWords(panel).length > 0, "Bookmark's choices");
+  const leave = choiceButton(panel, "Leave it here");
+  assert.equal(leave.getAttribute("aria-disabled"), "true");
+  const why = document.getElementById(leave.getAttribute("aria-describedby"));
+  assert.match(why.textContent, /This verse already has a bookmark that moves, so it can’t be left here\.$/);
+  leave.click();
+  assert.equal(restingId(), followed.id, "the press stops nothing");
+  menu.closePanel({ force: true });
+
+  // The Notebook row's "Stop following" says why in the bar, and it follows on.
+  const link = followLinkButton(followed, "John 3:14");
+  document.body.append(link);
+  assert.equal(link.textContent, "Stop following");
+  link.click();
+  await until(() => document.querySelector(".desk-undo__text")?.textContent === cantStopWords(followed), "the bar's reason");
+  assert.equal(restingId(), followed.id);
+  assert.equal(cantStopWords(followed), "John 3:14 already has a bookmark that moves, so this one can’t stop following there. Read on to another verse first.");
+  link.remove();
+  stopFollowing();
 });
 
 test("BS-06: Note opens the note editor in the menu's place", async () => {

@@ -94,14 +94,14 @@ const samePlace = (a, b) => a.bookKey === b.bookKey && a.chapter === b.chapter &
  * kind that verse doesn't already hold. On its own verse that is
  * `followChoices` (its own value is always allowed, so a bookmark that is
  * already a second of its kind can still be edited); on another, only what
- * the verse lacks. `except` is the bookmark this tab is following, which only
- * rests where it is.
+ * the verse lacks. The bookmark this tab is following counts where it rests
+ * (BVJ, 2026-12-05, Q485).
  *
  * @returns {{ moves: boolean, stays: boolean }}
  */
-export function roomAt(records, record, place = record, { except = null } = {}) {
-  if (samePlace(record, place)) return followChoices(records, record, { except });
-  const others = bookmarksOn(records, place, { except }).filter((r) => r.id !== record.id);
+export function roomAt(records, record, place = record) {
+  if (samePlace(record, place)) return followChoices(records, record);
+  const others = bookmarksOn(records, place).filter((r) => r.id !== record.id);
   return {
     moves: !others.some((r) => r.follow === true),
     stays: !others.some((r) => r.follow !== true),
@@ -125,9 +125,8 @@ export function roomAt(records, record, place = record, { except = null } = {}) 
  * themselves write nothing.
  *
  * @param {{ now?: string, client?: string, contentVersion?: string }} stamp
- * @param {{ except?: string | null }} [options] `except`: the bookmark this tab follows
  */
-export async function planBookmarkEdit({ get, all }, id, change, stamp, { except = null } = {}) {
+export async function planBookmarkEdit({ get, all }, id, change, stamp) {
   const current = await get(id);
   if (!current || current.kind !== "bookmark") return refused(BOOKMARK_GONE);
   if (!canEdit(current)) return refused(BOOKMARK_NEWER);
@@ -149,7 +148,7 @@ export async function planBookmarkEdit({ get, all }, id, change, stamp, { except
     if (turned && follow && !canFollowMore(records, id)) return refused(FOLLOW_LIMIT_REACHED);
     // A verse holds one bookmark of each kind (BVJ, 2026-11-04), the verse it
     // goes to included.
-    const room = roomAt(records, { ...current, follow }, place ?? current, { except });
+    const room = roomAt(records, { ...current, follow }, place ?? current);
     if (!(follow ? room.moves : room.stays)) {
       if (place && !samePlace(current, place)) return refused(kindTakenAt(place, follow));
       return refused(follow ? KIND_TAKEN_MOVES : KIND_TAKEN_STAYS);

@@ -10,6 +10,7 @@ import assert from "node:assert/strict";
 import { createRecord } from "../src/lib/desk-records.mjs";
 import {
   CHANNEL,
+  anotherMovesOn,
   bookmarksOn,
   followChoices,
   byPlace,
@@ -600,7 +601,7 @@ test("NO_CHAPTER_KINDS: a sheet's autosave or a place wakes no view of marks, bu
   assert.equal(hearsChange(filter, null), true, "unknown kinds reach all");
 });
 
-test("a verse holds one bookmark that stays put and one that moves; the one being followed only rests", () => {
+test("a verse holds one bookmark that stays put and one that moves; the one being followed rests, and counts", () => {
   const stays = bookmark(HERE);
   const moves = bookmark(HERE, { follow: true });
   const second = bookmark(HERE, { follow: true });
@@ -611,15 +612,21 @@ test("a verse holds one bookmark that stays put and one that moves; the one bein
   assert.ok(planBookmark([stays], bookmark(HERE, { follow: true })));
   assert.equal(planBookmark([stays, moves], second), null);
 
-  // The bookmark this tab is following doesn't belong to the verse yet.
+  // The bookmark this tab is following doesn't belong to the verse yet: the
+  // menu's lines leave it out (bookmarksOn's `except`). It still counts as the
+  // verse's one that moves (BVJ, 2026-12-05, Q485), and another that moves on
+  // its verse keeps it following (anotherMovesOn).
   assert.deepEqual(bookmarksOn([stays, moves], HERE, { except: moves.id }), [stays]);
-  assert.ok(planBookmark([stays, moves], second, { except: moves.id }), "a verse may hold a second one that moves while the first rests");
+  assert.equal(planBookmark([stays, moves], second), null, "no second one that moves where the followed one rests");
+  assert.equal(anotherMovesOn([stays, moves], moves), false);
+  assert.equal(anotherMovesOn([stays, moves, second], moves), true);
+  assert.equal(anotherMovesOn([stays, moves], stays), true, "for any bookmark, another that moves is one that isn't it");
 
   // Which values the switch may take.
   assert.deepEqual(followChoices([stays], bookmark(HERE)), { moves: true, stays: true });
   assert.deepEqual(followChoices([stays], moves), { moves: true, stays: false }, "a verse that has one that stays put gets one that moves");
   assert.deepEqual(followChoices([stays, moves], stays), { moves: false, stays: true });
-  assert.deepEqual(followChoices([stays, moves], moves, { except: moves.id }), { moves: true, stays: false });
+  assert.deepEqual(followChoices([moves], stays), { moves: false, stays: true }, "the followed one, resting, fixes the other at stays put");
 
   // Remove takes the one chosen (and identical copies), not the other kind.
   const plan = planUnbookmark([stays, moves], HERE, context, { id: moves.id });

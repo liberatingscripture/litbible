@@ -721,10 +721,11 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        judged, never as it arrives (a page landing on a far verse reports twice
        before the first judgment). Pages outside the book pause it too
        (`desk-gate.js`); a pause ends after 12 hours (`PAUSE_EXPIRES_MS`).
-       **A following or paused bookmark rests at its verse and does not belong
-       to it** (`restingId`): the verse menu leaves it out of Remove and offers
-       "Leave it here" and Edit, and a verse holds **one bookmark that stays
-       put and one that moves** (`followChoices`, `planBookmark`). Marks: red
+       **A following or paused bookmark rests at its verse** (`restingId`):
+       the verse menu leaves it out of Remove and offers "Leave it here" and
+       Edit, a verse holds **one bookmark that stays put and one that moves**
+       (`followChoices`, `planBookmark`), and it counts as that verse's one
+       that moves, never left where another moves (`anotherMovesOn`; Q485). Marks: red
        outline for a followed one, solid red for a mover not followed, gold for
        one that stays put (`bookmark-mark.js`); **the rows carry the same
        colors** (E28; BVJ, 2026-11-06: `drawBookmarkLine`, `bookmarkLook`).

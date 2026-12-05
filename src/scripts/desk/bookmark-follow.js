@@ -58,7 +58,7 @@ import {
   followStep,
   throttleDelay,
 } from "../../lib/desk-bookmarks.mjs";
-import { MOVE_KIND } from "../../lib/desk-store-core.mjs";
+import { anotherMovesOn, MOVE_KIND } from "../../lib/desk-store-core.mjs";
 import { pageLastRead } from "../last-read.js";
 import { glyph } from "./glyphs.js";
 
@@ -220,6 +220,16 @@ export function syncBookmarkLines(root = document) {
  */
 export async function moveItHereNow() {
   return env ? env.moveItHere() : false;
+}
+
+/**
+ * The bookmark this tab follows, when it can't stop following where it rests:
+ * its verse already has another bookmark that moves (BVJ, 2026-12-05, Q485:
+ * "it can't be made to stop following if there is already a moving mark
+ * there"), else null. Null too where this page follows no one.
+ */
+export async function stopRefused() {
+  return env ? env.refused() : null;
 }
 
 /**
@@ -530,7 +540,15 @@ export function initBookmarkFollow({ store, ctx, tell = null, page: pageKind = n
     // /desk waits for its reader instead.
     if (flag && !place) hear(pageLastRead());
   });
-  env = { followed, moveItHere };
+  /** The followed bookmark, where its verse already has another that moves (Q485). */
+  async function refused() {
+    const mine = readFlag();
+    if (!mine) return null;
+    const record = await store.get(mine.id);
+    if (!record?.bookKey) return null;
+    return anotherMovesOn(await store.byChapter(record.bookKey, record.chapter), record) ? record : null;
+  }
+  env = { followed, moveItHere, refused };
   // Rows drawn before this page could follow offer "Start following" now.
   syncBookmarkLines();
   // This page may have said where the reader is before this module loaded.

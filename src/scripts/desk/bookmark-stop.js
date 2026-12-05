@@ -16,8 +16,9 @@ import {
   isPausedHere,
   moveItHereNow,
   stopFollowing,
+  stopRefused,
 } from "./bookmark-follow.js";
-import { announce, showUndo } from "./undo-bar.js";
+import { announce, showNotice, showUndo } from "./undo-bar.js";
 
 /**
  * The bar shown once when a follow pauses (BVJ, 2026-11-04): the bookmark
@@ -90,10 +91,19 @@ export function followLinkButton(bookmark, where = "") {
   b.dataset.bookmarkFollowLink = bookmark.id;
   b.dataset.where = where;
   drawFollowLink(b);
-  b.addEventListener("click", (e) => {
+  b.addEventListener("click", async (e) => {
     e.stopPropagation();
-    if (isFollowedHere(bookmark.id)) stopFollowingNow(where);
-    else startFollowingNow(bookmark, where);
+    if (!isFollowedHere(bookmark.id)) return startFollowingNow(bookmark, where);
+    // Not on a verse that already has a bookmark that moves (Q485): the bar
+    // says why, and it follows on. A read that fails lets it stop.
+    const held = await stopRefused().catch(() => null);
+    if (held) showNotice(cantStopWords(held));
+    else stopFollowingNow(where);
   });
   return b;
+}
+
+/** Why the bookmark this tab follows can't stop where it rests (Q485). */
+export function cantStopWords({ bookKey, chapter, verse }) {
+  return `${bookKeyToLabel(bookKey)} ${chapter}:${verse} already has a bookmark that moves, so this one can’t stop following there. Read on to another verse first.`;
 }

@@ -93,9 +93,10 @@ export function planDelete(record, ctx) {
 /**
  * The bookmarks on one verse. `except` is the id of the one this tab is
  * following: it only rests at its verse and does not belong to it until the
- * follow ends (BVJ, 2026-11-04), so the verse's menu and the rule below leave it
- * out. A verse holds at most one bookmark that stays put and one that moves,
- * but a copy can bring more.
+ * follow ends (BVJ, 2026-11-04), so the verse menu's lines and Remove leave it
+ * out. It still counts as the verse's one that moves (BVJ, 2026-12-05, Q485),
+ * so the rules below take no `except`. A verse holds at most one bookmark that
+ * stays put and one that moves, but a copy can bring more.
  */
 export function bookmarksOn(records, { bookKey, chapter, verse }, { except = null } = {}) {
   return (records ?? []).filter(
@@ -111,12 +112,12 @@ const movesKind = (r) => r?.follow === true;
  * Which values of "Move as I read" a bookmark on this verse may take: the kind
  * the verse doesn't already hold (BVJ, 2026-11-04). Its own value is always
  * allowed, so a bookmark that is already a second of its kind can be edited.
- * `except` is the bookmark being followed, who doesn't count.
+ * The bookmark being followed counts where it rests (Q485).
  *
  * @returns {{ moves: boolean, stays: boolean }}
  */
-export function followChoices(records, record, { except = null } = {}) {
-  const others = bookmarksOn(records, record, { except }).filter((r) => r.id !== record.id);
+export function followChoices(records, record) {
+  const others = bookmarksOn(records, record).filter((r) => r.id !== record.id);
   const mine = movesKind(record);
   return {
     moves: mine || !others.some(movesKind),
@@ -129,11 +130,22 @@ export function followChoices(records, record, { except = null } = {}) {
  * the same transaction as the write): the new bookmark, or null and nothing
  * written when the verse already holds one of its kind (it stays put, or it
  * moves), so a second press, or a press before the panel has read the chapter,
- * never saves two (BA16). `except` is the bookmark this tab is following.
+ * never saves two (BA16). The bookmark this tab is following counts where it
+ * rests (BVJ, 2026-12-05, Q485).
  */
-export function planBookmark(records, record, options = {}) {
-  const same = bookmarksOn(records, record, options).some((r) => movesKind(r) === movesKind(record));
+export function planBookmark(records, record) {
+  const same = bookmarksOn(records, record).some((r) => movesKind(r) === movesKind(record));
   return same ? null : planSave(record);
+}
+
+/**
+ * Whether another bookmark that moves is on `record`'s verse. The bookmark
+ * this tab follows lands on any verse as the reader reads, but it can't be
+ * made to stop following on one that already has a bookmark that moves (BVJ,
+ * 2026-12-05, Q485), so a verse never keeps two.
+ */
+export function anotherMovesOn(records, record) {
+  return bookmarksOn(records, record).some((r) => r.id !== record.id && movesKind(r));
 }
 
 /**

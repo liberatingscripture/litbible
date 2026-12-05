@@ -42,7 +42,7 @@
 // shows there too, and Print's three are flat chips under "Print."
 
 import { COLORS, createRecord, quoteFields } from "../../lib/desk-records.mjs";
-import { bookmarksOn, planBookmark, planUnbookmark, planWrite, recordReference } from "../../lib/desk-store-core.mjs";
+import { anotherMovesOn, bookmarksOn, planBookmark, planUnbookmark, planWrite, recordReference } from "../../lib/desk-store-core.mjs";
 import { rangeOf } from "../../lib/anchor-core.mjs";
 import { rangeToOffsets } from "../../lib/desk-anchor-dom.mjs";
 import {
@@ -91,6 +91,9 @@ function line(...nodes) {
   l.append(...nodes);
   return l;
 }
+
+/** Numbers the resting line, which an unavailable “Leave it here” names. */
+let restingLines = 0;
 
 export function initActions({ store, ctx, showVerse = null, printPart = null, paneSheet = null }) {
   if (!store) return;
@@ -159,8 +162,7 @@ export function initActions({ store, ctx, showVerse = null, printPart = null, pa
     const addBookmark = (follow, lock) => async (btn) => {
       const now = new Date().toISOString();
       const record = createRecord("bookmark", { ...place, endVerse: verse, ...(follow ? { follow: true } : {}) }, { now, ...ctx() });
-      const resting = restingId();
-      await store.change(({ all }) => all().then((records) => planBookmark(records, record, { except: resting })));
+      await store.change(({ all }) => all().then((records) => planBookmark(records, record)));
       const hidden = hiddenNotice("bookmarks", bookmarkedMessage(ref));
       if (hidden) showUndo(hidden.message, hidden.show, { label: hidden.label });
       else announce(bookmarkedMessage(ref));
@@ -225,11 +227,13 @@ export function initActions({ store, ctx, showVerse = null, printPart = null, pa
         out.push(line(...items));
       }
       // A verse takes a bookmark of each kind; the one it lacks may be added,
-      // under the one name (CT-08), the form's switch locked to its kind.
+      // under the one name (CT-08), the form's switch locked to its kind. The
+      // one resting here counts as the verse's one that moves (BVJ,
+      // 2026-12-05, Q485: “Yes it should count”).
+      const kinds = restingHere ? [...held, restingHere] : held;
       const adds = [];
-      if (held.length && !held.some((b) => b.follow === true)) adds.push([true, true]);
-      if (held.length && !held.some((b) => b.follow !== true)) adds.push([false, false]);
-      if (!held.length) adds.push([false, null]);
+      if (!kinds.some((b) => b.follow === true)) adds.push([true, true]);
+      if (!kinds.some((b) => b.follow !== true)) adds.push([false, false]);
       for (const [follow, lock] of adds) {
         const add = kitButton("Add bookmark", { level: plain });
         add.addEventListener("click", guarded(add, addBookmark(follow, lock)));
@@ -244,7 +248,18 @@ export function initActions({ store, ctx, showVerse = null, printPart = null, pa
         said.className = "lit-panel__hint";
         said.textContent = `${name} is resting here while it ${paused ? "waits for you" : "follows you"}.`;
         const leave = kitButton("Leave it here", { level: plain });
+        // It can't stop following on a verse that already has a bookmark that
+        // moves (BVJ, 2026-12-05, Q485), so a verse never keeps two: the line
+        // says why, for the eye and as the button's description.
+        const taken = anotherMovesOn(records, restingHere);
+        if (taken) {
+          said.id = `lit-resting-${++restingLines}`;
+          said.textContent += " This verse already has a bookmark that moves, so it can’t be left here.";
+          leave.setAttribute("aria-disabled", "true");
+          leave.setAttribute("aria-describedby", said.id);
+        }
         leave.addEventListener("click", () => {
+          if (taken) return;
           d.acting?.();
           stopFollowingNow(ref);
           closePanel();
