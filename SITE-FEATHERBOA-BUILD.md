@@ -6713,6 +6713,25 @@ From BVJ's messages after Checkpoint B (2026-12-01):
   holds the named cookie to `launchCookie`, and `test/launch.test.js` to
   the launch's id once it is set. The policy's date moves once, with step
   SK5's words (`STUDY-DESK.md`, Phase 6). Cost: none left.
+- **Q480. No Previous at the book's end** (`ChapterCtas.astro`; RP-08,
+  WB-10). BVJ, 2026-12-04: “The "previous" button at the bottom of Read
+  book pages don't really make sense, taking the reader back to the
+  previous chapter when it's all on the same page. We can remove that
+  button (unless you think it should offer to go back to the previous
+  book or the book intro).” Claude's call: remove it. At the book's end
+  the reader has read the book on that page, and the place line's ‹
+  already goes back (to the previous book from chapter 1), and chapter 1
+  links its introduction at its top. Built (4ac720df): the end that
+  reading on places is Next alone, and a page opened at the book's last
+  chapter hides its own Previous, with the note on drafts going back,
+  while it reads on (`data-way-back`, `reading-page.css`). Without
+  JavaScript a page is one chapter and keeps both; an introduction and a
+  draft's page, which don't read on, keep theirs. On the built site: John
+  21 “Acts 1” alone, the end of Titus after reading on “Philemon 1” alone,
+  John 3 and Titus 2 without JavaScript both ways. A one-chapter book
+  loses its way back with the rest (Philemon's “Titus 3”), and Jude, the
+  last book published, keeps only its note, “Revelation is still being
+  translated.” Cost: none left.
 
 ## Questions answered before the run
 
@@ -7051,8 +7070,9 @@ with its last commit when done; never delete a line.
   (Q477), 142d2cfe. A question's caret at the right of its last line
   (Q478), 0c30da3f. The apps' announcement window leaves the page
   (Q479), c326f021, and /privacy names Study's announcement's cookie in
-  its place, 278adf8f. Its record in 00bc9ea8 and after; queue Q419 to
-  Q479
+  its place, 278adf8f. No Previous at the foot of a page that reads on
+  (Q480), 4ac720df. Its record in 00bc9ea8 and after; queue Q419 to
+  Q480
 
 **Baselines** (Phase 0), from a build of `main` at `18166ff7`, gzip at
 level 9, a page counting its HTML, its stylesheets, and the scripts it loads
