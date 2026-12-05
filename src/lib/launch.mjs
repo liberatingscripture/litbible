@@ -9,8 +9,9 @@
 // the words and the day are BVJ's, from STUDY-DESK.md's Phase 6 ("The
 // announcement"), and go here, in one place.
 //
-// While LAUNCH is null nothing shows: no window (Layout keeps the apps'
-// announcement), no band on Home, and no mark in the header. Set, it reads:
+// While LAUNCH is null nothing shows: no window (Layout renders none, since
+// the apps' retired, Q479), no band on Home, and no mark in the header. Set,
+// it reads:
 //
 //   {
 //     id: "study-opening",     // never reused: it names the window's cookie

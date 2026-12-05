@@ -2,8 +2,8 @@
 //
 // Whether this device is one the LIT apps serve: iOS, iPadOS or Android,
 // told apart by the OS rather than the screen width. The one copy of the
-// test, read by "Make an image" and the app announcement (both through
-// announcement-gate.js, which re-exports it) and by the Study Desk's gate,
+// test, read by "Share image" (through announcement-gate.js, which
+// re-exports it) and by the Study Desk's gate,
 // which keeps the desk to computers (STUDY-DESK.md, ground rule 1).
 //
 // Layout.astro's pre-paint script can't import, so it is handed

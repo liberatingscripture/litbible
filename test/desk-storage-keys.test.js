@@ -50,7 +50,7 @@ const ALLOWLIST = new Map([
   ["lit-shortcuts", "keyboard shortcuts switch (prose on /privacy: whether you have turned keyboard shortcuts off)"],
   ["lit_last_read", "the chapter you last read (prose on /privacy; the record is src/scripts/last-read.js)"],
   ["lit_app_banner_dismissed", "the Android app banner, closed (prose on /privacy)"],
-  ["lit_pv", "session count of pageviews for the app announcement (session storage, prose on /privacy)"],
+  ["lit_pv", "session count of pageviews for the announcement (session storage, prose on /privacy)"],
   ["lit-news-seen", "the header's news marks (src/lib/news.mjs): written only once the news list holds an entry, and test/news.test.js fails if one is added before /privacy names this key"],
 ]);
 
