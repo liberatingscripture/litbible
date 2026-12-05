@@ -66,6 +66,15 @@ Each file in `src/data/chapters/` follows this structure:
   fresh import writes `topics: []` and they are filled in by hand.
 - **`footnotes`** are HTML strings; the verse text references them via
   `<sup class="fn-ref">` anchors (Pagefind excludes these — see `pagefind.yml`).
+  **Two letters on one word are kept apart by a space** (Matthew 15:4,
+  `’ᵇ ᶜ`), so they read as two notes, not one label: the space is
+  deliberate, never a stray to remove, and both belong to the word (BVJ,
+  2026-12-04). Chapter View turns that space into a no-break space
+  (`keepFootnotePairsTogether`, `src/lib/chapter-html.ts`), so a line never
+  breaks between them and leaves the second letter opening the next line.
+  A letter set before a verse number instead (Colossians 4:1,
+  John 7:53) is a note on what begins there; version 2 of the API says so
+  with `beforeVerse` (`API-2-FORMAT.md`, "A chapter").
 - **`indexed`** is an explicit two-state publication flag on EVERY chapter:
   `false` marks an in-progress **draft/stub chapter**, `true` a published one
   — never omit it (the release-notes generator emits "chapter added" on the

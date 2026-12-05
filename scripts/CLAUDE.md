@@ -122,8 +122,10 @@ silence is its failure mode.
    plus `books.json`, `content.json` and its own `version.json`. It then adds
    the `v2` key to `manifest.json`, and **never touches the manifest's `files`
    map** (see "Conventions" below, the version 2 rule). It fails the build if any
-   chapter's text or verse spans differ from `chapterAnchorText`. Runs after
-   `build:manifest` and `build:api` because it reads their `version`.
+   chapter's text or verse spans differ from `chapterAnchorText`, and warns
+   loudly about a footnote letter before a verse number that isn't in
+   `BEFORE_VERSE_REVIEWED` (`lib/api2-core.mjs`). Runs after `build:manifest`
+   and `build:api` because it reads their `version`.
 9. `build:og` — generates `public/og/<slug>.png`, a 1200×630 social share card
    for every chapter and book-intro page (owner-approved design: ink field,
    the ringed emblem, Fraunces display-cut reference), plus `apps.png`
@@ -171,7 +173,7 @@ silence is its failure mode.
 | `build-api-json.mjs` | `public/api/content.json`. |
 | `build-api-manifest.mjs` | `public/api/manifest.json` + `public/api/data/` for the native apps. |
 | `build-api-v2.mjs` | fs shell for the content API, version 2: writes `public/api/data/v2/` and adds the manifest's `v2` key. Every rule is in `lib/api2-core.mjs`. |
-| `lib/api2-core.mjs` | The version 2 chapter: applies the anchor-text rewrites themselves, in order, to characters that remember their block, line and emphasis, so every offset is in the final text by construction; then checks the text and verse spans against `lib/anchor-text.mjs` and throws on a difference. Also `assertV1FilesMap`, the rule that keeps version 2 out of the version 1 `files` map. Unit-tested (`test/api2.test.js`). |
+| `lib/api2-core.mjs` | The version 2 chapter: applies the anchor-text rewrites themselves, in order, to characters that remember their block, line and emphasis, so every offset is in the final text by construction; then checks the text and verse spans against `lib/anchor-text.mjs` and throws on a difference. Also `lettersBeforeVerses`, which sets a footnote's optional `beforeVerse` (a letter drawn before a verse number, not after a word), with `BEFORE_VERSE_REVIEWED`, the cases already looked at; and `assertV1FilesMap`, the rule that keeps version 2 out of the version 1 `files` map. Unit-tested (`test/api2.test.js`). |
 | `build-api2-vectors.mjs` | Writes `test/fixtures/api2-vectors.json`: every chapter's version 2 `hash` and `words` fingerprint beside the hash of the version 1 file it came from, whole files for the edge cases, and hand-written cases. **Refuses to write** when an unedited chapter's or a copied input's words change under the same `api` (`wordsChanges`; `--allow-words-change` overrides, only before any app reads version 2). **Not** in the build; regenerate after a deliberate change to `api2-core` or the corpus, and tell the apps. |
 | `build-glossary-json.mjs` | fs shell: reads `src/content/glossary/*.md` and writes `public/glossary.json`, the apps' glossary feed. Delegates every rule to `lib/glossary-feed-core.mjs`. |
 | `build-greek-bridge.mjs` | fs shell: writes `public/search/greek-offers.json` (the small word list behind the search's "also a Greek word" offer, from the same glossary lemmas) and `public/search/greek-bridge.json`, the gated LIT renderings of the published glossary terms with their lemmas and verses, for searching the Greek by the LIT's words. Rules in `lib/greek-bridge-core.mjs` (unit-tested). In the build. |
