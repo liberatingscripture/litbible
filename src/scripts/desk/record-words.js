@@ -1,7 +1,7 @@
 // src/scripts/desk/record-words.js
 //
 // How a record's kind and a highlight's words are shown, shared by the
-// panel's My Notes tab (tab-mine.js) and the notebook page's rows
+// panel's Notebook tab (tab-mine.js) and the notebook page's rows
 // (record-rows.js) so the two never drift (Audit 8, LG8-7).
 
 import { COLORS } from "../../lib/desk-records.mjs";

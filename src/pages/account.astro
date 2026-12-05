@@ -1,7 +1,6 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import "../styles/pages/account.css";
-import "../styles/v2/account.css";
 
 /**
  * The account page (STUDY-DESK.md, "Order of work," 4, step 4h): signing in,
@@ -26,13 +25,13 @@ import "../styles/v2/account.css";
 
 <Layout
   title="Your account | Liberation and Inclusion Translation"
-  description="Your LIT Bible account: sign in, set up your synced notebook, and manage your devices."
+  description="Your LIT Bible account: sign in, set up your synced Notebook, and manage your devices."
   canonical="https://litbible.net/account/"
   robotsNoindex={true}
 >
   <div class="account-page">
-    <h1 class="account-page__title v2-bar">Your account</h1>
-    <div class="account-sheet v2-sheet" id="sign-out" data-account-page="account">
+    <h1 class="account-page__title">Your account</h1>
+    <div class="account-sheet" id="sign-out" data-account-page="account">
       <p>
         <strong>Accounts are not open yet.</strong> Today the LIT Bible
         website and the iOS and Android apps keep everything you create on

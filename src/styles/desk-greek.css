@@ -1,0 +1,757 @@
+/* =========================================================
+   The Greek tab on Study (Featherboa's Phase 12; SITE-FEATHERBOA.md, "The
+   Greek"): the chapter's Greek in a scroller, a line under it that parts it
+   from the word's details, and the details docked below: the word as it
+   stands, its dictionary form, the rows (form, the LIT here, elsewhere), the
+   two actions, and the dictionary. boot.js adds it as a <style> beside
+   desk.css (style[data-desk-greek]), for the reason desk.css is one
+   (src/scripts/desk/CLAUDE.md, rule 2). The tab's bar, its panes, and its
+   tabs are desk-panes.css's; the Greek's searches and their windows are
+   search.css's and the shared Greek stylesheets'.
+
+   Every size, step, color, corner, and speed here is a token (tokens.css),
+   and the controls are the kit's, which draws their looks (kit.css); a rule
+   here says only where one sits and how big it is. A control a script
+   hides with the hidden attribute has its own [hidden] rule, because a
+   kit class sets display. test/featherboa-sizes.test.js and
+   test/featherboa-spacing.test.js hold this file whole.
+   ========================================================= */
+
+/* ---------- The tab ----------
+   Its body doesn't scroll: the Greek has a scroller of its own, and the
+   word's details are docked below it, so they stay in view while the text
+   moves (src/scripts/desk/tab-greek.js). */
+.desk-greek {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* The tab's head row: "Go to verse," beside a chapter's page only. Its
+   heading is read, not seen (GK-01: the pane's bar names the chapter), so
+   on Study, where "Go to verse" never shows, the row takes no room. */
+.desk-greek__head {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+.desk-greek__goto,
+.desk-greek__retry,
+.desk-greek__back,
+.desk-greek__show-sources,
+.desk-greek__close,
+.desk-greek__find,
+.desk-greek__add {
+  font-size: calc(var(--size-label) * var(--desk-ui, 1));
+}
+
+.desk-greek__goto {
+  flex: none;
+  margin: var(--space-2) 0 var(--space-1);
+  white-space: nowrap;
+}
+
+.desk-greek__goto[hidden],
+.desk-greek__retry[hidden],
+.desk-greek__back[hidden],
+.desk-greek__show-sources[hidden],
+.desk-greek__close[hidden],
+.desk-greek__find[hidden],
+.desk-greek__add[hidden] {
+  display: none;
+}
+
+.desk-greek__w:focus-visible,
+.desk-greek__sign:focus-visible,
+.desk-greek__app-item:focus-visible {
+  outline: var(--focus-width) solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* ---------- The text ----------
+   Its own scroller, set in the face the site reads in (Cardo supplies the
+   Greek by character range, greek-hebrew-fonts.css) and sized with the
+   Display tray. Positioned, so the verse numbers' screen-reader labels
+   (.sr-only, which is absolute) are placed and clipped inside it; otherwise
+   their containing block was the pane, past this scroller's clipping, and
+   every label below the fold stretched the panes box. */
+.desk-greek__scroller {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 120px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-2) var(--space-1) var(--space-3);
+  border-top: 1px solid var(--color-hairline);
+}
+
+.desk-greek__status {
+  margin: var(--space-3) 0;
+  color: var(--color-text-2);
+}
+
+.desk-greek__status p {
+  margin: 0 0 var(--space-2);
+}
+
+.desk-greek__book {
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-text);
+  font-size: calc(var(--size-margin) * var(--reading-scale, 1));
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-align: center;
+}
+
+.desk-greek__borrowed {
+  margin: 0 0 var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-left: 3px solid var(--color-press);
+  background: var(--color-tint);
+  font-size: calc(var(--size-margin) * var(--desk-ui, 1));
+  line-height: calc(1.5 + var(--desk-leading, 0));
+}
+
+.desk-greek__p {
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-text);
+  font-size: calc(var(--size-text) * var(--reading-scale, 1));
+  line-height: calc(1.6 + var(--desk-leading, 0));
+}
+
+/* Verse numbers, small. No margin: the space before the number and the
+   narrow no-break space after it (tab-greek.js) are text, which a
+   selection's highlight covers (GK-04). */
+.desk-greek__vn {
+  margin: 0;
+  color: var(--color-text-3);
+  font-family: var(--font-control);
+  font-size: var(--size-verse-number);
+  font-weight: 600;
+}
+
+/* A word is a button that looks like text: an inline span with
+   role="button", with no padding or margin, so a selection's highlight runs
+   unbroken from word to word. */
+.desk-greek__w {
+  border-radius: var(--radius-press);
+  cursor: pointer;
+}
+
+.desk-greek__w:hover,
+.desk-greek__w.is-kin {
+  background: var(--color-tint-strong);
+}
+
+/* The selected word: a green tint (the press green, which flips in dark
+   mode, so its contrast holds in both themes) and a rule under it, so it
+   doesn't rest on color alone. */
+.desk-greek__w.is-selected {
+  background: color-mix(in srgb, var(--color-press) 22%, transparent);
+  box-shadow: inset 0 -2px 0 var(--color-press);
+}
+
+/* The selected word's other forms in the chapter: a lighter green than the
+   word itself, no underline. Later than the hover rule, so green wins where
+   the pointer is over the same lemma; hovering another lemma stays gray, so
+   both sets show at once. */
+.desk-greek__w.is-sel-kin {
+  background: color-mix(in srgb, var(--color-press) 12%, transparent);
+}
+
+.desk-greek__sign {
+  color: var(--color-press);
+  font-size: calc(var(--size-margin) * var(--reading-scale, 1));
+  cursor: pointer;
+}
+
+/* ---------- The apparatus and the sources ---------- */
+.desk-greek__subhead {
+  margin: 0 0 var(--space-2);
+  font-family: var(--font-control);
+  color: var(--color-text-3);
+  font-size: calc(var(--size-small-label) * var(--desk-ui, 1));
+  line-height: var(--leading-small-label);
+  font-weight: 600;
+}
+
+.desk-greek__app,
+.desk-greek__sources {
+  margin-top: var(--space-4);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-hairline);
+  font-size: calc(var(--size-margin) * var(--desk-ui, 1));
+  line-height: calc(1.5 + var(--desk-leading, 0));
+}
+
+.desk-greek__app-intro,
+.desk-greek__sources-note {
+  margin: 0 0 var(--space-2);
+}
+
+.desk-greek__key {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-1) var(--space-3);
+  margin: 0 0 var(--space-3);
+}
+
+.desk-greek__key dt {
+  font-weight: 600;
+}
+
+.desk-greek__key dd {
+  margin: 0;
+}
+
+.desk-greek__app-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.desk-greek__app-item {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-1) var(--space-3);
+  margin-bottom: var(--space-1);
+  padding: var(--space-2);
+  border-radius: var(--radius-press);
+}
+
+/* Focused by a click, an item draws no ring; by the keyboard, the site's. */
+.desk-greek__app-item:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.desk-greek__app-item.is-lit {
+  background: var(--color-tint-strong);
+  box-shadow: inset 3px 0 0 var(--color-press);
+}
+
+.desk-greek__app-ref {
+  font-weight: 600;
+  color: var(--color-press);
+}
+
+.desk-greek__app-notes {
+  min-width: 0;
+}
+
+.desk-greek__app-note {
+  display: block;
+  font-family: var(--font-text);
+  font-size: calc(var(--size-margin) * var(--reading-scale, 1));
+  line-height: calc(1.5 + var(--desk-leading, 0));
+}
+
+.desk-greek__back {
+  grid-column: 2;
+  justify-self: start;
+  margin-top: var(--space-1);
+}
+
+.desk-greek__sources-list {
+  margin: 0 0 var(--space-2);
+  padding-left: var(--space-4);
+}
+
+.desk-greek__sources-list li {
+  margin-bottom: var(--space-1);
+}
+
+.desk-greek__sources a,
+.desk-greek__term,
+.desk-greek__lit a,
+.desk-greek__elsewhere a,
+.desk-greek__entry-body a {
+  color: var(--color-press);
+}
+
+/* ---------- The line between the text and the details ----------
+   Draggable, from a quarter to three quarters either way (tab-greek.js,
+   BVJ, 2026-10-17). Shown only while a word is open. Like the notebook's
+   other handles nothing shows at rest: the resize cursor, a small grip
+   beside the pointer, and a hairline while dragging. Its negative margins
+   cancel its height, so it takes no room. */
+.desk-greek__split {
+  position: relative;
+  z-index: 2;
+  flex: 0 0 var(--space-2);
+  margin: calc(-1 * var(--space-1)) 0;
+  cursor: row-resize;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.desk-greek:not(:has(.desk-greek__more:not([hidden]))) .desk-greek__split {
+  display: none;
+}
+
+.desk-greek__split:focus-visible {
+  outline: 2px solid transparent;
+}
+
+.desk-greek__split::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 3px;
+  height: 2px;
+  background: var(--color-text-3);
+  opacity: 0;
+}
+
+.desk-greek__split--dragging::before {
+  opacity: 1;
+}
+
+.desk-greek__split-grip {
+  position: absolute;
+  top: 1px;
+  left: var(--grip-x, 50%);
+  width: 32px;
+  height: 5px;
+  border-radius: var(--radius-press);
+  transform: translateX(-50%);
+  background: var(--color-text-3);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-quick) var(--ease);
+}
+
+.desk-greek__split:hover .desk-greek__split-grip,
+.desk-greek__split:focus-visible .desk-greek__split-grip,
+.desk-greek__split--dragging .desk-greek__split-grip {
+  opacity: 1;
+}
+
+.desk-greek__split:focus-visible .desk-greek__split-grip {
+  outline: var(--focus-width) solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.desk-greek__split--dragging .desk-greek__split-grip {
+  background: var(--color-press);
+}
+
+html:has(.desk-greek__split--dragging) {
+  cursor: row-resize;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Once the reader has set it, the two share the room by the ratio, and the
+   details no longer size themselves. Without a word open, the details are
+   the short bar they always were. */
+.desk-greek[data-split]:has(.desk-greek__more:not([hidden])) .desk-greek__scroller {
+  flex: calc(1 - var(--desk-greek-split)) 1 0;
+  min-height: 0;
+}
+
+.desk-greek[data-split]:has(.desk-greek__more:not([hidden])) .desk-greek__details {
+  flex: var(--desk-greek-split) 1 0;
+  max-height: none;
+  min-height: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .desk-greek__split-grip {
+    transition: none;
+  }
+}
+
+/* ---------- The word's card ----------
+   Docked at the foot: it takes what it needs up to under half the tab and
+   scrolls inside it past that. A size container, so its rows stack in a
+   narrow pane (below). */
+.desk-greek__details {
+  flex: 0 1 auto;
+  max-height: 45%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-3) var(--space-3) var(--space-4);
+  border-top: 1px solid var(--color-hairline);
+  background: var(--surface-raised);
+  font-size: calc(var(--size-margin) * var(--desk-ui, 1));
+  line-height: calc(1.5 + var(--desk-leading, 0));
+}
+
+@supports (container-type: inline-size) {
+  .desk-greek__details {
+    container: deskGreekCard / inline-size;
+  }
+}
+
+.desk-greek__details p {
+  margin: 0 0 var(--space-2);
+}
+
+.desk-greek__live {
+  position: relative;
+}
+
+/* The top row: the word as it stands, its dictionary form beneath, and the
+   close button at the row's end. */
+.desk-greek__top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "word close"
+    "lemma close";
+  align-items: start;
+  column-gap: var(--space-3);
+}
+
+.desk-greek__word {
+  grid-area: word;
+  margin: 0;
+  font-family: var(--font-text);
+  font-size: calc(var(--size-subhead) * var(--desk-ui, 1));
+  line-height: var(--leading-subhead);
+  font-weight: 600;
+}
+
+.desk-greek__word:empty {
+  display: none;
+}
+
+.desk-greek__top .desk-greek__lemma {
+  grid-area: lemma;
+  margin: var(--space-1) 0 0;
+  color: var(--color-text-2);
+}
+
+.desk-greek__top .desk-greek__close {
+  grid-area: close;
+}
+
+.desk-greek__lemma:empty {
+  display: none;
+}
+
+.desk-greek__lemma-form {
+  font-family: var(--font-text);
+  font-weight: 600;
+}
+
+.desk-greek__strong {
+  white-space: nowrap;
+}
+
+/* The glossary's pair: the transliteration in the reading face's italic. */
+.desk-greek__translit {
+  font-family: var(--font-text);
+  font-style: italic;
+}
+
+.desk-greek__hint {
+  margin: 0;
+  color: var(--color-text-2);
+}
+
+.desk-greek__hint[hidden],
+.desk-greek__more[hidden],
+.desk-greek__from[hidden],
+.desk-greek__row[hidden],
+.desk-greek__appline[hidden],
+.desk-greek__actions[hidden],
+.desk-greek__dict[hidden],
+.desk-greek__why[hidden] {
+  display: none;
+}
+
+.desk-greek__more {
+  margin-top: var(--space-3);
+}
+
+.desk-greek__from,
+.desk-greek__muted,
+.desk-greek__caveat,
+.desk-greek__why {
+  color: var(--color-text-2);
+  font-size: calc(var(--size-small-label) * var(--desk-ui, 1));
+  line-height: var(--leading-small-label);
+}
+
+/* The rows: a small label beside its words, stacked at narrow widths. */
+.desk-greek__rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-3);
+}
+
+.desk-greek__row {
+  display: grid;
+  grid-template-columns: minmax(0, 8em) minmax(0, 1fr);
+  column-gap: var(--space-3);
+  align-items: baseline;
+}
+
+/* A row's label, and the Dictionary's, which is a heading. */
+.desk-greek__label,
+.desk-greek__dict-head {
+  margin: 0;
+  color: var(--color-text-3);
+  font-family: var(--font-control);
+  font-size: calc(var(--size-small-label) * var(--desk-ui, 1));
+  line-height: var(--leading-small-label);
+  font-weight: 600;
+}
+
+.desk-greek__row dd {
+  margin: 0;
+  min-width: 0;
+}
+
+.desk-greek__row dd p {
+  margin: 0 0 var(--space-1);
+}
+
+/* In a pane too narrow for a label beside its words (three panes in a
+   narrow window), the label goes above them. Study is never on a phone. */
+@container deskGreekCard (max-width: 24em) {
+  .desk-greek__row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* The raw parsing code, set small and in a monospace stack. */
+.desk-greek__code {
+  margin-left: var(--space-1);
+  color: var(--color-text-3);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: calc(var(--size-small-label) * var(--desk-ui, 1));
+  line-height: var(--leading-small-label);
+  white-space: nowrap;
+}
+
+.desk-greek__lit-line {
+  margin: 0 0 var(--space-1);
+}
+
+.desk-greek__appline {
+  margin: 0 0 var(--space-3);
+}
+
+/* The two actions, side by side, wrapping; the reason one is unavailable
+   under them. */
+.desk-greek__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-3);
+}
+
+.desk-greek__actions .desk-greek__why {
+  flex: 0 0 100%;
+  margin: 0;
+}
+
+/* ---------- The dictionary ---------- */
+.desk-greek__dict {
+  margin-top: var(--space-3);
+}
+
+.desk-greek__dict-head {
+  margin-bottom: var(--space-2);
+}
+
+.desk-greek__switch {
+  margin: 0 0 var(--space-2);
+}
+
+/* A pane too narrow for the two names on one line (Q398): one under the
+   other. OpenDyslexic's are half again as wide. */
+@container deskGreekCard (max-width: 16.5rem) {
+  .desk-greek__switch {
+    flex-direction: column;
+    --segments-down: 1;
+  }
+}
+
+@container deskGreekCard (max-width: 21.5rem) {
+  html[data-font="dyslexic"] .desk-greek__switch {
+    flex-direction: column;
+    --segments-down: 1;
+  }
+}
+
+.desk-greek__caveat {
+  margin: 0 0 var(--space-2);
+}
+
+.desk-greek__lex {
+  margin-bottom: var(--space-2);
+}
+
+.desk-greek__senses-head {
+  margin: var(--space-2) 0 var(--space-1);
+  font-family: var(--font-control);
+  color: var(--color-press);
+  font-size: calc(var(--size-small-label) * var(--desk-ui, 1));
+  line-height: var(--leading-small-label);
+  font-weight: 600;
+}
+
+.desk-greek__senses {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.desk-greek__sense {
+  margin-bottom: var(--space-2);
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--color-hairline);
+}
+
+.desk-greek__sense-head {
+  color: var(--color-text-3);
+  font-size: calc(var(--size-small-label) * var(--desk-ui, 1));
+  line-height: var(--leading-small-label);
+}
+
+.desk-greek__glosses {
+  color: var(--color-text-2);
+  font-style: italic;
+}
+
+.desk-greek__comment summary {
+  font-size: calc(var(--size-small-label) * var(--desk-ui, 1));
+}
+
+.desk-greek__comment p {
+  margin: var(--space-1) 0 0;
+}
+
+.desk-greek__entry {
+  margin-bottom: var(--space-3);
+}
+
+.desk-greek__entry-head {
+  margin-bottom: var(--space-1);
+}
+
+.desk-greek__entry-body {
+  font-size: calc(var(--size-margin) * var(--desk-ui, 1));
+}
+
+.desk-greek__entry-body abbr[title] {
+  text-decoration: underline dotted;
+  cursor: help;
+}
+
+/* "Show sources" writes out what an abbreviation's hover text says (GK-12).
+   The kit's tinted button, on while the sources show, as Pin is. */
+.desk-greek__show-sources {
+  margin: var(--space-1) 0;
+}
+
+.desk-greek__entry-body .lex-cite,
+.desk-greek__entry-body .lex-ref {
+  color: var(--color-text-3);
+  font-size: calc(var(--size-small-label) * var(--desk-ui, 1));
+}
+
+.desk-greek__lsj {
+  margin-top: var(--space-3);
+}
+
+/* ---------- A selection of the Greek's small menu (4k) ----------
+   One choice, beside the selection, inside the scroller so it scrolls with
+   the words. A menu's look, as the scripture's selection panel has. */
+.desk-greek__selmenu {
+  position: absolute;
+  z-index: 2;
+  padding: var(--space-1);
+  border: 1px solid var(--color-float-edge);
+  border-radius: var(--radius-float);
+  background: var(--color-float);
+  box-shadow: var(--shadow-float);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* The kit's row, its one line kept whole. */
+.desk-greek__selmenu-btn {
+  gap: var(--space-2);
+  font-size: calc(var(--size-label) * var(--desk-ui, 1));
+  white-space: nowrap;
+}
+
+/* A draft chapter takes no note (E232; BVJ, 2026-11-27), but the menu's line
+   still shows, unavailable (the kit draws it so, never with opacity),
+   with the reason under its words. */
+.desk-greek__selmenu-btn[aria-disabled="true"] {
+  align-items: flex-start;
+  white-space: normal;
+  cursor: default;
+}
+
+.desk-greek__selmenu-words {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.desk-greek__selmenu-words .desk-title__hint {
+  max-width: 16em;
+  margin-left: 0;
+  font-size: calc(var(--size-small-label) * var(--desk-ui, 1));
+  font-weight: 400;
+  white-space: normal;
+}
+
+/* ---------- The Greek pane's line under its bar (E157) ----------
+   When the passage names a verse the SBLGNT lacks: "No verse 21 in the
+   SBLGNT. Showing 17:20." Empty, it takes no room but stays in the page, so
+   its status is announced when the words arrive. desk-panes.js draws it. */
+.desk-dp__missing {
+  flex: none;
+  margin: 0;
+  padding: var(--space-2) var(--space-3) 0;
+  color: var(--color-text-3);
+  font-size: calc(var(--size-margin) * var(--desk-ui, 1));
+  line-height: calc(1.5 + var(--desk-leading, 0));
+}
+
+.desk-dp__missing:empty {
+  padding: 0;
+}
+
+/* ---------- Forced colors ----------
+   A tint and a shadow draw nothing here, so each rule says "chosen" in a
+   system color. It comes after every rule it overrides. */
+@media (forced-colors: active) {
+  /* A chosen Greek word: its comment's second cue is a shadow, dropped here. */
+  .desk-greek__w.is-selected {
+    /* As the chosen segment does: opt out of forcing, or Chrome's Canvas
+       backplate sits behind HighlightText on its Highlight fill (GK-17). */
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+
+  .desk-greek__w.is-selected:focus-visible {
+    outline-color: HighlightText;
+  }
+
+  /* A tint draws nothing here, so the selected word's other forms get an underline. */
+  .desk-greek__w.is-sel-kin {
+    text-decoration: underline;
+  }
+
+  /* The apparatus row for the selected word is a tint and a bar; both vanish here. */
+  .desk-greek__app-item.is-lit {
+    box-shadow: none;
+    border-left: 3px solid Highlight;
+  }
+}

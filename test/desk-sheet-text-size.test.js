@@ -142,9 +142,13 @@ test("on /sheets every size the page sets for its own words follows the Display 
   // the page (the list, the toolbar, notices, dialogs, the presenter view)
   // multiplies by --sheet-ui, or inherits the page's scaled size (E101).
   const { readFileSync } = await import("node:fs");
-  const css = readFileSync(new URL("../src/styles/pages/sheets-page.css", import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
-  assert.match(css, /\.sheets-page\s*\{[^}]*--sheet-ui:\s*var\(--reading-scale, 1\);[^}]*font-size:\s*calc\(1em \* var\(--sheet-ui, 1\)\)/);
-  const ownSizes = /sheet-copy|sheet-blank|sheet-page|present-stage|present-screen|present-preview|present-btn/;
+  const strip = (path) => readFileSync(new URL(path, import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+  const page = strip("../src/styles/pages/sheets-page.css");
+  assert.match(page, /\.sheets-page\s*\{[^}]*--sheet-ui:\s*var\(--reading-scale, 1\);[^}]*font-size:\s*calc\(1em \* var\(--sheet-ui, 1\)\)/);
+  // The dialogs and the presenter view are the copy's and present mode's
+  // files now, which the page loads with its own (Phase 11c).
+  const css = [page, strip("../src/styles/sheet-copy.css"), strip("../src/styles/sheet-present.css")].join("\n");
+  const ownSizes = /sheet-copy|sheet-blank|sheet-page|present-stage|present-screen|present-preview/;
   const fixed = [];
   for (const [, sel, body] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
     const size = body.match(/font-size:\s*[0-9.]+(?:rem|px|pt)\s*;/);

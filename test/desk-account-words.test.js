@@ -114,7 +114,7 @@ test("the switch reads “preview,” “local,” and “off,” and nothing el
   assert.equal(SWITCH_KEY, "lit-desk-account");
   assert.deepEqual([...SWITCH_VALUES], ["preview", "local"]);
   assert.equal(readSwitchParam("?account=preview"), "preview");
-  assert.equal(readSwitchParam("?desk=on&account=local"), "local");
+  assert.equal(readSwitchParam("?x=1&account=local"), "local");
   assert.equal(readSwitchParam("?account=off"), "off");
   assert.equal(readSwitchParam("?account=yes"), null);
   assert.equal(readSwitchParam(""), null);
@@ -126,7 +126,7 @@ test("AC9-3: the sign-out sentence adds how to come back only where the key does
   assert.equal(signOutAsk("account"), WORDS.signOutLinked);
   assert.equal(signOutAsk(null), WORDS.signOutLinked);
   assert.equal(signOutAsk("device"), WORDS.signOutLinked + " " + add);
-  assert.equal(WORDS.signOutLinked, "Signing out stops syncing here and takes this browser off your notebook’s devices. Your notebook stays in this browser.");
+  assert.equal(WORDS.signOutLinked, "Signing out stops syncing here and takes this browser off your Notebook’s devices. Your Notebook stays in this browser.");
 });
 
 test("AC9-2: Rename says its result, the period inside the closing curly quote", () => {
@@ -139,12 +139,12 @@ test("CP9-1: no sentence here calls the place the notebook is kept “this compu
 
 test("a device that joined is announced with how, and an approval given here says “this browser”", () => {
   const item = { what: "device", name: "Chrome on Windows", how: "approval", by: "d1", byName: "Chrome on Windows", added: "2026-11-25T10:00:00Z" };
-  assert.equal(newsWords(item, "en-US"), "“Chrome on Windows” joined your notebook on November 25, 2026, approved from “Chrome on Windows.”");
+  assert.equal(newsWords(item, "en-US"), "“Chrome on Windows” joined your Notebook on November 25, 2026, approved from “Chrome on Windows.”");
   // Two computers often share a first name, so the one that approved names itself.
-  assert.equal(newsWords(item, "en-US", { own: "d1" }), "“Chrome on Windows” joined your notebook on November 25, 2026, approved from this browser.");
-  assert.equal(newsWords({ ...item, byName: null }, "en-US", { own: "d2" }), "“Chrome on Windows” joined your notebook on November 25, 2026, approved from another device.");
-  assert.equal(newsWords({ ...item, how: "recovery" }, "en-US"), "“Chrome on Windows” joined your notebook on November 25, 2026, with your recovery code.");
-  assert.equal(newsWords({ ...item, name: null, how: "passkey" }, "en-US"), "A device joined your notebook on November 25, 2026, with your passkey.");
+  assert.equal(newsWords(item, "en-US", { own: "d1" }), "“Chrome on Windows” joined your Notebook on November 25, 2026, approved from this browser.");
+  assert.equal(newsWords({ ...item, byName: null }, "en-US", { own: "d2" }), "“Chrome on Windows” joined your Notebook on November 25, 2026, approved from another device.");
+  assert.equal(newsWords({ ...item, how: "recovery" }, "en-US"), "“Chrome on Windows” joined your Notebook on November 25, 2026, with your recovery code.");
+  assert.equal(newsWords({ ...item, name: null, how: "passkey" }, "en-US"), "A device joined your Notebook on November 25, 2026, with your passkey.");
 });
 
 test("SEC9-1: the approval question says when and how the request was made, and to approve only a device in hand", () => {
@@ -169,7 +169,7 @@ test("SEC9-1: the approval question says when and how the request was made, and 
 
 test("a request that waits says who asked and when it takes effect", () => {
   assert.equal(waitingWords({ what: "delete", mine: true, due: "2026-12-02T10:00:00Z" }, "en-US"), "You asked to delete your account. It takes effect on December 2, 2026.");
-  assert.match(waitingWords({ what: "replace", mine: false, due: null }, "en-US"), /^Someone signed in to your account asked to replace your account’s notebook\.$/);
+  assert.match(waitingWords({ what: "replace", mine: false, due: null }, "en-US"), /^Someone signed in to your account asked to replace your account’s Notebook\.$/);
   assert.equal(waitingWords(null, "en-US"), null);
   assert.equal(waitingWords({ what: "something" }, "en-US"), null);
 });
@@ -177,7 +177,7 @@ test("a request that waits says who asked and when it takes effect", () => {
 test("a notice on a reading page writes the day its own way, and the rest of the sentence is the account page's", () => {
   const item = { what: "device", name: "Chrome on a Mac", how: "recovery", by: null, byName: null, added: "2026-11-25T18:00:00Z" };
   const day = (iso) => `the day of ${iso.slice(0, 10)}`;
-  assert.equal(newsWords(item, "en-US", { day }), "“Chrome on a Mac” joined your notebook on the day of 2026-11-25, with your recovery code.");
-  assert.equal(newsWords({ what: "holder", kind: "passkey", byName: null, added: "2026-11-25T18:00:00Z" }, "en-US", { day }), "A passkey that carries the key was added to your notebook on the day of 2026-11-25.");
-  assert.equal(newsWords(item, "en-US"), "“Chrome on a Mac” joined your notebook on November 25, 2026, with your recovery code.", "the account page's own day is unchanged");
+  assert.equal(newsWords(item, "en-US", { day }), "“Chrome on a Mac” joined your Notebook on the day of 2026-11-25, with your recovery code.");
+  assert.equal(newsWords({ what: "holder", kind: "passkey", byName: null, added: "2026-11-25T18:00:00Z" }, "en-US", { day }), "A passkey that carries the key was added to your Notebook on the day of 2026-11-25.");
+  assert.equal(newsWords(item, "en-US"), "“Chrome on a Mac” joined your Notebook on November 25, 2026, with your recovery code.", "the account page's own day is unchanged");
 });

@@ -1,60 +1,72 @@
 // src/scripts/desk/collections/collection-pane.js
 //
-// /desk's Collections pane (STUDY-DESK.md, D13, "A Collections pane on /desk",
-// decisions 26 to 36): the second home of the list (collection-list.js) and
-// of one collection (collection-view.js), beside the /collections page. It
-// has the Sheets pane's shape (decision 26): it opens on the list, a row opens
-// that collection, and "‹ All collections" goes back. Which collection it
-// shows is the layout's (`setPaneCollection`, handed in by desk-panes.js as
-// `getCollection` and `setCollection`), so a reload keeps it.
+// Study's Collections pane (STUDY-DESK.md, D13, "A Collections pane on
+// /desk", decisions 26 to 36): the home of the list (collection-list.js) and
+// of one collection (collection-view.js), as a collection's place and the
+// lists' (since Featherboa's Phase 11e, the only home: the /collections page
+// went). It has the Sheets pane's shape (decision 26): it opens on the list,
+// a row opens that collection, and "All collections" goes back. Which
+// collection it shows is the place's (`getCollection` and `setCollection`,
+// handed in by place-pane.js), so a reload keeps it.
 //
 // It is the views' host (collection-view.js, "The host"), and keeps what only
 // a pane has:
 // - its id on every id, focus key and radio name (`idSuffix`), and everything
 //   the views look for found inside its own element, so two Collections panes
 //   never answer for each other;
-// - "Open on its own page" (a new tab) in Print's place (decisions 32 and 36);
-// - the list's "New collection" beside its title (`listHead`, E186), as a
-//   Sheets pane's "New sheet" is;
-// - references that move the leading LIT pane, as a jump, so its bar offers
-//   the way back (decision 29, E168), or open one by E127's rule where none
-//   is open; a sheet in the collection shown in a Sheets pane by the same rule
-//   (`showSheet`), the undo bar saying what it took the place of;
-// - "Add ▾ › From My Notes" (E177; BVJ: "On /desk, it should open the My
-//   Notes pane"): `showMine`, desk-page.js's, shows a My Notes pane by
-//   E127's rule, this pane keeping its place;
+// - a collection that isn't there (deleted here or in another tab, or an old
+//   link's) never drawn as a note: the pane goes to its list, which in
+//   Study's own place makes the place the list's (desk-page.js's
+//   `onRecord`, Q352), and one never shown here says so on the undo bar;
+// - Print… that prints the collection alone (`print(id)`,
+//   collection-print.js, loaded when pressed; Phase 11e, Q354), since a
+//   plain print from Study would print the page, and no "Open on its own
+//   page" (decisions 32 and 36), since the page forwards to this place
+//   (Featherboa's Phase 11d);
+// - references that move the LIT tab the others follow, as a jump, so its
+//   bar offers the way back (decision 29, E168), or open one where none is;
+//   a sheet in the collection opened as its own place (`showSheet`), this
+//   collection beside it, with nothing said (Q319);
+// - "Add ▾ › From Notebook" (E177; BVJ: "On /desk, it should open the My
+//   Notes pane," since named Notebook): `showMine`, desk-page.js's, shows a
+//   Notebook tab beside it,
+//   this pane keeping its place;
 // - the command row's "New collection…" (decision 28): `desk:collection-new`
 //   with this pane's id shows the list with its New collection form open
 //   (E190), and Create shows the new collection in this pane;
 // - every change to the notebook draws it again (decision 31), so a passage
 //   the LIT pane's menus add to the collection it shows appears at once.
 
-import { noWayLinkLabel, noWayMessage, replacedMessage } from "../../../lib/desk-search-pane.mjs";
 import { QUIET_KINDS } from "../../../lib/desk-store-core.mjs";
-import { showNotice, showUndo } from "../undo-bar.js";
+import { showNotice } from "../undo-bar.js";
 import { make } from "../dom.js";
 import { collectionName } from "../../../lib/desk-collections.mjs";
-import { collectionHref } from "./add-passage.js";
 import { collectionList } from "./collection-list.js";
 import { collectionView, focusKey, viewHost } from "./collection-view.js";
 
 const BASE = String(import.meta.env.BASE_URL || "/").replace(/\/?$/, "/");
 
+const GONE = "That collection isn’t in this browser’s Notebook. It may have been deleted.";
+
 /**
  * @param {{ store: object | null, ctx: () => { client: string, contentVersion: string },
- *   paneId: string, getCollection: () => string | null, setCollection: (id: string | null) => void,
+ *   paneId: string, getCollection: () => string | null,
+ *   setCollection: (id: string | null, how?: { asked?: boolean }) => void,
  *   showPassage?: ((passage: object, options?: object) => unknown) | null,
  *   showSheet?: ((sheetId: string, keep?: string) => object) | null,
  *   showMine?: ((keep: string) => unknown) | null,
+ *   showLabel?: ((passage: object, labelId: string) => unknown) | null,
  *   chapterText?: Function, passageText?: Function, parse?: Function }} options
- *   `showPassage`, `showSheet` and `showMine` are desk-page.js's (desk-panes.js's `env`);
- *   the last three are `viewHost`'s readers, which a test replaces.
+ *   `showPassage`, `showSheet`, `showMine` and `showLabel` are desk-page.js's (desk-panes.js's `env`);
+ *   the last three are `viewHost`'s readers, which a test replaces. `setCollection`
+ *   hears `{ asked: true }` when the reader pressed "‹ All collections"; a list
+ *   the pane falls back to (the collection deleted or gone) comes without it.
  * @returns {{ el: HTMLElement, show: (id: string | null, options?: { focus?: boolean }) => Promise<void>, destroy: () => void }}
  *   `show` puts a collection (or, null, the list) in the pane from outside,
- *   as the undo bar's "Open the collection" does; `focus` takes focus to its
+ *   as the undo bar's "Open collection" does; `focus` takes focus to its
  *   title.
  */
-export function createCollectionPane({ store, ctx, paneId, getCollection, setCollection, showPassage = null, showSheet = null, showMine = null, chapterText, passageText, parse }) {
+export function createCollectionPane({ store, ctx, paneId, getCollection, setCollection, showPassage = null, showSheet = null, showMine = null, showLabel = null, chapterText, passageText, parse }) {
   const el = make("div", "desk-collections");
   // A browser keeping no notebook shows one line, as the Sheets pane does (decision 33).
   if (!store) {
@@ -62,7 +74,7 @@ export function createCollectionPane({ store, ctx, paneId, getCollection, setCol
       make(
         "p",
         "desk-pane__later",
-        "This browser isn’t letting the site keep a notebook, so collections can’t be saved here. Private windows sometimes don’t. Open the site in a regular window to keep collections.",
+        "This browser isn’t letting the site keep a Notebook, so collections can’t be saved here. Private windows sometimes don’t. Open the site in a regular window to keep collections.",
       ),
     );
     return { el, async show() {}, destroy() {} };
@@ -72,48 +84,56 @@ export function createCollectionPane({ store, ctx, paneId, getCollection, setCol
   let seq = 0;
   let destroyed = false;
 
-  /** A sheet in the collection, in a Sheets pane by E127's rule; this pane keeps its place. */
+  /**
+   * A sheet in the collection: on /study its own place since Phase 9d
+   * (`showSheet`), the collection beside it, so nothing needs saying (the
+   * notices for a pane's place taken or none free went in Q319).
+   */
   function openSheet(sheetId) {
-    const way = showSheet?.(sheetId, paneId);
-    if (way?.outcome === "replaced") {
-      showUndo(replacedMessage("sheet", way.replaced.kind), () => way.undoLayout(), { keyless: true });
-    } else if (way?.outcome === "none" && way.reason) {
-      showNotice(noWayMessage("sheet", way.reason, { collection: true }), {
-        link: { label: noWayLinkLabel("sheet"), href: `${BASE}sheets/?id=${encodeURIComponent(sheetId)}` },
-      });
-    }
+    showSheet?.(sheetId, paneId);
   }
 
   const host = {
     ...viewHost({ store, ctx, base: BASE, chapterText, passageText, parse }),
     root: el,
     idSuffix: paneId,
-    backLabel: "‹ All collections",
     headingTag: "h3",
     headingClass: "desk-sheet__list-title",
-    // The list's title and "New collection" share a row, as a Sheets pane's
-    // "My sheets" and "New sheet" do (E186).
-    listHead: true,
-    newTabLinks: true,
-    ownPageHref: collectionHref,
-    // "Add ▾ › From My Notes" (E177): a My Notes pane beside this one, which
-    // keeps its place; desk-page.js says what it took the place of, if anything.
+    // Print… prints the collection alone, as a sheet's row prints its copy
+    // (collection-print.js, which comes when first pressed).
+    print: (id) =>
+      import("./collection-print.js")
+        .then(({ printCollection }) => printCollection(host, id))
+        .catch((err) => {
+          console.error("Study: couldn’t load the collection’s print", err);
+          showNotice("The collection couldn’t be printed. Try again in a moment.");
+        }),
+    // "Add ▾ › From Notebook" (E177): a Notebook tab beside this one, which
+    // keeps its place.
     ...(showMine ? { openNotes: () => showMine(paneId) } : {}),
-    // A reference moves the LIT pane being read (decision 29); with none open,
-    // one opens beside this pane, or takes another's place (E127). A sheet
-    // goes to a Sheets pane, where the page sends it to /sheets/.
+    // A label's "Show only Advent" (E255): a Notebook tab beside this pane, at
+    // the bookmark's chapter, since the collection has no label filter.
+    ...(showLabel ? { showLabel: (r, labelId) => showLabel({ bookKey: r.bookKey, chapter: r.chapter, verse: r.verse ?? null }, labelId) } : {}),
+    // A reference moves the LIT tab being read (decision 29), beside this
+    // pane; with none open, one opens. A sheet opens as its own place
+    // (`showSheet`).
     goHere: {
       can: (m) => (m?.kind === "sheet" ? Boolean(showSheet && m.id) : Boolean(showPassage && m?.bookKey && m.chapter)),
       go: (m) => {
         if (m.kind === "sheet") openSheet(m.id);
-        else showPassage({ bookKey: m.bookKey, chapter: m.chapter, verse: m.verse ?? null }, { beside: paneId, asker: "collection" });
+        else showPassage({ bookKey: m.bookKey, chapter: m.chapter, verse: m.verse ?? null }, { beside: paneId });
       },
     },
     refresh,
     open: (id) => show(id, [focusKey(host, "title")]),
-    // Back on the list, focus goes to the row it came from, as "‹ All sheets" does.
-    toList: () => show(null, [focusKey(host, `open-${shows ?? ""}`), focusKey(host, "title")]),
+    // Back on the list, focus goes to the row it came from, as a sheet's does
+    // (the editor's `toList`). `how` goes with it to the host ({ asked: true }
+    // for "‹ All collections").
+    toList: (how) => show(null, [focusKey(host, `open-${shows ?? ""}`), focusKey(host, "title")], how),
   };
+
+  /** The collections this pane has drawn, so one gone before it was ever shown says so. */
+  const drawnIds = new Set();
 
   /**
    * Draw the pane's view again. `focus` names the focus keys to put focus on,
@@ -128,11 +148,19 @@ export function createCollectionPane({ store, ctx, paneId, getCollection, setCol
     try {
       view = shows ? await collectionView(host, shows) : await collectionList(host);
     } catch (err) {
-      console.error("Study Desk: the Collections pane couldn’t be drawn", err);
+      console.error("Study: the Collections pane couldn’t be drawn", err);
       if (n === seq && !destroyed) el.replaceChildren(make("p", "desk-pane__later", "Your collections couldn’t be read just now. Try again in a moment."));
       return;
     }
     if (n !== seq || destroyed) return;
+    // Gone: the list in its place (Q352). Focus left in the pane goes to the
+    // list's title, as any view's does (below); elsewhere it stays.
+    if (view.gone) {
+      if (!drawnIds.has(shows)) showNotice(GONE);
+      await show(null);
+      return;
+    }
+    if (shows) drawnIds.add(shows);
     const at = document.activeElement;
     const was = el.contains(at) ? (at.closest?.("[data-focus-key]")?.dataset.focusKey ?? "") : null;
     el.replaceChildren(...view.nodes);
@@ -166,11 +194,13 @@ export function createCollectionPane({ store, ctx, paneId, getCollection, setCol
    * different collection, or the list to a collection or back, starts at the
    * top of the pane; a redraw of the same view keeps its scroll.
    */
-  function show(id, focus = []) {
+  function show(id, focus = [], how) {
     const next = typeof id === "string" && id ? id : null;
     const changed = next !== shows;
     shows = next;
-    setCollection?.(shows);
+    // The list's rows chosen are for the list as it stands: going to a collection, or coming back, starts with none.
+    if (changed) host.listState.choice = null;
+    setCollection?.(shows, how);
     const drawn = refresh(focus);
     if (!changed) return drawn;
     return drawn.then(() => {
@@ -186,12 +216,15 @@ export function createCollectionPane({ store, ctx, paneId, getCollection, setCol
   // command-row.js sends the event right after its commit (DK6-10).
   const onNew = (e) => {
     if (e.detail?.paneId !== paneId) return;
-    const form = shows ? null : el.querySelector(".collection-page__new");
+    // Rows chosen hold the button's place (NB-11): the choice goes, and the list is drawn with its form.
+    const chosen = Boolean(host.listState.choice?.chosen?.length);
+    const form = shows || chosen ? null : el.querySelector(".collection-page__new");
     if (form) {
       form.show();
       return;
     }
-    // A collection is showing, or the list is still being drawn.
+    // A collection is showing, rows are chosen, or the list is still being drawn.
+    host.listState.choice = null;
     host.listState.open = true;
     show(null, [focusKey(host, "new-name")]);
   };

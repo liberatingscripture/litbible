@@ -50,7 +50,7 @@ function tab() {
   document.body.innerHTML = `<div class="chapter-paragraphs"></div>`;
   // A chapter of its own per test: the loader keeps a chapter for the page.
   const here = { bookKey: "john", chapter: chapter++, label: "John" };
-  const t = createGreekTab({ here, visible: () => true, openVerse: () => {}, slowAfter: SLOW_AFTER });
+  const t = createGreekTab({ here, visible: () => true, slowAfter: SLOW_AFTER });
   document.body.append(t.el);
   return t;
 }

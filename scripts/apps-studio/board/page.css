@@ -3,24 +3,68 @@
 
 .replica {
   container: replica / inline-size;
-  --green: #209D50;
-  --green-text: #0F6B33;
-  --green-deep: #0F6B33;
-  --ink: #1D231C;
-  --surface-raised: #FAFAF8;
-  --text: #1D231C;
-  --serif: "Crimson Text", Georgia, "Times New Roman", serif;
-  background: var(--surface-raised);
-  color: var(--text);
-  font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  font-size: 1.125rem;
-  line-height: 1.6;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 96px;
+  --apps-type-hero: 400 clamp(3rem, 2.69rem + 1.31cqw, 3.875rem)/1 Georgia, "Times New Roman", serif;
+  --apps-type-section: 500 1.75rem/1.15 Georgia, "Times New Roman", serif;
+  --apps-type-closing: 500 1.75rem/1.15 Georgia, "Times New Roman", serif;
+  --apps-type-card: 500 1.75rem/1.15 Georgia, "Times New Roman", serif;
+  --apps-type-lede: 400 1.13rem/1.5 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --apps-type-body: 400 1.13rem/1.5 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --apps-type-scripture: 400 1.33rem/1.52 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --apps-type-small: 600 0.78125rem/1.4 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --apps-type-note: 400 1rem/1.4 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --apps-track-hero: normal;
+  --apps-track-section: normal;
+  --apps-track-card: normal;
+  --apps-track-small: normal;
+  --apps-axes-hero: normal;
+  --apps-axes-display: normal;
+  --apps-case-small: none;
+  --apps-ch: 0.497em;
+  --apps-text: #1D231C;
+  --apps-text-2: rgba(29, 35, 28, 0.78);
+  --apps-text-3: rgba(29, 35, 28, 0.66);
+  --apps-accent: rgba(29, 35, 28, 0.78);
+  --apps-page: #FAFAF8;
+  --apps-tint: rgba(29, 35, 28, 0.04);
+  --apps-hairline: rgba(29, 35, 28, 0.14);
+  --apps-card-lit: #FAFAF8;
+  --apps-card-trad: rgba(29, 35, 28, 0.04);
+  --apps-mark: #209D50;
+  --apps-radius-card: 10px;
+  --apps-device-filter: none;
+  --apps-dur-fade: 180ms;
+  --apps-dur-tint: 260ms;
+  --apps-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --apps-gutter: clamp(24px, 4cqw, 2.5rem);
+  --board-press: #0F6B33;
+  --board-on-press: #FFFFFF;
+  background: var(--apps-page);
+  color: var(--apps-text);
+  font: var(--apps-type-body);
   -webkit-font-smoothing: antialiased;
 }
 .replica[data-theme="dark"] {
-  --surface-raised: #1d1d1f;
-  --text: #F0F0F0;
-  --green-text: #3abf6a;
+  --apps-text: #ECEEE8;
+  --apps-text-2: rgba(236, 238, 232, 0.74);
+  --apps-text-3: rgba(236, 238, 232, 0.578);
+  --apps-accent: rgba(236, 238, 232, 0.74);
+  --apps-page: #111411;
+  --apps-tint: rgba(236, 238, 232, 0.04);
+  --apps-hairline: rgba(236, 238, 232, 0.16);
+  --apps-card-lit: #111411;
+  --apps-card-trad: rgba(236, 238, 232, 0.04);
+  --apps-mark: #2DB463;
+  --board-press: #4DD383;
+  --board-on-press: #111411;
   color-scheme: dark;
 }
 .replica *,
@@ -28,62 +72,73 @@
 .replica *::after {
   box-sizing: border-box;
 }
+/* The comparison's reference stays a size under its section's title,
+   where the callouts' and the carousel's titles are at Heading (E262). */
+.replica .examples {
+  --apps-type-card: 500 1.3125rem/1.2 Georgia, "Times New Roman", serif;
+}
 /* global.css's .container, whose bottom padding apps.css's own .container
    leaves in place: every section on the page carries it. */
 .replica .container {
-  padding-bottom: 80px;
+  padding-bottom: 64px;
+}
+.replica a {
+  color: var(--board-press);
+  text-decoration: none;
+}
+.replica a:hover {
+  text-decoration: underline;
+}
+/* Stand-ins for the site's controls: litbible.net's kit, roughly. */
+.replica .btn,
+.replica .church-year__chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  font: 600 0.90625rem/1.4 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+/* The store buttons are the kit's large size (E261). */
+.replica .btn {
+  min-height: 48px;
+  padding: 0 24px;
+  font-size: 1.13rem;
+}
+.replica .btn:hover {
+  text-decoration: none;
+}
+.replica .btn-primary {
+  background: var(--board-press);
+  color: var(--board-on-press);
+}
+.replica .btn-secondary {
+  background: color-mix(in srgb, var(--board-press) 10%, transparent);
+  color: var(--board-press);
+}
+.replica .church-year__chip {
+  background: transparent;
+  color: #FFFFFF;
+}
+.replica .church-year__chip[aria-selected="true"] {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+  box-shadow: inset 0 -2px 0 #FFFFFF;
+  font-weight: 700;
 }
 
 /* src/styles/pages/apps.css */
 .apps {
-  --text-xs: 0.8125rem;
-  --text-sm: 0.9375rem;
-  --text-base: 1.0625rem;
-  --text-lg: 1.1875rem;
-  --text-xl: 1.4375rem;
-  --text-2xl: 1.875rem;
-  --text-3xl: 2.5rem;
-  --text-4xl: 3.5rem;
-  --text-5xl: 5rem;
-  --leading-tight: 1.15;
-  --leading-snug: 1.30;
-  --leading-normal: 1.50;
-  --leading-loose: 1.70;
-  --tracking-tight: -0.02em;
-  --tracking-normal: 0;
-  --tracking-wide: 0.01em;
-  --tracking-caps: 0.08em;
-  --space-1: 0.25rem;
-  --space-2: 0.5rem;
-  --space-3: 0.75rem;
-  --space-4: 1rem;
-  --space-5: 1.5rem;
-  --space-6: 2rem;
-  --space-7: 3rem;
-  --space-8: 4.5rem;
-  --space-9: 6rem;
-  --space-10: 9rem;
   --measure-text: 36rem;
   --measure-prose: 42rem;
   --measure-wide: 64rem;
   --measure-full: 80rem;
-  --radius-sm: 6px;
-  --radius-md: 12px;
-  --radius-lg: 20px;
-  --radius-xl: 32px;
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-  --font-sans: Inter, "Inter Fallback", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  --font-serif: var(--serif);
-  --accent: var(--green-text);
-  --bg: var(--surface-raised);
-  --bg-soft: #F2F2EE;
-  --text-soft: #5A5A57;
-  --text-faint: #6C6C67;
-  --rule: rgba(26, 26, 26, 0.10);
-  --rule-soft: rgba(26, 26, 26, 0.05);
-  --card-lit: rgba(32, 157, 80, 0.09);
-  --card-trad: var(--bg-soft);
   --season-advent: #1A4FA0;
   --season-christmas: #C62D25;
   --season-lent: #800080;
@@ -92,7 +147,7 @@
   --band-advent: #1A4FA0;
   --band-christmas: #C62D25;
   --band-lent: #800080;
-  --band-easter: #A67C00;
+  --band-easter: #946F00;
   --band-ot: #186420;
   --band-shade: 0.06;
 }
@@ -102,13 +157,6 @@
   }
 }
 .replica[data-theme="dark"] .apps {
-  --bg-soft: #161617;
-  --text-soft: #A8A8A6;
-  --text-faint: #98988F;
-  --rule: rgba(240, 240, 240, 0.10);
-  --rule-soft: rgba(240, 240, 240, 0.05);
-  --card-lit: rgba(77, 184, 77, 0.14);
-  --card-trad: #2F2F31;
   --season-advent: #6BA3E8;
   --season-christmas: #F05252;
   --season-lent: #CC66CC;
@@ -121,13 +169,6 @@
   --band-ot: #0E3C13;
   --band-shade: 0.24;
 }
-@container replica (max-width: 640px) {
-  .apps {
-    --text-3xl: 2rem;
-    --text-4xl: 2.75rem;
-    --text-5xl: 3.25rem;
-  }
-}
 .apps :is(h1, h2, h3, h4, h5, h6, p, figure, blockquote) {
   margin: 0;
 }
@@ -136,107 +177,18 @@
   max-width: 100%;
   height: auto;
 }
-.apps button {
-  font: inherit;
-  color: inherit;
-  background: none;
-  border: 0;
-  padding: 0;
-  cursor: pointer;
-}
-.apps h1,
-.apps h2,
-.apps h3 {
-  font-family: var(--font-serif);
-  font-weight: 500;
-  letter-spacing: var(--tracking-tight);
-  line-height: var(--leading-tight);
-  color: var(--text);
-}
-.apps h1 {
-  font-size: var(--text-5xl);
-  font-weight: 400;
-  letter-spacing: -0.025em;
-}
-.apps h2 {
-  font-size: var(--text-3xl);
-  font-weight: 500;
-}
-.apps h3 {
-  font-size: var(--text-xl);
-  font-weight: 600;
-  font-family: var(--font-sans);
-  letter-spacing: var(--tracking-normal);
-  line-height: var(--leading-snug);
+.apps :is(h1, h2, h3) {
+  color: var(--apps-text);
 }
 .apps p {
-  line-height: var(--leading-normal);
   max-width: var(--measure-text);
 }
-.apps a {
-  color: var(--green-text);
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.2em;
-  transition: opacity 200ms var(--ease-out);
-}
-.apps a:hover {
-  opacity: 0.7;
-}
-.apps em,
-.apps .greek {
-  font-style: italic;
-  font-family: var(--font-serif);
-}
-.apps .hero__title {
-  font-family: "Fraunces", "Fraunces Fallback", Georgia, "Times New Roman", serif;
-}
-.apps .btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-2);
-  padding: 0.85rem 1.25rem;
-  font-family: var(--font-sans);
-  font-size: var(--text-base);
-  font-weight: 500;
-  line-height: 1;
-  letter-spacing: var(--tracking-wide);
-  border-radius: var(--radius-md);
-  transition: background-color 200ms var(--ease-out), border-color 200ms var(--ease-out), color 200ms var(--ease-out), opacity 200ms var(--ease-out);
-  text-decoration: none;
-}
-.apps .btn-primary {
-  background: var(--text);
-  color: var(--bg);
-}
-.apps .btn-primary:hover {
-  opacity: 1;
-  background: var(--green-text);
-  color: var(--bg);
-}
-.apps .btn-secondary {
-  background: transparent;
-  color: var(--text);
-  border: 1px solid var(--rule);
-}
-.apps .btn-secondary:hover {
-  opacity: 1;
-  border-color: var(--text);
-  background: var(--bg-soft);
-}
-.apps .btn--soon {
-  background: var(--bg-soft);
-  color: var(--text-soft);
-  border: 1px solid var(--rule);
-  cursor: default;
-}
 .apps .band--soft {
-  background: var(--bg-soft);
+  background: var(--apps-tint);
 }
 .apps .band--tint {
   --band-tint: 8%;
-  --band-base: var(--surface-raised);
+  --band-base: var(--apps-page);
   background: color-mix(in srgb, var(--band-accent) var(--band-tint), var(--band-base));
 }
 .apps .band--advent {
@@ -255,21 +207,17 @@
   --band-accent: var(--season-ot);
 }
 .apps .band--green {
-  --band-accent: var(--green);
+  --band-accent: var(--apps-mark);
 }
 .replica[data-theme="dark"] .apps .band--tint {
   --band-tint: 15%;
-  --band-base: var(--bg-soft);
+  --band-base: var(--apps-tint);
 }
 .apps .container {
   width: 100%;
   max-width: var(--measure-full);
   margin-inline: auto;
-  padding-inline: clamp(1.25rem, 4cqw, 3rem);
-}
-.apps ::selection {
-  background: var(--green);
-  color: var(--bg);
+  padding-inline: var(--apps-gutter);
 }
 
 /* src/components/apps/Hero.astro */
@@ -296,17 +244,15 @@
   }
 }
 .replica .hero__title {
-  font-size: var(--text-5xl);
-  line-height: 1.05;
-  letter-spacing: -0.03em;
-  max-width: 16ch;
+  font: var(--apps-type-hero);
+  font-variation-settings: var(--apps-axes-hero);
+  letter-spacing: var(--apps-track-hero);
+  max-width: calc(16 * var(--apps-ch));
 }
 .replica .hero__sub {
-  font-family: var(--font-serif);
-  font-size: var(--text-xl);
-  line-height: var(--leading-snug);
-  color: var(--text-soft);
-  max-width: 36ch;
+  font: var(--apps-type-lede);
+  color: var(--apps-text-2);
+  max-width: calc(36 * var(--apps-ch));
   margin-top: var(--space-5);
 }
 .replica .hero__ctas {
@@ -314,11 +260,6 @@
   flex-wrap: wrap;
   gap: var(--space-3);
   margin-top: var(--space-7);
-}
-.replica .hero__beta {
-  font-size: var(--text-sm);
-  color: var(--text-faint);
-  margin-top: var(--space-4);
 }
 .replica .hero__image {
   display: flex;
@@ -362,22 +303,18 @@
   max-width: var(--measure-prose);
 }
 .replica .about__title {
-  font-size: var(--text-3xl);
-  letter-spacing: -0.025em;
+  font: var(--apps-type-section);
+  font-variation-settings: var(--apps-axes-display);
+  letter-spacing: var(--apps-track-section);
   margin-bottom: var(--space-5);
 }
 .replica .about__lede {
-  font-family: var(--font-serif);
-  font-size: var(--text-xl);
-  line-height: var(--leading-snug);
-  color: var(--text-soft);
+  font: var(--apps-type-lede);
+  color: var(--apps-text-2);
 }
 .replica .about__more {
   margin-top: var(--space-6);
-  font-size: var(--text-base);
-}
-.replica .about__more a {
-  color: var(--accent);
+  font: var(--apps-type-body);
 }
 
 /* src/components/apps/ExamplesSlider.astro */
@@ -395,29 +332,26 @@
 }
 .replica .examples__eyebrow {
   display: inline-block;
-  font-size: var(--text-xs);
-  text-transform: uppercase;
-  letter-spacing: var(--tracking-caps);
-  color: var(--accent);
-  font-weight: 600;
+  font: var(--apps-type-small);
+  text-transform: var(--apps-case-small);
+  letter-spacing: var(--apps-track-small);
+  color: var(--apps-accent);
   margin-bottom: var(--space-3);
 }
 .replica .examples__title {
-  font-family: var(--font-serif);
-  font-size: var(--text-3xl);
-  letter-spacing: -0.02em;
-  line-height: var(--leading-snug);
+  font: var(--apps-type-section);
+  font-variation-settings: var(--apps-axes-display);
+  letter-spacing: var(--apps-track-section);
 }
 .replica .example {
   max-width: var(--measure-wide);
   margin-inline: auto;
 }
 .replica .example__reference {
-  font-family: var(--font-serif);
-  font-size: var(--text-2xl);
-  font-weight: 500;
-  letter-spacing: var(--tracking-tight);
-  color: var(--text);
+  font: var(--apps-type-card);
+  font-variation-settings: var(--apps-axes-display);
+  letter-spacing: var(--apps-track-card);
+  color: var(--apps-text);
   margin-bottom: var(--space-6);
   text-align: center;
 }
@@ -437,43 +371,39 @@
   flex-direction: column;
   gap: var(--space-3);
   padding: var(--space-6);
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--rule-soft);
+  border-radius: var(--apps-radius-card);
+  border: 1px solid var(--apps-hairline);
 }
 .replica .example__col--lit {
-  background: var(--card-lit);
+  background: var(--apps-card-lit);
 }
 .replica .example__col--trad {
-  background: var(--card-trad);
+  background: var(--apps-card-trad);
 }
 .replica .example__label {
-  font-size: var(--text-xs);
-  text-transform: uppercase;
-  letter-spacing: var(--tracking-caps);
-  font-weight: 600;
-  color: var(--text-faint);
+  font: var(--apps-type-small);
+  text-transform: var(--apps-case-small);
+  letter-spacing: var(--apps-track-small);
+  color: var(--apps-text-3);
 }
 .replica .example__col--lit .example__label {
-  color: var(--accent);
+  color: var(--apps-accent);
 }
 .replica .example__text {
-  font-family: var(--font-serif);
-  font-size: var(--text-lg);
-  line-height: var(--leading-loose);
-  color: var(--text);
+  font: var(--apps-type-scripture);
+  color: var(--apps-text);
 }
 .replica .example__text p + p {
   margin-top: var(--space-4);
 }
 .replica .example__text--trad {
-  color: var(--text-soft);
+  color: var(--apps-text-2);
 }
 .replica .example__note {
   margin-top: var(--space-6);
-  font-size: var(--text-sm);
-  color: var(--text-faint);
-  font-style: italic;
-  max-width: 60ch;
+  font: var(--apps-type-note);
+  color: var(--apps-text-3);
+  max-width: calc(60 * var(--apps-ch));
 }
 
 /* src/components/apps/ReaderCallouts.astro */
@@ -498,7 +428,7 @@
   background: linear-gradient(to bottom, transparent, rgb(0 0 0 / var(--band-shade))) var(--callout-band);
   color: #fff;
   --focus-ring: #fff;
-  border-radius: var(--radius-lg);
+  border-radius: var(--apps-radius-card);
   padding: var(--space-7) var(--space-6);
 }
 @container replica (min-width: 760px) {
@@ -512,22 +442,16 @@
   }
 }
 .replica .callout__title {
-  font-family: var(--font-serif);
-  font-size: var(--text-2xl);
-  font-weight: 500;
-  letter-spacing: var(--tracking-tight);
+  font: var(--apps-type-card);
+  font-variation-settings: var(--apps-axes-display);
+  letter-spacing: var(--apps-track-card);
   color: inherit;
   margin-bottom: var(--space-4);
 }
 .replica .callout__body {
-  font-size: var(--text-lg);
-  line-height: var(--leading-loose);
+  font: var(--apps-type-body);
   color: inherit;
-  max-width: 38ch;
-}
-.replica .callout__body em {
-  font-family: var(--font-serif);
-  font-style: italic;
+  max-width: calc(38 * var(--apps-ch));
 }
 .replica .callout__image {
   display: flex;
@@ -547,12 +471,12 @@
   grid-template-columns: 1fr;
   gap: var(--space-8);
   align-items: center;
-  border-radius: var(--radius-lg);
+  border-radius: var(--apps-radius-card);
   padding: var(--space-7) var(--space-6);
   background: linear-gradient(to bottom, transparent, rgb(0 0 0 / var(--band-shade))) var(--cy-band);
   color: #fff;
   --focus-ring: #fff;
-  transition: background-color 0.7s ease;
+  transition: background-color var(--apps-dur-tint) var(--apps-ease);
 }
 @container replica (min-width: 760px) {
   .replica .church-year {
@@ -562,18 +486,16 @@
   }
 }
 .replica .church-year__title {
-  font-family: var(--font-serif);
-  font-size: var(--text-2xl);
-  font-weight: 500;
-  letter-spacing: var(--tracking-tight);
+  font: var(--apps-type-card);
+  font-variation-settings: var(--apps-axes-display);
+  letter-spacing: var(--apps-track-card);
   color: inherit;
   margin-bottom: var(--space-4);
 }
 .replica .church-year__body {
-  font-size: var(--text-lg);
-  line-height: var(--leading-loose);
+  font: var(--apps-type-body);
   color: inherit;
-  max-width: 42ch;
+  max-width: calc(42 * var(--apps-ch));
   margin-bottom: var(--space-6);
 }
 .replica .church-year__chips {
@@ -581,53 +503,12 @@
   flex-wrap: wrap;
   gap: var(--space-2);
 }
-.replica .church-year__chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.3rem 0.75rem;
-  border-radius: 99px;
-  border: 1.5px solid rgb(255 255 255 / 0.4);
-  background: transparent;
-  color: rgb(255 255 255 / 0.88);
-  font-size: var(--text-sm);
-  font-family: inherit;
-  cursor: pointer;
-  transition: border-color 0.2s ease, color 0.2s ease;
-  line-height: 1;
-}
-.replica .church-year__chip:hover {
-  border-color: currentColor;
-}
-@media (pointer: coarse) {
-  .replica .church-year__chip {
-    min-height: 44px;
-    padding-inline: var(--space-4);
-  }
-}
 .replica .church-year__dot {
   width: 0.45rem;
   height: 0.45rem;
   border-radius: 50%;
   flex-shrink: 0;
-  transition: transform 0.2s ease;
-}
-.replica .church-year__chip.is-active {
-  border-color: #fff;
-  background: rgb(255 255 255 / 0.16);
-  color: #fff;
-}
-.replica .church-year__dot {
   box-shadow: 0 0 0 1.5px rgb(255 255 255 / 0.9);
-}
-.replica .church-year__chip.is-active .church-year__dot {
-  transform: scale(1.3);
-}
-.replica .church-year__chip-label {
-  font-weight: inherit;
-}
-.replica .church-year__chip.is-active .church-year__chip-label {
-  font-weight: 500;
 }
 .replica .church-year__stage {
   position: relative;
@@ -639,7 +520,7 @@
   position: absolute;
   inset: 0;
   opacity: 0;
-  transition: opacity 0.5s ease;
+  transition: opacity var(--apps-dur-fade) var(--apps-ease);
 }
 .replica .church-year__frame.is-active {
   opacity: 1;
@@ -673,26 +554,23 @@
 }
 .replica .bigscreens__eyebrow {
   display: inline-block;
-  font-size: var(--text-xs);
-  text-transform: uppercase;
-  letter-spacing: var(--tracking-caps);
-  color: var(--accent);
-  font-weight: 600;
+  font: var(--apps-type-small);
+  text-transform: var(--apps-case-small);
+  letter-spacing: var(--apps-track-small);
+  color: var(--apps-accent);
   margin-bottom: var(--space-3);
 }
 .replica .bigscreens__title {
-  font-family: var(--font-serif);
-  font-size: var(--text-3xl);
-  letter-spacing: -0.025em;
-  line-height: var(--leading-tight);
+  font: var(--apps-type-section);
+  font-variation-settings: var(--apps-axes-display);
+  letter-spacing: var(--apps-track-section);
 }
 .replica .bigscreens__body {
   margin-top: var(--space-4);
   margin-inline: auto;
-  max-width: 52ch;
-  font-size: var(--text-lg);
-  line-height: var(--leading-loose);
-  color: var(--text-soft);
+  max-width: calc(52 * var(--apps-ch));
+  font: var(--apps-type-body);
+  color: var(--apps-text-2);
 }
 .replica .bigscreens__stage {
   --pad-h: clamp(150px, 40cqw, 420px);
@@ -734,7 +612,7 @@
   display: block;
   width: auto;
   border-radius: 18px;
-  filter: drop-shadow(0 22px 34px rgba(0, 0, 0, 0.22)) drop-shadow(0 8px 14px rgba(0, 0, 0, 0.12));
+  filter: var(--apps-device-filter);
 }
 .replica .bigscreens__shot--pad {
   height: var(--pad-h);
@@ -783,42 +661,32 @@
 }
 .replica .humane__eyebrow {
   display: inline-block;
-  font-size: var(--text-xs);
-  text-transform: uppercase;
-  letter-spacing: var(--tracking-caps);
-  color: var(--accent);
-  font-weight: 600;
+  font: var(--apps-type-small);
+  text-transform: var(--apps-case-small);
+  letter-spacing: var(--apps-track-small);
+  color: var(--apps-accent);
   margin-bottom: var(--space-3);
 }
 .replica .humane__title {
-  font-family: var(--font-serif);
-  font-size: var(--text-3xl);
-  letter-spacing: -0.025em;
-  line-height: var(--leading-tight);
+  font: var(--apps-type-section);
+  font-variation-settings: var(--apps-axes-display);
+  letter-spacing: var(--apps-track-section);
 }
 .replica .humane__negations {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2) var(--space-4);
   margin-top: var(--space-5);
-  font-family: var(--font-serif);
-  font-size: var(--text-xl);
-  color: var(--accent);
+  font: var(--apps-type-lede);
+  color: var(--apps-accent);
 }
 .replica .humane__body {
-  max-width: 46ch;
-  font-size: var(--text-lg);
-  line-height: var(--leading-loose);
-  color: var(--text);
+  max-width: calc(46 * var(--apps-ch));
+  font: var(--apps-type-body);
+  color: var(--apps-text);
 }
 .replica .humane__body p + p {
   margin-top: var(--space-5);
-}
-.replica .humane__more {
-  font-size: var(--text-base);
-}
-.replica .humane__more a {
-  color: var(--accent);
 }
 
 /* src/components/apps/JoinBeta.astro */
@@ -839,21 +707,18 @@
   text-align: center;
 }
 .replica .get-app__title {
-  font-family: var(--font-serif);
-  font-size: var(--text-4xl);
-  letter-spacing: -0.025em;
-  line-height: var(--leading-tight);
+  font: var(--apps-type-closing);
+  font-variation-settings: var(--apps-axes-display);
+  letter-spacing: var(--apps-track-section);
 }
 .replica .get-app__icons {
   margin-top: var(--space-4);
 }
 .replica .get-app__lede {
   margin-top: var(--space-4);
-  max-width: 44ch;
-  font-family: var(--font-serif);
-  font-size: var(--text-xl);
-  line-height: var(--leading-snug);
-  color: var(--text-soft);
+  max-width: calc(44 * var(--apps-ch));
+  font: var(--apps-type-lede);
+  color: var(--apps-text-2);
 }
 .replica .get-app__ctas {
   display: flex;
@@ -861,6 +726,11 @@
   justify-content: center;
   gap: var(--space-3);
   margin-top: var(--space-6);
+}
+.replica .get-app__help {
+  margin-top: var(--space-5);
+  font: var(--apps-type-note);
+  color: var(--apps-text-2);
 }
 
 /* src/components/apps/AppIcons.astro */
@@ -892,9 +762,8 @@
   display: block;
 }
 .replica .platform-icon--apple {
-  height: 1.05em;
-  margin-top: -0.08em;
+  height: 0.92em;
 }
 .replica .platform-icon--android {
-  height: 1.1em;
+  height: 0.7em;
 }

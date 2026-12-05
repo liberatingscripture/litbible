@@ -3,9 +3,10 @@
 // Collections (STUDY-DESK.md, D13; STUDY-DESK-FORMAT.md, "Collections (kind
 // 12)"): the model in src/lib/desk-collections.mjs. Making one, every change
 // it takes and how a change is planned and written, the three orders and a
-// rule's bookmarks in each, moving in My order, the ways in (the five used
-// most recently, which collections hold a verse), and the highlight carry at
-// the model's level (planHighlight's side is in test/desk-highlights.test.js).
+// rule's bookmarks in each, rules by color and by marker (Q415) and their
+// words, moving in My order, the ways in (the five used most recently, which
+// collections hold a verse), and the highlight carry at the model's level
+// (planHighlight's side is in test/desk-highlights.test.js).
 // The record's own check is test/desk-collection-format.test.js.
 
 import { test } from "node:test";
@@ -31,7 +32,9 @@ import {
   collectionsHolding,
   createCollection,
   editHeading,
+  holding,
   holdsPassage,
+  isKnownRule,
   labelBookmarks,
   leaveOut,
   moveRow,
@@ -46,7 +49,14 @@ import {
   removeItem,
   removeMember,
   removeRule,
+  ruleAddedWords,
+  ruleFor,
+  ruleMember,
+  ruleRecords,
+  ruleStoppedWords,
   ruleToItems,
+  ruleWords,
+  rulesFor,
   rulesUsing,
   sameVerses,
   setCollectionFields,
@@ -69,8 +79,9 @@ const make = (kind, fields, now = T0) => createRecord(kind, fields, { ...ctx, no
 const label = (name) => make("label", { name });
 const bookmark = (bookKey, chapter, verse, labels = [], now = T0) =>
   make("bookmark", { bookKey, chapter, verse, endVerse: verse, label: "", labels }, now);
-const note = (bookKey, chapter, verse, now = T0) => make("note", { bookKey, chapter, verse, endVerse: verse, body: "A note", marker: "note" }, now);
-const highlight = (bookKey, chapter, verse, now = T0) => make("highlight", { bookKey, chapter, verse, endVerse: verse, color: "yellow" }, now);
+const note = (bookKey, chapter, verse, now = T0, marker = "note") =>
+  make("note", { bookKey, chapter, verse, endVerse: verse, body: "A note", marker }, now);
+const highlight = (bookKey, chapter, verse, now = T0, color = "yellow") => make("highlight", { bookKey, chapter, verse, endVerse: verse, color }, now);
 const sheet = (title, now = T0) => make("sheet", { title, sheetFormat: 1, modules: [] }, now);
 const gloss = (now = T0) => make("note", { glossaryEntry: "hupotasso", targetTitle: "Hupotasso", body: "No verse", marker: "note" }, now);
 
@@ -261,6 +272,176 @@ test("deleting a label a rule uses: the rules that use it, turned into items in 
   }
   assert.ok(plan.put.find((c) => c.name === "Seasons").members.some((m) => m.type === "rule"), "the Lent rule stays");
   assert.doesNotThrow(() => planWrite(plan));
+});
+
+/* ── Rules by color and by marker (Q415) ──────────────────────────────── */
+
+test("a rule for a color or a marker: ruleMember keeps the one field its kind names, isKnownRule knows the values, and addRule adds each once", () => {
+  const byColor = ruleMember({ kind: "highlight", color: "yellow" });
+  assert.deepEqual([byColor.type, byColor.match, byColor.except], ["rule", { kind: "highlight", color: "yellow" }, []]);
+  assert.deepEqual(ruleMember({ kind: "note", marker: "question", label: "x" }).match, { kind: "note", marker: "question" });
+  assert.deepEqual(ruleMember("a-label-id").match, { kind: "bookmark", label: "a-label-id" }, "a label's id is a bookmark rule");
+  assert.throws(() => ruleMember({ kind: "highlight", color: "" }), /needs a label, a color, or a marker/);
+  assert.throws(() => ruleMember({ kind: "note" }), /needs a label, a color, or a marker/);
+  assert.throws(() => ruleMember({ kind: "topic", topic: "hope" }), /needs a label, a color, or a marker/);
+
+  assert.equal(isKnownRule(byColor), true);
+  assert.equal(isKnownRule(ruleMember({ kind: "note", marker: "lightbulb" })), true);
+  assert.equal(isKnownRule({ ...byColor, match: { kind: "highlight", color: "violet" } }), false, "a color this code doesn't know");
+  assert.equal(isKnownRule({ ...byColor, match: { kind: "note", marker: "rainbow" } }), false, "a marker this code doesn't know");
+  assert.equal(isKnownRule({ ...byColor, match: { kind: "topic", topic: "hope" } }), false);
+
+  let c = createCollection({ name: "Marks" }, ctx);
+  c = addRule(c, { kind: "highlight", color: "yellow" }, [], at(T1));
+  assert.equal(addRule(c, { kind: "highlight", color: "yellow" }, [], at(T2)), c, "one rule per color");
+  c = addRule(c, { kind: "highlight", color: "pink" }, [], at(T1));
+  c = addRule(c, { kind: "note", marker: "question" }, [], at(T1));
+  assert.equal(addRule(c, { kind: "note", marker: "question" }, [], at(T2)), c, "one rule per marker");
+  assert.deepEqual(validateRecord(c), []);
+  assert.equal(ruleFor(c, { kind: "highlight", color: "pink" }, [])?.id, c.members[1].id);
+  assert.equal(ruleFor(c, { kind: "note", marker: "question" }, [])?.id, c.members[2].id);
+  assert.equal(ruleFor(c, { kind: "highlight", color: "green" }, []), null);
+  assert.equal(ruleFor(c, { kind: "note", marker: "heart" }, []), null);
+});
+
+test("a color's rule brings in its highlights and a marker's its notes, an old marker name read as the new; left out, brought back, turned into items", () => {
+  const y1 = highlight("luke", 1, 46, T0, "yellow");
+  const y2 = highlight("john", 3, 16, T0, "yellow");
+  const pink = highlight("luke", 1, 47, T0, "pink");
+  const asked = note("luke", 1, 34, T0, "question");
+  const starred = { ...note("luke", 1, 38, T0, "emphasis"), marker: "star" }; // Emphasis's old name
+  const plainNote = note("luke", 1, 30);
+  const gone = trashRecord(highlight("luke", 2, 1, T0, "yellow"), at(T1));
+  const records = [y1, y2, pink, asked, starred, plainNote, gone];
+  assert.deepEqual(ruleRecords(records, { kind: "highlight", color: "yellow" }).map((r) => r.id), [y1.id, y2.id], "live, in Bible order");
+  assert.deepEqual(ruleRecords(records, { kind: "note", marker: "question" }).map((r) => r.id), [asked.id]);
+  assert.deepEqual(ruleRecords(records, { kind: "note", marker: "emphasis" }).map((r) => r.id), [starred.id]);
+
+  let c = createCollection({ name: "Marks" }, ctx);
+  c = addRule(c, { kind: "highlight", color: "yellow" }, records, at(T1));
+  c = addRule(c, { kind: "note", marker: "question" }, records, at(T1));
+  c = addItems(c, [pink.id], at(T1));
+  assert.deepEqual(shown(c, records, "bible"), [
+    "note luke 1:34 (rule)",
+    "highlight luke 1:46 (rule)",
+    "highlight luke 1:47",
+    "highlight john 3:16 (rule)",
+  ]);
+  const infos = collectionRows(c, records).rules;
+  assert.deepEqual(
+    infos.map((i) => [i.known, i.kind, i.color, i.marker, i.label, i.records.length]),
+    [
+      [true, "highlight", "yellow", null, null, 2],
+      [true, "note", null, "question", null, 1],
+    ],
+  );
+
+  const out = leaveOut(c, y2.id, records, at(T2));
+  assert.deepEqual(out.members[0].except, [y2.id]);
+  assert.deepEqual(collectionRows(out, records).rules[0].leftOut.map((r) => r.id), [y2.id]);
+  assert.equal(shown(out, records, "bible").includes("highlight john 3:16 (rule)"), false);
+  assert.deepEqual(bringBack(out, y2.id, at(T2)).members[0].except, []);
+
+  const items = ruleToItems(c, c.members[0].id, records, at(T2));
+  assert.deepEqual(items.members.map((m) => m.recordId ?? m.match.marker), ["question", pink.id, y1.id, y2.id]);
+  assert.deepEqual(validateRecord(items), []);
+
+  const outline = collectionOutline(c, records).filter((o) => o.type === "rule");
+  assert.deepEqual(outline.map((o) => [o.kind, o.color, o.marker, o.gone]), [
+    ["highlight", "yellow", null, false],
+    ["note", null, "question", false],
+  ]);
+  assert.deepEqual(collectionsHolding([...records, c], { bookKey: "john", chapter: 3, verse: 16 }).map((x) => x.name), ["Marks"]);
+  assert.deepEqual(collectionsHolding([...records, c], { bookKey: "luke", chapter: 1, verse: 30 }), [], "a plain note");
+});
+
+test("holding: as an item, by a rule, or only left out by one, with the label index made once and only for a bookmark", () => {
+  const advent = label("Advent");
+  const b = bookmark("luke", 2, 7, [advent.id]);
+  const y = highlight("luke", 1, 46);
+  const q = note("luke", 1, 34, T0, "question");
+  const records = [advent, b, y, q];
+  let c = createCollection({ name: "Marks" }, ctx);
+  c = addRule(c, advent.id, records, at(T1));
+  c = addRule(c, { kind: "highlight", color: "yellow" }, records, at(T1));
+  const plain = (h) => ({ item: h.item, rule: h.rule?.id ?? null, out: h.out, held: h.held });
+
+  const fresh = {};
+  assert.deepEqual(plain(holding(c, y, records, fresh)), { item: false, rule: c.members[1].id, out: false, held: true });
+  assert.equal(fresh.labels, undefined, "no label index for a highlight");
+  const cache = {};
+  assert.deepEqual(plain(holding(c, b, records, cache)), { item: false, rule: c.members[0].id, out: false, held: true });
+  assert.ok(cache.labels instanceof Map, "the label index, kept for the next call");
+  assert.deepEqual(plain(holding(c, q, records, cache)), { item: false, rule: null, out: false, held: false });
+
+  const out = leaveOut(c, y.id, records, at(T2));
+  assert.deepEqual(plain(holding(out, y, records)), { item: false, rule: null, out: true, held: false });
+  const asItem = addItems(out, [y.id], at(T2));
+  assert.deepEqual(plain(holding(asItem, y, records)), { item: true, rule: null, out: false, held: true }, "an item, though a rule leaves it out");
+  assert.deepEqual(plain(holding(null, y, records)), { item: false, rule: null, out: false, held: false });
+});
+
+test("rulesFor: a bookmark's labels' rules by name, a highlight's color's, a note's marker's, and none for a plain note or a sheet", () => {
+  const advent = label("Advent");
+  const lent = label("Lent");
+  const b = bookmark("luke", 2, 7, [lent.id, "not-a-label", advent.id]);
+  const records = [advent, lent, b];
+  assert.deepEqual(
+    rulesFor(b, records).map((r) => [r.match, r.words.rule]),
+    [
+      [{ kind: "bookmark", label: advent.id }, "Every bookmark labeled Advent"],
+      [{ kind: "bookmark", label: lent.id }, "Every bookmark labeled Lent"],
+    ],
+  );
+  assert.deepEqual(rulesFor(highlight("luke", 1, 46, T0, "green"), records).map((r) => [r.match, r.words.rule]), [
+    [{ kind: "highlight", color: "green" }, "Every green highlight"],
+  ]);
+  const starred = { ...note("luke", 1, 38, T0, "emphasis"), marker: "star" };
+  assert.deepEqual(rulesFor(starred, records).map((r) => r.match), [{ kind: "note", marker: "emphasis" }], "an old name read as the new");
+  assert.deepEqual(rulesFor(note("luke", 1, 30), records), [], "the plain note's marker marks nothing");
+  assert.deepEqual(rulesFor(sheet("Week one"), records), []);
+  assert.deepEqual(rulesFor(bookmark("luke", 2, 8), records), [], "a bookmark with no label");
+});
+
+test("a rule in words: its line, the undo bar's counts, and what a row it brought in adds to its kind line", () => {
+  const byLabel = ruleWords({ kind: "bookmark", label: { name: "Advent" } });
+  assert.deepEqual(byLabel, {
+    one: "bookmark labeled Advent",
+    many: "bookmarks labeled Advent",
+    rule: "Every bookmark labeled Advent",
+    every: "every bookmark labeled Advent",
+    kinds: "Bookmarks",
+    from: "from Advent",
+  });
+  const byColor = ruleWords({ kind: "highlight", color: "yellow" });
+  assert.deepEqual(byColor, {
+    one: "yellow highlight",
+    many: "yellow highlights",
+    rule: "Every yellow highlight",
+    every: "every yellow highlight",
+    kinds: "Highlights",
+    from: "by its color",
+  });
+  const byMarker = ruleWords({ kind: "note", marker: "question" });
+  assert.deepEqual(byMarker, {
+    one: "note with the Question marker",
+    many: "notes with the Question marker",
+    rule: "Every note with the Question marker",
+    every: "every note with the Question marker",
+    kinds: "Notes",
+    from: "by its Question marker",
+  });
+  assert.equal(ruleWords({ kind: "bookmark", label: null }), null, "a label gone");
+  assert.equal(ruleWords({ kind: "highlight", color: "violet" }), null);
+  assert.equal(ruleWords({ kind: "topic" }), null);
+  assert.equal(ruleWords(), null);
+
+  assert.equal(ruleAddedWords(0, byColor, "Marks"), "New yellow highlights will be added to Marks.");
+  assert.equal(ruleAddedWords(1, byColor, "Marks"), "1 yellow highlight added to Marks, and new ones will be.");
+  assert.equal(ruleAddedWords(1234, byColor, "Marks"), "1,234 yellow highlights added to Marks, and new ones will be.");
+  assert.equal(ruleStoppedWords(0, byMarker, "Marks"), "New notes with the Question marker won’t be added to Marks.");
+  assert.equal(ruleStoppedWords(1, byMarker, "Marks"), "The note with the Question marker stays in Marks, and new ones won’t be added.");
+  assert.equal(ruleStoppedWords(3, byLabel, "Marks"), "The 3 bookmarks labeled Advent stay in Marks, and new ones won’t be added.");
 });
 
 test("headings: added at the end or before a row, edited, and each switches to My order", () => {
@@ -482,15 +663,15 @@ test("a rule's bookmarks: tagged in every order, and a deleted label matches not
     [lukeB.id, true, "rule"],
   ]);
   const [info] = collectionRows(c, records).rules;
-  assert.deepEqual([info.known, info.gone, info.label.name, info.bookmarks.length], [true, false, "Advent", 2]);
+  assert.deepEqual([info.known, info.kind, info.gone, info.label.name, info.records.length], [true, "bookmark", false, "Advent", 2]);
 
   const noLabel = records.filter((r) => r.id !== advent.id);
   const [goneInfo] = collectionRows(c, noLabel).rules;
-  assert.deepEqual([goneInfo.known, goneInfo.gone, goneInfo.label, goneInfo.bookmarks.length], [true, true, null, 0]);
+  assert.deepEqual([goneInfo.known, goneInfo.gone, goneInfo.label, goneInfo.records.length], [true, true, null, 0]);
   assert.equal(shown(c, noLabel, "bible").includes("bookmark matthew 1:18 (rule)"), false);
   assert.ok(shown(c, noLabel, "bible").includes("bookmark luke 2:7"), "a bookmark held as an item stays");
 
-  const unknown = { ...c, members: [...c.members, { id: nextId(), type: "rule", match: { kind: "highlight", color: "pink" } }] };
+  const unknown = { ...c, members: [...c.members, { id: nextId(), type: "rule", match: { kind: "topic", topic: "hope" } }] };
   const infos = collectionRows(unknown, records).rules;
   assert.deepEqual(infos.map((i) => i.known), [true, false]);
 });
@@ -645,6 +826,22 @@ test("carryHighlights puts a new colour beside the highlight it took part of, on
   // A collection that holds the mark already isn't written.
   const holds = addItems(createCollection({ name: "Holds" }, ctx), [kept, mark], at(T0));
   assert.deepEqual(carryHighlights([holds], { joined: new Map([[kept, { id: mark, before: false }]]) }, at(T1)), []);
+});
+
+test("carryHighlights leaves a split's second piece out of a rule that left the first out (Q415)", () => {
+  const [cut, piece, kept, survivor] = [nextId(), nextId(), nextId(), nextId()];
+  const yellow = { ...ruleMember({ kind: "highlight", color: "yellow" }), except: [cut, kept] };
+  const c = createCollection({ name: "Yellow ones", members: [yellow] }, ctx);
+  const [out] = carryHighlights([c], { split: new Map([[cut, piece]]) }, at(T1));
+  assert.equal(out.members[0].id, yellow.id, "the rule keeps its id");
+  assert.deepEqual(out.members[0].except, [cut, kept, piece]);
+  assert.deepEqual(out.members[0].match, yellow.match);
+  assert.equal(out.modified, T1);
+
+  // A rule that left out nothing cut isn't written, and a merge changes no except list.
+  const other = createCollection({ name: "Other", members: [{ ...ruleMember({ kind: "highlight", color: "yellow" }), except: [kept] }] }, ctx);
+  assert.deepEqual(carryHighlights([other], { split: new Map([[cut, piece]]) }, at(T1)), []);
+  assert.deepEqual(carryHighlights([c], { moved: new Map([[cut, survivor]]) }, at(T1)), []);
 });
 
 test("carryHighlights leaves a split's piece out of a full collection rather than fail", () => {

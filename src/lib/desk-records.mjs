@@ -42,9 +42,8 @@
 
 import { BOOKS } from "../data/books.js";
 import { makeAnchor, rangeOf, resolveAnchor } from "./anchor-core.mjs";
-import { BOOKMARK_NAME_MAX } from "./desk-bookmarks.mjs";
-import { COLLECTION_FORMAT, validateCollection } from "./desk-collection-format.mjs";
-import { MAX_VERSE, SHEET_FORMAT, validateSheet } from "./desk-sheet-format.mjs";
+import { COLLECTION_FORMAT, collectionStamps, validateCollection } from "./desk-collection-format.mjs";
+import { MAX_VERSE, SHEET_FORMAT, cleanSheetText, validateSheet } from "./desk-sheet-format.mjs";
 
 /** The format version this code writes. */
 export const SCHEMA_VERSION = 1;
@@ -217,7 +216,10 @@ export function canEdit(record) {
  * including fields this code doesn't know. A bookmark's `placedAt` or
  * `editedAt` moves with `modified` when the change touches that group
  * (BOOKMARK_PLACE_FIELDS), and a bookmark without the stamps gains them on
- * its first edit here.
+ * its first edit here. A collection gains `collectionFormat` 2, the ids of
+ * the members the change took out on `removed`, and an `editedAt` that moves
+ * only when the collection itself changed (collectionStamps, for the
+ * member-by-member merge).
  */
 export function editRecord(record, changes, { now, client, exact = false } = {}) {
   if (!canEdit(record)) {
@@ -227,13 +229,16 @@ export function editRecord(record, changes, { now, client, exact = false } = {})
     if (FIXED.has(f)) throw new Error(`desk-records: "${f}" can't change`);
   }
   const modified = exact ? (now ?? new Date().toISOString()) : laterThan(record.modified, now ?? new Date().toISOString());
-  return {
+  const out = {
     ...record,
     ...changes,
     modified,
     ...(client ? { client } : {}),
     ...(record.kind === "bookmark" ? bookmarkStamps(record, Object.keys(changes), modified) : {}),
   };
+  // A collection records what the change took out and whether it changed the
+  // collection itself, for the merge (collectionFormat 2; desk-collection-format.mjs).
+  return record.kind === "collection" ? { ...out, ...collectionStamps(record, out, modified) } : out;
 }
 
 /**
@@ -332,8 +337,9 @@ export function restoreFromTrash(trash, { now, client } = {}) {
   if (trash.record.id !== trash.deletedId) return null;
   const modified = laterThanAll(now ?? new Date().toISOString(), trash.record.modified, trash.deletedAt);
   if (!canEdit(trash.record)) return { ...trash.record, modified, ...(client ? { client } : {}) };
+  // A sheet deleted before the span fonts narrowed can't be edited in the Trash, so it is cleaned as it comes back (DI3-6).
   return {
-    ...trash.record,
+    ...cleanSheetText(trash.record),
     modified,
     ...(client ? { client } : {}),
     // A restore is the reader acting on the whole bookmark: both stamps move.
@@ -433,10 +439,10 @@ export function recordBytes(r) {
 /** The longest a label's name may be (SEC3-4); the form's field stops at 60. */
 export const LABEL_NAME_MAX = 200;
 
-const ISO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/;
-
-/** A string's length as a reader counts it (code points), as cleanBookmarkName cuts it. */
+/** A string's length as a reader counts it (code points). */
 const chars = (s) => Array.from(s).length;
+
+const ISO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/;
 
 /**
  * Problems with the fields the format names, as plain sentences; empty when
@@ -495,8 +501,8 @@ export function validateRecord(r) {
   }
   if (k === "place") need(typeof r.name === "string", "name is not text");
   if (k === "bookmark") {
-    need(r.label == null || typeof r.label === "string", "label is not text");
-    need(typeof r.label !== "string" || chars(r.label) <= BOOKMARK_NAME_MAX, `label is too long (over ${BOOKMARK_NAME_MAX} characters)`);
+    // A bookmark's `label` (its old name) is not checked: a record that still
+    // carries one keeps it untouched (format, principle 6).
     need(r.follow == null || typeof r.follow === "boolean", "follow is not true or false");
     need(r.placedAt == null || ISO.test(r.placedAt), "placedAt is not an ISO 8601 UTC time");
     need(r.editedAt == null || ISO.test(r.editedAt), "editedAt is not an ISO 8601 UTC time");

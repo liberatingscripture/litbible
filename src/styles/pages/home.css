@@ -1,1186 +1,596 @@
-/* ================================
-   Hero Section
-   ================================ */
+/* =========================================================
+   Home, the front page (SITE-FEATHERBOA.md, "The front page"; FR-01 to
+   FR-20). On the page's own color, with no green band; the claim and the
+   question on a gray one (Q460). Fraunces is the voice (the claim, the
+   question, the name, the letter); the rest is the reading and control
+   faces. Every control is the kit's, so this file says only where one sits.
+   The pair and its Greek line are drawn by glossary-pair.css. Spacing is the
+   scale alone (test/featherboa-spacing.test.js).
+   ========================================================= */
 
-.hero {
-  background-color: #209d50;
-  padding: clamp(3.25rem, 7vw, 6.5rem) 1rem;
-
-  /* Let the shadow fade naturally (no hard clipping) */
-  overflow: visible;
+.home {
+  width: min(var(--container-max), calc(100% - (var(--gutter) * 2)));
+  margin-inline: auto;
+  padding-block: var(--space-7) var(--space-8);
+  font-size: calc(var(--size-text) * var(--reading-scale, 1));
+  line-height: calc(var(--leading-text) + var(--reading-leading-extra, 0));
+  color: var(--color-text);
 }
 
-.hero-wrap {
-  width: min(1100px, 100%);
-  margin: 0 auto;
-  position: relative;
-
-  /* tracks actual scroll width */
-  --scroll-w: min(1100px, 100vw);
-
-  /* NEW: visual centering lift (negative = move text up) */
-  --hero-lift: clamp(-48px, calc(var(--scroll-w) * -0.02), -28px);
-}
-
-/* SVG scroll */
-.hero-shape {
-  display: block;
-  width: 100%;
-  height: auto;
-
-  /* Real shadow (works because the SVG has pixels) */
-  filter:
-    drop-shadow(0 12px 26px rgba(0, 0, 0, 0.20))
-    drop-shadow(0 22px 44px rgba(0, 0, 0, 0.14));
-}
-
-/* Overlay layer */
-.hero-content {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  pointer-events: none;
-}
-
-/* Safe interior */
-.hero-inner {
-  width: min(84%, 980px);
-  padding-inline: clamp(1.75rem, calc(var(--scroll-w) * 0.045), 4.25rem);
-  padding-block: clamp(2.15rem, calc(var(--scroll-w) * 0.05), 4.75rem);
+/* ---------- The first screen ----------
+   BVJ's version (2026-12-03, Q460; from BDR's E258 to E260 and the mockups
+   after them): everything centered. The claim and the question on a gray
+   band the window's width, then the name in four lines, the line under it,
+   the buttons, and the quiet line. John 1:1 to 5 and its note, under all of
+   it since Q162, are gone (“Take the passage and footnote out of BVJ's
+   version”). Before Q460 the claim and the question stood at the left and,
+   from 900px, the buttons at the right, level with the name's foot. */
+.home-first {
+  /* The claim, the question, and the name size themselves by its width
+     (cqi). */
+  container: home-first / inline-size;
   text-align: center;
-
-  /* NEW: lift text block upward for visual centering */
-  transform: translateY(var(--hero-lift));
-  will-change: transform;
 }
 
-/* Lead statement (Fraunces) */
-.hero-lead {
-  font-family: "Fraunces", "Fraunces Fallback", serif;
-  font-weight: 500;
-  font-size: clamp(1.7rem, calc(var(--scroll-w) * 0.033), 3.2rem);
-  line-height: 1.14;
-  color: var(--text);
-  margin: 0 0 clamp(0.95rem, calc(var(--scroll-w) * 0.018), 1.85rem) 0;
+/* The band: the strong tint (the text at 7.5%), from the header down, with
+   48px of it above and below the words (BVJ: “Make BVJ's version gray band
+   at the top”). Gray, not a color, since a color here means something (Q395):
+   green is what can be pressed, Sunshine what is the reader's own. The
+   border image paints it past the column to the window's edges without
+   widening the page; `.home`'s padding above is taken back so the band meets
+   the header. Then 64px to the name, 48 on a phone. */
+.home-first__claim {
+  margin-top: calc(-1 * var(--space-7));
+  margin-bottom: var(--space-7);
+  padding-block: var(--space-7);
+  border-image: conic-gradient(var(--color-tint-strong) 0 0) fill 0 // 0 100vw;
 }
 
-/* Question (Inter, italic) */
-.hero-question {
-  font-family: "Inter", "Inter Fallback", system-ui, -apple-system, Segoe UI,
-    Roboto, sans-serif;
-  font-size: clamp(1.15rem, calc(var(--scroll-w) * 0.02), 1.9rem);
-  line-height: 1.5;
-  color: var(--text);
+@media (min-width: 480px) {
+  .home-first__claim {
+    margin-bottom: var(--space-8);
+  }
+}
+
+.home-claim,
+.home-question {
   margin: 0;
+  font-family: var(--font-display);
+  font-variation-settings: var(--fraunces-title);
+  font-weight: 500;
+  color: var(--color-text);
+  text-wrap: balance;
 }
 
-.hero-question em {
-  font-style: italic;
+/* Each line's longest word must fit the column: "communities." is 5.8em wide
+   in Fraunces and "authoritarianism," 7.6em (Atkinson's are narrower), so a
+   line never grows past what lets its word fill 97% of the column. At these
+   sizes that is only in OpenDyslexic on the narrowest phones (the rules at
+   the foot of this file). A word is never broken (src/styles/CLAUDE.md, the
+   font's rule 4). The claim is four fifths of the Headline (53px at most,
+   from 66), still larger than the question (Q460). */
+.home-claim {
+  --home-size: calc(var(--size-headline) * 0.8);
+  font-size: min(calc(var(--home-size) * var(--heading-scale, 1)), 16.5cqi);
+  line-height: var(--leading-headline);
 }
 
-/* ================================
-   Large desktop refinement
-   ================================ */
-
-@media (min-width: 1100px) {
-  .hero-lead {
-    font-size: 3.35rem;
-    line-height: 1.12;
-  }
-
-  .hero-question {
-    font-size: 2.05rem;
-  }
+/* The question is set apart from the claim (BVJ, Checkpoint A, Q162: "a
+   little something else to set it apart"): smaller, with room above it. Not
+   in italic: Home's one flourish is the letter's first line
+   (SITE-FEATHERBOA.md, "The dares," viii). */
+.home-question {
+  --home-size: clamp(1.375rem, 0.9375rem + 1.35vw, 2.125rem);
+  margin-top: var(--space-5);
+  font-size: min(calc(var(--home-size) * var(--heading-scale, 1)), 12.8cqi);
+  line-height: var(--leading-subhead);
 }
 
-/* ================================
-   Small screens: taller scroll,
-   larger text, no spill
-   + extra room so shadow doesn’t “hard stop”
-   ================================ */
-
-@media (max-width: 760px) {
-  .hero {
-    padding: 3rem 0.75rem;
-
-    /* Give the shadow room to fade on mobile */
-    padding-bottom: 4.25rem;
+/* Smaller on a phone (BVJ: “Make the Q&A smaller on mobile”): 24 and 19px,
+   from 27 and 22. */
+@media (max-width: 479px) {
+  .home-claim {
+    --home-size: 1.5rem;
   }
 
-  /* Slightly taller scroll, restrained */
-  .hero-shape {
-    height: 480px;
-    max-height: 72vh;
-    width: 100%;
-
-    /* Slightly stronger shadow on mobile where it reads faint */
-    filter:
-      drop-shadow(0 14px 28px rgba(0, 0, 0, 0.22))
-      drop-shadow(0 26px 52px rgba(0, 0, 0, 0.16));
-  }
-
-  .hero-inner {
-    width: 74%;
-    padding-inline: 1.35rem;
-    padding-block: 2.2rem;
-  }
-
-  .hero-lead {
-    font-size: 1.7rem;
-    line-height: 1.18;
-  }
-
-  .hero-question {
-    font-size: 1.2rem;
-  }
-
-  /* NEW: mobile-specific lift tweak */
-  .hero-wrap {
-    --hero-lift: -30px;
+  .home-question {
+    --home-size: 1.1875rem;
   }
 }
 
-/* ================================
-   Very small screens
-   ================================ */
-
-@media (max-width: 420px) {
-  .hero-shape {
-    height: 500px;
-    max-height: 76vh;
-  }
-
-  .hero-inner {
-    width: 70%;
-    padding-inline: 1.15rem;
-  }
-
-  .hero-lead {
-    font-size: 1.45rem;
-  }
-
-  /* a touch more fade room */
-  .hero {
-    padding-bottom: 4.75rem;
-  }
-
-  /* NEW: tiny-screen lift tweak */
-  .hero-wrap {
-    --hero-lift: -34px;
-  }
-}
-
-/* Safety */
-.hero * {
-  box-sizing: border-box;
-}
-
-.hero svg {
-  pointer-events: none;
-}
-
-
-
-/* =========================================================
-   Title Block — cream panel with TOP chevron notch
-   (green is just the page background behind it)
-   ========================================================= */
-
-.title-block {
-  --notch: 140px; /* center dip depth */
-  --edge: 36px;   /* height at left/right */
-
-  position: relative;
-
-  /* full-bleed (no green side gutters) */
-  width: 100vw;
-  margin-left: calc(50% - 50vw);
-  margin-right: calc(50% - 50vw);
-
-  background: var(--page-bg);
-  overflow: visible;
-
-  /* Clip the CREAM so green shows above in chevron shape */
-  -webkit-clip-path: polygon(
-    0 var(--edge),
-    50% var(--notch),
-    100% var(--edge),
-    100% 100%,
-    0 100%
-  );
-  clip-path: polygon(
-    0 var(--edge),
-    50% var(--notch),
-    100% var(--edge),
-    100% 100%,
-    0 100%
-  );
-
-  /* Push text below the notch (TIGHTENED) */
-  padding: calc(var(--notch) + 2.6rem) 1.5rem 3.4rem;
-
-  /* Prevent margin-collapse seams with the next section */
-  border-bottom: 1px solid transparent;
-}
-
-/* =========================================================
-   Inner layout
-   ========================================================= */
-
-.title-block__inner {
-  position: relative;
-  z-index: 3;
-  max-width: 1100px;
-  margin: 0 auto;
-  text-align: center;
-  color: var(--text);
-}
-
-/* =========================================================
-   Typography — Crimson Text, 3-tier hierarchy
-   ========================================================= */
-
-.title-block__inner * {
-  font-family: "Crimson Text", "Crimson Fallback", serif;
-}
-
-/* Small lines:
-   Introducing
-   of the Christian Scriptures
-*/
-.title-small,
-.title-sub {
-  font-size: clamp(1.35rem, 1.9vw, 1.6rem);
+/* The name, one sentence in three parts (its spaces are kept, so it is read
+   and copied as one): Regular above and below, and the Translation's own
+   name between them, heavy, in three lines. */
+.home-name {
+  --home-size: clamp(1.375rem, 3cqi, 2.5rem);
+  margin: 0;
+  font-family: var(--font-display);
+  font-variation-settings: var(--fraunces-title);
   font-weight: 400;
-  margin: 0;
+  font-size: calc(var(--home-size) * var(--heading-scale, 1));
+  line-height: var(--leading-heading);
 }
 
-.title-small {
-  margin-bottom: 1.35rem; /* was 1.85rem */
-}
-
-/* Stack container */
-.title-stack {
-  margin: 0;
-  text-transform: uppercase;
-  line-height: 1.06;
-}
-
-.title-stack span {
+.home-name__first,
+.home-name__lit,
+.home-name__last,
+.home-name__line {
   display: block;
-  overflow: visible; /* ensure glyphs/letter-spacing never get clipped */
 }
 
-/* Medium lines:
-   The
-   and
-*/
-.title-medium {
-  font-size: clamp(2rem, 3.6vw, 2.8rem);
-  font-weight: 600;
-  margin: 0.22rem 0;
+.home-name__first,
+.home-name__last {
+  text-wrap: balance;
 }
 
-/* Large lines:
-   Liberation
-   Inclusion
-   Translation
-*/
-.title-large {
-  font-size: clamp(3.2rem, 6.4vw, 5.4rem);
+/* Three lines at every width, “Liberation,” “& Inclusion,” and
+   “Translation,” each kept whole. On a phone the longest, “& Inclusion,”
+   fills the column; from 480px it fills two thirds of it (BVJ, from BDR's
+   E260). A larger text size doesn't grow them past that; the name stays
+   larger than the claim. Until Q460 it was two lines wider than 600px, the
+   first as wide as the column (Q451). */
+.home-name__lit {
+  --home-size: 17.2cqi;
+  margin-block: var(--space-1);
+  font-variation-settings: var(--fraunces-name);
   font-weight: 700;
-  letter-spacing: 0.03em;
-  margin: 0.48rem 0;
+  font-size: min(calc(var(--home-size) * var(--heading-scale, 1)), 17.2cqi);
+  line-height: var(--leading-headline);
+  letter-spacing: -0.015em;
 }
 
-/* Bottom subtitle spacing (tightened) */
-.title-sub {
-  margin-top: 1.25rem; /* was 1.85rem */
-}
-
-/* "Continue: Romans 8", shown only to a returning reader */
-.title-continue {
-  margin-top: 1.75rem;
-}
-
-/* =========================================================
-   Desktop enhancement — scale EVERYTHING up
-   + smallest text set to 38px
-   ========================================================= */
-
-@media (min-width: 1100px) {
-  .title-small,
-  .title-sub {
-    font-size: 2.375rem; /* 38px */
-  }
-
-  .title-medium {
-    font-size: 3.2rem; /* 51.2px */
-  }
-
-  .title-large {
-    font-size: 6.2rem; /* 99.2px */
-    letter-spacing: 0.035em;
-  }
-
-  .title-stack {
-    line-height: 1.08;
-  }
-
-  .title-large {
-    margin-top: 0.65rem; /* was 0.75rem */
-  }
-}
-
-/* =========================================================
-   Mobile tuning — FIX true centering + tame long word
-   ========================================================= */
-
-@media (max-width: 640px) {
-  .title-block {
-    --notch: 110px;
-    --edge: 28px;
-    padding: calc(var(--notch) + 2.25rem) 1.25rem 3rem; /* tightened */
-  }
-
-  .title-small,
-  .title-sub {
-    font-size: 1.45rem;
-  }
-
-  /* Key fix: true centered column, no negative margins */
-  .title-stack {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-
-    line-height: 1.04;
-    margin: 0;
-    max-width: 100%;
-  }
-
-  .title-stack span {
-    width: 100%;
-    text-align: center;
-  }
-
-  /* Slightly smaller + tighter tracking so “Translation” fits cleanly */
-  .title-large {
-    font-size: clamp(3.0rem, 9.6vw, 4.4rem);
-    margin-top: 0.4rem;
-    letter-spacing: 0.018em;
-  }
-
-  .title-medium {
-    margin: 0.22rem 0;
-  }
-
-  .title-sub {
-    margin-top: 1.1rem;
-  }
-}
-
-/* Extra safety for tiny screens */
-@media (max-width: 420px) {
-  /* The 2.75rem floor used to win here, pinning the title at 44px however
-     narrow the screen got, and "Translation" then rendered 307.8px wide in a
-     240px column. A single word too wide for its column can't be centred —
-     the line box pins to the content edge and the word spills right — so the
-     title sat ~34px right of centre AND pushed the whole page sideways by
-     28px (31px in Atkinson). Text overflow like this adds to scrollWidth
-     without widening any element's box, which is why an element-by-element
-     hunt finds nothing and only bisection points here.
-     Floor lowered so the 10vw term governs at phone widths: "Translation"
-     now measures 223.9px (Inter) / 226.5px (Atkinson) against 240px. */
-  .title-large {
-    font-size: clamp(1.8rem, 10vw, 3.9rem);
-    letter-spacing: 0.014em;
-  }
-}
-
-
-
-/* =========================================================
-   Title block extension — include ReadMenu on cream
-   (tightened so it doesn’t create a giant void)
-   ========================================================= */
-
-.title-block--with-menu {
-  padding-bottom: 0.5rem; /* was 6rem */
-}
-
-/* =========================================================
-   Intro block — full-bleed white band on green canvas
-   ========================================================= */
-
-.intro {
-  position: relative;
-  width: 100vw;
-  left: 50%;
-  right: 50%;
-  margin-left: -50vw;
-  margin-right: -50vw;
-
-  /* Seam killer: hide 1px subpixel gap above (title-block -> intro) */
-  margin-top: -1px;
-  z-index: 2;
-
-  background: var(--surface-raised);
-  padding: 6rem 1.5rem;
-
-  font-family: Inter, "Inter Fallback", system-ui, -apple-system,
-    BlinkMacSystemFont, "Segoe UI", sans-serif;
-  color: var(--text);
-}
-
-.intro-inner {
-  max-width: 48rem;
-  margin: 0 auto;
-}
-
-/* Eyebrow */
-
-.intro-eyebrow {
-  font-size: 1.75rem;
-  font-weight: 500;
-  margin: 0 0 2rem 0;
-  color: var(--text);
-}
-
-/* Main intro text */
-
-.intro-lead,
-.intro-body {
-  font-size: 1.75rem;
-  line-height: 1.6;
-  margin: 0 0 1.75rem 0;
-  color: var(--text);
-}
-
-.intro-lead:last-child,
-.intro-body:last-child {
-  margin-bottom: 0;
-}
-
-/* =========================================================
-   Callout block — white section, cream card,
-   animated hand-drawn underline, overlapping CTA,
-   diagonal transition to cream
-   ========================================================= */
-
-/* Full-bleed white section (works even if the page canvas is green) */
-.callout {
-  position: relative;
-
-  width: 100vw;
-  left: 50%;
-  margin-left: -50vw;
-
-  /* Seam killer: hide 1px subpixel gap above (intro -> callout).
-     Both bands are --surface-raised over the green canvas, and their shared
-     edge lands on a fractional device pixel (e.g. 2876.875 at dpr 2), so the
-     two edges round independently and the green shows through the crack.
-     Same trick .intro uses against title-block, and .callout-diagonal uses
-     below. The 1px overlap is invisible: both sides are the same colour. */
-  margin-top: -1px;
-
-  background: var(--surface-raised);
-  padding: 0;
-}
-
-/* Content width constraint + page gutters live here */
-.callout-inner {
-  max-width: 70rem;
-  margin: 0 auto;
-  padding: 0 1.5rem;
-}
-
-/* Cream rectangle/card (centered) */
-.callout-panel {
-  position: relative;
-  background: var(--page-bg);
-
-  max-width: 58rem;
-  margin: 0 auto;
-
-  padding: 4rem 4.5rem;
-
-  font-family: "Fraunces", "Fraunces Fallback", var(--serif, Georgia, serif);
-}
-
-/* Headline — uniform rhythm */
-.callout-head {
-  margin: 0;
-  font-family: "Fraunces", "Fraunces Fallback", var(--serif, Georgia, serif);
-  font-size: clamp(2.4rem, 4vw, 3.4rem);
-
-  line-height: 1.22;
-  letter-spacing: 0.005em;
-
-  max-width: 42rem;
-}
-
-/* Underlined word wrapper — does not affect line box metrics */
-.callout-underline {
-  position: relative;
-  display: inline;
-  padding-bottom: 0;
+.home-name__line {
   white-space: nowrap;
 }
 
-/* Hand-drawn underline SVG (purely visual offset) */
-.callout-underline-svg {
-  position: absolute;
-  left: -0.05em;
-  right: -0.05em;
-  bottom: -0.1em;
-  width: calc(100% + 0.1em);
-  height: 0.55em;
-  overflow: visible;
-}
-
-/* The stroke itself */
-.callout-underline-path {
-  fill: none;
-  stroke: var(--green, #209d50);
-  stroke-width: 6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-
-  stroke-dasharray: 260;
-  stroke-dashoffset: 260;
-  transition: stroke-dashoffset 900ms ease;
-}
-
-/* Trigger underline animation when section enters viewport */
-.callout.is-visible .callout-underline-path {
-  stroke-dashoffset: 0;
-}
-
-/* Desktop CTA positioning (visual styling comes from a.footer-cta) */
-.callout-cta {
-  position: absolute;
-  left: 100%;
-  top: 50%;
-  transform: translate(-65%, 0%);
-
-  padding: 14px 22px;
-  min-width: 0;
-}
-
-/* =========================================================
-   Desktop: make the curtain visibly wipe (not just fade)
-   ========================================================= */
-@media (min-width: 901px) {
-  a.callout-cta.footer-cta {
-    overflow: hidden;
-    isolation: isolate;
-  }
-
-  /* Curtain ABOVE background, BELOW text */
-  a.callout-cta.footer-cta::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: var(--green);
-    border-radius: inherit;
-
-    z-index: 0;
-
-    transform-origin: top;
-    transform: scaleY(1);
-    transition: transform 380ms ease-in-out;
-    will-change: transform;
-  }
-
-  a.callout-cta.footer-cta:hover::before,
-  a.callout-cta.footer-cta:focus::before {
-    transform: scaleY(0);
-  }
-
-  a.callout-cta.footer-cta > span {
-    position: relative;
-    z-index: 1;
+@media (min-width: 480px) {
+  .home-name__lit {
+    --home-size: 11.75cqi;
+    font-size: min(calc(var(--home-size) * var(--heading-scale, 1)), 11.75cqi);
   }
 }
 
-/* Reduced motion */
-@media (prefers-reduced-motion: reduce) {
-  .callout-underline-path {
-    transition: none;
-  }
-
-  @media (min-width: 901px) {
-    a.callout-cta.footer-cta::before {
-      transition: none;
-    }
-  }
+/* The size of “Introducing the,” Regular, with the wonk, in the name's ink,
+   24px under the name (Q460). “for” is in italics, in the line's own face,
+   size, and weight, never in capitals (E244; BVJ, 2026-12-01: “not changing
+   the font from what's around it other than italics. Not all caps.”). An <em>
+   is all that takes. */
+.home-for {
+  --home-size: clamp(1.375rem, 3cqi, 2.5rem);
+  margin: var(--space-5) 0 0;
+  font-family: var(--font-display);
+  font-variation-settings: var(--fraunces-title);
+  font-size: calc(var(--home-size) * var(--heading-scale, 1));
+  line-height: var(--leading-heading);
+  color: var(--color-text);
 }
 
-/* =========================================================
-   Diagonal break with cream below (FULL-BLEED)
-   + seam-killer overlap into next cream section
-   ========================================================= */
-.callout-diagonal {
-  height: 220px;
-  background: var(--page-bg);
-
-  width: 100vw;
+/* Underlined in LIT Green, the mark's green (never words', and not the deep
+   green of what can be pressed), by a line that looks drawn by hand: two pen
+   strokes, a heavier wavy one and a lighter one under it, a little wider than
+   the words (BVJ: “Try replacing the plain underline with one that looks hand
+   drawn”). A mask, so the color follows the theme. It is a mark, not words:
+   in forced colors and on paper it draws nothing. */
+.home-for__words {
   position: relative;
-  left: 50%;
-  margin-left: -50vw;
-
-  clip-path: polygon(0 35%, 100% 0, 100% 100%, 0 100%);
-  margin-top: 5rem;
-
-  /* Seam-killer: overlap next section by 1px */
-  margin-bottom: -1px;
+  display: inline-block;
 }
 
-/* =========================================================
-   Mobile: CTA centered and hanging off the bottom edge
-   + narrower callout card (desktop unchanged)
-   ========================================================= */
-@media (max-width: 900px) {
-  .callout-inner {
-    padding: 0 1.25rem;
-  }
-
-  /* Narrower card on mobile (centered)
-     CTA placement unchanged (CTA is positioned relative to this panel) */
-  .callout-panel {
-    position: relative;
-
-    /* NEW: slightly narrower than the inner container */
-    width: min(34rem, 92%);
-    margin: 0 auto;
-
-    /* NEW: a touch more side padding so text sits nicely */
-    padding: 2.75rem 2rem 4.75rem;
-
-    background: var(--page-bg);
-    font-family: "Fraunces", "Fraunces Fallback", var(--serif, Georgia, serif);
-  }
-
-  .callout-head {
-    max-width: none;
-  }
-
-  a.callout-cta.footer-cta {
-    position: absolute;
-    left: 50%;
-    bottom: 0;
-    transform: translate(-50%, 85%);
-
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-
-    width: auto;
-    height: auto;
-
-    flex: 0 0 auto;
-    align-self: center;
-
-    padding: 14px 22px;
-    line-height: 1;
-    white-space: nowrap;
-
-    border-radius: 12px;
-    box-sizing: border-box;
-
-    margin: 0;
-  }
-}
-
-
-/* =========================
-   Chat block (full-bleed cream)
-   + bubble thread
-   + diagonal transition to green
-   ========================= */
-
-.chat-block {
-  position: relative;
-
-  width: 100vw;
-  left: 50%;
-  margin-left: -50vw;
-
-  background: var(--page-bg);
-  color: var(--text);
-  padding-top: clamp(8px, 2vw, 24px);
-  padding-bottom: clamp(120px, 14vw, 210px);
-  overflow: hidden;
-}
-
-/* Inner aligns with your usual content width */
-.chat-block__inner {
-  width: min(980px, calc(100% - 40px));
-  margin: 0 auto;
-}
-
-/* Thread */
-.chat-thread {
-  display: grid;
-  gap: 22px;
-}
-
-/* Bubble base */
-.chat-bubble {
-  width: fit-content;
-  max-width: min(720px, 92%);
-  padding: 20px 26px;
-  border-radius: 28px;
-  background: var(--surface-raised);
-  color: var(--text);
-  line-height: 1.45;
-  font-size: clamp(18px, 2.1vw, 34px);
-
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.10);
-}
-
-/* Left/right alignment */
-.chat-bubble--left {
-  margin-right: auto;
-}
-
-.chat-bubble--right {
-  margin-left: auto;
-  background: var(--green);
-  /* Ink, not white: white on #209D50 is 3.5:1 and this text can render below
-     24px, where WCAG AA needs 4.5:1. Ink is 4.6:1. --ink does not flip in
-     dark mode, and the bubble stays brand green there, so this holds in both
-     schemes. */
-  color: var(--ink);
-}
-
-/* Optional “single-word reply” look */
-.chat-bubble--center {
-  justify-self: start;
-  max-width: 420px;
-  text-align: center;
-  padding: 22px 36px;
-}
-
-/* Bubble text hygiene */
-.chat-bubble p {
-  margin: 0;
-}
-
-.chat-bubble em {
-  font-style: italic;
-}
-
-/* =========
-   Animations
-   ========= */
-
-.chat-bubble[data-animate="in"] {
-  opacity: 0;
-  transform: translateY(18px);
-  transition:
-    opacity 520ms ease,
-    transform 520ms ease;
-  transition-delay: var(--stagger, 0ms);
-}
-
-.chat-bubble.is-in {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .chat-bubble[data-animate="in"] {
-    opacity: 1;
-    transform: none;
-    transition: none
-      
-  }
-}
-
-/* =========================
-   Diagonal break (cream -> green)
-   ========================= */
-
-.chat-block::after {
+.home-for__words::after {
   content: "";
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -1px;
-
-  height: clamp(70px, 11vw, 150px);
-  background: var(--green);
-
-  clip-path: polygon(0 22%, 100% 78%, 100% 100%, 0 100%);
-  transform: translateZ(0);
+  inset-inline: -3%;
+  bottom: -0.36em;
+  height: 0.42em;
+  background: var(--color-mark);
+  mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20400%2024%27%20preserveAspectRatio%3D%27none%27%3E%3Cpath%20d%3D%27M4%2014%20C%2070%206%2C%20140%2018%2C%20210%2010%20S%20330%206%2C%20396%2012%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%276.5%27%20stroke-linecap%3D%27round%27%2F%3E%3Cpath%20d%3D%27M22%2019%20C%20120%2014%2C%20250%2018%2C%20372%2015%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%273.5%27%20stroke-linecap%3D%27round%27%2F%3E%3C%2Fsvg%3E") no-repeat center / 100% 100%;
+  pointer-events: none;
 }
 
-/* =========================================================
-   Questions block — green canvas + 3-card grid
-   H2: serif (Crimson), white
-   H3: serif (Crimson), white
-   Body: Inter, white
-   Images: forced square crop (object-fit)
-   Buttons: full-width CTA with black curtain reveal -> green
-   ========================================================= */
-
-.questions-block {
-  background: var(--green);
-  color: var(--white);
-  padding: clamp(44px, 7vw, 84px) 0 clamp(56px, 8vw, 96px);
-  /* --green is theme-invariant, so the LSC dove mark in the fourth card pins
-     its own disc/dove pair rather than inheriting the page's — otherwise it
-     would flip to a light disc in dark mode on a band that never got darker. */
-  --lsc-mark-disc: #1D231C;
-  --lsc-mark-bird: #FAFAF8;
-  /* Same reason for the focus ring: the question CTAs sit on the band, where
-     ink is 4.58:1 and the page's green ring is not. */
-  --focus-ring: var(--ink);
-}
-
-.questions-block__inner {
-  width: min(1200px, calc(100% - 56px));
-  margin: 0 auto;
-}
-
-.questions-block__title {
-  font-family: "Crimson Text", "Crimson Fallback", Georgia, "Times New Roman",
-    serif;
-  font-weight: 600;
-  text-align: center;
-  color: var(--white);
-  margin: 0 0 clamp(26px, 4vw, 46px) 0;
-  font-size: clamp(2.3rem, 4.3vw, 4.2rem);
-  line-height: 1.08;
-}
-
-/* Grid */
-.questions-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(18px, 2.4vw, 28px);
-  align-items: start;
-}
-
-/* Card */
-.question-card {
-  display: grid;
-  grid-template-rows: auto auto 1fr auto;
-  gap: 18px;
-}
-
-/* The three cards with a small picture hold it, the question and the answer
-   in one wrapper, so Site 2.0 can wrap the text around the picture (v2/home.css).
-   Here it takes no box of its own, and the grid lays its three children out
-   exactly as it did before the wrapper. */
-.question-card__text {
-  display: contents;
-}
-
-/* =========================================================
-   Media — forced square crop (no file re-cropping needed)
-   ========================================================= */
-
-.question-card__media {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 1 / 1; /* force square */
-  border-radius: 32px;
-  overflow: hidden;
-}
-
-.question-card__media img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover; /* crop, don’t distort */
-  object-position: center;
-}
-
-/* The LSC dove mark isn't a photo — it's a coin whose disc already opposes the
-   surface, so it fills the square rather than being cropped into it, and the
-   card shows through at the corners. */
-.question-card__media--mark .lsc-mark {
-  width: 100%;
-  height: 100%;
-}
-
-/* H3 question */
-.question-card__question {
-  font-family: "Crimson Text", "Crimson Fallback", Georgia, "Times New Roman",
-    serif;
-  font-weight: 600;
-  color: var(--white);
-  margin: 0;
-  font-size: clamp(2.0rem, 2.6vw, 3.2rem);
-  line-height: 1.05;
-}
-
-/* Answer body (Inter) */
-.question-card__answer {
-  font-family: Inter, "Inter Fallback", system-ui, -apple-system,
-    BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  /* Ink, not white: this sits directly on the green page background and can
-     render below 24px, where white on #209D50 (3.5:1) fails AA's 4.5:1.
-     Ink is 4.6:1 and holds in dark mode too (green page bg stays green,
-     --ink never flips). The white .question-card__question headings above
-     stay white — they always qualify as large text (3:1 bar). */
-  color: var(--ink);
-  margin: 0;
-  font-size: clamp(1.2rem, 1.6vw, 1.85rem);
-  line-height: 1.55;
-}
-
-/* =========================================================
-   Full-width CTA button — black curtain lifts to reveal green
-   (matches your header CTA palette/behavior)
-   IMPORTANT: targets your actual HTML class .question-cta
-   ========================================================= */
-
-a.question-cta {
-  position: relative;
-  overflow: hidden;
-  isolation: isolate;
-
-  display: inline-flex;
-  width: 100%;
+/* The buttons, the kit's larger size (48px; BVJ, for E258), 64px under the
+   line, 48 on a phone. */
+.home-actions {
+  display: flex;
+  flex-wrap: wrap;
   justify-content: center;
   align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-7);
+}
 
+@media (min-width: 480px) {
+  .home-actions {
+    margin-top: var(--space-8);
+  }
+}
+
+.continue-reading {
+  display: inline-flex;
+}
+
+/* On a phone they don't fit side by side at the larger size, so they stack,
+   at one width, “Read John 1” on top. */
+@media (max-width: 479px) {
+  .home-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 17rem);
+    justify-content: center;
+  }
+
+  .home-actions > *,
+  .home-actions .continue-reading__link {
+    width: 100%;
+  }
+
+  .home-actions .kit-btn {
+    justify-content: center;
+  }
+}
+
+/* The quiet line: the second ink, at the label size. */
+.home-latest {
+  margin: var(--space-4) 0 0;
+  font-family: var(--font-control);
+  font-size: var(--size-label);
+  line-height: var(--leading-label);
+  color: var(--color-text-2);
+}
+
+.home-latest a {
+  color: var(--color-text-2);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* A launch's band, for its set time (off until the launch, STUDY-DESK.md,
+   Phase 6, "At launch"). */
+.home-launch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-7);
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-float);
+  background: var(--color-mark);
+  color: #111411;
+}
+
+.home-launch p {
+  margin: 0;
+}
+
+/* ---------- The letter ----------
+   Whole, as today: its greeting is the section's heading (today's 28px
+   Fraunces 500, the Heading size), its first line the page's flourish, and
+   its last four lines of their family, light (BDR's E247; BVJ, 2026-12-01:
+   “Use your pick”), on the reading width at the Scripture size. Until then
+   the four were the reading face's, which broke them off from the two above
+   them. A thin line in the text's ink, as wide as the letter, stands halfway
+   between it and the buttons (BVJ: “Add a thin dark line between the buttons
+   and the Letter”; Q460): 48px above and below it, 32 on a phone. */
+.home-letter {
+  max-width: var(--reading-width);
+  margin: var(--space-6) auto 0;
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--color-text);
+  font-size: calc(var(--size-scripture) * var(--reading-scale, 1));
+  line-height: calc(var(--leading-scripture) + var(--reading-leading-extra, 0));
+}
+
+@media (min-width: 480px) {
+  .home-letter {
+    margin-top: var(--space-7);
+    padding-top: var(--space-7);
+  }
+}
+
+.home-letter__eyebrow {
+  margin: 0 0 var(--space-5);
+  font-family: var(--font-display);
+  font-variation-settings: var(--fraunces-heading);
+  font-size: calc(var(--size-heading) * var(--heading-scale, 1));
+  font-weight: 500;
+  line-height: var(--leading-heading);
+}
+
+/* The page's one flourish (the dares, viii; BVJ, 2026-12-01): larger than
+   the text around it and in Fraunces's italic. An italic word elsewhere is
+   emphasis, and doesn't count. */
+.home-letter__open {
+  margin: 0 0 var(--space-5);
+  font-family: var(--font-display);
+  font-variation-settings: var(--fraunces-heading);
+  font-style: italic;
+  font-weight: 400;
+  font-size: calc(var(--size-title) * var(--heading-scale, 1));
+  line-height: var(--leading-title);
+  text-wrap: balance;
+}
+
+/* 26px at Medium, on a phone too, where they don't grow (--heading-scale),
+   so OpenDyslexic's "liberationist," 9.6em wide, fits a 320px one. */
+.home-letter__line,
+.home-letter__body {
+  --home-size: 1.625rem;
+  margin: 0 0 var(--space-4);
+  font-family: var(--font-display);
+  font-variation-settings: var(--fraunces-heading);
+  font-weight: 300;
+  font-size: calc(var(--home-size) * var(--heading-scale, 1));
+  line-height: calc(1.3 + var(--reading-leading-extra, 0));
+  text-wrap: balance;
+}
+
+/* ---------- Three pairs ---------- */
+.home-pairs {
+  margin-top: var(--space-8);
+}
+
+.home-pairs__list {
+  /* A column is never narrower than the longest word in a pair,
+     "Righteousness," 6.8 of the title's em in Fraunces (9.5 in
+     OpenDyslexic, below): three across at the default size, fewer at the
+     larger ones. */
+  --pair-min: calc(7.2 * var(--size-heading) * var(--heading-scale, 1));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.home-pair__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-variation-settings: var(--fraunces-heading);
+  font-size: calc(var(--size-heading) * var(--heading-scale, 1));
+  font-weight: 500;
+  line-height: var(--leading-heading);
+}
+
+/* "Traditionally" always over "In the LIT" here, however short the words
+   (BDR's E248; BVJ, 2026-12-01: “yes”). The glossary's entries stay side by
+   side where they fit (glossary-pair.css). */
+.home-pair .pair {
+  flex-direction: column;
+}
+
+.home-pair__link {
+  display: block;
+  color: inherit;
   text-decoration: none;
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
-  font-weight: 700;
-
-  /* NEW: keep labels on one line + consistent height */
-  white-space: nowrap;
-  min-height: 72px;
-
-  /* NEW: allow a tiny shrink before wrapping would ever happen */
-  font-size: clamp(0.92rem, 1.05vw, 1.02rem);
-
-  padding: 18px 22px;
-  border-radius: 14px;
-
-  border: 2px solid var(--ink);
-
-  /* Text starts green on the black curtain */
-  color: var(--green);
-
-  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.22);
-
-  transition: color 220ms ease-in-out;
 }
 
-/* Green base layer */
-a.question-cta::after {
-  content: "";
-  position: absolute;
-  inset: -2px; /* prevents corner peeking */
-  background: var(--green);
-  border-radius: inherit;
-  z-index: -2;
-}
-
-/* Black curtain layer */
-a.question-cta::before {
-  content: "";
-  position: absolute;
-  inset: -2px;
-  background: var(--ink);
-  border-radius: inherit;
-
-  clip-path: inset(0 0 0 0 round 16px);
-  transition: clip-path 380ms ease-in-out;
-
-  z-index: -1;
-}
-
-/* Hover/focus: lift the curtain to reveal green */
-a.question-cta:hover::before,
-a.question-cta:focus::before {
-  clip-path: inset(0 0 100% 0 round 16px);
-}
-
-/* End-state text: ink on green. Pinned to --ink (not --text) so it stays ink
-   on the revealed LIT-green base in BOTH themes — --text is light in dark mode,
-   which would drop to ~3.3:1 on green. Ink-on-green is 4.6:1. */
-a.question-cta:hover,
-a.question-cta:focus {
-  color: var(--ink);
+/* Pointed at, the LIT's word alone is underlined. */
+.home-pair__link:is(:hover, :focus) {
   text-decoration: none;
 }
 
-/* Text above layers */
-a.question-cta > span {
+.home-pair__link:hover .pair__side--lit .pair__word {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.home-pairs__all {
+  margin-top: var(--space-5);
+}
+
+/* Each pair's words, and “Read the glossary,” start where the words of the
+   card under them do: inside a 1px edge and 24px, with the cards' 24px
+   between columns (Q460). A pair's edge is unseen; the plain button has its
+   own. */
+.home-pair,
+.home-pairs__all {
+  padding-inline: var(--space-5);
+}
+
+.home-pair {
   position: relative;
-  z-index: 1;
-  text-align: center;
-  line-height: 1.15;
-
-  /* NEW: ensure the span itself never wraps */
-  white-space: nowrap;
+  padding-top: var(--space-5);
+  border-inline: 1px solid transparent;
 }
 
-/* Reduced motion */
-@media (prefers-reduced-motion: reduce) {
-  a.question-cta::before,
-  a.question-cta {
-    transition: none;
+/* A short hairline over each term, starting where its words start: a pause
+   between the letter and the terms that doesn't close the letter off (BVJ,
+   2026-12-04: “keep some connection between the Letter and the terms”;
+   Q473). A third of a card's width where the terms stack, half where they
+   stand across. */
+.home-pair::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: var(--space-5);
+  width: calc((100% + 2px) / 3);
+  border-top: 1px solid var(--color-hairline);
+}
+
+@media (min-width: 820px) {
+  .home-pairs__list {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--pair-min)), 1fr));
+    column-gap: var(--space-5);
+  }
+
+  .home-pair::before {
+    width: calc((100% + 2px) / 2);
   }
 }
 
-/* Dyslexic font is wider — allow button text to wrap rather than clip */
-html[data-font="dyslexic"] a.question-cta > span {
+/* ---------- Cards ----------
+   The apps, Study where it runs, and the podcast (E250), drawn as the
+   site's other cards are, a hairline on the page's own color (BVJ,
+   2026-12-01, Q395: “Forget all the colors. The site convention is that
+   color means something and is not purely for decoration”). They had a
+   color each until then. "Ways to read" left at Checkpoint A (BVJ, Q162:
+   Study's card offers one way, and the Read page is the other). The four
+   questions below are drawn by these rules too (E263). */
+.home-cards {
+  margin-top: var(--space-8);
+}
+
+.home-cards__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+}
+
+.home-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-5);
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-float);
+}
+
+.home-card > p {
+  margin: 0;
+}
+
+/* The buttons stand on one line along the cards' feet, whatever the words
+   over them take. */
+.home-card > :last-child {
+  margin-top: auto;
+}
+
+.home-card__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-variation-settings: var(--fraunces-heading);
+  font-size: calc(var(--size-subhead) * var(--heading-scale, 1));
+  font-weight: 500;
+  line-height: var(--leading-subhead);
+}
+
+.home-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* Study draws only on a computer: the page's
+   pre-paint script sets html[data-desk="on"] there and nowhere else. */
+.home-card--study {
+  display: none;
+}
+
+html[data-desk="on"] .home-card--study {
+  display: flex;
+}
+
+/* The two cards in a row, and with Study's, the three. */
+@media (min-width: 820px) {
+  .home-cards__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  html[data-desk="on"] .home-cards__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* ---------- The four questions ----------
+   No pictures. Drawn as the cards above are, the same box, title, and foot,
+   each ending in a tinted button (BVJ, 2026-12-04, E263: “Let's go with
+   cards”), with the cards' gap between them, two across from 820px. */
+.home-questions {
+  margin-top: var(--space-8);
+  /* Its title sizes itself by the width in OpenDyslexic (cqi, below). */
+  container-type: inline-size;
+}
+
+.home-questions__title {
+  margin: 0 0 var(--space-5);
+  font-family: var(--font-display);
+  font-variation-settings: var(--fraunces-heading);
+  font-size: calc(var(--size-title) * var(--heading-scale, 1));
+  font-weight: 400;
+  line-height: var(--leading-title);
+}
+
+.home-questions__list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 820px) {
+  .home-questions__list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ---------- OpenDyslexic ----------
+   The face is far wider than Source Sans 3, so the largest lines follow
+   their column's width where it can't hold their longest word, the pairs
+   take wider columns (and on a phone their titles follow the pair's
+   width), and a button's words may wrap. Nothing else is made
+   smaller, and no word is broken (src/styles/CLAUDE.md, the font's rules 3
+   and 4). */
+html[data-font="dyslexic"] .home-claim {
+  /* "communities." is 8.4em wide here. */
+  font-size: min(calc(var(--home-size) * var(--heading-scale, 1)), 11.5cqi);
+}
+
+html[data-font="dyslexic"] .home-question {
+  /* "authoritarianism," is 11em wide here. */
+  font-size: min(calc(var(--home-size) * var(--heading-scale, 1)), 8.8cqi);
+}
+
+html[data-font="dyslexic"] .home-name__lit {
+  /* "& Inclusion" is 7.9em wide here, so on a phone it fills the column at
+     12.2cqi. */
+  font-size: min(calc(var(--home-size) * var(--heading-scale, 1)), 12.2cqi);
+}
+
+/* From 480px it fills two thirds of it, as in the other faces; at the larger
+   text sizes it grows, up to the column. */
+@media (min-width: 480px) {
+  html[data-font="dyslexic"] .home-name__lit {
+    --home-size: 8.35cqi;
+  }
+}
+
+/* The tray's two faces keep their own letter spacing: the name's tightening
+   is drawn for Fraunces. */
+html:is([data-font="atkinson"], [data-font="dyslexic"]) .home-name__lit {
+  letter-spacing: normal;
+}
+
+html[data-font="dyslexic"] .home-questions__title {
+  /* "questions…" is 7.1em wide here. */
+  font-size: min(calc(var(--size-title) * var(--heading-scale, 1)), 13.5cqi);
+}
+
+html[data-font="dyslexic"] .home-pairs__list {
+  --pair-min: calc(9.8 * var(--size-heading) * var(--heading-scale, 1));
+}
+
+/* Stacked, a pair's longest word ("Righteousness," 9.3em here) is wider than
+   its words' room on a phone, and under a 325px window wider than the
+   screen. Its right side is unseen, so it is the words' room first; then
+   its title follows the pair's width (cqi), from about a 350px window down.
+   Its words still start where a card's do. */
+@media (max-width: 819px) {
+  html[data-font="dyslexic"] .home-pair {
+    container-type: inline-size;
+    padding-inline-end: 0;
+  }
+
+  html[data-font="dyslexic"] .home-pair__title {
+    font-size: min(calc(var(--size-heading) * var(--heading-scale, 1)), 10.7cqi);
+  }
+}
+
+/* A button's words may wrap ("Continue: 1 Thessalonians 5" is wider than a
+   320px phone's column here). */
+html[data-font="dyslexic"] .home .kit-btn {
   white-space: normal;
-}
-
-/* Responsive */
-@media (max-width: 980px) {
-  .questions-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .question-card__question {
-    text-align: left;
-  }
-
-  .questions-block__inner {
-    width: min(980px, calc(100% - 40px));
-  }
-
-  /* Mobile: allow wrapping if needed so it never overflows */
-  a.question-cta,
-  a.question-cta > span {
-    white-space: normal;
-  }
-}
-
-/* =========================================================
-   Desktop alignment: force all CTAs to share a baseline
-   (mobile already fine)
-   ========================================================= */
-
-@media (min-width: 981px) {
-  /* Make the grid items (cards) stretch to the same height */
-  .questions-grid {
-    align-items: stretch;
-  }
-
-  /* Ensure each card actually fills the available height */
-  .question-card {
-    height: 100%;
-  }
-
-  /* Allow the answer paragraph to be the flexible row */
-  .question-card__answer {
-    align-self: stretch;
-  }
-
-  /* Pin the CTA to the bottom row */
-  a.question-cta {
-    align-self: end;
-  }
-}
-
-/* OpenDyslexic glyphs are wider — scale down large headings to prevent overflow/clipping */
-html[data-font="dyslexic"] .title-large {
-  font-size: clamp(2.4rem, 5.2vw, 4.2rem);
-  letter-spacing: 0;
-}
-
-@media (max-width: 640px) {
-  html[data-font="dyslexic"] .title-large {
-    font-size: clamp(2rem, 7vw, 3.2rem);
-  }
-
-  html[data-font="dyslexic"] .title-block {
-    padding-inline: 0.5rem;
-  }
-}
-
-@media (max-width: 420px) {
-  /* Same long-word problem as the base rule above, just at a smaller size:
-     the 7.5vw term put "Translation" at 282.9px against a 264px column, so
-     it sat ~10px right of centre. Eased to 7vw -> 247.6px. This one never
-     reached the page edge, so it cost centring but not horizontal scroll. */
-  html[data-font="dyslexic"] .title-large {
-    font-size: clamp(1.4rem, 7vw, 2.4rem);
-  }
-
-  /* Hero quote: three words in this copy — "marginalized", "communities."
-     and "authoritarianism," — are single words wider than the scroll's safe
-     interior in OpenDyslexic (202.7px against 170.4px of column at 320px).
-     A word that can't fit its column doesn't centre: the line box pins to
-     the content edge and the word spills right, so those three lines sat
-     ~11-16px right of every other line and the quote read visibly
-     off-centre. Every other line measured dead centre, and Inter (165.4px)
-     and Atkinson (169.6px) both just fit, so this is OpenDyslexic-only.
-
-     Fixed by widening the safe interior first (70% -> 78%, and trimming its
-     padding) and only then easing the type down, per the buy-back-space-
-     before-shrinking rule. Breaking or hyphenating the long words would also
-     "fix" it and is the wrong trade here: split words are precisely what
-     OpenDyslexic readers need least. Leaves ~13px of slack at 320px, so
-     nudging this copy is safe; a substantially longer word is not. */
-  html[data-font="dyslexic"] .hero-inner {
-    width: 78%;
-    padding-inline: 0.8rem;
-  }
-
-  html[data-font="dyslexic"] .hero-lead {
-    font-size: 1.38rem;
-  }
-
-  html[data-font="dyslexic"] .hero-question {
-    font-size: 1.12rem;
-  }
-}
-
-html[data-font="dyslexic"] .callout-head {
-  font-size: clamp(1.6rem, 3vw, 2.6rem);
-}
-
-/* The desktop callout CTA hangs off the panel's right edge, and hangs far
-   enough to push the page sideways in EVERY font: measured at a 902px
-   viewport, ~17px of horizontal scroll in Inter, ~11px in Atkinson, ~58px in
-   OpenDyslexic. The band runs from the 901px breakpoint up to ~1100px, where
-   the panel hits its 58rem cap and the slack beside it finally outgrows the
-   overhang.
-
-   Worth knowing before touching this: the button computes to display:inline,
-   because a.footer-cta (0,1,1) beats .callout-cta (0,1,0) and so wins
-   `position`. Transforms don't apply to inline boxes, which means
-   .callout-cta's `transform: translate(-65%, 0%)` above has never done
-   anything — the box just grows rightward from a fixed anchor, so the
-   overhang is a fixed distance rather than the intended share of the
-   button's width. Don't "fix" that by switching to inline-block: the
-   translate would finally apply and move the button ~97px left of where it
-   has always shipped. That's a design change, not a bug fix.
-
-   So pull it back by however much the viewport is short, and no more. The
-   50% term is half the panel's content box (percentages here resolve against
-   .callout-panel), 50vw is half the viewport, and --cta-overhang covers the
-   button's overhang plus a gutter. min() clamps at 0, so the designed
-   position is untouched wherever it already fits.
-
-   The overhang is a custom property because the button's width is
-   font-dependent. Both values are measured, not derived, and both assume the
-   CURRENT label ("Read Now") — much longer copy needs them re-measured. The
-   base value also carries Atkinson, whose button is narrower than Inter's. */
-.callout-cta {
-  --cta-overhang: 165px;
-}
-
-html[data-font="dyslexic"] .callout-cta {
-  --cta-overhang: 206px;
-}
-
-@media (min-width: 901px) {
-  a.callout-cta.footer-cta {
-    margin-left: min(0px, calc(50vw - 50% - var(--cta-overhang)));
-  }
 }

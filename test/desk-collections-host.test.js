@@ -1,11 +1,12 @@
 // The collection views' host (STUDY-DESK.md, D13, "Where the page and the pane
 // share code"; step 2 of the Collections pane's order of work): the list and
-// one collection drawn for a host that isn't the page, as /desk's Collections
-// pane will be. Its `open(id)` and `toList()` replace the page's `go(href)`; a
-// host with an `idSuffix` gives its own order switch and focus keys, and
-// everything a view looks for is found inside the host's own element, so two
-// hosts at once never answer for each other. Over the real store on
-// fake-indexeddb, with the readers faked.
+// one collection drawn for a host as Study's Collections pane makes one
+// (src/scripts/desk/collections/CLAUDE.md, "The views' host"). It shows a
+// collection or the list with `open(id)` and `toList()`; a host with an
+// `idSuffix` gives its own order switch and focus keys, and everything a view
+// looks for is found inside the host's own element, so two hosts at once
+// never answer for each other. Over the real store on fake-indexeddb, with
+// the readers faked.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -67,7 +68,6 @@ function paneHost(idSuffix, shows = null) {
     ...viewHost({ store, ctx, base: "/", chapterText: async () => null, passageText: async () => "For God so loved the world.", parse: () => null }),
     root,
     idSuffix,
-    backLabel: "‹ All collections",
     shows,
     calls,
     open(id) {
@@ -114,7 +114,7 @@ test("a host with an id gives its order switch and every focus key that id, and 
   assert.equal(checked(b), before);
 });
 
-test("the page's keys stay the plain words when a host has no id", async () => {
+test("a host with no id keeps the plain words for its keys", async () => {
   await clearAll();
   const c = await keep("Plain");
   const h = paneHost("", c.id);
@@ -124,40 +124,45 @@ test("the page's keys stay the plain words when a host has no id", async () => {
   assert.equal(h.root.querySelector(".desk-seg__input").name, "collection-order");
 });
 
-test("with no addresses, the list's rows and the way back are buttons that call open and toList", async () => {
+test("a press on the list's row calls open, and the way back, a button, calls toList (NB-11)", async () => {
   await clearAll();
   const c = await keep("Lent");
   const h = paneHost("p1");
   await h.refresh();
-  assert.equal(h.root.querySelector(".desk-sheet__sheet a"), null);
-  const row = h.root.querySelector("button.desk-sheet__open");
+  // The title and "New collection…" share the list's first row (E186; CT-03).
+  const head = h.root.querySelector(".desk-sheet__list-head");
+  assert.ok(head && head === h.root.firstElementChild, "the head row comes first");
+  assert.ok(byText(head, "button", "New collection…"), "its button, with the ellipsis");
+  // A row is an option of one listbox, holding no control of its own: it is chosen, then acted on.
+  const row = h.root.querySelector('[role="listbox"] [role="option"]');
+  assert.equal(row.querySelector("a, button"), null);
   assert.match(row.textContent, /Lent/);
+  assert.equal(row.dataset.focusKey, `open-${c.id}--p1`, "the key ‹ All collections gives focus back to");
   row.click();
   await until(() => h.root.querySelector(".sheets-page__title")?.textContent === "Lent", 3000, "the collection");
   assert.deepEqual(h.calls, [["open", c.id]]);
-  const back = byText(h.root, "button", "‹ All collections");
+  const back = byText(h.root, "button", "All collections");
   assert.ok(back);
   back.click();
-  await until(() => h.root.querySelector(".sheets-page__title")?.textContent === "My collections", 3000, "the list");
+  await until(() => h.root.querySelector(".sheets-page__title")?.textContent === "Collections", 3000, "the list");
   assert.deepEqual(h.calls.at(-1), ["list"]);
 });
 
-test("a host's addresses make the list's rows links, a plain click opening in place and a modified one left alone", async () => {
+test("Print… is drawn only where the host can print, and prints this collection", async () => {
   await clearAll();
-  const c = await keep("Linked");
-  const h = paneHost("p2");
-  h.href = (id) => `/collections/?id=${id}`;
+  const c = await keep("On paper");
+  const plain = paneHost("p2", c.id);
+  await plain.refresh();
+  assert.equal(byText(plain.root, "button", "Print…"), undefined, "no print, no Print…");
+  const printed = [];
+  const h = paneHost("p4", c.id);
+  h.print = (id) => printed.push(id);
   await h.refresh();
-  const link = h.root.querySelector("a.desk-sheet__open");
-  assert.equal(link.getAttribute("href"), `/collections/?id=${c.id}`);
-  const modified = new MouseEvent("click", { bubbles: true, cancelable: true, ctrlKey: true });
-  link.dispatchEvent(modified);
-  assert.equal(modified.defaultPrevented, false);
-  assert.deepEqual(h.calls, []);
-  const plain = new MouseEvent("click", { bubbles: true, cancelable: true, button: 0 });
-  link.dispatchEvent(plain);
-  assert.equal(plain.defaultPrevented, true);
-  assert.deepEqual(h.calls, [["open", c.id]]);
+  const names = [...h.root.querySelectorAll(".collection-page__actions > button")].map((b) => b.textContent.trim());
+  assert.deepEqual(names, ["Add", "Add to sheet…", "Rename…", "Print…", "Delete"]);
+  byText(h.root, "button", "Print…").click();
+  assert.deepEqual(printed, [c.id]);
+  assert.equal(h.root.querySelector("a.collection-page__desk-link"), null, "no way to a page of its own");
 });
 
 test("Delete in a collection goes back to the host's list", async () => {

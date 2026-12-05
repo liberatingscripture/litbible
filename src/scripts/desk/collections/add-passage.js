@@ -6,7 +6,7 @@
 // words. It is one write (planAddPassage, over the notebook as the write's
 // own transaction reads it), so one Ctrl+Z takes it back, and the undo bar
 // says where it went: "John 3:16 added to Advent series." with Undo and
-// "Open the collection" (decision 12, as Add to sheet's "Open the sheet").
+// "Open collection" (decision 12, as Add to sheet's "Open sheet"; CT-05).
 // Verses the collection already holds are not added twice, and the reader is
 // told so, with the same link. The collection page's own "Add ▾ › Passage…" says
 // the same words in its field.
@@ -24,36 +24,47 @@ import { showNotice, showUndo } from "../undo-bar.js";
 
 const BASE = String(import.meta.env.BASE_URL || "/").replace(/\/?$/, "/");
 
-/** The list of collections. */
-export const collectionsHref = `${BASE}collections/`;
+/** The list of collections, a place of Study (Phase 11d; /collections/ forwards there). */
+export const collectionsHref = `${BASE}study/?collections`;
 
-/** A collection's own page. */
-export const collectionHref = (id) => `${BASE}collections/?id=${encodeURIComponent(id)}`;
+/** A collection's place in Study (/collections/?id= forwards there). */
+export const collectionHref = (id) => `${BASE}study/?collection=${encodeURIComponent(id)}`;
 
-// What "Open the collection" does on a plain click where the page has said
-// (D13, decision 27): on /desk it shows the collection in a Collections pane
-// by E127's rule (desk-page.js sets it); everywhere else it stays the link to
-// the collection's page, in a new tab.
+// What "Open collection" does on a plain click where the page has said
+// (D13, decision 27): on /study it opens the collection's place
+// (desk-page.js sets it); everywhere else it is the link to that place, in
+// a new tab.
 let opener = null;
 
-/** Make the bar's "Open the collection" act here, or (null) go back to the link. */
+/** Make the bar's "Open collection" act here, or (null) go back to the link. */
 export function setCollectionOpener(fn) {
   opener = typeof fn === "function" ? fn : null;
 }
 
 /**
- * The undo bar's "Open the collection" for collection `id`, every place that
+ * The undo bar's "Open collection" for collection `id`, every place that
  * says it, or null where that collection's view is on screen already (the
  * view carries `data-collection-shown`): then the notice has no link.
  */
 export function collectionLink(id) {
   if (document.querySelector(`[data-collection-shown="${CSS.escape(id)}"]`)) return null;
-  const link = { label: "Open the collection", href: collectionHref(id) };
+  const link = { label: "Open collection", href: collectionHref(id) };
   if (opener) {
     const open = opener;
     link.open = () => open(id);
   }
   return link;
+}
+
+/**
+ * A plain click on a link to collection `id`, on /study: its place opens
+ * here, as "Open collection" does, and true says so; elsewhere false,
+ * and the link goes on.
+ */
+export function openCollectionHere(id) {
+  if (!opener) return false;
+  opener(id);
+  return true;
 }
 
 const openLink = collectionLink;
@@ -109,7 +120,7 @@ export async function addPassageToCollection({ store, ctx, collectionId, fields,
       return plan.changed ? plan : null;
     });
   } catch (err) {
-    if (!collectionTooBig(err)) console.error("Study Desk: the passage couldn’t be added to the collection", err);
+    if (!collectionTooBig(err)) console.error("Study: the passage couldn’t be added to the collection", err);
     plan = { refused: err };
   }
   if (!plan || plan.gone) {

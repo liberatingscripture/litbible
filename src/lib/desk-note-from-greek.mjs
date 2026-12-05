@@ -114,12 +114,13 @@ export function noteFromGreek(here, words, edges) {
 }
 
 /**
- * The button's words: what it will do, and where the note goes.
+ * The button's name: what it will do, and where the note goes. Its words,
+ * "Add note," begin it, so a voice command naming what it shows reaches it.
  * @param {{ verse: number, endVerse: number }} span
  * @param {"word" | "selection"} from
  */
 export function greekNoteLabel(span, from) {
   const where =
     span.endVerse && span.endVerse !== span.verse ? `verses ${span.verse}–${span.endVerse}` : `verse ${span.verse}`;
-  return `Add a note on ${where} with ${from === "selection" ? "the selected Greek" : "this word"}`;
+  return `Add note on ${where} with ${from === "selection" ? "the selected Greek" : "this word"}`;
 }

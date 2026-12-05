@@ -2,9 +2,9 @@
 //
 // The sheet editor's two forms that bring things onto a sheet (Audit 6,
 // LG6-2, taken out of `createSheetEditor` as my-sheets.js was): the passage
-// form ("+ Passage", and the one under a card from the gap's "Add" pill),
+// form ("Passage…", and the one under a card from the gap's "Add" pill),
 // which reads a typed reference or a place from the notebook, and the
-// "+ From my notes…" chooser (E62). Each draws into an element the editor
+// "From my notes…" chooser (E62). Each draws into an element the editor
 // gives it; where the parts go, and the change that adds them, stay the
 // editor's, handed in as `host`:
 //
@@ -47,12 +47,12 @@ async function chapterText(bookKey, chapter) {
 }
 
 /**
- * The Collection choice in "+ From my notes…" (D13, step 7): the reader's
+ * The Collection choice in "From my notes…" (D13, step 7): the reader's
  * collections, each a button that brings the whole collection on as one block
  * of parts, in one change, through the same converter a collection's "Add to
  * sheet…" uses
  * (desk-collection-sheet.mjs), run over the sheet as saved. With no
- * collections it is one plain line and a link to /collections/. Its words say
+ * collections it is one plain line and a link to Study's Collections. Its words say
  * the whole collection goes, at once (E181; BVJ, 2026-11-19: "From a
  * collection" read as picking from one), since the rows above are checked
  * one by one and added by Add.
@@ -64,8 +64,8 @@ function collectionChoice(host, records, box, close) {
     .filter((r) => r?.kind === "collection" && !r.deleted && Array.isArray(r.members))
     .sort((a, b) => String(b.modified ?? "").localeCompare(String(a.modified ?? "")) || collectionName(a).localeCompare(collectionName(b)));
   if (!list.length) {
-    const line = make("p", "desk-sheet__empty", "You have no collections yet. Make one on the ");
-    const link = make("a", "", "Collections page");
+    const line = make("p", "desk-sheet__empty", "You have no collections yet. Make one in ");
+    const link = make("a", "", "Collections");
     link.href = collectionsHref;
     link.target = "_blank";
     link.rel = "noopener noreferrer";
@@ -87,7 +87,7 @@ function collectionChoice(host, records, box, close) {
   return wrap;
 }
 
-/** Bring collection `c` on as one block of parts, where "+ From my notes…" puts its parts. */
+/** Bring collection `c` on as one block of parts, where "From my notes…" puts its parts. */
 async function addCollection(host, c, box, close, trigger) {
   trigger.disabled = true;
   const name = collectionName(c);
@@ -128,7 +128,7 @@ async function addCollection(host, c, box, close, trigger) {
 }
 
 /**
- * The "+ From my notes…" chooser (E62): the notebook's notes, highlights and
+ * The "From my notes…" chooser (E62): the notebook's notes, highlights and
  * pinned footnotes on this sheet's passages (everything, newest first, on a
  * sheet with none yet), each with a box to tick; "Add" brings the ticked
  * ones on as parts in one change, so one Ctrl+Z takes them all back. A
@@ -139,7 +139,7 @@ async function addCollection(host, c, box, close, trigger) {
  */
 export async function openFromNotes(host, box, close) {
   box.hidden = false;
-  box.replaceChildren(make("p", "desk-sheet__from-title", "From my notes"), make("p", "desk-sheet__empty", "Looking in your notebook…"));
+  box.replaceChildren(make("p", "desk-sheet__from-title", "From my notes"), make("p", "desk-sheet__empty", "Looking in your Notebook…"));
   let records = [];
   try {
     records = await host.store.all();
@@ -236,7 +236,7 @@ export async function openFromNotes(host, box, close) {
 }
 
 /**
- * The "+ Passage" form: a typed reference, or a place from the notebook.
+ * The "Passage…" form: a typed reference, or a place from the notebook.
  * `target` ({ after: id }) is where a card's form puts the passages it adds;
  * the bar's form has none and adds after the part last worked in.
  */

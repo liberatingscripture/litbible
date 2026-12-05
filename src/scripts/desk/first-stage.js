@@ -3,28 +3,32 @@
 // The Study Desk on a reading page, stage one (Audit 3, LG3-2; BVJ,
 // 2026-11-07, decision 3: load the desk lazily). desk-gate.js loads this on a
 // page with a reading column. It draws the minimized Notebook's tab (and its
-// stylesheet, desk-tab.css, alone), puts the Notebook's switches in the
-// Display tray (note-settings.js, which the shell finds already started, so
-// the tray, the H key and "Show the Notebook" need no shell; BVJ, 2026-11-07),
-// and takes a look at the notebook; the rest of the desk, the shell and
+// stylesheet, desk-tab.css, alone), puts "Your marks" in the Display tray
+// (note-settings.js, which the shell finds already started, so the tray and
+// the H key need no shell; BVJ, 2026-11-07), and takes a look at the
+// notebook; the rest of the desk, the shell and
 // desk.css, comes only when there is something to draw on this page or the
 // reader reaches for it. The rules are src/lib/desk-first-stage.mjs.
 //
-// The shell loads at once, with no tab drawn here, when the Notebook starts
-// expanded, a bookmark is following, or the address asks for a desk action
-// (`loadAtOnce`). Otherwise it loads when:
+// The shell loads at once, with no tab drawn here, when the Notebook opens
+// beside the text as the Read page's right pane (html[data-desk-panes],
+// stamped before paint wherever the window holds the three panes; BVJ,
+// 2026-11-29), a bookmark is following, or the address asks for a desk
+// action (`loadAtOnce`). Where the window can't hold the panes the Notebook
+// floats, folded to the tab drawn here, and the shell loads when:
 //   - the notebook holds records this page draws (`peekNotebook`: this
-//     chapter's in Chapter View, the book's in Read View; nothing elsewhere
-//     while N11 is off), or can't say, or another tab writes to it;
-//   - the reader presses the tab, Read View's Notebook button or "Skip to
-//     the Notebook" (which the Notebook then opens for, so no press is lost),
-//     or turns "Show the Notebook" on where the Notebook starts expanded;
+//     chapter's; nothing elsewhere while N11 is off), or can't say, or
+//     another tab writes to it;
+//   - the reader presses the tab, the place line's Notebook button, or
+//     "Skip to the Notebook" (which the Notebook then opens for, so no
+//     press is lost);
 //   - the reader starts toward a menu the desk adds to: a verse number or a
 //     footnote letter pressed or focused, or words selected (a head start);
 //   - the chapter's Footnotes list comes within a screen of the window,
 //     where every note gets its Pin button (pins.js);
 //   - an event the desk answers arrives first: `lit:panel-actions`,
-//     `lit:footnote-actions`, `lit:desk-command`, `lit:greek-word`. Each is
+//     `lit:footnote-actions`, `lit:desk-command`, and `lit:footnote-home`
+//     where the chapter's list is out of the flow. Each is
 //     held and sent again once the shell is
 //     up; a menu still open then gets its rows late, and is moved to keep its
 //     place (`grownPanelShift`).
@@ -32,60 +36,31 @@
 
 import { standDown } from "../desk-frame.js";
 import { currentPanel } from "../lit-panel.js";
-import { startState } from "../../lib/desk-start.mjs";
+import { windowRoom } from "../window-room.js";
 import {
-  CHANNEL, REMIND_HOME, REMIND_HOME_KEY, grownPanelShift, loadAtOnce, loadStageTwo, peekNotebook, peekReminder,
+  CHANNEL, grownPanelShift, loadAtOnce, loadStageTwo, peekNotebook,
 } from "../../lib/desk-first-stage.mjs";
 import { peekLinked } from "../../lib/desk-sync-link.mjs";
 import { createRail } from "./margin.js";
 import { fitGlossaryTitles } from "./glossary-titles.js";
 import { addTabStyle, notebookTab } from "./notebook-tab.js";
-import { SETTINGS_EVENT, initNoteSettings } from "./note-settings.js";
+import { initNoteSettings } from "./note-settings.js";
 
 const root = document.documentElement;
-const readLocal = (k) => {
-  try { return localStorage.getItem(k); } catch (_) { return null; }
-};
 const readSession = (k) => {
   try { return sessionStorage.getItem(k); } catch (_) { return null; }
 };
 
 // Where this page's records are drawn, read as page.js reads it (which this
-// file doesn't import, to stay small): a Chapter View chapter, or Read View's
-// book, or null (an intro, an article, the glossary).
+// file doesn't import, to stay small): the page's own chapter, or null (an
+// intro, an article, the glossary).
 function drawnHere() {
   const article = document.querySelector("article.chapter[data-last-read-book]");
   const chapter = Number(article?.dataset.lastReadChapter);
   if (article?.dataset.lastReadBook && chapter && document.querySelector(".chapter-paragraphs")) {
     return { bookKey: article.dataset.lastReadBook, chapter };
   }
-  const rm = document.querySelector("[data-rm-root]");
-  if (rm?.dataset.rmBook && rm.querySelector("[data-rm-text]")) return { bookKey: rm.dataset.rmBook };
   return null;
-}
-
-// A chapter whose Greek the Notebook shows (greekChapter in page.js).
-const greekHere = () => Boolean(document.querySelector("article.chapter[data-last-read-book], article.chapter[data-draft-book]"));
-
-/**
- * Start the backup reminder (reminder.js) on a Chapter View chapter or Read
- * View, from a look at the notebook that never creates it and never loads the
- * shell. Nowhere else: not an intro, an article or the glossary. Only for a
- * reader who asked to be reminded, so no one else loads its code or looks.
- */
-function beginReminder(where) {
-  if (!where || !globalThis.indexedDB || readLocal(REMIND_HOME_KEY) !== REMIND_HOME) return;
-  import("./reminder.js")
-    .then(({ startReminder }) => startReminder({
-      surface: "reading",
-      // The link only changes the reminder's words (UX9b-2); peekLinked is
-      // light and already loaded here for the sync.
-      getFacts: async () => {
-        const facts = await peekReminder({ idb: indexedDB, now: new Date() });
-        return facts ? { ...facts, linked: await peekLinked({ idb: indexedDB }) } : facts;
-      },
-    }))
-    .catch((err) => console.error("Study Desk: the backup reminder didn’t start", err));
 }
 
 /**
@@ -100,7 +75,7 @@ function beginSync() {
   if (!globalThis.indexedDB) return;
   peekLinked({ idb: indexedDB })
     .then((linked) => (linked ? import("./sync/start.js").then((m) => m.startSyncAlone()) : null))
-    .catch((err) => console.error("Study Desk: syncing didn’t start", err));
+    .catch((err) => console.error("Study: syncing didn’t start", err));
 }
 
 /**
@@ -116,18 +91,15 @@ export async function start({ importShell = () => import("./shell.js") } = {}) {
   initNoteSettings();
 
   const where = drawnHere();
-  let state = { open: true, minimized: true };
-  try { state = startState(readLocal); } catch (_) {}
-  const now = loadAtOnce({ start: state, session: readSession, params: new URL(window.location.href).searchParams });
+  const panes = root.hasAttribute("data-desk-panes");
+  const now = loadAtOnce({ panes, session: readSession, params: new URL(window.location.href).searchParams });
   if (now) {
-    // The shell's panel draws its own tab and paints the reminder's dot on it (panel.js).
-    beginReminder(where);
     await loadStageTwo(importShell, { stand: standDown });
     return;
   }
   const leave = { rail: null, skip: null, teardown: () => {} };
   try {
-    await drawAndWait({ where, state, importShell, leave });
+    await drawAndWait({ where, importShell, leave });
   } catch (err) {
     // Gone before the page stands down (desk-gate.js), or the rail would
     // place itself again on the next resize.
@@ -138,7 +110,7 @@ export async function start({ importShell = () => import("./shell.js") } = {}) {
   }
 }
 
-async function drawAndWait({ where, state, importShell, leave }) {
+async function drawAndWait({ where, importShell, leave }) {
   /* ── The tab ─────────────────────────────────────────────────────── */
 
   // A stand-in for the panel, which the rail needs and never shows: the tab
@@ -148,31 +120,26 @@ async function drawAndWait({ where, state, importShell, leave }) {
   stub.className = "desk-panel";
   stub.hidden = true;
   const tab = notebookTab();
-  const rail = createRail(stub, tab, () => {}, { widths: false });
+  // What the rail says of each placement, heard once the shell can be asked
+  // for (below).
+  let onPlace = () => {};
+  const rail = createRail(stub, tab, (s) => onPlace(s), { widths: false });
   leave.rail = rail;
-  let railShown = false;
-  const showRail = (on) => {
-    if (on === railShown) return;
-    railShown = on;
-    if (on) rail.show();
-    else rail.hide();
-  };
-  showRail(state.open);
+  // Always open on a chapter's page (BVJ, 2026-11-29); floating, the rail
+  // folds it to the tab by itself.
+  rail.show();
 
   // A way in for a keyboard reader, as panel.js adds (NB-4).
   const skip = document.createElement("a");
   skip.href = "#deskPanel";
   skip.className = "skip-link";
-  // So desk-tab.css hides it while "Show the Notebook" is off, as panel.js's
-  // link is hidden (NB3-10; NB6-1), and the page-text readers pass it over.
+  // So the page-text readers pass it over, as panel.js's link is marked.
   skip.setAttribute("data-desk-skip", "");
   skip.textContent = "Skip to the Notebook";
   const firstSkip = document.querySelector("a.skip-link");
   if (firstSkip) firstSkip.after(skip);
   else document.body.prepend(skip);
   leave.skip = skip;
-  // The backup reminder: a read-only look, so the shell stays unloaded (E113).
-  beginReminder(where);
   // And the sync, for a browser linked to an account.
   beginSync();
 
@@ -215,14 +182,7 @@ async function drawAndWait({ where, state, importShell, leave }) {
         rail.destroy();
         skip.remove();
         standDown();
-        // A Greek result taken from the search box was held for a shell that
-        // isn't coming: follow its link as the box would have, to the verse
-        // (NB8-9). Any other held event had no link of its own.
-        const word = held.splice(0).filter((e) => e.type === "lit:greek-word").pop()?.detail;
-        if (Number.isInteger(word?.verse) && Number.isInteger(word?.t)) {
-          window.location.assign(`${window.location.pathname}?greek=${word.verse}.${word.t}#v${word.verse}`);
-          return;
-        }
+        held.length = 0;
         // The pressed tab is gone: focus goes to the page's text, not <body> (NB6-2).
         const main = focused && document.getElementById("main-content");
         if (main) {
@@ -266,7 +226,7 @@ async function drawAndWait({ where, state, importShell, leave }) {
     const trigger = open.trigger?.getBoundingClientRect?.() ?? null;
     document.dispatchEvent(new CustomEvent(type, { detail }));
     if (el.classList.contains("lit-panel--sheet")) return;
-    const dy = grownPanelShift({ before, after: el.getBoundingClientRect(), trigger, viewport: window.innerHeight });
+    const dy = grownPanelShift({ before, after: el.getBoundingClientRect(), trigger, viewport: window.innerHeight, ceiling: windowRoom().top });
     if (dy) el.style.top = `${(parseFloat(el.style.top) || 0) + dy}px`;
   }
 
@@ -280,7 +240,8 @@ async function drawAndWait({ where, state, importShell, leave }) {
     e.preventDefault();
     openWhenUp(null, tab);
   });
-  // Read View's Notebook button (the header's are links to /desk).
+  // The Notebook buttons: the place line's (the header's
+  // Study is a link to /study).
   for (const t of document.querySelectorAll("button[data-desk-toggle]")) {
     on(t, "click", (e) => {
       e.stopPropagation();
@@ -289,9 +250,17 @@ async function drawAndWait({ where, state, importShell, leave }) {
   }
   // A head start: the pointer on its way to the tab.
   on(tab, "pointerenter", () => want());
+  // The panes hold (the window widened, or the first placement found room
+  // the first paint didn't): the Notebook is then the Read page's right
+  // pane, open beside the text, which only the shell draws (BVJ,
+  // 2026-11-29).
+  onPlace = (s) => {
+    if (!s.floating) want();
+  };
+  if (!rail.state().floating) want();
 
   // Toward a menu the desk adds a row to (a head start; the events below are
-  // the guarantee). Only where the desk adds one: Chapter View and Read View.
+  // the guarantee). Only where the desk adds one: a chapter's page.
   if (where) {
     const toward = (e) => {
       if (e.target instanceof Element && e.target.closest("sup.vn, .fn-ref a")) want();
@@ -303,7 +272,7 @@ async function drawAndWait({ where, state, importShell, leave }) {
       if (!sel || sel.isCollapsed || !sel.rangeCount) return;
       const node = sel.getRangeAt(0).commonAncestorContainer;
       const el = node instanceof Element ? node : node.parentElement;
-      if (el?.closest(".chapter-paragraphs, [data-rm-text]")) want();
+      if (el?.closest(".chapter-paragraphs")) want();
     });
   }
 
@@ -311,7 +280,7 @@ async function drawAndWait({ where, state, importShell, leave }) {
   // loaded as the list nears the window, a screen ahead, so the buttons are
   // there when the reader arrives by scrolling, "See in footnotes," or a link
   // to a note. Nothing else says the reader is headed there.
-  const notes = where?.chapter ? document.querySelector(".footnotes-wrap ol.footnotes") : null;
+  const notes = where ? document.querySelector(".footnotes-wrap ol.footnotes") : null;
   if (notes && typeof IntersectionObserver === "function") {
     const near = new IntersectionObserver(
       (entries) => {
@@ -324,41 +293,33 @@ async function drawAndWait({ where, state, importShell, leave }) {
   }
 
   // Events the shell answers, held until it does.
-  const hold = (type, { ifHere = () => true, take = false } = {}) =>
+  const hold = (type, { ifHere = () => true } = {}) =>
     on(document, type, (e) => {
       if (up || !ifHere(e.detail)) return;
-      if (take) e.preventDefault();
       held.push({ type, detail: e.detail });
       want();
     });
-  // The verse menu and the selection panel: "My Notebook" (actions.js), in
-  // Chapter View and Read View only (the glossary's row is N11's, off).
-  hold("lit:panel-actions", { ifHere: (d) => Boolean(where) && (d?.view === "study" || d?.view === "read") });
-  // A footnote's popover: Pin and "Add a note" (pins.js), on a chapter.
-  hold("lit:footnote-actions", { ifHere: () => Boolean(where?.chapter) });
+  // The verse menu and the selection panel: "Show in Notebook" (actions.js), in
+  // a chapter's page only (the glossary's row is N11's, off).
+  hold("lit:panel-actions", { ifHere: (d) => Boolean(where) && d?.view === "study" });
+  // A footnote's Pin (pins.js), on a chapter.
+  hold("lit:footnote-actions", { ifHere: () => Boolean(where) });
   hold("lit:desk-command");
-  // A Greek result for this chapter: taken now, so the search box keeps its
-  // link from loading, and shown by greek-link.js once it is here.
-  hold("lit:greek-word", { ifHere: greekHere, take: true });
-
-  // "Show the Notebook" (the Display tray's, or another tab's through
-  // note-settings.js), as panel.js follows it: off hides the tab and writes
-  // none of the reader's panel keys; on brings the Notebook back as they left
-  // it, which needs the shell only where it was left expanded.
-  on(document, SETTINGS_EVENT, (e) => {
-    if (e.detail?.name !== "show") return;
-    if (e.detail.value === "off") {
-      root.removeAttribute("data-desk-panel");
-      showRail(false);
-      return;
-    }
-    let st = { open: true, minimized: true };
-    try { st = startState(readLocal); } catch (_) {}
-    if (!st.open) return;
-    root.setAttribute("data-desk-panel", "open");
-    showRail(true);
-    if (!st.minimized) want();
-  });
+  // A footnote's "In the footnotes →" (margin-footnote.js, WB-21): where the
+  // chapter's list is out of the flow, the shell opens the Notebook's
+  // Footnotes tab at the note (panel.js). Taken here, so the footnote closes
+  // as it would, and sent again once the shell is up. Where the list is in
+  // the flow, the link goes there itself and nothing waits.
+  if (where) {
+    on(document, "lit:footnote-home", (e) => {
+      if (up || e.defaultPrevented || !e.detail?.id) return;
+      const li = document.getElementById(e.detail.id);
+      if (!li || li.getClientRects().length > 0) return;
+      e.preventDefault();
+      held.push({ type: e.type, detail: e.detail });
+      want();
+    });
+  }
 
   /* ── The look at the notebook ────────────────────────────────────── */
 

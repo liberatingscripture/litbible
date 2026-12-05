@@ -15,7 +15,6 @@ import {
   formatReferenceLabel,
   makeStudyReferenceHref,
   makeStudyBookHref,
-  readingJumpLink,
   normalizePhrase,
   buildPfQuery,
   escapeHtml,
@@ -23,6 +22,7 @@ import {
   parseScripturePath,
   scriptureResultTitle,
   glossaryTermFromResult,
+  glossaryTermsFromDom,
   enrichSearchResult,
   topicsIndexSubjectItem,
   bucketSearchResults,
@@ -32,8 +32,10 @@ import {
   searchVerses,
   rankVerseHits,
   verseHitLabel,
+  highlightVerseHit,
   verseHitHref,
   loadTopicsIndex,
+  topicMatches,
   loadPagefind,
   loadDeskSearch,
   deskEnabled,
@@ -47,10 +49,22 @@ import {
   notePickedMode,
   showModeFor,
   loadGreekSearch,
-  showGreekHere,
   MODE_LABELS,
 } from "./search-core.js";
 import { hasGreek } from "../lib/greek-detect.mjs";
+import { icon } from "../lib/icons.mjs";
+import { languageSwitch } from "../lib/search-language.mjs";
+import { trayRoom, windowRoom } from "./window-room.js";
+import {
+  referenceRowsHtml,
+  studyHrefFor,
+  verseRowHtml,
+  titleRowHtml,
+  chaptersLineHtml,
+  glossaryLineHtml,
+  glossaryLineEntries,
+  seeAllHref,
+} from "../lib/search-rows.mjs";
 
 // The Greek search itself, loaded by the first Greek query (LG-6), so a reader
 // who never makes one downloads none of it. Whatever draws a Greek result runs
@@ -60,7 +74,7 @@ const withGreek = async () => (gk ||= await loadGreekSearch());
 
 // The Greek commands window is loaded only when the Greek is searched at all
 // (and then only when a button asks for it), so a reader without the Study
-// Desk preview downloads none of it.
+// Desk downloads none of it.
 let commandsModule = null;
 const withCommands = () => (commandsModule ||= import("./greek-commands.js"));
 
@@ -84,11 +98,8 @@ const _initSearchbars = async () => {
     const status = root.querySelector(".searchbar__status");
     const groupsEl = root.querySelector("[data-groups]");
     // The filters (book, type and their tips) are the tray's even where a page
-    // has moved them: on /search the 2.0 look puts them in the page's left pane
-    // (startV2Search in v2-search.js), often before this runs at idle. The
-    // tray then found no menus and skipped its setup, so whether /search had
-    // its completion and tips depended on which came first. SearchBar is on a
-    // page once (its ids are fixed), so the book menu's id finds them.
+    // has moved them. SearchBar is on a page
+    // once (its ids are fixed), so the book menu's id finds them.
     const filters =
       root.querySelector(".searchbar__filters") ??
       document.getElementById("searchbar-book")?.closest(".searchbar__filters");
@@ -99,6 +110,12 @@ const _initSearchbars = async () => {
       root.querySelector(".searchbar__mode") ?? filters?.querySelector(".searchbar__mode");
     const closeBtn = root.querySelector(".searchbar__close");
     const fullLink = root.querySelector(".searchbar__full");
+    // The page's own address for "See all results" is written into the link as
+    // a search is made, so the base is read once.
+    const fullBase = fullLink?.getAttribute("href") || "/search";
+    const buildBtn = root.querySelector("[data-build-search]");
+    const languageEl = root.querySelector("[data-search-language]");
+    const modeFilter = modeSelect?.closest("[data-mode-filter]");
     const commandsLink = root.querySelector("[data-search-commands]");
     const jumpRow = root.querySelector("[data-jump]");
     const activeFiltersEl = root.querySelector("[data-active-filters]");
@@ -120,104 +137,6 @@ const _initSearchbars = async () => {
     )
       continue;
 
-    // -----------------------------
-    // Tooltip behavior (viewport-clamped, stable on mobile)
-    // -----------------------------
-    const tipButtons = Array.from((filters ?? root).querySelectorAll(".searchbar__tip"));
-    let activeTip = null;
-    const lockedTips = new Set();
-
-    function closeAllTips() {
-      for (const b of tipButtons) b.dataset.tipOpen = "false";
-      lockedTips.clear();
-      activeTip = null;
-    }
-
-    function positionTip(btn) {
-      const tip = btn.querySelector(".searchbar__tooltip");
-      if (!tip) return;
-
-      const pad = 12;
-      const gap = 10;
-
-      // Ensure it's measurable
-      btn.dataset.tipOpen = "true";
-
-      const btnRect = btn.getBoundingClientRect();
-      const tipRect = tip.getBoundingClientRect();
-
-      let left = btnRect.left + btnRect.width / 2 - tipRect.width / 2;
-      left = Math.max(
-        pad,
-        Math.min(left, window.innerWidth - tipRect.width - pad),
-      );
-
-      // Prefer above; if not enough room, place below
-      let top = btnRect.top - tipRect.height - gap;
-      if (top < pad) top = btnRect.bottom + gap;
-
-      top = Math.max(
-        pad,
-        Math.min(top, window.innerHeight - tipRect.height - pad),
-      );
-
-      btn.style.setProperty("--tip-x", `${left}px`);
-      btn.style.setProperty("--tip-y", `${top}px`);
-    }
-
-    function openTip(btn) {
-      if (activeTip && activeTip !== btn) activeTip.dataset.tipOpen = "false";
-      activeTip = btn;
-      btn.dataset.tipOpen = "true";
-      requestAnimationFrame(() => positionTip(btn));
-    }
-
-    for (const btn of tipButtons) {
-      btn.dataset.tipOpen = "false";
-
-      btn.addEventListener("mouseenter", () => openTip(btn));
-      btn.addEventListener("mouseleave", () => {
-        if (!lockedTips.has(btn)) {
-          btn.dataset.tipOpen = "false";
-          if (activeTip === btn) activeTip = null;
-        }
-      });
-
-      btn.addEventListener("focus", () => openTip(btn));
-      btn.addEventListener("blur", () => {
-        if (!lockedTips.has(btn)) {
-          btn.dataset.tipOpen = "false";
-          if (activeTip === btn) activeTip = null;
-        }
-      });
-
-      // Click locks open; second click closes
-      btn.addEventListener("click", (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        if (lockedTips.has(btn)) {
-          lockedTips.delete(btn);
-          btn.dataset.tipOpen = "false";
-          if (activeTip === btn) activeTip = null;
-        } else {
-          lockedTips.add(btn);
-          openTip(btn);
-        }
-      });
-    }
-
-    // Close tips when clicking elsewhere
-    root.addEventListener("click", (e) => {
-      if (!e.target.closest(".searchbar__tip")) closeAllTips();
-    });
-    document.addEventListener("click", (e) => {
-      if (!owns(e.target)) closeAllTips();
-    });
-
-    window.addEventListener("resize", () => {
-      if (activeTip) requestAnimationFrame(() => positionTip(activeTip));
-    });
-
     const MIN_QUERY_LEN = 3; // 3-4 char queries are exact-only
     // Greek words can be one or two letters (ὁ, ἐν), so a Greek query needs
     // no minimum, wherever the Greek is searched at all.
@@ -225,7 +144,7 @@ const _initSearchbars = async () => {
       text.length >= MIN_QUERY_LEN || (greekSearchEnabled() && hasGreek(text));
 
     // The Study Desk's part (the reader's notebook, and commands), present
-    // only with the preview on. It is loaded only through loadDeskSearch(), so
+    // only with Study on. It is loaded only through loadDeskSearch(), so
     // `desk` stays null, and the tray behaves as it always did, for everyone
     // else. /search draws its own results, and this tray is hidden there.
     // It loads when focus first enters the box, not with the page (Audit 3,
@@ -419,15 +338,62 @@ const _initSearchbars = async () => {
     // is the only page that renders it open, so this also means "on /search".
     const pinnedOpen = root.dataset.open === "true";
 
+    // A box on the page itself (/articles's): its tray stays on the screen and
+    // off the header and the line under it (BVJ, 2026-12-02), as tall as its
+    // room and scrolling inside itself past that, over the box where there is
+    // more room. Which side is settled as it opens. A phone's box in the top
+    // row hangs its tray under it, down to the bar at the thumb. The header's
+    // box and the place line's have theirs in header.css, and /search's
+    // results are the page.
+    let stopTray = null;
+
+    /** The room a tray has, in window px: a box on the page's, or a phone's. */
+    function trayLimits(inRow) {
+      const drawn = (sel) => {
+        const r = document.querySelector(sel)?.getBoundingClientRect();
+        return r?.height ? r : null;
+      };
+      const room = windowRoom(document);
+      if (inRow) return { top: room.top, bottom: Math.min(room.bottom, drawn("[data-phone-bar]")?.top ?? room.bottom) };
+      return { top: Math.max(room.top, drawn(".place-line")?.bottom ?? 0), bottom: room.bottom };
+    }
+
+    function holdTray() {
+      const inRow = root.closest("[data-phone-find]") !== null;
+      if (pinnedOpen || (!inRow && root.closest(".site-header, .place-line"))) return;
+      const fit = (side) => {
+        const { up, under, over } = trayRoom(root.getBoundingClientRect(), trayLimits(inRow));
+        root.dataset.tray = side ?? (up ? "over" : "under");
+        const most = root.dataset.tray === "over" ? over : under;
+        root.style.setProperty("--tray-room", `${Math.max(120, Math.round(most))}px`);
+      };
+      fit(inRow ? "under" : undefined);
+      const life = new AbortController();
+      const again = () => fit(root.dataset.tray);
+      window.addEventListener("scroll", again, { passive: true, signal: life.signal });
+      window.addEventListener("resize", again, { signal: life.signal });
+      stopTray = () => {
+        life.abort();
+        // A phone's box goes back to the place line, whose tray is its own.
+        if (inRow) {
+          delete root.dataset.tray;
+          root.style.removeProperty("--tray-room");
+        }
+      };
+    }
+
     function openPanel() {
+      const opening = root.dataset.open !== "true";
       root.dataset.open = "true";
+      if (opening) holdTray();
     }
 
     function closePanel() {
       if (pinnedOpen) return;
       root.dataset.open = "false";
+      stopTray?.();
+      stopTray = null;
       clearGhost();
-      closeAllTips();
     }
 
     async function ensurePagefind() {
@@ -443,6 +409,9 @@ const _initSearchbars = async () => {
     }
 
     // jump = null | { kind:"ref", ... } | { kind:"book", bookKey }
+    // The reference answers the search first: "Go to John 3:16," and with
+    // Study "Study John 3:16" (SE-17, ST-15; the rows are
+    // src/lib/search-rows.mjs's).
     function renderJump(jump) {
       if (!jump) {
         jumpRow.hidden = true;
@@ -451,45 +420,21 @@ const _initSearchbars = async () => {
       }
 
       const isBook = jump.kind === "book";
-      // A book's introduction has no Read View link: Shift+Enter does what Enter does.
+      // A book's introduction has no Study link: Shift+Enter does what Enter does.
       const intro = isBook && jump.intro === true;
-      const studyHref = isBook
-        ? makeStudyBookHref(jump.bookKey)
-        : makeStudyReferenceHref(jump);
-      // Read View, or with the Study Desk preview on its Reading layout (E114).
-      const reading = readingJumpLink(jump);
-      const readHint = reading.desk
-        ? isBook ? "whole book, in Study Desk" : "in Study Desk, Reading layout"
-        : isBook ? "whole book, in Read View" : "in Read View, whole book";
-      // E130: with the Study Desk preview on, the Scripture page wording; it becomes everyone's at launch (desk/CLAUDE.md, Launching, item 13).
-      const scripturePage = reading.desk;
-      const label = isBook
-        ? bookKeyToLabel(jump.bookKey)
-        : formatReferenceLabel(jump);
+      const goHref = isBook ? makeStudyBookHref(jump.bookKey) : makeStudyReferenceHref(jump);
+      const label = isBook ? bookKeyToLabel(jump.bookKey) : formatReferenceLabel(jump);
+      const desk = deskEnabled();
 
       jumpRow.hidden = false;
       jumpRow.innerHTML = `
-        <div class="searchbar__jump-links">
-          <a class="searchbar__jump-link" href="${studyHref}">
-            <span>Jump to <strong>${label}</strong></span>
-            <span class="searchbar__jump-hint">${
-              scripturePage
-                ? (isBook ? "book introduction" : "Scripture page, with notes")
-                : (isBook ? "intro, in Chapter View" : "in Chapter View, with notes")
-            }</span>
-          </a>
-          ${intro ? "" : `<a class="searchbar__jump-link searchbar__jump-link--read" href="${escapeHtml(reading.href)}">
-            <span>Jump to <strong>${label}</strong></span>
-            <span class="searchbar__jump-hint">${readHint}</span>
-          </a>`}
-        </div>
+        <div class="search-answers">${referenceRowsHtml(
+          { label, goHref, studyHref: studyHrefFor(jump), intro },
+          { desk },
+        )}</div>
         <div class="searchbar__jump-meta">
-          <span class="searchbar__jump-keys">
-            ${intro
-              ? `Enter: ${scripturePage ? "Scripture page" : "Chapter View"}`
-              : `Enter: ${scripturePage ? "Scripture page" : "Chapter View"} &nbsp;&middot;&nbsp; Shift+Enter: ${reading.desk ? "Study Desk" : "Read View"}`}
-          </span>
-          <button type="button" class="searchbar__jump-search" data-jump-search>
+          ${desk && !intro ? `<span class="searchbar__jump-keys">Enter: Go to &nbsp;&middot;&nbsp; Shift+Enter: Study</span>` : ""}
+          <button type="button" class="kit-btn kit-btn--plain searchbar__jump-search" data-jump-search>
             Search for this instead
           </button>
         </div>
@@ -509,13 +454,13 @@ const _initSearchbars = async () => {
       return !!(
         jumpRow &&
         jumpRow.hidden === false &&
-        jumpRow.querySelector(".searchbar__jump-link")
+        jumpRow.querySelector(".search-answer__link")
       );
     }
 
     function doJump(preferRead = false) {
       const links = Array.from(
-        jumpRow.querySelectorAll("a.searchbar__jump-link"),
+        jumpRow.querySelectorAll("a.search-answer__link"),
       );
       if (!links.length) return false;
 
@@ -552,100 +497,56 @@ const _initSearchbars = async () => {
       closePanel();
     }
 
-    function renderGroups({ glossary, subject, articles, keyword, intros = [] }) {
-      const glossaryCount = glossary.length;
-      const subjectCount = subject.length;
-      const articlesCount = articles.length;
-      const keywordCount = keyword.length;
-      const introsCount = intros.length;
+    // The tray's rows: the chapters line and the glossary line over the verses,
+    // then the introductions and articles that matched (SE-20, SE-21, SE-31).
+    // Where the reader picked the type itself (the menu), its matches are
+    // listed whole instead of in a line.
+    function renderGroups({ glossary, subject, articles, keyword, intros = [], counts = {}, loose = false, q = "", bookKey = "" }) {
+      const show = (m) => activeMode === "all" || activeMode === m;
+      const titleRows = (items) =>
+        `<ol class="search-rows">${items.map(({ title, href }) => titleRowHtml({ title, href })).join("")}</ol>`;
+      const group = (title, items) =>
+        items.length ? `<div class="searchbar__group"><div class="searchbar__group-title">${title}</div>${titleRows(items)}</div>` : "";
+      let out = "";
 
-      if (
-        !glossaryCount &&
-        !subjectCount &&
-        !articlesCount &&
-        !keywordCount &&
-        !introsCount
-      ) {
-        groupsEl.innerHTML = "";
-        return;
+      // The glossary still answers first (SE-21), as on /search: one line for
+      // an entry whose own word is what was typed, never one that only uses
+      // the word in its prose. With the Glossary type picked, its matches are
+      // listed whole instead, below.
+      const named =
+        activeMode === "all" ? glossaryLineEntries(q, glossaryTermsFromDom(), base) : [];
+      if (named.length) {
+        out += `<p class="search-line">${glossaryLineHtml({
+          term: named[0].term,
+          href: named[0].href,
+          count: named.length,
+        })}</p>`;
       }
-
-      const renderList = (items) => {
-        return `
-          <ol class="searchbar__results">
-            ${items
-              .map(
-                ({ title, href }) => `
-                  <li class="searchbar__result">
-                    <a class="searchbar__link" href="${href}">
-                      <div class="searchbar__title">${title}</div>
-                    </a>
-                  </li>
-                `,
-              )
-              .join("")}
-          </ol>
-        `;
-      };
-
-      groupsEl.innerHTML = `
-        ${
-          glossaryCount && (activeMode === "all" || activeMode === "glossary")
-            ? `
-              <div class="searchbar__group">
-                <div class="searchbar__group-title">${MODE_LABELS.glossary}</div>
-                ${renderList(glossary)}
-              </div>
-            `
-            : ""
-        }
-        ${
-          subjectCount && (activeMode === "all" || activeMode === "subject")
-            ? `
-              <div class="searchbar__group">
-                <div class="searchbar__group-title">${MODE_LABELS.subject}</div>
-                ${renderList(subject)}
-              </div>
-            `
-            : ""
-        }
-        ${
-          introsCount && (activeMode === "all" || activeMode === "intro")
-            ? `
-              <div class="searchbar__group">
-                <div class="searchbar__group-title">${MODE_LABELS.intro}</div>
-                ${renderList(intros)}
-              </div>
-            `
-            : ""
-        }
-        ${
-          articlesCount && (activeMode === "all" || activeMode === "article")
-            ? `
-              <div class="searchbar__group">
-                <div class="searchbar__group-title">${MODE_LABELS.article}</div>
-                ${renderList(articles)}
-              </div>
-            `
-            : ""
-        }
-        ${
-          keywordCount && (activeMode === "all" || activeMode === "keyword")
-            ? `
-              <div class="searchbar__group">
-                <div class="searchbar__group-title">${MODE_LABELS.keyword}</div>
-                ${renderList(keyword)}
-              </div>
-            `
-            : ""
-        }
-      `;
+      if (show("subject") && counts.subject) {
+        out +=
+          activeMode === "subject"
+            ? group("Chapters", subject)
+            : `<p class="search-line">${chaptersLineHtml({
+                first: subject[0].title,
+                count: counts.subject,
+                query: q,
+                loose,
+                href: fullSearchHref(q, bookKey, "subject"),
+              })}</p>`;
+      }
+      if (activeMode === "glossary" && counts.glossary) out += group("Glossary", glossary);
+      if (show("keyword") && keyword.length) {
+        out += `<ol class="search-rows">${keyword.map((v) => verseRowHtml(v)).join("")}</ol>`;
+      }
+      if (show("intro")) out += group("Introductions", intros);
+      if (show("article")) out += group("Articles", articles);
+      groupsEl.innerHTML = out;
     }
 
     // The /search address for a query, keeping the book filter in force.
     function fullSearchHref(q, bookKey, mode) {
       const url = new URL(
-        fullLink?.getAttribute("href") || "/search",
+        fullBase,
         window.location.origin,
       );
       url.searchParams.set("q", q);
@@ -654,11 +555,11 @@ const _initSearchbars = async () => {
       return url.pathname + url.search;
     }
 
-    // The Greek group (Study Desk preview, STUDY-DESK.md 1h), the only group a
+    // The Greek group (Study Desk, STUDY-DESK.md 1h), the only group a
     // Greek search shows. A search that named one lemma lists up to six of
     // its verses; one that reached several lists the lemmas, each narrowing
     // the search. Nothing is drawn when the Greek wasn't searched or found
-    // nothing, so a reader without the preview never meets it.
+    // nothing, so a reader without Study never meets it.
     const GREEK_TRAY_LIMIT = 6;
 
     function openCommands(filter = null) {
@@ -667,7 +568,45 @@ const _initSearchbars = async () => {
       );
     }
 
-    // The tray's quiet "Notebook actions" link (E31), for the Study Desk preview only:
+    // English or the Greek (src/lib/search-language.mjs), where the Greek is
+    // searched at all: the reader's choice is the type menu's value, and the
+    // menu steps aside for the Greek and comes back at the type it was on.
+    // "Build a search…" (GK-34) is one quiet link in the field's row, shown
+    // only while the Greek is what is searched. On /search the page's script
+    // owns both.
+    let language = null;
+    let englishMode = initialMode === "greek" ? "all" : initialMode;
+    if (languageEl && !pinnedOpen && greekSearchEnabled()) {
+      languageEl.hidden = false;
+      language = languageSwitch(languageEl, {
+        onPick: (id) => {
+          setPickedMode(modeSelect, id === "greek" ? "greek" : englishMode);
+          modeSelect.dispatchEvent(new Event("change", { bubbles: true }));
+        },
+        reasonEl: root.querySelector("[data-language-reason]"),
+      });
+    }
+    function syncGreek() {
+      if (pinnedOpen) return;
+      const greekOnly = greekSearchEnabled() && isGreekQuery(input.value);
+      const greek = greekOnly || (greekSearchEnabled() && modeSelect.value === "greek");
+      if (buildBtn) buildBtn.hidden = !greek;
+      if (modeFilter) modeFilter.hidden = Boolean(language) && greek;
+      language?.set({ greek, greekOnly });
+    }
+    if (buildBtn && !pinnedOpen) buildBtn.addEventListener("click", () => openCommands());
+
+    // "See all results →" opens /search on the same tab, with the query, the
+    // type, and the book (SE-32). Nothing to open for an empty box, a command,
+    // or on /search itself.
+    function syncSeeAll(q, bookKey) {
+      if (!fullLink) return;
+      const show = !pinnedOpen && Boolean(q) && !isCmd(q);
+      fullLink.hidden = !show;
+      if (show) fullLink.setAttribute("href", fullSearchHref(q, bookKey, activeMode === "all" ? "" : activeMode));
+    }
+
+    // The tray's quiet "Notebook actions" link (E31), for the Study Desk only:
     // it opens the Notebook and page commands in a window of their own
     // (desk/commands-window.js, reached through the gated desk module, never
     // imported here), apart from the Greek's "Search commands." It sits in the
@@ -758,20 +697,13 @@ const _initSearchbars = async () => {
         <div class="searchbar__group-title">Greek</div>
         ${body}
         ${rows ? `<ol class="searchbar__results">${rows}</ol>` : ""}
-        <div class="searchbar__group-foot">${all}<button type="button" class="greek-cmd-link" data-greek-cmds>Search commands</button></div>
+        <div class="searchbar__group-foot">${all}<button type="button" class="kit-btn kit-btn--plain" data-greek-cmds>Build a search…</button></div>
         ${greekCredit()}`;
 
       group.addEventListener("click", (e) => {
         const link = e.target.closest?.("[data-greek-hit]");
-        if (link) {
-          // A result for the chapter on screen opens the Notebook's Greek tab
-          // in place; anywhere else the link loads the chapter as usual.
-          if (showGreekHere(shown[Number(link.dataset.greekHit)])) {
-            e.preventDefault();
-            closePanel();
-          }
-          return;
-        }
+        // A Greek result is a link to Study at the word (greekHref).
+        if (link) return;
         if (e.target.closest?.("[data-greek-cmds]")) {
           openCommands(pointTo);
           return;
@@ -850,15 +782,8 @@ const _initSearchbars = async () => {
 
       group.addEventListener("click", (e) => {
         const link = e.target.closest?.("[data-greek-hit]");
-        if (link) {
-          // A result for the chapter on screen opens the Notebook's Greek tab
-          // in place; anywhere else the link loads the chapter as usual.
-          if (showGreekHere(hits[Number(link.dataset.greekHit)])) {
-            e.preventDefault();
-            closePanel();
-          }
-          return;
-        }
+        // A Greek result is a link to Study at the word (greekHref).
+        if (link) return;
         const btn = e.target.closest?.("[data-greek-lemma]");
         if (!btn) return;
         e.preventDefault();
@@ -899,7 +824,8 @@ const _initSearchbars = async () => {
         });
       }
 
-      if (activeMode && activeMode !== "all") {
+      // The Greek is no filter: the row of languages says it, and leaves it.
+      if (activeMode && activeMode !== "all" && activeMode !== "greek") {
         pills.push({
           label: MODE_LABELS[activeMode] || activeMode,
           clear() {
@@ -920,11 +846,11 @@ const _initSearchbars = async () => {
         pills
           .map(
             (p, i) =>
-              `<button type="button" class="searchbar__filter-pill" data-pill-idx="${i}">${escapeHtml(p.label)} <span aria-label="Clear filter">✕</span></button>`,
+              `<button type="button" class="kit-btn kit-btn--tinted" data-pill-idx="${i}" aria-label="Clear filter: ${escapeHtml(p.label)}">${escapeHtml(p.label)}${icon("close", { size: 16 })}</button>`,
           )
           .join("") +
         (pills.length >= 2
-          ? `<button type="button" class="searchbar__filter-clear-all" data-clear-all>Clear all</button>`
+          ? `<button type="button" class="kit-btn kit-btn--plain" data-clear-all>Clear all</button>`
           : "");
 
       function rerun() {
@@ -971,6 +897,8 @@ const _initSearchbars = async () => {
     async function runSearch(q) {
       const mySeq = ++searchSeq;
       showModeFor(modeSelect, q);
+      syncGreek();
+      syncSeeAll(q, activeBook);
       syncNotesLine(false);
       syncOffer(q);
 
@@ -995,7 +923,7 @@ const _initSearchbars = async () => {
         groupsEl.innerHTML = "";
 
         // A query with Greek letters or a Strong's number, or any query under
-        // the Greek type, is searched in the Greek alone (BVJ, 2026-10-13):
+        // the Greek chosen, is searched in the Greek alone (BVJ, 2026-10-13):
         // no English group, no count for one, and no other index fetched.
         // The reader's own notebook is the exception (BA40, BVJ 2026-10-28):
         // under all types, their notes holding the Greek are listed too, ahead
@@ -1029,7 +957,7 @@ const _initSearchbars = async () => {
           const withNotebook = () => {
             if (!nCount) return;
             desk.renderTray(groupsEl, { notebook, query: q });
-            const line = `${nCount} ${(notebook.nouns ?? ["notebook match", "notebook matches"])[nCount === 1 ? 0 : 1]}`;
+            const line = `${nCount} ${(notebook.nouns ?? ["Notebook match", "Notebook matches"])[nCount === 1 ? 0 : 1]}`;
             // "No Greek words match." loses its period beside the count.
             const said = status.textContent.replace(/\.$/, "");
             status.textContent = said ? `${said}${STATUS_SEP}${line}` : line;
@@ -1071,40 +999,45 @@ const _initSearchbars = async () => {
         const qUnquoted = qTrim.replace(/^"+|"+$/g, "").trim();
         const qPhrase = normalizePhrase(qUnquoted);
 
-        const pickedTopic = qPhrase
-          ? topicsList.find((t) => t?.norm === qPhrase)
-          : null;
-
-        const subjectFromIndexRaw =
-          pickedTopic && topicsUrlMap
-            ? topicsUrlMap.get(pickedTopic.norm) || []
-            : [];
-
-        const subjectFromIndex = filterSubjectUrlsByActiveFilters(
-          subjectFromIndexRaw,
+        // The chapters the topics index finds, as /search finds them: a whole
+        // topic's, else every topic's that holds the one word typed (Q444).
+        const { docs: topicDocs, loose } = topicMatches({ topicsList, topicsUrlMap }, qPhrase);
+        const extraSubjectItems = filterSubjectUrlsByActiveFilters(
+          topicDocs,
           { bookOverride: hasJump ? "" : undefined },
-        ).slice(0, 50);
+        ).map((it) =>
+          topicsIndexSubjectItem({
+            url: it.url,
+            title: titleFromUrl(it.url),
+            meta: { title: titleFromUrl(it.url) },
+            anchors: [],
+          }),
+        );
 
         if (activeMode === "subject") {
-          const subjectItems = subjectFromIndex.slice(0, 6).map((it) => ({
-            title: titleFromUrl(it.url),
-            href: it.url,
+          const { subject } = bucketSearchResults([], { extraSubjectItems });
+          const subjectItems = subject.slice(0, 6).map((it) => ({
+            title: it.d.title,
+            href: it.d.url,
           }));
 
-          const sCount = subjectFromIndex.length;
+          const sCount = subject.length;
 
           // A recognized reference shows its jump row; zero counts under it
           // read as a failed search, so they are left out.
           status.textContent =
             hasJump && !sCount
               ? ""
-              : `${sCount} topic match${sCount === 1 ? "" : "es"}`;
+              : `${sCount} ${sCount === 1 ? "chapter" : "chapters"}`;
 
           renderGroups({
             glossary: [],
             subject: subjectItems,
             articles: [],
             keyword: [],
+            counts: { subject: sCount },
+            q: qUnquoted,
+            bookKey: keywordBook,
           });
 
           return;
@@ -1160,29 +1093,12 @@ const _initSearchbars = async () => {
           ? searchVerses(verseIndex, q, { bookKey: keywordBook })
           : { hits: [], correction: "" };
 
-        // When the query IS a known topic, the topics index replaces the
-        // Pagefind subject hits (it's the canonical topic → chapters list).
-        const extraSubjectItems =
-          pickedTopic && subjectFromIndex.length
-            ? subjectFromIndex.map((it) =>
-                topicsIndexSubjectItem({
-                  url: it.url,
-                  title: titleFromUrl(it.url),
-                  meta: { title: titleFromUrl(it.url) },
-                  anchors: [],
-                }),
-              )
-            : [];
-
         const {
           glossary: glossaryMatches,
           subject: subjectMatches,
           article: articleMatches,
           intro: introMatches,
-        } = bucketSearchResults(resolvedAll, {
-          extraSubjectItems,
-          replaceSubject: true,
-        });
+        } = bucketSearchResults(resolvedAll, { extraSubjectItems });
 
         const glossaryItems = glossaryMatches.slice(0, 6).map((it) => ({
           title: glossaryTermFromResult(it.d, it.locs, qUnquoted),
@@ -1213,8 +1129,9 @@ const _initSearchbars = async () => {
         const keywordItems = rankVerseHits(verseHits)
           .slice(0, 6)
           .map((h) => ({
-            title: verseHitLabel(h),
+            label: verseHitLabel(h),
             href: verseHitHref(h),
+            html: highlightVerseHit(h),
           }));
 
         const gCount = glossaryMatches.length;
@@ -1232,22 +1149,23 @@ const _initSearchbars = async () => {
         const showK = activeMode === "all" || activeMode === "keyword";
 
         // With a jump row or a command showing, a zero count reads as a
-        // failed search, so only the kinds that matched are listed.
+        // failed search, so only the kinds that matched are listed. Each is
+        // named as /search's tabs name it, never "topic" (SE-15).
         const parts = [];
         if (nCount)
-          parts.push(`${nCount} ${(notebook.nouns ?? ["notebook match", "notebook matches"])[nCount === 1 ? 0 : 1]}`);
+          parts.push(`${nCount} ${(notebook.nouns ?? ["Notebook match", "Notebook matches"])[nCount === 1 ? 0 : 1]}`);
         if (showG && gCount)
-          parts.push(`${gCount} glossary match${gCount === 1 ? "" : "es"}`);
+          parts.push(`${gCount} glossary ${gCount === 1 ? "entry" : "entries"}`);
         if (showS && (sCount || !(hasJump || commands.length)))
-          parts.push(`${sCount} topic match${sCount === 1 ? "" : "es"}`);
+          parts.push(`${sCount} ${sCount === 1 ? "chapter" : "chapters"}`);
         if (showI && iCount)
-          parts.push(`${iCount} book intro match${iCount === 1 ? "" : "es"}`);
+          parts.push(`${iCount} ${iCount === 1 ? "introduction" : "introductions"}`);
         if (showA && aCount)
-          parts.push(`${aCount} article match${aCount === 1 ? "" : "es"}`);
+          parts.push(`${aCount} ${aCount === 1 ? "article" : "articles"}`);
         if (showK && versesFailed) parts.push(VERSES_FAILED);
         else if (showK && (kCount || !(hasJump || commands.length)))
           parts.push(
-            `${kCount} keyword match${kCount === 1 ? "" : "es"}` +
+            `${kCount} ${kCount === 1 ? "verse" : "verses"}` +
               (verseCorrection ? ` for “${verseCorrection}”` : ""),
           );
         status.textContent = parts.join(sep);
@@ -1261,7 +1179,12 @@ const _initSearchbars = async () => {
           articles: articleItems,
           keyword: keywordItems,
           intros: introItems,
+          counts: { subject: sCount, glossary: gCount },
+          loose,
+          q: qUnquoted,
+          bookKey: keywordBook,
         });
+
         // Commands, then the notebook's matches, ahead of everything else.
         if (desk) {
           desk.renderTray(groupsEl, {
@@ -1360,7 +1283,7 @@ const _initSearchbars = async () => {
       if (pinnedOpen) return;
 
       const url = new URL(
-        fullLink?.getAttribute("href") || "/search",
+        fullBase,
         window.location.origin,
       );
 
@@ -1380,6 +1303,7 @@ const _initSearchbars = async () => {
     }
 
     function clearForShortQuery() {
+      syncSeeAll("", "");
       syncNotesLine(false);
       offerSeq++;
       if (offerLine) offerLine.hidden = true;
@@ -1410,7 +1334,9 @@ const _initSearchbars = async () => {
     modeSelect.addEventListener("change", (e) => {
       notePickedMode(modeSelect, e);
       activeMode = pickedMode(modeSelect) || "all";
+      if (activeMode !== "greek") englishMode = activeMode;
       showModeFor(modeSelect, input.value);
+      syncGreek();
       const q = input.value.trim();
       openPanel();
 
@@ -1440,8 +1366,9 @@ const _initSearchbars = async () => {
     let t = null;
     input.addEventListener("input", () => {
       const q = input.value;
-      // A Greek-letter or Strong's query reads "Greek" in the type menu.
+      // A Greek-letter or Strong's query is the Greek's, whatever the reader picked.
       showModeFor(modeSelect, q);
+      syncGreek();
 
       if (!q.trim()) {
         syncNotesLine(false);

@@ -10,7 +10,7 @@
 import { fetchGreekChapter } from "../greek-chapters.js";
 import { lsjShard, stepShard, ubsShard } from "../../lib/desk-greek.mjs";
 
-// The site's base path, as greek-find.js reads it, so the Greek files load under a sub-path too (GK8-7).
+// The site's base path, as the search modules read it, so the Greek files load under a sub-path too (GK8-7).
 const BASE = String(import.meta.env.BASE_URL || "/").replace(/\/?$/, "/");
 
 const cache = new Map();

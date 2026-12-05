@@ -61,19 +61,20 @@ test("the first stage names the store's database, channel, follow flag and print
   assert.ok(LOAD_PARAMS.includes(PRINT_PARAM));
 });
 
-test("the shell loads at once only when the Notebook starts expanded, a bookmark follows, or the address asks", () => {
+test("the shell loads at once only where the Notebook is the right pane, a bookmark follows, or the address asks", () => {
   const session = (v = null) => () => v;
   const params = (q = "") => new URLSearchParams(q);
-  const min = { open: true, minimized: true };
-  assert.equal(loadAtOnce({ start: min, session: session(), params: params() }), null);
-  assert.equal(loadAtOnce({ start: { open: false, minimized: true }, session: session(), params: params() }), null);
-  assert.equal(loadAtOnce({ start: { open: true, minimized: false }, session: session(), params: params() }), "expanded");
-  assert.equal(loadAtOnce({ start: min, session: session('{"id":"r1"}'), params: params() }), "following");
-  assert.equal(loadAtOnce({ start: min, session: session(), params: params("greek=16.7") }), "param:greek");
-  assert.equal(loadAtOnce({ start: min, session: session(), params: params("desk-tour") }), "param:desk-tour");
-  assert.equal(loadAtOnce({ start: min, session: session(), params: params("print=notes") }), "param:print");
-  // Closed and expanded can't both be: closed waits like minimized.
-  assert.equal(loadAtOnce({ start: { open: false, minimized: false }, session: session(), params: params() }), null);
+  // Floating, folded to its tab (a window too narrow for the three panes),
+  // the first stage waits.
+  assert.equal(loadAtOnce({ panes: false, session: session(), params: params() }), null);
+  // Beside the text it is open, so the shell draws it (BVJ, 2026-11-29).
+  assert.equal(loadAtOnce({ panes: true, session: session(), params: params() }), "panes");
+  assert.equal(loadAtOnce({ panes: true, session: session('{"id":"r1"}'), params: params("desk-tour") }), "panes");
+  assert.equal(loadAtOnce({ panes: false, session: session('{"id":"r1"}'), params: params() }), "following");
+  // A Greek word is /desk's (ST-61), not a reason to load a reading page's shell.
+  assert.equal(loadAtOnce({ panes: false, session: session(), params: params("greek=16.7") }), null);
+  assert.equal(loadAtOnce({ panes: false, session: session(), params: params("desk-tour") }), "param:desk-tour");
+  assert.equal(loadAtOnce({ panes: false, session: session(), params: params("print=notes") }), "param:print");
 });
 
 test("a browser that has kept nothing has nothing to draw, and the look leaves no database behind", async () => {
@@ -88,7 +89,7 @@ test("a browser that has kept nothing has nothing to draw, and the look leaves n
   assert.equal((await s.byChapter("romans", 8)).length, 1);
 });
 
-test("the look finds this chapter's records in Chapter View and the book's in Read View", async () => {
+test("the look finds this chapter's records", async () => {
   const idb = new IDBFactory();
   globalThis.indexedDB = idb;
   const s = await store.openStore({ ctx });
@@ -96,9 +97,9 @@ test("the look finds this chapter's records in Chapter View and the book's in Re
   assert.equal(await peek(idb, { bookKey: "romans", chapter: 8 }), true);
   assert.equal(await peek(idb, { bookKey: "romans", chapter: 9 }), false, "another chapter");
   assert.equal(await peek(idb, { bookKey: "john", chapter: 8 }), false, "another book");
-  assert.equal(await peek(idb, { bookKey: "romans" }), true, "Read View: the book");
-  assert.equal(await peek(idb, { bookKey: "roman" }), false, "a book key that is a prefix isn't the book");
-  assert.equal(await peek(idb, { bookKey: "1john" }), false);
+  assert.equal(await peek(idb, { bookKey: "roman", chapter: 8 }), false, "a book key that is a prefix isn't the book");
+  assert.equal(await peek(idb, { bookKey: "1john", chapter: 8 }), false);
+  assert.equal(await peek(idb, { bookKey: "romans" }), false, "no chapter, nothing drawn");
   assert.equal(await peek(idb, null), false, "a page that draws no records");
 });
 
@@ -108,7 +109,6 @@ test("a sheet or a label, which sit on no chapter, draws nothing on a reading pa
   const s = await store.openStore({ ctx });
   await s.save(createRecord("label", { name: "Advent" }, { ...ctx(), now: "2026-11-07T12:00:00.000Z" }));
   assert.equal(await peek(idb, { bookKey: "romans", chapter: 8 }), false);
-  assert.equal(await peek(idb, { bookKey: "romans" }), false);
 });
 
 test("a look that can't tell says so, and the shell is loaded", async () => {
@@ -190,18 +190,19 @@ test("the first stage carries the tab's stylesheet and none of the shell, the st
   assert.ok(staticClosure("src/scripts/desk/shell.js").has("src/styles/desk-tab.css"));
 });
 
-test("what the first stage draws is styled by what it loads: the skip link, the tray's hint and Reset widths (Audit 6, NB6-1, NB6-4)", () => {
+test("what the first stage draws is styled by what it loads (Audit 6, NB6-4)", () => {
   const read = (p) => readFileSync(join(root, p), "utf8");
   const tabCss = read("src/styles/desk-tab.css");
   const deskCss = read("src/styles/desk.css");
-  // The link carries the attribute its hiding rule keys on, and the rule is in the stylesheet stage one loads.
+  // The skip link is marked as the desk's own, as panel.js's is; with "Show
+  // the Notebook" gone (Featherboa's Phase 4), nothing hides it.
   assert.match(read("src/scripts/desk/first-stage.js"), /skip\.setAttribute\("data-desk-skip", ""\)/);
-  assert.match(tabCss, /html\[data-desk-show="off"\] \.skip-link\[data-desk-skip\] \{/);
-  assert.doesNotMatch(deskCss, /\.skip-link\[data-desk-skip\]/);
-  for (const cls of ["font-tray__hint", "font-tray__reset"]) {
-    assert.match(tabCss, new RegExp(`\.${cls} \{`));
-    assert.doesNotMatch(deskCss, new RegExp(`\.${cls}\b`));
-  }
+  assert.doesNotMatch(tabCss + deskCss, /data-desk-show/);
+  // The lines under the tray's switches went (BVJ, 2026-12-01, Q398), and
+  // what is left of its additions is the kit's.
+  assert.doesNotMatch(tabCss + deskCss + read("src/scripts/desk/note-settings.js"), /font-tray__hint/);
+  // The tray's Reset widths went to each line's own menu (DI-25).
+  assert.doesNotMatch(tabCss + deskCss, /\.font-tray__reset\b/);
 });
 
 test("stage two that fails to load or to start stands the page down; one that starts doesn't", async () => {

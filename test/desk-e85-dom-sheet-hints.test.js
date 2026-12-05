@@ -167,7 +167,7 @@ test("a key term the LIT renders by its traditional word is blanked with no hint
   assert.equal(said[0], "“demon” blanked. No hint beneath, since the traditional word is the same.");
   // The row still offers the word, for a leader who wants it there.
   await until(() => row("demon"), 3000, "the new row");
-  assert.deepEqual(options(row("demon")), ["No hint", "traditionally demon", "My own hint…"]);
+  assert.deepEqual(options(row("demon")), ["No hint", "traditionally demon", "Your own hint…"]);
   assert.equal(row("demon").querySelector("select").value, "none");
   card.destroy();
 });
@@ -177,14 +177,14 @@ test("a blank's traditional hint is its own Greek word's, and a verse with two f
 
   // "trusted" renders the verb: "believe", not its entry's "faith".
   const trusted = row("trusted");
-  assert.deepEqual(options(trusted), ["No hint", "traditionally believe", "My own hint…"]);
+  assert.deepEqual(options(trusted), ["No hint", "traditionally believe", "Your own hint…"]);
   assert.equal(trusted.querySelector("select").value, "traditional");
   assert.equal(trusted.querySelector(".desk-sheet__problem"), null);
 
   // "relies on" could render either word: both are offered, none is chosen,
   // and the row says why the traditional hint it asks for prints nothing.
   const relies = row("relies on");
-  assert.deepEqual(options(relies), ["No hint", "traditionally faith", "traditionally believe", "My own hint…"]);
+  assert.deepEqual(options(relies), ["No hint", "traditionally faith", "traditionally believe", "Your own hint…"]);
   assert.equal(relies.querySelector("select").value, "none");
   assert.equal(
     relies.querySelector(".desk-sheet__problem")?.textContent,
@@ -212,7 +212,7 @@ test("the word picked for such a blank is kept as the leader's own hint and show
   assert.equal(relies.querySelector("input.desk-sheet__hint-text").hidden, true);
   assert.equal(relies.querySelector(".desk-sheet__problem"), null);
 
-  // "My own hint…" opens the field on the picked words without saving them again.
+  // "Your own hint…" opens the field on the picked words without saving them again.
   const again = relies.querySelector("select");
   again.value = "custom";
   again.dispatchEvent(new window.Event("change", { bubbles: true }));

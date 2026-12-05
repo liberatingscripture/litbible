@@ -12,7 +12,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { BOOKS, BOOK_ORDER } from "../src/data/books.js";
 import { chapterPath, isChapterAddress } from "../src/lib/desk-passage.mjs";
-import { recordHref, recordReadHref } from "../src/lib/desk-store-core.mjs";
+import { recordHref } from "../src/lib/desk-store-core.mjs";
 import { chapterCodes } from "../src/lib/desk-sheet-copy.mjs";
 import { parseImport, planImport } from "../src/lib/desk-export.mjs";
 
@@ -71,21 +71,17 @@ test("isChapterAddress refuses an unknown book, a prototype name, or a chapter t
   assert.equal(isChapterAddress("john", 22), false);
 });
 
-test("recordHref and recordReadHref give no link for a record whose book key is not a book", () => {
+test("recordHref gives no link for a record whose book key is not a book", () => {
   // The audit's note: schema 2, so validateRecord never looked at its fields.
   const note = { kind: "note", schema: 2, bookKey: "/evil.example/john", chapter: 3, verse: 16 };
   assert.equal(recordHref(note), null);
-  assert.equal(recordReadHref(note), null);
   assert.equal(recordHref({ ...note, bookKey: "john", chapter: 99 }), null);
-  assert.equal(recordReadHref({ ...note, bookKey: "john", chapter: 99 }), null);
   assert.equal(recordHref({ ...note, bookKey: "__proto__" }), null);
   // A real record is unchanged.
   const real = { kind: "note", schema: 1, bookKey: "john", chapter: 3, verse: 16 };
   assert.equal(recordHref(real), "/john-3/#v16");
   assert.equal(recordHref({ ...real, endVerse: 18 }), "/john-3/#v16-18");
   assert.equal(recordHref({ ...real, verse: undefined }), "/john-3/");
-  assert.equal(recordReadHref(real), "/read/john/#john-3-v16");
-  assert.equal(recordReadHref({ ...real, verse: undefined }), "/read/john/#ch-3");
 });
 
 test("chapterCodes prints no code for a passage that names no chapter", () => {

@@ -9,8 +9,7 @@
 // 2026-09-28): "Share image" → Ink or Paper → Square or Story → the phone's
 // share sheet, or a download on a computer. A phone or tablet is told apart
 // by its OS, or its touch screen where its browser passes for a computer's
-// (isAppPlatform), not the screen width, the same test the app announcement
-// uses.
+// (isAppPlatform), not the screen width, the same test Study's gate uses.
 //
 // Nothing is stored and nothing leaves the device until the reader shares it.
 //
@@ -27,35 +26,43 @@ import {
   REF_FONT,
   SANS_FONT,
   LINE_HEIGHT,
-  BAR,
+  fitRef,
   fitText,
+  footLine,
   hangsInMargin,
   imageAddress,
   imageFileName,
-  refBlockHeight,
   textTop,
 } from "../lib/verse-image.mjs";
+import { iconNode } from "../lib/icons.mjs";
+import { labelOf } from "../lib/verse-actions.mjs";
 import { isAppPlatform } from "./announcement-gate.js";
 
 const EMBLEM_URL = "/images/lit-logo-2026-ring.svg";
 
-let assets = null;
+let emblemReady = null;
 
-/** The three faces and the emblem, loaded once per page. */
-function loadAssets() {
-  if (!assets) {
-    const fonts = [VERSE_FONT(40), REF_FONT(40), SANS_FONT(30)].map((f) =>
-      document.fonts.load(f).catch(() => null)
-    );
+/**
+ * The faces and the emblem. The emblem loads once per page; the faces load
+ * for the text about to be drawn (`sample`), since the site's faces are split
+ * by character range and a canvas fetches none by itself (a transliteration's
+ * ē comes from the Latin Extended file, which loads only for such a letter).
+ * Both Source Sans 3 weights and Fraunces are asked for.
+ */
+async function loadAssets(sample) {
+  if (!emblemReady) {
     const emblem = new Image();
     emblem.src = EMBLEM_URL;
-    const emblemReady = emblem.decode().then(
+    emblemReady = emblem.decode().then(
       () => emblem,
       () => null
     );
-    assets = Promise.all([emblemReady, ...fonts]).then(([img]) => ({ emblem: img }));
   }
-  return assets;
+  const fonts = [VERSE_FONT(40), REF_FONT(40), SANS_FONT(28)].map((f) =>
+    document.fonts.load(f, sample).catch(() => null)
+  );
+  const [emblem] = await Promise.all([emblemReady, ...fonts]);
+  return { emblem };
 }
 
 function measurer(ctx, font) {
@@ -63,6 +70,11 @@ function measurer(ctx, font) {
     ctx.font = font(px);
     return (s) => ctx.measureText(s).width;
   };
+}
+
+/** Every character the image will draw, for the faces' character ranges. */
+function faceSample({ text, ref, url }) {
+  return `${text} ${ref} ${WORDMARK} ${imageAddress(url)}`;
 }
 
 let scratch = null;
@@ -87,20 +99,12 @@ function draw({ text, ref, address }, lookKey, sizeKey, emblem) {
   ctx.fillStyle = look.bg;
   ctx.fillRect(0, 0, spec.W, spec.H);
 
-  // The lockup, as on the share cards: the ringed emblem, then the wordmark.
+  // The verse, centered in its box between the top and the foot line.
   const M = spec.margin;
-  if (emblem) ctx.drawImage(emblem, M, spec.lockupY, spec.emblem, spec.emblem);
-  ctx.font = SANS_FONT(spec.wordmark);
-  ctx.fillStyle = look.mark;
-  ctx.fillText(WORDMARK, M + spec.emblem + 22, spec.lockupY + spec.emblem / 2 + spec.wordmark * 0.36);
-
-  // The verse, then the bar and the reference, centred together between the
-  // lockup and the address.
   const set = fitText(measurer(ctx, VERSE_FONT), text, spec);
   const lineH = set.px * LINE_HEIGHT;
   const top = textTop(spec);
-  const blockH = set.lines.length * lineH + refBlockHeight(spec);
-  const y = top + Math.max(0, (spec.bottom - top - blockH) / 2);
+  const y = top + Math.max(0, (spec.bottom - top - set.lines.length * lineH) / 2);
 
   ctx.font = VERSE_FONT(set.px);
   ctx.fillStyle = look.text;
@@ -112,21 +116,23 @@ function draw({ text, ref, address }, lookKey, sizeKey, emblem) {
     baseline += lineH;
   }
 
-  let ry = y + set.lines.length * lineH + BAR.gap;
-  ctx.fillStyle = look.bar;
-  ctx.fillRect(M + 4, ry, BAR.width, BAR.height);
-  ry += BAR.height + BAR.after + spec.ref * 0.78;
-  ctx.font = REF_FONT(spec.ref);
+  // The foot line: the emblem and the reference at the left; the name over
+  // the address, right-aligned, at the right.
+  const small = footLine(spec).right.px;
+  ctx.font = SANS_FONT(small);
+  const rightW = Math.max(ctx.measureText(WORDMARK).width, ctx.measureText(address).width);
+  const refPx = fitRef(measurer(ctx, REF_FONT), ref, spec, rightW);
+  const foot = footLine(spec, { refPx });
+  if (emblem) ctx.drawImage(emblem, foot.emblem.x, foot.emblem.y, foot.emblem.size, foot.emblem.size);
+  ctx.font = REF_FONT(foot.ref.px);
   ctx.fillStyle = look.text;
-  ctx.fillText(ref, M, ry);
-  const refW = ctx.measureText(ref + " ").width;
-  ctx.fillStyle = look.accent;
-  ctx.fillText("LIT", M + refW, ry);
-
-  // The chapter's address, bottom right, where the share cards put the site's.
-  ctx.font = SANS_FONT(spec.address);
-  ctx.fillStyle = look.accent;
-  ctx.fillText(address, spec.W - M - ctx.measureText(address).width, spec.addressY);
+  ctx.fillText(ref, foot.ref.x, foot.ref.y);
+  ctx.font = SANS_FONT(small);
+  ctx.fillStyle = look.quiet;
+  ctx.textAlign = "right";
+  ctx.fillText(WORDMARK, foot.right.x, foot.right.nameY);
+  ctx.fillText(address, foot.right.x, foot.right.addressY);
+  ctx.textAlign = "left";
 
   return canvas;
 }
@@ -181,8 +187,6 @@ function swap(step, build, after = () => {}) {
   const next = () => {
     step.replaceChildren(...build());
     step.inert = false;
-    // A step held in a menu (the Share flyout) makes its buttons menu items.
-    if (step.itemRole) for (const b of step.querySelectorAll("button")) b.setAttribute("role", step.itemRole);
     if (hadFocus) /** @type {HTMLElement | null} */ (step.querySelector("button, [tabindex]"))?.focus();
     if (!reduceMotion()) {
       step.animate(
@@ -190,20 +194,22 @@ function swap(step, build, after = () => {}) {
           { opacity: 0, transform: "translateY(4px)" },
           { opacity: 1, transform: "none" },
         ],
-        { duration: 160, easing: "ease-out" }
+        { duration: 120, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" } // --dur-quick, --ease
       );
     }
     after(hadFocus);
   };
   if (reduceMotion()) return next();
   step.inert = true; // no second tap on a button that is leaving
-  step.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 100, easing: "ease-in" }).finished.then(next, next);
+  step.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 80, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" } /* --dur-quick-out */).finished.then(next, next);
 }
 
-function stepButton(label, { swatch = null, shape = null } = {}) {
+// The kit's classes (src/styles/CLAUDE.md, "The kit"): a plain button among
+// Share's choices, a tinted chip in a finger's chips, or a menu's row.
+function kitStepButton(label, { swatch = null, shape = null, level = "row" } = {}) {
   const btn = document.createElement("button");
   btn.type = "button";
-  btn.className = "lit-panel__btn lit-image__choice";
+  btn.className = `${level === "row" ? "kit-row" : `kit-btn kit-btn--${level}`} lit-image__choice`;
   if (swatch) {
     const chip = document.createElement("span");
     chip.className = "lit-image__swatch";
@@ -270,11 +276,17 @@ function note(text) {
  * @param {() => void} [o.onStart]  called on the first tap (the selection
  *   panel marks itself busy, so clearing the selection doesn't close it)
  * @param {() => void} o.onDone  called once the image has gone
+ * @param {"row" | "plain" | "tinted"} [o.level]  the kit's level of its
+ *   buttons: plain among Share's choices (Q149), a tinted chip in a finger's
+ *   chips
+ * @param {string | null} [o.icon]  an icon before its first button's words
+ *   (icons.mjs), as a phone's verse sheet draws its five (BS-10)
  * @returns {HTMLElement} the step. A caller that hid something for it sets
  *   `step.onFail(hadFocus)`, called when the image can't be made (too long, or
  *   the browser can't draw it), to give that back (Audit 3, NB3-2).
  */
-export function imageStep({ content, onStart = () => {}, onDone }) {
+export function imageStep({ content, onStart = () => {}, onDone, level = "row", icon = null }) {
+  const stepButton = (label, o = {}) => kitStepButton(label, { ...o, level });
   const step = document.createElement("div");
   step.className = "lit-image";
 
@@ -284,9 +296,12 @@ export function imageStep({ content, onStart = () => {}, onDone }) {
   let making = null;
 
   // The ellipsis says it opens questions (E111); the final "one more tap"
-  // button below is the share itself and has none.
-  const START = "Share image…";
+  // button below is the share itself and has none. The words are the list's
+  // (verse-actions.mjs), one name everywhere.
+  const START = labelOf("image");
   const start = stepButton(START);
+  const startSays = (text) => start.replaceChildren(...(icon ? [iconNode(icon)] : []), text);
+  startSays(START);
   let gen = 0; // bumped by reset(), so a slow begin() doesn't land after it
   const begin = async () => {
     const mine = ++gen;
@@ -295,9 +310,9 @@ export function imageStep({ content, onStart = () => {}, onDone }) {
     // with Share text… (the chip layout gives the row over to the questions).
     step.classList.add("lit-image--open");
     what = content();
-    start.textContent = "Preparing…";
+    startSays("Preparing…");
     start.setAttribute("aria-busy", "true");
-    await loadAssets();
+    await loadAssets(faceSample(what));
     if (mine !== gen) return;
     fitting = sizesThatFit(what.text);
     if (!fitting.length) return fail("Too long for an image. Try fewer verses.");
@@ -307,15 +322,15 @@ export function imageStep({ content, onStart = () => {}, onDone }) {
   step.appendChild(start);
   step.begin = begin;
   step.onFail = null;
-  // Back to the first button, for a flyout that closed mid-question (E111):
-  // opening it again shows "Share image…" again.
+  // Back to the first button, for Share's choices put away mid-question
+  // (E111, Q149): opening them again shows "Share image…" again.
   step.reset = () => {
     if (step.firstChild === start && !step.classList.contains("lit-image--open")) return;
     gen++;
     for (const k of Object.keys(made)) delete made[k];
     making = null;
     step.classList.remove("lit-image--open");
-    start.textContent = START;
+    startSays(START);
     start.removeAttribute("aria-busy");
     step.replaceChildren(start);
     step.inert = false;
@@ -343,7 +358,7 @@ export function imageStep({ content, onStart = () => {}, onDone }) {
   function chooseLook(lookKey) {
     // Draw both sizes now, while the reader decides, so the last tap can hand
     // the phone a finished image (see the header).
-    making = loadAssets().then(async ({ emblem }) => {
+    making = loadAssets(faceSample(what)).then(async ({ emblem }) => {
       for (const size of fitting) {
         made[size] = await toBlob(
           draw({ ...what, address: imageAddress(what.url) }, lookKey, size, emblem)

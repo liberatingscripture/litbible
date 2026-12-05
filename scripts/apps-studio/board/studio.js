@@ -226,6 +226,7 @@ function fieldLabel(path) {
     if (f) return f[0];
     if (/^buttons\/\d+/.test(k)) return `Button ${Number(keys[1]) + 1}`;
     if (k === "link") return "Link";
+    if (k === "help/link") return "Help line's link";
     const named = { "phones/back": "Back phone", "phones/front": "Front phone", "devices/tablet": "Tablet picture", "devices/foldable": "Foldable picture" };
     if (named[k]) return named[k];
     if (getAt(s, keys)?.src !== undefined) return `${keys[keys.length - 1].replace(/^./, (ch) => ch.toUpperCase())} picture`;

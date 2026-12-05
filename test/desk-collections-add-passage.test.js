@@ -37,7 +37,7 @@ async function aCollection(name) {
 
 const luke210 = passageFromVerses(null, { bookKey: "luke", chapter: 2 }, 10);
 
-test("a passage is added once, with Undo and Open the collection; a repeat writes nothing and says so", async () => {
+test("a passage is added once, with Undo and Open collection; a repeat writes nothing and says so", async () => {
   const c = await aCollection("Advent series");
   assert.equal(await addPassageToCollection({ store, ctx, collectionId: c.id, fields: luke210 }), "added");
   assert.equal(barText(), "Luke 2:10 added to Advent series.");
@@ -60,9 +60,9 @@ test("a collection that is gone adds nothing and says so", async () => {
   assert.match(barText(), /may have been deleted\. Nothing was added\./);
 });
 
-test("Open the collection is the page's link, until /desk gives an opener; then a plain click shows it there (decision 27)", () => {
+test("Open collection is the page's link, until /desk gives an opener; then a plain click shows it there (decision 27)", () => {
   const plain = collectionLink("c-1");
-  assert.deepEqual(plain, { label: "Open the collection", href: collectionHref("c-1") });
+  assert.deepEqual(plain, { label: "Open collection", href: collectionHref("c-1") });
   const shown = [];
   setCollectionOpener((id) => shown.push(id));
   try {

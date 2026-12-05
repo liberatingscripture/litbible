@@ -1,4 +1,4 @@
-// The undo bar's words for a collection (D13; BVJ, 2026-11-20, E205): "Open the collection"
+// The undo bar's words for a collection (D13; BVJ, 2026-11-20, E205): "Open collection"
 // is left out where that collection's view is on screen already, and one
 // added record or sheet is named rather than counted. Over the real store on
 // fake-indexeddb.

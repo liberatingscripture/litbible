@@ -1,0 +1,83 @@
+/* =========================================================
+   The contents line (src/scripts/contents-line.js): the line under the
+   header on a page read in parts, the glossary's ("Learn ▾ / Glossary ▾ /
+   trust," GlossaryLine.astro) and About's ("About ▾ / The LIT ▾ / About
+   this site," AboutLine.astro), and the page's Back to top. The line stays
+   at the window's top, under the header while that shows
+   (.place-line--sticky, header.css's "The header that comes back");
+   header.css draws the line itself, and its lists (.line-list: the place's
+   and the page's), since the place's is on pages that never load this
+   file. What is the contents line's alone is here: the trail that doesn't
+   wrap, the part in view cut short or, on a narrow phone, gone, and Back
+   to top. Each page that has
+   one imports this file (glossary.astro, about.astro).
+   ========================================================= */
+
+.place-line--contents .place-line__trail {
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+/* The part in view, cut short rather than wrapped. */
+.place-line--contents [data-line-current] {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* On a narrow phone the part in view goes, with its slash, where it would
+   show fewer than six of its letters (BVJ, 2026-12-01; Q306): under 372px,
+   where the line is set in Atkinson Hyperlegible Next whatever the reading
+   face, and under 458px, every phone, where the reader chose OpenDyslexic,
+   which sets the line too. Measured on the longest names, the glossary's
+   and About's, the letters before the ellipsis with a phone's overlay
+   scrollbar. The page's name and its list stay, and so do ‹ ›. */
+@media (max-width: 371px) {
+  .place-line--contents [data-line-current],
+  .place-line--contents [data-line-sep] {
+    display: none;
+  }
+}
+
+@media (max-width: 457px) {
+  html[data-font="dyslexic"] .place-line--contents [data-line-current],
+  html[data-font="dyslexic"] .place-line--contents [data-line-sep] {
+    display: none;
+  }
+}
+
+/* ---------- Back to top ----------
+   Sits at the window's foot once the first part has scrolled away
+   (contents-line.js adds .is-visible); with no script it never shows. It
+   stays while the reader scrolls, so it has the float's surface and edge
+   but no shadow, which only what goes away wears ("Surfaces"; Checkpoint
+   A). */
+
+.back-to-top {
+  position: fixed;
+  right: var(--space-4);
+  bottom: var(--space-4);
+  z-index: 15;
+  display: none;
+  background: var(--color-float);
+  border: 1px solid var(--color-float-edge);
+  border-radius: var(--radius-float);
+}
+
+.back-to-top.is-visible {
+  display: block;
+}
+
+@media (max-width: 780px) {
+  .back-to-top {
+    right: var(--space-3);
+    bottom: var(--space-3);
+  }
+}
+
+@media print {
+  .back-to-top {
+    display: none !important;
+  }
+}

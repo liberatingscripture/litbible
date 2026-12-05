@@ -49,8 +49,7 @@ reader. Six things to keep:
 5. **`/privacy` names every storage key the site writes**
    (`test/desk-storage-keys.test.js`), and its security reports paragraph
    carries the counts' retention (`test/csp-reporting.test.js`). `/terms/`
-   uses `/privacy`'s stylesheets as they are, as `/delete-account/` does,
-   and the app announcement stays off both (`announcement-gate.js`).
+   uses `/privacy`'s stylesheets as they are, as `/delete-account/` does.
 6. **No lawyer for now** (BVJ, 2026-11-26). A question that would go to a
    lawyer (the wording of a promise, a law that may apply, what the stores
    ask) gets a thorough research pass by Fable instead, and Fable's
@@ -75,8 +74,9 @@ Link hands the address to the app, so the page shows only when that fails.
 1. **No layout, no component, no script.** `Layout.astro`'s pre-paint
    script reads the whole address and writes it back, and its header,
    footer, banner, and popover bring scripts of their own, so the page is
-   its own `<html>` and imports stylesheets only (`global.css` for the
-   site's faces and colors, `pages/app-return.css`). With no pre-paint
+   its own `<html>` and imports stylesheets only (`tokens.css` first,
+   as `Layout.astro` does, for the site's colors and sizes; `global.css`
+   for its faces and base rules; `pages/app-return.css`). With no pre-paint
    script, a theme forced in the Display tray doesn't apply there; the
    device's setting does.
 2. **It sends nothing.** The `/app/*` rule in `public/_headers` detaches
@@ -98,10 +98,146 @@ Link hands the address to the app, so the page shows only when that fails.
 
 `test/app-return-page.test.js` holds 1 to 3.
 
+## The front page (`index.astro`)
+
+Featherboa's Phase 7 (`SITE-FEATHERBOA.md`, "The front page"; FR-01 to
+FR-20; `test/home-front.test.js`), its first screen as BVJ drew it from
+BDR's E258 to E260 and the mockups after them (2026-12-03, Q460), all of it
+centered. Top to bottom: BVJ's claim (four fifths of the Headline) and
+question (22 to 34px; on a phone 24 and 19), both Fraunces 500 with the
+wonk, on a gray band the window's width (the text at the strong tint,
+painted by a border image so the page doesn't widen); the name, the largest
+thing on the page (rule 4), its small parts Fraunces 400 with the wonk; “A
+Bible that's *for* everyone” at the size of “Introducing the,” in the
+name's ink, underlined by hand in LIT Green (two pen strokes, an SVG mask
+over the mark's color, so night follows; “for” in italics and nothing else
+about it changed, E244); the buttons at the kit's larger size ("Read John
+1," the page's one filled button; "Choose a passage ▾," which opens the
+picker; "Continue: Romans 8" for a returning reader, with nothing to
+forget), stacked at one width on a phone; the quiet "Latest change" line;
+a thin line in the text's ink, as wide as the letter; the letter; three
+pairs, each under a short hairline that starts where its words do (half a
+card's width across, a third stacked; Q473); two cards (three where Study runs); and four questions,
+drawn as the cards are, each ending in a tinted button, not an arrow (E263). **No
+scripture is on Home since Q460**: John 1:1 to 5 and its "Conversation"
+note, under the name from Checkpoint A (Q162, E245), left with
+`home-notes.js`, so an announcement may open on Home from a visit's second
+page, never where a visit lands (BVJ, 2026-12-03; `src/components/CLAUDE.md`,
+"The announcement popover"). No
+green band but a launch's: `LAUNCH_BAND` in the page's frontmatter takes
+its words and last day from `src/lib/launch.mjs` (none yet;
+`STUDY-DESK.md`, Phase 6, "The announcement"), a build after its last day
+leaves it out, and an inline script removes it in a browser whose day has
+passed it (NX-31). **The words are BVJ's**: the claim, the letter, and the
+questions are as the old page had them. Rules:
+
+1. **Home is not a Read page.** It imports no reader script (no
+   `chapter-tools`, `term-lens`, or `read-on`) and no script of its own but
+   the launch band's, so opening it records no Continue reading.
+2. **The pairs are the glossary's component** (`GlossaryPair.astro`,
+   `GlossaryGreek.astro`, `glossary-pair.css`), each opening its entry
+   (`/glossary/#faith-trust`). The pair's styles live once, there, but that
+   Home's always stack, "Traditionally" over "In the LIT" (E248), and that
+   each pair's words, and "Read the glossary," start where a card's words
+   do (24px inside a 1px edge, the pair's unseen, and the cards' 24px
+   between columns; Q460). In OpenDyslexic, stacked, “Righteousness” (9.3em)
+   is wider than that leaves on a phone, so the pair's unseen right side
+   is its words' room and, under a 350px window, its title follows the
+   pair's width (`cqi`); the words still start where a card's do. **The letter's first line is Home's one
+   flourish** (`SITE-FEATHERBOA.md`, "The dares," viii: one textual gesture
+   on a page that is neither scripture nor legal), and its last four are
+   Fraunces 300 at 26px (E247); an italic word such as “for” is emphasis,
+   an `<em>` with no rule of its own.
+3. **The cards are the apps, Study, and the podcast, in that order** (E250),
+   each title a question (E249), **drawn as the site's other cards are**, a
+   hairline on the page's own color (BVJ, Q395: “Forget all the colors. The
+   site convention is that color means something and is not purely for
+   decoration”; /apps' colors stand for the liturgical seasons). That rule
+   is why the claim's band is gray: green there would say "press," and
+   Sunshine "the reader's own" (Q460). "Ways to read" left at Checkpoint A
+   (BVJ, Q162). The Study card is `display: none` unless
+   `html[data-desk="on"]`; its "Take the tour" appears from
+   `src/scripts/tour-offer.js`, which loads the Notebook panel's rule
+   (`startHereShown`) by a dynamic import, only where Study runs. The
+   header loads it on every page, and it shows the header's Study menu's
+   "Take the tour" by the same rule (NX-22, Q26).
+4. **The name is one sentence in three parts** (`.home-name__first`,
+   `__lit`, and `__last`, their spaces kept, so it is read and copied
+   whole), Regular above and below and heavy between. **The large part is
+   three lines in the markup**, “Liberation,” “& Inclusion,” and
+   “Translation” (`.home-name__line`, each kept whole, the spaces between
+   them kept), **and follows the column's width** (`cqi`; `.home-first` is
+   the container): on a phone “& Inclusion” fills the column (17.2cqi), and
+   from 480px two thirds of it (11.75cqi), where a larger text size
+   doesn't grow it (Q460; until then two lines wider than 600px, Q451).
+   The sizes are BVJ's, so they are held in `--home-size` on their own
+   rules, and `featherboa-sizes` names them (`HOME_RULE`), the claim's and
+   the line under the name's too. On a phone titles don't grow
+   (`--heading-scale`). In OpenDyslexic the large part is 12.2cqi on a
+   phone and 8.35cqi from 480px, and no word is broken. Check a change at
+   every width from 280 to 1920 in every face and size, by day and night,
+   with a Continue reading record and without.
+
+## The license page (`license.astro`)
+
+The license notice, in the owner's words, moved off the foot of /read
+(Featherboa, "The ways in, and /read"). Its ids (`license`, `license-terms`,
+`sblgnt-disclaimer`) are addresses the apps, Study, and the band under
+every page's footer link, so they stay.
+**`/read` forwards the three old fragments** with `location.replace` from an
+`is:inline` script in its head (so /read doesn't flash first). Inline is safe
+there: the enforced policy has no `script-src`, and the report-only one allows
+inline (`public/CLAUDE.md`). Installed apps keep the old link until a later
+release, so **don't remove the forwarding**. The page's script opens a
+disclosure when the address names it. Its words change only with the owner.
+
+## The colophon (`colophon.astro`)
+
+"How this site is made" at `/colophon`, linked from the footer (Featherboa,
+"The dares," ix): the faces and why, what each color means, and the promises
+about contrast, motion, and reading without JavaScript, so it is also the
+site's accessibility statement. **Every fact on it follows the site's code and
+the record** (`SITE-FEATHERBOA.md`: "Type," "Color," "Night," "Motion,"
+"Sizes, space, and the measure," "The kit"), so when one of those changes,
+change the page: `test/colophon.test.js` holds the faces to `faces.css` and
+`tokens.css`, the colors, speeds, and target sizes to the tokens, and the
+licenses to the font packages and `icons.mjs`. Say only what the code does;
+a promise the site doesn't keep yet stays off the page. **It says nothing
+about who makes the site**: BVJ dropped the drafted sentences on AI and on
+who translates, with their section (`SITE-FEATHERBOA-BUILD.md`, Q2), so
+words of that kind are BVJ's to add.
+
+## Courses (`courses.astro`)
+
+**Hidden until a course opens** (BVJ, 2026-11-29: "courses should be kept
+out of the footer, search, and sitemap," and "no index until courses are
+developed"): in no menu (`places.mjs`) and not in the footer, out of
+Pagefind (Layout's default), out of the sitemap (`astro.config.mjs`), and
+noindex; nothing links to it (`test/courses-hidden.test.js`). Its words are
+BVJ's. When a course opens it joins Learn (`SITE-FEATHERBOA.md`, "Names"),
+and all of this is undone together.
+
+## The What's New page (`whats-new.astro`)
+
+`/whats-new` is news that is not a change to the text: site and app updates,
+feature releases, launches. **Its entries are written by hand in
+`src/lib/whats-new.mjs`** (newest first, each `{ id, date, title, body }`),
+and **nothing writes them automatically**: no feed carries the page and the
+apps don't read it. It is **not Release Notes**, which hold changes to the
+text and are drafted from pushes to `main`. The page has no row in any header
+menu (the footer links it, and a menu carrying a "New" mark ends with "See
+what's new"), so `places.mjs` names it as a page in no place. **`src/lib/news.mjs`
+says where a header mark goes, by an entry's `id`; `whats-new.mjs` says what
+the news is**, in the same id style, so a mark can name the entry it points
+at. Words: no design code name, "Study" never "Study Desk"
+(`test/whats-new.test.js`). Each entry's date is a draft until BVJ confirms it.
+
 ## The podcast page (`found-in-translation-podcast.astro`)
 
 `/podcast` redirects here. The "All Episodes" list is RSS-driven off the
-`fetch:podcast` snapshot plus `podcastOverrides.json`. Above it sit three
+`fetch:podcast` snapshot plus `podcastOverrides.json`. From 1100px its
+seasons are a rail beside the cards, and narrower a row of chips
+(`src/components/CLAUDE.md`, "The rail of what is on the page"). Above it sit three
 embeds, **deliberately three different shapes, measured off the rendered
 players, and they must not be given one shared height again** (that is what
 cropped the video):
@@ -147,14 +283,27 @@ litbible.net is rewritten; a third-party read link keeps its own scheme.
 Its script reads the address with `resolveMistypedPath` (in `search-core.js`,
 the same parser as the search box), so a guessable scripture address lands on
 its page: `/John-3`, `/jn-3`, `/john-3-16`, `/john/3`, `/1-corinthians-13`,
-`/read/1-corinthians`. A known book with a chapter it doesn't have
-(`/john-30`) gets "Did you mean John?" instead of a redirect; anything else,
-and no JS, leaves the page as it was.
+`/read/1-corinthians`. Read View's old address lands where a real one now
+forwards (`src/lib/read-view-retirement.mjs`): the chapter's page, and a
+book alone at its chapter 1 rather than its introduction. A known book
+with a chapter it doesn't have (`/john-30`) gets "Did you mean John?"
+instead of a redirect; anything else, and no JS, leaves the page as it
+was. **`/desk` and `/desk/help`, Study's addresses until Featherboa's Phase
+9c, land here on purpose** (ST-12; only the preview's few readers knew
+them): nothing forwards them, and the guesser finds no scripture in them
+(`test/featherboa-old-addresses.test.js`).
 
-## Measuring Read View
+## Measuring the Read page
 
-**Don't measure Read View with Cloudflare's Visits view.** A visit is a page
-view whose referrer isn't the site, and Read View is reached almost only from
-inside it (Chapter View's toolbar, the /read card, the search links), so it
-barely appears there. Use page views, and remember one Read View page view
-can hold a whole book where Chapter View logs one per chapter.
+**Don't measure reading with Cloudflare's Visits view.** A visit is a page
+view whose referrer isn't the site, and most chapters are reached from
+inside it, so they barely appear there; use page views. **A chapter's page
+reads on through its book, and its address follows by `replaceState`**
+(`src/scripts/read-on.js`). The site's own `lit_pv` counts page loads
+only, but Cloudflare's beacon, in a browser with the Navigation API, hears
+the `navigate` event `replaceState` fires and reports each chapter the
+address moves to as a page view; in one without it, only the chapter
+opened counts. So a chapter's page views mix the two. Read View's old
+addresses forward (`read/[book].astro`) and may log a view of their own
+first. (From the beacon's code, read 2026-11-27; not yet seen in the
+dashboard.) Before Phase 4 one Read View page view could hold a whole book.

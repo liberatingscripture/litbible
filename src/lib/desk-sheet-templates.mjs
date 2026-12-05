@@ -42,7 +42,7 @@ export const TEMPLATES = Object.freeze([
     id: "class",
     name: "Class session",
     description: "Goals, the reading, background for the leader, questions that observe, interpret, and apply, and what comes next.",
-    about: "A lesson plan for teaching a passage. It opens with your goals, meets the key terms before the reading, and then asks three questions in order: what the passage says, what it means, and what it means for us. Your background notes and expected answers print on the leader’s version only.",
+    about: "A lesson plan for teaching a passage. It opens with your goals, meets the key terms before the reading, and then asks three questions in order: what the passage says, what it means, and what it means for us. Your background notes and expected answers print on the leader’s copy only.",
   }),
   Object.freeze({
     id: "lectio-divina",
@@ -92,13 +92,13 @@ const READING_PROMPT = "Type the reference in the form below, or add the passage
 /**
  * The group templates open with a part for the leader alone (Audit 5, section
  * D, #4; BVJ, 2026-11-08): what to have ready and the ground rules to name.
- * Leader only, so it prints on the leader's version and reaches the presenter
+ * Leader only, so it prints on the leader's copy and reaches the presenter
  * view, never the participants' copy or the room.
  */
 const beforeYouLead = () =>
   part(
     "Before you lead",
-    "For you alone: what to bring, and the ground rules you will name (listen well, what is shared stays here, nobody has to speak). Prints on the leader’s version only.",
+    "For you alone: what to bring, and the ground rules you will name (listen well, what is shared stays here, nobody has to speak). Prints on the leader’s copy only.",
     { leaderOnly: true },
   );
 
@@ -129,13 +129,13 @@ const BUILDERS = {
     part("Reading", READING_PROMPT),
     part(
       "Background",
-      "Notes for you as leader: history, setting, and the words worth explaining. These print on the leader’s version only.",
+      "Notes for you as leader: history, setting, and the words worth explaining. These print on the leader’s copy only.",
       { leaderOnly: true },
     ),
     // Observe, interpret, apply: the inductive study's steps (BVJ, 2026-11-08).
     question(
       "Observe: a question about what the passage says, such as “Who is here, and what happens?”",
-      "Optional. The answer you expect, or notes for you as leader. It prints only on the leader’s version.",
+      "Optional. The answer you expect, or notes for you as leader. It prints only on the leader’s copy.",
     ),
     question("Interpret: a question about what it means, such as why the LIT renders a key term as it does."),
     question("Apply: a question about what it means for us, such as “What would change if we took this seriously?”"),

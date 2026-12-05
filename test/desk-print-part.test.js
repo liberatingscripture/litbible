@@ -85,8 +85,9 @@ test("the heading names the passage and the translation", () => {
   assert.equal(partHeading("John 3:16–18"), "John 3:16–18 (LIT)");
 });
 
-// The flyout is shared code (E39): the verse menu and the selection panel use
-// it for every reader, and the desk imports it from there. Shared code never
+// The flyout is shared code (E39): the desk imports it from there for Add to
+// sheet… and Add to collection… (SE-30). Bookmark's choices, Print, and Share
+// left it for the menu's own places (BS-04, BS-07, Q149). Shared code never
 // imports the desk's.
 test("the shared flyout is not desk code, and the desk uses it", () => {
   const read = (p) => readFileSync(new URL(p, import.meta.url), "utf8");
@@ -94,7 +95,11 @@ test("the shared flyout is not desk code, and the desk uses it", () => {
     const source = read(`../src/scripts/${file}`);
     assert.doesNotMatch(source, /^\s*import[^;]*["'][^"']*\/desk\//m, `${file} imports desk code`);
   }
-  assert.match(read("../src/scripts/desk/actions.js"), /from "\.\.\/panel-flyout\.js"/);
-  assert.doesNotMatch(read("../src/scripts/desk/actions.js"), /function flyoutRow/);
+  for (const file of ["sheets/sheet-add.js", "collections/collection-add.js"]) {
+    assert.match(read(`../src/scripts/desk/${file}`), /from "\.\.\/\.\.\/panel-flyout\.js"/, file);
+  }
+  for (const file of ["actions.js", "sheets/sheet-add.js", "collections/collection-add.js"]) {
+    assert.doesNotMatch(read(`../src/scripts/desk/${file}`), /function flyoutRow/, file);
+  }
   assert.doesNotMatch(read("../src/styles/desk.css"), /desk-bookmark-fly/);
 });

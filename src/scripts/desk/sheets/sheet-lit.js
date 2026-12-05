@@ -15,6 +15,7 @@
 // chapter's anchor text (desk-anchor-dom.mjs), the same measure a blank's
 // quote is stored in.
 
+import { iconNode } from "../../../lib/icons.mjs";
 import { offsetsToRange, pageAnchorText, rangeToOffsets } from "../../../lib/desk-anchor-dom.mjs";
 import { LIT_CREDIT_LINE } from "../../../lib/lit-credit.mjs";
 import { BOOKS } from "../../../data/books.js";
@@ -51,7 +52,8 @@ import {
   wordsTouching,
 } from "../../../lib/desk-sheet-lit.mjs";
 import { locatePassage, passageReference } from "../../../lib/desk-sheet-passages.mjs";
-import { freshCopy, passageAsRecord, passageCheck } from "../../../lib/desk-sheet-check.mjs";
+import { freshCopy, newestVersion, passageAsRecord, passageCheck, textAsOfLine } from "../../../lib/desk-sheet-check.mjs";
+import { blankedTermsNote, keyTermsForCopy } from "../../../lib/desk-sheet-copy.mjs";
 import { releaseNoteFor } from "../../../lib/desk-change.mjs";
 import { loadChapterPage } from "../chapter-page.js";
 import { diffParagraph } from "../diff-view.js";
@@ -136,7 +138,7 @@ function footnotePositions(source, chapter) {
  */
 export const UNREAD_PASSAGE = "This passage couldn’t be read from the chapter.";
 export const UNREAD_PASSAGE_STEP = `${UNREAD_PASSAGE} Try adding these verses again from the LIT pane, then remove this passage.`;
-export const UNREAD_PASSAGE_ON_PAPER = `${UNREAD_PASSAGE} In the Study Desk, try adding these verses to the sheet again, then remove this passage.`;
+export const UNREAD_PASSAGE_ON_PAPER = `${UNREAD_PASSAGE} In Study, try adding these verses to the sheet again, then remove this passage.`;
 
 /**
  * A passage module read against today's chapter: { ok: true, source, chapter,
@@ -209,9 +211,10 @@ function blanksKey(sheet) {
 
 let blanksMemo = { key: null, promise: null };
 /**
- * Every blank on the sheet that prints, as its words and the passage's
- * reference. A list that met a passage it couldn't read isn't kept, so the
- * next change reads that passage again.
+ * Every blank on the sheet that prints, as its words, the passage's
+ * reference, and whether the passage is on the leader's copy alone (the
+ * participant's copy leaves its blanks out). A list that met a passage it
+ * couldn't read isn't kept, so the next change reads that passage again.
  */
 function sheetPrintingBlanks(sheet) {
   const key = blanksKey(sheet);
@@ -228,7 +231,7 @@ function sheetPrintingBlanks(sheet) {
         continue;
       }
       for (const b of locateBlanks(v, x)) {
-        if (b.prints) out.push({ ...blankWords(b, v.chapter.text, v.allMarks, v.terms), ref: passageReference(x) });
+        if (b.prints) out.push({ ...blankWords(b, v.chapter.text, v.allMarks, v.terms), ref: passageReference(x), leaderOnly: x.leaderOnly === true });
       }
     }
     if (!complete && blanksMemo === memo) blanksMemo = { key: null, promise: null };
@@ -242,6 +245,18 @@ function sheetPrintingBlanks(sheet) {
 }
 
 /* ── The passage's words ─────────────────────────────────────────────── */
+
+/** The node after `node` in tree order, past its own descendants, inside `root`. */
+function nodeFollowing(node, root) {
+  for (let n = node; n && n !== root; n = n.parentNode) if (n.nextSibling) return n.nextSibling;
+  return null;
+}
+
+/** The node a boundary point stands directly before, or null where a character of text follows it. */
+function nodeAtPoint(container, offset, root) {
+  if (container.nodeType === 3) return offset < container.data.length ? null : nodeFollowing(container, root);
+  return container.childNodes[offset] ?? nodeFollowing(container, root);
+}
 
 /**
  * The passage's words as Chapter View prints them, verse numbers kept, footnote
@@ -280,6 +295,15 @@ export function passageWords(view, m, { keepNotes = null } = {}) {
       // The end first: trimming the start can shorten the text node the end is in.
       const after = document.createRange();
       after.setStart(inner.endContainer, inner.endOffset);
+      // A footnote letter on the passage's last word is the word's, as a
+      // selection's end takes it (extendOverNotes, chapter-tools.js): cut
+      // off with the words after the passage, a last verse's closing note
+      // went unprinted while the footnote list said it printed (Q345).
+      for (let n = nodeAtPoint(inner.endContainer, inner.endOffset, words); n; n = nodeFollowing(n, words)) {
+        if (n.nodeType === 3 && !n.data) continue;
+        if (n.nodeType !== 1 || !n.matches("sup.fn-ref")) break;
+        after.setStartAfter(n);
+      }
       after.setEnd(words, words.childNodes.length);
       after.deleteContents();
       const before = document.createRange();
@@ -320,6 +344,100 @@ export function passageWords(view, m, { keepNotes = null } = {}) {
   return { el: words, base };
 }
 
+/**
+ * One footnote as a sheet lists it under its passage, on paper, on a screen
+ * in present mode, and on the editor's page (Q345): the chapter's letter,
+ * then the note's words as the chapter's page has them, links included, less
+ * the way back to the letter and every id; its plain text where the page
+ * can't give them. The three draw a note with this, so they can't differ.
+ *
+ * @param {object} view the passage as readPassage read it
+ * @param {{ id: string, text: string }} r the note's row (footnoteRows)
+ * @param {string} cls the list item's class
+ */
+export function noteItem(view, r, cls) {
+  const li = make("li", cls);
+  li.append(make("span", "sheet-copy__note-label", view.labels.get(r.id) ?? ""));
+  const body = make("span", "sheet-copy__note-text");
+  const source = view.source.footnoteBody(r.id);
+  if (source) {
+    const clone = document.importNode(source, true);
+    clone.querySelectorAll(".footnote-backlink").forEach((x) => x.remove());
+    clone.querySelectorAll("[id]").forEach((x) => x.removeAttribute("id"));
+    body.append(...clone.childNodes);
+  } else {
+    body.textContent = r.text;
+  }
+  li.append(body);
+  return li;
+}
+
+/**
+ * A blank as it prints. On the participant's copy, a line with the hint
+ * beneath; on the leader's, the answer itself, underlined, with the same hint.
+ */
+export function blankElement({ copy, answer, hint }) {
+  const span = make("span", `sheet-blank sheet-blank--${copy}`);
+  const line = make("span", "sheet-blank__line");
+  if (copy === "participant") {
+    line.setAttribute("role", "img");
+    line.setAttribute("aria-label", "blank");
+  } else {
+    line.append(answer);
+  }
+  span.append(line);
+  if (hint) span.append(make("span", "sheet-blank__hint", hint));
+  span.dataset.hint = hint ?? "";
+  return span;
+}
+
+/**
+ * The key terms box's list as a copy prints it (keyTermsForCopy's terms):
+ * each term's renderings, one that would give a blank away drawn as a blank,
+ * then its traditional word and its Greek. The paper, present mode, and the
+ * editor's page (Q345) draw it with this.
+ */
+export function keyTermList(terms, copy) {
+  const ul = make("ul", "sheet-copy__term-list");
+  for (const t of terms) {
+    const li = make("li");
+    // Renderings that are all blank print as one blank, not a row of them.
+    const shown = t.renderings.every((r) => r.blank) ? t.renderings.slice(0, 1) : t.renderings;
+    shown.forEach((r, i) => {
+      if (i) li.append(document.createTextNode(" / "));
+      if (r.blank) li.append(blankElement({ copy, answer: null, hint: null }));
+      else li.append(make("strong", null, r.text));
+    });
+    if (t.traditional) li.append(document.createTextNode(`, traditionally ${t.traditional}`));
+    if (t.greek) {
+      li.append(document.createTextNode(", "));
+      li.append(make("em", null, t.greek));
+    }
+    ul.append(li);
+  }
+  return ul;
+}
+
+/**
+ * The foot every copy of a sheet ends with: the LIT's notice, the address of
+ * each chapter the copy quotes (S5), and the day its text is from ("Text as
+ * of November 29, 2026", S2). The paper and the editor's page (Q345) draw it
+ * with this.
+ *
+ * @param {{ printable: string }[]} chapters the copy's chapters (chapterCodes)
+ * @param {object[]} views the copy's passages as readPassage read them
+ */
+export function sheetFoot(chapters, views) {
+  const foot = make("footer", "sheet-copy__foot");
+  foot.append(make("p", "sheet-copy__credit", LIT_CREDIT_LINE));
+  if (chapters.length) foot.append(make("p", "sheet-copy__addresses", chapters.map((c) => c.printable).join(" · ")));
+  const read = views.filter((v) => v?.ok);
+  const newest = newestVersion(read.map((v) => v.contentVersion));
+  const asOf = textAsOfLine(newest, read.find((v) => v.contentVersion === newest)?.contentUpdated);
+  if (asOf) foot.append(make("p", "sheet-copy__as-of", asOf));
+  return foot;
+}
+
 // The blanked words in every sheet card, drawn with one CSS Custom Highlight,
 // so marking them changes nothing in the copy of the text (its anchor text
 // stays readable for the next selection). The list under each passage names
@@ -351,7 +469,7 @@ function wholeWords(text, start, end) {
  * today's wording either way (format rule 1); this tells the leader, shows
  * what moved, links the release note that says why when there is one, and
  * offers "Keep the new wording", which takes a fresh comparison copy so the
- * notice goes. Until then the sheet's own page says so above the paper too.
+ * notice goes.
  */
 function wordingNotice(view, mod, { readOnly, update }) {
   const box = make("div", "desk-sheet__changed");
@@ -368,7 +486,7 @@ function wordingNotice(view, mod, { readOnly, update }) {
   loadReleaseNotes().then((entries) => {
     const found = entries ? releaseNoteFor(entries, passageAsRecord(mod)) : null;
     if (!found || !box.isConnected) return;
-    const link = make("a", null, "Release note");
+    const link = make("a", "kit-go", "Release note");
     link.href = found.href;
     when.replaceChildren(`Changed ${found.label} · `, link);
     when.hidden = false;
@@ -397,18 +515,30 @@ function wordingNotice(view, mod, { readOnly, update }) {
  * @returns {{ el: HTMLElement, update: (m: object) => void, sheetChanged: () => void,
  *   hasFocus: () => boolean, destroy: () => void }}
  */
-export function createPassageBody({ m, readOnly, getSheet, update, say, fill = null }) {
+export function createPassageBody({ m, readOnly, getSheet, update, say, fill = null, place = null }) {
   const el = make("div", "desk-sheet__passage");
   el.append(make("p", "desk-sheet__status", "Reading the passage…"));
   let gone = false;
   let mod = m;
   let view = null;
   let words = null; // { el, base }
-  let blanksBox = null;
-  let notesBox = null;
-  let notesOpen = false;
+  let pageNotes = null; // on the page, the notes that print, under the words (Q345)
+  // The passage's Blanks and its footnote list, made once and filled at each
+  // draw. With `place` (Featherboa's page: the chosen part's controls line)
+  // they go where it puts them, with Blank and Unblank and the line saying
+  // why a blank wasn't made in a box of their own (`actionsBox`), and the
+  // footnote list shows whole; without it they follow the words, as before.
+  const blanksBox = make("div", "desk-sheet__blanks");
+  // In its float the list is always shown, under a line that says what
+  // prints; without one it folds under a summary, as before.
+  const notesBox = make(place ? "div" : "details", "desk-sheet__notes");
+  const actionsBox = place ? make("span", "desk-sheet__blank-actions") : null;
   let blankNote = null; // under the Blanks heading: why a blank wasn't made
   let seq = 0;
+  /** Whether a node is the passage's: its words, or its Blanks, footnotes or buttons wherever they were put. */
+  const holds = (node) => Boolean(node) && [el, blanksBox, notesBox, actionsBox].some((box) => box?.contains(node));
+  /** Where focus is found again after a draw: the whole part, where the boxes are placed in it. */
+  const focusRoot = () => (place ? el.closest(".desk-sheet__module") ?? el : el);
 
   const ownBlanks = () => (view ? locateBlanks(view, mod) : []);
 
@@ -429,29 +559,33 @@ export function createPassageBody({ m, readOnly, getSheet, update, say, fill = n
     const inputs = notesInputs();
     const [v, blanks] = await Promise.all([readPassage(mod), sheetPrintingBlanks(getSheet())]);
     if (gone || n !== seq) return;
-    const focusKey = el.contains(document.activeElement) ? document.activeElement?.dataset.focusKey : null;
+    const focusKey = holds(document.activeElement) ? document.activeElement?.dataset.focusKey : null;
     blankRanges.delete(el);
     if (!v.ok) {
       view = null;
       el.replaceChildren(make("p", "desk-sheet__status", v.message));
+      place?.(null);
       drawBlankHighlight();
       return;
     }
     view = v;
-    // Every footnote letter in the passage shows, so the Footnotes list below
-    // can be matched to the words; paintNotes marks the ones that print (E98).
+    // Every footnote letter in the passage is kept in the words, and
+    // paintNotes says which print: off the page every letter shows, so the
+    // Footnotes list below can be matched to the words (E98); on the page only
+    // the printing ones, with their notes under the words (Q345).
     words = passageWords(v, mod, { keepNotes: new Set(v.footnoteIds) });
     const box = make("div", "desk-sheet__passage-text");
     if (!words) {
       box.append(make("p", "desk-sheet__status", readOnly ? UNREAD_PASSAGE : UNREAD_PASSAGE_STEP));
       el.replaceChildren(box);
+      place?.(null);
       return;
     }
     box.append(words.el);
     if (!readOnly && words.base != null) {
       // An instruction, drawn as the sheet's other notes are, so it never
-      // reads as more of the passage (E129).
-      box.append(make("p", "desk-sheet__how", "Click a word, double-click it, or drag across words to choose them. With the keyboard: Tab to the passage, move by word with the left and right arrows and by line with up and down (Shift extends), and press Enter to blank them, or to unblank words that are already blank."));
+      // reads as more of the passage (E129); on the page, with the Blanks.
+      if (!place) box.append(howNote());
       armWordCursor();
     }
     if (v.check.state === "changed") {
@@ -463,16 +597,22 @@ export function createPassageBody({ m, readOnly, getSheet, update, say, fill = n
       const fields = freshCopy(v.chapter, mod, v.contentVersion);
       if (fields) fill(fields);
     }
-    blanksBox = make("div", "desk-sheet__blanks");
-    notesBox = make("details", "desk-sheet__notes");
-    notesBox.open = notesOpen;
-    notesBox.addEventListener("toggle", () => { notesOpen = notesBox.open; });
-    el.replaceChildren(box, blanksBox, notesBox);
+    if (place) {
+      el.replaceChildren(box);
+      place({ blanks: blanksBox, notes: notesBox, actions: readOnly ? null : actionsBox });
+    } else {
+      el.replaceChildren(box, blanksBox, notesBox);
+    }
     drawBlanks();
     ++notesSeq; // a list still being worked out is out of date now
     paintNotes(blanks, inputs, null);
     // A removed blank's row is gone: focus goes to the button that makes one.
-    restoreFocus(el, focusKey, "blank-selection");
+    restoreFocus(focusRoot(), focusKey, "blank-selection");
+  }
+
+  /** How to choose words to blank, by pointer and by keyboard (E129). */
+  function howNote() {
+    return make("p", "desk-sheet__how", "Click a word, double-click it, or drag across words to choose them. With the keyboard: Tab to the passage, move by word with the left and right arrows and by line with up and down (Shift extends), and press Enter to blank them, or to unblank words that are already blank.");
   }
 
   function markBlanks(located) {
@@ -778,24 +918,34 @@ export function createPassageBody({ m, readOnly, getSheet, update, say, fill = n
     blanksBox.replaceChildren();
     const head = make("div", "desk-sheet__lit-head");
     head.append(make("span", "desk-sheet__lit-title", "Fill in the blank"));
+    // On the page Blank and Unblank are in the part's controls line, one
+    // press from the words, and the line says why a blank wasn't made.
+    const buttonsAt = actionsBox ?? head;
+    actionsBox?.replaceChildren();
     if (!readOnly) {
       const pick = button("Blank");
       pick.dataset.focusKey = "blank-selection";
-      pick.title = "Leave the words you’ve chosen in this passage blank on the participant’s version";
+      pick.title = "Leave the words you’ve chosen in this passage blank on the participant’s copy";
       // Keep the selection: pressing the button would otherwise clear it first.
       pick.addEventListener("mousedown", (e) => e.preventDefault());
       pick.addEventListener("click", blankSelection);
-      head.append(pick, describe(pick, "Leaves the words you’ve chosen in this passage blank on the participant’s version."));
+      buttonsAt.append(pick, describe(pick, "Leaves the words you’ve chosen in this passage blank on the participant’s copy."));
       const unpick = button("Unblank");
       unpick.dataset.focusKey = "fill-in-selection";
       unpick.title = "Print the blanked words you’ve chosen in this passage in full again";
       unpick.addEventListener("mousedown", (e) => e.preventDefault());
       unpick.addEventListener("click", fillInSelection);
-      head.append(unpick, describe(unpick, "Prints the blanked words you’ve chosen in this passage in full again, on the participant’s version too."));
+      buttonsAt.append(unpick, describe(unpick, "Prints the blanked words you’ve chosen in this passage in full again, on the participant’s copy too."));
     }
-    blankNote = make("p", "desk-sheet__empty");
+    blankNote = make(actionsBox ? "span" : "p", "desk-sheet__empty");
     blankNote.hidden = true;
-    blanksBox.append(head, blankNote);
+    if (actionsBox) {
+      actionsBox.append(blankNote);
+      blanksBox.append(head);
+      if (!readOnly && words?.base != null) blanksBox.append(howNote());
+    } else {
+      blanksBox.append(head, blankNote);
+    }
 
     // The key terms in the passage, one button each: the LIT-only kind of
     // blank, with the traditional word beneath as the hint (S10).
@@ -857,7 +1007,7 @@ export function createPassageBody({ m, readOnly, getSheet, update, say, fill = n
       const how = byTerm.size
         ? "Select words in the passage and choose “Blank,” or choose a key term above."
         : "Select words in the passage and choose “Blank.”";
-      blanksBox.append(make("p", "desk-sheet__empty", readOnly ? "No blanks." : `No blanks yet. ${how} Blanked words print as a gap on the participant’s version and in full on the leader’s.`));
+      blanksBox.append(make("p", "desk-sheet__empty", readOnly ? "No blanks." : `No blanks yet. ${how} Blanked words print as a gap on the participant’s copy and in full on the leader’s.`));
       return;
     }
     const ul = make("ul", "desk-sheet__blank-list");
@@ -910,7 +1060,7 @@ export function createPassageBody({ m, readOnly, getSheet, update, say, fill = n
       if (group.traditional) opt("traditional", traditionalHint(group.traditional));
       else if (!group.termId && group.hint === "traditional") opt("traditional", "The traditional word");
       for (const word of picks) opt(`${PICK}${word}`, traditionalHint(word));
-      opt("custom", "My own hint…");
+      opt("custom", "Your own hint…");
       if (group.hint === "mixed") {
         opt("mixed", "Different hints");
         select.lastChild.disabled = true;
@@ -965,7 +1115,7 @@ export function createPassageBody({ m, readOnly, getSheet, update, say, fill = n
         if (text) save({ hint: "custom", hintText: text });
         else if (group.hint === "custom") save({ hint: "none" });
       });
-      const remove = button("×", "desk-sheet__icon");
+      const remove = button(iconNode("close"), "desk-sheet__icon");
       remove.dataset.focusKey = `remove-${suffix}`;
       remove.title = "Unblank";
       remove.setAttribute("aria-label", members.length > 1 ? `Unblank ${quoted(words)}, all ${members.length} times` : `Unblank ${quoted(words)}`);
@@ -1019,15 +1169,13 @@ export function createPassageBody({ m, readOnly, getSheet, update, say, fill = n
   function paintNotes(blanks, inputs, focusKey) {
     notesDrawn = inputs;
     const rows = footnoteRows(view.list, view.footnoteIds, mod.footnotes, blanks);
-    // The letters in the words say which footnotes print, as the list does.
-    const prints = new Set(rows.filter((r) => r.print).map((r) => r.id));
-    words?.el?.querySelectorAll("sup.fn-ref[data-note]").forEach((sup) => {
-      sup.classList.toggle("desk-sheet__fnref--off", !prints.has(sup.dataset.note));
-    });
+    paintLetters(rows, blanks);
     const printing = rows.filter((r) => r.print).length;
     const flagged = rows.filter((r) => r.givesAway.length && !r.decided).length;
     notesBox.replaceChildren();
-    const summary = make("summary", "desk-sheet__notes-summary");
+    const summary = place ? make("p", "desk-sheet__notes-head") : make("summary", "desk-sheet__notes-summary");
+    // The float's first line takes focus when a redraw drops it (restoreFocus).
+    if (place) summary.tabIndex = -1;
     summary.append(make("span", null, rows.length ? `Footnotes: ${printing} of ${rows.length} print` : "Footnotes: none in these verses"));
     if (flagged) summary.append(document.createTextNode(" · "), make("span", "desk-sheet__flag", `${plural(flagged, "footnote")} would give a blank away`));
     summary.dataset.focusKey = "notes-summary";
@@ -1093,18 +1241,69 @@ export function createPassageBody({ m, readOnly, getSheet, update, say, fill = n
     restoreFocus(notesBox, focusKey, "notes-summary");
   }
 
+  /**
+   * The letters in the words say which footnotes print, as the list does
+   * (E98): a letter whose note doesn't print is `--off`, muted off the page
+   * and left out on it. On the page the notes that print follow the words
+   * as the paper's do (Q345), and each copy shows its own: a note that would
+   * give away a blank in a part on the leader's copy alone is left out of
+   * the leader's copy until the leader decides, but prints on the
+   * participant's, which leaves that blank out (modulesForCopy), so a note
+   * or letter one copy alone shows says which (`data-for-copy`).
+   */
+  function paintLetters(rows, blanks) {
+    const leader = new Set(rows.filter((r) => r.print).map((r) => r.id));
+    let theirs = leader;
+    if (place && !mod.leaderOnly) {
+      const shared = blanks.filter((b) => !b.leaderOnly);
+      if (shared.length < blanks.length) {
+        theirs = new Set(footnoteRows(view.list, view.footnoteIds, mod.footnotes, shared).filter((r) => r.print).map((r) => r.id));
+      }
+    }
+    // "" for a note both copies print, the copy for one that one alone does, null for neither.
+    const forCopy = (id) => (leader.has(id) ? (theirs.has(id) ? "" : "leader") : theirs.has(id) ? "participant" : null);
+    const letters = [...(words?.el?.querySelectorAll("sup.fn-ref[data-note]") ?? [])];
+    for (const sup of letters) {
+      const w = forCopy(sup.dataset.note);
+      sup.classList.toggle("desk-sheet__fnref--off", w === null);
+      if (w) sup.dataset.forCopy = w;
+      else delete sup.dataset.forCopy;
+    }
+    if (!place) return;
+    pageNotes?.remove();
+    pageNotes = null;
+    // As the paper lists them: the printing notes whose letters are in the words.
+    const inWords = new Set(letters.map((s) => s.dataset.note));
+    const listed = rows.filter((r) => inWords.has(r.id) && forCopy(r.id) !== null);
+    if (!listed.length || !words.el.parentNode) return;
+    pageNotes = make("ol", "sheet-copy__notes");
+    pageNotes.setAttribute("aria-label", `Footnotes to ${passageReference(mod)}`);
+    for (const r of listed) {
+      const li = noteItem(view, r, "sheet-copy__note");
+      const w = forCopy(r.id);
+      if (w) li.dataset.forCopy = w;
+      pageNotes.append(li);
+    }
+    // A list whose every note is one copy's is that copy's, its rule too.
+    const fors = new Set(listed.map((r) => forCopy(r.id)));
+    if (fors.size === 1 && !fors.has("")) pageNotes.dataset.forCopy = [...fors][0];
+    words.el.after(pageNotes);
+  }
+
   // A hint being typed isn't redrawn under the reader: the change waits
   // until they leave the field.
-  const typing = () => el.contains(document.activeElement) && document.activeElement?.matches("input[type=text]");
+  const typing = () => holds(document.activeElement) && document.activeElement?.matches("input[type=text]");
   let pending = false;
-  el.addEventListener("focusout", () => {
-    setTimeout(() => {
-      if (pending && !typing() && !gone) {
-        pending = false;
-        render();
-      }
+  for (const box of [el, blanksBox, notesBox]) {
+    box.addEventListener("focusout", () => {
+      setTimeout(() => {
+        if (pending && !typing() && !gone) {
+          pending = false;
+          render();
+        }
+      });
     });
-  });
+  }
 
   render();
   return {
@@ -1139,17 +1338,31 @@ async function readPassages(sheet, { leader = true } = {}) {
   return out;
 }
 
+/** What collectKeyTerms reads of each passage read. */
+const termFacts = (passages) => passages.map(({ view }) => ({ chapter: view.chapter, marks: view.marks, terms: view.terms }));
+
+const NO_TERMS = "None of the sheet’s passages uses a key term yet. As you add passages, their key terms are listed here for you.";
+// A sheet that can't be changed here says only what prints (Checkpoint B).
+const NO_TERMS_READ = "None of the sheet’s passages uses a key term, so the box doesn’t print.";
+
 /**
  * The key terms box's card: every glossary term in the sheet's passages, with
  * its traditional word and the Greek (S3), worked out live. The leader can
  * leave a term out, which is all the module stores (`omit`).
  *
+ * With `place` (Featherboa's page, Q345) the card is the box as each copy
+ * prints it, and the terms with their boxes go where `place` puts them (the
+ * part's Terms float); without it they are the card.
+ *
  * @param {{ m: object, readOnly: boolean, getSheet: () => object,
- *   update: (fields: object, announce?: string) => Promise<boolean> }} opts
+ *   update: (fields: object, announce?: string) => Promise<boolean>,
+ *   place?: ((boxes: { choices: HTMLElement }) => void) | null }} opts
  */
-export function createKeyTermsBody({ m, readOnly, getSheet, update }) {
+export function createKeyTermsBody({ m, readOnly, getSheet, update, place = null }) {
   const el = make("div", "desk-sheet__terms");
   el.append(make("p", "desk-sheet__status", "Gathering the key terms…"));
+  // The terms with their boxes: the card itself, or on the page the float's.
+  const choices = place ? make("div", "desk-sheet__terms-choices") : el;
   let mod = m;
   let gone = false;
   let seq = 0;
@@ -1157,20 +1370,72 @@ export function createKeyTermsBody({ m, readOnly, getSheet, update }) {
 
   async function render() {
     const n = ++seq;
-    const passages = (await readPassages(getSheet())).filter((p) => p.view.ok);
+    const sheet = getSheet();
+    const passages = (await readPassages(sheet)).filter((p) => p.view.ok);
+    // On the page the participant's copy has blanks of its own, which a term's rendering may give away.
+    const blanks = place ? await sheetPrintingBlanks(sheet) : [];
     if (gone || n !== seq) return;
-    const terms = collectKeyTerms(
-      passages.map(({ view }) => ({ chapter: view.chapter, marks: view.marks, terms: view.terms })),
-      mod.omit ?? [],
-    );
-    const focusKey = el.contains(document.activeElement) ? document.activeElement?.dataset.focusKey : null;
-    el.replaceChildren();
+    const terms = collectKeyTerms(termFacts(passages), mod.omit ?? []);
+    const focusKey = choices.contains(document.activeElement) ? document.activeElement?.dataset.focusKey : null;
+    drawChoices(terms);
+    if (place) {
+      el.replaceChildren(termsBox(passages, blanks, terms));
+      place({ choices });
+    }
+    restoreFocus(choices, focusKey, "terms-note");
+  }
+
+  /**
+   * The box as each copy prints it (keyTermsSection's): “Key terms” over the
+   * terms left in. The participant's copy reads only the passages it prints,
+   * and a rendering that would give one of its blanks away is a blank there,
+   * with a line saying so; where the two copies differ, each list says whose
+   * it is (`data-for-copy`). A copy whose box would hold nothing, which the
+   * paper leaves off, says why in the third ink, as an empty part shows its
+   * prompt.
+   */
+  function termsBox(passages, blanks, terms) {
+    const box = make("section", "sheet-copy__terms");
+    box.append(make("h2", "sheet-copy__terms-title", "Key terms"));
+    const none = (text) => make("p", "desk-sheet__terms-none", text);
+    const leader = keyTermsForCopy(terms, [], "leader");
+    if (!leader.terms.length) {
+      box.append(none(terms.length ? "Every key term is left out, so the box doesn’t print." : readOnly ? NO_TERMS_READ : NO_TERMS));
+      return box;
+    }
+    const theirs = mod.leaderOnly
+      ? leader
+      : keyTermsForCopy(
+          collectKeyTerms(termFacts(passages.filter((p) => !p.m.leaderOnly)), mod.omit ?? []),
+          blanks.filter((b) => !b.leaderOnly),
+          "participant",
+        );
+    const drawn = (k, copy) => {
+      if (!k.terms.length) return [none("None of the passages on this copy uses a key term, so the box doesn’t print on it.")];
+      const note = blankedTermsNote(k.blanked);
+      return [keyTermList(k.terms, copy), ...(note ? [make("p", "sheet-copy__terms-note", note)] : [])];
+    };
+    if (JSON.stringify(leader) === JSON.stringify(theirs)) {
+      box.append(...drawn(leader, "leader"));
+      return box;
+    }
+    for (const [k, copy] of [[leader, "leader"], [theirs, "participant"]]) {
+      for (const node of drawn(k, copy)) {
+        node.dataset.forCopy = copy;
+        box.append(node);
+      }
+    }
+    return box;
+  }
+
+  /** The terms with their boxes, the note over them, and each term's Glossary link. */
+  function drawChoices(terms) {
+    choices.replaceChildren();
     if (!terms.length) {
-      const none = make("p", "desk-sheet__empty", "None of the sheet’s passages uses a key term yet. As you add passages, their key terms are listed here for you.");
+      const none = make("p", "desk-sheet__empty", readOnly ? NO_TERMS_READ : NO_TERMS);
       none.tabIndex = -1;
       none.dataset.focusKey = "terms-note";
-      el.append(none);
-      restoreFocus(el, focusKey, "terms-note");
+      choices.append(none);
       return;
     }
     const note = make("p", "desk-sheet__lit-note", readOnly
@@ -1178,7 +1443,7 @@ export function createKeyTermsBody({ m, readOnly, getSheet, update }) {
       : "Filled in from the sheet’s passages: the LIT’s word, the traditional one, and the Greek. Clear the box beside a term to leave it out.");
     note.tabIndex = -1;
     note.dataset.focusKey = "terms-note";
-    el.append(note);
+    choices.append(note);
     const ul = make("ul", "desk-sheet__term-list");
     for (const t of terms) {
       const li = make("li", "desk-sheet__term");
@@ -1211,14 +1476,18 @@ export function createKeyTermsBody({ m, readOnly, getSheet, update }) {
       if (t.omitted) li.classList.add("is-omitted");
       ul.append(li);
     }
-    el.append(ul);
-    restoreFocus(el, focusKey, "terms-note");
+    choices.append(ul);
   }
 
-  const passagesKey = () =>
-    JSON.stringify((getSheet()?.modules ?? []).filter((x) => x?.type === "passage").map((x) => [x.bookKey, x.chapter, x.verse, x.endVerse, x.quote?.exact]));
+  // What the box is drawn from besides its own part: the sheet's passages,
+  // which copies print each, and on the page their blanks.
+  const inputsKey = () => {
+    const passages = (getSheet()?.modules ?? []).filter((x) => x?.type === "passage");
+    const key = JSON.stringify(passages.map((x) => [x.bookKey, x.chapter, x.verse, x.endVerse, x.quote?.exact, x.leaderOnly === true]));
+    return place ? `${key}\n${blanksKey(getSheet())}` : key;
+  };
 
-  lastKey = passagesKey();
+  lastKey = inputsKey();
   render();
   return {
     el,
@@ -1227,7 +1496,7 @@ export function createKeyTermsBody({ m, readOnly, getSheet, update }) {
       render();
     },
     sheetChanged() {
-      const key = passagesKey();
+      const key = inputsKey();
       if (key === lastKey) return;
       lastKey = key;
       render();
@@ -1243,10 +1512,7 @@ async function keyTermWords(sheet) {
   const box = sheet.modules.find((x) => x?.type === "keyTerms");
   if (!box || box.leaderOnly) return 0;
   const passages = (await readPassages(sheet, { leader: false })).filter((p) => p.view.ok);
-  const terms = collectKeyTerms(
-    passages.map(({ view }) => ({ chapter: view.chapter, marks: view.marks, terms: view.terms })),
-    box.omit ?? [],
-  ).filter((t) => !t.omitted);
+  const terms = collectKeyTerms(termFacts(passages), box.omit ?? []).filter((t) => !t.omitted);
   return terms.reduce((n, t) => n + countWords(keyTermLine(t)), 0);
 }
 
@@ -1328,7 +1594,7 @@ export function createLicenseCard({ getSheet, readOnly, setCommercial, idPrefix 
     document.createTextNode(" "),
   );
   const terms = make("a", null, "Read the license terms");
-  terms.href = `${BASE}read/#license-terms`;
+  terms.href = `${BASE}license/#license-terms`;
   terms.target = "_blank";
   terms.rel = "noopener";
   terms.setAttribute("aria-label", "Read the license terms (opens in a new tab)");

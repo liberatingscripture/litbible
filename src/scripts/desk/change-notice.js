@@ -13,7 +13,7 @@
 // it back like any other change. Delete is the notebook's ordinary delete.
 //
 // A notice is judged only where the chapter's text is on the page: a Study
-// View chapter, or a chapter of the book Read View shows, or the glossary
+// View chapter, or the glossary
 // entry or article a prose note is on. A pinned footnote (pins.js) is the
 // fourth case and the narrowest: its chapter's Chapter View page, the only one
 // that has the footnotes. Its card is the same card: what changed, word by
@@ -25,6 +25,7 @@
 // Everything a reader wrote (a note's words, a highlight's quote) is put on the
 // page as text, never as HTML.
 
+import { iconNode } from "../../lib/icons.mjs";
 import { offsetsToRange } from "../../lib/desk-anchor-dom.mjs";
 import {
   changeNotice,
@@ -45,7 +46,7 @@ import { fillNoteWords } from "./note-words.js";
 import { undoEntry } from "./history.js";
 import { prosePage, targetOf } from "./note-sources.js";
 import { loadedChapterPage } from "./chapter-page.js";
-import { chapterTextFor, footnoteList, pageChapter } from "./page.js";
+import { chapterFootnoteList, chapterTextFor, pageChapter } from "./page.js";
 import { diffParagraph } from "./diff-view.js";
 import { loadReleaseNotes } from "./release-feed.js";
 import { busy as holdButton } from "./focus-keep.js";
@@ -68,14 +69,14 @@ function textReader() {
   const chapters = new Map();
   const bodies = new Map();
   let page;
-  let footnotes;
+  const pinLists = new Map();
   return (record) => {
     if (record?.kind === "footnotePin") {
-      const here = pageChapter();
-      if (here) {
-        if (here.bookKey !== record.bookKey || here.chapter !== record.chapter) return null;
-        footnotes ??= footnoteList();
-        return footnotes;
+      if (pageChapter()) {
+        // The page's own chapter or one it reads on into; null for any other.
+        const key = `${record.bookKey}/${record.chapter}`;
+        if (!pinLists.has(key)) pinLists.set(key, chapterFootnoteList(record.bookKey, record.chapter));
+        return pinLists.get(key);
       }
       // On /desk a chapter is judged once a pane has loaded its page
       // (chapter-page.js), and not before: this can't wait for a fetch.
@@ -120,7 +121,7 @@ function noticeIn(record, text) {
   } catch (err) {
     // One record the rules can't read (a bad quote from somewhere else) must
     // not take the others' notices with it.
-    console.error("Study Desk: a change notice couldn't be worked out", err);
+    console.error("Study: a change notice couldn't be worked out", err);
     return null;
   }
 }
@@ -202,7 +203,7 @@ export function changedGlyph(cls = "desk-changed-glyph") {
 }
 
 /**
- * The flag on a row of a list (My Notes, This verse): the glyph and
+ * The flag on a row of a list (the Notebook tab, This verse): the glyph and
  * "Wording changed · Review" (or "Not in the text · Review"), a button that
  * opens the card. `open(button)` is what pressing it does. Its name carries
  * what it is about, so a list of them reads one by one.
@@ -304,14 +305,14 @@ export function openNotice(trigger, record, { store, ctx, showInText = null, res
   const header = el("div", "lit-panel__header");
   const heading = el("p", "lit-panel__heading", words.title);
   heading.id = `deskNoticeTitle${n}`;
-  const close = el("button", "lit-panel__close", "×");
+  const close = el("button", "lit-panel__close", iconNode("close"));
   close.type = "button";
   close.setAttribute("aria-label", "Close");
   close.addEventListener("click", closePanel);
   header.append(heading, close);
   panel.append(header);
 
-  // The mark: "Yellow highlight · Romans 8:3", or its marker, "My note · Romans 8:3"
+  // The mark: "Yellow highlight · Romans 8:3", or its marker, "Your note · Romans 8:3"
   // and the first two lines of its words.
   const mark = el("p", "desk-notice__mark");
   if (isPin) {
@@ -324,7 +325,7 @@ export function openNotice(trigger, record, { store, ctx, showInText = null, res
     mark.append(el("span", "desk-notice__kind", markName(record)));
   } else {
     mark.insertAdjacentHTML("beforeend", glyph(record.marker, "desk-glyph desk-notice__glyph"));
-    mark.append(el("span", "desk-notice__kind", "My note"));
+    mark.append(el("span", "desk-notice__kind", "Your note"));
   }
   if (ref) mark.append(" · ", el("span", "desk-notice__ref", ref));
   panel.append(mark);
@@ -342,7 +343,7 @@ export function openNotice(trigger, record, { store, ctx, showInText = null, res
   if (!isPin) loadReleaseNotes().then((entries) => {
     const found = entries ? releaseNoteFor(entries, record) : null;
     if (!found || !panel.isConnected) return;
-    const link = el("a", null, "Release note");
+    const link = el("a", "kit-go", "Release note");
     link.href = found.href;
     when.hidden = false;
     when.replaceChildren(`Changed ${found.label} · `, link);
@@ -380,7 +381,7 @@ export function openNotice(trigger, record, { store, ctx, showInText = null, res
     keep.type = "button";
     actions.append(keep);
   }
-  const show = showInText && notice.kind !== "lost" && showInText.can(record) ? el("button", "desk-notice__show", isPin ? "Show in the footnotes" : "Show in the text") : null;
+  const show = showInText && notice.kind !== "lost" && showInText.can(record) ? el("button", "desk-notice__show", isPin ? "Show in footnotes" : "Show in the text") : null;
   if (show) {
     show.type = "button";
     actions.append(show);
@@ -455,7 +456,7 @@ export function openNotice(trigger, record, { store, ctx, showInText = null, res
       else announce(said);
       onDone?.("keep", fresh);
     } catch (err) {
-      console.error("Study Desk: the mark wasn't kept", err);
+      console.error("Study: the mark wasn't kept", err);
       fail(`The ${noun} couldn’t be kept in this browser, so it is as it was. Try again.`);
     }
   }
@@ -473,8 +474,8 @@ export function openNotice(trigger, record, { store, ctx, showInText = null, res
       }
       onDone?.("delete", record);
     } catch (err) {
-      console.error("Study Desk: the mark wasn't deleted", err);
-      fail(`${isPin ? "The footnote couldn’t be unpinned" : `The ${noun} couldn’t be ${takeOff(record.kind)[1]}`}, so it is still in your notebook. Try again.`);
+      console.error("Study: the mark wasn't deleted", err);
+      fail(`${isPin ? "The footnote couldn’t be unpinned" : `The ${noun} couldn’t be ${takeOff(record.kind)[1]}`}, so it is still in your Notebook. Try again.`);
     }
   }
 

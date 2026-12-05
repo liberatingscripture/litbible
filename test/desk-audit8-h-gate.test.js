@@ -70,14 +70,15 @@ async function run(source, globals) {
 
 // The glossary is no page of the desk's, but with the desk on it keeps the
 // desk's reading column, whose headings' fit the gate loads (E124).
-const MARKERS = { notebook: "[data-notebook-page]", desk: "[data-desk-page]", sheet: "[data-sheet-page]", glossary: ".glossary-entries", collections: "[data-collections-page]" };
-const gate = instrument(gateSource, [['import { readingSurface, standDown } from "./desk-frame.js";', "const { readingSurface, standDown } = globalThis.__gateFrame;"]]);
+const MARKERS = { desk: "[data-desk-page]", sheet: "[data-sheet-page]", glossary: ".glossary-entries", settings: "[data-settings-page]" };
+const gate = instrument(gateSource, [['import { cantStart, readingSurface, standDown } from "./desk-frame.js";', "const { cantStart, readingSurface, standDown } = globalThis.__gateFrame;"]]);
 
 /** Load desk-gate.js on a page with this data-desk value, reading surface, and marker; returns what it did. */
 async function gateOn({ desk, reading = false, marker = null, following = true }) {
   const asked = [];
   const store = new Map(following ? [["lit-desk-follow", JSON.stringify({ paused: false, told: true })]] : []);
   let stood = 0;
+  let downs = 0;
   let fits = 0;
   await run(gate, {
     document: {
@@ -86,14 +87,14 @@ async function gateOn({ desk, reading = false, marker = null, following = true }
     },
     window: { sessionStorage: { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => void store.set(k, v) } },
     console: { error() {} },
-    __gateFrame: { readingSurface: () => (reading ? { column: [] } : null), standDown: () => void stood++ },
+    __gateFrame: { readingSurface: () => (reading ? { column: [] } : null), standDown: () => void stood++, cantStart: () => void downs++ },
     __deskImport: (spec) => {
       asked.push(spec);
       return Promise.resolve({ start() {}, fitGlossaryTitles() { fits += 1; } });
     },
   });
   const flag = store.get("lit-desk-follow");
-  return { asked, stood, fits, paused: flag ? JSON.parse(flag).paused === true : null };
+  return { asked, stood, downs, fits, paused: flag ? JSON.parse(flag).paused === true : null };
 }
 
 const OFF = [undefined, "off", "", "ON", "true"];
@@ -113,19 +114,21 @@ test("desk not on, on a reading surface: nothing loads and the follow flag is pa
 });
 
 for (const [marker, module, also = []] of [
-  ["notebook", "./desk/notebook-page.js"],
   ["desk", "./desk/desk-page.js"],
   // The sheet page's desk styles are a download of their own (LG8-10), asked
   // for beside it, since a phone showing a shared sheet loads the page without them.
   ["sheet", "./desk/sheets/sheet-page.js", ["./desk/boot.js"]],
-  // The collections page (D13) is the desk's own page: no panel, its own module.
-  ["collections", "./desk/collections/collection-page.js"],
+  // (The collections page, D13, had a branch of its own until Featherboa's
+  // Phase 11e: /collections forwards to Study since 11d.)
+  // All settings (DI-19): every reader's part is the page's own; Study's part is this.
+  ["settings", "./desk/settings-page.js"],
   // The glossary has no Notebook panel while N11 is off (E124): its headings' fit alone.
   ["glossary", "./desk/glossary-titles.js"],
 ]) {
   test(`desk on, on the ${marker} page: only ${module} loads${also.length ? `, with ${also.join(", ")}` : ""}`, async () => {
     const r = await gateOn({ desk: "on", marker });
     assert.deepEqual(r.asked, [...also, module]);
+    assert.equal(r.downs, 0, "Study was stamped on, so nothing says it couldn't start");
     // /desk follows the reader itself, so the gate leaves the flag; the other pages don't follow.
     assert.equal(r.paused, marker !== "desk");
   });
@@ -135,6 +138,9 @@ for (const [marker, module, also = []] of [
       const r = await gateOn({ desk, marker });
       assert.deepEqual(r.asked, [], `desk=${JSON.stringify(desk)}`);
       assert.equal(r.stood, 0);
+      // Study's own pages ask cantStart, which marks a computer only: there the
+      // browser refused the site's storage (Q388).
+      assert.equal(r.downs, marker === "desk" || marker === "sheet" ? 1 : 0, `desk=${JSON.stringify(desk)}`);
       // No desk page follows the reader here, so the tab's follow flag is paused (deskPageHere needs the stamp too).
       assert.equal(r.paused, true, `desk=${JSON.stringify(desk)}`);
     }
@@ -148,7 +154,11 @@ test("on the glossary the gate fits the headings and loads nothing of the Notebo
 });
 
 test("a page that is none of them loads nothing, with the desk on or off", async () => {
-  for (const desk of ["on", undefined]) assert.deepEqual((await gateOn({ desk })).asked, [], String(desk));
+  for (const desk of ["on", undefined]) {
+    const r = await gateOn({ desk });
+    assert.deepEqual(r.asked, [], String(desk));
+    assert.equal(r.downs, 0, String(desk));
+  }
 });
 
 test("a reading surface takes the first stage, not a page branch, when both could apply", async () => {
@@ -158,10 +168,6 @@ test("a reading surface takes the first stage, not a page branch, when both coul
 /* ── sheet-share-gate.js ──────────────────────────────────────────────── */
 
 const share = instrument(shareSource, [
-  [
-    'import { isAppPlatform } from "../lib/app-platform.mjs";',
-    `import { isAppPlatform } from ${JSON.stringify(pathToFileURL(join(root, "src/lib/app-platform.mjs")).href)};`,
-  ],
   [
     'import { viewerSupported } from "../lib/sheet-viewer-floor.mjs";',
     `import { viewerSupported } from ${JSON.stringify(pathToFileURL(join(root, "src/lib/sheet-viewer-floor.mjs")).href)};`,
@@ -193,10 +199,11 @@ function fakeElement(tag = "div") {
 }
 
 /** Load sheet-share-gate.js for a shared link; returns whether it took over the page and what it asked for. */
-async function shareOn({ desk, nav, shared = "abc" }) {
+async function shareOn({ desk, nav, shared = "abc", search = "", shown = null }) {
   const asked = [];
   const off = fakeElement("p");
-  const box = { ...fakeElement(), querySelector: (sel) => (sel === ".sheets-page__off" ? off : null) };
+  const title = fakeElement("h1");
+  const box = { ...fakeElement(), querySelector: (sel) => ({ ".sheets-page__off": off, ".sheets-page__title": title })[sel] ?? null };
   await run(share, {
     document: {
       documentElement: { dataset: desk === undefined ? {} : { desk } },
@@ -205,12 +212,13 @@ async function shareOn({ desk, nav, shared = "abc" }) {
       createTextNode: (t) => ({ text: t }),
     },
     history: { state: { litSharedSheet: shared } },
-    location: { origin: "https://litbible.net", pathname: "/sheets/" },
+    location: { origin: "https://litbible.net", pathname: "/sheets/", search },
+    URLSearchParams,
     navigator: nav,
     console: { error() {} },
     __deskImport: (spec) => {
       asked.push(spec);
-      return Promise.resolve({ showSharedOnPhone() {} });
+      return Promise.resolve({ showSharedOnPhone: (...args) => shown?.push([title.textContent, ...args.slice(1)]) });
     },
   });
   return { asked, tookOver: off.replacedBy !== undefined };
@@ -223,9 +231,24 @@ test("a shared link with the desk on: the share gate does nothing, on a computer
   }
 });
 
-test("a shared link without the desk: a phone loads the sheet's viewer, a computer is offered the preview and loads nothing", async () => {
+// Since Study's public beta (Featherboa's Phase 14) every computer has the
+// desk, so a browser without it is a phone or tablet, or a computer whose
+// stamp couldn't go on: each gets the viewer, and the preview's offer is gone.
+test("a shared link without the desk: the sheet's viewer loads, on a phone or a computer alike (Phase 14)", async () => {
   for (const desk of [undefined, "off"]) {
-    assert.deepEqual(await shareOn({ desk, nav: PHONE }), { asked: ["./desk/sheets/sheet-page.js"], tookOver: true });
-    assert.deepEqual(await shareOn({ desk, nav: COMPUTER }), { asked: [], tookOver: true });
+    for (const nav of [PHONE, COMPUTER]) {
+      assert.deepEqual(await shareOn({ desk, nav }), { asked: ["./desk/sheets/sheet-page.js"], tookOver: true }, `${desk} ${nav.userAgent}`);
+    }
+  }
+});
+
+// BVJ, 2026-12-02 (STUDY-DESK-FOR-THE-APPS.md, 2026-12-01): the apps mark the
+// address of a reader's own sheet, and only the gate reads the mark.
+test("a link an app marks as its reader's own sheet says so to the viewer, and no other link does", async () => {
+  for (const [search, own] of [["?own", true], ["?own=1", true], ["", false], ["?owner", false], ["?utm_source=mail", false]]) {
+    const shown = [];
+    await shareOn({ nav: PHONE, search, shown });
+    await new Promise((r) => setTimeout(r, 0));
+    assert.deepEqual(JSON.parse(JSON.stringify(shown)), [[own ? "Your sheet" : "A shared sheet", "abc", { own }]], search || "(no query)");
   }
 });

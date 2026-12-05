@@ -40,7 +40,7 @@ function shuffled(items, seed) {
 }
 
 test("the vectors are well formed", () => {
-  assert.equal(vectors.version, 9);
+  assert.equal(vectors.version, 10);
   assert.ok(vectors.cases.length >= 15);
   const names = vectors.cases.map((c) => c.name);
   assert.equal(new Set(names).size, names.length, "case names are unique");
@@ -98,6 +98,8 @@ const ONE_SIDED = new Set([
   "a-same-instant-written-two-ways-keeps-local",
   "a-exact-tie-keeps-local",
   "keep-older-trash-record-takes-its-deletedKind-from-what-it-holds",
+  // Two copies of a collection whose editedAt ties: the local copy leads, as on rule a's exact tie (vectors version 10).
+  "a-collection-the-same-verses-added-on-both-are-kept-once-a-tie-keeps-the-local-copy-s",
 ]);
 // A migrate case changes the shape of what arrives, never of what is local.
 for (const c of vectors.cases) if (c.rule === "migrate") ONE_SIDED.add(c.name);

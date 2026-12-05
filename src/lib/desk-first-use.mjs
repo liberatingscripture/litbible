@@ -1,39 +1,42 @@
 // src/lib/desk-first-use.mjs
 //
-// The rules behind the notebook's first use (STUDY-DESK.md, phase 1d): the
-// first-time choice of where the notebook lives (D6), the reminder to back up
-// (its rules are in desk-reminder.mjs, re-exported here) and the plain line
-// for Safari (C18), and the tour (D8). Pure: no DOM,
-// no storage, and the clock is always handed in, so every rule here is tested
-// with a fixed `now` (test/desk-first-use.test.js). The code that draws the
-// cards and the foot is src/scripts/desk/first-use.js, and the tour's is
-// src/scripts/desk/tour.js.
+// The rules behind the notebook's first use (STUDY-DESK.md, phase 1d): when
+// the backup is due and what the Notebook's foot line says (desk-reminder.mjs,
+// re-exported here), the plain line for Safari (C18), the tour (D8), and
+// "Start here," the line that heads the Notebook until the tour is taken.
+// Pure: no DOM, no storage, and the clock is always handed in, so every rule
+// here is tested with a fixed `now` (test/desk-first-use.test.js). The code
+// that draws the line and the foot is src/scripts/desk/first-use.js, and the
+// tour's is src/scripts/desk/tour.js.
 //
-// The choice's answers are still two, and both keep the notebook in this
-// browser, with or without a reminder to back up now and then: an account is
-// not an answer stored here but a way out to the account pages, and a browser
-// whose notebook syncs never sees the card (step 4j, BVJ 2026-11-25). Its
-// words are CARD_WORDS, in two forms: while accounts are closed, and where
-// they are open.
+// Featherboa's Phase 5 took away what used to speak first ("Nothing
+// interrupts the reader," SITE-FEATHERBOA.md): the card that asked where the
+// notebook is kept (D6), the reminder's checkbox and bar (E113), and the tour's
+// floating offer. Where the notebook is kept is the foot line's first state,
+// and the tour waits behind "Start here" and the empty state's "Show me how."
 
-import { MAX_PANES } from "./desk-layout.mjs";
+import { MAX_PANES } from "./desk-study.mjs";
 import { numberWord } from "./desk-wording.mjs";
 
 export * from "./desk-reminder.mjs";
 
-/** Where the notebook lives. No choice yet behaves as "browser" and shows the card. */
-export const HOMES = ["browser", "browser-remind"];
-
-export const BACKUP_HREF = "/notebook/#backup";
-export const HELP_HREF = "/desk/help/";
-export const WAYS_HREF = "/desk/help/#ways-to-keep";
-export const CONTACT_HREF = "/contact/";
-/** Where the first-time card's "Set up an account" goes. */
+export const HELP_HREF = "/study/help/";
+export const WAYS_HREF = "/study/help/#ways-to-keep";
+/**
+ * The contact form, at litbible.net whatever the page's own address: its
+ * Worker answers only there (workers/contact-form/wrangler.toml), so a
+ * Cloudflare preview's copy of the form can't send, and testers read on a
+ * preview (STUDY-DESK.md, Phase 6; BVJ, 2026-12-02).
+ */
+export const CONTACT_HREF = "https://litbible.net/contact/";
+/** The account pages. */
 export const ACCOUNT_HREF = "/account/";
 
 /**
- * The Settings tab's one quiet line to the account pages, in the backup group
- * (UX9b-4; BVJ, 2026-11-26). The whole sentence is the link.
+ * The one quiet line to the account pages, in the backup group (UX9b-4; BVJ,
+ * 2026-11-26): the Notebook's Settings tab until Featherboa's Phase 5 took the
+ * tab away, and since then the notebook page's "Back up your notebook"
+ * (export-import.js). The whole sentence is the link.
  */
 export const ACCOUNT_LINE = "Keep it in step across your devices with an account.";
 
@@ -41,92 +44,55 @@ export const ACCOUNT_LINE = "Keep it in step across your devices with an account
 export const accountLineShown = (accountsOpen, linked) => Boolean(accountsOpen) && !linked;
 
 /**
- * The first-time card's words (D6; step 4j, BVJ 2026-11-25). `closed` is the
- * statement it has been since BVJ's 2026-11-07 call (Audit 4, FU4-1), while
- * accounts are closed; `open` is the choice, where they are open
- * (html[data-account="open"]), and it keeps BVJ's rule that no account at
- * all is plainly an option. In both, keeping the notebook in this browser is
- * the answer the card stores; "Set up an account" is a link. A browser that
- * syncs never shows the card, so neither form has to be true there.
- */
-export const CARD_WORDS = Object.freeze({
-  closed: Object.freeze({
-    title: "Your notebook is kept in this browser",
-    lead: "It stays in this browser, and nothing is sent anywhere. If the browser’s data for this site is cleared, the notebook is gone unless you have backed it up.",
-    more: "An account that keeps it in step across your devices is coming. You won’t need one.",
-    done: "Got it",
-  }),
-  open: Object.freeze({
-    title: "Where should your notebook be kept?",
-    keepLead: "It stays in this browser, and nothing is sent anywhere. If the browser’s data for this site is cleared, it is gone unless you have backed it up.",
-    keep: "Keep it in this browser",
-    accountLead: "Your notebook stays in this browser and syncs across your devices, locked with a key we never have.",
-    account: "Set up an account",
-    more: "You don’t need an account, and you can stop using one at any time.",
-  }),
-  remind: "Remind me to back up my notebook",
-  remindNote: "The Notebook reminds you when it has been a week since your last backup.",
-  ways: "Ways to keep your notebook",
-});
-
-/**
- * What the bar says the first time a visit writes something while the card is
- * unanswered (panel.js's nudge, E74). It never shows in a browser that syncs.
- * @param {boolean} accountsOpen whether accounts are open in this browser
- */
-export function nudgeLine(accountsOpen) {
-  return accountsOpen
-    ? "Your notebook is kept in this browser. Choose where to keep it."
-    : "Your notebook is kept in this browser. See how to back it up.";
-}
-
-/**
  * Which stage the Study Desk is in, as a reader is told (STUDY-DESK.md, Phase
- * 6; BVJ, 2026-11-09): "preview" while invited readers test it, "beta" from
- * the public launch, and none once the apps can sync. One constant, so the
- * change at launch is one edit.
+ * 6; BVJ, 2026-11-09): "preview" while invited readers tested it, "beta"
+ * from the public launch (Featherboa's merge, Phase 14), and none once the
+ * apps can sync. One constant, so each change is one edit.
  */
-export const DESK_STAGE = "preview";
+export const DESK_STAGE = "beta";
 
 /** The contact form, opened about the Study Desk (it starts the message for the sender). */
 export const FEEDBACK_HREF = `${CONTACT_HREF}?about=study-desk`;
 
-/** The invitation's words, the same in the Notebook's Settings tab, the title menu and the help page. */
-export const FEEDBACK_LABEL = `Send feedback on the ${DESK_STAGE}`;
+/**
+ * The invitation's words, the same in Study's Help (the sidebar's foot), the
+ * Notebook's title menu, and the help page: "Send feedback on the beta" while
+ * there is a stage, and "Send feedback" once the label comes off (queue Q261).
+ * A stage of spaces is none, as the sidebar's badge reads it.
+ */
+export const feedbackLabel = (stage = DESK_STAGE) => {
+  const word = String(stage ?? "").trim();
+  return word ? `Send feedback on the ${word}` : "Send feedback";
+};
+export const FEEDBACK_LABEL = feedbackLabel(DESK_STAGE);
 
 /** The start of the notebook tour from a chapter page: `?desk-tour` starts it after load. */
 export const TOUR_LINK = "/john-3/?desk-tour";
 
-/** The start of the Study Desk tour: `?desk-tour` on /desk starts it after load. */
-export const DESK_TOUR_LINK = "/desk/?desk-tour";
+/** The start of the Study Desk tour: `?desk-tour` on /study starts it after load. */
+export const DESK_TOUR_LINK = "/study/?desk-tour";
 
-/** The start of the Sheets tour (E63): `?sheet-tour` on /desk starts it after load. */
-export const SHEET_TOUR_LINK = "/desk/?sheet-tour";
-
-/** The Sheets tour on the Sheets page, which runs it too (E63): `?sheet-tour` on /sheets. */
-export const SHEET_TOUR_PAGE_LINK = "/sheets/?sheet-tour";
+/**
+ * The start of the Sheets tour (E63): `?sheet-tour` on /study starts it in
+ * the list of sheets after load (Phase 13, SH-40). /sheets' `?sheet-tour`,
+ * where it ran from Phase 9b, forwards here.
+ */
+export const SHEET_TOUR_LINK = "/study/?sheet-tour";
 
 /**
  * Where each tour keeps its seen list, in this browser (first-use.js reads and
- * writes them, and re-exports these names). Declared here, in the pure rules,
- * so the Sheets page can ask whether to offer its tour without loading
- * first-use.js or the tour (E63).
+ * writes them, and re-exports these names), declared here in the pure rules.
  */
 export const TOUR_KEY = "lit-desk-tour";
 /** The Study Desk tour's own list (E24), the same shape as the notebook tour's. */
 export const DESK_TOUR_KEY = "lit-desk-page-tour";
-/** The Sheets tour's own list (E63), the same shape again, one for both pages it runs on. */
+/** The Sheets tour's own list (E63), the same shape again. */
 export const SHEET_TOUR_KEY = "lit-desk-sheet-tour";
-
-/** A stored choice, or null when there isn't a valid one. */
-export function readHome(value) {
-  return HOMES.includes(value) ? value : null;
-}
 
 /* ── Safari (C18) ─────────────────────────────────────────────────── */
 
 export const SAFARI_LINE =
-  "Safari can clear a site’s stored data after seven days of using Safari without visiting the site, so back up your notebook now and then.";
+  "Safari can clear a site’s stored data after seven days of using Safari without visiting the site, so back up your Notebook now and then.";
 
 /**
  * Desktop Safari: "Safari/" and "Version/" in the user agent, and none of the
@@ -150,8 +116,8 @@ export const TOUR_PARTS = ["Marking the text", "The Notebook", "Finding and keep
  * The steps, in order. A step names no element: the tour (tour.js) finds each
  * one's target on the page in front of the reader, shows it working there
  * (opening the verse menu, a demo note, a tab), and leaves the step out when
- * it can't. `views` are where it can appear: "study" (a chapter), "read"
- * (Read View) and "prose" (an article or the glossary). `since` is the phase
+ * it can't. `views` are where it can appear: "study" (a chapter) and "prose"
+ * (an article or the glossary). `since` is the phase
  * that added it, so a later phase adds a step with a newer one and a reader
  * who has seen the tour is offered just that. `body` is what it says, with a
  * different wording for a view where the thing works differently.
@@ -178,29 +144,33 @@ export const TOUR_PARTS = ["Marking the text", "The Notebook", "Finding and keep
  * pins, rather than before the Notebook has been shown. Still 10 steps.
  *
  * Audit 7 (TR7-3, 2026-11-09): "Open the menu" names “Add to sheet”, which
- * PR #520 put in Chapter View's verse menu and selection panel after Print.
- * Read View has none, so its wording is unchanged.
+ * PR #520 put in a chapter's verse menu and selection panel after Print.
  *
  * D13 (decision 22; BVJ, 2026-11-19: no tour of its own for now): "Open the
- * menu" names “Add to collection” beside “Add to sheet”, which Read View
- * lacks too, and "My Notebook, and where it’s kept" names collections. Ids
+ * menu" names “Add to collection” beside “Add to sheet”, and "My Notebook,
+ * and where it’s kept" names collections. Ids
  * are unchanged, so neither is offered again as new. When the Study Desk tour
  * gained its two collection cards (decision 22's second answer, 2026-11-19),
  * "This verse" named the collections it lists, again under its own id.
+ *
+ * Featherboa's Phase 5 (BS-01 to BS-09, CT-08): the menu has no "My Notebook"
+ * row, so "The verse menu" names the four actions across its top, "Writing a
+ * note" names “Note,” and the cards name the rows with their ellipses (“Add to
+ * sheet…”); Phase 13 took the articles out of the two titles (CT-05). Ids are
+ * unchanged, so nothing is offered again as new.
  */
 export const TOUR_STEPS = [
   {
     id: "actions",
     part: 0,
-    views: ["study", "read"],
+    views: ["study"],
     since: "1d",
     notebook: true,
-    title: "Open the menu",
+    title: "The verse menu",
     body: {
       study:
-        "Select a verse number to open its menu. The “My Notebook” row is yours: “Highlight,” “Add a note,” and “Add bookmark.” Select any words instead, and the same row works on just those words. “Add to sheet” puts the verse on one of your sheets, and “Add to collection” in one of your collections.",
-      read: "Select any words. The panel that opens has a “My Notebook” row: “Highlight” while “My highlights” is on in Display options, and “Add bookmark.”",
-      prose: "Select any words. The panel that opens has a “My Notebook” row with “Add a note.”",
+        "Select a verse number to open its menu. “Highlight,” “Note,” “Bookmark,” and “Copy” act in one press, then show their choices beneath. Select any words instead, and they work on just those words. “Add to sheet…” puts the verse on one of your sheets, and “Add to collection…” in one of your collections.",
+      prose: "Select any words. The panel that opens has a “Notebook” row with “Add a note.”",
     },
   },
   {
@@ -209,10 +179,10 @@ export const TOUR_STEPS = [
     views: ["study"],
     since: "1h",
     notebook: true,
-    title: "Write a note",
+    title: "Writing a note",
     body: {
       default:
-        "“Add a note” opens this. Choose a marker, write in your own words, and choose “Save.” During the tour saving is off, so nothing here is kept.",
+        "“Note” opens this. Choose a marker, write in your own words, and choose “Save.” During the tour saving is off, so nothing here is kept.",
     },
   },
   {
@@ -224,22 +194,22 @@ export const TOUR_STEPS = [
     title: "Your notes in the margin",
     body: {
       study:
-        "A note sits in the margin beside the words it’s on, and shows three lines. Hover over it or select it to read the rest, then “Edit” to change or delete it. Nothing is added to the scripture.",
+        "A note shows in the margin beside the words it’s on. Select it to read it, then “Edit” to change or delete it. Nothing is added to the scripture.",
       prose:
-        "A note sits in the margin beside the words it’s on, and shows three lines. Hover over it or select it to read the rest, then “Edit” to change or delete it. Nothing is added to the page’s own text.",
+        "A note shows in the margin beside the words it’s on. Select it to read it, then “Edit” to change or delete it. Nothing is added to the page’s own text.",
     },
   },
   {
     id: "panel",
     part: 1,
-    views: ["study", "read", "prose"],
+    views: ["study", "prose"],
     since: "1d",
     title: "The Notebook",
     body: {
       study:
-        "“My Notes” lists what you’ve kept in this chapter, or everything. Select one to go to it. » minimizes the Notebook to a tab at the window’s edge, and selecting that tab brings it back.",
+        "The Notebook tab lists what you’ve kept in the chapter you’re reading, with a link to the whole Notebook. Select one to go to it. The title above the tabs opens a menu of the rest: printing, Notebook actions, this tour, and help.",
       default:
-        "This lists what you’ve kept. Select one to go to it. » minimizes the Notebook to a tab at the window’s edge, and selecting that tab brings it back.",
+        "This lists what you’ve kept. Select one to go to it.",
     },
   },
   {
@@ -250,7 +220,7 @@ export const TOUR_STEPS = [
     title: "“This verse”",
     body: {
       default:
-        "Everything on one verse: its footnotes, your notes, the collections it’s in, and its Greek. While the Notebook is open, opening a verse’s menu moves this tab to that verse.",
+        "Everything on one verse: its footnotes, what you’ve kept on it, the collections it’s in, and its Greek, whose words open in Study. While the Notebook is open, opening a verse’s menu moves this tab to that verse.",
     },
   },
   {
@@ -262,63 +232,66 @@ export const TOUR_STEPS = [
     title: "Pin a footnote",
     body: {
       default:
-        "Select a footnote letter, then the thumbtack button, “Pin footnote” (it fills in once pinned), to keep that footnote in “My Notes,” under “Pinned footnotes,” where it stays in reach as you read.",
+        "Select a footnote letter, then the thumbtack button, “Pin footnote” (it fills in once pinned), to keep that footnote in the Notebook tab, under “Pinned footnotes,” where it stays in reach as you read.",
     },
   },
   {
-    id: "greek",
+    // In the place of "greek" (since 1h), which left the Notebook for Study
+    // in Featherboa's Phase 5 (ST-61): a reader who saw that step is not
+    // offered this one as new, since nothing offers new steps any more.
+    id: "footnotes",
     part: 1,
     views: ["study"],
     since: "1h",
-    title: "“Greek”",
+    title: "“Footnotes”",
     body: {
       default:
-        "The chapter in the SBL Greek New Testament, at the verse you’re reading. Select a word for its parsing and its dictionary entry. Select its form, its dictionary form, or its Strong’s number there to see where else it occurs.",
+        "Every footnote in the chapter you’re reading, each one whole, so you can read them beside the text. A footnote letter still opens its own footnote beside its line.",
     },
   },
   {
     id: "undo",
     part: 2,
-    views: ["study", "read", "prose"],
+    views: ["study", "prose"],
     since: "1h",
     notebook: true,
-    title: "Undo, and Hide my marks",
+    title: "Undo, and Your marks",
     body: {
       default:
-        "Ctrl+Z undoes your last change to the notebook, and Ctrl+Y redoes it (⌘Z and ⇧⌘Z on a Mac). “Hide my marks,” or the H key, clears your notes, highlights, and bookmarks from the page and brings them back.",
+        "Ctrl+Z undoes your last change to the Notebook, and Ctrl+Y redoes it (⌘Z and ⇧⌘Z on a Mac). Turning off “Your marks” in Display (the “Aa” button), or pressing H, clears your notes, highlights, and bookmarks from the page; turning it on brings them back.",
     },
   },
   {
     id: "search",
     part: 2,
-    views: ["study", "read", "prose"],
+    views: ["study", "prose"],
     since: "1d",
     title: "Search and commands",
     body: {
       default:
-        "The search box searches your notebook as well as the text. Typing “>” lists its commands, such as hiding your marks, printing, and taking this tour again. Here it lists them.",
+        "The search box searches your Notebook as well as the text. Typing “>” lists its commands, such as hiding your marks, printing, and taking this tour again. Here it lists them.",
     },
   },
   {
     id: "kept",
     part: 2,
-    views: ["study", "read", "prose"],
+    views: ["study", "prose"],
     since: "1d",
     notebook: true,
-    title: "My Notebook, and where it’s kept",
+    title: "The whole Notebook, and where it’s kept",
     body: {
       default:
-        "“My Notebook,” in the Settings tab, shows everything you’ve kept in one place, where you can sort it with labels, gather it into collections, and back up your notebook or merge a backup into it. Your notebook is kept in this browser, and nothing is sent anywhere. The Settings tab says when you last backed it up.",
+        "“Whole Notebook,” in the menu under the Notebook’s title, shows everything you’ve kept in one place, where you can sort it with labels, gather it into collections, and back up your Notebook or merge a backup into it. Your Notebook is kept in this browser, and nothing is sent anywhere. The line at the Notebook’s foot says so, and says when a backup is due.",
       // In a browser that syncs, "nothing is sent anywhere" is false (step
       // 4g's list; these words are step 4j's, BVJ 2026-11-25).
       linked:
-        "“My Notebook,” in the Settings tab, shows everything you’ve kept in one place, where you can sort it with labels, gather it into collections, and back up your notebook or merge a backup into it. Your notebook is kept in this browser and synced with your account, locked with a key we never have. The Settings tab says whether it is in sync, and when you last backed it up to a file.",
+        "“Whole Notebook,” in the menu under the Notebook’s title, shows everything you’ve kept in one place, where you can sort it with labels, gather it into collections, and back up your Notebook or merge a backup into it. Your Notebook is kept in this browser and synced with your account, locked with a key we never have. The line at the Notebook’s foot says whether it is in sync.",
     },
   },
 ];
 
 /**
- * The wording of a step for this view: "study", "read" or "prose". A step
+ * The wording of a step for this view: "study" or "prose". A step
  * with a `linked` wording takes it in a browser whose notebook syncs with an
  * account, whatever the view.
  * @param {{ linked?: boolean }} [opts]
@@ -372,48 +345,71 @@ export function withSeen(list, ids) {
   return union(list, ids);
 }
 
-/** The list with the offer marked made: the whole tour (no ids) or just these steps. */
-export function withOffered(list, ids = null) {
-  return union(list, ids ? ids.map((id) => `${OFFERED}:${id}`) : [OFFERED]);
-}
-
-/** A date's LOCAL calendar day as "YYYY-MM-DD" (zero-padded). */
-export function localDay(date) {
-  const p = (n, w = 2) => String(n).padStart(w, "0");
-  return `${p(date.getFullYear(), 4)}-${p(date.getMonth() + 1)}-${p(date.getDate())}`;
-}
-
-/** The list with its later marker replaced by "later:<day>" ("Remind me later"). */
-export function withLater(list, day) {
-  return [...withoutLater(list), `${LATER}${day}`];
-}
-
 /** The list with "Don't show this again" recorded (and any later marker dropped). */
 export function withNever(list) {
   return union(withoutLater(list), [NEVER]);
 }
 
 /**
- * Whether to offer the tour now, and what:
- *   - { kind: "first" }: the reader has never been through it and was never asked;
- *   - { kind: "new", ids }: they have, and later phases have added steps they
- *     haven't seen and haven't been asked about;
- *   - { kind: null }: nothing to offer ({ snoozed: true } when it is only
- *     waiting for a later day).
- * The window has three answers. "Take the tour now" marks the offer made
- * (`withOffered`), then the tour marks every step seen. "Remind me later," the
- * window's ×, Escape, and simply leaving it all write a later marker
- * (`withLater`, also written when the window is shown), so the offer comes
- * back on a later day. "Don't show this again" writes "never" (`withNever`).
- * Pass `today` (a `localDay` string) for the later marker to be honored.
+ * "Start here" (Featherboa, NX-19 and NX-20): the line that heads the Notebook
+ * until the notebook tour is taken, and Study's sidebar until Study's is
+ * (`steps`, that tour's), its button the view's one filled button, and
+ * "I know my way around" beside it. It keeps its place across visits and asks
+ * nothing to be dismissed. Taken means any step seen (a tour begun and left
+ * counts: the reader has met it), and "I know my way around" writes the
+ * "never" marker (`withNever`), the one the old offer's "Don't show this
+ * again" wrote, so a reader who said that then doesn't see it either. Once
+ * gone, the tour stays in Help and on the help page.
  */
-export function tourOffer(raw, { today = null, steps = TOUR_STEPS } = {}) {
-  const { list, seen, offeredWhole, offeredSteps, never, laterDay } = parseTourState(raw, steps);
-  if (never) return { kind: null, list };
-  if (today && laterDay && today <= laterDay) return { kind: null, list, snoozed: true };
-  if (!seen.length) return offeredWhole ? { kind: null, list } : { kind: "first", list };
-  const ids = steps.map((s) => s.id).filter((id) => !seen.includes(id) && !offeredSteps.includes(id));
-  return ids.length ? { kind: "new", ids, list } : { kind: null, list };
+export function startHereShown(raw, steps = TOUR_STEPS) {
+  const { seen, never } = parseTourState(raw, steps);
+  return !never && seen.length === 0;
+}
+
+/** Its words: the lead, the tour's button, and the way past it. */
+export const START_HERE = Object.freeze({
+  lead: "Start here:",
+  take: "Take the tour",
+  skip: "I know my way around",
+});
+
+/** The empty state's button (NX-08, NX-17): the tour, as "Start here" takes it. */
+export const SHOW_ME_HOW = "Show me how";
+
+/** What the first highlight, note, or bookmark adds to its line (NX-21). */
+export const NEW_HERE = "New here? Take the tour";
+
+/**
+ * Study's empty state (SITE-FEATHERBOA.md, "First visit, signing in, and
+ * sync"; AC-01 to AC-05, NX-08; Phase 13b): while the notebook holds nothing
+ * (`notebookEmpty`), Study's Notebook tab says so in one sentence, with three
+ * ways to begin, "Take the tour" the one filled button, and, where accounts
+ * are open and this browser doesn't sync yet (`accountLineShown`), a foot
+ * that offers both setting up an account and signing in (AC-04). It stands
+ * where the first-use card stood until Phase 5 (D6). The words are AC-01's,
+ * and the foot's Claude's draft until step SK5 (AC-24). The two ways keep
+ * their articles, as AC-01 words them, against CT-05's rule for labels
+ * (`test/featherboa-labels.test.js`, `ALLOWED_TEXTS`).
+ */
+export const FIRST_VISIT = Object.freeze({
+  title: "Your Notebook is empty, and it is yours",
+  mark: "Open a chapter and mark a verse",
+  sheet: "Start a sheet from a template",
+  tour: "Take the tour",
+  footBefore: "To keep it in step across your devices, ",
+  footLink: "set up an account or sign in",
+  footAfter: ".",
+});
+
+/**
+ * Whether the notebook holds nothing a reader made: no record but the
+ * trash's and reading places (`place`, another client's Continue reading,
+ * which the website neither writes nor lists; STUDY-DESK-FORMAT.md, kind 5),
+ * so a reader who has only read, or deleted all they made, sees the empty
+ * state.
+ */
+export function notebookEmpty(records) {
+  return !(Array.isArray(records) ? records : []).some((r) => r && r.kind !== "trash" && r.kind !== "place");
 }
 
 /**
@@ -442,19 +438,36 @@ export function planTour({ available, only = null, view = null, canKeep = true, 
 /* ── The Study Desk tour (E24) ───────────────────────────────────── */
 
 /**
- * The Study Desk tour's parts. It runs on /desk (desk/desk-tour.js) and is a
- * tour of its own (BVJ, 2026-11-02): its own steps, its own seen list
- * (`lit-desk-page-tour`, same shape as the notebook tour's) and its own offer,
- * so finishing one says nothing about the other.
+ * The Study tour's parts. It runs on /study (desk/desk-tour.js) and is a tour
+ * of its own (BVJ, 2026-11-02): its own steps and its own seen list
+ * (`lit-desk-page-tour`, same shape as the notebook tour's), so finishing one
+ * says nothing about the other. Nothing offers it (NX-18). Its parts named
+ * "the desk" until Phase 13, when Study's frame left nothing called a desk.
  */
-export const DESK_TOUR_PARTS = ["What’s on the desk", "Changing the desk"];
+export const DESK_TOUR_PARTS = ["What’s in Study", "Study’s commands"];
+
+/** "one, two, or three": the counts the pane count offers, in words (CP3-5: never typed). */
+function countsInWords(n) {
+  const words = Array.from({ length: n }, (_, i) => numberWord(i + 1));
+  if (words.length < 3) return words.join(" or ");
+  return `${words.slice(0, -1).join(", ")}, or ${words.at(-1)}`;
+}
 
 /**
- * The steps, in order. Unlike the notebook tour's they have no `views`: /desk
- * is one page. Like it, they act on the real page and leave nothing behind:
- * the desk shows its original layout for the tour, nothing is saved while it
- * runs, and the reader's own layout comes back at the end. `notebook` marks a
- * step that needs the notebook kept (My Notes), left out where it isn't.
+ * The steps, in order. Unlike the notebook tour's they have no `views`:
+ * /study is one page. Like it, they act on the real page and leave nothing behind:
+ * Study shows the panes a new reader starts with for the tour, nothing is
+ * saved while it runs, and the reader's own panes come back at the end.
+ * `notebook` marks a step that needs the notebook kept (Notes), left out
+ * where it isn't.
+ *
+ * Featherboa's Phase 9b took out the steps whose subject went with the tree
+ * of split panes (Stay here, New sheet's chooser in a pane, Add pane, and
+ * Layout). Since Phase 9c the Sheets and Collections cards point at the
+ * sidebar's rows (a recent sheet or collection opens its place, and "All"
+ * its list), and the commands card at the title row and the sidebar's foot;
+ * Phase 13 made their words Study's. Their ids and `since` stay, so none is
+ * offered again as new, and a stored list's retired ids are ignored.
  */
 export const DESK_TOUR_STEPS = [
   {
@@ -464,7 +477,7 @@ export const DESK_TOUR_STEPS = [
     title: "Your panes",
     body: {
       default:
-        "Each pane shows one thing: the LIT, the Greek, your notes, and more. A pane’s name is a menu for showing something else there. Drag a pane by its header to move it, and × closes it. For the tour the desk shows its original layout, and yours comes back at the end.",
+        "Each pane is a row of tabs, and each tab shows one thing: the LIT, the Greek, your notes, and more. More, at the end of a row, opens something else in the pane or moves the tab there; drag a tab along its row or onto another pane to move it, or to the right edge for a new pane (up to three), and × closes it. For the tour, Study shows the panes a new reader starts with, and yours come back at the end.",
     },
   },
   {
@@ -472,12 +485,12 @@ export const DESK_TOUR_STEPS = [
     part: 0,
     since: "e24",
     notebook: true,
-    title: "My Notes",
+    title: "Notebook",
     body: {
       default:
-        "What you’ve kept in the chapter you’re reading, or everything: notes, highlights, bookmarks, and pinned footnotes. A bookmark can “Move as I read,” so it keeps your place through a book.",
+        "What you’ve kept in the chapter you’re reading: notes, highlights, bookmarks, and pinned footnotes, with a link to the whole Notebook. A bookmark can “Move as I read,” so it keeps your place through a book.",
     },
-    more: "See how to make them: the notebook tour",
+    more: "See how to make them: the Notebook tour",
   },
   {
     id: "sync",
@@ -486,22 +499,12 @@ export const DESK_TOUR_STEPS = [
     title: "Reading in sync",
     body: {
       default:
-        "My Notes, This verse, Greek, and Footnotes follow the LIT pane. Move through the LIT, and they move with it. With two LIT panes open, as here for the tour, the one you selected most recently is marked with a flag.",
+        "The Notebook, This verse, Greek, and Footnotes tabs follow the LIT. Move through the LIT, and they move with it. With two LIT tabs open, they follow the one marked “Lead.” Turn off “Follow reading” in a tab’s More, and it stays where it is.",
     },
   },
-  {
-    id: "stay",
-    part: 0,
-    since: "e24",
-    title: "Stay here",
-    body: {
-      default:
-        "The lock keeps a pane where it is while the LIT moves on, so a verse or a Greek word stays in view. Select it again to follow. It is on here only for the tour.",
-    },
-  },
-  // Sheets (E59; BVJ, 2026-11-08): what one is, with a Sheets pane shown. Its
-  // link opens the Sheets tour (Audit 7, TR7-5), as My Notes' opens the
-  // notebook tour.
+  // Sheets (E59; BVJ, 2026-11-08): what one is. Its link opens the Sheets
+  // tour in a new tab of Study (Audit 7, TR7-5), as Notes' opens the
+  // notebook tour, since one tour runs at a time.
   {
     id: "sheets",
     part: 0,
@@ -509,15 +512,13 @@ export const DESK_TOUR_STEPS = [
     title: "Sheets",
     body: {
       default:
-        "A sheet is a handout you make here: passages from the LIT, your own words, questions, and blanks to fill in. Print it, present it to a room, or share it as a link or a file. A Sheets pane is shown here only for the tour.",
+        "A sheet is a handout you make: passages from the LIT, your own words, questions, and blanks to fill in. Print it, present it to a room, or share it as a link or a file. Sheets, in the sidebar, lists your newest, and “New…” at its foot starts one.",
     },
     more: "See one made, printed, and presented: the Sheets tour",
   },
   // Collections (D13, decision 22's second answer; BVJ, 2026-11-19: "Add to
-  // the desk tour"): what one is, with a Collections pane shown as the Sheets
-  // card shows a Sheets pane, then the way in from the LIT pane, which this
-  // tour shows nowhere else. Both are new ids, so a reader who has taken the
-  // tour is offered the two of them. The rest (orders, headings, a label's
+  // the desk tour"): what one is, then the way in from the LIT, which this
+  // tour shows nowhere else. The rest (orders, headings, a label's
   // bookmarks) is the help page's, where the first card's link goes.
   {
     id: "collections",
@@ -527,7 +528,7 @@ export const DESK_TOUR_STEPS = [
     title: "Collections",
     body: {
       default:
-        "A collection gathers notes, highlights, bookmarks, sheets, and passages for one purpose, such as a class or a sermon series. Nothing is copied: change a note, and the collection shows the change. Select a reference in one, and the LIT pane goes there; “Add to sheet…” puts it all on a sheet. A Collections pane is shown here only for the tour.",
+        "A collection gathers notes, highlights, bookmarks, sheets, and passages for one purpose, such as a class or a sermon series. Nothing is copied: change a note, and the collection shows the change. Collections, in the sidebar, lists your newest, and “New…” at its foot starts one.",
     },
     more: "More on the help page: How collections work",
   },
@@ -539,11 +540,13 @@ export const DESK_TOUR_STEPS = [
     title: "Adding to a collection",
     body: {
       default:
-        "Select a verse number in the LIT pane to open its menu: “Add to collection” puts the verse in one of your collections, or a new one. In My Notes, a row’s “Collections…” does the same for what you’ve kept, and a collection’s own “Add” brings in a sheet or a label’s bookmarks. Nothing is added here.",
+        "Select a verse number in the LIT to open its menu: “Add to collection…” puts the verse in one of your collections, or a new one. In the Notebook tab, a row’s “Add to collection…” does the same for what you’ve kept, and a collection’s own “Add” brings in a sheet or a label’s bookmarks. Nothing is added here.",
     },
   },
   // The commands moved out of the title menu into a row under the header
   // (E68, 2026-11-10), so this card is new since then and offered again.
+  // Phase 9c moved them to the title row and the sidebar's foot, and Print…
+  // into a LIT tab's More (SD-11); E257 moved the fold to the sidebar's top.
   {
     id: "title",
     part: 1,
@@ -551,41 +554,7 @@ export const DESK_TOUR_STEPS = [
     title: "The commands",
     body: {
       default:
-        "Under the header: Add pane, Layout, New sheet, New collection, Print, and Help. “Study Desk” above them is a menu for the rest: display options, full screen, My Notebook, and this tour.",
-    },
-  },
-  // How a sheet starts (E59): the command row's "New sheet…" and its template
-  // chooser. It names no count of templates (Audit 7, TR7-1: it listed five
-  // when there were seven), so it needn't follow the template module.
-  {
-    id: "newsheet",
-    part: 1,
-    since: "e59",
-    notebook: true,
-    title: "New sheet",
-    body: {
-      default:
-        "“New sheet…” under the header starts one. Choose a template, from a Bible study to lectio divina, or a blank canvas, and the sheet opens with its parts ready to fill. The chooser is open here only for the tour; nothing is made.",
-    },
-  },
-  {
-    id: "add",
-    part: 1,
-    since: "e24",
-    title: "Add pane",
-    body: {
-      default:
-        `Add a column at the right or a row along the bottom, then choose what it shows. ${numberWord(MAX_PANES, { capital: true })} panes fit when the window has room. A pane is added here only for the tour.`,
-    },
-  },
-  {
-    id: "layout",
-    part: 1,
-    since: "e24",
-    title: "Layout",
-    body: {
-      default:
-        "Choose an arrangement and your panes move into it. Grayed ones need a bigger window. “Make this my default” keeps one for next time. An arrangement is applied here only for the tour.",
+        `Under the header: Panes (${countsInWords(MAX_PANES)}) and Full screen. The icon at the sidebar’s top folds it to icons, and opens it again. At its foot, “New…” starts a sheet or a collection, and Help has the help page, this tour, and feedback. To print a chapter, choose “Print…” in its LIT tab’s More.`,
     },
   },
 ];
@@ -593,30 +562,27 @@ export const DESK_TOUR_STEPS = [
 /* ── The Sheets tour (E63) ───────────────────────────────────────── */
 
 /**
- * The Sheets tour's parts. It runs on /desk, in a Sheets pane
- * (desk/sheets/sheet-tour.js; BVJ, 2026-11-09: "a third tour for Sheets is
- * warranted, though it will likely be shorter"), and is a tour of its own,
- * as the Study Desk tour is: its own steps, its own seen list
- * (`lit-desk-sheet-tour`, the same shape) and its own offer.
+ * The Sheets tour's parts (desk/sheets/sheet-tour.js; BVJ, 2026-11-09: "a
+ * third tour for Sheets is warranted, though it will likely be shorter"). It
+ * runs in Study, in the place of the list of sheets (Featherboa's Phase 13,
+ * SH-40; on the Sheets page from Phase 9b until then, and in /desk's Sheets
+ * pane before that), and is a tour of its own, as the Study tour is: its own
+ * steps and its own seen list (`lit-desk-sheet-tour`, the same shape).
+ * Nothing offers it (NX-18).
  */
 export const SHEET_TOUR_PARTS = ["Making a sheet", "Using a sheet"];
 
 /**
- * The steps, in order. Like the Study Desk tour's they have no `views`, and
- * they act on the real page and leave nothing behind: the sheet the tour shows
- * is made in memory and never written. Every step is `notebook`, since a sheet
+ * The steps, in order. Like the Study tour's they have no `views`, and they
+ * act on the real page and leave nothing behind: the sheet the tour shows is
+ * made in memory and never written. Every step is `notebook`, since a sheet
  * is a notebook record: where the browser keeps none there is no tour. The ids
- * may not collide with the other two tours' (a test holds it).
+ * may not collide with the other two tours' (a test holds it), and are the
+ * same since E63, so a list seen on the Sheets page counts in Study.
  *
- * It runs on /desk and on the Sheets page (BVJ, 2026-11-09), the same eight
- * steps under the same ids, so one seen list serves both. `default` is the
- * desk's wording, and `page` the Sheets page's where the two differ: the page
- * has no LIT pane, and its versions view stands for the pane's "Print or
- * share…" and "Present…" (stepBody(step, "page")).
- *
- * "Your own words, and more" names the whole collection “From my notes…”
- * offers (E181), added with the Study Desk tour's collection cards
- * (2026-11-19) under its own id, so it is not offered again as new.
+ * Each has one wording, Study's (Phase 13): the `page` wordings the Sheets
+ * page took went with its list and editor. "Your own words, and more" names
+ * the whole collection “From my notes…” offers (E181).
  */
 export const SHEET_TOUR_STEPS = [
   {
@@ -624,12 +590,10 @@ export const SHEET_TOUR_STEPS = [
     part: 0,
     since: "e63",
     notebook: true,
-    title: "My sheets",
+    title: "Sheets",
     body: {
       default:
-        "A sheet gathers passages and your own words into a handout for a study, a class, or a sermon. Yours are listed here and on the Sheets page: open one to work on it, “Duplicate” it, or “Delete” it. A Sheets pane is shown here only for the tour.",
-      page:
-        "A sheet gathers passages and your own words into a handout for a study, a class, or a sermon. Yours are listed here, and in the Study Desk’s Sheets pane, where the LIT sits beside them. Open one to print, present, or share it, and “Edit” beside it to work on it, or “Duplicate” or “Delete” it. A file someone sent you opens with “Import a sheet file.”",
+        "A sheet gathers passages and your own words into a handout for a study, a class, or a sermon. Yours are listed here: press one to open it, or hold Ctrl or ⌘ as you press to choose it instead, and “Duplicate,” “Add to collection…,” and “Delete…” take the place of the buttons at the top. “Import sheet file” opens a file someone sent you. What you had open comes back when the tour ends.",
     },
   },
   {
@@ -640,9 +604,7 @@ export const SHEET_TOUR_STEPS = [
     title: "Start from a template",
     body: {
       default:
-        "“New sheet” offers templates, each a way of meeting a text: a Bible study, sermon preparation, a class session, lectio divina, and more, or a blank canvas. A sheet you keep with “Save as template,” at the top of a sheet you are editing, is offered here too. Nothing is written until your first change, so you can open each and look.",
-      page:
-        "“New sheet…” offers templates, each a way of meeting a text: a Bible study, sermon preparation, a class session, lectio divina, and more, or a blank canvas. A sheet you keep with “Save as template,” at the top of a sheet you are editing, is offered here too. Nothing is written until your first change, so you can open each and look.",
+        "“New sheet…” offers templates, each a way of meeting a text: a Bible study, sermon preparation, a class session, lectio divina, and more, or a blank canvas. A sheet you keep with “Save as template,” in a sheet’s More menu, is offered here too. Nothing is written until your first change, so you can open each and look.",
     },
   },
   {
@@ -653,7 +615,7 @@ export const SHEET_TOUR_STEPS = [
     title: "The parts",
     body: {
       default:
-        "A sheet is a column of parts. A template’s parts start empty, with dimmed words saying what goes in each; those never print. Drag a part by its header to move it, and × removes it. In the header, “Leader only” keeps a part off the participant’s version, and the box beside it plans its minutes. This sheet is the tour’s, and is never saved.",
+        "A sheet is a page of parts, drawn as it prints. A template’s parts start empty, with dimmed words saying what goes in each; those never print. Press a part, and its controls show above it: “Leader only” keeps it off the participant’s copy, the box beside it plans its minutes, the arrows or a drag by that line move it, and × removes it. This sheet is the tour’s, and is never saved.",
     },
   },
   {
@@ -661,12 +623,10 @@ export const SHEET_TOUR_STEPS = [
     part: 0,
     since: "e63",
     notebook: true,
-    title: "Add a passage",
+    title: "Add passages",
     body: {
       default:
-        "In the LIT pane, “Add to sheet” in a verse’s menu lists your sheets, with “New sheet…” to start one, and selected words add just those words. Or type a reference in the form under “Reading.” On a Scripture page, the verse menu has “Add to sheet” as well.",
-      page:
-        "Type a reference in the form under “Reading,” or choose one of your notes, highlights, or bookmarks listed beneath it. In the Study Desk’s LIT pane and on a Scripture page, a verse’s menu has “Add to sheet,” which lists your sheets.",
+        "Type a reference in the form under “Reading,” or choose one of your notes, highlights, or bookmarks listed beneath it. In a LIT tab and on the Read page, “Add to sheet…” in a verse’s menu lists your sheets, and selected words add just those words.",
     },
   },
   {
@@ -677,7 +637,7 @@ export const SHEET_TOUR_STEPS = [
     title: "Blanks and footnotes",
     body: {
       default:
-        "A passage shows today’s wording of the LIT, and the sheet says when it changes. Under “Fill in the blank,” choose a key term, or select words and “Blank,” to leave a gap for the group to fill in, with a hint beneath it if you like. “Footnotes” chooses which of the LIT’s notes print. A passage was added here for the tour.",
+        "A passage shows today’s wording of the LIT, and the sheet says when it changes. Select words in it and choose “Blank” to leave a gap for the group to fill in. “Blanks” lists the gaps, with a hint for each if you like, and blanks a key term in one press; “Footnotes” chooses which of the LIT’s notes print. A passage was added here for the tour.",
     },
   },
   {
@@ -688,7 +648,7 @@ export const SHEET_TOUR_STEPS = [
     title: "Your own words, and more",
     body: {
       default:
-        "The row under the parts adds the rest: your text, a question with lines to write on (and an answer on the leader’s version), space, a page break, and a key terms box filled in from the passages. “From my notes…” brings your notes, highlights, and pinned footnotes on these passages onto the sheet, or a whole collection at once. Point between two parts, and an “Add” pill puts one right there.",
+        "The row under the page adds the rest: your text, a question with lines to write on (and an answer on the leader’s copy), space, a page break, and a key terms box filled in from the passages. “From my notes…” brings your notes, highlights, and pinned footnotes on these passages onto the sheet, or a whole collection at once. Point between two parts, and an “Add” pill puts one right there.",
     },
   },
   {
@@ -699,9 +659,7 @@ export const SHEET_TOUR_STEPS = [
     title: "Print or share",
     body: {
       default:
-        "“Print or share” opens the sheet’s own page in a new tab. There you choose the leader’s version or the participant’s, which leaves out the answers and the “Leader only” parts, and print it on Letter or A4, copy it into Word, save it as a document, or share it as a link or a file.",
-      page:
-        "“Preview” brings a sheet to its own page, this one, as it prints. Choose the leader’s version or the participant’s, which leaves out the answers and the “Leader only” parts, then print it on Letter or A4, copy it into Word, save it as a document, or share it as a link or a file. “Edit” goes back to the parts.",
+        "“Print…” prints the copy the page shows, “Leader’s copy” or “Participant’s copy,” chosen above the page; the participant’s leaves out the answers and the “Leader only” parts. “Share…” sends the sheet as a link or a file, and More copies it into Word, saves it as a document or as slides, and chooses the paper, Letter or A4.",
     },
   },
   {

@@ -4,10 +4,9 @@
 > Claude Code loads this file by itself the first time a session reads a file
 > in this directory. It governs Collections (STUDY-DESK.md, D13) wherever they
 > live: the record's check in `src/lib/desk-collection-format.mjs`, the model
-> in `src/lib/desk-collections.mjs`, and, from step 2 of D13's order of work,
-> the client code here and the collection page.
+> in `src/lib/desk-collections.mjs`, and the client code here.
 > Collections are part of the Study Desk, so **`src/scripts/desk/CLAUDE.md`
-> applies here too** (the preview switch, the store, the records, the panes);
+> applies here too** (the stamp, the store, the records, the panes);
 > read it unless it is already loaded. The record format is
 > `STUDY-DESK-FORMAT.md`, "Collections (kind 12)", shared with the apps: change
 > it and the code together.
@@ -16,17 +15,22 @@
 
 A named grouping the reader makes for a purpose ("Advent series"): their own
 notes, highlights, bookmarks, pinned footnotes and sheets by id (`item`
-members), whole verses (`passage`), every bookmark with a label (`rule`), and
-headings that divide their own order (`heading`). It is **one record of kind
-`collection`**, so it is deleted, trashed, restored, merged and undone whole,
+members), whole verses (`passage`), every bookmark with a label, highlight in
+a color, or note with a marker (`rule`; the last two since Q415, BVJ
+2026-12-01), and headings that divide their own order (`heading`). It is **one record of kind
+`collection`**, so it is deleted, trashed, restored and undone whole,
 and adding or removing something writes only the collection, never the record
-it holds. Computer only; the apps carry it untouched.
+it holds. **Two copies merge member by member** ("Two copies meet," below).
+Computers do everything; from their 2.3 the apps may make one, add members,
+and remove them (BVJ, 2026-12-04, for BDR to confirm), and an app that edits
+none carries it untouched.
 
-**Featherboa opens a collection as a place of its own on the Study page**
-(the desk's new name; `SITE-FEATHERBOA.md`, "Study and its places"), not a
-tab in a desk pane: its list, with The LIT, Search, or Notes in the pane
-beside it, and it can open beside a sheet. Until it is built, the rules
-here hold.
+**Featherboa opens a collection as a place of its own in Study** (the
+desk's new name; `SITE-FEATHERBOA.md`, "Study and its places";
+`src/scripts/desk/CLAUDE.md`, rule 18): its Collections pane, with a pane
+of tabs beside it (the LIT, Search, Notebook), and as a tab beside a sheet
+(this file's "The Collection tab beside a sheet"). The /collections page,
+its first home, forwards there since Phase 11d, and its code went in 11e.
 
 ## Where the code is
 
@@ -34,7 +38,7 @@ here hold.
   `src/lib/desk-collection-format.mjs` (limits, member types, orders,
   `validateCollection`, reached through `validateRecord`) and
   `src/lib/desk-collections.mjs` (making one, every change, the planner, the
-  three orders, rule bookmarks, moving in My order, the ways in, the highlight
+  three orders, rules, moving in My order, the ways in, the highlight
   carry, the Markdown outline). Elsewhere: `desk-records.mjs` (the kind,
   `canEdit`'s format gate), `desk-store-core.mjs` (`NO_CHAPTER_KINDS`, its
   name), `desk-history.mjs` (its sentence), `desk-notebook.mjs` (never a row;
@@ -42,59 +46,92 @@ here hold.
   `desk-highlights.mjs` with `actions.js` (the carry). Tests:
   `test/desk-collection-format.test.js`, `test/desk-collections.test.js`, and
   the carry in `test/desk-highlights.test.js`.
-- **Step 2, the page (`/collections/`, `src/pages/collections.astro`):**
-  `collection-page.js` (the entry: `?id=` routing, the address, the
-  document's title and history, keeping the view drawn as the store changes;
-  `mountCollectionsPage` takes `chapterText`, `passageText` and `parse` so a
-  test needs no network), `collection-list.js` (the list and the empty page),
-  `collection-view.js` (one collection: actions, order switch, the members
-  as sheets, Add ▾ and its passage form, headings, moving), `name-window.js` (the one
+- **Step 2, the views, first drawn for a page (`/collections/`):** the page
+  forwards to Study since Featherboa's Phase 11d (as `/notebook` does:
+  `?id=` to the collection's place, else the list; no Layout, noindex, out
+  of the sitemap; `test/featherboa-old-addresses.test.js`), and its own
+  code went in 11e (`collection-page.js`, `desk-gate.js`'s branch, and
+  `styles/pages/collections.css`). What it built is Study's now:
+  `collection-list.js` (the list and the empty list), `collection-view.js`
+  (one collection: actions, order switch, the members as sheets, Add ▾ and
+  its passage form, headings, moving), `name-window.js` (the one
   name/description window, and `nameForm`, its form without the window),
   `new-collection.js` (`newCollectionForm`, the list's form in place, E190,
   and `openNewCollection`, the window, which step 3's "New collection…"
   reuses with `firstMember` and `lead`; one write serves both),
-  `add-passage.js` (`addPassageToCollection`: the one way a passage goes
-  in from outside the page, the verse menu's and This verse's, so both say
-  "John 3:16 added to Advent series." with Open the collection, or that it
-  is there already; `alsoInside` adds "It’s also inside Luke 1:46–55.",
-  E194). Styles: the rows' rules (the actions row, the order
-  bar, headings, a passage's cut at three lines) are `desk.css`'s
-  "Collections (D13)" section, where the pane reads them too;
-  `styles/v2/collections.css` keeps the page's frame (its widths, and one
-  collection's column, every selector behind `:root[data-restyle]`),
-  and `styles/pages/collections.css` the note without the desk and the
-  page's text size: /sheets' rule (`--sheet-ui`, and `--desk-ui` for the
-  notebook's rows, from `--reading-scale`), its root's `.desk-np` 1rem and
-  1.55 set back to inherit, so the page's words are /sheets' at every tray
-  size (E188). Gated like /sheets: `desk-gate.js` `[data-collections-page]`,
-  noindex, out of the sitemap, `SUPPRESSED_PATHS`, the two gate tests'
-  markers. The notebook page has "Delete all collections" in Delete in bulk.
-  Tests: `test/desk-collections-page*.test.js`.
+  `add-passage.js` (`addPassageToCollection`: the one way a passage goes in
+  from outside a collection's place, the verse menu's and This verse's, so
+  both say "John 3:16 added to Advent series." with Open collection, or
+  that it is there already; `alsoInside` adds "It’s also inside Luke
+  1:46–55.", E194). Styles: `desk.css`'s "Collections (D13)" section (the
+  actions row, the order bar, headings, a passage's cut at three lines).
+  **The views' classes keep the page's name** (`collection-page__*`):
+  renaming them would touch the views, `desk.css`, and a dozen tests for no
+  reader's gain. All settings (`/settings`) has "Delete all collections" in
+  Delete in bulk, the notebook page's until Featherboa's Phase 4. Tests:
+  `test/desk-collections-page.test.js`, the page's tests, which drive the
+  pane since 11e.
 - **Step 3, Add to collection ▸** (verse menu and selection panel):
   `collection-add.js` (`createCollectionAdd`), wired into `actions.js` right
   after Add to sheet's row, and built as `sheets/sheet-add.js` is: the five
   changed last, "New collection…" (`openNewCollection` with the passage as
   `firstMember`), and "All collections…" past five (E154's pick window). It
   shows in Chapter View and /desk's LIT pane (whose panel gives `textFor`),
-  never Read View or the glossary. A selection's offsets only find its first
+  never the glossary. A selection's offsets only find its first
   and last verse; the passage is rebuilt whole with `passageFromVerses`, so
   no `quote` (decision 20). Every pick goes through `addPassageToCollection`.
   A finger's chips are flat, as Add to sheet's. Test:
   `test/desk-collections-add-menu.test.js`.
-- **Step 4, Collections… on rows, and This verse's line:**
-  `collections-popover.js` (`openCollectionsPopover`, Labels…'s twin: a
+- **Step 4, Add to collection… on rows, and This verse's line:**
+  `collections-popover.js` (`openCollectionsPopover`, Label…'s twin: a
   checkbox per collection, by name so a ticked box never moves, and an
   inline New collection; each tick is one `store.change` through
   `planAddItems` or `removeItem`, writing the collection only), and
-  `collectionsTag`, the quiet button My Notes and This verse use. Its words
-  say where the item is (E202, `keepCollectionsWords`, which the lists and
-  `my-sheets.js` call too): **every such button shares one listener and one
-  read per store**, dropped once off the page, so a list of hundreds costs one
-  read per change to a collection; keep it so.
-  `record-rows.js` takes `onCollections`, which `kept-list.js` passes and
-  the collection page doesn't, so its rows keep no buttons;
-  `sheets/my-sheets.js`' `sheetRow` (the Sheets pane and /sheets/) loads
-  the popover when pressed. This verse's Collections section
+  `collectionsTag`, the quiet button the Notebook tab and This verse use,
+  always “Add to collection…” A record a rule holds is
+  ticked there (`holding`); unticking it leaves it out of the
+  rule (`leaveOut`), and ticking it brings it back (`bringBack`).
+  **What an item is in shows on its row as chips** (`desk/row-chips.js`;
+  BVJ, 2026-12-01, for BDR's E254 and E255, in place of E202's “In Advent
+  small group” and “In 2 collections”): its labels, then its collections,
+  each opening a small menu, with the row's commands on a line under them
+  (`commandLine`). `keepCollections` keeps a row's collections current, and
+  **every row's chips share one listener and one read per store**, dropped
+  once off the page, so a list of hundreds costs one read per change to a
+  collection; keep it so. A chip's “Take out of this collection” is
+  `takeOut`, which does what unticking its box does. A list that redraws
+  holds focus on a row's chip or command through `holdRowFocus`, since the
+  first write of a visit draws the panel's tab once more. Test:
+  `test/desk-row-chips.test.js`. **Under
+  the boxes, a group for each rule the record could come in by** (`rulesFor`;
+  Q415, BVJ 2026-12-01: “there should be a way from highlights/notes as well
+  as from collections to turn on/off the auto adding to collections”): “Add
+  every yellow highlight automatically,” a note's marker's (none for the
+  plain note), and one per label for a bookmark, each a box per collection.
+  A tick adds the rule (`addRule`), an untick keeps what it holds as items
+  (`ruleToItems`), each with the rule line's bar and one undo. Test:
+  `test/desk-collections-rule-boxes.test.js`. **A bookmark's window has the
+  same groups** (`bookmark-form.js`; BVJ, 2026-12-01: “the label field
+  should be there when creating or editing any bookmark, as well as the
+  ability to have it auto add to collections from that dialogue”): its
+  labels as boxes with a New label field, and under each label ticked, its
+  rule's boxes (`ruleListed`, `boxRow`, exported for it). **Nothing is
+  written until Save**, which makes the labels typed, edits the bookmark
+  (`planBookmarkEdit`'s `labels`, `chooseLabels`), and changes each
+  collection (`planCollectionChange` over the records as the write leaves
+  them) in one `store.change`, so one undo takes it all back. Only what the
+  reader changed is written; a label unticked forgets its group's ticks; a
+  collection that refuses (full) refuses the save. The bar is the bookmark's
+  sentence, then the rule's own (with Open collection) or "Rules changed in
+  …". Test: `test/desk-bookmark-form-labels.test.js`.
+  `record-rows.js` draws no Add to collection… since NB-11 (a row of a
+  collection or the Trash keeps only the buttons its list gives it). A
+  collection's rows have chips (`chipsIn`, `collection-view.js`): the
+  record's labels and the *other* collections it is in (`except`), with
+  “Take out of Advent small group” naming the collection, since “this
+  collection” would be the page's own; the Trash's and paper's are plain.
+  Study's list of sheets adds the sheets chosen with Add to collection…
+  (`openAddRecords`, step 5). This verse's Collections section
   (`tab-verse.js`) names the collections holding the verse
   (`collectionsHolding`) as links, with "Add to collection…": E154's pick
   window, whose optional `action` row ("New collection…") no filter hides,
@@ -104,52 +141,61 @@ here hold.
   `test/desk-collections-rows.test.js`, `test/desk-collections-verse.test.js`.
 - **Step 5, Labels and the live rule:** `add-records.js` is the one way
   records and a label's bookmarks go in from a list:
-  `openAddRecords` ("Add these N to a collection…", `kept-list.js` and,
-  since E176, `tab-mine.js`, each shown
-  while a search or the label filter is on, counting what the list shows of
-  `ITEM_KINDS`) and `openAddLabel` (a label's "Add all bookmarks labeled
-  Advent…" in the Labels section of `notebook-page.js`, shown only for a label
-  in use). Both are E154's pick window with its optional `action` ("New
+  `openAddRecords` (the Notebook's "Add to collection…" on the rows chosen,
+  `notebook-list.js`; the Notebook tab's "Add these N to a collection…,"
+  E176's, went with its search and label filter at Featherboa's Checkpoint B, since the
+  Notebook's Ctrl+A and Add to collection… do the same) and `openAddLabel` (a label's "Add all
+  bookmarks labeled Advent…" in Manage labels…, `manage-labels.js`, shown
+  only for a label in use). Both are E154's pick window with its optional `action` ("New
   collection…", through `openNewCollection`'s `members`); the label's adds
   decision 23's two choices through the pick window's optional `choices` (a
   radio group in `desk-setting` classes; the choice is `onPick`'s second
   argument and `action.onPress`'s argument), "These N, and any you label
   Advent from now on" chosen to start, as the mock drew it. A pick is one
-  `store.change` (`planAddItems`, or `addRule` through `planCollectionChange`,
-  the bookmarks read in that transaction), and the bar says "12 added to
-  Advent series." with Open the collection. **A collection's "Add ▾" adds two
-  more windows** (E177): `openAddSheet` (Sheet…: the reader's sheets but
-  templates, the last changed first, one held saying "In Readings already")
-  and `openAddLabels` (A label's bookmarks…: the labels in use, with the
-  same two choices). Both read `store.all()` as they open, since the view
-  hands them the collection as last drawn. My Notebook's list
-  (`kept-list.js`) draws a Collections section after Sheets (name link, count, New collection…, All my
-  collections; only while nothing narrows the list; never rows). The page's
+  `store.change` through `addRuleToCollection` (Q415; it replaced
+  `addLabelToCollection`): `planAddItems`, or `addRule` through
+  `planCollectionChange`, the records read in that transaction. The bar
+  says "12 added to Advent series." with Open collection, or for a rule
+  "12 bookmarks labeled Advent added to Advent series, and new ones will
+  be." **A collection's "Add ▾" adds four more windows**: `openAddSheet`
+  (Sheet…: the reader's sheets but templates, the last changed first, one
+  held saying "In Readings already"; E177), `openAddLabels` (Bookmarks by
+  label…: the labels in use, with the same two choices; E177), and since
+  Q415 `openAddColors` (Highlights by color…) and `openAddMarkers` (Notes
+  by marker…), the colors and markers in use but the plain note's: one
+  window, `openAddBy`, over an entry of `BY` each, whose rows count what
+  they would add ("2 highlights") or say "new ones added already." Each reads
+  `store.all()` as it opens, since the view
+  hands them the collection as last drawn. The Notebook lists no
+  collections: each is a place, in Study's sidebar (the notebook page's
+  Collections section went in Phase 10). The page's
   rule line (`ruleLine` in `collection-view.js`, one per rule) reads "Every
-  bookmark labeled Advent · 12" with `desk-item__stop` links Stop adding new
-  ones (`ruleToItems`), Remove (`removeRule`), and one "Bring back …" per
-  bookmark left out (`bringBack`, which puts it back where it was: E201,
-  `leaveOut` keeps the item's place in the rule's `exceptAt` and
-  `bringBack` reads it and forgets it, so it outlives a reload; a bookmark
-  only the rule brought in has no place and comes back at the end); a rule
-  whose label is gone says so and can
-  only be removed. A bookmark a rule brings in says "· from Advent" in its
-  kind line and has "Leave it out of this collection" (`leaveOut`) in place
-  of Remove. Deleting a label a rule uses asks first on its row (the bulk
-  deletes' `desk-np__ask` group: Yes, keep them; No, just delete the label;
+  bookmark labeled Advent · 12" ("Every yellow highlight," "Every note with
+  the Question marker"; `ruleWords`) with `desk-item__stop` links Stop
+  adding new ones (`ruleToItems`), Remove (`removeRule`), and one "Bring
+  back …" per record left out (`bringBack`, which puts it back where it
+  was: E201, `leaveOut` keeps the item's place in the rule's `exceptAt`
+  and `bringBack` reads it and forgets it, so it outlives a reload; a
+  record only the rule brought in has no place and comes back as an item at
+  the end, under a new id, as one whose old id is on `removed` does);
+  a rule whose label is gone says so and can only be removed. A record a
+  rule brings in says how in its kind line (`ruleWords`' `from`: "· from
+  Advent," "· by its color," "· by its Question marker") and has "Leave it
+  out of this collection" (`leaveOut`) in place of Remove. Deleting a label a rule uses asks first on its row in Manage
+  labels… (`manage-labels.js`: Yes, keep them; No, just delete the label;
   Cancel); Yes adds `planLabelRulesToItems` to the deletion's own write, so one
   undo restores both. Tests: `test/desk-collections-rule-page.test.js`,
-  `test/desk-collections-notebook.test.js`.
-- **Step 6, search and the header:** the notebook search (`kept-list.js`)
-  offers collections whose name holds its words (`collectionsNamed`) as a
-  "Collections" group of rows linking to their pages, never rows of the record
-  list or in its count, drawn even when no record matches (then first, over
-  "Nothing else matches."). "My collections" (`/collections/`) is in header
-  C's Study group, the site footer's Study group, and the Notebook's Settings
-  tab beside "My sheets." **Not /desk's title menu** (BVJ, 2026-11-19, E180:
-  "Or if it does, sheets should too"): a Collections pane's header opens
-  `/collections/` in a new tab, as a Sheets pane's opens `/sheets/` (`page`
-  on the kind in `KINDS`, read by `kindPage`).
+  `test/desk-manage-labels-dom.test.js`.
+- **Step 6, search and the header:** the notebook page's search found
+  collections by name (`collectionsNamed`) until the page went in Phase 10;
+  the Notebook's words field filters its records alone. `/collections/` is "Collections" in header C's
+  Study group (the Notebook's Settings tab, which also linked it, went in
+  Featherboa's Phase 5; BS-24); since Phase 11d the row is the list's
+  place, `/study/?collections` (`src/lib/places.mjs`). **Not /desk's title
+  menu** (BVJ, 2026-11-19, E180: "Or if it does, sheets should too"): a
+  Collections pane's header opened `/collections/` in a new tab, as a
+  Sheets pane's opened `/sheets/`, until the panes' headers went in Phase
+  9b; the sidebar and the title row's "Collections ▾" are the ways in now.
   **There is no collection filter** (BVJ, 2026-11-19, E175): step 6 built one
   in My Notes (the panel and /desk's pane) and My Notebook's list, and BVJ
   took it out as clutter, since a collection's page and the Collections pane
@@ -171,10 +217,10 @@ here hold.
   BVJ, 2026-11-19: "the /collections page can just use add to sheet also"):
   it made what "New sheet" makes, and the help page's "Onto a sheet" starts
   from Add to sheet…. A collection with nothing that makes a part
-  says so and writes nothing. `add-forms.js`' "+ From my notes…" has a
+  says so and writes nothing. `add-forms.js`' "From my notes…" has a
   section, "Or add a whole collection" (E181; `src/scripts/desk/sheets/CLAUDE.md`,
   rule 23; a line under it says choosing one adds everything at once), a
-  button per collection, or one line and a link to `/collections/`, adding the block through the editor's own change at its
+  button per collection, or one line and a link to Study's Collections (`/study/?collections`), adding the block through the editor's own change at its
   `insertIndex`. The converter puts a word joiner (U+2060) after a collection
   heading whose words are a template's reading-part words, so `readingPart`
   never takes it for the reading part; leave it, it is the owner's to decide.
@@ -193,17 +239,17 @@ here hold.
 ## The views' host (the pane's step 2)
 
 `collection-view.js` (one collection) and `collection-list.js` (the list)
-know nothing of addresses or panes. Each home hands them one **host**, whose
-shared part `viewHost` makes (the readers, each passage's words read once,
-each collection's `viewState`, and `openWords`, the passages shown whole for
-the visit); the header of `collection-view.js` lists every field. What to
-keep:
+know nothing of addresses or panes. Study's Collections pane and the copy
+drawn for paper (this file's "A collection on paper") each hand them one
+**host**, whose shared part `viewHost` makes (the readers, each passage's
+words read once, each collection's `viewState`, and `openWords`, the
+passages shown whole for the visit); the header of `collection-view.js`
+lists every field. What to keep:
 
-- **`open(id)` and `toList()`, never an address.** The page turns them into its address and a history entry, and the pane
-  into its layout field. A host that gives `listHref` and
-  `href(id)` (the page) gets links for "‹ My collections" and the list's
-  rows, a plain click running `open` or `toList` in place (`follow`); one
-  that doesn't gets buttons.
+- **`open(id)` and `toList()`, never an address.** The pane turns them
+  into its place (`setCollection`); the list's rows (options a press or
+  Enter opens: this file's "The list chooses, then acts") and "‹ All
+  collections," a button, call them.
 - **Everything a view looks for is inside `host.root`** (`keyed`): the button
   a window gives focus back to, and the focus keys `refresh` hands focus to.
   Never `document.querySelector`, or a second Collections pane answers for
@@ -211,29 +257,28 @@ keep:
 - **A host's `idSuffix` goes on its ids, its order switch's radio name
   (`collection-order-<id>`) and its focus keys (`focusKey`: `add--<id>`)**,
   so two hosts never share a radio group (the mock showed My order chosen in
-  one pane taken from the other). The page has none, so its keys are the
-  plain words its tests look for.
-- **The page keeps its address, `document.title` and history**; a view's
-  `title` is the document title, which a pane ignores. Test:
+  one pane taken from the other): the pane's id, or the paper's "print". A
+  host with none keeps the plain words. Test:
   `test/desk-collections-host.test.js` (two hosts at once).
-- **The two homes differ only by host fields** (decisions 26, 27, 29, 32 and
-  36): the page gives `deskHref` ("Open in Study Desk," last, in this
-  tab, as /sheets' "Edit in Study Desk" is drawn: a green link set apart
-  from the buttons, E210); the pane gives `ownPageHref` ("Open on its own page," a new tab, in
-  Print's place) and `goHere` (a plain click on a reference runs it), and `listHead` (E186:
-  the list's title and "New collection" in one row, no ellipsis, as a Sheets
-  pane's "My sheets" and "New sheet"; the page's "New collection…" sits under
-  its title, as /sheets' "New sheet…" does), while the page gives
-  `listIntro` (E187: a short description of the feature under the list's
-  title, always, as /sheets has; the pane's empty list says what a
-  collection is instead). "Add ▾"'s last line
-  is one more (E177): the page gives `notebookHref` ("From My Notebook," a
-  link in this tab), the pane `openNotes` ("From My Notes"). A new
-  difference is a new host field, never a test of which home is drawing.
-- **A member's sheet opens with a sheet part's head** (E211; BVJ,
+- **The hosts differ only by host fields** (decisions 26, 27, 29, 32 and
+  36): the pane gives `print(id)` (Print…, which prints the collection alone
+  where a plain print would print Study's page; Phase 11e, Q354, this
+  file's "A collection on paper"), Print… drawn only where it is given, so
+  the copy drawn for paper (`print: false`) has none; `goHere` (a plain
+  click on a reference runs it); `openNotes`, the last line of "Add ▾,"
+  "From Notebook" (E177); and `showLabel`, a label's “Show only Advent”
+  (E255; `env.showLabel`): a Notebook tab at the row's chapter, narrowed by
+  its Label ▾, since a collection has no label filter. A new difference is a new host field, never a test
+  of which host is drawing. **The page's own fields went with it in Phase
+  11e**: `listHref` and `href` (its links), `deskHref` ("Open in Study,"
+  E210), `listIntro` (its description, E187), `notebookHref` ("From the
+  Notebook"), and `backLabel`, `listHead`, and `newTabLinks`, whose pane
+  look ("‹ All collections," the list's title and "New collection…" in one
+  row, E186, and a help link in a new tab) is every host's now.
+- **A member's row opens with a sheet part's head** (E211; BVJ,
   2026-11-20, "matching it to sheets"): `.desk-sheet__module-head` holds the
   grip, the kind (`.desk-item__kind`, as `.desk-sheet__module-name`) and the
-  buttons (`.desk-np-row__buttons`, as `.desk-sheet__module-tools`: ↑, ↓,
+  buttons (`.desk-np-row__buttons`, as `.desk-sheet__module-tools`: up, down,
   Remove or Leave it out), with the reference and the words under it in one
   column. The whole head drags, as a part's does. A keyboard takes the
   buttons before the reference, as on a sheet; in a narrow pane they wrap
@@ -243,64 +288,191 @@ keep:
 
 ## The Collections pane (the pane's step 4)
 
-`collection-pane.js` is the pane: `createCollectionPane`, mounted by
-`desk-panes.js` with the layout field handed in (`getCollection`,
-`setCollection`, over `setPaneCollection` in `desk-layout.mjs`, which
-`checkLayout` keeps on a Collections pane only). It is the views' host with
+`collection-pane.js` is the pane: `createCollectionPane`. On /study since
+Phase 9d it is a collection's own pane (`place-pane.js`;
+`src/scripts/desk/CLAUDE.md`, rule 18) and the lists' place; beside a
+sheet the collection is a tab of its own since Phase 11e (this file's "The
+Collection tab beside a sheet"). It is the views' host with
 the pane's id as `idSuffix`, and keeps what only a pane has:
 
 - **References are jumps** (decision 29): a passage or a record goes to
-  `env.showPassage(…, { beside, asker: "collection" })`, so the LIT pane's bar
-  offers the way back (E168), and a notice with no room names "this
-  collection." A sheet goes to `env.showSheet(id, paneId)` by E127's rule, the
-  pane saying what it took the place of (Undo is the layout's, `keyless`).
-- **"Open the collection" acts in place only on /desk**: `collectionLink(id)`
+  `env.showPassage(…, { beside })`, so the LIT pane's bar offers the way
+  back (E168). A sheet goes to `env.showSheet(id, paneId)`: its own place,
+  this collection beside it. Neither says anything: the old panes' notices,
+  for a pane's place taken or none free, went at Checkpoint B (Q319).
+- **"Open collection" acts in place only on /study**: `collectionLink(id)`
   in `add-passage.js` is the one way the undo bar's link is made, and
-  `desk-page.js` hands it `setCollectionOpener(showCollectionPane)`, which
-  shows the collection by `showCollection` (E127: the pane showing it, the
-  first Collections pane, a new one, another's place, or the notice with the
-  page). Elsewhere there is no opener and the link opens the page in a new
-  tab. A new place that offers "Open the collection" uses `collectionLink`.
-- **"From My Notes"** (E177; BVJ: "On /desk, it should open the My Notes
-  pane") is `env.showMine(paneId)`, `showMine` in `desk-page.js`: the My
-  Notes pane open, else one by E127's rule (never in the asker's place, the
-  notice's link My Notebook), focus on its search field (the mount's
-  `focusField`) or else its name.
-- **`/desk/?collection=<id>`** shows it the same way at load, saying so in
-  the arrival bar beside `?sheet=`'s; the parameter is stripped.
-- **"New collection…" in the command row** (decision 28) is `newCollection`
-  in `command-row.js`: `collectionPaneFor` (an open one, else a column, else
+  `desk-page.js` hands it `setCollectionOpener`, which opens the
+  collection's place. Elsewhere there is no opener and the link opens the
+  collection's place in a new tab (`/study/?collection=<id>`; its page's
+  address until Phase 11d). A new place that offers "Open collection" uses `collectionLink`.
+- **"From Notebook"** (E177; BVJ: "On /desk, it should open the My Notes
+  pane," the tab named Notebook since Q418) is `env.showMine(paneId)`,
+  `showMine` in `desk-page.js`: since Phase 9d a Notebook tab beside the
+  collection, in its pane of tabs (shown if hidden), the collection keeping
+  its place.
+- **`/study/?collection=<id>`** is the collection's place (Phase 9d), an
+  address it keeps while it shows. **When the pane goes to its list, the
+  place becomes All collections, keeping the pane** (Q352; `onRecord` in
+  `desk-page.js`): in the same history entry when the collection can't be
+  shown (deleted here or in another tab, or an old link's), so a reload and
+  Back show the list too, and as a new entry when the reader pressed
+  "‹ All collections" (`toList({ asked: true })`). The pane never draws
+  "Collection not found" (`collectionView`'s `gone`): one it never showed
+  says so on the undo bar, and a deletion leaves the bar its Undo. A sheet's
+  place does the same (`src/scripts/desk/sheets/CLAUDE.md`, "The ways in").
+- **"All collections" is a place of Study** (Phase 11d): `/study/?collections`,
+  the `collection-list` place, the Collections pane on its list, alone, as
+  the Trash is; a collection opened there opens its own place in the same
+  pane. The sidebar's New… and the title row's "Collections ▾" open it
+  with its New collection form (`newRecord` in `desk-page.js`, sending
+  `desk:collection-new` to the pane, `paneId: "own"`).
+- **"New collection…" in the command row** (decision 28; the row went in
+  Phase 9c) was `newCollection`: `collectionPaneFor` (an open one, else a column, else
   a row), then `desk:collection-new` with `{ paneId }`, which the pane
   answers by showing its list with the New collection form open and focus
-  in Name (E190), as `desk:sheet-new` opens a Sheets pane's templates;
+  in Name (E190);
   Create shows the new one there. The pane registers its listener as it is
-  built, as the Sheets pane does (DK6-10).
-- **The list's "New collection" opens its form in place** (E190; BVJ,
-  2026-11-19, "like the sheets pane does"), in both homes: a card under the
-  button's row (the chooser's `desk-sheet__passage-form`), holding the name
+  built (DK6-10).
+- **The list's "New collection…" opens its form in place** (E190; BVJ,
+  2026-11-19, "like the sheets pane does"): a card under the button's row (the chooser's `desk-sheet__passage-form`), holding the name
   window's form (`nameForm`). The opener reads "Cancel" in the ordinary
   look while it is open (E121), so Create is the one primary. The list is
   drawn again at every change, so the form's words live in the host's
   `listState` (`viewHost`) and a redraw keeps it open with them; Cancel,
-  Escape or the opener forget them. **The name window stays** where there is
-  no list: "Add to collection ▸ New collection…", the pick window's, My
-  Notebook's, and Rename….
+  Escape or the opener forget them. Choosing rows puts it away
+  (`box.shut`), keeping the words, and "New collection…" asked for while
+  rows are chosen (the opener, or `desk:collection-new`) clears them
+  first. **The name window stays** where there is
+  no list: "Add to collection ▸ New collection…", the pick window's, and
+  Rename….
 - **Every change to the notebook draws it again** but a reading place's
   (`QUIET_KINDS`), so a passage added from the LIT pane appears at once.
-- **Its cards take the Sheets pane's card color** (E185; BVJ, 2026-11-19):
+- **Its forms take the Sheets pane's card color** (E185; BVJ, 2026-11-19):
   `--desk-pane-card`, set by the one rule that sets it for the Sheets pane
-  (`.desk-pane :is(.desk-sheet, .desk-collections)`), so a list drawn from
-  the same classes looks the same in both panes. The page keeps `#FAFAF8`.
+  (`.desk-pane :is(.desk-sheet, .desk-collections)`), so what is drawn from
+  the same classes looks the same in both panes: the New collection form,
+  Add ▾'s passage form. **A collection's items have no fill** (BVJ,
+  2026-12-02; this file's "Every look is one the site already has"), and the list's rows are the kit's, as
+  the Notebook's are, since NB-11.
+- **The list chooses, then acts** (Phase 11e; NB-11, Q370;
+  `SITE-FEATHERBOA.md`, "Select, then act"): its rows are options of one
+  listbox (`div.desk-lists__rows`, named by the list's heading), chosen by
+  `../choose-rows.js` over the Notebook's rules (`desk-choose.mjs`). A
+  plain press, or Enter, opens a collection; Ctrl (⌘), Shift, Space, and
+  Ctrl+A choose, and Escape clears. While any are chosen, the head row's
+  "New collection…" gives its place to `choiceBar`'s "N chosen," Delete…,
+  Choose all, and Clear (`desk-list-choice.mjs`; Q437), and Delete… asks just above the rows
+  (`askDelete`), Cancel first, then deletes them all in one `store.change`
+  with the undo bar, focus going to the row `focusAfter` names, else "New
+  collection…". **The choice lives in `listState.choice`**, since the pane
+  is drawn again at every change; `show()` sets it back to none whenever
+  the view changes, so a collection opened and left starts the list with
+  none. Another tab's write while Delete… asks draws the list again and
+  drops the question (accepted); the choice stays. A collection's own
+  things keep their moves and Remove. Test:
+  `test/desk-lists-choose-dom.test.js`.
 - **The narrow rows** (decision 35) are a container query on
   `.desk-collections` (`deskCollection`, 26em of the pane's own type, so a
   larger text size turns them narrow sooner). Since E211 it holds only a
   heading's rule (its buttons under its name); a member's head wraps as a
-  sheet part's does. The page never matches it. Check a change at 280px in
-  OpenDyslexic at Extra large.
+  sheet part's does. Check a change at 280px in OpenDyslexic at Extra
+  large.
 
-Test: `test/desk-collections-pane.test.js`; the layout rules are in
-`test/desk-layout.test.js`, the command row's in
-`test/desk-audit8-dom-search-menus.test.js`.
+Test: `test/desk-collections-pane.test.js`; a collection's place is in
+`test/desk-study.test.js`.
+
+## The Collection tab beside a sheet (Phase 11e)
+
+`collection-beside.js` (`createCollectionBeside`) is the collection in a
+sheet's place (ST-38, ST-42 to ST-48; `SITE-FEATHERBOA.md`, "What each
+place shows beside it"), mounted by `mountCollection` in `desk-panes.js`
+with the tab's record as `getCollection`, and desk-page.js's `sheetHere`
+(the place's sheet and its editor, null until drawn) and `showCollection`
+(the collection's place). **The tab is for using the collection, and its
+place for tending it** (ST-42, ST-48): it orders, removes, and renames
+nothing, and a new command that changes the collection goes in the place.
+It comes with the sheet's place (a sheet's collection), or by
+"Collection…" in the pane beside, which asks which in the pick window
+(queue Q312; `src/scripts/desk/sheets/CLAUDE.md`, "The Sheet tab beside a
+sheet," says how "Sheet…" and it choose).
+
+- **Its first line says how the two meet** (ST-43; queue Q363), “The
+  collection this sheet is in” or “A collection this sheet isn’t in”
+  (`LEDE_IN`, `LEDE_OUT`), over “Open Wilderness,” the place's link, a
+  plain click opening it in this tab (`follow`).
+- **Its rows are the collection's** (ST-44): `collectionRows`, in its own
+  order, drawn as the Notebook's rows (the `.desk-nb__` rules in
+  `desk-panes.css`), Bible order's “Sheets” and By type's groups as the
+  Notebook's group headings, My order's headings as rows. A passage's words,
+  and a bookmark's or a quoteless highlight's verses, are one plain line
+  (`plainWords`, no verse numbers or footnote letters), cut at three lines.
+  This sheet's row shows, unavailable: the arrows reach it, and nothing
+  chooses or drags it.
+- **Choosing is the Notebook's** (`desk-choose.mjs`; ST-45), and moves no
+  other tab. The foot bar is the Search tab's (`.desk-stab__pickbar`),
+  “2 chosen · Clear · Add to sheet,” Add to sheet unavailable with its
+  reason while the page's editor isn't there or the sheet is a newer
+  format's. Choosing, the bar, a row's drag, and reading a passage's words
+  are `src/scripts/desk/sheets/offer-rows.js`'s, which the Sheet tab
+  shares (`src/scripts/desk/sheets/CLAUDE.md`, “Parts a tab beside
+  offers”); the tab draws its rows and makes its offer.
+- **What is chosen goes on through the page's editor** (ST-45, ST-46;
+  `src/scripts/desk/sheets/CLAUDE.md`, “Parts a tab beside offers”): the
+  tab hands it an offer whose parts `collectionSheetParts` makes, with
+  `only` set to the rows taken, over the sheet as saved, in the editor's one
+  change, so nothing the sheet holds goes on twice and one undo takes them
+  back. A note goes on headed “From my notes · Luke 3:8” (ST-47); another
+  sheet as the Leader only line naming it (queue Q364), which the undo bar
+  says, as it says what didn't fit. A row dragged takes the chosen rows when
+  it is one of them, else itself alone.
+- **It never takes a node out of the page while the reader types** (SH-39):
+  the page's sheet saves as they type, so a change to it alone sets this
+  sheet's row's name in place (`syncSelf`). Any other change draws the tab
+  again 60 ms later, and a draw finding the same rows replaces only those
+  whose words changed (`data-sig`).
+
+Test: `test/desk-collection-beside-dom.test.js`.
+
+## A collection on paper (Phase 11e)
+
+**Print… among a collection's actions in its place prints the collection
+alone** (queue Q354; `collection-print.js`, which the pane loads by
+`import()` when pressed, its host's `print(id)`), as a sheet's Print…
+prints its copy (`src/scripts/desk/sheets/CLAUDE.md`, "The sheet's row"),
+since a plain print from Study prints Study's page. Five things to keep:
+
+- **The paper is the view drawn again**, `collectionView` with a host of
+  its own: the pane's readers (so the words the place has read are the
+  ones printed), a fresh view state (a form left open or a heading being
+  renamed prints as it reads), `idSuffix` "print", the title an `h1`
+  (`.collection-print__title`), `print: false`, and no ways to act. Its
+  title's `data-collection-shown` is taken off, or the undo bar would think
+  the collection is on the screen (E205). A new piece of the view needs
+  nothing more, but a control in it must be hidden on paper.
+- **It is a container on `<body>`, `.collection-print`, `aria-hidden`**,
+  through `printLook("collection")` (`src/scripts/desk/CLAUDE.md`, rule 19):
+  one desk print at a time, always taken away again. While the look is on,
+  desk.css ("A collection on paper") lays it out off screen, so its rows
+  are measured and its faces start loading, and on paper it is the only
+  thing on the page. **On paper it leaves out every control, the order
+  switch, the grips, the rules' lines, and the empty line**; each member is
+  a block, its kind small and its reference kept with its words, and every
+  passage and pinned footnote whole.
+- **The page's head and foot are a Learn page's** (`printLearnCss`,
+  `src/lib/print-head.mjs`): the collection's name at the top left, cut as
+  a sheet's is (`paperHead`), and the credit line across the foot with no
+  address, since a collection has none a reader of its paper could open.
+  The credit line also ends the paper, for a browser that draws no
+  page-margin boxes, as a chapter's print does.
+- **It waits, but not for long**: for passages' words still being read (5
+  seconds at most), then for the paper's faces (`desk/print-fonts.js`'s
+  `paperFonts`, 2.5 seconds at most, which a sheet's Print… shares).
+- **It says what went wrong**: a collection gone from the notebook ("This
+  collection can't be printed here…") or a print that failed to start
+  ("…Try again in a moment.") is a notice, never only the console.
+
+Test: `test/desk-collections-pane.test.js`.
 
 ## Rules this step settled, and why
 
@@ -320,6 +492,9 @@ Test: `test/desk-collections-pane.test.js`; the layout rules are in
   passage before a record on one verse, then what has no verse), By type, and
   My order. Moving or adding a heading switches to My order; the other two
   never rewrite `members`. An unknown order is kept and shown as Bible order.
+  **The switch says “Your order”** (Featherboa's Phase 11e: no “My,” CT-04;
+  queue Q368), and so do the undo bar and the help page; the record (D13,
+  `order: "mine"`), the code, and these docs keep the name My order.
 - **A row moves in every order** (E212; BVJ, 2026-11-20), by `moveShown`,
   which counts places in `shownRows` (the rows as drawn: Bible order's nested
   rows right after their passage, no group labels). Until the reader has
@@ -329,8 +504,8 @@ Test: `test/desk-collections-pane.test.js`; the layout rules are in
   above the row it now sits above; down, just below the row it passed; the
   rest, headings included, stays. The flag is needed because `members` keeps
   the order things were added in, which looks just like an arrangement. A
-  move from another order says so in the undo bar ("… moved. My order now
-  starts from Bible order." or "… moved in My order."), since the view
+  move from another order says so in the undo bar ("… moved. Your order now
+  starts from Bible order." or "… moved in your order."), since the view
   changes under it.
 - **A move from another order keeps the row where it was on screen** (E213;
   BVJ, 2026-11-20: the jump to the top and the scroll back were
@@ -344,13 +519,46 @@ Test: `test/desk-collections-pane.test.js`; the layout rules are in
   own redraw lands (a `ResizeObserver` on `host.root`, for 1.5 s or until a
   wheel, touch, press or key). Only a row the page can't scroll to is brought
   just into view. A move within My order keeps E200's reveal.
-- **Rule bookmarks** show among everything in Bible order, under Bookmarks by
-  type, and at the end of My order until moved. Moving one (or moving a row
+- **A rule's records** show among everything in Bible order, under their
+  kind by type, and at the end of My order until moved. Moving one (or moving a row
   past it) makes it an `item` there, since only a member keeps a place; it is
   still shown once and still tagged with its rule. Deleting a label a rule
   uses is to ask first (with the page); `rulesUsing` finds the rules, and
   `planLabelRulesToItems`, planned while the label still matches, turns them
   into items for the deletion's own write.
+- **Rules by color and by marker** (Q415; BVJ, 2026-12-01; the format's
+  kind 12, for BDR to confirm): `RULE_MATCHES` names each kind's field,
+  `ruleMember` keeps that one, and `isKnownRule` knows the values
+  (`COLORS`, `MARKERS`); any other rule is kept and matches nothing
+  (principle 6). A note's marker is read as `currentMarker` reads it, and
+  the plain note's is never offered (`markersToAdd`, `rulesFor`), since it
+  would gather nearly every note. A rule that left out a highlight cut in
+  two leaves out the new piece too (`carryHighlights`); a merge changes no
+  `except`, so the survivor is in or out as it was. Every bar and line
+  takes its words from `ruleWords`, `ruleAddedWords`, and
+  `ruleStoppedWords`.
+- **Two copies meet member by member** (collectionFormat 2; BVJ,
+  2026-12-04, for the apps' 2.3; the format's kind 12, "When two copies
+  meet," for BDR to confirm; `mergeCollection` in `desk-merge.mjs`, merge
+  vectors version 10, `test/desk-collection-merge.test.js`). Every change
+  goes through `editRecord`, whose `collectionStamps`
+  (`desk-collection-format.mjs`) puts the ids of the members it took out on
+  `removed` and moves `editedAt` only for a change to the collection
+  itself (`collectionEdited`: name, description, order, `arranged`,
+  headings, the order of what it held, a member put anywhere but at the
+  end). So a new change to a collection needs nothing more, **but three
+  rules are easy to break**:
+  1. **An id on `removed` is never written as a member again**: anything
+     put back gets a new id (`bringBack`, the history's `revived`), or
+     another copy's list takes it out again.
+  2. **A record brought back is an item**, never a rule's `except` alone,
+     since the merge joins both copies' `except` and only an item takes a
+     record off it.
+  3. **Undo and redo hand the plan the live records** (`ctx.current`,
+     `desk/history.js`), so `revived` lists the ids an earlier undo minted.
+  `pruneMembers` lists what it drops. Known and accepted: an undone "Leave
+  it out" of a record only a rule reached is lost to a copy that still
+  leaves it out.
 - **Names needn't differ**, so restoring from the trash never refuses.
 - **"The five used most recently"** are the five changed last, by `modified`,
   as Add to sheet's are: adding writes the collection, so no key is kept.
@@ -363,21 +571,21 @@ Test: `test/desk-collections-pane.test.js`; the layout rules are in
   drops out. Erasing one outright is a plain deletion and leaves its
   collections alone, and an erase that trims one keeps what is left. The apps
   don't do this.
-- **Bulk deletes stay apart**: "Delete all notes and marks" and "Delete all
-  sheets" take no collection; `planDeleteCollections` does.
-- **Never a row** of My Notes or My Notebook, nor counted there; a
+- **Bulk deletes stay apart**: "Delete all notes, highlights, and bookmarks"
+  and "Delete all sheets" take no collection; `planDeleteCollections` does.
+- **Never a row** of the Notebook tab or place, nor counted there; a
   collection's change wakes no view of marks (`NO_CHAPTER_KINDS`).
 - **Markdown lists collections for people and never reads them back**, like
   Places and Labels.
-- **No tour of its own; two cards in the Study Desk tour** (decision 22;
+- **No tour of its own; two cards in the Study tour** (decision 22;
   BVJ, 2026-11-19: "don't build a separate tour for now," then, with the
   pane built, "Add to the desk tour"). "Collections" shows a Collections
   pane for the step (`showKind` in `desk-tour.js`, the Sheets card's way)
   and links the help page's "How collections work"; "Adding to a
   collection" opens the LIT pane's verse menu with its row marked, never
   pressed. Elsewhere the tours name collections where they meet them: the
-  notebook tour's "Open the menu," "This verse," and "My Notebook, and
-  where it’s kept," the Study Desk tour's command card ("New
+  Notebook tour's "The verse menu," "This verse," and "The whole Notebook,
+  and where it’s kept," the Study tour's command card ("New
   collection"), and the Sheets tour's "Your own words, and more" (a whole
   collection from "From my notes…"). Text in `desk-first-use.mjs`; a
   changed card keeps its id, so it is not offered again as new, while a
@@ -388,28 +596,29 @@ Test: `test/desk-collections-pane.test.js`; the layout rules are in
 
 BVJ, 2026-11-18, on the first mocks: no new color, toggle, menu, bar,
 window, or button style. Each piece of the UI takes an existing class, and
-a new button joins one of the four kinds' `:is()` lists at the end of
-`desk.css` (E126; `src/scripts/desk/sheets/CLAUDE.md`, "How the Sheets
-look") rather than getting a rule of its own. Before writing a style for collections, find the
+a new button takes one of the kit's levels by name (`kit.css`, through
+`scripts/kit-names.mjs`; `src/scripts/desk/sheets/CLAUDE.md`, "How the
+Sheets look") rather than getting a rule of its own. Before writing a style for collections, find the
 pattern it copies; if none fits, ask BVJ rather than drawing one. What the
 second draft of the mocks takes from where:
 
-- **The page**: My sheets' title, "New…" button and rows (`desk-sheet__*`);
-  "‹ My collections" is `sheets-page__back`. **Each view has one primary
-  button** (E126; BVJ, 2026-11-19, E169): "New collection…" on the list,
-  as "New sheet…" is on My sheets, and "Add ▾" on one collection,
-  whose passage form's Add stays ordinary. Its menu is the desk's button
+- **The list**: the Sheets list's title row, its "New…" button and rows
+  (`desk-sheet__*`); "‹ All collections" is the Sheets pane's top row's
+  (`desk-sheet__top`). **Each view has one filled button** (E126's
+  primary, now the kit's filled; BVJ, 2026-11-19, E169): "New collection…"
+  on the list, as "New sheet…" is on the Sheets list, and "Add ▾" on one
+  collection,
+  whose passage form's Add stays plain. Its menu is the desk's button
   menu (`desk/button-menu.js`, the sheet gap pill's, `desk-pane__menu`),
-  its caret drawn as /sheets' "Save as ▾" (E177). The members are the
-  desk's own rows (`record-rows.js`), each on a sheet (below), group names
-  are My Notebook's `.desk-np__h3` (E195), and a heading starts with
-  `.v2-rule`.
+  its caret drawn small after the word (E177). The members are the
+  desk's own rows (`record-rows.js`), each on a sheet (below), and group
+  names are the notebook page's `.desk-np__h3` (E195).
 - **A passage's words, and a bookmark's verse** (E171; BVJ, 2026-11-19) are
   set as a scripture page sets them: `passageWords` (`sheets/sheet-lit.js`)
   hands over the chapter's own blocks, so paragraphs, poetry lines, italics
   and verse numbers stay and footnote letters go, drawn in a sheet passage's
-  look (`.desk-sheet__words`). The page carries `#hbq-description` for the
-  poetry, as /sheets does. A test's `passageText` may return plain text,
+  look (`.desk-sheet__words`). Study's page carries `#hbq-description` for
+  the poetry, as /sheets does. A test's `passageText` may return plain text,
   drawn as one paragraph. Past three lines they are cut, with a pinned
   footnote's row and caret (`.desk-item__pin-row`, `.desk-item__more`, E118;
   open for the visit, by row key); a line clamp can't reach into
@@ -419,38 +628,43 @@ second draft of the mocks takes from where:
   `test/desk-collections-passage-words.test.js`.
 - **Three new looks BVJ approved** (2026-11-20, from a new reader's
   walkthrough; STUDY-DESK-FIXES.md E192 to E207). Nothing else is new.
-  1. **One sheet per record** (E192): each member is a
-     `.collection-page__member`, which shares the sheet editor's module rule
-     (`.desk-sheet__module, .collection-page__member`), so a collection's
-     members look like a sheet's parts. Members of one kind in a row are one
-     `ul.collection-page__run` and touch (their edges overlap 1px); the
-     column's 10px gap, a sheet's own, falls between runs, labels and
-     headings. Page and pane alike, in all three orders; the pane's cards
-     take `--desk-pane-card` by E185's rule.
+  1. **One row per record** (E192): each member is a
+     `.collection-page__member`, a `.desk-item` with its hairline under it,
+     and members of one kind in a row are one `ul.collection-page__run`.
+     **It was a card, shaded and edged, until 2026-12-02**, to match the
+     cards a sheet's parts were; those went to the sheet's white page in
+     Featherboa's Phase 11a, and BVJ asked why the items were still shaded
+     ("They shouldn't be"). The edge went with the fill, since it ran through
+     the gap pill's word. A label and a heading stand 24px under the row
+     before them and close over their own, in all three orders.
   2. **The sheet glyph** (E197): a page with a folded corner before
      "Sheet" in a kind line, as the Pin's thumbtack goes before "Pinned
      footnote" (`addKindGlyph` in `glyphs.js`), `aria-hidden`.
-  3. **The membership wording** (E202): a row's "Collections…" reads "In
-     Advent small group," "In 2 collections," or "Collections…"
-     (`keepCollectionsWords`).
+  3. **The membership wording** (E202) is chips since E254 and E255 ("Step
+     4," above; "In Advent small group" and "In 2 collections" before), and
+     the button is always "Add to collection…" (`ADD_WORDS`; "Collections…"
+     until Featherboa's Checkpoint B, which named it for what it does).
 - **Bible order nests** (E193; `nestRows`, `src/lib/desk-collection-nest.mjs`,
   whose header states the rule): a record wholly inside a collected passage
-  lies on that passage's sheet, under its words; a smaller passage nests with
+  lies in that passage's row, under its words; a smaller passage nests with
   its records beside it, one level deep; a partial overlap stands alone; of
   two passages that partly overlap, a record inside both goes under the first
   in Bible order. A nested bookmark or passage draws no words. By type and
   My order never nest.
-- **My order's "+ Heading"** is the sheet editor's gap pill
+- **My order's "Heading"** is the sheet editor's gap pill
   (`.desk-sheet__after`, E196): above the first row and under each, one Tab
-  stop, the arrows moving among them, as DK6-1 made the editor's.
-- **One collection's page has the sheet editor's column** (E207; BVJ: "match
-  the column width while editing a sheet on the /sheets page"), keyed on the
-  title's `data-collection-shown`, which also tells `collectionLink` to leave
-  "Open the collection" off the undo bar (E205). The list keeps My sheets'.
-- **The order switch** is `.desk-seg` (My Notes' segmented choice). Sky
-  never marks a toggle (E160).
+  stop, the arrows moving among them, as DK6-1 made the editor's. **Nothing
+  runs through its word** (BVJ, 2026-12-02): the line is two, one either
+  side of the pill, and a row's own hairline steps aside while it shows.
+- **The title's `data-collection-shown`** tells `collectionLink` to leave
+  "Open collection" off the undo bar while the collection is on screen
+  (E205). It once keyed the page's column too (E207), which went with the
+  page.
+- **The order switch** is the kit's outlined row of choices
+  (`.kit-segments`; Q398), over hidden radio buttons, its names one under
+  another in a narrow pane. Sky never marks a toggle (E160).
 - **Moving a row**, in any order (E212), is the sheet editor's head to drag
-  (`desk-sheet__module-head`, its grip `desk-sheet__grip`) and its ↑ and ↓
+  (`desk-sheet__module-head`, its grip `desk-sheet__grip`) and its up and down arrows
   (`desk-sheet__icon`), not a menu. A heading of My order drags by its whole
   line, its buttons and a rename's field aside (E214).
 - **A heading's line is one center line** (E214): its name (an `h3`) keeps
@@ -458,25 +672,28 @@ second draft of the mocks takes from where:
   margins, and its buttons are centered as a part's tools are. A heading
   that sat 8px above its grip and buttons is what that margin did.
 - **The rule's line** is a plain line with `.desk-item__stop` links; the
-  label's two choices are `desk-setting` radios in the pick window.
+  two choices (a label's, a color's, a marker's) are `desk-setting` radios
+  in the pick window.
 - **The undo bar** is `showUndo`'s, with its `link`.
 - **"Add to collection ▸"** is a `flyoutRow`, so `panel-flyout.js` places it
   (6px right of its trigger, level with the trigger's top).
 - **New collection, All collections, and the label's shortcut** are E154's
   pick window (`openPickWindow`, `desk-pick`), with `desk-editor__actions`
-  (Cancel ordinary, the save button primary). The list's New collection
+  (Cancel plain, the save button filled). The list's New collection
   form (E190) is the Sheets chooser's card with the name window's fields
   inside, which take the size of the words around them on the field's fill.
-  **Every field on the page is white** (`--desk-field`; E191): the page's
-  root is `.desk-np` too, whose field rule gives the raised fill, so a field
-  here restates the field's fill later in `desk.css`.
-- **A row's "Collections…"** is the Labels popover's twin (`desk-labels`,
-  `showPanel`).
+  **Every field on the page is the kit's field**, the paper with a 3:1
+  edge (E191 made them white, `--desk-field`, before the kit).
+- **A row's "Add to collection…"** is the Label… popover's twin (`desk-labels`,
+  `showPanel`); each rule group heads its boxes with that popover's
+  `desk-labels__for` line (Q415). The bookmark window's labels and groups
+  are the same classes inside `.desk-bookmark-form__field` (its only new
+  rule hides the group until the notebook is read).
 
 The name window (`name-window.js`) is a sibling of the pick window, not a
 use of it (the pick window is a list picker): it shares `placePick` and
 `claimPickSlot` from `pick-window.js` so only one of the two is ever open.
-Every write on the page goes through `store.change` with `planCollectionChange`
+Every write in a collection's views goes through `store.change` with `planCollectionChange`
 or `createCollection`, never straight to a record.
 
 A button that matches its background is a sitewide problem (E159), fixed in

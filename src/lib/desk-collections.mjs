@@ -39,20 +39,30 @@
 //     was moved below, and the rest of My order stays. Members are kept in
 //     the order they were added, which looks just like an arrangement, so
 //     the flag is what tells the two apart.
-//   - A rule's bookmarks: every live bookmark carrying any id of its label
-//     (joined as kind 8 joins them, `labelGroups`), less `except`. In Bible
-//     order they fall among the rest, by type under Bookmarks, and in My order
-//     after every member, in Bible order, until the reader moves one, which
-//     makes it an `item` member at that spot. A bookmark reached by an item
-//     and a rule shows once, at the item's place, still tagged with the rule.
+//   - A rule's records: every live bookmark carrying any id of its label
+//     (joined as kind 8 joins them, `labelGroups`), or since Q415 (BVJ,
+//     2026-12-01) every live highlight of its color or note with its marker,
+//     less `except`. In Bible order they fall among the rest, by type under
+//     their kind, and in My order after every member, in Bible order, until
+//     the reader moves one, which makes it an `item` member at that spot. A
+//     record reached by an item and a rule shows once, at the item's place,
+//     still tagged with the rule.
 //   - "Leave it out" keeps the place of the item it takes out in the rule's
 //     `exceptAt`, and "Bring it back" returns the item there and forgets the
 //     place (E201; BVJ, 2026-11-20, "yes" to keeping it across reloads). A
-//     place is advice: a neighbor that has gone is passed over.
+//     place is advice: a neighbor that has gone is passed over. A record with
+//     no place comes back as an item at the end (collectionFormat 2), so
+//     another copy still leaving it out can't leave it out again.
+//   - Two copies merge member by member (collectionFormat 2; BVJ,
+//     2026-12-04; desk-merge.mjs). Every change goes through editRecord,
+//     which puts the ids of the members it took out on `removed` and moves
+//     `editedAt` when it changed the collection itself
+//     (desk-collection-format.mjs, collectionStamps). An id on `removed` is
+//     never written as a member again.
 //   - A move in My order lands where the reader put it, exactly. A rule's
-//     bookmark moved, or passed over by a row moved below it, becomes an item
+//     record moved, or passed over by a row moved below it, becomes an item
 //     where it stands, since only members keep a place; the rest of the rule's
-//     bookmarks stay at the end.
+//     records stay at the end.
 //   - Names needn't differ, so restoring one from the trash never refuses.
 //   - A highlight that changes id (absorbed by a merge, covered by another
 //     colour, split in two) takes its collections with it in the same write
@@ -64,14 +74,17 @@ import {
   COLLECTION_FORMAT,
   COLLECTION_LIMITS,
   COLLECTION_ORDERS,
+  RULE_MATCHES,
   TOO_MANY,
+  addRemoved,
   collectionOrder,
   collectionTooBig,
+  memberIds,
 } from "./desk-collection-format.mjs";
-import { canEdit, createRecord, editRecord, newId, validateRecord } from "./desk-records.mjs";
+import { COLORS, MARKERS, canEdit, createRecord, currentMarker, editRecord, newId, validateRecord } from "./desk-records.mjs";
 import { labelGroups, labelIds, readsAsNothing } from "./desk-labels.mjs";
+import { markerName } from "./desk-notes.mjs";
 import { planSave } from "./desk-store-core.mjs";
-import { fold } from "./desk-notebook.mjs";
 import { nestRows } from "./desk-collection-nest.mjs";
 
 export { collectionOrder, collectionTooBig };
@@ -146,10 +159,17 @@ export function passageMember(fields, { id } = {}) {
   };
 }
 
-/** A `rule` member: every bookmark carrying the label `labelId` (any id of it), now and later. */
-export function ruleMember(labelId, { id } = {}) {
-  if (typeof labelId !== "string" || !labelId) throw new Error("desk-collections: a rule needs a label id");
-  return { id: id ?? newId(), type: "rule", match: { kind: "bookmark", label: labelId }, except: [] };
+/**
+ * A `rule` member: every record `match` reaches, now and later. `match` is a
+ * label's id (every bookmark carrying that label, any id of it), or what
+ * RULE_MATCHES names: `{ kind: "bookmark", label }`, `{ kind: "highlight",
+ * color }`, or `{ kind: "note", marker }` (Q415).
+ */
+export function ruleMember(match, { id } = {}) {
+  const m = typeof match === "string" ? { kind: "bookmark", label: match } : match;
+  const field = isObject(m) && typeof m.kind === "string" && Object.hasOwn(RULE_MATCHES, m.kind) ? RULE_MATCHES[m.kind] : null;
+  if (!field || typeof m[field] !== "string" || !m[field]) throw new Error("desk-collections: a rule needs a label, a color, or a marker");
+  return { id: id ?? newId(), type: "rule", match: { kind: m.kind, [field]: m[field] }, except: [] };
 }
 
 /** A `heading` member: a line of plain text dividing My order into sections. */
@@ -157,9 +177,93 @@ export function headingMember(text, { id } = {}) {
   return { id: id ?? newId(), type: "heading", text: cleanHeading(text) };
 }
 
-/** Whether a member is a rule this code knows: every bookmark with a label. */
+/** Whether a member is a rule for a label: every bookmark carrying it. */
 export const isBookmarkRule = (m) =>
   m?.type === "rule" && isObject(m.match) && m.match.kind === "bookmark" && typeof m.match.label === "string" && m.match.label !== "";
+
+/**
+ * Whether a member is a rule this code knows (Q415): every bookmark with a
+ * label, every highlight of one of COLORS, or every note with one of
+ * MARKERS. Any other is kept where it is and shows nothing (principle 6).
+ */
+export function isKnownRule(m) {
+  if (m?.type !== "rule" || !isObject(m.match)) return false;
+  switch (m.match.kind) {
+    case "bookmark":
+      return isBookmarkRule(m);
+    case "highlight":
+      return COLORS.includes(m.match.color);
+    case "note":
+      return MARKERS.includes(m.match.marker);
+    default:
+      return false;
+  }
+}
+
+/**
+ * The collection's rule matching what `match` matches (ruleMember's
+ * argument: a label by any id of it, a color, or a marker), or null: the rule
+ * a box for that label, color, or marker stands for.
+ */
+export function ruleFor(c, match, records) {
+  const want = ruleMember(match, { id: "probe" }).match;
+  const ids = want.kind === "bookmark" ? new Set(labelIds(records ?? [], want.label)) : null;
+  const same = (m) => {
+    if (!isKnownRule(m) || m.match.kind !== want.kind) return false;
+    if (want.kind === "bookmark") return ids.has(m.match.label);
+    return want.kind === "highlight" ? m.match.color === want.color : m.match.marker === want.marker;
+  };
+  return (Array.isArray(c?.members) ? c.members : []).find(same) ?? null;
+}
+
+/**
+ * A rule in words (Q415), from what it matches (ruleInfo's, or `{ kind,
+ * label: { name }, color, marker }`): `one` and `many` name what it brings
+ * in ("bookmark labeled Advent," "yellow highlights," "notes with the
+ * Question marker"), `rule` is its line ("Every bookmark labeled Advent")
+ * and `every` the same inside a sentence, `kinds` the kind it brings
+ * ("Bookmarks"), and `from` what a row it brought in adds to its kind line
+ * ("from Advent," "by its color," "by its Question marker"). Null for a rule
+ * this code doesn't know or whose label is gone.
+ */
+export function ruleWords({ kind, label = null, color = null, marker = null } = {}) {
+  const said = (one, many, every, kinds, from) => ({ one, many, rule: `Every ${every}`, every: `every ${every}`, kinds, from });
+  if (kind === "bookmark" && typeof label?.name === "string") {
+    const l = label.name;
+    return said(`bookmark labeled ${l}`, `bookmarks labeled ${l}`, `bookmark labeled ${l}`, "Bookmarks", `from ${l}`);
+  }
+  if (kind === "highlight" && COLORS.includes(color)) {
+    return said(`${color} highlight`, `${color} highlights`, `${color} highlight`, "Highlights", "by its color");
+  }
+  if (kind === "note" && MARKERS.includes(marker)) {
+    const m = markerName(marker);
+    return said(`note with the ${m} marker`, `notes with the ${m} marker`, `note with the ${m} marker`, "Notes", `by its ${m} marker`);
+  }
+  return null;
+}
+
+const count = (n) => n.toLocaleString("en-US");
+
+/**
+ * The undo bar's words when a rule is added (`words` is ruleWords'): "12
+ * yellow highlights added to Advent series, and new ones will be.", or, with
+ * none yet, "New yellow highlights will be added to Advent series."
+ */
+export function ruleAddedWords(n, words, where) {
+  if (n === 0) return `New ${words.many} will be added to ${where}.`;
+  return `${count(n)} ${n === 1 ? words.one : words.many} added to ${where}, and new ones will be.`;
+}
+
+/**
+ * The undo bar's words when a rule stops adding and its records stay as items
+ * ("Stop adding new ones," a box unticked): "The 12 yellow highlights stay in
+ * Advent series, and new ones won’t be added."
+ */
+export function ruleStoppedWords(n, words, where) {
+  if (n === 0) return `New ${words.many} won’t be added to ${where}.`;
+  if (n === 1) return `The ${words.one} stays in ${where}, and new ones won’t be added.`;
+  return `The ${count(n)} ${words.many} stay in ${where}, and new ones won’t be added.`;
+}
 
 const isItem = (m) => m?.type === "item" && typeof m.recordId === "string";
 
@@ -181,6 +285,32 @@ export function holdsItem(collection, recordId) {
 /** Whether the collection holds a passage on these verses. */
 export function holdsPassage(collection, fields) {
   return Array.isArray(collection?.members) && collection.members.some((m) => m?.type === "passage" && sameVerses(m, fields));
+}
+
+/**
+ * How the collection holds a live record (Q415), for a box that says so:
+ * as an item (`item`), by a rule this code knows that reaches it and doesn't
+ * leave it out (`rule`, the first), or only left out by such a rule (`out`);
+ * `held` is whether it shows, either way. `cache` is shared across calls
+ * over one read of the notebook, so the label index is made once, and only
+ * for a bookmark meeting a label's rule.
+ *
+ * @returns {{ item: boolean, rule: object | null, out: boolean, held: boolean }}
+ */
+export function holding(collection, record, records, cache = {}) {
+  const members = Array.isArray(collection?.members) ? collection.members : [];
+  const id = record?.id;
+  const item = members.some((m) => isItem(m) && m.recordId === id);
+  let rule = null;
+  let leftOut = false;
+  for (const m of members) {
+    if (!isKnownRule(m) || m.match.kind !== record?.kind) continue;
+    if (m.match.kind === "bookmark") cache.labels ??= labelIndex(records);
+    if (!matches(m, record, cache.labels)) continue;
+    if (Array.isArray(m.except) && m.except.includes(id)) leftOut = true;
+    else rule ??= m;
+  }
+  return { item, rule, out: leftOut && !item && !rule, held: item || Boolean(rule) };
 }
 
 /** The ids of `recordIds` the collection doesn't hold as items yet, each once, in the order given. */
@@ -207,7 +337,8 @@ export function notHeld(collection, recordIds) {
 export function createCollection({ name, description = "", members = [] } = {}, ctx) {
   const desc = cleanDescription(description);
   if (members.length > COLLECTION_LIMITS.members) throw new Error(`desk-collections: ${TOO_MANY}`);
-  return createRecord(
+  // Made here, so the collection itself changed now (`editedAt`; collectionFormat 2).
+  const made = createRecord(
     "collection",
     {
       collectionFormat: COLLECTION_FORMAT,
@@ -218,6 +349,7 @@ export function createCollection({ name, description = "", members = [] } = {}, 
     },
     ctx,
   );
+  return { ...made, editedAt: made.modified };
 }
 
 /* ── Changing one ────────────────────────────────────────────────────── */
@@ -285,26 +417,26 @@ export function addPassage(c, fields, ctx) {
 }
 
 /**
- * "Every bookmark labeled X, now and later": a rule for the label `labelId`.
- * The collection itself when it has a rule for that label already (any id of
- * it, `labelIds`).
+ * "Every bookmark labeled X, now and later," "Every yellow highlight," or
+ * "Every note with the Question marker": a rule for `match` (ruleMember's
+ * argument). The collection itself when it has a rule for the same already
+ * (a label by any id of it, `ruleFor`).
  */
-export function addRule(c, labelId, records, ctx) {
+export function addRule(c, match, records, ctx) {
   mustEdit(c);
-  const ids = new Set(labelIds(records ?? [], labelId));
-  if (c.members.some((m) => isBookmarkRule(m) && ids.has(m.match.label))) return c;
+  if (ruleFor(c, match, records)) return c;
   roomFor(c, 1);
-  return withMembers(c, [...c.members, ruleMember(labelId)], ctx);
+  return withMembers(c, [...c.members, ruleMember(match)], ctx);
 }
 
-/** A member taken out. An item's record stays in the notebook; a rule's bookmarks held as items stay too. */
+/** A member taken out. An item's record stays in the notebook; a rule's records held as items stay too. */
 export function removeMember(c, memberId, ctx) {
   mustEdit(c);
   const at = indexOfMember(c, memberId);
   return withMembers(c, c.members.filter((_, i) => i !== at), ctx);
 }
 
-/** A rule taken out ("Remove" on its line). The bookmarks held as items stay. */
+/** A rule taken out ("Remove" on its line). The records held as items stay. */
 export function removeRule(c, memberId, ctx) {
   mustEdit(c);
   indexOfMember(c, memberId, "rule");
@@ -319,33 +451,34 @@ export function removeItem(c, recordId, ctx) {
 }
 
 /**
- * "Leave it out of this collection" for a bookmark: its id goes in `except`
- * on every rule that reaches it now, and any item naming it is taken out, so
- * it is out of the collection whichever way it came in. The item's place
- * (`leftOutPlace`) goes in each such rule's `exceptAt`, under the bookmark's
- * id, for `bringBack` (E201); with no item there is no place, and any the
- * rule held for the bookmark goes. The collection itself when nothing changes.
+ * "Leave it out of this collection" for a record a rule brings in: its id goes
+ * in `except` on every rule that reaches it now, and any item naming it is
+ * taken out, so it is out of the collection whichever way it came in. The
+ * item's place (`leftOutPlace`) goes in each such rule's `exceptAt`, under
+ * the record's id, for `bringBack` (E201); with no item there is no place,
+ * and any the rule held for the record goes. The collection itself when
+ * nothing changes.
  */
-export function leaveOut(c, bookmarkId, records, ctx) {
+export function leaveOut(c, recordId, records, ctx) {
   mustEdit(c);
   const live = liveById(records);
   const labels = labelIndex(records);
-  const bookmark = live.get(bookmarkId);
-  const place = leftOutPlace(c, bookmarkId);
+  const record = live.get(recordId);
+  const place = leftOutPlace(c, recordId);
   let changed = false;
   const members = [];
   for (const m of c.members) {
-    if (isItem(m) && m.recordId === bookmarkId) {
+    if (isItem(m) && m.recordId === recordId) {
       changed = true;
       continue;
     }
-    if (bookmark && isBookmarkRule(m) && matches(m, bookmark, labels)) {
+    if (record && isKnownRule(m) && matches(m, record, labels)) {
       const except = Array.isArray(m.except) ? m.except : [];
-      const out = except.includes(bookmarkId);
+      const out = except.includes(recordId);
       // Already out with no item to take: nothing to do. Out, but held again
       // as an item since: the new place replaces the old.
       if (!out || place) {
-        members.push(withPlace({ ...m, except: out ? except : [...except, bookmarkId] }, bookmarkId, place));
+        members.push(withPlace({ ...m, except: out ? except : [...except, recordId] }, recordId, place));
         changed = true;
         continue;
       }
@@ -356,27 +489,27 @@ export function leaveOut(c, bookmarkId, records, ctx) {
 }
 
 /**
- * A rule with `place` kept for the bookmark in its `exceptAt`, or the place
+ * A rule with `place` kept for the record in its `exceptAt`, or the place
  * taken away when `place` is null; the field is left out when it holds none.
  */
-function withPlace(rule, bookmarkId, place) {
+function withPlace(rule, recordId, place) {
   const { exceptAt, ...rest } = rule;
   const at = { ...(isObject(exceptAt) ? exceptAt : {}) };
-  if (place) at[bookmarkId] = place;
-  else delete at[bookmarkId];
+  if (place) at[recordId] = place;
+  else delete at[recordId];
   return Object.keys(at).length ? { ...rest, exceptAt: at } : rest;
 }
 
 /**
- * Where an item naming the bookmark sits in `members`, read before
- * `leaveOut` takes it out: `{ memberId, after, before }` (the ids of the
- * members just before and after it, or null at an end), or null when no item
- * names it (a bookmark only a rule brought in was at the end anyway).
- * `leaveOut` keeps it in the rule's `exceptAt`.
+ * Where an item naming the record sits in `members`, read before `leaveOut`
+ * takes it out: `{ memberId, after, before }` (the ids of the members just
+ * before and after it, or null at an end), or null when no item names it (a
+ * record only a rule brought in was at the end anyway). `leaveOut` keeps it
+ * in the rule's `exceptAt`.
  */
-export function leftOutPlace(c, bookmarkId) {
+export function leftOutPlace(c, recordId) {
   if (!Array.isArray(c?.members)) return null;
-  const at = c.members.findIndex((m) => isItem(m) && m.recordId === bookmarkId);
+  const at = c.members.findIndex((m) => isItem(m) && m.recordId === recordId);
   if (at < 0) return null;
   return {
     memberId: c.members[at].id ?? null,
@@ -386,29 +519,35 @@ export function leftOutPlace(c, bookmarkId) {
 }
 
 /**
- * A bookmark left out brought back: its id taken off every rule's `except`,
+ * A record left out brought back: its id taken off every rule's `except`,
  * and its place off every rule's `exceptAt`. With a place (`place`, else the
- * one a rule kept, `keptPlace`) and no item for the bookmark held now, an item
+ * one a rule kept, `keptPlace`) and no item for the record held now, an item
  * goes back where it was: before the member `place.before` if that is still
  * there, else after `place.after` if it is, else at the end. It reuses
- * `place.memberId` as its id when that is free. With no place, the bookmark
- * comes back by its rule alone, at the end of My order. The collection itself
- * when nothing changes; refuses to pass the member limit.
+ * `place.memberId` as its id when that is free, which it isn't once it is on
+ * `removed` (leaveOut put it there). With no place, the record comes back as
+ * an item at the end of the members (collectionFormat 2): an item is what
+ * outlasts another copy still leaving it out, since the merge takes a record
+ * an item holds off every rule's `except`, and a rule alone would be left out
+ * again. The collection itself when nothing changes; refuses to pass the
+ * member limit.
  */
-export function bringBack(c, bookmarkId, ctx, place = keptPlace(c, bookmarkId)) {
+export function bringBack(c, recordId, ctx, place = keptPlace(c, recordId)) {
   mustEdit(c);
   let changed = false;
   let members = c.members.map((m) => {
-    if (!isBookmarkRule(m) || !Array.isArray(m.except) || !m.except.includes(bookmarkId)) return m;
+    if (!isKnownRule(m) || !Array.isArray(m.except) || !m.except.includes(recordId)) return m;
     changed = true;
-    return withPlace({ ...m, except: m.except.filter((id) => id !== bookmarkId) }, bookmarkId, null);
+    return withPlace({ ...m, except: m.except.filter((id) => id !== recordId) }, recordId, null);
   });
-  if (place && changed && !holdsItem(c, bookmarkId)) {
+  if (changed && !holdsItem(c, recordId)) {
     roomFor(c, 1);
-    const free = typeof place.memberId === "string" && !c.members.some((m) => m?.id === place.memberId);
-    const item = itemMember(bookmarkId, free ? { id: place.memberId } : undefined);
-    const before = place.before ? members.findIndex((m) => m?.id === place.before) : -1;
-    const after = place.after ? members.findIndex((m) => m?.id === place.after) : -1;
+    // An id taken out is never used again (`removed`), or another copy's list would take the item out again.
+    const taken = new Set(Array.isArray(c.removed) ? c.removed : []);
+    const free = typeof place?.memberId === "string" && !taken.has(place.memberId) && !c.members.some((m) => m?.id === place.memberId);
+    const item = itemMember(recordId, free ? { id: place.memberId } : undefined);
+    const before = place?.before ? members.findIndex((m) => m?.id === place.before) : -1;
+    const after = place?.after ? members.findIndex((m) => m?.id === place.after) : -1;
     const at = before >= 0 ? before : after >= 0 ? after + 1 : members.length;
     members = [...members.slice(0, at), item, ...members.slice(at)];
     changed = true;
@@ -417,35 +556,35 @@ export function bringBack(c, bookmarkId, ctx, place = keptPlace(c, bookmarkId)) 
 }
 
 /**
- * The place a rule kept for a bookmark it leaves out (`exceptAt`, written by
+ * The place a rule kept for a record it leaves out (`exceptAt`, written by
  * `leaveOut`), as `{ memberId, after, before }`, or null. Only a rule that
- * leaves the bookmark out now is read, and a field that isn't an id is read
- * as none.
+ * leaves the record out now is read, and a field that isn't an id is read as
+ * none.
  */
-export function keptPlace(c, bookmarkId) {
+export function keptPlace(c, recordId) {
   const id = (v) => (typeof v === "string" && v ? v : null);
   for (const m of Array.isArray(c?.members) ? c.members : []) {
-    if (!isBookmarkRule(m) || !Array.isArray(m.except) || !m.except.includes(bookmarkId)) continue;
-    const p = isObject(m.exceptAt) ? m.exceptAt[bookmarkId] : null;
+    if (!isKnownRule(m) || !Array.isArray(m.except) || !m.except.includes(recordId)) continue;
+    const p = isObject(m.exceptAt) ? m.exceptAt[recordId] : null;
     if (isObject(p)) return { memberId: id(p.memberId), after: id(p.after), before: id(p.before) };
   }
   return null;
 }
 
 /**
- * A rule turned into the items it holds now ("Stop adding new ones," and
- * deleting a label a rule uses, D13): the rule goes, and each of its
- * bookmarks not held already becomes an item at the end of My order, in Bible
- * order, which is where My order showed them. A rule this code doesn't know
- * can't be turned.
+ * A rule turned into the items it holds now ("Stop adding new ones," a box
+ * unticked, and deleting a label a rule uses, D13): the rule goes, and each of
+ * its records not held already becomes an item at the end of My order, in
+ * Bible order, which is where My order showed them. A rule this code doesn't
+ * know can't be turned.
  */
 export function ruleToItems(c, ruleId, records, ctx) {
   mustEdit(c);
   const at = indexOfMember(c, ruleId, "rule");
   const rule = c.members[at];
-  if (!isBookmarkRule(rule)) throw new Error(`desk-collections: rule "${ruleId}" matches something this version doesn't know`);
+  if (!isKnownRule(rule)) throw new Error(`desk-collections: rule "${ruleId}" matches something this version doesn't know`);
   const info = ruleInfo(rule, liveById(records), labelIndex(records));
-  const fresh = notHeld(c, info.bookmarks.map((b) => b.id)).map((id) => itemMember(id));
+  const fresh = notHeld(c, info.records.map((r) => r.id)).map((id) => itemMember(id));
   const members = [...c.members.filter((_, i) => i !== at), ...fresh];
   if (members.length > COLLECTION_LIMITS.members) throw new Error(`desk-collections: ${TOO_MANY}`);
   return withMembers(c, members, ctx);
@@ -522,7 +661,7 @@ export function isArranged(c) {
 /**
  * The rows `order` shows, as they are drawn, without the group labels: what a
  * move in that order counts places in (moveTarget's `rows`). In Bible order a
- * row lying on a passage's sheet (E193, nestRows) comes right after the
+ * row lying in a passage's row (E193, nestRows) comes right after the
  * passage, where it is drawn.
  */
 export function shownRows(c, records, order) {
@@ -664,8 +803,11 @@ function goneForGood(records) {
 export function pruneMembers(collection, records) {
   if (!Array.isArray(collection?.members)) return collection;
   const gone = goneForGood(records);
-  const members = collection.members.filter((m) => !(isItem(m) && gone(m.recordId)));
-  return members.length === collection.members.length ? collection : { ...collection, members };
+  const dropped = collection.members.filter((m) => isItem(m) && gone(m.recordId));
+  if (!dropped.length) return collection;
+  // Their ids go on `removed`, as any member taken out does, so a copy still holding them doesn't put them back.
+  const members = collection.members.filter((m) => !dropped.includes(m));
+  return { ...collection, members, removed: addRemoved(collection.removed, memberIds(dropped)) };
 }
 
 /**
@@ -776,7 +918,10 @@ export function planLabelRulesToItems(records, labelId, ctx) {
  * pieces of a split. Recolouring part of a collected highlight keeps all of
  * its words in the collection, as covering the whole of it does. A highlight
  * erased outright is a plain deletion and isn't here, so its item stays and a
- * restore brings it back. Only collections this code can edit are touched (a newer format keeps
+ * restore brings it back. A rule that left out a highlight cut in two leaves
+ * out its second piece too (Q415), so a reader's "Leave it out" outlives the
+ * cut; a merge changes no `except`, so the highlight that survives it is in
+ * or out as it was. Only collections this code can edit are touched (a newer format keeps
  * its ids), each pruned as every write is, stamped with `ctx`. A new piece is
  * left out where it would pass the limits, and a collection that still
  * wouldn't save is left alone rather than fail the highlight. The apps don't
@@ -794,7 +939,8 @@ export function carryHighlights(records, { moved = new Map(), split = new Map(),
   for (const c of records ?? []) {
     if (c?.kind !== "collection" || !canEdit(c) || !Array.isArray(c.members)) continue;
     const touched = (m) => isItem(m) && (moved.has(m.recordId) || split.has(m.recordId) || joined.has(m.recordId));
-    if (!c.members.some(touched)) continue;
+    const leftOutCut = (m) => m?.type === "rule" && Array.isArray(m.except) && m.except.some((id) => split.has(id));
+    if (!c.members.some((m) => touched(m) || leftOutCut(m))) continue;
     const held = new Set(c.members.filter((m) => isItem(m) && !moved.has(m.recordId)).map((m) => m.recordId));
     const members = [];
     const pieces = new Set();
@@ -807,6 +953,12 @@ export function carryHighlights(records, { moved = new Map(), split = new Map(),
       members.push(item);
     };
     for (const m of c.members) {
+      if (leftOutCut(m)) {
+        const except = [...m.except];
+        for (const id of m.except) if (split.has(id) && !except.includes(split.get(id))) except.push(split.get(id));
+        members.push({ ...m, except });
+        continue;
+      }
       if (isItem(m) && moved.has(m.recordId)) {
         const to = moved.get(m.recordId);
         if (held.has(to)) continue;
@@ -850,11 +1002,25 @@ function labelIndex(records) {
   return byId;
 }
 
-/** Whether a bookmark carries any id of the rule's label. */
-function matches(rule, bookmark, labels) {
-  const group = labels.get(rule.match.label);
-  if (!group || bookmark?.kind !== "bookmark" || !Array.isArray(bookmark.labels)) return false;
-  return bookmark.labels.some((id) => group.ids.includes(id));
+/**
+ * Whether a rule this code knows reaches a record: a bookmark carrying any id
+ * of its label, a highlight of its color, or a note with its marker (an old
+ * marker name read as the one it became, `currentMarker`).
+ */
+function matches(rule, record, labels) {
+  switch (rule.match.kind) {
+    case "bookmark": {
+      const group = labels.get(rule.match.label);
+      if (!group || record?.kind !== "bookmark" || !Array.isArray(record.labels)) return false;
+      return record.labels.some((id) => group.ids.includes(id));
+    }
+    case "highlight":
+      return record?.kind === "highlight" && record.color === rule.match.color;
+    case "note":
+      return record?.kind === "note" && currentMarker(record.marker) === rule.match.marker;
+    default:
+      return false;
+  }
 }
 
 const bookIndex = (key) => {
@@ -899,37 +1065,80 @@ function bibleOrder(rows) {
 const sorted = (records) => [...records].sort((a, b) => byBible({ type: "record", record: a }, { type: "record", record: b }));
 
 /**
- * A rule as the page shows it: whether this code knows what it matches, its
- * label as shown (null when the label is gone for good: it matches nothing,
- * and the page says the label is gone), the bookmarks it brings in (live,
- * carrying any id of the label, not left out), and those left out, each in
- * Bible order.
+ * A rule as the page shows it: whether this code knows what it matches
+ * (`known`), what that is (`kind`, with `label` as shown, `color`, or
+ * `marker`; `label` null when the label is gone for good: it matches
+ * nothing, and the page says the label is gone), the records it brings in
+ * (live, matched, not left out), and those left out, each in Bible order.
  */
 function ruleInfo(member, live, labels) {
-  const none = { member, known: false, label: null, gone: false, bookmarks: [], leftOut: [] };
-  if (!isBookmarkRule(member)) return none;
-  const group = labels.get(member.match.label);
-  if (!group) return { ...none, known: true, gone: true };
+  const none = { member, known: false, kind: null, label: null, color: null, marker: null, gone: false, records: [], leftOut: [] };
+  if (!isKnownRule(member)) return none;
+  const { kind } = member.match;
+  const what = { kind, color: kind === "highlight" ? member.match.color : null, marker: kind === "note" ? member.match.marker : null };
+  let label = null;
+  if (kind === "bookmark") {
+    const group = labels.get(member.match.label);
+    if (!group) return { ...none, ...what, known: true, gone: true };
+    label = group.label;
+  }
   const except = new Set(Array.isArray(member.except) ? member.except : []);
   const all = sorted([...live.values()].filter((r) => matches(member, r, labels)));
   return {
     member,
     known: true,
-    label: group.label,
+    ...what,
+    label,
     gone: false,
-    bookmarks: all.filter((b) => !except.has(b.id)),
-    leftOut: all.filter((b) => except.has(b.id)),
+    records: all.filter((r) => !except.has(r.id)),
+    leftOut: all.filter((r) => except.has(r.id)),
   };
 }
 
 /**
- * Every live bookmark carrying the label `labelId` (any id of it), in Bible
- * order: what "Only the 12 labeled Advent now" adds as items.
+ * Every live record a rule for `match` (ruleMember's argument) would bring
+ * in, in Bible order: what "Only the 12 labeled Advent now" adds as items, and
+ * what a box for a color or a marker counts.
  */
-export function labelBookmarks(records, labelId) {
+export function ruleRecords(records, match) {
   const labels = labelIndex(records);
-  const rule = ruleMember(labelId, { id: "probe" });
+  const rule = ruleMember(match, { id: "probe" });
   return sorted([...liveById(records).values()].filter((r) => matches(rule, r, labels)));
+}
+
+/** Every live bookmark carrying the label `labelId` (any id of it), in Bible order. */
+export const labelBookmarks = (records, labelId) => ruleRecords(records, labelId);
+
+/**
+ * The rules a record may come in by (Q415): its labels' rules for a bookmark
+ * (one per label it carries, by name), its color's for a highlight, its
+ * marker's for a note with one (not a plain note's, which marks nothing),
+ * each as ruleMember's argument with its words (`ruleWords`). None for
+ * anything else.
+ *
+ * @returns {{ match: object, words: object }[]}
+ */
+export function rulesFor(record, records) {
+  if (record?.kind === "bookmark") {
+    const byId = labelIndex(records);
+    const seen = new Set();
+    const out = [];
+    for (const id of Array.isArray(record.labels) ? record.labels : []) {
+      const group = byId.get(id);
+      if (!group || seen.has(group)) continue;
+      seen.add(group);
+      out.push({ match: { kind: "bookmark", label: group.label.id }, words: ruleWords({ kind: "bookmark", label: group.label }) });
+    }
+    return out.sort((a, b) => a.words.rule.localeCompare(b.words.rule));
+  }
+  if (record?.kind === "highlight" && COLORS.includes(record.color)) {
+    return [{ match: { kind: "highlight", color: record.color }, words: ruleWords({ kind: "highlight", color: record.color }) }];
+  }
+  const marker = record?.kind === "note" ? currentMarker(record.marker) : null;
+  if (MARKERS.includes(marker) && marker !== "note") {
+    return [{ match: { kind: "note", marker }, words: ruleWords({ kind: "note", marker }) }];
+  }
+  return [];
 }
 
 /** The type groups of By type, in order, with what each holds. */
@@ -958,7 +1167,7 @@ const group = (title) => ({ type: "group", key: `group:${title}`, title });
  *           brings it in, or null. A row's `key` is what moveRow takes.
  *   shown   how many passages and records it shows: a list's count
  *   rules   each rule member as `ruleInfo` reads it, in member order, for the
- *           rule's line ("Every bookmark labeled Advent · 12")
+ *           rule's line ("Every bookmark labeled Advent · 12," `ruleWords`)
  *
  * Left out: records not live (in the trash, gone, not synced here), records
  * of kinds a collection can't hold, members of types this code doesn't know,
@@ -973,7 +1182,7 @@ export function collectionRows(collection, records, { order } = {}) {
 
   const rules = members.filter((m) => m?.type === "rule").map((m) => ruleInfo(m, live, labels));
   const ruleOf = new Map();
-  for (const info of rules) for (const b of info.bookmarks) if (!ruleOf.has(b.id)) ruleOf.set(b.id, info.member);
+  for (const info of rules) for (const r of info.records) if (!ruleOf.has(r.id)) ruleOf.set(r.id, info.member);
 
   const seen = new Set();
   const own = [];
@@ -990,10 +1199,10 @@ export function collectionRows(collection, records, { order } = {}) {
   }
   const tail = [];
   for (const info of rules) {
-    for (const b of info.bookmarks) {
-      if (seen.has(b.id)) continue;
-      seen.add(b.id);
-      tail.push({ type: "record", key: `rule:${b.id}`, member: null, record: b, rule: info.member });
+    for (const r of info.records) {
+      if (seen.has(r.id)) continue;
+      seen.add(r.id);
+      tail.push({ type: "record", key: `rule:${r.id}`, member: null, record: r, rule: info.member });
     }
   }
 
@@ -1022,11 +1231,13 @@ export function collectionCount(collection, records) {
 /**
  * The collection's members in My order as the Markdown copy lists them: a
  * heading's text, a passage, a record (live, of a kind a collection holds,
- * once), and a rule as its label (`gone` when deleted). Nothing else, and a
- * rule's bookmarks are not listed one by one.
+ * once), and a rule as what it matches (ruleInfo's `kind`, `label`, `color`,
+ * `marker`; `gone` when its label was deleted). Nothing else, and a rule's
+ * records are not listed one by one.
  *
  * @returns {({ type: "heading", text: string } | { type: "passage", member: object }
- *   | { type: "record", record: object } | { type: "rule", label: object | null, gone: boolean })[]}
+ *   | { type: "record", record: object }
+ *   | { type: "rule", kind: string, label: object | null, color: string | null, marker: string | null, gone: boolean })[]}
  */
 export function collectionOutline(collection, records) {
   const live = liveById(records);
@@ -1042,9 +1253,9 @@ export function collectionOutline(collection, records) {
       if (!r || !ITEM_KINDS.includes(r.kind) || seen.has(r.id)) continue;
       seen.add(r.id);
       out.push({ type: "record", record: r });
-    } else if (isBookmarkRule(m)) {
-      const info = ruleInfo(m, live, labels);
-      out.push({ type: "rule", label: info.label, gone: info.gone });
+    } else if (isKnownRule(m)) {
+      const { kind, label, color, marker, gone } = ruleInfo(m, live, labels);
+      out.push({ type: "rule", kind, label, color, marker, gone });
     }
   }
   return out;
@@ -1087,7 +1298,7 @@ export function needsAllCollections(collections, max = ADD_MENU_COLLECTIONS) {
 /**
  * The collections that hold a verse, for This verse's Collections line: as a
  * passage covering it, or through a record on it (an item, or a rule's
- * bookmark). A sheet holds no verse here. By name, then id.
+ * record). A sheet holds no verse here. By name, then id.
  *
  * @param {object[]} records
  * @param {{ bookKey: string, chapter: number, verse: number }} where
@@ -1111,40 +1322,9 @@ export function collectionsHolding(records, { bookKey, chapter, verse }) {
         const r = live.get(m.recordId);
         return Boolean(r) && r.kind !== "sheet" && ITEM_KINDS.includes(r.kind) && covers(r);
       }
-      return isBookmarkRule(m) && ruleInfo(m, live, labels).bookmarks.some(covers);
+      return isKnownRule(m) && ruleInfo(m, live, labels).records.some(covers);
     });
     if (holds) out.push({ id: c.id, name: collectionName(c) });
   }
   return out.sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" }) || cmp(a.id, b.id));
-}
-
-/* ── Search (step 6) ──────────────────────────────────────────────────── */
-
-/**
- * Every live collection, by name, then id. A collection a newer format made
- * is listed too, since it can be read. (My Notes and My Notebook had a
- * collection filter that chose from these until E175 took it out.)
- *
- * @returns {{ id: string, name: string }[]}
- */
-export function filterableCollections(records) {
-  const out = [];
-  for (const c of liveById(records).values()) if (c.kind === "collection") out.push({ id: c.id, name: collectionName(c) });
-  return out.sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" }) || cmp(a.id, b.id));
-}
-
-/**
- * The collections whose name holds every word of `query` (case, accents and
- * spacing ignored, as the notebook's search folds them), for the notebook
- * search's "Collections" group. Nothing for a query with no words.
- *
- * @returns {{ id: string, name: string }[]}
- */
-export function collectionsNamed(records, query) {
-  const words = fold(query).split(" ").filter(Boolean);
-  if (!words.length) return [];
-  return filterableCollections(records).filter((c) => {
-    const hay = fold(c.name);
-    return words.every((w) => hay.includes(w));
-  });
 }
