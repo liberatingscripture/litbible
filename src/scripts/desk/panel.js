@@ -123,6 +123,7 @@ const FOOT_DELAY_MS = 400;
  *     chapter?: number | string }) => void) | null,
  *   showChapter: ((bookKey: string, chapter: number) => void) | null,
  *   showFootnote: ((id: string, where?: { bookKey: string, chapter: number } | null) => boolean) | null,
+ *   showRecord: (record: object) => Promise<boolean>,
  *   el: HTMLElement, isOpen: () => boolean,
  *   snapshot: () => object, restore: (s: object) => void }}
  *   `showVerse` opens the panel on "This verse" at a verse, of the chapter
@@ -130,7 +131,8 @@ const FOOT_DELAY_MS = 400;
  *   page's own when they are left out; `showChapter` at "This chapter" (the
  *   reading page's Go deeper); null where the page has no such tab.
  *   `showFootnote` opens Footnotes at a note, by its id on the page, in the
- *   chapter `where` names or else the chapter in view. `el`, `isOpen`,
+ *   chapter `where` names or else the chapter in view. `showRecord` opens
+ *   the Notebook tab at a record's row (a bookmark's mark). `el`, `isOpen`,
  *   `showTab`, `snapshot` and `restore` are for the tour.
  */
 export function createPanel({ store, storeError, onEdit = null, onAddNote = null, goHere = null, ctx = null, showInText = null, printNotes = null, printRoom = null }) {
@@ -711,6 +713,29 @@ export function createPanel({ store, storeError, onEdit = null, onAddNote = null
   }
 
   /**
+   * Open the panel on the Notebook tab at a record's row, ringed for a
+   * moment, focus on it (a bookmark's mark in the margin). The tab lists the
+   * record's chapter, which near a chapter's end may be the next one on the
+   * page rather than the chapter in view; This verse and Footnotes keep to
+   * that. False where the tab doesn't hold the record.
+   */
+  async function showRecord(record) {
+    const mine = tabs.get("mine");
+    if (!mine || !record?.id) return false;
+    if (panel.hidden) open(null, { focus: false });
+    else if (rail.state().collapsed) {
+      fadeIn();
+      rail.expand();
+    }
+    if (own && record.bookKey && record.chapter) {
+      const at = chapterOnPage(record.bookKey, Number(record.chapter));
+      if (at) mine.view.follow?.(at);
+    }
+    selectTab("mine");
+    return Boolean(await mine.view.showRecord?.(record.id));
+  }
+
+  /**
    * Open the panel on "This verse" at "This chapter," a chapter's Go deeper
    * rows (the reading page's Go deeper, WB-18; commands.js).
    */
@@ -804,6 +829,7 @@ export function createPanel({ store, storeError, onEdit = null, onAddNote = null
     showVerse: tabs.has("verse") ? showVerse : null,
     showChapter: tabs.has("verse") ? showChapter : null,
     showFootnote: tabs.has("footnotes") ? showFootnote : null,
+    showRecord,
     // What the tour (tour.js) needs.
     el: panel,
     isOpen: shown,

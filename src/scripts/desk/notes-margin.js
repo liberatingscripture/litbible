@@ -88,6 +88,8 @@ import { glyph } from "./glyphs.js";
 import { fillNoteWords, onLink } from "./note-words.js";
 import { SETTINGS_EVENT, getSetting, highlightSetting } from "./note-settings.js";
 import { escapeHtml } from "./dom.js";
+import { setTip } from "../tip.js";
+import { labelOf } from "../../lib/verse-actions.mjs";
 
 const LIT = "desk-note-words";
 const supportsHighlight = typeof CSS !== "undefined" && "highlights" in CSS && typeof Highlight !== "undefined";
@@ -136,14 +138,16 @@ function px(value, fallback) {
  *   onEdit: (record: object, trigger: Element, restoreFocus?: Element) => void,
  *   ctx?: () => { client: string, contentVersion: string },
  *   showInText?: { can(record: object): boolean, go(record: object): void } | null,
- *   showVerse?: ((verse: number, how?: { notes?: boolean, bookKey?: string, chapter?: number }) => void) | null }} options
+ *   showVerse?: ((verse: number, how?: { notes?: boolean, bookKey?: string, chapter?: number }) => void) | null,
+ *   showInNotebook?: ((record: object) => void) | null }} options
  *   `source` is the page's, from note-sources.js; null where the page has no
  *   margin notes. `ctx` and `showInText` are what the change notice's card
  *   needs (change-notice.js). `showVerse` opens the Notebook's This verse
- *   (panel.js), at a verse of the chapter given.
+ *   (panel.js), at a verse of the chapter given, and `showInNotebook` its
+ *   Notebook tab at a bookmark's row, which a press on its mark asks for.
  * @returns {{ reveal(id: string): void, canReveal(record: object): boolean } | null}
  */
-export function createNotesMargin({ store, source, onEdit, ctx = null, showInText = null, showVerse = null }) {
+export function createNotesMargin({ store, source, onEdit, ctx = null, showInText = null, showVerse = null, showInNotebook = null }) {
   if (!store || !source) return null;
   const textBox = source.textBox;
   // The box the margin runs beside: on the reading page, every chapter on it.
@@ -167,15 +171,15 @@ export function createNotesMargin({ store, source, onEdit, ctx = null, showInTex
   let popId = null;
   let popBind = null; // points the open circle popover at its circle after a redraw
   let afterDraw = null; // focus to place once the next drawing is done
-  // Every note and highlight loaded this visit, by id, so one the notebook has
-  // since lost (deleted) can still say where it sat (BA21).
+  // Every note, bookmark and highlight loaded this visit, by id, so one the
+  // notebook has since lost (deleted) can still say where it sat (BA21).
   const known = new Map();
 
   /* ── Reading the notebook ─────────────────────────────────────────── */
 
   async function load() {
     ({ notes, bookmarks, highlights = [] } = await source.load(store));
-    for (const r of [...notes, ...highlights]) known.set(r.id, r);
+    for (const r of [...notes, ...bookmarks, ...highlights]) known.set(r.id, r);
     schedule();
   }
 
@@ -199,9 +203,11 @@ export function createNotesMargin({ store, source, onEdit, ctx = null, showInTex
       ? ".desk-circle"
       : focused?.classList.contains("desk-flag")
         ? ".desk-flag"
-        : focused?.classList.contains("desk-note__more")
-          ? ".desk-note__more"
-          : ".desk-note__hit";
+        : focused?.classList.contains("desk-bookmark-mark")
+          ? ".desk-bookmark-mark"
+          : focused?.classList.contains("desk-note__more")
+            ? ".desk-note__more"
+            : ".desk-note__hit";
     const nextId = focused ? nextNoteId(focused) : null;
     // Put focus back where it was in the new drawing, or as focusGone says
     // where there is no such control. The last note's deletion leaves nothing
@@ -245,13 +251,23 @@ export function createNotesMargin({ store, source, onEdit, ctx = null, showInTex
     // the left pane the lanes start outward from the notes' circles, where
     // they stay whether or not a chapter has notes, so nothing jumps.
     const marks = getSetting("bookmarks") === "on" ? placed(bookmarks) : [];
+    // A mark is a button that shows its bookmark's row in the Notebook
+    // (`showInNotebook`), and a picture where there is no Notebook to show.
     const ribbon = (record) => {
-      const mark = document.createElement("span");
       const look = markLook(record, refOf(record));
+      const mark = document.createElement(showInNotebook ? "button" : "span");
       mark.className = look.className;
-      mark.setAttribute("role", "img");
-      mark.setAttribute("aria-label", look.name);
-      mark.title = look.name;
+      if (showInNotebook) {
+        mark.type = "button";
+        mark.dataset.id = record.id;
+        const name = `${look.name}. ${labelOf("notebook")}`;
+        mark.setAttribute("aria-label", name);
+        setTip(mark, name);
+      } else {
+        mark.setAttribute("role", "img");
+        mark.setAttribute("aria-label", look.name);
+        mark.title = look.name;
+      }
       mark.innerHTML = glyph("bookmark", "desk-bookmark-mark__glyph");
       aside.append(mark);
       return mark;
@@ -270,8 +286,11 @@ export function createNotesMargin({ store, source, onEdit, ctx = null, showInTex
         let lane = 0;
         while (spots.some((s) => s.lane === lane && Math.abs(s.top - top) < BOOKMARK_MARK)) lane++;
         spots.push({ top, lane });
-        mark.style.top = `${top}px`;
-        mark.style.left = `${laneAt(lane, BOOKMARK_MARK)}px`;
+        // A button's glyph sits inside the kit's 1px edge (desk.css), so the
+        // button goes 1px up and left and the glyph stays where it was.
+        const edge = showInNotebook ? 1 : 0;
+        mark.style.top = `${top - edge}px`;
+        mark.style.left = `${laneAt(lane, BOOKMARK_MARK) - edge}px`;
       }
       for (const { record, notice, range } of flagged) {
         const top = lineTop(range) + (lineHeight - FLAG) / 2;
@@ -710,6 +729,13 @@ export function createNotesMargin({ store, source, onEdit, ctx = null, showInTex
       e.stopPropagation();
       const flagged = notes.find((r) => r.id === id) ?? highlights.find((r) => r.id === id);
       if (flagged) review(flagged, flag);
+      return;
+    }
+    // A bookmark's mark: its row in the Notebook tab.
+    if (t.closest(".desk-bookmark-mark")) {
+      e.stopPropagation();
+      const bookmark = bookmarks.find((r) => r.id === id);
+      if (bookmark) showInNotebook?.(bookmark);
       return;
     }
     const record = notes.find((r) => r.id === id);
