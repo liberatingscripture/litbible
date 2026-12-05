@@ -357,14 +357,16 @@
   **Previews** (`src/scripts/ref-preview.js`): hovering a reference with a mouse,
   or tapping one on a touch screen, shows its verses (up to six) in the shared
   floating panel with an "Open John 3 →" link. A mouse click and the keyboard
-  still just follow the link. **A reference in an open panel's words (a
-  footnote, a note's popover) previews over that panel, which stays**
-  (`showOver` in `lit-panel.js`; BVJ, 2026-12-05, who missed them: where
-  Study runs, a computer reads a footnote in the margin, and the list at
-  the chapter's foot, where its references previewed, is out of the flow).
-  Leaving the link closes the preview alone, Escape closes it first and
-  the footnote next, and a press in it is inside the footnote. A finger's
-  tap in a footnote still opens the preview in the footnote's place. They read the per-chapter files `build:verses`
+  still just follow the link. **While a panel the reader opened is up (a
+  footnote, a note's popover, a verse menu), a reference hovered in its
+  words or anywhere else previews over it, and it stays** (`showOver` in
+  `lit-panel.js`; BVJ, 2026-12-05, who missed them: where Study runs, a
+  computer reads a footnote in the margin, and the list at the chapter's
+  foot, where its references previewed, is out of the flow; and a note's
+  popover left open stopped the Notebook tab's references). Leaving the
+  link closes the preview alone, Escape closes it first and the panel
+  next, and a press in it is inside the panel. A finger's tap still opens
+  the preview in the open panel's place. They read the per-chapter files `build:verses`
   writes, and apply to `a.sref`, the glossary's "Where it appears" lists, and
   hand-written scripture links in article bodies, never to navigation. A
   Sefaria or eBible link has no preview; it is an ordinary link to another site.

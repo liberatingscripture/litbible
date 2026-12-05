@@ -8,11 +8,12 @@
 // arrived (2026-09), so two modules could not each believe they owned the
 // screen. Styles are the .lit-panel rules in global.css.
 //
-// The one exception is a reference's preview hovered from a link in the open
-// panel's words (a footnote, a note's popover): it shows over that panel,
-// which stays (showOver; BVJ, 2026-12-05). Where Study runs, a computer reads
-// a footnote in the margin, the list at the chapter's foot out of the flow,
-// and that list was where a footnote's references previewed.
+// The one exception is a reference's preview hovered while a panel is open
+// (in a footnote's words, a note's popover, or anywhere else on the page): it
+// shows over that panel, which stays (showOver; BVJ, 2026-12-05). Where Study
+// runs, a computer reads a footnote in the margin, the list at the chapter's
+// foot out of the flow, and that list was where a footnote's references
+// previewed; and a note's popover left open stopped every preview.
 //
 // The Study Desk's docked panel is not one of these: it is part of the page
 // frame (audit C12). A click inside it doesn't close a floating panel, and a
@@ -371,9 +372,10 @@ function pinToScreen(el) {
 }
 
 /**
- * Show a panel over the open one, from a link in its words, and leave the
- * open one as it is: a reference's preview hovered in a footnote or in a
- * note's popover (ref-preview.js). It goes when the open panel goes (and
+ * Show a panel over the open one and leave the open one as it is: a
+ * reference's preview hovered while a footnote, a note's popover, or a verse
+ * menu is open, in its words or elsewhere (ref-preview.js). It goes when the
+ * open panel goes (and
  * with it, when another panel takes that one's place); a press in it counts
  * as inside the open one (`.lit-panel--over` on its path); Escape closes it
  * first. One at a time: another takes its place. It floats beside its link,

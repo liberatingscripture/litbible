@@ -4,10 +4,11 @@
 // hovers over a link to it. can we bring it back?"). Where Study runs, a
 // computer reads a footnote in the margin, and the list at the chapter's
 // foot, where a footnote's references previewed, is out of the flow; a note's
-// popover on the three panes is the same. lit-panel.js shows the preview over
-// the open panel (showOver) and ref-preview.js asks for that when the link
-// is in the open panel's words. happy-dom has no layout, so this is about
-// which panels are open, not where they stand.
+// popover on the three panes is the same, and one left open stopped every
+// preview on the page. lit-panel.js shows the preview over the open panel
+// (showOver), and ref-preview.js asks for that whenever a panel the reader
+// opened is up. happy-dom has no layout, so this is about which panels are
+// open, not where they stand.
 
 import { test, beforeEach, afterEach } from "node:test";
 import assert from "node:assert/strict";
@@ -149,22 +150,50 @@ test("a footnote pinned to the screen has its preview pinned there too", async (
   assert.equal(currentOver().el.classList.contains("lit-panel--pinned"), true);
 });
 
-test("nothing shows over no panel, and a reference outside the open footnote previews nothing", async () => {
+test("nothing shows over no panel", () => {
   const lone = document.createElement("div");
   assert.equal(showOver(document.body, lone), null);
   assert.equal(lone.isConnected, false);
+});
 
-  // A panel opened on purpose is never replaced by a hover (ref-preview.js).
-  const { panel } = openFootnote();
+test("a reference elsewhere on the page previews over an open note's popover, which stays", async () => {
+  // BVJ, 2026-12-05: with a note's popover open in the margin, the same
+  // note's "John 4" in the Notebook tab previewed nothing. A panel opened on
+  // purpose is never replaced by a hover; the preview shows over it.
+  const { panel } = openFootnote({ kind: "desk-note" });
   const outside = document.createElement("a");
   outside.className = "sref";
-  outside.href = "/romans-8/#v3";
-  outside.textContent = "Romans 8:3";
+  outside.href = "/john-4/";
+  outside.textContent = "John 4";
   document.body.append(outside);
   await hover(outside);
-  assert.equal(currentOver(), null);
-  assert.equal(currentPanel()?.kind, "footnote");
+  assert.equal(currentOver()?.kind, "preview");
+  assert.equal(currentOver().trigger, outside);
+  assert.match(currentOver().el.querySelector(".lit-panel__heading").textContent, /^John 4$/);
+  assert.equal(currentPanel()?.kind, "desk-note");
   assert.equal(panel.isConnected, true);
+  point("pointerout", outside);
+  await settle(300);
+  assert.equal(currentOver(), null);
+  assert.equal(panel.isConnected, true);
+});
+
+test("a card a hover opened (a key term's) is replaced by the preview, never covered", async () => {
+  // Covered, it would close itself as the pointer left its word, and take the
+  // preview with it.
+  const term = document.createElement("span");
+  document.body.append(term);
+  const card = document.createElement("div");
+  showPanel(term, card, { extra: { kind: "term", hover: true } });
+  const link = document.createElement("a");
+  link.className = "sref";
+  link.href = "/john-4/#v7";
+  link.textContent = "John 4:7";
+  document.body.append(link);
+  await hover(link);
+  assert.equal(currentOver(), null);
+  assert.equal(currentPanel()?.kind, "preview");
+  assert.equal(card.isConnected, false);
 });
 
 test("with no panel open, a hovered reference's preview is the open panel, as before", async () => {

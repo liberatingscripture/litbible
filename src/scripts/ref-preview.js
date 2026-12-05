@@ -7,12 +7,13 @@
 //
 //   mouse   hover ~350ms opens; the panel stays while the pointer is over the
 //           link or the panel; it never takes focus; a click navigates as it
-//           always did. A link in the words of a panel opened on purpose (a
-//           footnote, a note's popover) previews over that panel, which
-//           stays (lit-panel.js, showOver; BVJ, 2026-12-05): where Study runs
-//           a computer reads its footnotes in the margin, and the list at the
-//           chapter's foot, where their references previewed, is out of the
-//           flow
+//           always did. While a panel opened on purpose is up (a footnote,
+//           a note's popover, a verse menu), a reference hovered in its words
+//           or anywhere else previews over it, and it stays (lit-panel.js,
+//           showOver; BVJ, 2026-12-05): where Study runs a computer reads its
+//           footnotes in the margin, and the list at the chapter's foot,
+//           where their references previewed, is out of the flow; and a
+//           note's popover left open blocked every reference on the page
 //   touch   the first tap opens the panel as a dialog (a bottom sheet on a
 //           phone) instead of navigating; its "Open …" link navigates
 //   keys    Enter follows the link; focus alone opens nothing
@@ -198,11 +199,14 @@ function buildPanel(ref, draft) {
 let hoverTimer = 0;
 let closeTimer = 0;
 
-function openPreview(a, { hover, over = false }) {
+function openPreview(a, { hover }) {
   const ref = parseRef(a);
   if (!ref) return;
-  // The panel it was to show over may have gone in the wait.
-  if (over && !currentPanel()?.el.contains(a)) return;
+  // A panel opened on purpose is never replaced by a hover: the preview shows
+  // over it. One a hover opened (a preview, a key term's card) it replaces.
+  // Asked when the wait is over, since that panel may have gone.
+  const p = currentPanel();
+  const over = hover && Boolean(p) && !p.hover;
   const panel = buildPanel(ref, a.hasAttribute("data-draft"));
   if (over) {
     showOver(a, panel, { extra: { kind: "preview", hover } });
@@ -235,20 +239,16 @@ function previewLink(target) {
 }
 
 // Mouse hover. A panel someone opened on purpose (a verse menu, a footnote,
-// a tapped preview) is never replaced by one that merely passed under the
-// pointer; a link in its own words previews over it instead.
+// a note's popover, a tapped preview) is never replaced by one that merely
+// passed under the pointer: the preview shows over it (openPreview).
 document.addEventListener("pointerover", (e) => {
   if (e.pointerType !== "mouse") return;
   const a = previewLink(e.target);
   if (!a) return;
   clearTimeout(closeTimer);
-  const p = currentPanel();
-  if (p?.trigger === a || currentOver()?.trigger === a) return;
-  const hovered = p?.kind === "preview" && p.hover;
-  const over = Boolean(p && !hovered && p.el.contains(a));
-  if (p && !hovered && !over) return;
+  if (currentPanel()?.trigger === a || currentOver()?.trigger === a) return;
   clearTimeout(hoverTimer);
-  hoverTimer = setTimeout(() => openPreview(a, { hover: true, over }), OPEN_DELAY);
+  hoverTimer = setTimeout(() => openPreview(a, { hover: true }), OPEN_DELAY);
 });
 
 document.addEventListener("pointerout", (e) => {
