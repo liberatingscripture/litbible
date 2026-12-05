@@ -6913,6 +6913,77 @@ From BVJ's messages after Checkpoint B (2026-12-01):
   seconds and the phone's ended at the twelfth, and no word ran past its
   card from 280px up; under a 340px window a pair's title follows the
   card's width in every face, as OpenDyslexic's did. Cost: none left.
+- **Q488. Home's terms on a phone, each on a card that grows into place
+  and lifts** (`home.css`, `home-terms.js`; FR-11, SU-05). BVJ,
+  2026-12-05: “Instead of the fade on mobile, let's put each on a
+  discreet card. The peeking ones should be smaller and grow into place.
+  Then they should shrinking back into a peeking card on the left as the
+  user continues swiping. The first one should only have a peeking card
+  on the right, and the last one should have it only on the left.” Then,
+  having seen it: “The card in view should be shadowed, so that the
+  shrinking and growing looks like lifting.” Claude's calls: a card is
+  drawn as Home's other cards are (a hairline at `--radius-float`), and
+  the short hairline over each term leaves the row, the card's edge
+  saying the same; the card in view stands in the middle
+  (`scroll-snap-align: center`), and the room either side of the middle
+  is the list's `::before` and `::after`, so the first and the last stand
+  there too; the script sets each card's `--peek` from its distance to the
+  middle, at most once a frame as the row scrolls, and the edge it keeps
+  still (the one nearest the middle, so the 8px between cards holds), and
+  a peek is 90% of a card, its size following the finger with no
+  transition of its own; the lift is the float's surface, edge, and one
+  shadow under the card's words, as opaque as the card is near the middle
+  (by night, which has no shadow, the float's lighter surface), the one
+  card on the site that floats without going away, by BVJ's word; the
+  list's padding above and below, taken back by its margins, keeps the
+  shadow whole, and “Read the glossary” stands 32px under the card; the
+  row reaches 24px past the column at each side (the screen's edges on a
+  phone), so the card in view is the column's width, lined up with the
+  cards under it, and a peek is 16px of a card's blank edge, never its
+  words (a narrower card, tried first, cut letters into the peek, and one
+  held to a pair's width did at 600 to 700px); its edge drawn, a card's
+  padding is whole at both sides and its title follows its width
+  (OpenDyslexic's words came within 1px of the edge at 320 to 360px
+  before); with reduced motion the cards keep their size and the one in
+  view still lifts; nothing fades once the script runs. The cards are
+  4b5dc5af, the lift b4a6f727. On the built site from 320 to 768px in three
+  faces at Medium and Extra large, by day and night, every card kept
+  24px right of its words, every peek was 16px, the first card had a peek
+  on its right alone and the last on its left, the card in view lifted
+  and the lift went as it shrank, the page never widened, and the console
+  was clean. Cost: none left.
+- **Q489. Home's terms on a tablet: two across held upright, three held
+  sideways** (`home-terms.js`, `home.css`, `index.astro`; FR-11). BVJ,
+  2026-12-05: “Desktop seems good as is,” and “Maybe tablets should show
+  two at a time in portrait or three in landscape or something like
+  that. You can do the measuring to see what makes sense.” Measured on
+  the built site at the tablets' own sizes (744, 768, 820, 834, and 1024
+  wide upright; 1133, 1180, and 1366 sideways): upright, three across
+  left columns of 212 to 240px, the LIT's words on two lines and, at 744
+  and 768, reaching the column's edge, where two across leave 330 to
+  460px and from 820px line up with the two cards under them; sideways,
+  three across leave 335 to 413px. So: three from 820px in a window wider
+  than it is tall, where three fit (a computer's window, or a tablet held
+  sideways); two from 700px where two fit (a tablet held upright, or a
+  text size too large for three); the phone's cards anywhere else.
+  Claude's calls: the window's orientation rather than a width alone, so
+  every computer window keeps its three (BVJ: “Desktop seems good as
+  is”); sets of two move on and stop as sets of three do, with six dots,
+  each named for its two words (“Words 1 and 2”); without JavaScript the
+  same widths and orientation decide; the probe became one pair's least
+  width and the sets' gap before it, held against the section, so neither
+  the row's narrower gap nor its reach past the column moves the line
+  between sets and the row (its padding outside its width: the site sizes
+  boxes border-box, and inside it put OpenDyslexic at Extra large three
+  across on a tablet held sideways, 6px past the column). The code is
+  b4a6f727. On the
+  built site in three faces at Medium and Extra large: phones have the
+  cards; upright tablets two (OpenDyslexic at Extra large at 744 and 768,
+  where two don't fit, the cards); sideways tablets three (two in
+  OpenDyslexic at Extra large at 1133 and 1180); computer windows at 900,
+  1280, and 1920 three, as before (two at 900 at Extra large, where three
+  don't fit and the row stood before); no words past a column, the page
+  never wider than the window, and the console clean. Cost: none left.
 
 ## Questions answered before the run
 
@@ -7260,7 +7331,10 @@ with its last commit when done; never delete a line.
   and isn't left where another moves (Q485), 7fb21d90. The bookmark you
   follow steps aside from a verse that already has one that moves (Q486),
   54efa3b2. Home's terms are twelve, in a row that moves by itself on a
-  computer (Q487). Its record in 00bc9ea8 and after; queue Q419 to Q487
+  computer (Q487). Its record in 00bc9ea8 and after. Home's terms on a
+  phone, each on a card that grows into place and lifts (Q488),
+  4b5dc5af and b4a6f727, and two across on a tablet held upright, three
+  held sideways (Q489), b4a6f727; queue Q419 to Q489
 
 **Baselines** (Phase 0), from a build of `main` at `18166ff7`, gzip at
 level 9, a page counting its HTML, its stylesheets, and the scripts it loads

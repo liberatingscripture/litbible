@@ -184,7 +184,10 @@ then puts boxes in the box, so it takes the boxes away. BVJ took it
 - **Two corner radii**: 6px on what is pressed, 10px on what floats. The
   proposal counts 14 different values today.
 - **One shadow, and it means one thing**: this floats over the page and will
-  go away. Menus, popovers, and dialogs have it; nothing else does.
+  go away. Menus, popovers, and dialogs have it; nothing else does, but
+  the card in view in Home's row of terms on a phone, lifted as it grows
+  into place (BVJ, 2026-12-05: “The card in view should be shadowed, so
+  that the shrinking and growing looks like lifting”; Q488).
 - **No ornament**: the sunshine bar over titles (gone already under
   "Color"), the Marks, and the emblem watermark (Site 2.0's 404 and forms).
 - **One exception: a sheet's page in its editor sits on a tinted desk**,
@@ -2013,20 +2016,30 @@ the rest “yes,” and “Left Out: yes”).
   some connection between the Letter and the terms”): the cards' hairline
   color, starting where the pair's words start, half a card's width where
   the pairs stand across and a third where they stack, 24px over
-  "Traditionally." “Read the glossary” has none.
+  "Traditionally"; on a phone's cards the card's edge says it (Q488).
+  “Read the glossary” has none.
   **They are one row that scrolls sideways, and moves differently by
   input** (Q487). On a phone, one pair at a time with the next peeking in
-  (“so that it is clear it's swipeable”); it never moves by itself, has no
-  dots, and ends at the twelfth. On a computer, where three fit across,
-  three at a time, moving on by itself to the next set every ten seconds
-  (“maybe 10 seconds instead of 12”), starting once it comes into view and
-  starting over after the fourth; Pause, a dot, or the reader's own
-  sideways move stops it (“as soon as a reader controls it manually, that
-  should also pause the auto-movement”), and a pointer moved over it or
-  the keyboard in it holds it. Under it, Pause (with its word) and four
-  dots, the current one drawn wide and filling as its time runs (“add a
-  feature of the wide dot filling in gradually to show how much time
-  before it moves”). With reduced motion it starts stopped.
+  (“so that it is clear it's swipeable”), **each on a card of its own**
+  (Q488; BVJ, 2026-12-05: “Instead of the fade on mobile, let's put each
+  on a discreet card”): the peeking ones smaller, a card grows into place
+  and lifts in the middle (“The card in view should be shadowed, so that
+  the shrinking and growing looks like lifting”) and shrinks back into a
+  peek as the reader swipes on, and the first has a peek on its right
+  alone and the last on its left. It never moves by itself, has no dots,
+  and ends at the twelfth. On a tablet held upright, two at a time
+  (Q489; BVJ: “Maybe tablets should show two at a time in portrait or
+  three in landscape”), as a computer's three move. On a computer, or a
+  tablet held sideways, where three fit across, three at a time, moving
+  on by itself to the next set every ten seconds (“maybe 10 seconds
+  instead of 12”), starting once it comes into view and starting over
+  after the last; Pause, a dot, or the reader's own sideways move stops it
+  (“as soon as a reader controls it manually, that should also pause the
+  auto-movement”), and a pointer moved over it or the keyboard in it holds
+  it. Under it, Pause (with its word) and a dot for each set (four, or six
+  in twos), the current one drawn wide and filling as its time runs (“add a
+  feature of the wide dot filling in gradually to show how much time before
+  it moves”). With reduced motion it starts stopped.
 - **Three cards, drawn as the site's other cards are**: the apps, Study on
   a computer (its way in from Home, offering "Take the tour" to a first-time
   visitor, "Nothing interrupts the reader"), and the podcast, in that order
