@@ -4,6 +4,50 @@
 > Claude Code loads this file by itself the first time a session reads a file
 > in this directory.
 
+## What CI runs, and when
+
+`workflows/ci.yml` has four jobs: `build` (the chapter validator, the
+type-check, `npm test`, the full build, `check:links`), and one test job for
+each Worker (`worker-tests`, `notebook-service-tests`, `csp-reports-tests`).
+**Each run does only what its change can affect** (BVJ, 2026-12-04): Actions
+minutes are free while the repository is public, but a private repository on
+the nonprofit Team plan gets 3,000 a month, and the 30 days to 2026-12-04 used
+about 6,250 (1,220 runs).
+
+- **`build` decides first**, with `scripts/ci-changes.mjs` (rules unit-tested
+  in `test/ci-changes.test.js`). It lists the changed files: for a pull
+  request, the diff of GitHub's merge commit against its first parent (the
+  base branch's tip), which is exactly what merging would change; for a push
+  of one commit to `main`, HEAD against HEAD^1. Hence `fetch-depth: 2`.
+- **A docs-only change skips the build.** Docs means a Markdown file at the
+  repo's root (`STUDY-DESK*.md`, `SITE-FEATHERBOA*.md`, `API-2-FORMAT.md`,
+  `README.md`, ...) or a `CLAUDE.md` anywhere but `src/pages/` (Astro makes a
+  page of it) and `src/content/`. Nothing in the build or the tests reads
+  those files except `test/claude-docs.test.js`, so a docs-only run runs that
+  test alone, on the runner's own Node, and `build` still reports a result.
+  Other Markdown under `src/` is the site's content and always builds.
+- **Each Worker job runs only when its Worker was touched**: its folder in
+  `workers/`, and for the notebook service also what its tests read from
+  outside it (`src/lib/desk-crypto.mjs`, `test/fixtures/notebook-crypto-vectors.json`,
+  `workflows/notebook-service-deploy.yml`). Each pins its own wrangler in its
+  own lockfile, so the folder covers that. The jobs wait for `build`
+  (`needs: build`), which costs no minutes, only time, and run even when it
+  failed (`!cancelled()`).
+- **A change to `ci.yml` or `scripts/ci-changes.mjs` runs everything**, and so
+  does anything the script can't list exactly (another event, a push of
+  several commits, an empty diff, a git error). Skipping wrongly would let a
+  broken change merge green; running wrongly costs a few minutes.
+- **Never filter the workflow by path** (`on: paths`/`paths-ignore`). `build`
+  is the one required check in `main`'s ruleset, and GitHub leaves a
+  workflow's checks "Pending" when a path filter skips it, which blocks the
+  merge. A step or a job skipped by `if:` reports success, and a skipped job
+  "will not prevent a pull request from merging, even if it is a required
+  check" (GitHub Docs, "Using conditions to control job execution").
+- **A new Worker, or a Worker test that reads a new file outside its folder,
+  needs a rule** in `WORKERS` in `scripts/ci-changes.mjs`; the test fails for
+  a Worker that `dependabot.yml` knows and the script doesn't, not for a new
+  import.
+
 ## Dependabot
 
 ```

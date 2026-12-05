@@ -64,8 +64,10 @@ week, stopping it).
 
 Each Worker is a package of its own: its own
 `package.json`, lockfile, and vitest suite (`npm test` in its directory), and
-its own CI job and Dependabot stream. The root `npm ci` and `npm test` reach
-none of them, and nothing in the site imports any.
+its own CI job (run only when a change touches that Worker:
+`.github/CLAUDE.md`, "What CI runs, and when") and Dependabot stream. The
+root `npm ci` and `npm test` reach none of them, and nothing in the site
+imports any.
 
 - **`@cloudflare/vitest-plugin` and `wrangler` move as a matching pair.**
   Every suite runs in workerd through that plugin, and the plugin and wrangler
@@ -228,7 +230,8 @@ work," "Production," and what each later step plugs in and where), and
   Worker in workerd on a real local D1. `scripts/walkthrough.mjs` runs the
   same steps over HTTP, which is how a deploy is verified. A change to the
   reference or the vectors can therefore fail this package's CI job, not the
-  root's.
+  root's (`scripts/ci-changes.mjs` runs the job for both; a test that reads
+  another file from outside this folder needs it added there).
 - **Migrations are applied before the code that needs them, and a rollback
   never undoes one**, so each must work with the code already deployed. Never
   edit one that has been applied; add the next numbered file.
