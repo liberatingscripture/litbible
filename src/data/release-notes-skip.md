@@ -310,3 +310,11 @@ footnote letters (“him.,”), Ephesians 1:1 and 1:2 had three paragraphs endin
 in a space, and the placeholder notice in the 49 draft chapters and the three
 draft introductions still said part of Luke wasn't available, and all of Acts.
 None of it is news for readers.
+
+## 2026-12-04 — a space between two footnote letters in John 18 and Matthew 9
+
+No wording change. Two letters on one word are set apart by a space so they
+read as two notes, not one label (BVJ, 2026-12-04, on PR #802). John 18:14
+(`i` `j`) and Matthew 9:13 (`k` `l`) had
+none, so each pair could read as “ij” or “kl.” The space is added; nothing
+else moved, and the anchor text of both chapters is identical.
