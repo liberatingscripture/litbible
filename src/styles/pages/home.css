@@ -325,11 +325,12 @@
 
 /* ---------- Twelve pairs ----------
    One list that scrolls sideways (BVJ, 2026-12-05; Q487): on a phone a pair
-   at a time with the next peeking in, for the reader to swipe; on a
-   computer, where three stand across, four sets of three that
+   at a time on a card with the next peeking in, for the reader to swipe
+   (Q488); on a computer or a tablet, sets of three or two (Q489) that
    src/scripts/home-terms.js moves on every ten seconds, with Pause and a
    dot for each set under them. It says which (`data-mode`: "sets" or
-   "row"); without it, the row is three across from 820px. */
+   "row", and in sets `data-across`); without it, the window's width and
+   its orientation decide, below. */
 .home-pairs {
   /* A column is never narrower than the longest word in a pair,
      "Righteousness," 6.8 of the title's em in Fraunces (9.5 in
@@ -449,24 +450,43 @@
   border-top: 1px solid var(--color-hairline);
 }
 
-/* Sets of three, where three of the pairs' columns fit (the script measures
-   it; without it, from 820px): the row stops at every set and the hairline
-   is half a card. A set is never cut, so the row doesn't fade. */
-@media (min-width: 820px) {
-  .home-pairs:not([data-mode="row"]) .home-pairs__list {
-    grid-auto-columns: max(calc((100% - 2 * var(--space-5)) / 3), var(--pair-min));
+/* Sets, where the pairs' columns fit (the script measures it and says how
+   many, `data-across`; without it, by the window alone): two across from
+   700px, a tablet held upright among them, where they line up with the
+   cards under them; three from 820px held sideways, a computer's window
+   or a tablet's (BVJ, 2026-12-05: “Desktop seems good as is”; “Maybe
+   tablets should show two at a time in portrait or three in landscape”;
+   Q489). The row stops at every set and the hairline is half a card. A
+   set is never cut, so the row doesn't fade. */
+@media (min-width: 700px) {
+  .home-pairs:is(:not([data-mode]), [data-across="2"]) .home-pairs__list {
+    grid-auto-columns: max(calc((100% - var(--space-5)) / 2), var(--pair-min));
   }
 
-  .home-pairs:not([data-mode="row"]) .home-pair {
+  .home-pairs:is(:not([data-mode]), [data-mode="sets"]) .home-pair {
     scroll-snap-align: none;
   }
 
-  .home-pairs:not([data-mode="row"]) .home-pair:nth-child(3n + 1) {
+  .home-pairs:is(:not([data-mode]), [data-across="2"]) .home-pair:nth-child(2n + 1) {
     scroll-snap-align: start;
   }
 
-  .home-pairs:not([data-mode="row"]) .home-pair::before {
+  .home-pairs:is(:not([data-mode]), [data-mode="sets"]) .home-pair::before {
     width: calc((100% + 2px) / 2);
+  }
+}
+
+@media (min-width: 820px) and (orientation: landscape) {
+  .home-pairs:is(:not([data-mode]), [data-across="3"]) .home-pairs__list {
+    grid-auto-columns: max(calc((100% - 2 * var(--space-5)) / 3), var(--pair-min));
+  }
+
+  .home-pairs:is(:not([data-mode]), [data-across="3"]) .home-pair:nth-child(2n + 1) {
+    scroll-snap-align: none;
+  }
+
+  .home-pairs:is(:not([data-mode]), [data-across="3"]) .home-pair:nth-child(3n + 1) {
+    scroll-snap-align: start;
   }
 }
 
@@ -498,6 +518,15 @@
   display: flex;
   column-gap: var(--space-2);
   margin-inline: calc(-1 * var(--space-5));
+  /* Room for the lifted card's shadow, which the row would cut: as much
+     above and below as it is taken back, so nothing around it moves; "Read
+     the glossary" keeps clear of it (below). */
+  margin-block: calc(-1 * var(--space-5)) calc(-1 * var(--space-6));
+  padding-block: var(--space-5) var(--space-6);
+}
+
+.home-pairs[data-mode="row"] .home-pairs__all {
+  margin-top: var(--space-6);
 }
 
 .home-pairs[data-mode="row"] .home-pairs__list::before,
@@ -514,6 +543,7 @@
    and 9.3em in OpenDyslexic). */
 .home-pairs[data-mode="row"] .home-pair {
   container-type: inline-size;
+  isolation: isolate;
   flex: none;
   width: 100cqi;
   padding-inline-end: var(--space-5);
@@ -521,8 +551,33 @@
   border: 1px solid var(--color-hairline);
   border-radius: var(--radius-float);
   scroll-snap-align: center;
-  transform: scale(calc(1 - 0.1 * var(--peek, 0)));
   transform-origin: var(--peek-from, center);
+}
+
+/* Smaller at a peek, growing into place; with reduced motion every card
+   keeps its size, and the one in view is still lifted. */
+@media (prefers-reduced-motion: no-preference) {
+  .home-pairs[data-mode="row"] .home-pair {
+    transform: scale(calc(1 - 0.1 * var(--peek, 0)));
+  }
+}
+
+/* The card in view is lifted (BVJ, 2026-12-05: “The card in view should be
+   shadowed, so that the shrinking and growing looks like lifting”): the
+   float's surface, edge, and shadow, under its words, coming in as it grows
+   into the middle and going as it shrinks back into a peek. By night, which
+   has no shadow, the float's lighter surface lifts it. */
+.home-pairs[data-mode="row"] .home-pair::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  border: 1px solid var(--color-float-edge);
+  border-radius: inherit;
+  background: var(--color-float);
+  box-shadow: var(--shadow-float);
+  opacity: calc(1 - var(--peek, 1));
+  pointer-events: none;
 }
 
 .home-pairs[data-mode="row"] .home-pair__title {
@@ -538,12 +593,14 @@ html[data-font="dyslexic"] .home-pairs[data-mode="row"] .home-pair__title {
   display: none;
 }
 
-/* What the script measures three columns by: three pairs' least width and
-   the sets' two gaps, so the answer is the same whichever way the row is
-   drawn (the reader's row has its own gap). */
+/* What the script measures how many columns fit by: one pair's least width
+   and, before it, the sets' gap, so the answer is the same whichever way the
+   row is drawn (the reader's row has its own gap). */
 .home-pairs__probe {
   position: absolute;
-  width: calc(3 * var(--pair-min) + 2 * var(--space-5));
+  box-sizing: content-box;
+  width: var(--pair-min);
+  padding-inline-start: var(--space-5);
   height: 0;
   visibility: hidden;
   pointer-events: none;
@@ -586,6 +643,11 @@ html[data-font="dyslexic"] .home-pairs[data-mode="row"] .home-pair__title {
   border: 0;
   background: none;
   cursor: pointer;
+}
+
+/* Six dots are drawn, for sets of two; sets of three show four. */
+.home-pairs__dot[hidden] {
+  display: none;
 }
 
 .home-pairs__dot > span {

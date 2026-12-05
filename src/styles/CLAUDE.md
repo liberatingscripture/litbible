@@ -86,6 +86,9 @@
     **One shadow, `--shadow-float`, and only on what floats and goes away**
     (menus, popovers, the Display tray, dialogs), with `--color-float` and
     the `--color-float-edge` hairline; night drops it for a lighter float.
+    BVJ's one exception is the card in view in Home's row of terms on a
+    phone, lifted as it grows into place (Q488; `src/pages/CLAUDE.md`, "The
+    front page," rule 5).
     A card or a docked panel takes a hairline, and no button casts a
     shadow.
   - **Motion is four speeds on one curve** (`--ease`): Quick

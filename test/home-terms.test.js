@@ -1,9 +1,10 @@
 // Home's twelve terms (BVJ, 2026-12-05; SITE-FEATHERBOA-BUILD.md, Q487):
 // src/scripts/home-terms.js run over the markup it reads, with its clock (the
 // wide dot's fill, a Web Animation) in the test's hands. On a computer, four
-// sets of three that move on by themselves and start over after the fourth;
-// Pause, a dot, or the reader's own sideways move stops them. On a phone a
-// row the reader swipes, which never moves by itself.
+// sets of three that move on by themselves and start over after the fourth
+// (on a tablet held upright, six sets of two; Q489); Pause, a dot, or the
+// reader's own sideways move stops them. On a phone a row of cards the
+// reader swipes, which never moves by itself (Q488).
 
 import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
@@ -43,17 +44,18 @@ class Clock {
 }
 
 /** The terms' markup, as index.astro writes what the script reads, and the script run over it. */
-function setup({ wide = true, reduced = false, onScreen = true } = {}) {
+function setup({ wide = true, two = false, reduced = false, onScreen = true, fit = null } = {}) {
   resetDom();
   const items = Array.from({ length: SETS * PER_SET }, (_, i) => `<li class="home-pair"><a href="/glossary/#t${i}">Term ${i}</a></li>`).join("");
-  const dots = Array.from({ length: SETS }, (_, i) => `<button type="button" data-home-terms-dot${i ? "" : ' aria-current="true"'}><span><i></i></span></button>`).join("");
+  // As the page draws them: a dot for each set of two, the last two hidden.
+  const dots = Array.from({ length: (SETS * PER_SET) / 2 }, (_, i) => `<button type="button" data-home-terms-dot${i ? "" : ' aria-current="true"'}${i >= SETS ? " hidden" : ""}><span><i></i></span></button>`).join("");
   document.body.innerHTML = `<section class="home-pairs" data-home-terms>
     <ul class="home-pairs__list" tabindex="0" data-home-terms-row>${items}</ul>
     <span data-home-terms-probe></span>
     <div class="home-pairs__controls"><button type="button" data-home-terms-pause><span data-home-terms-word>Pause</span></button><div>${dots}</div></div>
   </section>`;
   window.matchMedia = (query) => ({
-    matches: query.includes("reduce") ? reduced : query.includes("820px") ? wide : false,
+    matches: query.includes("reduce") ? reduced : query.includes("820px") ? wide : query.includes("700px") ? two : false,
     media: query,
     addEventListener() {},
     removeEventListener() {},
@@ -77,6 +79,11 @@ function setup({ wide = true, reduced = false, onScreen = true } = {}) {
     clocks.push(clock);
     return clock;
   };
+  if (fit) {
+    // The section's width, and one pair's least width with the sets' gap.
+    Object.defineProperty(document.querySelector("[data-home-terms]"), "clientWidth", { value: fit.box, configurable: true });
+    Object.defineProperty(document.querySelector("[data-home-terms-probe]"), "offsetWidth", { value: fit.probe, configurable: true });
+  }
   const row = document.querySelector("[data-home-terms-row]");
   const scrolled = [];
   row.scrollTo = (o) => scrolled.push(o);
@@ -260,12 +267,38 @@ test("Q488: on a phone each pair is a card that grows into place in the middle a
   assert.deepEqual(last[10], ["1.000", "right center"]);
 });
 
-test("Q488: the cards keep their size with reduced motion, and on a computer's sets", () => {
-  for (const options of [{ wide: false, reduced: true }, { wide: true }]) {
-    const { row } = setup(options);
-    const at = rowLaidOut(row);
-    assert.ok(at(100).every(([size, from]) => size === "" && from === ""), JSON.stringify(options));
+test("Q488: with reduced motion the card in view still lifts (home.css keeps the size); a computer's sets have no cards", () => {
+  const reduced = rowLaidOut(setup({ wide: false, reduced: true }).row);
+  assert.deepEqual(reduced(0)[0], ["0.000", "right center"], "--peek still says which card is in view");
+  const sets = rowLaidOut(setup({ wide: true }).row);
+  assert.ok(sets(100).every(([size, from]) => size === "" && from === ""));
+});
+
+test("Q489: a tablet held upright shows six sets of two, each dot named for its two", async () => {
+  const { terms, box, dots } = setup({ wide: false, two: true });
+  assert.equal(terms.mode, "sets");
+  assert.equal(box.dataset.across, "2");
+  assert.deepEqual(dots.map((d) => d.hidden), [false, false, false, false, false, false]);
+  assert.deepEqual(dots.map((d) => d.getAttribute("aria-label")), ["Words 1 and 2", "Words 3 and 4", "Words 5 and 6", "Words 7 and 8", "Words 9 and 10", "Words 11 and 12"]);
+  for (const next of [1, 2, 3, 4, 5, 0]) {
+    await runOut(terms);
+    assert.equal(terms.set, next);
+    assert.equal(current(dots), next);
   }
+});
+
+test("Q489: three across where a window held sideways has room for three, and else two, and else the row", () => {
+  const sideways = setup({ wide: true, two: true });
+  assert.equal(sideways.box.dataset.across, "3");
+  assert.deepEqual(sideways.dots.map((d) => d.hidden), [false, false, false, false, true, true], "four dots for sets of three");
+  assert.equal(sideways.dots[3].getAttribute("aria-label"), "Words 10 to 12");
+
+  // A pair's least width with the gap, 300, against a 700px column: two fit, three don't.
+  const larger = setup({ wide: true, two: true, fit: { box: 700, probe: 300 } });
+  assert.equal(larger.box.dataset.across, "2", "the reader's larger text takes it to two");
+  const largest = setup({ wide: true, two: true, fit: { box: 500, probe: 300 } });
+  assert.equal(largest.terms.mode, "row", "and then to the row");
+  assert.equal(largest.box.dataset.across, undefined);
 });
 
 test("Q488: home.css draws the reader's row as cards, centered, sized by --peek", () => {
@@ -273,10 +306,20 @@ test("Q488: home.css draws the reader's row as cards, centered, sized by --peek"
   assert.match(css, /\.home-pairs\[data-mode="row"\] \.home-pairs__list \{[^}]*column-gap: var\(--space-2\);\s*margin-inline: calc\(-1 \* var\(--space-5\)\);/, "the row reaches 24px past the column, so the neighbors peek in from there");
   assert.match(css, /\.home-pairs\[data-mode="row"\] \.home-pairs__list::before,\s*\.home-pairs\[data-mode="row"\] \.home-pairs__list::after \{[^}]*width: var\(--space-4\);/, "the first and the last stand in the middle");
   assert.match(css, /\.home-pairs\[data-mode="row"\] \.home-pair \{[^}]*container-type: inline-size;[^}]*width: 100cqi;[^}]*padding-inline-end: var\(--space-5\);/, "a card is the column's width, and its edge is drawn, so its words keep their room on the right");
-  assert.match(css, /\.home-pairs\[data-mode="row"\] \.home-pair \{[^}]*border: 1px solid var\(--color-hairline\);[^}]*scroll-snap-align: center;[^}]*transform: scale\(calc\(1 - 0\.1 \* var\(--peek, 0\)\)\);[^}]*transform-origin: var\(--peek-from, center\);/);
+  assert.match(css, /\.home-pairs\[data-mode="row"\] \.home-pair \{[^}]*isolation: isolate;[^}]*border: 1px solid var\(--color-hairline\);[^}]*scroll-snap-align: center;[^}]*transform-origin: var\(--peek-from, center\);/);
+  assert.match(css, /@media \(prefers-reduced-motion: no-preference\) \{\s*\.home-pairs\[data-mode="row"\] \.home-pair \{\s*transform: scale\(calc\(1 - 0\.1 \* var\(--peek, 0\)\)\);/, "smaller at a peek, but not with reduced motion");
+  assert.match(css, /\.home-pairs\[data-mode="row"\] \.home-pair::after \{[^}]*z-index: -1;[^}]*background: var\(--color-float\);\s*box-shadow: var\(--shadow-float\);\s*opacity: calc\(1 - var\(--peek, 1\)\);/, "the card in view lifted, as a float, the lift going as it shrinks (BVJ: “looks like lifting”)");
+  assert.match(css, /\.home-pairs\[data-mode="row"\] \.home-pairs__list \{[^}]*margin-block: calc\(-1 \* var\(--space-5\)\) calc\(-1 \* var\(--space-6\)\);\s*padding-block: var\(--space-5\) var\(--space-6\);/, "room for the shadow, taken back");
   assert.match(css, /html\[data-font="dyslexic"\] \.home-pairs\[data-mode="row"\] \.home-pair__title \{\s*font-size: min\(calc\(var\(--size-heading\) \* var\(--heading-scale, 1\)\), 10\.7cqi\);/, "OpenDyslexic's title follows the card's width");
   assert.match(css, /\.home-pairs\[data-mode\] \.home-pairs__list \{\s*mask-image: none;/, "no fade once the script runs");
-  assert.match(css, /\.home-pairs__probe \{[^}]*width: calc\(3 \* var\(--pair-min\) \+ 2 \* var\(--space-5\)\);/, "the probe is three columns and the sets' gaps, whichever way the row is drawn");
+  assert.match(css, /\.home-pairs__probe \{[^}]*box-sizing: content-box;\s*width: var\(--pair-min\);\s*padding-inline-start: var\(--space-5\);/, "the probe is a column and the sets' gap, whichever way the row is drawn (its padding outside its width)");
+});
+
+test("Q489: home.css stands two across from 700px and three from 820px held sideways, with or without the script", () => {
+  const css = readFileSync(new URL("../src/styles/pages/home.css", import.meta.url), "utf8");
+  assert.match(css, /@media \(min-width: 700px\) \{\s*\.home-pairs:is\(:not\(\[data-mode\]\), \[data-across="2"\]\) \.home-pairs__list \{\s*grid-auto-columns: max\(calc\(\(100% - var\(--space-5\)\) \/ 2\), var\(--pair-min\)\);/);
+  assert.match(css, /@media \(min-width: 820px\) and \(orientation: landscape\) \{\s*\.home-pairs:is\(:not\(\[data-mode\]\), \[data-across="3"\]\) \.home-pairs__list \{\s*grid-auto-columns: max\(calc\(\(100% - 2 \* var\(--space-5\)\) \/ 3\), var\(--pair-min\)\);/);
+  assert.match(css, /\.home-pairs__dot\[hidden\] \{\s*display: none;/, "the dots a set of three doesn't use");
 });
 
 test("Pause carries its word, as every icon but six does", () => {

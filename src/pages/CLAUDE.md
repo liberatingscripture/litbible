@@ -188,14 +188,22 @@ questions are as the old page had them. Rules:
    with a Continue reading record and without.
 5. **The twelve pairs are one row that scrolls sideways, and
    `src/scripts/home-terms.js` says how it moves** (BVJ, 2026-12-05,
-   Q487; `test/home-terms.test.js`). It sets `data-mode` on the section:
-   `"sets"` from 820px where three of the pairs' columns fit (a hidden
-   probe as wide as three of `--pair-min` and the sets' two gaps, held
-   against the section, so the Display tray's size and face count and the
-   way the row is drawn now doesn't), and `"row"` anywhere else. In sets, three stand across, the
-   row moves on a set every ten seconds (`SET_MS`) and starts over after
-   the fourth, BVJ's one exception to MO-07's "nothing loops"; Pause and
-   four dots show under it. **The current dot's fill is the clock**: a Web
+   Q487; `test/home-terms.test.js`). It sets `data-mode` on the section,
+   `"sets"` or `"row"`, and in sets `data-across`, by how many of the
+   pairs' columns fit (a hidden probe, one `--pair-min` and the sets' gap
+   before it, held against the section, so the Display tray's size and
+   face count and the way the row is drawn now doesn't): **three from
+   820px in a window wider than it is tall** (a computer's, or a tablet
+   held sideways), **two from 700px** (a tablet held upright, where they
+   line up with the cards under them from 820px, or a larger text size;
+   BVJ, 2026-12-05: “Desktop seems good as is” and “Maybe tablets should
+   show two at a time in portrait or three in landscape,” Q489), and the
+   row anywhere else. Without JavaScript the same widths decide, with
+   nothing measured. In sets the row moves on a set every ten seconds
+   (`SET_MS`) and starts over after the last, BVJ's one exception to
+   MO-07's "nothing loops"; Pause and a dot for each set show under it
+   (the page draws six, for sets of two; sets of three hide two, and the
+   script names each for its words, “Words 1 and 2”). **The current dot's fill is the clock**: a Web
    Animation on its `<i>`, whose end moves the row on, so pausing it
    pauses the row, and global.css's reduced-motion rule (which ends CSS
    animations at once) doesn't touch it. It runs only on screen, in a
@@ -211,18 +219,26 @@ questions are as the old page had them. Rules:
    each card's `--peek` (0 in the middle, 1 a card away) and the edge it
    keeps still, the one nearest the middle, at most once a frame as the
    row scrolls, and home.css scales a card to 90% at a peek, so it grows
-   into place and shrinks back into a peek as it goes. The row reaches
+   into place and shrinks back into a peek as it goes. **The card in view
+   is lifted** (BVJ: “The card in view should be shadowed, so that the
+   shrinking and growing looks like lifting”): its `::after` is the
+   float's surface, edge, and shadow under its words, as opaque as the
+   card is near the middle, the one card on the site that floats without
+   going away (`src/styles/CLAUDE.md`, the one shadow); the list's
+   padding above and below, taken back by its margins, keeps the shadow
+   whole, and "Read the glossary" stands 32px under it. The row reaches
    24px past the column at each side, the screen's edges on a phone, so a
    card is the column's width, lined up with the cards under it, and a
    peek is 16px of a card's blank edge; the list's `::before` and
    `::after` are that room, so the first has a peek on its right alone
    and the last on its left. With reduced motion the cards keep their
-   size. Nothing moves by itself, there are no dots, and it ends at the
+   size (home.css's media query; `--peek` is still set, so the card in
+   view still lifts). Nothing moves by itself, there are no dots, and it ends at the
    twelfth. The row is one of `scroll-fade.js`'s `ROWS`, but once the
-   script runs it fades nowhere: a set is never cut, and a card peeks. Without
-   JavaScript it scrolls, three across from 820px; on paper the twelve
-   print in three columns. The order in `PAIR_IDS` is the sets' order;
-   a change to it keeps a multiple of three.
+   script runs it fades nowhere: a set is never cut, and a card peeks. On
+   paper the twelve print in three columns. The order in `PAIR_IDS` is
+   the sets' order; a change to it keeps a multiple of six, for sets of
+   two and of three.
 
 ## The license page (`license.astro`)
 

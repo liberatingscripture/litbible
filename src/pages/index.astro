@@ -47,6 +47,10 @@ const PAIR_IDS = [
 // ("Good [2]" is agathos, beside kalos's "Good [1]"); the entry is unchanged.
 const HOME_WORD: Record<string, string> = { "good-beneficial": "Good" };
 const SETS = PAIR_IDS.length / 3;
+// A dot for each set of two, the most there can be (a tablet held upright;
+// Q489): sets of three, a computer's, show the first four, and the script
+// names each for its set.
+const DOTS = PAIR_IDS.length / 2;
 const entries = await getCollection("glossary");
 const pairs = PAIR_IDS.map((id) => {
   const entry = entries.find((e) => e.data.id === id && !e.data.draft);
@@ -220,8 +224,8 @@ const QUESTIONS = [
         </button>
         <div class="home-pairs__dots">
           {
-            Array.from({ length: SETS }, (_, i) => (
-              <button class="home-pairs__dot" type="button" aria-label={`Words ${i * 3 + 1} to ${i * 3 + 3}`} aria-current={i === 0 ? "true" : undefined} data-home-terms-dot>
+            Array.from({ length: DOTS }, (_, i) => (
+              <button class="home-pairs__dot" type="button" aria-label={i < SETS ? `Words ${i * 3 + 1} to ${i * 3 + 3}` : undefined} aria-current={i === 0 ? "true" : undefined} hidden={i >= SETS} data-home-terms-dot>
                 <span><i></i></span>
               </button>
             ))

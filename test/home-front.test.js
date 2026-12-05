@@ -143,7 +143,7 @@ test("a short hairline over each term, where its words start: a third where they
   assert.match(line, /top: 0;\s*left: var\(--space-5\);/, "it starts where the words start, not at the card's edge");
   assert.match(line, /width: calc\(\(100% \+ 2px\) \/ 3\);/, "a third of a card's width where the terms stack");
   assert.match(line, /border-top: 1px solid var\(--color-hairline\);/, "the cards' own edge color");
-  assert.match(css, /\.home-pairs:not\(\[data-mode="row"\]\) \.home-pair::before \{\s*width: calc\(\(100% \+ 2px\) \/ 2\);/, "half where the terms stand three across, in sets");
+  assert.match(css, /\.home-pairs:is\(:not\(\[data-mode\]\), \[data-mode="sets"\]\) \.home-pair::before \{\s*width: calc\(\(100% \+ 2px\) \/ 2\);/, "half where the terms stand across, in sets of two or three (Q489)");
   assert.doesNotMatch(css, /\.home-pairs__all::before/, "“Read the glossary” gets no line");
 });
 
@@ -262,8 +262,9 @@ test("the terms are one row that scrolls sideways: a pair and the next's edge on
   assert.match(row, /scroll-snap-type: x mandatory;/);
   assert.match(row, /grid-auto-columns: max\(\s*min\(72%, calc\(1\.5 \* var\(--pair-min\)\)\),\s*min\(88%, calc\(var\(--pair-min\) \+ 2 \* var\(--space-5\) \+ 2px\)\)\s*\);/, "about three quarters, never narrower than a pair");
   assert.match(block("home-pair"), /scroll-snap-align: start;/, "a pair at a time on a phone");
-  assert.match(css, /@media \(min-width: 820px\) \{\s*\.home-pairs:not\(\[data-mode="row"\]\) \.home-pairs__list \{\s*grid-auto-columns: max\(calc\(\(100% - 2 \* var\(--space-5\)\) \/ 3\), var\(--pair-min\)\);/, "three across");
-  assert.match(css, /\.home-pairs:not\(\[data-mode="row"\]\) \.home-pair:nth-child\(3n \+ 1\) \{\s*scroll-snap-align: start;/, "it stops at every set");
+  assert.match(css, /@media \(min-width: 820px\) and \(orientation: landscape\) \{\s*\.home-pairs:is\(:not\(\[data-mode\]\), \[data-across="3"\]\) \.home-pairs__list \{\s*grid-auto-columns: max\(calc\(\(100% - 2 \* var\(--space-5\)\) \/ 3\), var\(--pair-min\)\);/, "three across, held sideways (Q489)");
+  assert.match(css, /\.home-pairs:is\(:not\(\[data-mode\]\), \[data-across="3"\]\) \.home-pair:nth-child\(3n \+ 1\) \{\s*scroll-snap-align: start;/, "it stops at every set");
+  assert.match(css, /\.home-pairs:is\(:not\(\[data-mode\]\), \[data-across="2"\]\) \.home-pair:nth-child\(2n \+ 1\) \{\s*scroll-snap-align: start;/, "and at every set of two");
   assert.match(css, /\.home-pairs\[data-mode\] \.home-pairs__list \{\s*mask-image: none;/, "a set is never cut, and the row's cards peek, so neither fades (Q488)");
   assert.match(css, /\.home-pairs\[data-mode="sets"\] \.home-pairs__controls \{\s*display: flex;/, "Pause and the dots where it moves, and nowhere else");
   assert.match(css, /\.home-pairs__dot\[aria-current="true"\] > span \{\s*width: var\(--space-6\);/, "the current dot wide");

@@ -56,9 +56,10 @@ From the root's project tree.
                      #   "The announcement popover"); tour-offer, the Study
                      #   menu's and Home's "Take the tour" for a
                      #   first-time visitor; home-terms, Home's twelve
-                     #   terms, a row that moves on by itself on a
-                     #   computer and, on a phone, cards that grow into
-                     #   place as the reader swipes (`src/pages/CLAUDE.md`,
+                     #   terms, a row that moves on by itself by sets
+                     #   of three or two on a computer or a tablet and,
+                     #   on a phone, cards that grow into place and lift
+                     #   as the reader swipes (`src/pages/CLAUDE.md`,
                      #   "The front page," rule 5); place-list, the place's
                      #   list in the line on a page in Read, Learn, or
                      #   About ("About ▾"), with the menus' keys, imports

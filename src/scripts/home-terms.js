@@ -4,11 +4,15 @@
 // src/pages/CLAUDE.md, "The front page"). The page draws them as one list
 // that scrolls sideways, and this says how it moves:
 //
-// - On a computer, where three stand across (820px and up, and three of the
-//   pairs' columns fit), they are four sets of three. The row moves on to
-//   the next set every ten seconds and starts over after the fourth, and
-//   the current set's dot is drawn wide and fills as its time runs: the
-//   fill is the clock, so when it is full the row moves on.
+// - On a computer, where three stand across (a window 820px and up, wider
+//   than it is tall, and three of the pairs' columns fit), they are four
+//   sets of three; on a tablet held upright, or wherever two fit from 700px
+//   but three don't, six sets of two (BVJ, 2026-12-05: “Maybe tablets
+//   should show two at a time in portrait or three in landscape”; Q489).
+//   The row moves on to the next set every ten seconds and starts over
+//   after the last, and the current set's dot is drawn wide and fills as
+//   its time runs: the fill is the clock, so when it is full the row moves
+//   on.
 // - It moves only while it is on screen and the tab is shown, and it holds
 //   (and its fill with it) while a pointer is moved over the row or the
 //   keyboard is in it. Pause stops it and Play starts it again; a press on
@@ -18,24 +22,27 @@
 // - With reduced motion it starts stopped, showing Play, and moves on at
 //   once rather than gliding; if the reader plays it, the dot fills in four
 //   steps.
-// - Anywhere else (a phone, or a column too narrow for three at the reader's
+// - Anywhere else (a phone, or a column too narrow for two at the reader's
 //   text size) it is a row the reader swipes, one pair at a time, each on a
-//   card, the one in view in the middle and the ones beside it peeking in,
-//   smaller: a card grows into place as it comes to the middle and shrinks
-//   back into a peek as it goes (BVJ, 2026-12-05; Q488). The first has a
-//   peek on its right alone and the last on its left. It never moves by
-//   itself, has no dots, and ends at the twelfth. With reduced motion the
-//   cards keep their size.
+//   card, the one in view in the middle and lifted, and the ones beside it
+//   peeking in, smaller: a card grows into place and lifts as it comes to
+//   the middle and shrinks back into a peek as it goes (BVJ, 2026-12-05;
+//   Q488). The first has a peek on its right alone and the last on its
+//   left. It never moves by itself, has no dots, and ends at the twelfth.
+//   With reduced motion the cards keep their size (home.css).
 //
-// Without this script the list still scrolls sideways (home.css), three
-// across from 820px, with nothing moving and no dots.
+// Without this script the list still scrolls sideways (home.css), two
+// across from 700px and three from 820px held sideways, with nothing moving
+// and no dots.
 
 /** How long a set stands before the row moves on (BVJ: “maybe 10 seconds”). */
 export const SET_MS = 10000;
-/** The pairs in a set, on a computer. */
+/** The most pairs in a set, on a computer. */
 export const PER_SET = 3;
-/** Where the terms stand three across, as home.css has it. */
-export const WIDE = "(min-width: 820px)";
+/** Where the terms may stand three across, as home.css has it. */
+export const THREE = "(min-width: 820px) and (orientation: landscape)";
+/** Where they may stand two across, as home.css has it. */
+export const TWO = "(min-width: 700px)";
 /** The keys that scroll a row sideways; Tab moves through its links. */
 const KEYS = ["ArrowLeft", "ArrowRight", "Home", "End", "PageUp", "PageDown"];
 
@@ -52,11 +59,14 @@ export function startHomeTerms(doc = document) {
   const pause = /** @type {HTMLButtonElement} */ (box.querySelector("[data-home-terms-pause]"));
   const word = /** @type {HTMLElement} */ (box.querySelector("[data-home-terms-word]"));
   const dots = /** @type {HTMLButtonElement[]} */ ([...box.querySelectorAll("[data-home-terms-dot]")]);
-  const sets = dots.length;
-  const wide = win.matchMedia(WIDE);
+  const three = win.matchMedia(THREE);
+  const two = win.matchMedia(TWO);
   const still = win.matchMedia("(prefers-reduced-motion: reduce)");
 
   let mode = "";
+  /** How many stand across: 1 in the reader's row. */
+  let across = 0;
+  let sets = dots.length;
   let set = 0;
   let stopped = still.matches;
   /** @type {Animation | null} */
@@ -70,29 +80,33 @@ export function startHomeTerms(doc = document) {
   const gap = () => parseFloat(win.getComputedStyle(row).columnGap) || 0;
   const step = () => row.clientWidth + gap();
 
-  /**
-   * Three of the pairs' columns fit, as the grid's own rule puts three
-   * across. The probe is three pairs' least width and the sets' two gaps,
-   * and the section is the column (home.css), so the answer doesn't hang on
-   * how the row is drawn now: the reader's row has a narrower gap and
-   * reaches past the column.
-   */
-  const fits = () => box.clientWidth >= probe.offsetWidth;
-
   const cards = /** @type {HTMLElement[]} */ ([...row.children]);
+
+  /**
+   * `n` of the pairs' columns fit, as the grid's own rule puts them across.
+   * The probe is one pair's least width and the sets' gap before it, and the
+   * section is the column (home.css), so the answer doesn't hang on how the
+   * row is drawn now: the reader's row has a narrower gap and reaches past
+   * the column.
+   */
+  const fits = (n) => {
+    const between = parseFloat(win.getComputedStyle(probe).paddingInlineStart) || 0;
+    return box.clientWidth + between >= n * probe.offsetWidth;
+  };
   let frame = 0;
 
   /**
    * In the reader's row, how far each card is from the middle (`--peek`,
    * 0 there and 1 a card away or more), and the edge it keeps still while
    * smaller (`--peek-from`): the one nearest the middle, so the gap beside
-   * the card in view holds (home.css draws the size; Q488). Cleared in sets
-   * and with reduced motion. The list is the cards' offset parent in the
-   * row (home.css), so their places are the row's own, whatever its scroll.
+   * the card in view holds (home.css draws the size and the lift, and holds
+   * the size with reduced motion; Q488). Cleared in sets. The list is the
+   * cards' offset parent in the row (home.css), so their places are the
+   * row's own, whatever its scroll.
    */
   const peek = () => {
     frame = 0;
-    const on = mode === "row" && !still.matches;
+    const on = mode === "row";
     const middle = row.scrollLeft + row.clientWidth / 2;
     const between = gap();
     for (const card of cards) {
@@ -166,12 +180,29 @@ export function startHomeTerms(doc = document) {
     show();
   };
 
-  /** Sets where three fit on a computer; the reader's row anywhere else. */
+  /** Each set's dot, and its name, for sets of `across`; the rest hidden. */
+  const label = () => {
+    dots.forEach((dot, i) => {
+      dot.hidden = i >= sets;
+      const first = i * across + 1;
+      dot.setAttribute("aria-label", across === 2 ? `Words ${first} and ${first + 1}` : `Words ${first} to ${first + across - 1}`);
+    });
+  };
+
+  /** Sets of three or two where they fit; the reader's row anywhere else. */
   const measure = () => {
-    const next = wide.matches && fits() ? "sets" : "row";
-    if (next === mode) return peekSoon();
-    mode = next;
+    const next = three.matches && fits(3) ? 3 : two.matches && fits(2) ? 2 : 1;
+    if (next === across) return peekSoon();
+    across = next;
+    mode = across > 1 ? "sets" : "row";
     box.dataset.mode = mode;
+    if (mode === "sets") {
+      box.dataset.across = String(across);
+      sets = Math.ceil(cards.length / across);
+      label();
+    } else {
+      delete box.dataset.across;
+    }
     set = 0;
     row.scrollTo({ left: 0, behavior: "instant" });
     show();
@@ -256,8 +287,8 @@ export function startHomeTerms(doc = document) {
     inView = true;
   }
   doc.addEventListener("visibilitychange", arm);
-  wide.addEventListener?.("change", measure);
-  still.addEventListener?.("change", peek);
+  three.addEventListener?.("change", measure);
+  two.addEventListener?.("change", measure);
   // The Display tray's sizes and faces change the pairs' columns, not the window.
   if ("ResizeObserver" in win) new win.ResizeObserver(measure).observe(probe);
   if ("ResizeObserver" in win) new win.ResizeObserver(measure).observe(row);
@@ -266,6 +297,9 @@ export function startHomeTerms(doc = document) {
   return {
     get mode() {
       return mode;
+    },
+    get across() {
+      return across;
     },
     get set() {
       return set;
