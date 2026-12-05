@@ -357,7 +357,14 @@
   **Previews** (`src/scripts/ref-preview.js`): hovering a reference with a mouse,
   or tapping one on a touch screen, shows its verses (up to six) in the shared
   floating panel with an "Open John 3 →" link. A mouse click and the keyboard
-  still just follow the link. They read the per-chapter files `build:verses`
+  still just follow the link. **A reference in an open panel's words (a
+  footnote, a note's popover) previews over that panel, which stays**
+  (`showOver` in `lit-panel.js`; BVJ, 2026-12-05, who missed them: where
+  Study runs, a computer reads a footnote in the margin, and the list at
+  the chapter's foot, where its references previewed, is out of the flow).
+  Leaving the link closes the preview alone, Escape closes it first and
+  the footnote next, and a press in it is inside the footnote. A finger's
+  tap in a footnote still opens the preview in the footnote's place. They read the per-chapter files `build:verses`
   writes, and apply to `a.sref`, the glossary's "Where it appears" lists, and
   hand-written scripture links in article bodies, never to navigation. A
   Sefaria or eBible link has no preview; it is an ordinary link to another site.
@@ -376,7 +383,7 @@
   the page lands on the verses too is a content call for the owner.
   `src/scripts/lit-panel.js` is the one panel all reader tools share (verse
   menu, footnote popover, selection panel, preview): one open at a time, closed
-  by an outside click or Escape. A click inside the Study Desk's Notebook
+  by an outside click or Escape, save the one preview shown over it. A click inside the Study Desk's Notebook
   panel doesn't count as outside, and a panel is placed clear of it
   (`src/scripts/desk/CLAUDE.md`, "The Notebook panel sits in the right
   margin").

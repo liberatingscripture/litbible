@@ -8,6 +8,12 @@
 // arrived (2026-09), so two modules could not each believe they owned the
 // screen. Styles are the .lit-panel rules in global.css.
 //
+// The one exception is a reference's preview hovered from a link in the open
+// panel's words (a footnote, a note's popover): it shows over that panel,
+// which stays (showOver; BVJ, 2026-12-05). Where Study runs, a computer reads
+// a footnote in the margin, the list at the chapter's foot out of the flow,
+// and that list was where a footnote's references previewed.
+//
 // The Study Desk's docked panel is not one of these: it is part of the page
 // frame (audit C12). A click inside it doesn't close a floating panel, and a
 // floating panel is placed clear of it.
@@ -29,6 +35,8 @@ import { dimPage, dragSheet, holdBars, sheetHandle, undimPage } from "./bottom-s
 import { watchRoom, windowRoom } from "./window-room.js";
 
 let openPanel = null;
+/** The panel shown over the open one ({ el, trigger, stopWatching, ...extra }), or null. */
+let overPanel = null;
 
 /** What a panel keeps from the window's edges and the header's foot. */
 const PANEL_MARGIN = 12;
@@ -153,6 +161,7 @@ export function holdPanel() {
 export function closePanel({ force = false } = {}) {
   if (!openPanel) return true;
   if (!force && holdPanel()) return false;
+  closeOver();
   const { el, restoreFocus, onClose, stopWatching } = openPanel;
   openPanel = null;
   stopWatching?.();
@@ -189,7 +198,10 @@ document.addEventListener("click", (e) => {
   const path = e.composedPath();
   if (!path.includes(document)) return;
   const within = (el) => !!el && (path.includes(el) || el === e.target || !!el.contains?.(e.target));
-  if (openPanel && !within(openPanel.el) && !within(openPanel.trigger)) {
+  // A press in a panel shown over the open one is inside it, its × too, which
+  // has taken that panel away by now.
+  const over = path.some((n) => n instanceof Element && n.classList.contains("lit-panel--over"));
+  if (openPanel && !over && !within(openPanel.el) && !within(openPanel.trigger)) {
     openPanel.restoreFocus = null;
     closePanel();
   }
@@ -202,9 +214,11 @@ export function setEscapeFallback(fn) {
   escapeFallback = fn;
 }
 
+// Escape closes what is on top: a panel shown over the open one goes first.
 document.addEventListener("keydown", (e) => {
   if (e.key !== "Escape") return;
-  if (openPanel) closePanel();
+  if (overPanel) closeOver();
+  else if (openPanel) closePanel();
   else if (escapeFallback) escapeFallback();
 });
 
@@ -280,41 +294,11 @@ export function showPanel(trigger, el, { restoreFocus = null, onClose = null, ex
     holdBars("panel", true);
   } else {
     document.body.appendChild(el);
-    const rect = trigger.getBoundingClientRect();
-    const across = panelRoom();
-    const panelWidth = Math.min(panelMaxWidth(el), across - 2 * PANEL_MARGIN);
-    el.style.maxWidth = panelWidth + "px";
-    const width = el.offsetWidth;
-    let left = window.scrollX + rect.left + rect.width / 2 - width / 2;
-    left = Math.max(window.scrollX + PANEL_MARGIN, Math.min(left, window.scrollX + across - width - PANEL_MARGIN));
-    const height = el.offsetHeight;
-    const fitsAbove = rect.top > room.top + height + 16;
-    const fitsBelow = rect.bottom + height + 16 <= room.bottom;
-    let top;
-    const above = preferAbove ? fitsAbove : !fitsBelow && fitsAbove;
-    if (above) {
-      // Above the trigger (the verse menu prefers this so the text that
-      // follows — where the user taps to extend a selection — stays clear)
-      top = rect.top - height - 8;
-    } else {
-      top = rect.bottom + 8;
-    }
-    // Which side it opened on, so it can rise toward its trigger, and
-    // whether it rises at all (global.css, .lit-panel--rise; Q194).
-    el.classList.toggle("lit-panel--above", above);
-    el.classList.toggle("lit-panel--rise", !replacing);
-    // Final clamp: keep the panel between the header and the window's foot
-    // even when neither side has room (e.g. very long footnotes)
-    el.style.left = left + "px";
-    el.style.top = `${window.scrollY + inRoom(top, height, room)}px`;
+    placeNear(trigger, el, room, { preferAbove, replacing });
   }
 
   const pin = pinned || (trigger instanceof Node && trigger.parentElement?.closest("[data-panels-pin]"));
-  if (pin && !el.classList.contains("lit-panel--sheet")) {
-    el.style.left = parseFloat(el.style.left) - window.scrollX + "px";
-    el.style.top = parseFloat(el.style.top) - window.scrollY + "px";
-    el.classList.add("lit-panel--pinned");
-  }
+  if (pin && !el.classList.contains("lit-panel--sheet")) pinToScreen(el);
 
   // Keep Tab cycling inside the panel while it's open (it's appended to the
   // end of <body>, so without this Tab would silently leave the dialog).
@@ -341,4 +325,85 @@ export function showPanel(trigger, el, { restoreFocus = null, onClose = null, ex
   const stopWatching = el.classList.contains("lit-panel--sheet") ? keepBelowBar(el) : keepInRoom(el);
   openPanel = { el, trigger, restoreFocus, onClose, stopWatching, ...extra };
   return el;
+}
+
+/**
+ * Place an attached floating panel beside its trigger: centered on it, below
+ * it (above where `preferAbove` asks and there is room, or where only above
+ * has room), across the room the Study Desk's panel leaves, and between the
+ * header and the window's foot.
+ */
+function placeNear(trigger, el, room, { preferAbove = false, replacing = false } = {}) {
+  const rect = trigger.getBoundingClientRect();
+  const across = panelRoom();
+  const panelWidth = Math.min(panelMaxWidth(el), across - 2 * PANEL_MARGIN);
+  el.style.maxWidth = panelWidth + "px";
+  const width = el.offsetWidth;
+  let left = window.scrollX + rect.left + rect.width / 2 - width / 2;
+  left = Math.max(window.scrollX + PANEL_MARGIN, Math.min(left, window.scrollX + across - width - PANEL_MARGIN));
+  const height = el.offsetHeight;
+  const fitsAbove = rect.top > room.top + height + 16;
+  const fitsBelow = rect.bottom + height + 16 <= room.bottom;
+  let top;
+  const above = preferAbove ? fitsAbove : !fitsBelow && fitsAbove;
+  if (above) {
+    // Above the trigger (the verse menu prefers this so the text that
+    // follows — where the user taps to extend a selection — stays clear)
+    top = rect.top - height - 8;
+  } else {
+    top = rect.bottom + 8;
+  }
+  // Which side it opened on, so it can rise toward its trigger, and
+  // whether it rises at all (global.css, .lit-panel--rise; Q194).
+  el.classList.toggle("lit-panel--above", above);
+  el.classList.toggle("lit-panel--rise", !replacing);
+  // Final clamp: keep the panel between the header and the window's foot
+  // even when neither side has room (e.g. very long footnotes)
+  el.style.left = left + "px";
+  el.style.top = `${window.scrollY + inRoom(top, height, room)}px`;
+}
+
+/** Fix a placed panel to the screen where it stands, so text scrolling under it leaves it there. */
+function pinToScreen(el) {
+  el.style.left = parseFloat(el.style.left) - window.scrollX + "px";
+  el.style.top = parseFloat(el.style.top) - window.scrollY + "px";
+  el.classList.add("lit-panel--pinned");
+}
+
+/**
+ * Show a panel over the open one, from a link in its words, and leave the
+ * open one as it is: a reference's preview hovered in a footnote or in a
+ * note's popover (ref-preview.js). It goes when the open panel goes (and
+ * with it, when another panel takes that one's place); a press in it counts
+ * as inside the open one (`.lit-panel--over` on its path); Escape closes it
+ * first. One at a time: another takes its place. It floats beside its link,
+ * never a sheet, pinned to the screen where the open one is. Returns the
+ * panel, or null with no panel open, when nothing is shown.
+ */
+export function showOver(trigger, el, { extra = null } = {}) {
+  if (!openPanel) return null;
+  const replacing = Boolean(overPanel);
+  closeOver();
+  el.classList.add("lit-panel", "lit-panel--over");
+  const room = windowRoom();
+  sayRoom(el, room);
+  document.body.appendChild(el);
+  placeNear(trigger, el, room, { replacing });
+  if (trigger instanceof Element && trigger.closest(".lit-panel--pinned")) pinToScreen(el);
+  overPanel = { el, trigger, stopWatching: keepInRoom(el), ...extra };
+  return el;
+}
+
+/** The panel shown over the open one ({ el, trigger, ...extra }), or null. The live object. */
+export function currentOver() {
+  return overPanel;
+}
+
+/** Close the panel shown over the open one, if there is one; the open one stays. */
+export function closeOver() {
+  if (!overPanel) return;
+  const { el, stopWatching } = overPanel;
+  overPanel = null;
+  stopWatching?.();
+  el.remove();
 }

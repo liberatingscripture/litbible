@@ -22,7 +22,8 @@ From the root's project tree.
                      #   `src/layouts/CLAUDE.md`);
                      #   search-core + searchbar + search — see "Search" below;
                      #   lit-panel, the one floating panel every reader tool
-                     #   shares; margin-footnote, the footnote a letter
+                     #   shares (and a reference's preview over it,
+                     #   `showOver`); margin-footnote, the footnote a letter
                      #   opens, in the margin beside its line (left of
                      #   the text on Study's three panes, `leftSpot`, and
                      #   else right of it) or as the popover where there is

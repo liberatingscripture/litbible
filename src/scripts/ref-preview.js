@@ -7,7 +7,12 @@
 //
 //   mouse   hover ~350ms opens; the panel stays while the pointer is over the
 //           link or the panel; it never takes focus; a click navigates as it
-//           always did
+//           always did. A link in the words of a panel opened on purpose (a
+//           footnote, a note's popover) previews over that panel, which
+//           stays (lit-panel.js, showOver; BVJ, 2026-12-05): where Study runs
+//           a computer reads its footnotes in the margin, and the list at the
+//           chapter's foot, where their references previewed, is out of the
+//           flow
 //   touch   the first tap opens the panel as a dialog (a bottom sheet on a
 //           phone) instead of navigating; its "Open …" link navigates
 //   keys    Enter follows the link; focus alone opens nothing
@@ -22,7 +27,7 @@
 
 import { BOOKS, bookKeyToLabel } from "../data/books.js";
 import { versesFromLinkText, previewNumbers } from "../lib/ref-text-verses.mjs";
-import { showPanel, closePanel, currentPanel } from "./lit-panel.js";
+import { showPanel, closePanel, currentPanel, showOver, closeOver, currentOver } from "./lit-panel.js";
 import { iconNode } from "../lib/icons.mjs";
 
 // The Greek tab's search results are previewed too (they link a verse, with a
@@ -108,7 +113,8 @@ function buildPanel(ref, draft) {
   close.className = "kit-icon lit-panel__close";
   close.setAttribute("aria-label", "Close preview");
   close.append(iconNode("close"));
-  close.addEventListener("click", closePanel);
+  // Over a footnote, only the preview goes.
+  close.addEventListener("click", () => (currentOver()?.el === panel ? closeOver() : closePanel()));
   header.appendChild(close);
   panel.appendChild(header);
 
@@ -192,14 +198,20 @@ function buildPanel(ref, draft) {
 let hoverTimer = 0;
 let closeTimer = 0;
 
-function openPreview(a, { hover }) {
+function openPreview(a, { hover, over = false }) {
   const ref = parseRef(a);
   if (!ref) return;
+  // The panel it was to show over may have gone in the wait.
+  if (over && !currentPanel()?.el.contains(a)) return;
   const panel = buildPanel(ref, a.hasAttribute("data-draft"));
-  showPanel(a, panel, {
-    restoreFocus: hover ? null : a,
-    extra: { kind: "preview", hover },
-  });
+  if (over) {
+    showOver(a, panel, { extra: { kind: "preview", hover } });
+  } else {
+    showPanel(a, panel, {
+      restoreFocus: hover ? null : a,
+      extra: { kind: "preview", hover },
+    });
+  }
   if (hover) {
     panel.addEventListener("pointerenter", () => clearTimeout(closeTimer));
     panel.addEventListener("pointerleave", scheduleClose);
@@ -211,6 +223,7 @@ function openPreview(a, { hover }) {
 function scheduleClose() {
   clearTimeout(closeTimer);
   closeTimer = setTimeout(() => {
+    if (currentOver()?.kind === "preview") return closeOver();
     const p = currentPanel();
     if (p?.kind === "preview" && p.hover) closePanel();
   }, CLOSE_DELAY);
@@ -223,17 +236,19 @@ function previewLink(target) {
 
 // Mouse hover. A panel someone opened on purpose (a verse menu, a footnote,
 // a tapped preview) is never replaced by one that merely passed under the
-// pointer.
+// pointer; a link in its own words previews over it instead.
 document.addEventListener("pointerover", (e) => {
   if (e.pointerType !== "mouse") return;
   const a = previewLink(e.target);
   if (!a) return;
   clearTimeout(closeTimer);
   const p = currentPanel();
-  if (p?.trigger === a) return;
-  if (p && !(p.kind === "preview" && p.hover)) return;
+  if (p?.trigger === a || currentOver()?.trigger === a) return;
+  const hovered = p?.kind === "preview" && p.hover;
+  const over = Boolean(p && !hovered && p.el.contains(a));
+  if (p && !hovered && !over) return;
   clearTimeout(hoverTimer);
-  hoverTimer = setTimeout(() => openPreview(a, { hover: true }), OPEN_DELAY);
+  hoverTimer = setTimeout(() => openPreview(a, { hover: true, over }), OPEN_DELAY);
 });
 
 document.addEventListener("pointerout", (e) => {
@@ -241,7 +256,7 @@ document.addEventListener("pointerout", (e) => {
   const a = previewLink(e.target);
   if (!a || a.contains(e.relatedTarget)) return;
   clearTimeout(hoverTimer);
-  if (currentPanel()?.trigger === a) scheduleClose();
+  if (currentPanel()?.trigger === a || currentOver()?.trigger === a) scheduleClose();
 });
 
 // Touch: the first tap previews instead of navigating. The pointer type is
