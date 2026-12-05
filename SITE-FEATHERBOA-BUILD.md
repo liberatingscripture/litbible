@@ -6671,6 +6671,36 @@ From BVJ's messages after Checkpoint B (2026-12-01):
   the Notebook's count 6 to 11 ms after the press, with the pane's list;
   a run of saves costs two counts (`test/desk-sidebar.test.js`). Cost:
   none left.
+- **Q478. A question's caret** (/about's questions, /license's
+  disclosures). BVJ, 2026-12-04: “On the FAQ's, I don't like the caret
+  placement. I think it should be right-aligned on the last line of the
+  question.” It trailed the words, and on a phone often stood alone on a
+  line of its own. Built (0c30da3f): the summary is a grid of the words
+  and the caret, the caret at the right edge and one line tall at the
+  foot, so it sits in the middle of the last line (measured on every
+  question at 320, 340, 359, 375, 768, and 1280px, in the default face at
+  Medium and Extra large, Atkinson at Extra large, and OpenDyslexic at
+  Large and Extra large: within a pixel of the line's middle, at the
+  padding's edge). In OpenDyslexic under 360px the question's padding and the gap
+  give way (16 and 12, the gap 8), since at Extra large on a 320px phone
+  “commentary?” and the caret took the card's edge. Cost: none left.
+- **Q479. The apps' announcement window leaves** (`Layout.astro`). BVJ,
+  2026-12-04: “Let's go ahead and remove the app popover too. It'll be
+  replaced by a Study announcement before launch.” Built (c326f021):
+  Layout renders the launch's window while `src/lib/launch.mjs` holds its
+  words, and nothing otherwise; `AppsLaunchPopover.astro` stays in the
+  repo unimported, as `WelcomePopover.astro` does
+  (`src/components/CLAUDE.md`, "The announcement popover"), with its QR
+  code. The Android banner stays. On the built site no window opens on a
+  visit's second to fifth page, on a computer or a phone, and nothing
+  writes `lit_pv` or a cookie. **Open, BVJ's words**: `/privacy` still
+  says the site sets one cookie, the apps' `lit_apps_launch_v1`, and
+  counts pages “so the app announcement can wait until your second page,”
+  neither of which the branch does now; the line changes with Study's
+  announcement anyway, which must name its own cookie first
+  (`test/launch.test.js`), and `NAMED_THOUGH_RETIRED` in
+  `test/desk-storage-keys.test.js` counts the apps' cookie till then.
+  Cost: /privacy's line, at the launch's words.
 
 ## Questions answered before the run
 
@@ -7006,8 +7036,10 @@ with its last commit when done; never delete a line.
   (BVJ, 2026-12-04). Study's help page and its tour brought up to date
   (Q475), 292e112b. Search's Glossary tab counts the entry its glossary
   line names (Q476), b9e30f8f. Study's sidebar counts a change at once
-  (Q477), 142d2cfe. Its record in 00bc9ea8 and after; queue Q419 to
-  Q477
+  (Q477), 142d2cfe. A question's caret at the right of its last line
+  (Q478), 0c30da3f. The apps' announcement window leaves the page
+  (Q479), c326f021. Its record in 00bc9ea8 and after; queue Q419 to
+  Q479
 
 **Baselines** (Phase 0), from a build of `main` at `18166ff7`, gzip at
 level 9, a page counting its HTML, its stylesheets, and the scripts it loads
