@@ -42,9 +42,9 @@ exist and which *kind* of identity owns each.
 | Porkbun (registrar) | `litbible.net` registration | The owner's **personal** identity — a separate account, with the Porkbun password in *that* account's own manager |
 | GitHub | `liberatingscripture/litbible` repo, Actions, branch ruleset, `RELEASE_NOTES_PAT` + `LSC_SYNC_TOKEN` secrets | The primary admin identity |
 | Brevo | Newsletter list + the three sibforms forms (footer subscribe, /courses subscribe, /unsubscribe) | The primary admin identity |
-| RedCircle | *Found in Translation* podcast; feed `https://feeds.redcircle.com/59ffbfb2-f814-469a-8522-416bb67c15f6` | **Managed by BDR**, not the site owner — audio recovery goes through them |
+| RedCircle | *Found in Translation* podcast; feed `https://feeds.redcircle.com/59ffbfb2-f814-469a-8522-416bb67c15f6` | **Managed by BDR**; the site owner can sign in too, with the podcast's own login (BDR, 2026-12-04), so either can drive audio recovery |
 | GiveLively | Donation widget on /support (`secure.givelively.org/widgets/simple_donation/liberating-scripture-collective`) | A Collective-domain (liberatingscripture.org) identity |
-| Resend | `send.litbible.net` sending domain (nothing in this repo uses it — set up for the mobile-app development side) | **Managed by BDR**, not the site owner — like RedCircle, recovery goes through them |
+| Resend | `send.litbible.net` sending domain (set up for the mobile apps' development; nothing uses it, neither this repo nor the apps: BDR, 2026-12-04) | **Managed by BDR**, not the site owner. Unused, so nothing depends on recovering it |
 | Bluesky | The account with handle `@litbible.net` (verified by the `_atproto` DNS record) | The primary admin identity |
 
 ## The dependency chain (read this first in a real emergency)
@@ -427,7 +427,8 @@ resend._domainkey.litbible.net TXT   "p=MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDE
 ```
 
 The Resend account is **BDR's**, set up as part of mobile-app development
-(owner recollection, 2026-07-18) — nothing in this repo sends through it.
+(owner recollection, 2026-07-18) — nothing in this repo sends through it,
+and nothing in the apps does either (BDR, 2026-12-04).
 Note that the root-domain SPF above also authorizes Resend, so mail from
 that account can authenticate as `@litbible.net`; if BDR ever retires it,
 remove `include:spf.resend.com` from the root SPF and delete these three
@@ -602,6 +603,8 @@ here, by pull request.
 - **RedCircle** — the build fetches the podcast feed but a fetch failure
   falls back to the committed snapshot (`src/data/podcast-feed.xml`) and
   never fails the build. Audio files live on RedCircle only, in an
-  account **BDR manages** — podcast recovery is theirs to drive.
+  account **BDR manages**. The site owner can sign in to it too, with the
+  podcast's own login (BDR, 2026-12-04), so either can drive podcast
+  recovery.
 - **GiveLively** — donation widget is an embed; nothing to recover on our
   side beyond the account (login in the private Drive doc).
