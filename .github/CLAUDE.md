@@ -126,3 +126,5 @@ hand, the owner's `npm run deploy` in its directory. `ci.yml` has a test
 job for each Worker (`worker-tests`, `notebook-service-tests`,
 `csp-reports-tests`); a new job is not a required check until BVJ adds it
 to the branch ruleset.
+
+<!-- CI probe: a docs-only change (PR #799). Not for merging. -->
