@@ -23,12 +23,13 @@
 //     verse menu a note covers the verse or range; from a selection it quotes
 //     the selected words.
 //   - Bookmark, across the top: on a verse with none, one press adds one and
-//     opens its form at once, so it is named as it is made (BVJ, 2026-11-04).
-//     On a verse with one, the press shows its choices beneath: Remove, Edit…,
-//     Start following (E44) for one that moves, Add bookmark for the kind the
-//     verse lacks (the form's switch locked to that kind), and for the
-//     bookmark this tab is moving, which only rests here, its line, Leave it
-//     here, and Edit….
+//     opens its form at once (BVJ, 2026-11-04). On a verse with one, the press
+//     shows a line beneath for each kind, what stays put and then what moves,
+//     led by its mark and its word (BVJ, 2026-12-07): Remove, Edit…, and Start
+//     following (E44) for one that moves; Add bookmark for the kind the verse
+//     lacks (the form's switch locked to that kind); and for the bookmark this
+//     tab is moving, which only rests here, Leave it here and Edit…, with a
+//     sentence under them.
 //   - Add to sheet… and Add to collection…, rows (sheets/sheet-add.js,
 //     collections/collection-add.js), on the Read page and /desk's LIT pane,
 //     where a pick of the Sheets pane's sheet goes through that pane
@@ -60,7 +61,8 @@ import { kitButton } from "../panel-pieces.js";
 import { setTip } from "../tip.js";
 import { partChoices } from "../../lib/desk-print-part.mjs";
 import { openBookmarkForm } from "./bookmark-form.js";
-import { followsHere, isPausedHere, restingId } from "./bookmark-follow.js";
+import { bookmarkLook, bookmarkState, followsHere, isPausedHere, restingId } from "./bookmark-follow.js";
+import { glyph } from "./glyphs.js";
 import { startFollowingNow, stopFollowingNow } from "./bookmark-stop.js";
 import { openNoteEditor } from "./note-editor.js";
 import { createSheetAdd } from "./sheets/sheet-add.js";
@@ -92,7 +94,33 @@ function line(...nodes) {
   return l;
 }
 
-/** Numbers the resting line, which an unavailable “Leave it here” names. */
+/**
+ * How Bookmark's line for one kind starts: the bookmark's mark in its color
+ * and its one word, as a Notebook row says it (`bookmarkState`; E28). A kind
+ * the verse lacks (`absent`) has its word in the third ink and its mark an
+ * outline in the same ink, so it never reads as one that is there.
+ */
+function bookmarkKind(bookmark, { absent = false } = {}) {
+  if (absent) return { look: "absent", word: bookmark.follow === true ? "Moves" : "Stays put" };
+  return { look: bookmarkLook(bookmark), word: bookmarkState({ ...bookmark, kind: "bookmark" }).word };
+}
+
+/**
+ * One of Bookmark's lines: its kind, then its buttons. The kind is for the
+ * eye: each button's own name says which bookmark it acts on.
+ */
+function kindLine({ look, word }, ...buttons) {
+  const kind = document.createElement("span");
+  kind.className = `desk-bookmark-kind desk-bookmark-kind--${look}`;
+  kind.setAttribute("aria-hidden", "true");
+  kind.innerHTML = glyph("bookmark", `desk-glyph desk-bookmark-glyph desk-bookmark-glyph--${look}`);
+  kind.append(word);
+  const l = line(kind, ...buttons);
+  l.classList.add("desk-bookmark-choice");
+  return l;
+}
+
+/** Numbers the resting line's sentence, which “Leave it here” names. */
 let restingLines = 0;
 
 export function initActions({ store, ctx, showVerse = null, printPart = null, paneSheet = null }) {
@@ -187,11 +215,15 @@ export function initActions({ store, ctx, showVerse = null, printPart = null, pa
     const plain = chips ? "tinted" : "plain";
 
     /**
-     * Bookmark's choices on a verse that holds one (BVJ, 2026-11-04): each of
-     * its bookmarks with Remove, Edit… and, for one that moves, Start
-     * following; Add bookmark for the kind it lacks; and the bookmark this tab
-     * is moving, which only rests here, with its line, Leave it here, and
-     * Edit…. Null on a verse with nothing, whose press adds one.
+     * Bookmark's choices on a verse that holds one (BVJ, 2026-11-04; one line
+     * a kind, BVJ, 2026-12-07): a line for what stays put, then one for what
+     * moves, each led by its mark and its word as the Notebook's rows are
+     * ("Stays put," "Moves," "Following," "Paused"; `bookmarkKind`), so two
+     * on a verse read apart at a glance. A bookmark the verse holds has
+     * Remove, Edit… and, for one that moves, Start following; the one this
+     * tab is moving, which only rests here, has Leave it here and Edit…; a
+     * kind the verse lacks has Add bookmark. Each button's name says which
+     * bookmark. Null on a verse with nothing, whose press adds one.
      */
     function bookmarkChoices(records) {
       const resting = restingId();
@@ -199,76 +231,77 @@ export function initActions({ store, ctx, showVerse = null, printPart = null, pa
       const restingHere = resting ? bookmarksOn(records, place).find((b) => b.id === resting) : null;
       if (!held.length && !restingHere) return null;
       const out = [];
-      const kindWord = (b) => (b.follow === true ? "bookmark that moves" : "bookmark that stays put");
-      for (const b of held) {
-        const both = held.length > 1;
-        // A bookmark has no name (BVJ, 2026-12-01): a verse holding two says
-        // which by its kind, and one alone is just "bookmark".
-        const named = both ? kindWord(b) : "bookmark";
-        const remove = kitButton(`Remove ${named}`, { level: "danger" });
-        remove.addEventListener("click", guarded(remove, removeBookmark(b)));
-        const edit = kitButton(`Edit ${named}…`, { level: plain });
-        edit.addEventListener("click", () => editBookmark(d, b, edit));
-        // Edit sits right beside Remove (BVJ, 2026-11-04). A bookmark that
-        // moves, and isn't the one this tab follows (that one only rests here,
-        // below), has "Start following" beside Edit (E44), where this page
-        // can follow the reader.
-        const items = [remove, edit];
-        if (b.follow === true && followsHere()) {
-          const start = kitButton("Start following", { level: plain });
-          start.setAttribute("aria-label", `Start following ${named}`);
-          start.addEventListener("click", () => {
-            d.acting?.();
-            startFollowingNow(b, ref);
-            closePanel();
-          });
-          items.push(start);
+      for (const moves of [false, true]) {
+        const kind = moves ? "bookmark that moves" : "bookmark that stays put";
+        const mine = held.filter((b) => (b.follow === true) === moves);
+        for (const b of mine) {
+          // Edit sits right beside Remove (BVJ, 2026-11-04). A bookmark that
+          // moves, and isn't the one this tab follows (that one only rests
+          // here, below), has "Start following" beside Edit (E44), where this
+          // page can follow the reader.
+          const remove = kitButton("Remove", { level: "danger" });
+          remove.setAttribute("aria-label", `Remove ${kind}`);
+          remove.addEventListener("click", guarded(remove, removeBookmark(b)));
+          const edit = kitButton("Edit…", { level: plain });
+          edit.setAttribute("aria-label", `Edit ${kind}…`);
+          edit.addEventListener("click", () => editBookmark(d, b, edit));
+          const items = [remove, edit];
+          if (moves && followsHere()) {
+            const start = kitButton("Start following", { level: plain });
+            start.setAttribute("aria-label", `Start following ${kind}`);
+            start.addEventListener("click", () => {
+              d.acting?.();
+              startFollowingNow(b, ref);
+              closePanel();
+            });
+            items.push(start);
+          }
+          out.push(kindLine(bookmarkKind(b), ...items));
         }
-        out.push(line(...items));
-      }
-      // A verse takes a bookmark of each kind; the one it lacks may be added,
-      // under the one name (CT-08), the form's switch locked to its kind. The
-      // one resting here counts as the verse's one that moves (BVJ,
-      // 2026-12-05, Q485: “Yes it should count”).
-      const kinds = restingHere ? [...held, restingHere] : held;
-      const adds = [];
-      if (!kinds.some((b) => b.follow === true)) adds.push([true, true]);
-      if (!kinds.some((b) => b.follow !== true)) adds.push([false, false]);
-      for (const [follow, lock] of adds) {
-        const add = kitButton("Add bookmark", { level: plain });
-        add.addEventListener("click", guarded(add, addBookmark(follow, lock)));
-        out.push(line(add));
-      }
-      // The bookmark this tab is moving rests here: it isn't the verse's, so
-      // there is no Remove, only letting it stay here, or editing it.
-      if (restingHere) {
-        const paused = isPausedHere(restingHere.id);
-        const name = restingHere.label ? `“${restingHere.label}”` : "A bookmark";
-        const said = document.createElement("p");
-        said.className = "lit-panel__hint";
-        said.textContent = `${name} is resting here while it ${paused ? "waits for you" : "follows you"}.`;
-        const leave = kitButton("Leave it here", { level: plain });
-        // It can't stop following on a verse that already has a bookmark that
-        // moves (BVJ, 2026-12-05, Q485), so a verse never keeps two: the line
-        // says why, for the eye and as the button's description.
-        const taken = anotherMovesOn(records, restingHere);
-        if (taken) {
-          said.id = `lit-resting-${++restingLines}`;
-          said.textContent += " This verse already has a bookmark that moves, so it can’t be left here.";
-          leave.setAttribute("aria-disabled", "true");
-          leave.setAttribute("aria-describedby", said.id);
+        // The bookmark this tab is moving rests here: it isn't the verse's, so
+        // there is no Remove, only letting it stay here, or editing it. It
+        // counts as the verse's one that moves (BVJ, 2026-12-05, Q485: “Yes it
+        // should count”).
+        if (moves && restingHere) out.push(...restingChoices(restingHere, records));
+        // A verse takes a bookmark of each kind; the one it lacks may be
+        // added, under the one name (CT-08), its line saying which, and the
+        // form's switch locked to its kind.
+        else if (!mine.length) {
+          const add = kitButton("Add bookmark", { level: plain });
+          add.setAttribute("aria-label", `Add ${kind}`);
+          add.addEventListener("click", guarded(add, addBookmark(moves, moves)));
+          out.push(kindLine(bookmarkKind({ follow: moves }, { absent: true }), add));
         }
-        leave.addEventListener("click", () => {
-          if (taken) return;
-          d.acting?.();
-          stopFollowingNow(ref);
-          closePanel();
-        });
-        const edit = kitButton("Edit bookmark…", { level: plain });
-        edit.addEventListener("click", () => editBookmark(d, restingHere, edit));
-        out.push(said, line(leave, edit));
       }
       return out;
+    }
+
+    /** The resting bookmark's line and the sentence under it. */
+    function restingChoices(bookmark, records) {
+      const said = document.createElement("p");
+      said.className = "lit-panel__hint";
+      said.id = `lit-resting-${++restingLines}`;
+      said.textContent = `It’s resting here while it ${isPausedHere(bookmark.id) ? "waits for you" : "follows you"}.`;
+      const leave = kitButton("Leave it here", { level: plain });
+      leave.setAttribute("aria-describedby", said.id);
+      // It can't stop following on a verse that already has a bookmark that
+      // moves (BVJ, 2026-12-05, Q485), so a verse never keeps two: the line
+      // says why, for the eye and as the button's description.
+      const taken = anotherMovesOn(records, bookmark);
+      if (taken) {
+        said.textContent += " This verse already has a bookmark that moves, so it can’t be left here.";
+        leave.setAttribute("aria-disabled", "true");
+      }
+      leave.addEventListener("click", () => {
+        if (taken) return;
+        d.acting?.();
+        stopFollowingNow(ref);
+        closePanel();
+      });
+      const edit = kitButton("Edit…", { level: plain });
+      edit.setAttribute("aria-label", "Edit bookmark you’re following…");
+      edit.addEventListener("click", () => editBookmark(d, bookmark, edit));
+      return [kindLine(bookmarkKind(bookmark), leave, edit), said];
     }
 
     d.action("bookmark", async ({ button, show }) => {
