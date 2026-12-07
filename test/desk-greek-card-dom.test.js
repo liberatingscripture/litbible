@@ -1,10 +1,11 @@
 // The Greek tab's word card (Featherboa's Phase 12; SITE-FEATHERBOA.md, "A
-// word's card," GK-01, GK-09 to GK-19, GK-27, GK-41), driven in happy-dom over the
-// committed Greek files: the hint and the close button, the dictionary form
-// with its transliteration, Find this word's searches and what they ask
-// Study for, Elsewhere's count and link, In the LIT here's
-// glossary line, the text-critical sign's line, and the Dictionary's two
-// choices.
+// word's card," GK-01, GK-09 to GK-19, GK-27, GK-41; laid out again by Q490),
+// driven in happy-dom over the committed Greek files: the hint and the close
+// button, the strip and its fold into More, the dictionary form with its
+// transliteration and the chapter's count, Find this word's searches and
+// what they ask Study for, In the LIT here's glossary line, the
+// text-critical sign's line, the Dictionary's two choices, its senses'
+// order, and where its caveat stands.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -194,9 +195,10 @@ test("the word, its dictionary form, and its Strong's number are links to their 
     a.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, button: 0, ...init }));
   try {
     await t.selectWord(1, 5);
-    const links = () => [...t.el.querySelectorAll(".desk-greek__top a")];
+    const links = () => [...t.el.querySelectorAll(".desk-greek__word a, .desk-greek__lemma a")];
     assert.deepEqual(links().map((a) => a.textContent), ["λόγος", "λόγος", "Strong’s G3056"]);
-    assert.equal($(".desk-greek__lemma").textContent, "Dictionary form: λόγος logos · Strong’s G3056");
+    const count = WORDS.filter((x) => x[W.lemma] === wordAt(1, 5)[W.lemma]).length;
+    assert.equal($(".desk-greek__lemma").textContent, `Dictionary form: λόγος logos · Strong’s G3056 · ${count} in this chapter`);
     // What each finds is its description, since two can read the same.
     assert.deepEqual(
       links().map((a) => t.el.querySelector(`#${a.getAttribute("aria-describedby")}`).textContent),
@@ -235,36 +237,18 @@ test("the word, its dictionary form, and its Strong's number are links to their 
   }
 });
 
-test("Elsewhere counts the dictionary form in the chapter and finds every place beside this tab (GK-17)", async () => {
+test("the chapter's count follows the dictionary form, with no link of its own: the form's is the search for every place (GK-17, Q490)", async () => {
   const { t, $ } = await tab();
-  const { asked, stop } = catchSearches();
-  try {
-    await t.selectWord(1, 5);
-    const row = $(".desk-greek__elsewhere");
-    assert.equal(row.parentElement.hidden, false);
-    const count = WORDS.filter((x) => x[W.lemma] === wordAt(1, 5)[W.lemma]).length;
-    assert.ok(row.textContent.startsWith(`${count} in this chapter · `), row.textContent);
-    const every = row.querySelector("a.desk-greek__every");
-    assert.equal(every.textContent, "Every place it appears →");
-    assert.equal(every.getAttribute("href"), `/search/?q=${encodeURIComponent("λόγος")}&mode=greek`);
-
-    // A plain click asks Study; a modified one is the browser's (a new tab).
-    let leftToBrowser = null;
-    const after = (e) => {
-      leftToBrowser = !e.defaultPrevented;
-      e.preventDefault(); // happy-dom would follow it
-    };
-    document.addEventListener("click", after);
-    every.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, button: 0 }));
-    assert.equal(leftToBrowser, false);
-    assert.deepEqual(asked, [{ q: "λόγος", tab: "greek", exact: false, prefer: "λόγος", after: TAB_ID }]);
-    every.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, button: 0, ctrlKey: true }));
-    assert.equal(leftToBrowser, true);
-    assert.equal(asked.length, 1, "nothing asked of Study");
-    document.removeEventListener("click", after);
-  } finally {
-    stop();
-  }
+  await t.selectWord(1, 5);
+  const count = WORDS.filter((x) => x[W.lemma] === wordAt(1, 5)[W.lemma]).length;
+  const said = $(".desk-greek__lemma .desk-greek__count");
+  assert.equal(said.textContent, `${count} in this chapter`);
+  assert.equal(said.querySelector("a"), null, "words, not a link");
+  assert.equal($(".desk-greek__lemma-form").getAttribute("href"), `/search/?q=${encodeURIComponent("λόγος")}&mode=greek`);
+  // No Elsewhere row, and no "Every place it appears" beside the form's link.
+  assert.equal($(".desk-greek__elsewhere"), null);
+  assert.equal($(".desk-greek__every"), null);
+  assert.doesNotMatch(t.el.querySelector(".desk-greek__details").textContent, /Elsewhere|Every place it appears/);
 });
 
 test("In the LIT here: the glossary's line, gone for any other word, and never the verse's footnotes (GK-11, GK-13, Q454)", async () => {
@@ -274,16 +258,18 @@ test("In the LIT here: the glossary's line, gone for any other word, and never t
   const { t, $ } = await tab({ text, terms });
   await t.selectWord(1, 5);
   const lit = $(".desk-greek__lit");
-  assert.equal(lit.parentElement.hidden, false);
+  const rows = $(".desk-greek__rows");
+  assert.equal(rows.hidden, false);
   const line = lit.querySelector(".desk-greek__lit-line");
   assert.equal(line.textContent, "Rendered here as “Word.” Glossary: Word");
   assert.equal(line.querySelector("a").getAttribute("href"), "/glossary/#logos");
   assert.equal(lit.children.length, 1, "the glossary's line alone");
   assert.doesNotMatch(lit.textContent, /footnote/i);
 
-  // ἀρχή is no glossary term, so the row goes, though verse 1 has footnotes.
+  // ἀρχή is no glossary term, so the row goes, and its list with it, though
+  // verse 1 has footnotes.
   await t.selectWord(1, 2);
-  assert.equal(lit.parentElement.hidden, true);
+  assert.equal(rows.hidden, true);
   assert.equal(lit.childNodes.length, 0);
 });
 
@@ -341,4 +327,126 @@ test("the Dictionary is a row of two choices: one Tab stop, the arrows pick, and
 
   // The caveat is the row's (GK-16).
   assert.equal(dict.querySelector(".desk-greek__caveat").textContent, "A lexicon and the LIT can differ. The LIT’s footnotes give its reasons.");
+});
+
+/**
+ * Lays the strip's line out as a browser would, for fitStrip: the room on
+ * its line, and each part's width. A hidden part measures 0, as it would.
+ */
+function layStrip(t, { room, word = 60, actions = 270, close = 36 }) {
+  const at = (sel) => t.el.querySelector(sel);
+  const width = (n, w) => Object.defineProperty(n, "offsetWidth", { configurable: true, get: () => (n.hidden ? 0 : w) });
+  Object.defineProperty(at(".desk-greek__bar"), "clientWidth", { configurable: true, get: () => room });
+  width(at(".desk-greek__word"), word);
+  width(at(".desk-greek__actions"), actions);
+  width(at(".desk-greek__close"), close);
+}
+
+test("the card's order (Q490): the strip with the word, its actions, and Close; the dictionary form, the parsing, and the LIT; then the Dictionary", async () => {
+  const text = `<p><span data-verse="1"><sup class="vn" id="v1">1</sup> In the beginning was the Word,</span></p>`;
+  const terms = { terms: { logos: { title: "Word", lemmas: ["λόγος"] } }, marks: [{ id: "logos", v: 1, text: "Word" }] };
+  const { t, $ } = await tab({ text, terms });
+  assert.equal($(".desk-greek__top").hidden, true, "no word, no strip");
+  await t.selectWord(1, 5);
+  const details = $(".desk-greek__details");
+  const shown = [...details.children].filter((n) => !n.hidden && !n.classList.contains("sr-only"));
+  assert.deepEqual(shown.map((n) => n.className), ["desk-greek__top", "desk-greek__more", "desk-greek__dict"]);
+  assert.equal($(".desk-greek__hint").hidden, true);
+  // The strip: one line of the word, Find this word, and Close (More waits for a fold).
+  const bar = $(".desk-greek__bar");
+  assert.ok(bar.parentElement === $(".desk-greek__top"));
+  const inBar = [...bar.querySelectorAll(".desk-greek__word, .desk-greek__find, .desk-greek__fold, .desk-greek__close")];
+  assert.deepEqual(inBar.map((n) => n.className.split(" ").pop()), ["desk-greek__word", "desk-greek__find", "desk-greek__fold", "desk-greek__close"]);
+  assert.equal($(".desk-greek__fold").hidden, true);
+  // Under it: the dictionary form's line, the parsing's, with no "Form" label, and the LIT's row.
+  const more = [...$(".desk-greek__more").children].filter((n) => !n.hidden);
+  assert.deepEqual(more.map((n) => n.className), ["desk-greek__lemma", "desk-greek__form", "desk-greek__rows"]);
+  assert.equal($(".desk-greek__form").tagName, "P");
+  assert.deepEqual([...t.el.querySelectorAll(".desk-greek__label")].map((n) => n.textContent), ["In the LIT here"]);
+  // The Dictionary's name and its choices share its first line.
+  const dictBar = $(".desk-greek__dict").firstElementChild;
+  assert.ok(dictBar.classList.contains("desk-greek__dict-bar"));
+  assert.deepEqual([...dictBar.children].map((n) => n.className.split(" ").pop()), ["desk-greek__dict-head", "desk-greek__switch"]);
+  // Closing takes the strip away with the word.
+  $(".desk-greek__close").click();
+  assert.equal($(".desk-greek__top").hidden, true);
+});
+
+test("a sense leads with its glosses, then its definition, then its domain; the caveat follows the first meaning (Q490)", async () => {
+  const { t, $ } = await tab();
+  await t.selectWord(1, 5);
+  await settle(30);
+  const ubs = $(".desk-greek__lex .desk-greek__ubs");
+  assert.ok(ubs, "the UBS entry");
+  for (const sense of ubs.querySelectorAll(".desk-greek__sense")) {
+    const parts = [...sense.children].filter((n) => n.tagName === "P").map((n) => n.className);
+    const order = ["desk-greek__glosses", "desk-greek__def", "desk-greek__sense-head"].filter((c) => parts.includes(c));
+    assert.deepEqual(parts, order, "glosses, definition, domain");
+  }
+  const caveat = $(".desk-greek__caveat");
+  const heads = [...ubs.querySelectorAll(".desk-greek__senses-head")].map((h) => h.textContent);
+  assert.equal(heads[0], "At this word");
+  assert.ok(caveat.previousElementSibling?.matches(".desk-greek__senses"), "after At this word's sense");
+  assert.equal(caveat.previousElementSibling.previousElementSibling.textContent, "At this word");
+  if (heads.includes("Other senses")) assert.equal(caveat.nextElementSibling.textContent, "Other senses");
+
+  // STEPBible's: after its first brief entry, before the full LSJ.
+  $('.desk-greek__switch [data-lexicon="step"]').click();
+  await settle(30);
+  const step = $(".desk-greek__lex .desk-greek__step");
+  assert.ok(step, "the STEPBible entry");
+  assert.ok(caveat.parentElement === step);
+  assert.ok(caveat.previousElementSibling?.matches(".desk-greek__entry"), "after the brief entry");
+  assert.ok(caveat.previousElementSibling === step.querySelector(".desk-greek__entry"), "the first one");
+  $('.desk-greek__switch [data-lexicon="ubs"]').click();
+  await settle(30);
+
+  // While another word's entry loads, the caveat waits under the box, never lost.
+  await t.selectWord(1, 2);
+  assert.ok($(".desk-greek__dict").contains(caveat));
+  await settle(30);
+  assert.ok($(".desk-greek__lex").contains(caveat));
+});
+
+test("where the word, its two actions, and Close don't fit on the strip's line, the actions fold into More, with the same searches (Q490)", async () => {
+  const { t, $ } = await tab();
+  const top = $(".desk-greek__top");
+  const fold = $(".desk-greek__fold");
+  layStrip(t, { room: 480 });
+  await t.selectWord(1, 5);
+  assert.equal(top.classList.contains("desk-greek__top--folded"), false, "two panes: room for all four");
+  assert.equal(fold.hidden, true);
+
+  // Three panes: 60 + 270 + 36 is past 300.
+  layStrip(t, { room: 300 });
+  await t.selectWord(1, 2);
+  assert.ok(top.classList.contains("desk-greek__top--folded"));
+  assert.equal(fold.hidden, false);
+  assert.ok(fold.classList.contains("kit-icon"), "the kit's icon button: More may stand alone");
+  assert.equal(fold.getAttribute("aria-label"), "More for this word");
+  assert.equal(fold.dataset.tip, "More for this word");
+  assert.equal(fold.getAttribute("aria-haspopup"), "menu");
+  fold.click();
+  const menu = document.querySelector('[role="menu"][aria-label="More for this word"]');
+  assert.ok(menu);
+  assert.equal(fold.getAttribute("aria-expanded"), "true");
+  const keys = [...menu.querySelectorAll('[role="menuitem"]')].map((b) => b.dataset.key);
+  assert.deepEqual(keys, ["form", "lemma", "strong", "parsing"], "Find this word's four; no note without a notebook");
+  assert.equal(menu.querySelector(".desk-tabmenu__rule"), null);
+  const items = [...menu.querySelectorAll('[role="menuitem"]')];
+  items[0].dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+  assert.equal(document.querySelector('[role="menu"][aria-label="More for this word"]'), null);
+  assert.ok(document.activeElement === fold, "focus goes back to More");
+  fold.blur(); // its tooltip, shown with the focus, would keep the test's process alive (tip.js's watch)
+
+  // Room again, and the buttons come back.
+  layStrip(t, { room: 480 });
+  await t.selectWord(1, 5);
+  assert.equal(top.classList.contains("desk-greek__top--folded"), false);
+  assert.equal(fold.hidden, true);
+
+  // A strip not laid out (a tab not shown) never folds.
+  layStrip(t, { room: 0 });
+  await t.selectWord(1, 2);
+  assert.equal(fold.hidden, true);
 });

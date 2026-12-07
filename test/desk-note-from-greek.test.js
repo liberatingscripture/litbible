@@ -323,7 +323,7 @@ test("a draft: the chosen word's note button shows, unavailable, and says why", 
   assert.equal(why?.textContent, REASON, "its description is the reason");
   assert.ok(why.classList.contains("desk-greek__why") && !why.classList.contains("sr-only"), "shown, not only heard");
   assert.equal(why.hidden, false, "shown with the button");
-  assert.ok(b.parentElement.contains(why), "beside it, under the card's actions");
+  assert.ok(t.el.querySelector(".desk-greek__top").contains(why), "with it, under the strip's line (Q490)");
   assert.equal(b.dataset.tip, undefined, "words, so no tooltip");
   // Pressing it, by mouse or key, opens nothing and throws nothing (a
   // listener's throw reaches the window as an error event).
@@ -471,4 +471,60 @@ test("a kept draft for the verse comes back only when it began with the same Gre
   closePanel({ force: true });
   kept("“ἠγάπησεν”\nmy earlier words");
   assert.equal(editor({ startBody: "“ἠγάπησεν”\n" }).body.value, "“ἠγάπησεν”\nmy earlier words");
+});
+
+/** Three panes' strip, for fitStrip: too little room for the word, both buttons, and Close. */
+function foldStrip(t) {
+  const at = (sel) => t.el.querySelector(sel);
+  const width = (n, w) => Object.defineProperty(n, "offsetWidth", { configurable: true, get: () => (n.hidden ? 0 : w) });
+  Object.defineProperty(at(".desk-greek__bar"), "clientWidth", { configurable: true, get: () => 300 });
+  width(at(".desk-greek__word"), 60);
+  width(at(".desk-greek__actions"), 270);
+  width(at(".desk-greek__close"), 36);
+}
+const moreMenu = () => document.querySelector('[role="menu"][aria-label="More for this word"]');
+
+test("where the strip's buttons fold, More ends with Add note, which opens the editor beside More (Q490)", async () => {
+  const calls = [];
+  const t = await tab((draft, trigger, opts) => calls.push({ draft, trigger, opts }));
+  foldStrip(t);
+  assert.equal(await t.selectWord(16, 3), true);
+  const fold = t.el.querySelector(".desk-greek__fold");
+  assert.equal(fold.hidden, false, "folded");
+  fold.click();
+  const items = [...moreMenu().querySelectorAll('[role="menuitem"]')];
+  assert.deepEqual(items.map((b) => b.dataset.key).slice(-1), ["note"], "the note last");
+  assert.ok(items.length > 1 && moreMenu().querySelector(".desk-tabmenu__rule"), "under a rule, after the searches");
+  const note = items.at(-1);
+  assert.equal(note.querySelector(".desk-tabmenu__label").textContent, "Add note");
+  assert.equal(note.getAttribute("aria-label"), "Add note on verse 16 with this word", "named as the button is");
+  assert.equal(note.getAttribute("aria-disabled"), null);
+  const chosen = t.el.querySelector(".desk-greek__w.is-selected").textContent;
+  note.click();
+  assert.equal(moreMenu(), null, "the menu closes");
+  assert.equal(calls.length, 1);
+  assert.deepEqual(calls[0].draft, { bookKey: "john", chapter: 3, verse: 16, endVerse: 16 });
+  assert.ok(calls[0].trigger === fold, "the editor opens beside More, the button that stays");
+  assert.equal(calls[0].opts.body, `“${chosen}”\n`);
+});
+
+test("a draft: More's Add note is unavailable, its reason beside it, and opens nothing (Q490, E232)", async () => {
+  const t = await tab(null, { here: ACTS_2, noteUnavailable: "draft" });
+  foldStrip(t);
+  await t.selectWord(33, 1);
+  const fold = t.el.querySelector(".desk-greek__fold");
+  assert.equal(fold.hidden, false, "folded");
+  assert.equal(t.el.querySelector(".desk-greek__why").hidden, false, "the reason's line is drawn under the strip only while its button shows (CSS hides it folded)");
+  fold.click();
+  const note = moreMenu().querySelector('[data-key="note"]');
+  assert.equal(note.getAttribute("aria-disabled"), "true");
+  const hint = note.querySelector(".desk-tabmenu__hint");
+  assert.equal(hint.textContent, REASON);
+  assert.equal(note.getAttribute("aria-describedby"), hint.id);
+  note.click();
+  await settle(30);
+  assert.equal(document.querySelector(".desk-editor"), null, "no note editor");
+  assert.ok(moreMenu(), "and the menu stays, as an unavailable line leaves it");
+  moreMenu().querySelector('[role="menuitem"]').dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+  fold.blur(); // its tooltip's watch would keep the process alive (tip.js)
 });

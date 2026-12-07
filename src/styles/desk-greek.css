@@ -1,9 +1,10 @@
 /* =========================================================
    The Greek tab on Study (Featherboa's Phase 12; SITE-FEATHERBOA.md, "The
    Greek"): the chapter's Greek in a scroller, a line under it that parts it
-   from the word's details, and the details docked below: the word as it
-   stands, its dictionary form, the rows (form, the LIT here, elsewhere), the
-   two actions, and the dictionary. boot.js adds it as a <style> beside
+   from the word's details, and the details docked below: a strip that
+   stays at their top (the word as it stands, its two actions, and Close),
+   then its dictionary form, its parsing, the LIT here, and the dictionary
+   (Q490). boot.js adds it as a <style> beside
    desk.css (style[data-desk-greek]), for the reason desk.css is one
    (src/scripts/desk/CLAUDE.md, rule 2). The tab's bar, its panes, and its
    tabs are desk-panes.css's; the Greek's searches and their windows are
@@ -43,6 +44,7 @@
 .desk-greek__back,
 .desk-greek__show-sources,
 .desk-greek__close,
+.desk-greek__fold,
 .desk-greek__find,
 .desk-greek__add {
   font-size: calc(var(--size-label) * var(--desk-ui, 1));
@@ -59,6 +61,7 @@
 .desk-greek__back[hidden],
 .desk-greek__show-sources[hidden],
 .desk-greek__close[hidden],
+.desk-greek__fold[hidden],
 .desk-greek__find[hidden],
 .desk-greek__add[hidden] {
   display: none;
@@ -368,14 +371,15 @@ html:has(.desk-greek__split--dragging) {
 
 /* ---------- The word's card ----------
    Docked at the foot: it takes what it needs up to under half the tab and
-   scrolls inside it past that. A size container, so its rows stack in a
-   narrow pane (below). */
+   scrolls inside it past that. A size container, so its row stacks in a
+   narrow pane (below). Its top padding is the strip's, or the hint's with
+   no word chosen (Q490). */
 .desk-greek__details {
   flex: 0 1 auto;
   max-height: 45%;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: var(--space-3) var(--space-3) var(--space-4);
+  padding: 0 var(--space-3) var(--space-4);
   border-top: 1px solid var(--color-hairline);
   background: var(--surface-raised);
   font-size: calc(var(--size-margin) * var(--desk-ui, 1));
@@ -392,43 +396,83 @@ html:has(.desk-greek__split--dragging) {
   margin: 0 0 var(--space-2);
 }
 
-.desk-greek__live {
-  position: relative;
+/* The strip (Q490): the word as it stands, its two actions, and Close on
+   one line that stays at the card's top while the card scrolls under it,
+   with a hairline under it once it has. It holds the card's top padding
+   itself, since what is sticky stops at its scroller's padding, and so it
+   sits flush. The word takes the room left; where the buttons don't fit
+   beside it, tab-greek.js folds them into More (`--folded`). */
+.desk-greek__top {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  margin: 0 calc(-1 * var(--space-3));
+  padding: var(--space-3) var(--space-3) var(--space-2);
+  border-bottom: 1px solid transparent;
+  background: var(--surface-raised);
 }
 
-/* The top row: the word as it stands, its dictionary form beneath, and the
-   close button at the row's end. */
-.desk-greek__top {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas:
-    "word close"
-    "lemma close";
-  align-items: start;
-  column-gap: var(--space-3);
+.desk-greek__top--stuck {
+  border-bottom-color: var(--color-hairline);
+}
+
+/* What the keyboard reaches scrolls into view clear of the strip, not under
+   it (`--desk-greek-strip`, its height, which tab-greek.js keeps). Two
+   classes, to outweigh desk.css's scroll padding for every desk scroller. */
+.desk-greek .desk-greek__details {
+  scroll-padding-top: calc(var(--desk-greek-strip, 0px) + var(--space-2));
+}
+
+.desk-greek__top[hidden],
+.desk-greek__top--folded .desk-greek__actions,
+.desk-greek__top--folded .desk-greek__why {
+  display: none;
+}
+
+.desk-greek__bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
 }
 
 .desk-greek__word {
-  grid-area: word;
-  margin: 0;
+  flex: 0 1 auto;
+  min-width: 0;
+  margin: 0 auto 0 0;
   font-family: var(--font-text);
   font-size: calc(var(--size-subhead) * var(--desk-ui, 1));
   line-height: var(--leading-subhead);
   font-weight: 600;
+  overflow-wrap: anywhere;
 }
 
 .desk-greek__word:empty {
   display: none;
 }
 
-.desk-greek__top .desk-greek__lemma {
-  grid-area: lemma;
-  margin: var(--space-1) 0 0;
-  color: var(--color-text-2);
+/* While the strip measures, the word at its own width, on one line. */
+.desk-greek__top--measuring .desk-greek__word {
+  flex: none;
+  white-space: nowrap;
 }
 
-.desk-greek__top .desk-greek__close {
-  grid-area: close;
+/* The two actions, side by side; the reason one is unavailable under the
+   strip's line (a draft chapter). */
+.desk-greek__actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.desk-greek__top .desk-greek__why {
+  margin: var(--space-1) 0 0;
+}
+
+/* Under the strip: the dictionary form's line, then the parsing's. */
+.desk-greek__lemma {
+  margin: 0;
+  color: var(--color-text-2);
 }
 
 .desk-greek__lemma:empty {
@@ -440,7 +484,8 @@ html:has(.desk-greek__split--dragging) {
   font-weight: 600;
 }
 
-.desk-greek__strong {
+.desk-greek__strong,
+.desk-greek__count {
   white-space: nowrap;
 }
 
@@ -450,24 +495,26 @@ html:has(.desk-greek__split--dragging) {
   font-style: italic;
 }
 
+.desk-greek__details .desk-greek__form {
+  margin: var(--space-1) 0 var(--space-2);
+  color: var(--color-text-2);
+}
+
 .desk-greek__hint {
   margin: 0;
+  padding-top: var(--space-3);
   color: var(--color-text-2);
 }
 
 .desk-greek__hint[hidden],
 .desk-greek__more[hidden],
 .desk-greek__from[hidden],
-.desk-greek__row[hidden],
+.desk-greek__rows[hidden],
 .desk-greek__appline[hidden],
 .desk-greek__actions[hidden],
 .desk-greek__dict[hidden],
 .desk-greek__why[hidden] {
   display: none;
-}
-
-.desk-greek__more {
-  margin-top: var(--space-3);
 }
 
 .desk-greek__from,
@@ -479,12 +526,13 @@ html:has(.desk-greek__split--dragging) {
   line-height: var(--leading-small-label);
 }
 
-/* The rows: a small label beside its words, stacked at narrow widths. */
+/* In the LIT here: a small label beside its words, stacked at narrow
+   widths. */
 .desk-greek__rows {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  margin: 0 0 var(--space-3);
+  margin: 0 0 var(--space-2);
 }
 
 .desk-greek__row {
@@ -540,32 +588,24 @@ html:has(.desk-greek__split--dragging) {
   margin: 0 0 var(--space-3);
 }
 
-/* The two actions, side by side, wrapping; the reason one is unavailable
-   under them. */
-.desk-greek__actions {
+/* ---------- The dictionary ----------
+   Its name and its two lexicons share a line (Q490), the choices wrapping
+   under the name where they don't fit beside it. */
+.desk-greek__dict {
+  margin-top: var(--space-2);
+}
+
+.desk-greek__dict-bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-2);
-  margin: 0 0 var(--space-3);
-}
-
-.desk-greek__actions .desk-greek__why {
-  flex: 0 0 100%;
-  margin: 0;
-}
-
-/* ---------- The dictionary ---------- */
-.desk-greek__dict {
-  margin-top: var(--space-3);
-}
-
-.desk-greek__dict-head {
-  margin-bottom: var(--space-2);
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-3);
+  margin: 0 0 var(--space-1);
 }
 
 .desk-greek__switch {
-  margin: 0 0 var(--space-2);
+  margin: 0;
 }
 
 /* A pane too narrow for the two names on one line (Q398): one under the
@@ -613,15 +653,20 @@ html:has(.desk-greek__split--dragging) {
   border-bottom: 1px solid var(--color-hairline);
 }
 
+/* A sense's glosses, its definition, and its domain, close together. */
+.desk-greek__details .desk-greek__sense > p {
+  margin: 0 0 var(--space-1);
+}
+
 .desk-greek__sense-head {
   color: var(--color-text-3);
   font-size: calc(var(--size-small-label) * var(--desk-ui, 1));
   line-height: var(--leading-small-label);
 }
 
+/* A sense leads with its glosses, in full ink (Q490). */
 .desk-greek__glosses {
-  color: var(--color-text-2);
-  font-style: italic;
+  font-weight: 600;
 }
 
 .desk-greek__comment summary {
