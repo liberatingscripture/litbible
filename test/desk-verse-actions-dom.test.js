@@ -61,6 +61,14 @@ initBookmarkFollow({ store, ctx });
 
 const recordsOn = async (kind, verse) => (await store.byChapter("john", 3)).filter((r) => r.kind === kind && r.verse === verse);
 const choiceButton = (panel, words) => [...panel.querySelectorAll(".lit-panel__choices button")].find((b) => b.textContent.trim() === words);
+/** What each choice is called, its own name where its words are short. */
+const choiceNames = (panel) => [...panel.querySelectorAll(".lit-panel__choices button")].map((b) => b.getAttribute("aria-label") ?? b.textContent.trim());
+/** Bookmark's lines, each as its kind and its buttons' words (BVJ, 2026-12-07). */
+const bookmarkLines = (panel) =>
+  [...panel.querySelectorAll(".lit-panel__choices .desk-bookmark-choice")].map((l) => [
+    `${l.querySelector(".desk-bookmark-kind").textContent} (${l.querySelector(".desk-bookmark-glyph").getAttribute("class").match(/--(\w+)$/)[1]})`,
+    ...[...l.querySelectorAll("button")].map((b) => b.textContent.trim()),
+  ]);
 const said = (words) => [...document.querySelectorAll('[role="status"]')].some((el) => el.textContent === words);
 
 beforeEach(() => {
@@ -190,7 +198,13 @@ test("BS-04: Bookmark adds one to a verse with none and opens its form; on a ver
   bookmark.click();
   await until(() => choiceWords(panel).length > 0, "Bookmark's choices");
   assert.equal(bookmark.getAttribute("aria-expanded"), "true");
-  assert.deepEqual(choiceWords(panel), ["Remove bookmark", "Edit bookmark…", "Add bookmark"]);
+  // A line for each kind, the one it holds and the one it lacks, which says which Add bookmark adds.
+  assert.deepEqual(bookmarkLines(panel), [
+    ["Stays put (stays)", "Remove", "Edit…"],
+    ["Moves (absent)", "Add bookmark"],
+  ]);
+  assert.deepEqual(choiceNames(panel), ["Remove bookmark that stays put", "Edit bookmark that stays put…", "Add bookmark that moves"]);
+  assert.equal(panel.querySelector(".desk-bookmark-kind").getAttribute("aria-hidden"), "true", "each button names its kind");
   assert.equal((await recordsOn("bookmark", 5)).length, 1, "the press added nothing");
   // Add bookmark adds the kind the verse lacks, one that moves, and opens its form.
   choiceButton(panel, "Add bookmark").click();
@@ -218,14 +232,19 @@ test("Q484: on a verse holding a bookmark that moves, Bookmark shows its lines, 
   panel = await openVerse(8);
   act(panel, "bookmark").click();
   await until(() => choiceWords(panel).length > 0, "Bookmark's choices on a full verse");
-  assert.deepEqual(choiceWords(panel).sort(), [
-    "Edit bookmark that moves…",
+  // One line a kind, what stays put first (BVJ, 2026-12-07: the menu "needs work"
+  // when a verse holds more than one), Edit beside Remove (BVJ, 2026-11-04).
+  assert.deepEqual(bookmarkLines(panel), [
+    ["Stays put (stays)", "Remove", "Edit…"],
+    ["Moves (moves)", "Remove", "Edit…", "Start following"],
+  ]);
+  assert.deepEqual(choiceNames(panel), [
+    "Remove bookmark that stays put",
     "Edit bookmark that stays put…",
     "Remove bookmark that moves",
-    "Remove bookmark that stays put",
-    "Start following",
+    "Edit bookmark that moves…",
+    "Start following bookmark that moves",
   ]);
-  assert.equal(choiceButton(panel, "Start following").getAttribute("aria-label"), "Start following bookmark that moves");
   menu.closePanel({ force: true });
 });
 
@@ -246,8 +265,14 @@ test("Q485: the bookmark this tab follows counts as its verse's one that moves",
   const panel = await openVerse(12);
   act(panel, "bookmark").click();
   await until(() => choiceWords(panel).length > 0, "Bookmark's choices");
-  assert.deepEqual(choiceWords(panel), ["Remove bookmark", "Edit bookmark…", "Leave it here", "Edit bookmark…"], "no Add bookmark: the verse holds one of each");
-  assert.equal(choiceButton(panel, "Leave it here").getAttribute("aria-disabled"), null, "nothing else moves here, so it may be left");
+  assert.deepEqual(bookmarkLines(panel), [
+    ["Stays put (stays)", "Remove", "Edit…"],
+    ["Following (resting)", "Leave it here", "Edit…"],
+  ], "no Add bookmark: the verse holds one of each");
+  assert.deepEqual(choiceNames(panel).slice(2), ["Leave it here", "Edit bookmark you’re following…"]);
+  const leaveHere = choiceButton(panel, "Leave it here");
+  assert.equal(leaveHere.getAttribute("aria-disabled"), null, "nothing else moves here, so it may be left");
+  assert.equal(document.getElementById(leaveHere.getAttribute("aria-describedby"))?.textContent, "It’s resting here while it follows you.");
   menu.closePanel({ force: true });
 
   // Resting alone, it leaves room for one that stays put, its switch fixed.
@@ -255,7 +280,11 @@ test("Q485: the bookmark this tab follows counts as its verse's one that moves",
   const alone = await openVerse(13);
   act(alone, "bookmark").click();
   await until(() => choiceWords(alone).length > 0, "Bookmark's choices");
-  assert.deepEqual(choiceWords(alone), ["Add bookmark", "Leave it here", "Edit bookmark…"]);
+  assert.deepEqual(bookmarkLines(alone), [
+    ["Stays put (absent)", "Add bookmark"],
+    ["Following (resting)", "Leave it here", "Edit…"],
+  ]);
+  assert.equal(choiceNames(alone)[0], "Add bookmark that stays put");
   choiceButton(alone, "Add bookmark").click();
   await until(() => menu.currentPanel()?.kind === "bookmark-form", "the new one's form");
   assert.deepEqual((await recordsOn("bookmark", 13)).map((b) => b.follow === true).sort(), [false, true]);

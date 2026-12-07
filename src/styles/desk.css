@@ -1251,6 +1251,38 @@ button.desk-bookmark-mark::after {
   vertical-align: -0.1em;
 }
 
+/* The verse menu's Bookmark lines (actions.js, `kindLine`; BVJ, 2026-12-07):
+   each starts with its kind, the mark and the word a Notebook row says, in
+   room for the longest word, so the two lines' buttons start together. A
+   kind the verse lacks is an outline and words in the third ink. */
+.desk-bookmark-kind {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-inline-size: 7em;
+  font-size: calc(var(--size-small-label) * var(--desk-ui, 1));
+  font-weight: 600;
+  line-height: var(--leading-small-label);
+  color: rgba(var(--ink-rgb), var(--text-2-alpha));
+}
+
+.desk-bookmark-kind > .desk-bookmark-glyph {
+  flex: none;
+  width: 1.15em;
+  height: 1.15em;
+}
+
+.desk-bookmark-kind--absent {
+  color: rgba(var(--ink-rgb), var(--text-3-alpha));
+}
+
+.desk-bookmark-glyph--absent path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
 /* A pinned footnote's line leads with the thumbtack, and a sheet's with a
    sheet of paper, the same way (E197; glyphs.js, `addKindGlyph`): strokes in
    the line's color, outlined (a pinned footnote's thumbtack is filled only on
