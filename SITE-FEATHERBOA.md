@@ -376,7 +376,9 @@ draws: Read, Notebook, Sheet, Collection, Highlight, Note, Bookmark, Copy,
 Share, Print, Layout, New, Search, Close, Back, More. **Amended** (BVJ,
 2026-12-02; E257): the icon that folds Study's sidebar is the sixth that may
 stand alone, in both its drawings ("The sidebar"), and Layout's leaves the
-set. Study's Full screen has Lucide's maximize beside its word, and “Exit full
+set. **Amended** (BVJ, 2026-12-07: “add a + next to the last tab in a pane
+that opens a new tab”): New's + stands alone there, named “New tab” ("Panes
+of tabs"). Study's Full screen has Lucide's maximize beside its word, and “Exit full
 screen” its minimize (BVJ, the same day: “Use Lucide maximize with the
 fullscreen button and minimize with Exit fullscreen”). Study's pane counts have
 one each, beside their numbers (BVJ, 2026-12-03: “add glyphs with the numbers of
@@ -2157,12 +2159,23 @@ and what follows holds for the panes, which are now the Scripture place.
   it without dragging; Q457), "Pin to this passage" on a tab that
   follows, and Close. More is one of the icons that may stand alone
   ("Controls").
+- **A + right after the last tab opens a New tab** (BVJ, 2026-12-07: “add a
+  + next to the last tab in a pane that opens a new tab”), after “2 more”
+  where tabs fold. **A New tab's body is the pane's list** of what it can
+  show (below), and a choice there takes the New tab's place (BVJ, the same
+  day: “instead of an empty pane, adding a pane or tab should open a "New
+  tab" that has the options for what content to give it”). **No pane is
+  empty**: one left with no tabs, a new pane included, holds a New tab, and
+  a New tab alone in its pane has no × or Close. Whatever opens or moves
+  into a pane whose open tab is a New tab takes its place; a pane with one
+  already brings it forward rather than adding a second.
 - **Tabs that don't fit fold into "2 more ▾,"** and the open tab always
   shows.
 - **What a pane can show is one grouped list**: Scripture (The LIT,
   Greek, Footnotes, This verse), Yours (Notes, Sheets, Collections), and
-  Search on its own line. More's "Open in this pane ▸" holds it, and an
-  empty pane shows it whole, with no row of tabs over it (BVJ, 2026-12-03; Q456).
+  Search on its own line. More's "Open in this pane ▸" holds it, and a New
+  tab shows it whole under “Choose what this tab shows.” (BVJ, 2026-12-07,
+  which replaced an empty pane's list with no row over it, Q456).
 
 ### Opening, moving, and following
 
@@ -2198,8 +2211,8 @@ and what follows holds for the panes, which are now the Scripture place.
   More's “New pane at the right” puts it. Not at three panes, nor where the
   window has no room for another. (Q461)
 - **Changing the count keeps everything.** Going down a pane moves its
-  tabs into the last pane still open; a new pane opens empty, showing
-  the list.
+  tabs into the last pane still open, leaving a New tab out where there are
+  others; a new pane opens with a New tab, showing the list.
 - **Following stays**: Notes (on "This chapter"), This verse, Footnotes, and
   Greek follow the LIT, unless pinned. **With two LIT tabs or more, one
   leads**, and the others follow that one whichever LIT tab the reader uses
@@ -2736,7 +2749,8 @@ the header's.
   help page already say "pane." "Sections" suggests parts of a document,
   and "panel" is the Read page's Notebook panel. So the title row reads
   "Panes 1 2 3" ("Panes 1 2" in a place), More says "Open in this pane ▸,"
-  and an empty one says "This pane is empty." The reading page keeps
+  and an empty one said "This pane is empty." until a New tab took its
+  place (BVJ, 2026-12-07). The reading page keeps
   "column" for its text column, a layout. Study's sections here say "pane"
   since; BVJ's quoted words keep theirs.
 - **The reading page is "the Read page."** BVJ: “The first tab in the
@@ -2863,7 +2877,7 @@ needs:
   "Footnotes…."
 - **Search is in every set**, so the magnifier never takes the reader away
   from their work.
-- **The empty pane and "Open in this pane ▸" list only the place's
+- **A New tab and "Open in this pane ▸" list only the place's
   set**, and the LIT tab's More offers **"Open in Scripture"** at the same
   passage, for anything a place doesn't hold.
 - **No Greek beside a sheet.** Claude was least sure of this one (a leader
