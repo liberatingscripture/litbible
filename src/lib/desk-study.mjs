@@ -52,7 +52,15 @@
 // "mine" (the Notebook tab; kept under the id the old layouts used; `scope`),
 // "search" (`query`: { q, tab? }, its question and the tab of results chosen
 // in it, kept over a reload, Q211), "collection" (`collection`, a record id)
-// and "sheet" (`sheet`).
+// and "sheet" (`sheet`), and "new", a New tab (NEW_KIND), which holds nothing.
+//
+// NO PANE IS EMPTY (BVJ, 2026-12-07): a pane of tabs left with none holds a
+// New tab, whose body is the list of what the pane can show (`fillEmpty`,
+// after every change and on reading), so a new pane opens on one, as the +
+// after a row's tabs does (`openNewTab`). A New tab holds nothing, so it is
+// the one tab that gives way: what opens over it in its pane takes its place
+// (`giveWay`), and panes joined into one keep none beside other tabs
+// (`joinNew`). One alone in its pane doesn't close.
 // A tab that follows the LIT (Notebook, Footnotes, This verse, Greek) has `pin:
 // { at }` when it is pinned to a passage and no `pin` while it follows. That
 // one field is both "Pin to this passage" and the "Follow reading" switch.
@@ -101,6 +109,8 @@ export const LISTS = Object.freeze({ "sheet-list": "sheet", "collection-list": "
 /** The list place of a kind of record ("sheet" → "sheet-list"), or null. */
 export const listOf = (kind) => Object.keys(LISTS).find((k) => LISTS[k] === kind) ?? null;
 export const KINDS = Object.freeze(["lit", "greek", "footnotes", "verse", "mine", "search", "collection", "sheet"]);
+/** A New tab's kind: not a thing to open, so not in KINDS; every place with tabs may hold one. */
+export const NEW_KIND = "new";
 /** Kinds that follow the lead LIT tab (`leadLit`), unless pinned. */
 export const FOLLOWERS = Object.freeze(["mine", "verse", "footnotes", "greek"]);
 /** Kinds the old layouts called by another name (desk-layout's RETIRED_KINDS). */
@@ -129,6 +139,8 @@ const NONE = "none";
 
 const clone = (v) => structuredClone(v);
 const isFollower = (kind) => FOLLOWERS.includes(kind);
+/** Whether a tab is a New tab. */
+export const isNewTab = (tab) => tab?.kind === NEW_KIND;
 const validId = (id) => typeof id === "string" && RECORD_ID.test(id);
 const validAt = (at) => {
   const p = parsePassage(at);
@@ -144,8 +156,11 @@ export const offers = (place) => [...(OFFERS[place] ?? [])];
 /** Whether a kind may appear in a place. */
 export const kindAllowed = (place, kind) => (OFFERS[place] ?? []).includes(kind);
 
+/** Whether a tab of a kind may be kept in a place: what it offers, and a New tab wherever it offers anything. */
+const tabAllowed = (place, kind) => (kind === NEW_KIND ? offers(place).length > 0 : kindAllowed(place, kind));
+
 /**
- * "Open in this pane ▸" and the empty pane's list, grouped as the record
+ * "Open in this pane ▸" and a New tab's list, grouped as the record
  * groups Scripture's: Scripture, Yours, and Search on its own line. The other
  * places offer one flat group. Group keys only; the words are the page's.
  */
@@ -201,12 +216,76 @@ function mkTab(p, kind, fields = {}) {
   return { id: `t${p.seq++}`, kind, ...fields };
 }
 
-/** Put a tab in a pane, at `index` in its row (the end by default); it opens there when `open`, or when nothing is open. */
+/**
+ * Put a tab in a pane, at `index` in its row (the end by default); it opens
+ * there when `open`, or when nothing is open. Opening over a New tab, it
+ * takes that tab's place (`giveWay`), and so it does, open or not, where the
+ * New tab is all the pane holds: the pane was waiting for something.
+ */
 function put(p, paneIndex, tab, open = true, index = Infinity) {
-  const tabs = p.panes[paneIndex].tabs;
+  const pane = p.panes[paneIndex];
+  const waiting = pane.tabs.length === 1 && isNewTab(pane.tabs[0]);
+  if ((open || waiting) && !isNewTab(tab)) index = giveWay(pane, index);
+  const tabs = pane.tabs;
   tabs.splice(Number.isFinite(index) ? Math.min(Math.max(Math.trunc(index), 0), tabs.length) : tabs.length, 0, tab);
-  if (open || p.panes[paneIndex].open === null) p.panes[paneIndex].open = tab.id;
+  if (open || pane.open === null) pane.open = tab.id;
   return tab;
+}
+
+/**
+ * A New tab open in a pane gives way to a tab opening over it there: it holds
+ * nothing, so it goes. Where the arriving tab goes in the row: `index`, kept
+ * pointing at the same place, or the New tab's place where none was asked for.
+ * Unchanged where the pane's open tab is no New tab.
+ */
+function giveWay(pane, index = Infinity) {
+  const i = pane.tabs.findIndex((t) => t.id === pane.open);
+  if (i < 0 || !isNewTab(pane.tabs[i])) return index;
+  pane.tabs.splice(i, 1);
+  pane.open = null;
+  if (!Number.isFinite(index)) return i;
+  return index > i ? index - 1 : index;
+}
+
+/**
+ * Every pane of tabs holds at least one: one left with none holds a New tab,
+ * open (BVJ, 2026-12-07: “instead of an empty pane”). Not in the Trash or a
+ * list, which have no panes of tabs.
+ */
+function fillEmpty(p, kind) {
+  if (!offers(kind).length) return;
+  for (const pane of p.panes) {
+    if (pane.tabs.length) continue;
+    const tab = mkTab(p, NEW_KIND);
+    pane.tabs.push(tab);
+    pane.open = tab.id;
+  }
+}
+
+/**
+ * Panes joined into one (a lower count, or a narrow window drawing several as
+ * one) keep no New tab beside other tabs, and one New tab where they had only
+ * those. Where the open one went, `open` opens if it is there, else the first.
+ */
+function joinNew(pane, open = null) {
+  const real = pane.tabs.filter((t) => !isNewTab(t));
+  const kept = real.length ? real : pane.tabs.slice(0, 1);
+  if (kept.length === pane.tabs.length) return pane;
+  pane.tabs = kept;
+  if (!kept.some((t) => t.id === pane.open)) pane.open = (kept.find((t) => t.id === open) ?? kept[0])?.id ?? null;
+  return pane;
+}
+
+/**
+ * The tabs of `panes` as their row draws them, each with its pane and its
+ * index there: where several are drawn as one, the New tabs `joinNew` leaves
+ * out are left out here too, so a place in the row counts what shows.
+ */
+function rowOf(p, panes) {
+  const row = panes.flatMap((k) => p.panes[k].tabs.map((tab, index) => ({ tab, pane: k, index })));
+  if (panes.length < 2) return row;
+  const real = row.filter((t) => !isNewTab(t.tab));
+  return real.length ? real : row.slice(0, 1);
 }
 
 /**
@@ -255,8 +334,9 @@ export function openingPlace(kind, id = null, ctx = {}) {
       put(p, 0, mkTab(p, "search"), false);
       put(p, 0, mkTab(p, "mine"), false);
     }
-    // A sheet in no collection starts with one pane, and its second opens empty.
+    // A sheet in no collection starts with one pane, and its second opens on a New tab.
   }
+  fillEmpty(p, kind);
   return p;
 }
 
@@ -310,6 +390,7 @@ function edit(state, ref, fn) {
   if (!cur) return state;
   const c = clone(cur);
   if (fn(c, r) === false) return state;
+  fillEmpty(c, r.kind);
   holdOrRelease(c);
   return putPlace(state, r, c);
 }
@@ -412,8 +493,8 @@ export function drawnPanes(p, shown) {
   const rest = p.panes.slice(n - 1);
   if (rest.length) {
     const from = rest.map((_, k) => n - 1 + k);
-    const open = (from.includes(p.working) ? p.panes[p.working].open : null) ?? rest.find((pane) => pane.open)?.open ?? null;
-    panes.push({ tabs: rest.flatMap((pane) => pane.tabs), open, from });
+    const open = openIn(p, from);
+    panes.push(joinNew({ tabs: rest.flatMap((pane) => pane.tabs), open, from }, open));
   }
   return { panes, working: p.working === null ? null : Math.min(p.working, n - 1) };
 }
@@ -611,8 +692,9 @@ function forwardBeside(c, r, tabId, fromId, { shown = c.panes.length, fits = 1 }
   const src = c.panes[loc.pane];
   src.tabs.splice(loc.index, 1);
   if (src.open === tabId) src.open = (src.tabs[loc.index] ?? src.tabs[loc.index - 1])?.id ?? null;
-  c.panes[to].tabs.push(loc.tab);
-  c.panes[to].open = tabId;
+  const dest = c.panes[to];
+  dest.tabs.splice(placeIn(dest.tabs, giveWay(dest)), 0, loc.tab);
+  dest.open = tabId;
   return true;
 }
 
@@ -697,7 +779,9 @@ export function moveTab(state, ref, tabId, toPane, index = Infinity) {
     from.tabs.splice(loc.index, 1);
     if (from.open === tabId) from.open = (from.tabs[loc.index] ?? from.tabs[loc.index - 1])?.id ?? null;
     const to = c.panes[toPane];
-    to.tabs.splice(placeIn(to.tabs, index), 0, loc.tab);
+    let at = Number.isFinite(index) ? placeIn(to.tabs, index) : Infinity;
+    if (!isNewTab(loc.tab)) at = giveWay(to, at);
+    to.tabs.splice(placeIn(to.tabs, at), 0, loc.tab);
     to.open = tabId;
     c.working = toPane;
     showSide(c, r.kind);
@@ -723,7 +807,8 @@ export function reorderTab(state, ref, tabId, index, among = null) {
     const loc = findTab(c, tabId);
     if (!loc) return false;
     const panes = among?.includes(loc.pane) ? among.filter((k) => k >= 0 && k < c.panes.length) : [loc.pane];
-    const row = panes.flatMap((k) => c.panes[k].tabs.map((tab) => ({ tab, pane: k })));
+    // A New tab the row doesn't show goes (a pane left with none holds a fresh one).
+    const row = rowOf(c, panes).map(({ tab, pane }) => ({ tab, pane }));
     const was = row.findIndex((t) => t.tab.id === tabId);
     const [me] = row.splice(was, 1);
     const at = placeIn(row, index);
@@ -737,7 +822,9 @@ export function reorderTab(state, ref, tabId, index, among = null) {
     row.splice(at, 0, me);
     for (const k of panes) {
       const p = c.panes[k];
-      const tabs = row.filter((t) => t.pane === k).map((t) => t.tab);
+      const kept = row.filter((t) => t.pane === k).map((t) => t.tab);
+      // A pane left with nothing keeps its New tab (no pane is empty).
+      const tabs = kept.length ? kept : p.tabs.filter(isNewTab).slice(0, 1);
       if (!tabs.some((t) => t.id === p.open)) {
         // Its open tab went to another pane: the neighbor opens, as when one closes.
         const i = p.tabs.findIndex((t) => t.id === p.open);
@@ -749,9 +836,18 @@ export function reorderTab(state, ref, tabId, index, among = null) {
   });
 }
 
-/** The tab shown by panes drawn as one: the working pane's, where it is one of them, else the first open one (`drawnPanes`). */
-const openIn = (p, panes) =>
-  (panes.includes(p.working) ? p.panes[p.working].open : null) ?? panes.map((k) => p.panes[k].open).find(Boolean) ?? null;
+/**
+ * The tab shown by panes drawn as one: the working pane's, where it is one of
+ * them, else the first open one (`drawnPanes`). Where several are drawn as one,
+ * an open New tab, which the row leaves out (`joinNew`), yields to an open tab
+ * that shows.
+ */
+function openIn(p, panes) {
+  const order = panes.includes(p.working) ? [p.working, ...panes] : panes;
+  const opens = order.map((k) => p.panes[k].tabs.find((t) => t.id === p.panes[k].open)).filter(Boolean);
+  const shown = panes.length > 1 ? opens.find((t) => !isNewTab(t)) ?? opens[0] : opens[0];
+  return shown?.id ?? null;
+}
 
 /**
  * A tab let go between the tabs of a drawn pane's row (pane-move.js; Q457).
@@ -774,7 +870,7 @@ export function dropTab(state, ref, tabId, { from, at, after = null }) {
   const p = getPlace(state, ref);
   const loc = p && findTab(p, tabId);
   if (!loc || !from?.every((k) => p.panes[k])) return state;
-  const row = (q) => from.flatMap((k) => q.panes[k].tabs.map((tab, index) => ({ id: tab.id, pane: k, index })));
+  const row = (q) => rowOf(q, from).map(({ tab, pane, index }) => ({ id: tab.id, pane, index }));
   const own = from.includes(loc.pane);
   let next = state;
   const rest = row(p).filter((t) => t.id !== tabId);
@@ -808,7 +904,7 @@ export function moveTargets(state, ref, tabId) {
  * Whether a tab can go to a new pane at the right (BVJ, 2026-12-03; Q461):
  * only in Scripture, under MAX_PANES, where `available` (the room the panes
  * share, as `setCount` takes it) holds one more, and never for the only tab
- * of the last pane, which would leave the same tabs with an empty pane where
+ * of the last pane, which would leave the same tabs with a New tab where
  * it was.
  */
 export function canMoveToNewPane(state, ref, tabId, available = null) {
@@ -834,14 +930,15 @@ export function moveToNewPane(state, ref, tabId, { available = null } = {}) {
 
 /**
  * Close a tab. If it was open, its neighbor opens (the next, else the
- * previous). A pane with no tabs stays, empty, showing the list. Closing the
- * lead LIT has the others follow the one that was there first of those left
- * (Q198); with none left the shared passage stays.
+ * previous). A pane left with no tabs holds a New tab (`fillEmpty`), and a
+ * New tab alone in its pane doesn't close (`canClose`). Closing the lead LIT
+ * has the others follow the one that was there first of those left (Q198);
+ * with none left the shared passage stays.
  */
 export function closeTab(state, ref, tabId) {
   return edit(state, ref, (c) => {
     const loc = findTab(c, tabId);
-    if (!loc) return false;
+    if (!loc || !closable(c, loc)) return false;
     const led = leadLit(c)?.id === tabId;
     const pane = c.panes[loc.pane];
     pane.tabs.splice(loc.index, 1);
@@ -852,12 +949,41 @@ export function closeTab(state, ref, tabId) {
   });
 }
 
+/** Whether a found tab can close: all but a New tab alone in its pane, which a closed one would only bring back. */
+const closable = (p, loc) => !(isNewTab(loc.tab) && p.panes[loc.pane].tabs.length === 1);
+
+/** Whether a tab can close (its × and More's Close show): every tab but a New tab alone in its pane. */
+export function canClose(state, ref, tabId) {
+  const p = getPlace(state, ref);
+  const loc = p && findTab(p, tabId);
+  return Boolean(loc) && closable(p, loc);
+}
+
+/**
+ * The + after a pane's tabs (BVJ, 2026-12-07): a New tab at the end of pane
+ * `index`'s row, open, the pane the working one. A pane holding a New tab
+ * already brings that one forward instead. Beside a place's own pane, the
+ * pane of tabs shows if it was hidden.
+ */
+export function openNewTab(state, ref, index) {
+  return edit(state, ref, (c, r) => {
+    if (!offers(r.kind).length || !Number.isInteger(index) || index < 0 || index >= c.panes.length) return false;
+    const pane = c.panes[index];
+    const had = pane.tabs.find(isNewTab);
+    if (had) pane.open = had.id;
+    else put(c, index, mkTab(c, NEW_KIND));
+    c.working = index;
+    showSide(c, r.kind);
+  });
+}
+
 // ---- the count -----------------------------------------------------------------
 
 /**
  * Set a place's pane count (SD-33). Scripture keeps everything: going down
  * moves the closed panes' tabs into the last pane still open, in order, with
- * that pane's open tab still open; a new pane opens empty. The Notebook, a
+ * that pane's open tab still open (or the closed one's, where it showed a
+ * New tab, which goes: `joinNew`); a new pane opens on a New tab. The Notebook, a
  * sheet, and a collection show or hide their one pane beside (hidden, it
  * keeps its tabs). A count the place doesn't have, or one `available` (the
  * room the panes share) can't hold, leaves the state as it was.
@@ -873,6 +999,7 @@ export function setCount(state, ref, count, { available = null } = {}) {
         const last = c.panes[c.panes.length - 1];
         last.tabs.push(...gone.tabs);
         if (last.open === null) last.open = gone.open;
+        joinNew(last, gone.open);
       }
       if (c.working >= count) c.working = count - 1;
     }
@@ -1382,7 +1509,7 @@ export function arrive(state, address, ctx = {}) {
 function checkTab(t, kind, id, used) {
   if (!t || typeof t !== "object") return null;
   const tabKind = Object.hasOwn(RETIRED_KINDS, t.kind) ? RETIRED_KINDS[t.kind] : t.kind;
-  if (typeof t.id !== "string" || !TAB_ID.test(t.id) || used.has(t.id) || !kindAllowed(kind, tabKind)) return null;
+  if (typeof t.id !== "string" || !TAB_ID.test(t.id) || used.has(t.id) || !tabAllowed(kind, tabKind)) return null;
   const out = { id: t.id, kind: tabKind };
   if (tabKind === "lit") {
     const at = validAt(t.at);
@@ -1428,7 +1555,7 @@ function checkPlace(v, kind, id, ctx) {
     const extra = panes.splice(MAX_PANES - 1);
     const last = extra[0];
     for (const e of extra.slice(1)) last.tabs.push(...e.tabs);
-    panes.push(last);
+    panes.push(joinNew(last));
   }
   const count = SIDE_PLACES.has(kind) ? (v.count === 1 ? 1 : 2) : panes.length;
   const out = shell(kind, id);
@@ -1455,6 +1582,7 @@ function checkPlace(v, kind, id, ctx) {
   holdOrRelease(out);
   const top = Math.max(0, ...all.map((t) => Number(t.id.slice(1))));
   out.seq = Math.max(top + 1, Number.isInteger(v.seq) && v.seq > 0 && v.seq < 1e6 ? v.seq : 1);
+  fillEmpty(out, kind);
   return out;
 }
 

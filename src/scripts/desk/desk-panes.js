@@ -59,6 +59,7 @@ import { createVerseTab } from "./tab-verse.js";
 import { MOVE_KIND, NO_CHAPTER_KINDS, QUIET_KINDS, forChapter, recordReference } from "../../lib/desk-store-core.mjs";
 import { make } from "./dom.js";
 import { redrawAfterMove } from "./move-redraw.js";
+import { drawOffer } from "./study-tabs.js";
 
 function message(body, text) {
   body.append(make("p", "desk-pane__later", text));
@@ -472,6 +473,28 @@ function mountSheet(body, env, pane) {
 }
 
 /**
+ * A New tab (BVJ, 2026-12-07: "adding a pane or tab should open a "New tab"
+ * that has the options for what content to give it"): a line, then what the
+ * pane can show, grouped as More's "Open in this pane" groups it
+ * (`pane.offer`). A choice opens in the New tab's place (`pane.fill`), the
+ * New tab giving way to it.
+ */
+function mountNew(body, pane) {
+  const box = make("div", "desk-pane__new");
+  const head = make("p", "desk-pane__empty-head", "Choose what this tab shows.");
+  head.id = `deskNewHead-${pane.id}`;
+  const list = drawOffer(pane.offer?.() ?? [], (kind, button) => pane.fill?.(kind, button));
+  list.setAttribute("aria-labelledby", head.id);
+  list.setAttribute("role", "group");
+  box.append(head, list);
+  body.append(box);
+  return {
+    focus: () => list.querySelector("button")?.focus(),
+    destroy: () => box.remove(),
+  };
+}
+
+/**
  * A collection beside a sheet (Featherboa's Phase 11e; ST-42 to ST-48):
  * collections/collection-beside.js at the collection the tab keeps, its rows
  * chosen and put on the place's sheet (`env.sheetHere`, the sheet's editor),
@@ -583,14 +606,16 @@ const chapterHere = (p) => ({ ...p, label: passageLabel({ ...p, verse: null }) }
  *   getHide: () => string[], setMark: (id: string, on: boolean) => void,
  *   setLead?: (on: boolean) => void,
  *   getSearch?: () => ({ q: string, tab?: string } | null), setSearch?: (query: { q: string, tab: string | null }) => void,
- *   record?: () => string | null, setRecord?: (id: string) => void }} pane
+ *   record?: () => string | null, setRecord?: (id: string) => void,
+ *   offer?: () => object[], fill?: (kind: string, button: HTMLElement) => void }} pane
  *   `get` and `set` are the passage the tab shows (desk-page.js): for a LIT
  *   tab, `set` is where its reader now is; a following tab's `set` with
  *   `{ jump: true }` moves the LIT tab as a jump (E168). `getHide` and
  *   `setMark` are what a LIT tab's text leaves out (E108), `setLead` its
  *   press of "Lead" (Q198), `getSearch` and
  *   `setSearch` a Search tab's question (Q211), `record` and `setRecord`
- *   the sheet or collection a tab beside a sheet shows.
+ *   the sheet or collection a tab beside a sheet shows, `offer` and `fill`
+ *   a New tab's list and its choice.
  * @returns {{ destroy: () => void, setPassage?: (passage: object, how?: { jump: boolean }) => void,
  *   keep?: () => () => void, shown?: () => void, step?: (dir: number) => boolean,
  *   setLead?: (on: boolean | null) => void,
@@ -664,6 +689,7 @@ export function mountPane(kind, body, env, pane) {
   if (kind === "search") return mountSearch(body, env, pane);
   if (kind === "sheet") return mountSheet(body, env, pane);
   if (kind === "collection") return mountCollection(body, env, pane);
+  if (kind === "new") return mountNew(body, pane);
   // A tab saved by a later version of the page, which this copy doesn't know.
   return message(body, "This tab needs a newer copy of the page. Reload to get it.");
 }

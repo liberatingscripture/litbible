@@ -325,7 +325,7 @@ place's sheet and its editor) and `openSheet` (a sheet's place). **It
 copies and changes nothing**: the other sheet is edited in its own place,
 which its first line links to, so no sheet is edited in two panes at once.
 
-- **"Sheet…" opens it** (queue Q312), in the empty pane beside a sheet
+- **"Sheet…" opens it** (queue Q312), in a New tab beside a sheet
   and in More's "Open in this pane," as "Collection…" opens a collection
   (`chooseHere` in desk-page.js): the pick window (E154) lists the
   reader's sheets, newest change first, never the place's own or a

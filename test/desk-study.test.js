@@ -5,10 +5,10 @@ import { greekHref } from "../src/lib/greek-search.mjs";
 import { greekWordHref } from "../src/lib/greek-detect.mjs";
 import {
   HANDLE, LISTS, MAX_KEPT, MAX_PANES, MIN_WIDTH, QUERY_MAX, SIDE_WIDTH, STATE_KEY, KINDS, PLACES,
-  arrive, bringForward, checkState, closeTab, columnWidths, countFits, countsFor, dragLine, dropTab, findTab, followedPassage, followingOff, forgetPlace,
+  arrive, bringForward, canClose, checkState, closeTab, columnWidths, countFits, countsFor, dragLine, drawnPanes, dropTab, findTab, followedPassage, followingOff, forgetPlace,
   freshState, getPlace, goTo, goToBeside, isFollowing, isLead, kindAllowed, largestFit, lastLit, leadLit, lineBounds, lineIsDefault,
   migrateLayout, canMoveToNewPane, moveTab, moveTabTo, moveTargets, moveToNewPane, neededWidth, offerGroups, offers, openInScripture, openPlace,
-  openThing, openingPlace, parseAddress, passageOf, paneNames, placeAddress, readState, readingPassage, reorderTab, resetLine, samePlace, searchFromHeader,
+  openNewTab, openThing, openingPlace, parseAddress, passageOf, paneNames, placeAddress, readState, readingPassage, reorderTab, resetLine, samePlace, searchFromHeader,
   selectTab, setCount, setFolded, setFollowing, setGreekWord, setLitAt, setPinnedAt, setPlacePassage, setLead, setTabMark, setTabQuery, setTabScope,
   listOf, setTabRecord, setWorking, showBeside, sideMax, tabHides, tabsOf, withPlace, writeState,
 } from "../src/lib/desk-study.mjs";
@@ -88,7 +88,8 @@ test("each place opens with its own tabs (Opens with)", () => {
   assert.equal(openingPlace("collection", "c1").count, 2);
   const none = openingPlace("sheet", "s1", {});
   assert.equal(none.count, 1, "a sheet in no collection starts with one pane");
-  assert.equal(none.panes[0].tabs.length, 0);
+  assert.deepEqual(kinds(none.panes[0]), ["new"], "and its second opens on a New tab");
+  assert.equal(none.panes[0].open, none.panes[0].tabs[0].id);
   const one = openingPlace("sheet", "s1", { memberOf: ["c1"] });
   assert.equal(one.count, 2);
   assert.deepEqual(kinds(one.panes[0]), ["collection", "lit", "search", "mine"]);
@@ -234,8 +235,10 @@ test("opening without bringing forward: what opens waits behind the tab being re
   assert.equal(added.scripture.panes[1].tabs.at(-1).kind, "search");
   assert.equal(added.scripture.panes[1].open, notes);
   s = closeTab(s, SCRIPTURE, s.scripture.panes[0].tabs[0].id);
+  assert.deepEqual(kinds(s.scripture.panes[0]), ["new"]);
   const empty = openThing(s, SCRIPTURE, { kind: "search" }, { pane: 0, forward: false });
-  assert.equal(findTab(empty.scripture, empty.scripture.panes[0].open).tab.kind, "search", "an empty pane shows what came");
+  assert.deepEqual(kinds(empty.scripture.panes[0]), ["search"], "a pane holding only a New tab shows what came, in its place");
+  assert.equal(findTab(empty.scripture, empty.scripture.panes[0].open).tab.kind, "search");
 });
 
 test("the same chapter opens once; another chapter is another LIT tab", () => {
@@ -370,7 +373,7 @@ test("a tab let go at the right edge gets a pane of its own there (Q461)", () =>
   assert.equal(canMoveToNewPane(freshState(), SCRIPTURE, "t999"), false);
 });
 
-test("closing opens the neighbor, and a pane with no tabs stays, empty", () => {
+test("closing opens the neighbor, and a pane left with no tabs holds a New tab, which doesn't close", () => {
   let s = freshState();
   const [mine, foot, verse, greek] = s.scripture.panes[1].tabs.map((t) => t.id);
   s = closeTab(s, SCRIPTURE, mine);
@@ -379,21 +382,104 @@ test("closing opens the neighbor, and a pane with no tabs stays, empty", () => {
   s = closeTab(s, SCRIPTURE, greek);
   assert.equal(s.scripture.panes[1].open, verse, "else the previous");
   s = closeTab(closeTab(closeTab(s, SCRIPTURE, foot), SCRIPTURE, verse), SCRIPTURE, "nothing");
-  assert.equal(s.scripture.panes[1].open, null);
-  assert.equal(s.scripture.panes.length, 2, "the empty pane stays");
+  assert.equal(s.scripture.panes.length, 2, "the pane stays");
+  assert.deepEqual(kinds(s.scripture.panes[1]), ["new"], "holding a New tab");
+  const fresh = s.scripture.panes[1].tabs[0].id;
+  assert.equal(s.scripture.panes[1].open, fresh);
+  assert.ok(!canClose(s, SCRIPTURE, fresh));
+  assert.equal(closeTab(s, SCRIPTURE, fresh), s, "a New tab alone in its pane doesn't close");
   const lit = s.scripture.panes[0].tabs[0].id;
+  assert.ok(canClose(s, SCRIPTURE, lit));
   s = closeTab(s, SCRIPTURE, lit);
+  assert.deepEqual(kinds(s.scripture.panes[0]), ["new"]);
   assert.equal(s.scripture.lit, null);
   assert.equal(leadLit(s.scripture), null);
 });
 
+test("the + opens a New tab at the row's end, and what opens over it takes its place (BVJ, 2026-12-07)", () => {
+  let s = freshState();
+  const [, foot] = s.scripture.panes[1].tabs.map((t) => t.id);
+  s = setWorking(s, SCRIPTURE, 0);
+  s = openNewTab(s, SCRIPTURE, 1);
+  assert.deepEqual(kinds(s.scripture.panes[1]), ["mine", "footnotes", "verse", "greek", "new"]);
+  const made = s.scripture.panes[1].tabs.at(-1).id;
+  assert.equal(s.scripture.panes[1].open, made, "open");
+  assert.equal(s.scripture.working, 1, "its pane the working one");
+  assert.ok(canClose(s, SCRIPTURE, made), "beside other tabs it closes");
+  // A second press brings the same one forward.
+  s = selectTab(s, SCRIPTURE, foot);
+  const again = openNewTab(s, SCRIPTURE, 1);
+  assert.equal(again.scripture.panes[1].tabs.filter((t) => t.kind === "new").length, 1);
+  assert.equal(again.scripture.panes[1].open, made);
+  assert.equal(openNewTab(s, SCRIPTURE, 5), s);
+  assert.equal(openNewTab(s, TRASH, 0), s, "the Trash has no tabs");
+  // A choice from its list takes its place in the row.
+  s = openThing(again, SCRIPTURE, { kind: "search" }, { pane: 1, fresh: true });
+  assert.deepEqual(kinds(s.scripture.panes[1]), ["mine", "footnotes", "verse", "greek", "search"]);
+  assert.equal(findTab(s.scripture, s.scripture.panes[1].open).tab.kind, "search");
+  // In the middle of the row, it is replaced where it stands.
+  s = openNewTab(s, SCRIPTURE, 1);
+  const mid = s.scripture.panes[1].tabs.at(-1).id;
+  s = reorderTab(s, SCRIPTURE, mid, 1);
+  s = openThing(s, SCRIPTURE, { kind: "lit", at: "luke 3" }, { pane: 1, fresh: true });
+  assert.deepEqual(kinds(s.scripture.panes[1]), ["mine", "lit", "footnotes", "verse", "greek", "search"]);
+  // Behind another tab it waits: what opens behind leaves it be.
+  s = openNewTab(s, SCRIPTURE, 1);
+  s = selectTab(s, SCRIPTURE, foot);
+  s = openThing(s, SCRIPTURE, { kind: "greek" }, { pane: 1, fresh: true, forward: false });
+  assert.equal(s.scripture.panes[1].tabs.filter((t) => t.kind === "new").length, 1);
+  // A tab moved onto it takes its place too.
+  const lone = setCount(freshState(), SCRIPTURE, 3);
+  const notes = lone.scripture.panes[1].tabs[0].id;
+  const moved = moveTab(lone, SCRIPTURE, notes, 2);
+  assert.deepEqual(kinds(moved.scripture.panes[2]), ["mine"]);
+});
+
+/** Every tab of Scripture's pane `i` closed: the pane is left holding a New tab. */
+const closeAll = (s, i) => s.scripture.panes[i].tabs.reduce((t, tab) => closeTab(t, SCRIPTURE, tab.id), s);
+
+test("panes joined into one keep no New tab beside other tabs, drawn or counted down", () => {
+  let s = setCount(freshState(), SCRIPTURE, 3);
+  s = setWorking(s, SCRIPTURE, 2);
+  const down = setCount(s, SCRIPTURE, 2);
+  assert.deepEqual(kinds(down.scripture.panes[1]), ["mine", "footnotes", "verse", "greek"]);
+  assert.equal(findTab(down.scripture, down.scripture.panes[1].open).tab.kind, "mine", "the last pane's own open tab");
+  // A pane holding only a New tab gives way to the closed pane's open tab.
+  let t = setCount(freshState(), SCRIPTURE, 3);
+  const greek = t.scripture.panes[1].tabs[3].id;
+  t = moveTab(t, SCRIPTURE, greek, 2);
+  t = closeAll(t, 1);
+  assert.deepEqual(kinds(t.scripture.panes[1]), ["new"]);
+  t = setCount(t, SCRIPTURE, 2);
+  assert.deepEqual(kinds(t.scripture.panes[1]), ["greek"]);
+  assert.equal(t.scripture.panes[1].open, greek);
+  // Drawn as one, a hidden pane's New tab isn't drawn beside the others.
+  const drawn = drawnPanes(setCount(freshState(), SCRIPTURE, 3).scripture, 2);
+  assert.deepEqual(drawn.panes[1].tabs.map((x) => x.kind), ["mine", "footnotes", "verse", "greek"]);
+  // Two panes of New tabs alone join as one New tab.
+  const two = drawnPanes(setCount(closeAll(freshState(), 1), SCRIPTURE, 3).scripture, 2);
+  assert.deepEqual(two.panes[1].tabs.map((x) => x.kind), ["new"]);
+});
+
+test("a saved layout's empty pane reads back holding a New tab, and a New tab is kept", () => {
+  const v = { v: 2, scripture: { count: 2, panes: [{ tabs: [{ id: "t1", kind: "lit" }], open: "t1" }, { tabs: [], open: null }], working: 1, seq: 2 } };
+  const s = checkState(v);
+  assert.deepEqual(kinds(s.scripture.panes[1]), ["new"]);
+  assert.equal(s.scripture.panes[1].tabs[0].id, "t2", "numbered past the tabs read");
+  assert.deepEqual(readState(writeState(s)).scripture.panes[1].tabs, [{ id: "t2", kind: "new" }]);
+  // A sheet's pane beside it keeps one too.
+  const sheetNew = checkState({ ...v, sheets: [{ id: "s1", count: 2, panes: [{ tabs: [{ id: "t4", kind: "new" }], open: "t4" }] }] });
+  assert.deepEqual(kinds(sheetNew.sheets[0].panes[0]), ["new"]);
+});
+
 // ---- the count -------------------------------------------------------------------
 
-test("changing the count keeps everything: down merges into the last pane, up opens empty (SD-33)", () => {
+test("changing the count keeps everything: down merges into the last pane, up opens a New tab (SD-33)", () => {
   let s = freshState();
   s = setCount(s, SCRIPTURE, 3);
   assert.equal(s.scripture.panes.length, 3);
-  assert.deepEqual(s.scripture.panes[2], { tabs: [], open: null }, "a new pane opens empty");
+  assert.deepEqual(kinds(s.scripture.panes[2]), ["new"], "a new pane opens on a New tab");
+  assert.equal(s.scripture.panes[2].open, s.scripture.panes[2].tabs[0].id);
   const verse = s.scripture.panes[1].tabs[2].id;
   s = moveTab(s, SCRIPTURE, verse, 2);
   s = setWorking(s, SCRIPTURE, 2);
@@ -402,7 +488,7 @@ test("changing the count keeps everything: down merges into the last pane, up op
   assert.deepEqual(kinds(s.scripture.panes[0]), ["lit", "mine", "footnotes", "greek", "verse"], "tabs keep their order");
   assert.equal(s.scripture.working, 0);
   s = setCount(s, SCRIPTURE, 2);
-  assert.deepEqual(s.scripture.panes[1], { tabs: [], open: null });
+  assert.deepEqual(kinds(s.scripture.panes[1]), ["new"]);
   // Going down keeps the last pane's open tab open.
   let t = setCount(freshState(), SCRIPTURE, 3);
   t = moveTab(t, SCRIPTURE, t.scripture.panes[1].tabs[0].id, 2);
@@ -1339,10 +1425,13 @@ function checkInvariants(s, label) {
     const ids = tabsOf(p).map((t) => t.tab.id);
     assert.equal(new Set(ids).size, ids.length, `${where}: no tab in two panes`);
     for (const { tab } of tabsOf(p)) {
-      assert.ok(kindAllowed(kind, tab.kind), `${where}: ${tab.kind} allowed`);
+      assert.ok(kindAllowed(kind, tab.kind) || tab.kind === "new", `${where}: ${tab.kind} allowed`);
       if (kind === "sheet") assert.notEqual(tab.sheet, ref.id, where);
     }
-    for (const pane of p.panes) assert.ok(pane.open === null ? pane.tabs.length === 0 : pane.tabs.some((t) => t.id === pane.open), `${where}: open tab is in its pane`);
+    for (const pane of p.panes) {
+      assert.ok(pane.tabs.length > 0, `${where}: no pane is empty`);
+      assert.ok(pane.tabs.some((t) => t.id === pane.open), `${where}: open tab is in its pane`);
+    }
     assert.ok(p.lit === null || findTab(p, p.lit)?.tab.kind === "lit", `${where}: the one last moved in is a LIT tab`);
     if (followingOff(p)) {
       assert.ok(tabsOf(p).every((t) => !isFollowing(t.tab)), `${where}: following off, no tab follows`);
@@ -1410,6 +1499,7 @@ test("invariants hold over generated sequences of operations", () => {
         () => goToBeside(s, ref, pick(passages), tab, { shown: 1 + Math.floor(r() * 3), fits: 1 + Math.floor(r() * 3) }),
         () => showBeside(s, ref, tab, p && tabsOf(p).length ? pick(tabsOf(p)).tab.id : "t1", { shown: 1 + Math.floor(r() * 3), fits: 1 + Math.floor(r() * 3) }),
         () => setTabQuery(s, ref, tab, r() < 0.8 ? { q: pick(["love", " grace ", "", "x".repeat(QUERY_MAX + 1)]), tab: pick(["keyword", "greek", "bogus", undefined]) } : null),
+        () => openNewTab(s, ref, Math.floor(r() * 4)),
       ];
       const i = Math.floor(r() * ops.length);
       log.push(i);
