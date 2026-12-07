@@ -112,6 +112,7 @@ import {
   STATE_KEY,
   arrive,
   bringForward,
+  canClose,
   closeTab,
   columnWidths,
   countFits,
@@ -139,6 +140,7 @@ import {
   moveToNewPane,
   offerGroups,
   openInScripture,
+  openNewTab,
   openPlace,
   openThing,
   paneNames,
@@ -227,8 +229,9 @@ const MIN_HEIGHT = 160;
 /**
  * Each kind's name, as its tab and the pane's list say it (SD-18). A LIT tab is named by its chapter ("Luke 3"), a sheet or collection beside a sheet by its own.
  * The chapter's list is "Notebook" (BVJ, 2026-12-01: "It holds the notebook contents, not just notes").
+ * A New tab is the + 's, and a pane's that holds nothing else (BVJ, 2026-12-07).
  */
-const NAMES = { lit: "The LIT", greek: "Greek", footnotes: "Footnotes", verse: "This verse", mine: "Notebook", search: "Search", sheet: "Sheet", collection: "Collection" };
+const NAMES = { lit: "The LIT", greek: "Greek", footnotes: "Footnotes", verse: "This verse", mine: "Notebook", search: "Search", sheet: "Sheet", collection: "Collection", new: "New tab" };
 
 /** The list's groups' headings (ST-65): Scripture, Yours, and Search on a line of its own. */
 const HEADINGS = { scripture: "Scripture", yours: "Yours" };
@@ -641,7 +644,7 @@ async function start() {
   }
 
   /**
-   * What an empty pane and "Open in this pane" offer in a place, Scripture's
+   * What a New tab and "Open in this pane" offer in a place, Scripture's
    * grouped (ST-65): the place's whole set (ST-53). Beside a sheet that is
    * "Collection…" and "Sheet…" too, each asking which (`chooseHere`, Q312).
    */
@@ -665,6 +668,8 @@ async function start() {
         follows: FOLLOWERS.includes(t.kind) ? !t.pin : null,
         noLead: followingOff(cur()),
         lead: t.kind === "lit" && isLead(cur(), t.id) === true,
+        // A pane's lone New tab stays: no pane is empty (BVJ, 2026-12-07).
+        closable: canClose(state, here(), t.id),
       })),
       open: dp.open,
       keys: keysFor(dp.tabs.find((t) => t.id === dp.open)),
@@ -717,6 +722,7 @@ async function start() {
         close: (id) => closeIt(id),
         step: (id, dir) => stepIt(id, dir),
         open: (kind, anchor) => openHere(uis.indexOf(ui), kind, anchor),
+        add: () => addTab(uis.indexOf(ui)),
         move: (id, name) => moveIt(id, name),
         shift: (id, by) => shiftIt(id, by),
         follow: (id, on) => followIt(id, on),
@@ -850,6 +856,11 @@ async function start() {
         return t?.sheet ?? t?.collection ?? null;
       },
       setRecord: (other) => commit(setTabRecord(state, place, id, other)),
+      // A New tab's list (BVJ, 2026-12-07): what the place offers, and a
+      // choice, which opens in the New tab's place (`openHere`, whose new
+      // tab it gives way to). `button` is where a chooser opens (Q312).
+      offer: () => offerFor(place.kind),
+      fill: (kind, button) => openHere(drawnPaneOf(id), kind, button),
     });
   }
 
@@ -1282,6 +1293,21 @@ async function start() {
     const made = tabsOf(getPlace(next)).find((t) => !before.has(t.tab.id))?.tab ?? null;
     commit(next);
     if (made) uis[drawnPaneOf(made.id)]?.focusTab(made.id);
+  }
+
+  /**
+   * The + at a row's end (BVJ, 2026-12-07): a New tab in the pane, which
+   * becomes the working one, its tab focused; the pane's New tab comes
+   * forward where it has one already.
+   */
+  function addTab(j) {
+    const pane = placeOfDrawn(j);
+    if (pane === null || pane < 0) return;
+    const next = openNewTab(state, here(), pane);
+    if (next === state) return;
+    commit(next);
+    const id = getPlace(state)?.panes[pane]?.open;
+    if (id) uis[drawnPaneOf(id)]?.focusTab(id);
   }
 
   /**

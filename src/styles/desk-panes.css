@@ -65,8 +65,10 @@
   border-bottom: 1px solid var(--color-hairline);
 }
 
+/* The tabs take only their own width, so the + follows the last of them
+   (and "N more"); the + pushes the keys and More to the row's right end. */
 .desk-tabrow__tabs {
-  flex: 1 1 auto;
+  flex: 0 1 auto;
   flex-wrap: nowrap;
   align-items: flex-end;
   align-self: stretch;
@@ -119,9 +121,14 @@
 }
 
 .desk-tabrow__fold,
+.desk-tabrow__new,
 .desk-tabrow__keys,
 .desk-tabrow__more {
   flex: none;
+}
+
+.desk-tabrow__new {
+  margin-right: auto;
 }
 
 .desk-tabrow__keys {
@@ -132,6 +139,8 @@
    controls set their own display, which would show them hidden. */
 .desk-tabrow[hidden],
 .desk-tabrow__tab[hidden],
+.desk-tabrow__x[hidden],
+.desk-tabrow__new[hidden],
 .desk-tabrow__fold[hidden],
 .desk-tabrow__keys[hidden],
 .desk-tabrow__more[hidden] {
@@ -172,9 +181,12 @@
   display: none;
 }
 
-/* ---------- An empty pane (SD-29, ST-53) ----------
-   "This pane is empty." over the list, grouped as More's "Open in this
-   pane ▸" groups it: Scripture, Yours, and Search on its own line. */
+/* ---------- A New tab's list (SD-29, ST-53; BVJ, 2026-12-07) ----------
+   A line over the list of what the pane can show, grouped as More's "Open
+   in this pane ▸" groups it: Scripture, Yours, and Search on its own line.
+   It is a tab's body (desk-panes.js, `mountNew`), which scrolls it; the
+   column `.desk-pane__empty`, the empty pane's until then, is left to a
+   shared sheet's problem (sheets/shared-sheet.js). */
 .desk-pane__empty {
   flex: 1 1 auto;
   min-height: 0;

@@ -3,7 +3,7 @@
 // ST-53), driven in a browser DOM: the row of tabs in plain words with one
 // open, a × on each and Delete, the arrows along the row, More (Open in this
 // pane and its list, Move this tab to, Place in row, Follow reading, Close), the tabs that
-// don't fit folding into "N more", the open tab's ‹ ›, and the empty pane.
+// don't fit folding into "N more", the open tab's ‹ ›, the +, and a New tab's list.
 //
 // happy-dom lays nothing out, so a test that folds hands the pane its
 // measures and gives the row a width.
@@ -12,7 +12,7 @@ import { test, afterEach } from "node:test";
 import assert from "node:assert/strict";
 import { window } from "./helpers/browser-env.mjs";
 
-const { createTabPane } = await import("../src/scripts/desk/study-tabs.js");
+const { createTabPane, drawOffer } = await import("../src/scripts/desk/study-tabs.js");
 
 const OFFER = [
   { heading: "Scripture", kinds: [{ kind: "lit", label: "The LIT" }, { kind: "greek", label: "Greek" }, { kind: "footnotes", label: "Footnotes" }, { kind: "verse", label: "This verse" }] },
@@ -48,7 +48,7 @@ afterEach(() => {
 /** A pane drawn with `view`, and what it told the page. */
 function pane(view = {}, { measure } = {}) {
   const heard = [];
-  const on = Object.fromEntries(["select", "close", "step", "open", "move", "shift", "follow"].map((k) => [k, (...a) => heard.push([k, ...a])]));
+  const on = Object.fromEntries(["select", "close", "step", "open", "move", "shift", "follow", "add"].map((k) => [k, (...a) => heard.push([k, ...a])]));
   const p = createTabPane({ on, ...(measure ? { measure } : {}) });
   made.push(p);
   document.body.append(p.el);
@@ -213,7 +213,7 @@ test("Open in this pane lists the kinds in their groups, and a choice opens one 
   assert.ok(!menu("Open in this pane"));
 });
 
-test("a place's one group with no heading is its lines, flat, in Open in this pane and the empty pane", () => {
+test("a place's one group with no heading is its lines, flat, in Open in this pane and a New tab's list", () => {
   const flat = [{ heading: null, kinds: [{ kind: "lit", label: "The LIT" }, { kind: "search", label: "Search" }, { kind: "mine", label: "Notes" }, { kind: "collection", label: "Collection…" }, { kind: "sheet", label: "Sheet…" }] }];
   const { p, heard } = pane({ offer: flat });
   p.openMore();
@@ -224,9 +224,9 @@ test("a place's one group with no heading is its lines, flat, in Open in this pa
   line(list, "open-sheet").click();
   const [what, kind] = heard.pop();
   assert.deepEqual([what, kind], ["open", "sheet"]);
-  p.update({ tabs: [], open: null, offer: flat });
-  assert.deepEqual([...p.el.querySelectorAll(".desk-pane__empty button")].map((b) => b.textContent), ["The LIT", "Search", "Notes", "Collection…", "Sheet…"]);
-  assert.equal(p.el.querySelectorAll(".desk-pane__empty h3").length, 0);
+  const list2 = drawOffer(flat, () => {});
+  assert.deepEqual([...list2.querySelectorAll("button")].map((b) => b.textContent), ["The LIT", "Search", "Notes", "Collection…", "Sheet…"]);
+  assert.equal(list2.querySelectorAll("h3").length, 0);
 });
 
 test("“Place in row” says which place the open tab has, and steps it left or right where it can go (Q457)", () => {
@@ -459,30 +459,50 @@ test("the tab stop is never on a folded tab", () => {
   assert.deepEqual(tabsOf(p).filter((b) => b.tabIndex === 0).map((b) => b.textContent.trim()), ["Tab 1"], "the open tab holds it");
 });
 
-test("a pane with no tabs shows the list whole under “This pane is empty.”", () => {
-  const { p, heard } = pane({ tabs: [], open: null });
-  const empty = p.el.querySelector(".desk-pane__empty");
-  assert.equal(empty.hidden, false);
-  assert.equal(empty.querySelector(".desk-pane__empty-head").textContent, "This pane is empty.");
-  assert.deepEqual([...empty.querySelectorAll("h3")].map((h) => h.textContent), ["Scripture", "Yours"]);
-  assert.deepEqual([...empty.querySelectorAll("button")].map((b) => b.textContent), ["The LIT", "Greek", "Footnotes", "This verse", "Notes", "Search"]);
-  assert.equal(p.row.querySelector(".desk-tabrow__more").hidden, true, "no More with nothing to act on");
-  assert.equal(p.row.hidden, true, "nor the row, whose line would stand under the title row's (BVJ, 2026-12-03, Q456)");
-  assert.equal(p.bodies.hidden, true);
-  // Focus goes to its first choice, and a choice opens that kind here.
-  assert.ok(p.focusTab());
-  assert.equal(focused(), "The LIT");
-  const notes = empty.querySelectorAll("button")[4];
-  notes.click();
-  const [what, kind, anchor] = heard.pop();
-  assert.deepEqual([what, kind], ["open", "mine"]);
-  assert.ok(anchor === notes, "the button pressed, where a chooser opens (Q312)");
-  // A tab opened, the list goes.
-  p.update({ tabs: [TABS[0]], open: "t2" });
-  assert.equal(empty.hidden, true);
-  assert.equal(p.bodies.hidden, false);
-  assert.equal(p.row.querySelector(".desk-tabrow__more").hidden, false);
-  assert.equal(p.row.hidden, false, "the row is back with a tab");
+test("a New tab's list is grouped under its headings, and a choice tells which kind, with the button pressed (BVJ, 2026-12-07)", () => {
+  const picked = [];
+  const list = drawOffer(VIEW.offer, (kind, button) => picked.push([kind, button]));
+  document.body.append(list);
+  assert.deepEqual([...list.querySelectorAll("h3")].map((h) => h.textContent), ["Scripture", "Yours"]);
+  const groups = [...list.querySelectorAll('[role="group"]')];
+  assert.deepEqual(groups.map((g) => document.getElementById(g.getAttribute("aria-labelledby")).textContent), ["Scripture", "Yours"]);
+  const buttons = [...list.querySelectorAll("button")];
+  assert.deepEqual(buttons.map((b) => b.textContent), ["The LIT", "Greek", "Footnotes", "This verse", "Notes", "Search"]);
+  buttons[4].click();
+  assert.equal(picked.length, 1);
+  assert.equal(picked[0][0], "mine");
+  assert.ok(picked[0][1] === buttons[4], "the button pressed, where a chooser opens (Q312)");
+  list.remove();
+});
+
+test("the + after the last tab asks for a New tab, and a New tab alone in its pane has no ×, Delete, or Close (BVJ, 2026-12-07)", () => {
+  const { p, heard } = pane();
+  const plus = p.row.querySelector(".desk-tabrow__new");
+  assert.equal(plus.getAttribute("aria-label"), "New tab");
+  assert.ok(plus.previousElementSibling === p.row.querySelector(".desk-tabrow__fold"), "after the tabs and their “N more”");
+  plus.click();
+  assert.deepEqual(heard.pop(), ["add"]);
+  // A pane that holds only a New tab.
+  p.update({ tabs: [{ id: "n1", kind: "new", name: "New tab", follows: null, closable: false }], open: "n1" });
+  const only = tabsOf(p)[0];
+  assert.equal(only.querySelector(".desk-tabrow__x").hidden, true);
+  assert.equal(plus.hidden, true, "no + over an open New tab, which it would only bring forward");
+  only.querySelector(".desk-tabrow__x").click();
+  assert.deepEqual(heard.pop(), ["select", "n1"], "a press where the × was selects it");
+  only.focus();
+  key(only, "Delete");
+  assert.equal(heard.length, 0, "Delete closes nothing");
+  p.openMore();
+  assert.equal(line(menu("More"), "close"), null, "no Close");
+  p.closeMenus();
+  // Beside another tab, it closes as any tab does.
+  p.update({ tabs: [TABS[0], { id: "n1", kind: "new", name: "New tab", follows: null }], open: "t2" });
+  assert.equal(plus.hidden, false, "behind another tab, the + brings it forward");
+  p.update({ open: "n1" });
+  assert.equal(tabsOf(p)[1].querySelector(".desk-tabrow__x").hidden, false);
+  tabsOf(p)[1].focus();
+  key(tabsOf(p)[1], "Delete");
+  assert.deepEqual(heard.pop(), ["close", "n1"]);
 });
 
 test("focusTab focuses the tab named, else the row's stop, else the open one", () => {

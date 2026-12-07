@@ -29,7 +29,7 @@
     danger: ".kit-btn--danger", row: ".kit-row", "row-on": ".kit-row--on", tab: ".kit-tab",
     "tab-on": ".kit-tab--on", inline: ".kit-inline", field: ".kit-field", dot: ".kit-dot",
   };
-  const STANDALONE = ["search", "close", "back", "forward", "more", "sidebar-fold", "sidebar-open"];
+  const STANDALONE = ["search", "close", "back", "forward", "more", "sidebar-fold", "sidebar-open", "new"];
   const CONTROLS = [
     "button", "[role=button]", "[role=tab]", "[role=switch]", "[role=menuitem]", "[role=menuitemradio]",
     "[role=menuitemcheckbox]", "[role=option]", "summary", "input:not([type=hidden])", "select", "textarea",

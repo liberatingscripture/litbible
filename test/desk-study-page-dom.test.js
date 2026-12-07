@@ -142,7 +142,9 @@ test("three panes and back to two: the third's tabs join the second, in their or
   await settle(20);
   assert.deepEqual(pressed(), [3]);
   assert.equal(panes().length, 3);
-  assert.equal(panes()[2].querySelector(".desk-pane__empty-head").textContent, "This pane is empty.");
+  // The new pane holds a New tab, which lists what it can show (BVJ, 2026-12-07).
+  assert.equal(rows()[2], "New tab");
+  assert.equal(panes()[2].querySelector(".desk-pane__empty-head").textContent, "Choose what this tab shows.");
   assert.equal(document.querySelectorAll(".desk-ws__panes > .desk-panes__line").length, 2);
   // Greek, then This verse, moved to the right pane with More.
   tab("Greek").click();
@@ -421,9 +423,9 @@ test("a tab dragged between another pane's tabs lands there, open, that pane the
   await boot();
   const { shown, left } = await dragTab("Matthew 1", 1, 160);
   assert.deepEqual([shown, left], [true, "1200px"]);
-  assert.deepEqual(rows(), ["", "Notebook | Footnotes | Matthew 1 | This verse | Greek"]);
+  assert.deepEqual(rows(), ["New tab", "Notebook | Footnotes | Matthew 1 | This verse | Greek"]);
   assert.equal(status(), "Matthew 1 moved to the right pane, place 3 of 5.");
-  assert.deepEqual([openTabs(), working()], [[null, "Matthew 1"], 1]);
+  assert.deepEqual([openTabs(), working()], [["New tab", "Matthew 1"], 1]);
 });
 
 test("a tab let go at the panes' right edge is in a new pane there, as More's “New pane at the right” puts it, while the room holds one (Q461)", async () => {
@@ -519,7 +521,8 @@ test("a narrow window's pane that stands for two: a tab dragged along its row la
   width = 1400;
   await boot();
   assert.deepEqual(rows().length, 3);
-  assert.deepEqual(rows().join(" | ").split(" | ").filter(Boolean), ["Matthew 1", "Notebook", "Footnotes", "This verse", "Greek"], "nothing lost");
+  // The middle pane, all its tabs gone right, holds a New tab (BVJ, 2026-12-07).
+  assert.deepEqual(rows().join(" | ").split(" | "), ["Matthew 1", "New tab", "Notebook", "Footnotes", "This verse", "Greek"], "nothing lost");
 });
 
 test("beside the Notebook, a tab goes along its row the same way (Q457)", async () => {

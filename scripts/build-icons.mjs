@@ -119,8 +119,12 @@ export const ICONS = Object.freeze({
 ${entries}
 });
 
-/** The six icons that may stand alone on a control ("Icons"), the sixth in two drawings. */
-export const STANDALONE = Object.freeze(["search", "close", "back", "forward", "more", "sidebar-fold", "sidebar-open"]);
+/**
+ * The icons that may stand alone on a control ("Icons"): the five everyone
+ * knows, Study's sidebar's in its two drawings (E257), and the + that opens
+ * a New tab at the end of a pane's tabs (BVJ, 2026-12-07).
+ */
+export const STANDALONE = Object.freeze(["search", "close", "back", "forward", "more", "sidebar-fold", "sidebar-open", "new"]);
 
 /** Whether an icon may stand alone, without its word beside it. */
 export const mayStandAlone = (name) => STANDALONE.includes(name);

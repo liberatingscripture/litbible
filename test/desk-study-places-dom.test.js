@@ -12,7 +12,7 @@
 // collection… opening the templates and the form), a place whose record is
 // gone becoming its list (Q352), a collection's place and its line's
 // "Collections ▾" (HD-18), and beside a sheet the
-// empty pane's whole set, whose "Sheet…" and "Collection…" ask which in the
+// New tab's whole set, whose "Sheet…" and "Collection…" ask which in the
 // pick window (Q312). The tab's title names each place but Scripture (Q314). A sheet's address asking it to present
 // (`&present`) is test/desk-study-present-arrival-dom.test.js. At the end, a
 // label's "Show only" from This verse and a collection (E255).
@@ -438,7 +438,7 @@ test("New sheet… opens the list with its templates; New collection… the list
   await until(() => own().querySelector(".desk-sheet__templates:not([hidden])"), 4000, "its templates, open");
 });
 
-test("beside a sheet the empty pane lists its whole set, and “Sheet…” and “Collection…” ask which in the pick window, then open it there (Q312)", async () => {
+test("beside a sheet a New tab lists its whole set, and “Sheet…” and “Collection…” ask which in the pick window, then open it there (Q312)", async () => {
   const ctx = { client: "web/test", contentVersion: "v1" };
   const opCtx = () => ({ now: new Date().toISOString(), ...ctx });
   const store = await openStore({ ctx });
@@ -457,7 +457,7 @@ test("beside a sheet the empty pane lists its whole set, and “Sheet…” and 
   await until(() => own()?.classList.contains("desk-pane--sheet"), 4000, "the sheet's own pane");
   assert.equal(tabPanes().length, 0, "in no collection, the sheet starts alone");
   press([...document.querySelectorAll(".desk-count__choice")].find((b) => b.dataset.count === "2" || b.textContent === "2"));
-  await until(() => tabPanes()[0]?.querySelector(".desk-pane__offer-item"), 4000, "the empty pane beside it");
+  await until(() => tabPanes()[0]?.querySelector(".desk-pane__offer-item"), 4000, "the New tab beside it");
   const offers = () => [...tabPanes()[0].querySelectorAll(".desk-pane__offer-item")];
   assert.deepEqual(
     offers().map((b) => b.textContent),
@@ -532,7 +532,7 @@ test("with nothing to list, “Sheet…” and “Collection…” say so and op
   await boot(`http://localhost/study/?sheet=${encodeURIComponent(golf.id)}`);
   await until(() => own()?.classList.contains("desk-pane--sheet"), 4000, "the sheet's own pane");
   press([...document.querySelectorAll(".desk-count__choice")].find((b) => b.dataset.count === "2" || b.textContent === "2"));
-  await until(() => tabPanes()[0]?.querySelector(".desk-pane__offer-item"), 4000, "the empty pane beside it");
+  await until(() => tabPanes()[0]?.querySelector(".desk-pane__offer-item"), 4000, "the New tab beside it");
   const offer = (kind) => tabPanes()[0].querySelector(`.desk-pane__offer-item[data-kind="${kind}"]`);
   const said = () => document.querySelector(".desk-undo__text")?.textContent ?? "";
   offer("sheet").click();

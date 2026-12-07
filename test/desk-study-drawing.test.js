@@ -19,6 +19,7 @@ import {
 const SCRIPTURE = { kind: "scripture" };
 const kinds = (panes) => panes.map((p) => p.tabs.map((t) => t.kind));
 const ids = (panes) => panes.map((p) => p.tabs.map((t) => t.id));
+const kindsOf = (pane) => pane.tabs.map((t) => t.kind);
 const place = (s) => getPlace(s, SCRIPTURE);
 
 /** Three panes: the LIT; Notes and Footnotes; This verse and Greek; the third working. */
@@ -204,7 +205,8 @@ function asRead(s, shown) {
     working: d.working,
     lead: leadLit(p)?.id ?? null,
     last: lastLit(p)?.id ?? null,
-    tabs: Object.fromEntries(tabsOf(p).map(({ tab }) => [tab.id, { tab, passage: passageOf(p, tab), lead: tab.kind === "lit" ? isLead(p, tab.id) : null }])),
+    // A New tab holds a pane's place (BVJ, 2026-12-07): no one reads it.
+    tabs: Object.fromEntries(tabsOf(p).filter(({ tab }) => tab.kind !== "new").map(({ tab }) => [tab.id, { tab, passage: passageOf(p, tab), lead: tab.kind === "lit" ? isLead(p, tab.id) : null }])),
   };
 }
 
@@ -271,7 +273,8 @@ test("a tab let go between two others lands there, in its own row and in another
   assert.deepEqual(asRead(next, 2), asRead(s, 2), "only the order");
   // In another pane's: between its tabs, open there, that pane the working one.
   next = dropTab(s, SCRIPTURE, "t1", { from: [1], at: 1, after: "t2" });
-  assert.deepEqual(ids(place(next).panes), [[], ["t2", "t1", "t3", "t4", "t5"]]);
+  assert.deepEqual(ids(place(next).panes)[1], ["t2", "t1", "t3", "t4", "t5"]);
+  assert.deepEqual(kindsOf(place(next).panes[0]), ["new"], "the pane it left holds a New tab");
   assert.equal(place(next).panes[1].open, "t1");
   assert.equal(place(next).working, 1);
   // First, and at the end, which is where a drop on the rest of the pane goes.
@@ -336,10 +339,15 @@ test("a narrow window's drawn row of two panes: a tab goes where it is let go, i
   next = dropTab(left, SCRIPTURE, shown, { from: [1, 2], at: 3, after: "t5" });
   assert.deepEqual(after(next)[1].at(-1), shown);
   assert.deepEqual(asRead(next, 2), asRead(left, 2));
-  // From the other drawn pane: by the tab before it, and at the end in the last pane.
-  assert.deepEqual(ids(place(dropTab(s, SCRIPTURE, "t1", { from: [1, 2], at: 2, after: "t3" })).panes), [[], ["t2", "t3", "t1"], ["t4", "t5"]]);
-  assert.deepEqual(ids(place(dropTab(s, SCRIPTURE, "t1", { from: [1, 2], at: 3, after: "t4" })).panes), [[], ["t2", "t3"], ["t4", "t1", "t5"]]);
-  assert.deepEqual(ids(place(dropTab(s, SCRIPTURE, "t1", { from: [1, 2], at: 4, after: "t5" })).panes), [[], ["t2", "t3"], ["t4", "t5", "t1"]]);
+  // From the other drawn pane: by the tab before it, and at the end in the last pane;
+  // the pane it left holds a New tab.
+  const fromLeft = (where) => {
+    const panes = place(dropTab(s, SCRIPTURE, "t1", { from: [1, 2], ...where })).panes;
+    return [kindsOf(panes[0]), ...ids(panes.slice(1))];
+  };
+  assert.deepEqual(fromLeft({ at: 2, after: "t3" }), [["new"], ["t2", "t3", "t1"], ["t4", "t5"]]);
+  assert.deepEqual(fromLeft({ at: 3, after: "t4" }), [["new"], ["t2", "t3"], ["t4", "t1", "t5"]]);
+  assert.deepEqual(fromLeft({ at: 4, after: "t5" }), [["new"], ["t2", "t3"], ["t4", "t5", "t1"]]);
   assert.deepEqual(drawnPanes(place(dropTab(s, SCRIPTURE, "t1", { from: [1, 2], at: 2, after: "t3" })), 2).panes[1].open, "t1");
 });
 

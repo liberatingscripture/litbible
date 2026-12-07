@@ -2,8 +2,8 @@
 // SITE-FEATHERBOA-BUILD.md, Phase 2): Lucide's drawings on a 24-pixel grid
 // at a 1.5-pixel stroke with round ends, in src/lib/icons.mjs, which both
 // .astro files and client scripts read. An icon stands alone only if it is one
-// of six (the five everyone knows, and Study's sidebar's in its two drawings,
-// E257), and typed glyphs (× ‹ › ▾, and ▸; ↑ ↓ ⠿ alone) no longer stand in
+// of seven (the five everyone knows, Study's sidebar's in its two drawings,
+// E257, and a pane's + for a New tab, BVJ 2026-12-07), and typed glyphs (× ‹ › ▾, and ▸; ↑ ↓ ⠿ alone) no longer stand in
 // for icons on a control.
 
 import { test } from "node:test";
@@ -45,10 +45,11 @@ test("every icon is drawn on a 24-pixel grid at a 1.5-pixel stroke with round en
   assert.match(icon("search", { size: 16, className: "icon tiny" }), /class="icon tiny"[^>]*width="16" height="16"/);
 });
 
-test("only the five everyone knows, and Study's sidebar's in its two drawings, may stand alone", () => {
-  assert.deepEqual([...STANDALONE], ["search", "close", "back", "forward", "more", "sidebar-fold", "sidebar-open"]);
+test("only the five everyone knows, Study's sidebar's in its two drawings, and a pane's + may stand alone", () => {
+  assert.deepEqual([...STANDALONE], ["search", "close", "back", "forward", "more", "sidebar-fold", "sidebar-open", "new"]);
   assert.ok(mayStandAlone("close"));
   assert.ok(mayStandAlone("sidebar-open"));
+  assert.ok(mayStandAlone("new"), "the + after a pane's tabs, named “New tab” (BVJ, 2026-12-07)");
   assert.ok(!mayStandAlone("print"));
   assert.ok(!mayStandAlone("full-screen"), "Full screen keeps its words");
 });

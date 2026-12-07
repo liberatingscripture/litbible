@@ -16,6 +16,13 @@
 //   open, its own bar says so.
 // - **Tabs that don't fit fold into "2 more"** with its menu, the open tab
 //   always shown (`foldTabs`, desk-study.mjs).
+// - **A + right after the last tab** (after "2 more" where tabs fold; BVJ,
+//   2026-12-07), named "New tab": it opens a New tab at the row's end (`on.add`),
+//   whose body is the list of what the pane can show (`drawOffer`, drawn by
+//   desk-panes.js), and a choice there takes the New tab's place. Its room is
+//   kept when the row folds, as the keys' and More's are. A pane has one New
+//   tab at most, so the + brings one behind another tab forward, and hides
+//   while one is open.
 // - **More** holds "Open in this pane" and its list (grouped: Scripture,
 //   Yours, and Search on its own line), "Move this tab to" Left, Middle, or
 //   Right, "Place in row: 2 of 4" with a step left and a step right, where the
@@ -25,9 +32,9 @@
 //   adds (`on.more`: the LIT tab's View switches, "Open on its page," and
 //   Print…, Q216), the "Follow reading" switch on a tab that follows, and
 //   Close. Its button is named for the tours (`data-tour`).
-// - **A pane with no tabs shows the list whole** under "This pane is empty,"
-//   and no row: an empty one's line stood just under the title row's (BVJ,
-//   2026-12-03, Q456).
+// - **No pane is empty** (BVJ, 2026-12-07): one left with no tabs holds a
+//   New tab (desk-study.mjs), and a tab that can't close (a New tab alone in
+//   its pane, `closable` false) has no ×, Delete, or Close.
 //
 // It only draws and hears: desk-page.js owns the model (desk-study.mjs),
 // hands each pane what to show with `update(view)`, and hears each choice
@@ -254,30 +261,60 @@ export function floatMenu({ button, label, className = "", lines, sub = false, o
 const usable = (b) => b.getAttribute("aria-disabled") !== "true";
 
 /**
+ * The list of what a pane can show, for a New tab's body (desk-panes.js):
+ * grouped as More's "Open in this pane" groups it (Scripture's groups with
+ * their headings, another place's one group flat), each kind a kit row that
+ * tells `onPick(kind, button)`. The button is where a chooser opens and gives
+ * focus back (Q312).
+ */
+export function drawOffer(offer, onPick) {
+  const list = make("div", "desk-pane__offer");
+  for (const g of offer) {
+    const group = make("div", "desk-pane__offer-group");
+    if (g.heading) {
+      const h = make("h3", "desk-pane__offer-heading", g.heading);
+      h.id = `deskOffer${++count}`;
+      group.setAttribute("role", "group");
+      group.setAttribute("aria-labelledby", h.id);
+      group.append(h);
+    }
+    for (const k of g.kinds) {
+      const b = make("button", "kit-row desk-pane__offer-item", k.label);
+      b.type = "button";
+      b.dataset.kind = k.kind;
+      b.addEventListener("click", () => onPick(k.kind, b));
+      group.append(b);
+    }
+    list.append(group);
+  }
+  return list;
+}
+
+/**
  * @param {{ on: {
  *     select: (tabId: string) => void, close: (tabId: string) => void,
  *     step: (tabId: string, dir: number) => void, open: (kind: string, anchor: HTMLElement) => void,
  *     move: (tabId: string, name: string) => void, shift: (tabId: string, by: number) => void,
- *     follow: (tabId: string, on: boolean) => void,
+ *     follow: (tabId: string, on: boolean) => void, add?: () => void,
  *     drag?: (e: PointerEvent, tabId: string) => void, more?: (tabId: string) => object[] },
  *   measure?: typeof MEASURE }} options
- *   `open` is a choice of the empty pane's list or of "Open in this pane,"
- *   with the control a window asking which opens under (the list's button,
- *   else More); `more` gives the lines the open tab adds to More, as floatMenu takes them:
+ *   `open` is a choice of "Open in this pane," with More, where a window
+ *   asking which opens; `add` is the +, a New tab in this pane;
+ *   `more` gives the lines the open tab adds to More, as floatMenu takes them:
  *   a switch keeps the menu open, and any other line closes it first (a link
  *   giving focus back to More) and is run with More's button.
  * @returns {{ el: HTMLElement, row: HTMLElement, bodies: HTMLElement,
  *   update: (view: object) => void, fold: () => void, openMore: () => void,
  *   closeMenus: (o?: { refocus?: boolean }) => void, refreshMenus: () => void,
  *   focusTab: (tabId?: string) => boolean, destroy: () => void }}
- *   `view`: `{ index, label, working, tabs: [{ id, kind, name, follows, noLead, lead }], open,
+ *   `view`: `{ index, label, working, tabs: [{ id, kind, name, follows, noLead, lead, closable }], open,
  *   keys: [{ dir, name, to }], offer: [{ heading?, kinds: [{ kind, label }] }],
  *   moves: [{ name, label, said? }] }` (`said`, its spoken name where "Move
  *   this tab to the … pane" doesn't fit it); a tab's `follows` is true or false for a tab
  *   that can follow, null for one that can't, `noLead` true while following
  *   is off, and `lead` true for the LIT tab the others follow, where there is
- *   another; `keys` are the open tab's (`to` the place a step goes, or null at
- *   an end).
+ *   another, and `closable` false for one that can't close (no ×, no Close);
+ *   `keys` are the open tab's (`to` the place a step goes, or null at an end).
  */
 export function createTabPane({ on, measure = MEASURE }) {
   const el = make("section", "desk-pane");
@@ -291,6 +328,12 @@ export function createTabPane({ on, measure = MEASURE }) {
   fold.setAttribute("aria-expanded", "false");
   const foldWords = make("span", "desk-tabrow__fold-words");
   fold.append(foldWords, iconNode("down"));
+  // The + right after the last tab (and "N more"): a New tab (BVJ, 2026-12-07).
+  const plus = make("button", "kit-icon desk-tabrow__new");
+  plus.type = "button";
+  plus.setAttribute("aria-label", "New tab");
+  plus.append(iconNode("new"));
+  setTip(plus, "New tab");
   const keys = make("div", "desk-tabrow__keys");
   const more = make("button", "kit-icon desk-tabrow__more");
   more.type = "button";
@@ -300,11 +343,9 @@ export function createTabPane({ on, measure = MEASURE }) {
   more.dataset.tour = "more";
   more.append(iconNode("more"));
   setTip(more, "More");
-  row.append(tabs, fold, keys, more);
+  row.append(tabs, fold, plus, keys, more);
   const bodies = make("div", "desk-pane__bodies");
-  const empty = make("div", "desk-pane__empty");
-  empty.hidden = true;
-  el.append(row, bodies, empty);
+  el.append(row, bodies);
 
   let view = { index: 0, label: "", working: false, tabs: [], open: null, keys: [], offer: [], moves: [] };
   let tabEls = []; // the tabs drawn, in order
@@ -312,7 +353,9 @@ export function createTabPane({ on, measure = MEASURE }) {
   let folded = []; // the tabs folded into "N more"
   let focusedId = null; // the tab that holds the row's one tab stop when it isn't the open one
   const keyEls = new Map(); // the open tab's keys, by direction, kept so a focused one keeps focus
-  let offerDrawn = null; // the list the empty pane shows, as text, so it is built once
+
+  /** Whether a tab can close: all but one the page says can't (a New tab alone in its pane). */
+  const closable = (id) => view.tabs.find((t) => t.id === id)?.closable !== false;
 
   /** "Close the LIT", not "Close The LIT": a name in the middle of a sentence. */
   const closeName = (name) => `Close ${name.replace(/^The /, "the ")}`;
@@ -327,7 +370,9 @@ export function createTabPane({ on, measure = MEASURE }) {
       b.querySelector(".desk-tabrow__name").textContent = t.name;
       const open = t.id === view.open;
       markLead(b, Boolean(t.lead), open);
-      setTip(b.querySelector(".desk-tabrow__x"), closeName(t.name));
+      const x = b.querySelector(".desk-tabrow__x");
+      x.hidden = t.closable === false;
+      setTip(x, closeName(t.name));
       b.setAttribute("aria-selected", String(open));
       return b;
     });
@@ -371,7 +416,7 @@ export function createTabPane({ on, measure = MEASURE }) {
     x.append(iconNode("close", { size: 16 }));
     b.append(make("span", "desk-tabrow__name"), x);
     b.addEventListener("click", (e) => {
-      if (e.target.closest?.(".desk-tabrow__x")) on.close(id);
+      if (e.target.closest?.(".desk-tabrow__x") && closable(id)) on.close(id);
       else on.select(id);
     });
     b.addEventListener("pointerdown", (e) => on.drag?.(e, id));
@@ -393,6 +438,7 @@ export function createTabPane({ on, measure = MEASURE }) {
     else if (e.key === "End") to = shown[shown.length - 1];
     else if (e.key === "Delete") {
       e.preventDefault();
+      if (!closable(shown[i].dataset.tab)) return;
       // The tab beside takes the focus, as its neighbor takes its place.
       focusedId = (shown[i + 1] ?? shown[i - 1])?.dataset.tab ?? null;
       on.close(shown[i].dataset.tab);
@@ -416,7 +462,7 @@ export function createTabPane({ on, measure = MEASURE }) {
     // give way (desk-panes.css), which would make the row look roomier.
     row.classList.add("desk-tabrow--measuring");
     try {
-      const room = measure.room(row, [keys, more]);
+      const room = measure.room(row, [plus, keys, more]);
       const widths = tabEls.map((b) => measure.tab(b));
       if (widths.reduce((a, b) => a + b, 0) <= room) return;
       fold.hidden = false;
@@ -475,46 +521,6 @@ export function createTabPane({ on, measure = MEASURE }) {
       if (keys.children[i] !== b) keys.insertBefore(b, keys.children[i] ?? null);
     });
     keys.hidden = !view.keys.length;
-  }
-
-  // ---- the empty pane ----
-
-  function drawEmpty() {
-    empty.hidden = view.tabs.length > 0;
-    row.hidden = view.tabs.length === 0;
-    more.hidden = view.tabs.length === 0;
-    // With no tab there is no body to show, and the list takes the room.
-    bodies.hidden = view.tabs.length === 0;
-    if (empty.hidden) {
-      empty.replaceChildren();
-      offerDrawn = null;
-      return;
-    }
-    const text = JSON.stringify(view.offer);
-    if (text === offerDrawn) return;
-    offerDrawn = text;
-    const heading = make("p", "desk-pane__empty-head", "This pane is empty.");
-    const list = make("div", "desk-pane__offer");
-    for (const g of view.offer) {
-      const group = make("div", "desk-pane__offer-group");
-      if (g.heading) {
-        const h = make("h3", "desk-pane__offer-heading", g.heading);
-        h.id = `deskOffer${++count}`;
-        group.setAttribute("role", "group");
-        group.setAttribute("aria-labelledby", h.id);
-        group.append(h);
-      }
-      for (const k of g.kinds) {
-        const b = make("button", "kit-row desk-pane__offer-item", k.label);
-        b.type = "button";
-        b.dataset.kind = k.kind;
-        // The button is where a chooser opens and gives focus back (Q312).
-        b.addEventListener("click", () => on.open(k.kind, b));
-        group.append(b);
-      }
-      list.append(group);
-    }
-    empty.replaceChildren(heading, list);
   }
 
   // ---- menus ----
@@ -651,15 +657,17 @@ export function createTabPane({ on, measure = MEASURE }) {
           },
         });
       }
-      lines.push({
-        label: "Close",
-        key: "close",
-        name: closeName(tab.name),
-        run: () => {
-          closeMenus();
-          on.close(tab.id);
-        },
-      });
+      if (tab.closable !== false) {
+        lines.push({
+          label: "Close",
+          key: "close",
+          name: closeName(tab.name),
+          run: () => {
+            closeMenus();
+            on.close(tab.id);
+          },
+        });
+      }
     }
     const m = floatMenu({ button: more, label: "More", lines, onClose: ({ refocus }) => closeMenus({ refocus }) });
     menus = [{ ...m, button: more }];
@@ -699,15 +707,10 @@ export function createTabPane({ on, measure = MEASURE }) {
       return;
     }
     for (const m of menus.splice(1)) m.destroy();
-    // Scripture's groups keep their headings; a group with none (every other
-    // place's one) is its lines, laid out flat: floatMenu draws a line with
-    // an empty heading as one blank line.
-    const lines = view.offer.flatMap((g) =>
-      g.heading ? [{ heading: g.heading, lines: g.kinds.map((k) => offerLine(k)) }] : g.kinds.map((k) => offerLine(k)));
     const m = floatMenu({
       button: parent,
       label: "Open in this pane",
-      lines,
+      lines: offerLines(more),
       sub: true,
       onClose: ({ refocus, key, all }) => {
         if (all) {
@@ -726,16 +729,24 @@ export function createTabPane({ on, measure = MEASURE }) {
     if (focus) m.items[0]?.focus();
   }
 
-  function offerLine(k) {
-    return {
+  /**
+   * The list of what the pane can show, as menu lines, each opening its kind
+   * here. Scripture's groups keep their headings; a group with none (every
+   * other place's one) is its lines, laid out flat: floatMenu draws a line
+   * with an empty heading as one blank line. `anchor` is the button that
+   * stays when the menus close, where a chooser opens (Q312): More, or the +.
+   */
+  function offerLines(anchor) {
+    const offerLine = (k) => ({
       label: k.label,
       key: `open-${k.kind}`,
       run: () => {
         closeMenus();
-        // More stays when its menus close: a chooser opens under it (Q312).
-        on.open(k.kind, more);
+        on.open(k.kind, anchor);
       },
-    };
+    });
+    return view.offer.flatMap((g) =>
+      g.heading ? [{ heading: g.heading, lines: g.kinds.map(offerLine) }] : g.kinds.map(offerLine));
   }
 
   more.addEventListener("click", () => {
@@ -752,6 +763,10 @@ export function createTabPane({ on, measure = MEASURE }) {
     if (menus[0]?.button === fold) closeMenus({ refocus: true });
     else openFold();
   });
+  plus.addEventListener("click", () => {
+    closeMenus();
+    on.add?.();
+  });
 
   // ---- the whole ----
 
@@ -765,23 +780,19 @@ export function createTabPane({ on, measure = MEASURE }) {
     if (focusedId && !view.tabs.some((t) => t.id === focusedId)) focusedId = null;
     drawTabs();
     drawKeys();
-    drawEmpty();
+    // Over an open New tab the + would bring forward what shows already.
+    plus.hidden = view.tabs.find((t) => t.id === view.open)?.kind === "new";
     doFold();
   }
 
   /**
    * Focus a tab: the one named, else the one holding the row's tab stop, else
-   * the open one; with none, the empty pane's first choice. False when there
-   * is nothing to focus.
+   * the open one. False when there is nothing to focus.
    */
   function focusTab(tabId = null) {
     const id = tabId ?? (focusedId && view.tabs.some((t) => t.id === focusedId) ? focusedId : view.open);
     const b = tabEls.find((t) => t.dataset.tab === id && !t.hidden) ?? tabEls.find((t) => t.dataset.tab === view.open);
-    if (!b) {
-      const first = empty.querySelector("button");
-      first?.focus();
-      return Boolean(first);
-    }
+    if (!b) return false;
     b.focus();
     return true;
   }
