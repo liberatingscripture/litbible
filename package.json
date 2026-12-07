@@ -45,7 +45,7 @@
     "studio:apps": "node scripts/apps-studio/cli.mjs"
   },
   "dependencies": {
-    "@astrojs/rss": "^4.0.18",
+    "@astrojs/rss": "^4.0.20",
     "@fontsource-variable/atkinson-hyperlegible-next": "^5.3.0",
     "@fontsource-variable/noto-sans-hebrew": "^5.3.0",
     "@fontsource-variable/playpen-sans": "^5.3.0",
@@ -54,14 +54,14 @@
     "@fontsource/fraunces": "^5.3.0",
     "@fontsource/inter": "^5.3.0",
     "@fontsource/opendyslexic": "^5.3.0",
-    "astro": "^7.4.13",
+    "astro": "^7.4.14",
     "qrcode-generator": "^2.0.4",
     "simple-icons": "^16.39.0"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@astrojs/markdown-remark": "7.3.10",
-    "@astrojs/sitemap": "^3.7.6",
+    "@astrojs/sitemap": "^3.7.7",
     "@fontsource/noto-sans-math": "^5.3.0",
     "fake-indexeddb": "^6.2.8",
     "happy-dom": "^21.0.4",
