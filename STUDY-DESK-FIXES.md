@@ -6971,6 +6971,49 @@ list") and the rule BVJ took on Q396, so it waits for BVJ.
   glossary →” keeps Q396's arrow. `test/home-front.test.js` holds the
   cards, the buttons, and the words. Status: done.
 
+**BVJ, 2026-12-07** (E264 and E265; asked in a Claude session, for
+Featherboa)
+
+- **E264, wish: a + after a pane's last tab, and a New tab in place of an
+  empty pane.** BVJ, 2026-12-07: “Let's add a + next to the last tab in a
+  pane that opens a new tab,” then “instead of an empty pane, adding a pane
+  or tab should open a "New tab" that has the options for what content to
+  give it.” Built on `claude/pane-plus-and-bookmarks`: a New tab is a tab
+  of its own kind (`NEW_KIND`, `desk-study.mjs`) whose body is the place's
+  list, grouped as “Open in this pane ▸” is, under “Choose what this tab
+  shows.” (`mountNew`, `drawOffer`); a choice there takes its place
+  (`giveWay`), as does whatever opens or moves into a pane whose open tab
+  is one. No pane is empty: a pane left with no tabs, a new one from
+  “Panes” or “New pane at the right” included, holds one (`fillEmpty`),
+  and one alone in its pane has no ×, Delete, or Close (`canClose`). The +
+  (`desk-tabrow__new`, Lucide's plus, named “New tab”) sits after the last
+  tab or “N more,” and hides while a New tab is open; a pane holds one at
+  most, so the + brings one behind another tab forward (`openNewTab`).
+  Panes drawn as one leave theirs out where there are other tabs (`joinNew`,
+  `rowOf`, `openIn`). The + is the one more icon that may stand alone
+  (SITE-FEATHERBOA.md, “Icons”); “This pane is empty.” is gone (ST-08), and
+  the help page says it. Status: done, for BVJ to look at.
+- **E265, rough: the verse menu's Bookmark choices with more than one
+  bookmark.** BVJ, 2026-12-07: “The verse menu when there are more than one
+  bookmark needs work.” As it was: a line for each bookmark, every button
+  naming the kind in full (“Remove bookmark that stays put,” “Edit bookmark
+  that moves…”), four long lines with nothing tying one to its mark in the
+  margin; and on a verse with one, “Add bookmark” said nothing of which kind
+  it adds. Built (Claude's design, BVJ's two rules kept: Edit right beside
+  Remove, 2026-11-04; “Add bookmark” for the kind a verse lacks, CT-08 and
+  Q150): one line a kind, what stays put first, then what moves, each led
+  by the kind's mark in its color and the word its Notebook row says
+  (“Stays put,” “Moves,” and for the one this tab follows “Following” or
+  “Paused”); the buttons' words short (Remove, Edit…, Start following;
+  Add bookmark; Leave it here, Edit…), their names full for a screen
+  reader (“Remove bookmark that moves,” “Add bookmark that stays put”); a
+  kind the verse lacks in the third ink with an outlined mark, so it never
+  reads as one that is there; and the resting one's sentence, “It’s resting
+  here while it follows you.” (or “waits for you”), no longer names a label,
+  which left the format on 2026-12-01. `test/desk-verse-actions-dom.test.js`
+  holds the lines. Which kind comes first and the words at the head of each
+  line are Claude's calls. Status: done, for BVJ to look at.
+
 **Work sessions** (proposed by Claude, 2026-11-02; a grouping of the open
 items above, not a decision. E4 is folded into E9, E10 is done on the
 website, E3 is fixed.) `desk-page.js` is touched by E14, E15, E16, E17, E21

@@ -690,7 +690,7 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        `collections/CLAUDE.md`). **"Start following now?"** (E47) shows while the switch is
        checked and only when this tab could start it; checked at Save, the
        bookmark is saved and then followed (`followBookmark`). The verse menu
-       lists "Edit bookmark…" after "Remove bookmark", and **pressing
+       has "Edit…" right after "Remove", and **pressing
        "Bookmark" opens that form at once** (BVJ, 2026-11-04). **A moving
        bookmark's margin mark jumps rather than glides**: its writes are quiet
        (QUIET_KINDS) and the marks redraw once 2.5 seconds after the last move
@@ -741,10 +741,12 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        nothing. "Move it here" takes that tab and its place.
        **The menus' Bookmark acts in one press** (BS-04): on
        a verse with none it adds one that stays put and opens its form; on one
-       with any it shows a line for each beneath it (Remove, Edit…, and Start
-       following for one that moves, E44), Add bookmark for the kind the verse
-       lacks (the form's switch locked to it), and for the resting one its
-       line, "Leave it here," and Edit…. A finger's chips show the same.
+       with any it shows a line a kind, stays put then moves (E265), led by
+       its mark and its row's word (`kindLine`): Remove, Edit…, and Start
+       following for one that moves (E44); Add bookmark for a kind the verse
+       lacks (the form's switch locked to it); for the resting one "Leave it
+       here," Edit…, and a sentence. Short words, each button's name saying
+       which bookmark. A finger's chips show the same.
        **"Stop following" and "Start following" are one quiet link**
        (`bookmark-stop.js`, `drawFollowLink`; E44) under
        the state line of every bookmark with "Move as I read" on, its label
@@ -933,8 +935,12 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        a pane) is the kit's unavailable choice, "Needs a wider window," and a
        saved count wider than the window draws the largest that fits, the
        others' tabs in its last pane (`drawnPanes`), keeping the count. Going
-       down a count joins the closed panes' tabs to the last pane's; an empty
-       pane shows its list. **Nothing is ever replaced,
+       down a count joins the closed panes' tabs to the last pane's. **No pane
+       is empty** (BVJ, 2026-12-07): one left with no tabs holds a New tab
+       (`NEW_KIND`, `fillEmpty`), whose body is the place's list
+       (`mountNew`), and whatever opens or moves over an open New tab takes
+       its place (`giveWay`); a lone one can't close (`canClose`), and a
+       pane drawn for several leaves theirs out (`joinNew`, `rowOf`). **Nothing is ever replaced,
        so nothing needs an undo** (`openThing`): what opens comes forward
        where its tab is, else is added to the working pane (its open tab's
        underline green, the others' ink, `.kit-tabs--away`); `after`
@@ -952,8 +958,9 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        (`sideMax`; BVJ, 2026-11-29). The old tree's layouts open
        through `migrateLayout`. A new kind or rule goes there.
      - **`desk-page.js` draws Scripture** from it. A pane's row is
-       `study-tabs.js`: the tabs in words, × on hover or focus, then the LIT
-       tab's ‹ › and More at its end; tabs that don't fit fold into "N more,"
+       `study-tabs.js`: the tabs in words, × on hover or focus, the +
+       for a New tab (`openNewTab`), then the LIT tab's ‹ › and More at its
+       end; tabs that don't fit fold into "N more,"
        the open one always shown (`foldTabs`). More holds "Open in this
        pane," "Move this tab to" a pane or "New pane at the right," "Place
        in row" (Q457), "Column widths…" (`lineBeside`), the tab's own lines
