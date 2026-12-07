@@ -2992,18 +2992,34 @@ is the one "Study and its places" replaced.
 
 ### A word's card
 
-Choosing a word opens its card under the text, in the house's plain rows:
+Choosing a word opens its card under the text, in the house's plain rows.
+**Its meaning comes before the rest** (BVJ, 2026-12-07, on a mock of the
+card today beside the order below: “Yes, build it”; Q490): BVJ found the
+card “better in the previous version overall, with the definitions being
+more accessible to the user,” and at two panes in a 1366×768 window the
+first definition had fallen below the card's first screen (σάρξ's 398px
+down, where the card shows 284px). In this order it is in the first
+screen at two panes for every word measured (σάρξ's at 249px), and at
+three panes for all but a glossary word, whose "In the LIT here" comes
+first (σάρξ's at 336px, from 492px):
 
+- **A strip that stays at the card's top while it scrolls**: the word,
+  "Find this word ▾," "Add note," and Close, on one line, a hairline under
+  it once the card has scrolled. Where the four don't fit (three panes, a
+  large text size), the two buttons fold into More (⋯), the kit's one icon
+  for it, which holds the same searches and then Add note.
 - **The word, its dictionary form, and that form's transliteration**
   ("λόγος logos"), as the glossary shows "πίστις pistis" ("The glossary
   and articles"). One rule makes them when the site is built, matching the
   glossary's. The Strong's number follows on the form's line ("· Strong's
-  G3056"). **The word, its dictionary form, and the number are links** to the
-  searches for this form, every form, and that number (BVJ, 2026-12-03: “I'd
-  really like the word, lemma, and Strong number to be clickable. Keep the
-  search selection menu that's already there, but add the terms as links as
-  well”; Q458).
-- **Form**: the parsing in words, with MorphGNT's code beside it, as today.
+  G3056"), then **how often it comes in the chapter** ("· 4 in this
+  chapter"), which was Elsewhere's row. **The word, its dictionary form, and
+  the number are links** to the searches for this form, every form, and
+  that number (BVJ, 2026-12-03: “I'd really like the word, lemma, and
+  Strong number to be clickable. Keep the search selection menu that's
+  already there, but add the terms as links as well”; Q458).
+- **The parsing in words**, with MorphGNT's code beside it, as today, a
+  plain line under the form's with no "Form" label (Q490).
 - **In the LIT here**: "rendered here as “Conversation”" with its glossary
   link, for the glossary's words. **It doesn't list the verse's footnotes**
   (BVJ, 2026-12-02: “The Greek term card on Featherboa doesn't need to list
@@ -3013,15 +3029,20 @@ Choosing a word opens its card under the text, in the house's plain rows:
   which word (the alignment file: nobody guesses), so the proposal's
   "footnote a explains the choice" goes. Outside the glossary's words the
   row stays hidden.
-- **Dictionary**: "UBS dictionary" and "STEPBible" as a row of choices at
-  its top ("The kit"; outlined since Q398), not a menu that hides the
-  second. STEPBible
+- **Dictionary**, next: "UBS dictionary" and "STEPBible" as a row of
+  choices beside its name ("The kit"; outlined since Q398), not a menu that
+  hides the second. STEPBible
   keeps the full LSJ entry under its brief one (BVJ, 2026-10-13), and UBS
-  its "At this word" and "Other senses." The line "A lexicon and the LIT
-  can differ" moves into this row, where the difference would show.
-- **Elsewhere**: "4 in this chapter · Every place it appears →," the
-  chapter's count as today, its link the search for every form. The
-  proposal counted the verse, which is 1 for most words.
+  its "At this word" and "Other senses." **Each UBS sense leads with its
+  glosses**, in full ink, then its definition, then its domain in small
+  type (Q490). The line "A lexicon and the LIT can differ" moves into this
+  row, where the difference would show, **after the first meaning** (UBS's
+  "At this word," STEPBible's brief entry), so it doesn't stand between the
+  reader and that meaning (Q490).
+- **Elsewhere's row goes** (Q490). Its count, the chapter's as today, joins
+  the dictionary form's line, and its link, "Every place it appears →,"
+  was the same search as the dictionary form's own link. The proposal
+  counted the verse, which is 1 for most words.
 - **"Find this word ▾"**: one press, then today's four searches as its
   choices: this form, every form of λόγος, Strong's G3056, and words parsed
   the same. BVJ asked for each (2026-10-13 and 14), and the proposal's one
@@ -3045,7 +3066,7 @@ Choosing a word opens its card under the text, in the house's plain rows:
   being translated takes none: a note is kept on the LIT's words, and the
   record format never anchors a mark on a draft (`STUDY-DESK-FORMAT.md`,
   "Not covered: draft chapters"), which leaves Acts 2–28 and Revelation
-  without them.
+  without them. Both buttons sit in the strip (Q490).
 - **Where a chapter can't take a note, the Greek says why** (BVJ: “no
   explanation why it's missing. If it behaves that way for others, they
   will be just as confused”). Today's tab leaves the button and the
@@ -3055,7 +3076,8 @@ Choosing a word opens its card under the text, in the house's plain rows:
   reason ("This chapter
   is still being translated, so it can't take notes yet."), as "The kit"
   asks of every unavailable control, and a selection of the Greek opens
-  its menu with that line unavailable and the same reason beside it.
+  its menu with that line unavailable and the same reason beside it. Where
+  the strip's buttons fold, More's "Add note" line is the same (Q490).
 
 ### Kept from today
 

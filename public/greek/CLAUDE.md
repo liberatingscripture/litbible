@@ -19,12 +19,17 @@ page's Notebook panel; it stays in Study** (the desk's new name, ST-61):
 This verse's Greek words and a draft entry's line lead there (ST-62,
 `greekWordHref`; `SITE-FEATHERBOA.md`, "Study and its places").
 **Featherboa's Phase 12 drew a word's details as a card**
-(`SITE-FEATHERBOA.md`, "The Greek"; GK-01 to GK-41): the word, its
-dictionary form and that form's transliteration (`glossaryTranslit` in
-`greek-translit.mjs`, the glossary's spelling, never search's keys) with its
-Strong's number, then labeled rows (Form, In the LIT here, Elsewhere), "Find this word ▾" and
-"Add note," and the Dictionary last, its two lexicons the kit's outlined
-row of choices (`role="radio"`; Q398). No gloss shows. In the LIT here is for the
+(`SITE-FEATHERBOA.md`, "The Greek"; GK-01 to GK-41), **its meaning before
+the rest** (BVJ, 2026-12-07; Q490): a strip that stays at its top while it
+scrolls (the word, "Find this word ▾," "Add note," and Close, the two
+buttons folding into More where they don't fit); the word's dictionary form
+and that form's transliteration (`glossaryTranslit` in `greek-translit.mjs`,
+the glossary's spelling, never search's keys) with its Strong's number and
+the chapter's count; the parsing, a plain line; In the LIT here, the one
+labeled row; then the Dictionary, its two lexicons the kit's outlined row
+of choices (`role="radio"`; Q398) beside its name, each UBS sense leading
+with its glosses and the caveat after the first meaning. No gloss shows on
+the dictionary form's line. In the LIT here is for the
 glossary's words alone, and the card lists no footnotes of the verse (BVJ,
 2026-12-02; queue Q454). The tab's title is read, not seen
 (GK-01). Its styles are `desk-greek.css` and its controls carry the kit's
@@ -191,9 +196,10 @@ Before touching it:
   word lacking one and never a fifth (GK-41). **The card's word, dictionary
   form, and Strong's number are links to the first three** (BVJ, 2026-12-03;
   Q458; `searchLink`), each saying what it finds in a tooltip and a
-  description, since the word and its form can read the same. Elsewhere's "Every place it
-  appears →" is the second of them, a real link to /search, so a
-  modified click opens that page in a new tab. **Each opens in a Search
+  description, since the word and its form can read the same. Each is a
+  real link to /search, so a modified click opens that page in a new tab
+  (Elsewhere's "Every place it appears →," the same search as the form's,
+  went with its row in Q490). **Each opens in a Search
   tab right after the Greek tab** (GK-19), the text staying where it is:
   the card sends `lit:desk-search` with `{ q, tab: "greek", exact,
   prefer, after }`, `after` being the Greek tab's id (`tabId`, from

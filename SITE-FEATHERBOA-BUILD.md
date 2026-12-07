@@ -5189,6 +5189,9 @@ Entered by the run:
   order, the Dictionary third; one move in `tab-greek.js`'s markup.
   Recommendation: as built.
   Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
+  Revised by Q490 (BVJ, 2026-12-07): the Dictionary follows “In the LIT
+  here” again, Elsewhere's row goes, and the two buttons sit in a strip
+  at the card's top, so nothing is left under the Dictionary.
 - **Q379. Labels that keep their article** (CT-05; AC-01, AC-21;
   b71e93e1, 51a00fd7). CT-05 drops the article after a label's verb, and
   the labels test allows six by their exact text: the empty state's “Open
@@ -6984,6 +6987,47 @@ From BVJ's messages after Checkpoint B (2026-12-01):
   1280, and 1920 three, as before (two at 900 at Extra large, where three
   don't fit and the row stood before); no words past a column, the page
   never wider than the window, and the console clean. Cost: none left.
+- **Q490. The Greek word card's meaning first** (`tab-greek.js`,
+  `desk-greek.css`; GK-08 to GK-10, GK-14, GK-16, GK-17, GK-23, GK-25;
+  revises Q378). BVJ, 2026-12-07, comparing the card with main's: “It
+  was better in the previous version overall, with the definitions being
+  more accessible to the user, but there are some improvements with the
+  newer version too,” then, on a mock of the recommended card beside
+  today's, “Yes, build it.” Measured at 1366×768 before: at two panes
+  the first definition was 398px down a card that shows 284px (σάρξ;
+  λόγος 362px), and at three panes 492px, since Q378 put the Dictionary
+  after the rows and the buttons. Now, top to bottom: a strip that stays
+  at the card's top while it scrolls (the word, "Find this word ▾," "Add
+  note," and Close on one line, a hairline under it once the card has
+  scrolled); the dictionary form's line, which takes the chapter's count
+  ("· 4 in this chapter"); the parsing as a plain line, with no "Form"
+  label; "In the LIT here," for the glossary's words; then the
+  Dictionary, its name and its two lexicons on one line, each UBS sense
+  leading with its glosses in full ink, then its definition and its
+  domain; and "A lexicon and the LIT can differ" after the first meaning.
+  Elsewhere's row goes: its count is on the form's line, and its link was
+  the dictionary form's own search (Q458). From main, the meaning first
+  and its glosses leading; from Featherboa, the transliteration and the
+  links (Q458), the two lexicons side by side (Q398), "Find this word ▾"
+  with its four searches, and no footnotes (Q454). Claude's calls: where
+  the word and the buttons don't fit on the strip's line, the two buttons
+  fold into More (⋯), the kit's icon for it, holding the same four
+  searches, a rule, and Add note (unavailable on a draft, with its
+  reason), measured as `study-tabs.js` folds tabs and never while the
+  strip isn't laid out; a draft's reason stays under the strip's line;
+  the strip carries the card's top padding, since a sticky box stops at
+  its scroller's padding, and the card keeps a keyboard's focus clear of
+  it (`scroll-padding-top`); with no word chosen the hint comes first,
+  and the strip shows only for Add note on a selection; while a lexicon
+  loads, the caveat waits at the Dictionary's foot. The code is
+  17bcef1e, and the help page's "A word's details" follows it in
+  a0be4547. On the built site at 1366×768: at two panes (the Greek 508px
+  wide) the first gloss at 249px for σάρξ and 189px for λόγος and ἀρχῇ,
+  inside the card's 284px; at three panes (329px) 258px for λόγος and
+  234px for ἀρχῇ, and 336px for σάρξ, whose "In the LIT here" comes
+  first; the buttons in More at three panes and at 1024 wide, its menu
+  the four searches, a rule, and Add note; the hairline once scrolled;
+  the console clean. Cost: none left.
 
 ## Questions answered before the run
 
@@ -7334,7 +7378,8 @@ with its last commit when done; never delete a line.
   computer (Q487). Its record in 00bc9ea8 and after. Home's terms on a
   phone, each on a card that grows into place and lifts (Q488),
   4b5dc5af and b4a6f727, and two across on a tablet held upright, three
-  held sideways (Q489), b4a6f727; queue Q419 to Q489
+  held sideways (Q489), b4a6f727. The Greek word card's meaning first
+  (Q490), 17bcef1e and a0be4547; queue Q419 to Q490
 
 **Baselines** (Phase 0), from a build of `main` at `18166ff7`, gzip at
 level 9, a page counting its HTML, its stylesheets, and the scripts it loads
