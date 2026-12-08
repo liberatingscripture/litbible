@@ -451,7 +451,7 @@ export function initPins({ store, ctx, desk = false }) {
   // LIT pane, which names its chapter in the detail (`book`, `chapter`). The
   // Pin button goes in the header, before the × (BDR, 2026-12-01, E235: at
   // the right of the header's row, as both apps have it; it sat at the foot
-  // beside "In the footnotes →" until then), so the popover grows no taller.
+  // beside "See in footnotes →" until then), so the popover grows no taller.
   document.addEventListener("lit:footnote-actions", (e) => {
     const { panel, note, ref, book, chapter } = e.detail ?? {};
     if (!panel || !note?.id) return;

@@ -439,14 +439,28 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
                   margin beside their words. Where the Notebook lies over the
                   text, the margin shows them only while it is folded to its
                   tab.</li>
-                <li><strong>Footnotes</strong> lists the footnotes of the
-                  chapter you are reading, each in full, with its verse
-                  (“Verse 3” takes you there) and its Pin.</li>
+                <li><strong>Footnotes</strong> lists the footnotes of a
+                  chapter, each in full, with its verse (“Verse 3” takes you
+                  there) and its Pin. It opens at the chapter you are reading
+                  and then stays where it is as you read: press a footnote
+                  letter while it shows, or “See in footnotes” under a
+                  footnote, and it goes to that note.</li>
                 <li><strong>This verse</strong> shows everything for the verse
-                  you are on, its Greek included. A Greek word there opens
+                  you are on, its Greek included, and follows you as you read.
+                  Choose a verse (open its verse menu, or step with its arrows)
+                  and it stays there. A Greek word there opens
                   <a href="#desk-page">Study</a> with its Greek tab at that
                   word (see <a href="#greek">The Greek</a>).</li>
               </ul>
+              <p>
+                <strong>Following your reading.</strong> This verse and
+                Footnotes each have a lock at the end of their top line: open
+                and green while the tab follows your reading, closed and gray
+                while it stays where it is, beside the word “Follow.” This
+                verse’s is open to begin with, and Footnotes’ closed. Open a
+                lock, and its tab follows from the next time you scroll, not at
+                once; close it, and the tab stays where it is.
+              </p>
               <p>
                 <strong>Its title is a menu.</strong> “Notebook ▾” holds
                 “Print…” (see <a href="#print-part">Printing with your
@@ -805,9 +819,15 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
               <h3 id="desk-following">Tabs that follow, and the way back</h3>
               <p>
                 The Notebook, This verse, Footnotes, and Greek tabs follow the
-                LIT: move through the LIT, and they move with it. Turn off
-                “Follow reading” in a tab’s More, and that tab stays where it
-                is; turn it on, and it follows again.
+                LIT: move through the LIT, and they move with it. This verse,
+                Footnotes, and Greek have a lock at the end of their passage,
+                above what they show: open and green while the tab follows,
+                closed and gray while it stays where it is, beside the word
+                “Follow” (the lock alone where the pane is narrow). Close it,
+                and that tab stays where it is; open it, and the tab follows
+                again from the next time the LIT moves, not at once. “Follow
+                reading” in a tab’s More does the same, and is the Notebook
+                tab’s way.
               </p>
               <p>
                 <strong>With two LIT tabs or more</strong>, one of them leads:
@@ -851,7 +871,7 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
                   follow there, and shows it beside the list, not over it.
                   With one pane, a
                   second opens where the window has room.</li>
-                <li>“In the footnotes →,” in a footnote a letter opens, shows
+                <li>“See in footnotes →,” in a footnote a letter opens, shows
                   the Footnotes tab beside the LIT tab it came from.</li>
               </ul>
               <p>

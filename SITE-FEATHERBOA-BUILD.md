@@ -2488,6 +2488,11 @@ Entered by the run:
   chapter's note until the chapter in view changes; revealing a pin there
   leaves the address alone. Meanwhile: that. Recommendation: as built.
   Approved at Checkpoint A (BVJ, 2026-11-28; “Built as recommended”).
+  **Amended** (BVJ, 2026-12-07; STUDY-DESK-FIXES.md E269): as built, This
+  verse moved only when the chapter in view changed; it now follows the
+  verse being read once each scroll settles, under a lock the reader opens
+  and closes, and Footnotes stays where it is, its own lock closed to
+  begin with, moving to a letter's note while it shows.
 - **Q149. Share… and the other flyouts** (BS-07). The record lists Share…
   with Share text…, Share image…, and Print…, which may mean a row whose
   three open under it in place. Share… is a flyout, as Add to sheet… and
@@ -3123,6 +3128,10 @@ Entered by the run:
   for one state; or the pin alone, which leaves KT-15's switch no home.
   Cost: one line. Recommendation: as built.
   Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
+  **Amended** (BVJ, 2026-12-07; STUDY-DESK-FIXES.md E269): the switch stays,
+  and a following tab's passage field has the same state as a lock
+  (Lucide's lock and lock-open, beside “Follow”), which, opened, makes the
+  tab follow from the next move rather than at once.
 - **Q198. Nothing marks the LIT tab the others follow** (SD-23, SD-34).
   With two LIT panes open, the old page flagged the followed one
   “Leading,” with a tooltip; the record keeps no flag, and tabs are plain

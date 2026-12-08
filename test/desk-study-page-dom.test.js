@@ -314,6 +314,11 @@ test("“Lead” pressed on the one that leads turns following off: every tab st
   assert.equal(status(), "The other tabs stay where they are.");
   assert.equal(stored().scripture.lead, "none");
   assert.equal(follows(), "John 3:1");
+  // This verse's lock (E269) is closed, and says what to do.
+  const lock = document.getElementById("deskTabPanel-t3").querySelector(".desk-passage__box > .desk-follow");
+  assert.deepEqual([lock.getAttribute("aria-pressed"), lock.getAttribute("aria-disabled"), lock.dataset.tip], ["false", "true", "Turn on Lead first"]);
+  await press(lock);
+  assert.equal(lock.getAttribute("aria-pressed"), "false", "a press does nothing");
   // Either LIT tab moves alone, and so does a tab that followed.
   await go(0, "John 6:1");
   tab("Luke 4").click();
@@ -347,6 +352,77 @@ test("“Lead” pressed on the one that leads turns following off: every tab st
   assert.deepEqual([findFollower("t3").pin, findFollower("t4").pin], [undefined, undefined]);
   assert.deepEqual(followLine(1), ["true", null, null]);
   assert.deepEqual(findFollower("t3").pin, { at: "john 6:1" }, "and its switch is the reader's again");
+});
+
+test("a following tab's lock, in its passage field: closed, it stays; opened, it follows from the LIT's next move, not at once (E269)", async () => {
+  const scripture = {
+    count: 2,
+    panes: [{ tabs: [{ id: "t1", kind: "lit", at: "john 3:1" }], open: "t1" }, { tabs: [{ id: "t3", kind: "verse", pin: { at: "acts 2:1" } }, { id: "t4", kind: "mine" }], open: "t3" }],
+    working: 0, widths: {}, lit: "t1", at: "john 3:1", seq: 5,
+  };
+  localStorage.setItem(STATE_KEY, JSON.stringify({ v: 2, open: { kind: "scripture" }, scripture }));
+  await boot();
+  const lock = () => document.getElementById("deskTabPanel-t3").querySelector(".desk-passage__box > .desk-follow");
+  const looks = () => [lock().getAttribute("aria-pressed"), lock().querySelector("svg").getAttribute("data-icon"), lock().dataset.tip];
+  const followLine = () => {
+    panes()[1].querySelector(".desk-tabrow__more").click();
+    const checked = openMenu().querySelector('[data-key="follow"]').getAttribute("aria-checked");
+    panes()[1].querySelector(".desk-tabrow__more").click();
+    return checked;
+  };
+  const step = async () => {
+    panes()[0].querySelector('.desk-tabrow__step[data-step="1"]').click();
+    await settle(40);
+  };
+  assert.ok(lock(), "inside This verse's passage field");
+  assert.ok(lock().previousElementSibling.classList.contains("desk-passage__field"), "after the field");
+  assert.equal(lock().getAttribute("aria-label"), "Follow reading");
+  assert.equal(lock().textContent, "Follow", "its icon keeps its word");
+  assert.deepEqual(looks(), ["false", "follow-off", "Follow your reading as you read on"], "closed: it stays");
+  assert.equal(follows(), "Acts 2:1");
+
+  // Opened, it moves nothing yet, and nothing is kept until it does.
+  await press(lock());
+  assert.deepEqual(looks(), ["true", "follow", "Keep this tab where it is"]);
+  assert.equal(status(), "This verse follows your reading again as you read on.");
+  assert.equal(follows(), "Acts 2:1", "not at once");
+  assert.deepEqual(findFollower("t3").pin, { at: "acts 2:1" });
+  assert.equal(followLine(), "true", "More's switch says the same");
+  // The LIT moves: now it follows.
+  await step();
+  assert.match(rows()[0], /^John 4/);
+  assert.match(follows(), /^John 4/);
+  assert.equal(findFollower("t3").pin, undefined);
+  assert.equal(lock().getAttribute("aria-pressed"), "true");
+
+  // Closed, it stays where it is.
+  await press(lock());
+  assert.match(status(), /^This verse stays at John 4/);
+  assert.deepEqual(looks(), ["false", "follow-off", "Follow your reading as you read on"]);
+  await step();
+  assert.match(rows()[0], /^John 5/);
+  assert.match(follows(), /^John 4/);
+  // Opened and closed again before the LIT moves, it still stays.
+  await press(lock());
+  await press(lock());
+  await step();
+  assert.match(follows(), /^John 4/);
+  assert.match(findFollower("t3").pin.at, /^john 4/);
+
+  // Opened, a reload before the LIT moves finds it as it was kept: closed.
+  await press(lock());
+  await boot();
+  assert.deepEqual(looks(), ["false", "follow-off", "Follow your reading as you read on"]);
+  assert.match(follows(), /^John 4/);
+  // Closed and opened again where it shows what the others follow, it follows at once.
+  await press(lock());
+  await step();
+  assert.equal(findFollower("t3").pin, undefined);
+  await press(lock());
+  assert.ok(findFollower("t3").pin, "closed");
+  await press(lock());
+  assert.equal(findFollower("t3").pin, undefined, "nothing to wait for");
+  assert.equal(status(), "This verse follows your reading again.");
 });
 
 test("a page that is left saves nothing more: the next one opens at its own place, not where the last test's reader was", async () => {

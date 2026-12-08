@@ -36,14 +36,22 @@
 //     (tab-verse.js), everything about one verse of a chapter the page holds
 //     (its own or one it reads on into), whose Greek words lead into Study at
 //     that word. Greek left the panel for Study. A draft chapter's page has
-//     Notes alone. The chapter in view follows the reader as the page reads
-//     on into the chapters around it (`lit:read-on`, read-on.js), and This
-//     verse keeps to it until the reader picks a verse. The tab last chosen
-//     is remembered in localStorage['lit-desk-tab'] and used wherever the
-//     page has it.
-//   - "In the footnotes →" under a footnote opened in the margin sends
-//     `lit:footnote-home` (WB-21): where the page's list is out of the flow,
-//     the Footnotes tab answers it, at that note in its own chapter.
+//     Notes alone. Notes follows the chapter in view as the page reads on
+//     into the chapters around it (`lit:read-on`, read-on.js). The tab last
+//     chosen is remembered in localStorage['lit-desk-tab'] and used wherever
+//     the page has it.
+//   - Following the reading (E269; BVJ, 2026-12-07): This verse follows the
+//     verse at the reading line, Footnotes stays where it is, and each has a
+//     lock (follow-lock.js) the reader turns: This verse's open to begin
+//     with, Footnotes' closed. Either follows, once its lock is open, from
+//     the reader's next move (`lit:last-read`, once a scroll settles), not
+//     at once.
+//   - A footnote letter pressed while Footnotes is the tab showing moves it
+//     to that note (`lit:footnote-open`, margin-footnote.js), focus left on
+//     the footnote it opened; "See in footnotes →" under a footnote opened
+//     in the margin sends `lit:footnote-home` (WB-21): where the page's list
+//     is out of the flow, the Footnotes tab answers it, at that note in its
+//     own chapter, with focus there.
 //   - The panel takes the margin's column (BS-15): while it is shown
 //     (expanded, not folded to its tab) <html data-desk-shown> says so.
 //     Beside the text the reader's notes are circles in the left pane
@@ -248,8 +256,10 @@ export function createPanel({ store, storeError, onEdit = null, onAddNote = null
               }, {
                 store,
                 here,
-                // Until a verse is picked, it keeps to the chapter in view (Q121).
+                // It follows the verse being read until a verse is picked,
+                // with its lock to say so and to follow again (Q148, E269).
                 place: () => inView,
+                lock: true,
                 visible: () => shown() && activeTab === "verse",
                 panelOpen: visible,
                 onEdit,
@@ -608,9 +618,9 @@ export function createPanel({ store, storeError, onEdit = null, onAddNote = null
   store?.subscribe(refreshFoot, { except: [...NO_CHAPTER_KINDS, ...QUIET_KINDS] });
 
   // The chapter in view, as the reader moves through the chapters the page
-  // has read on into (read-on.js): Notes and Footnotes follow it, and so does
-  // This verse until a verse is picked. A chapter that failed and then loaded
-  // on "Try again" is read again.
+  // has read on into (read-on.js): Notes follows it, and This verse and
+  // Footnotes draw again, since a chapter that failed and then loaded on "Try
+  // again" is read again. Where they go is their own (below).
   document.addEventListener("lit:read-on", (e) => {
     const d = e.detail;
     if (!own || !d?.book || !d.chapter) return;
@@ -624,28 +634,56 @@ export function createPanel({ store, storeError, onEdit = null, onAddNote = null
     if (activeTab === "footnotes" || activeTab === "verse") render();
   });
 
-  // "In the footnotes →" at the foot of a footnote opened in the margin (WB-21;
-  // the shared code sends it, `{ id, book, chapter }`, `id` the note's id on
-  // the page). Where the page's list is out of the flow (reading-page.css,
-  // WB-18), as revealFootnote decides (pins.js), the note is read in the
-  // Footnotes tab, in its own chapter whichever chapter is in view; anywhere
-  // else this leaves it to the shared code, which goes to the page's list.
+  /**
+   * A footnote event's note, where the Footnotes tab reads it: its chapter as
+   * the event names it, else the entry the note is in. Null where the page's
+   * list is in the flow (reading-page.css, WB-18), as revealFootnote decides
+   * (pins.js): the shared code goes there.
+   */
+  function noteHome(d) {
+    if (!d?.id) return null;
+    const li = document.getElementById(d.id);
+    if (!li || li.getClientRects().length > 0) return null;
+    const entry = li.closest(".read-on__chapter[data-book][data-chapter]");
+    const where = d.book && d.chapter
+      ? { bookKey: d.book, chapter: Number(d.chapter) }
+      : entry
+        ? { bookKey: entry.dataset.book, chapter: Number(entry.dataset.chapter) }
+        : here;
+    return { id: d.id, where };
+  }
+
   if (tabs.has("footnotes")) {
+    // "See in footnotes →" at the foot of a footnote opened in the margin
+    // (WB-21; E269's words; the shared code sends it, `{ id, book, chapter }`,
+    // `id` the note's id on the page): the note is read in the Footnotes tab,
+    // opened at it, in its own chapter whichever chapter is in view.
     document.addEventListener("lit:footnote-home", (e) => {
-      const d = e.detail;
-      if (e.defaultPrevented || !d?.id) return;
-      const li = document.getElementById(d.id);
-      if (!li || li.getClientRects().length > 0) return;
-      // Its chapter as the event names it, else the entry the note is in.
-      const entry = li.closest(".read-on__chapter[data-book][data-chapter]");
-      const where = d.book && d.chapter
-        ? { bookKey: d.book, chapter: Number(d.chapter) }
-        : entry
-          ? { bookKey: entry.dataset.book, chapter: Number(entry.dataset.chapter) }
-          : here;
-      if (showFootnote(d.id, where)) e.preventDefault();
+      if (e.defaultPrevented) return;
+      const home = noteHome(e.detail);
+      if (home && showFootnote(home.id, home.where)) e.preventDefault();
+    });
+    // A footnote letter pressed while the Footnotes tab is the one showing
+    // (E269; BVJ, 2026-12-07): the tab moves to its note, focus staying on the
+    // footnote the letter opened. Behind another tab, or folded, nothing moves.
+    document.addEventListener("lit:footnote-open", (e) => {
+      if (!shown() || activeTab !== "footnotes") return;
+      const home = noteHome(e.detail);
+      if (home) tabs.get("footnotes").view.moveTo?.(home.id, home.where);
     });
   }
+
+  // Where the reader is, once a scroll settles (last-read.js sends it half a
+  // second after the page stops, at the verse at the reading line, in
+  // whichever chapter holds it; never while the tour moves the page): This
+  // verse goes there while it follows, and Footnotes while its lock is open
+  // (E269). Opening a lock moves nothing until this comes again.
+  window.addEventListener("lit:last-read", (e) => {
+    const d = e.detail;
+    if (!own || !d?.book || !d.chapter) return;
+    const where = { bookKey: d.book, chapter: Number(d.chapter), verse: d.verse ?? null };
+    for (const id of ["verse", "footnotes"]) tabs.get(id)?.view.readerAt?.(where);
+  });
 
   // Another tab opening or closing the panel doesn't move this one: each tab
   // keeps its own layout until the next page load.
@@ -696,7 +734,7 @@ export function createPanel({ store, storeError, onEdit = null, onAddNote = null
   /**
    * Open the panel on Footnotes at a note, by its id on the page: a pinned
    * footnote's link where the page's list is out of the flow (pins.js,
-   * WB-18), and "In the footnotes →" (WB-21). `where` is the note's chapter, which
+   * WB-18), and "See in footnotes →" (WB-21). `where` is the note's chapter, which
    * the tab shows even when another is in view; left out, the chapter in
    * view. False where the tab doesn't hold it.
    */
@@ -763,7 +801,10 @@ export function createPanel({ store, storeError, onEdit = null, onAddNote = null
     for (const k of TOUR_KEYS) {
       try { keys[k] = localStorage.getItem(k); } catch (_) { keys[k] = null; }
     }
-    return { hidden: panel.hidden, collapsed: rail.state().collapsed, tab: activeTab, keys };
+    // The locks too (E269): the tour's verse menu closes This verse's.
+    const locks = {};
+    for (const id of ["verse", "footnotes"]) locks[id] = tabs.get(id)?.view.follows?.() ?? null;
+    return { hidden: panel.hidden, collapsed: rail.state().collapsed, tab: activeTab, keys, locks };
   }
 
   function restore(s) {
@@ -775,6 +816,9 @@ export function createPanel({ store, storeError, onEdit = null, onAddNote = null
       else if (!s.collapsed && rail.state().collapsed) rail.expand();
     }
     selectTab(s.tab, { remember: false });
+    for (const [id, on] of Object.entries(s.locks ?? {})) {
+      if (on !== null) tabs.get(id)?.view.setFollows?.(on);
+    }
     for (const k of TOUR_KEYS) {
       try {
         if (s.keys[k] === null) localStorage.removeItem(k);
@@ -903,6 +947,19 @@ function lazyTab(load, { listensForVerse } = {}, options) {
     async showChapter(...args) {
       const v = await ready();
       return v?.showChapter?.(...args);
+    },
+    // Where the reader is (E269): only a tab already made can be moved; one
+    // made later opens at the verse being read.
+    readerAt(where) {
+      real?.readerAt?.(where);
+    },
+    // Its lock, for the tour's snapshot and restore: a tab not made yet
+    // follows unless a verse waits for it, and set to follow it forgets
+    // that verse, so the tour's verse menu leaves nothing behind.
+    follows: () => (real ? real.follows?.() ?? null : !wantVerse),
+    setFollows(on) {
+      if (real) real.setFollows?.(on);
+      else if (on) wantVerse = null;
     },
     destroy: () => {
       document.removeEventListener("lit:panel-actions", onActions);
