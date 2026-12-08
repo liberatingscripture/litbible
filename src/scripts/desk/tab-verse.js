@@ -20,15 +20,23 @@
 // with its ids prefixed (`john-4-v16`), and the tab shows a verse of any of
 // them with that chapter's words, footnotes, Greek, and marks.
 //
-// Picking a verse: opening a verse's menu while the notebook is open moves
+// Following the reading, on the Read page (E269; BVJ, 2026-12-07: "This
+// verse should follow by default but be able to be controlled by the
+// user"): it opens at the verse in the address (#v16), or else at the verse
+// being read, and as the reader reads on it moves to the verse at the
+// reading line, in whichever chapter on the page holds it (`readerAt`, told
+// by the panel once a scroll settles). The lock at the end of its top line
+// (follow-lock.js) shows which: open while it follows, closed while it
+// stays.
+//
+// Picking a verse closes the lock (N10: a picked verse stays put while the
+// reader reads on): opening a verse's menu while the notebook is open moves
 // the tab to that verse in its own chapter, and "Show in Notebook" in the
 // verse menu or the selection panel (actions.js), the margin's "N more
-// notes," and Go deeper's "This chapter" open the notebook there. Then it
-// stays put while the reader reads on (N10). Before anything is picked it
-// opens at the verse in the address (#v16), or else at the verse being read,
-// and it keeps to the chapter in view as Notes and Footnotes do (WB-20,
-// WB-28): reading on into another chapter moves it to the verse being read
-// there.
+// notes," Previous and Next, and Go deeper's "This chapter" do too. Opening
+// the lock moves nothing at once: the tab goes to the verse being read at the
+// reader's next move (BVJ: "only when the user scrolls after unlocking it.
+// not immediately"). Nothing about it is kept: each page opens following.
 //
 // Previous and Next step to the neighbouring verse (BVJ, 2026-10-08), over
 // the LIT's verse gaps (Matthew 17 runs 20, 22), since they follow the verse
@@ -82,6 +90,7 @@ import { undoEntry } from "./history.js";
 import { chapterText, goDeeperOf, pageTextBox, readingChapterBoxes } from "./page.js";
 import { bookKeyToLabel } from "../../data/books.js";
 import { pinButton } from "./pins.js";
+import { createFollowLock } from "./follow-lock.js";
 import { showUndo } from "./undo-bar.js";
 import { setTip } from "../tip.js";
 import { currentPanel } from "../lit-panel.js";
@@ -120,16 +129,19 @@ const { prev: ICON_PREV, next: ICON_NEXT } = chevronIcons(18);
  *   onVerse?: ((verse: number, where: { bookKey: string, chapter: number }) => void) | null,
  *   showPassage?: ((passage: object) => unknown) | null,
  *   showLabel?: ((labelId: string) => unknown) | null,
- *   place?: (() => ({ bookKey: string, chapter: number } | null)) | null }} options
+ *   place?: (() => ({ bookKey: string, chapter: number } | null)) | null,
+ *   lock?: boolean }} options
  *   `ctx` and `showInText` are what the change notice's card needs; `greek`
  *   is where a word of the verse's Greek leads: beside a chapter a link into
  *   Study at the verse, with its Greek pane at the word (`href`; Featherboa's
  *   Phase 5, ST-62: Greek leaves the Notebook), on /desk the Greek pane there
  *   (`open`); both are told the word's chapter. `here` is the tab's own
  *   chapter: the page's, beside which the chapters it reads on into are
- *   shown too, and `place()` the chapter in view, which the tab keeps to
- *   until the reader picks a verse (the Notebook panel's; left out, it stays
- *   on its own chapter). On /desk the chapter isn't the page's:
+ *   shown too, and `place()` the chapter in view, where the tab first opens
+ *   while it follows the reading (the Notebook panel's; left out, it stays
+ *   on its own chapter and never follows by itself); `lock` draws the lock
+ *   that says whether it follows (the Read page; Study's is in the pane's
+ *   passage bar). On /desk the chapter isn't the page's:
  *   `source` reads it from the chapter's fetched Chapter View page
  *   (chapter-page.js), and the tab shows that chapter alone; `startVerse` is
  *   where it opens, and `idSuffix` keeps two panes' ids apart. `onVerse`
@@ -142,14 +154,19 @@ const { prev: ICON_PREV, next: ICON_NEXT } = chevronIcons(18);
  * @returns {{ el: HTMLElement, render: () => Promise<void>,
  *   setVerse: (verse: number, where?: { bookKey: string, chapter: number } | null) => boolean,
  *   focusHeading: () => void, showNotes: () => Promise<void>,
- *   showChapter: (bookKey: string, chapter: number) => void, destroy: () => void }}
+ *   showChapter: (bookKey: string, chapter: number) => void,
+ *   readerAt: (where: { bookKey: string, chapter: number, verse: number | null }) => void,
+ *   follows: () => boolean, setFollows: (on: boolean) => void, destroy: () => void }}
  *   `setVerse` shows a verse of the chapter `where` names, the tab's own when
  *   it is left out, and is false (showing what it showed) when the tab can't
- *   show that verse there.
+ *   show that verse there. `readerAt` is where the reader is now, once a
+ *   scroll settles: the tab goes there while it follows. `setFollows` sets
+ *   the lock, moving nothing (the tour's restore).
  */
 export function createVerseTab({
   store, here, visible, panelOpen, onEdit = null, onAddNote = null, goHere = null, ctx = null, showInText = null,
   greek = null, source = null, startVerse = null, idSuffix = "", onVerse = null, showPassage = null, showLabel = null, place = null,
+  lock = false,
 }) {
   // A footnote's body on the page, by its id there: a chapter read on into
   // keeps its own list, its ids prefixed.
@@ -204,11 +221,12 @@ export function createVerseTab({
 
   let at = home; // the chapter the tab shows
   let verse = null; // its verse shown
-  // Whether the verse shown was picked (its menu, Show in Notebook, "N more
-  // notes," a step, This chapter, or a /desk pane's passage): then the tab
-  // stays on it while the reader reads on (N10). Until then it keeps to the
-  // chapter in view.
-  let picked = false;
+  // Whether the tab follows the reading (E269): from the start where there is
+  // a reading to follow (`place`, the Read page), until a verse is picked (its
+  // menu, Show in Notebook, "N more notes," a step, This chapter) or the lock
+  // is closed; then it stays on its verse while the reader reads on (N10).
+  // The lock opens it again, and the reader's next move takes it along.
+  let follows = Boolean(place);
   // "This chapter" (showChapter): its part, the chapter whose rows it shows
   // ("john 4"), and whether it follows the tab's chapter.
   let chapterPart = null;
@@ -267,6 +285,12 @@ export function createVerseTab({
   const chainsSection = el.querySelector(".desk-verse__chains");
   const mentions = el.querySelector(".desk-verse__mentions");
   const steps = Array.from(el.querySelectorAll(".desk-verse__step"));
+  // The lock, at the end of the top line, after Next (E269).
+  const followLock = lock && place ? createFollowLock({ onToggle: (on) => setFollows(on) }) : null;
+  if (followLock) {
+    el.querySelector(".desk-verse__head").append(followLock.el);
+    followLock.set(follows);
+  }
   add.hidden = !onAddNote || !store;
   const collectionsSection = el.querySelector(".desk-verse__collections");
   const collectionsLine = el.querySelector(".desk-verse__collections-line");
@@ -298,19 +322,38 @@ export function createVerseTab({
   }
 
   /**
-   * Until the reader picks a verse, the tab keeps to the chapter in view, as
-   * Notes and Footnotes do (WB-20, WB-28): reading on into another chapter
-   * moves it to the verse being read there. A draft's entry, which has no
-   * text, leaves it where it was.
+   * Where a tab that follows first opens: the chapter in view (the page may
+   * have read on before the tab was first drawn). A draft's entry, which has
+   * no text, leaves it on its own chapter.
    */
-  function follow() {
-    if (picked || !place) return;
-    const p = place();
-    if (!p || sameChapter(p, at)) return;
-    const c = chapterFor(p);
+  function openInView() {
+    if (!follows || !place) return;
+    const c = chapterFor(place());
+    if (c?.verses.length) at = c;
+  }
+
+  /**
+   * Where the reader is now, once a scroll settles (the panel's): a tab that
+   * follows goes to that verse, in whichever chapter on the page holds it,
+   * or to the chapter's first verse while the reading line is above it. A
+   * draft's entry, which has no text, leaves it where it was. Drawn only
+   * while it shows; behind another tab it keeps the place for when it does.
+   */
+  function readerAt(where) {
+    if (!follows || !where) return;
+    const c = chapterFor(where);
     if (!c?.verses.length) return;
+    const v = where.verse != null && c.verses.includes(Number(where.verse)) ? Number(where.verse) : c.verses[0];
+    if (sameChapter(c, at) && v === verse) return;
     at = c;
-    verse = null;
+    verse = v;
+    render();
+  }
+
+  /** Open or close the lock (E269): opened, the tab waits for the reader's next move. */
+  function setFollows(on) {
+    follows = Boolean(on) && Boolean(place);
+    followLock?.set(follows);
   }
 
   function setVerse(v, where = null) {
@@ -318,7 +361,7 @@ export function createVerseTab({
     if (!c || !canShow(v, c)) return false;
     at = c;
     verse = v;
-    picked = true;
+    setFollows(false); // a picked verse stays put (N10)
     render();
     return true;
   }
@@ -360,8 +403,10 @@ export function createVerseTab({
   let seq = 0;
   async function render() {
     if (!visible()) return;
-    follow();
-    if (verse == null) verse = startingVerse(at);
+    if (verse == null) {
+      openInView();
+      verse = startingVerse(at);
+    }
     if (verse == null) return;
     const n = ++seq;
     const c = at;
@@ -369,6 +414,7 @@ export function createVerseTab({
 
     heading.textContent = ref(v, c);
     drawSteps();
+    followLock?.fit(); // the lock's word, where the line holds it beside this reference
 
     // A gap's line is the tab speaking, not scripture, so it takes the
     // panel's look for "nothing here" rather than the verse's (E157).
@@ -979,7 +1025,7 @@ export function createVerseTab({
         at = c;
         verse = startingVerse(c);
       }
-      picked = true;
+      setFollows(false);
     }
     // A chapter the tab can't show (not on the page, or with no text) gets
     // its rows once, as before, and the part doesn't follow.
@@ -998,6 +1044,9 @@ export function createVerseTab({
     focusHeading: () => heading.focus({ preventScroll: true }),
     showNotes,
     showChapter,
+    readerAt,
+    follows: () => follows,
+    setFollows,
     // For /desk, whose This verse pane builds a tab per chapter (BA31).
     destroy: () => {
       document.removeEventListener("lit:panel-actions", onPanelActions);

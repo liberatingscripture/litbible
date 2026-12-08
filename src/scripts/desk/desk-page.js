@@ -80,7 +80,7 @@
 //   it"): a Search tab's row takes the LIT tab to the pane beside when they
 //   share one, and with one pane opens the second (`goToBeside`); a Greek
 //   result chooses its word in a Greek tab sharing the list's pane without
-//   bringing it forward (Q201); "In the footnotes →" and a run of drafts'
+//   bringing it forward (Q201); "See in footnotes →" and a run of drafts'
 //   "Read its Greek" show the Footnotes or Greek tab beside the LIT tab that
 //   asked (`showBeside`).
 // - **Notebook, This verse, Footnotes, and Greek follow the LIT tab**, with
@@ -585,6 +585,13 @@ async function start() {
   // The LIT tabs the commit under way moves by a jump (E168), which `follow`
   // tells each so its bar offers the way back. None while a tour runs.
   const jumping = new Set();
+  // The tabs whose lock was opened and that wait for the reader's next move
+  // to follow again (E269; BVJ, 2026-12-07: "only when the user scrolls after
+  // unlocking it. not immediately"): tab id → { place, at }, the passage the
+  // tabs followed when it was opened. Each stays where it is, drawn as
+  // following, until the followed passage moves from `at`; then `commit`
+  // makes it follow. Never stored, so a reload meanwhile finds it held.
+  const waking = new Map();
 
   /** The width the columns share: the room beside the sidebar. */
   const available = () => panesBox.clientWidth || document.documentElement.clientWidth || window.innerWidth;
@@ -665,7 +672,7 @@ async function start() {
       working: drawn.working === j,
       tabs: dp.tabs.map((t) => ({
         id: t.id, kind: t.kind, name: tabName(t),
-        follows: FOLLOWERS.includes(t.kind) ? !t.pin : null,
+        follows: FOLLOWERS.includes(t.kind) ? !t.pin || waking.has(t.id) : null,
         noLead: followingOff(cur()),
         lead: t.kind === "lit" && isLead(cur(), t.id) === true,
         // A pane's lone New tab stays: no pane is empty (BVJ, 2026-12-07).
@@ -845,6 +852,8 @@ async function start() {
       setMark: (mark, on) => commit(setTabMark(state, place, id, mark, on)),
       // "Lead" at the end of a LIT tab's bar (Q198).
       setLead: (on) => makeLead(id, on),
+      // A following tab's lock, in its bar's field (E269): More's "Follow reading."
+      setFollows: (on) => followIt(id, on),
       // A Search tab's question and the tab of results chosen in it (Q211),
       // kept with it, so a reload runs the search again.
       getSearch: () => tabNow()?.query ?? null,
@@ -1173,6 +1182,8 @@ async function start() {
         rec.inst.setMarks?.(tabHides(tab));
         rec.inst.setLead?.(isLead(place, tab.id));
       }
+      // A following tab's lock: open while it follows or waits to (E269), and unavailable while no LIT tab leads.
+      if (FOLLOWERS.includes(tab.kind)) rec.inst.setFollows?.(!tab.pin || waking.has(tab.id), followingOff(place));
       if (!rec.inst.setPassage) continue;
       if (jumping.has(tab.id)) rec.jump = true;
       if (rec.box.hidden || !rec.box.isConnected || (tab.kind === "lit" && !tab.at)) continue;
@@ -1199,11 +1210,31 @@ async function start() {
   /** Take a new state: kept at once, drawn, and the address kept on the place. */
   function commit(next) {
     if (!next || next === state) return;
-    state = next;
+    state = wake(next);
     save();
     draw();
     leading.tell();
     syncAddress();
+  }
+
+  /**
+   * The tabs waiting to follow (`waking`) whose followed passage `next` has
+   * moved: each follows now, the place's passage its own from here (E269).
+   * One gone, or one that follows or can't follow, waits no longer.
+   */
+  function wake(next) {
+    for (const [id, w] of waking) {
+      const p = getPlace(next, w.place);
+      const tab = p ? findTab(p, id)?.tab : null;
+      if (!tab?.pin || followingOff(p)) {
+        waking.delete(id);
+        continue;
+      }
+      if ((followedPassage(p) ?? reading) === w.at) continue;
+      waking.delete(id);
+      next = setFollowing(next, w.place, id, true);
+    }
+    return next;
   }
 
   /** `commit`, as a jump of the LIT tab `tabId` (or of none, for null). */
@@ -1237,9 +1268,10 @@ async function start() {
       const rec = recs.get(id);
       if (rec && samePlace(rec.place, place)) rec.at = at; // it is there already
       commit(setLitAt(state, place, id, at));
-    } else if (tab.pin) {
+    } else if (tab.pin && !waking.has(id)) {
       commit(setPinnedAt(state, place, id, at));
     } else {
+      // One that follows, or waits to (E269): the LIT tab moves, and it with it.
       const lead = leadLit(p);
       if (lead) commitJump(setLitAt(state, place, lead.id, at), jump ? lead.id : null);
       else commit(setPlacePassage(state, place, at));
@@ -1420,12 +1452,34 @@ async function start() {
     announce(`${tabName(tab)} moved to place ${at} of ${of}.`);
   }
 
-  /** The "Follow reading" switch (CT-12): off pins the tab to the passage it shows; on, it follows again. */
+  /**
+   * The "Follow reading" switch (CT-12) and the tab's lock (E269): off pins
+   * the tab to the passage it shows; on, it follows again from the reader's
+   * next move, not at once (BVJ, 2026-12-07: "only when the user scrolls
+   * after unlocking it. not immediately"), so it waits (`waking`) unless it
+   * already shows the passage the others follow.
+   */
   function followIt(id, on) {
-    const tab = findTab(cur(), id)?.tab;
-    if (!tab) return;
-    commit(setFollowing(state, here(), id, on));
-    announce(on ? `${tabName(tab)} follows your reading again.` : `${tabName(tab)} stays at ${passageLabel(passageFor(id))}.`);
+    const p = cur();
+    const tab = p ? findTab(p, id)?.tab : null;
+    if (!tab || !FOLLOWERS.includes(tab.kind) || followingOff(p)) return;
+    const name = tabName(tab);
+    if (!on) {
+      if (waking.delete(id)) draw();
+      else commit(setFollowing(state, here(), id, false));
+      announce(`${name} stays at ${passageLabel(passageFor(id))}.`);
+      return;
+    }
+    if (!tab.pin || waking.has(id)) return;
+    const at = followedPassage(p) ?? reading;
+    if (passageOf(p, tab) === at) {
+      commit(setFollowing(state, here(), id, true));
+      announce(`${name} follows your reading again.`);
+      return;
+    }
+    waking.set(id, { place: here(), at });
+    draw();
+    announce(`${name} follows your reading again as you read on.`);
   }
 
   /** "Lead" on a LIT tab (Q198): the tabs that follow keep to it, or pressed on the one that leads, stay where they are. */
@@ -1622,7 +1676,7 @@ async function start() {
   }
 
   /**
-   * "In the footnotes →" (margin-footnote.js) under a footnote a tab's
+   * "See in footnotes →" (margin-footnote.js) under a footnote a tab's
    * letter opened: the Footnotes tab at the note, the one that follows
    * first, else a new one, shown beside the tab that asked, as the Notebook
    * panel's Footnotes tab answers it beside a chapter (panel.js).

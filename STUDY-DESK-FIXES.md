@@ -7054,6 +7054,68 @@ Featherboa)
   section says what it holds at one size, over a smaller button (Note,
   Add to collection…), as BVJ's rule has it. The collection's name stays
   the green link. Status: fixed.
+- **E269, rough: the Read page's This verse and Footnotes didn't follow the
+  reading, and Study's lock had gone into More.** BVJ, 2026-12-07: “If the
+  footnotes and this verse tabs don't follow automatically on Read (is that
+  on purpose? I can't remember), then there should be a button to have it
+  jump to the verse at the current location. Another alternative, or
+  something to combine, would be to add the lock/unlock button that was on
+  the panes in Study Desk on main.” As it was: This verse moved only when
+  the chapter in view changed (to that chapter's verse at the line), not
+  verse by verse as Q148's words have it; Footnotes followed the chapter
+  in view but marked nothing; Study's lock had become More's “Follow
+  reading” switch (Q197). BVJ's answer, the same day: “This verse should
+  follow by default but be able to be controlled by the user. Footnotes
+  should not. They should be independent and move when a footnote marker
+  is selected if that tab is open or open and move when the ‘In the
+  footnotes’ link is pressed. Also, change that link to ‘See in
+  footnotes’. The location you proposed for the lock button sounds good.
+  … If we're bringing that back, then it can be on the footnotes tab in
+  Read, but off by default. … have it do that [jump to the reading] but
+  only when the user scrolls after unlocking it. not immediately,” and
+  “Use Lucide ‘lock’ and ‘lock-open’.” Built:
+  - **One lock, `follow-lock.js`**: Lucide's `lock-open` while the tab
+    follows and `lock` while it stays (`follow` and `follow-off` in
+    `icons.mjs`), the kit's toggle in a field as “Lead” is (green on, gray
+    off, no fill), named “Follow reading,” its tooltip what a press does.
+    It keeps its word, “Follow” (CT-19: a lock isn't among the icons that
+    stand alone), and gives it up where its line is narrow.
+  - **The Read page**: the lock ends This verse's top line and the Footnotes
+    heading's line. This verse's is open to begin with and follows the verse
+    at the reading line in whichever chapter holds it (`lit:last-read`, half
+    a second after a scroll settles); a pick still closes it (N10: the verse
+    menu, Show in Notebook, “N more notes,” its arrows, This chapter).
+    Footnotes' is closed to begin with: the tab opens at the chapter in view
+    and then stays, even as other chapters come into view. A footnote letter
+    pressed while Footnotes is the tab showing moves it to that note, marked,
+    with focus left on the footnote (`lit:footnote-open`, sent by
+    `margin-footnote.js`; this reverses BS-16's “the list doesn't scroll or
+    change”); “See in footnotes” opens the tab at the note with focus there,
+    as before. Opening either lock moves nothing until the reader next
+    scrolls. Neither lock is remembered: each page opens with This verse's
+    open and Footnotes' closed.
+  - **Study**: the lock is inside the end of each following tab's passage
+    field (This verse, Footnotes, Greek), where “Lead” sits on a LIT tab, and
+    More's “Follow reading” stays as the same state. Opened, a tab waits
+    (`waking`, `desk-page.js`) and follows from the next time the passage it
+    would follow moves, unless it already shows it; a reload while it waits
+    finds it closed, since nothing is kept until it moves. While no LIT tab
+    leads, the lock is unavailable (“Turn on Lead first”). The Notebook tab
+    has no passage field, so More's switch stays its only way. Study's
+    Footnotes tab still follows to begin with.
+  - **The link** under a footnote is “See in footnotes” (with the kit's
+    arrow), on the Read page and in Study's LIT tab.
+  - **The notebook tour** opens a verse menu, which closes This verse's
+    lock, so its ending puts both locks back as it found them (`panel.js`'s
+    snapshot and restore).
+  The help page and the Study tour's “Reading in sync” say it.
+  `test/desk-verse-read-on.test.js` (the Read page's two tabs),
+  `test/desk-study-page-dom.test.js` (Study's lock and its wait), and
+  `test/margin-footnote.test.js` (`lit:footnote-open`) hold it. Claude's
+  calls, for BVJ to look at: a pick still closes This verse's lock; the
+  word beside the lock; Footnotes held keeps its chapter too; the locks
+  not remembered; Study's lock waiting where the Read page's does.
+  Status: done, for BVJ to look at.
 
 **Work sessions** (proposed by Claude, 2026-11-02; a grouping of the open
 items above, not a decision. E4 is folded into E9, E10 is done on the

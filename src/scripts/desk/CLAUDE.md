@@ -426,7 +426,7 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
      `src/lib/desk-footnotes.mjs`) reach the footnote a letter opens the same
      way as rule 6: `margin-footnote.js` dispatches `lit:footnote-actions`
      with it, in the margin or as the popover, before placing it, and only
-     the desk listens (Pin comes first). Its "In the footnotes →" sends
+     the desk listens (Pin comes first). Its "See in footnotes →" sends
      `lit:footnote-home`, which `panel.js` answers by opening Footnotes at
      the note where the page's list is out of the flow (under 1100px
      where Study isn't, `go-deeper-sheet.js` does; on /study,
@@ -444,10 +444,14 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
      (`desk/tab-verse.js`) on a chapter's page, Notebook alone on a draft's
      (`greekChapter()` in `desk/page.js`, which reads
      `data-draft-book`/`data-draft-chapter`, never the last-read
-     attributes). **Notebook, Footnotes and This verse follow the chapter in
-     view** by `lit:read-on` as the page reads on ("This chapter · John 4,"
-     "All 12 in the Notebook"). A verse the reader picks stays put, This
-     verse's Previous and Next cross into the chapters around it, and
+     attributes). **Notebook follows the chapter in view** by `lit:read-on`
+     ("This chapter · John 4," "All 12 in the Notebook"); **This verse
+     follows the reader and Footnotes stays put** (E269), each with a lock
+     ending its top line (`follow-lock.js`): This verse's open
+     (`lit:last-read`; a verse picked closes it), Footnotes' closed (moved by
+     a letter pressed while it shows, `lit:footnote-open`, or "See in
+     footnotes →"). A lock opened waits for the next scroll; none is kept.
+     This verse's Previous and Next cross into the chapters around it, and
      `showVerse(verse, { notes, bookKey, chapter })` and `showChapter` take
      it to another chapter's verse. Its Greek words link into Study at the
      word (`greekWordHref`; `public/greek/CLAUDE.md`, rule 14). With the
@@ -956,7 +960,8 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        with two, its circle on a tab behind). Pressed on the one that leads, it
        holds them all where they are (`lead: "none"`, `pin.held`) until
        "Lead" is pressed again; "Follow reading" off pins one tab (`pin.at`;
-       CT-12). Each count keeps its own widths, as fractions; beside a sheet
+       CT-12), also the lock ending its passage field (E269); turned on, it
+       waits for the passage to move (`waking`, never stored). Each count keeps its own widths, as fractions; beside a sheet
        the pane keeps pixels (`side`, 320 at first), a third at most
        (`sideMax`; BVJ, 2026-11-29). The old tree's layouts open
        through `migrateLayout`. A new kind or rule goes there.

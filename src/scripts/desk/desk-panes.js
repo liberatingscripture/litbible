@@ -16,7 +16,7 @@
 //   the New Testament (SD-39), its previous and next chapter at the end of
 //   its pane's row (study-tabs.js);
 // - Footnotes is footnotes-view.js, the chapter's notes with the reader's
-//   verse marked (X11; 3e), and a note "In the footnotes →" asks for
+//   verse marked (X11; 3e), and a note "See in footnotes →" asks for
 //   (`showNote`);
 // - Search is search-pane.js, /search's tabs and rows, whose results move
 //   the LIT tab beside it (3m, SD-42). It stands alone, and keeps only its
@@ -44,6 +44,7 @@
 
 import { sameChapter, passageLabel } from "../../lib/desk-passage.mjs";
 import { chapterHref, loadChapterPage } from "./chapter-page.js";
+import { createFollowLock } from "./follow-lock.js";
 import { createFootnotesView } from "./footnotes-view.js";
 import { createLitPane } from "./lit-pane.js";
 import { openNoteEditor } from "./note-editor.js";
@@ -114,19 +115,24 @@ function thisChapter(source, paneId) {
 }
 
 /**
- * The pane's frame for a following kind: the picker, then a part that holds
- * the tab. A place typed in its picker moves the LIT pane as a jump (E168).
+ * The pane's frame for a following kind: the picker, with the tab's lock
+ * inside its field's end (E269: "Follow reading," CT-12, made a control the
+ * reader sees), then a part that holds the tab. A place typed in its picker
+ * moves the LIT pane as a jump (E168). The page tells the lock whether the tab
+ * follows (`setFollows`); a press asks the page (`pane.setFollows`), which
+ * decides when the tab moves.
  */
 function followFrame(body, pane, fill) {
   body.classList.add("desk-pane__body--fill");
-  const bar = createPassageBar({ id: pane.id, set: (p, how) => pane.set(p, how) });
+  const lock = createFollowLock({ inField: true, onToggle: (on) => pane.setFollows?.(on) });
+  const bar = createPassageBar({ id: pane.id, set: (p, how) => pane.set(p, how), end: lock.el });
   const content = make("div", fill ? "desk-dp__content desk-dp__content--fill" : "desk-dp__content");
   body.append(bar.el, content);
-  return { bar, content };
+  return { bar, content, setFollows: (on, unavailable = false) => lock.set(on, { unavailable }) };
 }
 
 function mountVerse(body, env, pane) {
-  const { bar, content } = followFrame(body, pane, false);
+  const { bar, content, setFollows } = followFrame(body, pane, false);
   let chapter = null; // the passage whose chapter the tab shows
   let shown = null; // the verse the tab shows
   let tab = null;
@@ -199,6 +205,7 @@ function mountVerse(body, env, pane) {
   queueMicrotask(() => show(pane.get()));
   return {
     setPassage: show,
+    setFollows,
     // A change made while it was behind another tab wasn't drawn.
     shown: () => tab?.render(),
     destroy: () => {
@@ -215,7 +222,7 @@ function mountVerse(body, env, pane) {
 const focusFell = () => !document.activeElement || document.activeElement === document.body;
 
 function mountGreek(body, env, pane) {
-  const { bar, content } = followFrame(body, pane, true);
+  const { bar, content, setFollows } = followFrame(body, pane, true);
   // A passage naming a verse the SBLGNT lacks (Matthew 17:21) shows the one
   // before it (BA120), and this line under the bar says so until the pane
   // next moves (E157; BVJ, 2026-11-18, "3 and A"). A polite status, so a
@@ -318,6 +325,7 @@ function mountGreek(body, env, pane) {
   queueMicrotask(() => show(pane.get()));
   return {
     setPassage: show,
+    setFollows,
     chapter: () => chapter,
     selectWord: (verse, t, opts) => tab?.selectWord(verse, t, opts) ?? Promise.resolve(false),
     // A Greek search result (3m): select its word here, with focus on it
@@ -345,7 +353,7 @@ function mountGreek(body, env, pane) {
 }
 
 function mountFootnotes(body, env, pane) {
-  const { bar, content } = followFrame(body, pane, false);
+  const { bar, content, setFollows } = followFrame(body, pane, false);
   let chapter = null; // the passage whose chapter the view shows
   let view = null;
   let source = null;
@@ -390,8 +398,9 @@ function mountFootnotes(body, env, pane) {
   queueMicrotask(() => show(pane.get()));
   return {
     setPassage: show,
+    setFollows,
     /**
-     * "In the footnotes →" under a footnote a LIT tab's letter opened (the
+     * "See in footnotes →" under a footnote a LIT tab's letter opened (the
      * Notebook panel's Footnotes tab does the same, tab-footnotes.js): the
      * note's chapter (`where`), its note marked with the others on its verse,
      * brought into view and focused. The tab shows that chapter until it
@@ -604,7 +613,7 @@ const chapterHere = (p) => ({ ...p, label: passageLabel({ ...p, verse: null }) }
  *   LIT tab shows beside rather than over (a Search tab's rows).
  * @param {{ id: string, get: () => object, set: (passage: object, how?: { jump: boolean }) => void,
  *   getHide: () => string[], setMark: (id: string, on: boolean) => void,
- *   setLead?: (on: boolean) => void,
+ *   setLead?: (on: boolean) => void, setFollows?: (on: boolean) => void,
  *   getSearch?: () => ({ q: string, tab?: string } | null), setSearch?: (query: { q: string, tab: string | null }) => void,
  *   record?: () => string | null, setRecord?: (id: string) => void,
  *   offer?: () => object[], fill?: (kind: string, button: HTMLElement) => void }} pane
@@ -612,13 +621,15 @@ const chapterHere = (p) => ({ ...p, label: passageLabel({ ...p, verse: null }) }
  *   tab, `set` is where its reader now is; a following tab's `set` with
  *   `{ jump: true }` moves the LIT tab as a jump (E168). `getHide` and
  *   `setMark` are what a LIT tab's text leaves out (E108), `setLead` its
- *   press of "Lead" (Q198), `getSearch` and
+ *   press of "Lead" (Q198), `setFollows` a following tab's press of its
+ *   lock (E269), `getSearch` and
  *   `setSearch` a Search tab's question (Q211), `record` and `setRecord`
  *   the sheet or collection a tab beside a sheet shows, `offer` and `fill`
  *   a New tab's list and its choice.
  * @returns {{ destroy: () => void, setPassage?: (passage: object, how?: { jump: boolean }) => void,
  *   keep?: () => () => void, shown?: () => void, step?: (dir: number) => boolean,
  *   setLead?: (on: boolean | null) => void,
+ *   setFollows?: (on: boolean, unavailable?: boolean) => void,
  *   backPlace?: () => object | null, forgetBack?: () => void,
  *   focusField?: () => Promise<boolean> | void, setQuery?: (q: string, o?: object) => void,
  *   chapter?: () => object | null,
@@ -628,7 +639,9 @@ const chapterHere = (p) => ({ ...p, label: passageLabel({ ...p, verse: null }) }
  *   showNote?: (id: string, where?: { bookKey: string, chapter: number } | null) => Promise<boolean> }}
  *   `step` is a LIT tab's previous or next chapter (its row's arrows), and
  *   `setLead` tells it whether it is the lead (null: nothing to choose);
- *   `backPlace` and `forgetBack` are its way back (E168).
+ *   `backPlace` and `forgetBack` are its way back (E168). `setFollows`
+ *   tells a following tab's lock whether it follows, and `unavailable`
+ *   while following is off (no LIT tab leads).
  */
 export function mountPane(kind, body, env, pane) {
   body.classList.remove("desk-pane__body--fill");

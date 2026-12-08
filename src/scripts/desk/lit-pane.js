@@ -45,7 +45,7 @@
 // - **A footnote opens as on the Read page** (margin-footnote.js): in the
 //   margin beside its line where the tab leaves room for one, else as the
 //   popover; its Pin is Study's (`lit:footnote-actions`), a reference in it
-//   moves this tab (footnote-links.js), and "In the footnotes →" opens the
+//   moves this tab (footnote-links.js), and "See in footnotes →" opens the
 //   Footnotes tab at the note (desk-page.js answers `lit:footnote-home`).
 // - **The reader's marks** (3g): the tab puts its text on the desk's list
 //   (page.js, addDeskText) and says when its chapters change, so highlights

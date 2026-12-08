@@ -17,9 +17,10 @@
 // The list scrolls inside the pane (its nearest scrolling ancestor), never the
 // page.
 //
-// createFootnotesView({ idSuffix, onVerse, store, showPassage }) → { el, show(source, verse) },
+// createFootnotesView({ idSuffix, onVerse, store, showPassage, headEnd }) → { el, show(source, verse) },
 // where source is what loadChapterPage resolves to (chapter-page.js), or the
-// page's own chapter as page.js's chapterFootnotes reads it.
+// page's own chapter as page.js's chapterFootnotes reads it. `headEnd` is a
+// control put at the end of the heading's line: the Read page's lock (E269).
 
 import { passageLabel } from "../../lib/desk-passage.mjs";
 import { footnoteItem } from "../footnote-item.js";
@@ -29,7 +30,7 @@ import { scroller } from "./dom.js";
 
 const TOP_GAP = 8; // px between the pane's top edge and the first note shown
 
-export function createFootnotesView({ idSuffix = "", onVerse = null, store = null, showPassage = null } = {}) {
+export function createFootnotesView({ idSuffix = "", onVerse = null, store = null, showPassage = null, headEnd = null } = {}) {
   const el = document.createElement("section");
   el.className = "desk-fns";
   const headId = `desk-fns-title${idSuffix}`;
@@ -44,7 +45,14 @@ export function createFootnotesView({ idSuffix = "", onVerse = null, store = nul
     head.className = "desk-fns__title";
     head.id = headId;
     head.textContent = `Footnotes on ${label}`;
-    const children = [head];
+    // With a control at its end, the heading and it share one line.
+    let line = head;
+    if (headEnd) {
+      line = document.createElement("div");
+      line.className = "desk-fns__head";
+      line.append(head, headEnd);
+    }
+    const children = [line];
     items = [];
 
     const none = (text) => {
@@ -77,7 +85,10 @@ export function createFootnotesView({ idSuffix = "", onVerse = null, store = nul
       }
       children.push(list);
     }
+    // The control moves to the new heading's line; focus on it stays there.
+    const held = Boolean(headEnd?.contains(document.activeElement));
     el.replaceChildren(...children);
+    if (held) headEnd.focus({ preventScroll: true });
     // The flags of notes whose pins were rewritten go under their notes.
     if (store) refreshPins();
   }

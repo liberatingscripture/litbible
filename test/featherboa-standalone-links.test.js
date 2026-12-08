@@ -1,8 +1,9 @@
 // A link that stands alone ends in an arrow (SITE-FEATHERBOA.md, "A link that
 // stands alone"; BVJ, 2026-12-01, Q396: "go with the best practice"): the
 // kit's .kit-go, drawn after its last word by one rule, on screen only and
-// unheard. A footnote's "In the footnotes" took it, pointing right where it
-// had pointed down (BVJ, the same day). A new link of the kind joins USES.
+// unheard. A footnote's "See in footnotes" (E269; "In the footnotes" until
+// 2026-12-07) took it, pointing right where it had pointed down (BVJ, the
+// same day). A new link of the kind joins USES.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -17,7 +18,7 @@ const USES = [
   ["src/pages/index.astro", /<a class="kit-btn kit-btn--plain kit-go home-pairs__all"[^>]*>Read the glossary</],
   ["src/pages/release-notes.astro", /<a class="kit-go" [^>]*>Subscribe to updates \(RSS\)</],
   ["src/lib/display-tray.mjs", /<a class="kit-btn kit-btn--plain kit-go font-tray__all" href="\$\{SETTINGS_HREF\}">All settings</],
-  ["src/scripts/margin-footnote.js", /link\.className = "kit-btn kit-btn--plain kit-go lit-panel__jump";[\s\S]{0,80}link\.textContent = "In the footnotes";/],
+  ["src/scripts/margin-footnote.js", /link\.className = "kit-btn kit-btn--plain kit-go lit-panel__jump";[\s\S]{0,80}link\.textContent = "See in footnotes";/],
   ["src/scripts/read-on.js", /make\("a", "kit-inline kit-go", greek\.label\)/],
   ["src/scripts/desk/lit-pane.js", /hereLink\("kit-inline kit-go", /],
   ["src/scripts/desk/tab-mine.js", /<a class="kit-inline kit-go desk-mine__all"/],
@@ -64,7 +65,7 @@ test("each link that stands alone carries it, and its words hold no arrow of the
   assert.deepEqual([...found].sort(), [...counts].sort(), "every kit-go in the source is in USES");
 });
 
-test("“In the footnotes” points right: nothing in the source draws it with a down arrow (BVJ, 2026-12-01)", () => {
+test("“See in footnotes” points right: nothing in the source draws it with a down arrow (BVJ, 2026-12-01)", () => {
   const down = sources().filter((rel) => /footnotes ↓/.test(read(rel)));
   assert.deepEqual(down, []);
 });
