@@ -212,6 +212,10 @@ function floatTool(label, id, description) {
   const float = make("div", "desk-sheet__float");
   float.id = id;
   float.hidden = true;
+  // A press on its words, not a control, focuses the float itself. Without
+  // this the browser focuses the nearest focusable box around it, the pane,
+  // which is outside the part, so the press closed what it was inside.
+  float.tabIndex = -1;
   float.setAttribute("role", "group");
   float.setAttribute("aria-label", label);
   el.append(toggle, float);

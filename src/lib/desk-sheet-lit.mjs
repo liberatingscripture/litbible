@@ -296,9 +296,11 @@ export function wordOnLine(rects, from, dir, goalX) {
 /**
  * The word under a point, or the nearest one: the line whose band is nearest
  * `y` (the gaps between lines belong to a neighbor), then the word nearest
- * across. Null when there are no boxes at all.
+ * across. Null when there are no boxes at all, or when that word is farther
+ * than `reach` from the point, up or down or across: a click in the empty
+ * part of a short line, or under the last, is no word's.
  */
-export function wordAtPoint(rects, x, y) {
+export function wordAtPoint(rects, x, y, reach = Infinity) {
   const { lines } = wordLines(rects);
   let line = null;
   let lineD = Infinity;
@@ -313,7 +315,9 @@ export function wordAtPoint(rects, x, y) {
       lineD = d;
     }
   }
-  return line ? nearestAcross(rects, line, x) : null;
+  if (!line || lineD > reach) return null;
+  const at = nearestAcross(rects, line, x);
+  return across(rects[at], x) > reach ? null : at;
 }
 
 /**

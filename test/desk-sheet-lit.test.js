@@ -1109,6 +1109,21 @@ test("wordAtPoint finds the word under the pointer, else the nearest", async () 
   assert.equal(wordAtPoint([], 1, 1), null);
 });
 
+test("wordAtPoint's reach: a click far from every word is no word's", async () => {
+  const { wordAtPoint } = await import("../src/lib/desk-sheet-lit.mjs");
+  // Within reach: on a word, in the space between two, in the gap between lines.
+  assert.equal(wordAtPoint(BOXES, 150, 10, 10), 1);
+  assert.equal(wordAtPoint(BOXES, 105, 10, 10), 0);
+  assert.equal(wordAtPoint(BOXES, 150, 24, 10), 1);
+  assert.equal(wordAtPoint(BOXES, 158, 40, 10), 4);
+  // Out of reach: the empty end of a short line, and under the last line.
+  assert.equal(wordAtPoint(BOXES, 900, 40, 10), null);
+  assert.equal(wordAtPoint(BOXES, 161, 40, 10), null);
+  assert.equal(wordAtPoint(BOXES, 10, 500, 10), null);
+  assert.equal(wordAtPoint(BOXES, 10, 89, 10), 5);
+  assert.equal(wordAtPoint(BOXES, 10, 91, 10), null);
+});
+
 test("wordsTouching turns a chosen run of text into the cursor's words", async () => {
   const { wordSpans, wordsTouching } = await import("../src/lib/desk-sheet-lit.mjs");
   const text = "the quick brown fox";
