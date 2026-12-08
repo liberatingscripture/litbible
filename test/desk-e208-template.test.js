@@ -110,21 +110,20 @@ async function tourSheet() {
   return editor.el.querySelector(".desk-sheet__top");
 }
 
-test("in Study it is the last line of the sheet's More, after a rule, and nowhere on the sheet", async () => {
+test("in Study it is a line of the sheet's More, with Copy and Save as (E287), and nowhere on the sheet", async () => {
   const top = await editorOn(sheetOf("Lent study"));
   assert.ok(!keepIn(editor.el), "no button for it on the sheet's page");
   const menu = await more(top);
   const keep = lineIn(menu, "Save as template");
   assert.ok(keep, "a line of More's");
-  assert.ok(keep === [...menu.querySelectorAll('[role^="menuitem"]')].at(-1), "the last");
-  assert.ok(keep.previousElementSibling?.matches('[role="separator"]'), "after a rule");
+  assert.ok(keep === [...menu.querySelectorAll('[role^="menuitem"]')][2], "after Copy and Save as");
   assert.equal(keep.hasAttribute("aria-disabled"), false);
   assert.equal(hintOf(keep), "", "nothing to say when it can be used");
 });
 
 test("Study has no Preview: the sheet's row prints, shares, and presents where it is", async () => {
   const top = await editorOn(sheetOf("Lent study"));
-  assert.deepEqual(labels(top), ["Print…", "Share…", "Present", "More"]);
+  assert.deepEqual(labels(top), ["All sheets", "Print…", "Share…", "Present", "More"]);
 });
 
 test("a press in More keeps the sheet open, makes a template of its parts without the passages, and says so with Undo", async () => {

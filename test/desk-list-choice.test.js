@@ -31,9 +31,9 @@ const stateOf = (states, key) => {
 };
 
 test("the commands, in order: an ellipsis only where the command asks for more (CT-03)", () => {
-  assert.deepEqual(SHEET_COMMANDS.map((c) => c.label), ["Duplicate", "Add to collection…", "Delete…"]);
+  assert.deepEqual(SHEET_COMMANDS.map((c) => c.label), ["Open", "Duplicate", "Add to collection…", "Delete…"]);
   assert.equal(SHEET_COMMANDS.find((c) => c.key === "collect").popup, "dialog", "its pick window");
-  assert.deepEqual(COLLECTION_COMMANDS.map((c) => c.label), ["Delete…"]);
+  assert.deepEqual(COLLECTION_COMMANDS.map((c) => c.label), ["Open", "Delete…"]);
   assert.ok(Object.isFrozen(SHEET_COMMANDS) && Object.isFrozen(COLLECTION_COMMANDS));
 });
 
@@ -46,11 +46,19 @@ test("with nothing chosen no command can act, and none gives a reason", () => {
 test("one sheet: every command can act", () => {
   const states = sheetCommandsFor([sheet("Psalm study")]);
   assert.deepEqual(states.map((s) => [s.key, s.ok, s.reason]), [
+    ["open", true, null],
     ["duplicate", true, null],
     ["collect", true, null],
     ["delete", true, null],
   ]);
-  assert.equal(states[1].label, "Add to collection…", "each state carries its command");
+  assert.equal(states[2].label, "Add to collection…", "each state carries its command");
+});
+
+test("Open works on one row at a time, a template or a collection too (E286)", () => {
+  assert.deepEqual(stateOf(sheetCommandsFor([template("Lectio")]), "open"), { ok: true, reason: null });
+  assert.deepEqual(stateOf(sheetCommandsFor([sheet("A"), sheet("B")]), "open"), { ok: false, reason: "Open works on one at a time." });
+  assert.deepEqual(stateOf(collectionCommandsFor([collection("Lent")]), "open"), { ok: true, reason: null });
+  assert.deepEqual(stateOf(collectionCommandsFor([collection("Lent"), collection("Advent")]), "open"), { ok: false, reason: "Open works on one at a time." });
 });
 
 test("Duplicate works on one sheet at a time, and never on a template or a newer format's", () => {

@@ -359,9 +359,11 @@ the pane's id as `idSuffix`, and keeps what only a pane has:
   `SITE-FEATHERBOA.md`, "Select, then act"): its rows are options of one
   listbox (`div.desk-lists__rows`, named by the list's heading), chosen by
   `../choose-rows.js` over the Notebook's rules (`desk-choose.mjs`). A
-  plain press, or Enter, opens a collection; Ctrl (⌘), Shift, Space, and
-  Ctrl+A choose, and Escape clears. While any are chosen, the head row's
-  "New collection…" gives its place to `choiceBar`'s "N chosen," Delete…,
+  press chooses a collection (E286; BVJ, 2026-12-08), and Enter or a
+  double-click opens it; Ctrl (⌘), Shift, Space, and Ctrl+A choose more,
+  and Escape clears. While any are chosen, the head row's "New
+  collection…" gives its place to `choiceBar`'s "N chosen," Open (one at a
+  time), Delete…,
   Choose all, and Clear (`desk-list-choice.mjs`; Q437). Delete…, or the
   Delete key (Backspace too; the row with focus chosen first if none is,
   E275), asks just above the first row chosen (`askDelete`'s `list`,

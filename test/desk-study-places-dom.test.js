@@ -294,7 +294,9 @@ test("All sheets is a place of Study: the list in its own pane, a sheet opened t
   menu.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
   // A sheet opened from the list opens its own place in the same pane.
   const pane = own();
-  own().querySelector(`[data-focus-key="open-${delta.id}"]`).click();
+  const deltaRow = own().querySelector(`[data-focus-key="open-${delta.id}"]`);
+  deltaRow.click();
+  deltaRow.dispatchEvent(new deltaRow.ownerDocument.defaultView.KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
   await until(() => line().at(-1) === "Delta study", 4000, "the sheet's place");
   assert.ok(own() === pane, "the list's pane, kept");
   assert.ok(own().classList.contains("desk-pane--sheet") && !own().classList.contains("desk-pane--sheet-list"));

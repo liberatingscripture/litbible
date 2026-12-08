@@ -344,3 +344,20 @@ test("show() saves the typing on the sheet shown before it moves to another (E11
   await until(() => editor.el.querySelector(".desk-sheet__title")?.value === "Next", 3000, "the next sheet");
   await until(async () => (await stored(sheet.id))?.title === "Renamed", 3000, "the typing saved");
 });
+
+test("the gap's passage form closes on a press outside it, and stays for a press inside (E289)", async () => {
+  const one = makeModule("text", { html: "<h2>Opening</h2>" });
+  const two = makeModule("text", { html: "<p>After</p>" });
+  const { el, card } = await editorOn([one, two]);
+  card(one).querySelector(".desk-sheet__after-btn").click();
+  await until(() => document.querySelector(".desk-sheet__insert-menu"), 3000, "the gap's menu");
+  const menu = document.querySelector(".desk-sheet__insert-menu");
+  [...menu.querySelectorAll("button, [role^='menuitem']")].find((b) => b.textContent.startsWith("Passage")).click();
+  await until(() => el.querySelector(".desk-sheet__insert-form"), 3000, "the passage form");
+  const form = el.querySelector(".desk-sheet__insert-form");
+  const press = (target) => target.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, cancelable: true }));
+  press(form.querySelector(".desk-sheet__passage-form") ?? form);
+  assert.ok(form.isConnected, "a press inside keeps it");
+  press(card(two));
+  assert.equal(el.querySelector(".desk-sheet__insert-form"), null, "a press outside closes it");
+});

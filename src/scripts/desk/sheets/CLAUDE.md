@@ -159,16 +159,18 @@ page holds.
 
 **In Study a sheet's commands are its row, `sheet-row.js`** (Phase 11c;
 HD-21, SH-24, SH-25, ST-58; `SITE-FEATHERBOA.md`, "Study and its places"
-and "Sheets"): the sheet's name, then Print…, Share…, a filled Present, and
-More (⋯), each acting in place. Print… prints the copy shown on the
+and "Sheets"): ‹ ("All sheets," the way back to the list, as a new history
+entry with focus on the sheet's row, E285; none on a sheet someone shared),
+the sheet's name, then Print…, Share…, a filled Present, and More (⋯), each
+acting in place. Print… prints the copy shown on the
 reader's paper; Share… opens the Share dialog (`sheet-share-dialog.js`,
 rule 21); Present opens present mode over Study (rule
 20); and Share… and Present give focus back to their button when they
-close. **More's lines are grouped**, not in the record's order: Copy and
-Save as ▸ (`SAVE_GROUPS`); Show QR codes, and Add answer key on the
-participant's copy; the Paper heading with US Letter and A4, and Text size
-▸ ("12 pt (standard)" to "18 pt (large print)"); then, after a rule, Save
-as template (none on a template). They are `floatMenu`'s (`study-tabs.js`):
+close. **More's lines are grouped**, not in the record's order: the files,
+Copy, Save as ▸ (`SAVE_GROUPS`), Save as template (none on a template),
+and Import sheet file (E287; BVJ, 2026-12-08); Show QR codes, and Add
+answer key on the participant's copy; the Paper heading with US Letter and
+A4, and Text size ▸ ("12 pt (standard)" to "18 pt (large print)"). They are `floatMenu`'s (`study-tabs.js`):
 a switch or a choice keeps More open, an action closes it, and Escape, a
 second press, or an action gives focus back to More. Seven things to know:
 
@@ -227,7 +229,7 @@ place (rule 21), its sheet in a history entry of its own that Study pushes
 reader was; picked while a shared sheet shows, the place is made again for
 it, as Back between two is. Its homes are All sheets' head, beside New
 sheet (`my-sheets.js`, its problems under the head by `listProblem`),
-More's last group, before Save as template (never on a shared sheet's
+More's first group, after Save as template (never on a shared sheet's
 More, whose Import is the row's own), and a shared place with nothing to
 show, which says a file's problem in a status line under it. Without an
 opener, which only Study's page hands in, none of them is offered
@@ -556,13 +558,15 @@ and the layout, is in `src/scripts/desk/CLAUDE.md`.
   keeps only clearing its sheet view first. **Study's list chooses rows,
   then acts** (Phase 11e; NB-11, Q370; `../choose-rows.js`, its commands,
   reasons and words `desk-list-choice.mjs`): one listbox of kit rows, the
-  sheets newest first, then "Your templates" as a group of it. A plain
-  press, or Enter, opens a row; Ctrl (⌘), Shift, Space, and Ctrl+A choose.
-  While any are chosen, the head row's "Import sheet file" and "New
-  sheet…" give their place to `choiceBar`'s "N chosen" (with "· Ctrl or
-  Shift adds more" while one is, for the eye, where it adds no line to the
-  row, which is as tall with the one as with the other; Q437), Duplicate (one
-  sheet), Add to collection… (sheets alone: `openAddRecords`), Delete…,
+  sheets newest first, then "Your templates" as a group of it. **A press
+  chooses a row** (E286; BVJ, 2026-12-08: a press that opened gave no sign
+  that Ctrl chose), and Enter or a double-click opens it; Ctrl (⌘), Shift,
+  Space, and Ctrl+A choose more. While any are chosen, the head row's
+  "Import sheet file" and "New sheet…" give their place to `choiceBar`'s "N
+  chosen" (with "· Ctrl or Shift adds more" while one is, for the eye, where
+  it adds no line to the row, which is as tall with the one as with the
+  other; Q437), **Open** (one at a time: a browser opens one new tab a
+  press, so more would fail unseen), Duplicate (one sheet), Add to collection… (sheets alone: `openAddRecords`), Delete…,
   Choose all (gone once every row is chosen), and Clear, an unavailable one
   `aria-disabled` with its reason described and said when pressed. Delete…,
   or the Delete key (Backspace too; the row with focus chosen first if none
@@ -1341,8 +1345,10 @@ M5, M9, S8 and "Order of work", 3k). Six things to know:
   the part "should already act as if the user has clicked the add
   passage on it"): `draw()` opens `openInlinePassage` under
   `readingPart(sheet)` while the sheet has no passage and no other form
-  is open, without focus or scrolling; × or Escape closes it until the
-  sheet is opened again (`readingDismissed`). A new part
+  is open, without focus or scrolling; ×, Escape, or a press anywhere
+  outside it closes it until the sheet is opened again
+  (`readingDismissed`). **Every passage form under a part closes on a
+  press outside it** (E289; the tour's card excepted), where focus is. A new part
   goes after the part last worked in (`insertIndex` in `sheet-editor.js`),
   but **a passage goes where the sheet says, not where the leader last
   clicked** (SH5-3): after the part last worked in only when that part

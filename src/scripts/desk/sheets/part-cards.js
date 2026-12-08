@@ -11,7 +11,7 @@
 //   editor moves between sheets;
 // - `change(op, options)`, `opCtx()` and `say(text)`, as the editor has them;
 // - `idSuffix`, which keeps the editors' ids apart;
-// - `showPassage`, the host's way to a LIT pane, or null (no "Show in the LIT").
+// - `showPassage`, the host's way to a LIT pane, or null (no "Show in the LIT pane").
 
 import { sheetHtmlForShow } from "../../../lib/desk-sheet-copy.mjs";
 import { SHEET_LIMITS } from "../../../lib/desk-sheet-format.mjs";
@@ -134,7 +134,7 @@ function passageCard(host, card, m) {
   card.append(ref, body);
   const tools = card.querySelector(".desk-sheet__module-tools");
   if (host.showPassage) {
-    const go = button("Show in the LIT", "desk-sheet__btn desk-sheet__btn--quiet desk-sheet__show");
+    const go = button("Show in the LIT pane", "desk-sheet__btn desk-sheet__btn--quiet desk-sheet__show");
     go.addEventListener("click", () => host.showPassage({ bookKey: m.bookKey, chapter: m.chapter, verse: m.verse }));
     tools.prepend(go);
   }

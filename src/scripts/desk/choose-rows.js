@@ -11,8 +11,10 @@
 //
 // - **A press chooses**: a click chooses the row alone, Ctrl (⌘) adds it or
 //   takes it away, and Shift reaches from the row last chosen. A list may
-//   give a plain press, and Enter, an act of its own (`plain`): the lists of
-//   sheets and collections open the row there, as its button did.
+//   give Enter and a double-click an act of their own (`open`): the lists of
+//   sheets and collections open the row, as their Open command does (E286;
+//   BVJ, 2026-12-08: a press that opened left no way to choose without
+//   knowing to hold Ctrl).
 // - **From the keyboard**: the arrows, Home, and End move; Space adds or
 //   takes away, Shift with an arrow or Space reaches, Ctrl+A chooses every
 //   row, and Escape takes the choice away. Where the list gives `remove`,
@@ -52,12 +54,12 @@ const rowIn = (e) => (e.target instanceof Element ? e.target.closest(OPTION) : n
  * Choosing `list`'s rows.
  *
  * @param {{ list: HTMLElement, onChange?: (choice: { chosen: string[], anchor: string | null }) => void,
- *   plain?: ((key: string, e: Event) => boolean) | null,
+ *   open?: ((key: string, e: Event) => boolean) | null,
  *   choice?: { chosen: readonly string[], anchor: string | null },
  *   remove?: ((row: HTMLElement) => void) | null }} options
- *   `onChange` hears every draw, so the list can show what is chosen; `plain`
- *   is a plain press's own act (a click with no Ctrl, ⌘, or Shift, or Enter),
- *   which returns true when it acted, else the press chooses the row alone;
+ *   `onChange` hears every draw, so the list can show what is chosen; `open`
+ *   is what Enter and a double-click do (with no Ctrl, ⌘, or Shift), which
+ *   returns true when it acted, else Enter chooses the row alone;
  *   `choice` is a choice to start from (one kept over a list drawn again);
  *   `remove` is the Delete key's act, given the row the key was pressed on.
  * @returns {{ readonly choice: { chosen: string[], anchor: string | null },
@@ -67,7 +69,7 @@ const rowIn = (e) => (e.target instanceof Element ? e.target.closest(OPTION) : n
  *   what is still chosen; `draw` shows the choice; `refocus` puts focus on the
  *   row the keyboard was on, else the first.
  */
-export function chooseRows({ list, onChange = () => {}, plain = null, choice: start = NOTHING, remove = null }) {
+export function chooseRows({ list, onChange = () => {}, open = null, choice: start = NOTHING, remove = null }) {
   let order = [];
   let choice = start;
   let focusAt = null; // the row the keyboard is on
@@ -119,11 +121,11 @@ export function chooseRows({ list, onChange = () => {}, plain = null, choice: st
     draw();
   }
 
-  /** A plain press: the list's own act, else the row chosen alone. */
-  function plainPress(node, e) {
+  /** Enter or a double-click: the list's own act, else the row chosen alone. */
+  function openPress(node, e) {
     const key = node.dataset.key;
     focusAt = key;
-    if (plain?.(key, e)) return;
+    if (open?.(key, e)) return;
     if (node.getAttribute("aria-disabled") !== "true") press(key);
   }
 
@@ -132,14 +134,15 @@ export function chooseRows({ list, onChange = () => {}, plain = null, choice: st
     const node = rowIn(e);
     if (!node || e.target.closest("a")) return;
     const add = e.ctrlKey || e.metaKey;
-    if (!add && !e.shiftKey) {
-      plainPress(node, e);
-      if (node.isConnected) node.focus({ preventScroll: true });
-      return;
-    }
     if (node.getAttribute("aria-disabled") !== "true") press(node.dataset.key, { add, reach: e.shiftKey });
     focusAt = node.dataset.key;
     node.focus({ preventScroll: true });
+  });
+  // A double-click opens, where the list opens rows; its two clicks chose the row first.
+  list.addEventListener("dblclick", (e) => {
+    const node = rowIn(e);
+    if (!node || !open || e.target.closest("a") || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    openPress(node, e);
   });
   // Shift-click reaches rather than selecting the words between.
   list.addEventListener("mousedown", (e) => {
@@ -173,7 +176,7 @@ export function chooseRows({ list, onChange = () => {}, plain = null, choice: st
       if (node.getAttribute("aria-disabled") !== "true") press(node.dataset.key, e.shiftKey ? { reach: true, add } : { add: true });
     } else if (e.key === "Enter") {
       e.preventDefault();
-      plainPress(node, e);
+      openPress(node, e);
     } else if ((e.key === "a" || e.key === "A") && add) {
       e.preventDefault();
       all();

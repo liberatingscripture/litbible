@@ -5514,7 +5514,7 @@ html[data-font="dyslexic"] .desk-passage__box:has(> .desk-follow--in-field) {
 }
 
 /* In a narrow Sheets pane the controls go to a second row, right-aligned,
-   rather than squeezing the part's name and breaking "Show in the LIT" over
+   rather than squeezing the part's name and breaking "Show in the LIT pane" over
    three lines (LV3-6). No control's label ever breaks. */
 .desk-sheet__module-head {
   display: flex;
@@ -5559,6 +5559,41 @@ html[data-font="dyslexic"] .desk-passage__box:has(> .desk-follow--in-field) {
 
 .desk-sheet__module-tools > * {
   white-space: nowrap;
+}
+
+/* A part's ↑, ↓, and × wrap together, never one apart from the others (E290). */
+.desk-sheet__card-moves {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  align-items: center;
+}
+
+/* A passage's Blank, Unblank, Blanks, and Footnotes are one item of the line,
+   so they wrap as their own row rather than as one unbreakable run, and the
+   line saying why a blank wasn't made takes a row of its own under them,
+   wrapping, instead of pushing Footnotes and × off the bar (E288). */
+.desk-sheet__module-tools > .desk-sheet__passage-tools:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  max-width: 100%;
+  white-space: normal;
+}
+
+.desk-sheet__passage-tools :is(.desk-sheet__blank-tools, .desk-sheet__blank-actions) {
+  display: contents;
+}
+
+.desk-sheet__passage-tools :is(button, .desk-sheet__float-host) {
+  white-space: nowrap;
+}
+
+.desk-sheet__passage-tools .desk-sheet__blank-actions > .desk-sheet__empty:not([hidden]) {
+  order: 1;
+  flex: 1 1 100%;
+  white-space: normal;
+  text-align: end;
 }
 
 .desk-sheet__leader {

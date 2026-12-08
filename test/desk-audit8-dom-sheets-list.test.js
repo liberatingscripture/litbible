@@ -47,12 +47,15 @@ test("no row of Study's list has Save as template: it is the editor's (E208)", (
   assert.ok(!words.includes("Save as template"), words.join(", "));
 });
 
-test("Study's rows hold no buttons of their own: a plain press opens the sheet, as its name did (E208, NB-11)", () => {
+test("Study's rows hold no buttons of their own: a press chooses the sheet, and a double-click opens it (E208, NB-11, E286)", () => {
   const s = sheetOf("Romans 8 study");
   const { content, opened } = studyList([s]);
   const row = content.querySelector('[role="listbox"] [role="option"]');
   assert.equal(row.querySelector("a, button"), null);
   assert.equal(row.dataset.focusKey, `open-${s.id}`, "the key a sheet left gives focus back to");
   row.click();
+  assert.deepEqual(opened, [], "a press chooses");
+  assert.equal(row.getAttribute("aria-selected"), "true");
+  row.dispatchEvent(new row.ownerDocument.defaultView.MouseEvent("dblclick", { bubbles: true, cancelable: true }));
   assert.deepEqual(opened, [s.id]);
 });

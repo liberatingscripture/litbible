@@ -581,10 +581,15 @@ export function createSheetEditor({ store, ctx, idSuffix, getSheet, setSheet, sh
 
   // ---- the list of sheets ----
 
-  /** Back to the list of sheets. */
-  function toList(options) {
+  /**
+   * Back to the list of sheets. `asked` is the reader's own press of the
+   * row's ‹ ("All sheets"), which the host keeps as a new history entry, so
+   * Back returns to the sheet; otherwise the list takes the sheet's entry.
+   */
+  function toList({ asked = false, ...options } = {}) {
     presentAsked = false;
-    setSheet(null);
+    if (asked) setSheet(null, { asked: true });
+    else setSheet(null);
     showList(options);
   }
 
@@ -1000,6 +1005,17 @@ ${about.about}`;
       shared: shared ? { answerKey: shared.answerKey, take: shared.take, why: shared.why } : null,
       // Show QR codes and Add answer key: the page draws both.
       onShowing: () => paperParts?.draw(),
+      // ‹, the way back to the list (BVJ, 2026-12-08), focus going to the
+      // sheet's row there. Typing still waiting for its delay is saved
+      // first; a new sheet never changed stays unwritten, as leaving it any
+      // other way leaves it. A sheet someone shared isn't on that list.
+      back: shared
+        ? null
+        : () => {
+            const id = sheet?.id;
+            flushAll();
+            toList({ asked: true, focus: id ? `open-${id}` : null });
+          },
       // Save as template (E208), More's last line; a template has none,
       // and nor does a shared sheet, which is imported first.
       keep: isOwnTemplate(sheet) || shared
@@ -1467,7 +1483,8 @@ ${about.about}`;
    * leader isn't sent to the bottom to type a reference that lands in the
    * middle. Each passage it adds goes right after the card, then after the
    * one just added, so several land in order. One such form at a time; its ×
-   * or Escape closes it and returns focus to the card's pill.
+   * or Escape closes it and returns focus to the card's pill, and a press
+   * anywhere outside it closes it where focus is (E289; BVJ, 2026-12-08).
    */
   function openInlinePassage(m, name, { focus = true, scroll = true, auto = false } = {}) {
     closeInsertForm(false);
@@ -1502,10 +1519,10 @@ ${about.about}`;
     if (scroll) el.scrollIntoView({ block: "nearest" });
   }
 
-  function closeInsertForm(refocus) {
+  function closeInsertForm(refocus, { dismiss = refocus } = {}) {
     if (!insertForm) return;
     const { after, el, auto } = insertForm;
-    if (auto && refocus) readingDismissed = after;
+    if (auto && dismiss) readingDismissed = after;
     insertForm = null;
     el.remove();
     if (refocus) cards.get(after)?.el.querySelector(".desk-sheet__after-btn")?.focus();
@@ -1531,6 +1548,16 @@ ${about.about}`;
   };
   document.addEventListener("visibilitychange", onVisible);
   window.addEventListener("pageshow", onVisible);
+  // A press outside the passage form closes it (E289; BVJ, 2026-12-08: "A
+  // click outside the passage picker for the Add passage part should close
+  // the panel"), the reading part's too, which then stays closed as its ×
+  // leaves it. A press on a tour's card leaves it, since a step may show it.
+  const onOutside = (e) => {
+    if (!insertForm || !(e.target instanceof Node) || insertForm.el.contains(e.target)) return;
+    if (e.target instanceof Element && e.target.closest(".desk-tour")) return;
+    closeInsertForm(false, { dismiss: true });
+  };
+  document.addEventListener("pointerdown", onOutside, true);
   window.addEventListener("pagehide", onPagehide);
 
   // The first view, a tick later. A request that came first keeps the screen:
@@ -1653,6 +1680,7 @@ ${about.about}`;
       unsubscribe();
       stopCounting();
       document.removeEventListener("visibilitychange", onVisible);
+      document.removeEventListener("pointerdown", onOutside, true);
       window.removeEventListener("pageshow", onVisible);
       window.removeEventListener("pagehide", onPagehide);
       sheetCards.clear();

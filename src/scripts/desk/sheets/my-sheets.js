@@ -12,10 +12,10 @@
 //   rows are the kit's, as the Notebook's are, in one listbox: the sheets,
 //   newest change first, then the reader's own templates as a group of it
 //   under "Your templates" ("Save as template" is the editor's, E208). A
-//   plain press, or Enter, opens a row, as its button did; Ctrl (⌘), Shift,
-//   and Space choose. While any are chosen, the head row's "Import a sheet
-//   file" and "New sheet…" give their place to "3 chosen," Duplicate (one
-//   sheet), Add to collection… (sheets, not templates), Delete…, and Clear,
+//   press chooses a row, and Enter or a double-click opens it (E286); Ctrl
+//   (⌘), Shift, and Space choose more. While any are chosen, the head row's
+//   "Import a sheet file" and "New sheet…" give their place to "3 chosen,"
+//   Open (one), Duplicate (one sheet), Add to collection… (sheets, not templates), Delete…, and Clear,
 //   each unavailable with its reason where it can't act
 //   (desk-list-choice.mjs). Delete… asks above the rows and deletes them
 //   all in one change, which one Ctrl+Z, or the bar's Undo, brings back.
@@ -151,8 +151,8 @@ export function templateChooser({ opener, mine = [], idSuffix, onPick }) {
 /**
  * Study's list view: "Sheets" with New sheet and its chooser, then one
  * listbox of the reader's sheets, newest change first, and their own
- * templates as a group of it under "Your templates." A plain press, or
- * Enter, opens a row; Ctrl (⌘), Shift, and Space choose rows, and while any
+ * templates as a group of it under "Your templates." A press chooses a
+ * row, Enter or a double-click opens it; Ctrl (⌘), Shift, and Space choose more, and while any
  * are chosen the head row holds what can be done with them (this file's
  * header). `sheets` and `mine` are the reader's sheets and own templates,
  * already told apart. Returns the list, its chooser, and its heading, which
@@ -229,8 +229,8 @@ export function mySheetsList(host, { sheets, mine }) {
 
   const rows = chooseRows({
     list: box,
-    // A plain press opens the row, as its button did.
-    plain: (id) => {
+    // Enter or a double-click opens the row, as Open does (E286).
+    open: (id) => {
       if (!byId.has(id)) return false;
       host.openSheet(id, { focusTitle: true });
       return true;
@@ -257,7 +257,8 @@ export function mySheetsList(host, { sheets, mine }) {
   function run(key, trigger) {
     const these = chosen();
     if (!these.length) return;
-    if (key === "duplicate") duplicateChosen(these[0], trigger);
+    if (key === "open") host.openSheet(these[0].id, { focusTitle: true });
+    else if (key === "duplicate") duplicateChosen(these[0], trigger);
     else if (key === "collect") collect(these, trigger);
     else if (key === "delete") askDeleteHere(these, trigger);
   }

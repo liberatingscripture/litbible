@@ -223,7 +223,10 @@ export function createSheetCards(host) {
       remove.setAttribute("aria-label", `Remove ${name}`);
       setTip(remove, "Remove");
       remove.addEventListener("click", () => host.remove(m.id, name));
-      tools.append(up, down, remove);
+      // Move and Remove wrap as one, so ↑, ↓, and × never part across lines (E290).
+      const moves = make("span", "desk-sheet__card-moves");
+      moves.append(up, down, remove);
+      tools.append(moves);
     }
     head.append(tools);
     // A leader-only part says so where the leader's paper prints its tag, and

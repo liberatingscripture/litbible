@@ -3,9 +3,9 @@
 // on fake-indexeddb, as Study's sheet place draws it (the editor with no
 // `onDone`). The row is the sheet's name, then Print…, Share…, a filled
 // Present, and More; each acts where the reader is, with no tab of its own.
-// More holds Copy, Save as ▸, Show QR codes, Add answer key (the
-// participant's copy only), the paper, Text size ▸, and Save as template
-// (desk-e208-template.test.js); a switch or a choice keeps it open, and an
+// More holds Copy, Save as ▸, Save as template (desk-e208-template.test.js),
+// then Show QR codes and Add answer key (the participant's copy only), then
+// the paper and Text size ▸ (E287); a switch or a choice keeps it open, and an
 // action closes it first. The editor's `present`, which Study's address
 // asks for on arrival (`&present`, Phase 11d), waits for the row.
 
@@ -119,10 +119,14 @@ async function openMore(row) {
   return until(openMenu, 3000, "More");
 }
 
-test("the row is the sheet's name, then Print…, Share…, a filled Present, and More", async () => {
+test("the row is ‹ (All sheets), the sheet's name, then Print…, Share…, a filled Present, and More", async () => {
   const row = await studyOn(sheetOf("Lent study"));
   assert.equal(row.querySelector("h2.desk-sheet__name")?.textContent, "Lent study");
-  assert.deepEqual(controls(row).map(nameOf), ["Print…", "Share…", "Present", "More"]);
+  assert.deepEqual(controls(row).map(nameOf), ["All sheets", "Print…", "Share…", "Present", "More"]);
+  // ‹ is the kit's back icon alone, before the name (E285).
+  const back = row.querySelector(".desk-sheet__back");
+  assert.ok(back.nextElementSibling === row.querySelector(".desk-sheet__name"));
+  assert.ok(back.querySelector("svg") && !back.textContent.trim(), "an icon alone, named by its label");
   const present = commandNamed(row, "Present");
   assert.ok(present.classList.contains("kit-btn--filled"), "Present is the row's one filled button");
   assert.ok(!commandNamed(row, "Print…").classList.contains("kit-btn--filled"));
@@ -133,8 +137,8 @@ test("the row is the sheet's name, then Print…, Share…, a filled Present, an
   for (const b of controls(row)) assert.equal(b.getAttribute("title") ?? "", "", `${nameOf(b)} has no title`);
   assert.equal(why(commandNamed(row, "Share…")), "Sends this sheet to someone as a link or a file.");
   assert.equal(why(present), "Shows this sheet to a room, full screen, one part at a time.");
-  // Nothing of the row before it: the sidebar has the sheets, and Study is the sheet's one home.
-  for (const gone of ["All sheets", "‹ All sheets", "Print or share", "Open on its own page", "Preview", "Save as template"]) {
+  // Nothing else of the row before it: Study is the sheet's one home.
+  for (const gone of ["‹ All sheets", "Print or share", "Open on its own page", "Preview", "Save as template"]) {
     assert.ok(!controls(editor.el.querySelector(".desk-sheet__sheet-view")).some((b) => nameOf(b).trim() === gone), `no ${gone}`);
   }
   // The Text size choice is More's now, and the row's line under the page's
@@ -164,8 +168,9 @@ test("More's lines on each copy: Add answer key is the participant's alone", asy
   let menu = await openMore(row);
   assert.equal(moreOf(row).getAttribute("aria-expanded"), "true");
   assert.equal(menu.getAttribute("aria-label"), "More");
-  assert.deepEqual(labelsOf(menu), ["Copy", "Save as", "Show QR codes", "US Letter", "A4", "Text size", "Save as template"]);
-  assert.equal(menu.querySelectorAll('[role="separator"]').length, 3, "grouped by rules");
+  assert.deepEqual(labelsOf(menu), ["Copy", "Save as", "Save as template", "Show QR codes", "US Letter", "A4", "Text size"]);
+  assert.equal(menu.querySelectorAll('[role="separator"]').length, 2, "grouped by rules");
+  assert.ok(lineOf(menu, "Show QR codes").previousElementSibling?.matches('[role="separator"]'), "the files first, then a rule (E287)");
   assert.equal(menu.querySelector(".desk-tabmenu__heading")?.textContent, "Paper");
   assert.equal(lineOf(menu, "Save as").getAttribute("aria-haspopup"), "menu");
   assert.equal(lineOf(menu, "Text size").getAttribute("aria-haspopup"), "menu");
@@ -175,7 +180,7 @@ test("More's lines on each copy: Add answer key is the participant's alone", asy
   assert.ok(!openMenu(), "Escape closes More");
   showCopy("participant");
   menu = await openMore(row);
-  assert.deepEqual(labelsOf(menu), ["Copy", "Save as", "Show QR codes", "Add answer key", "US Letter", "A4", "Text size", "Save as template"]);
+  assert.deepEqual(labelsOf(menu), ["Copy", "Save as", "Save as template", "Show QR codes", "Add answer key", "US Letter", "A4", "Text size"]);
 });
 
 test("Escape gives focus back to More, and More pressed again closes it", async () => {
