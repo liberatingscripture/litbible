@@ -26,6 +26,9 @@ const EDGE = 8;
 export function createBlankMenu({ host, words, onClose = null }) {
   const el = make("div", "desk-sheet__blank-menu");
   el.setAttribute("role", "dialog");
+  // A press on its words (the preview, a note) focuses the menu itself, not
+  // the pane around the passage, which would count as focus leaving it.
+  el.tabIndex = -1;
   el.hidden = true;
   let anchor = null; // () => DOMRect[]: where the words it is about are drawn now
 
