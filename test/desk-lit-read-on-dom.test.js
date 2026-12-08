@@ -367,3 +367,23 @@ test("past 40 chapters, those far from the window aren't drawn and keep their he
   assert.equal(drawn("matthew 1"), false);
   t.done();
 });
+
+test("a verse number the LIT leaves out lands on the verse before the gap, as the Greek tab does, never on the chapter's top (E281)", async () => {
+  // The stubbed page has verses 1 to 3, so verse 4 is a number with no verse,
+  // as Matthew 17:21 is (verse-gaps.js).
+  const t = litTab(at("titus", 2, 4));
+  await until(() => asked("/titus-2"), "Titus 2");
+  answer("/titus-2");
+  await until(() => t.chapter("titus 2"), "Titus 2 on the page");
+  await settle(20);
+  const three = t.chapter("titus 2").querySelector('[data-verse="3"]');
+  assert.equal(three.getBoundingClientRect().top, 40 - 8, "verse 3 starts 8px above the line");
+  assert.equal(t.field.value, "Titus 2:4", "the field still names what was asked for");
+  // On the page already, it lands the same way.
+  await t.pane.goTo(at("titus", 2, 1), { force: true });
+  await settle(20);
+  await t.pane.goTo(at("titus", 2, 4), { force: true });
+  await settle(20);
+  assert.equal(three.getBoundingClientRect().top, 40 - 8);
+  t.done();
+});
