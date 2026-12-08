@@ -1225,6 +1225,14 @@ export function createPassageBody({ m, readOnly, getSheet, update, say, fill = n
     });
   }
 
+  // How far from a word a click still lands on it: half a word's height, so
+  // a click between words or lines finds one and a click in the empty end of
+  // a short line, or under the last, finds none.
+  function reachOf(boxes) {
+    const box = boxes.find(Boolean);
+    return box ? Math.max(4, (box.bottom - box.top) / 2) : Infinity;
+  }
+
   /**
    * The words a mouse selection inside the passage touches, as { lo, hi,
    * backward }, or null. The selection is the browser's own; the cursor is
@@ -1297,6 +1305,10 @@ export function createPassageBody({ m, readOnly, getSheet, update, say, fill = n
       if (e.button !== 0) return;
       pressing = true;
       goalX = null;
+      // A plain click while the menu is open only closes it (BVJ, 2026-12-08:
+      // clicking away from it shouldn't land on another word's menu). Shift
+      // and a click, a drag, and a double-click still choose.
+      const closing = Boolean(menu?.isOpen()) && !e.shiftKey;
       document.addEventListener(
         "mouseup",
         (up) => {
@@ -1311,9 +1323,10 @@ export function createPassageBody({ m, readOnly, getSheet, update, say, fill = n
           } else {
             // A click: the word clicked (Shift extends from where it was).
             if (!w.contains(up.target)) return;
-            const at = wordAtPoint(wordBoxes(list), up.clientX, up.clientY);
-            if (at == null) {
+            const boxes = wordBoxes(list);
+            const at = closing ? null : wordAtPoint(boxes, up.clientX, up.clientY, reachOf(boxes));            if (at == null) {
               menu?.close();
+              clearCursor();
               return;
             }
             const keep = cur && cur.a < list.length && cur.b < list.length ? cur.a : at;

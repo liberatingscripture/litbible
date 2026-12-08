@@ -71,7 +71,8 @@ flow, so choosing moves no words. **The controls line holds the part's own
 settings**: a passage's All blanks and Footnotes floats (`floatTool` in
 `part-cards.js`; `createPassageBody`'s `place` puts the boxes there; each
 opens within what shows of the sheet, over its button where there is more
-room), or, while the passage has no blanks, the line inviting one in All
+room, and closes on Escape, a press outside it, or focus leaving the part),
+or, while the passage has no blanks, the line inviting one in All
 blanks' place (E293; "A passage's blanks are made at its words," under
 rule 18), a question's or a space's "Lines to write on," and Leader only
 and the minutes, in a row of their own (`.desk-sheet__module-tools`).
@@ -729,7 +730,9 @@ and the layout, is in `src/scripts/desk/CLAUDE.md`.
   `desk-sheet-lit.mjs`: the word on the next line nearest the column the run of
   presses began at, read from the words' drawn boxes, so it needs a layout
   engine and is tested with plain boxes). A click puts the cursor on the word
-  under the pointer (`wordAtPoint`; Shift extends); a double-click or a drag
+  under the pointer (`wordAtPoint`; Shift extends), or the nearest within
+  half a word's height (`reachOf`; E295), so a click in the empty end of a
+  short line, or under the last, chooses nothing; a double-click or a drag
   leaves the browser's own selection, snapped out to whole words on mouse-up
   (`wordsTouching`). **Either way the keyboard carries on from there**: its
   first arrow, Enter or Escape turns the selection into the cursor
@@ -741,9 +744,18 @@ and the layout, is in `src/scripts/desk/CLAUDE.md`.
   dialog in the passage, above the words' first line or under their last,
   kept to `roomAround`, closing on Escape, a press outside it and the
   words, or focus leaving both; zoomed back on a scaled page as the
-  controls line is). `choose` picks its kind: a blank's menu where the
-  words touch a blank (its title, the hint controls, and Remove), a key
-  term's where they are exactly an unblanked use of one (`chooseWord`
+  controls line is). **While it is open a plain click on the words only
+  closes it** (E295; BVJ, 2026-12-08: “Just the other words for blanking
+  should be exempt”): it chooses nothing, Shift and a click, a drag, or a
+  double-click still choose, and a press anywhere else closes the menu and
+  goes on to the button or link it pressed. **A float or menu that closes
+  when focus leaves takes focus itself** (`tabIndex = -1`; E295): a press
+  on its words, not a control, focuses the nearest box around that takes
+  focus, the pane, outside the part, which closed it once focus had been
+  on one of its controls; a new one does the same. `choose` picks its
+  kind: a blank's menu where the words touch a blank (its title, the hint
+  controls, and Remove), a key term's where they are exactly an unblanked
+  use of one (`chooseWord`
   picks the term under a click only while the outlines show), else the
   words' own ("Blank," with a note where they reach a blank, which they
   then join, `blankRun`). Every menu shows a preview, "On the

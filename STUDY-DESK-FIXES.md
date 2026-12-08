@@ -7538,6 +7538,47 @@ Featherboa)
   `desk-e85-dom-sheet-hints`, `desk-audit8-dom-sheets-editor`,
   `desk-e129-sheet-how`. Checked in the browser, at true size and
   scaled. Status: fixed, details open to BVJ's tweaks.
+- **E295, bug and preference: a passage's floats and blank menu closed when
+  pressed, and a press on the words to close the menu opened another.**
+  BVJ, 2026-12-08: “The click to close is weird. Sometimes clicking in
+  footnotes window closes it, and sometimes it doesn't, and sometimes
+  clicking outside it closes it and sometimes it doesn't. I think it's
+  dependent on where the window is on the screen relative to the sheet.”
+  Then: “I had trouble closing the blanking menu too when trying to click
+  outside it.” What was found and done:
+  - **A press inside closed them, depending on where focus had been, not
+    where the window was.** A float (All blanks, Footnotes, Terms) and the
+    blank menu each close when focus leaves the part or the words, and a
+    press on their words, not a control, gave focus to the nearest box
+    around them that takes it: the pane, outside the part. So once focus
+    had been on one of their controls, a press on their words or their
+    padding closed them. Each now takes focus itself (`tabIndex = -1`,
+    `floatTool` in `part-cards.js`, `createBlankMenu`), with no ring, since
+    a mouse's focus isn't `:focus-visible`. Presses outside them closed
+    them every time in the browser (the part above, the controls line, the
+    sidebar, the scrollbar); in the dev server only, Astro's toolbar at
+    the window's foot takes presses near its middle.
+  - **A press on the words while the menu is open only closes it.** The
+    words count as inside the menu, and a press on them, or on the empty
+    end of a line in their box, moved the menu to the nearest word. BVJ:
+    “I wonder about making a click on one of the text words while the
+    blanking menu is already open just close the menu and not select the
+    new word. It feels like stumbling around a mine field when trying to
+    click outside it to close. Would that be a bad idea?” Claude thought
+    not, at the cost of a second click to go from one word's menu to
+    another's, and BVJ set its bounds: “Other buttons and links on the page
+    should still work while the window is open. Just the other words for
+    blanking should be exempt.” So a plain click on the words with the menu
+    open closes it and chooses nothing (`closing`, in `armWordCursor`'s
+    mousedown); Shift and a click, a drag, and a double-click still choose,
+    and a press anywhere else closes it and goes on to what it pressed.
+  - **A click far from every word opens nothing** (Claude's, for BVJ to
+    confirm): `wordAtPoint` takes a `reach`, half a word's height
+    (`reachOf`), so a click between words or lines still finds one and a
+    click in the empty end of a short line, or under the last, doesn't.
+  Tests: `desk-sheet-press-close-dom` (fails on the old code), and
+  `desk-sheet-lit` for the reach. Checked in the browser with real clicks.
+  Status: fixed.
 
 **Work sessions** (proposed by Claude, 2026-11-02; a grouping of the open
 items above, not a decision. E4 is folded into E9, E10 is done on the
