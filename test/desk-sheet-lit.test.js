@@ -516,7 +516,7 @@ test("blankHint: a custom hint of only spaces, or none, is null", () => {
 test("blankHint: traditional reads the term of the overlapping mark, lowercased", () => {
   const marks = marksFor(chapter, [{ text: "deviation", id: "hamartia" }]);
   const where = at(chapter, "deviation");
-  assert.equal(blankHint({ hint: "traditional" }, where, marks, TERMS), "traditionally sin");
+  assert.equal(blankHint({ hint: "traditional" }, where, marks, TERMS), "traditionally ‘sin’");
 });
 
 test("blankHint: traditional with no mark under the words is null", () => {
@@ -1283,12 +1283,12 @@ test("termForWords: family words sharing a traditional word leave no choice; one
 test("blankHint: the traditional hint is the blank's own word, and nothing where the verse leaves a choice (E85)", () => {
   const marks = [fam("trusted", "trust", [2]), fam("trusts", "trust", [0, 2])];
   const hint = { hint: "traditional" };
-  assert.equal(blankHint(hint, at(famChapter, "trusted"), marks, FAMILY), "traditionally believe");
+  assert.equal(blankHint(hint, at(famChapter, "trusted"), marks, FAMILY), "traditionally ‘believe’");
   assert.equal(blankHint(hint, at(famChapter, "trusts"), marks, FAMILY), null);
   // The word a leader picks there is kept as their own hint.
   assert.equal(
-    blankHint({ hint: "custom", hintText: "traditionally believe" }, at(famChapter, "trusts"), marks, FAMILY),
-    "traditionally believe",
+    blankHint({ hint: "custom", hintText: "traditionally ‘believe’" }, at(famChapter, "trusts"), marks, FAMILY),
+    "traditionally ‘believe’",
   );
 });
 
@@ -1476,22 +1476,24 @@ test("startingHint: a new key-term blank starts with its traditional word, unles
 
 test("pickedChoice: a pick stored as the leader's own hint is read back as the word picked (E85)", () => {
   const open = { id: "trust", traditional: null, choices: ["faith", "believe"] };
+  assert.equal(pickedChoice({ hint: "custom", hintText: "traditionally ‘believe’" }, open), "believe");
+  assert.equal(pickedChoice({ hint: "custom", hintText: "  traditionally ‘faith’ " }, open), "faith");
+  // A pick stored before the word took its quotes reads the same (E294).
   assert.equal(pickedChoice({ hint: "custom", hintText: "traditionally believe" }, open), "believe");
-  assert.equal(pickedChoice({ hint: "custom", hintText: "  traditionally faith " }, open), "faith");
   // The leader's own words, however near, are their own hint.
-  assert.equal(pickedChoice({ hint: "custom", hintText: "traditionally believed" }, open), null);
+  assert.equal(pickedChoice({ hint: "custom", hintText: "traditionally ‘believed’" }, open), null);
   assert.equal(pickedChoice({ hint: "custom", hintText: "believe" }, open), null);
   assert.equal(pickedChoice({ hint: "custom" }, open), null);
   // Only a custom hint holds a pick, and only where there is a choice to make.
   assert.equal(pickedChoice({ hint: "traditional" }, open), null);
-  assert.equal(pickedChoice({ hint: "none", hintText: "traditionally believe" }, open), null);
+  assert.equal(pickedChoice({ hint: "none", hintText: "traditionally ‘believe’" }, open), null);
   const settled = { id: "trust", traditional: "believe", choices: ["believe"] };
-  assert.equal(pickedChoice({ hint: "custom", hintText: "traditionally believe" }, settled), null);
-  assert.equal(pickedChoice({ hint: "custom", hintText: "traditionally believe" }, null), null);
+  assert.equal(pickedChoice({ hint: "custom", hintText: "traditionally ‘believe’" }, settled), null);
+  assert.equal(pickedChoice({ hint: "custom", hintText: "traditionally ‘believe’" }, null), null);
   assert.equal(pickedChoice(null, open), null);
   // A name's capital is part of the word picked.
   const names = { id: "hell", traditional: null, choices: ["Gehenna/hell", "hell/Hades"] };
-  assert.equal(pickedChoice({ hint: "custom", hintText: "traditionally hell/Hades" }, names), "hell/Hades");
+  assert.equal(pickedChoice({ hint: "custom", hintText: "traditionally ‘hell/Hades’" }, names), "hell/Hades");
 });
 
 test("blankWords: with a choice still to make, any of the family's words tells, traditional hint or not (E85)", () => {
@@ -1501,8 +1503,10 @@ test("blankWords: with a choice still to make, any of the family's words tells, 
   // A traditional hint prints nothing there, so it hides neither word.
   assert.deepEqual(blankWords(famBlank("b", "trusts", 3), famChapter.text, marks, FAMILY), none);
   // A leader's hint naming one of them says as much.
-  const picked = famBlank("b", "trusts", 3, { hint: "custom", hintText: "traditionally believe" });
+  const picked = famBlank("b", "trusts", 3, { hint: "custom", hintText: "traditionally ‘believe’" });
   assert.deepEqual(blankWords(picked, famChapter.text, marks, FAMILY), { exact: "trusts" });
+  const older = famBlank("b", "trusts", 3, { hint: "custom", hintText: "traditionally believe" });
+  assert.deepEqual(blankWords(older, famChapter.text, marks, FAMILY), { exact: "trusts" });
   // Either word in a note gives the blank away; another word doesn't.
   assert.deepEqual(blanksGivenAway("Traditionally, ‘believes’", [none]), [none]);
   assert.deepEqual(blanksGivenAway("Or ‘in faith’", [none]), [none]);

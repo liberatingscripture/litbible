@@ -171,7 +171,7 @@ test("blanking a key term gives each use its own traditional word, none where th
   tryTerm.click();
   await until(() => menu(), 3000, "the menu");
   assert.equal(menu().querySelector(".desk-sheet__blank-menu-title").textContent, "“trusted” · key term, 2 times here");
-  assert.equal(menu().querySelector(".sheet-blank__hint")?.textContent, "traditionally believe", "the preview prints the hint beneath");
+  assert.equal(menu().querySelector(".sheet-blank__hint")?.textContent, "traditionally ‘believe’", "the preview prints the hint beneath");
   assert.ok(menuButton("Blank this one"), "one use alone");
   menuButton("Blank both").click();
   await until(() => saves.length === 1, 3000, "the save");
@@ -201,7 +201,7 @@ test("a key term the LIT renders by its traditional word is blanked with no hint
   assert.equal(said[0], "“demon” blanked. No hint beneath, since the traditional word is the same.");
   // The row still offers the word, for a leader who wants it there.
   await until(() => row("demon"), 3000, "the new row");
-  assert.deepEqual(options(row("demon")), ["No hint", "traditionally demon", "Your own hint…"]);
+  assert.deepEqual(options(row("demon")), ["No hint", "traditionally ‘demon’", "Your own hint…"]);
   assert.equal(row("demon").querySelector("select").value, "none");
   card.destroy();
 });
@@ -211,14 +211,14 @@ test("a blank's traditional hint is its own Greek word's, and a verse with two f
 
   // "trusted" renders the verb: "believe", not its entry's "faith".
   const trusted = row("trusted");
-  assert.deepEqual(options(trusted), ["No hint", "traditionally believe", "Your own hint…"]);
+  assert.deepEqual(options(trusted), ["No hint", "traditionally ‘believe’", "Your own hint…"]);
   assert.equal(trusted.querySelector("select").value, "traditional");
   assert.equal(trusted.querySelector(".desk-sheet__problem"), null);
 
   // "relies on" could render either word: both are offered, none is chosen,
   // and the row says why the traditional hint it asks for prints nothing.
   const relies = row("relies on");
-  assert.deepEqual(options(relies), ["No hint", "traditionally faith", "traditionally believe", "Your own hint…"]);
+  assert.deepEqual(options(relies), ["No hint", "traditionally ‘faith’", "traditionally ‘believe’", "Your own hint…"]);
   assert.equal(relies.querySelector("select").value, "none");
   assert.equal(
     relies.querySelector(".desk-sheet__problem")?.textContent,
@@ -235,7 +235,7 @@ test("the word picked for such a blank is kept as the leader's own hint and show
   await until(() => saves.length === 1, 3000, "the save");
   const saved = saves[0].blanks.find((b) => b.id === "b2");
   assert.equal(saved.hint, "custom");
-  assert.equal(saved.hintText, "traditionally believe");
+  assert.equal(saved.hintText, "traditionally ‘believe’");
   // The other blank is left as it was.
   assert.equal(saves[0].blanks.find((b) => b.id === "b1").hint, "none");
 
@@ -254,7 +254,7 @@ test("the word picked for such a blank is kept as the leader's own hint and show
   assert.equal(saves.length, 1);
   const field = row("relies on").querySelector("input.desk-sheet__hint-text");
   assert.equal(field.hidden, false);
-  assert.equal(field.value, "traditionally believe");
+  assert.equal(field.value, "traditionally ‘believe’");
   card.destroy();
 });
 
@@ -262,7 +262,7 @@ test("a footnote's flag names the traditional word the footnote uses (E85)", asy
   // With no hint, "trusted" is given away by a note that says only "faith,"
   // its entry's word; the flag says so rather than naming "believe," which
   // the note never uses.
-  const { card } = await cardWith({ trusted: { hint: "none" }, relies: { hint: "custom", hintText: "traditionally believe" } });
+  const { card } = await cardWith({ trusted: { hint: "none" }, relies: { hint: "custom", hintText: "traditionally ‘believe’" } });
   const flag = () => card.el.querySelector(".desk-sheet__note .desk-sheet__flag")?.textContent ?? "";
   await until(() => flag(), 3000, "the footnote's flag");
   assert.equal(flag(), "Gives away a blank (“trusted,” whose key term is traditionally “faith”), so it’s left out until you decide.");
@@ -327,7 +327,7 @@ test("a row's words in the list open its blank's menu at the words, and its hint
   select.dispatchEvent(new window.Event("change", { bubbles: true }));
   await until(() => saves.length === 1, 3000, "the save");
   assert.deepEqual(saves[0].blanks.map((b) => b.hint), ["traditional", "none"]);
-  assert.equal(said[0], "Beneath “trusted”: traditionally believe.");
+  assert.equal(said[0], "Beneath “trusted”: traditionally ‘believe’.");
   card.destroy();
 });
 
