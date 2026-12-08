@@ -342,13 +342,41 @@ export function openGreekCommands({ field, focus = true, filter = null, typeSele
   if (filter) showTarget(filter, { focus });
 }
 
+/** How long the first opening's ring shows: its three pulses (6 × --dur-large), then a moment held. */
+export const HELLO_MS = 2400;
+
 /**
  * Open the window the first time only (the reader chose "Greek" under the field
  * on /search), without taking focus. Later calls do nothing.
+ *
+ * Opened by itself, it is easy to miss while the eyes are on the field, so the
+ * window and `link` (the page's "Build a search…", the way back to it) pulse a
+ * green ring together for a moment (BVJ, 2026-12-08, E282). Nothing else
+ * changes: focus stays put and nothing is blocked. A press in the window, or
+ * focus moving into it, ends the ring early.
+ *
+ * @param {Parameters<typeof openGreekCommands>[0] & { link?: HTMLElement | null }} options
  */
-export function openGreekCommandsOnce(options) {
+export function openGreekCommandsOnce({ link = null, ...options }) {
   if (hasBeenSeen() || current) return;
   openGreekCommands({ ...options, focus: false });
+  if (current) hello(current.win.el, link);
+}
+
+/** The ring on the window and its link, until HELLO_MS passes or the reader turns to it. */
+function hello(win, link) {
+  const marked = [win, link].filter(Boolean);
+  for (const el of marked) el.classList.add("greek-hello");
+  let timer = 0;
+  const end = () => {
+    clearTimeout(timer);
+    for (const el of marked) el.classList.remove("greek-hello");
+    win.removeEventListener("pointerdown", end);
+    win.removeEventListener("focusin", end);
+  };
+  timer = setTimeout(end, HELLO_MS);
+  win.addEventListener("pointerdown", end);
+  win.addEventListener("focusin", end);
 }
 
 /** Close the window (for the reason given: "close", "page", "field"). */

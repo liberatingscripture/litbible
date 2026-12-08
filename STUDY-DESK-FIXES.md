@@ -7327,6 +7327,22 @@ Featherboa)
   the reader's wheel outside it, so a box beside it scrolling by itself
   leaves it open. Tests: `desk-study-tabs-dom` (two new), `desk-lit-show`,
   `desk-study-page-dom`. Status: fixed.
+- **E282, preference: the “Build a search” window's first opening, and its
+  link, ring for a moment.** BVJ, 2026-12-08, of the window opening by
+  itself at a first Greek search (2026-10-14's decision): “I didn't even
+  realize it at first.” Then: “Can we make it flash an outline just to grab
+  attention but still not block?”, “Maybe the build a search link should
+  flash with it,” and “like, a border around the link, not the link
+  itself.” `openGreekCommandsOnce` (`greek-commands.js`) now puts
+  `.greek-hello` (`global.css`) on the window and on the page's “Build a
+  search…” (`link`, which /search and Study's Search tab pass): a 3px ring
+  in the mark's green, 2px outside, pulsing three times (six of Large,
+  alternate, ending lit) and held until 2.4 seconds have passed or the
+  reader presses in the window. Focus stays where it was, as before.
+  Reduced motion keeps a steady ring for the same time. BVJ asked whether
+  focus should land on the link; Claude advised against it (the reader's
+  next keys belong to the field, and 2026-10-14 said “without taking
+  focus”). Test: `greek-commands-hello`. Status: fixed.
 
 **Work sessions** (proposed by Claude, 2026-11-02; a grouping of the open
 items above, not a decision. E4 is folded into E9, E10 is done on the

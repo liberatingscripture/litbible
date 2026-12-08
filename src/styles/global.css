@@ -2108,6 +2108,27 @@ html[data-font="dyslexic"] .lit-panel--chips .lit-panel__btn {
   margin-bottom: 0;
 }
 
+/* The window's first opening by itself, and the "Build a search…" that opens
+   it again (greek-commands.js, `hello`; BVJ, 2026-12-08, E282): a ring in
+   the mark's green pulses three times (six of Large, ending lit) and holds
+   until the script takes it off. A change of colour on what is already there:
+   it covers nothing and takes no focus. Reduced motion zeroes the pulse and
+   keeps the steady ring; forced colors draw it in the system's color. */
+.greek-hello {
+  outline: 3px solid var(--color-mark);
+  outline-offset: 2px;
+  animation: greek-hello var(--dur-large) var(--ease) 6 alternate;
+}
+
+@keyframes greek-hello {
+  from {
+    outline-color: var(--color-mark);
+  }
+  to {
+    outline-color: transparent;
+  }
+}
+
 .greek-cmds .lit-window__title {
   margin: var(--space-1) 0 0;
 }

@@ -586,7 +586,7 @@ export function createSearchPane({ paneId, env, getPlace, sheets = { addTarget, 
     // beside the box, once, without taking focus (BVJ, 2026-10-14).
     if (greek) {
       withCommands()
-        .then((m) => { if (!destroyed) m.openGreekCommandsOnce({ field: input, typeSelect: null }); })
+        .then((m) => { if (!destroyed) m.openGreekCommandsOnce({ field: input, typeSelect: null, link: buildBtn }); })
         .catch((err) => console.error("Study: the search commands couldn’t load", err));
     }
   }
