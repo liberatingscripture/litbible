@@ -7496,6 +7496,48 @@ Featherboa)
   begins its page. Measured in the browser: the passage part began 245px
   above its heading before, and begins at it now. Test:
   `desk-sheet-pages`. Status: fixed.
+- **E293, preference: a passage's words are blanked where they are, with
+  an invitation first.** BVJ, 2026-12-08, of the passage's controls line
+  (Blank, Unblank, Blanks, Footnotes, and a message about selecting
+  blanked words): asked for mocks, BVJ found the first two (A, the
+  controls rearranged; B, a toolbar) “not ideal,” asked Claude to “think
+  outside the current constraints,” and chose C with E: a small menu at
+  the words themselves, with the key terms outlined in the passage. Of
+  that: “It still feels like it assumes the user knows how it works
+  without inviting them into it first.” So an invitation and a preview
+  were added, and BVJ: “That's good. Let's build it and we can tweak
+  details if we need to. The one thing I noticed is that the Leader only
+  option and minutes field seem to move around a lot. Let's pin it to the
+  bottom right of the bar when it's present.” What was built:
+  - **A click, a drag, or the keyboard opens a menu at the words**
+    (`blank-menu.js`, `createBlankMenu`; `sheet-lit.js`), above them, or
+    under them where there is no room, at true size on a scaled page. It
+    shows what the Participant's copy will print there (“On the
+    Participant’s copy:”, the gap and its hint between up to four words
+    either side) and “Blank.” On a key term it names the term and its
+    uses, with “Blank both” or “Blank all N” and “Blank this one”; on a
+    blank, its hint (the preview following it), “Remove blank,” and for a
+    term “Remove both” or “Remove all N” and “Remove this one.” Words
+    reaching a blank join it, as Blank did. Blank, Unblank, and the
+    message left the controls line.
+  - **Key terms are outlined in the chosen passage** (a dashed green
+    outline, `.desk-sheet__term-use`), ready to blank in one click.
+    “Outline key terms,” a switch at the foot of All blanks, turns them
+    off in every passage for the visit (kept in memory, never stored).
+  - **The invitation**: with no blanks, the controls line opens with “No
+    blanks yet. Click any words to leave a blank for the group to fill
+    in.” and “Try a key term,” which opens the first term's menu. Once
+    there are blanks, “All blanks (N)” takes its place (it was “Blanks”),
+    whose rows' words open that blank's menu at the passage.
+  - **Leader only and the minutes end the controls line's last row**, at
+    its right, on every kind of part (`.desk-sheet__part-own`,
+    `part-cards.js`).
+  The blank chips in the old list went with it, so `.desk-sheet__chip`
+  left the kit's tinted list. The Sheets tour's blanks step opens the
+  menu from “Try a key term,” and the help page says how. Tests:
+  `desk-e85-dom-sheet-hints`, `desk-audit8-dom-sheets-editor`,
+  `desk-e129-sheet-how`. Checked in the browser, at true size and
+  scaled. Status: fixed, details open to BVJ's tweaks.
 
 **Work sessions** (proposed by Claude, 2026-11-02; a grouping of the open
 items above, not a decision. E4 is folded into E9, E10 is done on the

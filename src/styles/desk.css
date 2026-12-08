@@ -5577,20 +5577,12 @@ html[data-font="dyslexic"] .desk-passage__box:has(> .desk-follow--in-field) {
   align-items: center;
 }
 
-/* A passage's Blank, Unblank, Blanks, and Footnotes are one item of the line,
-   so they wrap as their own row rather than as one unbreakable run, and the
-   line saying why a blank wasn't made takes a row of its own under them,
-   wrapping, instead of pushing Footnotes and × off the bar (E288). */
-.desk-sheet__module-tools > .desk-sheet__passage-tools:not([hidden]) {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-start;
-  align-items: center;
-  max-width: 100%;
-  white-space: normal;
-}
-
-.desk-sheet__passage-tools :is(.desk-sheet__blank-tools, .desk-sheet__blank-actions) {
+/* A passage's controls (the line inviting a first blank, All blanks, and
+   Footnotes) are items of the line itself, so they wrap with the rest rather
+   than as one unbreakable run (E288), and the invitation takes a row of its
+   own above them, wrapping (E293). */
+.desk-sheet__module-tools > .desk-sheet__passage-tools:not([hidden]),
+.desk-sheet__passage-tools :is(.desk-sheet__blank-tools, .desk-sheet__blank-actions):not([hidden]) {
   display: contents;
 }
 
@@ -5598,10 +5590,27 @@ html[data-font="dyslexic"] .desk-passage__box:has(> .desk-follow--in-field) {
   white-space: nowrap;
 }
 
-.desk-sheet__passage-tools .desk-sheet__blank-actions > .desk-sheet__empty:not([hidden]) {
-  order: 1;
+/* While a passage has no blanks: one sentence and one button, the empty
+   state's teaching ("Nothing interrupts the reader"; E293). */
+.desk-sheet__invite {
   flex: 1 1 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  margin: 0 0 var(--space-1);
   white-space: normal;
+  color: rgba(var(--ink-rgb), var(--text-2-alpha));
+}
+
+/* Leader only and the minutes are one group, pinned to the right end of the
+   line's last row whatever the part's other controls do (BVJ, 2026-12-08,
+   E293: they moved about as the passage's controls came and went). */
+.desk-sheet__part-own {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-end;
+  margin-left: auto;
 }
 
 .desk-sheet__leader {
@@ -6092,48 +6101,16 @@ html[data-font="dyslexic"] .desk-passage__box:has(> .desk-follow--in-field) {
   margin-top: var(--space-2);
 }
 
-/* In a narrow pane its buttons go to a line of their own, whole, rather than
-   breaking their labels over four lines inside their edges (E89). The
-   buttons sit together after the label, not spread across the row. */
-.desk-sheet__lit-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-start;
-  gap: var(--space-1) var(--space-2);
-  margin-bottom: var(--space-1);
-}
-
-.desk-sheet__lit-head .desk-sheet__btn {
-  white-space: nowrap;
-}
-
 .desk-sheet__lit-title {
-  margin-right: var(--space-1);
+  margin: 0 0 var(--space-1);
   font-size: calc(var(--size-label) * var(--sheet-ui, 1));
   font-weight: 600;
   color: rgba(var(--ink-rgb), var(--text-2-alpha));
 }
 
-.desk-sheet__term-blanks {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-1);
-  margin-bottom: var(--space-2);
-}
-
 .desk-sheet__hint-label {
   font-size: calc(var(--size-small-label) * var(--sheet-ui, 1));
   color: rgba(var(--ink-rgb), var(--text-3-alpha));
-}
-
-/* A key term's chip: the kit's tinted button, on while blanked. */
-.desk-sheet__chip {
-  padding: 0 var(--space-2);
-  line-height: inherit;
-  font-size: calc(var(--size-label) * var(--sheet-ui, 1));
-  cursor: pointer;
 }
 
 .desk-sheet__blank-list {
@@ -6161,6 +6138,28 @@ html[data-font="dyslexic"] .desk-passage__box:has(> .desk-follow--in-field) {
 .desk-sheet__blank-verse {
   color: rgba(var(--ink-rgb), var(--text-3-alpha));
   font-size: calc(var(--size-small-label) * var(--sheet-ui, 1));
+}
+
+/* A row's words open its blank's menu at the words (E293): the kit's plain
+   button, holding the words and where they are, wrapping as they do. */
+.desk-sheet__blank-go {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--space-2);
+  min-width: 0;
+  max-width: 100%;
+  padding: 0 var(--space-1);
+  text-align: left;
+  white-space: normal;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+/* Whether a sheet's key terms are outlined in its passages (E293), after
+   the list. */
+.desk-sheet__outline-switch {
+  margin-top: var(--space-2);
 }
 
 select.desk-sheet__hint,

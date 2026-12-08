@@ -103,17 +103,22 @@ test("a minutes value out of range goes back to what is stored, not to what the 
   assert.equal(field.value, "10");
 });
 
-test("a part's heading row ends in its moves and ×, then its tools read Leader only, then minutes, in tab order too (E87, E291)", async () => {
+test("a part's heading row ends in its moves and ×, then its tools read Leader only, then minutes, in tab order too, as one group last in the line (E87, E291, E293)", async () => {
   const part = makeModule("text", { html: "<p>Words</p>" });
   const { card } = await editorOn([part]);
   const head = card(part).querySelector(".desk-sheet__module-head");
   const moves = head.querySelector(":scope > .desk-sheet__card-moves");
   assert.ok(moves, "the moves are the heading's, not the tools'");
   assert.equal(head.querySelector(".desk-sheet__module-tools .desk-sheet__card-moves"), null);
-  const tools = [...head.querySelector(".desk-sheet__module-tools").children];
-  const at = (sel) => tools.findIndex((n) => n.matches(sel) || n.querySelector(sel));
-  assert.ok(at(".desk-sheet__leader") >= 0 && at(".desk-sheet__minutes") >= 0);
-  assert.ok(at(".desk-sheet__leader") < at(".desk-sheet__minutes"), "Leader only comes before the minutes");
+  const tools = head.querySelector(".desk-sheet__module-tools");
+  // One group, the line's last item, which the stylesheet pins to its right
+  // end (E293), so the two don't move as the part's other controls come and go.
+  const own = tools.lastElementChild;
+  assert.ok(own?.matches(".desk-sheet__part-own"), "Leader only and the minutes are the line's last group");
+  const leader = own.querySelector(".desk-sheet__leader");
+  const minutes = own.querySelector(".desk-sheet__minutes");
+  assert.ok(leader && minutes);
+  assert.ok(leader.compareDocumentPosition(minutes) & Node.DOCUMENT_POSITION_FOLLOWING, "Leader only comes before the minutes");
   // Tab follows the rows: the heading's moves, then the row of tools under it.
   const order = [...head.querySelectorAll("button, input")];
   assert.ok(order.indexOf(moves.querySelector("button")) < order.indexOf(head.querySelector(".desk-sheet__leader input")), "Move before Leader only");

@@ -1104,6 +1104,154 @@
   font-weight: 400;
 }
 
+.desk-sheet__float-host[hidden] {
+  display: none;
+}
+
+/* In the list's float its instruction is a line of the float, not the
+   divided note it is under the words. */
+.desk-sheet__float .desk-sheet__how {
+  margin: 0 0 var(--space-2);
+  padding: 0;
+  border: 0;
+  font-style: normal;
+}
+
+/* ── The menu at a passage's words (E293) ─────────────────────────────── */
+
+/* The passage holds its menu, which lies over the words it is about
+   (blank-menu.js places it), so it scrolls with them. It takes the page's
+   zoom back as the controls line does, so its sizes are the screen's. */
+.desk-sheet--page .desk-sheet__passage {
+  position: relative;
+}
+
+.desk-sheet__blank-menu {
+  position: absolute;
+  z-index: 4;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: 20rem;
+  padding: var(--space-2) var(--space-3) var(--space-3);
+  border: 1px solid var(--color-float-edge);
+  border-radius: var(--radius-float);
+  background: var(--color-float);
+  box-shadow: var(--shadow-float);
+  color: var(--color-text);
+  font-family: var(--font-control);
+  font-size: calc(var(--size-small-label) * var(--sheet-ui, 1));
+  font-style: normal;
+  font-weight: 400;
+  line-height: 1.3;
+  text-align: left;
+  white-space: normal;
+  zoom: var(--sheet-unzoom, 1);
+}
+
+.desk-sheet__blank-menu[hidden] {
+  display: none;
+}
+
+.desk-sheet__blank-menu-title {
+  margin: 0 0 var(--space-2);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.desk-sheet__blank-menu-title > span {
+  font-weight: 400;
+  color: rgba(var(--ink-rgb), var(--text-3-alpha));
+}
+
+.desk-sheet__blank-menu-line,
+.desk-sheet__blank-menu .desk-sheet__problem {
+  margin: var(--space-2) 0 0;
+  color: rgba(var(--ink-rgb), var(--text-2-alpha));
+}
+
+.desk-sheet__blank-menu .desk-sheet__hint-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.desk-sheet__blank-menu .desk-sheet__hint-row select.desk-sheet__hint {
+  flex: 1 1 8rem;
+  max-width: 100%;
+}
+
+.desk-sheet__blank-menu .desk-sheet__hint-text {
+  flex: 1 1 100%;
+}
+
+.desk-sheet__blank-menu-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.desk-sheet__blank-menu-acts > .kit-btn {
+  white-space: nowrap;
+}
+
+.desk-sheet__preview-label {
+  margin: 0 0 var(--space-1);
+  color: rgba(var(--ink-rgb), var(--text-2-alpha));
+}
+
+/* What the participant's copy prints, as the paper draws it: the words in
+   the paper's face and ink on white, the blank its line with the hint under
+   it (blankElement, sheet-lit.js). */
+.desk-sheet__page .desk-sheet__preview-text {
+  margin: 0;
+  padding: 6pt 8pt;
+  border: 1px solid rgba(29, 35, 28, 0.14);
+  border-radius: var(--radius-press);
+  background: #ffffff;
+  color: #1d231c;
+  font-family: var(--font-text);
+  font-size: 11pt;
+  line-height: 1.9;
+}
+
+.desk-sheet__page .desk-sheet__preview-text .sheet-blank {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  vertical-align: top;
+  margin: 0 0.15em;
+  line-height: 1.2;
+}
+
+.desk-sheet__page .desk-sheet__preview-text .sheet-blank__line {
+  display: inline-block;
+  min-width: 5.5em;
+  height: 1.1em;
+  border-bottom: 0.75pt solid #1d231c;
+}
+
+.desk-sheet__page .desk-sheet__preview-text .sheet-blank__hint {
+  font-size: 0.72em;
+  font-style: italic;
+  color: #595e57;
+}
+
+/* A key term's uses, outlined while their part is chosen and the list's
+   switch is on (markTerms): one press blanks a key term there. */
+.desk-sheet--page .desk-sheet__module[data-chosen] .desk-sheet__term-use {
+  outline: 1.5px dashed color-mix(in srgb, #0f6b33 75%, transparent);
+  outline-offset: 1px;
+  border-radius: var(--radius-press);
+  cursor: pointer;
+}
+
+.desk-sheet--page .desk-sheet__module[data-chosen] .desk-sheet__term-use:hover {
+  background: color-mix(in srgb, #0f6b33 12%, transparent);
+}
+
 /* ── What the participant's copy prints for a blank ───────────────────── */
 
 /* The words a blank covers print as a line on the participant's copy, so

@@ -37,7 +37,9 @@ export const promptOf = (m, field) => (typeof m?.[field] === "string" ? m[field]
  * a break on the leader's printout alone is meaningful but puzzling in a
  * box, so it isn't offered (SH5-17). `name` is the card's kind, `called`
  * what the gap names the part (a text part's heading, else its kind).
- * Returns the controls (`els`) and `update(m)`, which shows a newer copy of
+ * Returns the controls (`els`, one group, which the stylesheet pins to the
+ * controls line's last row, at its right end, so they stay put whatever the
+ * part's other controls do; E293) and `update(m)`, which shows a newer copy of
  * the part in them without rebuilding the card (Audit 8, DI8-7): another
  * tab's change to the minutes or Leader only while focus is in the card. A
  * minutes field being typed in keeps what is typed.
@@ -96,8 +98,10 @@ export function cardTools(host, m, { name, called }) {
   });
   leader.append(box, make("span", null, "Leader only"));
   leader.title = "Print and present this on the leader’s copy only";
+  const own = make("span", "desk-sheet__part-own");
+  own.append(leader, mins, describe(box, "Prints and presents this on the leader’s copy only."));
   return {
-    els: [leader, mins, describe(box, "Prints and presents this on the leader’s copy only.")],
+    els: [own],
     update(next) {
       if (document.activeElement !== field) field.value = next.minutes ?? "";
       box.checked = next.leaderOnly === true;
@@ -137,10 +141,11 @@ function passageCard(host, card, m) {
     go.addEventListener("click", () => host.showPassage({ bookKey: m.bookKey, chapter: m.chapter, verse: m.verse }));
     tools.prepend(go);
   }
-  // Its Blanks and Footnotes are floats from the controls line, and Blank and
-  // Unblank sit in the line itself, so the page holds only what prints.
+  // Its list of blanks and its Footnotes are floats from the controls line,
+  // and while it has no blanks the line invites one, so the page holds only
+  // what prints. Blanks are made at the words (E293).
   const id = (what) => `deskSheet${what}-${host.idSuffix}-${m.id}`;
-  const blanks = floatTool("Blanks", id("Blanks"), "The words left blank in this passage, and their hints");
+  const blanks = floatTool("All blanks", id("Blanks"), "Every blank in this passage, with its hint");
   const notes = floatTool("Footnotes", id("Notes"), "Which of this passage’s footnotes print");
   const pair = [blanks, notes];
   for (const f of pair) f.onOpen = () => pair.forEach((g) => g !== f && g.close(false));
@@ -161,6 +166,12 @@ function passageCard(host, card, m) {
     if (boxes.notes.parentNode !== notes.float) notes.float.append(boxes.notes);
     if (boxes.actions && boxes.actions.parentNode !== actions) actions.append(boxes.actions);
     actions.hidden = !boxes.actions;
+    // The list shows once there is something in it; until then the line
+    // inviting a first blank stands in its place.
+    blanks.setLabel(boxes.count ? `All blanks (${boxes.count})` : "All blanks");
+    blanks.el.hidden = !boxes.count;
+    if (!boxes.count) blanks.close(false);
+    return { closeList: () => blanks.close(false) };
   };
   const inst = createPassageBody({
     m,
@@ -184,7 +195,8 @@ function passageCard(host, card, m) {
 
 /**
  * A control in a chosen part's controls line that opens a float under it (a
- * passage's Blanks and Footnotes; Featherboa's page): the kit's plain button,
+ * passage's All blanks and Footnotes, the key terms box's Terms; Featherboa's
+ * page): the kit's plain button,
  * a disclosure (`aria-expanded`, `aria-controls`), and the float, which
  * closes on Escape (focus back to the button), on a press outside it, and
  * when focus leaves the part. `onOpen` hears it open. It opens on the screen
@@ -203,7 +215,17 @@ function floatTool(label, id, description) {
   float.setAttribute("role", "group");
   float.setAttribute("aria-label", label);
   el.append(toggle, float);
-  const tool = { el, float, onOpen: null, open: () => set(true), close: (refocus) => set(false, refocus) };
+  const tool = {
+    el,
+    float,
+    onOpen: null,
+    open: () => set(true),
+    close: (refocus) => set(false, refocus),
+    /** The button's words (a count after its name); the float keeps the name. */
+    setLabel: (text) => {
+      if (toggle.textContent !== text) toggle.textContent = text;
+    },
+  };
   const outside = (e) => {
     if (!el.contains(e.target)) set(false);
   };

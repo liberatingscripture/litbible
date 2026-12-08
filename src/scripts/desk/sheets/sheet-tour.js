@@ -263,9 +263,10 @@ export function createSheetTour(api) {
       return { el: reading, side: "left", tight: true, marks: [reading] };
     },
 
-    // A passage added for the tour, chosen, with its Blanks open: "Blank" in
-    // its controls line and "Footnotes" beside Blanks marked. Offline (no
-    // chapter read, so no blanks), beside the passage itself.
+    // A passage added for the tour, chosen, with the menu at its words open
+    // on a key term (its line's "Try a key term," E293), or, where it has
+    // blanks already or no key term, its All blanks open; "Footnotes" marked
+    // too. Offline (no chapter read, so no blanks), beside the passage itself.
     async blanks({ live }) {
       const ed = ensureSheet();
       if (!ed) return null;
@@ -284,16 +285,29 @@ export function createSheetTour(api) {
         return { el: card, side: "left", tight: true, marks: [card] };
       }
       const toggles = Array.from(tools.querySelectorAll(".desk-sheet__float-btn"));
-      const blanks = toggles.find((b) => b.textContent.trim() === "Blanks") ?? null;
       const notes = toggles.find((b) => b.textContent.trim() === "Footnotes") ?? null;
+      const tryTerm = tools.querySelector(".desk-sheet__try");
+      bring(card);
+      if (tryTerm) {
+        // As a mouse press, so the menu opens without taking focus from the
+        // tour's card (a key's press puts focus in it).
+        tryTerm.dispatchEvent(new MouseEvent("click", { bubbles: true, detail: 1 }));
+        const menu = await waitFor(() => {
+          const m = card.querySelector(".desk-sheet__blank-menu");
+          return m && !m.hidden ? m : null;
+        }, 600);
+        // A press outside closes it without moving focus (blank-menu.js).
+        later(() => document.dispatchEvent(new Event("pointerdown")));
+        if (!live()) return null;
+        return { el: menu ?? card, side: "left", tight: true, marks: [tryTerm, menu, notes].filter(Boolean) };
+      }
+      const blanks = toggles.find((b) => b.textContent.trim().startsWith("All blanks") && !b.closest("[hidden]")) ?? null;
       if (blanks?.getAttribute("aria-expanded") !== "true") blanks?.click();
       later(() => {
         if (blanks?.isConnected && blanks.getAttribute("aria-expanded") === "true") blanks.click();
       });
-      const blank = Array.from(tools.querySelectorAll(".desk-sheet__blank-actions button")).find((b) => b.textContent.trim() === "Blank") ?? null;
       const float = blanks ? document.getElementById(blanks.getAttribute("aria-controls")) : null;
-      bring(card);
-      return { el: drawn(float) ? float : card, side: "left", tight: true, marks: [blank, notes, drawn(float) ? float : null].filter(Boolean) };
+      return { el: drawn(float) ? float : card, side: "left", tight: true, marks: [blanks, notes, drawn(float) ? float : null].filter(Boolean) };
     },
 
     // The row under the page that adds the rest (not a passage form's row of
