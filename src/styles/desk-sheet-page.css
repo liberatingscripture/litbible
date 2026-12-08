@@ -566,8 +566,13 @@
   border-left: 1.5pt dashed rgba(29, 35, 28, 0.5);
 }
 
+/* The tag's line goes to the next page with the words after it (E296), as
+   the paper's tag does (sheet-copy.css): left behind, it said "Leader only"
+   at a page's foot over nothing. The paginator reads it outside @media
+   print, as it reads the rules under "What stays together on the page." */
 .desk-sheet__page .desk-sheet__only {
   margin: 0;
+  break-after: avoid;
 }
 
 /* Its words as the paper's tag (.sheet-copy__tag), drawn plain: a box in a

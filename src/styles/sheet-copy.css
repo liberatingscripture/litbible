@@ -462,6 +462,16 @@
   break-after: avoid;
 }
 
+/* A part's Leader only tag stays with what follows it (E296). Before a text
+   part's words or a space's lines the tag is a box on a line of its own,
+   and Chrome's print broke between the two, leaving the tag at a page's
+   foot; a rule on the tag can't keep them, since it is an inline box, so
+   the block after it takes break-before. A passage's tag is in its head,
+   which keeps already. */
+.sheet-copy > section > .sheet-copy__tag + * {
+  break-before: avoid;
+}
+
 /* A passage's poetry may run onto the next page, as print.css lets it
    (E178): a verse's first line stays with the next, and a poem never leaves
    one line alone at either end. */
