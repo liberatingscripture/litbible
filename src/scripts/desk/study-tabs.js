@@ -24,8 +24,8 @@
 //   tab at most, so the + brings one behind another tab forward, and hides
 //   while one is open.
 // - **More** holds "Open in this pane" and its list (grouped: Scripture,
-//   Yours, and Search on its own line), "Move this tab to" Left, Middle, or
-//   Right, "Place in row: 2 of 4" with a step left and a step right, where the
+//   Yours, and Search on its own line), "Move this tab to" Left pane, Middle
+//   pane, or Right pane (E278), "Place in row: 2 of 4" with a step left and a step right, where the
 //   row has another tab (the two are the way to move a tab without dragging;
 //   dragging is pane-move.js; Q457), "Column widths…" (the steps of the line beside the pane, where there is
 //   one: nothing at rest says a width can be set; Q436), what the open tab
@@ -601,7 +601,8 @@ export function createTabPane({ on, measure = MEASURE }) {
         lines: view.moves.map((m) => ({
           label: m.label,
           key: `move-${m.name}`,
-          name: m.said ?? `Move this tab to the ${m.label.toLowerCase()} pane`,
+          // "Left pane," never "Left": a tab's menu, read as about tabs (E278).
+          name: m.said ?? `Move this tab to the ${m.label.toLowerCase()}`,
           run: () => {
             closeMenus();
             on.move(tab.id, m.name);

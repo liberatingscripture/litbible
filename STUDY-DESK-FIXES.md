@@ -7280,6 +7280,15 @@ Featherboa)
   the ‘and it is yours.’” The words were the AC-01 drawing's
   (`SITE-FEATHERBOA.md`, “The three screens”); `desk-first-use.mjs`'s title,
   its two tests, and the record follow. Status: fixed.
+- **E278, wording: a tab's More says “Left pane,” “Middle pane,” and “Right
+  pane.”** BVJ, 2026-12-07: “In the pane menu, where it says Move this tab
+  to ‘Left’ ‘Right’, etc. it's ambiguous. I assumed it meant tabs, but it
+  means panes. Have it say ‘Left pane’ ‘Right pane’, etc.” The lines are
+  built in `desk-page.js` (`moves`); `study-tabs.js` names each for a
+  screen reader from its words, so “Move this tab to the right pane” is
+  unchanged. “New pane at the right” already said so. Checked in the
+  Browser pane on the branch's build. Tests: `desk-study-tabs-dom`,
+  `desk-menu-fit-dom`. Status: fixed.
 
 **Work sessions** (proposed by Claude, 2026-11-02; a grouping of the open
 items above, not a decision. E4 is folded into E9, E10 is done on the

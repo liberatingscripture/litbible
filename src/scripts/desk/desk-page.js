@@ -682,7 +682,7 @@ async function start() {
       keys: keysFor(dp.tabs.find((t) => t.id === dp.open)),
       offer: offerFor(kind),
       moves: [
-        ...(kind === "scripture" && n > 1 ? paneNames(n).filter((_, k) => k !== j).map((name) => ({ name, label: cap(name) })) : []),
+        ...(kind === "scripture" && n > 1 ? paneNames(n).filter((_, k) => k !== j).map((name) => ({ name, label: `${cap(name)} pane` })) : []),
         ...(dp.open && canAdd(dp.open) ? [{ name: NEW_PANE, label: "New pane at the right", said: "Move this tab to a new pane at the right" }] : []),
       ],
     };

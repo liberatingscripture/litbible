@@ -35,7 +35,7 @@ const VIEW = {
   open: "t2",
   keys: [],
   offer: OFFER,
-  moves: [{ name: "left", label: "Left" }],
+  moves: [{ name: "left", label: "Left pane" }],
 };
 
 let made = [];
@@ -132,7 +132,7 @@ test("More holds Open in this pane, Move this tab to, Place in row, Follow readi
   assert.equal(m.getAttribute("role"), "menu");
   assert.equal(more.getAttribute("aria-expanded"), "true");
   const items = [...m.querySelectorAll("button")];
-  assert.deepEqual(items.map(label), ["Open in this pane", "Left", "Move one place left", "Move one place right", "Follow reading", "Close"]);
+  assert.deepEqual(items.map(label), ["Open in this pane", "Left pane", "Move one place left", "Move one place right", "Follow reading", "Close"]);
   assert.equal(focused(), "Open in this pane", "focus goes to the first line");
   assert.equal(line(m, "open").getAttribute("aria-haspopup"), "menu");
   // "Move this tab to" heads its lines; each says where in full.
@@ -147,7 +147,7 @@ test("More holds Open in this pane, Move this tab to, Place in row, Follow readi
   assert.equal(line(m, "close").getAttribute("aria-label"), "Close Notes");
   // Down and up go along the lines and round.
   key(document.activeElement, "ArrowDown");
-  assert.equal(focused(), "Left");
+  assert.equal(focused(), "Left pane");
   key(document.activeElement, "ArrowUp");
   key(document.activeElement, "ArrowUp");
   assert.equal(focused(), "Close");
@@ -321,7 +321,7 @@ test("a tab that can't follow has no switch, and a lone pane has nowhere to move
   assert.equal(line(menu("More"), "close").getAttribute("aria-label"), "Close John 3");
   p.closeMenus();
   // Three panes: two places to go, in order.
-  p.update({ moves: [{ name: "middle", label: "Middle" }, { name: "right", label: "Right" }] });
+  p.update({ moves: [{ name: "middle", label: "Middle pane" }, { name: "right", label: "Right pane" }] });
   p.openMore();
   assert.deepEqual([...menu("More").querySelectorAll('[data-key^="move-"]')].map((b) => b.getAttribute("aria-label")), ["Move this tab to the middle pane", "Move this tab to the right pane"]);
   p.closeMenus();
