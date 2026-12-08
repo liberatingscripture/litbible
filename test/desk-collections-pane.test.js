@@ -106,9 +106,10 @@ test("the pane opens on the list; a row opens its collection and keeps it in the
   const p = pane("p2");
   await until(() => title(p) === "Collections", 3000, "the list");
   assert.equal(p.el.querySelector(".desk-sheet__list-title").tagName, "H3", "a pane's title is under its bar's");
-  // A row is an option of the list, and a plain press opens it (NB-11).
+  // A row is an option of the list: a press chooses it, and Enter opens it (NB-11, E286).
   const row = p.el.querySelector('[role="listbox"] [role="option"]');
   click(row);
+  row.dispatchEvent(new row.ownerDocument.defaultView.KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
   await until(() => title(p) === "Advent series", 3000, "the collection");
   assert.equal(p.field.value, c.id, "kept on the pane in the layout (decision 26)");
   assert.equal(document.activeElement, p.el.querySelector(".desk-sheet__list-title"), "focus is on its title");

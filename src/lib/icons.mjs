@@ -11,7 +11,7 @@
 // Both .astro files (src/components/Icon.astro) and client scripts import
 // this module.
 //
-// Lucide's drawing behind each name: read book-open, notebook notebook, sheet file-text, collection library, tag tag, highlight highlighter, note sticky-note, bookmark bookmark, copy copy, share share, print printer, new plus, search search, close x, back chevron-left, more ellipsis, forward chevron-right, down chevron-down, up chevron-up, trash trash-2, check check, menu menu, link link, image image, new-tab external-link, help circle-help, arrow-up arrow-up, arrow-down arrow-down, grip grip-vertical, lead circle-check, lead-off circle, sidebar-fold panel-left-close, sidebar-open panel-left-open, full-screen maximize, full-screen-exit minimize, panes-1 rectangle-horizontal, panes-2 columns-2, panes-3 columns-3, pin pin, pause pause, play play, follow lock-open, follow-off lock.
+// Lucide's drawing behind each name: read book-open, notebook notebook, sheet file-text, collection library, tag tag, highlight highlighter, note sticky-note, bookmark bookmark, copy copy, share share, print printer, new plus, search search, close x, back chevron-left, more ellipsis, forward chevron-right, down chevron-down, up chevron-up, trash trash-2, check check, menu menu, link link, image image, new-tab external-link, help circle-help, arrow-up arrow-up, arrow-down arrow-down, to-top arrow-up-to-line, to-bottom arrow-down-to-line, grip grip-vertical, lead circle-check, lead-off circle, sidebar-fold panel-left-close, sidebar-open panel-left-open, full-screen maximize, full-screen-exit minimize, panes-1 rectangle-horizontal, panes-2 columns-2, panes-3 columns-3, pin pin, pause pause, play play, follow lock-open, follow-off lock.
 
 /** The drawing inside each icon's 24-pixel box, by name. */
 export const ICONS = Object.freeze({
@@ -43,6 +43,8 @@ export const ICONS = Object.freeze({
   "help": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M9 9.5a3 2.5 0 016 0c0 2-2 2-3 3.5\"/><path d=\"M12 17h.01\"/>",
   "arrow-up": "<path d=\"m5 12 7-7 7 7\"/><path d=\"M12 19V5\"/>",
   "arrow-down": "<path d=\"M12 5v14\"/><path d=\"m19 12-7 7-7-7\"/>",
+  "to-top": "<path d=\"M5 3h14\"/><path d=\"m18 13-6-6-6 6\"/><path d=\"M12 7v14\"/>",
+  "to-bottom": "<path d=\"M12 17V3\"/><path d=\"m6 11 6 6 6-6\"/><path d=\"M19 21H5\"/>",
   "grip": "<circle cx=\"9\" cy=\"12\" r=\"1\"/><circle cx=\"9\" cy=\"5\" r=\"1\"/><circle cx=\"9\" cy=\"19\" r=\"1\"/><circle cx=\"15\" cy=\"12\" r=\"1\"/><circle cx=\"15\" cy=\"5\" r=\"1\"/><circle cx=\"15\" cy=\"19\" r=\"1\"/>",
   "lead": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m16 9-5.5 5.5L8 12\"/>",
   "lead-off": "<circle cx=\"12\" cy=\"12\" r=\"10\"/>",

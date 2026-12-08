@@ -71,9 +71,11 @@ globalThis.fetch = window.fetch = async (url) => {
   if (!/\/romans-4\/?$/.test(String(url))) return new Response("", { status: 404 });
   return new Response(
     `<!doctype html><html data-content-version="v1"><body><article class="chapter"><div class="chapter-paragraphs">` +
-      `<p><span data-verse="1"><sup class="vn" id="v1">1</sup> Abraham trusted God.<sup class="fn-ref"><a id="fnref-a" href="#fn-a">a</a></sup></span></p>` +
-      `<p><span data-verse="2"><sup class="vn" id="v2">2</sup> Whoever relies on God has confidence.</span></p>` +
-      `<p><span data-verse="3"><sup class="vn" id="v3">3</sup> Then the demon left.</span></p>` +
+      // One paragraph: the test patch of intersectsNode above keeps only the
+      // last of several blocks, and the outlines need every verse's words.
+      `<p><span data-verse="1"><sup class="vn" id="v1">1</sup> Abraham trusted God.<sup class="fn-ref"><a id="fnref-a" href="#fn-a">a</a></sup></span> ` +
+      `<span data-verse="2"><sup class="vn" id="v2">2</sup> Whoever relies on God has confidence.</span> ` +
+      `<span data-verse="3"><sup class="vn" id="v3">3</sup> Then the demon left.</span></p>` +
       `</div></article>` +
       `<ol class="footnotes"><li id="fn-a"><span class="fn-body">See the glossary entry on faith. <a class="footnote-backlink" href="#fnref-a">a</a></span></li></ol>` +
       `<script type="application/json" id="term-lens-data">${JSON.stringify(TERM_DATA)}</script>` +
@@ -115,6 +117,7 @@ async function cardWith(hints) {
   let sheet = createSheet({ title: "Study", modules: [passage] }, ctx());
   const saves = [];
   const said = [];
+  const heard = [];
   const card = createPassageBody({
     m: passage,
     readOnly: false,
@@ -128,24 +131,49 @@ async function cardWith(hints) {
       card.update(passage);
       return true;
     },
-    say: () => {},
+    say: (text) => heard.push(text),
   });
   document.body.replaceChildren(card.el);
   const rows = () => [...card.el.querySelectorAll(".desk-sheet__blank")];
-  const chips = () => [...card.el.querySelectorAll(".desk-sheet__term-blanks .desk-sheet__chip")];
-  await until(() => chips().length === 2 && rows().length === (hints ? 2 : 0), 3000, "the card");
+  // Each key term's use that isn't blank is outlined in the words (E293).
+  const outlined = () => [...card.el.querySelectorAll(".desk-sheet__term-use")];
+  await until(() => outlined().length === (hints ? 1 : 3) && rows().length === (hints ? 2 : 0), 3000, "the card");
   const row = (words) => rows().find((li) => li.querySelector(".desk-sheet__blank-words")?.textContent === `“${words}”`);
-  const chip = (word) => chips().find((b) => b.textContent === word);
   const options = (li) => [...li.querySelectorAll("select.desk-sheet__hint option")].map((o) => o.textContent);
-  return { card, saves, said, row, chip, options };
+  const menu = () => {
+    const m = card.el.querySelector(".desk-sheet__blank-menu");
+    return m && !m.hidden ? m : null;
+  };
+  const menuButton = (label) => [...(menu()?.querySelectorAll("button") ?? [])].find((b) => b.textContent === label) ?? null;
+  const words = () => card.el.querySelector('[data-focus-key="passage-words"]');
+  const key = (k, opts = {}) => words().dispatchEvent(new window.KeyboardEvent("keydown", { key: k, bubbles: true, ...opts }));
+  /** Chooses `text` by the keyboard (Home, then right to its first word, Shift for the rest) and opens its menu. */
+  const chooseByKeys = async (text) => {
+    words().focus();
+    key("Home");
+    const [first, ...more] = text.split(" ");
+    for (let i = 0; i < 20 && heard.at(-1) !== `“${first}”`; i++) key("ArrowRight");
+    assert.equal(heard.at(-1), `“${first}”`, `the cursor reached “${first}”`);
+    for (const _ of more) key("ArrowRight", { shiftKey: true });
+    key("Enter");
+    await until(() => menu(), 3000, "the menu");
+  };
+  return { card, saves, said, heard, row, options, menu, menuButton, chooseByKeys };
 }
 
-test("blanking a key term gives each use its own traditional word, none where the verse leaves a choice, and says so (E85)", async () => {
-  const { card, saves, said, row, chip } = await cardWith(null);
-  // One chip for the term's two uses: "trusted" is "believe"; "relies on" could be either word.
-  const trust = chip("trusted");
-  assert.equal(trust.title, "Blank “trusted” (2 times), each with its own traditional word beneath where it has one to show");
-  trust.click();
+test("blanking a key term gives each use its own traditional word, none where the verse leaves a choice, and says so (E85, E293)", async () => {
+  const { card, saves, said, row, menu, menuButton } = await cardWith(null);
+  // With no blanks the line invites one, and "Try a key term" opens the
+  // menu on the passage's first key term: "trusted," which renders
+  // "believe"; "relies on" could be either word.
+  const tryTerm = card.el.querySelector(".desk-sheet__try");
+  assert.ok(tryTerm, "the empty state offers a key term");
+  tryTerm.click();
+  await until(() => menu(), 3000, "the menu");
+  assert.equal(menu().querySelector(".desk-sheet__blank-menu-title").textContent, "“trusted” · key term, 2 times here");
+  assert.equal(menu().querySelector(".sheet-blank__hint")?.textContent, "traditionally believe", "the preview prints the hint beneath");
+  assert.ok(menuButton("Blank this one"), "one use alone");
+  menuButton("Blank both").click();
   await until(() => saves.length === 1, 3000, "the save");
   assert.deepEqual(saves[0].blanks.map((b) => [b.exact, b.hint]), [["trusted", "traditional"], ["relies on", "none"]]);
   assert.equal(said[0], "“trusted” blanked 2 times. Choose a hint for one of them in the list below.");
@@ -154,14 +182,20 @@ test("blanking a key term gives each use its own traditional word, none where th
   assert.equal(row("relies on").querySelector("select").value, "none");
   // It asked for no traditional hint, so nothing is missing to explain.
   assert.equal(row("relies on").querySelector(".desk-sheet__problem"), null);
+  // The menu stays on the use it was opened on, now that use's blank.
+  await until(() => menu()?.querySelector('[data-focus-key="menu-hint"]'), 3000, "the blank's menu");
+  assert.equal(menu().querySelector('[data-focus-key="menu-hint"]').value, "traditional");
+  assert.ok(menuButton("Remove blank"));
   card.destroy();
 });
 
-test("a key term the LIT renders by its traditional word is blanked with no hint, which would be the answer (E85)", async () => {
-  const { card, saves, said, row, chip, options } = await cardWith(null);
-  const demon = chip("demon");
-  assert.equal(demon.title, "Blank “demon” with no hint, since the traditional word is the same");
-  demon.click();
+test("a key term the LIT renders by its traditional word is blanked with no hint, which would be the answer (E85, E293)", async () => {
+  const { card, saves, said, row, options, menu, menuButton, chooseByKeys } = await cardWith(null);
+  await chooseByKeys("demon");
+  assert.equal(menu().querySelector(".desk-sheet__blank-menu-title").textContent, "“demon” · key term");
+  assert.ok([...menu().querySelectorAll(".desk-sheet__blank-menu-line")].some((p) => p.textContent === "No hint beneath it: the traditional word is the same."));
+  assert.equal(menu().querySelector(".sheet-blank__hint"), null, "the preview prints no hint");
+  menuButton("Blank").click();
   await until(() => saves.length === 1, 3000, "the save");
   assert.deepEqual(saves[0].blanks.map((b) => [b.exact, b.hint]), [["demon", "none"]]);
   assert.equal(said[0], "“demon” blanked. No hint beneath, since the traditional word is the same.");
@@ -242,5 +276,72 @@ test("a footnote that uses the blank's own traditional word is flagged by that w
   const flag = () => card.el.querySelector(".desk-sheet__note .desk-sheet__flag")?.textContent ?? "";
   await until(() => flag(), 3000, "the footnote's flag");
   assert.equal(flag(), "Gives away a blank (“relies on,” traditionally “faith / believe”), so it’s left out until you decide.");
+  card.destroy();
+});
+
+test("words that aren't a key term are blanked from the menu at the words, and a blank's menu removes it (E293)", async () => {
+  const { card, saves, said, menu, menuButton, chooseByKeys } = await cardWith(null);
+  await chooseByKeys("Abraham");
+  assert.equal(menu().querySelector(".desk-sheet__preview-label").textContent, "On the Participant’s copy:");
+  // The preview is the paper's blank between the words around it.
+  assert.ok(menu().querySelector(".desk-sheet__preview-text .sheet-blank--participant"));
+  // Four words after the blank, and nothing before it at the passage's start.
+  assert.match(menu().querySelector(".desk-sheet__preview-text").textContent, /^ trusted God\. Whoever relies…$/);
+  menuButton("Blank").click();
+  await until(() => saves.length === 1, 3000, "the save");
+  assert.deepEqual(saves[0].blanks.map((b) => [b.exact, b.hint]), [["Abraham", "none"]]);
+  assert.equal(said[0], "“Abraham” blanked.");
+  // The menu is the new blank's now: its hint, and Remove blank.
+  await until(() => menuButton("Remove blank"), 3000, "the blank's menu");
+  assert.match(menu().querySelector(".desk-sheet__blank-menu-title").textContent, /^“Abraham” · blank, /);
+  menuButton("Remove blank").click();
+  await until(() => saves.length === 2, 3000, "the removal");
+  assert.deepEqual(saves[1].blanks, []);
+  assert.equal(said[1], "“Abraham” unblanked.");
+  assert.equal(menu(), null, "the menu closes with its blank");
+  card.destroy();
+});
+
+test("words chosen across a blank join it as one blank, keeping its hint (E293)", async () => {
+  const { card, saves, said, menu, menuButton, chooseByKeys } = await cardWith({ trusted: { hint: "custom", hintText: "rested" }, relies: { hint: "none" } });
+  await chooseByKeys("Abraham trusted");
+  assert.match(menu().textContent, /blanking them makes one blank of both/);
+  menuButton("Blank").click();
+  await until(() => saves.length === 1, 3000, "the save");
+  const joined = saves[0].blanks.filter((b) => b.exact !== "relies on");
+  assert.deepEqual(joined.map((b) => [b.exact, b.hint, b.hintText]), [["Abraham trusted", "custom", "rested"]]);
+  assert.equal(said[0], "“Abraham trusted” blanked, joined with the blank beside it.");
+  card.destroy();
+});
+
+test("a row's words in the list open its blank's menu at the words, and its hint can be changed there (E293)", async () => {
+  const { card, saves, said, row, menu } = await cardWith({ trusted: { hint: "none" }, relies: { hint: "none" } });
+  const go = row("trusted").querySelector(".desk-sheet__blank-go");
+  assert.equal(go.getAttribute("aria-label"), "Show blank on “trusted” in the passage, v. 1");
+  go.click();
+  await until(() => menu(), 3000, "the menu");
+  // A press from the keyboard takes focus into it.
+  assert.equal(document.activeElement?.dataset.focusKey, "menu-hint");
+  const select = menu().querySelector("select");
+  select.value = "traditional";
+  select.dispatchEvent(new window.Event("change", { bubbles: true }));
+  await until(() => saves.length === 1, 3000, "the save");
+  assert.deepEqual(saves[0].blanks.map((b) => b.hint), ["traditional", "none"]);
+  assert.equal(said[0], "Beneath “trusted”: traditionally believe.");
+  card.destroy();
+});
+
+test("Outline key terms turns the outlines off and on for every passage (E293)", async () => {
+  const { card } = await cardWith({ trusted: { hint: "none" }, relies: { hint: "none" } });
+  const outlined = () => card.el.querySelectorAll(".desk-sheet__term-use").length;
+  const sw = card.el.querySelector(".desk-sheet__outline-switch");
+  assert.equal(sw.getAttribute("role"), "switch");
+  assert.equal(sw.getAttribute("aria-checked"), "true");
+  assert.equal(outlined(), 1, "the key term that isn't blank");
+  sw.click();
+  await until(() => outlined() === 0, 3000, "the outlines to go");
+  assert.equal(card.el.querySelector(".desk-sheet__outline-switch").getAttribute("aria-checked"), "false");
+  card.el.querySelector(".desk-sheet__outline-switch").click();
+  await until(() => outlined() === 1, 3000, "the outlines to come back");
   card.destroy();
 });

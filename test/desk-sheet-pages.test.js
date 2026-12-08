@@ -153,6 +153,33 @@ test("paginate: what is laid over the page (the controls line) neither moves nor
   article.remove();
 });
 
+/** A part from 900 under a block filling page 1 to there, its blocks at `boxes`, the last one that moves whole. */
+function partAtFoot(...boxes) {
+  const article = document.body.appendChild(document.createElement("article"));
+  Object.defineProperty(article, "offsetHeight", { value: 1000, configurable: true });
+  at(article, 0, 1100);
+  at(article.appendChild(document.createElement("div")), 0, 900);
+  const part = at(article.appendChild(document.createElement("div")), 900, 1100);
+  const blocks = boxes.map(([top, bottom]) => at(part.appendChild(document.createElement("div")), top, bottom));
+  blocks.at(-1).style.breakInside = "avoid";
+  return { article, part, blocks };
+}
+
+test("paginate: a part whose words all start the next page starts there itself, leaving nothing on the page before (E292)", () => {
+  // Under its own space above, its one block can't fit page 1 and moves whole.
+  const whole = partAtFoot([920, 1100]);
+  assert.equal(paginate(whole.article, PAPER), 2);
+  assert.ok(gapBefore(whole.part), "the spacer goes before the part");
+  assert.equal(whole.part.querySelector(".sheet-page-gap"), null, "not inside it, where its bar and controls line would stay on page 1");
+  whole.article.remove();
+  // A part with words left on page 1 still breaks inside itself.
+  const split = partAtFoot([905, 935], [940, 1100]);
+  paginate(split.article, PAPER);
+  assert.equal(gapBefore(split.part), null);
+  assert.ok(gapBefore(split.blocks[1]), "its first line stays, and what follows goes on");
+  split.article.remove();
+});
+
 // OS-21: the paper's running head and foot (pageRule with a head), drawn on
 // the screen's pages where print.css's margin boxes put them: a head's foot
 // and a later page's number 0.7cm above the text, a foot's top 0.7cm below.
@@ -484,7 +511,8 @@ test("paginate: left a flex column (desk.css alone), the same part moves whole t
   const { article, editor, p, done } = textPart(WORDS, 810, 30, [EDITOR_FLEX]);
   try {
     assert.equal(paginate(article, PAPER), 2);
-    assert.ok(gapBefore(editor), "the spacer goes before the editor");
+    // Before the part, which the editor begins (E292).
+    assert.ok(gapBefore(editor.parentNode), "the spacer goes before the part");
     assert.equal(p.querySelector(".sheet-page-gap"), null, "and nothing breaks its words");
   } finally {
     done();
@@ -496,7 +524,8 @@ test("paginate: a part showing its prompt or a heading's hint, drawn after its w
     const { article, rich, p, done } = textPart(WORDS, 810, 30, [EDITOR_FLEX, ...ON_THE_PAGE], mark);
     try {
       assert.equal(paginate(article, PAPER), 2);
-      assert.ok(gapBefore(rich), `${mark}: the spacer goes before the part's text`);
+      // Before the part, which its text begins (E292).
+      assert.ok(gapBefore(rich.parentNode.parentNode), `${mark}: the spacer goes before the part`);
       assert.equal(p.querySelector(".sheet-page-gap"), null, `${mark}: and nothing breaks it`);
     } finally {
       done();

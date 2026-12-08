@@ -4689,6 +4689,9 @@ Entered by the run:
   row until 11d decides where the list lives. Recommendation: as built,
   11d's addresses (ST-14) settling the list.
   Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
+  Reversed in part by E285 (BVJ, 2026-12-08): the row opens with ‹, “All
+  sheets,” since the sidebar and the title row's menu weren't an obvious
+  way back.
 - **Q350. Save as template's short reasons** (dab8ce83; `keepShortWhy` in
   `sheet-editor.js`). When Save as template can't be used, More shows why
   beside its line in a few words, where /sheets' button gives a sentence

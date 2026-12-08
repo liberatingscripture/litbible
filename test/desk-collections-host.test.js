@@ -124,7 +124,7 @@ test("a host with no id keeps the plain words for its keys", async () => {
   assert.equal(h.root.querySelector(".desk-seg__input").name, "collection-order");
 });
 
-test("a press on the list's row calls open, and the way back, a button, calls toList (NB-11)", async () => {
+test("Enter on the list's row calls open, and the way back, a button, calls toList (NB-11)", async () => {
   await clearAll();
   const c = await keep("Lent");
   const h = paneHost("p1");
@@ -139,6 +139,7 @@ test("a press on the list's row calls open, and the way back, a button, calls to
   assert.match(row.textContent, /Lent/);
   assert.equal(row.dataset.focusKey, `open-${c.id}--p1`, "the key ‹ All collections gives focus back to");
   row.click();
+  row.dispatchEvent(new row.ownerDocument.defaultView.KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
   await until(() => h.root.querySelector(".sheets-page__title")?.textContent === "Lent", 3000, "the collection");
   assert.deepEqual(h.calls, [["open", c.id]]);
   const back = byText(h.root, "button", "All collections");

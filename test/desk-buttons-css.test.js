@@ -42,7 +42,6 @@ const FILLED = [
 ];
 const TINTED = [
   ".desk-pin", // Pin, on when pinned (E159)
-  ".desk-sheet__chip", // a sheet's blank chips
   ".desk-gather__go", // /search's head rows: one to a group, and a page shows several
   ".desk-lit__back", // E168's way back: quiet, the arrow alone was easy to miss (queue Q19)
 ];
@@ -213,7 +212,7 @@ test("E141: a button's corner is the kit's, so the arrows and every Pin are neve
     [...plain.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
       .filter((m) => m[1].split(",").some((s) => new RegExp(`${sel.replace(/\./g, "\\.")}(?![\\w-])`).test(s) && !/::?(before|after)/.test(s)))
       .flatMap((m) => [...m[2].matchAll(/border-radius:\s*([^;]+)/g)].map((r) => r[1].trim()));
-  for (const sel of [".desk-verse__step", ".desk-pin", ".desk-sheet__chip"]) {
+  for (const sel of [".desk-verse__step", ".desk-pin"]) {
     assert.deepEqual(radii(sel), [], `${sel} takes the kit's corner`);
   }
 });

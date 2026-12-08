@@ -203,6 +203,10 @@ export function createSheetCards(host) {
     const called = headingOf(m) ?? name;
     let up = null;
     let down = null;
+    let top = null;
+    let bottom = null;
+    // Where the part stands, for the jumps to the top and the bottom.
+    let at = { i: 0, count: 1 };
     let setHead = null;
     if (!readOnly) {
       if (known) {
@@ -210,7 +214,17 @@ export function createSheetCards(host) {
         tools.append(...own.els);
         setHead = own.update;
       }
-      // Icons with no words, so each has the shared tooltip (E72).
+      // Icons with no words, so each has the shared tooltip (E72). To the top
+      // and to the bottom are one move each, of as many places as it takes
+      // (E291; BVJ, 2026-12-08).
+      top = button(iconNode("to-top"), "desk-sheet__icon");
+      top.setAttribute("aria-label", `Move ${name} to the top`);
+      setTip(top, "Move to top");
+      top.addEventListener("click", () => host.move(m.id, -at.i, top));
+      bottom = button(iconNode("to-bottom"), "desk-sheet__icon");
+      bottom.setAttribute("aria-label", `Move ${name} to the bottom`);
+      setTip(bottom, "Move to bottom");
+      bottom.addEventListener("click", () => host.move(m.id, at.count - 1 - at.i, bottom));
       up = button(iconNode("arrow-up"), "desk-sheet__icon");
       up.setAttribute("aria-label", `Move ${name} up`);
       setTip(up, "Move up");
@@ -223,7 +237,12 @@ export function createSheetCards(host) {
       remove.setAttribute("aria-label", `Remove ${name}`);
       setTip(remove, "Remove");
       remove.addEventListener("click", () => host.remove(m.id, name));
-      tools.append(up, down, remove);
+      // Move and Remove are one group, at the end of the heading's row, over
+      // the part's other controls (E290; BVJ, 2026-12-08), so the arrows and
+      // × never part across lines.
+      const moves = make("span", "desk-sheet__card-moves");
+      moves.append(top, up, down, bottom, remove);
+      head.append(moves);
     }
     head.append(tools);
     // A leader-only part says so where the leader's paper prints its tag, and
@@ -305,8 +324,9 @@ export function createSheetCards(host) {
       fixed: fixedKey(m),
       setHead,
       setPosition(i, count) {
-        if (up) up.disabled = i === 0;
-        if (down) down.disabled = i === count - 1;
+        at = { i, count };
+        if (up) up.disabled = top.disabled = i === 0;
+        if (down) down.disabled = bottom.disabled = i === count - 1;
       },
     };
   }

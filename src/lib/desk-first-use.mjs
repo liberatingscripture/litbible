@@ -637,7 +637,7 @@ export const SHEET_TOUR_STEPS = [
     title: "Blanks and footnotes",
     body: {
       default:
-        "A passage shows today’s wording of the LIT, and the sheet says when it changes. Select words in it and choose “Blank” to leave a gap for the group to fill in. “Blanks” lists the gaps, with a hint for each if you like, and blanks a key term in one press; “Footnotes” chooses which of the LIT’s notes print. A passage was added here for the tour.",
+        "A passage shows today’s wording of the LIT, and the sheet says when it changes. Click any words in it to leave a blank for the group to fill in: a small menu shows what the Participant’s copy will print, and “Blank” makes it. Key terms are outlined, ready to blank in one press. “All blanks” lists the gaps with their hints, and “Footnotes” chooses which of the LIT’s notes print. A passage was added here for the tour.",
     },
   },
   {

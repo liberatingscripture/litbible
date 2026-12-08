@@ -1,5 +1,5 @@
-// E129: the instruction under an editable passage's words ("Click a word,
-// double-click it, …") is drawn as the sheet's other notes are, smaller and
+// E129: the instruction with an editable passage's blanks ("Click or drag
+// across words…", at the head of All blanks since E293) is drawn as the sheet's other notes are, smaller and
 // dimmer, so it never reads as more of the passage. It had a class no rule
 // styled, so it took the passage's own size and ink. Reopened (BVJ,
 // 2026-11-13): at a larger Display tray size it was larger than the passage,
@@ -51,7 +51,7 @@ test("a line above the instruction sets it apart from the passage at any text si
 });
 
 test("the passage's instruction is drawn with that class, not the hint select's", () => {
-  const line = lit.split("\n").find((l) => l.includes("Click a word, double-click it"));
+  const line = lit.split("\n").find((l) => l.includes("Click or drag across words in the passage"));
   assert.ok(line, "the instruction is still drawn in sheet-lit.js");
   assert.match(line, /make\("p", "desk-sheet__how"/);
 });

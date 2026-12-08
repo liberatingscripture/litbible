@@ -1,10 +1,10 @@
 // Study's lists of sheets and of collections choose rows, then act
 // (Featherboa's Phase 11e; SITE-FEATHERBOA.md, "Select, then act"; NB-11),
 // driven in a browser DOM over the real notebook store on fake-indexeddb. A
-// plain press, or Enter, opens a row; Ctrl (⌘), Shift, Space, Ctrl+A, and
-// Escape choose; while rows are chosen the head row's own buttons give their
-// place to "N chosen," the commands, and Clear, and a command that can't act
-// says why; Duplicate opens the copy; Delete… asks above the rows, then
+// press chooses a row, and Enter, a double-click, or Open opens it (E286);
+// Ctrl (⌘), Shift, Space, Ctrl+A, and Escape choose; while rows are chosen
+// the head row's own buttons give their place to "N chosen," the commands,
+// and Clear, and a command that can't act says why; Duplicate opens the copy; Delete… asks above the rows, then
 // deletes every row chosen in one change, which one Undo brings back, and a
 // write that fails keeps the question. The rules are desk-list-choice.mjs's
 // (desk-list-choice.test.js), the press and the keys choose-rows.js's.
@@ -136,11 +136,16 @@ const acts = (root) => root.querySelector(".desk-sheet__list-acts");
 const byText = (root, sel, text) => [...root.querySelectorAll(sel)].find((el) => el.textContent.trim() === text);
 const click = (el, init = {}) => el.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, button: 0, ...init }));
 const key = (el, k, init = {}) => el.dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true, ...init }));
+const dblclick = (el, init = {}) => el.dispatchEvent(new MouseEvent("dblclick", { bubbles: true, cancelable: true, button: 0, ...init }));
 const focused = (el) => document.activeElement === el;
+/** A button's level in the kit, by its class. */
+const levelOf = (b) => ["filled", "tinted", "plain", "danger"].find((l) => b.classList.contains(`kit-btn--${l}`));
+/** The bar's buttons, each with its level: Open the one filled, Delete… red, the rest tinted (BVJ, 2026-12-08). */
+const barLevels = (root) => [...bar(root).querySelectorAll("button")].map((b) => [b.textContent, levelOf(b)]);
 
 /* ── The list of sheets ──────────────────────────────────────────── */
 
-test("a plain press, or Enter, opens a sheet; Ctrl, Shift, Space, and Ctrl+A choose without opening, and Escape clears", async () => {
+test("a press chooses a sheet; Enter, a double-click, or Open opens one; Ctrl, Shift, Space, and Ctrl+A choose more, and Escape clears (E286)", async () => {
   await clearAll();
   const a = await keepSheet("Alpha", "2026-11-03T12:00:00.000Z");
   const b = await keepSheet("Beta", "2026-11-02T12:00:00.000Z");
@@ -152,10 +157,24 @@ test("a plain press, or Enter, opens a sheet; Ctrl, Shift, Space, and Ctrl+A cho
   assert.equal(box.getAttribute("aria-labelledby"), content.querySelector("h3").id, "named by the list's heading");
   assert.deepEqual(rows(content).map((r) => r.tabIndex), [0, -1, -1], "one row takes Tab");
   click(rowNamed(content, "Alpha"));
+  assert.deepEqual(opened, [], "a press opens nothing");
+  assert.deepEqual(chosenNames(content), ["Alpha"], "it chooses the row");
+  assert.equal(bar(content).querySelector(".desk-choice__adds").hidden, false, "and says Ctrl or Shift adds more");
+  click(byText(bar(content), "button", "Open"));
+  assert.deepEqual(opened, [a.id], "Open opens the one chosen");
   key(rowNamed(content, "Beta"), "Enter");
-  assert.deepEqual(opened, [a.id, b.id]);
-  assert.deepEqual(chosenNames(content), [], "opening chooses nothing");
-  click(rowNamed(content, "Alpha"), { ctrlKey: true });
+  assert.deepEqual(opened, [a.id, b.id], "so does Enter");
+  click(rowNamed(content, "Gamma"));
+  dblclick(rowNamed(content, "Gamma"));
+  assert.equal(opened.length, 3, "and a double-click");
+  click(rowNamed(content, "Alpha"));
+  assert.deepEqual(chosenNames(content), ["Alpha"], "a press chooses the row alone");
+  click(rowNamed(content, "Beta"), { ctrlKey: true });
+  const open = byText(bar(content), "button", "Open");
+  assert.equal(open.getAttribute("aria-disabled"), "true", "two chosen: Open is unavailable");
+  click(open);
+  assert.equal(opened.length, 3, "and opens nothing");
+  click(rowNamed(content, "Alpha"));
   assert.deepEqual(chosenNames(content), ["Alpha"]);
   click(rowNamed(content, "Gamma"), { shiftKey: true });
   assert.deepEqual(chosenNames(content), ["Alpha", "Beta", "Gamma"], "Shift reaches from the row last chosen");
@@ -165,7 +184,7 @@ test("a plain press, or Enter, opens a sheet; Ctrl, Shift, Space, and Ctrl+A cho
   assert.deepEqual(chosenNames(content), []);
   key(rowNamed(content, "Gamma"), "a", { ctrlKey: true });
   assert.deepEqual(chosenNames(content), ["Alpha", "Beta", "Gamma"], "Ctrl+A");
-  assert.deepEqual(opened, [a.id, b.id], "no press that chose opened anything");
+  assert.equal(opened.length, 3, "no press that chose opened anything");
   key(rowNamed(content, "Alpha"), "ArrowDown");
   assert.ok(focused(rowNamed(content, "Beta")), "the arrows move focus");
   assert.deepEqual(rows(content).map((r) => r.tabIndex), [-1, 0, -1], "and the Tab stop with it");
@@ -199,11 +218,19 @@ test("while rows are chosen the head row holds the count, the commands, Choose a
   assert.equal(bar(content).querySelector(".desk-choice__count").textContent, "2 chosen");
   const said = head.querySelector('[aria-live="polite"]');
   assert.equal(said.textContent, "2 chosen", "said as it changes");
-  assert.deepEqual([...bar(content).querySelectorAll("button")].map((b) => b.textContent), ["Duplicate", "Add to collection…", "Delete…", "Choose all", "Clear"]);
+  assert.deepEqual([...bar(content).querySelectorAll("button")].map((b) => b.textContent), ["Open", "Duplicate", "Add to collection…", "Delete…", "Choose all", "Clear"]);
+  assert.deepEqual(
+    barLevels(content),
+    [["Open", "filled"], ["Duplicate", "tinted"], ["Add to collection…", "tinted"], ["Delete…", "danger"], ["Choose all", "tinted"], ["Clear", "tinted"]],
+    "Open is the primary and the rest secondary, Delete… in the kit's red words",
+  );
+  const filled = [...content.querySelectorAll(".kit-btn--filled, .desk-sheet__btn--primary")].filter((b) => !b.closest("[hidden]"));
+  assert.deepEqual(filled.map((b) => b.textContent), ["Open"], "the one filled button in view: New sheet… is put away");
   const reason = (b) => document.getElementById(b.getAttribute("aria-describedby"))?.textContent;
   const dup = byText(bar(content), "button", "Duplicate");
   assert.equal(dup.getAttribute("aria-disabled"), "true", "reachable, and unavailable");
   assert.equal(reason(dup), "Duplicate works on one at a time.");
+  assert.equal(reason(byText(bar(content), "button", "Open")), "Open works on one at a time.");
   const collect = byText(bar(content), "button", "Add to collection…");
   assert.equal(reason(collect), "A template can’t go in a collection. Choose only sheets.");
   assert.equal(byText(bar(content), "button", "Delete…").hasAttribute("aria-disabled"), false);
@@ -409,7 +436,7 @@ test("choosing a row puts the open template chooser away, and New sheet… asked
 
 /* ── The list of collections ─────────────────────────────────────── */
 
-test("collections: a press opens and Ctrl chooses; the choice outlives a redraw, and a collection opened and left starts the list with none", async () => {
+test("collections: a press chooses and Open opens; the choice outlives a redraw, and a collection opened and left starts the list with none", async () => {
   await clearAll();
   const lent = await keepCollection("Lent", "2026-11-02T12:00:00.000Z");
   await keepCollection("Advent", "2026-11-03T12:00:00.000Z");
@@ -425,8 +452,12 @@ test("collections: a press opens and Ctrl chooses; the choice outlives a redraw,
   assert.deepEqual(chosenNames(root), ["Lent"]);
   assert.equal(bar(root).hidden, false);
   assert.equal(bar(root).querySelector(".desk-choice__count").textContent, "1 chosen");
-  // A plain press opens it, chosen or not; back on the list, nothing is chosen.
+  assert.deepEqual(barLevels(root), [["Open", "filled"], ["Delete…", "danger"], ["Choose all", "tinted"], ["Clear", "tinted"]], "Open is the primary, the rest secondary");
+  // A press chooses it alone, and Open opens it; back on the list, nothing is chosen.
   click(rowNamed(root, "Lent"));
+  assert.equal(field.value, null, "a press opens nothing");
+  assert.deepEqual(chosenNames(root), ["Lent"]);
+  click(byText(bar(root), "button", "Open"));
   await until(() => field.value === lent.id, 3000, "the collection");
   // "‹ All collections."
   const back = () => root.querySelector(`[data-focus-key="back--${paneId}"]`);

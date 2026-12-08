@@ -71,6 +71,34 @@ test("the header's buttons and the gap's pill ask the host", () => {
   assert.equal(list.children[0].querySelector(".desk-sheet__after-btn").getAttribute("aria-label"), "Add after Opening", "a text part is called by its heading");
 });
 
+test("every part has Move to top and Move to bottom, unavailable at its end, beside ↑ ↓ × (E291)", () => {
+  const { list, asked } = setup([heading, space, brk]);
+  const items = [...list.querySelectorAll(':scope > [role="listitem"]')];
+  const moves = (el) => [...el.querySelector(".desk-sheet__card-moves").querySelectorAll("button")].map((b) => b.getAttribute("aria-label"));
+  assert.deepEqual(moves(items[1]), [
+    "Move Space to write to the top",
+    "Move Space to write up",
+    "Move Space to write down",
+    "Move Space to write to the bottom",
+    "Remove Space to write",
+  ]);
+  const top = (el) => el.querySelector('[aria-label$="to the top"]');
+  const bottom = (el) => el.querySelector('[aria-label$="to the bottom"]');
+  assert.equal(top(items[0]).disabled, true);
+  assert.equal(bottom(items[0]).disabled, false);
+  assert.equal(top(items[2]).disabled, false);
+  assert.equal(bottom(items[2]).disabled, true);
+  assert.equal(top(items[1]).dataset.tip, "Move to top");
+  assert.equal(bottom(items[1]).dataset.tip, "Move to bottom");
+  // One move each, by as many places as it takes.
+  bottom(items[0]).click();
+  top(items[2]).click();
+  assert.deepEqual(asked.filter(([k]) => k === "move"), [
+    ["move", heading.id, 2],
+    ["move", brk.id, -2],
+  ]);
+});
+
 test("one gap pill takes Tab, and the arrows, Home and End move between them", () => {
   const { list } = setup([heading, space, brk]);
   const pills = () => [...list.querySelectorAll(".desk-sheet__after-btn")];

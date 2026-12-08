@@ -7397,6 +7397,147 @@ Featherboa)
   unavailable is no longer shown. Tests: `search-language`,
   `search-page-language`, `desk-search-tab-dom`,
   `desk-search-pane-greek-notes`, `desk-search-sheet-head`. Status: fixed.
+- **E285, preference: a sheet has a way back to All sheets.** BVJ,
+  2026-12-08, with a screenshot of a sheet open in Study: “There's no
+  obvious way back to the sheets landing screen after opening a sheet.
+  There are ways, like clicking on the Sheets place in the sidebar or
+  opening the menu in the bar above the sheet, but I think it needs a back
+  button to the left of the title.” The sheet's row now opens with ‹, the
+  kit's back icon alone, named and tipped “All sheets” (`sheet-row.js`'s
+  `back`). A press saves typing still waiting for its delay and goes to the
+  list's place as a new history entry, as “‹ All collections” does
+  (`toList`'s `asked`, handed through `setSheet` to `onRecord`), so Back
+  returns to the sheet, and focus lands on the sheet's row in the list. A
+  new sheet never changed stays unwritten, as leaving it any other way
+  leaves it. A sheet someone shared has none, since it isn't on that list.
+  Test: `desk-study-sheet-back-dom` (and `desk-study-sheet-file-dom` for the
+  shared sheet). Status: fixed.
+- **E286, preference: a press on a row of All sheets or All collections
+  chooses it, and Open opens it.** BVJ, 2026-12-08: “It needs to be easier
+  to select a sheet from the list. There's nothing to direct a user to hold
+  control before pressing. Make a press select instead of open
+  automatically. Then a button to open it is needed.” BVJ left open where
+  the button goes and what it does with more than one row chosen. Claude's
+  call, for BVJ to confirm: **Open** is the first command of the choice
+  bar at the head of the list, beside Duplicate and Delete…, since the row
+  holds no buttons and every other command of the list is there; with two
+  or more chosen it stays and is unavailable, “Open works on one at a
+  time.,” as Duplicate is, because a browser opens one new tab for one
+  press and blocks the rest, so opening the others in tabs would fail
+  unseen. Enter and a double-click on a row open it too
+  (`choose-rows.js`'s `open`, in place of `plain`). With one row chosen,
+  the bar's “· Ctrl or Shift adds more” (Q437) now shows after the first
+  press, which is the hint BVJ found missing. The collections' list does
+  the same (SITE-FEATHERBOA.md, “Select, then act”: the two lists work the
+  same way). BVJ then asked that Open be the primary and the bar's other
+  commands secondary: Open is the kit's filled button, the one in view
+  while rows are chosen (New sheet… and New collection… are put away), and
+  Duplicate, Add to collection…, Choose all, and Clear are tinted. Delete…
+  keeps the kit's red words, since every Delete is drawn that way
+  (`levelOf`, `choose-rows.js`). Tests: `desk-lists-choose-dom`,
+  `desk-list-choice`. Status: fixed.
+- **E287, preference: a sheet's More groups the files.** BVJ, 2026-12-08:
+  “The import file and save as template options should be grouped with
+  save as and copy in the sheet menu.” More now opens with Copy, Save as ▸,
+  Save as template, and Import sheet file, then the QR codes and answer
+  key, then the paper and Text size (`moreLines`, `sheet-row.js`). Test:
+  `desk-sheet-row-dom`. Status: fixed.
+- **E288, bug: a passage part's controls ran off its bar.** BVJ,
+  2026-12-08, with a screenshot: with words blanked, “Select blanked
+  words…” pushed “Footnotes” and the × past the bar's right end. The
+  passage's tools now wrap inside the controls line (`desk.css`): Blank,
+  Unblank, Blanks, and Footnotes keep one row, and the message takes a row
+  of its own under them. In the same request BVJ asked that “Show in the
+  LIT” say “Show in the LIT pane,” then “Show in LIT pane,” asking “or
+  should it be ‘Show in LIT tab’?” It says **“Show in LIT tab”**
+  (`part-cards.js`), Claude's pick for BVJ to confirm: the help page and
+  the tours call it a LIT tab, and the press moves the LIT tab that leads,
+  not a pane. Checked in the browser on every kind of part. Status: fixed.
+- **E289, preference: a press outside the passage form closes it.** BVJ,
+  2026-12-08: “A click outside the passage picker for the Add passage part
+  should close the panel that opens to show passage options.” The form a
+  gap's “Passage…” opens, and the reading part's that opens by itself,
+  close on a press anywhere outside them (a capturing `pointerdown`,
+  `sheet-editor.js`), leaving focus where the press put it; a press on the
+  tour's card doesn't count. The reading part's then stays closed until the
+  sheet is opened again, as after its ×. Test:
+  `desk-audit8-dom-sheets-editor`. Status: fixed.
+- **E290, bug: a part's ↑, ↓, and × parted across lines.** BVJ,
+  2026-12-08, with two screenshots: beside a part's other controls, ↓ and
+  × dropped under ↑ in some places on the sheet. The three now wrap as one
+  (`.desk-sheet__card-moves`, `sheet-cards.js`), so they stay side by side
+  wherever the line breaks. Checked in the browser on all nine kinds of
+  part. Status: fixed.
+- **E291, preference: every part moves to the sheet's top or bottom.** BVJ,
+  2026-12-08, first asking whether the key terms box's “Move before the
+  reading” and “Move after the reading” should be Lucide's
+  arrow-up-to-line and arrow-down-to-line, then: “I think all the parts
+  having a move to top and move to bottom option makes sense. We can have
+  it replace the before and after passage options.” Every part's controls
+  line now ends ⤒ ↑ ↓ ⤓ × (`sheet-cards.js`): Move to top and Move to
+  bottom are those two icons alone with their tooltips, as ↑ and ↓ are,
+  each one move of as many places as it takes, unavailable at their end. A
+  press that reaches an end puts focus on the nearest of the part's moves
+  still usable. The key terms box's two buttons are gone (`part-cards.js`);
+  the help page says to move the box above or below the reading. Then:
+  “Let's have the move and close buttons in the same row with the bar
+  heading, above the other controls.” The moves and × now end the heading's
+  row, and the part's own controls are a row under it, at every width
+  (`desk.css`). Test: `desk-audit8-dom-sheet-cards`. Status: fixed.
+- **E292, bug: a part's bar showed on the page before its words.** BVJ,
+  2026-12-08, with a screenshot of a passage whose heading and words began
+  page 2 while its controls line and green bar began at page 1's foot: “A
+  part's bar should always display on the same page. … there is nothing
+  visible to the user on the upper page, and there's no reason to expect
+  the bar to appear there.” The paginator put the page's spacer inside the
+  part, before its first block, so the part's own space above stayed on
+  page 1. A spacer that would go before a box's first block now goes before
+  the box (`startNextPage`, `sheet-pages.js`), unless the box already
+  begins its page. Measured in the browser: the passage part began 245px
+  above its heading before, and begins at it now. Test:
+  `desk-sheet-pages`. Status: fixed.
+- **E293, preference: a passage's words are blanked where they are, with
+  an invitation first.** BVJ, 2026-12-08, of the passage's controls line
+  (Blank, Unblank, Blanks, Footnotes, and a message about selecting
+  blanked words): asked for mocks, BVJ found the first two (A, the
+  controls rearranged; B, a toolbar) “not ideal,” asked Claude to “think
+  outside the current constraints,” and chose C with E: a small menu at
+  the words themselves, with the key terms outlined in the passage. Of
+  that: “It still feels like it assumes the user knows how it works
+  without inviting them into it first.” So an invitation and a preview
+  were added, and BVJ: “That's good. Let's build it and we can tweak
+  details if we need to. The one thing I noticed is that the Leader only
+  option and minutes field seem to move around a lot. Let's pin it to the
+  bottom right of the bar when it's present.” What was built:
+  - **A click, a drag, or the keyboard opens a menu at the words**
+    (`blank-menu.js`, `createBlankMenu`; `sheet-lit.js`), above them, or
+    under them where there is no room, at true size on a scaled page. It
+    shows what the Participant's copy will print there (“On the
+    Participant’s copy:”, the gap and its hint between up to four words
+    either side) and “Blank.” On a key term it names the term and its
+    uses, with “Blank both” or “Blank all N” and “Blank this one”; on a
+    blank, its hint (the preview following it), “Remove blank,” and for a
+    term “Remove both” or “Remove all N” and “Remove this one.” Words
+    reaching a blank join it, as Blank did. Blank, Unblank, and the
+    message left the controls line.
+  - **Key terms are outlined in the chosen passage** (a dashed green
+    outline, `.desk-sheet__term-use`), ready to blank in one click.
+    “Outline key terms,” a switch at the foot of All blanks, turns them
+    off in every passage for the visit (kept in memory, never stored).
+  - **The invitation**: with no blanks, the controls line opens with “No
+    blanks yet. Click any words to leave a blank for the group to fill
+    in.” and “Try a key term,” which opens the first term's menu. Once
+    there are blanks, “All blanks (N)” takes its place (it was “Blanks”),
+    whose rows' words open that blank's menu at the passage.
+  - **Leader only and the minutes end the controls line's last row**, at
+    its right, on every kind of part (`.desk-sheet__part-own`,
+    `part-cards.js`).
+  The blank chips in the old list went with it, so `.desk-sheet__chip`
+  left the kit's tinted list. The Sheets tour's blanks step opens the
+  menu from “Try a key term,” and the help page says how. Tests:
+  `desk-e85-dom-sheet-hints`, `desk-audit8-dom-sheets-editor`,
+  `desk-e129-sheet-how`. Checked in the browser, at true size and
+  scaled. Status: fixed, details open to BVJ's tweaks.
 
 **Work sessions** (proposed by Claude, 2026-11-02; a grouping of the open
 items above, not a decision. E4 is folded into E9, E10 is done on the

@@ -103,14 +103,25 @@ test("a minutes value out of range goes back to what is stored, not to what the 
   assert.equal(field.value, "10");
 });
 
-test("a part's tools read Leader only, then minutes, then Move, in tab order too (E87)", async () => {
+test("a part's heading row ends in its moves and ×, then its tools read Leader only, then minutes, in tab order too, as one group last in the line (E87, E291, E293)", async () => {
   const part = makeModule("text", { html: "<p>Words</p>" });
   const { card } = await editorOn([part]);
-  const tools = [...card(part).querySelector(".desk-sheet__module-tools").children];
-  const at = (sel) => tools.findIndex((n) => n.matches(sel) || n.querySelector(sel));
-  assert.ok(at(".desk-sheet__leader") >= 0 && at(".desk-sheet__minutes") >= 0 && at(".desk-sheet__icon") >= 0);
-  assert.ok(at(".desk-sheet__leader") < at(".desk-sheet__minutes"), "Leader only comes before the minutes");
-  assert.ok(at(".desk-sheet__minutes") < at(".desk-sheet__icon"), "and the minutes before Move");
+  const head = card(part).querySelector(".desk-sheet__module-head");
+  const moves = head.querySelector(":scope > .desk-sheet__card-moves");
+  assert.ok(moves, "the moves are the heading's, not the tools'");
+  assert.equal(head.querySelector(".desk-sheet__module-tools .desk-sheet__card-moves"), null);
+  const tools = head.querySelector(".desk-sheet__module-tools");
+  // One group, the line's last item, which the stylesheet pins to its right
+  // end (E293), so the two don't move as the part's other controls come and go.
+  const own = tools.lastElementChild;
+  assert.ok(own?.matches(".desk-sheet__part-own"), "Leader only and the minutes are the line's last group");
+  const leader = own.querySelector(".desk-sheet__leader");
+  const minutes = own.querySelector(".desk-sheet__minutes");
+  assert.ok(leader && minutes);
+  assert.ok(leader.compareDocumentPosition(minutes) & Node.DOCUMENT_POSITION_FOLLOWING, "Leader only comes before the minutes");
+  // Tab follows the rows: the heading's moves, then the row of tools under it.
+  const order = [...head.querySelectorAll("button, input")];
+  assert.ok(order.indexOf(moves.querySelector("button")) < order.indexOf(head.querySelector(".desk-sheet__leader input")), "Move before Leader only");
 });
 
 test("a minutes field left without typing shows what another tab stored meanwhile (SH8-4, DI8-7)", async () => {
@@ -343,4 +354,21 @@ test("show() saves the typing on the sheet shown before it moves to another (E11
   editor.show(next.id);
   await until(() => editor.el.querySelector(".desk-sheet__title")?.value === "Next", 3000, "the next sheet");
   await until(async () => (await stored(sheet.id))?.title === "Renamed", 3000, "the typing saved");
+});
+
+test("the gap's passage form closes on a press outside it, and stays for a press inside (E289)", async () => {
+  const one = makeModule("text", { html: "<h2>Opening</h2>" });
+  const two = makeModule("text", { html: "<p>After</p>" });
+  const { el, card } = await editorOn([one, two]);
+  card(one).querySelector(".desk-sheet__after-btn").click();
+  await until(() => document.querySelector(".desk-sheet__insert-menu"), 3000, "the gap's menu");
+  const menu = document.querySelector(".desk-sheet__insert-menu");
+  [...menu.querySelectorAll("button, [role^='menuitem']")].find((b) => b.textContent.startsWith("Passage")).click();
+  await until(() => el.querySelector(".desk-sheet__insert-form"), 3000, "the passage form");
+  const form = el.querySelector(".desk-sheet__insert-form");
+  const press = (target) => target.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, cancelable: true }));
+  press(form.querySelector(".desk-sheet__passage-form") ?? form);
+  assert.ok(form.isConnected, "a press inside keeps it");
+  press(card(two));
+  assert.equal(el.querySelector(".desk-sheet__insert-form"), null, "a press outside closes it");
 });

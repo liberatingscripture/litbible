@@ -57,6 +57,9 @@ const SET = [
   // audit), where ↑ ↓ and ⠿ were typed.
   ["arrow-up", "arrow-up"],
   ["arrow-down", "arrow-down"],
+  // A sheet's part to the sheet's top or bottom (E291; BVJ, 2026-12-08).
+  ["to-top", "arrow-up-to-line"],
+  ["to-bottom", "arrow-down-to-line"],
   ["grip", "grip-vertical"],
   // "Lead" on a LIT tab, which Study's other tabs follow: on the one that
   // leads, and on one that doesn't (Q198; BVJ, 2026-12-02).

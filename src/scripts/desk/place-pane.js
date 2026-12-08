@@ -117,10 +117,11 @@ export function createOwnPane(ref, { env, announce, passage, onRecord = () => {}
       ctx: env.ctx,
       paneId: "own",
       getSheet: () => current,
-      setSheet: (id) => {
+      setSheet: (id, how) => {
         if (gone) return;
         current = id ?? null;
-        onRecord("sheet", current);
+        // `how` is { asked: true } for the sheet's ‹ ("All sheets").
+        onRecord("sheet", current, how);
       },
       showPassage: env.showPassage,
     });

@@ -11,9 +11,10 @@
 // section.
 //
 // **It chooses rows, then acts** (Phase 11e; SITE-FEATHERBOA.md, "Select,
-// then act"; NB-11; ../choose-rows.js): a plain press, or Enter, opens the
-// collection, as its button did; Ctrl (⌘), Shift, and Space choose. While
-// any are chosen, "New collection…" gives its place to "3 chosen," Delete…,
+// then act"; NB-11; ../choose-rows.js): a press chooses a collection, and
+// Enter or a double-click opens it (E286); Ctrl (⌘), Shift, and Space choose
+// more. While any are chosen, "New collection…" gives its place to "3
+// chosen," Open (one), Delete…,
 // and Clear; Delete… asks above the rows and takes them all to the trash in
 // one change, which one Ctrl+Z, or the bar's Undo, brings back. The pane
 // draws the list again at every change to the notebook, so what is chosen
@@ -108,7 +109,8 @@ export async function collectionList(host) {
     id: `deskCollectionsWhy${n}`,
     commands: COLLECTION_COMMANDS,
     onRun: (key, trigger) => {
-      if (key === "delete") askDeleteHere(chosen(), trigger);
+      if (key === "open") host.open(chosen()[0].id);
+      else if (key === "delete") askDeleteHere(chosen(), trigger);
     },
     onAll: () => {
       rows.all();
@@ -133,8 +135,8 @@ export async function collectionList(host) {
   const rows = chooseRows({
     list: box,
     choice: host.listState.choice ?? NOTHING,
-    // A plain press opens the collection, as its button did.
-    plain: (id) => {
+    // Enter or a double-click opens the collection, as Open does (E286).
+    open: (id) => {
       if (!byId.has(id)) return false;
       host.open(id);
       return true;

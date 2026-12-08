@@ -5513,9 +5513,9 @@ html[data-font="dyslexic"] .desk-passage__box:has(> .desk-follow--in-field) {
   background: var(--focus-ring);
 }
 
-/* In a narrow Sheets pane the controls go to a second row, right-aligned,
-   rather than squeezing the part's name and breaking "Show in the LIT" over
-   three lines (LV3-6). No control's label ever breaks. */
+/* The heading's row (grip, name, then the moves and ×) over a row of the
+   part's own controls, at every width, so the part's name is never squeezed
+   and no control's label ever breaks (LV3-6; BVJ, 2026-12-08). */
 .desk-sheet__module-head {
   display: flex;
   flex-wrap: wrap;
@@ -5548,17 +5548,69 @@ html[data-font="dyslexic"] .desk-passage__box:has(> .desk-follow--in-field) {
   color: rgba(var(--ink-rgb), var(--text-2-alpha));
 }
 
+/* The part's own controls are a row of their own under its heading, whose
+   row ends in its moves and × (BVJ, 2026-12-08). */
 .desk-sheet__module-tools {
-  margin-left: auto;
+  flex: 1 1 100%;
   display: flex;
   flex-wrap: wrap;
-  justify-content: flex-end;
+  justify-content: flex-start;
   align-items: center;
   gap: 0;
 }
 
+.desk-sheet__module-tools:empty {
+  display: none;
+}
+
 .desk-sheet__module-tools > * {
   white-space: nowrap;
+}
+
+/* A part's moves and × end its heading's row, together, never one apart
+   from the others (E290, E291). */
+.desk-sheet__card-moves {
+  margin-left: auto;
+  cursor: auto;
+  display: inline-flex;
+  flex-wrap: nowrap;
+  align-items: center;
+}
+
+/* A passage's controls (the line inviting a first blank, All blanks, and
+   Footnotes) are items of the line itself, so they wrap with the rest rather
+   than as one unbreakable run (E288), and the invitation takes a row of its
+   own above them, wrapping (E293). */
+.desk-sheet__module-tools > .desk-sheet__passage-tools:not([hidden]),
+.desk-sheet__passage-tools :is(.desk-sheet__blank-tools, .desk-sheet__blank-actions):not([hidden]) {
+  display: contents;
+}
+
+.desk-sheet__passage-tools :is(button, .desk-sheet__float-host) {
+  white-space: nowrap;
+}
+
+/* While a passage has no blanks: one sentence and one button, the empty
+   state's teaching ("Nothing interrupts the reader"; E293). */
+.desk-sheet__invite {
+  flex: 1 1 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  margin: 0 0 var(--space-1);
+  white-space: normal;
+  color: rgba(var(--ink-rgb), var(--text-2-alpha));
+}
+
+/* Leader only and the minutes are one group, pinned to the right end of the
+   line's last row whatever the part's other controls do (BVJ, 2026-12-08,
+   E293: they moved about as the passage's controls came and went). */
+.desk-sheet__part-own {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-end;
+  margin-left: auto;
 }
 
 .desk-sheet__leader {
@@ -6049,48 +6101,16 @@ html[data-font="dyslexic"] .desk-passage__box:has(> .desk-follow--in-field) {
   margin-top: var(--space-2);
 }
 
-/* In a narrow pane its buttons go to a line of their own, whole, rather than
-   breaking their labels over four lines inside their edges (E89). The
-   buttons sit together after the label, not spread across the row. */
-.desk-sheet__lit-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-start;
-  gap: var(--space-1) var(--space-2);
-  margin-bottom: var(--space-1);
-}
-
-.desk-sheet__lit-head .desk-sheet__btn {
-  white-space: nowrap;
-}
-
 .desk-sheet__lit-title {
-  margin-right: var(--space-1);
+  margin: 0 0 var(--space-1);
   font-size: calc(var(--size-label) * var(--sheet-ui, 1));
   font-weight: 600;
   color: rgba(var(--ink-rgb), var(--text-2-alpha));
 }
 
-.desk-sheet__term-blanks {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-1);
-  margin-bottom: var(--space-2);
-}
-
 .desk-sheet__hint-label {
   font-size: calc(var(--size-small-label) * var(--sheet-ui, 1));
   color: rgba(var(--ink-rgb), var(--text-3-alpha));
-}
-
-/* A key term's chip: the kit's tinted button, on while blanked. */
-.desk-sheet__chip {
-  padding: 0 var(--space-2);
-  line-height: inherit;
-  font-size: calc(var(--size-label) * var(--sheet-ui, 1));
-  cursor: pointer;
 }
 
 .desk-sheet__blank-list {
@@ -6118,6 +6138,28 @@ html[data-font="dyslexic"] .desk-passage__box:has(> .desk-follow--in-field) {
 .desk-sheet__blank-verse {
   color: rgba(var(--ink-rgb), var(--text-3-alpha));
   font-size: calc(var(--size-small-label) * var(--sheet-ui, 1));
+}
+
+/* A row's words open its blank's menu at the words (E293): the kit's plain
+   button, holding the words and where they are, wrapping as they do. */
+.desk-sheet__blank-go {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--space-2);
+  min-width: 0;
+  max-width: 100%;
+  padding: 0 var(--space-1);
+  text-align: left;
+  white-space: normal;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+/* Whether a sheet's key terms are outlined in its passages (E293), after
+   the list. */
+.desk-sheet__outline-switch {
+  margin-top: var(--space-2);
 }
 
 select.desk-sheet__hint,

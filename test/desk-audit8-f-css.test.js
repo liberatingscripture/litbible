@@ -89,12 +89,12 @@ test("the desk's fields, cards and controls stand apart from what they sit on (E
   // Controls are the kit's, which holds every state to 4.5:1 words and 3:1
   // edges (test/featherboa-kit.test.js; test/desk-buttons-css.test.js holds
   // the desk's inventory): the template choices are list rows, a sheet's
-  // buttons plain, and the chips tinted. A pane's row of tabs and Study's
+  // buttons plain, and Pin tinted (a sheet's key-term chips went with E293). A pane's row of tabs and Study's
   // sidebar are the kit's by class (study-tabs.js, sidebar.js), with no
   // other name (Phases 9b and 9c).
   takes("row", [".desk-sheet__from-item"]);
   takes("plain", [".desk-sheet__btn:not(.desk-sheet__btn--primary, [data-focus-key^=\"delete\"])"]);
-  takes("tinted", [".desk-pin", ".desk-sheet__chip"]);
+  takes("tinted", [".desk-pin"]);
   // The layers' dark values are declared in both of desk.css's dark blocks;
   // the buttons' own (--desk-control and the rest) went with the kinds.
   for (const [dark, count] of [["--desk-pane-card: #262628;", 2], ["--desk-field: var(--surface);", 2], ["--desk-control", 0]]) {
@@ -180,9 +180,8 @@ test("the Sheets editor's states have forced-colors rules (XA8-7)", () => {
   const end = css.indexOf("M6: Print with my notes", start);
   const block = css.slice(start, end);
   assert.match(block, /@media \(forced-colors: active\)/);
-  // A chip that is on, and every button's edge, are the kit's: a 2px edge in
-  // Highlight, and ButtonBorder.
-  takes("tinted", [".desk-sheet__chip"]);
+  // A tinted button that is on, and every button's edge, are the kit's: a
+  // 2px edge in Highlight, and ButtonBorder.
   takes("plain", [".desk-sheet__after-btn"]);
   const forced = kit.slice(kit.indexOf("@media (forced-colors: active)"));
   assert.match(forced, /:is\(\.kit-btn--tinted, [^{]*\)\)\[aria-pressed="true"\],[^{]*\{\s*border-color:\s*Highlight;\s*border-width:\s*2px;/);

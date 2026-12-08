@@ -1,7 +1,8 @@
 // src/scripts/desk/sheets/sheet-row.js
 //
 // A sheet's row in Study (Featherboa's Phase 11c; SITE-FEATHERBOA.md, "Study
-// and its places" and "Commands"; HD-21, SH-24, SH-25, ST-58): the sheet's
+// and its places" and "Commands"; HD-21, SH-24, SH-25, ST-58): the way back
+// to the list of sheets (‹, named "All sheets"; BVJ, 2026-12-08), the sheet's
 // name, then at the row's right end the three commands that stay in view,
 // Print…, Share…, and a filled Present, and More (⋯) with the rest. They act
 // where the reader is, with no tab of their own:
@@ -14,12 +15,13 @@
 //   Study"). Its faces are waited for, as Study's other prints wait for theirs.
 // - **Share…** opens the Share dialog (sheet-share-dialog.js).
 // - **Present** is present mode (sheet-present.js), over Study.
-// - **More** holds Copy, Save as ▸ (the documents and the slides), Show QR
-//   codes, Add answer key (on the participant's copy only, and never
-//   remembered, E102), the paper (Letter or A4), the sheet's Text size ▸
-//   (E101), "Import sheet file" (SH-25, Phase 11d; sheet-file.js, which
-//   opens a file someone sent as their link would open), and Save as template
-//   (E208). A switch or a choice keeps it open; an action closes it first.
+// - **More** holds Copy, Save as ▸ (the documents and the slides), Save as
+//   template (E208), and "Import sheet file" (SH-25, Phase 11d; sheet-file.js,
+//   which opens a file someone sent as their link would open), grouped as
+//   the files (BVJ, 2026-12-08); then Show QR codes and Add answer key (on
+//   the participant's copy only, and never remembered, E102); then the paper
+//   (Letter or A4) and the sheet's Text size ▸ (E101). A switch or a choice
+//   keeps it open; an action closes it first.
 // - **A sheet someone shared** (Phase 11d; SH-37, SH-42; shared-sheet.js):
 //   `shared` puts "Import into my notebook" where Share… and Present stand,
 //   as the row's one filled button, and More leaves out what changes the
@@ -83,7 +85,7 @@ function kitButton(label, level) {
  *   textSize: { set: (pt: number) => unknown },
  *   keep?: { why: () => string | null, busy: () => boolean, run: () => void } | null,
  *   shared?: { answerKey: boolean, take: () => Promise<void>, why?: string | null } | null,
- *   onShowing?: () => void }} options
+ *   onShowing?: () => void, back?: (() => void) | null }} options
  *   `getSheet` and `getCopy` are the sheet and the copy the page shows;
  *   `ready` saves the reader's typing and a new sheet first; `paper` is the
  *   reader's paper (the editor lays the page out again when it changes);
@@ -93,6 +95,8 @@ function kitButton(label, level) {
  *   its participant's copy brings the answer key, the import (which rejects
  *   when it fails), and `why` it can't be imported here, or null.
  *   `onShowing` hears that Show QR codes or Add answer key changed.
+ *   `back` is the ‹ before the name, which goes to the list of sheets; null
+ *   leaves it out (a sheet someone shared, which isn't on that list).
  * @returns {{ el: HTMLElement, keyNote: HTMLElement, draw: () => void,
  *   showing: () => { codes: boolean, answerKey: boolean },
  *   present: (options?: { fullscreen?: boolean }) => Promise<void>, destroy: () => void }}
@@ -104,8 +108,18 @@ function kitButton(label, level) {
  *   answer key is on for the participant's copy (the reader's box, or the
  *   key a participant share brought), whichever copy the page shows.
  */
-export function createSheetRow({ store, getSheet, getCopy, readOnly, ready, paper, textSize, keep = null, shared = null, onShowing = () => {} }) {
+export function createSheetRow({ store, getSheet, getCopy, readOnly, ready, paper, textSize, keep = null, shared = null, onShowing = () => {}, back = null }) {
   const el = make("div", "desk-sheet__top desk-sheet__row");
+  // The way back to the list of sheets, an icon alone (the kit's "back"),
+  // named for where it goes.
+  const backBtn = back ? make("button", "kit-icon desk-sheet__back") : null;
+  if (backBtn) {
+    backBtn.type = "button";
+    backBtn.setAttribute("aria-label", "All sheets");
+    backBtn.append(iconNode("back"));
+    setTip(backBtn, "All sheets");
+    backBtn.addEventListener("click", () => back());
+  }
   const name = make("h2", "desk-sheet__name");
   const end = make("span", "desk-sheet__top-end");
   const printBtn = kitButton("Print…", "plain");
@@ -128,11 +142,13 @@ export function createSheetRow({ store, getSheet, getCopy, readOnly, ready, pape
     const takeHint = describe(takeBtn, shared.why ?? "Copies this sheet into your Notebook, where you can change it.");
     if (shared.why) takeBtn.setAttribute("aria-disabled", "true");
     end.append(printBtn, takeBtn, more);
+    if (backBtn) el.append(backBtn);
     el.append(name, end, printHint, takeHint);
   } else {
     const shareHint = describe(shareBtn, "Sends this sheet to someone as a link or a file.");
     const presentHint = describe(presentBtn, "Shows this sheet to a room, full screen, one part at a time.");
     end.append(printBtn, shareBtn, presentBtn, more);
+    if (backBtn) el.append(backBtn);
     el.append(name, end, printHint, shareHint, presentHint);
   }
 
@@ -541,9 +557,9 @@ export function createSheetRow({ store, getSheet, getCopy, readOnly, ready, pape
   }
 
   /**
-   * More's lines, grouped: what to make of the sheet (Copy, Save as ▸), what
-   * those carry (QR codes; the answer key on the participant's copy), how it
-   * prints (the paper, the Text size ▸), and Save as template.
+   * More's lines, grouped: the files (Copy, Save as ▸, Save as template, and
+   * Import sheet file), what the copies carry (QR codes; the answer key on the
+   * participant's copy), and how it prints (the paper, the Text size ▸).
    */
   function moreLines(floatMenu, saveGroups) {
     const ro = readOnly();
@@ -563,6 +579,36 @@ export function createSheetRow({ store, getSheet, getCopy, readOnly, ready, pape
         run: (b) => openSave(floatMenu, saveGroups, b, { focus: true }),
         hover: (b) => openSave(floatMenu, saveGroups, b, { focus: false }),
       },
+    ];
+    // With them, Save as template, then the drawing's Import (SH-25), a sheet
+    // file someone sent, opened as their link would be (sheet-file.js): every
+    // line that makes or opens a file together (BVJ, 2026-12-08). A shared
+    // sheet has neither: its Import is the row's own.
+    if (keep) {
+      const why = keep.why();
+      lines.push({
+        label: "Save as template",
+        key: "keep",
+        disabled: Boolean(why) || keep.busy(),
+        ...(why ? { hint: why } : {}),
+        run: () => {
+          closeMenus({ refocus: true });
+          keep.run();
+        },
+      });
+    }
+    if (!shared && canImportFile()) {
+      lines.push({
+        label: IMPORT_LABEL,
+        key: "import",
+        run: () => {
+          closeMenus({ refocus: true });
+          // From the press itself, since a browser opens its picker only from one.
+          importSheetFile({ problem: (text) => showNotice(text) });
+        },
+      });
+    }
+    lines.push(
       { rule: true },
       {
         label: "Show QR codes",
@@ -575,7 +621,7 @@ export function createSheetRow({ store, getSheet, getCopy, readOnly, ready, pape
           onShowing();
         },
       },
-    ];
+    );
     if (getCopy() === "participant" && !shared) {
       lines.push({
         label: "Add answer key",
@@ -626,35 +672,6 @@ export function createSheetRow({ store, getSheet, getCopy, readOnly, ready, pape
             },
       );
     }
-    // Last, the drawing's Import (SH-25), a sheet file someone sent, opened
-    // as their link would be (sheet-file.js), then Save as template. A shared
-    // sheet has neither: its Import is the row's own.
-    const last = [];
-    if (!shared && canImportFile()) {
-      last.push({
-        label: IMPORT_LABEL,
-        key: "import",
-        run: () => {
-          closeMenus({ refocus: true });
-          // From the press itself, since a browser opens its picker only from one.
-          importSheetFile({ problem: (text) => showNotice(text) });
-        },
-      });
-    }
-    if (keep) {
-      const why = keep.why();
-      last.push({
-        label: "Save as template",
-        key: "keep",
-        disabled: Boolean(why) || keep.busy(),
-        ...(why ? { hint: why } : {}),
-        run: () => {
-          closeMenus({ refocus: true });
-          keep.run();
-        },
-      });
-    }
-    if (last.length) lines.push({ rule: true }, ...last);
     return lines;
   }
 

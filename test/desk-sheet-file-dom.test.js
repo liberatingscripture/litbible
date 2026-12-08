@@ -3,9 +3,9 @@
 // dialog's "Export sheet file (.md)" opens where Study's page opens a
 // shared link, by the fragment the link would carry, and a file with no
 // sheet, a damaged one, or one too large says so and opens nothing. Its ways
-// in: the head of All sheets, beside New sheet; a sheet's More, after a
-// rule, before Save as template (never on a shared sheet's, whose Import is
-// the row's own); and the shared place when it has nothing to show. Where the
+// in: the head of All sheets, beside New sheet; a sheet's More, with the
+// files after Save as template (E287; never on a shared sheet's, whose Import
+// is the row's own); and the shared place when it has nothing to show. Where the
 // page opens no shared sheet (no opener), none of them is offered.
 // desk-study-sheet-file-dom.test.js boots Study and opens one.
 
@@ -149,12 +149,12 @@ async function moreLines(sheet) {
   return { row, menu, labels: [...menu.querySelectorAll('[role^="menuitem"]')].map((b) => b.querySelector(".desk-tabmenu__label").textContent) };
 }
 
-test("a sheet's More has Import sheet file after its rule, before Save as template, and pressing it closes More", async () => {
+test("a sheet's More has Import sheet file with the files, after Save as template, and pressing it closes More (E287)", async () => {
   studyOpens();
   const { row, menu, labels } = await moreLines(echo());
-  assert.deepEqual(labels.slice(-2), [IMPORT_LABEL, "Save as template"]);
+  assert.deepEqual(labels.slice(0, 4), ["Copy", "Save as", "Save as template", IMPORT_LABEL]);
   const line = [...menu.querySelectorAll('[role^="menuitem"]')].find((b) => b.textContent.includes(IMPORT_LABEL));
-  assert.ok(line.previousElementSibling?.matches('[role="separator"], .desk-tabmenu__rule'), "after the rule");
+  assert.ok(line.nextElementSibling?.matches('[role="separator"], .desk-tabmenu__rule'), "the group's last line, then the rule");
   line.click();
   await until(() => !document.querySelector(".desk-tabmenu:not(.desk-tabmenu--sub)"), 3000, "More to close");
   assert.ok(document.activeElement === row.querySelector(".desk-sheet__more"), "focus back on More");

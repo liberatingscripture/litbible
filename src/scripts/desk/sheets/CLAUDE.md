@@ -68,11 +68,22 @@ last focused or pressed is chosen** (`choose` in `sheet-cards.js`,
 `data-chosen`): its green bar and
 its controls line show, the line laid over the part above, never in the
 flow, so choosing moves no words. **The controls line holds the part's own
-settings**: a passage's Blank and Unblank and its Blanks and Footnotes
-floats (`floatTool` in `part-cards.js`; `createPassageBody`'s `place`
-puts the boxes there; each opens within what shows of the sheet, over its
-button where there is more room), a question's or a space's "Lines to write on,"
-Leader only, the minutes, Move, and Remove. A Leader only part carries a
+settings**: a passage's All blanks and Footnotes floats (`floatTool` in
+`part-cards.js`; `createPassageBody`'s `place` puts the boxes there; each
+opens within what shows of the sheet, over its button where there is more
+room), or, while the passage has no blanks, the line inviting one in All
+blanks' place (E293; "A passage's blanks are made at its words," under
+rule 18), a question's or a space's "Lines to write on," and Leader only
+and the minutes, in a row of their own (`.desk-sheet__module-tools`).
+**Leader only and the minutes are one group pinned to that row's last line
+at its right end** (`.desk-sheet__part-own`, E293; BVJ, 2026-12-08: “pin
+it to the bottom right of the bar”), whatever else the row holds. The row
+is under the heading's row, which is the grip, the part's name, and at its end
+its moves and Remove as one group (`.desk-sheet__card-moves`, E290; BVJ,
+2026-12-08): Move to top, Move up, Move down, Move to bottom, and ×, every
+part alike (E291, in place of the key terms box's “Move before the reading”
+and “Move after the reading”), each a Lucide arrow alone with its tooltip.
+A Leader only part carries a
 "Leader only" tag where the leader's paper prints it, and **the
 participant's copy leaves out Leader only parts, answers, and the leader's
 line, and draws a blank as the line it prints as**. **What the paper prints
@@ -109,7 +120,11 @@ until focus leaves), so no spacer moves under the caret. **An undo or a
 redo takes every part's breaks out first** (`unpageForUndo`), since the
 browser's undo reaches back into any part it typed in and finds its words
 by the text nodes it typed into; the page is laid out again before the
-next frame. **A spacer that split a text node says so** (`data-split`), so
+next frame. **A part whose words all start the next page starts there
+itself** (E292; BVJ, 2026-12-08): a spacer that would go before a box's
+first block goes before the box, so no part leaves its space above, its
+bar, or its controls line on the page before (`startNextPage`). **A spacer
+that split a text node says so** (`data-split`), so
 taking the spacers out joins only those words (`removeSpacers`, by
 `normalize`, which keeps the caret and the editor's saved selection), and
 a caret at a page's top goes back there when its line is split again
@@ -159,16 +174,18 @@ page holds.
 
 **In Study a sheet's commands are its row, `sheet-row.js`** (Phase 11c;
 HD-21, SH-24, SH-25, ST-58; `SITE-FEATHERBOA.md`, "Study and its places"
-and "Sheets"): the sheet's name, then Print…, Share…, a filled Present, and
-More (⋯), each acting in place. Print… prints the copy shown on the
+and "Sheets"): ‹ ("All sheets," the way back to the list, as a new history
+entry with focus on the sheet's row, E285; none on a sheet someone shared),
+the sheet's name, then Print…, Share…, a filled Present, and More (⋯), each
+acting in place. Print… prints the copy shown on the
 reader's paper; Share… opens the Share dialog (`sheet-share-dialog.js`,
 rule 21); Present opens present mode over Study (rule
 20); and Share… and Present give focus back to their button when they
-close. **More's lines are grouped**, not in the record's order: Copy and
-Save as ▸ (`SAVE_GROUPS`); Show QR codes, and Add answer key on the
-participant's copy; the Paper heading with US Letter and A4, and Text size
-▸ ("12 pt (standard)" to "18 pt (large print)"); then, after a rule, Save
-as template (none on a template). They are `floatMenu`'s (`study-tabs.js`):
+close. **More's lines are grouped**, not in the record's order: the files,
+Copy, Save as ▸ (`SAVE_GROUPS`), Save as template (none on a template),
+and Import sheet file (E287; BVJ, 2026-12-08); Show QR codes, and Add
+answer key on the participant's copy; the Paper heading with US Letter and
+A4, and Text size ▸ ("12 pt (standard)" to "18 pt (large print)"). They are `floatMenu`'s (`study-tabs.js`):
 a switch or a choice keeps More open, an action closes it, and Escape, a
 second press, or an action gives focus back to More. Seven things to know:
 
@@ -227,7 +244,7 @@ place (rule 21), its sheet in a history entry of its own that Study pushes
 reader was; picked while a shared sheet shows, the place is made again for
 it, as Back between two is. Its homes are All sheets' head, beside New
 sheet (`my-sheets.js`, its problems under the head by `listProblem`),
-More's last group, before Save as template (never on a shared sheet's
+More's first group, after Save as template (never on a shared sheet's
 More, whose Import is the row's own), and a shared place with nothing to
 show, which says a file's problem in a status line under it. Without an
 opener, which only Study's page hands in, none of them is offered
@@ -448,14 +465,17 @@ inventory and that no desk rule paints a control.
 1. **Filled**: the one main action, **at most one per pane or view**: the
    Sheets pane's New sheet, Add and Continue, /search's chooser's New sheet,
    the note editor's Save, the change notice's Keep, a tour's Next, "Start
-   here" (the Notebook's and Study's sidebar's, NX-19), and Study's empty
-   state's "Take the tour" (AC-01).
+   here" (the Notebook's and Study's sidebar's, NX-19), Study's empty
+   state's "Take the tour" (AC-01), and the lists' Open while rows are
+   chosen (E286), when New sheet… and New collection… are put away.
 2. **Tinted**: the usual next step: the Search tab's “Add to sheet…” beside
    a sheet it names, every Pin (the reading pages' too), the Greek's Show sources, label
    and blank chips, the empty state's "Show me how," Study's empty state's
    two other ways (AC-01), the swatches' "All,"
-   and the LIT pane's way back (E168: queue Q19), whose arrow stays an
-   arrow, since the bar's chevrons step a chapter.
+   the LIT pane's way back (E168: queue Q19), whose arrow stays an
+   arrow, since the bar's chevrons step a chapter, and the lists' other
+   commands while rows are chosen (Duplicate, Add to collection…, Choose
+   all, Clear; E286).
 3. **Plain**: everything else, words or an icon with no box until pointed
    at (CT-23): the command row, a margin note's Edit, Cancel, the Layout
    window's actions, the steppers, and every close. E159 holds for tinted
@@ -556,15 +576,20 @@ and the layout, is in `src/scripts/desk/CLAUDE.md`.
   keeps only clearing its sheet view first. **Study's list chooses rows,
   then acts** (Phase 11e; NB-11, Q370; `../choose-rows.js`, its commands,
   reasons and words `desk-list-choice.mjs`): one listbox of kit rows, the
-  sheets newest first, then "Your templates" as a group of it. A plain
-  press, or Enter, opens a row; Ctrl (⌘), Shift, Space, and Ctrl+A choose.
-  While any are chosen, the head row's "Import sheet file" and "New
-  sheet…" give their place to `choiceBar`'s "N chosen" (with "· Ctrl or
-  Shift adds more" while one is, for the eye, where it adds no line to the
-  row, which is as tall with the one as with the other; Q437), Duplicate (one
-  sheet), Add to collection… (sheets alone: `openAddRecords`), Delete…,
+  sheets newest first, then "Your templates" as a group of it. **A press
+  chooses a row** (E286; BVJ, 2026-12-08: a press that opened gave no sign
+  that Ctrl chose), and Enter or a double-click opens it; Ctrl (⌘), Shift,
+  Space, and Ctrl+A choose more. While any are chosen, the head row's
+  "Import sheet file" and "New sheet…" give their place to `choiceBar`'s "N
+  chosen" (with "· Ctrl or Shift adds more" while one is, for the eye, where
+  it adds no line to the row, which is as tall with the one as with the
+  other; Q437), **Open** (one at a time: a browser opens one new tab a
+  press, so more would fail unseen), Duplicate (one sheet), Add to collection… (sheets alone: `openAddRecords`), Delete…,
   Choose all (gone once every row is chosen), and Clear, an unavailable one
-  `aria-disabled` with its reason described and said when pressed. Delete…,
+  `aria-disabled` with its reason described and said when pressed. **Open
+  is filled and the rest tinted, Delete… in red words** (BVJ, 2026-12-08;
+  `levelOf`, `choose-rows.js`): with New sheet… put away, Open is the
+  view's one filled button. Delete…,
   or the Delete key (Backspace too; the row with focus chosen first if none
   is, E275), asks just above the first row chosen (`askDelete`'s `list`,
   `placeAsk`, over `openAskInPlace`), Cancel first, and deletes them all in one
@@ -685,14 +710,15 @@ and the layout, is in `src/scripts/desk/CLAUDE.md`.
   (`blanksToldByRendering`). A common word that only carries a blank's
   telling word (“with” in “cooperate with”) tells nothing. A flagged note
   is left out until the leader decides, so widen this only after running
-  it over every footnote. **A blank comes off three ways** (E65): the
-  row's ×, "Unblank" beside "Blank"
-  (`blanksTouching`: every blank the selection reaches, whole), and Enter on
-  words the keyboard cursor holds that are already blank. **The free-text part
+  it over every footnote. **A blank comes off two ways** (E65, E293): the
+  × on its row in All blanks, and its menu's "Remove blank" (or, for a key
+  term's, "Remove both," "Remove all N," and "Remove this one").
+  **The free-text part
   is "Text"** everywhere (E66). When a redraw
   removes the control that had focus, focus goes to one that is always
-  drawn ("Blank", the footnotes summary, the key
-  terms note), never to the page (`restoreFocus`, SH5-10). A footnote
+  drawn (the menu's first control while it is open, the list's heading
+  after a row goes, else the passage's words), never to the page
+  (`restoreFocus`, SH5-10). A footnote
   gives a blank away by using its words or by naming a traditional
   word the blank's hint doesn't show (`blankWords`' `telltale`; SH5-16,
   BVJ 2026-11-08), and the flag's sentence names that word. A page
@@ -707,9 +733,41 @@ and the layout, is in `src/scripts/desk/CLAUDE.md`.
   leaves the browser's own selection, snapped out to whole words on mouse-up
   (`wordsTouching`). **Either way the keyboard carries on from there**: its
   first arrow, Enter or Escape turns the selection into the cursor
-  (`selectedWords`) and drops the selection. "Blank" and
-  "Unblank" act on the selection, else on a cursor that is
-  lit (`shownCursorSpan`). **A part is added
+  (`selectedWords`) and drops the selection.
+  **A passage's blanks are made at its words** (E293; BVJ, 2026-12-08,
+  in place of the controls line's Blank and Unblank): a click on a word,
+  a drag or double-click across words, or Enter or Space on the cursor
+  opens the blank menu there (`blank-menu.js`, `createBlankMenu`: a
+  dialog in the passage, above the words' first line or under their last,
+  kept to `roomAround`, closing on Escape, a press outside it and the
+  words, or focus leaving both; zoomed back on a scaled page as the
+  controls line is). `choose` picks its kind: a blank's menu where the
+  words touch a blank (its title, the hint controls, and Remove), a key
+  term's where they are exactly an unblanked use of one (`chooseWord`
+  picks the term under a click only while the outlines show), else the
+  words' own ("Blank," with a note where they reach a blank, which they
+  then join, `blankRun`). Every menu shows a preview, "On the
+  Participant’s copy:", the gap as `blankElement` prints it for that copy
+  with its hint, between up to four words either side, so the leader sees
+  what the group will see before choosing; a hint changed in the menu
+  redraws it (`setHint`). A key term's menu offers "Blank both" or "Blank
+  all N" with "Blank this one," and a new blank of a term starts from the
+  hint its other blanks share (`startFields`). A mouse opens a menu
+  without moving focus into it, so a press on the words goes on choosing;
+  a key moves focus to its first control. **Key terms are outlined** in
+  the chosen passage (`markTerms`, wrapping each unblanked use in
+  `.desk-sheet__term-use` with `data-term`; a dashed green outline drawn
+  under `[data-chosen]` in `desk-sheet-page.css`), and "Outline key
+  terms," a switch at the foot of All blanks, turns them off in every
+  passage for the visit (`setOutlineTerms`, in memory only; a passage
+  being typed in redraws after). **While a passage has no blanks its
+  controls line invites one** (E293: BVJ, “it assumes the user knows how
+  it works without inviting them into it first”): one sentence and "Try
+  a key term," which opens the first unblanked term's menu (focus into it
+  from a key, not from a click), in All blanks' place; "All blanks (N)"
+  shows once there is one, and a row's words there
+  (`.desk-sheet__blank-go`) open that blank's menu at the passage.
+  **A part is added
   between parts from the gap between them** (BVJ, 2026-11-08): pointing
   at the space under a card (or the keyboard: the pills are one Tab stop,
   up and down arrows, Home and End move between them; DK6-1) shows a line across it with
@@ -925,11 +983,15 @@ since a sheet is a notebook record, so with no store the tour never starts.
   sheet has none, read from the chapter's page as any passage is (offline
   it goes in unread, and its card says so). Steps act through the editor's
   `showList`, `startFrom`, `choosePart`, `unwritten`, and `addPassage`, and
-  through the real controls (the list's "New sheet…", a passage's Blanks).
+  through the real controls (the list's "New sheet…", a passage's "Try a
+  key term" or All blanks).
 - **Where the cards stand**: the list's head buttons, its rows marked; the
   open template chooser; the sheet's first part, chosen, its controls line
   marked; the passage form under Reading, else the reading part; the tour's
-  passage, chosen, with its Blanks open and "Blank" and "Footnotes" marked;
+  passage, chosen, with the blank menu open on a key term from its "Try a
+  key term" (pressed as a mouse would, so focus stays on the card) and
+  that button, the menu, and "Footnotes" marked, or, where it has blanks
+  already or no key term, its All blanks open;
   the add row under the page; the sheet's row, with the copy tabs, Print…,
   Share…, and More marked; and Present. **A sheet's page leaves no room
   beside it** at most widths, so `parts`, `passage`, `blanks`, and `words`
@@ -1341,8 +1403,10 @@ M5, M9, S8 and "Order of work", 3k). Six things to know:
   the part "should already act as if the user has clicked the add
   passage on it"): `draw()` opens `openInlinePassage` under
   `readingPart(sheet)` while the sheet has no passage and no other form
-  is open, without focus or scrolling; × or Escape closes it until the
-  sheet is opened again (`readingDismissed`). A new part
+  is open, without focus or scrolling; ×, Escape, or a press anywhere
+  outside it closes it until the sheet is opened again
+  (`readingDismissed`). **Every passage form under a part closes on a
+  press outside it** (E289; the tour's card excepted), where focus is. A new part
   goes after the part last worked in (`insertIndex` in `sheet-editor.js`),
   but **a passage goes where the sheet says, not where the leader last
   clicked** (SH5-3): after the part last worked in only when that part

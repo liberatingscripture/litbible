@@ -3,16 +3,19 @@
 // Study's lists of sheets and of collections, chosen then acted on
 // (Featherboa's Phase 11e; SITE-FEATHERBOA.md, "Select, then act": "The
 // sheets' and collections' lists work the same way"; NB-11). A press on a row
-// opens it, as the row's own button did; with Ctrl (⌘) or Shift held, or with
-// Space, it chooses rows instead (desk-choose.mjs), and while any are chosen
-// the list's head row holds what can be done with them, each command
-// unavailable with its reason where it can't act, as the Notebook's are
-// (desk-notebook-place.mjs, `commandsFor`).
+// chooses it, Ctrl (⌘), Shift, and Space choose more (desk-choose.mjs), and
+// while any are chosen the list's head row holds what can be done with them,
+// each command unavailable with its reason where it can't act, as the
+// Notebook's are (desk-notebook-place.mjs, `commandsFor`). Open comes first,
+// on one row at a time (E286; BVJ, 2026-12-08): a browser opens no more than
+// one new tab for one press, so a second row would fail unseen, and Enter or
+// a double-click on a row opens it too.
 //
-// - **The list of sheets**: Duplicate (one sheet), Add to collection… (sheets,
-//   not the reader's templates, which no window offers a collection either:
-//   add-records.js's "Sheet…" lists sheets alone), and Delete….
-// - **The list of collections**: Delete….
+// - **The list of sheets**: Open (one), Duplicate (one sheet), Add to
+//   collection… (sheets, not the reader's templates, which no window offers a
+//   collection either: add-records.js's "Sheet…" lists sheets alone), and
+//   Delete….
+// - **The list of collections**: Open (one) and Delete….
 //
 // Delete… asks in place and deletes everything chosen in one change, which
 // one Ctrl+Z, or the bar's Undo, brings back; every kind waits in the Trash.
@@ -26,13 +29,20 @@ import { isOwnTemplate } from "./desk-sheets.mjs";
 
 /** The commands at the end of the list of sheets' head row while rows are chosen, in order. */
 export const SHEET_COMMANDS = Object.freeze([
+  { key: "open", label: "Open" },
   { key: "duplicate", label: "Duplicate" },
   { key: "collect", label: "Add to collection…", popup: "dialog" },
   { key: "delete", label: "Delete…" },
 ]);
 
-/** The list of collections' one command. */
-export const COLLECTION_COMMANDS = Object.freeze([{ key: "delete", label: "Delete…" }]);
+/** The list of collections' commands. */
+export const COLLECTION_COMMANDS = Object.freeze([
+  { key: "open", label: "Open" },
+  { key: "delete", label: "Delete…" },
+]);
+
+/** Open's reason with more than one row chosen. */
+export const OPEN_ONE = "Open works on one at a time.";
 
 /** What Delete…'s question says when its write fails, as the Notebook's does. */
 export const DELETE_FAILED = "That couldn’t be saved in this browser, so nothing was deleted. Try again.";
@@ -51,6 +61,7 @@ export function sheetCommandsFor(chosen) {
   const one = list.length === 1 ? list[0] : null;
   const templates = list.filter(isOwnTemplate).length;
   return statesOf(SHEET_COMMANDS, list, {
+    open: one ? null : OPEN_ONE,
     duplicate: !one
       ? "Duplicate works on one at a time."
       : isOwnTemplate(one)
@@ -69,7 +80,8 @@ export function sheetCommandsFor(chosen) {
 
 /** What the collections' command can do with the chosen collections. */
 export function collectionCommandsFor(chosen) {
-  return statesOf(COLLECTION_COMMANDS, chosen ?? [], { delete: null });
+  const list = chosen ?? [];
+  return statesOf(COLLECTION_COMMANDS, list, { open: list.length === 1 ? null : OPEN_ONE, delete: null });
 }
 
 /** What one record is in these lists' words: "sheet," "template," or "collection." */
