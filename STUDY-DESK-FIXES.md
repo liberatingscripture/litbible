@@ -7572,8 +7572,9 @@ Featherboa)
     open closes it and chooses nothing (`closing`, in `armWordCursor`'s
     mousedown); Shift and a click, a drag, and a double-click still choose,
     and a press anywhere else closes it and goes on to what it pressed.
-  - **A click far from every word opens nothing** (Claude's, for BVJ to
-    confirm): `wordAtPoint` takes a `reach`, half a word's height
+  - **A click far from every word opens nothing** (Claude's, which BVJ
+    kept, 2026-12-08: “Keep it”): `wordAtPoint` takes a `reach`, half a
+    word's height
     (`reachOf`), so a click between words or lines still finds one and a
     click in the empty end of a short line, or under the last, doesn't.
   Tests: `desk-sheet-press-close-dom` (fails on the old code), and
