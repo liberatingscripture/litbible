@@ -154,17 +154,29 @@ export function collectKeyTerms(passages, omit = []) {
 }
 
 /**
- * One term as the box prints it: "self-preservation, traditionally flesh,
+ * The box's "traditionally" and its words, each word in single quotes as a
+ * hint's is (E294; BVJ, 2026-12-08): "traditionally ‘faith’ / ‘believe’".
+ * `traditional` is collectKeyTerms', its words joined with " / ". With
+ * `comma`, the comma that follows goes inside the last closing quote, the
+ * American way: "traditionally ‘believe,’" before the Greek.
+ */
+export function traditionalWords(traditional, { comma = false } = {}) {
+  const words = traditional.split(" / ");
+  const quoted = words.map((word, i) => `‘${word}${comma && i === words.length - 1 ? "," : ""}’`);
+  return `traditionally ${quoted.join(" / ")}`;
+}
+
+/**
+ * One term as the box prints it: "self-preservation, traditionally ‘flesh,’
  * sarx" (S3). Several renderings are joined with " / ". `term` is one of
  * collectKeyTerms', whose `traditional` is ready to print (a name keeps its
- * capital: "the Adversary, traditionally Satan, Satanas").
+ * capital: "the Adversary, traditionally ‘Satan,’ Satanas").
  */
 export function keyTermLine(term) {
-  const parts = [term.renderings.join(" / ")];
-  // A list, not a hint: its words stand unquoted between the commas (E294).
-  if (term.traditional) parts.push(`traditionally ${term.traditional}`);
-  if (term.greek) parts.push(term.greek);
-  return parts.join(", ");
+  const renderings = term.renderings.join(" / ");
+  if (!term.traditional) return term.greek ? `${renderings}, ${term.greek}` : renderings;
+  const traditional = `${renderings}, ${traditionalWords(term.traditional, { comma: !!term.greek })}`;
+  return term.greek ? `${traditional} ${term.greek}` : traditional;
 }
 
 /* ── Blanks ─────────────────────────────────────────────────────────── */

@@ -658,8 +658,12 @@ lectio divina's rest.
 the sheet's passages. `omit` lists the glossary ids the leader took out, may
 be empty. At most one per sheet. Each term prints its renderings in those
 passages, then the traditional word and the Greek of the Greek words their
-verses hold ("trusted, traditionally believe, pisteuo"; since 2026-11-11,
+verses hold ("trusted, traditionally ‘believe,’ pisteuo"; since 2026-11-11,
 E85), from the same website-only term data as a blank's `"traditional"` hint.
+Each traditional word is in curly single quotes, as a hint's is, and the
+comma before the Greek goes inside the last ("traditionally ‘faith’ /
+‘believe,’ pistis / pisteuo"; since 2026-12-08, STUDY-DESK-FIXES.md E294).
+Nothing of this is stored: the box is drawn from the passages each time.
 
 **`pageBreak`**: a new page when printed. Nothing else.
 

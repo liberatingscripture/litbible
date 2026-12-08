@@ -7544,13 +7544,23 @@ Featherboa)
   wherever it shows: under the blank on the sheet and on paper, in the
   blank's menu and its preview, in the hint's choices, and in what a
   screen reader hears. One function makes its words (`traditionalHint`,
-  `term-words.mjs`), so all of them follow it. The key terms box is a
-  list, not a hint, and keeps “trusted, traditionally believe, pisteuo”
-  (`keyTermLine`). A word picked where the verse leaves a choice is stored
-  as the blank's own hint in the same words, so a pick stored before this
-  change, unquoted, still reads as picked (`pickedChoice`). The help
-  page's example follows. Tests: `desk-sheet-lit`, `term-words`,
-  `desk-e85-dom-sheet-hints`. Status: fixed.
+  `term-words.mjs`), so all of them follow it. A word picked where the
+  verse leaves a choice is stored as the blank's own hint in the same
+  words, so a pick stored before this change, unquoted, still reads as
+  picked (`pickedChoice`). The help page's example follows.
+  **The key terms box too** (BVJ, the same day, asked whether it should:
+  “do it in the key terms box too”): each of a term's traditional words is
+  quoted, and the comma before the Greek goes inside the last quote, the
+  American way: “trusted / trusts, traditionally ‘believe’ / ‘faith,’
+  pisteuo / pistis.” One function makes those words (`traditionalWords`,
+  `desk-sheet-lit.mjs`) for `keyTermLine` (its words counted for the
+  sheet's length), the box on the sheet and on paper (`keyTermList`), and
+  the box's list of terms to leave out; a Copy, a document and slides take
+  the box from the paper. The sentence a screen reader hears when a hint
+  is chosen now ends with its period inside the quote too (“Beneath
+  “trusted”: traditionally ‘believe.’”). Tests: `desk-sheet-lit`,
+  `term-words`, `desk-e85-dom-sheet-hints`, `desk-sheet-page-print-dom`.
+  Status: fixed.
 - **E295, bug and preference: a passage's floats and blank menu closed when
   pressed, and a press on the words to close the menu opened another.**
   BVJ, 2026-12-08: “The click to close is weird. Sometimes clicking in

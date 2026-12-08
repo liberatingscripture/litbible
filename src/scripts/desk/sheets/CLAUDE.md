@@ -688,7 +688,12 @@ and the layout, is in `src/scripts/desk/CLAUDE.md`.
   Romans 4:5). “My own hint…” starts from the traditional word, selected,
   because that word is a dictionary form and no claim about the verse. The
   Key terms box lists every word of the family its passages' verses hold
-  (`collectKeyTerms`), and the give-away checks read any of a blank's
+  (`collectKeyTerms`), each quoted as a hint's word is, the comma before
+  the Greek inside the last quote (“traditionally ‘faith’ / ‘believe,’
+  pistis / pisteuo”; E294): `traditionalWords` makes those words for
+  `keyTermLine`, the box (`keyTermList`) and its list of terms to leave
+  out, so a new place that names a term's traditional words uses it too.
+  The give-away checks read any of a blank's
   possible words (`blankWords`' `telltale`, alternatives joined by “ / ”,
   which `findLeaks` reads one by one). The entry's own word still tells (`blankWords`' `also`,
   "faith" beside "believe"), a phrase tells by its own word and never by

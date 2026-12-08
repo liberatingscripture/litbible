@@ -39,6 +39,7 @@ import {
   termForWords,
   termMarkOffsets,
   traditionalWord,
+  traditionalWords,
   verseLabel,
 } from "../src/lib/desk-sheet-lit.mjs";
 
@@ -279,29 +280,41 @@ test("collectKeyTerms: a mark whose id has no term info is skipped", () => {
 
 // keyTermLine prints one of collectKeyTerms' terms, whose traditional word is
 // ready to print: lowercase, or with the capital the word list gives a name.
+// The word is in single quotes, as a hint's is, and the comma before the
+// Greek goes inside the closing quote (E294).
 test("keyTermLine: rendering, traditionally the traditional word, then the Greek", () => {
   assert.equal(
     keyTermLine({ renderings: ["self-preservation"], traditional: "flesh", greek: "sarx" }),
-    "self-preservation, traditionally flesh, sarx",
+    "self-preservation, traditionally ‘flesh,’ sarx",
   );
 });
 
 test("keyTermLine: several renderings are joined with a slash", () => {
   assert.equal(
     keyTermLine({ renderings: ["self-preservation", "family"], traditional: "flesh", greek: "sarx" }),
-    "self-preservation / family, traditionally flesh, sarx",
+    "self-preservation / family, traditionally ‘flesh,’ sarx",
   );
 });
 
 test("keyTermLine: leaves out a missing traditional or Greek", () => {
   assert.equal(keyTermLine({ renderings: ["x"], traditional: "", greek: "" }), "x");
-  assert.equal(keyTermLine({ renderings: ["x"], traditional: "sin", greek: "" }), "x, traditionally sin");
+  assert.equal(keyTermLine({ renderings: ["x"], traditional: "sin", greek: "" }), "x, traditionally ‘sin’");
+  assert.equal(keyTermLine({ renderings: ["x"], traditional: "", greek: "sarx" }), "x, sarx");
+});
+
+test("traditionalWords: each word in single quotes, the comma that follows inside the last (E294)", () => {
+  assert.equal(traditionalWords("believe"), "traditionally ‘believe’");
+  assert.equal(traditionalWords("believe", { comma: true }), "traditionally ‘believe,’");
+  assert.equal(traditionalWords("faith / believe"), "traditionally ‘faith’ / ‘believe’");
+  assert.equal(traditionalWords("faith / believe", { comma: true }), "traditionally ‘faith’ / ‘believe,’");
+  // A word written with a slash of its own is one word.
+  assert.equal(traditionalWords("hell/Hades", { comma: true }), "traditionally ‘hell/Hades,’");
 });
 
 test("keyTermLine: a name keeps the capital collectKeyTerms hands it (E85)", () => {
   assert.equal(
     keyTermLine({ renderings: ["the Adversary"], traditional: "Satan", greek: "Satanas" }),
-    "the Adversary, traditionally Satan, Satanas",
+    "the Adversary, traditionally ‘Satan,’ Satanas",
   );
 });
 
@@ -309,14 +322,14 @@ test("collectKeyTerms: an entry's heading is lowercased, and a name in the page'
   const ch = assembleChapter(new Map([[1, "Sin gives way when the Adversary falls."]]));
   // A page with no list: the heading, lowercase, as before.
   const plain = collectKeyTerms([{ chapter: ch, marks: [{ ...at(ch, "Sin"), id: "hamartia" }], terms: TERMS }]);
-  assert.equal(keyTermLine(plain[0]), "Sin, traditionally sin, hamartia");
+  assert.equal(keyTermLine(plain[0]), "Sin, traditionally ‘sin,’ hamartia");
   // The list spells the name; the mark's own word and the entry's fallback agree on it.
   const terms = { adversary: { traditional: "Satan", greek: "Satanas", title: "Adversary", words: [["Satan", "Satanas"]] } };
   const where = at(ch, "the Adversary");
   const held = collectKeyTerms([{ chapter: ch, marks: [{ ...where, id: "adversary", w: [0] }], terms }]);
-  assert.equal(keyTermLine(held[0]), "the Adversary, traditionally Satan, Satanas");
+  assert.equal(keyTermLine(held[0]), "the Adversary, traditionally ‘Satan,’ Satanas");
   const silent = collectKeyTerms([{ chapter: ch, marks: [{ ...where, id: "adversary" }], terms }]);
-  assert.equal(keyTermLine(silent[0]), "the Adversary, traditionally Satan, Satanas");
+  assert.equal(keyTermLine(silent[0]), "the Adversary, traditionally ‘Satan,’ Satanas");
 });
 
 /* ── blankFromOffsets ────────────────────────────────────────────────── */
@@ -1057,7 +1070,7 @@ test("collectKeyTerms and termForWords print a disambiguated term plainly", () =
   const marks = marksFor(chapter, [{ text: "deviation", id: "good" }]);
   const [term] = collectKeyTerms([{ chapter, marks, terms }]);
   assert.equal(term.traditional, "good");
-  assert.equal(keyTermLine(term), "deviation, traditionally good, agathos");
+  assert.equal(keyTermLine(term), "deviation, traditionally ‘good,’ agathos");
   assert.equal(termForWords(marks[0].start, marks[0].end, marks, terms).traditional, "good");
 });
 
@@ -1532,20 +1545,20 @@ test("collectKeyTerms: the traditional word and the Greek are those of the words
   const passage = (marks) => ({ chapter: famChapter, terms: FAMILY, marks });
   // Only the verb: its own pair, not the entry's "faith" and "pistis".
   const verb = collectKeyTerms([passage([fam("trusted", "trust", [2])])]);
-  assert.equal(keyTermLine(verb[0]), "trusted, traditionally believe, pisteuo");
+  assert.equal(keyTermLine(verb[0]), "trusted, traditionally ‘believe,’ pisteuo");
   // Both: each once, in order of first use.
   const both = collectKeyTerms([passage([fam("trust", "trust", [0]), fam("trusted", "trust", [2])])]);
-  assert.equal(keyTermLine(both[0]), "trust / trusted, traditionally faith / believe, pistis / pisteuo");
+  assert.equal(keyTermLine(both[0]), "trust / trusted, traditionally ‘faith’ / ‘believe,’ pistis / pisteuo");
   // A verse holding two words of the family adds both: the box lists the
   // term's words, and need not say which rendering goes with which.
   const two = collectKeyTerms([passage([fam("trusts", "trust", [0, 2])])]);
-  assert.equal(keyTermLine(two[0]), "trusts, traditionally faith / believe, pistis / pisteuo");
+  assert.equal(keyTermLine(two[0]), "trusts, traditionally ‘faith’ / ‘believe,’ pistis / pisteuo");
   const mixed = collectKeyTerms([passage([fam("trusted", "trust", [2]), fam("trusts", "trust", [0, 2])])]);
-  assert.equal(keyTermLine(mixed[0]), "trusted / trusts, traditionally believe / faith, pisteuo / pistis");
+  assert.equal(keyTermLine(mixed[0]), "trusted / trusts, traditionally ‘believe’ / ‘faith,’ pisteuo / pistis");
   // Two family words with one traditional word: the word once, both spellings.
   const half = collectKeyTerms([passage([fam("deviating", "sin", [0, 1])])]);
-  assert.equal(keyTermLine(half[0]), "deviating, traditionally sin, hamartia / hamartano");
+  assert.equal(keyTermLine(half[0]), "deviating, traditionally ‘sin,’ hamartia / hamartano");
   // Marks that say nothing of their verses keep the entry's own words.
   const silent = collectKeyTerms([passage([fam("trusts", "trust")])]);
-  assert.equal(keyTermLine(silent[0]), "trusts, traditionally faith, pistis");
+  assert.equal(keyTermLine(silent[0]), "trusts, traditionally ‘faith,’ pistis");
 });

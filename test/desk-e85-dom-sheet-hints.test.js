@@ -327,7 +327,8 @@ test("a row's words in the list open its blank's menu at the words, and its hint
   select.dispatchEvent(new window.Event("change", { bubbles: true }));
   await until(() => saves.length === 1, 3000, "the save");
   assert.deepEqual(saves[0].blanks.map((b) => b.hint), ["traditional", "none"]);
-  assert.equal(said[0], "Beneath “trusted”: traditionally ‘believe’.");
+  // The sentence's period goes inside the closing quote (E294).
+  assert.equal(said[0], "Beneath “trusted”: traditionally ‘believe.’");
   card.destroy();
 });
 
