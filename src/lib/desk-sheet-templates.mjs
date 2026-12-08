@@ -106,7 +106,7 @@ const BUILDERS = {
   "bible-study": () => [
     beforeYouLead(),
     part("Opening", "How you will begin: a welcome, a prayer, a moment of quiet."),
-    makeModule("keyTerms"), // before the reading (BVJ, 2026-11-08); its card moves it after in one click
+    makeModule("keyTerms"), // before the reading (BVJ, 2026-11-08); the leader moves it as any part
     part("Reading", READING_PROMPT),
     question("A first question for the group, such as “What word or phrase stands out to you?”"),
     question("A question about the passage, such as “What does it show about God, about people, and about the world?”"),
@@ -287,7 +287,8 @@ function readingSpan(modules) {
 /**
  * Where the key terms box sits against the reading, and the positions that
  * would put it just before or just after (BVJ, 2026-11-08: a choice made
- * sheet by sheet, from a button on the box's card). `side` is "before" or
+ * sheet by sheet). The box's card offered it as a button until E291 gave
+ * every part Move to top and bottom; the templates' tests still read it. `side` is "before" or
  * "after" when the box is right against the reading, else "elsewhere";
  * `before` and `after` are the indexes to hand moveModule. Null when the
  * sheet has no box, or no reading to place it against.

@@ -72,7 +72,13 @@ settings**: a passage's Blank and Unblank and its Blanks and Footnotes
 floats (`floatTool` in `part-cards.js`; `createPassageBody`'s `place`
 puts the boxes there; each opens within what shows of the sheet, over its
 button where there is more room), a question's or a space's "Lines to write on,"
-Leader only, the minutes, Move, and Remove. A Leader only part carries a
+Leader only, and the minutes, in a row of their own (`.desk-sheet__module-tools`)
+under the heading's row, which is the grip, the part's name, and at its end
+its moves and Remove as one group (`.desk-sheet__card-moves`, E290; BVJ,
+2026-12-08): Move to top, Move up, Move down, Move to bottom, and ×, every
+part alike (E291, in place of the key terms box's “Move before the reading”
+and “Move after the reading”), each a Lucide arrow alone with its tooltip.
+A Leader only part carries a
 "Leader only" tag where the leader's paper prints it, and **the
 participant's copy leaves out Leader only parts, answers, and the leader's
 line, and draws a blank as the line it prints as**. **What the paper prints
@@ -109,7 +115,11 @@ until focus leaves), so no spacer moves under the caret. **An undo or a
 redo takes every part's breaks out first** (`unpageForUndo`), since the
 browser's undo reaches back into any part it typed in and finds its words
 by the text nodes it typed into; the page is laid out again before the
-next frame. **A spacer that split a text node says so** (`data-split`), so
+next frame. **A part whose words all start the next page starts there
+itself** (E292; BVJ, 2026-12-08): a spacer that would go before a box's
+first block goes before the box, so no part leaves its space above, its
+bar, or its controls line on the page before (`startNextPage`). **A spacer
+that split a text node says so** (`data-split`), so
 taking the spacers out joins only those words (`removeSpacers`, by
 `normalize`, which keeps the caret and the editor's saved selection), and
 a caret at a page's top goes back there when its line is split again

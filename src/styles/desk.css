@@ -5513,9 +5513,9 @@ html[data-font="dyslexic"] .desk-passage__box:has(> .desk-follow--in-field) {
   background: var(--focus-ring);
 }
 
-/* In a narrow Sheets pane the controls go to a second row, right-aligned,
-   rather than squeezing the part's name and breaking "Show in the LIT pane" over
-   three lines (LV3-6). No control's label ever breaks. */
+/* The heading's row (grip, name, then the moves and ×) over a row of the
+   part's own controls, at every width, so the part's name is never squeezed
+   and no control's label ever breaks (LV3-6; BVJ, 2026-12-08). */
 .desk-sheet__module-head {
   display: flex;
   flex-wrap: wrap;
@@ -5548,21 +5548,30 @@ html[data-font="dyslexic"] .desk-passage__box:has(> .desk-follow--in-field) {
   color: rgba(var(--ink-rgb), var(--text-2-alpha));
 }
 
+/* The part's own controls are a row of their own under its heading, whose
+   row ends in its moves and × (BVJ, 2026-12-08). */
 .desk-sheet__module-tools {
-  margin-left: auto;
+  flex: 1 1 100%;
   display: flex;
   flex-wrap: wrap;
-  justify-content: flex-end;
+  justify-content: flex-start;
   align-items: center;
   gap: 0;
+}
+
+.desk-sheet__module-tools:empty {
+  display: none;
 }
 
 .desk-sheet__module-tools > * {
   white-space: nowrap;
 }
 
-/* A part's ↑, ↓, and × wrap together, never one apart from the others (E290). */
+/* A part's moves and × end its heading's row, together, never one apart
+   from the others (E290, E291). */
 .desk-sheet__card-moves {
+  margin-left: auto;
+  cursor: auto;
   display: inline-flex;
   flex-wrap: nowrap;
   align-items: center;
@@ -5575,7 +5584,7 @@ html[data-font="dyslexic"] .desk-passage__box:has(> .desk-follow--in-field) {
 .desk-sheet__module-tools > .desk-sheet__passage-tools:not([hidden]) {
   display: flex;
   flex-wrap: wrap;
-  justify-content: flex-end;
+  justify-content: flex-start;
   align-items: center;
   max-width: 100%;
   white-space: normal;
@@ -5593,7 +5602,6 @@ html[data-font="dyslexic"] .desk-passage__box:has(> .desk-follow--in-field) {
   order: 1;
   flex: 1 1 100%;
   white-space: normal;
-  text-align: end;
 }
 
 .desk-sheet__leader {

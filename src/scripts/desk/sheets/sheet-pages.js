@@ -266,6 +266,18 @@ export function paginate(article, paper, { zoom = 1, hold = null, head = null, f
     }
     // A heading already first on its page can't take what follows with it.
     if (first !== el && box(first).top <= textTop(page) + 1) first = el;
+    // What starts a box starts it on the next page with the box: the spacer
+    // goes before the box, not inside it, so a part whose words all move
+    // leaves nothing of itself on the page before, its bar and controls line
+    // included (E292).
+    for (;;) {
+      let prev = first.previousElementSibling;
+      while (prev && !inFlow(prev)) prev = prev.previousElementSibling;
+      const up = first.parentNode;
+      // A box already at its page's top stays, or the page would be left empty.
+      if (prev || !up || up === article || box(up).top <= textTop(page) + 1) break;
+      first = up;
+    }
     pushTo(first, textTop(page + 1), false);
   }
 

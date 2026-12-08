@@ -1402,8 +1402,20 @@ ${about.about}`;
     if (to < 0 || to >= sheet.modules.length) return;
     change((s) => moveModule(s, id, to, opCtx()), {
       announce: `Moved to ${to + 1} of ${sheet.modules.length}.`,
-      after: () => from.isConnected && !from.disabled ? from.focus() : cards.get(id)?.el.querySelector("button")?.focus(),
+      after: () => (from.isConnected && !from.disabled ? from : nearestUsable(from) ?? cards.get(id)?.el.querySelector("button:not(:disabled)"))?.focus(),
     });
+  }
+
+  /**
+   * A press that reached the sheet's top or bottom leaves its button
+   * unavailable, so focus goes to the nearest of the part's moves still
+   * usable, the ones before it first: from ⤓, ↑ (E291).
+   */
+  function nearestUsable(from) {
+    const all = [...(from.closest(".desk-sheet__card-moves")?.querySelectorAll("button") ?? [])];
+    const at = all.indexOf(from);
+    if (at < 0) return null;
+    return [...all.slice(0, at).reverse(), ...all.slice(at + 1)].find((b) => !b.disabled) ?? null;
   }
 
   function removeCard(id, name) {
@@ -1416,7 +1428,7 @@ ${about.about}`;
         const next = sheet.modules[Math.min(at, sheet.modules.length - 1)];
         // With the last part gone, the line saying the sheet is empty takes
         // focus (XA8-10); the list itself can't.
-        (next ? cards.get(next.id)?.el.querySelector("button") : moduleList?.parentNode?.querySelector(".desk-sheet__none"))?.focus?.();
+        (next ? cards.get(next.id)?.el.querySelector("button:not(:disabled)") : moduleList?.parentNode?.querySelector(".desk-sheet__none"))?.focus?.();
       },
     });
   }
@@ -1443,7 +1455,7 @@ ${about.about}`;
         const c = cards.get(mod.id);
         c?.el.scrollIntoView({ block: "nearest" });
         if (type === "space") c?.el.querySelector(".desk-sheet__lines input")?.focus();
-        else if (type === "pageBreak") c?.el.querySelector(".desk-sheet__module-tools .desk-sheet__icon[aria-label^=\"Move\"]:not(:disabled)")?.focus();
+        else if (type === "pageBreak") c?.el.querySelector(".desk-sheet__card-moves .desk-sheet__icon[aria-label^=\"Move\"]:not(:disabled)")?.focus();
         else focusNewPart(c);
       },
     });
@@ -1458,7 +1470,7 @@ ${about.about}`;
   function focusNewPart(c) {
     if (!c) return;
     if (c.inst?.focus) c.inst.focus();
-    else (c.el.querySelector(".desk-sheet__module-tools .desk-sheet__icon[aria-label^=\"Move\"]:not(:disabled)") ?? c.el.querySelector("[contenteditable], button"))?.focus();
+    else (c.el.querySelector(".desk-sheet__card-moves .desk-sheet__icon[aria-label^=\"Move\"]:not(:disabled)") ?? c.el.querySelector("[contenteditable], button"))?.focus();
   }
 
   /**

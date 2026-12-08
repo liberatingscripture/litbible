@@ -11,12 +11,11 @@
 //   editor moves between sheets;
 // - `change(op, options)`, `opCtx()` and `say(text)`, as the editor has them;
 // - `idSuffix`, which keeps the editors' ids apart;
-// - `showPassage`, the host's way to a LIT pane, or null (no "Show in the LIT pane").
+// - `showPassage`, the host's way to a LIT tab, or null (no "Show in LIT tab").
 
 import { sheetHtmlForShow } from "../../../lib/desk-sheet-copy.mjs";
 import { SHEET_LIMITS } from "../../../lib/desk-sheet-format.mjs";
-import { moveModule, updateModule } from "../../../lib/desk-sheets.mjs";
-import { keyTermsPlacement } from "../../../lib/desk-sheet-templates.mjs";
+import { updateModule } from "../../../lib/desk-sheets.mjs";
 import { passageReference } from "../../../lib/desk-sheet-passages.mjs";
 import { createKeyTermsBody, createPassageBody } from "./sheet-lit.js";
 import { createSheetText } from "./sheet-text.js";
@@ -134,7 +133,7 @@ function passageCard(host, card, m) {
   card.append(ref, body);
   const tools = card.querySelector(".desk-sheet__module-tools");
   if (host.showPassage) {
-    const go = button("Show in the LIT pane", "desk-sheet__btn desk-sheet__btn--quiet desk-sheet__show");
+    const go = button("Show in LIT tab", "desk-sheet__btn desk-sheet__btn--quiet desk-sheet__show");
     go.addEventListener("click", () => host.showPassage({ bookKey: m.bookKey, chapter: m.chapter, verse: m.verse }));
     tools.prepend(go);
   }
@@ -274,42 +273,13 @@ function keyTermsCard(host, card, m) {
       if (choices.parentNode !== terms.float) terms.float.append(choices);
     },
   });
-  // Before or after the reading, decided sheet by sheet in one click (BVJ,
-  // 2026-11-08): the group meets the words first, or the passage speaks
-  // first. Redrawn on every change, since a move doesn't rebuild the card. In
-  // the controls line, beside Terms.
-  const place = make("span", "desk-sheet__terms-move");
-  const placeButtons = () => {
-    const where = host.readOnly() ? null : keyTermsPlacement(host.sheet());
-    const keep = place.contains(document.activeElement) ? document.activeElement.dataset.side : null;
-    place.replaceChildren();
-    place.hidden = !where;
-    if (!where) return;
-    for (const side of ["before", "after"]) {
-      if (where.side === side) continue;
-      const b = button(side === "before" ? "Move before the reading" : "Move after the reading", "desk-sheet__btn desk-sheet__btn--quiet");
-      b.dataset.side = side;
-      b.addEventListener("click", () => {
-        const to = keyTermsPlacement(host.sheet())?.[side];
-        if (to === undefined) return;
-        host.change((s) => moveModule(s, m.id, to, host.opCtx()), {
-          announce: side === "before" ? "Key terms moved before the reading." : "Key terms moved after the reading.",
-          after: () => place.querySelector("button")?.focus(),
-        });
-      });
-      place.append(b);
-    }
-    if (keep) (place.querySelector(`[data-side="${keep}"]`) ?? place.querySelector("button"))?.focus();
-  };
-  placeButtons();
-  tools.prepend(terms.el, place);
+  // Its place on the sheet is chosen with every part's moves (E291: the
+  // buttons before and after the reading went for Move to top and bottom).
+  tools.prepend(terms.el);
   card.append(inst.el);
   return {
     ...inst,
-    sheetChanged: () => {
-      placeButtons();
-      inst.sheetChanged?.();
-    },
+    sheetChanged: () => inst.sheetChanged?.(),
     // A float left open is closed with its card, so its listener goes too.
     destroy: () => {
       terms.close(false);

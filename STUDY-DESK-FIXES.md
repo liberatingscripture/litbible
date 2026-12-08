@@ -7442,9 +7442,12 @@ Featherboa)
   words…” pushed “Footnotes” and the × past the bar's right end. The
   passage's tools now wrap inside the controls line (`desk.css`): Blank,
   Unblank, Blanks, and Footnotes keep one row, and the message takes a row
-  of its own under them, right-aligned. In the same request BVJ asked that
-  “Show in the LIT” say “Show in the LIT pane” (`part-cards.js`). Checked
-  in the browser on every kind of part. Status: fixed.
+  of its own under them. In the same request BVJ asked that “Show in the
+  LIT” say “Show in the LIT pane,” then “Show in LIT pane,” asking “or
+  should it be ‘Show in LIT tab’?” It says **“Show in LIT tab”**
+  (`part-cards.js`), Claude's pick for BVJ to confirm: the help page and
+  the tours call it a LIT tab, and the press moves the LIT tab that leads,
+  not a pane. Checked in the browser on every kind of part. Status: fixed.
 - **E289, preference: a press outside the passage form closes it.** BVJ,
   2026-12-08: “A click outside the passage picker for the Add passage part
   should close the panel that opens to show passage options.” The form a
@@ -7460,6 +7463,34 @@ Featherboa)
   (`.desk-sheet__card-moves`, `sheet-cards.js`), so they stay side by side
   wherever the line breaks. Checked in the browser on all nine kinds of
   part. Status: fixed.
+- **E291, preference: every part moves to the sheet's top or bottom.** BVJ,
+  2026-12-08, first asking whether the key terms box's “Move before the
+  reading” and “Move after the reading” should be Lucide's
+  arrow-up-to-line and arrow-down-to-line, then: “I think all the parts
+  having a move to top and move to bottom option makes sense. We can have
+  it replace the before and after passage options.” Every part's controls
+  line now ends ⤒ ↑ ↓ ⤓ × (`sheet-cards.js`): Move to top and Move to
+  bottom are those two icons alone with their tooltips, as ↑ and ↓ are,
+  each one move of as many places as it takes, unavailable at their end. A
+  press that reaches an end puts focus on the nearest of the part's moves
+  still usable. The key terms box's two buttons are gone (`part-cards.js`);
+  the help page says to move the box above or below the reading. Then:
+  “Let's have the move and close buttons in the same row with the bar
+  heading, above the other controls.” The moves and × now end the heading's
+  row, and the part's own controls are a row under it, at every width
+  (`desk.css`). Test: `desk-audit8-dom-sheet-cards`. Status: fixed.
+- **E292, bug: a part's bar showed on the page before its words.** BVJ,
+  2026-12-08, with a screenshot of a passage whose heading and words began
+  page 2 while its controls line and green bar began at page 1's foot: “A
+  part's bar should always display on the same page. … there is nothing
+  visible to the user on the upper page, and there's no reason to expect
+  the bar to appear there.” The paginator put the page's spacer inside the
+  part, before its first block, so the part's own space above stayed on
+  page 1. A spacer that would go before a box's first block now goes before
+  the box (`startNextPage`, `sheet-pages.js`), unless the box already
+  begins its page. Measured in the browser: the passage part began 245px
+  above its heading before, and begins at it now. Test:
+  `desk-sheet-pages`. Status: fixed.
 
 **Work sessions** (proposed by Claude, 2026-11-02; a grouping of the open
 items above, not a decision. E4 is folded into E9, E10 is done on the

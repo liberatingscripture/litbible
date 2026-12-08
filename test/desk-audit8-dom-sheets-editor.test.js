@@ -103,14 +103,20 @@ test("a minutes value out of range goes back to what is stored, not to what the 
   assert.equal(field.value, "10");
 });
 
-test("a part's tools read Leader only, then minutes, then Move, in tab order too (E87)", async () => {
+test("a part's heading row ends in its moves and ×, then its tools read Leader only, then minutes, in tab order too (E87, E291)", async () => {
   const part = makeModule("text", { html: "<p>Words</p>" });
   const { card } = await editorOn([part]);
-  const tools = [...card(part).querySelector(".desk-sheet__module-tools").children];
+  const head = card(part).querySelector(".desk-sheet__module-head");
+  const moves = head.querySelector(":scope > .desk-sheet__card-moves");
+  assert.ok(moves, "the moves are the heading's, not the tools'");
+  assert.equal(head.querySelector(".desk-sheet__module-tools .desk-sheet__card-moves"), null);
+  const tools = [...head.querySelector(".desk-sheet__module-tools").children];
   const at = (sel) => tools.findIndex((n) => n.matches(sel) || n.querySelector(sel));
-  assert.ok(at(".desk-sheet__leader") >= 0 && at(".desk-sheet__minutes") >= 0 && at(".desk-sheet__icon") >= 0);
+  assert.ok(at(".desk-sheet__leader") >= 0 && at(".desk-sheet__minutes") >= 0);
   assert.ok(at(".desk-sheet__leader") < at(".desk-sheet__minutes"), "Leader only comes before the minutes");
-  assert.ok(at(".desk-sheet__minutes") < at(".desk-sheet__icon"), "and the minutes before Move");
+  // Tab follows the rows: the heading's moves, then the row of tools under it.
+  const order = [...head.querySelectorAll("button, input")];
+  assert.ok(order.indexOf(moves.querySelector("button")) < order.indexOf(head.querySelector(".desk-sheet__leader input")), "Move before Leader only");
 });
 
 test("a minutes field left without typing shows what another tab stored meanwhile (SH8-4, DI8-7)", async () => {
