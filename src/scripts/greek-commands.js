@@ -353,15 +353,41 @@ export const HELLO_MS = 2400;
  * window and `link` (the page's "Build a search…", the way back to it) pulse a
  * green ring together for a moment (BVJ, 2026-12-08, E282). Nothing else
  * changes: focus stays put and nothing is blocked. A press in the window, or
- * focus moving into it, ends the ring early.
+ * focus moving into it, ends the ring early. A screen reader hears it once
+ * (OPENED_SAID), since no page can tell who uses one; with a link, the
+ * sentence says the link goes there (a press on it while the window is open
+ * focuses the window's title).
  *
  * @param {Parameters<typeof openGreekCommands>[0] & { link?: HTMLElement | null }} options
  */
 export function openGreekCommandsOnce({ link = null, ...options }) {
   if (hasBeenSeen() || current) return;
   openGreekCommands({ ...options, focus: false });
-  if (current) hello(current.win.el, link);
+  if (!current) return;
+  hello(current.win.el, link);
+  say(link ? `${OPENED_SAID} ${LINK_SAID}` : OPENED_SAID);
 }
+
+let live = null;
+
+/**
+ * Say a sentence outside the window, through a live region put in the page
+ * before its words come (panel-pieces.js's `say` does the same; it isn't
+ * imported, since it brings lit-panel.js and its page listeners with it).
+ */
+function say(text) {
+  if (!live || !live.isConnected) {
+    live = make("div", "sr-only");
+    live.setAttribute("role", "status");
+    document.body.append(live);
+  }
+  live.textContent = "";
+  window.setTimeout(() => { if (live) live.textContent = text; }, 50);
+}
+
+/** What a screen reader hears as the window opens by itself, and how to reach it. */
+export const OPENED_SAID = "The “Build a search” window opened beside the search field.";
+export const LINK_SAID = "“Build a search…” takes you to it.";
 
 /** The ring on the window and its link, until HELLO_MS passes or the reader turns to it. */
 function hello(win, link) {

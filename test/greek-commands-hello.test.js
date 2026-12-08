@@ -10,7 +10,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { window } from "./helpers/browser-env.mjs";
 
-const { openGreekCommandsOnce, closeGreekCommands, HELLO_MS } = await import("../src/scripts/greek-commands.js");
+const { openGreekCommandsOnce, closeGreekCommands, HELLO_MS, OPENED_SAID, LINK_SAID } = await import("../src/scripts/greek-commands.js");
+const { settle } = await import("./helpers/browser-env.mjs");
 
 let field;
 let link;
@@ -48,6 +49,18 @@ test("a press in the window ends the ring at once", () => {
   win().dispatchEvent(new window.PointerEvent("pointerdown", { bubbles: true }));
   assert.equal(win().classList.contains("greek-hello"), false);
   assert.equal(link.classList.contains("greek-hello"), false);
+});
+
+test("a screen reader hears that it opened, and that the link takes them there, once", async () => {
+  openGreekCommandsOnce({ field, typeSelect: null, link });
+  await settle(80);
+  const said = () => [...document.querySelectorAll('[role="status"]')].filter((s) => !win()?.contains(s)).map((s) => s.textContent).join(" ");
+  assert.equal(said(), `${OPENED_SAID} ${LINK_SAID}`);
+  assert.equal(said(), "The “Build a search” window opened beside the search field. “Build a search…” takes you to it.");
+  closeGreekCommands("close");
+  openGreekCommandsOnce({ field, typeSelect: null, link });
+  await settle(80);
+  assert.equal(win(), null, "nothing the second time");
 });
 
 test("once seen, it neither opens nor rings again", () => {

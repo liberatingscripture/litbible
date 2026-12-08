@@ -7342,7 +7342,12 @@ Featherboa)
   Reduced motion keeps a steady ring for the same time. BVJ asked whether
   focus should land on the link; Claude advised against it (the reader's
   next keys belong to the field, and 2026-10-14 said “without taking
-  focus”). Test: `greek-commands-hello`. Status: fixed.
+  focus”). BVJ then asked whether a page can tell that a screen reader is
+  running, to skip the opening for one; it can't, reliably, so a screen
+  reader hears it instead, once, through a live region outside the window:
+  “The ‘Build a search’ window opened beside the search field. ‘Build a
+  search…’ takes you to it.” (“Yes, add it.”) Test: `greek-commands-hello`.
+  Status: fixed.
 
 **Work sessions** (proposed by Claude, 2026-11-02; a grouping of the open
 items above, not a decision. E4 is folded into E9, E10 is done on the
