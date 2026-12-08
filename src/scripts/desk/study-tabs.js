@@ -23,15 +23,17 @@
 //   kept when the row folds, as the keys' and More's are. A pane has one New
 //   tab at most, so the + brings one behind another tab forward, and hides
 //   while one is open.
-// - **More** holds "Open in this pane" and its list (grouped: Scripture,
+// - **More** holds first what the open tab adds (`on.more`: the LIT tab's
+//   View switches, "Open on its page," and Print…, Q216; first since E280),
+//   then "Open in this pane" and its list (grouped: Scripture,
 //   Yours, and Search on its own line), "Move this tab to" Left pane, Middle
 //   pane, or Right pane (E278), "Place in row: 2 of 4" with a step left and a step right, where the
 //   row has another tab (the two are the way to move a tab without dragging;
 //   dragging is pane-move.js; Q457), "Column widths…" (the steps of the line beside the pane, where there is
-//   one: nothing at rest says a width can be set; Q436), what the open tab
-//   adds (`on.more`: the LIT tab's View switches, "Open on its page," and
-//   Print…, Q216), the "Follow reading" switch on a tab that follows, and
-//   Close. Its button is named for the tours (`data-tour`).
+//   one: nothing at rest says a width can be set; Q436), the "Follow
+//   reading" switch on a tab that follows, and Close. Its button is named for
+//   the tours (`data-tour`). A switch keeps it open, through a scroll of the
+//   text beside it too (E280).
 // - **No pane is empty** (BVJ, 2026-12-07): one left with no tabs holds a
 //   New tab (desk-study.mjs), and a tab that can't close (a New tab alone in
 //   its pane, `closable` false) has no ×, Delete, or Close.
@@ -537,13 +539,24 @@ export function createTabPane({ on, measure = MEASURE }) {
     fold.setAttribute("aria-expanded", "false");
     document.removeEventListener("pointerdown", outside, true);
     document.removeEventListener("scroll", onScroll, true);
+    document.removeEventListener("wheel", onWheel, { capture: true });
     removeEventListener("resize", onResize);
     if (refocus) first.button.focus();
   }
   const outside = (e) => {
     if (!menus.some((m) => m.el.contains(e.target)) && !menus.some((m) => m.button.contains(e.target))) closeMenus();
   };
+  // A scroll puts the menus away only where it moves what they hang from (the
+  // page, Study, a box holding the row). A box beside them scrolling by itself,
+  // as a LIT tab's text does to keep its line when a View switch rewraps it,
+  // leaves them open (E280); the reader's wheel there puts them away.
   const onScroll = (e) => {
+    const t = e.target;
+    if (menus.some((m) => m.el.contains(t))) return;
+    if (t instanceof Node && !menus.some((m) => t.contains(m.button))) return;
+    closeMenus();
+  };
+  const onWheel = (e) => {
     if (!menus.some((m) => m.el.contains(e.target))) closeMenus();
   };
   const onResize = () => closeMenus();
@@ -556,6 +569,7 @@ export function createTabPane({ on, measure = MEASURE }) {
     if (menus.length === 1) {
       document.addEventListener("pointerdown", outside, true);
       document.addEventListener("scroll", onScroll, true);
+      document.addEventListener("wheel", onWheel, { capture: true, passive: true });
       addEventListener("resize", onResize);
     }
   }
@@ -588,7 +602,11 @@ export function createTabPane({ on, measure = MEASURE }) {
   function openMore() {
     closeMenus();
     const tab = view.tabs.find((t) => t.id === view.open) ?? null;
-    const lines = [{
+    // What the open tab adds comes first (E280): the LIT tab's View switches
+    // are what a reader reaches for while reading, and the pane's own lines
+    // (where the tab sits) follow.
+    const own = tab ? (on.more?.(tab.id) ?? []).map(ownLine) : [];
+    const lines = [...own, ...(own.length ? [{ rule: true }] : []), {
       label: "Open in this pane",
       key: "open",
       opens: true,
@@ -640,8 +658,6 @@ export function createTabPane({ on, measure = MEASURE }) {
       });
     }
     if (tab) {
-      const own = (on.more?.(tab.id) ?? []).map(ownLine);
-      if (own.length) lines.push({ rule: true }, ...own);
       lines.push({ rule: true });
       if (tab.follows !== null && tab.follows !== undefined) {
         lines.push({

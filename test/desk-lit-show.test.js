@@ -79,7 +79,7 @@ beforeEach(() => {
   tab = switches();
 });
 
-test("More's View group holds four switches, all on by default, after Open in this pane", () => {
+test("More's View group holds four switches, all on by default, first, before Open in this pane (E280)", () => {
   rowWith(() => [viewGroup(tab)]);
   assert.ok(group(), "a group named View");
   assert.deepEqual(checked(), {
@@ -89,7 +89,7 @@ test("More's View group holds four switches, all on by default, after Open in th
     "Highlights": "true",
   });
   const lines = [...more().querySelectorAll('[role^="menuitem"]')].map((b) => b.dataset.key);
-  assert.deepEqual(lines, ["open", "view-vn", "view-fn", "view-terms", "view-highlights", "close"]);
+  assert.deepEqual(lines, ["view-vn", "view-fn", "view-terms", "view-highlights", "open", "close"]);
 });
 
 test("a press turns that mark off and on in its own tab, and leaves More open", () => {
@@ -177,7 +177,7 @@ test("a browser that can't draw highlights gets the line unavailable, with the r
   assert.match(note.textContent, /Highlights is unavailable: this browser can’t draw them\./);
   item("Key terms").focus();
   key(item("Key terms"), "ArrowDown");
-  assert.equal(document.activeElement?.dataset?.key, "close", "past Highlights, to Close");
+  assert.equal(document.activeElement?.dataset?.key, "open", "past Highlights, to Open in this pane");
 });
 
 test("Escape closes More and gives focus back to its button", () => {

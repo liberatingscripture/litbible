@@ -788,7 +788,8 @@ test("Print… in a LIT tab's More opens the Print menu under More, its picker a
   const moreButton = panes()[0].querySelector(".desk-tabrow__more");
   moreButton.click();
   const keys = [...openMenu().querySelectorAll('[role^="menuitem"]')].map((b) => b.dataset.key);
-  assert.deepEqual(keys.slice(-3), ["open-page", "print", "close"], "after the tab's View and Open on its page, before Close");
+  assert.deepEqual(keys.slice(4, 7), ["open-page", "print", "open"], "first, after the tab's View and Open on its page, before the pane's lines (E280)");
+  assert.equal(keys.at(-1), "close");
   const print = openMenu().querySelector('[data-key="print"]');
   assert.equal(print.textContent, "Print…");
   print.click();

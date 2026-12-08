@@ -970,10 +970,13 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        `study-tabs.js`: the tabs in words, × on hover or focus, the +
        for a New tab (`openNewTab`), then the LIT tab's ‹ › and More at its
        end; tabs that don't fit fold into "N more,"
-       the open one always shown (`foldTabs`). More holds "Open in this
+       the open one always shown (`foldTabs`). More holds the tab's own
+       lines first (`on.more`; E280), then "Open in this
        pane," "Move this tab to" a pane or "New pane at the right," "Place
-       in row" (Q457), "Column widths…" (`lineBeside`), the tab's own lines
-       (`on.more`), "Follow reading" and Close. A tab drags, itself in hand
+       in row" (Q457), "Column widths…" (`lineBeside`), "Follow reading"
+       and Close. A scroll closes it only where it moves More's button (or
+       by the reader's wheel), so a LIT tab putting its line back after a
+       View switch leaves it open (E280). A tab drags, itself in hand
        (`pane-move.js`), onto another pane, to its end, among a row's tabs,
        its own row's too (`dropTab`), or to the panes' right edge for a new
        pane (`moveToNewPane`, Q461). **In its own
