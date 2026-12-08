@@ -427,8 +427,7 @@ test("a chapter loaded above keeps the reader's line where it was, and only a sc
   assert.equal(document.querySelectorAll(".read-on--before > *").length, 0, "nothing loads above by itself");
   const head = () => document.querySelector("[data-read-on-page]");
 
-  // A wheel or a key over the Notebook is for its own list (desk/pane-rise.js
-  // brings the pane's foot up and down with it at the page's top).
+  // A wheel or a key over the Notebook is for its own list.
   const dock = document.createElement("aside");
   dock.setAttribute("data-desk-dock", "");
   dock.innerHTML = "<button type=\"button\">Edit</button>";

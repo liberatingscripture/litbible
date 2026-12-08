@@ -15,11 +15,11 @@
 // Inside it the panel is sticky, and its height never changes as the reader
 // scrolls (BVJ, 2026-11-29: "it shouldn't be height adjustable anymore"):
 // beside the text it is the window's height less the place line, pinned
-// under the line, and floating it is a card of the window's height less the
-// header, the line, and a gap above and below (desk.css). Where the page
-// can't show all of it, at the top of the page or the footer, the
-// rest is hidden above or below the window; the pane rises to show a foot
-// the header leaves below it (pane-rise.js).
+// where the line sits while the header is away, its top under the header
+// while it shows (pane-still.js keeps its list still), and floating it is a
+// card of the window's height less the header, the line, and a gap above and
+// below (desk.css). Where the page can't show all of it, at the top of the
+// page or the footer, the rest is hidden above or below the window.
 //
 // The rail is re-placed whenever the column or the page changes size (a new
 // text size from the Display tray, a window resize, the header's search strip

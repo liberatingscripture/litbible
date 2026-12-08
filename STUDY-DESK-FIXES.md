@@ -7137,6 +7137,46 @@ Featherboa)
   to write, read on into from John 3, each with John 4's running head and
   address and only its cited footnote, and John 3:16 as before; “with my
   notes” only in the tests. Status: fixed, for BVJ to look at.
+- **E272, rough: the Read page's Notebook pane jumped as the header came
+  back.** BVJ, 2026-12-07: “I noticed how much the notebook pane on Read
+  jumps around when the header returns. I still want the returning header,
+  so maybe that's just the cost of it?” The whole pane rode with the place
+  line, so its list moved down by the header's height each time the header
+  came back, and its foot went below the window (at 1440 by 900 on John 3's
+  Footnotes, a note's top went from 391 to 471). Three ways were drawn side
+  by side (as built; the title row and tabs riding with the line over a list
+  that holds still; the pane held below the header's place, which left an
+  empty band above it while reading), and BVJ chose: “Build Option 1.”
+  Built:
+  - **The pane holds its place**: pinned where the line sits while the
+    header is away, the header and the line covering its top while the
+    header shows, its foot always the window's (`desk.css`; it starts the
+    header's height above its rail, so it is pinned from the page's top).
+    At the footer it goes up with the page, as before.
+  - **The title row, “Start here,” the tabs, and the title's menu are one
+    block** (`.desk-panel__top`, `panel.js`), which comes down with the line
+    by the header's height, at its speeds, over the top of the list.
+  - **The list holds still** (`pane-still.js`): each list has the header's
+    height of room at its top, and the showing list scrolls by as much as
+    that room grows or shrinks, in the same frame (the same note stays at
+    391); one shown again from another tab catches up. A list scrolled less
+    far than the room shrinks goes up with the row, its first line staying
+    under it, and one with nothing to scroll comes down with the row.
+  - **A row scrolled to a list's top stops below the block** (`listTop`,
+    `dom.js`): Footnotes following the verse, the Notebook following a row,
+    a row brought into view, and a keyboard's focus (the list's scroll
+    padding).
+  - **`pane-rise.js` is gone** (SD-70, BVJ's yes of 2026-12-01): with the
+    foot always in the window, nothing needs raising.
+  Checked in headless Chrome at 1440 by 900 on John 3 and John 21 (the
+  page's top, mid-page, a list at its top, the tabs, the title's menu,
+  focus, the footer, and floating at 1000);
+  `test/desk-pane-still.test.js` and `test/desk-margin.test.js` hold it.
+  Claude's calls, for BVJ to look at: a list at its very top when the
+  header comes back keeps its words where they were, so its first lines go
+  under the title row until it is scrolled up (as the drawing showed); the
+  top of the list's scroll bar goes under the row too. Status: done, for
+  BVJ to look at.
 
 **Work sessions** (proposed by Claude, 2026-11-02; a grouping of the open
 items above, not a decision. E4 is folded into E9, E10 is done on the

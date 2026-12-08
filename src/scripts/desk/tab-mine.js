@@ -146,7 +146,7 @@ import { drawBookmarkLine, followBookmark, followsHere, stopFollowing } from "./
 import { followLinkButton, moveItHereButton } from "./bookmark-stop.js";
 import { showUndo } from "./undo-bar.js";
 import { colorOf, highlightedWords, keepLines, nameOf, readChapterLines } from "./record-words.js";
-import { bringIntoList, scroller } from "./dom.js";
+import { bringIntoList, listTop, scroller } from "./dom.js";
 import { drawFilterButton, drawSortButton, listMenuButton, openListMenu, sortChoices } from "./list-menus.js";
 
 // A note's caret in the list: down to show the rest, turned up while open.
@@ -381,8 +381,10 @@ export function createMineTab({ store, storeError, scope: pageScope = null, addA
     if (!box) return;
     const r = row.getBoundingClientRect();
     const b = box.getBoundingClientRect();
-    if (r.top >= b.top && r.bottom <= b.bottom) return;
-    box.scrollTop = Math.max(0, box.scrollTop + (r.top - b.top) - 8);
+    // Below whatever lies over the list's top (the right pane's title row).
+    const top = listTop(box);
+    if (r.top >= b.top + top - 8 && r.bottom <= b.bottom) return;
+    box.scrollTop = Math.max(0, box.scrollTop + (r.top - b.top) - top);
   }
 
   /**

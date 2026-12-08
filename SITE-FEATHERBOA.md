@@ -3531,15 +3531,21 @@ Decided later, outside a checkpoint:
   its current maximum height would be, and if scrolling above or below
   where it can show that much, the rest should be hidden above or below
   the screen,” and “it shouldn't be height adjustable anymore”): the
-  window's height less the place line, pinned under the line; while the
-  header shows, its foot is below the window, and at the page's foot its
-  head goes up under the line. **Its list scrolled to the end brings that
-  foot up** (BVJ, 2026-12-01: “At the top of the page, it won't let me
-  scroll the right margin pane” down “to see the rest of the This verse
-  tab. It should allow that.” “It would require allowing the top of that
-  pane to scroll under the places line and header. I approve that.”): the
-  pane rises by the header's height, its top going under the line and the
-  header, and comes back down as the list scrolls up. **Study takes the
+  window's height less the place line, pinned where the line sits while the
+  header is away, its foot always the window's; at the page's foot its head
+  goes up under the line. **It holds still as the header comes and goes**
+  (BVJ, 2026-12-07, of three ways drawn side by side: “Build Option 1”):
+  while the header shows, the header and the line cover the pane's top, and
+  its title row, “Start here,” and tabs ride down with the line over the top
+  of its list, which doesn't move, as the text beside it doesn't; scrolling
+  the list up brings its first lines out from under them. Until then the
+  whole pane moved with the line, so its list jumped by the header's height
+  each time the header came back (BVJ, 2026-12-07: “how much the notebook
+  pane on Read jumps around when the header returns. I still want the
+  returning header”), and its foot went below the window, which a list at
+  its end raised the pane to show (BVJ, 2026-12-01: “It would require
+  allowing the top of that pane to scroll under the places line and header.
+  I approve that.”); with the foot always in the window, nothing rises. **Study takes the
   same rule** on its panes' height, the build's
   reading of “the same for the Study screen”: the sidebar and the panes
   are the window's height less the title row, which sticks at the window's
