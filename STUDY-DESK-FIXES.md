@@ -6971,7 +6971,7 @@ list") and the rule BVJ took on Q396, so it waits for BVJ.
   glossary →” keeps Q396's arrow. `test/home-front.test.js` holds the
   cards, the buttons, and the words. Status: done.
 
-**BVJ, 2026-12-07** (E264 to E266; asked in a Claude session, for
+**BVJ, 2026-12-07** (E264 to E267; asked in a Claude session, for
 Featherboa)
 
 - **E264, wish: a + after a pane's last tab, and a New tab in place of an
@@ -7030,6 +7030,19 @@ Featherboa)
   tab at the row's end, in the last pane that shows anything, or brings the
   row's one forward (`openNewTab`). `test/desk-study-drawing.test.js` holds
   it. Status: fixed.
+- **E267, rough: a moving bookmark could catch up sooner.** BVJ,
+  2026-12-07: “Maybe the bookmark following delay could be a little
+  shorter.” E45's two waits still stacked behind the page's own half
+  second (a scroll reports where the reader is 500 ms after it stops):
+  the follower wrote at most every 2 seconds (`MOVE_EVERY_MS`) and the
+  mark redrew 2.5 seconds after the last write (`MOVE_SETTLE_MS`), so it
+  jumped about 3 seconds after the reader stopped, and 5 at most. Now 1
+  and 1.5: about 2 seconds, and 3 at most. The settle stays longer than
+  the gap, so steady scrolling still never steps the mark along, and
+  `test/desk-bookmarks.test.js` now holds that. **For BDR:** a follow
+  can write a move every second instead of every 2; the sync pass still
+  waits for 2 seconds of quiet (10 at most), so passes don't double;
+  STUDY-DESK-FORMAT.md states the new rate. Status: fixed.
 
 **Work sessions** (proposed by Claude, 2026-11-02; a grouping of the open
 items above, not a decision. E4 is folded into E9, E10 is done on the

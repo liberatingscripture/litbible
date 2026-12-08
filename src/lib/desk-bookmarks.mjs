@@ -45,10 +45,12 @@ export const MAX_FOLLOWING = 6;
 /**
  * A followed bookmark is written at most this often, and only when the verse
  * changed. It was 4 seconds until E45 (BVJ, 2026-11-05: the mark lagged too far
- * behind); each move is a record write that syncs, so a shorter gap is more
- * writes, and the apps' side is told when it changes.
+ * behind) and 2 until E267 (BVJ, 2026-12-07: “a little shorter”); each move is
+ * a record write that syncs, so a shorter gap is more writes, and the apps'
+ * side is told when it changes. The margin's settle (MOVE_SETTLE_MS,
+ * move-redraw.js) must stay longer than this.
  */
-export const MOVE_EVERY_MS = 2000;
+export const MOVE_EVERY_MS = 1000;
 
 /* ── Following ───────────────────────────────────────────────────────── */
 

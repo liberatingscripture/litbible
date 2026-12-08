@@ -658,7 +658,7 @@ export function mountPane(kind, body, env, pane) {
     // The tab goes on the page right after this returns, and draws only once it is there.
     queueMicrotask(() => tab.render());
     // A bookmark moving as the reader reads in the followed LIT tab (E28) is
-    // written as often as every 2 seconds: its row is drawn once the reading
+    // written as often as every second: its row is drawn once the reading
     // pauses (redrawAfterMove), as the margin's mark is, not on every write.
     const unsubscribe = env.store?.subscribe(() => tab.render(), { except: [...NO_CHAPTER_KINDS, MOVE_KIND] });
     const offMoves = env.store ? redrawAfterMove(env.store, () => tab.render()) : null;

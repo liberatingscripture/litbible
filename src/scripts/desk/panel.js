@@ -224,7 +224,7 @@ export function createPanel({ store, storeError, onEdit = null, onAddNote = null
           // nothing kept shows; a draft has nothing to mark yet.
           emptyAction: own ? { label: SHOW_ME_HOW, run: () => requestTour(), when: (p) => !(p ?? inView)?.draft } : null,
           // Drawn only while expanded: a minimized Notebook would rebuild its list on every
-          // change, a bookmark's moves every two seconds included (NB8-3).
+          // change, a bookmark's moves every second included (NB8-3).
           visible: () => shown() && activeTab === "mine",
           onEdit,
           goHere,

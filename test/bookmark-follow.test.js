@@ -411,8 +411,8 @@ test("E153: scrolling another LIT pane on from the bookmark never moves it; it w
   for (const [i, verse] of [33, 35, 37].entries()) {
     leadingAt = deskAt("romans", 8, verse);
     desk.hear(leadingAt, "b");
-    // The first report waits out the two seconds since the move; a pause writes nothing.
-    await new Promise((r) => setTimeout(r, i ? 50 : 2100));
+    // The first report waits out the gap since the move; a pause writes nothing.
+    await new Promise((r) => setTimeout(r, i ? 50 : 1200));
   }
   assert.equal(store.map.get("r1").verse, 31, "never moved by the other pane");
   const paused = JSON.parse(session.getItem("lit-desk-follow"));

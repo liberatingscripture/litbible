@@ -14,7 +14,7 @@
 // notebook once per chapter however many panes show it.
 //
 // A bookmark moving as the reader reads in a LIT tab (E28) is
-// written as often as every 2 seconds; those writes (MOVE_KIND) are left out,
+// written as often as every second; those writes (MOVE_KIND) are left out,
 // and the chapters are read again once the reading pauses (redrawAfterMove),
 // so the verse numbers' names catch up without a re-read on every move.
 

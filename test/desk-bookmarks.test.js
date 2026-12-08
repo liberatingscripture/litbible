@@ -32,6 +32,7 @@ import {
   resumedFlag,
   throttleDelay,
 } from "../src/lib/desk-bookmarks.mjs";
+import { MOVE_SETTLE_MS } from "../src/scripts/desk/move-redraw.js";
 
 const ctx = { now: "2026-10-12T12:00:00.000Z", client: "web/2026.10", contentVersion: "v20261012.aaaaaaaa" };
 let n = 0;
@@ -184,10 +185,17 @@ test("the throttle waits out the gap since the last write", () => {
   assert.equal(throttleDelay(1000, 1500, 4000), 3500);
   assert.equal(throttleDelay(1000, 5000, 4000), 0);
   assert.equal(throttleDelay(1000, 9000, 4000), 0);
-  // The default gap is MOVE_EVERY_MS, 2 seconds since E45 (STUDY-DESK-FORMAT.md
+  // The default gap is MOVE_EVERY_MS, 1 second since E267 (STUDY-DESK-FORMAT.md
   // tells the apps the website's rate, so a change here is a change there).
-  assert.equal(MOVE_EVERY_MS, 2000);
-  assert.equal(throttleDelay(1000, 1500), 1500);
+  assert.equal(MOVE_EVERY_MS, 1000);
+  assert.equal(throttleDelay(1000, 1500), 500);
+});
+
+test("the margin's settle stays longer than the write gap (E45, E267)", () => {
+  // Shorter, and steady scrolling would redraw between two writes: the mark
+  // would step along under the reader rather than jump once they pause.
+  assert.ok(MOVE_SETTLE_MS > MOVE_EVERY_MS, `${MOVE_SETTLE_MS} > ${MOVE_EVERY_MS}`);
+  assert.equal(MOVE_SETTLE_MS, 1500);
 });
 
 test("loseFollow: a copied tab, or another tab opening the same bookmark, stops this one", () => {
