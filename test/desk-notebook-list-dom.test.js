@@ -230,6 +230,58 @@ test("Delete… asks in place with the kind's verb, takes every chosen row in on
   assert.equal(document.activeElement, rowEl(el, "h1"), "focus goes to the next row not chosen");
 });
 
+test("Delete… asks just above the first row chosen, wherever the list is scrolled to (E275)", async () => {
+  const { el } = await openList();
+  click(rowEl(el, "h1"));
+  click(rowEl(el, "b2"), { ctrlKey: true });
+  click(command(el, "delete"));
+  const slot = el.querySelector(".desk-nb__ask");
+  assert.ok(slot.querySelector(".desk-ask"));
+  assert.equal(slot.nextElementSibling, rowEl(el, "b2"), "just above the first chosen, in the list's order");
+  assert.ok(el.querySelector('[role="listbox"]').contains(slot), "inside the list, not at the pane's top");
+  assert.equal(document.activeElement.textContent, "Cancel");
+  click(document.activeElement);
+  assert.equal(slot.hidden, true, "Cancel puts it away");
+});
+
+test("the Delete key, or Backspace, asks Delete… of what is chosen; a row alone is chosen first, moving no LIT tab (E275)", async () => {
+  const { el, store, moves } = await openList();
+  rowEl(el, "n1").focus();
+  const del = press(rowEl(el, "n1"), "Delete");
+  assert.equal(del.defaultPrevented, true);
+  assert.deepEqual(chosen(el), ["n1"], "the row with focus is chosen");
+  assert.deepEqual(moves, [], "and the LIT tab beside stays where it is");
+  let ask = el.querySelector(".desk-ask");
+  assert.match(ask.querySelector(".desk-ask__text").textContent, /^Delete the note/);
+  assert.equal(el.querySelector(".desk-nb__ask").nextElementSibling, rowEl(el, "n1"), "asked just above it");
+  assert.equal(document.activeElement.textContent, "Cancel", "Cancel takes focus");
+  press(document.activeElement, "Escape");
+  assert.equal(el.querySelector(".desk-ask"), null, "Escape cancels");
+  assert.equal(document.activeElement, rowEl(el, "n1"), "and focus goes back to the row the key was pressed on");
+  assert.equal(store.writes.length, 0);
+
+  // With rows chosen, the key asks of them, wherever focus is in the list.
+  click(rowEl(el, "b1"));
+  click(rowEl(el, "b2"), { ctrlKey: true });
+  rowEl(el, "n3").focus();
+  press(rowEl(el, "n3"), "Backspace");
+  assert.deepEqual(chosen(el), ["b2", "b1"]);
+  ask = el.querySelector(".desk-ask");
+  assert.match(ask.querySelector(".desk-ask__text").textContent, /^Remove the 2 bookmarks\?/);
+  click([...ask.querySelectorAll("button")].find((b) => b.textContent === "Remove"));
+  await settle();
+  await settle();
+  assert.equal(store.writes.length, 1);
+  assert.deepEqual([...store.writes[0].remove].sort(), ["b1", "b2"]);
+
+  // Held with Ctrl, Alt, or Shift, the key is something else's.
+  rowEl(el, "n1").focus();
+  for (const mod of ["ctrlKey", "altKey", "shiftKey"]) {
+    assert.equal(press(rowEl(el, "n1"), "Delete", { [mod]: true }).defaultPrevented, false, mod);
+  }
+  assert.equal(el.querySelector(".desk-ask"), null);
+});
+
 test("each filter is a menu of its choices with their counts, and a pick narrows the list (NB-03)", async () => {
   const { el } = await openList();
   const kind = el.querySelector('[data-filter="kind"]');

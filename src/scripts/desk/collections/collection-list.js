@@ -146,6 +146,8 @@ export async function collectionList(host) {
       if (count) form.shut();
       bar.draw(collectionCommandsFor(chosen()), count, order.length);
     },
+    // The Delete key asks Delete… of what is chosen (E275).
+    remove: (row) => bar.run("delete", row),
   });
   rows.setOrder(order);
   rows.draw();
@@ -156,13 +158,15 @@ export async function collectionList(host) {
     toggle();
   };
 
-  /** Delete…, asked above the rows; focus then goes to the next row not chosen, else the one before, else New collection…. */
+  /** Delete…, asked just above the first row chosen (E275); focus then goes to the next row not chosen, else the one before, else New collection…. */
   function askDeleteHere(these, trigger) {
     if (asking || !these.length) return;
     asking = true;
     const after = focusAfter(order, these.map((c) => c.id));
     askDelete({
       slot: ask,
+      list: box,
+      home: (slot) => box.before(slot),
       store,
       ctx,
       records: these,

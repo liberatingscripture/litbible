@@ -564,8 +564,10 @@ and the layout, is in `src/scripts/desk/CLAUDE.md`.
   row, which is as tall with the one as with the other; Q437), Duplicate (one
   sheet), Add to collection… (sheets alone: `openAddRecords`), Delete…,
   Choose all (gone once every row is chosen), and Clear, an unavailable one
-  `aria-disabled` with its reason described and said when pressed. Delete… asks just above the rows (`askDelete`, over
-  `openAskInPlace`), Cancel first, and deletes them all in one
+  `aria-disabled` with its reason described and said when pressed. Delete…,
+  or the Delete key (Backspace too; the row with focus chosen first if none
+  is, E275), asks just above the first row chosen (`askDelete`'s `list`,
+  `placeAsk`, over `openAskInPlace`), Cancel first, and deletes them all in one
   `store.change`, focus then going to the row `focusAfter` names, else
   "New sheet…"; a failed write keeps the question. The choice lives in the
   list's closure, since the editor's list is drawn again only by

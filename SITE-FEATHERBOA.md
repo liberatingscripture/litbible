@@ -2436,6 +2436,14 @@ does, since a link would “unexpectedly navigate away from the Read page”:
   at the end of the pane's row: **Edit, Label…, Add to collection…, and
   Delete…**. Edit acts on one row, and Label… only on bookmarks (below); a
   command that can't act is dimmed with its reason ("The kit").
+- **The pointer stays an arrow over a row** (BVJ, 2026-12-07, E274: “Keep
+  the arrow”), since a press chooses it rather than going somewhere; a
+  link or button inside the row keeps its hand.
+- **The Delete key, or Backspace, is Delete…** (BVJ, 2026-12-07, E275: “Yes,
+  add it”): it asks of what is chosen, or of the row with focus when nothing
+  is. **Delete… asks just above the first row chosen** (E275: “it could just
+  appear directly above the item being deleted. I lean toward the latter”),
+  so a list scrolled down never asks off the screen.
 - **The sheets' and collections' lists work the same way.** This replaces
   the "Select" button drawn for "The Study Desk."
 

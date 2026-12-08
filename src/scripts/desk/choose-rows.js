@@ -15,7 +15,9 @@
 //   sheets and collections open the row there, as its button did.
 // - **From the keyboard**: the arrows, Home, and End move; Space adds or
 //   takes away, Shift with an arrow or Space reaches, Ctrl+A chooses every
-//   row, and Escape takes the choice away.
+//   row, and Escape takes the choice away. Where the list gives `remove`,
+//   the Delete key (or Backspace, a Mac's "delete") asks Delete… of what is
+//   chosen, a row with focus and nothing chosen chosen first (E275).
 // - **One row takes Tab**: the one the keyboard was on, else the first
 //   chosen, else the first. A row given focus from outside (a list drawn
 //   again puts focus back by its key) becomes it.
@@ -28,13 +30,14 @@
 // commands: "3 chosen," each command (unavailable with its reason where it
 // can't act, as the kit's are), Choose all, and Clear, with "· Ctrl or Shift
 // adds more" after the count while one row is chosen (Q437), where those
-// words add no line to the row. `askDelete` is their Delete…, asked in place
-// and written in one change, as the Notebook's is.
+// words add no line to the row. `askDelete` is their Delete…, asked just
+// above the first row chosen (`placeAsk`, E275) and written in one change, as
+// the Notebook's is.
 
-import { NOTHING, addsMoreWords, chooseAll, chooseRow, chosenWords, keepChosen } from "../../lib/desk-choose.mjs";
+import { NOTHING, addsMoreWords, chooseAll, chooseRow, chosenWords, isDeleteKey, keepChosen } from "../../lib/desk-choose.mjs";
 import { DELETE_FAILED } from "../../lib/desk-list-choice.mjs";
 import { planDelete, planWrite } from "../../lib/desk-store-core.mjs";
-import { openAskInPlace } from "./ask-in-place.js";
+import { openAskInPlace, placeAsk } from "./ask-in-place.js";
 import { make, setWords } from "./dom.js";
 import { undoEntry } from "./history.js";
 import { showUndo, undoModifier } from "./undo-bar.js";
@@ -50,11 +53,13 @@ const rowIn = (e) => (e.target instanceof Element ? e.target.closest(OPTION) : n
  *
  * @param {{ list: HTMLElement, onChange?: (choice: { chosen: string[], anchor: string | null }) => void,
  *   plain?: ((key: string, e: Event) => boolean) | null,
- *   choice?: { chosen: readonly string[], anchor: string | null } }} options
+ *   choice?: { chosen: readonly string[], anchor: string | null },
+ *   remove?: ((row: HTMLElement) => void) | null }} options
  *   `onChange` hears every draw, so the list can show what is chosen; `plain`
  *   is a plain press's own act (a click with no Ctrl, ⌘, or Shift, or Enter),
  *   which returns true when it acted, else the press chooses the row alone;
- *   `choice` is a choice to start from (one kept over a list drawn again).
+ *   `choice` is a choice to start from (one kept over a list drawn again);
+ *   `remove` is the Delete key's act, given the row the key was pressed on.
  * @returns {{ readonly choice: { chosen: string[], anchor: string | null },
  *   setOrder: (order: string[]) => void, draw: () => void, all: () => void, clear: () => void,
  *   focusRow: (key: string) => void, refocus: () => void, focused: () => string | null }}
@@ -62,7 +67,7 @@ const rowIn = (e) => (e.target instanceof Element ? e.target.closest(OPTION) : n
  *   what is still chosen; `draw` shows the choice; `refocus` puts focus on the
  *   row the keyboard was on, else the first.
  */
-export function chooseRows({ list, onChange = () => {}, plain = null, choice: start = NOTHING }) {
+export function chooseRows({ list, onChange = () => {}, plain = null, choice: start = NOTHING, remove = null }) {
   let order = [];
   let choice = start;
   let focusAt = null; // the row the keyboard is on
@@ -176,6 +181,10 @@ export function chooseRows({ list, onChange = () => {}, plain = null, choice: st
       e.preventDefault();
       e.stopPropagation();
       clear();
+    } else if (remove && isDeleteKey(e)) {
+      e.preventDefault();
+      if (!choice.chosen.length && node.getAttribute("aria-disabled") !== "true") press(node.dataset.key, { add: true });
+      if (choice.chosen.length) remove(node);
     }
   });
 
@@ -213,9 +222,11 @@ export function chooseRows({ list, onChange = () => {}, plain = null, choice: st
  *   back by its key.
  * @returns {{ el: HTMLElement, live: HTMLElement,
  *   draw: (states: { key: string, ok: boolean, reason: string | null }[], n: number, all: number) => void,
- *   button: (key: string) => HTMLButtonElement | undefined }}
+ *   button: (key: string) => HTMLButtonElement | undefined,
+ *   run: (key: string, trigger: HTMLElement) => void }}
  *   `draw` takes how many are chosen and how many could be: Choose all is
- *   gone once they are the same.
+ *   gone once they are the same. `run` is a command asked for another way
+ *   (the Delete key), said as a press is where it can't act.
  */
 export function choiceBar({ id, commands, onRun, onAll, onClear, keys = null }) {
   const el = make("div", "desk-choice");
@@ -238,17 +249,19 @@ export function choiceBar({ id, commands, onRun, onAll, onClear, keys = null }) 
     const why = make("span", null, "");
     why.id = `${id}-${c.key}`;
     reasons.append(why);
-    b.addEventListener("click", () => {
-      const s = states.find((x) => x.key === c.key);
-      if (!s?.ok) {
-        // Said, as the Notebook's commands say theirs; the tip shows it to a mouse.
-        if (s?.reason) setWords(live, s.reason);
-        return;
-      }
-      onRun(c.key, b);
-    });
+    b.addEventListener("click", () => run(c.key, b));
     byKey.set(c.key, b);
   }
+  /** A command that can act runs; one that can't says its reason, as the Notebook's commands say theirs (the tip shows it to a mouse). */
+  function run(key, trigger) {
+    const s = states.find((x) => x.key === key);
+    if (!s?.ok) {
+      if (s?.reason) setWords(live, s.reason);
+      return;
+    }
+    onRun(key, trigger);
+  }
+
   const every = make("button", "kit-btn kit-btn--plain desk-choice__all", "Choose all");
   const clear = make("button", "kit-btn kit-btn--plain desk-choice__clear", "Clear");
   for (const [b, name, act] of [[every, "choice-all", onAll], [clear, "choice-clear", onClear]]) {
@@ -300,7 +313,7 @@ export function choiceBar({ id, commands, onRun, onAll, onClear, keys = null }) 
     fitAdds();
   }
 
-  return { el, live, draw, button: (key) => byKey.get(key) };
+  return { el, live, draw, button: (key) => byKey.get(key), run };
 }
 
 /**
@@ -312,17 +325,21 @@ export function choiceBar({ id, commands, onRun, onAll, onClear, keys = null }) 
  *
  * @param {{ slot: HTMLElement, store: object, ctx: () => object, records: object[],
  *   words: { question: string, confirm: string, done: string },
- *   onCancel: () => void, onDone: () => void }} options
+ *   onCancel: () => void, onDone: () => void,
+ *   list?: HTMLElement, home?: (slot: HTMLElement) => void }} options
  *   `onCancel` runs after Cancel or Escape, `onDone` once they are deleted,
  *   each after the question is put away; `ctx` is the notebook's write context.
+ *   With `list`, the question stands just above its first row chosen, or where
+ *   `home` puts it when none is drawn (E275).
  */
-export function askDelete({ slot, store, ctx, records, words, onCancel, onDone }) {
+export function askDelete({ slot, store, ctx, records, words, onCancel, onDone, list = null, home = null }) {
   const ids = records.map((r) => r.id);
   const close = () => {
     slot.replaceChildren();
     slot.hidden = true;
   };
   slot.hidden = false;
+  if (list && home) placeAsk(slot, list, home);
   openAskInPlace({
     slot,
     question: words.question,

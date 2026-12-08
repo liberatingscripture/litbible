@@ -941,6 +941,12 @@ html.desk-ws--moving * {
   gap: var(--space-1);
 }
 
+/* Delete… asks just above the row it would delete (E275): among a chapter's
+   rows it stands a little apart from the row before it. */
+.desk-nb__group > .desk-nb__ask {
+  margin-block: var(--space-2) 0;
+}
+
 .desk-nb__heading {
   display: flex;
   align-items: center;
@@ -969,7 +975,7 @@ html.desk-ws--moving * {
   gap: var(--space-1);
   padding: var(--space-2) var(--space-3);
   text-align: start;
-  cursor: default;
+  cursor: default; /* a press chooses the row, so the pointer stays an arrow (E274) */
   user-select: none;
 }
 

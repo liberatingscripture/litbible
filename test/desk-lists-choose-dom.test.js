@@ -291,7 +291,7 @@ test("Add to collection… opens the pick window over every sheet chosen, and a 
   assert.deepEqual(opened, [], "no sheet opened");
 });
 
-test("Delete… asks above the rows, Cancel first; Delete takes every row chosen to the Trash in one change, which one Undo brings back", async () => {
+test("Delete… asks just above the first row chosen, Cancel first; Delete takes every row chosen to the Trash in one change, which one Undo brings back", async () => {
   await clearAll();
   await keepSheet("Alpha", "2026-11-03T12:00:00.000Z");
   await keepSheet("Beta", "2026-11-02T12:00:00.000Z");
@@ -303,7 +303,7 @@ test("Delete… asks above the rows, Cancel first; Delete takes every row chosen
   click(del);
   const ask = content.querySelector(".desk-lists__ask");
   assert.equal(ask.hidden, false);
-  assert.ok(ask.nextElementSibling === content.querySelector('[role="listbox"]'), "right above the rows");
+  assert.ok(ask.nextElementSibling === rowNamed(content, "Alpha"), "right above the first row chosen (E275)");
   assert.equal(ask.querySelector(".desk-ask__text").textContent, `Delete the 2 sheets? They wait in the Trash for ${TRASH_DAYS} days.`);
   const cancel = byText(ask, "button", "Cancel");
   assert.ok(focused(cancel), "Cancel first, under the reader's hand");
@@ -321,6 +321,37 @@ test("Delete… asks above the rows, Cancel first; Delete takes every row chosen
   click(document.querySelector(".desk-undo__undo"));
   await until(async () => (await liveSheets()).length === 3, 3000, "both back, from one change");
   assert.deepEqual(await liveSheets(), ["Alpha", "Beta", "Gamma"]);
+});
+
+test("the Delete key, or Backspace, asks Delete… of what is chosen, a row alone chosen first, opening nothing (E275)", async () => {
+  await clearAll();
+  await keepSheet("Alpha", "2026-11-03T12:00:00.000Z");
+  await keepSheet("Beta", "2026-11-02T12:00:00.000Z");
+  const { content, opened } = await sheetsList();
+  const beta = rowNamed(content, "Beta");
+  beta.focus();
+  key(beta, "Delete");
+  assert.deepEqual(chosenNames(content), ["Beta"], "the row with focus is chosen");
+  assert.deepEqual(opened, [], "and nothing opens");
+  const ask = content.querySelector(".desk-lists__ask");
+  assert.equal(ask.hidden, false);
+  assert.equal(ask.nextElementSibling, beta, "asked just above it");
+  assert.equal(ask.querySelector(".desk-ask__text").textContent, `Delete the sheet “Beta”? It waits in the Trash for ${TRASH_DAYS} days.`);
+  assert.ok(focused(byText(ask, "button", "Cancel")));
+  key(document.activeElement, "Escape");
+  assert.equal(ask.hidden, true, "Escape cancels");
+  assert.ok(focused(beta), "back on the row the key was pressed on");
+  // Held with Ctrl, the key is something else's.
+  key(beta, "Delete", { ctrlKey: true });
+  assert.equal(ask.hidden, true);
+  // With a row chosen, Backspace on another asks of the one chosen.
+  const alpha = rowNamed(content, "Alpha");
+  alpha.focus();
+  key(alpha, "Backspace");
+  assert.deepEqual(chosenNames(content), ["Beta"]);
+  assert.equal(ask.hidden, false);
+  assert.equal(ask.nextElementSibling, beta);
+  click(byText(ask, "button", "Cancel"));
 });
 
 test("a delete whose write fails keeps the question, says so, and deletes nothing", async () => {
@@ -418,6 +449,7 @@ test("collections: Delete… deletes every collection chosen in one change, focu
   click(byText(bar(root), "button", "Delete…"));
   const ask = root.querySelector(".desk-lists__ask");
   assert.equal(ask.querySelector(".desk-ask__text").textContent, `Delete the 2 collections? They wait in the Trash for ${TRASH_DAYS} days.`);
+  assert.equal(ask.nextElementSibling, rowNamed(root, "Advent"), "just above the first row chosen (E275)");
   click(byText(ask, "button", "Delete"));
   await until(() => rows(root).length === 1, 3000, "the two gone");
   await until(() => document.activeElement?.dataset?.focusKey === `open-${easter.id}--${paneId}`, 3000, "focus on the row left");
@@ -425,6 +457,24 @@ test("collections: Delete… deletes every collection chosen in one change, focu
   assert.deepEqual(chosenNames(root), []);
   click(document.querySelector(".desk-undo__undo"));
   await until(() => rows(root).length === 3, 3000, "both back");
+});
+
+test("collections: the Delete key asks Delete… just above the row it was pressed on (E275)", async () => {
+  await clearAll();
+  await keepCollection("Advent", "2026-11-03T12:00:00.000Z");
+  await keepCollection("Lent", "2026-11-02T12:00:00.000Z");
+  const { root, field } = await collectionsPane();
+  await until(() => rows(root).length === 2, 3000, "the rows");
+  const lent = rowNamed(root, "Lent");
+  lent.focus();
+  key(lent, "Delete");
+  assert.equal(field.value, null, "nothing opened");
+  assert.deepEqual(chosenNames(root), ["Lent"]);
+  const ask = root.querySelector(".desk-lists__ask");
+  assert.equal(ask.nextElementSibling, lent);
+  assert.equal(ask.querySelector(".desk-ask__text").textContent, `Delete the collection “Lent”? It waits in the Trash for ${TRASH_DAYS} days.`);
+  click(byText(ask, "button", "Cancel"));
+  assert.ok(focused(lent), "back on the row");
 });
 
 test("collections: choosing puts the open New collection form away with its words, and New collection… asked for while rows are chosen clears them", async () => {

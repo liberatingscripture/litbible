@@ -82,6 +82,14 @@ export function focusAfter(order, gone) {
   return order.slice(last + 1).find(stays) ?? order.slice(0, last).reverse().find(stays) ?? null;
 }
 
+/**
+ * The keyboard's Delete key, which asks Delete… of what is chosen (E275):
+ * Delete, or Backspace (a Mac keyboard's "delete"), alone or with ⌘, never
+ * while composing. With Ctrl, Alt, or Shift it is something else's.
+ */
+export const isDeleteKey = (e) =>
+  (e.key === "Delete" || e.key === "Backspace") && !e.ctrlKey && !e.altKey && !e.shiftKey && !e.isComposing;
+
 /** "3 chosen." */
 export const chosenWords = (n) => `${n} chosen`;
 

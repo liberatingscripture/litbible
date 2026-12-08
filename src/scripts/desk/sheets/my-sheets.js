@@ -241,6 +241,8 @@ export function mySheetsList(host, { sheets, mine }) {
       if (n) chooser.shut();
       bar.draw(sheetCommandsFor(chosen()), n, order.length);
     },
+    // The Delete key asks Delete… of what is chosen (E275).
+    remove: (row) => bar.run("delete", row),
   });
   rows.setOrder(order);
   rows.draw();
@@ -285,13 +287,15 @@ export function mySheetsList(host, { sheets, mine }) {
     }
   }
 
-  /** Delete…, asked above the rows; focus then goes to the next row not chosen, else the one before, else New sheet. */
+  /** Delete…, asked just above the first row chosen (E275); focus then goes to the next row not chosen, else the one before, else New sheet. */
   function askDeleteHere(these, trigger) {
     if (asking) return;
     asking = true;
     const after = focusAfter(order, these.map((r) => r.id));
     askDelete({
       slot: ask,
+      list: box,
+      home: (slot) => box.before(slot),
       store: host.store,
       ctx: host.opCtx,
       records: these,

@@ -10,7 +10,7 @@
 // that chooses: the Notebook's, the sheets', and the collections').
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { NOTHING, addsMoreWords, chooseAll, chooseRow, chosenWords, focusAfter, keepChosen } from "../src/lib/desk-choose.mjs";
+import { NOTHING, addsMoreWords, chooseAll, chooseRow, chosenWords, focusAfter, isDeleteKey, keepChosen } from "../src/lib/desk-choose.mjs";
 
 const ORDER = ["a", "b", "c", "d", "e"];
 
@@ -87,4 +87,13 @@ test("focus after a delete: the first row left after the last deleted, else the 
   assert.equal(focusAfter(ORDER, ORDER), null, "no row left");
   assert.equal(focusAfter(ORDER, []), null);
   assert.equal(focusAfter(ORDER, ["z"]), null, "none of this list's");
+});
+
+test("the Delete key is Delete or Backspace, alone or with ⌘, never with Ctrl, Alt, or Shift, nor while composing (E275)", () => {
+  const k = (key, extra = {}) => ({ key, ctrlKey: false, altKey: false, shiftKey: false, metaKey: false, isComposing: false, ...extra });
+  assert.equal(isDeleteKey(k("Delete")), true);
+  assert.equal(isDeleteKey(k("Backspace")), true, "a Mac's “delete”");
+  assert.equal(isDeleteKey(k("Backspace", { metaKey: true })), true, "⌘⌫");
+  for (const mod of ["ctrlKey", "altKey", "shiftKey", "isComposing"]) assert.equal(isDeleteKey(k("Delete", { [mod]: true })), false, mod);
+  assert.equal(isDeleteKey(k("d")), false);
 });
