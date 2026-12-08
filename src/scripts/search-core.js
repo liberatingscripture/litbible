@@ -1346,6 +1346,18 @@ export function greekSearchEnabled() {
   return deskEnabled();
 }
 
+/**
+ * Whether a Greek search lists the reader's own matching notes ahead of the
+ * Greek (BA40), and shows the "Notebook results" checkbox that turns them off (E11):
+ * under all types (`mode` "all", or none chosen) and under the Greek chosen
+ * (E283, BVJ 2026-12-08: picking the Greek first must not lose them). A
+ * chosen English kind of result keeps to that kind, as it does for an
+ * English search. The tray, /search and Study's Search tab all ask here.
+ */
+export function greekListsNotes(mode) {
+  return !mode || mode === "all" || mode === "greek";
+}
+
 let greekSearchPromise = null;
 
 /**

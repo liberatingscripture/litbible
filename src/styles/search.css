@@ -191,7 +191,6 @@
   color: rgba(var(--color-text-rgb), var(--text-2-alpha));
 }
 
-.searchbar__greek-line,
 .searchbar__greek-offer,
 .searchbar__reason {
   margin: 0 0 var(--space-2);
@@ -199,9 +198,10 @@
   color: rgba(var(--color-text-rgb), var(--text-2-alpha));
 }
 
+/* "Notebook results" beside English | Greek, in the controls' row (E283). */
 .searchbar__greek-line {
-  display: flex;
-  justify-content: flex-end;
+  display: inline-flex;
+  align-items: center;
 }
 
 .searchbar__greek-line[hidden],
@@ -491,6 +491,21 @@
 .search-bar-row .kit-tabs {
   flex: 1 1 auto;
   min-width: 0;
+}
+
+/* English | Greek and, for a Greek search, "Notebook results" beside it (E283),
+   on /search and in Study's Search tab. */
+.search-language {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--space-4);
+  row-gap: var(--space-2);
+}
+
+.search-language[hidden],
+.desk-stab__notes[hidden] {
+  display: none;
 }
 
 /* Where the Greek is searched, English or the Greek

@@ -2497,7 +2497,7 @@ button.greek-cmd {
   outline-offset: 2px;
 }
 
-/* "My notes" (E11): the checkbox that turns the reader's notes on or off in a
+/* "Notebook results" (E11, E283): the checkbox that turns the reader's notes on or off in a
    Greek search. A native checkbox with a visible label, quiet like the link
    beside it. It follows the ink and green tokens, so both themes are covered
    by them. */

@@ -129,10 +129,13 @@ Before touching it:
 - **One query never gets both English and Greek results** (BVJ,
   2026-10-13). A query with Greek letters or a Strong's number
   (`isGreekQuery`) gets the Greek alone, at any length (ὁ, ἐν), save the
-  reader's own notes: under all types, the notebook's matches come ahead
-  of it (BA40, BVJ 2026-10-28) unless the reader unchecks "My notes"
-  (E11: a checkbox shown only with the desk loaded and the type "All
-  types", in the tray, /search and Study's Search tab). It is remembered as
+  reader's own notes: under all types or the Greek chosen, the
+  notebook's matches come ahead of it (BA40, BVJ 2026-10-28; E283, BVJ
+  2026-12-08: choosing the Greek first lists them too) unless the reader
+  unchecks "Notebook results" (E11: a checkbox beside English | Greek,
+  shown with the desk loaded under those two, in the tray, /search and
+  Study's Search tab; `greekListsNotes` in `search-core.js` is the one
+  rule; a chosen English kind keeps to that kind). It is remembered as
   `localStorage['lit-desk-greek-notes']` = "off", absent = on, named in
   /privacy; the rule is `src/lib/desk-greek-notes.mjs`, the reads are in
   `notebook-search.js`; English searches are not governed by it. Every

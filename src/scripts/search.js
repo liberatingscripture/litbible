@@ -35,6 +35,7 @@ import {
   loadTopicsIndex,
   loadDeskSearch,
   loadDeskSheets,
+  greekListsNotes,
   greekSearchEnabled,
   isGreekQuery,
   addGreekMode,
@@ -363,15 +364,16 @@ if (input && greekSearchEnabled() && toolsEl) {
     actions.addEventListener("click", () => {
       m.openCommands({ anchor: input.closest("form") ?? input, opener: actions });
     });
-    // It ends the field's row (SE-23), after "Build a search…"; "Notes"
-    // filters the Greek's results, so it joins the book menu and the sort.
+    // It ends the field's row (SE-23), after "Build a search…". "Notebook
+    // results" sits beside English | Greek (E283, BVJ 2026-12-08), where the
+    // Greek is chosen; the tools are the fallback where that row isn't drawn.
     const form = input.closest("form");
     if (form) form.append(actions);
     else toolsEl.append(actions);
     notesSwitch = m.greekNotesSwitch();
     notesBox = notesSwitch.querySelector("input");
     notesSwitch.classList.add("search-tools__notes");
-    toolsEl.append(notesSwitch);
+    (languageHost ?? toolsEl).append(notesSwitch);
     notesBox.addEventListener("change", () => {
       deskMod.setGreekNotes(notesBox.checked);
       if (lastSearchCache?.greekOnly) renderFromCache();
@@ -393,11 +395,11 @@ function syncGreekChrome() {
   if (buildBtn) buildBtn.hidden = !greekSearch;
   input.placeholder = greekType ? GREEK_PLACEHOLDER : defaultPlaceholder;
   if (notesSwitch) {
-    // Under all types only: a Greek-letter query reads "Greek" in the menu
-    // while the reader's own pick is still all types.
+    // Under all types or the Greek chosen (E283): a Greek-letter query reads
+    // "Greek" in the menu while the reader's own pick is still all types.
     notesSwitch.hidden = !(
       greekSearch &&
-      (modeSelect ? pickedMode(modeSelect) || "all" : "all") === "all"
+      greekListsNotes(modeSelect ? pickedMode(modeSelect) || "all" : "all")
     );
     notesBox.checked = deskMod.greekNotesOn();
   }
@@ -981,7 +983,7 @@ function renderGreekCommands() {
 function showGreekNotebook() {
   const { notebook, deskApi } = lastSearchCache || {};
   if (!deskApi || !notebook?.total || readState().page !== 1) return;
-  // "My notes" unchecked (E11): the Greek alone.
+  // "Notebook results" unchecked (E11): the Greek alone.
   if (!deskApi.greekNotesOn()) return;
   groupNotebook.hidden = false;
   groupNotebook.querySelector(".group-title").textContent = notebook.title ?? "Notebook";
@@ -1488,11 +1490,12 @@ async function runFullSearch() {
   // A query with Greek letters or a Strong's number, or any query under the
   // Greek chosen, is searched in the Greek alone: no Pagefind, verse search,
   // topics, glossary or articles, and no counts for them. The reader's own
-  // notebook is the exception (BA40, BVJ 2026-10-28): under all types, their
-  // notes holding the Greek are listed above it, on its first page.
+  // notebook is the exception (BA40, BVJ 2026-10-28): under all types or the
+  // Greek chosen (E283), their notes holding the Greek are listed above it, on
+  // its first page.
   if (wantsGreekOnly(q, mode)) {
     if (greekChoice.q !== q) greekChoice = { q, lemmaId: null, exact: false };
-    const deskApi = mode === "all" ? await loadDeskSearch() : null;
+    const deskApi = greekListsNotes(mode) ? await loadDeskSearch() : null;
     const [greek, verseIndex, notebook] = await Promise.all([
       fetchGreek(q, book, greekChoice.lemmaId, greekChoice.exact).catch((err) => {
         console.warn("[search] Greek search failed:", err);
