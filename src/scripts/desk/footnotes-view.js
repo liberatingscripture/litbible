@@ -26,7 +26,7 @@ import { passageLabel } from "../../lib/desk-passage.mjs";
 import { footnoteItem } from "../footnote-item.js";
 import { routeFootnoteLinks } from "./footnote-links.js";
 import { pinButton, refreshPins } from "./pins.js";
-import { scroller } from "./dom.js";
+import { listTop, scroller } from "./dom.js";
 
 const TOP_GAP = 8; // px between the pane's top edge and the first note shown
 
@@ -116,7 +116,7 @@ export function createFootnotesView({ idSuffix = "", onVerse = null, store = nul
     const top =
       target === null
         ? 0
-        : box.scrollTop + (target.li.getBoundingClientRect().top - box.getBoundingClientRect().top) - TOP_GAP;
+        : box.scrollTop + (target.li.getBoundingClientRect().top - box.getBoundingClientRect().top) - listTop(box, TOP_GAP);
     box.scrollTop = Math.max(0, top);
   }
 

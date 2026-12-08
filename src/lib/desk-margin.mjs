@@ -41,8 +41,8 @@
 // the place line, and floating, a card of the window's height less the
 // header, the line, and EDGE above and below. The stylesheet sets both
 // (desk.css, `.desk-panel`); what the page can't show is hidden above or
-// below the window. What the header, while it shows, leaves below the window
-// the pane rises to show (riseRoom below; BVJ, 2026-12-01).
+// below the window. Beside the text the pane's foot is always the window's,
+// and the header, while it shows, covers its top (BVJ, 2026-12-07).
 
 export const GAP = 24; // between the column and the panel
 export const EDGE = 16; // between the panel and the window's edge
@@ -97,22 +97,6 @@ export function placeInMargin({ viewport, column, main, shift = 0, keepLeft = 0 
     shift: Math.round(move),
     over: move < need,
   };
-}
-
-/* ── The right pane's foot while the header shows ────────────────────── */
-
-/**
- * How far the right pane can rise (src/scripts/desk/pane-rise.js): as much of
- * its foot as is below the window, which is the header's height while the
- * header shows, or less where the rail ends (the footer) nearer than
- * that; 0 where the whole pane shows.
- *
- * @param {{ header: number, railBottom: number, windowHeight: number }} m
- *   `header` the height the header takes at the window's top now (0 while it
- *   is away), `railBottom` the rail's end in the window
- */
-export function riseRoom({ header, railBottom, windowHeight }) {
-  return Math.max(0, Math.min(Math.round(header), Math.round(railBottom - windowHeight)));
 }
 
 /* ── A narrow window: the floating notebook ─────────────────────────── */

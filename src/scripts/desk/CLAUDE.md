@@ -175,10 +175,10 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
      positioned rail from the top of `<main>` to the footer, whose
      left edge is the line between the text and the pane, meeting the
      progress line and the footer's line (no box: BVJ, 2026-11-29); the pane
-     sticks under the bars at the window's top, always the window's height
-     less the line (`desk.css`). What the header leaves below the window, a
-     list at its end raises the pane to show, its top going under the bars
-     (BVJ, 2026-12-01; `pane-rise.js`). Where the margin is too
+     is always the window's height less the line, pinned where the line
+     sits while the header is away (`desk.css`); its title row and tabs
+     ride with the line over the list, which holds still (BVJ, 2026-12-07;
+     `pane-still.js`, `listTop`). Where the margin is too
      narrow for its 280px minimum, the
      column moves left only as far as needed, by a `translate` on the page's
      `move` elements (desk-frame.js), keeping the left pane folded to its

@@ -94,9 +94,11 @@ test("the Notebook's height is the stylesheet's alone: the pane the window less 
     return css.slice(at, css.indexOf("}", at));
   };
   const pane = rule("html[data-desk-panes] .desk-panel");
-  assert.match(pane, /top: calc\(var\(--header-shown, 0px\) \+ var\(--stuck-line, 0px\)\);/, "pinned under the line, moving with it");
+  assert.match(pane, /top: var\(--stuck-line, 0px\);/, "pinned where the line sits while the header is away, never moving with it (BVJ, 2026-12-07)");
   assert.match(pane, /height: calc\(100dvh - var\(--stuck-line, 0px\)\);/);
+  assert.match(pane, /margin-top: calc\(-1 \* var\(--stuck-header, 0px\)\);/, "stuck from the page's top, under the header");
   assert.match(pane, /border: 0;/, "no box of its own beside the text");
+  assert.doesNotMatch(pane, /transition|translate/, "it never moves as the header comes and goes");
   const card = rule(".desk-panel");
   assert.match(card, /height: calc\(100dvh - var\(--stuck-header, 0px\) - var\(--stuck-line, 0px\) - 2 \* 16px\);/, "floating: the bars and two gaps less");
   const script = readFileSync(new URL("../src/scripts/desk/margin.js", import.meta.url), "utf8");

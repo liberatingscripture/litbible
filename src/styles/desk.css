@@ -64,40 +64,67 @@
   background: var(--color-float);
 }
 
+/* The title row, "Start here," and the tabs: one block over the list
+   (panel.js). Floating, it is only that; beside the text it moves on its
+   own (below). */
+.desk-panel__top {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+}
+
 /* Beside the text the Notebook is the Read page's right pane, with no box of
    its own (BVJ, 2026-11-29: "the right pane (notebook) should not be
    enclosed by its own box. It should be separated from the text by the thin
    line"): the page's background, no edge or corners, and the rail's line
-   (below) between it and the text. It pins right under the place line,
-   moving with it as the header comes and goes, at the line's speeds, and is
-   always the window's height less the line, the most it can show: while the
-   header shows its foot is below the window, and at the footer its
-   head goes up under the place line. A list at its end raises the pane under
-   the line and the header, to show that foot (BVJ, 2026-12-01: "allowing the
-   top of that pane to scroll under the places line and header";
-   pane-rise.js). As the header leaves, the pane's way up and the end of the
-   rise cancel, so a raised pane stays where it is. */
+   (below) between it and the text. It is always the window's height less the
+   line, the most it can show, pinned where the place line sits while the
+   header is away, and it doesn't move as the header comes and goes (BVJ,
+   2026-12-07, "Build Option 1"): the header and the line cover its top while
+   the header shows, which is why it starts the header's height above the
+   rail, stuck from the page's top. Its foot is always the window's, and at
+   the footer it goes up with the page, its title row with it. */
 html[data-desk-panes] .desk-panel {
-  top: calc(var(--header-shown, 0px) + var(--stuck-line, 0px));
+  top: var(--stuck-line, 0px);
   height: calc(100dvh - var(--stuck-line, 0px));
+  margin-top: calc(-1 * var(--stuck-header, 0px));
   border: 0;
   border-radius: 0;
-  translate: 0 calc(-1 * min(var(--desk-pane-rise, 0px), var(--header-shown, 0px)));
-  transition:
-    top var(--dur-settled) var(--ease),
-    translate var(--dur-settled) var(--ease);
 }
 
-html[data-desk-panes][data-top~="away"] .desk-panel {
-  transition:
-    top var(--dur-settled-out) var(--ease),
-    translate var(--dur-settled-out) var(--ease);
+/* The title row, "Start here," and the tabs ride with the place line, under
+   it, at its speeds, over the top of the list, which holds still as the text
+   beside it does (pane-still.js): the header's height down the pane, which
+   is right under the line while the pane is pinned. They lie over the list,
+   on the page's background. */
+html[data-desk-panes] .desk-panel__top {
+  position: relative;
+  z-index: 1;
+  top: var(--header-shown, 0px);
+  background: inherit;
+  transition: top var(--dur-settled) var(--ease);
 }
 
-/* A control a keyboard's focus scrolls its list to stops above what the
-   header leaves below the window. */
+html[data-desk-panes][data-top~="away"] .desk-panel__top {
+  transition: top var(--dur-settled-out) var(--ease);
+}
+
+/* What the block covers, the header's height, is room at the top of each
+   list, so its first lines can still be scrolled out from under the block;
+   pane-still.js keeps the words where they were as the room comes and goes,
+   which Chrome's scroll anchoring would do a second time. A control a
+   keyboard's focus scrolls the list to stops below the block. The list is its
+   own layer, so the block lies over all of it. */
 html[data-desk-panes] .desk-panel__body {
-  scroll-padding-bottom: var(--header-shown, 0px);
+  overflow-anchor: none;
+  isolation: isolate;
+  scroll-padding-top: calc(var(--header-shown, 0px) + 8px);
+}
+
+html[data-desk-panes] .desk-panel__body::before {
+  content: "";
+  display: block;
+  height: var(--header-shown, 0px);
 }
 
 /* The line between the text and the right pane (BVJ, 2026-11-29: it "should
@@ -219,6 +246,12 @@ html[data-desk-panes] .desk-panel__collapse {
 .desk-panel__print {
   right: var(--space-2);
   padding: var(--space-3);
+}
+
+/* Beside the text they hang from the title's block, which rides with the
+   place line (above), and stop above the window's foot. */
+html[data-desk-panes] :is(.desk-panel__menu, .desk-panel__print) {
+  max-height: calc(100dvh - var(--header-shown, 0px) - var(--stuck-line, 0px) - var(--space-3) - var(--target) - var(--space-1) - var(--space-2));
 }
 
 .desk-panel__menu[hidden],
