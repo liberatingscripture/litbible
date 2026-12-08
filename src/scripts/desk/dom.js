@@ -81,10 +81,19 @@ export function scroller(node) {
 }
 
 /**
+ * How far below a list's top edge a row scrolled to its top stops: `gap`, or
+ * the list's own scroll padding where that is more. It is more where
+ * something lies over the list's top: the Read page's right pane, whose
+ * title row covers the header's height while the header shows (desk.css).
+ */
+export function listTop(box, gap = 8) {
+  return Math.max(gap, Number.parseFloat(getComputedStyle(box).scrollPaddingTop) || 0);
+}
+
+/**
  * Bring `node` into view in its own list, as little as that takes, and move
  * nothing else. `scrollIntoView` would move the page too, where the list's
- * foot is below the window (the Read page's right pane while the header
- * shows, pane-rise.js).
+ * foot is below the window.
  */
 export function bringIntoList(node, gap = 8) {
   const box = scroller(node);
@@ -94,9 +103,10 @@ export function bringIntoList(node, gap = 8) {
   }
   const b = box.getBoundingClientRect();
   const r = node.getBoundingClientRect();
+  const top = listTop(box, gap);
   const foot = Math.min(b.bottom, window.innerHeight);
-  if (r.top < b.top + gap) box.scrollTop += r.top - b.top - gap;
-  else if (r.bottom > foot - gap) box.scrollTop += Math.min(r.bottom - foot + gap, r.top - b.top - gap);
+  if (r.top < b.top + top) box.scrollTop += r.top - b.top - top;
+  else if (r.bottom > foot - gap) box.scrollTop += Math.min(r.bottom - foot + gap, r.top - b.top - top);
 }
 
 let hintCount = 0;

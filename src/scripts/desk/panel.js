@@ -88,7 +88,7 @@ import { chapterEmptyWords } from "../../lib/desk-list-filters.mjs";
 import { createFootnotesTab } from "./tab-footnotes.js";
 import { notebookTab } from "./notebook-tab.js";
 import { createNotebookMenu } from "./notebook-menu.js";
-import { createPaneRise } from "./pane-rise.js";
+import { createPaneStill } from "./pane-still.js";
 import { SHOW_ME_HOW } from "../../lib/desk-first-use.mjs";
 import { greekWordHref } from "../../lib/greek-detect.mjs";
 import { icon } from "../../lib/icons.mjs";
@@ -282,8 +282,12 @@ export function createPanel({ store, storeError, onEdit = null, onAddNote = null
   ];
   const withRow = TABS.length > 1;
 
-  // No stage badge: Study's sidebar shows it, once (NX-24, Q266).
+  // No stage badge: Study's sidebar shows it, once (NX-24, Q266). The title
+  // row, "Start here," and the tabs are one block (`__top`), which beside the
+  // text rides with the place line as the header comes and goes while the
+  // list under it holds still (desk.css; pane-still.js).
   panel.innerHTML = `
+    <div class="desk-panel__top">
     <div class="desk-panel__head">
       <div class="desk-panel__name">
         <h2 class="desk-panel__title" id="deskPanelTitle"><button type="button" class="kit-btn kit-btn--plain desk-panel__title-button"
@@ -296,7 +300,9 @@ export function createPanel({ store, storeError, onEdit = null, onAddNote = null
         `<button type="button" class="kit-tab" role="tab" id="deskTab-${t.id}" data-tab="${t.id}" aria-controls="deskTabpanel-${t.id}"
            aria-selected="false" tabindex="-1">${escapeHtml(t.label)}</button>`,
     ).join("")}</div>` : ""}
+    </div>
     `;
+  const topBlock = panel.querySelector(".desk-panel__top");
   const titleButton = panel.querySelector(".desk-panel__title-button");
   const collapseButton = panel.querySelector(".desk-panel__collapse");
 
@@ -375,7 +381,9 @@ export function createPanel({ store, storeError, onEdit = null, onAddNote = null
   const inViewIsOwn = () => Boolean(here && inView && inView.bookKey === here.bookKey && inView.chapter === here.chapter);
   const menu = createNotebookMenu({
     button: titleButton,
-    host: panel,
+    // In the block with the title, so the menu and Print… hang from it
+    // wherever it is (beside the text it moves on its own, desk.css).
+    host: topBlock,
     print: here && printRoom?.can()
       ? {
           start: () => (inView && !inView.draft && !inView.failed ? { bookKey: inView.bookKey, chapter: inView.chapter } : ownPrint),
@@ -393,8 +401,8 @@ export function createPanel({ store, storeError, onEdit = null, onAddNote = null
     beside: panel,
   });
 
-  // Beside the text, the foot the header leaves below the window (BVJ, 2026-12-01).
-  const rise = createPaneRise(panel);
+  // Beside the text, the list holds still as the header comes and goes (BVJ, 2026-12-07).
+  const still = createPaneStill(panel);
 
   const tabButtons = Array.from(panel.querySelectorAll('[role="tab"]'));
   let lastToggle = null;
@@ -534,8 +542,6 @@ export function createPanel({ store, storeError, onEdit = null, onAddNote = null
 
   function selectTab(id, { focus = false, remember = true } = {}) {
     if (!tabs.has(id)) return;
-    // Another tab's list starts with the tabs in sight.
-    if (id !== activeTab) rise.lower();
     activeTab = id;
     for (const b of tabButtons) {
       const on = b.dataset.tab === id;
@@ -544,6 +550,8 @@ export function createPanel({ store, storeError, onEdit = null, onAddNote = null
       if (on && focus) b.focus();
     }
     for (const [tid, t] of tabs) t.body.hidden = tid !== id;
+    // A list shown again answers the header's comings and goings while it hid.
+    still.sync();
     if (remember) {
       try { localStorage.setItem(TAB_KEY, id); } catch (_) {}
     }
