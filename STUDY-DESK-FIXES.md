@@ -7311,6 +7311,22 @@ Featherboa)
   forced colors its edge is `CanvasText`. Checked on the branch's build by
   day and by night (the ground, the words, Undo, ×, and the ring), with the
   style tests. Status: fixed.
+- **E280, bug and preference: a LIT tab's View switches come first in More,
+  and two of them no longer close it.** BVJ, 2026-12-08: “In the LIT pane on
+  Study, these options in the menu are too buried. Also, the footnotes
+  toggle and the verse/chapter numbers toggle automatically close the menu,
+  which is annoying.” More drew the pane's lines first (Open in this pane,
+  Move this tab to, Place in row, Column widths…) and the tab's own (View,
+  Open on its page, Print…) under them. Now the tab's own lines come first,
+  then a rule and the pane's (`openMore`, `study-tabs.js`), and focus opens
+  on the first switch. The close: those two switches rewrap the text, and
+  the tab puts the reading line back (`setMarks`'s `held.back()`, a
+  `scrollTop` change), whose `scroll` More heard as the reader's and closed
+  on; Key terms and Highlights rewrap nothing. More now closes on a scroll
+  only where the box scrolling holds its button (the page, Study), and on
+  the reader's wheel outside it, so a box beside it scrolling by itself
+  leaves it open. Tests: `desk-study-tabs-dom` (two new), `desk-lit-show`,
+  `desk-study-page-dom`. Status: fixed.
 
 **Work sessions** (proposed by Claude, 2026-11-02; a grouping of the open
 items above, not a decision. E4 is folded into E9, E10 is done on the

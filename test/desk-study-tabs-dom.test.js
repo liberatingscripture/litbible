@@ -527,3 +527,48 @@ test("a press outside or a scroll elsewhere puts More away", () => {
   document.dispatchEvent(new window.Event("scroll"));
   assert.ok(!menu("More"));
 });
+
+test("what the open tab adds comes first in More, then the pane's lines (E280)", () => {
+  const heard = [];
+  const on = Object.fromEntries(["select", "close", "step", "open", "move", "shift", "follow", "add"].map((k) => [k, () => {}]));
+  let numbers = true;
+  on.more = () => [
+    { heading: "View", lines: [{ label: "Verse and chapter numbers", key: "view-numbers", toggle: true, checked: () => numbers, run: () => { numbers = !numbers; heard.push("numbers"); } }] },
+    { label: "Open on its page", key: "open-page", href: "/john-3", newTab: true },
+  ];
+  const p = createTabPane({ on });
+  made.push(p);
+  document.body.append(p.el);
+  p.update({ ...VIEW, tabs: [{ id: "t1", kind: "lit", name: "John 3", follows: null }, ...TABS], open: "t1" });
+  p.openMore();
+  const m = menu("More");
+  const keys = [...m.querySelectorAll("[data-key]")].map((b) => b.dataset.key);
+  assert.deepEqual(keys.slice(0, 3), ["view-numbers", "open-page", "open"], "View and the tab's lines, then Open in this pane");
+  assert.equal(keys.at(-1), "close");
+  assert.equal(document.activeElement?.dataset.key, "view-numbers", "focus goes to the first switch");
+  assert.ok(m.querySelector('[data-key="open-page"]').nextElementSibling.classList.contains("desk-tabmenu__rule"), "a rule between the tab's lines and the pane's");
+  line(m, "view-numbers").click();
+  assert.deepEqual(heard, ["numbers"]);
+  assert.ok(menu("More"), "a switch keeps More open");
+  assert.equal(line(m, "view-numbers").getAttribute("aria-checked"), "false");
+});
+
+test("a box beside More scrolling by itself leaves it open; a scroll that moves its button, or the reader's wheel, puts it away (E280)", () => {
+  const { p } = pane();
+  const text = document.createElement("div");
+  p.bodies.append(text);
+  p.openMore();
+  // The LIT tab's text putting its line back after a View switch rewraps it.
+  text.dispatchEvent(new window.Event("scroll"));
+  assert.ok(menu("More"), "still open");
+  // The reader's wheel over the text.
+  text.dispatchEvent(new window.WheelEvent("wheel", { bubbles: true }));
+  assert.ok(!menu("More"));
+  // A wheel inside the menu (it scrolls itself where it is tall) keeps it.
+  p.openMore();
+  menu("More").dispatchEvent(new window.WheelEvent("wheel", { bubbles: true }));
+  assert.ok(menu("More"));
+  // A box holding the row scrolling moves More's button.
+  p.el.dispatchEvent(new window.Event("scroll"));
+  assert.ok(!menu("More"));
+});
