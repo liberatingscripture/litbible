@@ -89,7 +89,7 @@ function head() {
 function draw({ hits = HITS, shown = 6, greekWord } = {}) {
   resetDom("http://localhost/search/?q=%CF%80%CE%AF%CF%83%CF%84%CE%B9%CF%82");
   document.body.innerHTML = `<main class="search-page">
-    <div id="search-tools"></div><div id="search-pickbar" hidden></div>
+    <div class="search-status-row" id="search-status-row"><p class="search-status" id="search-status"></p></div><div id="search-pickbar" hidden></div>
     <div class="group" id="group-keyword" hidden><div class="group-title">Keyword matches</div><ol class="results" id="results-keyword"></ol></div>
     <div class="group" id="group-greek"><div class="group-title">Greek</div>
       <div class="greek-lemmas" id="greek-lemmas"><p class="greek-lemma-one">πίστις · pistis · G4102 · faith</p></div>

@@ -69,7 +69,7 @@ function head(groupId, listId) {
 function draw({ verses = VERSES, chapters = [] } = {}) {
   resetDom("http://localhost/search/?q=loved");
   document.body.innerHTML = `<main class="search-page">
-    <div id="search-tools"></div><div id="search-pickbar" hidden></div>
+    <div class="search-status-row" id="search-status-row"><p class="search-status" id="search-status"></p></div><div id="search-pickbar" hidden></div>
     <section id="group-subject"><h2 class="group-title">Chapters by topic</h2><ol id="results-subject">${chapters.map(topicRow).join("")}</ol></section>
     <section id="group-keyword"><h2 class="group-title">Verses</h2><ol id="results-keyword">${
       verses.length ? chapterGroup("John 3", verses.filter((r) => r.bookKey === "john")) + chapterGroup("Romans 8", verses.filter((r) => r.bookKey === "romans")) : ""
@@ -298,4 +298,12 @@ test("Select: boxes and the foot bar exist only while selecting, and Cancel puts
   assert.equal(foot.hidden, true);
   assert.equal(document.querySelectorAll(".search-row > .desk-gather__tick").length, 0, "no boxes once it is off");
   assert.equal(select.getAttribute("aria-pressed"), "false");
+});
+
+test("E284: /search's Select ends the status line, just over the results", () => {
+  draw();
+  const select = document.querySelector(".search-tools__select");
+  const row = document.getElementById("search-status-row");
+  assert.equal(select.parentElement === row, true);
+  assert.equal(row.firstElementChild.id, "search-status", "after the status");
 });

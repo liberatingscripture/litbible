@@ -505,8 +505,8 @@ and the layout, is in `src/scripts/desk/CLAUDE.md`.
   never a one-press add, E172). Study's New sheet… calls the list's own
   pane's editor `newSheet` itself (`place-pane.js`'s `startNew`; Phase 11d).
   **Study's Search tab puts results on a sheet as /search's Select does**
-  (Phase 9b2; SE-27, SE-28, Q79; `search-pane.js`): Select at the tab
-  row's right end draws a box on each Scripture, Chapters, and Greek row,
+  (Phase 9b2; SE-27, SE-28, Q79; `search-pane.js`): Select at the status
+  line's right end, just over the results (E284), draws a box on each Scripture, Chapters, and Greek row,
   and a foot bar reads “3 chosen · Add to sheet… · Cancel.” While a Sheets
   pane shows a sheet (in a sheet's place), the bar names it first, “Add to
   ‘Faith’” (`addToNamedLabel`, the primary, from `addTarget`), with “Add

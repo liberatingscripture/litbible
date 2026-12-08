@@ -291,8 +291,9 @@ function activeKind() {
   return null;
 }
 
+/** Select, at the status line's right end, just over the results it chooses among (E284). */
 function ensureSelectButton() {
-  const tools = document.getElementById("search-tools");
+  const tools = document.getElementById("search-status-row");
   if (!tools) return;
   if (!selectBtn?.isConnected) {
     selectBtn = button("Select", "kit-btn kit-btn--plain search-tools__select");

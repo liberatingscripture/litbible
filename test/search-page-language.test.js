@@ -2,8 +2,9 @@
 // on, the two are a row under the field, and the Greek, whose results are of
 // one kind, has no tabs. A query that can only be Greek (Greek letters, a
 // Strong's number, or a search command) is searched in the Greek alone, so
-// "English" is drawn unavailable, with the reason under the row, and pressing
-// it does nothing (queue Q77). An English query with the Greek chosen is not
+// the row turns to the Greek, and pressing "English" clears the field and goes
+// back to English (queue Q77; E284, BVJ 2026-12-08). The book menu follows the
+// row (E284). An English query with the Greek chosen is not
 // one: the reader can go back, to the tab the English search was on. Driven in
 // a browser DOM through the real page script, over fake-indexeddb, with a
 // network stub that has nothing to find (so the Greek search itself fails; the
@@ -52,7 +53,7 @@ const tab = (id) => document.getElementById(`tab-${id}`);
 const tabs = document.getElementById("search-tabs");
 const language = (id) => document.getElementById(`search-language-${id}`);
 const chosen = (id) => language(id).getAttribute("aria-checked") === "true";
-const REASON = "Greek letters, Strong’s numbers, and search commands are searched in the Greek only.";
+const REASON = "Choosing English clears the search: Greek letters, Strong’s numbers, and search commands are searched in the Greek only.";
 
 async function until(fn, tries = 300) {
   for (let i = 0; i < tries; i++) {
@@ -82,7 +83,16 @@ test("the row of two is under the field, in English, with the tabs below it", as
   assert.equal(off("english") || off("greek"), false);
   assert.equal(tab("greek"), null, "the Greek is no tab");
   const order = [...document.getElementById("search-bar-row").children].map((el) => el.id);
-  assert.deepEqual(order, ["search-language", "search-tools", "search-tabs"], "the menus are on its line, and the tabs over their results");
+  assert.deepEqual(order, ["search-language", "search-tools", "search-tabs"], "the sort is on its line, and the tabs over their results");
+  const line = document.getElementById("search-language");
+  const book = document.getElementById("searchbar-book");
+  assert.equal(line.contains(book), true, "the book menu is on the row's line (E284)");
+  assert.equal(
+    Boolean(line.querySelector("[data-search-language]").compareDocumentPosition(book) & window.Node.DOCUMENT_POSITION_FOLLOWING),
+    true,
+    "after English | Greek",
+  );
+  assert.equal(document.getElementById("search-tools").contains(book), false);
 });
 
 for (const [query, kind] of [
@@ -90,29 +100,31 @@ for (const [query, kind] of [
   ["G4102", "a Strong’s number"],
   ["*.aor.impv", "a search command"],
 ]) {
-  test(`${kind} turns the search to the Greek, with English unavailable and the reason`, async () => {
+  test(`${kind} turns the search to the Greek, and English clears it`, async () => {
+    type("light");
+    await until(inEnglish);
     type(query);
-    await until(() => chosen("greek") && off("english"));
-    assert.equal(language("english").getAttribute("aria-describedby"), "search-language-reason");
-    assert.equal(off("greek"), false);
+    await until(() => chosen("greek") && language("english").getAttribute("aria-describedby") === "search-language-reason");
+    assert.equal(off("english") || off("greek"), false, "neither is unavailable");
     assert.equal(tabs.hidden, true);
     assert.equal(tabs.children.length, 0, "the Greek has no tabs");
-    assert.equal(reason.hidden, false);
+    assert.equal(reason.hidden, true, "never shown");
     assert.equal(reason.textContent, REASON);
-    // Pressing English does nothing: the page stays on the Greek.
-    const before = mode();
     click(language("english"));
-    await settle(250);
-    assert.equal(chosen("greek"), true);
-    assert.equal(mode(), before);
+    await until(() => chosen("english") && !tabs.hidden);
+    assert.equal(input.value, "", "the field is cleared");
+    assert.equal(document.activeElement === input, true, "and the reader types again there");
+    assert.notEqual(mode(), "greek");
+    assert.equal(language("english").hasAttribute("aria-describedby"), false);
   });
 }
 
-test("an English query gives the tabs back, and the reason goes", async () => {
+test("an English query after a Greek one gives the tabs back, and the description goes", async () => {
+  type("πίστις");
+  await until(() => chosen("greek"));
   type("light");
   await until(inEnglish);
-  assert.equal(off("english"), false);
-  assert.equal(reason.hidden, true);
+  assert.equal(language("english").hasAttribute("aria-describedby"), false);
   assert.equal(reason.textContent, "");
 });
 

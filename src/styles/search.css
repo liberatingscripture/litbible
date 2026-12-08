@@ -493,8 +493,9 @@
   min-width: 0;
 }
 
-/* English | Greek and, for a Greek search, "Notebook results" beside it (E283),
-   on /search and in Study's Search tab. */
+/* English | Greek, then the book menu (E284), and for a Greek search
+   "Notebook results" (E283), on /search and in Study's Search tab. On /search
+   the book menu comes in the tray's filters, whose type menu stays hidden. */
 .search-language {
   display: flex;
   flex-wrap: wrap;
@@ -505,6 +506,14 @@
 
 .search-language[hidden],
 .desk-stab__notes[hidden] {
+  display: none;
+}
+
+.search-language .searchbar__filters {
+  display: contents;
+}
+
+.search-language .searchbar__filter--mode {
   display: none;
 }
 
@@ -519,7 +528,7 @@
   flex-basis: 100%;
 }
 
-/* The menus and Select keep to the row's right end (SE-09, SE-27). Where what
+/* The menus keep to the row's right end (SE-09, SE-27). Where what
    is beside them leaves no room (queue Q76) they are a line of their own, which
    starts at the left as the lines around it do (BVJ, 2026-12-02): the row's
    space-between sets a line of one at its start. */
@@ -579,6 +588,24 @@
 .search-status:empty,
 .greek-offer:empty {
   display: none;
+}
+
+/* The status, and with Study Select at its right end, just over the results
+   (E284). Select alone, with no status, keeps to the right. */
+.search-status-row {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2) var(--space-3);
+}
+
+.search-status-row > .search-status {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.search-status-row > .search-tools__select {
+  flex: none;
+  margin: 0 0 var(--space-3) auto;
 }
 
 /* ">" lists the notebook's commands here, in the tray's own rows (search.js). */

@@ -22,11 +22,11 @@ const escapeText = (s: string) =>
   <h1 class="sr-only" slot="preSearch">Search</h1>
 
   <section class="search-page" data-pagefind-ignore>
-    {/* One row of tabs with their counts, and at its right end the book menu,
-         the sort, and with Study Select (search.js; SE-03 to SE-12). With
-         Study, English or the Greek is a line of its own over the tabs
-         (src/lib/search-language.mjs; search.js moves the tray's row here),
-         and the menus are at that line's right end. */}
+    {/* One row of tabs with their counts, and at its right end the book menu
+         and the sort (search.js; SE-03 to SE-12). With Study, English or the
+         Greek is a line of its own over the tabs (src/lib/search-language.mjs;
+         search.js moves the tray's row here), followed by the book menu and
+         "Notebook results," with the sort at the line's right end (E284). */}
     <div class="search-bar-row" id="search-bar-row">
       <div class="search-language" id="search-language" hidden></div>
       <div class="kit-tabs search-tabs" id="search-tabs" role="tablist" aria-label="Kinds of results"></div>
@@ -39,10 +39,15 @@ const escapeText = (s: string) =>
       </div>
     </div>
 
-    {/* Why "English" is unavailable on a Greek query (search.js; Q77). */}
+    {/* What "English" does on a Greek query, for a screen reader: it clears
+         the search (search.js; Q77, E284). Never shown. */}
     <p class="search-status" id="search-language-reason" hidden></p>
 
-    <p class="search-status" id="search-status" aria-live="polite"></p>
+    {/* The status, and with Study Select at its right end, just over the
+         results it chooses among (desk/sheets/search-sheet.js; E284). */}
+    <div class="search-status-row" id="search-status-row">
+      <p class="search-status" id="search-status" aria-live="polite"></p>
+    </div>
 
     {/* The reference answer: "Go to John 3:16," then "Study John 3:16" */}
     <div class="search-ref" id="search-ref" data-search-ref hidden></div>

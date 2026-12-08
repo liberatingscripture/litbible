@@ -200,23 +200,21 @@ test("a word that is also a Greek one offers the Greek under the status, as /sea
   assert.equal($(".desk-stab__offer").hidden, true);
 });
 
-test("a Greek query turns the search to the Greek and leaves English unavailable, with the reason", async () => {
+test("a Greek query turns the search to the Greek, and English clears it (E284)", async () => {
   const { $, input } = mount({ desk: true });
   type(input, "πίστις");
-  await until(() => isOn(language($, "greek")));
+  await until(() => isOn(language($, "greek")) && language($, "english").hasAttribute("aria-describedby"));
   const english = language($, "english");
-  assert.equal(english.getAttribute("aria-disabled"), "true");
+  assert.equal(english.hasAttribute("aria-disabled"), false, "never unavailable");
   const reason = document.getElementById(english.getAttribute("aria-describedby"));
-  assert.match(reason.textContent, /searched in the Greek only/);
-  assert.equal(reason.hidden, false);
-  assert.equal(language($, "greek").hasAttribute("aria-disabled"), false);
+  assert.match(reason.textContent, /^Choosing English clears the search/);
+  assert.equal(reason.hidden, true, "said to a screen reader, never shown");
   click(english);
-  await settle(50);
-  assert.ok(isOn(language($, "greek")), "pressing it does nothing");
-  type(input, "loved");
   await until(() => isOn(language($, "english")));
-  assert.equal(english.hasAttribute("aria-disabled"), false);
-  assert.equal(reason.hidden, true);
+  assert.equal(input.value, "", "the field is cleared");
+  assert.equal(document.activeElement === input, true, "and the reader types again there");
+  assert.equal(english.hasAttribute("aria-describedby"), false);
+  assert.equal($(".desk-stab__tabs, .search-tabs").hidden, false, "the tabs are back");
 });
 
 test("a Greek word's count is said once, in the status line under the tabs, in /search's words with the word set as Greek (Q239)", async () => {

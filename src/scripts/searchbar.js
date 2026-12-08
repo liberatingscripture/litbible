@@ -581,7 +581,13 @@ const _initSearchbars = async () => {
     if (languageEl && !pinnedOpen && greekSearchEnabled()) {
       languageEl.hidden = false;
       language = languageSwitch(languageEl, {
-        onPick: (id) => {
+        // English over a query that can only be Greek clears the field
+        // first (E284), and the reader types again there.
+        onPick: (id, { clear = false } = {}) => {
+          if (clear) {
+            input.value = "";
+            input.focus();
+          }
           setPickedMode(modeSelect, id === "greek" ? "greek" : englishMode);
           modeSelect.dispatchEvent(new Event("change", { bubbles: true }));
         },
