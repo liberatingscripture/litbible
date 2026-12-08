@@ -39,7 +39,8 @@
 // - ‹ › and ← → [ ] (keyboard-shortcuts.js presses ‹ ›) go to the start of
 //   the chapter before or after in the book, loading it first; into another
 //   book they are links as ever.
-// - A print is one chapter: the one being read (reading-page.css).
+// - A print is one chapter: the one being read, or the one a Study print
+//   names (reading-page.css).
 // - A loaded chapter is never a page view of the site's own: lit_pv counts
 //   page loads (announcement-gate.js), and replaceState loads nothing.
 //   Cloudflare's beacon is another matter: where the browser has the
@@ -811,13 +812,26 @@ export function startReadingOn(root) {
 
   /* ── Printing: one chapter ───────────────────────────────────────── */
 
+  /**
+   * The chapter a Study print names on <html> (`data-desk-print-chapter`,
+   * "john-4": the verse menu's Print…, desk/print-part.js, E270), as an entry
+   * on this page with text, or null.
+   */
+  function deskPrintEntry() {
+    const named = /^(.+)-(\d+)$/.exec(html.getAttribute("data-desk-print-chapter") ?? "");
+    if (!named || named[1] !== book) return null;
+    const entry = reading.entryFor(book, Number(named[2]));
+    return entry && (entry.kind === "page" || entry.kind === "chapter") ? entry : null;
+  }
+
   let printing = null;
   window.addEventListener("beforeprint", () => {
-    // The Study Desk's prints are of the page's own chapter (print-notes.js,
-    // print-part.js); a plain print is of the chapter being read.
+    // The Study Desk's prints are of the chapter they name (print-part.js),
+    // else of the page's own (print-notes.js, print-room.js); a plain print
+    // is of the chapter being read.
     const desk = html.hasAttribute("data-desk-print") || html.hasAttribute("data-desk-part");
     const current = reading.current();
-    const entry = !desk && current.kind === "chapter" ? current : page;
+    const entry = desk ? (deskPrintEntry() ?? page) : current.kind === "chapter" ? current : page;
     html.setAttribute("data-read-on-print", "");
     for (const el of entry.parts) el.setAttribute("data-read-on-printing", "");
     const credit = document.querySelector(".print-credit__address");

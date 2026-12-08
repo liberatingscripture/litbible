@@ -36,7 +36,8 @@
 //     (`paneSheet`, which desk-page.js hands in).
 //   - Print…, a step among Share's choices (E40, Q149; print-part.js): this verse or range,
 //     or the selected words, plainly, with my notes, or with room to write.
-//     The Read page's own chapter only, never /desk.
+//     Any chapter the Read page holds, its own or one read on into (E270),
+//     never /desk.
 //   - Show in Notebook, the last row: This verse at the verse, on every
 //     chapter the page holds (BS-08, BS-20, WB-14). Not on /desk.
 // A finger's chips get the same actions; what shows beneath a top action
@@ -135,8 +136,7 @@ export function initActions({ store, ctx, showVerse = null, printPart = null, pa
     // another (the glossary's) is prose-actions.js's.
     if (typeof d?.action !== "function" || typeof d.place !== "function") return;
     // A chapter the reading page loaded beside its own names itself
-    // (read-on.js, through chapter-tools.js's view), as a LIT pane's does;
-    // Print acts on the page's own chapter alone.
+    // (read-on.js, through chapter-tools.js's view), as a LIT pane's does.
     const own = d.view === "study" && Boolean(here) && (!d.chapter || (d.book === here.bookKey && d.chapter === here.chapter));
     const where = own
       ? { bookKey: here.bookKey, chapter: here.chapter }
@@ -330,7 +330,7 @@ export function initActions({ store, ctx, showVerse = null, printPart = null, pa
     if (sheetBox) d.place("sheet", sheetBox);
     const collectionBox = collectionRow(d, where);
     if (collectionBox) d.place("collection", collectionBox);
-    const print = own || d.view !== "study" ? printChoices(d, where, chips) : null;
+    const print = printChoices(d, where, chips);
     if (print) d.place("print", print);
     if (d.view === "study" && showVerse) {
       const show = kitButton(labelOf("notebook"), { level: plain, icon: "notebook" });
@@ -346,7 +346,8 @@ export function initActions({ store, ctx, showVerse = null, printPart = null, pa
   /**
    * Print (E40): the verse or range (the Read page's verse menu) or the
    * selected words (its selection panel) printed plainly, with my notes, or
-   * with room to write (desk/print-part.js). A step among Share's choices
+   * with room to write (desk/print-part.js), in any chapter the page holds,
+   * its own or one it has read on into (E270). A step among Share's choices
    * (Q149): "Print…" gives its place to the three, as Share image… does to its
    * questions, on a line of their own, and Share's choices going away put it
    * back (`reset`; `onBegin` is the panel's, to put Share image… back). A
@@ -355,17 +356,17 @@ export function initActions({ store, ctx, showVerse = null, printPart = null, pa
    * read.
    */
   function printChoices(d, where, chips) {
-    if (!printPart?.can()) return null;
     const verses = d.kind === "verse" && d.view === "study";
     const words = d.kind === "selection" && d.view === "study" && Boolean(d.richText);
     if (!verses && !words) return null;
+    if (!printPart?.can(where)) return null;
     const run = (kind) => {
       d.acting?.();
-      const part = { start: d.start, end: d.end, ref: d.ref };
+      const part = { start: d.start, end: d.end, ref: d.ref, bookKey: where.bookKey, chapter: where.chapter };
       closePanel();
       if (words) {
         window.getSelection()?.removeAllRanges();
-        return printPart.printSelection(kind, { ...part, bookKey: where.bookKey, chapter: where.chapter, richText: d.richText });
+        return printPart.printSelection(kind, { ...part, richText: d.richText });
       }
       return printPart.printVerses(kind, part);
     };

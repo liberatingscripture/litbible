@@ -44,9 +44,11 @@ function emptyStore() {
 }
 
 // initActions adds a document listener, so it runs once for the file, on the
-// page's own chapter (Print reads which that is as it starts). What the
-// scenarios vary (whether Print can print) is read at each opening.
+// page's own chapter (it reads which that is as it starts). What the
+// scenarios vary (whether Print can print) is read at each opening, and the
+// chapter Print is asked about is kept (E270: any chapter the page holds).
 let printOn = true;
+const askedPrint = [];
 const shown = [];
 // Study runs only with its preview on; without it a finger gets the flat
 // five instead (test/verse-sheet.test.js).
@@ -57,12 +59,20 @@ initActions({
   store: emptyStore(),
   ctx,
   showVerse: (verse, at) => shown.push({ verse, ...at }),
-  printPart: { can: () => printOn, printVerses: () => {}, printSelection: () => {} },
+  printPart: {
+    can: (where) => {
+      askedPrint.push(where);
+      return printOn;
+    },
+    printVerses: () => {},
+    printSelection: () => {},
+  },
 });
 
 beforeEach(() => {
   menu.chapterPage();
   printOn = true;
+  askedPrint.length = 0;
   shown.length = 0;
 });
 
@@ -163,7 +173,7 @@ test("BS-08: Show in Notebook opens This verse at the menu's first verse, and cl
   assert.equal(menu.currentPanel() === null, true);
 });
 
-test("BS-20, WB-14: on a chapter the page has read on into, Show in Notebook names that chapter, and Print stays with the page's own", async () => {
+test("BS-20, WB-14, E270: on a chapter the page has read on into, Show in Notebook and Print name that chapter", async () => {
   const article = document.createElement("article");
   article.className = "read-on__chapter";
   article.innerHTML = `<div class="chapter-paragraphs"><p><span data-verse="7"><sup class="vn" id="john-4-v7">7</sup>A woman of Samaria came to draw water.</span></p></div>`;
@@ -174,7 +184,8 @@ test("BS-20, WB-14: on a chapter the page has read on into, Show in Notebook nam
   const panel = menu.currentPanel()?.el;
   assert.equal(panel?.querySelector(".lit-panel__heading").textContent, "John 4:7 (LIT)");
   assert.equal(rowKeys(panel).at(-1), "notebook");
-  assert.deepEqual(await shareWords(panel), shareItems("text", "image"));
+  assert.deepEqual(await shareWords(panel), shareItems("text", "image", "print"));
+  assert.deepEqual(askedPrint.at(-1), { bookKey: "john", chapter: 4 }, "Print is asked about John 4, not the page's own");
   row(panel, "notebook").querySelector("button").click();
   assert.deepEqual(shown, [{ verse: 7, book: "john", chapter: 4 }]);
 });
