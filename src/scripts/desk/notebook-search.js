@@ -79,8 +79,8 @@ export async function search(query, { bookKey = "" } = {}) {
 /* ── Whether a Greek search lists the notes (E11) ────────────────────── */
 
 /**
- * Whether a Greek search under all types lists the reader's notes (the "My
- * notes" checkbox beside it). On unless the reader turned it off; read each
+ * Whether a Greek search under all types or the Greek (E283) lists the
+ * reader's notes (the "Notebook results" checkbox beside it). On unless the reader turned it off; read each
  * time, so the tray and /search stay in step. Storage that can't be read
  * leaves it on.
  */
@@ -107,7 +107,7 @@ export function setGreekNotes(on) {
 
 export { GREEK_NOTES_KEY };
 
-/** The "My notes" checkbox for a Greek search, checked per the saved choice. */
+/** The "Notebook results" checkbox (E283) for a Greek search, checked per the saved choice. */
 export function greekNotesSwitch() {
   const label = document.createElement("label");
   label.className = "greek-notes-switch";
@@ -115,7 +115,7 @@ export function greekNotesSwitch() {
   box.type = "checkbox";
   box.checked = greekNotesOn();
   box.dataset.greekNotes = "";
-  label.append(box, document.createTextNode("Notes"));
+  label.append(box, document.createTextNode("Notebook results"));
   return label;
 }
 

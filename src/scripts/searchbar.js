@@ -39,6 +39,7 @@ import {
   loadPagefind,
   loadDeskSearch,
   deskEnabled,
+  greekListsNotes,
   greekSearchEnabled,
   isGreekQuery,
   addGreekMode,
@@ -163,12 +164,13 @@ const _initSearchbars = async () => {
     }
     const isCmd = (text) => Boolean(desk && desk.isDeskCommandQuery(text));
 
-    // "My notes" (E11): whether a Greek search lists the reader's matching notes
-    // above the Greek (BA40). One checkbox on a line of its own under the status,
-    // shown for every Greek search under "All types" (the one place notes are
-    // listed), whether or not the Greek found anything, so a reader whose notes
-    // fill the tray can always turn them off. It outlives each search's groups,
-    // so it keeps focus when a change searches again with the same query.
+    // "Notebook results" (E11): whether a Greek search lists the reader's
+    // matching notes above the Greek (BA40). One checkbox beside English |
+    // Greek in the controls' row (E283), shown for every Greek search under
+    // "All types" or the Greek chosen, whether or not the Greek found
+    // anything, so a reader whose notes fill the tray can always turn them
+    // off. It outlives each search's groups, so it keeps focus when a change
+    // searches again with the same query.
     const notesLine = root.querySelector("[data-greek-line]");
     let notesBox = null;
     function syncNotesLine(show) {
@@ -926,17 +928,18 @@ const _initSearchbars = async () => {
         // the Greek chosen, is searched in the Greek alone (BVJ, 2026-10-13):
         // no English group, no count for one, and no other index fetched.
         // The reader's own notebook is the exception (BA40, BVJ 2026-10-28):
-        // under all types, their notes holding the Greek are listed too, ahead
-        // of it as on every other search.
+        // under all types or the Greek chosen (E283), their notes holding the
+        // Greek are listed too, ahead of it as on every other search.
         if (
           greekSearchEnabled() &&
           jump?.kind !== "ref" &&
           (isGreekQuery(q) || activeMode === "greek")
         ) {
           if (pinnedGreek && pinnedGreek.text !== q) pinnedGreek = null;
-          syncNotesLine(activeMode === "all");
+          const notes = greekListsNotes(activeMode);
+          syncNotesLine(notes);
           const notebookPromise =
-            desk && activeMode === "all" && desk.greekNotesOn()
+            desk && notes && desk.greekNotesOn()
               ? desk.search(q, { bookKey: keywordBook }).catch(() => null)
               : null;
           const greek = await withGreek()

@@ -119,6 +119,7 @@ import {
   fuzzyTopicSuggestions,
   glossaryTermFromResult,
   glossaryTermsFromDom,
+  greekListsNotes,
   greekOfferFor,
   greekOfferLine,
   greekSearchEnabled,
@@ -334,7 +335,12 @@ export function createSearchPane({ paneId, env, getPlace, sheets = { addTarget, 
     radio.append(chosenMark(), make("span", null, label));
     languages.append(radio);
   }
-  languageEl.append(languages);
+  // "Notebook results" (E11) sits beside English | Greek (E283, BVJ
+  // 2026-12-08): the reader's notes are the one thing a Greek search lists
+  // beside the Greek, so the choice goes with the choice of language.
+  const notesSlot = make("span", "desk-stab__notes");
+  notesSlot.hidden = true;
+  languageEl.append(languages, notesSlot);
 
   // The tools at the languages' line's right end (the tabs', where the Greek
   // isn't searched), and the row of tabs (SE-09, SE-27).
@@ -361,13 +367,11 @@ export function createSearchPane({ paneId, env, getPlace, sheets = { addTarget, 
     sortSel.append(opt);
   }
   sortSel.hidden = true;
-  const notesSlot = make("span", "desk-stab__notes");
-  notesSlot.hidden = true;
   const selectBtn = make("button", "kit-btn kit-btn--plain search-tools__select", "Select");
   selectBtn.type = "button";
   selectBtn.setAttribute("aria-pressed", "false");
   selectBtn.hidden = true;
-  tools.append(bookSel, sortSel, notesSlot, selectBtn);
+  tools.append(bookSel, sortSel, selectBtn);
   if (greekOn) barRow.setAttribute("data-languages", "");
   barRow.append(languageEl, ...(greekOn ? [tools, tabsEl] : [tabsEl, tools]));
 
@@ -1531,7 +1535,7 @@ export function createSearchPane({ paneId, env, getPlace, sheets = { addTarget, 
     else if (!destroyed) tell(text);
   }
 
-  // ---- the notes switch (a Greek search under no chosen tab lists the reader's notes, E11) ----
+  // ---- the notes switch (a Greek search under no chosen tab or the Greek lists the reader's notes, E11, E283) ----
 
   function setNotes(show) {
     if (show && deskPart && !notesBox) {
@@ -1552,8 +1556,8 @@ export function createSearchPane({ paneId, env, getPlace, sheets = { addTarget, 
   const GREEK_HINT = "Type a search, like πίστις.gen or *.aor.impv.";
 
   async function runGreek(q, my, filter, jump) {
-    // Notes are listed only under no chosen tab, the one place they are (BA40).
-    const notes = chosen === null;
+    // Notes are listed under no chosen tab (BA40) and under the Greek chosen (E283).
+    const notes = greekListsNotes(chosen);
     const dm = await loadDeskSearch();
     deskPart = dm || deskPart;
     setNotes(notes);

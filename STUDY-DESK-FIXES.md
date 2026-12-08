@@ -545,7 +545,9 @@ sign of a feature: log it, and move it when it's clear where it belongs).
   `bookmark` as `ribbon` and writes `ribbon` (see the 2026-10-27 entry
   under "Decisions").
 - **E11, wish: a Greek search should let the reader turn their notes on or
-  off in its results.** BVJ (2026-10-28), right after BA40's call (FA1-s,
+  off in its results.** (Since E283, 2026-12-08: notes are listed with the
+  Greek chosen too, and the checkbox is “Notebook results,” beside English |
+  Greek.) BVJ (2026-10-28), right after BA40's call (FA1-s,
   #399), which made a Greek search under all types list the reader's
   matching notes ahead of the Greek, in the search tray and on /search's
   first page. Today the only way to leave them out is to pick the "Greek"
@@ -7358,6 +7360,20 @@ Featherboa)
   “The ‘Build a search’ window opened beside the search field. ‘Build a
   search…’ takes you to it.” (“Yes, add it.”) Test: `greek-commands-hello`.
   Status: fixed.
+- **E283, bug and preference: a Greek search lists the reader's notes with
+  the Greek chosen first, and the checkbox is “Notebook results,” beside
+  English | Greek.** BVJ, 2026-12-08, testing E11's checklist item (“write a
+  note that mentions πίστις, then search it with ‘Greek’ chosen”): no note
+  showed. Notes were listed only under all types (BA40), so a Greek-letter
+  query typed under “All” found the note, but choosing Greek first hid both
+  the notes and the checkbox. BVJ: “It should work when the user selects
+  Greek search from the beginning.” Then, mid-fix: “Have the checkbox label
+  say ‘Notebook results’ instead of ‘Notes’ and move it next to the
+  English/Greek toggle.” Now one rule, `greekListsNotes` (`search-core.js`),
+  lists them under all types or the Greek, in the tray, /search and Study's
+  Search tab (a chosen English kind still keeps to that kind, as an English
+  search does), and the checkbox sits at the end of the English | Greek
+  row in all three. Test: `desk-search-pane-greek-notes`. Status: fixed.
 
 **Work sessions** (proposed by Claude, 2026-11-02; a grouping of the open
 items above, not a decision. E4 is folded into E9, E10 is done on the
