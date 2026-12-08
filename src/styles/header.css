@@ -501,14 +501,32 @@ body.bg-green .site-header :is(.site-nav__place, .site-header__actions > .kit-bt
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: var(--space-2);
+  gap: var(--space-2) 0;
   min-width: 0;
   margin: 0;
   color: var(--color-text-2);
 }
 
+/* The slash stands the same distance from the words on either side, on
+   every line (BVJ, 2026-12-07, E276: Study's “Sheets” and “Collections,”
+   menus, stood twice as far from theirs as “Notebook” did). So the space is
+   the slash's own, not the trail's gap: a step at each side, and none at
+   the side of a button (a list, or Study's menu), whose own padding and
+   edge are that step. Between a list and its slash may stand the list's
+   script and the comma a screen reader hears. */
 .place-line__sep {
+  margin-inline: var(--space-2);
   color: var(--color-text-3);
+}
+
+.place-line__sep:has(+ :is(.line-list, .kit-btn)) {
+  margin-inline-end: 0;
+}
+
+:is(.line-list, .kit-btn) + .place-line__sep,
+:is(.line-list, .kit-btn) + .sr-only + .place-line__sep,
+:is(.line-list, .kit-btn) + script + .sr-only + .place-line__sep {
+  margin-inline-start: 0;
 }
 
 .place-line__page {
@@ -549,7 +567,6 @@ a.place-line__page {
 
 .place-line__trail:has(> [data-place-list]) {
   align-items: center;
-  gap: var(--space-1);
 }
 
 .place-line:has([data-place-list]):not(.place-line--sticky) {
@@ -654,7 +671,6 @@ a.place-line__page {
 .place-line--reading .place-line__trail {
   flex-wrap: nowrap;
   align-items: center;
-  gap: var(--space-1);
 }
 
 .place-line__turn {

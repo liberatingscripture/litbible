@@ -7256,6 +7256,30 @@ Featherboa)
   allows a group there, and the rows' keys ignore it. Tests:
   `test/desk-notebook-list-dom.test.js`, `test/desk-lists-choose-dom.test.js`,
   `test/desk-choose.test.js`. Status: fixed.
+- **E276, bug: the slash in the line under the header stood farther from a
+  menu than from a word.** BVJ, 2026-12-07: “The spacing in the title row is
+  not consistent. I haven't checked it across the whole site, but on Study,
+  Sheets and Collections have more space before that word than Scripture
+  and Notebook.” The trail's gap was the only space around a slash, so a
+  part drawn as a button (Study's “Sheets ▾” and “Collections ▾”, a page's
+  “Learn ▾” or “About ▾” list, the glossary's “Glossary ▾”, About's “The
+  LIT ▾”) added its own padding and edge to it. Measured from ink to slash
+  at 1400px: Study's words 8 and its menus 17; elsewhere 4 beside a word and
+  13 beside a list. Now the slash carries the space
+  (`.place-line__sep`, `header.css`): a step at each side, and none at the
+  side of a button, whose padding and edge are that step, so every slash on
+  the site stands 8px from a word and 9 from a button's word (its 1px edge).
+  The rule looks past a list's own script and the comma a screen reader
+  hears, which stand between a place's list and its slash.
+  The trails' gaps went (`header.css`'s place list and reading line,
+  `contents-line.css`), keeping a wrapped trail's row gap. A side effect: a
+  word beside a slash on the site's lines is 8px away, where it was 4.
+  Measured again on the branch's build at every line's page. Status: fixed.
+- **E277, wording: Study's empty state says “Your Notebook is empty.”** BVJ,
+  2026-12-07: “‘Your notebook is empty, and it is yours’ is weird. Remove
+  the ‘and it is yours.’” The words were the AC-01 drawing's
+  (`SITE-FEATHERBOA.md`, “The three screens”); `desk-first-use.mjs`'s title,
+  its two tests, and the record follow. Status: fixed.
 
 **Work sessions** (proposed by Claude, 2026-11-02; a grouping of the open
 items above, not a decision. E4 is folded into E9, E10 is done on the

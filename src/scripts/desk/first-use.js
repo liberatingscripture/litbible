@@ -170,7 +170,7 @@ export function createStartHere({
 /**
  * Study's empty state (AC-01 to AC-05), which its Notebook tab shows in place of
  * its head and its empty line while the notebook holds nothing
- * (`notebookEmpty`): "Your notebook is empty, and it is yours," three ways to
+ * (`notebookEmpty`): "Your Notebook is empty" (E277), three ways to
  * begin, "Take the tour" the one filled button (the sidebar's "Start here"
  * stands aside meanwhile), and where accounts are open and this browser
  * doesn't sync yet, a foot that offers both setting up an account and signing

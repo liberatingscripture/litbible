@@ -161,7 +161,11 @@ introduction on a phone has the phone's two bars instead
   the component is imported. Elsewhere it names the place and the page
   ("Learn ▾ / Glossary"), or the page alone for a page in no place, the
   page's name a link up when the page is inside a row ("Learn ▾ /
-  Articles" over an article). Its right end takes one or two of the page's
+  Articles" over an article). **A slash stands the same distance from what
+  is on either side** (E276): the space is the slash's own margin, none at
+  a button's side, so a new part beside one is a `.kit-btn` or a
+  `.line-list` (or `header.css`'s sibling rules learn its kind), never a gap
+  on the trail. Its right end takes one or two of the page's
   main commands through Layout's `place-line` slot (none does yet); nothing
   else goes at its left. A page keeps its own heading. It never prints, and
   the menu sheet, a modal dialog, makes it inert while open.
