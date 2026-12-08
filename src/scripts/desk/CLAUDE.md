@@ -939,8 +939,10 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        is empty** (BVJ, 2026-12-07): one left with no tabs holds a New tab
        (`NEW_KIND`, `fillEmpty`), whose body is the place's list
        (`mountNew`), and whatever opens or moves over an open New tab takes
-       its place (`giveWay`); a lone one can't close (`canClose`), and a
-       pane drawn for several leaves theirs out (`joinNew`, `rowOf`). **Nothing is ever replaced,
+       its place (`giveWay`); a lone one can't close (`canClose`). Panes
+       joined leave theirs out beside other tabs (`joinNew`); panes only
+       drawn as one leave out a pane that only waits (`rowOf`), never the
+       +'s, which goes to the row's end (E266). **Nothing is ever replaced,
        so nothing needs an undo** (`openThing`): what opens comes forward
        where its tab is, else is added to the working pane (its open tab's
        underline green, the others' ink, `.kit-tabs--away`); `after`
