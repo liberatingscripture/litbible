@@ -916,7 +916,13 @@ html:has(.desk-undo__bar:not([hidden])) {
   overflow-wrap: anywhere;
 }
 
-.desk-verse__empty {
+/* What a section holds, said in words: "Nothing kept on this verse." under
+   Notebook, and "In Advent series." or "Not in any collection yet." under
+   Collections, the same size, each larger than the button under it (Note,
+   Add to collection…; E268, BVJ, 2026-12-07: "if they stay different, the
+   add link would be the smaller one"). */
+.desk-verse__empty,
+.desk-verse__collections-line {
   margin: var(--space-1) 0 var(--space-2);
   color: rgba(var(--ink-rgb), var(--text-3-alpha));
   font-size: calc(var(--size-margin) * var(--desk-ui, 1));

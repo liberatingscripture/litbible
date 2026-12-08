@@ -7043,6 +7043,17 @@ Featherboa)
   can write a move every second instead of every 2; the sync pass still
   waits for 2 seconds of quiet (10 at most), so passes don't double;
   STUDY-DESK-FORMAT.md states the new rate. Status: fixed.
+- **E268, rough: This verse's Collections line was smaller than its
+  button.** BVJ, 2026-12-07, of “In Testing.” over “Add to collection…”:
+  “The proportions seem wrong. Either they should be the same size, or if
+  they stay different, the add link would be the smaller one.” The line
+  had borrowed the small lead line of “Notes that cite this verse”
+  (Small label, 12.5px) under a button at the Label size (14.5px). Now it
+  is drawn as the Notebook section's “Nothing kept on this verse.” is
+  (Margin, 16px, the third ink, the same space around it), so each
+  section says what it holds at one size, over a smaller button (Note,
+  Add to collection…), as BVJ's rule has it. The collection's name stays
+  the green link. Status: fixed.
 
 **Work sessions** (proposed by Claude, 2026-11-02; a grouping of the open
 items above, not a decision. E4 is folded into E9, E10 is done on the
