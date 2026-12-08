@@ -1296,17 +1296,18 @@ async function start() {
   }
 
   /**
-   * The + at a row's end (BVJ, 2026-12-07): a New tab in the pane, which
-   * becomes the working one, its tab focused; the pane's New tab comes
+   * The + at a row's end (BVJ, 2026-12-07): a New tab at the end of the drawn
+   * row, its pane the working one, its tab focused; the row's New tab comes
    * forward where it has one already.
    */
   function addTab(j) {
-    const pane = placeOfDrawn(j);
-    if (pane === null || pane < 0) return;
-    const next = openNewTab(state, here(), pane);
+    const from = drawn.panes[j]?.from;
+    if (!from?.length) return;
+    const next = openNewTab(state, here(), from);
     if (next === state) return;
     commit(next);
-    const id = getPlace(state)?.panes[pane]?.open;
+    const p = getPlace(state);
+    const id = p?.panes[p.working]?.open;
     if (id) uis[drawnPaneOf(id)]?.focusTab(id);
   }
 

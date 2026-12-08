@@ -60,7 +60,9 @@
 // after a row's tabs does (`openNewTab`). A New tab holds nothing, so it is
 // the one tab that gives way: what opens over it in its pane takes its place
 // (`giveWay`), and panes joined into one keep none beside other tabs
-// (`joinNew`). One alone in its pane doesn't close.
+// (`joinNew`). Panes only drawn as one leave out a pane that only waits
+// (`rowOf`), never a New tab the + put beside others. One alone in its pane
+// doesn't close.
 // A tab that follows the LIT (Notebook, Footnotes, This verse, Greek) has `pin:
 // { at }` when it is pinned to a passage and no `pin` while it follows. That
 // one field is both "Pin to this passage" and the "Follow reading" switch.
@@ -263,9 +265,10 @@ function fillEmpty(p, kind) {
 }
 
 /**
- * Panes joined into one (a lower count, or a narrow window drawing several as
- * one) keep no New tab beside other tabs, and one New tab where they had only
- * those. Where the open one went, `open` opens if it is there, else the first.
+ * Panes joined into one (a lower count, or a saved place with too many) keep
+ * no New tab beside other tabs, and one New tab where they had only those.
+ * Where the open one went, `open` opens if it is there, else the first. A
+ * narrow window only draws panes as one, and draws by `rowOf`.
  */
 function joinNew(pane, open = null) {
   const real = pane.tabs.filter((t) => !isNewTab(t));
@@ -276,16 +279,21 @@ function joinNew(pane, open = null) {
   return pane;
 }
 
+/** Whether a pane only waits: a New tab is all it holds (`fillEmpty`, a new pane). */
+const waits = (pane) => pane.tabs.length === 1 && isNewTab(pane.tabs[0]);
+
 /**
  * The tabs of `panes` as their row draws them, each with its pane and its
- * index there: where several are drawn as one, the New tabs `joinNew` leaves
- * out are left out here too, so a place in the row counts what shows.
+ * index there. Where several are drawn as one, a pane that only waits shows
+ * nothing beside the others' tabs, and one New tab where every pane waits.
+ * A New tab beside other tabs in its own pane, which the + made, shows: drawn
+ * as one or not, the row shows it where it is (BVJ, 2026-12-07).
  */
 function rowOf(p, panes) {
   const row = panes.flatMap((k) => p.panes[k].tabs.map((tab, index) => ({ tab, pane: k, index })));
   if (panes.length < 2) return row;
-  const real = row.filter((t) => !isNewTab(t.tab));
-  return real.length ? real : row.slice(0, 1);
+  const shown = row.filter((t) => !waits(p.panes[t.pane]));
+  return shown.length ? shown : row.slice(0, 1);
 }
 
 /**
@@ -493,8 +501,9 @@ export function drawnPanes(p, shown) {
   const rest = p.panes.slice(n - 1);
   if (rest.length) {
     const from = rest.map((_, k) => n - 1 + k);
+    const tabs = rowOf(p, from).map((t) => t.tab);
     const open = openIn(p, from);
-    panes.push(joinNew({ tabs: rest.flatMap((pane) => pane.tabs), open, from }, open));
+    panes.push({ tabs, open: tabs.some((t) => t.id === open) ? open : tabs[0]?.id ?? null, from });
   }
   return { panes, working: p.working === null ? null : Math.min(p.working, n - 1) };
 }
@@ -807,7 +816,7 @@ export function reorderTab(state, ref, tabId, index, among = null) {
     const loc = findTab(c, tabId);
     if (!loc) return false;
     const panes = among?.includes(loc.pane) ? among.filter((k) => k >= 0 && k < c.panes.length) : [loc.pane];
-    // A New tab the row doesn't show goes (a pane left with none holds a fresh one).
+    // The row as it shows: a pane that only waits keeps its New tab, below.
     const row = rowOf(c, panes).map(({ tab, pane }) => ({ tab, pane }));
     const was = row.findIndex((t) => t.tab.id === tabId);
     const [me] = row.splice(was, 1);
@@ -839,14 +848,14 @@ export function reorderTab(state, ref, tabId, index, among = null) {
 /**
  * The tab shown by panes drawn as one: the working pane's, where it is one of
  * them, else the first open one (`drawnPanes`). Where several are drawn as one,
- * an open New tab, which the row leaves out (`joinNew`), yields to an open tab
- * that shows.
+ * a pane that only waits, which the row leaves out (`rowOf`), yields to an
+ * open tab that shows.
  */
 function openIn(p, panes) {
   const order = panes.includes(p.working) ? [p.working, ...panes] : panes;
-  const opens = order.map((k) => p.panes[k].tabs.find((t) => t.id === p.panes[k].open)).filter(Boolean);
-  const shown = panes.length > 1 ? opens.find((t) => !isNewTab(t)) ?? opens[0] : opens[0];
-  return shown?.id ?? null;
+  const opens = order.map((k) => ({ k, tab: p.panes[k].tabs.find((t) => t.id === p.panes[k].open) })).filter((o) => o.tab);
+  const shown = panes.length > 1 ? opens.find((o) => !waits(p.panes[o.k])) ?? opens[0] : opens[0];
+  return shown?.tab.id ?? null;
 }
 
 /**
@@ -960,17 +969,22 @@ export function canClose(state, ref, tabId) {
 }
 
 /**
- * The + after a pane's tabs (BVJ, 2026-12-07): a New tab at the end of pane
- * `index`'s row, open, the pane the working one. A pane holding a New tab
- * already brings that one forward instead. Beside a place's own pane, the
+ * The + after a pane's tabs (BVJ, 2026-12-07): a New tab at the end of the
+ * row, open, its pane the working one. `panes` is a pane's index, or the
+ * panes a drawn row stands for (`drawnPanes`'s `from`), where the tab goes to
+ * the last that shows anything (`rowOf`), the row's end. A row holding a New
+ * tab already brings that one forward instead. Beside a place's own pane, the
  * pane of tabs shows if it was hidden.
  */
-export function openNewTab(state, ref, index) {
+export function openNewTab(state, ref, panes) {
   return edit(state, ref, (c, r) => {
-    if (!offers(r.kind).length || !Number.isInteger(index) || index < 0 || index >= c.panes.length) return false;
-    const pane = c.panes[index];
-    const had = pane.tabs.find(isNewTab);
-    if (had) pane.open = had.id;
+    const list = [panes].flat();
+    if (!offers(r.kind).length || !list.length || !list.every((k) => Number.isInteger(k) && k >= 0 && k < c.panes.length)) return false;
+    const shows = list.length > 1 ? list.filter((k) => !waits(c.panes[k])) : list;
+    const row = shows.length ? shows : list.slice(0, 1);
+    const had = row.map((k) => ({ k, tab: c.panes[k].tabs.find(isNewTab) })).find((o) => o.tab);
+    const index = had?.k ?? row.at(-1);
+    if (had) c.panes[index].open = had.tab.id;
     else put(c, index, mkTab(c, NEW_KIND));
     c.working = index;
     showSide(c, r.kind);

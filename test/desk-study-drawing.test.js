@@ -11,7 +11,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  bringForward, drawnPanes, dropTab, findTab, foldTabs, followedPassage, freshState, getPlace, isLead, lastLit, leadLit, moveTab, openThing,
+  bringForward, closeTab, drawnPanes, dropTab, findTab, foldTabs, followedPassage, freshState, getPlace, isLead, lastLit, leadLit, moveTab, openNewTab, openThing,
   openPlace, openingPlace, passageOf, readingPassage, readState, reorderTab, selectTab, setCount, setFollowing, setLead, setPinnedAt, setWorking, tabsOf,
   writeState,
 } from "../src/lib/desk-study.mjs";
@@ -81,6 +81,59 @@ test("an empty pane folded into the last is nothing more", () => {
   s = moveTab(s, SCRIPTURE, "t2", 2);
   const d2 = drawnPanes(place(s), 2);
   assert.deepEqual(kinds(d2.panes)[1], ["footnotes", "verse", "greek", "mine"]);
+});
+
+test("the + shows its New tab at the row's end, open, in every drawing (BVJ, 2026-12-07)", () => {
+  /** The + after drawn pane `j`'s tabs, as the page presses it; then that row as drawn. */
+  const plus = (s, shown, j) => {
+    const next = openNewTab(s, SCRIPTURE, drawnPanes(place(s), shown).panes[j].from);
+    return { s: next, row: drawnPanes(place(next), shown).panes[j] };
+  };
+  const openKind = (row) => row.tabs.find((t) => t.id === row.open)?.kind;
+  // The report: in the last pane, with the Notebook at the front nothing happened,
+  // and with another tab at the front the Notebook came forward.
+  for (const front of ["t2", "t3", "t5"]) {
+    const { s, row } = plus(selectTab(freshState({ passage: "john 3:16" }), SCRIPTURE, front), 2, 1);
+    assert.deepEqual(row.tabs.map((t) => t.kind), ["mine", "footnotes", "verse", "greek", "new"], front);
+    assert.equal(openKind(row), "new", front);
+    assert.equal(place(s).working, 1, front);
+  }
+  // One pane: the same.
+  let { row } = plus(setCount(freshState(), SCRIPTURE, 1), 1, 0);
+  assert.equal(openKind(row), "new");
+  assert.equal(row.tabs.at(-1).id, row.open);
+  // Three panes in a window for two: the end of the row is the third pane's, whichever pane is at the front.
+  for (const front of ["t2", "t4"]) {
+    const { s, row: joined } = plus(selectTab(three(), SCRIPTURE, front), 2, 1);
+    assert.deepEqual(joined.tabs.map((t) => t.kind), ["mine", "footnotes", "verse", "greek", "new"], front);
+    assert.equal(openKind(joined), "new", front);
+    assert.deepEqual(kindsOf(place(s).panes[2]), ["verse", "greek", "new"], front);
+    assert.equal(place(s).working, 2, front);
+    // Pressed again behind another tab, the same New tab comes forward.
+    const again = plus(selectTab(s, SCRIPTURE, "t2"), 2, 1);
+    assert.equal(again.row.tabs.filter((t) => t.kind === "new").length, 1, front);
+    assert.equal(again.row.open, joined.open, front);
+  }
+  // A third pane that only waits shows nothing in the row, so the New tab goes to the end of the second.
+  const waiting = setCount(freshState(), SCRIPTURE, 3);
+  assert.deepEqual(kindsOf(place(waiting).panes[2]), ["new"]);
+  let after;
+  ({ s: after, row } = plus(waiting, 2, 1));
+  assert.deepEqual(row.tabs.map((t) => t.kind), ["mine", "footnotes", "verse", "greek", "new"]);
+  assert.equal(openKind(row), "new");
+  assert.equal(findTab(place(after), row.open).pane, 1);
+  assert.deepEqual(kindsOf(place(after).panes[2]), ["new"], "the waiting pane still waits");
+  // What it opens takes its place at the end of the row.
+  const picked = openThing(after, SCRIPTURE, { kind: "search" }, { pane: 1, fresh: true });
+  const drawn = drawnPanes(place(picked), 2).panes[1];
+  assert.deepEqual(drawn.tabs.map((t) => t.kind), ["mine", "footnotes", "verse", "greek", "search"]);
+  assert.equal(openKind(drawn), "search");
+  // Every pane waiting, the row shows one New tab, which the + brings forward.
+  let bare = setCount(freshState(), SCRIPTURE, 3);
+  for (const id of ["t1", "t2", "t3", "t4", "t5"]) bare = closeTab(bare, SCRIPTURE, id);
+  ({ row } = plus(bare, 1, 0));
+  assert.deepEqual(row.tabs.map((t) => t.kind), ["new"]);
+  assert.equal(row.open, place(bare).panes[0].tabs[0].id);
 });
 
 // ---- foldTabs --------------------------------------------------------------------

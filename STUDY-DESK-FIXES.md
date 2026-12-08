@@ -6971,7 +6971,7 @@ list") and the rule BVJ took on Q396, so it waits for BVJ.
   glossary →” keeps Q396's arrow. `test/home-front.test.js` holds the
   cards, the buttons, and the words. Status: done.
 
-**BVJ, 2026-12-07** (E264 and E265; asked in a Claude session, for
+**BVJ, 2026-12-07** (E264 to E266; asked in a Claude session, for
 Featherboa)
 
 - **E264, wish: a + after a pane's last tab, and a New tab in place of an
@@ -7013,6 +7013,23 @@ Featherboa)
   which left the format on 2026-12-01. `test/desk-verse-actions-dom.test.js`
   holds the lines. Which kind comes first and the words at the head of each
   line are Claude's calls. Status: done, for BVJ to look at.
+- **E266, bug: the + did nothing, or brought the Notebook forward.** BVJ,
+  2026-12-07, after E264 merged: “It's treating a notebook tab for an empty
+  notebook as if it were a New tab,” then “When the notebook tab was at the
+  front, nothing happened when I clicked the +. When a different tab was at
+  the front, it brought the notebook tab to the front.” The + made its New
+  tab and opened it, but the drawing dropped it: `drawnPanes` ran its last
+  pane through `joinNew` (E264's rule for panes joined into one), which
+  leaves out a New tab beside other tabs, even where the last pane is drawn
+  alone, and then opened that row's first tab, the Notebook. The notebook
+  being empty had nothing to do with it. Fixed: a row drawn for several
+  panes leaves out only a pane that only waits, its New tab all it holds
+  (`waits`, `rowOf`, `openIn`), never a New tab the + put beside other
+  tabs; `joinNew` is now for panes really joined (a lower count, a saved
+  place with too many). The + takes the drawn row's panes and puts its New
+  tab at the row's end, in the last pane that shows anything, or brings the
+  row's one forward (`openNewTab`). `test/desk-study-drawing.test.js` holds
+  it. Status: fixed.
 
 **Work sessions** (proposed by Claude, 2026-11-02; a grouping of the open
 items above, not a decision. E4 is folded into E9, E10 is done on the
