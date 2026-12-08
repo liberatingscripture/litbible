@@ -505,12 +505,21 @@ export function createLitPane({
     hold();
   }
 
-  /** The element a passage points at in its entry: a verse's number, else the entry's top. */
+  /**
+   * The element a passage points at in its entry: a verse's number, else the
+   * entry's top. A verse number the LIT leaves out (Matthew 17:21; verse-gaps.js)
+   * has no number on the page, so it lands on the verse before the gap, as the
+   * Greek tab does (E281), never on the chapter's top.
+   */
   function targetIn(entry, p) {
     const box = entry.parts[0];
     if (!p.verse || entry.kind !== "chapter") return box;
     const prefix = litPrefix(paneId, p.bookKey, p.chapter);
-    return box.querySelector(`[id="${prefix}v${p.verse}"]`)?.closest(".vglue, sup") ?? box;
+    for (let v = p.verse; v >= 1; v--) {
+      const number = box.querySelector(`[id="${prefix}v${v}"]`);
+      if (number) return number.closest(".vglue, sup") ?? box;
+    }
+    return box;
   }
 
   /** Scroll to a passage in an entry on the page, then look again from there. */

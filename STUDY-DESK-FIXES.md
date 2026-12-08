@@ -7327,6 +7327,16 @@ Featherboa)
   the reader's wheel outside it, so a box beside it scrolling by itself
   leaves it open. Tests: `desk-study-tabs-dom` (two new), `desk-lit-show`,
   `desk-study-page-dom`. Status: fixed.
+- **E281, bug: a LIT tab sent to a verse the LIT leaves out lands on the
+  verse before the gap.** BVJ, 2026-12-08: “When selecting a verse that
+  isn't in the text, like Matthew 17:21, the Greek pane correctly navigates
+  to the verse preceding, but the LIT pane navigates to the beginning of the
+  chapter (Matthew 17:1 in this example). They should both navigate to the
+  verse preceding the gap.” The tab looked for the verse's own number
+  (`targetIn`, `lit-pane.js`), and a gap (`verse-gaps.js`) has none, so it
+  fell back to the chapter's top. It now takes the nearest number before
+  it; the field still names the verse asked for. Test:
+  `desk-lit-read-on-dom`. Status: fixed.
 
 **Work sessions** (proposed by Claude, 2026-11-02; a grouping of the open
 items above, not a decision. E4 is folded into E9, E10 is done on the
