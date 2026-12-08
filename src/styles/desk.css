@@ -3817,6 +3817,104 @@ html[data-font="dyslexic"] .desk-passage__box {
   }
 }
 
+/* The lock on a tab that can follow the reading (E269, follow-lock.js): open
+   and green while it follows, closed and gray while it stays, beside its word
+   "Follow," the kit's toggle in a field as "Lead" is. In Study it sits inside
+   the end of the tab's passage field, whose words keep clear of it; on the
+   Read page at the end of This verse's top line and the Footnotes heading.
+   Each gives up its word where its line is narrow (below). */
+.desk-follow {
+  flex: none;
+  min-width: var(--target);
+  font-size: calc(var(--size-label) * var(--desk-ui, 1));
+  white-space: nowrap;
+}
+
+.desk-follow--in-field {
+  position: absolute;
+  inset-block: 2px;
+  inset-inline-end: 2px;
+}
+
+.desk-passage__box:has(> .desk-follow--in-field) {
+  --lead-room: calc(var(--space-5) + var(--space-1) + 4.6 * var(--size-label) * var(--desk-ui, 1));
+}
+
+html[data-font="dyslexic"] .desk-passage__box:has(> .desk-follow--in-field) {
+  --lead-room: calc(var(--space-5) + var(--space-1) + 6.1 * var(--size-label) * var(--desk-ui, 1));
+}
+
+.desk-passage__box > .desk-passage__field:has(+ .desk-follow--in-field) {
+  padding-inline-end: var(--lead-room, var(--space-2));
+}
+
+/* The Footnotes heading's line on the Read page: the heading, and the lock
+   at its end. */
+.desk-fns__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-2);
+}
+
+.desk-fns__head > .desk-fns__title {
+  margin: 0;
+}
+
+/* A draft's line, or one that didn't load, holds the lock at its end. */
+.desk-panel__empty > .desk-follow {
+  vertical-align: middle;
+}
+
+@supports (container-type: inline-size) {
+  /* A following tab's bar in Study is a size container, so the lock in its
+     field can give up its word, as Lead does. */
+  .desk-pane__body > .desk-passage {
+    container: deskFollowBar / inline-size;
+  }
+
+  /* In a bar: while the bar holds the word and a long passage whole in the
+     field ("1 Thessalonians 5:23", with the bar's two arrows). */
+  @container deskFollowBar (max-width: 22em) {
+    .desk-passage__box:has(> .desk-follow--in-field) {
+      --lead-room: calc(var(--target) + var(--space-2));
+    }
+
+    .desk-follow--in-field {
+      padding: 0;
+    }
+
+    .desk-follow--in-field > .desk-follow__word {
+      display: none;
+    }
+  }
+
+  @container deskFollowBar (max-width: 28em) {
+    html[data-font="dyslexic"] .desk-passage__box:has(> .desk-follow--in-field) {
+      --lead-room: calc(var(--target) + var(--space-2));
+    }
+
+    html[data-font="dyslexic"] .desk-follow--in-field {
+      padding: 0;
+    }
+
+    html[data-font="dyslexic"] .desk-follow--in-field > .desk-follow__word {
+      display: none;
+    }
+  }
+}
+
+/* On a line (the Read page), the word goes only where the line can't hold it
+   whole, as follow-lock.js measures. */
+.desk-follow--bare {
+  padding: 0;
+}
+
+.desk-follow--bare > .desk-follow__word {
+  display: none;
+}
+
 .desk-dp__content {
   flex: 1 1 auto;
   min-height: 0;

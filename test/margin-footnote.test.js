@@ -3,7 +3,7 @@
 // src/scripts/margin-footnote.js): in the 320 margin beside its line where
 // the window has one, else the popover; one at a time, swapped by another
 // letter, closed by its ×, Escape, or a press elsewhere; the whole note,
-// scrolling inside itself past the window's height; "In the footnotes →" at its
+// scrolling inside itself past the window's height; "See in footnotes →" at its
 // foot, which Study, or on a phone or a tablet the Go deeper sheet
 // (go-deeper-sheet.js; test/go-deeper-sheet.test.js), may answer, else it
 // goes to the list. On the Read page's three panes (BVJ, 2026-11-29) it
@@ -74,7 +74,7 @@ function chapter({ prefix = "", textRight = 992.5 } = {}) {
 const panel = () => document.querySelector(".lit-panel");
 const panels = () => document.querySelectorAll(".lit-panel").length;
 const click = (el) => el.dispatchEvent(new window.MouseEvent("click", { bubbles: true, cancelable: true }));
-const link = () => [...panel().querySelectorAll("a")].find((x) => x.textContent === "In the footnotes");
+const link = () => [...panel().querySelectorAll("a")].find((x) => x.textContent === "See in footnotes");
 
 // ---------- Where it opens ----------
 
@@ -149,7 +149,7 @@ test("its top is level with the letter's line, moved up to keep its foot in the 
 
 // ---------- Opening, swapping, closing ----------
 
-test("a letter opens its footnote in the margin beside its line, whole, with its grip and “In the footnotes →”", () => {
+test("a letter opens its footnote in the margin beside its line, whole, with its grip and “See in footnotes →”", () => {
   const ch = chapter();
   attachChapter(ch.text);
   click(ch.letter("a"));
@@ -174,7 +174,7 @@ test("a letter opens its footnote in the margin beside its line, whole, with its
     "the grip, the letter, the names, then the ×",
   );
   assert.match(p.querySelector(".lit-panel__body").textContent, /The first note, whole\./);
-  assert.ok(link(), "“In the footnotes →” at its foot");
+  assert.ok(link(), "“See in footnotes →” at its foot");
   assert.equal(link().getAttribute("href"), "#fn-a");
   assert.equal(link().classList.contains("kit-btn") && link().classList.contains("kit-btn--plain"), true, "the kit's plain button");
   assert.equal(/Read the whole note/.test(p.textContent), false);
@@ -195,6 +195,24 @@ test("another letter swaps it; its own letter again closes it", () => {
   assert.equal(panel().querySelector(".lit-fn-letter").textContent, "b");
   click(ch.letter("b"));
   assert.equal(panels(), 0);
+});
+
+test("opening a letter's footnote says so (lit:footnote-open), naming the note on the page and its chapter, for the Notebook's Footnotes tab (E269)", () => {
+  const own = chapter();
+  const later = chapter({ prefix: "john-4-" });
+  attachChapter(own.text);
+  attachChapter(later.text, { book: "john", chapter: 4, label: "John 4" });
+  const heard = [];
+  const hear = (e) => heard.push([e.detail.id, e.detail.book, e.detail.chapter]);
+  document.addEventListener("lit:footnote-open", hear);
+  try {
+    click(own.letter("a"));
+    click(own.letter("a")); // its own letter again closes it: nothing opened
+    click(later.letter("b"));
+  } finally {
+    document.removeEventListener("lit:footnote-open", hear);
+  }
+  assert.deepEqual(heard, [["fn-a", "john", 3], ["john-4-fn-b", "john", 4]]);
 });
 
 test("its ×, Escape, and a press elsewhere close it", () => {
@@ -258,7 +276,7 @@ test("the minimized Notebook's tab narrows it; with no room it opens as the popo
   click(ch.letter("a"));
   assert.equal(panel().classList.contains("lit-panel--margin"), false, "the popover");
   assert.equal(panel().classList.contains("lit-panel--fn"), true);
-  assert.ok(link(), "the same “In the footnotes →”");
+  assert.ok(link(), "the same “See in footnotes →”");
   assert.equal(panel().querySelector(".lit-panel__header").classList.contains("lit-panel__header--drag"), true, "it drags too");
 });
 
@@ -305,9 +323,9 @@ test("the phone's sheet dims the page and holds the bars while open; Escape clos
   assert.equal(document.activeElement?.id, "fnref-a", "focus back on its letter");
 });
 
-// ---------- "In the footnotes →" ----------
+// ---------- "See in footnotes →" ----------
 
-test("“In the footnotes →” asks first: Study answering it opens the note there, and the footnote closes", () => {
+test("“See in footnotes →” asks first: Study answering it opens the note there, and the footnote closes", () => {
   const ch = chapter();
   attachChapter(ch.text);
   click(ch.letter("a"));

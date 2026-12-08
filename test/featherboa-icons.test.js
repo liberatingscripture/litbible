@@ -103,7 +103,7 @@ test("typed glyphs (× ‹ › ▾ ▸) no longer stand in for icons", () => {
 
 // An arrow or a grip typed alone in a string was a control's whole drawing (a
 // sheet part's and a collection row's ↑, ↓, and ⠿ until Checkpoint B); one
-// among words names a key ("Alt+↑") or points the way ("In the footnotes →").
+// among words names a key ("Alt+↑") or points the way ("See in footnotes →").
 const LONE = /(["'`])[↑↓⠿]\1/u;
 
 test("no control is drawn as a typed arrow or grip (↑ ↓ ⠿)", () => {

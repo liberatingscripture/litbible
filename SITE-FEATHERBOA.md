@@ -345,7 +345,7 @@ The renames the proposal draws:
 | Open in Study Desk, Edit in Study Desk, Open the Study Desk | One label, **Study Romans 8**, the verb with its passage ("Study and its places"; the proposal's "Open in Desk" is not taken) |
 | “Show” (four different controls) | **View** for what a page displays, **Filter** for lists |
 | Display settings, Display, Display options | **Display** |
-| Stay here, Stop following | One switch: **Follow reading** |
+| Stay here, Stop following | One switch: **Follow reading** (and since E269 its lock, beside the word “Follow”) |
 | Layout…, Make this pane wider | A layout switch in view, and dragging the divider |
 
 - **This reverses “My Notes” and “My Notebook.”** BVJ chose “My Notes” for
@@ -385,6 +385,9 @@ one each, beside their numbers (BVJ, 2026-12-03: “add glyphs with the numbers 
 panes. 1 rectangle-horizontal, 2 columns-2, 3 columns-3”; Q455). The thumbtack
 is Lucide's pin, on a footnote's Pin and a pinned footnote's line (BVJ,
 2026-12-04: “sitewide, replace the pin glyphs with Lucide ‘pin’”; Q474).
+A tab's lock is Lucide's lock-open while it follows the reading and lock
+while it stays, beside its word, “Follow” (BVJ, 2026-12-07: “Use Lucide
+‘lock’ and ‘lock-open’”; E269).
 
 ### Emphasis: four levels
 
@@ -925,7 +928,14 @@ BVJ replaced this with the Read page’s three panes at Checkpoint A; see
   the panel shows** (“2, yes”), as in "The reading page," now over the
   panel. The Footnotes list doesn't scroll or change, so a reader can read
   one footnote in the list and another floating (BVJ: “a user might want to
-  see two footnotes at once”). The floating footnote **drags aside by its
+  see two footnotes at once”). **Amended** (BVJ, 2026-12-07, E269):
+  Footnotes moves to a letter's note when that letter is pressed while
+  Footnotes is the tab showing (“move when a footnote marker is selected if
+  that tab is open”), its note marked, focus staying on the floating
+  footnote; otherwise it stays where it is as the reader reads (“Footnotes
+  should not [follow]. They should be independent”), and its lock, closed
+  to begin with (“off by default”), makes it follow from the reader's next
+  scroll. The floating footnote **drags aside by its
   header**, as the verse menu and the selection panel do (BVJ, 2026-10-14),
   and keeps its Pin button; pinned footnotes are listed in Notes.
 - **This verse stays.** The proposal dropped it; BVJ was “most resistant”
@@ -937,7 +947,11 @@ BVJ replaced this with the Read page’s three panes at Checkpoint A; see
   gap view (E157). The last three exist nowhere else, and it passes the
   proposal's own test, being about the page the reader is on. "N more
   notes" opens it, and opening a verse's menu moves it to that verse, as
-  today.
+  today. **It follows the verse being read** (BVJ, 2026-12-07, E269: “This
+  verse should follow by default but be able to be controlled by the
+  user”), once each scroll settles, in whichever chapter holds that verse;
+  its lock at the end of its top line, open to begin with, is the reader's
+  control, and a verse the reader picks closes it (N10).
 - **The Settings tab goes, and nothing in it is lost** (BVJ: “Before
   agreeing, we need a way to replace what is lost,” then yes once the title
   menu was shown):
@@ -1237,7 +1251,9 @@ settled the rest point by point.
   line still say where the reader is. The switch takes the desk's name
   ("Display," below).
 - **Footnote letters start again each chapter**, as today, and the
-  Footnotes tab lists the chapter in view (“d, yes”).
+  Footnotes tab lists the chapter in view (“d, yes”). **Amended** (BVJ,
+  2026-12-07, E269): it opens at the chapter in view and then stays, unless
+  its lock is open ("The Notebook panel").
 - **A chapter still being translated loads as the desk's text pane loads
   it** (“c”): a run of drafts in one book is one entry, headed "Luke 23–24"
   (or "Acts" when the whole book is in draft), saying the chapters are still
@@ -2233,6 +2249,16 @@ and what follows holds for the panes, which are now the Scripture place.
   circle-check,” of three looks and two icons left to choose from, tried in the
   real page). It took the place of the button and its footprints (“It just
   feels busy or crowded visually”; Q198).
+- **A following tab's lock is back, inside the end of its passage field**
+  (BVJ, 2026-12-07, E269: “add the lock/unlock button that was on the panes
+  in Study Desk on main,” “The location you proposed for the lock button
+  sounds good,” and “Use Lucide ‘lock’ and ‘lock-open’”): This verse,
+  Footnotes, and Greek have it where “Lead” sits on a LIT tab, the same
+  state as More's “Follow reading,” open and green while the tab follows,
+  closed and gray while it stays, beside its word “Follow.” **Opened, a tab
+  follows from the next time the passage moves, not at once** (BVJ: “only
+  when the user scrolls after unlocking it. not immediately”). The Notebook
+  tab has no passage field, so More's switch is its way.
 - **Widths still drag** (BVJ: “keep the adjustable column widths”). Each
   line between panes has its menu of steps and its own reset, as on the
   reading page (E189), and each pane count remembers its own widths, so
@@ -3541,12 +3567,13 @@ a section above, this one holds.
   side by side, three buttons where it held five; "The verse menu"'s
   “Copy copies the text, then offers Copy link and Copy with footnotes”
   no longer holds.
-- **A footnote's way to the chapter's list is “In the footnotes →,”**
-  since the record keeps "notes" for the reader's own. Its arrow pointed
-  down until BVJ, 2026-12-01: “which made sense when each page was a chapter
-  and the footnotes were below, but now they're beside in another pane. Have
-  the arrow point to the right like other links that open another place on
-  the site.”
+- **A footnote's way to the chapter's list is “See in footnotes →,”**
+  since the record keeps "notes" for the reader's own (BVJ, 2026-12-07,
+  E269: “change that link to ‘See in footnotes’”; it was “In the footnotes
+  →”). Its arrow pointed down until BVJ, 2026-12-01: “which made sense when
+  each page was a chapter and the footnotes were below, but now they're
+  beside in another pane. Have the arrow point to the right like other
+  links that open another place on the site.”
 - **The front page is "Home" wherever a link names it**: “Go to Home” on
   the 404 page and the two thank-you pages. Home's Study button says
   “Study John 1” and opens Study there, the verb with its passage like

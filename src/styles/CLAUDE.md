@@ -789,12 +789,18 @@
   second press on the button that opened it closes it.
 - **A toggle inside a field's end is `.kit-btn--in-field`** on a plain
   button ("Lead" in a LIT tab's passage field; BVJ, 2026-12-02, Q198: "C,
-  circle-check"): gray while it is off and green while it is on, its icon
+  circle-check"; and a following tab's lock, `lock-open` and `lock` beside
+  the word "Follow," E269, which on the Read page ends a line instead):
+  gray while it is off and green while it is on, its icon
   changing with it, with no fill at rest and the first tint pointed at. It
   is as tall as the field holds, with `--target`'s reach (its `::after`).
   Field and toggle stand in one positioned box (`passage-bar.js`), so the
   field keeps its own edge and ring, and its words keep clear of the toggle
-  while it shows (`--lead-room`, `desk.css`, the toggle's own width).
+  while it shows (`--lead-room`, `desk.css`, the toggle's own width). Where
+  its line is too narrow for its word, the toggle gives it up, its name and
+  tooltip still saying it: in a bar by a container query measured per face,
+  and the lock on a Read page line by measuring the line (`fit`,
+  `follow-lock.js`), since a long reference beside it varies.
 - **The kit's other names** (queue Q15): until a surface's phase redraws
   its markup with the kit's classes (`kit-btn kit-btn--plain`,
   `kit-row`, …), its controls take the kit's looks by name. Each level is

@@ -2,12 +2,16 @@
 // BS-20, WB-14; queue Q121): the Notebook panel's This verse shows a verse of
 // any chapter the page holds, its own or one read on into (read-on.js, every
 // id prefixed, `john-4-v1`), with that chapter's words, footnotes, Pin, Greek,
-// and notes. Before a verse is picked it keeps to the chapter in view; a pick
-// stays put (N10). Previous and Next cross between the chapters on the page,
-// Go deeper's This chapter lands on that chapter's rows, and "In the footnotes →"
+// and notes. It follows the verse being read (`lit:last-read`) while its lock
+// is open, as it is to begin with; a pick closes it and stays put (N10), and
+// opened again it follows from the reader's next move, not at once (E269).
+// Previous and Next cross between the chapters on the page, Go deeper's This
+// chapter lands on that chapter's rows, and "See in footnotes →"
 // (`lit:footnote-home`, WB-21) opens Footnotes at its note where the page's
-// list is out of the flow. Opening a footnote changes nothing in Footnotes
-// (BS-16).
+// list is out of the flow. Footnotes stays where it is as the reader reads,
+// its lock closed to begin with (E269); a footnote letter pressed while it
+// shows moves it to the note (`lit:footnote-open`), and a footnote's Pin
+// changes nothing there (BS-16).
 //
 // One page and one panel for the whole file, in order: page.js reads whether
 // the page reads on once, as it loads.
@@ -132,15 +136,24 @@ async function until(fn, what, tries = 200) {
 const heading = () => $("#deskTabpanel-verse .desk-verse__ref")?.textContent ?? "";
 const step = (dir) => $(`#deskTabpanel-verse .desk-verse__step[data-step="${dir}"]`);
 const place = (chapter) => document.dispatchEvent(new CustomEvent("lit:read-on", { detail: { type: "place", book: "john", chapter } }));
+/** Where the reader is once a scroll settles, as last-read.js says it. */
+const readerAt = (chapter, verse) => window.dispatchEvent(new CustomEvent("lit:last-read", { detail: { book: "john", chapter, verse, view: "study" } }));
+const verseLock = () => $("#deskTabpanel-verse .desk-verse__head > .desk-follow");
+const fnsLock = () => $("#deskTabpanel-footnotes .desk-fns__head > .desk-follow");
 const verseMenu = (book, chapter, start) =>
   document.dispatchEvent(new CustomEvent("lit:panel-actions", { detail: { kind: "verse", view: "study", start, end: start, ref: `John ${chapter}:${start}`, book, chapter } }));
 
-test("before a verse is picked, This verse keeps to the chapter in view, at the verse being read there", async () => {
+test("This verse follows the verse being read, in whichever chapter holds it, its lock open to begin with (E269)", async () => {
   tabButton("verse").click();
   await until(() => heading() === "John 3:35", "the address's verse");
   assert.equal($(".desk-verse__text").textContent, "The Father loves the Child.");
+  assert.ok(verseLock(), "its lock ends the top line");
+  assert.deepEqual(
+    [verseLock().getAttribute("aria-pressed"), verseLock().getAttribute("aria-label"), verseLock().textContent, verseLock().dataset.tip],
+    ["true", "Follow reading", "Follow", "Keep this tab where it is"],
+  );
 
-  place(4);
+  readerAt(4, 1);
   await until(() => heading() === "John 4:1", "John 4's verse being read");
   assert.equal($(".desk-verse__text").textContent, "Jesus learned of it.");
   const fns = $$("#deskTabpanel-verse .desk-verse__fn");
@@ -152,8 +165,32 @@ test("before a verse is picked, This verse keeps to the chapter in view, at the 
   assert.equal(pin?.dataset.deskPinBook, "john");
   assert.equal(pin?.dataset.deskPinChapter, "4");
 
-  place(3);
-  await until(() => heading() === "John 3:35", "back in John 3");
+  readerAt(3, 36);
+  await until(() => heading() === "John 3:36", "the next verse being read");
+  readerAt(3, 35);
+  await until(() => heading() === "John 3:35", "back");
+  // A chapter coming into view alone moves nothing: the verse being read does.
+  place(4);
+  await settle(30);
+  assert.equal(heading(), "John 3:35");
+});
+
+test("closed, This verse stays as the reader reads; opened, it follows from the reader's next move, not at once (E269)", async () => {
+  verseLock().click();
+  assert.deepEqual([verseLock().getAttribute("aria-pressed"), verseLock().dataset.tip], ["false", "Follow your reading as you read on"]);
+  assert.equal(verseLock().querySelector("svg").getAttribute("data-icon"), "follow-off");
+  readerAt(4, 1);
+  await settle(30);
+  assert.equal(heading(), "John 3:35", "it stays");
+  verseLock().click();
+  assert.equal(verseLock().getAttribute("aria-pressed"), "true");
+  assert.equal(verseLock().querySelector("svg").getAttribute("data-icon"), "follow");
+  await settle(30);
+  assert.equal(heading(), "John 3:35", "not at once");
+  readerAt(4, 1);
+  await until(() => heading() === "John 4:1", "the reader's next move");
+  readerAt(3, 35);
+  await until(() => heading() === "John 3:35", "and the one after");
 });
 
 test("a verse's menu in a chapter read on into moves This verse there, and the pick stays put as the reader reads on", async () => {
@@ -161,15 +198,37 @@ test("a verse's menu in a chapter read on into moves This verse there, and the p
   await until(() => heading() === "John 4:2", "the verse picked in John 4");
   assert.equal($(".desk-verse__text").textContent, "His students were baptizing.");
   assert.match($("#deskTabpanel-verse .desk-verse__fn-list").textContent, /Another note in John 4\./);
-  place(2);
+  assert.equal(verseLock().getAttribute("aria-pressed"), "false", "the pick closes its lock");
+  readerAt(2, 24);
   await settle(30);
-  assert.equal(heading(), "John 4:2", "John 2 in view moves nothing");
-  place(3);
+  assert.equal(heading(), "John 4:2", "reading John 2 moves nothing");
+  readerAt(3, 35);
   await settle(30);
-  assert.equal(heading(), "John 4:2", "nor does John 3");
+  assert.equal(heading(), "John 4:2", "nor John 3");
   // The page's own chapter's menu moves it as before.
   verseMenu("john", 3, 36);
   await until(() => heading() === "John 3:36", "the page's own chapter");
+});
+
+test("the tour's verse menu closes This verse's lock, and the tour's restore opens it again (E269)", async () => {
+  verseLock().click();
+  assert.equal(verseLock().getAttribute("aria-pressed"), "true", "open, as a reader left it");
+  const snap = panel.snapshot();
+  verseMenu("john", 3, 35);
+  await until(() => heading() === "John 3:35", "the tour's verse");
+  assert.equal(verseLock().getAttribute("aria-pressed"), "false");
+  panel.restore(snap);
+  assert.equal(verseLock().getAttribute("aria-pressed"), "true", "open again");
+  assert.equal(fnsLock() === null || fnsLock().getAttribute("aria-pressed") === "false", true, "Footnotes' as it was");
+  readerAt(3, 36);
+  await until(() => heading() === "John 3:36", "following from the next move");
+  // Closed before the tour, it stays closed.
+  verseLock().click();
+  const closed = panel.snapshot();
+  panel.restore(closed);
+  assert.equal(verseLock().getAttribute("aria-pressed"), "false");
+  verseMenu("john", 3, 36);
+  await until(() => heading() === "John 3:36", "the page's own chapter again");
 });
 
 test("showVerse with a book and chapter opens that chapter's verse, its notes, the notes citing it, and its Greek", async () => {
@@ -235,8 +294,9 @@ test("Previous and Next cross into the chapters read on into, before and after, 
   step(1).click();
   await until(() => heading() === "John 5:1", "on into John 5");
   assert.equal($(".desk-verse__text").textContent, "After this there was a festival.");
-  // A step is a pick: the chapter in view moves nothing.
-  place(3);
+  // A step is a pick: reading on moves nothing.
+  assert.equal(verseLock().getAttribute("aria-pressed"), "false");
+  readerAt(3, 35);
   await settle(30);
   assert.equal(heading(), "John 5:1");
 });
@@ -261,7 +321,7 @@ test("Go deeper's This chapter for a chapter read on into opens This verse in th
   assert.equal($("#deskTabpanel-verse .desk-chapter__rows a").textContent, "Cosmos");
 });
 
-test("In the footnotes → opens Footnotes at its note, in its own chapter, only where the page's list is out of the flow", async () => {
+test("See in footnotes → opens Footnotes at its note, in its own chapter, only where the page's list is out of the flow", async () => {
   tabButton("mine").click();
   place(3);
   await settle(20);
@@ -290,16 +350,33 @@ test("In the footnotes → opens Footnotes at its note, in its own chapter, only
   } finally {
     delete note.getClientRects;
   }
-  // Once the reader reads on, Footnotes follows the chapter in view again.
-  place(4);
-  await until(() => $(".desk-fns__title").textContent === "Footnotes on John 4", "John 4 in view");
+  // It stays there as the reader reads on: its lock, on the heading's line, is closed to begin with (E269).
+  assert.ok(fnsLock(), "the lock ends the heading's line");
+  assert.deepEqual([fnsLock().getAttribute("aria-pressed"), fnsLock().textContent], ["false", "Follow"]);
   place(3);
-  await until(() => $(".desk-fns__title").textContent === "Footnotes on John 3", "John 3 in view");
+  readerAt(3, 35);
+  await settle(30);
+  assert.equal($(".desk-fns__title").textContent, "Footnotes on John 4", "it stays");
+  // Opened, it moves nothing at once, then follows the reader's next move.
+  fnsLock().click();
+  assert.equal(fnsLock().getAttribute("aria-pressed"), "true");
+  await settle(30);
+  assert.equal($(".desk-fns__title").textContent, "Footnotes on John 4", "not at once");
+  readerAt(3, 35);
+  await until(() => $(".desk-fns__title").textContent === "Footnotes on John 3", "John 3, being read");
+  assert.equal($('#deskTabpanel-footnotes li[data-fn="fn-a"]')?.classList.contains("desk-fns__item--current"), true, "its verse's note marked");
+  readerAt(4, 1);
+  await until(() => $(".desk-fns__title").textContent === "Footnotes on John 4", "John 4, being read");
+  // Closed again, it stays.
+  fnsLock().click();
+  readerAt(3, 35);
+  await settle(30);
+  assert.equal($(".desk-fns__title").textContent, "Footnotes on John 4");
 });
 
-test("opening a footnote neither redraws nor scrolls the Footnotes tab (BS-16)", async () => {
+test("a footnote's Pin (lit:footnote-actions) neither redraws nor scrolls the Footnotes tab (BS-16)", async () => {
   tabButton("footnotes").click();
-  await until(() => $(".desk-fns__title")?.textContent === "Footnotes on John 3", "John 3's footnotes");
+  await until(() => $(".desk-fns__title")?.textContent === "Footnotes on John 4", "John 4's footnotes, where it was left");
   const list = $("#deskTabpanel-footnotes ol.desk-fns__list");
   list.dataset.stamp = "kept";
   const body = document.getElementById("deskTabpanel-footnotes");
@@ -324,4 +401,31 @@ test("opening a footnote neither redraws nor scrolls the Footnotes tab (BS-16)",
   assert.equal(body.scrollTop, 7, "not scrolled");
   assert.equal(marked(), before, "no note marked or unmarked");
   assert.equal(tabButton("footnotes").getAttribute("aria-selected"), "true");
+});
+
+test("a footnote letter pressed while Footnotes shows moves it to the note, with focus left on the footnote; behind another tab, nothing moves (E269)", async () => {
+  const open = (id, chapter) => document.dispatchEvent(new CustomEvent("lit:footnote-open", { detail: { id, book: "john", chapter } }));
+  // Out of the flow, as the Notebook makes the page's lists (reading-page.css, WB-18).
+  const notes = ["fn-a", "john-2-fn-a"].map((id) => document.getElementById(id));
+  for (const li of notes) li.getClientRects = () => [];
+  try {
+    tabButton("footnotes").click();
+    await until(() => $(".desk-fns__title")?.textContent === "Footnotes on John 4", "John 4's footnotes");
+    const letter = document.getElementById("fnref-a");
+    letter.tabIndex = -1;
+    letter.focus();
+    open("fn-a", 3);
+    await until(() => $(".desk-fns__title").textContent === "Footnotes on John 3", "the letter's chapter");
+    assert.equal($('#deskTabpanel-footnotes li[data-fn="fn-a"]').classList.contains("desk-fns__item--current"), true, "its note marked");
+    assert.equal(document.activeElement === letter, true, "focus stays where it was");
+    // Behind another tab, it stays.
+    tabButton("mine").click();
+    open("john-2-fn-a", 2);
+    await settle(30);
+    tabButton("footnotes").click();
+    await settle(30);
+    assert.equal($(".desk-fns__title").textContent, "Footnotes on John 3");
+  } finally {
+    for (const li of notes) delete li.getClientRects;
+  }
 });

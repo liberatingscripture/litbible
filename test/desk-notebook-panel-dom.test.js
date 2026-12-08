@@ -1,9 +1,9 @@
 // The Notebook panel on a chapter's page, driven over the real notebook store
 // (Featherboa's Phase 5; SITE-FEATHERBOA.md, "The Notebook panel"): its three
-// tabs, its title menu, Notes' head and empty state, the Footnotes tab, both
-// following the chapter in view as the page reads on, Go deeper's "This
-// chapter," Start here, the foot line, and the margin giving its notes to the
-// panel while it shows (BS-15).
+// tabs, its title menu, Notes' head and empty state, the Footnotes tab, Notes
+// following the chapter in view as the page reads on and Footnotes staying
+// put (E269), Go deeper's "This chapter," Start here, the foot line, and the
+// margin giving its notes to the panel while it shows (BS-15).
 //
 // One page and one panel for the whole file, in order: page.js reads whether
 // the page reads on once, as it loads.
@@ -150,34 +150,50 @@ test("a chapter holding nothing says so in one sentence, with Show me how, which
   assert.equal(tour.asked.length, 1, "Show me how asks for the tour");
 });
 
-test("Notes and Footnotes follow the chapter in view as the page reads on", async () => {
+test("Notes follows the chapter in view as the page reads on, and Footnotes stays where it is (E269)", async () => {
   await store.save(make("note", { bookKey: "john", chapter: 4, verse: 1, body: "At the well.", marker: "note" }));
   document.dispatchEvent(new CustomEvent("lit:read-on", { detail: { type: "place", book: "john", chapter: 4 } }));
   await until(() => $(".desk-mine__chapter").textContent === "John 4", "Notes to follow");
   await until(() => $$("#deskTabpanel-mine .desk-list .desk-item").length === 1, "John 4's note");
-  assert.match($("#deskTabpanel-mine .desk-list").textContent, /At the well\./);
+  assert.match($("#deskTabpanel-mine .desk-list").textContent, /At the well./);
   await until(() => $(".desk-mine__all").textContent === "All 2 in the Notebook", "the count");
   assert.equal($(".desk-mine__how").hidden, true, "no Show me how under a chapter that holds something");
 
+  // Footnotes first showed John 3 (the first test's arrow keys), and reading
+  // on into John 4 leaves it there (BVJ, 2026-12-07).
   tabButton("footnotes").click();
-  const items = await until(() => {
+  const notes = await until(() => {
     const li = $$("#deskTabpanel-footnotes .desk-fns__item");
     return li.length ? li : null;
-  }, "John 4's footnotes");
-  assert.equal(items.length, 1);
-  assert.match(items[0].textContent, /A note in John 4\./);
-  assert.equal(items[0].querySelector(".desk-fns__verse").textContent, "Verse 1");
-
-  document.dispatchEvent(new CustomEvent("lit:read-on", { detail: { type: "place", book: "john", chapter: 3 } }));
-  await until(() => $$("#deskTabpanel-footnotes .desk-fns__item").length === 2, "John 3's footnotes");
-  const notes = $$("#deskTabpanel-footnotes .desk-fns__item");
-  assert.deepEqual(notes.map((li) => li.querySelector(".desk-fns__label").textContent), ["a", "b"]);
+  }, "the tab's footnotes");
+  assert.deepEqual(notes.map((li) => li.querySelector(".desk-fns__label").textContent), ["a", "b"], "still John 3's");
   assert.deepEqual(notes.map((li) => li.querySelector(".desk-fns__verse").textContent), ["Verse 16", "Verse 17"]);
-  assert.match(notes[0].querySelector(".desk-fns__body").textContent, /The world, here the whole of it\./, "each note whole");
+  assert.match(notes[0].querySelector(".desk-fns__body").textContent, /The world, here the whole of it./, "each note whole");
   assert.equal(notes[0].querySelector(".desk-fns__body .footnote-backlink"), null, "without the page's way back");
   assert.ok(notes[0].querySelector("button[data-desk-pin]"), "with its Pin");
+  const lock = $("#deskTabpanel-footnotes .desk-fns__head .desk-follow");
+  assert.ok(lock, "its lock ends the heading's line");
+  assert.equal(lock.getAttribute("aria-pressed"), "false", "closed to begin with");
   notes[0].querySelector(".desk-fns__verse").click();
   assert.equal(activeIs((a) => a.id === "v16"), true, "Verse 16 takes the reader to the verse");
+
+  // A letter in John 4 pressed while the tab shows moves it there, and the
+  // page reading back into John 3 leaves it on John 4. Where the Notebook
+  // runs, the page's list is out of the flow: no boxes.
+  const pageNote = document.getElementById("john-4-fn-a");
+  pageNote.getClientRects = () => [];
+  document.dispatchEvent(new CustomEvent("lit:footnote-open", { detail: { id: "john-4-fn-a", book: "john", chapter: 4 } }));
+  const moved = await until(() => {
+    const li = $$("#deskTabpanel-footnotes .desk-fns__item");
+    return li.length === 1 ? li : null;
+  }, "John 4's footnote");
+  assert.match(moved[0].textContent, /A note in John 4./);
+  assert.equal(moved[0].querySelector(".desk-fns__verse").textContent, "Verse 1");
+  document.dispatchEvent(new CustomEvent("lit:read-on", { detail: { type: "place", book: "john", chapter: 3 } }));
+  await until(() => $(".desk-mine__chapter").textContent === "John 3", "Notes to follow back");
+  await settle(30);
+  assert.equal($$("#deskTabpanel-footnotes .desk-fns__item").length, 1, "Footnotes stays on John 4");
+  delete pageNote.getClientRects;
   tabButton("mine").click();
 });
 

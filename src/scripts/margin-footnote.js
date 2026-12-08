@@ -10,9 +10,12 @@
 // the letter hangs on (wordBefore), and under it the book, chapter, and
 // verse. It shows the whole note, drags aside by its header, carries Study's
 // Pin before its × (the `lit:footnote-actions` event, which only
-// desk/pins.js hears; E235), and ends in "In the footnotes →", the other way
-// to read it. The old popover's link to read the rest is gone (RP-18): the
-// note is whole already.
+// desk/pins.js hears; E235), and ends in "See in footnotes →", the other way
+// to read it (BVJ, 2026-12-07, E269: it was "In the footnotes"). The old
+// popover's link to read the rest is gone (RP-18): the note is whole already.
+// Once it is open, `lit:footnote-open` (`{ id, book, chapter }`, as below)
+// tells the Notebook's Footnotes tab, which moves to the note if it is the tab
+// showing (desk/panel.js; E269).
 //
 // On a phone it is a sheet at the thumb instead (lit-panel.js and
 // bottom-sheet.js; PH-21): as tall as the note needs up to a little over half
@@ -23,8 +26,7 @@
 //
 // In the margin it floats (the one shadow, the 10px corner) over the
 // reader's notes beside its line, never pushing them down, and over the
-// Notebook panel when that shows, whose Footnotes list doesn't scroll or
-// change, so two footnotes can be read at once (BS-16). Its left edge is
+// Notebook panel when that shows (BS-16). Its left edge is
 // --space-5 right of the text and it is --col-margin less that gap wide
 // (296px): the width the reader's notes (src/lib/desk-notes.mjs), the
 // glossary's "Where it appears," and an article's footnotes take, so the
@@ -42,7 +44,7 @@
 // and the pane folds toward its icons, it hovers over the right pane, the
 // Notebook's, from the same spot right of the text as before.
 //
-// "In the footnotes →" sends `lit:footnote-home` on document, cancelable, with
+// "See in footnotes →" sends `lit:footnote-home` on document, cancelable, with
 // `{ id, book, chapter }`: `id` is the note's id on the page (prefixed on a
 // chapter read on into, `john-4-fn-a`), `book` and `chapter` its chapter.
 // Whoever reads the note elsewhere answers it and cancels it: where the
@@ -50,7 +52,7 @@
 // (desk/panel.js), and under 1100px without Study, the chapter's Footnotes
 // sheet (a phone) or panel (a tablet) opens at it (go-deeper-sheet.js; PH-24,
 // WB-21). Left alone, the link goes to the note in the list at its chapter's
-// end, as "See in footnotes" did.
+// end.
 
 import { bookKeyToLabel } from "../data/books.js";
 import { WORD_AT_END } from "../lib/footnote-head.mjs";
@@ -202,7 +204,7 @@ function forgetWord() {
 }
 
 /**
- * "In the footnotes →": where Study's panel, or a phone's or tablet's Footnotes
+ * "See in footnotes →": where Study's panel, or a phone's or tablet's Footnotes
  * sheet or panel, reads the note, they answer `lit:footnote-home`; else it
  * goes to the note in the list at its chapter's end, if the list is in the
  * flow.
@@ -211,7 +213,7 @@ function notesLink(noteId, note, chapter) {
   const link = document.createElement("a");
   link.className = "kit-btn kit-btn--plain kit-go lit-panel__jump";
   link.href = "#" + noteId;
-  link.textContent = "In the footnotes";
+  link.textContent = "See in footnotes";
   link.addEventListener("click", (ev) => {
     ev.preventDefault();
     const where = chapter ?? pageChapter();
@@ -322,4 +324,11 @@ export function openFootnote({ a, note, noteId, container, chapter = null, edge 
   if (panel.classList.contains("lit-panel--sheet")) markWord(a, panel);
   else if (header) makeDraggable(panel, header);
   panel.focus({ preventScroll: true });
+  // The Notebook's Footnotes tab moves to this note if it is the tab showing
+  // (E269; desk/panel.js), focus staying here. Nothing else listens.
+  document.dispatchEvent(
+    new CustomEvent("lit:footnote-open", {
+      detail: { id: noteId, book: where?.book ?? null, chapter: where?.chapter ?? null },
+    }),
+  );
 }
