@@ -6,13 +6,33 @@
 // (not while composing) cancels, the confirm `aria-disabled` while its write
 // runs (so focus stays on it), and on a failure the question stays with a
 // `role="alert"` line and the confirm refocused. All settings' Delete in bulk
-// (settings-page.js) and the Trash pane's "Empty trash…" (trash-pane.js) both
-// use it, so they ask alike. Its look is `.desk-ask` in desk-panes.css, which
+// (settings-page.js), the Trash pane's "Empty trash…" (trash-pane.js), and the
+// Delete… of the Notebook's list and Study's lists of sheets and collections
+// use it, so they ask alike; those lists put it just above the first row
+// chosen (`placeAsk`, E275). Its look is `.desk-ask` in desk-panes.css, which
 // both pages load (boot.js).
 
 import { el } from "./dom.js";
 
 let seq = 0;
+
+/**
+ * Put a list's Delete… question just above the first row chosen (E275), so it
+ * asks where the reader is looking however far the list has scrolled; where no
+ * chosen row is drawn (filtered out, or past "Show more"), `home` puts it back
+ * in its own place. Rows are `[role="option"]` with `aria-selected`.
+ *
+ * @param {HTMLElement} slot the question's slot
+ * @param {HTMLElement} list the listbox
+ * @param {(slot: HTMLElement) => void} home puts the slot in its own place
+ * @returns {HTMLElement | null} the row it sits above, or null
+ */
+export function placeAsk(slot, list, home) {
+  const row = list.querySelector('[role="option"][aria-selected="true"]');
+  if (row) row.before(slot);
+  else home(slot);
+  return row;
+}
 
 /**
  * Draw the question into `slot`, replacing what is there, and focus Cancel.
@@ -43,7 +63,9 @@ export function openAskInPlace({ slot, question, confirm, failed, onCancel, onCo
   buttons.append(yes, no);
   group.append(text, failure, buttons);
   slot.replaceChildren(group);
-  no.focus();
+  // Into view first, whole where it fits, then focus without a second scroll.
+  group.scrollIntoView?.({ block: "nearest" });
+  no.focus({ preventScroll: true });
   no.addEventListener("click", () => onCancel());
   group.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && !e.isComposing) {

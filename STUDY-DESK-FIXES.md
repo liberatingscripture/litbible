@@ -7212,6 +7212,50 @@ Featherboa)
   “Footnotes on John 1” on the 329px line, gone with the line at 190px (the
   heading kept to one row) and back when it widens, and This verse's as
   before. `test/desk-follow-lock-fit.test.js` holds it. Status: fixed.
+- **E274, decision: the Notebook's rows keep the arrow pointer.** BVJ,
+  2026-12-07, asking whether the pointer should stay an arrow over the
+  Notebook's list items or turn to a hand as over a button. The rows are
+  the kit's list row, which shows a hand, but the Notebook place's rows
+  were built with `cursor: default` (`.desk-nb__row`, `desk-panes.css`)
+  and nothing recorded why. A press there chooses the row rather than
+  going anywhere, as in a list of files or messages, where the pointer
+  stays an arrow; a link or a button inside a row keeps its hand. BVJ:
+  “Keep the arrow.” Nothing changed but the comment on the rule and a
+  line in `SITE-FEATHERBOA.md`, “Select, then act.” Status: decided, as
+  built.
+- **E275, the Delete key deletes what is chosen, and Delete… asks just above
+  the row.** BVJ, 2026-12-07, asking whether the keyboard's Delete key should
+  delete a selected item, since “right now it seems to bring focus to it”:
+  nothing heard the key, and what showed was the focus ring appearing on a
+  row that already had focus. Claude proposed the key do just what Delete…
+  does (ask first, Cancel first, then one undoable change), Backspace too,
+  since a Mac keyboard calls it “delete,” and in the lists of sheets and
+  collections as well. BVJ: “Yes, add it,” and reported a bug: the question
+  “appears at the top of the notebook pane, but it doesn't move focus onto
+  it, so if the notebook is scrolled down, it appears off screen. It could
+  be made to scroll back into view, or it could just appear directly above
+  the item being deleted. I lean toward the latter.” (Focus did go to
+  Cancel, but the browser scrolled only far enough to show that button,
+  never the question over it.) Built:
+  - **The question stands just above the first row chosen**, in the
+    Notebook and in both lists (`placeAsk`, `ask-in-place.js`; `askDelete`'s
+    `list` and `home` in `choose-rows.js`), and back in its old place only
+    where no chosen row is drawn. `openAskInPlace` brings the whole question
+    into view, then focuses Cancel without a second scroll. The Notebook
+    keeps it over its row, focus with it, when the list is drawn again
+    while it asks.
+  - **The Delete key and Backspace ask Delete…** of what is chosen
+    (`isDeleteKey`, `desk-choose.mjs`: alone or with ⌘, never with Ctrl,
+    Alt, or Shift, nor while composing). With nothing chosen, the row with
+    focus is chosen first, without moving the LIT tab beside or opening the
+    row; a command that can't act says its reason, as a press does
+    (`choiceBar`'s `run`). Cancel and Escape give focus back to the row the
+    key was pressed on. The tabs beside a sheet, which only offer parts,
+    take no Delete key.
+  The question is a group inside the listbox, between two options: ARIA
+  allows a group there, and the rows' keys ignore it. Tests:
+  `test/desk-notebook-list-dom.test.js`, `test/desk-lists-choose-dom.test.js`,
+  `test/desk-choose.test.js`. Status: fixed.
 
 **Work sessions** (proposed by Claude, 2026-11-02; a grouping of the open
 items above, not a decision. E4 is folded into E9, E10 is done on the

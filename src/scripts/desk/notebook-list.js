@@ -43,7 +43,7 @@
 // every row of it, through a copy only paper sees (`printLook`).
 
 import { icon } from "../../lib/icons.mjs";
-import { NOTHING, addsMoreWords, chooseAll, chooseRow, chosenWords, focusAfter, keepChosen } from "../../lib/desk-choose.mjs";
+import { NOTHING, addsMoreWords, chooseAll, chooseRow, chosenWords, focusAfter, isDeleteKey, keepChosen } from "../../lib/desk-choose.mjs";
 import { labelMap, liveLabels } from "../../lib/desk-labels.mjs";
 import { BIBLE_ORDER, LIST_PAGE_SIZE, SORTS, moreRowsText, pageRows, pagedEntries } from "../../lib/desk-notebook.mjs";
 import {
@@ -75,7 +75,7 @@ import { MOVE_KIND, NO_CHAPTER_KINDS, planDelete, planWrite, recordReference } f
 import { SEEN_KEY, hasVerseMarks, seenMark, seenValue } from "../../lib/desk-whats-new-view.mjs";
 import { whatsNewForYou } from "../../lib/desk-whats-new.mjs";
 import { setTip } from "../tip.js";
-import { openAskInPlace } from "./ask-in-place.js";
+import { openAskInPlace, placeAsk } from "./ask-in-place.js";
 import { openBackup } from "./backup-window.js";
 import { drawBookmarkLine } from "./bookmark-follow.js";
 import { openBookmarkForm } from "./bookmark-form.js";
@@ -160,9 +160,11 @@ export function createNotebookList({ env, announce = () => {}, readLines = readC
   setTip(more, "More");
   head.append(adds, commandsBox, more, reasons);
 
-  /* ── Delete… asks here ── */
+  /* ── Delete… asks here, just above the first row chosen (E275) ── */
   const askSlot = make("div", "desk-nb__ask");
   askSlot.hidden = true;
+  // Its own place, for when no chosen row is drawn: over the filter row.
+  const askHome = (slot) => filtersBox.before(slot);
 
   /* ── The filter row ── */
   const filtersBox = make("div", "desk-nb__filters");
@@ -337,7 +339,9 @@ export function createNotebookList({ env, announce = () => {}, readLines = readC
   }
 
   function drawRows(sections) {
-    const hadFocus = list.contains(document.activeElement);
+    // A question being asked keeps its place over its row, and its focus (E275).
+    const askFocus = asking && askSlot.contains(document.activeElement) ? document.activeElement : null;
+    const hadFocus = !askFocus && list.contains(document.activeElement);
     const { shown: drawn, left, next } = pageRows(order.length, revealed);
     const out = [];
     let group = null;
@@ -367,6 +371,8 @@ export function createNotebookList({ env, announce = () => {}, readLines = readC
       }
     }
     list.replaceChildren(...out);
+    if (asking) placeAsk(askSlot, list, askHome);
+    askFocus?.focus({ preventScroll: true });
     list.hidden = order.length === 0;
     empty.hidden = order.length > 0;
     empty.textContent = emptyWords(all.length);
@@ -594,6 +600,12 @@ export function createNotebookList({ env, announce = () => {}, readLines = readC
       e.stopPropagation();
       choice = NOTHING;
       drawChoice();
+    } else if (isDeleteKey(e)) {
+      // The Delete key is Delete…, asked the same way (E275); a row with
+      // focus and nothing chosen is chosen first.
+      e.preventDefault();
+      if (!choice.chosen.length) press(row.dataset.id, { add: true }); // chosen, the LIT tab left where it is
+      run("delete", row);
     }
   });
 
@@ -646,8 +658,10 @@ export function createNotebookList({ env, announce = () => {}, readLines = readC
     const words = deleteWords(chosen, chosen.length === 1 ? recordReference(chosen[0]) : "");
     // Where focus goes once they're gone: the next row not chosen, else the nearest before.
     const after = focusAfter(order, ids);
+    const back = trigger.closest?.('[role="option"]')?.dataset.id ?? null;
     asking = true;
     askSlot.hidden = false;
+    placeAsk(askSlot, list, askHome);
     openAskInPlace({
       slot: askSlot,
       question: words.question,
@@ -655,7 +669,9 @@ export function createNotebookList({ env, announce = () => {}, readLines = readC
       failed: DELETE_FAILED,
       onCancel: () => {
         closeAsk();
-        trigger.focus();
+        // Back to what asked: the command, or the row the key was pressed on.
+        if (trigger.isConnected) trigger.focus();
+        else if (back && rowOf(back)) focusRow(back);
       },
       onConfirm: () => writeDelete(ids, words.done),
       onDone: () => {

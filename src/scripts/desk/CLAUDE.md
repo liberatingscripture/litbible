@@ -597,7 +597,8 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        groups and filters are `desk-notebook.mjs`'s). Rows are chosen, then
        acted on (`desk-choose.mjs`; a plain click also moves the LIT tab
        beside; More's "Choose all," and, one chosen, "· Ctrl or Shift adds
-       more," Q437). It prints as the list of what is kept, as filtered (BA152;
+       more," Q437). The Delete key is Delete…, which asks just above the
+       first row chosen (`placeAsk`, E275). It prints as the list of what is kept, as filtered (BA152;
        More's Print…). Manage labels… (`manage-labels.js`) is its filter
        row's, the Back up window (`backup-window.js`) the foot line's. Its old
        page, `/notebook`, forwards there with its query and anchor, which
