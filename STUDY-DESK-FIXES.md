@@ -7116,6 +7116,27 @@ Featherboa)
   word beside the lock; Footnotes held keeps its chapter too; the locks
   not remembered; Study's lock waiting where the Read page's does.
   Status: done, for BVJ to look at.
+- **E270, bug: no Print… in a chapter the page had read on into.** BVJ,
+  2026-12-07, from the tester checklist's Share item: “I don't see the
+  print option that is listed here.” Share's Print… (E40, Q149) was offered
+  only in the chapter the page opened on: scroll on into the next and
+  Share held Share image… alone, though the address, the title and the
+  place line all follow the reader there, so nothing said why. Featherboa's
+  Phase 5 had kept it to the page's own chapter when reading on came (the
+  print code found only that chapter), a limit written into the desk
+  CLAUDE.md, never BVJ's. Fixed: Print… is in every chapter the page holds
+  that has text, in the verse menu and the selection panel. The print finds
+  that chapter (`surface(where)`, `readOnTextBox`), names it on `<html>`
+  (`data-desk-print-chapter`, “john-4”), and read-on.js prints that chapter
+  alone with its own running head and address, as a plain print of the
+  chapter in view already did (WB-37). “With my notes” prints the reader's
+  notes on those verses beside them, as on the page's own chapter.
+  `test/desk-print-part-read-on.test.js` and
+  `test/featherboa-continuous.test.js` hold it. Printed to PDF in headless
+  Chrome from the branch's build: John 4:3 plainly and John 4:3–5 with room
+  to write, read on into from John 3, each with John 4's running head and
+  address and only its cited footnote, and John 3:16 as before; “with my
+  notes” only in the tests. Status: fixed, for BVJ to look at.
 
 **Work sessions** (proposed by Claude, 2026-11-02; a grouping of the open
 items above, not a decision. E4 is folded into E9, E10 is done on the

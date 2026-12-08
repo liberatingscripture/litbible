@@ -50,7 +50,7 @@ import {
 import { markPieces } from "../../lib/desk-print-notes.mjs";
 import { glyph } from "./glyphs.js";
 import { fillNoteWords } from "./note-words.js";
-import { chapterBlocks, chapterTextFor, pageChapter, pageTextBox } from "./page.js";
+import { chapterTextFor, pageChapter, pageTextBox, readOnTextBox } from "./page.js";
 import { onVerses } from "../../lib/desk-print-part.mjs";
 import { printLook } from "./print-look.js";
 
@@ -152,17 +152,38 @@ function wrapMarks(byNode, byElement = new Map()) {
   };
 }
 
-/** Where this page's chapter is, or null: the page's own chapter. */
-export function surface() {
+/**
+ * Where a chapter this page holds is, for a print, or null: the page's own
+ * chapter (with no `where`, or a `where` naming it), or a published chapter
+ * the page has read on into (`where` naming it; E270, the verse menu's
+ * Print…). `name` is what the print stamps for read-on.js, which prints
+ * that chapter alone ("john-4"; `DESK_PRINT_CHAPTER`).
+ *
+ * @param {{ bookKey: string, chapter: number } | null} [where]
+ */
+export function surface(where = null) {
   const here = pageChapter();
   if (!here) return null;
+  const own = !where || (where.bookKey === here.bookKey && where.chapter === here.chapter);
+  const container = own ? pageTextBox() : readOnTextBox(where.bookKey, where.chapter);
+  if (!container) return null;
+  const bookKey = own ? here.bookKey : where.bookKey;
+  const only = own ? here.chapter : where.chapter;
   return {
-    bookKey: here.bookKey,
-    container: pageTextBox(),
-    blocksOf: () => Array.from(chapterBlocks()).filter((b) => !b.matches("[data-desk-print-extra]")),
-    only: here.chapter,
+    bookKey,
+    container,
+    blocksOf: () => Array.from(container.children).filter((b) => !b.matches("[data-desk-print-extra]")),
+    only,
+    name: `${bookKey}-${only}`,
   };
 }
+
+/**
+ * On <html> while a print of part of a chapter is built and printed: the
+ * chapter it is of ("john-4"), so a page that has read on prints that chapter
+ * and not the page's own (read-on.js reads it at `beforeprint`; E270).
+ */
+export const DESK_PRINT_CHAPTER = "data-desk-print-chapter";
 
 const versesOf = (block) =>
   Array.from(block.querySelectorAll("[data-verse]"), (el) => Number(el.getAttribute("data-verse"))).filter(Number.isInteger);
