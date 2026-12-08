@@ -138,3 +138,22 @@ test("E11: unchecking Notebook results leaves the Greek alone, with the Greek ch
   localStorage.removeItem("lit-desk-greek-notes");
   v.pane.destroy();
 });
+
+test("E284: English | Greek, then the book menu, then “Notebook results”; the sort ends the line; Select ends the status line", () => {
+  const v = mount();
+  const line = v.$(".search-language");
+  const kids = [...line.children];
+  assert.equal(kids.length, 3);
+  assert.equal(kids[0].getAttribute("role"), "radiogroup", "English | Greek first");
+  assert.equal(kids[1].classList.contains("desk-stab__select--book"), true, "the book menu next");
+  assert.equal(kids[2].classList.contains("desk-stab__notes"), true, "then Notebook results");
+  const tools = v.$(".desk-stab__tools");
+  assert.equal(tools.querySelector(".desk-stab__select--book"), null, "the book menu left the tools");
+  assert.ok(tools.querySelector(".search-sort"), "the sort stays at the line's end");
+  const row = v.$(".desk-stab__status-row");
+  assert.ok(row, "the status has a line of its own");
+  const [status, select] = row.children;
+  assert.equal(status.classList.contains("desk-stab__status"), true);
+  assert.equal(select.classList.contains("search-tools__select"), true, "Select at its right end, just over the results");
+  assert.equal(v.$(".desk-stab__bar .search-tools__select"), null, "not on the tabs' row");
+});

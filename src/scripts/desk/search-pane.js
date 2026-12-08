@@ -19,7 +19,7 @@
 // search opening on `openingTab`. The Greek has no tabs: its results are of
 // one kind.
 // A Greek query (Greek letters, a Strong’s number, a command) is searched in
-// the Greek alone, "English" drawn unavailable with its reason (Q77). "Build
+// the Greek alone, and choosing English clears the field (Q77, E284). "Build
 // a search…" is one quiet link in the field's row, shown only while the Greek
 // is chosen (GK-34 to GK-39).
 //
@@ -337,13 +337,13 @@ export function createSearchPane({ paneId, env, getPlace, sheets = { addTarget, 
   }
   // "Notebook results" (E11) sits beside English | Greek (E283, BVJ
   // 2026-12-08): the reader's notes are the one thing a Greek search lists
-  // beside the Greek, so the choice goes with the choice of language.
+  // beside the Greek, so the choice goes with the choice of language. The
+  // book menu comes between them (E284, below).
   const notesSlot = make("span", "desk-stab__notes");
   notesSlot.hidden = true;
-  languageEl.append(languages, notesSlot);
 
-  // The tools at the languages' line's right end (the tabs', where the Greek
-  // isn't searched), and the row of tabs (SE-09, SE-27).
+  // The sort at the languages' line's right end (the tabs', where the Greek
+  // isn't searched, with the book menu), and the row of tabs (SE-09, SE-27).
   const barRow = make("div", "search-bar-row desk-stab__bar");
   const tabsEl = make("div", "kit-tabs search-tabs");
   tabsEl.id = `deskSearchTabs${sfx}`;
@@ -367,17 +367,25 @@ export function createSearchPane({ paneId, env, getPlace, sheets = { addTarget, 
     sortSel.append(opt);
   }
   sortSel.hidden = true;
+  // Select is at the status's right end, just over the results (E284).
   const selectBtn = make("button", "kit-btn kit-btn--plain search-tools__select", "Select");
   selectBtn.type = "button";
   selectBtn.setAttribute("aria-pressed", "false");
   selectBtn.hidden = true;
-  tools.append(bookSel, sortSel, selectBtn);
+  if (greekOn) {
+    languageEl.append(languages, bookSel, notesSlot);
+    tools.append(sortSel);
+  } else {
+    languageEl.append(languages, notesSlot);
+    tools.append(bookSel, sortSel);
+  }
   if (greekOn) barRow.setAttribute("data-languages", "");
   barRow.append(languageEl, ...(greekOn ? [tools, tabsEl] : [tabsEl, tools]));
 
-  // Why "English" is unavailable, and the status; one polite region for
-  // the tab, always in the tree, so a screen reader hears its text change
-  // (DK-2). The visible lines carry the same words and are not live.
+  // What English does on a Greek query (clears it, E284; never shown), and
+  // the status; one polite region for the tab, always in the tree, so a
+  // screen reader hears its text change (DK-2). The visible lines carry the
+  // same words and are not live.
   const reasonEl = make("p", "search-status desk-stab__reason");
   reasonEl.id = `deskSearchReason${sfx}`;
   reasonEl.hidden = true;
@@ -385,6 +393,8 @@ export function createSearchPane({ paneId, env, getPlace, sheets = { addTarget, 
   const live = make("p", "sr-only");
   live.setAttribute("role", "status");
   const status = make("p", "search-status desk-stab__status");
+  const statusRow = make("div", "search-status-row desk-stab__status-row");
+  statusRow.append(status, selectBtn);
   const note = make("p", "search-note desk-stab__note");
   note.hidden = true;
   // A single word that is also a Greek one ("pistis") searches as English,
@@ -395,7 +405,7 @@ export function createSearchPane({ paneId, env, getPlace, sheets = { addTarget, 
   let entryNote = null;
 
   const top = make("div", "desk-stab__top");
-  top.append(form, barRow, reasonEl, status, offerEl, note);
+  top.append(form, barRow, reasonEl, statusRow, offerEl, note);
 
   const main = make("div", "desk-stab__main");
   const refBox = make("div", "search-answers");
@@ -574,11 +584,22 @@ export function createSearchPane({ paneId, env, getPlace, sheets = { addTarget, 
 
   /**
    * English or the Greek: each is searched on its own, and going back to
-   * English is going back to the tab it was on.
+   * English is going back to the tab it was on. English over a query that can
+   * only be Greek clears the field (E284, BVJ 2026-12-08), and the reader types
+   * again there.
    */
-  function pickLanguage(id) {
+  function pickLanguage(id, { clear = false } = {}) {
     const greek = id === "greek";
-    if (!greekOn || greek === (chosen === "greek")) return;
+    if (!greekOn) return;
+    if (clear && !greek) {
+      input.value = "";
+      input.focus({ preventScroll: true });
+      if (chosen === "greek") chosen = english;
+      shown = {};
+      rerun();
+      return;
+    }
+    if (greek === (chosen === "greek")) return;
     if (greek) english = chosen;
     chosen = greek ? "greek" : english;
     shown = {};

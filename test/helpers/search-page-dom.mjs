@@ -31,7 +31,7 @@ export const SEARCH_PAGE_HTML = `
       </div>
     </div>
     <p class="search-status" id="search-language-reason" hidden></p>
-    <p class="search-status" id="search-status"></p>
+    <div class="search-status-row" id="search-status-row"><p class="search-status" id="search-status"></p></div>
     <div class="search-ref" id="search-ref" data-search-ref hidden></div>
     ${["notebook", "glossary", "subject", "intros", "articles"]
       .map((g) => `<div class="group" id="group-${g}" hidden><h2 class="group-title"></h2><ol id="results-${g}"></ol></div>`)

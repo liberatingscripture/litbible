@@ -24,27 +24,39 @@ export const LANGUAGES = Object.freeze([
   Object.freeze({ id: "greek", label: "Greek" }),
 ]);
 
-/** Why "English" is unavailable while the query can only be Greek (Q77). */
-export const GREEK_ONLY_REASON = "Greek letters, Strong’s numbers, and search commands are searched in the Greek only.";
+/**
+ * What choosing "English" does while the query can only be Greek: it clears
+ * the field (E284, BVJ 2026-12-08: "instead of disabling the English toggle
+ * when a Greek word is in the search box, clicking English should clear the
+ * search box"). Said to a screen reader as English's description; the eye
+ * sees the Greek chosen and the Greek in the box.
+ */
+export const GREEK_ONLY_REASON =
+  "Choosing English clears the search: Greek letters, Strong’s numbers, and search commands are searched in the Greek only.";
 
 /**
  * Makes a drawn row work: a role="radiogroup" of role="radio" buttons, each
- * with its `data-language`. `onPick(id)` is told a choice the reader made that
- * isn't the one chosen; the row itself changes only when `set` says what a
- * search is in, so it always shows what is being searched. `reasonEl` (with an
- * id) is the line that says why "English" is unavailable.
+ * with its `data-language`. `onPick(id, { clear })` is told a choice the
+ * reader made that isn't the one chosen; the row itself changes only when
+ * `set` says what a search is in, so it always shows what is being searched.
+ * While the query can only be Greek (`set`'s `greekOnly`), English is still a
+ * choice, and choosing it asks the caller to clear the field (`clear: true`,
+ * E284); there an arrow key only moves to it, so clearing is always a press
+ * (a click, Space, or Enter). `reasonEl` (with an id) holds the words that
+ * describe English then; it stays hidden.
  *
  * @param {HTMLElement} group
- * @param {{ onPick: (id: string) => void, reasonEl?: HTMLElement | null }} options
+ * @param {{ onPick: (id: string, how: { clear: boolean }) => void, reasonEl?: HTMLElement | null }} options
  * @returns {{ set: (state: { greek: boolean, greekOnly?: boolean }) => void }}
  *   `greekOnly` is a query that can only be Greek.
  */
 export function languageSwitch(group, { onPick, reasonEl = null }) {
   const radios = [...group.querySelectorAll("[data-language]")];
   let current = LANGUAGES[0].id;
-  const unavailable = (radio) => radio.getAttribute("aria-disabled") === "true";
+  let greekOnly = false;
+  const clears = (radio) => greekOnly && radio.dataset.language === "english";
   const pick = (radio) => {
-    if (!unavailable(radio) && radio.dataset.language !== current) onPick(radio.dataset.language);
+    if (radio.dataset.language !== current) onPick(radio.dataset.language, { clear: clears(radio) });
   };
   for (const radio of radios) radio.addEventListener("click", () => pick(radio));
   group.addEventListener("keydown", (e) => {
@@ -55,31 +67,27 @@ export function languageSwitch(group, { onPick, reasonEl = null }) {
     if (to === undefined) return;
     e.preventDefault();
     const next = radios[(to + radios.length) % radios.length];
-    // An unavailable choice keeps its stop, so a screen reader can hear why.
     for (const radio of radios) radio.tabIndex = radio === next ? 0 : -1;
     next.focus();
-    pick(next);
+    // Moving onto a choice that would clear the field doesn't press it.
+    if (!clears(next)) pick(next);
   });
   return {
-    set({ greek, greekOnly = false }) {
+    set({ greek, greekOnly: only = false }) {
       current = greek ? "greek" : "english";
-      const off = Boolean(greek && greekOnly);
+      greekOnly = Boolean(greek && only);
       for (const radio of radios) {
         const on = radio.dataset.language === current;
         radio.setAttribute("aria-checked", String(on));
         // The stop stays where focus is, if it is in the row.
         if (!group.contains(group.ownerDocument.activeElement)) radio.tabIndex = on ? 0 : -1;
-        if (off && !on) {
-          radio.setAttribute("aria-disabled", "true");
-          if (reasonEl?.id) radio.setAttribute("aria-describedby", reasonEl.id);
-        } else {
-          radio.removeAttribute("aria-disabled");
-          radio.removeAttribute("aria-describedby");
-        }
+        radio.removeAttribute("aria-disabled");
+        if (clears(radio) && reasonEl?.id) radio.setAttribute("aria-describedby", reasonEl.id);
+        else radio.removeAttribute("aria-describedby");
       }
       if (!reasonEl) return;
-      reasonEl.textContent = off ? GREEK_ONLY_REASON : "";
-      reasonEl.hidden = !off;
+      reasonEl.textContent = greekOnly ? GREEK_ONLY_REASON : "";
+      reasonEl.hidden = true;
     },
   };
 }

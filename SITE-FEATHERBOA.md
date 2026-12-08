@@ -1470,8 +1470,10 @@ its quieter redraw) was the other option and is not taken.
 
 ### Sheets
 
-**"Select" sits at the right end of the tab row, beside the sort, with the
-Study Desk on only.** The proposal said "the page's menu," which /search doesn't have.
+**"Select" sits at the right end of the status line, just over the
+results, with the Study Desk on only** (E284, BVJ 2026-12-08: “The select
+button would make sense closer to the results”; it was at the tab row's
+right end, beside the sort). The proposal said "the page's menu," which /search doesn't have.
 It puts a box on each row of Scripture and Chapters, and a bar at
 the foot reads "3 chosen · Add to a sheet… · Cancel." A reader who is only
 looking sees no boxes. One verse still goes to a sheet from its own verse
@@ -1499,9 +1501,13 @@ query), and "Searching the Greek" (the tab a word's card opened on).
   page's Search and the header's magnifier (first in its controls, in place
   of "Greek" among the types), and Study's Search tab. Nowhere else.
 - **In English everything is as it was**, less that tab: the tabs with
-  their counts, opening on Scripture. The menus and Select move up to the
-  new line's right end, so the line adds no height, and nothing but the
-  tabs changes when the Greek is chosen. Where the line has no room for
+  their counts, opening on Scripture. The menus move up to the new line,
+  so the line adds no height, and nothing but the tabs changes when the
+  Greek is chosen: the book menu just after "English | Greek," then
+  "Notebook results" for a Greek search, and the sort at the line's right
+  end (E284, BVJ 2026-12-08: “it might make more sense to have the book
+  selector next to the English Greek toggle, then the notebook results
+  checkbox”). Where the line has no room for
   them, in a narrow pane or window, they are a line of their own, which
   starts at the left (BVJ, 2026-12-02: “The "All Books" filter row needs to
   be left-aligned”).
@@ -1511,8 +1517,11 @@ query), and "Searching the Greek" (the tab a word's card opened on).
   itself, all as before. Going back to English goes back to the tab or the
   type it was on.
 - **A query that can only be Greek** (Greek letters, a Strong's number, a
-  search command) turns it to Greek, with "English" unavailable and the
-  reason under it, the words Q77 settled; an English query gives it back.
+  search command) turns it to Greek; an English query gives it back.
+  Pressing "English" then clears the field and goes back to English (E284,
+  BVJ 2026-12-08: “instead of disabling the English toggle when a Greek
+  word is in the search box, clicking English should clear the search
+  box”), which replaces Q77's unavailable "English" and its reason.
 - **The other answers Claude weighed**: a standing link, "Search the
   Greek," in the field's row of every tab (smaller, the tab kept, but two
   ways to one thing, and in a tray with little room); a line under the

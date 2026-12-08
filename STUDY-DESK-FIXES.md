@@ -7374,6 +7374,29 @@ Featherboa)
   Search tab (a chosen English kind still keeps to that kind, as an English
   search does), and the checkbox sits at the end of the English | Greek
   row in all three. Test: `desk-search-pane-greek-notes`. Status: fixed.
+- **E284, preference: Select sits over the results, the book menu follows
+  English | Greek, and English clears a Greek query.** BVJ, 2026-12-08,
+  after E283: “The select button would make sense closer to the results,”
+  then “it might make more sense to have the book selector next to the
+  English Greek toggle, then the notebook results checkbox,” then “instead
+  of disabling the English toggle when a Greek word is in the search box,
+  clicking English should clear the search box.” On /search and in Study's
+  Search tab, Select ends the status line, the line just over the results
+  (`#search-status-row`, `.desk-stab__status-row`), in English and the
+  Greek alike; it was at the end of the tabs' row, which the Greek has
+  none of. The English | Greek line is now English | Greek, the book menu,
+  and “Notebook results,” the sort still at its right end; the tray's
+  controls take the same order. Q77's unavailable English is gone:
+  `languageSwitch` (`search-language.mjs`) keeps English a choice, and
+  pressing it over a query that can only be Greek tells the page to clear
+  the field (`onPick`'s `clear`), which empties it, goes back to English
+  and puts focus in the field. An arrow key only moves onto English there,
+  so a keyboard reader never clears the field by passing over it, and a
+  screen reader hears what it does (“Choosing English clears the
+  search…”, English's description); the line that said why it was
+  unavailable is no longer shown. Tests: `search-language`,
+  `search-page-language`, `desk-search-tab-dom`,
+  `desk-search-pane-greek-notes`, `desk-search-sheet-head`. Status: fixed.
 
 **Work sessions** (proposed by Claude, 2026-11-02; a grouping of the open
 items above, not a decision. E4 is folded into E9, E10 is done on the

@@ -82,6 +82,9 @@ const base = String(import.meta.env.BASE_URL || "/").replace(/\/?$/, "/");
 const $ = (sel, root = document) => root.querySelector(sel);
 
 const statusEl = $("#search-status");
+// The status's line, which holds Select at its right end (E284): what goes
+// under the status goes after the line.
+const statusRow = $("#search-status-row") ?? statusEl;
 const barEl = $("#search-bar-row");
 const languageHost = $("#search-language");
 const tabsEl = $("#search-tabs");
@@ -253,8 +256,9 @@ function getActiveSort() {
 }
 
 // The book menu moves from the tray's filters to the row's right end, beside
-// the sort (SE-04). The type menu stays in the page, hidden, as the one value
-// the shared search code reads and writes: the row of tabs is the type.
+// the sort (SE-04), or where the Greek is searched to just after English |
+// Greek (below; E284). The type menu stays in the page, hidden, as the one
+// value the shared search code reads and writes: the row of tabs is the type.
 const filtersEl = searchRoot?.querySelector(".searchbar__filters") ?? null;
 if (filtersEl && toolsEl) toolsEl.prepend(filtersEl);
 
@@ -266,13 +270,15 @@ let refocusTab = false;
 // English or the Greek (src/lib/search-language.mjs): the tray's row, moved
 // under the field and shown only where the Greek is searched. A query that can
 // only be Greek (isGreekQuery: Greek letters, a Strong's number, or a search
-// command) is searched in the Greek alone, so "English" is drawn unavailable
-// with the reason under the row (queue Q77). An English query with the Greek
-// chosen is not one: the reader can go back.
+// command) is searched in the Greek alone, so the row turns to the Greek, and
+// choosing English clears the field (queue Q77; E284, BVJ 2026-12-08). An
+// English query with the Greek chosen is not one: the reader can go back.
 const languageEl = searchRoot?.querySelector("[data-search-language]") ?? null;
 let language = null;
 if (languageEl && languageHost && greekSearchEnabled()) {
-  languageHost.append(languageEl);
+  // The book menu follows it, and "Notebook results" the book menu (E284,
+  // BVJ 2026-12-08); the sort keeps to the line's right end.
+  languageHost.append(languageEl, ...(filtersEl ? [filtersEl] : []));
   languageHost.hidden = false;
   languageEl.hidden = false;
   // The menus share its line, so nothing but the tabs changes with it.
@@ -323,10 +329,16 @@ function pickTab(id) {
 /**
  * The reader chose a language under the field. The menu's own change does the
  * rest (below), as it does for the offer's button and the builder's search,
- * and going back to English is going back to the tab it was on.
+ * and going back to English is going back to the tab it was on. English
+ * chosen over a query that can only be Greek clears the field first (E284,
+ * BVJ 2026-12-08), and the reader types again there.
  */
-function pickLanguage(id) {
+function pickLanguage(id, { clear = false } = {}) {
   if (!modeSelect) return;
+  if (clear && input) {
+    input.value = "";
+    input.focus();
+  }
   language?.set({ greek: id === "greek" });
   setPickedMode(modeSelect, id === "greek" ? "greek" : englishTab.mode);
   if (id !== "greek") notebookTab = englishTab.notebook;
@@ -1387,7 +1399,7 @@ async function syncGreekOffer(q, mode) {
   if (!greekOfferEl) {
     greekOfferEl = document.createElement("p");
     greekOfferEl.className = "greek-offer";
-    statusEl.after(greekOfferEl);
+    statusRow.after(greekOfferEl);
   }
   greekOfferEl.replaceChildren(
     greekOfferLine(offer, () => {
@@ -1418,7 +1430,7 @@ function showCommands(m, q) {
   if (!commandsEl) {
     commandsEl = document.createElement("div");
     commandsEl.className = "search-commands";
-    statusEl.after(commandsEl);
+    statusRow.after(commandsEl);
   }
   commandsEl.replaceChildren();
   m.renderTray(commandsEl, {
@@ -1505,8 +1517,8 @@ async function runFullSearch() {
       loadVerseIndex(base),
       deskApi ? deskApi.search(q, { bookKey: book }).catch(() => null) : null,
     ]);
-    // greekQuery: the query itself can only be Greek, so "English" is
-    // unavailable (Q77); an English query with the Greek chosen can still leave it.
+    // greekQuery: the query itself can only be Greek, so choosing English
+    // clears it (Q77, E284); an English query with the Greek chosen just leaves.
     lastSearchCache = { q, book, greekOnly: true, greekQuery: isGreekQuery(q), displayQ, greek, verseIndex, notebook, deskApi };
     renderFromCache();
     return;

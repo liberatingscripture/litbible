@@ -28,9 +28,16 @@ function row() {
   reason.hidden = true;
   document.body.append(group, reason);
   const picked = [];
-  const language = languageSwitch(group, { onPick: (id) => picked.push(id), reasonEl: reason });
+  const how = [];
+  const language = languageSwitch(group, {
+    onPick: (id, { clear }) => {
+      picked.push(id);
+      how.push(clear);
+    },
+    reasonEl: reason,
+  });
   const [english, greek] = group.children;
-  return { group, reason, picked, language, english, greek };
+  return { group, reason, picked, how, language, english, greek };
 }
 const checked = (el) => el.getAttribute("aria-checked");
 const key = (el, name, init = {}) => el.dispatchEvent(new window.KeyboardEvent("keydown", { key: name, bubbles: true, cancelable: true, ...init }));
@@ -80,24 +87,32 @@ test("the arrows, Home, and End choose as they move, and a shortcut's keys don't
   assert.deepEqual(picked, ["greek", "english", "greek"], "round from the first to the last");
 });
 
-test("a query that can only be Greek leaves English unavailable: a stop with its reason, and no choice", () => {
-  const { language, english, greek, reason, picked } = row();
+test("a query that can only be Greek: English is a choice that clears it, said to a screen reader, pressed only on purpose (E284)", () => {
+  const { language, english, greek, reason, picked, how } = row();
   language.set({ greek: true, greekOnly: true });
-  assert.equal(english.getAttribute("aria-disabled"), "true");
+  assert.equal(english.hasAttribute("aria-disabled"), false, "never unavailable");
   assert.equal(english.getAttribute("aria-describedby"), "why");
-  assert.equal(greek.hasAttribute("aria-disabled"), false);
+  assert.equal(greek.hasAttribute("aria-describedby"), false);
   assert.equal(reason.textContent, GREEK_ONLY_REASON);
-  assert.equal(reason.hidden, false);
-  english.click();
+  assert.match(reason.textContent, /^Choosing English clears the search/);
+  assert.equal(reason.hidden, true, "words for a screen reader, never a line on the page");
+  // An arrow only moves to it: clearing the field is a press.
   greek.focus();
   key(greek, "ArrowLeft");
-  assert.equal(document.activeElement === english, true, "a screen reader can reach it and hear why");
+  assert.equal(document.activeElement === english, true);
   assert.deepEqual(picked, []);
-  // An English query with the Greek chosen gives it back.
+  english.click();
+  assert.deepEqual(picked, ["english"]);
+  assert.deepEqual(how, [true], "the caller is asked to clear the field");
+  // An English query with the Greek chosen goes back without clearing.
   language.set({ greek: true });
-  assert.equal(english.hasAttribute("aria-disabled") || english.hasAttribute("aria-describedby"), false);
-  assert.equal(reason.hidden, true);
+  assert.equal(english.hasAttribute("aria-describedby"), false);
   assert.equal(reason.textContent, "");
+  english.click();
+  assert.deepEqual(how, [true, false]);
+  language.set({ greek: false });
+  key(english, "ArrowRight");
+  assert.deepEqual(picked, ["english", "english", "greek"], "and the arrows choose as ever");
 });
 
 test("no page offers the Greek by anything but the row: no tab, and no line of the type's menu", () => {

@@ -813,13 +813,15 @@ notice there or nowhere.
     counts (Scripture, Chapters, Glossary, Articles, Introductions;
     where Study runs Notebook), a tab with none dimmed but still
     opening, the page opening on Scripture or the first tab with results; at
-    the row's right end the book menu, the sort (Relevance, Bible order; book
-    headings only in Bible order), and where Study runs Select, on a line of
-    their own, starting at the left (BVJ, 2026-12-02), when what is beside
-    them leaves no room (queue Q76). **Where the Greek is
+    the row's right end the book menu and the sort (Relevance, Bible order;
+    book headings only in Bible order), on a line of their own, starting at
+    the left (BVJ, 2026-12-02), when what is beside them leaves no room
+    (queue Q76). **Where the Greek is
     searched, “English | Greek” is a line over the tabs**
-    (`src/lib/search-language.mjs`; BVJ, 2026-12-01; queue Q425), with those
-    menus at its right end: the Greek is the other thing a search can be in,
+    (`src/lib/search-language.mjs`; BVJ, 2026-12-01; queue Q425), followed
+    by the book menu and, for a Greek search, “Notebook results,” with the
+    sort at its right end (E284, BVJ 2026-12-08; the tray's controls keep
+    the same order): the Greek is the other thing a search can be in,
     never a kind of result, so it has no tab and no tabs. The row is
     SearchBar's (first in the tray's controls, where the type menu steps
     aside for the Greek; search.js moves it on /search), it is told what is
@@ -827,11 +829,14 @@ notice there or nowhere.
     ever, which holds "greek" unlisted (`addGreekMode`); going back to
     English goes back to the tab or type it was on. **A query that can only
     be Greek** (`isGreekQuery`: Greek letters, a Strong's number, or a search
-    command, searched in the Greek alone) **turns the row to Greek with
-    "English" unavailable** (`aria-disabled`, no press, still in the arrow
-    keys, `aria-describedby` the reason under the row; queue Q77). An English
-    query with the Greek chosen isn't one, so the reader can go back, and the
-    reason goes with the next English query. On a phone the
+    command, searched in the Greek alone) **turns the row to Greek, and
+    pressing "English" clears the field** (E284, BVJ 2026-12-08, in place of
+    queue Q77's unavailable English): `onPick` is told `clear`, the page
+    empties the field, goes back to English and puts focus there. An arrow
+    key only moves onto English then, so passing over it never clears, and
+    its `aria-describedby` (a hidden line) says what a press does. An
+    English query with the Greek chosen isn't one, so the reader just goes
+    back. On a phone the
     tabs scroll sideways and the menus take the row under them. **The URL's
     `mode` is the tab, or the Greek**; the hidden `#searchbar-mode`
     select stays the state holder, so `search-core.js` is unchanged, and
@@ -861,7 +866,8 @@ notice there or nowhere.
     surface takes its rows from that module. **"Build a search…"** is one
     quiet link in the field's row in the Greek only; it opens the
     `greek-commands.js` window, "Build a search," builder on top and
-    "Examples and all commands" under it. Select (Study's) puts
+    "Examples and all commands" under it. Select (Study's), at the status
+    line's right end just over the results (`#search-status-row`; E284), puts
     boxes on Scripture's, Chapters', and the Greek's rows only while on, and a foot bar
     reads "3 chosen · Add to sheet… · Cancel" (`desk/sheets/search-sheet.js`).
     A topic card names the topics that matched it when they differ from the
