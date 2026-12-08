@@ -14,8 +14,8 @@
 // Its icon keeps its word, "Follow" (CT-19), but where its line is too narrow
 // for it, as Lead's does: in a field by the bar's width (desk.css), and on a
 // line by measuring (`fit`), since what else the line holds varies ("John
-// 3:1" or "1 Thessalonians 5:23"): the word goes only where it would push
-// the line onto a second row or past its end.
+// 3:1" or "1 Thessalonians 5:23"): the word goes only where it would wrap
+// what is beside it onto a second row or push the line past its end.
 //
 // **Opening it moves nothing.** The tab follows from the reader's next move
 // through the text, not at once (BVJ, 2026-12-07: "only when the user
@@ -96,10 +96,16 @@ export function createFollowLock({ onToggle, inField = false }) {
       button.classList.remove("desk-follow--bare");
       return;
     }
+    // What else the line holds, measured with the word and without it: the
+    // word goes only where it wraps one of them onto another row or pushes the
+    // line past its end. Never the line's own height, which the lock's padding
+    // alone may set, padding the word brings back (E273: beside the Footnotes
+    // tab's small heading the line was always taller with it, so it always went).
+    const others = [...line.children].filter((child) => child !== button);
     button.classList.add("desk-follow--bare");
-    const bare = line.getBoundingClientRect().height;
+    const bare = others.map((child) => child.getBoundingClientRect().height);
     button.classList.remove("desk-follow--bare");
-    const tall = line.getBoundingClientRect().height > bare + 1;
+    const tall = others.some((child, i) => child.getBoundingClientRect().height > bare[i] + 1);
     const past = line.scrollWidth > line.clientWidth + 1;
     button.classList.toggle("desk-follow--bare", tall || past);
     fitted = sizeOf(line);

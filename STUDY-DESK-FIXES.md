@@ -7194,6 +7194,24 @@ Featherboa)
   under the title row until it is scrolled up (as the drawing showed); the
   top of the list's scroll bar goes under the row too. Status: done, for
   BVJ to look at.
+- **E273, bug: on the Read page, the Footnotes tab's lock never showed its
+  word.** BVJ, 2026-12-07, of the lock alone beside “Footnotes on John 1”:
+  “The logic holds, but the implementation doesn't. Look how much room
+  there is even with the four word heading; plenty.” E269's lock keeps
+  its word, “Follow” (CT-19), and gives it up where its line can't hold it,
+  which `fit` (`follow-lock.js`) judged by whether the line was taller with
+  the word. But hiding the word also takes away the lock's padding, which
+  the word brings back, and beside the Footnotes heading, small and shorter
+  than the lock, that padding alone set the line's height: the line was
+  always taller with the word (at 1440 by 900 on John 1, 21.9px against
+  19.7), so the word always went. This verse's line holds its 32px arrows,
+  so its height never changed and its word stayed. Now `fit` measures what
+  else the line holds, with the word and without: the word goes only where
+  it wraps one of them onto a second row or pushes the line past its end.
+  Checked in the Browser pane on the branch's build: “Follow” beside
+  “Footnotes on John 1” on the 329px line, gone with the line at 190px (the
+  heading kept to one row) and back when it widens, and This verse's as
+  before. `test/desk-follow-lock-fit.test.js` holds it. Status: fixed.
 
 **Work sessions** (proposed by Claude, 2026-11-02; a grouping of the open
 items above, not a decision. E4 is folded into E9, E10 is done on the
