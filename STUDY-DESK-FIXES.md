@@ -7289,6 +7289,28 @@ Featherboa)
   unchanged. “New pane at the right” already said so. Checked in the
   Browser pane on the branch's build. Tests: `desk-study-tabs-dom`,
   `desk-menu-fit-dom`. Status: fixed.
+- **E279, preference: Study's notices are drawn in ink and rise into
+  place.** BVJ, 2026-12-07: “In general the notification bars (undo, etc.)
+  are not super eye-catching. I know they're supposed to be unobtrusive, but
+  maybe they're too unobtrusive.” Claude mocked today's bar beside two on a
+  chapter in both themes (A, an ink bar that rises; B, the same at the
+  reading size with an icon before the words); BVJ: “Build A.” The undo bar
+  (`.desk-undo__bar`, `desk.css`), which carries every notice Study gives
+  through it (Undo, a bookmark paused, the sync's),
+  was the float's paper with a hairline, which by night was nearly the page.
+  Now the page's colors turn over, as the tooltip's do (`.lit-tip`): ink with
+  the paper's words by day, and by night the night's words as ground with the
+  night page's color as words. Its pressed words take the other theme's
+  press green, the one that reads on that ground (#4DD383 on ink, deep green
+  on the night's light bar), and its focus ring the same. The kit's colors
+  resolve on `:root`, so the bar restates them from its own, as present mode
+  does (`src/styles/CLAUDE.md`, “The kit”), with the night's strengths of
+  light words by day and the day's by night. It rises 8px into place at the
+  Settled speed and goes in two thirds of it (`@starting-style` and
+  `allow-discrete`); a notice that takes another's place moves nothing. In
+  forced colors its edge is `CanvasText`. Checked on the branch's build by
+  day and by night (the ground, the words, Undo, ×, and the ring), with the
+  style tests. Status: fixed.
 
 **Work sessions** (proposed by Claude, 2026-11-02; a grouping of the open
 items above, not a decision. E4 is folded into E9, E10 is done on the
