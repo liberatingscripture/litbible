@@ -1746,7 +1746,7 @@ if (modeSelect) {
     // The first time the reader picks "Greek", the commands window opens
     // itself beside the box, once, without taking focus (BVJ, 2026-10-14).
     if (greekSearchEnabled() && modeSelect.value === "greek") {
-      withCommands().then((m) => m.openGreekCommandsOnce({ field: input, typeSelect: modeSelect }));
+      withCommands().then((m) => m.openGreekCommandsOnce({ field: input, typeSelect: modeSelect, link: buildBtn }));
     }
   });
 }
