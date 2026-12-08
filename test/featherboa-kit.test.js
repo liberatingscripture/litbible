@@ -306,6 +306,18 @@ test("a toggle in a field is gray off and green on, with no fill at rest, and a 
   assert.match(css, /@media \(pointer: coarse\)[\s\S]*?\.kit-btn--in-field::after \{\s*inset: min\(0px, calc\(\(100% - var\(--target-touch\)\) \/ 2\)\);/);
 });
 
+test("a toggle in a field is its own reach's containing block, so the reach never covers what is around it (E271)", () => {
+  // Its ::after is absolute and measured from the toggle. Laid in a line (the
+  // Read page's lock) rather than placed in a field, an unpositioned toggle
+  // stretched it over the whole Notebook, and every click there pressed the
+  // lock. Without weight, so a field's `absolute` (Lead, Study's lock) wins.
+  const css = kitCss.replace(/\/\*[\s\S]*?\*\//g, "");
+  assert.match(css, /:where\(\.kit-btn--in-field\) \{\s*position: relative;\s*\}/);
+  assert.match(css, /\.kit-btn--in-field::after \{[^}]*position: absolute;/);
+  const desk = readFileSync(join(repo, "src/styles/desk.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+  assert.doesNotMatch(desk, /\.desk-follow[^{]*\{[^}]*position: static/, "nothing takes the lock's position away");
+});
+
 test("anything pressed is 36 with a mouse and 44 on touch, a field too (Checkpoint A)", () => {
   const css = kitCss.replace(/\/\*[\s\S]*?\*\//g, "");
   const coarse = css.match(/@media \(pointer: coarse\)\s*\{\s*([^{}]*)\{\s*min-height:\s*var\(--target-touch\);/);

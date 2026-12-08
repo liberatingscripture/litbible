@@ -7116,6 +7116,23 @@ Featherboa)
   word beside the lock; Footnotes held keeps its chapter too; the locks
   not remembered; Study's lock waiting where the Read page's does.
   Status: done, for BVJ to look at.
+- **E271, bug: on the Read page, a click almost anywhere in the Notebook
+  pressed E269's lock.** BVJ, 2026-12-07, after E269 merged: “Clicking on
+  most places on the Notebook pane on Read just activates/deactivates the
+  lock, instead of interacting with whatever else is there. It should only
+  respond directly on the lock/follow button.” The kit's toggle in a field
+  reaches the target's size through an absolute `::after`, measured from
+  the toggle, but the kit never made the toggle a containing block: Lead
+  and Study's lock are placed `absolute` in their fields, which did it for
+  them, and the Read page's lock, laid in a line, wasn't. Its reach
+  stretched over the nearest positioned box, the whole tab, and took every
+  click there (540 of 540 points sampled over the Footnotes tab). E269's
+  check in the Browser pane pressed things by script, which skips hit
+  testing, so it never showed. Now `kit.css` makes every toggle in a field
+  `position: relative` without weight (`:where`), so one placed `absolute`
+  stays so: the Read page's lock takes only its own box and reach (8 points
+  of 540 on This verse, 4 on Footnotes), and Study's lock sits in its field
+  as before. `test/featherboa-kit.test.js` holds the rule. Status: fixed.
 
 **Work sessions** (proposed by Claude, 2026-11-02; a grouping of the open
 items above, not a decision. E4 is folded into E9, E10 is done on the

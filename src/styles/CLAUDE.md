@@ -793,7 +793,10 @@
   the word "Follow," E269, which on the Read page ends a line instead):
   gray while it is off and green while it is on, its icon
   changing with it, with no fill at rest and the first tint pointed at. It
-  is as tall as the field holds, with `--target`'s reach (its `::after`).
+  is as tall as the field holds, with `--target`'s reach (its `::after`),
+  and always its reach's containing block (`:where(...)`, `relative`, which
+  a field's `absolute` outranks): unpositioned in a line, its reach covered
+  the whole Notebook and took every click (E271).
   Field and toggle stand in one positioned box (`passage-bar.js`), so the
   field keeps its own edge and ring, and its words keep clear of the toggle
   while it shows (`--lead-room`, `desk.css`, the toggle's own width). Where

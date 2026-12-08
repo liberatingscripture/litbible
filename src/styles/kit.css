@@ -107,6 +107,15 @@
   min-height: 0;
 }
 
+/* Its reach is measured from the toggle itself, so the toggle is always a
+   containing block: one laid in a line rather than placed in a field (the
+   Read page's lock, E269) otherwise stretched its reach over the nearest
+   positioned box, the whole Notebook, and took every click there (E271).
+   Without weight, so a toggle placed `absolute` in its field stays so. */
+:where(.kit-btn--in-field) {
+  position: relative;
+}
+
 .kit-btn--in-field::after {
   content: "";
   position: absolute;
