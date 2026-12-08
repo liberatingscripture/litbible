@@ -392,7 +392,7 @@ export const NEW_HERE = "New here? Take the tour";
  * (`test/featherboa-labels.test.js`, `ALLOWED_TEXTS`).
  */
 export const FIRST_VISIT = Object.freeze({
-  title: "Your Notebook is empty, and it is yours",
+  title: "Your Notebook is empty",
   mark: "Open a chapter and mark a verse",
   sheet: "Start a sheet from a template",
   tour: "Take the tour",

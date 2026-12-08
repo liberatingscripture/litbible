@@ -3184,8 +3184,9 @@ refinements at the end of this section.
 
 ### The three screens
 
-- **The first visit is Study's empty state**: "Your notebook is empty,
-  and it is yours," with three ways to begin, "Open a chapter and mark a
+- **The first visit is Study's empty state**: "Your Notebook is empty"
+  (BVJ, 2026-12-07, E277, of the drawing's “…, and it is yours”: “weird”),
+  with three ways to begin, "Open a chapter and mark a
   verse," "Start a sheet from a template," and **"Take the tour"** in
   place of the drawing's "See how Study works," as the screen's one filled
   button. That is the acting tour, with "Start here" at Study's head

@@ -127,7 +127,7 @@ test("Start here's words, the empty state's button, and the first mark's line", 
 
 test("Study's empty state says AC-01's words, its tour button is Start here's, and its foot reads as one sentence", () => {
   assert.deepEqual({ ...FIRST_VISIT }, {
-    title: "Your Notebook is empty, and it is yours",
+    title: "Your Notebook is empty",
     mark: "Open a chapter and mark a verse",
     sheet: "Start a sheet from a template",
     tour: "Take the tour",

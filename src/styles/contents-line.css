@@ -16,7 +16,6 @@
 .place-line--contents .place-line__trail {
   flex-wrap: nowrap;
   align-items: center;
-  gap: var(--space-1);
 }
 
 /* The part in view, cut short rather than wrapped. */
