@@ -1314,8 +1314,10 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
      - **Print… among Share's choices, in the verse menu and the selection panel**
        (E40; BVJ, 2026-11-06; BS-07): a step, as Share image… is, whose three
        choices take its place (`printChoices` in `desk/actions.js`; a finger's
-       chips get the three flat under a "Print" subheading). The Read page's
-       own chapter only: not one it has read on into, not Study's LIT tab (a
+       chips get the three flat under a "Print" subheading). Any chapter the
+       Read page holds, its own or one read on into (E270: `surface(where)`;
+       the print names it on `<html>` as `data-desk-print-chapter`, "john-4",
+       and read-on.js prints that chapter alone); not Study's LIT tab (a
        print there would need a new-tab route like the Print menu's), and not
        the glossary. The labels come
        from `partChoices` (`src/lib/desk-print-part.mjs`, pure and tested); the page side

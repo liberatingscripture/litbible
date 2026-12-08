@@ -583,6 +583,26 @@ test("a print is the one chapter being read, with its own address in the credit"
   assert.deepEqual(printing(), ["page", "page"]);
   assert.equal(credit(), "litbible.net/john-4");
   done();
+
+  // Unless one names another chapter the page holds: the verse menu's
+  // Print… in a chapter read on into (E270).
+  html.setAttribute("data-desk-part", "verses");
+  html.setAttribute("data-desk-print-chapter", "john-5");
+  print();
+  assert.deepEqual(printing(), ["5"]);
+  assert.equal(credit(), "litbible.net/john-5");
+  done();
+  assert.equal(credit(), "litbible.net/john-4");
+  // A chapter the page doesn't hold, or another book's, is the page's own.
+  for (const named of ["john-21", "mark-5", "john-4"]) {
+    html.setAttribute("data-desk-print-chapter", named);
+    print();
+    assert.deepEqual(printing(), ["page", "page"], named);
+    assert.equal(credit(), "litbible.net/john-4", named);
+    done();
+  }
+  html.removeAttribute("data-desk-print-chapter");
+  html.removeAttribute("data-desk-part");
   html.removeAttribute("data-desk-print");
 
   // In the page's own chapter, that is the one printed.

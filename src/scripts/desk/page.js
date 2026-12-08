@@ -142,6 +142,15 @@ function loadedEntry(bookKey, chapter) {
 }
 
 /**
+ * The text of a published chapter this page has read on into (its
+ * `.chapter-paragraphs`, ids prefixed), or null: the page's own chapter, a
+ * draft's entry, one that didn't load, and a chapter not on the page have none.
+ */
+export function readOnTextBox(bookKey, chapter) {
+  return loadedEntry(bookKey, chapter)?.querySelector(":scope > .chapter-paragraphs") ?? null;
+}
+
+/**
  * A chapter this page holds, as the Notebook names it while the reader is in
  * it: `{ bookKey, chapter, label, plural, draft, failed }`, its label the
  * heading the reader sees there ("Luke 23–24" for a run of drafts, which

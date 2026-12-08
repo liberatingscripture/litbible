@@ -301,8 +301,8 @@ window's foot needs (E179).
 **Share's choices open beneath its line, as Copy's do** (Q149, c7d4aa90):
 **Share text…** (the share sheet, with the words and the link, E39; only
 where the browser has one), **Share image…** (its ellipsis because it opens
-questions, E111), and Study's **Print…** (the Read page's own chapter only;
-`desk/CLAUDE.md`, rule 19). Share image…'s questions (Ink or Paper, then
+questions, E111), and Study's **Print…** (any chapter the Read page holds,
+E270; `desk/CLAUDE.md`, rule 19). Share image…'s questions (Ink or Paper, then
 Square or Story) take its place on a line of their own, and Print…'s three
 choices take Print…'s the same way; starting one step puts the other back,
 putting Share's choices away puts both back (its `reset`), and Escape in
@@ -621,9 +621,10 @@ notice there or nowhere.
   notes, the chapter in view** (WB-37): read-on.js marks it at
   `beforeprint` (`html[data-read-on-print]`, its parts
   `[data-read-on-printing]`), `reading-page.css` hides the rest, and
-  read-on.js rewrites `#print-page` and the credit's address for it; the
-  page's own chapter prints when Study's print is under way or the chapter
-  in view is a draft's entry. `PrintCredit.astro` also adds the
+  read-on.js rewrites `#print-page` and the credit's address for it. A
+  Study print is of the chapter it names (`data-desk-print-chapter`, the
+  verse menu's Print…, E270), else of the page's own, which also prints when
+  the chapter in view is a draft's entry. `PrintCredit.astro` also adds the
   notice and the page's address ("litbible.net/john-3") at the end, for a
   browser that can't draw page-margin boxes (in Chrome it repeats the
   foot); it is a
