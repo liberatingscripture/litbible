@@ -284,6 +284,14 @@ test("the key terms box is each copy's paper box, and the Terms float chooses wh
   assert.deepEqual(ours("participant"), await theirs("participant"));
   assert.equal(terms.querySelector('[data-for-copy="participant"] .sheet-blank__line')?.getAttribute("aria-label"), "blank");
   assert.match(terms.querySelector("p.sheet-copy__terms-note").textContent, /^One term is left blank here/);
+  // Each traditional word in single quotes, as a hint's is, the comma before
+  // the Greek inside the last; the box's choices read the same (E294).
+  const quotedLines = [
+    "trusted / relies on, traditionally ‘believe’ / ‘faith,’ pisteuo / pistis",
+    "demon, traditionally ‘demon,’ daimonion",
+  ];
+  assert.deepEqual([...terms.querySelectorAll('[data-for-copy="leader"] li')].map((li) => li.textContent), quotedLines);
+  assert.deepEqual([...choices.querySelectorAll(".desk-sheet__term-line")].map((x) => x.textContent), quotedLines);
 
   // The checkboxes are in the float, never on the page.
   assert.equal(body.el.contains(choices), false);

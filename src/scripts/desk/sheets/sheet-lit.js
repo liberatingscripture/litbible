@@ -45,6 +45,7 @@ import {
   termBlanksLeft,
   termMarkOffsets,
   traditionalHint,
+  traditionalWords,
   verseLabel,
   wordAtPoint,
   wordOnLine,
@@ -84,6 +85,11 @@ function restoreFocus(root, key, fallback = null) {
 }
 
 const quoted = (words) => `“${words.length > 60 ? words.slice(0, 59) + "…" : words}”`;
+/** `text` ending a sentence: its period inside a closing quote, the American way ("traditionally ‘believe.’"), and none after a . ? or ! (E294). */
+const sentence = (text) => {
+  const [, words, quotes] = /^(.*?)([’”]*)$/su.exec(text);
+  return /[.?!]$/.test(words) ? text : `${words}.${quotes}`;
+};
 
 /* ── Reading a passage from its chapter ──────────────────────────────── */
 
@@ -410,9 +416,10 @@ export function keyTermList(terms, copy) {
       if (r.blank) li.append(blankElement({ copy, answer: null, hint: null }));
       else li.append(make("strong", null, r.text));
     });
-    if (t.traditional) li.append(document.createTextNode(`, traditionally ${t.traditional}`));
+    // keyTermLine's words, the Greek in italics.
+    if (t.traditional) li.append(document.createTextNode(`, ${traditionalWords(t.traditional, { comma: !!t.greek })}`));
     if (t.greek) {
-      li.append(document.createTextNode(", "));
+      li.append(document.createTextNode(t.traditional ? " " : ", "));
       li.append(make("em", null, t.greek));
     }
     ul.append(li);
@@ -1123,7 +1130,7 @@ export function createPassageBody({ m, readOnly, getSheet, update, say, fill = n
       });
       const first = members[0];
       const shown = first.prints ? blankHint({ ...first.blank, ...fields }, first, view.allMarks, view.terms) : null;
-      setBlanks(blanks, shown ? `Beneath ${quoted(words)}: ${shown}.` : `${quoted(words)} has no hint beneath it.`);
+      setBlanks(blanks, shown ? `Beneath ${quoted(words)}: ${sentence(shown)}` : `${quoted(words)} has no hint beneath it.`);
     };
     select.addEventListener("change", () => {
       if (select.value.startsWith(PICK)) {
@@ -1828,9 +1835,9 @@ export function createKeyTermsBody({ m, readOnly, getSheet, update, place = null
       });
       const line = make("span", "desk-sheet__term-line");
       line.append(make("strong", null, t.renderings.join(" / ")));
-      if (t.traditional) line.append(document.createTextNode(`, traditionally ${t.traditional}`));
+      if (t.traditional) line.append(document.createTextNode(`, ${traditionalWords(t.traditional, { comma: !!t.greek })}`));
       if (t.greek) {
-        line.append(document.createTextNode(", "));
+        line.append(document.createTextNode(t.traditional ? " " : ", "));
         line.append(make("em", null, t.greek));
       }
       label.append(box, line);

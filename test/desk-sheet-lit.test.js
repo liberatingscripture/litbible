@@ -39,6 +39,7 @@ import {
   termForWords,
   termMarkOffsets,
   traditionalWord,
+  traditionalWords,
   verseLabel,
 } from "../src/lib/desk-sheet-lit.mjs";
 
@@ -279,29 +280,41 @@ test("collectKeyTerms: a mark whose id has no term info is skipped", () => {
 
 // keyTermLine prints one of collectKeyTerms' terms, whose traditional word is
 // ready to print: lowercase, or with the capital the word list gives a name.
+// The word is in single quotes, as a hint's is, and the comma before the
+// Greek goes inside the closing quote (E294).
 test("keyTermLine: rendering, traditionally the traditional word, then the Greek", () => {
   assert.equal(
     keyTermLine({ renderings: ["self-preservation"], traditional: "flesh", greek: "sarx" }),
-    "self-preservation, traditionally flesh, sarx",
+    "self-preservation, traditionally ‘flesh,’ sarx",
   );
 });
 
 test("keyTermLine: several renderings are joined with a slash", () => {
   assert.equal(
     keyTermLine({ renderings: ["self-preservation", "family"], traditional: "flesh", greek: "sarx" }),
-    "self-preservation / family, traditionally flesh, sarx",
+    "self-preservation / family, traditionally ‘flesh,’ sarx",
   );
 });
 
 test("keyTermLine: leaves out a missing traditional or Greek", () => {
   assert.equal(keyTermLine({ renderings: ["x"], traditional: "", greek: "" }), "x");
-  assert.equal(keyTermLine({ renderings: ["x"], traditional: "sin", greek: "" }), "x, traditionally sin");
+  assert.equal(keyTermLine({ renderings: ["x"], traditional: "sin", greek: "" }), "x, traditionally ‘sin’");
+  assert.equal(keyTermLine({ renderings: ["x"], traditional: "", greek: "sarx" }), "x, sarx");
+});
+
+test("traditionalWords: each word in single quotes, the comma that follows inside the last (E294)", () => {
+  assert.equal(traditionalWords("believe"), "traditionally ‘believe’");
+  assert.equal(traditionalWords("believe", { comma: true }), "traditionally ‘believe,’");
+  assert.equal(traditionalWords("faith / believe"), "traditionally ‘faith’ / ‘believe’");
+  assert.equal(traditionalWords("faith / believe", { comma: true }), "traditionally ‘faith’ / ‘believe,’");
+  // A word written with a slash of its own is one word.
+  assert.equal(traditionalWords("hell/Hades", { comma: true }), "traditionally ‘hell/Hades,’");
 });
 
 test("keyTermLine: a name keeps the capital collectKeyTerms hands it (E85)", () => {
   assert.equal(
     keyTermLine({ renderings: ["the Adversary"], traditional: "Satan", greek: "Satanas" }),
-    "the Adversary, traditionally Satan, Satanas",
+    "the Adversary, traditionally ‘Satan,’ Satanas",
   );
 });
 
@@ -309,14 +322,14 @@ test("collectKeyTerms: an entry's heading is lowercased, and a name in the page'
   const ch = assembleChapter(new Map([[1, "Sin gives way when the Adversary falls."]]));
   // A page with no list: the heading, lowercase, as before.
   const plain = collectKeyTerms([{ chapter: ch, marks: [{ ...at(ch, "Sin"), id: "hamartia" }], terms: TERMS }]);
-  assert.equal(keyTermLine(plain[0]), "Sin, traditionally sin, hamartia");
+  assert.equal(keyTermLine(plain[0]), "Sin, traditionally ‘sin,’ hamartia");
   // The list spells the name; the mark's own word and the entry's fallback agree on it.
   const terms = { adversary: { traditional: "Satan", greek: "Satanas", title: "Adversary", words: [["Satan", "Satanas"]] } };
   const where = at(ch, "the Adversary");
   const held = collectKeyTerms([{ chapter: ch, marks: [{ ...where, id: "adversary", w: [0] }], terms }]);
-  assert.equal(keyTermLine(held[0]), "the Adversary, traditionally Satan, Satanas");
+  assert.equal(keyTermLine(held[0]), "the Adversary, traditionally ‘Satan,’ Satanas");
   const silent = collectKeyTerms([{ chapter: ch, marks: [{ ...where, id: "adversary" }], terms }]);
-  assert.equal(keyTermLine(silent[0]), "the Adversary, traditionally Satan, Satanas");
+  assert.equal(keyTermLine(silent[0]), "the Adversary, traditionally ‘Satan,’ Satanas");
 });
 
 /* ── blankFromOffsets ────────────────────────────────────────────────── */
@@ -516,7 +529,7 @@ test("blankHint: a custom hint of only spaces, or none, is null", () => {
 test("blankHint: traditional reads the term of the overlapping mark, lowercased", () => {
   const marks = marksFor(chapter, [{ text: "deviation", id: "hamartia" }]);
   const where = at(chapter, "deviation");
-  assert.equal(blankHint({ hint: "traditional" }, where, marks, TERMS), "traditionally sin");
+  assert.equal(blankHint({ hint: "traditional" }, where, marks, TERMS), "traditionally ‘sin’");
 });
 
 test("blankHint: traditional with no mark under the words is null", () => {
@@ -1057,7 +1070,7 @@ test("collectKeyTerms and termForWords print a disambiguated term plainly", () =
   const marks = marksFor(chapter, [{ text: "deviation", id: "good" }]);
   const [term] = collectKeyTerms([{ chapter, marks, terms }]);
   assert.equal(term.traditional, "good");
-  assert.equal(keyTermLine(term), "deviation, traditionally good, agathos");
+  assert.equal(keyTermLine(term), "deviation, traditionally ‘good,’ agathos");
   assert.equal(termForWords(marks[0].start, marks[0].end, marks, terms).traditional, "good");
 });
 
@@ -1298,12 +1311,12 @@ test("termForWords: family words sharing a traditional word leave no choice; one
 test("blankHint: the traditional hint is the blank's own word, and nothing where the verse leaves a choice (E85)", () => {
   const marks = [fam("trusted", "trust", [2]), fam("trusts", "trust", [0, 2])];
   const hint = { hint: "traditional" };
-  assert.equal(blankHint(hint, at(famChapter, "trusted"), marks, FAMILY), "traditionally believe");
+  assert.equal(blankHint(hint, at(famChapter, "trusted"), marks, FAMILY), "traditionally ‘believe’");
   assert.equal(blankHint(hint, at(famChapter, "trusts"), marks, FAMILY), null);
   // The word a leader picks there is kept as their own hint.
   assert.equal(
-    blankHint({ hint: "custom", hintText: "traditionally believe" }, at(famChapter, "trusts"), marks, FAMILY),
-    "traditionally believe",
+    blankHint({ hint: "custom", hintText: "traditionally ‘believe’" }, at(famChapter, "trusts"), marks, FAMILY),
+    "traditionally ‘believe’",
   );
 });
 
@@ -1491,22 +1504,24 @@ test("startingHint: a new key-term blank starts with its traditional word, unles
 
 test("pickedChoice: a pick stored as the leader's own hint is read back as the word picked (E85)", () => {
   const open = { id: "trust", traditional: null, choices: ["faith", "believe"] };
+  assert.equal(pickedChoice({ hint: "custom", hintText: "traditionally ‘believe’" }, open), "believe");
+  assert.equal(pickedChoice({ hint: "custom", hintText: "  traditionally ‘faith’ " }, open), "faith");
+  // A pick stored before the word took its quotes reads the same (E294).
   assert.equal(pickedChoice({ hint: "custom", hintText: "traditionally believe" }, open), "believe");
-  assert.equal(pickedChoice({ hint: "custom", hintText: "  traditionally faith " }, open), "faith");
   // The leader's own words, however near, are their own hint.
-  assert.equal(pickedChoice({ hint: "custom", hintText: "traditionally believed" }, open), null);
+  assert.equal(pickedChoice({ hint: "custom", hintText: "traditionally ‘believed’" }, open), null);
   assert.equal(pickedChoice({ hint: "custom", hintText: "believe" }, open), null);
   assert.equal(pickedChoice({ hint: "custom" }, open), null);
   // Only a custom hint holds a pick, and only where there is a choice to make.
   assert.equal(pickedChoice({ hint: "traditional" }, open), null);
-  assert.equal(pickedChoice({ hint: "none", hintText: "traditionally believe" }, open), null);
+  assert.equal(pickedChoice({ hint: "none", hintText: "traditionally ‘believe’" }, open), null);
   const settled = { id: "trust", traditional: "believe", choices: ["believe"] };
-  assert.equal(pickedChoice({ hint: "custom", hintText: "traditionally believe" }, settled), null);
-  assert.equal(pickedChoice({ hint: "custom", hintText: "traditionally believe" }, null), null);
+  assert.equal(pickedChoice({ hint: "custom", hintText: "traditionally ‘believe’" }, settled), null);
+  assert.equal(pickedChoice({ hint: "custom", hintText: "traditionally ‘believe’" }, null), null);
   assert.equal(pickedChoice(null, open), null);
   // A name's capital is part of the word picked.
   const names = { id: "hell", traditional: null, choices: ["Gehenna/hell", "hell/Hades"] };
-  assert.equal(pickedChoice({ hint: "custom", hintText: "traditionally hell/Hades" }, names), "hell/Hades");
+  assert.equal(pickedChoice({ hint: "custom", hintText: "traditionally ‘hell/Hades’" }, names), "hell/Hades");
 });
 
 test("blankWords: with a choice still to make, any of the family's words tells, traditional hint or not (E85)", () => {
@@ -1516,8 +1531,10 @@ test("blankWords: with a choice still to make, any of the family's words tells, 
   // A traditional hint prints nothing there, so it hides neither word.
   assert.deepEqual(blankWords(famBlank("b", "trusts", 3), famChapter.text, marks, FAMILY), none);
   // A leader's hint naming one of them says as much.
-  const picked = famBlank("b", "trusts", 3, { hint: "custom", hintText: "traditionally believe" });
+  const picked = famBlank("b", "trusts", 3, { hint: "custom", hintText: "traditionally ‘believe’" });
   assert.deepEqual(blankWords(picked, famChapter.text, marks, FAMILY), { exact: "trusts" });
+  const older = famBlank("b", "trusts", 3, { hint: "custom", hintText: "traditionally believe" });
+  assert.deepEqual(blankWords(older, famChapter.text, marks, FAMILY), { exact: "trusts" });
   // Either word in a note gives the blank away; another word doesn't.
   assert.deepEqual(blanksGivenAway("Traditionally, ‘believes’", [none]), [none]);
   assert.deepEqual(blanksGivenAway("Or ‘in faith’", [none]), [none]);
@@ -1528,20 +1545,20 @@ test("collectKeyTerms: the traditional word and the Greek are those of the words
   const passage = (marks) => ({ chapter: famChapter, terms: FAMILY, marks });
   // Only the verb: its own pair, not the entry's "faith" and "pistis".
   const verb = collectKeyTerms([passage([fam("trusted", "trust", [2])])]);
-  assert.equal(keyTermLine(verb[0]), "trusted, traditionally believe, pisteuo");
+  assert.equal(keyTermLine(verb[0]), "trusted, traditionally ‘believe,’ pisteuo");
   // Both: each once, in order of first use.
   const both = collectKeyTerms([passage([fam("trust", "trust", [0]), fam("trusted", "trust", [2])])]);
-  assert.equal(keyTermLine(both[0]), "trust / trusted, traditionally faith / believe, pistis / pisteuo");
+  assert.equal(keyTermLine(both[0]), "trust / trusted, traditionally ‘faith’ / ‘believe,’ pistis / pisteuo");
   // A verse holding two words of the family adds both: the box lists the
   // term's words, and need not say which rendering goes with which.
   const two = collectKeyTerms([passage([fam("trusts", "trust", [0, 2])])]);
-  assert.equal(keyTermLine(two[0]), "trusts, traditionally faith / believe, pistis / pisteuo");
+  assert.equal(keyTermLine(two[0]), "trusts, traditionally ‘faith’ / ‘believe,’ pistis / pisteuo");
   const mixed = collectKeyTerms([passage([fam("trusted", "trust", [2]), fam("trusts", "trust", [0, 2])])]);
-  assert.equal(keyTermLine(mixed[0]), "trusted / trusts, traditionally believe / faith, pisteuo / pistis");
+  assert.equal(keyTermLine(mixed[0]), "trusted / trusts, traditionally ‘believe’ / ‘faith,’ pisteuo / pistis");
   // Two family words with one traditional word: the word once, both spellings.
   const half = collectKeyTerms([passage([fam("deviating", "sin", [0, 1])])]);
-  assert.equal(keyTermLine(half[0]), "deviating, traditionally sin, hamartia / hamartano");
+  assert.equal(keyTermLine(half[0]), "deviating, traditionally ‘sin,’ hamartia / hamartano");
   // Marks that say nothing of their verses keep the entry's own words.
   const silent = collectKeyTerms([passage([fam("trusts", "trust")])]);
-  assert.equal(keyTermLine(silent[0]), "trusts, traditionally faith, pistis");
+  assert.equal(keyTermLine(silent[0]), "trusts, traditionally ‘faith,’ pistis");
 });

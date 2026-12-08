@@ -680,6 +680,27 @@ because nothing carried them there. This file is what carries them now.
 
 ## The list
 
+### 2026-12-08, a blank's traditional hint, and the key terms box, quote the word
+
+**Landed on `claude/featherboa-build`** (BVJ, `STUDY-DESK-FIXES.md` E294;
+**for BDR to confirm**). A sheet's blank with `hint: "traditional"` now
+prints `traditionally ‘believe’`, the word in curly single quotes (U+2018,
+U+2019), where it printed `traditionally believe`. The full text is
+`STUDY-DESK-FORMAT.md`, the blank's `hint`. No field changed.
+
+- **An app that prints a traditional hint** quotes the word the same way.
+- **A word picked where the verse leaves a choice** is still stored as a
+  `"custom"` hint in those words, so new picks are quoted. **An app that
+  reads a pick back accepts both forms**, quoted and not, since picks made
+  before 2026-12-08 have no quotes. An app that only prints a custom hint
+  prints it as stored.
+- **The key terms box quotes its words too** (BVJ, the same day): each
+  traditional word in curly single quotes, and the comma before the Greek
+  inside the last, `trusted, traditionally ‘believe,’ pisteuo` and
+  `trust / trusted, traditionally ‘faith’ / ‘believe,’ pistis / pisteuo`.
+  The box is drawn from the passages, never stored, so an app that draws
+  it follows with nothing to read back.
+
 ### 2026-12-04, collections merge member by member: what the apps build to
 
 **Landed on `claude/featherboa-build`** (BVJ's answer 2 to BDR's ask of the

@@ -132,7 +132,7 @@ export function chapterCodes(modules) {
  * ("just," "very being"; blanksToldByRendering), and the box says how many
  * terms are left blank. A traditional word that is itself
  * one of the renderings left blank goes with it (the LIT keeps "faithful" and
- * "demon", and "traditionally faithful" beside the blank would print its
+ * "demon", and "traditionally ‘faithful’" beside the blank would print its
  * answer; E85, desk-sheet-lit's hintIsAnswer): only the word itself, since
  * any other traditional word is the clue the box is for. The leader's copy
  * prints every rendering and word. Omitted terms are left out of both.

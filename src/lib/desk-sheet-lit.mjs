@@ -154,16 +154,29 @@ export function collectKeyTerms(passages, omit = []) {
 }
 
 /**
- * One term as the box prints it: "self-preservation, traditionally flesh,
+ * The box's "traditionally" and its words, each word in single quotes as a
+ * hint's is (E294; BVJ, 2026-12-08): "traditionally ‘faith’ / ‘believe’".
+ * `traditional` is collectKeyTerms', its words joined with " / ". With
+ * `comma`, the comma that follows goes inside the last closing quote, the
+ * American way: "traditionally ‘believe,’" before the Greek.
+ */
+export function traditionalWords(traditional, { comma = false } = {}) {
+  const words = traditional.split(" / ");
+  const quoted = words.map((word, i) => `‘${word}${comma && i === words.length - 1 ? "," : ""}’`);
+  return `traditionally ${quoted.join(" / ")}`;
+}
+
+/**
+ * One term as the box prints it: "self-preservation, traditionally ‘flesh,’
  * sarx" (S3). Several renderings are joined with " / ". `term` is one of
  * collectKeyTerms', whose `traditional` is ready to print (a name keeps its
- * capital: "the Adversary, traditionally Satan, Satanas").
+ * capital: "the Adversary, traditionally ‘Satan,’ Satanas").
  */
 export function keyTermLine(term) {
-  const parts = [term.renderings.join(" / ")];
-  if (term.traditional) parts.push(traditionalHint(term.traditional));
-  if (term.greek) parts.push(term.greek);
-  return parts.join(", ");
+  const renderings = term.renderings.join(" / ");
+  if (!term.traditional) return term.greek ? `${renderings}, ${term.greek}` : renderings;
+  const traditional = `${renderings}, ${traditionalWords(term.traditional, { comma: !!term.greek })}`;
+  return term.greek ? `${traditional} ${term.greek}` : traditional;
 }
 
 /* ── Blanks ─────────────────────────────────────────────────────────── */
@@ -354,7 +367,7 @@ export function blanksTouching(located, start, end) {
 
 /**
  * The hint printed beneath a blank, or null for none: the leader's own words,
- * or "traditionally believe", the traditional word for the Greek word the
+ * or "traditionally ‘believe’", the traditional word for the Greek word the
  * blanked words render, looked up from today's term data so it never goes
  * stale (format, "blank"). It is that Greek word's own, not its glossary
  * entry's for every blank (E85). A traditional hint prints nothing where the
@@ -760,9 +773,10 @@ export function blankWords(b, text, marks, terms) {
 /**
  * The word a leader picked for a blank whose verse leaves its traditional
  * word in doubt, or null. The editor stores the pick as the blank's own hint
- * ("traditionally believe"), the record having nowhere else to say which,
+ * ("traditionally ‘believe’"), the record having nowhere else to say which,
  * and this reads it back, so a picked word behaves as a traditional hint
- * does (the editor's menu, present mode's cover).
+ * does (the editor's menu, present mode's cover). A pick stored before the
+ * word took its quotes (E294) reads the same.
  *
  * @param {{ hint?: string, hintText?: string } | null | undefined} blank
  * @param {{ traditional: string | null, choices: string[] } | null | undefined} term termForWords'
@@ -771,7 +785,7 @@ export function blankWords(b, text, marks, terms) {
 export function pickedChoice(blank, term) {
   if (blank?.hint !== "custom" || !term || term.traditional) return null;
   const text = blank.hintText?.trim();
-  return (term.choices ?? []).find((word) => traditionalHint(word) === text) ?? null;
+  return (term.choices ?? []).find((word) => text === traditionalHint(word) || text === `traditionally ${word}`) ?? null;
 }
 
 // The words of each text (readWords) and of its quotations, worked out once: every footnote of
