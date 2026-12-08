@@ -243,7 +243,7 @@ export function createVerseTab({
     </section>
     <section class="desk-verse__section desk-verse__collections" aria-labelledby="deskVerseCollectionsTitle${idSuffix}" hidden>
       <h4 class="desk-verse__subhead" id="deskVerseCollectionsTitle${idSuffix}">Collections</h4>
-      <p class="desk-verse__mention-lead desk-verse__collections-line"></p>
+      <p class="desk-verse__collections-line"></p>
       <button type="button" class="desk-item__tag desk-verse__collections-add">Add to collection…</button>
     </section>
     <section class="desk-verse__section desk-verse__chains" aria-labelledby="deskVerseChainsTitle${idSuffix}" hidden>
