@@ -89,7 +89,7 @@ function tabPane(height, top) {
       { heading: "Yours", kinds: [{ kind: "mine", label: "Notes" }] },
       { heading: null, kinds: [{ kind: "search", label: "Search" }] },
     ],
-    moves: [{ name: "right", label: "Right" }],
+    moves: [{ name: "right", label: "Right pane" }],
   });
   pane.openMore();
   const menu = document.querySelector('.desk-tabmenu[aria-label="More"]');

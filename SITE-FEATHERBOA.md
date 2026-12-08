@@ -2170,8 +2170,9 @@ and what follows holds for the panes, which are now the Scripture place.
   open. The one mark a name carries is “Lead”'s circle, while a LIT tab leads
   from behind another (below; Q198).
 - **× shows on hover or focus only.** Everything else a tab can do is in
-  More: "Open in this pane ▸," "Move this tab to" Left, Middle, or Right
-  and "Place in row," with a step left and a step right (the ways to move
+  More: "Open in this pane ▸," "Move this tab to" Left pane, Middle
+  pane, or Right pane (BVJ, 2026-12-07, E278: “Left” alone read as a
+  tab), and "Place in row," with a step left and a step right (the ways to move
   it without dragging; Q457), "Pin to this passage" on a tab that
   follows, and Close. More is one of the icons that may stand alone
   ("Controls").
