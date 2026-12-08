@@ -693,10 +693,11 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        has "Edit…" right after "Remove", and **pressing
        "Bookmark" opens that form at once** (BVJ, 2026-11-04). **A moving
        bookmark's margin mark jumps rather than glides**: its writes are quiet
-       (QUIET_KINDS) and the marks redraw once 2.5 seconds after the last move
-       (`redrawAfterMove`); the follower writes at most every 2 seconds
-       (`MOVE_EVERY_MS`) and the settle must stay longer than that gap. A move
-       is a record write that syncs (E45), so tell BDR if the gap changes.
+       (QUIET_KINDS) and the marks redraw once 1.5 seconds after the last move
+       (`redrawAfterMove`); the follower writes at most every second
+       (`MOVE_EVERY_MS`; E45, E267) and the settle must stay longer than that
+       gap (`test/desk-bookmarks.test.js`). A move is a record write that
+       syncs, so tell BDR if the gap changes.
        **At most six bookmarks move at once**, checked in the same
        `store.change` as the write (BA102). **"Continue reading" is the one
        place that isn't a bookmark**: `lit_last_read` (last-read.js), never a

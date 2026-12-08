@@ -122,7 +122,7 @@ const FIXED = new Set(["id", "kind", "schema", "created"]);
 /**
  * A bookmark's place: the fields its `placedAt` stamps (audit 3 DI3-3; BVJ's
  * decision 2, 2026-11-07). A bookmark that moves as the reader reads is
- * written every two seconds, so under rule a (the whole record, newer
+ * written as often as every second, so under rule a (the whole record, newer
  * `modified` wins) a rename, a label or "Move as I read" turned off on
  * another device always lost to the reading device's next move. So a
  * bookmark carries two stamps beside `modified`: `placedAt` for these
