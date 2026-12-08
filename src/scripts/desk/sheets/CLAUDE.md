@@ -674,7 +674,7 @@ and the layout, is in `src/scripts/desk/CLAUDE.md`.
   its own row with its notice (`groupBlanks`, SH5-9). **A “traditionally …”
   hint is the word for the Greek word the blank renders, not its entry's
   for every blank** (E85; BVJ, 2026-11-11): “trusted” is hinted
-  “traditionally believe,” though its entry is Faith, so a term blanked on
+  “traditionally ‘believe,’” though its entry is Faith, so a term blanked on
   two words of its family has a row for each. The words are `LEMMA_WORDS`
   and the rule is `src/lib/term-words.mjs`, both shared with the term
   lens's card (`src/data/alignment/CLAUDE.md`, the term lens's rule 7), so

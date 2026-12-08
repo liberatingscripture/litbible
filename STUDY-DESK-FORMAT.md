@@ -560,7 +560,7 @@ words blanked, found like any quote (`verse` is the verse they start in), and
 the hint printed beneath:
 - `hint: "none"`: just the blank;
 - `hint: "traditional"`: the traditional word for the Greek word the
-  blanked words render ("traditionally believe" under a blank on "trusted"),
+  blanked words render ("traditionally ‘believe’" under a blank on "trusted"),
   looked up from today's term lens data when printed, so it never goes
   stale. It is that Greek word's own, not its glossary entry's for every
   blank (since 2026-11-11, STUDY-DESK-FIXES.md E85: an entry governs a family
@@ -569,9 +569,12 @@ the hint printed beneath:
   doubt which word of the family the blank renders. Where the verse holds
   more than one, with different traditional words, a `"traditional"` hint
   prints nothing; the website's editor offers each word there and stores the
-  one picked as a `"custom"` hint ("traditionally believe"), so the record
+  one picked as a `"custom"` hint ("traditionally ‘believe’"), so the record
   takes no new field. The word prints as the website's list spells it,
-  lowercase but for a name ("traditionally Satan"). Where it is the blanked
+  lowercase but for a name ("traditionally ‘Satan’"), in curly single quotes,
+  since the hint names the word rather than using it (since 2026-12-08,
+  STUDY-DESK-FIXES.md E294). A pick stored before then has no quotes
+  ("traditionally believe") and still reads as that word picked. Where it is the blanked
   word itself (the LIT keeps "faithful" and "demon"), the website's editor
   starts a new blank with `"none"`, since the hint would be the answer; a
   `"traditional"` hint a leader sets there still prints.

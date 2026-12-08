@@ -7538,6 +7538,19 @@ Featherboa)
   `desk-e85-dom-sheet-hints`, `desk-audit8-dom-sheets-editor`,
   `desk-e129-sheet-how`. Checked in the browser, at true size and
   scaled. Status: fixed, details open to BVJ's tweaks.
+- **E294, preference: a blank's traditional hint quotes its word.** BVJ,
+  2026-12-08: “in the hints, put single quotes around the traditional
+  terms.” A traditional hint now prints “traditionally ‘believe’”
+  wherever it shows: under the blank on the sheet and on paper, in the
+  blank's menu and its preview, in the hint's choices, and in what a
+  screen reader hears. One function makes its words (`traditionalHint`,
+  `term-words.mjs`), so all of them follow it. The key terms box is a
+  list, not a hint, and keeps “trusted, traditionally believe, pisteuo”
+  (`keyTermLine`). A word picked where the verse leaves a choice is stored
+  as the blank's own hint in the same words, so a pick stored before this
+  change, unquoted, still reads as picked (`pickedChoice`). The help
+  page's example follows. Tests: `desk-sheet-lit`, `term-words`,
+  `desk-e85-dom-sheet-hints`. Status: fixed.
 
 **Work sessions** (proposed by Claude, 2026-11-02; a grouping of the open
 items above, not a decision. E4 is folded into E9, E10 is done on the
