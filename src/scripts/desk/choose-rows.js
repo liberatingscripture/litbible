@@ -231,6 +231,11 @@ export function chooseRows({ list, onChange = () => {}, open = null, choice: sta
  *   gone once they are the same. `run` is a command asked for another way
  *   (the Delete key), said as a press is where it can't act.
  */
+// The kit's level of each command in the bar (BVJ, 2026-12-08): Open is the
+// one filled button, Delete… keeps the kit's red words, and every other
+// command, Choose all and Clear among them, is tinted.
+const levelOf = (key) => (key === "open" ? "kit-btn--filled" : key === "delete" ? "kit-btn--danger" : "kit-btn--tinted");
+
 export function choiceBar({ id, commands, onRun, onAll, onClear, keys = null }) {
   const el = make("div", "desk-choice");
   el.hidden = true;
@@ -244,7 +249,7 @@ export function choiceBar({ id, commands, onRun, onAll, onClear, keys = null }) 
   const byKey = new Map();
   let states = [];
   for (const c of commands) {
-    const b = make("button", `kit-btn ${c.key === "delete" ? "kit-btn--danger" : "kit-btn--plain"} desk-choice__command`, c.label);
+    const b = make("button", `kit-btn ${levelOf(c.key)} desk-choice__command`, c.label);
     b.type = "button";
     b.dataset.command = c.key;
     if (keys) b.dataset.focusKey = keys(`choice-${c.key}`);
@@ -265,8 +270,8 @@ export function choiceBar({ id, commands, onRun, onAll, onClear, keys = null }) 
     onRun(key, trigger);
   }
 
-  const every = make("button", "kit-btn kit-btn--plain desk-choice__all", "Choose all");
-  const clear = make("button", "kit-btn kit-btn--plain desk-choice__clear", "Clear");
+  const every = make("button", `kit-btn ${levelOf("all")} desk-choice__all`, "Choose all");
+  const clear = make("button", `kit-btn ${levelOf("clear")} desk-choice__clear`, "Clear");
   for (const [b, name, act] of [[every, "choice-all", onAll], [clear, "choice-clear", onClear]]) {
     b.type = "button";
     if (keys) b.dataset.focusKey = keys(name);

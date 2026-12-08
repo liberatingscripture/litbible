@@ -460,14 +460,17 @@ inventory and that no desk rule paints a control.
 1. **Filled**: the one main action, **at most one per pane or view**: the
    Sheets pane's New sheet, Add and Continue, /search's chooser's New sheet,
    the note editor's Save, the change notice's Keep, a tour's Next, "Start
-   here" (the Notebook's and Study's sidebar's, NX-19), and Study's empty
-   state's "Take the tour" (AC-01).
+   here" (the Notebook's and Study's sidebar's, NX-19), Study's empty
+   state's "Take the tour" (AC-01), and the lists' Open while rows are
+   chosen (E286), when New sheet… and New collection… are put away.
 2. **Tinted**: the usual next step: the Search tab's “Add to sheet…” beside
    a sheet it names, every Pin (the reading pages' too), the Greek's Show sources, label
    and blank chips, the empty state's "Show me how," Study's empty state's
    two other ways (AC-01), the swatches' "All,"
-   and the LIT pane's way back (E168: queue Q19), whose arrow stays an
-   arrow, since the bar's chevrons step a chapter.
+   the LIT pane's way back (E168: queue Q19), whose arrow stays an
+   arrow, since the bar's chevrons step a chapter, and the lists' other
+   commands while rows are chosen (Duplicate, Add to collection…, Choose
+   all, Clear; E286).
 3. **Plain**: everything else, words or an icon with no box until pointed
    at (CT-23): the command row, a margin note's Edit, Cancel, the Layout
    window's actions, the steppers, and every close. E159 holds for tinted
@@ -578,7 +581,10 @@ and the layout, is in `src/scripts/desk/CLAUDE.md`.
   other; Q437), **Open** (one at a time: a browser opens one new tab a
   press, so more would fail unseen), Duplicate (one sheet), Add to collection… (sheets alone: `openAddRecords`), Delete…,
   Choose all (gone once every row is chosen), and Clear, an unavailable one
-  `aria-disabled` with its reason described and said when pressed. Delete…,
+  `aria-disabled` with its reason described and said when pressed. **Open
+  is filled and the rest tinted, Delete… in red words** (BVJ, 2026-12-08;
+  `levelOf`, `choose-rows.js`): with New sheet… put away, Open is the
+  view's one filled button. Delete…,
   or the Delete key (Backspace too; the row with focus chosen first if none
   is, E275), asks just above the first row chosen (`askDelete`'s `list`,
   `placeAsk`, over `openAskInPlace`), Cancel first, and deletes them all in one

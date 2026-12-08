@@ -364,7 +364,9 @@ the pane's id as `idSuffix`, and keeps what only a pane has:
   and Escape clears. While any are chosen, the head row's "New
   collection…" gives its place to `choiceBar`'s "N chosen," Open (one at a
   time), Delete…,
-  Choose all, and Clear (`desk-list-choice.mjs`; Q437). Delete…, or the
+  Choose all, and Clear (`desk-list-choice.mjs`; Q437): Open filled, the
+  rest tinted, Delete… in red words, as the sheets' list draws them.
+  Delete…, or the
   Delete key (Backspace too; the row with focus chosen first if none is,
   E275), asks just above the first row chosen (`askDelete`'s `list`,
   `placeAsk`), Cancel first, then deletes them all in one `store.change`

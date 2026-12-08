@@ -7429,8 +7429,13 @@ Featherboa)
   the bar's “· Ctrl or Shift adds more” (Q437) now shows after the first
   press, which is the hint BVJ found missing. The collections' list does
   the same (SITE-FEATHERBOA.md, “Select, then act”: the two lists work the
-  same way). Tests: `desk-lists-choose-dom`, `desk-list-choice`.
-  Status: fixed.
+  same way). BVJ then asked that Open be the primary and the bar's other
+  commands secondary: Open is the kit's filled button, the one in view
+  while rows are chosen (New sheet… and New collection… are put away), and
+  Duplicate, Add to collection…, Choose all, and Clear are tinted. Delete…
+  keeps the kit's red words, since every Delete is drawn that way
+  (`levelOf`, `choose-rows.js`). Tests: `desk-lists-choose-dom`,
+  `desk-list-choice`. Status: fixed.
 - **E287, preference: a sheet's More groups the files.** BVJ, 2026-12-08:
   “The import file and save as template options should be grouped with
   save as and copy in the sheet menu.” More now opens with Copy, Save as ▸,
