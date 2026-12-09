@@ -7854,10 +7854,15 @@ Featherboa)
     there.”), and a drop on the sheet's page shows its sentence as well as
     saying it. The Search and Notebook rows' drags still skip what the
     sheet holds.
-  BVJ, the same day, on the pull request's three points: step 1's (a) and
-  (b), “yes,” so a drop keeps a collection's Bible order or By type, and a
-  highlight dragged onto a sheet keeps its “Highlighted yellow” line where
-  “From my notes…” puts its passage alone. On the rows' drags skipping what
+  BVJ, the same day, on the pull request's three points: step 1's (a),
+  “yes,” so a drop keeps a collection's Bible order or By type. Of (b),
+  first “yes,” then “Number 2 should match either way it's done, but I'm
+  not sure which. I suppose not having ‘Highlighted yellow’ on either.” So
+  a highlight dragged onto a sheet now goes on as “From my notes…” puts
+  it: the words it marks, with no line (`collectionSheetParts`'
+  `highlights: "words"`, which `dragOffer` passes). A whole collection
+  onto a sheet keeps D13's decision 8 (whole verses and the color's line)
+  until BVJ says otherwise. On the rows' drags skipping what
   the sheet holds: “not so sure. People might want repetition for
   liturgical or didactic effect. I don't think there's a way to copy parts
   in a sheet yet...,” then “Maybe there should also be a way to

@@ -275,14 +275,24 @@ export const SIZE_MARGIN = 2048;
  * write on; `order` overrides the collection's own. `only` (row keys, as
  * `collectionRows` gives them) keeps those rows alone, in the same order: the
  * rows chosen in a collection's tab beside a sheet (Featherboa's ST-45).
+ * `highlights: "words"` puts a highlight on as "From my notes…" does
+ * (`partsFor`): a passage of the words it marks, with no line naming its
+ * color, left out when the sheet holds a passage on its verses. A row of the
+ * Notebook tab dragged onto a sheet asks for it (E302; BVJ, 2026-12-08: the
+ * two "should match"); a collection keeps decision 8's verses and line.
  *
  * @param {object} collection a record of kind "collection"
  * @param {object[]} records the notebook's records
  * @param {{ modules: object[] } | null} sheet
- * @param {{ chapters?: Function | Map<string, object> | null, contentVersion?: string | null, lines?: number, order?: string, only?: Iterable<string> | null }} [opts]
+ * @param {{ chapters?: Function | Map<string, object> | null, contentVersion?: string | null, lines?: number, order?: string, only?: Iterable<string> | null, highlights?: "verses" | "words" }} [opts]
  * @returns {{ parts: object[], added: number, alreadyOn: number, leftOut: number, skippedSheets: { id: string, title: string }[], limit: null | "parts" | "size" }}
  */
-export function collectionSheetParts(collection, records, sheet, { chapters = null, contentVersion = null, lines = 3, order, only = null } = {}) {
+export function collectionSheetParts(
+  collection,
+  records,
+  sheet,
+  { chapters = null, contentVersion = null, lines = 3, order, only = null, highlights = "verses" } = {},
+) {
   const list = Array.isArray(records) ? records : [];
   const keep = only ? new Set(only) : null;
   const { rows: every } = collectionRows(collection, list, { order });
@@ -368,6 +378,17 @@ export function collectionSheetParts(collection, records, sheet, { chapters = nu
       }
       const kind = r.kind === "footnotePin" ? "footnote" : r.marker === "question" ? "question" : "note";
       statuses.push({ unit: unit(partsFor([{ record: r, kind }], { lines })) });
+      open = null;
+      continue;
+    }
+
+    // A highlight as "From my notes…" puts it: the words it marks, alone.
+    if (r.kind === "highlight" && highlights === "words") {
+      if (!onVerse(r)) continue;
+      const fields = passageFromRecord(r, chapterOf(r.bookKey, r.chapter), contentVersion);
+      if (!fields) continue;
+      if (held.ranges.has(rangeKey(fields))) statuses.push({ on: true });
+      else statuses.push({ unit: unit([makeModule("passage", fields)]) });
       open = null;
       continue;
     }

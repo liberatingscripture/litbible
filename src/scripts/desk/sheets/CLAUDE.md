@@ -304,7 +304,9 @@ An offer is `{ ready, parts(sheet, ready), said, none, done }`
 with `parts`. **The Search tab's and the Notebook tab's offer is
 `desk/drag-offers.js`'s `dragOffer`**, one for both targets: its parts are
 `collectionSheetParts` over a collection made up of what was dragged, so a
-note, a highlight, or a bookmark goes on as the Collection tab puts it, and
+note or a bookmark goes on as the Collection tab puts it, and a highlight
+as "From my notes…" puts it, the words it marks with no line naming its
+color (`highlights: "words"`; BVJ, 2026-12-08: the two "should match");
 `ready` reads the records and chapters only when a sheet asks. A Search
 tab's checked row brings every checked row of its kind, as Select would
 add them (`passagesFromVerses`, `passagesFromChapters`); any other goes

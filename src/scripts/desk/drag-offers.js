@@ -10,9 +10,10 @@
 //   parts    the parts a sheet takes, made as a collection's are
 //            (`collectionSheetParts`, over a collection made up here of
 //            what was dragged, in that order), so a note goes on headed
-//            "From my notes · Luke 3:8," a highlight as its passage and
-//            "Highlighted yellow," a bookmark as its passage and its line,
-//            exactly as the Collection tab puts them on.
+//            "From my notes · Luke 3:8" and a bookmark as its passage and
+//            its line, as the Collection tab puts them on; a highlight goes
+//            on as "From my notes…" puts it, the words it marks with no
+//            line (`highlights: "words"`; BVJ, 2026-12-08).
 //
 // Nothing is read until a sheet asks (`ready` starts on its first read), so
 // a drag that ends anywhere else fetches nothing.
@@ -111,7 +112,11 @@ export function dragOffer({ store, ctx, recordIds = [], passages = [], name = nu
       return reading;
     },
     parts: (sheet, got) =>
-      collectionSheetParts(made, got?.records ?? [], sheet, { chapters: got?.chapters ?? null, contentVersion: ctx?.().contentVersion ?? null }),
+      collectionSheetParts(made, got?.records ?? [], sheet, {
+        chapters: got?.chapters ?? null,
+        contentVersion: ctx?.().contentVersion ?? null,
+        highlights: "words",
+      }),
     ...offerWords(count, name),
   };
 }
