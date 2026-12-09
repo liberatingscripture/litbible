@@ -315,8 +315,8 @@ alone. Its parts are made inside the editor's one
 the sheet holds then, and one Ctrl+Z takes them all back.
 **Every way of adding to a sheet puts on what it holds already, and says
 so** (BVJ, 2026-12-08, E302: “all the ways of adding should allow the add
-but always note it if it's a duplicate”; a collection still skips
-repeats, `src/scripts/desk/collections/CLAUDE.md`, “Dropping into a
+but always note it if it's a duplicate,” and of collections, “sheets
+only”; a collection still skips repeats, `src/scripts/desk/collections/CLAUDE.md`, “Dropping into a
 collection (E302)”): a result's `again` counts the parts that repeat one
 on the sheet (`collectionSheetParts`, `sheetParts`, `planAddPassages`
 over `repeatsOn`, `selectionOffer`, “From my notes…”), and the bar's
