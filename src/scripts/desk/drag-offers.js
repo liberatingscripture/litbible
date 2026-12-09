@@ -16,9 +16,17 @@
 //
 // Nothing is read until a sheet asks (`ready` starts on its first read), so
 // a drag that ends anywhere else fetches nothing.
+//
+// A selection dragged out of a LIT tab offers the same two (`selectionOffer`,
+// step 3), made where it starts from the tab's own text: a sheet takes the
+// selected words, as Add to sheet takes a selection, and a collection the
+// whole verses they touch, as Add to collection does (D13, decision 20).
 
 import { collectionChapters, collectionSheetParts } from "../../lib/desk-collection-sheet.mjs";
 import { itemMember, passageMember } from "../../lib/desk-collections.mjs";
+import { roomOnSheet } from "../../lib/desk-sheet-gather.mjs";
+import { samePassage } from "../../lib/desk-sheet-passages.mjs";
+import { makeModule } from "../../lib/desk-sheets.mjs";
 import { extras } from "./collections/collection-sheet.js";
 import { partsWords } from "./sheets/offer-rows.js";
 import { showNotice } from "./undo-bar.js";
@@ -47,6 +55,26 @@ export function noneWords(result, count, to = null) {
 }
 
 /**
+ * What an offer says on the bar once a sheet takes it (`said`), when it
+ * takes none (`none`), and what it shows when some didn't fit (`done`).
+ * `to` is the sheet's name, where the drop was on its name in the sidebar,
+ * so the bar says where it went ("John 3:16 added to “Lent.”", as Add to
+ * sheet says).
+ */
+function offerWords(count, name) {
+  const said = (r, to = null) =>
+    `${count === 1 && name ? name : partsWords(r.parts.length)} added${to ? ` to “${to}.”` : "."}${extras(r, { full: true })}`;
+  return {
+    said,
+    none: (r, to = null) => `${noneWords(r, count, to)}${extras(r)}`,
+    // What didn't fit is seen as well as heard.
+    done: (r) => {
+      if (r?.leftOut > 0) showNotice(said(r));
+    },
+  };
+}
+
+/**
  * An offer of `recordIds` (the notebook's records, by id) and `passages`
  * (whole verses: `{ bookKey, chapter, verse, endVerse }`), in the order
  * dragged. `name` is what the bar calls one thing dragged alone ("John
@@ -62,10 +90,6 @@ export function dragOffer({ store, ctx, recordIds = [], passages = [], name = nu
     order: "mine",
     members: [...recordIds.map((id) => itemMember(id)), ...passages.map((p) => passageMember(p))],
   };
-  // `to`: the sheet's name, where the drop was on its name in the sidebar, so
-  // the bar says where it went ("John 3:16 added to “Lent.”", as Add to sheet says).
-  const said = (r, to = null) =>
-    `${count === 1 && name ? name : partsWords(r.parts.length)} added${to ? ` to “${to}.”` : "."}${extras(r, { full: true })}`;
   let reading = null;
   const read = async () => {
     const records = recordIds.length && store ? await store.all() : [];
@@ -83,11 +107,32 @@ export function dragOffer({ store, ctx, recordIds = [], passages = [], name = nu
     },
     parts: (sheet, got) =>
       collectionSheetParts(made, got?.records ?? [], sheet, { chapters: got?.chapters ?? null, contentVersion: ctx?.().contentVersion ?? null }),
-    said,
-    none: (r, to = null) => `${noneWords(r, count, to)}${extras(r)}`,
-    // What didn't fit is seen as well as heard.
-    done: (r) => {
-      if (r?.leftOut > 0) showNotice(said(r));
-    },
+    ...offerWords(count, name),
+  };
+}
+
+/**
+ * A LIT tab's selection, dragged (E302, step 3). `words` is the passage of
+ * the words selected (`passageFromOffsets`, with its `quote`), which a sheet
+ * takes as one passage part, as Add to sheet makes it from a selection; and
+ * `verses` the whole verses they touch (`passageFromVerses`, with its
+ * comparison copy), which a collection takes. Both were read off the tab's
+ * text as the drag began, so nothing waits. A sheet holding those words
+ * already, or full, takes none and says so, as a row's drag does; `name` is
+ * what the bar calls it ("John 3:16").
+ */
+export function selectionOffer({ words, verses, name = null }) {
+  const parts = (sheet) => {
+    const modules = Array.isArray(sheet?.modules) ? sheet.modules : [];
+    const none = { parts: [], added: 0, alreadyOn: 0, leftOut: 0, skippedSheets: [], limit: null };
+    if (modules.some((m) => m?.type === "passage" && samePassage(m, words))) return { ...none, alreadyOn: 1 };
+    if (roomOnSheet(modules.length) < 1) return { ...none, leftOut: 1, limit: "parts" };
+    return { ...none, parts: [makeModule("passage", { ...words })], added: 1 };
+  };
+  return {
+    members: { recordIds: [], passages: [{ ...verses }] },
+    ready: Promise.resolve(null),
+    parts,
+    ...offerWords(1, name),
   };
 }

@@ -157,8 +157,10 @@ The general form of the above: select any run of scripture text and a panel
 offers the verse menu's actions under the same names (see "One set of
 actions, two ways in," below), for a half-sentence, a phrase crossing two
 verses, or part of a poetry quotation. It runs on every chapter the page
-holds, each a view of its own (`attachChapter`), and in Study's LIT tabs.
-A selection crossing two chapters shares one chapter's part of it, since one
+holds, each a view of its own (`attachChapter`), and in Study's LIT tabs,
+where a selection dragged onto a sheet or into a collection reads the
+same share (`selection()`, from `attachVerseTools`; `desk/sheets/CLAUDE.md`,
+"Parts a tab beside offers"). A selection crossing two chapters shares one chapter's part of it, since one
 reference names one chapter, and every link it produces, Copy link's
 included, is that chapter's verse link (`/john-3#v16`).
 Four owner decisions (2026-09) shape it:

@@ -423,3 +423,124 @@ test("step 2: the sidebar lets by an offer from beside a sheet, and its other ro
   releaseOffer(t2b);
   assert.equal(drag("dragover", name("sheet", sheet.id), dt).defaultPrevented, false, "nothing held, nothing taken");
 });
+
+/* ── Step 3: a LIT tab's selection ── */
+
+class FakeResizeObserver {
+  observe() {}
+  disconnect() {}
+  unobserve() {}
+}
+globalThis.ResizeObserver ??= FakeResizeObserver;
+window.ResizeObserver ??= FakeResizeObserver;
+const { createLitPane } = await import("../src/scripts/desk/lit-pane.js");
+
+/** A LIT tab at John 3:16, its chapter drawn; `span(n)` is verse n's words. */
+async function litTab() {
+  const pane = createLitPane({ paneId: "l1", start: { bookKey: "john", chapter: 3, verse: 16 }, drafts: {}, onPlace: () => {} });
+  pane.el.dataset.testRoot = "lit";
+  document.body.append(pane.el);
+  live.push(() => {
+    window.getSelection()?.removeAllRanges();
+    pane.destroy();
+  });
+  const span = (n) => pane.el.querySelector(`.desk-lit__chapter[data-key="john 3"] [data-verse="${n}"]`);
+  await until(() => span(16) && span(17), 3000, "John 3 in the tab");
+  return { pane, span };
+}
+
+/** Select `from` in verse `a`'s words through `to` in verse `b`'s, as a mouse would. */
+function select(span, a, from, b = a, to = from) {
+  const textOf = (n) => [...span(n).childNodes].find((t) => t.nodeType === 3 && t.data.trim());
+  const start = textOf(a);
+  const end = textOf(b);
+  const range = document.createRange();
+  range.setStart(start, start.data.indexOf(from));
+  range.setEnd(end, end.data.indexOf(to) + to.length);
+  const sel = window.getSelection();
+  sel.removeAllRanges();
+  sel.addRange(range);
+}
+
+test("step 3: a LIT tab's selection drags as its words for a sheet and the verses they touch for a collection", async () => {
+  const { span } = await litTab();
+  select(span, 16, "loved the world");
+  const dt = new DataTransfer();
+  drag("dragstart", span(16), dt);
+  const offer = heldOffer(dt);
+  assert.ok(offer, "the drag holds an offer");
+  assert.equal(offer.members.recordIds.length, 0);
+  assert.equal(offer.members.passages.length, 1);
+  const [whole] = offer.members.passages;
+  assert.deepEqual([whole.verse, whole.endVerse, whole.verseCopy, "quote" in whole], [16, 16, "For God so loved the world.", false], "the whole verse, with its words to compare");
+  const made = offer.parts(null, await offer.ready);
+  assert.equal(made.parts.length, 1);
+  assert.equal(made.parts[0].type, "passage");
+  assert.equal(made.parts[0].quote?.exact, "loved the world", "the words selected");
+  assert.equal(offer.said(made), "John 3:16 added.");
+  assert.equal(offer.said(made, "Lent"), "John 3:16 added to “Lent.”");
+  assert.equal(document.documentElement.hasAttribute("data-desk-dragging"), true, "the selection panel steps aside");
+  drag("dragend", span(16), dt);
+  assert.equal(heldOffer(dt), null, "let go when it ends");
+  assert.equal(document.documentElement.hasAttribute("data-desk-dragging"), false, "and comes back");
+
+  // Across two verses: both verses for a collection, the words for a sheet.
+  select(span, 16, "loved", 17, "world");
+  const two = new DataTransfer();
+  drag("dragstart", span(17), two);
+  const across = heldOffer(two);
+  assert.deepEqual([across.members.passages[0].verse, across.members.passages[0].endVerse], [16, 17]);
+  const part = across.parts(null, null).parts[0];
+  assert.deepEqual([part.verse, part.endVerse, Boolean(part.quote?.exact)], [16, 17, true]);
+  drag("dragend", span(17), two);
+
+  // A drag that isn't of the selection, or with none, holds nothing.
+  select(span, 17, "condemn");
+  const other = new DataTransfer();
+  drag("dragstart", span(16), other);
+  assert.equal([...other.types].includes(OFFER_TYPE), false, "a drag from outside the selection");
+  window.getSelection().removeAllRanges();
+  const none = new DataTransfer();
+  drag("dragstart", span(16), none);
+  assert.equal([...none.types].includes(OFFER_TYPE), false, "no selection");
+});
+
+test("step 3: the selection dropped on a sheet's page goes on as its words, and once; on a collection's name, as its verse", async () => {
+  const { sheet, card } = await sheetEditor();
+  const c = await keep(createCollection({ name: "Advent", members: [passageMember(verses(3, 1))] }, opCtx()));
+  const { name } = await sidebar();
+  await until(() => name("collection", c.id), 3000, "the collection's name");
+  const { span } = await litTab();
+  select(span, 16, "loved the world");
+
+  const dt = new DataTransfer();
+  drag("dragstart", span(16), dt);
+  assert.equal(drag("dragover", card("Closing"), dt, 120).defaultPrevented, true, "the page takes it");
+  drag("drop", card("Closing"), dt, 120);
+  drag("dragend", span(16), dt);
+  await until(async () => (await savedModules(sheet.id)).length === 3, 3000, "the words on the sheet");
+  const saved = await savedModules(sheet.id);
+  assert.deepEqual(headsOf(saved), ["Opening", "John 3:16", "Closing"]);
+  assert.equal(saved[1].quote?.exact, "loved the world");
+  const heard = () => [...document.querySelectorAll('[data-test-root="editor"] [aria-live="polite"]')].some((p) => p.textContent === "John 3:16 added.");
+  await until(heard, 3000, "what the editor says");
+
+  const again = new DataTransfer();
+  drag("dragstart", span(16), again);
+  drag("dragover", card("Opening"), again, 10);
+  drag("drop", card("Opening"), again, 10);
+  drag("dragend", span(16), again);
+  await until(() => notice() === "That is on the sheet already, so nothing was added.", 3000, "said it is there");
+  assert.equal((await savedModules(sheet.id)).length, 3, "nothing written twice");
+
+  const toName = new DataTransfer();
+  drag("dragstart", span(16), toName);
+  const row = name("collection", c.id);
+  assert.equal(drag("dragover", row, toName).defaultPrevented, true, "the name takes it");
+  drag("drop", row, toName);
+  drag("dragend", span(16), toName);
+  await until(async () => (await store.get(c.id)).members.length === 2, 3000, "the verse in");
+  const member = (await store.get(c.id)).members[1];
+  assert.deepEqual([member.type, member.verse, member.endVerse, member.verseCopy], ["passage", 16, 16, "For God so loved the world."]);
+  await until(() => notice() === "John 3:16 added to Advent.", 3000, "the bar's words");
+});

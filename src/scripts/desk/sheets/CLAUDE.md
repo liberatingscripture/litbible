@@ -335,6 +335,17 @@ the sheet (`said(result, name)`, `none(result, name)`) with Open sheet,
 asking the sheet to bring them into view (`askReveal`). It takes only an
 offer holding `members` as well, so a Collection or Sheet tab's offer,
 which is for the page's own sheet, passes by.
+**Words selected in a LIT tab drag as `selectionOffer`** (E302, step 3;
+`lit-pane.js`, the tab's text's `dragstart`), to the same three places.
+What drags is what the selection panel acts on (`selection()` from
+`attachVerseTools`); its part is the passage Add to sheet… makes of a
+selection (`passageFromOffsets`, its `quote` the words), and its
+`members` the whole verses they touch, as Add to collection… takes them.
+Words the sheet holds already (`samePassage`) add nothing, as the other
+drags' offer skips what is there, where Add to sheet… adds them again.
+The browser's own text still goes with the drag, and the selection panel
+hides while it lasts (`html[data-desk-dragging]`, `desk-panes.css`), so a
+panel lying over the page doesn't take the drop.
 
 **Both tabs' rows are `offer-rows.js`'s.** A tab draws its rows in a
 listbox, each a `rowShell` (`[role="option"]`, its key and `data-sig`, one
