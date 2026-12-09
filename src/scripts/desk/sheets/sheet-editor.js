@@ -103,11 +103,13 @@
 
 import { iconNode } from "../../../lib/icons.mjs";
 import { plannedTotal } from "../../../lib/desk-present.mjs";
-import { canEdit } from "../../../lib/desk-records.mjs";
+import { canEdit, newId } from "../../../lib/desk-records.mjs";
 import { SHEET_LIMITS, sheetTextScale } from "../../../lib/desk-sheet-format.mjs";
 import {
   addModule,
   createSheet,
+  duplicateModule,
+  duplicateWhy,
   hasTemplateParts,
   isOwnTemplate,
   sheetFromTemplate,
@@ -772,6 +774,7 @@ export function createSheetEditor({ store, ctx, idSuffix, getSheet, setSheet, sh
     move,
     moveTo: (id, to) => change((s) => moveModule(s, id, to, opCtx()), { announce: `Moved to ${to + 1} of ${sheet.modules.length}.` }),
     remove: removeCard,
+    duplicate: duplicatePart,
     openInsertMenu,
     showConflict,
     // Parts a tab beside offers by a drag, dropped before the part `before` names (or at the end).
@@ -1503,6 +1506,42 @@ ${about.about}`;
         // With the last part gone, the line saying the sheet is empty takes
         // focus (XA8-10); the list itself can't.
         (next ? cards.get(next.id)?.el.querySelector("button:not(:disabled)") : moduleList?.parentNode?.querySelector(".desk-sheet__none"))?.focus?.();
+      },
+    });
+  }
+
+  /**
+   * Duplicate (E310): the part `id` copied right after it, in one change,
+   * so one Ctrl+Z, or the undo bar's Undo, takes the copy back. The copy is
+   * chosen and brought into view, and focus goes to its own Duplicate, as a
+   * move keeps focus on the button pressed, so a second press makes a third.
+   * On a full sheet nothing is written and the reason is shown and said, as
+   * a refused change's is.
+   */
+  function duplicatePart(id, called) {
+    if (!sheet) return;
+    const why = duplicateWhy(sheet.modules.length);
+    if (why) {
+      setWords(status, why);
+      say(why);
+      return;
+    }
+    const m = sheet.modules.find((x) => x.id === id);
+    if (!m) return;
+    const kind = TYPE_NAMES[m.type] ?? "part";
+    const done = `A copy of ${called && called !== kind ? called : `the ${kind.toLowerCase()}`} added after it.`;
+    const copyId = newId();
+    change((s) => duplicateModule(s, id, opCtx(), { id: copyId }), {
+      after: () => {
+        // The tour's sheet was changed in memory, so the last entry is another change's.
+        const entry = example && draft ? null : store.lastEntry();
+        if (entry) showUndo(done, () => undoEntry(entry));
+        else say(done);
+        lastModule = copyId;
+        sheetCards.choose(copyId);
+        const c = cards.get(copyId);
+        c?.el.scrollIntoView({ block: "nearest" });
+        c?.el.querySelector(".desk-sheet__card-moves [data-duplicate]")?.focus();
       },
     });
   }

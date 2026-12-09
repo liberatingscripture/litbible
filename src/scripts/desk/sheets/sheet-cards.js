@@ -18,9 +18,11 @@
 
 import { iconNode } from "../../../lib/icons.mjs";
 import { MODULE_TYPES } from "../../../lib/desk-sheet-format.mjs";
+import { copiesPart, duplicateWhy } from "../../../lib/desk-sheets.mjs";
 import { movedUnderReader } from "../../../lib/desk-sheet-tabs.mjs";
 import { passageLabel, passageReference } from "../../../lib/desk-sheet-passages.mjs";
-import { buttons, make } from "../dom.js";
+import { buttons, describe, make, setWords } from "../dom.js";
+import { unavailableSentences } from "../menu-reasons.js";
 import { cardBody, cardTools, promptOf } from "./part-cards.js";
 import { heldOffer, takeOffer } from "./sheet-offers.js";
 import { setTip } from "../../tip.js";
@@ -99,6 +101,7 @@ function roomForBar(cardEl) {
  *   move: (id: string, by: number, from: HTMLElement) => void,
  *   moveTo: (id: string, to: number) => void,
  *   remove: (id: string, name: string) => void,
+ *   duplicate: (id: string, called: string, from: HTMLElement) => void,
  *   openInsertMenu: (button: HTMLElement, m: object, called: string) => void,
  *   showConflict: (card: object, m: object, from: string) => void,
  *   putOffer?: (offer: object, before: string | null) => unknown,
@@ -205,6 +208,8 @@ export function createSheetCards(host) {
     let down = null;
     let top = null;
     let bottom = null;
+    let copy = null;
+    let copyWhy = null;
     // Where the part stands, for the jumps to the top and the bottom.
     let at = { i: 0, count: 1 };
     let setHead = null;
@@ -237,12 +242,26 @@ export function createSheetCards(host) {
       remove.setAttribute("aria-label", `Remove ${name}`);
       setTip(remove, "Remove");
       remove.addEventListener("click", () => host.remove(m.id, name));
+      // Duplicate (E310; BVJ, 2026-12-08: repetition "for liturgical or
+      // didactic effect"): the part copied right after it, on every part but
+      // the key terms box and a newer version's. Unavailable on a full sheet,
+      // never `disabled`, so it keeps focus and says why when pressed.
+      if (copiesPart(m)) {
+        copy = button(iconNode("duplicate"), "desk-sheet__icon");
+        copy.dataset.duplicate = "";
+        copy.setAttribute("aria-label", `Duplicate ${called}`);
+        setTip(copy, "Duplicate");
+        copyWhy = describe(copy, "");
+        copy.removeAttribute("aria-describedby");
+        copy.addEventListener("click", () => host.duplicate(m.id, called, copy));
+      }
       // Move and Remove are one group, at the end of the heading's row, over
       // the part's other controls (E290; BVJ, 2026-12-08), so the arrows and
       // × never part across lines.
       const moves = make("span", "desk-sheet__card-moves");
-      moves.append(top, up, down, bottom, remove);
+      moves.append(top, up, down, bottom, ...(copy ? [copy] : []), remove);
       head.append(moves);
+      if (copyWhy) head.append(copyWhy);
     }
     head.append(tools);
     // A leader-only part says so where the leader's paper prints its tag, and
@@ -327,6 +346,18 @@ export function createSheetCards(host) {
         at = { i, count };
         if (up) up.disabled = top.disabled = i === 0;
         if (down) down.disabled = bottom.disabled = i === count - 1;
+        const why = copy ? duplicateWhy(count) : "";
+        if (copy && why !== copyWhy.textContent) {
+          setWords(copyWhy, why);
+          if (why) {
+            copy.setAttribute("aria-disabled", "true");
+            copy.setAttribute("aria-describedby", copyWhy.id);
+          } else {
+            copy.removeAttribute("aria-disabled");
+            copy.removeAttribute("aria-describedby");
+          }
+          setTip(copy, why ? unavailableSentences([{ label: "Duplicate", why }])[0] : "Duplicate");
+        }
       },
     };
   }
@@ -343,6 +374,9 @@ export function createSheetCards(host) {
     const readOnly = host.readOnly();
     const seen = new Set();
     let headFocus = null;
+    // The parts in the order drawn last, for focus in one this draw takes away.
+    const was = [...list.querySelectorAll(":scope > .desk-sheet__module")].map((el) => el.dataset.moduleId);
+    let lost = null;
     sheet.modules.forEach((m, i) => {
       seen.add(m.id);
       let card = cards.get(m.id);
@@ -403,6 +437,7 @@ export function createSheetCards(host) {
     });
     for (const [id, card] of cards) {
       if (seen.has(id)) continue;
+      if (card.el.contains(document.activeElement)) lost = { id, at: focusedHeadControl(card.el) };
       if (chosen === id) chosen = null;
       if (host.insertForm()?.after === id) host.forgetForm();
       card.inst?.destroy?.();
@@ -440,6 +475,23 @@ export function createSheetCards(host) {
     } else {
       list.parentNode?.querySelector(".desk-sheet__none")?.remove();
     }
+    if (lost) keepFocusNear(lost, was, seen);
+  }
+
+  /**
+   * Focus in a part this draw took away goes to the same control of the part
+   * before it (after it, for the first), else its first button, else the
+   * empty sheet's line, never to the page: Ctrl+Z after Duplicate takes away
+   * the copy whose Duplicate has focus (E310), and another tab may remove the
+   * part the reader is in. Remove moves focus on from there itself (XA8-10).
+   */
+  function keepFocusNear({ id, at }, was, seen) {
+    if (list.contains(document.activeElement)) return;
+    const i = was.indexOf(id);
+    const near = [...was.slice(0, Math.max(i, 0)).reverse(), ...was.slice(i + 1)].find((x) => seen.has(x));
+    const el = near ? cards.get(near)?.el : null;
+    const to = el && ((at != null && headControls(el)[at]) || el.querySelector("button:not(:disabled)"));
+    (to || list.parentNode?.querySelector(".desk-sheet__none"))?.focus?.();
   }
 
   /** A card's part as it now stands is drawn: a save that changed nothing it shows. */
