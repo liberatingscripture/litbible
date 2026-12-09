@@ -1277,7 +1277,9 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        lines that meet the row's and the footer's (`desk-frame.css`,
        `desk-panes.css`). **Going to a place, or arriving by a link, puts
        the row at the window's top** (`toSpot`; BVJ, 2026-12-01); a reload
-       and Back keep the browser's place. Scroll anchoring is off there.
+       and Back keep the browser's place. Scroll anchoring (root and body)
+       and smooth scrolling are off there from the first paint
+       (`pages/desk-page.css`, E311), or a reload moved the page.
      - **The Search tab is /search's** (SD-42, SE-31):
        `desk/search-pane.js`, a third UI beside `searchbar.js` and `search.js`,
        reached only from `desk-panes.js`, drawing /search's tab row and rows
