@@ -12,7 +12,10 @@
 // a member by its verses, where it will sit (`dropLanding`), the order kept.
 // Every drop is one `store.change` over the collection as that transaction
 // reads it (`planDrop`), so one Ctrl+Z takes it back, and the undo bar says
-// what went in, as "Add to collection…" says it (add-records.js).
+// what went in, as "Add to collection…" says it (add-records.js). That
+// write and its bar are `dropIntoCollection`, which a collection's name in
+// Study's sidebar drops through too (../sidebar-drop.js, E302 step 2), with
+// no view: at the end of My order, the order kept.
 
 import { canEdit } from "../../../lib/desk-records.mjs";
 import { collectionName, dropLanding, planDrop } from "../../../lib/desk-collections.mjs";
@@ -93,14 +96,21 @@ export function wireDrops(host, c, zone, { order, records, write }) {
     const before = order === "mine" ? (under(e.clientY)?.dataset.rowKey ?? null) : null;
     clear();
     landing = { members: null, key: undefined };
-    await putIn(host, c, offer.members, before, write);
+    // Focus stays where it was, as a drop on a sheet leaves it in the tab;
+    // the first row added is brought into view.
+    const plan = await dropIntoCollection({ ...host, collectionId: c.id, name: collectionName(c), members: offer.members, before, write });
+    const key = plan?.newIds?.[0];
+    if (!key || !host.refresh) return;
+    const reveal = () => host.root?.querySelector(`[data-row-key="${CSS.escape(key)}"]`)?.scrollIntoView?.({ block: "nearest" });
+    await host.refresh([], { drawn: reveal });
+    reveal();
   });
 }
 
 /** Each passage with its comparison copy, read from its chapter (null where it can't be read). */
-async function withCopies(host, passages) {
+async function withCopies({ ctx, chapterText }, passages) {
   const texts = new Map();
-  const { contentVersion } = host.ctx();
+  const { contentVersion } = ctx();
   const out = [];
   for (const p of passages ?? []) {
     if (typeof p?.verseCopy === "string") {
@@ -108,10 +118,26 @@ async function withCopies(host, passages) {
       continue;
     }
     const key = `${p.bookKey} ${p.chapter}`;
-    if (!texts.has(key)) texts.set(key, await Promise.resolve(host.chapterText?.(p.bookKey, p.chapter)).catch(() => null));
+    if (!texts.has(key)) texts.set(key, await Promise.resolve(chapterText?.(p.bookKey, p.chapter)).catch(() => null));
     out.push(passageFromVerses(texts.get(key), p, p.verse, p.endVerse ?? p.verse, contentVersion));
   }
   return out;
+}
+
+/** One write of a plan over the notebook as the transaction reads it, as the view's `writePlan` does. */
+async function writeOver(store, plan) {
+  let made = null;
+  try {
+    await store.change(async ({ all }) => {
+      made = plan(await all());
+      return made.changed ? made : null;
+    });
+  } catch (err) {
+    if (collectionTooBig(err)) return { refused: err };
+    console.error("Study: the collection couldn’t be changed", err);
+    return { failed: true };
+  }
+  return made ?? { failed: true };
 }
 
 /** What the bar calls the one thing a drop held. */
@@ -126,39 +152,45 @@ function oneName(members, all) {
 }
 
 /**
- * Put a drop's members into the collection before the row `before` (My
- * order; null: the end), and say so. Focus stays where it was, as a drop on
- * a sheet leaves it in the tab; the first row added is brought into view.
+ * Put a drop's members into the collection `collectionId` before the row
+ * `before` (My order; null: the end of My order, the order kept), and say so
+ * on the undo bar, with Undo and Open collection. The collection's place
+ * drops here (`wireDrops`, with its view's `write`), and so does its name in
+ * Study's sidebar (../sidebar-drop.js), which has no view: `write` is then
+ * one `store.change` of its own. `name` is the collection's as last seen, for
+ * a collection gone meanwhile. Resolves to the plan written, or null when
+ * nothing was.
+ *
+ * @param {{ store: object, ctx: () => object, chapterText?: Function,
+ *   collectionId: string, name?: string, members: { recordIds?: string[], passages?: object[] },
+ *   before?: string | null, write?: Function }} options
  */
-async function putIn(host, c, members, before, write) {
-  const passages = await withCopies(host, members.passages);
+export async function dropIntoCollection({ store, ctx, chapterText, collectionId, name = "That collection", members, before = null, write = null }) {
+  const passages = await withCopies({ ctx, chapterText }, members.passages);
   const dropped = { recordIds: [...(members.recordIds ?? [])], passages };
   let all = [];
-  const plan = await write((records) => {
+  const plan = await (write ?? ((p) => writeOver(store, p)))((records) => {
     all = records;
-    return planDrop(records, c.id, dropped, before, stamp(host));
+    return planDrop(records, collectionId, dropped, before, { now: new Date().toISOString(), ...ctx() });
   });
-  const where = plan.collection ? collectionName(plan.collection) : collectionName(c);
-  if (plan.gone) return showNotice(GONE);
-  if (plan.refused) return showNotice(collectionTooBig(plan.refused) ? `${where} is full, so nothing was added.` : FAILED);
-  if (plan.failed) return showNotice(FAILED);
-  const link = { link: collectionLink(c.id) };
+  const where = plan.collection ? collectionName(plan.collection) : name;
+  if (plan.gone) return (showNotice(GONE), null);
+  if (plan.refused) return (showNotice(collectionTooBig(plan.refused) ? `${where} is full, so nothing was added.` : FAILED), null);
+  if (plan.failed) return (showNotice(FAILED), null);
+  const link = { link: collectionLink(collectionId) };
   if (!plan.changed) {
-    const name = plan.asked === 1 ? oneName(dropped, all) : null;
-    return showNotice(name ? `${name} is in ${where} already.` : `Those are in ${where} already.`, link);
+    const one = plan.asked === 1 ? oneName(dropped, all) : null;
+    showNotice(one ? `${one} is in ${where} already.` : `Those are in ${where} already.`, link);
+    return null;
   }
   const added = plan.added.recordIds.length + plan.added.passages.length;
   const skipped = plan.asked - added;
   const what = added === 1 ? (oneName(plan.added, all) ?? "1") : String(added);
-  const entry = host.store.lastEntry();
+  const entry = store.lastEntry();
   showUndo(
     `${what} added to ${where}.${skipped > 0 ? ` ${skipped} ${skipped === 1 ? "was" : "were"} there already.` : ""}`,
     () => undoEntry(entry),
     link,
   );
-  const key = plan.newIds?.[0];
-  if (!key || !host.refresh) return;
-  const reveal = () => host.root?.querySelector(`[data-row-key="${CSS.escape(key)}"]`)?.scrollIntoView?.({ block: "nearest" });
-  await host.refresh([], { drawn: reveal });
-  reveal();
+  return plan;
 }

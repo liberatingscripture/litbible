@@ -7807,11 +7807,33 @@ Featherboa)
     keeping it, since a drop adds and doesn't arrange. (b) “From my
     notes…” puts a highlight on a sheet as its passage alone, while a drag
     (and the Collection tab) puts “Highlighted yellow” under it.
+  BVJ, the same day: “Do step 2.” Step 2, the sidebar's names as targets
+  (`desk/sidebar-drop.js`, wired by `sidebar.js` beside its store
+  listener):
+  - **The three most recent sheets and collections take a drop** of the
+    same rows, which go in without the place opening: on a sheet where Add
+    to sheet puts a passage (after its last passage, else under its reading
+    part), in a collection at the end of Your order with the order kept,
+    as a drop on its place does in Bible order. The bar names where it
+    went (John 3:17 added to “Lent study.”; Note on John 3:17 added to
+    Advent.) with Undo and Open sheet or Open collection, and says when it
+    was there already. One `store.change` each, one undo; focus
+    stays in the tab.
+  - **The row under the drag takes the kit's chosen tint**
+    (`kit-row--on`; decision 25, no new look). “All sheets,” “All
+    collections,” and the places' own rows take nothing, and neither does
+    a folded sidebar, which draws no names.
+  - **Only the Search and Notebook tabs' offer**: a Collection or Sheet
+    tab's offer beside a sheet is for the page's own sheet and passes by.
+  - The collection's write and bar are one function now
+    (`dropIntoCollection` in `collection-drop.js`), which the place's list
+    and the sidebar both call. No change to `desk-page.js`, agreed with
+    the session building E303 to E306.
   Rules: `collections/CLAUDE.md`, “Dropping into a collection (E302),”
   and `sheets/CLAUDE.md`, “Parts a tab beside offers”; the help page's
   “Search results on a sheet” and the collection's orders say it. Tests:
-  `desk-collections-drop`, `desk-e302-drag-dom`. Status: step 1 built;
-  steps 2 and 3 open.
+  `desk-collections-drop`, `desk-e302-drag-dom`. Status: steps 1 and 2
+  built; step 3 open.
 
 **Work sessions** (proposed by Claude, 2026-11-02; a grouping of the open
 items above, not a decision. E4 is folded into E9, E10 is done on the

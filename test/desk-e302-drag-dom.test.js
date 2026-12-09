@@ -309,3 +309,117 @@ test("a sheet lets by an offer with no parts, and a collection one with no membe
   assert.equal(zone().querySelector(".desk-sheet__drop"), null);
   releaseOffer(t2);
 });
+
+/* ── Step 2: the sidebar's sheets and collections ── */
+
+const { createSidebar } = await import("../src/scripts/desk/sidebar.js");
+
+/** Study's sidebar over the store, its recent lists drawn. */
+async function sidebar() {
+  const side = createSidebar({ store, ctx });
+  side.el.dataset.testRoot = "sidebar";
+  document.body.append(side.el);
+  live.push(() => side.destroy());
+  await side.refresh();
+  const name = (kind, id) => side.el.querySelector(`a.desk-side__item[data-place-kind="${kind}"][data-place-id="${id}"]`);
+  return { side, name };
+}
+const marked = (side) => [...side.el.querySelectorAll(".kit-row--on")].map((a) => a.textContent.trim());
+
+test("step 2: a Search tab's verse dropped on a sheet's name in the sidebar goes on after its last passage, the sheet unopened", async () => {
+  const sheet = await keep(
+    createSheet({ title: "Lent study", modules: [makeModule("text", { html: "<h2>Opening</h2>" }), makeModule("passage", verses(3, 1)), makeModule("text", { html: "<h2>Closing</h2>" })] }, opCtx()),
+  );
+  const { side, name } = await sidebar();
+  const row = await until(() => name("sheet", sheet.id), 3000, "the sheet's name");
+  const { row: result } = await searchTab();
+  const link = result("John 3:17").querySelector("a");
+  const dt = new DataTransfer();
+  drag("dragstart", link, dt);
+  const over = drag("dragover", row.querySelector(".desk-side__word"), dt);
+  assert.equal(over.defaultPrevented, true, "the name takes it");
+  assert.equal(dt.dropEffect, "copy");
+  assert.deepEqual(marked(side), ["Lent study"], "the name under the drag takes the chosen tint");
+  drag("drop", row, dt);
+  drag("dragend", link, dt);
+  assert.deepEqual(marked(side), [], "and lets it go");
+  await until(async () => (await savedModules(sheet.id)).length === 4, 3000, "the verse on");
+  assert.deepEqual(headsOf(await savedModules(sheet.id)), ["Opening", "John 3:1", "John 3:17", "Closing"], "where Add to sheet puts a passage");
+  await until(() => notice() === "John 3:17 added to “Lent study.”", 3000, "the bar says where");
+
+  // Undo takes it back, as Ctrl+Z would.
+  document.querySelector(".desk-undo__undo").click();
+  await until(async () => (await savedModules(sheet.id)).length === 3, 3000, "taken back");
+
+  // Dropped again after Undo, then once more: on it already, nothing written.
+  for (let i = 0; i < 2; i++) {
+    const again = new DataTransfer();
+    drag("dragstart", result("John 3:17").querySelector("a"), again);
+    drag("dragover", row, again);
+    drag("drop", row, again);
+    drag("dragend", result("John 3:17").querySelector("a"), again);
+    if (i === 0) await until(async () => (await savedModules(sheet.id)).length === 4, 3000, "on again");
+  }
+  await until(() => notice() === "That is on “Lent study” already, so nothing was added.", 3000, "said it is there");
+  assert.equal((await savedModules(sheet.id)).length, 4, "nothing written twice");
+});
+
+test("step 2: a Notebook tab's note dropped on a collection's name goes in at the end, the order kept, and once", async () => {
+  const note = await keep(noteOn(17));
+  const c = await keep(createCollection({ name: "Advent", members: [passageMember(verses(1, 1)), passageMember(verses(5, 1))] }, opCtx()));
+  const { side, name } = await sidebar();
+  const row = await until(() => name("collection", c.id), 3000, "the collection's name");
+  const tab = await notebookTab();
+  const ref = await until(() => tab.el.querySelector(`.desk-item[data-id="${note.id}"] .desk-item__ref`), 3000, "the note's row");
+  const dt = new DataTransfer();
+  drag("dragstart", ref, dt);
+  assert.equal(drag("dragover", row, dt).defaultPrevented, true, "the name takes it");
+  assert.deepEqual(marked(side), ["Advent"]);
+  drag("drop", row, dt);
+  drag("dragend", ref, dt);
+  await until(async () => (await store.get(c.id)).members.length === 3, 3000, "the note in");
+  const saved = await store.get(c.id);
+  assert.equal(saved.order, "bible", "the order kept");
+  assert.deepEqual(keysOf(saved), ["P 1:1", "P 5:1", "item"], "at the end of your order");
+  assert.equal(saved.members[2].recordId, note.id, "the note itself, by id");
+  await until(() => notice() === "Note on John 3:17 added to Advent.", 3000, "the bar's words");
+
+  const again = new DataTransfer();
+  drag("dragstart", ref, again);
+  drag("dragover", row, again);
+  drag("drop", row, again);
+  drag("dragend", ref, again);
+  await until(() => notice() === "Note on John 3:17 is in Advent already.", 3000, "said it is there");
+  assert.equal((await store.get(c.id)).members.length, 3, "nothing written twice");
+});
+
+test("step 2: the sidebar lets by an offer from beside a sheet, and its other rows take nothing", async () => {
+  const sheet = await keep(createSheet({ title: "Lent study", modules: [makeModule("text", { html: "<h2>Opening</h2>" })] }, opCtx()));
+  const c = await keep(createCollection({ name: "Advent", members: [passageMember(verses(1, 1))] }, opCtx()));
+  const { side, name } = await sidebar();
+  await until(() => name("sheet", sheet.id) && name("collection", c.id), 3000, "both names");
+
+  // A Collection tab's or a Sheet tab's offer is for the page's own sheet.
+  const beside = new DataTransfer();
+  const t1 = holdOffer({ ready: Promise.resolve(null), parts: () => ({ parts: [] }), said: () => "", none: () => "" });
+  beside.setData(OFFER_TYPE, t1);
+  assert.equal(drag("dragover", name("sheet", sheet.id), beside).defaultPrevented, false);
+  assert.equal(drag("dragover", name("collection", c.id), beside).defaultPrevented, false);
+  releaseOffer(t1);
+
+  // The tabs' own offer, over "All sheets," a place's row, and nothing held.
+  const offer = dragOffer({ store, ctx, passages: [verses(3, 16)], name: "John 3:16" });
+  const dt = new DataTransfer();
+  const t2b = holdOffer(offer);
+  dt.setData(OFFER_TYPE, t2b);
+  const all = side.el.querySelector('a.desk-side__item[data-place-kind="sheet-list"]');
+  assert.equal(drag("dragover", all, dt).defaultPrevented, false, "a list's “All” takes nothing");
+  const notebookRow = side.el.querySelector('a[data-place-kind="notebook"]');
+  assert.equal(drag("dragover", notebookRow, dt).defaultPrevented, false, "nor a place's own row");
+  assert.equal(drag("dragover", name("sheet", sheet.id), dt).defaultPrevented, true);
+  assert.deepEqual(marked(side), ["Lent study"]);
+  document.dispatchEvent(new Event("dragend"));
+  assert.deepEqual(marked(side), [], "a drag ending elsewhere leaves nothing marked");
+  releaseOffer(t2b);
+  assert.equal(drag("dragover", name("sheet", sheet.id), dt).defaultPrevented, false, "nothing held, nothing taken");
+});
