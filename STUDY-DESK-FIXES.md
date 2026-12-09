@@ -7638,6 +7638,14 @@ Featherboa)
     asked “Leave site?”; aimed at a new tab it doesn't, and Chromium
     closed the tab itself (both checked 2026-12-09, headless). A webmail
     site set to answer email links opens beside Study, not in its place.
+  - **No attachment.** BVJ, the same day: “Can it add the .md file as an
+    attachment?” An email link can't carry one, in any browser (an
+    attachment parameter was refused as a way to mail out a reader's
+    files). Claude offered “Email the file…” where the link is too long
+    (save the file, then open an email saying to attach it by hand); BVJ:
+    “no, I think that might confuse people.” The computer's share menu with
+    the file was weighed and not offered: no Firefox, nothing for webmail,
+    and Chrome and Edge likely refusing `.md`.
   - The help page's Share… says it. Rule: `sheets/CLAUDE.md`, rule 21,
     sharing, (7). Tests: `desk-sheet-share` (the email's words and limit),
     `desk-e296-dom-sheet-share-email` (the dialog). Checked in the browser

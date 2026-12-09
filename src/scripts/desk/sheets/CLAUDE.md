@@ -1537,7 +1537,9 @@ M5, M9, S8 and "Order of work", 3k). Six things to know:
   note editor holding words asked “Leave site?” (Chromium), and a webmail
   site set to answer email links would open in Study's place. The page
   can't tell whether a program opened, so the status line says what should
-  have, and to use Copy link if nothing did.
+  have, and to use Copy link if nothing did. **It attaches no file**: an
+  email link can't, and BVJ declined “Email the file…” (save it, then
+  attach it by hand) as confusing (2026-12-09).
   `test/desk-e296-dom-sheet-share-email.test.js` drives it. The Share
   dialog's button for the file is "Export sheet file (.md)" (`EXPORT_LABEL`, `sheet-share-dialog.js`)
   and Study's command that opens one "Import sheet file" (`IMPORT_LABEL`,
