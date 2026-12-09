@@ -477,8 +477,14 @@ test("step 3: a LIT tab's selection drags as its words for a sheet and the verse
   assert.equal(made.parts.length, 1);
   assert.equal(made.parts[0].type, "passage");
   assert.equal(made.parts[0].quote?.exact, "loved the world", "the words selected");
+  assert.equal(made.again, false);
   assert.equal(offer.said(made), "John 3:16 added.");
   assert.equal(offer.said(made, "Lent"), "John 3:16 added to “Lent.”");
+  // On a sheet that holds those words, they go on again, as Add to sheet puts them.
+  const twice = offer.parts({ modules: [made.parts[0]] }, null);
+  assert.deepEqual([twice.parts.length, twice.again], [1, true]);
+  assert.equal(offer.said(twice), "John 3:16 added again; it was already there.");
+  assert.equal(offer.said(twice, "Lent"), "John 3:16 added to “Lent” again; it was already there.");
   assert.equal(document.documentElement.hasAttribute("data-desk-dragging"), true, "the selection panel steps aside");
   drag("dragend", span(16), dt);
   assert.equal(heldOffer(dt), null, "let go when it ends");
@@ -505,7 +511,7 @@ test("step 3: a LIT tab's selection drags as its words for a sheet and the verse
   assert.equal([...none.types].includes(OFFER_TYPE), false, "no selection");
 });
 
-test("step 3: the selection dropped on a sheet's page goes on as its words, and once; on a collection's name, as its verse", async () => {
+test("step 3: the selection dropped on a sheet's page goes on as its words, and again as Add to sheet does; on a collection's name, as its verse", async () => {
   const { sheet, card } = await sheetEditor();
   const c = await keep(createCollection({ name: "Advent", members: [passageMember(verses(3, 1))] }, opCtx()));
   const { name } = await sidebar();
@@ -530,8 +536,19 @@ test("step 3: the selection dropped on a sheet's page goes on as its words, and 
   drag("dragover", card("Opening"), again, 10);
   drag("drop", card("Opening"), again, 10);
   drag("dragend", span(16), again);
-  await until(() => notice() === "That is on the sheet already, so nothing was added.", 3000, "said it is there");
-  assert.equal((await savedModules(sheet.id)).length, 3, "nothing written twice");
+  await until(async () => (await savedModules(sheet.id)).length === 4, 3000, "the words on again");
+  assert.deepEqual(headsOf(await savedModules(sheet.id)), ["John 3:16", "Opening", "John 3:16", "Closing"]);
+  await until(() => notice() === "John 3:16 added again; it was already there.", 3000, "said, and shown");
+
+  // On the sheet's name in the sidebar, the same, the bar naming it.
+  const onSheet = new DataTransfer();
+  drag("dragstart", span(16), onSheet);
+  const sheetRow = name("sheet", sheet.id);
+  assert.equal(drag("dragover", sheetRow, onSheet).defaultPrevented, true, "the sheet's name takes it");
+  drag("drop", sheetRow, onSheet);
+  drag("dragend", span(16), onSheet);
+  await until(async () => (await savedModules(sheet.id)).length === 5, 3000, "on a third time");
+  await until(() => notice() === "John 3:16 added to “Lent study” again; it was already there.", 3000, "the bar names the sheet");
 
   const toName = new DataTransfer();
   drag("dragstart", span(16), toName);

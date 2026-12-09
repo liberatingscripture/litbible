@@ -341,8 +341,11 @@ What drags is what the selection panel acts on (`selection()` from
 `attachVerseTools`); its part is the passage Add to sheet… makes of a
 selection (`passageFromOffsets`, its `quote` the words), and its
 `members` the whole verses they touch, as Add to collection… takes them.
-Words the sheet holds already (`samePassage`) add nothing, as the other
-drags' offer skips what is there, where Add to sheet… adds them again.
+**Words the sheet holds already (`samePassage`) go on again, as Add to
+sheet… puts them** (BVJ, 2026-12-08): the result carries `again`, as
+`planAddToSheet`'s does, and the bar says it in Add to sheet's words
+(`addedMessage`'s), shown on the page's drop too (`done`); the rows'
+offer still skips what is there.
 The browser's own text still goes with the drag, and the selection panel
 hides while it lasts (`html[data-desk-dragging]`, `desk-panes.css`), so a
 panel lying over the page doesn't take the drop.
