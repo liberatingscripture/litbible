@@ -362,7 +362,7 @@ test("E122: a sheet file carries the same answerKey in its data line", async () 
   assert.equal((await openShare(fragmentInFile(await shareFile(sample(), { scope: "participant" })), ctx)).answerKey, false);
 });
 
-/* E296: an email holding the link, opened in the reader's own email program. */
+/* E301: an email holding the link, opened in the reader's own email program. */
 
 /** What a `mailto:` address holds, read back: its recipient, subject and body. */
 function readMailto(href) {
@@ -371,7 +371,7 @@ function readMailto(href) {
   return { to, ...fields };
 }
 
-test("E296: the email names no one, and its subject and message carry the sheet's name and the link", async () => {
+test("E301: the email names no one, and its subject and message carry the sheet's name and the link", async () => {
   const link = await shareLink(sample(), { origin: "https://litbible.net", scope: "participant" });
   const mail = shareEmail(sample(), link);
   assert.equal(mail.subject, "A study sheet: “Freedom and the Life-breath”");
@@ -391,14 +391,14 @@ test("E296: the email names no one, and its subject and message carry the sheet'
   assert.equal(opened.sheet.title, "Freedom and the Life-breath");
 });
 
-test("E296: a name that ends a sentence takes no second period, and an untitled sheet is named", () => {
+test("E301: a name that ends a sentence takes no second period, and an untitled sheet is named", () => {
   const link = "https://litbible.net/sheets/#share1.abc";
   assert.match(shareEmail({ title: "Who is my neighbor?" }, link).body, /“Who is my neighbor\?” Open/);
   assert.match(shareEmail({ title: "  " }, link).body, /“Untitled sheet\.” Open/);
   assert.equal(shareEmail({ title: "" }, link).subject, "A study sheet: “Untitled sheet”");
 });
 
-test("E296: an email is offered only while its address is within MAILTO_LIMIT", () => {
+test("E301: an email is offered only while its address is within MAILTO_LIMIT", () => {
   assert.equal(MAILTO_LIMIT, 2000);
   const base = "https://litbible.net/sheets/#share1.";
   const length = (n) => shareEmail({ title: "T" }, base + "a".repeat(n)).href.length;

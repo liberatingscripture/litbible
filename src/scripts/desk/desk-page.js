@@ -206,6 +206,7 @@ import { createPaneLine } from "./pane-lines.js";
 import { createOwnPane } from "./place-pane.js";
 import { setCollectionOpener } from "./collections/add-passage.js";
 import { setSheetOpener } from "./sheets/sheet-link.js";
+import { askReveal } from "./sheets/sheet-reveal.js";
 import { setSharedOpener } from "./sheets/sheet-file.js";
 
 /** Scripture's place: where "Open in Scripture" goes, and the Trash's Search. */
@@ -221,7 +222,7 @@ const GROUPS = { sheet: "Sheets", collection: "Collections" };
 const MENU_MAX = 10;
 
 /** The address's parameters this page reads, which a place's address leaves out; any other is kept. */
-const PAGE_PARAMS = ["place", "layout", "greek", "intro", "desk-tour", "sheet-tour", "notebook", "trash", "sheet", "collection", "sheets", "collections", "new", "present", "shared"];
+const PAGE_PARAMS = ["place", "layout", "greek", "intro", "desk-tour", "sheet-tour", "notebook", "trash", "sheet", "collection", "sheets", "collections", "new", "present", "shared", "part"];
 
 /** The least height the panes are cut to (fitHeight). */
 const MIN_HEIGHT = 160;
@@ -2155,6 +2156,10 @@ async function start() {
   // waiting for the leader's first click, which a browser requires.
   if (address.start === "new") own?.startNew();
   else if (address.start === "present") own?.present();
+  // A sheet opened at parts just put on it (`&part=`, /search's "Open
+  // sheet"; E298): its editor brings them into view once they are drawn,
+  // as it does for the Search tab's add.
+  if (address.place?.kind === "sheet" && address.parts) askReveal(address.place.id, address.parts);
   // A Greek word in the address (`&greek=16.7` beside `?place=john-3:16`, the
   // link a Greek search result and a This verse word carry, greekWordHref):
   // its tab at that word. It needs the place's passage; the word's verse is

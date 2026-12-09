@@ -446,6 +446,12 @@ export function createSheetCards(host) {
   function settled(id, m) {
     const card = cards.get(id);
     if (!card || !m) return;
+    // Its controls show the change already, but what the page draws of it,
+    // a Leader only part's tag and its rule in the margin, is setHead's
+    // (E297): marked drawn without it, a box ticked showed no tag until the
+    // sheet was opened again. setHead takes no node out of the page and
+    // leaves a minutes field being typed in alone (SH-39).
+    if (card.head !== headKey(m) && card.fixed === fixedKey(m)) card.setHead?.(m);
     card.json = json(m);
     card.head = headKey(m);
   }

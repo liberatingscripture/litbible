@@ -85,7 +85,9 @@ its moves and Remove as one group (`.desk-sheet__card-moves`, E290; BVJ,
 part alike (E291, in place of the key terms box's “Move before the reading”
 and “Move after the reading”), each a Lucide arrow alone with its tooltip.
 A Leader only part carries a
-"Leader only" tag where the leader's paper prints it, and **the
+"Leader only" tag where the leader's paper prints it, drawn with its dashed
+rule in the margin as soon as the box is ticked (`setHead`, which a part's
+own change calls through `settled`; E297), and **the
 participant's copy leaves out Leader only parts, answers, and the leader's
 line, and draws a blank as the line it prints as**. **What the paper prints
 under and after the words, the page draws as the paper does** (Q345): a
@@ -533,7 +535,18 @@ and the layout, is in `src/scripts/desk/CLAUDE.md`.
   ‘Faith’” (`addToNamedLabel`, the primary, from `addTarget`), with “Add
   to sheet…” tinted beside it. “Add to sheet…” opens the pick window
   (`openPickWindow`, E154; E167) with New sheet and every sheet
-  `addableSheets` lists, as /search's chooser does. A press reads the
+  `addableSheets` lists, as /search's chooser does. **The passages it put
+  on a sheet already kept are brought into view where that sheet shows**
+  (E298; BVJ, 2026-12-08): after its write the tab asks (`askReveal`,
+  `sheet-reveal.js`, which imports nothing, so neither side imports the
+  other), and the editor showing the sheet, opened for it or beside the
+  search already, takes the ask once the parts are drawn (`revealAsked`,
+  good for five seconds and taken once): the last is chosen, and the
+  first's top goes a quarter of the way down what shows of the sheet
+  unless it is above that already, in the sheet's own scroller, held
+  there while the passages' words arrive (`holdInView`, three seconds or
+  the reader's hand). A new sheet asks nothing. Another pane that puts
+  parts on a sheet it doesn't show asks the same way. A press reads the
   target as “Add to sheet” does and writes in one `store.change`, and a
   new sheet opens as its own place (`showSheet`, Phase 9d), Back returning
   to the search. **Only checked results go** (E117; BVJ, 2026-11-12): with
@@ -890,7 +903,12 @@ The header's Study group is part 3's, built with header C.
 - **/search's sheet opens in Study**: the line after its head row's
   "Add 4 verses to a sheet…" ends in "Open sheet," the sheet's place, in
   that tab (rule 21). It offered /sheets and Study both until /sheets
-  forwarded (Phase 11d).
+  forwarded (Phase 11d). **After an add to a sheet that was kept it opens
+  at what was added** (E298; BVJ, 2026-12-08): `sheetHref(id, { parts })`
+  puts the first and the last part added in the address as `&part=`, and
+  Study, arriving, asks the sheet's editor to bring them into view as the
+  Search tab's add does (rule 18). A new sheet's link names none: it opens
+  at its top, which is them.
 - **"New sheet…" is Study's list with its templates open** (Phase 11d):
   the sidebar's New… and the title row's "Sheets ▾" open "All sheets"
   (`/study/?sheets`) and its chooser (`newRecord` in `desk-page.js`), and
@@ -1227,7 +1245,12 @@ ways in"). Twelve things to know:
   from computed styles and a screen never sees a print-only rule; break-*
   does nothing on a continuous screen, so they cost nothing there.
   **`paginate` reads `break-after` and never `break-before: avoid`**, so a
-  rule that keeps two blocks together goes on the first. **It keeps a
+  rule that keeps two blocks together goes on the first. **A Leader only
+  part's tag keeps with what follows it** (E296): on the page by its own
+  `break-after`, and on paper, where it is an inline box before a text
+  part's words or a space's lines, by `break-before: avoid` on the block
+  after it, which Chrome's print reads and the paginator needn't, since
+  it never lays out the paper. **It keeps a
   paragraph's `orphans` and `widows`** as Chrome's print does (print.css's
   3 on every p and li, which `sheet-copy.css` and `desk-sheet-page.css`
   repeat on screen; `lineCrossing`): a break leaves at least that many lines
@@ -1438,7 +1461,12 @@ M5, M9, S8 and "Order of work", 3k). Six things to know:
   Select (at the tab row's right end) is on, and a foot bar, "3 chosen · Add
   to sheet… · Cancel," drives the head row of the tab showing, so the counts,
   the chooser and the write are as described. The chooser and its "Open
-  sheet" line show in the foot bar (`#search-pickbar`).
+  sheet" line show in the foot bar (`#search-pickbar`). **Once an add lands
+  its buttons read "Add to another sheet…" (plain) and "Close" (filled)**,
+  each in its place, while the checks stand as they were (E299; BVJ,
+  2026-12-08: “same positions, but the styling flipped”; `addedSig`); a
+  check changed, another tab, Undo, a new query, or Select ended puts
+  them back.
 - **A sheet from a search or a topic** (M5) keeps desk code out of
   search.js: /search announces every hit (not just the page on screen)
   with a `lit:search-results` event on `document` and calls
@@ -1477,8 +1505,8 @@ M5, M9, S8 and "Order of work", 3k). Six things to know:
   E166). search.js announces no results when it clears the page,
   so no head row outlives its search. What it made opens where the search
   was: the line's "Open sheet" is the sheet's place in Study,
-  `/study/?sheet=<id>` (`sheetHref`, `sheet-link.js`), in that tab ("The
-  ways in").
+  `/study/?sheet=<id>` (`sheetHref`, `sheet-link.js`), in that tab, at the
+  passages added where the sheet was kept (`&part=`; "The ways in").
 - **Sharing** (S8) is `src/lib/desk-sheet-share.mjs` (pure, tested;
   format in STUDY-DESK-FORMAT.md, "Sharing a sheet"): the sheet, less
   its ids and comparison copies (and, for a participant share, its
@@ -1515,12 +1543,12 @@ M5, M9, S8 and "Order of work", 3k). Six things to know:
   still comes first, in its own dialog. `share1.` did not change: the field
   is optional and an older reader shows no key. (6) **Copy link stays the
   primary button, then Email…, the link's other way out, then the file**
-  (BVJ, 2026-11-12; Email… since E296): the default
+  (BVJ, 2026-11-12; Email… since E301): the default
   recipient often reads on a phone, where a link opens and a file can't,
   and the dialog's QR code is the link. A link over 4,000 characters adds
   a note that a file is safer; the primary never swaps by length.
   (7) **Email… opens a new email in the reader's own email program**
-  (E296; BVJ, 2026-12-09, who chose it over the site sending the email,
+  (E301; BVJ, 2026-12-09, who chose it over the site sending the email,
   which would carry the sheet through litbible.net and let anyone mail
   anyone from it): a `mailto:` address from `shareEmail`
   (`desk-sheet-share.mjs`) with the subject “A study sheet: “<name>”” and
@@ -1531,7 +1559,7 @@ M5, M9, S8 and "Order of work", 3k). Six things to know:
   and say nothing, so the limit holds on every computer, and the button
   keeps its place and focus (`aria-disabled`), described by a note under
   the buttons (`EMAIL_TOO_LONG`) that a press says again. A participant's
-  copy of a typical sheet fits; a full leader's copy may not (E296 has the
+  copy of a typical sheet fits; a full leader's copy may not (E301 has the
   measures). **Its press is an anchor aimed at a new tab**
   (`target="_blank"`): in the same tab it counts as leaving the page, so a
   note editor holding words asked “Leave site?” (Chromium), and a webmail
@@ -1540,7 +1568,7 @@ M5, M9, S8 and "Order of work", 3k). Six things to know:
   have, and to use Copy link if nothing did. **It attaches no file**: an
   email link can't, and BVJ declined “Email the file…” (save it, then
   attach it by hand) as confusing (2026-12-09).
-  `test/desk-e296-dom-sheet-share-email.test.js` drives it. The Share
+  `test/desk-e301-dom-sheet-share-email.test.js` drives it. The Share
   dialog's button for the file is "Export sheet file (.md)" (`EXPORT_LABEL`, `sheet-share-dialog.js`)
   and Study's command that opens one "Import sheet file" (`IMPORT_LABEL`,
   `sheet-file.js`; "The sheet's row"; BVJ, 2026-11-06; "a Study Desk file"

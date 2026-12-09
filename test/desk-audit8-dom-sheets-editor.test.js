@@ -372,3 +372,26 @@ test("the gap's passage form closes on a press outside it, and stays for a press
   press(card(two));
   assert.equal(el.querySelector(".desk-sheet__insert-form"), null, "a press outside closes it");
 });
+
+test("a part's own Leader only box shows its tag and its rule in the margin at once, and takes them off (E297)", async () => {
+  const text = makeModule("text", { html: "<p>For the leader</p>" });
+  const { sheet, card } = await editorOn([text]);
+  const before = card(text);
+  const box = before.querySelector(".desk-sheet__leader input");
+  const tag = () => card(text).querySelector(".desk-sheet__only");
+  assert.equal(before.hasAttribute("data-leader-only"), false);
+  assert.equal(tag().hidden, true);
+  box.focus();
+  box.click();
+  await until(async () => (await stored(sheet.id)).modules[0].leaderOnly === true, 3000, "Leader only to save");
+  await settle(50);
+  assert.ok(card(text) === before, "drawn in place, not rebuilt");
+  assert.equal(before.hasAttribute("data-leader-only"), true, "the margin's rule");
+  assert.equal(tag().hidden, false, "the tag over the part");
+  assert.ok(document.activeElement === box, "focus stays on the box");
+  box.click();
+  await until(async () => (await stored(sheet.id)).modules[0].leaderOnly === undefined, 3000, "both copies to save");
+  await settle(50);
+  assert.equal(before.hasAttribute("data-leader-only"), false);
+  assert.equal(tag().hidden, true);
+});

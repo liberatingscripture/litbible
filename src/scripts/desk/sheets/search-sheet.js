@@ -68,7 +68,7 @@ import { sheetName, sortSheets } from "../../../lib/desk-sheet-passages.mjs";
 import { createSheet, isOwnTemplate, makeModule } from "../../../lib/desk-sheets.mjs";
 import { createHistory, undoEntry } from "../history.js";
 import { openStore } from "../store.js";
-import { buttons, make } from "../dom.js";
+import { buttons, make, setWords } from "../dom.js";
 import { plural } from "../desk-text.js";
 import { addSearchStyle } from "../search-style.js";
 import { sheetHref } from "./sheet-link.js";
@@ -281,6 +281,14 @@ function ensureBar(kind) {
 let selecting = false;
 let selectBtn = null;
 let foot = null;
+// What the last add put on a sheet, as its kind and its checks (E299; BVJ,
+// 2026-12-08): while the checks still stand as they were, the foot bar's
+// Add to sheet… is done, so it reads "Add to another sheet…" in the plain
+// look and Cancel, which can't take the add back, reads "Close" in the
+// filled one, each in its place. A check changed, another tab, Undo, or
+// Select ended puts them back.
+let addedSig = null;
+const ticksSig = (kind) => (kind ? `${kind}:${[...ticked[kind]].sort().join("|")}` : null);
 
 /** The kind whose group is showing: the tab the reader is on. */
 function activeKind() {
@@ -306,6 +314,7 @@ function ensureSelectButton() {
 function setSelecting(on) {
   selecting = on;
   if (!on) {
+    addedSig = null;
     for (const set of Object.values(ticked)) set.clear();
     for (const bar of Object.values(bars)) if (bar) closePanel(bar, { focus: false });
     for (const box of document.querySelectorAll(".search-results-list .desk-gather__tick, .search-row .desk-gather__tick")) {
@@ -351,11 +360,19 @@ function drawFoot() {
     pick.prepend(foot);
     foot.count = count;
     foot.add = add;
+    foot.cancel = cancel;
   }
   const kind = activeKind();
   const k = kind ? ticked[kind].size : 0;
   foot.count.textContent = `${k} chosen`;
   foot.add.setAttribute("aria-disabled", k ? "false" : "true");
+  const done = Boolean(k) && addedSig !== null && addedSig === ticksSig(kind);
+  setWords(foot.add, done ? "Add to another sheet…" : "Add to sheet…");
+  foot.add.classList.toggle("kit-btn--filled", !done);
+  foot.add.classList.toggle("kit-btn--plain", done);
+  setWords(foot.cancel, done ? "Close" : "Cancel");
+  foot.cancel.classList.toggle("kit-btn--plain", !done);
+  foot.cancel.classList.toggle("kit-btn--filled", done);
 }
 
 /** Everything the page's Select draws, from the ticks and the tab showing. */
@@ -476,6 +493,7 @@ function update(next) {
     // A new query: its ticks are not these, and an open panel or message was
     // about the last one.
     for (const set of Object.values(ticked)) set.clear();
+    addedSig = null;
     for (const bar of Object.values(bars)) {
       if (!bar) continue;
       closePanel(bar, { focus: false });
@@ -644,7 +662,10 @@ async function gather(bar, into) {
       const plan = planAddPassages(target, result.passages, { now, ...ctx() });
       if (plan.gone) return { gone: true };
       if (plan.refused) throw plan.refused;
-      return { result, ...plan };
+      // What went on, which "Open sheet" opens the sheet at (E298).
+      const had = new Set((target.modules ?? []).map((m) => m.id));
+      const added = (plan.sheet?.modules ?? []).filter((m) => !had.has(m.id)).map((m) => m.id);
+      return { result, ...plan, added };
     });
   } catch (err) {
     console.error("Study: the sheet couldn’t be made", err);
@@ -667,15 +688,17 @@ async function gather(bar, into) {
   const entry = store.lastEntry();
 
   closePanel(bar, { focus: false });
+  addedSig = ticksSig(bar.kind);
+  drawFoot();
   say(
     bar,
     gatherMessage({ made, name: sheetName(sheet), added: result.passages.length, leftOut: result.leftOut, unread: result.unknown ?? 0 }),
-    { sheet, entry },
+    { sheet, entry, parts: made ? [] : outcome.added },
   );
 }
 
 /** A line in the bar's live slot, with a link to the sheet and Undo when there is one. */
-function say(bar, text, { sheet = null, entry = null } = {}) {
+function say(bar, text, { sheet = null, entry = null, parts = [] } = {}) {
   const line = make("p", "desk-gather__done");
   line.append(make("span", null, text));
   let target = null;
@@ -684,7 +707,9 @@ function say(bar, text, { sheet = null, entry = null } = {}) {
     // sheet's page and Study's were two ways to it, S12, part 2, until
     // /sheets forwarded to Study).
     const open = make("a", "desk-gather__link", "Open sheet");
-    open.href = sheetHref(sheet.id);
+    // At the passages it added, on a sheet that was kept (E298); a new
+    // sheet opens at its top, which is them.
+    open.href = sheetHref(sheet.id, { parts });
     line.append(" ", open);
     target = open;
     if (entry) {
@@ -697,7 +722,12 @@ function say(bar, text, { sheet = null, entry = null } = {}) {
         } catch (err) {
           console.error("Study: couldn’t undo the sheet", err);
         }
-        if (ok) line.replaceChildren(make("span", null, "Undone."));
+        if (ok) {
+          line.replaceChildren(make("span", null, "Undone."));
+          // Nothing is on a sheet now, so the bar offers the add again.
+          addedSig = null;
+          drawFoot();
+        }
         else line.replaceChildren(make("span", null, "That couldn’t be undone here, so the sheet is as it was."), " ", open);
       });
       line.append(" ", undo);

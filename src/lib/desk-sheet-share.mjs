@@ -227,7 +227,7 @@ export async function shareLink(sheet, { origin, base = "/", ...opts } = {}) {
 /* ── An email ────────────────────────────────────────────────────────── */
 
 /**
- * The longest email address (`mailto:`) offered, in characters (E296).
+ * The longest email address (`mailto:`) offered, in characters (E301).
  * Chrome and Edge on Windows hand a longer one (past 2,048, its quotes
  * counted) to no program at all and open nothing, with no error to catch, so
  * one past this isn't offered on any computer: the same sheet behaves the
@@ -236,7 +236,7 @@ export async function shareLink(sheet, { origin, base = "/", ...opts } = {}) {
 export const MAILTO_LIMIT = 2000;
 
 /**
- * A new email holding the link (E296; BVJ, 2026-12-09): its subject and
+ * A new email holding the link (E301; BVJ, 2026-12-09): its subject and
  * message, and the `mailto:` address that opens them in the reader's own
  * email program. It names no recipient, since the reader picks one there from
  * their own address book, and it is sent from their own account, so nothing

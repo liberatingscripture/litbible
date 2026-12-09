@@ -1034,6 +1034,12 @@ test("an address names a place and an arrival", () => {
   assert.equal(parseAddress("/study/", "?sheet=s1&view=present").start, null, "Study's word is present, the old page's view=present");
   assert.equal(parseAddress("/sheets/", "?id=s1&present").start, null, "and the old page never had present");
   assert.equal(parseAddress("/study/", "?sheets&present").start, null, "only a sheet presents");
+  // Parts just put on a sheet, which it opens at (/search's "Open sheet," E298).
+  assert.deepEqual(parseAddress("/study/", "?sheet=s1&part=p1").parts, ["p1"]);
+  assert.deepEqual(parseAddress("/study/", "?sheet=s1&part=p1&part=p9&part=p5").parts, ["p1", "p9"], "the first and the last at most");
+  assert.deepEqual(parseAddress("/study/", "?sheet=s1&part=<x>&part=p2").parts, ["p2"], "an id that isn't one is dropped");
+  assert.equal(parseAddress("/study/", "?sheet=s1").parts, undefined, "none named, none read");
+  assert.equal(parseAddress("/study/", "?notebook&part=p1").parts, undefined, "only a sheet has parts");
   assert.equal(parseAddress("/study/", "?present").start, null, "Scripture presents nothing");
   assert.deepEqual(parseAddress("/study", "?sheets").place, SHEET_LIST, "the list of sheets in Study (11d)");
   assert.deepEqual(parseAddress("/study/", "?collections&new"), { place: COLLECTION_LIST, at: null, greek: null, start: "new" });

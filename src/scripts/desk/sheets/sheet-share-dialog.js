@@ -24,9 +24,9 @@ const BASE = String(import.meta.env.BASE_URL || "/").replace(/\/?$/, "/");
 export const EXPORT_LABEL = "Export sheet file (.md)";
 /** The command in Study that opens such a file (sheet-file.js; BVJ, 2026-11-06, pairing with Export). */
 export { IMPORT_LABEL };
-/** The Share dialog's button that opens a new email holding the link in the reader's own email program (E296). */
+/** The Share dialog's button that opens a new email holding the link in the reader's own email program (E301). */
 export const EMAIL_LABEL = "Email…";
-/** Why Email… can't be used on a sheet whose link is too long for it (MAILTO_LIMIT, E296): shown under the buttons, and said on a press. */
+/** Why Email… can't be used on a sheet whose link is too long for it (MAILTO_LIMIT, E301): shown under the buttons, and said on a press. */
 export const EMAIL_TOO_LONG = "This sheet’s link is too long to email from here. Choose Copy link and paste it into an email instead.";
 
 /** A radio group of choices under its legend, one of the dialog's rows. */
@@ -124,7 +124,7 @@ export function openShareDialog(sheet, opener) {
     "Anyone with the link can open the sheet. The link is long because the whole sheet is in it; litbible.net never sees or stores it.",
   );
   const copyLink = button("Copy link", "desk-sheet__btn desk-sheet__btn--primary");
-  // E296 (BVJ, 2026-12-09): a new email in the reader's own email program,
+  // E301 (BVJ, 2026-12-09): a new email in the reader's own email program,
   // with the subject and a line before the link written, and no one in To.
   // Nothing passes through the site, and it goes from the reader's account.
   const email = button(EMAIL_LABEL);

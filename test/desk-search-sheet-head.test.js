@@ -307,3 +307,66 @@ test("E284: /search's Select ends the status line, just over the results", () =>
   assert.equal(select.parentElement === row, true);
   assert.equal(row.firstElementChild.id, "search-status", "after the status");
 });
+
+test("E299: once an add lands, the foot bar's buttons read Add to another sheet… (plain) and Close (filled), in their places, until a check changes", async () => {
+  const { row } = draw();
+  toggle(row("Include John 3:16 in the sheet"), true);
+  const add = pk(".search-pickbar__add");
+  const cancel = pk(".search-pickbar__cancel");
+  const looks = () => [add.textContent, add.classList.contains("kit-btn--filled"), cancel.textContent, cancel.classList.contains("kit-btn--filled")];
+  assert.deepEqual(looks(), ["Add to sheet…", true, "Cancel", false], "before the add");
+  click(add);
+  const panel = await until(() => pk(".desk-gather__panel"));
+  await until(() => panel.querySelector(".desk-gather__note")?.textContent !== "Reading your sheets…");
+  click([...panel.querySelectorAll(".desk-gather__actions button")].find((b) => b.textContent === "New sheet"));
+  await until(() => pk(".desk-gather__done"));
+  assert.deepEqual(looks(), ["Add to another sheet…", false, "Close", true], "after it");
+  assert.equal(add.classList.contains("kit-btn--plain"), true);
+  assert.equal(cancel.classList.contains("kit-btn--plain"), false);
+  same(add.nextElementSibling, cancel, "the same places: Add, then Close");
+  // A check changed is a new choice, so the bar offers the add again.
+  toggle(row("Include John 3:17 in the sheet"), true);
+  assert.deepEqual(looks(), ["Add to sheet…", true, "Cancel", false]);
+  toggle(row("Include John 3:17 in the sheet"), false);
+  assert.deepEqual(looks(), ["Add to another sheet…", false, "Close", true], "back to what was added");
+  // Undo takes the add back, and the bar offers it again.
+  click([...pk(".desk-gather__done").querySelectorAll("button")].find((b) => b.textContent === "Undo"));
+  await until(() => pk(".desk-gather__done")?.textContent === "Undone.");
+  assert.deepEqual(looks(), ["Add to sheet…", true, "Cancel", false], "after Undo");
+  // Close ends Select, as Cancel does.
+  click(add);
+  const again = await until(() => pk(".desk-gather__panel"));
+  await until(() => again.querySelector(".desk-gather__note")?.textContent !== "Reading your sheets…");
+  click([...again.querySelectorAll(".desk-gather__actions button")].find((b) => b.textContent === "New sheet"));
+  await until(() => cancel.textContent === "Close");
+  click(cancel);
+  assert.equal(document.getElementById("search-pickbar").hidden, true);
+  assert.equal(document.querySelector(".search-tools__select").getAttribute("aria-pressed"), "false");
+});
+
+test("E298: Open sheet after an add to a kept sheet opens it at the passage added; a new sheet's opens it at its top", async () => {
+  const { row } = draw();
+  const choose = async (label, verse) => {
+    toggle(row(`Include ${verse} in the sheet`), true);
+    click(pk(".search-pickbar__add"));
+    const panel = await until(() => pk(".desk-gather__panel"));
+    await until(() => panel.querySelector(".desk-gather__note")?.textContent !== "Reading your sheets…");
+    click(await until(() => [...panel.querySelectorAll("button")].find((b) => b.textContent.startsWith(label))));
+    await until(() => pk(".desk-gather__done a"));
+    const href = pk(".desk-gather__done a").getAttribute("href");
+    toggle(row(`Include ${verse} in the sheet`), false);
+    return href;
+  };
+  const made = await choose("New sheet", "Romans 8:1");
+  assert.doesNotMatch(made, /part=/, "a new sheet opens at its top, which is the passage");
+  const id = new URL(made, "http://localhost").searchParams.get("sheet");
+  const store = await openStore({ ctx: () => ({ client: "web/test", contentVersion: "v1" }) });
+  const name = (await store.get(id)).title;
+  pk(".desk-gather__done").remove();
+  const kept = await choose(name, "John 3:16");
+  const url = new URL(kept, "http://localhost");
+  assert.equal(url.searchParams.get("sheet"), id);
+  const sheet = await store.get(id);
+  const john = sheet.modules.find((m) => m.type === "passage" && m.bookKey === "john");
+  assert.deepEqual(url.searchParams.getAll("part"), [john.id], "the passage it put on");
+});

@@ -1,4 +1,4 @@
-// E296 (BVJ, 2026-12-09): the Share dialog's Email… opens a new email in the
+// E301 (BVJ, 2026-12-09): the Share dialog's Email… opens a new email in the
 // reader's own email program, its subject and a line before the link
 // written and no one in To, so nothing passes through the site. The real
 // dialog (sheet-share-dialog.js), driven in a browser DOM:
