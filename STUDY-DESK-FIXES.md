@@ -7854,11 +7854,27 @@ Featherboa)
     there.”), and a drop on the sheet's page shows its sentence as well as
     saying it. The Search and Notebook rows' drags still skip what the
     sheet holds.
+  BVJ, the same day, on the pull request's three points: step 1's (a) and
+  (b), “yes,” so a drop keeps a collection's Bible order or By type, and a
+  highlight dragged onto a sheet keeps its “Highlighted yellow” line where
+  “From my notes…” puts its passage alone. On the rows' drags skipping what
+  the sheet holds: “not so sure. People might want repetition for
+  liturgical or didactic effect. I don't think there's a way to copy parts
+  in a sheet yet...,” then “Maybe there should also be a way to
+  copy/duplicate sheets' parts.” (There is none: Duplicate copies a whole
+  sheet, and “From my notes…,” the Collection tab, and the Sheet tab
+  refuse a part the sheet holds, E62. Search's Select → Add to sheet…
+  puts a passage on again without saying so.) And of collections:
+  “collections are a reference, not a presentation, so there should be no
+  need for duplication there. If someone wants to note a repetition, they
+  can do so in the Text member currently being added in the other
+  session” (E303 to E306), so a drop into a collection keeps skipping what
+  it holds. Open: whether the rows' drags put a part on a sheet again.
   Rules: `collections/CLAUDE.md`, “Dropping into a collection (E302),”
   and `sheets/CLAUDE.md`, “Parts a tab beside offers”; the help page's
   “Search results on a sheet” and the collection's orders say it. Tests:
   `desk-collections-drop`, `desk-e302-drag-dom`. Status: built (all three
-  steps).
+  steps); whether the rows' drags put a part on a sheet again is open.
 
 **Work sessions** (proposed by Claude, 2026-11-02; a grouping of the open
 items above, not a decision. E4 is folded into E9, E10 is done on the
