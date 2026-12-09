@@ -138,7 +138,8 @@ import { newerSheet } from "../../../lib/desk-sheet-tabs.mjs";
 import { showNotice, showUndo } from "../undo-bar.js";
 import { NOTEBOOK_UPGRADED } from "../store.js";
 import { redraw } from "../focus-keep.js";
-import { buttons, make, setWords } from "../dom.js";
+import { buttons, listTop, make, scroller, setWords } from "../dom.js";
+import { onReveal, takeReveal } from "./sheet-reveal.js";
 import { openInsertMenu as openInsertMenuAt } from "./insert-menu.js";
 import { listProblem, mySheetsList } from "./my-sheets.js";
 import { openPassageForm } from "./add-forms.js";
@@ -180,6 +181,10 @@ const PAGE_COPIES = [
 
 /** How long typing in the title waits before it is saved. */
 const TITLE_DELAY = 500;
+/** How long a part brought into view from elsewhere is held there while the page settles (E298). */
+const REVEAL_HOLD_MS = 3000;
+/** The reader's own hand, which ends that hold at once. */
+const HANDS = ["wheel", "touchstart", "pointerdown", "keydown"];
 
 
 const json = (x) => JSON.stringify(x);
@@ -577,6 +582,74 @@ export function createSheetEditor({ store, ctx, idSuffix, getSheet, setSheet, sh
     sheet = record;
     onSheetChange();
     draw(origin === "this-tab" ? "pane" : "tab");
+    revealAsked();
+  }
+
+  /**
+   * Parts another pane put on this sheet, brought into view and the last
+   * chosen, its green bar marking it (E298; `askReveal`, sheet-reveal.js):
+   * Study's Search tab asks once it has written them, and this takes the
+   * ask when the sheet is drawn with them, opened for it or shown already.
+   * Only the sheet's own scroller moves, never the page, which keeps
+   * Study's title row at the window's top. The part's top goes a quarter of
+   * the way down what shows of the sheet, unless it is above that line
+   * already, so it is never left at the window's foot, even wholly in view
+   * there (BVJ, 2026-12-08: “it should be higher on the screen, not right at
+   * the bottom”). Focus stays where it is.
+   */
+  function revealAsked() {
+    if (!sheet || draft || destroyed) return;
+    const ids = takeReveal(sheet.id, (id) => cards.has(id));
+    if (!ids) return;
+    pageLayout?.now();
+    const last = ids[ids.length - 1];
+    lastModule = last;
+    sheetCards.choose(last);
+    const part = cards.get(ids[0])?.el;
+    const box = part && scroller(part);
+    if (box) holdInView(box, part);
+  }
+  const stopRevealing = onReveal(() => revealAsked());
+
+  /**
+   * Bring `part` into view in `box` (revealAsked), and hold it at that
+   * place in the box while what is around it settles: a sheet's place just
+   * opened draws every passage's words a moment later, and the page is laid
+   * out again, which pushed the part below the window (E298). Held for
+   * REVEAL_HOLD_MS, until the reader scrolls, presses or types, or until
+   * the editor goes.
+   */
+  function holdInView(box, part) {
+    stopHolding();
+    const b = box.getBoundingClientRect();
+    const r = part.getBoundingClientRect();
+    const top = b.top + listTop(box, 16);
+    const high = Math.max(top, b.top + (Math.min(b.bottom, window.innerHeight) - b.top) / 4);
+    // Where the part's top is to stay, measured from the box's top, so a
+    // scroll of the page (Study's title row going to the window's top)
+    // moves both together.
+    const at = (r.top >= top && r.top <= high ? r.top : high) - b.top;
+    const place = () => {
+      if (!part.isConnected) return stopHolding();
+      const off = part.getBoundingClientRect().top - (box.getBoundingClientRect().top + at);
+      if (Math.abs(off) >= 1) box.scrollTop += off;
+    };
+    place();
+    if (typeof ResizeObserver !== "function") return;
+    const watch = new ResizeObserver(place);
+    for (const child of box.children) watch.observe(child);
+    const timer = setTimeout(stopHolding, REVEAL_HOLD_MS);
+    for (const type of HANDS) addEventListener(type, stopHolding, { capture: true, passive: true });
+    holding = () => {
+      watch.disconnect();
+      clearTimeout(timer);
+      for (const type of HANDS) removeEventListener(type, stopHolding, true);
+    };
+  }
+  let holding = null;
+  function stopHolding() {
+    holding?.();
+    holding = null;
   }
 
   // ---- the list of sheets ----
@@ -954,6 +1027,7 @@ ${about.about}`;
     draw();
     pageLayout?.now();
     if (focusTitle) titleInput?.focus();
+    revealAsked();
     if (presentAsked) {
       presentAsked = false;
       row?.present({ fullscreen: false });
@@ -1690,6 +1764,8 @@ ${about.about}`;
       destroyed = true;
       seq++;
       unsubscribe();
+      stopRevealing();
+      stopHolding();
       stopCounting();
       document.removeEventListener("visibilitychange", onVisible);
       document.removeEventListener("pointerdown", onOutside, true);

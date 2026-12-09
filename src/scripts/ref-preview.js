@@ -200,6 +200,10 @@ let hoverTimer = 0;
 let closeTimer = 0;
 
 function openPreview(a, { hover }) {
+  // A link gone from the page while the wait ran (a list drawn again, a tab
+  // closed under the pointer) previews nothing: with no place of its own
+  // the preview stood at the window's top left, over Study's sidebar (E298).
+  if (!a.isConnected) return;
   const ref = parseRef(a);
   if (!ref) return;
   // A panel opened on purpose is never replaced by a hover: the preview shows
@@ -241,8 +245,24 @@ function previewLink(target) {
 // Mouse hover. A panel someone opened on purpose (a verse menu, a footnote,
 // a note's popover, a tapped preview) is never replaced by one that merely
 // passed under the pointer: the preview shows over it (openPreview).
+/**
+ * A hover's preview whose link has left the page goes at the pointer's next
+ * move off it (E298): no pointerout comes from a link taken out under the
+ * pointer, so nothing else would close it. One opened on purpose keeps its ×.
+ */
+function dropStranded(target) {
+  const over = currentOver();
+  if (over?.kind === "preview" && over.hover && !over.trigger?.isConnected && !over.el.contains(target)) {
+    closeOver();
+    return;
+  }
+  const p = currentPanel();
+  if (p?.kind === "preview" && p.hover && !p.trigger?.isConnected && !p.el.contains(target)) closePanel();
+}
+
 document.addEventListener("pointerover", (e) => {
   if (e.pointerType !== "mouse") return;
+  dropStranded(e.target);
   const a = previewLink(e.target);
   if (!a) return;
   clearTimeout(closeTimer);

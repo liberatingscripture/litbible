@@ -307,3 +307,39 @@ test("E284: /search's Select ends the status line, just over the results", () =>
   assert.equal(select.parentElement === row, true);
   assert.equal(row.firstElementChild.id, "search-status", "after the status");
 });
+
+test("E299: once an add lands, the foot bar's buttons read Add to another sheet… (plain) and Close (filled), in their places, until a check changes", async () => {
+  const { row } = draw();
+  toggle(row("Include John 3:16 in the sheet"), true);
+  const add = pk(".search-pickbar__add");
+  const cancel = pk(".search-pickbar__cancel");
+  const looks = () => [add.textContent, add.classList.contains("kit-btn--filled"), cancel.textContent, cancel.classList.contains("kit-btn--filled")];
+  assert.deepEqual(looks(), ["Add to sheet…", true, "Cancel", false], "before the add");
+  click(add);
+  const panel = await until(() => pk(".desk-gather__panel"));
+  await until(() => panel.querySelector(".desk-gather__note")?.textContent !== "Reading your sheets…");
+  click([...panel.querySelectorAll(".desk-gather__actions button")].find((b) => b.textContent === "New sheet"));
+  await until(() => pk(".desk-gather__done"));
+  assert.deepEqual(looks(), ["Add to another sheet…", false, "Close", true], "after it");
+  assert.equal(add.classList.contains("kit-btn--plain"), true);
+  assert.equal(cancel.classList.contains("kit-btn--plain"), false);
+  same(add.nextElementSibling, cancel, "the same places: Add, then Close");
+  // A check changed is a new choice, so the bar offers the add again.
+  toggle(row("Include John 3:17 in the sheet"), true);
+  assert.deepEqual(looks(), ["Add to sheet…", true, "Cancel", false]);
+  toggle(row("Include John 3:17 in the sheet"), false);
+  assert.deepEqual(looks(), ["Add to another sheet…", false, "Close", true], "back to what was added");
+  // Undo takes the add back, and the bar offers it again.
+  click([...pk(".desk-gather__done").querySelectorAll("button")].find((b) => b.textContent === "Undo"));
+  await until(() => pk(".desk-gather__done")?.textContent === "Undone.");
+  assert.deepEqual(looks(), ["Add to sheet…", true, "Cancel", false], "after Undo");
+  // Close ends Select, as Cancel does.
+  click(add);
+  const again = await until(() => pk(".desk-gather__panel"));
+  await until(() => again.querySelector(".desk-gather__note")?.textContent !== "Reading your sheets…");
+  click([...again.querySelectorAll(".desk-gather__actions button")].find((b) => b.textContent === "New sheet"));
+  await until(() => cancel.textContent === "Close");
+  click(cancel);
+  assert.equal(document.getElementById("search-pickbar").hidden, true);
+  assert.equal(document.querySelector(".search-tools__select").getAttribute("aria-pressed"), "false");
+});

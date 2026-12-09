@@ -30,6 +30,7 @@ globalThis.__pagefind = { search: async () => ({ results: [] }) };
 
 const { createSearchPane } = await import("../src/scripts/desk/search-pane.js");
 const { createSheet, makeModule } = await import("../src/lib/desk-sheets.mjs");
+const { takeReveal } = await import("../src/scripts/desk/sheets/sheet-reveal.js");
 
 async function until(fn, tries = 300) {
   for (let i = 0; i < tries; i++) {
@@ -204,4 +205,34 @@ test("E117, Q203: “Add to sheet…” opens a chooser whose New sheet makes a 
   assert.deepEqual(v.shown, [store.writes[0].sheet.id], "the host was asked to show it");
   assert.ok(!document.querySelector(".desk-undo a"), "no link: the reader is at the sheet");
   assert.ok(document.querySelector(".desk-undo__undo"), "Undo is offered");
+});
+
+test("E298: an add to a kept sheet asks for the passages it put on to be brought into view, and a new sheet asks nothing", async () => {
+  const sheet = createSheet(
+    { title: "Study", modules: [makeModule("text", { html: "<p>Opening</p>" })] },
+    { now: "2026-12-08T12:00:00.000Z", client: "web/test", contentVersion: "v1" },
+  );
+  const store = memoryStore([sheet]);
+  const v = mount({ store });
+  await searched(v);
+  v.setTarget({ id: sheet.id, name: "Study", ready: () => {} });
+  click(v.selectBtn);
+  toggle(boxes(v.$$)[0], true);
+  click(v.$(".search-pickbar__named"));
+  await until(() => store.writes.length);
+  await said();
+  const put = store.writes[0].sheet.modules.filter((m) => m.type === "passage").map((m) => m.id);
+  assert.equal(put.length, 1);
+  assert.deepEqual(takeReveal(sheet.id, () => true), put, "the passage it put on, asked for by id");
+  assert.equal(takeReveal(sheet.id, () => true), null, "once");
+
+  const fresh = memoryStore();
+  const w = mount({ store: fresh });
+  await searched(w);
+  click(w.selectBtn);
+  toggle(boxes(w.$$)[0], true);
+  click(w.$(".search-pickbar__add"));
+  click(await until(() => [...document.querySelectorAll("button")].find((b) => b.textContent === "New sheet")));
+  await until(() => fresh.writes.length);
+  assert.equal(takeReveal(fresh.writes[0].sheet.id, () => true), null, "a new sheet opens at its top, which is them");
 });

@@ -7603,6 +7603,66 @@ Featherboa)
   Tests: `desk-sheet-press-close-dom` (fails on the old code), and
   `desk-sheet-lit` for the reach. Checked in the browser with real clicks.
   Status: fixed.
+- **E298, bug and preference: a passage added from Study's Search tab
+  opened a stray window, and the sheet didn't show where it went.** BVJ,
+  2026-12-08: “I added a passage from search results to a sheet, and it
+  took me to the sheet, opened the passage in a window next to the sheet
+  and displayed a bar telling me 1 passage was added to the sheet... but
+  the passage was not on the sheet.” Then: “I tried it again. It did add to
+  the sheet this time, but it still opened a window next to the sheet
+  (over the sidebar).” What was found and done:
+  - **The window was a reference's hover preview, stranded.** Picking the
+    sheet in the pick window left the pointer resting on a result's
+    reference once the window closed, and the Search tab went as the
+    sheet's place opened. `ref-preview.js`'s wait (350 ms) then opened a
+    preview for a link no longer on the page, which, with no place of its
+    own, stood at the window's top left over the sidebar, and stayed: no
+    pointerout comes from a link taken out under the pointer. Now a link
+    gone previews nothing (`openPreview`), and a hover's preview whose link
+    goes closes at the pointer's next move off it (`dropStranded`); one
+    opened on purpose keeps its ×. Not seen live, since the pane's pointer
+    can't be aimed through the pick window; the tests play it.
+  - **“Not on the sheet” was a passage out of view.** It wasn't
+    reproduced: every add wrote the passage, after the sheet's last
+    passage (`passageInsertIndex`), which on a long sheet is below the
+    window, and the sheet opened at its top. BVJ: “it would make more sense
+    not to have the window and instead to bring the place on the sheet
+    where it was added into view on the screen.” So the Search tab asks,
+    after its write, for the parts it put on (`askReveal`,
+    `sheets/sheet-reveal.js`), and the editor showing that sheet, opened
+    for it or beside the search already, takes the ask once they are drawn
+    (`revealAsked`): it chooses the last (Claude's choice, so its green bar
+    marks it and the next add lands after it) and brings the first into
+    view in the sheet's own scroller, never the page. An ask is good for
+    five seconds and taken once. A new sheet asks nothing: it opens at its
+    top, which is them.
+  - **It is held there while the sheet settles.** Checked in the pane, the
+    part was brought into view and then pushed below the window as the
+    passages above it drew their words and the page was laid out again; it
+    is now held at its place for three seconds, or until the reader
+    scrolls, presses, or types (`holdInView`).
+  - **Its place is high on the screen.** BVJ, watching: “When it brings
+    the added passage into view, it should be higher on the screen, not
+    right at the bottom.” Its top goes a quarter of the way down what
+    shows of the sheet, unless it is above that line already, even where
+    it was wholly in view at the foot.
+  Tests: `ref-preview-stranded`, `desk-sheet-reveal-dom`, and the Search
+  tab's ask in `desk-search-pane-pick`, each failing on the old code.
+  Checked in the pane: the part chosen and held 262px down a 674px
+  window, from 0.8 to 4 seconds. Status: fixed.
+- **E299, preference: after an add, /search's foot bar still offered the
+  add and Cancel.** BVJ, 2026-12-08: “When I add from /search, this is what
+  the bar looks like after I add one. It should change what the primary
+  button is so that add to sheet isn't still the focus. And cancel doesn't
+  make sense after the action was already performed. Maybe switch to
+  "Close" as primary and "Add to another sheet" as a secondary?” Then:
+  “same positions, but the styling flipped.” So once an add lands, while
+  the checks stand as they were, the bar reads “1 chosen · Add to another
+  sheet… · Close,” the first plain and Close filled, each in its place
+  (`addedSig` in `search-sheet.js`); Close ends Select, as Cancel did. A
+  check changed, another tab, Undo, a new query, or Select ended puts them
+  back. Study's Search tab needs nothing: its add ends Select. Test:
+  `desk-search-sheet-head`. Checked in the pane. Status: fixed.
 
 **Work sessions** (proposed by Claude, 2026-11-02; a grouping of the open
 items above, not a decision. E4 is folded into E9, E10 is done on the
