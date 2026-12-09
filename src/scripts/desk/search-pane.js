@@ -106,7 +106,8 @@ import {
 } from "../../lib/search-rows.mjs";
 import { LANGUAGES, SEARCH_IN, languageSwitch } from "../../lib/search-language.mjs";
 import { verseCount } from "../../data/verse-counts.js";
-import { sheetName } from "../../lib/desk-sheet-passages.mjs";
+import { passageReference, sheetName } from "../../lib/desk-sheet-passages.mjs";
+import { COLLECTION_LIMITS } from "../../lib/desk-collection-format.mjs";
 import { NOTEBOOK_GROUP_TITLE } from "../../lib/desk-search.mjs";
 import { createSheet, makeModule } from "../../lib/desk-sheets.mjs";
 import { creditHtml } from "../../lib/greek-credits.mjs";
@@ -148,6 +149,8 @@ import {
 } from "../search-core.js";
 import { addTarget, onAddTarget } from "./sheets/sheet-pane.js";
 import { askReveal } from "./sheets/sheet-reveal.js";
+import { OFFER_TYPE, holdOffer, releaseOffer } from "./sheets/sheet-offers.js";
+import { dragOffer } from "./drag-offers.js";
 import { undoEntry } from "./history.js";
 import { showUndo } from "./undo-bar.js";
 import { buttons, chosenMark, make } from "./dom.js";
@@ -1138,6 +1141,8 @@ export function createSearchPane({ paneId, env, getPlace, sheets = { addTarget, 
     const count = shown.notebook ?? PAGE;
     for (const hit of hits.slice(0, count)) {
       const li = make("li", "search-row search-row--title");
+      // Dragged onto a sheet or into a collection beside, it is its record (E302).
+      if (hit.id) li.dataset.recordId = hit.id;
       const a = make("a", "search-row__link");
       a.href = hit.href || "/study/?notebook";
       const title = make("span", "search-row__title", hit.reference);
@@ -1211,6 +1216,56 @@ export function createSearchPane({ paneId, env, getPlace, sheets = { addTarget, 
       openedFrom = a;
       openEntry(target.id);
     }
+  });
+
+  // ---- a row dragged onto a sheet or into a collection beside (E302) ----
+  //
+  // A row is a real link, so the browser drags it as one; the drag also
+  // holds an offer (drag-offers.js) that a sheet's page or a collection's
+  // list beside the tab takes. A row whose box is checked brings every
+  // checked row of its kind, as a chosen row does in a Collection tab;
+  // else it goes alone. Select's "Add to sheet…" stays the way that needs
+  // no drag.
+
+  /** The passages for verses or (`whole`) chapters, at most a collection's worth. */
+  const passagesOf = (kind, refs) => {
+    const room = COLLECTION_LIMITS.members;
+    if (!PICKS[kind]?.whole) return passagesFromVerses(refs, { room }).passages;
+    const chapters = refs.map((c) => ({ ...c, lastVerse: verseCount(c.bookKey, c.chapter) || null }));
+    return passagesFromChapters(chapters, { room }).passages;
+  };
+
+  /** What a dragged row offers: `{ recordIds, passages }`, or null for a row that is neither. */
+  function draggedFrom(li, a) {
+    if (li.dataset.recordId) return { recordIds: [li.dataset.recordId], passages: [] };
+    const kind = currentKind();
+    const box = li.querySelector("input.search-row__pick[data-pick]");
+    if (kind && box?.checked && checked[kind]?.has(box.dataset.pick)) {
+      return { recordIds: [], passages: passagesOf(kind, checkedRefs(kind)) };
+    }
+    const hit = a?.dataset.greekHit !== undefined ? greekHits[Number(a.dataset.greekHit)] : null;
+    const t = hit ? { type: "passage", ...greekRef(hit) } : resultTarget(a?.getAttribute("href") ?? "");
+    if (t.type !== "passage" || !t.bookKey || !t.chapter) return null;
+    if (t.verse == null) return { recordIds: [], passages: passagesOf("subject", [{ bookKey: t.bookKey, chapter: t.chapter }]) };
+    return { recordIds: [], passages: passagesOf("keyword", [{ bookKey: t.bookKey, chapter: t.chapter, verse: t.verse }]) };
+  }
+
+  let dragToken = null;
+  main.addEventListener("dragstart", (e) => {
+    const li = e.target instanceof Element ? e.target.closest("li.search-row") : null;
+    if (!li || !main.contains(li) || !e.dataTransfer) return;
+    const what = draggedFrom(li, li.querySelector("a.search-row__link"));
+    if (!what || (!what.recordIds.length && !what.passages.length)) return;
+    const name = !what.recordIds.length && what.passages.length === 1 ? passageReference(what.passages[0]) : null;
+    if (dragToken) releaseOffer(dragToken);
+    dragToken = holdOffer(dragOffer({ store, ctx: env.ctx, ...what, name }));
+    // Still a link wherever else it is dropped.
+    e.dataTransfer.effectAllowed = "copyLink";
+    e.dataTransfer.setData(OFFER_TYPE, dragToken);
+  });
+  main.addEventListener("dragend", () => {
+    if (dragToken) releaseOffer(dragToken);
+    dragToken = null;
   });
 
   // ---- a glossary entry, in the tab ----

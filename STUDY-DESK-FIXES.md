@@ -7766,6 +7766,52 @@ Featherboa)
     Firefox leave the new tab open, and what a computer with no email
     program set up does (Windows may ask which app to use).
   Status: fixed.
+- **E302, wish: drag notes, bookmarks, highlights, and passages onto a
+  sheet or into a collection.** BVJ, 2026-12-08: “Could there be a way to
+  drag notes, bookmarks, highlights, selected passages from Notebook pane,
+  LIT pane, search pane to a collection or sheet and have it added that
+  way?” Claude proposed three steps: (1) the Search tab's and the Notebook
+  tab's rows drag onto a sheet or into a collection open beside them; (2)
+  the sidebar's sheets and collections take a drop; (3) a LIT tab's
+  selection drags. BVJ: “Yes, start step 1.” Step 1, built with the
+  Collection tab's drag (ST-46) as its model:
+  - **What drags**: in the Search tab a verse, a chapter by topic (whole),
+    a Greek verse, or a Notebook match; a row whose box is checked brings
+    every checked row of its kind, as Select would add them, and any other
+    goes alone. In the Notebook tab every row with a link, pinned
+    footnotes too. Each stays a link, so a modified click and a drop
+    elsewhere work as before, and each keeps a way with no drag (XA8-1,
+    D13's decision 30): Select's “Add to sheet…” and “Add to
+    collection….”
+  - **One offer for both** (`desk/drag-offers.js`, `dragOffer`): a sheet
+    takes parts made as a collection's are (`collectionSheetParts` over a
+    collection of what was dragged), so a note goes on headed “From my
+    notes · John 3:17,” a highlight as its passage and “Highlighted
+    yellow,” a bookmark as its passage and its line, through the editor's
+    `putParts` at the green line. A collection takes `members`.
+  - **Into a collection** (`collection-drop.js`; `newFromDrop`,
+    `addDropped`, `dropLanding`, `planDrop` in `desk-collections.mjs`): in
+    Your order before the row the green line shows; in Bible order and By
+    type, which place a member by its verses, at the end of Your order with
+    the order kept, the line showing where the order puts it. What it shows
+    already (an item, a rule's record, a passage on verses it holds) is
+    skipped, and the bar says so (“John 3:17 is in Advent already.”). One
+    `store.change`, one undo; focus stays in the tab and the first new row
+    is brought into view.
+  - The Collection tab beside a sheet or the Notebook (E304) takes no drop
+    (it is for using a collection). Step 1 meets the same day's other
+    collection work (E303 to E306) only at the two lines in
+    `collection-view.js` that wire the drop in, agreed with that session.
+  - **For BVJ to look at**: (a) a drop in Bible order or By type keeps the
+    order, where a move switches it to Your order (E212); Claude chose
+    keeping it, since a drop adds and doesn't arrange. (b) “From my
+    notes…” puts a highlight on a sheet as its passage alone, while a drag
+    (and the Collection tab) puts “Highlighted yellow” under it.
+  Rules: `collections/CLAUDE.md`, “Dropping into a collection (E302),”
+  and `sheets/CLAUDE.md`, “Parts a tab beside offers”; the help page's
+  “Search results on a sheet” and the collection's orders say it. Tests:
+  `desk-collections-drop`, `desk-e302-drag-dom`. Status: step 1 built;
+  steps 2 and 3 open.
 
 **Work sessions** (proposed by Claude, 2026-11-02; a grouping of the open
 items above, not a decision. E4 is folded into E9, E10 is done on the

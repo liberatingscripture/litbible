@@ -7962,7 +7962,10 @@ pane in the dropdown menus."). So BVJ chose:
     "From a collection" until E181), and
     one passage takes two presses once its reference has
     moved the LIT pane (the verse menu's Add to sheet). If it is wanted
-    later, it is an E entry with its click route.
+    later, it is an E entry with its click route. *Since then a
+    Collection tab's rows drag onto a sheet (Featherboa's ST-46), and the
+    Search tab's and the Notebook tab's onto a sheet or into a collection
+    (STUDY-DESK-FIXES.md E302), each beside its button.*
 31. **No one-press add** (decision 17 and E172 already say so). While a
     Collections pane shows a collection, the LIT pane's "Add to collection
     ▸" neither splits nor lifts that collection. The pane redraws on every

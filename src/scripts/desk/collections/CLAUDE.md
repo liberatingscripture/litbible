@@ -388,6 +388,45 @@ the pane's id as `idSuffix`, and keeps what only a pane has:
 Test: `test/desk-collections-pane.test.js`; a collection's place is in
 `test/desk-study.test.js`.
 
+## Dropping into a collection (E302)
+
+**In a collection's place its list takes a drag from the Search tab or the
+Notebook tab beside it** (BVJ, 2026-12-08, step 1 of E302;
+`collection-drop.js`, `wireDrops`, wired by `collection-view.js` after
+`wireMoves` on `.collection-page__members`). The drag holds an offer with
+`members`, `{ recordIds, passages }` (`desk/drag-offers.js`;
+`src/scripts/desk/sheets/CLAUDE.md`, "Parts a tab beside offers"), and the
+list takes only such an offer, letting a sheet's parts alone pass by. What
+to keep:
+
+- **Where it lands is the order's.** In My order, before the row the green
+  line shows (`.desk-sheet__drop`, following the pointer by the rows'
+  midpoints, as a row's move does), so the collection becomes arranged
+  there. In Bible order and By type, which place a member by its verses,
+  the line shows where it will sit (`dropLanding`) and it is added at the
+  end of My order, **the order kept**: a drop adds and doesn't arrange,
+  where a move switches to My order (E212). With nothing new in a drag
+  the line doesn't show.
+- **Only what the collection doesn't show goes in** (`newFromDrop`): a
+  record it holds as an item or a rule brings in, and a passage on verses
+  it holds, are skipped, and the bar says “John 3:17 is in Advent
+  already.” or how many were there already beside what went in.
+- **One write**: `planDrop` (`desk-collections.mjs`, over `addDropped`)
+  inside the view's `writePlan`, so the collection is read in the write's
+  own transaction and one Ctrl+Z takes it back; the bar names one thing
+  dragged alone (`addedName`, `passageReference`) with Undo and Open
+  collection. A passage dropped without its comparison copy gets one there
+  from `host.chapterText` (`withCopies`).
+- **Focus stays where it was**, as a drop on a sheet leaves it in the tab,
+  and the first row added is brought into view (`newIds`).
+- **The Collection tab beside a sheet or the Notebook takes no drop**: it
+  is for using a collection (this file's "The Collection tab beside a
+  sheet"). Steps 2 and 3 of E302 (the sidebar's rows as targets, a LIT
+  tab's selection dragged) are open.
+
+Tests: `test/desk-collections-drop.test.js` (the model),
+`test/desk-e302-drag-dom.test.js` (the drags).
+
 ## The Collection tab beside a sheet (Phase 11e)
 
 `collection-beside.js` (`createCollectionBeside`) is the collection in a
