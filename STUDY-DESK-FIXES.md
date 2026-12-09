@@ -7877,8 +7877,9 @@ Featherboa)
   session” (E303 to E306), so a drop into a collection keeps skipping what
   it holds. Duplicating a sheet's parts went to a session of its own.
   Then BVJ, the same day, on the rows' drags: “all the ways of adding
-  should allow the add but always note it if it's a duplicate.” Read as
-  every way of adding to a *sheet*, since collections keep skipping (above):
+  should allow the add but always note it if it's a duplicate.” It covers
+  every way of adding to a *sheet*, and collections keep skipping (above);
+  asked, BVJ confirmed it the same day: “sheets only.”
   - **Nothing is refused for being on the sheet**: the rows' drags, a drop
     on a sheet's name, a whole collection onto a sheet (Add to sheet…, New
     sheet aside), the Collection tab and the Sheet tab beside a sheet,
