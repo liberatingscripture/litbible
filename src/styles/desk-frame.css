@@ -143,10 +143,27 @@
   list-style: none;
 }
 
+/* A place's sheets or collections, under it (BVJ, 2026-12-08: "more
+   differentiation between the Places and their listed contents"). Their
+   rows are the kit's lighter ones (kit.css, .kit-row--sub), and a hairline
+   runs down from the middle of the place's icon beside them, so they read
+   as its own; their words keep the indent they had. The
+   line is placed, not padded: a row's gutter, its 1px edge, and half its
+   icon (1.25em). */
 .desk-side__items {
+  position: relative;
   margin: 0;
   padding: 0 0 0 var(--space-6);
   list-style: none;
+}
+
+.desk-side__items::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--space-2) + 1px + 0.625 * var(--size-label));
+  border-left: 1px solid var(--color-hairline);
 }
 
 .desk-side__items[hidden] {
