@@ -1514,11 +1514,32 @@ M5, M9, S8 and "Order of work", 3k). Six things to know:
   made again whenever the choice changes. (5) The commercial check (rule 19)
   still comes first, in its own dialog. `share1.` did not change: the field
   is optional and an older reader shows no key. (6) **Copy link stays the
-  primary button, and the file the second** (BVJ, 2026-11-12): the default
+  primary button, then Email…, the link's other way out, then the file**
+  (BVJ, 2026-11-12; Email… since E296): the default
   recipient often reads on a phone, where a link opens and a file can't,
   and the dialog's QR code is the link. A link over 4,000 characters adds
-  a note that a file is safer; the primary never swaps by length. The Share dialog's button for that
-  file is "Export sheet file (.md)" (`EXPORT_LABEL`, `sheet-share-dialog.js`)
+  a note that a file is safer; the primary never swaps by length.
+  (7) **Email… opens a new email in the reader's own email program**
+  (E296; BVJ, 2026-12-09, who chose it over the site sending the email,
+  which would carry the sheet through litbible.net and let anyone mail
+  anyone from it): a `mailto:` address from `shareEmail`
+  (`desk-sheet-share.mjs`) with the subject “A study sheet: “<name>”” and
+  one line before the link, **no recipient and no sender**: the reader picks
+  one from their own address book, and it goes from their own account.
+  **Past `MAILTO_LIMIT` (2,000 characters) it is unavailable, never
+  hidden**: Chrome and Edge on Windows open nothing for a longer address
+  and say nothing, so the limit holds on every computer, and the button
+  keeps its place and focus (`aria-disabled`), described by a note under
+  the buttons (`EMAIL_TOO_LONG`) that a press says again. A participant's
+  copy of a typical sheet fits; a full leader's copy may not (E296 has the
+  measures). **Its press is an anchor aimed at a new tab**
+  (`target="_blank"`): in the same tab it counts as leaving the page, so a
+  note editor holding words asked “Leave site?” (Chromium), and a webmail
+  site set to answer email links would open in Study's place. The page
+  can't tell whether a program opened, so the status line says what should
+  have, and to use Copy link if nothing did.
+  `test/desk-e296-dom-sheet-share-email.test.js` drives it. The Share
+  dialog's button for the file is "Export sheet file (.md)" (`EXPORT_LABEL`, `sheet-share-dialog.js`)
   and Study's command that opens one "Import sheet file" (`IMPORT_LABEL`,
   `sheet-file.js`; "The sheet's row"; BVJ, 2026-11-06; "a Study Desk file"
   until Audit 8 decision 9, 2026-11-10), so "Save as" names only a document;
