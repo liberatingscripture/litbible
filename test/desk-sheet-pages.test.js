@@ -545,3 +545,65 @@ test("paginate: a paragraph that begins its page, and so can't move, breaks wher
     done();
   }
 });
+
+// E296: a Leader only part's tag is a line of its own before its words
+// (`p.desk-sheet__only` on the page, an inline box on paper). At 18pt a
+// passage whose words moved to the next page left "Leader only" at the
+// foot of the page before.
+
+test("paginate: a part's Leader only tag goes to the next page with the words after it (E296)", () => {
+  const style = document.head.appendChild(document.createElement("style"));
+  // happy-dom computes an element's float as "", which the paginator would
+  // read as a floated figure to take along: a browser's default is "none".
+  style.textContent = `.desk-sheet__page * { float: none; }\n${cssRule("desk-sheet-page.css", ".desk-sheet__page .desk-sheet__only")}`;
+  const article = document.body.appendChild(document.createElement("article"));
+  article.className = "desk-sheet__page";
+  Object.defineProperty(article, "offsetHeight", { value: 1000, configurable: true });
+  at(article, 0, 1100);
+  const add = (parent, tag, className, top, bottom) =>
+    at(parent.appendChild(Object.assign(document.createElement(tag), { className })), top, bottom);
+  add(article, "div", "", 0, 880);
+  const part = add(article, "div", "desk-sheet__module desk-sheet__module--passage", 900, 1100);
+  const tag = add(part, "p", "desk-sheet__only", 905, 930);
+  // The passage's reference and words, which move whole (its first lines and
+  // what keeps with them).
+  const words = add(part, "div", "desk-sheet__words", 935, 1100);
+  words.style.breakInside = "avoid";
+  try {
+    assert.equal(getComputedStyle(tag).breakAfter, "avoid");
+    assert.equal(paginate(article, PAPER), 2);
+    assert.ok(gapBefore(part), "the spacer goes before the part, tag and all");
+    assert.equal(part.querySelector(".sheet-page-gap"), null, "nothing of the part stays on page 1");
+    // Without the rule the tag stayed behind, the words going on alone.
+    style.textContent = ".desk-sheet__page * { float: none; }";
+    paginate(article, PAPER);
+    assert.equal(gapBefore(part), null);
+    assert.ok(gapBefore(words), "the old break: between the tag and its words");
+  } finally {
+    article.remove();
+    style.remove();
+  }
+});
+
+test("the paper's Leader only tag keeps the block after it (E296), where Chrome's print broke between them", () => {
+  const css = readFileSync(new URL("../src/styles/sheet-copy.css", import.meta.url), "utf8");
+  const m = css.match(/(?:^|\})\s*\.sheet-copy > section > \.sheet-copy__tag \+ \*\s*\{([^}]*)\}/m);
+  assert.ok(m, "no rule for the block after a part's tag in sheet-copy.css");
+  const style = document.head.appendChild(document.createElement("style"));
+  style.textContent = `.sheet-copy > section > .sheet-copy__tag + * {${m[1]}}`;
+  const copy = document.body.appendChild(document.createElement("article"));
+  copy.className = "sheet-copy";
+  copy.innerHTML = `
+    <section class="sheet-copy__text"><span class="sheet-copy__tag">Leader only</span><div class="desk-rich"><p>Words</p></div></section>
+    <section class="sheet-copy__space"><span class="sheet-copy__tag">Leader only</span><div class="sheet-copy__lines"></div></section>
+    <section class="sheet-copy__text"><div class="desk-rich"><p>No tag</p></div></section>`;
+  try {
+    const [text, space, plain] = copy.querySelectorAll("section");
+    assert.equal(getComputedStyle(text.querySelector(".desk-rich")).breakBefore, "avoid", "a text part's words");
+    assert.equal(getComputedStyle(space.querySelector(".sheet-copy__lines")).breakBefore, "avoid", "a space's lines");
+    assert.notEqual(getComputedStyle(plain.querySelector(".desk-rich")).breakBefore, "avoid", "a part with no tag breaks as before");
+  } finally {
+    copy.remove();
+    style.remove();
+  }
+});

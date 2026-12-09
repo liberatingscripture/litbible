@@ -85,7 +85,9 @@ its moves and Remove as one group (`.desk-sheet__card-moves`, E290; BVJ,
 part alike (E291, in place of the key terms box's “Move before the reading”
 and “Move after the reading”), each a Lucide arrow alone with its tooltip.
 A Leader only part carries a
-"Leader only" tag where the leader's paper prints it, and **the
+"Leader only" tag where the leader's paper prints it, drawn with its dashed
+rule in the margin as soon as the box is ticked (`setHead`, which a part's
+own change calls through `settled`; E297), and **the
 participant's copy leaves out Leader only parts, answers, and the leader's
 line, and draws a blank as the line it prints as**. **What the paper prints
 under and after the words, the page draws as the paper does** (Q345): a
@@ -1227,7 +1229,12 @@ ways in"). Twelve things to know:
   from computed styles and a screen never sees a print-only rule; break-*
   does nothing on a continuous screen, so they cost nothing there.
   **`paginate` reads `break-after` and never `break-before: avoid`**, so a
-  rule that keeps two blocks together goes on the first. **It keeps a
+  rule that keeps two blocks together goes on the first. **A Leader only
+  part's tag keeps with what follows it** (E296): on the page by its own
+  `break-after`, and on paper, where it is an inline box before a text
+  part's words or a space's lines, by `break-before: avoid` on the block
+  after it, which Chrome's print reads and the paginator needn't, since
+  it never lays out the paper. **It keeps a
   paragraph's `orphans` and `widows`** as Chrome's print does (print.css's
   3 on every p and li, which `sheet-copy.css` and `desk-sheet-page.css`
   repeat on screen; `lineCrossing`): a break leaves at least that many lines

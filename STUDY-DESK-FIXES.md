@@ -7603,6 +7603,35 @@ Featherboa)
   Tests: `desk-sheet-press-close-dom` (fails on the old code), and
   `desk-sheet-lit` for the reach. Checked in the browser with real clicks.
   Status: fixed.
+- **E296, bug: a Leader only part's tag stayed on the page before its
+  words.** BVJ, 2026-12-08, with a screenshot of “Leader only” alone at the
+  top of a page and the passage under it beginning the next: “I tried
+  moving the sheet to 18 pt font, and it brought back the page break in
+  the middle of a part problem.” E292 starts a part on the next page when
+  its words all go there, but the tag is a line of its own before the
+  words, so the words left and the tag stayed. On the page the tag
+  (`.desk-sheet__only`) now keeps with what follows it (`break-after:
+  avoid`, which `startNextPage` reads, `desk-sheet-page.css`), and the part
+  moves whole. **The paper broke there too**, for a text part or a space,
+  whose tag is a box on a line of its own before the words or lines (a
+  passage's is in its head, which kept already): Chrome's print left the
+  tag at the page's foot in 17 of 29 positions tried, and none with the
+  block after a tag taking `break-before: avoid` (`sheet-copy.css`), since
+  a rule on the tag, an inline box, can't keep it. Measured in the browser
+  at 18 pt, the part pushed down a page a step at a time: a Leader only
+  passage's tag left its reference in 9 of 25 positions, and a text part's
+  its words in 56 of 61; in none of 61 each now. Tests:
+  `desk-sheet-pages` (the page's rule through the paginator, and the
+  paper's rule). Status: fixed.
+- **E297, bug: ticking Leader only showed no tag until the sheet was
+  opened again.** Found by Claude while checking E296. A part's own Leader
+  only box saved, but the page drew neither its “Leader only” tag nor its
+  dashed rule in the margin, in every kind of part: the editor marks the
+  part drawn after its own change, since its controls show it
+  (`settled`, SH8-4), and since Phase 11a the tag and the rule are drawn
+  by `setHead`, which that skipped. `settled` now calls it when the head
+  changed. Test: `desk-audit8-dom-sheets-editor` (fails on the old code).
+  Checked in the browser. Status: fixed.
 
 **Work sessions** (proposed by Claude, 2026-11-02; a grouping of the open
 items above, not a decision. E4 is folded into E9, E10 is done on the
