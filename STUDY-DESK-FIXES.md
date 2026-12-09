@@ -8053,6 +8053,45 @@ Featherboa)
   `desk-collections-page`, `desk-collections-moves-dom`,
   `desk-collections-rule-page`, `desk-mine-scope`,
   `desk-notebook-list-dom`. Status: fixed.
+- **E310, wish: duplicate one part of a sheet.** BVJ, 2026-12-08, on PR
+  #834 (E302): “People might want repetition for liturgical or didactic
+  effect. I don't think there's a way to copy parts in a sheet yet,” and
+  “Maybe there should also be a way to copy/duplicate sheets' parts.” Not
+  collections: “collections are a reference, not a presentation, so there
+  should be no need for duplication there.” Claude set out three places
+  (an icon in the part's row of moves, a ⋯ menu there, or the gap's Add
+  menu) and two answers on a shortcut (none, or Ctrl+D, the browser's
+  bookmark key); BVJ: “Yes, build it,” the row's icon with no shortcut.
+  - **Duplicate is a sixth icon in the part's moves, before ×**: Lucide's
+    `copy-plus` (`duplicate` in `icons.mjs`), so it isn't Copy's
+    clipboard, alone with its tooltip as the arrows are (E291's
+    exception), named for the part (“Duplicate Opening,” a text part by
+    its heading as the gap's pill calls it).
+  - **The copy is the part whole**, its words, a passage's blanks, hints,
+    footnote choices and `verseCopy`, Leader only, the minutes, and the
+    lines, under a new id, right after it (`duplicateModule`,
+    `desk-sheets.mjs`), in one change through `change` and
+    `planSheetChange`, so one Ctrl+Z or the undo bar's Undo takes it back
+    (“A copy of Opening added after it.”; “the question” for a part with
+    no heading). A blank's id is unique only within its passage, so the
+    copy's keep theirs. The copy is chosen and brought into view, and
+    focus goes to its own Duplicate, as a move keeps focus on the button
+    pressed, so a second press makes a third. Ctrl+Z from there gives
+    focus back to the original's Duplicate: a part a redraw takes away
+    with focus in it now hands focus to the same control of the part
+    before it (`keepFocusNear`, `sheet-cards.js`), where until now it
+    fell to the page, an undo's or another tab's removal alike.
+  - **Never on the key terms box** (a sheet holds one) nor a part a newer
+    version made (principle 6), nor on a sheet read only. **On a full
+    sheet** (300 parts) it is `aria-disabled`, keeping its focus, its
+    reason described and in its tooltip (“Duplicate is unavailable: a
+    sheet holds at most 300 parts.”), and a press writes nothing and
+    shows and says it beside Saved.
+  - The help page says it (“Repeating a part”). Rule: `sheets/CLAUDE.md`,
+    rule 18, beside Duplicate for a whole sheet. Tests:
+    `desk-e310-dom-sheet-part-duplicate` (the rule, the button, and the
+    command over a real store), `desk-audit8-dom-sheet-cards` (focus).
+  Status: fixed.
 
 **Work sessions** (proposed by Claude, 2026-11-02; a grouping of the open
 items above, not a decision. E4 is folded into E9, E10 is done on the

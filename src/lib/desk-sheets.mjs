@@ -238,6 +238,33 @@ export function moveModule(sheet, moduleId, toIndex, ctx) {
   return withModules(sheet, modules, ctx);
 }
 
+/**
+ * Whether a part can ever be duplicated on its sheet (E310; BVJ, 2026-12-08:
+ * repetition "for liturgical or didactic effect"): every part but the key
+ * terms box, which a sheet holds one of, and a part of a type this version
+ * doesn't know, whose fields it can't read (principle 6).
+ */
+export const copiesPart = (m) => MODULE_TYPES.includes(m?.type) && m.type !== "keyTerms";
+
+/** Why no part can be duplicated on a sheet of `count` parts, or "" when one can (E310). */
+export const duplicateWhy = (count) => (count >= SHEET_LIMITS.modules ? `A sheet holds at most ${SHEET_LIMITS.modules} parts.` : "");
+
+/**
+ * The sheet with a copy of one module right after it (E310): every field of
+ * the part (its words, a passage's blanks, hints, footnote choices and
+ * `verseCopy`, Leader only, the minutes, the lines) under a new id, `id`
+ * when given. A blank's id need only be unique within its passage, so the
+ * copy's keep theirs. Refuses what `copiesPart` refuses, and, as addModule
+ * does, a 301st module.
+ */
+export function duplicateModule(sheet, moduleId, ctx, { id } = {}) {
+  mustEdit(sheet);
+  const original = sheet.modules[indexOfModule(sheet, moduleId)];
+  if (!copiesPart(original)) throw new Error(`desk-sheets: module "${moduleId}" can't be duplicated (a ${original?.type} part)`);
+  const copy = { ...structuredClone(original), id: id ?? newId() };
+  return addModule(sheet, copy, indexOfModule(sheet, moduleId) + 1, ctx);
+}
+
 /** The sheet without one module. */
 export function removeModule(sheet, moduleId, ctx) {
   mustEdit(sheet);
