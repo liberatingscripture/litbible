@@ -421,11 +421,16 @@ to keep:
   and the first row added is brought into view (`newIds`).
 - **The Collection tab beside a sheet or the Notebook takes no drop**: it
   is for using a collection (this file's "The Collection tab beside a
-  sheet"). Steps 2 and 3 of E302 (the sidebar's rows as targets, a LIT
-  tab's selection dragged) are open.
+  sheet").
+- **A collection's name in Study's sidebar takes the same drop** (step 2;
+  `../sidebar-drop.js`), among the three most recent, without the
+  collection opening: `dropIntoCollection`, the write and the bar a place's
+  drop goes through too, with no view and no `before`, so it goes in at the
+  end of My order, the order kept. Step 3 of E302 (a LIT tab's selection
+  dragged) is open.
 
 Tests: `test/desk-collections-drop.test.js` (the model),
-`test/desk-e302-drag-dom.test.js` (the drags).
+`test/desk-e302-drag-dom.test.js` (the drags, the sidebar's too).
 
 ## The Collection tab beside a sheet (Phase 11e)
 

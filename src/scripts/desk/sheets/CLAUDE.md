@@ -326,6 +326,15 @@ part's editor: it shows the green line a card's drag shows
 no part's words take it. A drag of anything else, or onto a page that
 can't be changed, passes by. A new tab that offers parts uses the same
 offer and token, never a drag of its own.
+**A sheet's name in Study's sidebar takes the Search tab's and the
+Notebook tab's offer too** (E302, step 2; `desk/sidebar-drop.js`), among
+the three most recent, without the sheet opening: `dropOnSheet` makes the
+offer's parts in one `store.change` over the sheet as saved and puts them
+where Add to sheet puts a passage (`passageInsertIndex`), and the bar names
+the sheet (`said(result, name)`, `none(result, name)`) with Open sheet,
+asking the sheet to bring them into view (`askReveal`). It takes only an
+offer holding `members` as well, so a Collection or Sheet tab's offer,
+which is for the page's own sheet, passes by.
 
 **Both tabs' rows are `offer-rows.js`'s.** A tab draws its rows in a
 listbox, each a `rowShell` (`[role="option"]`, its key and `data-sig`, one

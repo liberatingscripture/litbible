@@ -25,7 +25,9 @@
 // modified press is the browser's (a new tab), and without `onPlace` the
 // rows are plain links. The place open is marked by `update({ open })` (the
 // row's tint and green bar; folded, the group's icon); none can be dragged
-// onto a pane (ST-68).
+// onto a pane (ST-68). **A recent sheet or collection takes a drop** of a
+// Search tab's or a Notebook tab's rows (E302, step 2; sidebar-drop.js),
+// which go in there without the place opening.
 //
 // At its foot: "New…" (New sheet… and New collection…, which `onNew` opens
 // on their list in this page; without it, links to the list's address with
@@ -74,6 +76,8 @@ import { createFootLine, createStartHere, getDeskTourRaw, saveDeskTourList } fro
 import { floatMenu } from "./study-tabs.js";
 import { make } from "./dom.js";
 import { dateWords } from "./desk-text.js";
+import { deskCtx } from "./desk-ctx.js";
+import { wireSidebarDrops } from "./sidebar-drop.js";
 
 /** How many of the most recent sheets and collections a group lists. */
 export const RECENT = 3;
@@ -166,7 +170,8 @@ const PLACES = Object.freeze([
  *   without it those rows are plain links; `onNew` is New… 's New sheet… or
  *   New collection…; `onFold` hears the fold button, with the state it asks
  *   for; `stage` is the badge's and the feedback line's (DESK_STAGE unless a
- *   test gives another).
+ *   test gives another); `ctx` stamps what a drop on a recent sheet or
+ *   collection writes (the page's unless a test gives another).
  * @returns {{ el: HTMLElement, foldButton: HTMLButtonElement,
  *   helpButton: HTMLButtonElement, newButton: HTMLButtonElement,
  *   update: (o: { passage?: string | null, folded?: boolean,
@@ -177,7 +182,7 @@ const PLACES = Object.freeze([
  *   `openWidth` is its width open, folded or not; `placed` is called once the
  *   sidebar is in the page (the foot line's sync slot asks to know).
  */
-export function createSidebar({ store = null, startTour = () => {}, onPlace = null, onNew = null, onFold = () => {}, stage = DESK_STAGE, folded = false } = {}) {
+export function createSidebar({ store = null, startTour = () => {}, onPlace = null, onNew = null, onFold = () => {}, stage = DESK_STAGE, folded = false, ctx = deskCtx } = {}) {
   const el = make("nav", "desk-side");
   el.id = "deskSidebar";
   el.setAttribute("aria-label", "Sidebar");
@@ -509,6 +514,8 @@ export function createSidebar({ store = null, startTour = () => {}, onPlace = nu
     // "Last looked" moves on when the notebook page is opened (the dot goes).
     const offMeta = store.onMeta?.(later);
     if (offMeta) offs.push(offMeta);
+    // A tab's rows dropped on a recent sheet or collection (E302, step 2).
+    offs.push(wireSidebarDrops(list, { store, ctx }));
     refresh();
   }
 

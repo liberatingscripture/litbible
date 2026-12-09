@@ -24,7 +24,7 @@ import { partsWords } from "./sheets/offer-rows.js";
 import { showNotice } from "./undo-bar.js";
 
 /** A chapter's anchor text, or null when it can't be read (as a collection's view reads one). */
-async function readChapterText(bookKey, chapter) {
+export async function readChapterText(bookKey, chapter) {
   try {
     const { loadChapterPage } = await import("./chapter-page.js");
     const source = await loadChapterPage(bookKey, chapter);
@@ -34,11 +34,15 @@ async function readChapterText(bookKey, chapter) {
   }
 }
 
-/** What a sheet is told when nothing dragged can go on it. */
-export function noneWords(result, count) {
+/**
+ * What a sheet is told when nothing dragged can go on it: "the sheet" beside
+ * it, or the sheet `to` names, dropped on by its name in the sidebar.
+ */
+export function noneWords(result, count, to = null) {
   const that = count === 1 ? "That is" : "Those are";
-  if (result.alreadyOn > 0 && result.leftOut === 0) return `${that} on the sheet already, so nothing was added.`;
-  if (result.leftOut > 0) return "The sheet has no room for that, so nothing was added.";
+  const on = to ? `on “${to}”` : "on the sheet";
+  if (result.alreadyOn > 0 && result.leftOut === 0) return `${that} ${on} already, so nothing was added.`;
+  if (result.leftOut > 0) return `${to ? `“${to}”` : "The sheet"} has no room for that, so nothing was added.`;
   return count === 1 ? "That can’t go on a sheet." : "None of those can go on a sheet.";
 }
 
@@ -58,7 +62,10 @@ export function dragOffer({ store, ctx, recordIds = [], passages = [], name = nu
     order: "mine",
     members: [...recordIds.map((id) => itemMember(id)), ...passages.map((p) => passageMember(p))],
   };
-  const said = (r) => `${count === 1 && name ? name : partsWords(r.parts.length)} added.${extras(r, { full: true })}`;
+  // `to`: the sheet's name, where the drop was on its name in the sidebar, so
+  // the bar says where it went ("John 3:16 added to “Lent.”", as Add to sheet says).
+  const said = (r, to = null) =>
+    `${count === 1 && name ? name : partsWords(r.parts.length)} added${to ? ` to “${to}.”` : "."}${extras(r, { full: true })}`;
   let reading = null;
   const read = async () => {
     const records = recordIds.length && store ? await store.all() : [];
@@ -77,7 +84,7 @@ export function dragOffer({ store, ctx, recordIds = [], passages = [], name = nu
     parts: (sheet, got) =>
       collectionSheetParts(made, got?.records ?? [], sheet, { chapters: got?.chapters ?? null, contentVersion: ctx?.().contentVersion ?? null }),
     said,
-    none: (r) => `${noneWords(r, count)}${extras(r)}`,
+    none: (r, to = null) => `${noneWords(r, count, to)}${extras(r)}`,
     // What didn't fit is seen as well as heard.
     done: (r) => {
       if (r?.leftOut > 0) showNotice(said(r));
