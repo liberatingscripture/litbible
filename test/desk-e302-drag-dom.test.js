@@ -264,13 +264,14 @@ test("a Notebook tab's row drags its record onto a sheet's page: a note goes on 
   assert.deepEqual(headsOf(await savedModules(sheet.id)), ["Opening", "From my notes · John 3:17", "Closing"]);
 });
 
-test("a highlight dragged onto a sheet goes on as its passage and its color's line, and into a collection in Bible order at its place", async () => {
+test("a highlight dragged onto a sheet goes on as “From my notes…” puts it, its words with no line, and into a collection in Bible order at its place", async () => {
   const hl = await keep(
     createRecord("highlight", { bookKey: "john", chapter: 3, verse: 16, endVerse: 16, color: "yellow", quote: { exact: "God so loved", prefix: "For ", suffix: " the world" } }, opCtx()),
   );
   const offer = dragOffer({ store, ctx, recordIds: [hl.id], name: "Highlight on John 3:16" });
   const made = offer.parts(null, await offer.ready);
-  assert.deepEqual(headsOf(made.parts), ["John 3:16", "Highlighted yellow"]);
+  assert.deepEqual(headsOf(made.parts), ["John 3:16"], "no “Highlighted yellow” (BVJ, 2026-12-08)");
+  assert.equal(made.parts[0].quote?.exact, "God so loved", "the words it marks");
   assert.equal(offer.said(made), "Highlight on John 3:16 added.");
 
   // Bible order places it: the line shows where it will sit, and the order stays.

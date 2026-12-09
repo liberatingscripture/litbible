@@ -17,7 +17,7 @@ import { assembleChapter } from "../src/lib/anchor-core.mjs";
 import { createRecord, validateRecord } from "../src/lib/desk-records.mjs";
 import { collectionRows, createCollection, headingMember, itemMember, passageMember, ruleMember } from "../src/lib/desk-collections.mjs";
 import { SHEET_LIMITS } from "../src/lib/desk-sheet-format.mjs";
-import { noteHtml } from "../src/lib/desk-sheet-from-notes.mjs";
+import { noteHtml, partsFor } from "../src/lib/desk-sheet-from-notes.mjs";
 import { keyTermsPlacement, readingPart, templateModules } from "../src/lib/desk-sheet-templates.mjs";
 import { createSheet, makeModule } from "../src/lib/desk-sheets.mjs";
 import {
@@ -419,6 +419,27 @@ test("a passage that arrives with an old quote, and a highlight on part of a ver
   assert.equal(p17.verseCopyAsOf, VERSION);
   assert.deepEqual([p17.blanks, p17.footnotes], [[], []]);
   assertValid(got.parts);
+});
+
+test("highlights “words” (a Notebook row dragged, E302): a highlight goes on as “From my notes…” puts it, its words and no line, once", () => {
+  const h = highlight("john", 3, 16, { exact: "so loved the world" });
+  const c = collectionOf([item(h)]);
+  const got = convert(c, [h, c], null, { highlights: "words" });
+  assert.deepEqual(show(got.parts), ["P john 3:16"], "no “Highlighted yellow”");
+  assert.equal(got.parts[0].quote?.exact, "so loved the world", "the words it marks");
+  const [fromNotes] = partsFor([{ record: h, kind: "highlight" }], { chapter: () => john3, contentVersion: VERSION });
+  const { id: _mine, ...mine } = got.parts[0];
+  const { id: _theirs, ...theirs } = fromNotes;
+  assert.deepEqual(mine, theirs, "the part “From my notes…” makes");
+  assert.deepEqual([got.added, got.alreadyOn], [1, 0]);
+
+  // A sheet holding a passage on its verses takes nothing, as “From my notes…” counts it there.
+  const sheet = sheetRecord("Lent", [makeModule("passage", { bookKey: "john", chapter: 3, verse: 16, endVerse: 16 })]);
+  const held = convert(c, [h, c, sheet], sheet, { highlights: "words" });
+  assert.deepEqual([held.parts.length, held.added, held.alreadyOn], [0, 0, 1]);
+
+  // A collection keeps decision 8's whole verses and line.
+  assert.deepEqual(show(convert(c, [h, c]).parts), ["P john 3:16", "T Highlighted yellow"]);
 });
 
 test("chapters: the ones a collection needs are listed once, in Bible order, and read through a Map or a function", () => {
