@@ -1,0 +1,311 @@
+// test/desk-e302-drag-dom.test.js
+//
+// E302: a row of the Search tab or the Notebook tab dragged onto a sheet's
+// page or into a collection's list beside it. The drag holds one offer
+// (desk/drag-offers.js) that a sheet takes as parts and a collection as
+// members; each target lets by an offer it can't use. Driven in a browser
+// DOM over the real store on fake-indexeddb, the real Search tab, Notebook
+// tab, Collections pane and sheet editor. The model's rules are
+// test/desk-collections-drop.test.js.
+
+import { test, afterEach } from "node:test";
+import assert from "node:assert/strict";
+import "./helpers/browser-env.mjs";
+import { IDBFactory, IDBKeyRange } from "fake-indexeddb";
+import { createCollection, passageMember } from "../src/lib/desk-collections.mjs";
+import { createRecord } from "../src/lib/desk-records.mjs";
+import { createSheet, makeModule } from "../src/lib/desk-sheets.mjs";
+import { planSave } from "../src/lib/desk-store-core.mjs";
+
+globalThis.indexedDB = new IDBFactory();
+globalThis.IDBKeyRange = IDBKeyRange;
+// An open channel keeps node alive; the store here is never closed.
+const RealChannel = globalThis.BroadcastChannel;
+globalThis.BroadcastChannel = class extends RealChannel {
+  constructor(name) {
+    super(name);
+    this.unref?.();
+  }
+};
+localStorage.setItem("lit-sheet-paper", "letter");
+
+// The verse index (John 3:16 and 3:17 hold "loved") and John 3's page; nothing else answers.
+const john3 = Array.from({ length: 17 }, (_, i) => (i === 15 ? "For God so loved the world." : i === 16 ? "God loved the world, not to condemn it." : "Nothing to find here."));
+const VERSES = { verses: { john: { 3: john3 } }, vocab: ["god", "loved", "world", "condemn"] };
+globalThis.fetch = window.fetch = async (url) => {
+  const path = String(url).split("?")[0];
+  if (path.endsWith("/search/verses.json")) return new Response(JSON.stringify(VERSES), { status: 200, headers: { "content-type": "application/json" } });
+  if (!/\/john-3\/?$/.test(path)) return new Response("", { status: 404 });
+  return new Response(
+    `<!doctype html><html data-content-version="v1"><body><article class="chapter"><div class="chapter-paragraphs">` +
+      `<p><span data-verse="16"><sup class="vn" id="v16">16</sup> For God so loved the world.</span> ` +
+      `<span data-verse="17"><sup class="vn" id="v17">17</sup> God loved the world, not to condemn it.</span></p>` +
+      `</div></article></body></html>`,
+    { status: 200, headers: { "content-type": "text/html" } },
+  );
+};
+globalThis.__pagefind = { search: async () => ({ results: [] }) };
+
+const { createSearchPane } = await import("../src/scripts/desk/search-pane.js");
+const { createMineTab } = await import("../src/scripts/desk/tab-mine.js");
+const { createCollectionPane } = await import("../src/scripts/desk/collections/collection-pane.js");
+const { createSheetEditor } = await import("../src/scripts/desk/sheets/sheet-editor.js");
+const { OFFER_TYPE, heldOffer, holdOffer, releaseOffer } = await import("../src/scripts/desk/sheets/sheet-offers.js");
+const { dragOffer } = await import("../src/scripts/desk/drag-offers.js");
+const { openStore } = await import("../src/scripts/desk/store.js");
+const { createHistory } = await import("../src/scripts/desk/history.js");
+
+const ctx = () => ({ client: "web/test", contentVersion: "v1" });
+const opCtx = () => ({ now: new Date().toISOString(), ...ctx() });
+const store = await openStore({ ctx });
+createHistory({ store, ctx });
+
+async function until(fn, ms = 3000, what = "the condition") {
+  const end = Date.now() + ms;
+  let v;
+  while (!(v = await fn())) {
+    if (Date.now() > end) throw new Error(`timed out waiting for ${what}`);
+    await new Promise((r) => setTimeout(r, 10));
+  }
+  return v;
+}
+
+const live = [];
+afterEach(async () => {
+  for (const destroy of live.splice(0)) destroy();
+  for (const el of document.querySelectorAll("[data-test-root]")) el.remove();
+  document.querySelector(".desk-undo__close")?.click();
+  for (const r of await store.all()) await store.remove(r.id).catch(() => {});
+});
+
+async function keep(record) {
+  await store.change(async () => planSave(record));
+  return record;
+}
+const noteOn = (verse, body = "Love is sent, not condemning.") =>
+  createRecord("note", { bookKey: "john", chapter: 3, verse, endVerse: verse, body, marker: "note" }, opCtx());
+const verses = (chapter, verse, endVerse = verse) => ({ bookKey: "john", chapter, verse, endVerse });
+
+/** A drag event carrying `dt` (happy-dom's DragEvent drops both from its init). */
+function drag(type, el, dt, clientY = 0) {
+  const e = new Event(type, { bubbles: true, cancelable: true });
+  Object.defineProperty(e, "dataTransfer", { value: dt });
+  Object.defineProperty(e, "clientY", { value: clientY });
+  el.dispatchEvent(e);
+  return e;
+}
+/** Lay `els` out one under another, 100px each from `top`, as happy-dom doesn't. */
+function stack(els, top = 0) {
+  els.forEach((el, i) => {
+    const y = top + i * 100;
+    el.getBoundingClientRect = () => ({ top: y, bottom: y + 100, height: 100, left: 0, right: 600, width: 600, x: 0, y });
+  });
+}
+const notice = () => document.querySelector(".desk-undo__text")?.textContent ?? "";
+
+/* ── The places a drag starts ── */
+
+/** The Search tab, searched for "loved." */
+async function searchTab() {
+  const pane = createSearchPane({
+    paneId: "s1",
+    env: { store, ctx, showPassage: () => "moved", showSheet: () => ({ changed: true }), openGreekHit: () => {}, backPlace: () => "" },
+    getPlace: () => ({ bookKey: "john" }),
+    sheets: { addTarget: () => null, onAddTarget: () => () => {} },
+  });
+  pane.el.dataset.testRoot = "search";
+  document.body.append(pane.el);
+  live.push(() => pane.destroy?.());
+  const input = pane.el.querySelector("input.desk-stab__input");
+  input.value = "loved";
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+  await until(() => pane.el.querySelectorAll("li.search-row--verse").length === 2, 3000, "two verse rows");
+  const row = (ref) => [...pane.el.querySelectorAll("li.search-row--verse")].find((li) => li.querySelector(".search-row__ref").textContent === ref);
+  return { pane, row };
+}
+
+/** The Notebook tab at John 3. */
+async function notebookTab() {
+  const scope = {
+    label: "John 3",
+    dynamic: true,
+    empty: () => "Nothing kept in John 3 yet.",
+    load: async (st) => (await st.all()).filter((r) => r.bookKey === "john" && r.chapter === 3),
+  };
+  const tab = createMineTab({ store, storeError: null, visible: () => true, inPanel: true, scope, ctx });
+  tab.el.dataset.testRoot = "mine";
+  document.body.append(tab.el);
+  live.push(() => tab.destroy());
+  tab.follow({ bookKey: "john", chapter: 3, label: "John 3" });
+  await tab.render();
+  return tab;
+}
+
+/* ── The places a drag lands ── */
+
+/** A collection's own pane, its members drawn. */
+async function collectionPane(collection) {
+  const field = { value: collection.id };
+  const body = document.createElement("div");
+  body.className = "desk-pane__body";
+  body.dataset.testRoot = "collection";
+  document.body.append(body);
+  const p = createCollectionPane({
+    store,
+    ctx,
+    paneId: "c1",
+    getCollection: () => field.value,
+    setCollection: (next) => (field.value = next),
+    chapterText: async () => null,
+    passageText: async () => "For God so loved the world.",
+    parse: () => null,
+  });
+  body.append(p.el);
+  live.push(() => p.destroy());
+  const zone = () => p.el.querySelector(".collection-page__members");
+  const rows = () => [...p.el.querySelectorAll(".collection-page__members [data-row-key]")];
+  await until(() => rows().length === collection.members.length, 3000, "the members");
+  return { p, zone, rows };
+}
+
+/** A sheet's editor, its page drawn: "Opening," then "Closing." */
+async function sheetEditor() {
+  const sheet = await keep(createSheet({ title: "Lent study", modules: [makeModule("text", { html: "<h2>Opening</h2>" }), makeModule("text", { html: "<h2>Closing</h2>" })] }, opCtx()));
+  let shown = sheet.id;
+  const editor = createSheetEditor({ store, ctx, idSuffix: "t", getSheet: () => shown, setSheet: (id) => (shown = id), askFirst: false });
+  editor.el.dataset.testRoot = "editor";
+  document.body.append(editor.el);
+  live.push(() => editor.destroy());
+  await until(() => editor.el.querySelector(".desk-sheet__title"), 3000, "the sheet");
+  const card = (heading) => [...editor.el.querySelectorAll(".desk-sheet__module")].find((c) => c.textContent.includes(heading));
+  stack([card("Opening"), card("Closing")]);
+  return { sheet, editor, card };
+}
+const savedModules = async (id) => (await store.get(id)).modules;
+const headsOf = (modules) => modules.map((m) => (m.type === "passage" ? `John 3:${m.verse}${m.endVerse !== m.verse ? `–${m.endVerse}` : ""}` : (m.html ?? "").replace(/<[^>]+>/g, "").slice(0, 26).trim()));
+const keysOf = (c) => c.members.map((m) => (m.type === "passage" ? `P ${m.chapter}:${m.verse}` : m.type === "item" ? `item` : m.type));
+
+/* ── The Search tab ── */
+
+test("a verse row drags its verse alone; a checked one brings every checked verse; it stays a link", async () => {
+  const { pane, row } = await searchTab();
+  const dt = new DataTransfer();
+  drag("dragstart", row("John 3:17").querySelector("a"), dt);
+  assert.ok([...dt.types].includes(OFFER_TYPE), "the drag holds an offer");
+  assert.equal(dt.effectAllowed, "copyLink", "still a link wherever else it is dropped");
+  assert.deepEqual(heldOffer(dt).members, { recordIds: [], passages: [verses(3, 17)] });
+  drag("dragend", row("John 3:17").querySelector("a"), dt);
+  assert.equal(heldOffer(dt), null, "let go when it ends");
+
+  pane.el.querySelector(".search-tools__select").click();
+  for (const ref of ["John 3:16", "John 3:17"]) {
+    const box = row(ref).querySelector(".search-row__pick");
+    box.checked = true;
+    box.dispatchEvent(new Event("change", { bubbles: true }));
+  }
+  const two = new DataTransfer();
+  drag("dragstart", row("John 3:16").querySelector("a"), two);
+  assert.deepEqual(heldOffer(two).members.passages, [verses(3, 16, 17)], "neighbors join, as Select's sheet does");
+  drag("dragend", row("John 3:16").querySelector("a"), two);
+
+  row("John 3:17").querySelector(".search-row__pick").checked = false;
+  row("John 3:17").querySelector(".search-row__pick").dispatchEvent(new Event("change", { bubbles: true }));
+  const alone = new DataTransfer();
+  drag("dragstart", row("John 3:17").querySelector("a"), alone);
+  assert.deepEqual(heldOffer(alone).members.passages, [verses(3, 17)], "a row not checked goes alone");
+  drag("dragend", row("John 3:17").querySelector("a"), alone);
+});
+
+test("a verse dragged from the Search tab goes into a collection in your order where the line showed, and once", async () => {
+  const c = await keep({ ...createCollection({ name: "Advent", members: [passageMember(verses(3, 1)), passageMember(verses(5, 1))] }, opCtx()), order: "mine" });
+  const { zone, rows } = await collectionPane(c);
+  const { row } = await searchTab();
+  const link = row("John 3:17").querySelector("a");
+  const dt = new DataTransfer();
+  drag("dragstart", link, dt);
+  stack(rows());
+  const over = drag("dragover", zone(), dt, 120);
+  assert.equal(over.defaultPrevented, true, "the list takes it");
+  assert.equal(dt.dropEffect, "copy");
+  const line = zone().querySelector(".desk-sheet__drop");
+  assert.ok(line, "the green line shows");
+  assert.equal(line.nextElementSibling === rows()[1], true, "above the row under the pointer's half");
+  drag("drop", zone(), dt, 120);
+  drag("dragend", link, dt);
+  await until(async () => (await store.get(c.id)).members.length === 3, 3000, "the verse in");
+  assert.deepEqual(keysOf(await store.get(c.id)), ["P 3:1", "P 3:17", "P 5:1"]);
+  assert.equal(zone().querySelector(".desk-sheet__drop"), null, "the line goes with the drop");
+  await until(() => notice() === "John 3:17 added to Advent.", 3000, "the bar's words");
+
+  const again = new DataTransfer();
+  drag("dragstart", row("John 3:17").querySelector("a"), again);
+  await until(() => rows().length === 3, 3000, "the new row");
+  stack(rows());
+  drag("dragover", zone(), again, 10);
+  drag("drop", zone(), again, 10);
+  await until(() => notice() === "John 3:17 is in Advent already.", 3000, "said it is there");
+  assert.equal((await store.get(c.id)).members.length, 3, "nothing written twice");
+});
+
+/* ── The Notebook tab ── */
+
+test("a Notebook tab's row drags its record onto a sheet's page: a note goes on headed “From my notes”", async () => {
+  const note = await keep(noteOn(17));
+  const { sheet, card } = await sheetEditor();
+  const tab = await notebookTab();
+  const ref = await until(() => tab.el.querySelector(`.desk-item[data-id="${note.id}"] .desk-item__ref`), 3000, "the note's row");
+  const dt = new DataTransfer();
+  drag("dragstart", ref, dt);
+  assert.deepEqual(heldOffer(dt).members, { recordIds: [note.id], passages: [] });
+  assert.equal(drag("dragover", card("Closing"), dt, 120).defaultPrevented, true, "the page takes it");
+  drag("drop", card("Closing"), dt, 120);
+  drag("dragend", ref, dt);
+  await until(async () => (await savedModules(sheet.id)).length === 3, 3000, "the note's part");
+  assert.deepEqual(headsOf(await savedModules(sheet.id)), ["Opening", "From my notes · John 3:17", "Closing"]);
+});
+
+test("a highlight dragged onto a sheet goes on as its passage and its color's line, and into a collection in Bible order at its place", async () => {
+  const hl = await keep(
+    createRecord("highlight", { bookKey: "john", chapter: 3, verse: 16, endVerse: 16, color: "yellow", quote: { exact: "God so loved", prefix: "For ", suffix: " the world" } }, opCtx()),
+  );
+  const offer = dragOffer({ store, ctx, recordIds: [hl.id], name: "Highlight on John 3:16" });
+  const made = offer.parts(null, await offer.ready);
+  assert.deepEqual(headsOf(made.parts), ["John 3:16", "Highlighted yellow"]);
+  assert.equal(offer.said(made), "Highlight on John 3:16 added.");
+
+  // Bible order places it: the line shows where it will sit, and the order stays.
+  const c = await keep(createCollection({ name: "Advent", members: [passageMember(verses(1, 1)), passageMember(verses(5, 1))] }, opCtx()));
+  const { zone, rows } = await collectionPane(c);
+  const dt = new DataTransfer();
+  const token = holdOffer(offer);
+  dt.setData(OFFER_TYPE, token);
+  drag("dragover", zone(), dt, 0);
+  assert.equal(zone().querySelector(".desk-sheet__drop").nextElementSibling === rows()[1], true, "between John 1 and John 5");
+  drag("drop", zone(), dt, 0);
+  releaseOffer(token);
+  await until(async () => (await store.get(c.id)).members.length === 3, 3000, "the highlight in");
+  const saved = await store.get(c.id);
+  assert.equal(saved.order, "bible", "the order kept");
+  assert.deepEqual(keysOf(saved), ["P 1:1", "P 5:1", "item"], "added at the end of your order");
+  await until(() => notice() === "Highlight on John 3:16 added to Advent.", 3000, "the bar's words");
+});
+
+/* ── What a target lets by ── */
+
+test("a sheet lets by an offer with no parts, and a collection one with no members", async () => {
+  const { card } = await sheetEditor();
+  const toCollection = new DataTransfer();
+  const t1 = holdOffer({ members: { recordIds: [], passages: [verses(3, 16)] } });
+  toCollection.setData(OFFER_TYPE, t1);
+  assert.equal(drag("dragover", card("Closing"), toCollection, 120).defaultPrevented, false);
+  releaseOffer(t1);
+
+  const c = await keep(createCollection({ name: "Advent", members: [passageMember(verses(1, 1))] }, opCtx()));
+  const { zone } = await collectionPane(c);
+  const toSheet = new DataTransfer();
+  const t2 = holdOffer({ ready: Promise.resolve(null), parts: () => ({ parts: [] }), said: () => "", none: () => "" });
+  toSheet.setData(OFFER_TYPE, t2);
+  assert.equal(drag("dragover", zone(), toSheet, 0).defaultPrevented, false);
+  assert.equal(zone().querySelector(".desk-sheet__drop"), null);
+  releaseOffer(t2);
+});

@@ -124,6 +124,7 @@ import {
 } from "./add-records.js";
 import { alsoInside } from "./add-passage.js";
 import { openAddToSheet } from "./collection-sheet.js";
+import { wireDrops } from "./collection-drop.js";
 import { openNameWindow } from "./name-window.js";
 // A passage's words as a scripture page sets them, or null when they can't be
 // read (E171; BVJ, 2026-11-19): its paragraphs and poetry lines, italics, and
@@ -551,6 +552,8 @@ export async function collectionView(host, id) {
     members.append(gaps.keys);
   }
   wireMoves(host, c, members, shown.order);
+  // A tab's results and records dragged in from beside (E302).
+  wireDrops(host, c, members, { order: shown.order, records, write: (plan) => writePlan(host, plan) });
   nodes.push(members);
   return { nodes, focus: title };
 }

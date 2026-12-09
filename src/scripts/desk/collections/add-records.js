@@ -73,7 +73,7 @@ const pickItems = (list) =>
  * The Magnificat"), anything else by its kind and reference ("Note on John
  * 3:16"). Two or more are counted by the caller instead.
  */
-function addedName(record) {
+export function addedName(record) {
   if (record.kind === "sheet") return sheetName(record);
   const ref = recordReference(record);
   const kind = kindName(record.kind);

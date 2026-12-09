@@ -295,9 +295,20 @@ notice changes its words in place and hides the lines it no longer needs.
 **A tab beside the sheet puts parts on through the editor's
 `putParts(offer, { before })`** (Phase 11e; ST-45, ST-46; the Collection
 tab, `src/scripts/desk/collections/CLAUDE.md`, "The Collection tab beside
-a sheet," and the Sheet tab, this file's "The Sheet tab beside a sheet").
+a sheet," and the Sheet tab, this file's "The Sheet tab beside a sheet";
+and by a drag alone the Search tab's rows and the Notebook tab's, E302).
 An offer is `{ ready, parts(sheet, ready), said, none, done }`
-(`sheet-offers.js`), and its parts are made inside the editor's one
+(`sheet-offers.js`); one may also carry `members`, `{ recordIds, passages
+}`, which a collection's list takes (`src/scripts/desk/collections/CLAUDE.md`,
+"Dropping into a collection (E302)"), and the page takes only an offer
+with `parts`. **The Search tab's and the Notebook tab's offer is
+`desk/drag-offers.js`'s `dragOffer`**, one for both targets: its parts are
+`collectionSheetParts` over a collection made up of what was dragged, so a
+note, a highlight, or a bookmark goes on as the Collection tab puts it, and
+`ready` reads the records and chapters only when a sheet asks. A Search
+tab's checked row brings every checked row of its kind, as Select would
+add them (`passagesFromVerses`, `passagesFromChapters`); any other goes
+alone. Its parts are made inside the editor's one
 `change`, over the sheet as saved, so nothing put on meanwhile goes on
 twice and one Ctrl+Z takes them all back. With no `before` (a button) they
 land after the part chosen on the page (`sheetCards.chosen()`), else at the
