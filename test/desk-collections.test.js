@@ -533,6 +533,35 @@ test("planAddItems reports what was new; planAddPassage says when the verses wer
   assert.deepEqual([again.changed, again.again], [false, true]);
 });
 
+test("E306: a seam's add goes before the row named, in My order, and says what it made", () => {
+  const [a, b, d] = [note("john", 3, 16), note("john", 3, 17), note("john", 3, 18)];
+  let c = createCollection({ name: "Love" }, ctx);
+  c = addItems(c, [a.id, b.id], at(T0));
+  const [ma, mb] = c.members;
+  const records = [a, b, d, c];
+  const keys = (col) => col.members.map((m) => m.recordId ?? `${m.chapter}:${m.verse}`);
+
+  // An item before the second row: placed there, and My order is now the reader's.
+  const items = planAddItems(records, c.id, [d.id], at(T1), { before: mb.id });
+  assert.deepEqual(keys(items.collection), [a.id, d.id, b.id]);
+  assert.equal(items.collection.order, "mine");
+  assert.equal(items.collection.arranged, true);
+
+  // A passage before the first row, and its member id is handed back.
+  const p = planAddPassage(records, c.id, { bookKey: "luke", chapter: 2, verse: 1 }, at(T1), { before: ma.id });
+  assert.deepEqual(keys(p.collection), ["2:1", a.id, b.id]);
+  assert.equal(p.memberId, p.collection.members[0].id);
+
+  // No row named (the last seam), or a row no longer there: at the end, as ever.
+  for (const before of [null, "gone"]) {
+    const end = planAddPassage(records, c.id, { bookKey: "luke", chapter: 2, verse: 1 }, at(T1), { before });
+    assert.deepEqual(keys(end.collection), [a.id, b.id, "2:1"]);
+  }
+  // Nothing new: nothing moves, and no member id.
+  const twice = planAddPassage([p.collection, a, b], c.id, { bookKey: "luke", chapter: 2, verse: 1 }, at(T2), { before: mb.id });
+  assert.deepEqual([twice.changed, twice.again, twice.memberId], [false, true, null]);
+});
+
 test("every write drops items whose record is gone for good, and keeps those in the trash or not here", () => {
   const [a, b, d] = [note("john", 3, 16), note("john", 3, 17), note("john", 3, 18)];
   let c = createCollection({ name: "Love" }, ctx);

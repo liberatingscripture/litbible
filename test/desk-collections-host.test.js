@@ -91,6 +91,12 @@ function paneHost(idSuffix, shows = null) {
 }
 
 const byText = (root, sel, text) => [...root.querySelectorAll(sel)].find((el) => el.textContent.trim() === text);
+// More's menu (E309) holds Rename…, Print…, and Delete: open it in `root` and
+// return the line named `words`, or undefined where it has none.
+const moreLine = (root, words) => {
+  root.querySelector(".collection-page__more").click();
+  return byText(document, "[role=menuitem]", words);
+};
 const keys = (root) => [...root.querySelectorAll("[data-focus-key]")].map((el) => el.dataset.focusKey);
 
 test("a host with an id gives its order switch and every focus key that id, and two never share a radio group", async () => {
@@ -154,14 +160,18 @@ test("Print… is drawn only where the host can print, and prints this collectio
   const c = await keep("On paper");
   const plain = paneHost("p2", c.id);
   await plain.refresh();
-  assert.equal(byText(plain.root, "button", "Print…"), undefined, "no print, no Print…");
+  assert.equal(moreLine(plain.root, "Print…"), undefined, "no print, no Print…");
+  plain.root.querySelector(".collection-page__more").click();
   const printed = [];
   const h = paneHost("p4", c.id);
   h.print = (id) => printed.push(id);
   await h.refresh();
-  const names = [...h.root.querySelectorAll(".collection-page__actions > button")].map((b) => b.textContent.trim());
-  assert.deepEqual(names, ["Add", "Add to sheet…", "Rename…", "Print…", "Delete"]);
-  byText(h.root, "button", "Print…").click();
+  const names = [...h.root.querySelectorAll(".collection-page__actions > button")].map((b) => b.getAttribute("aria-label") ?? b.textContent.trim());
+  assert.deepEqual(names, ["Add", "Add to sheet…", "More for On paper"], "Rename…, Print…, and Delete wait in More (E309)");
+  h.root.querySelector(".collection-page__more").click();
+  const lines = [...document.querySelectorAll("[role=menuitem]")].map((b) => b.textContent.trim());
+  assert.deepEqual(lines, ["Rename…", "Print…", "Delete"]);
+  byText(document, "[role=menuitem]", "Print…").click();
   assert.deepEqual(printed, [c.id]);
   assert.equal(h.root.querySelector("a.collection-page__desk-link"), null, "no way to a page of its own");
 });
@@ -171,7 +181,7 @@ test("Delete in a collection goes back to the host's list", async () => {
   const c = await keep("Gone soon");
   const h = paneHost("p3", c.id);
   await h.refresh();
-  byText(h.root, "button", "Delete").click();
+  moreLine(h.root, "Delete").click();
   await until(() => h.calls.length > 0, 3000, "toList");
   assert.deepEqual(h.calls, [["list"]]);
   assert.equal((await store.all()).filter((r) => r.kind === "collection" && !r.deleted).length, 0);
@@ -184,11 +194,13 @@ test("a window gives focus back to the button in its own host, not another host'
   const b = paneHost("pb", c.id);
   await a.refresh();
   await b.refresh();
-  byText(b.root, "button", "Rename…").click();
+  moreLine(b.root, "Rename…").click();
   const win = document.querySelector(".desk-pick");
   assert.ok(win, "the name window is open");
   byText(win, "button", "Cancel").click();
   await settle();
   assert.ok(b.root.contains(document.activeElement), "focus is back in the host that opened it");
-  assert.equal(document.activeElement.textContent.trim(), "Rename…");
+  assert.ok(document.activeElement.classList.contains("collection-page__more"), "on More, which held Rename…");
+  // More has a tooltip, whose watch would keep the test running while it shows.
+  document.activeElement.blur();
 });

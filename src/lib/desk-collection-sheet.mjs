@@ -39,6 +39,8 @@
 //                   A note on a glossary entry or an article has no verse but
 //                   is in the collection, so it comes too, named by its page;
 //       a heading   a text part holding it as an <h2> (below);
+//       a text      a text part of its words (E308), left out when the sheet
+//                   holds the same words already;
 //       a sheet     nothing: sheets aren't merged (version 2). It is named
 //                   where it sat in a Leader only text part ("Also in this
 //                   collection: the sheet “Advent week 1.”"), which the leader
@@ -352,6 +354,13 @@ export function collectionSheetParts(
       open = null;
       const html = headingHtml(row.text);
       if (html) unit([part("text", { html }, held.texts.has(html))], { heading: true });
+      continue;
+    }
+
+    // A text member is a text part of its words (E308), counted in `again` when the sheet holds them already (E302).
+    if (row.type === "text") {
+      open = null;
+      if (row.html) unit([part("text", { html: row.html }, held.texts.has(row.html))]);
       continue;
     }
 

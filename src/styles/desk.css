@@ -3072,6 +3072,16 @@ ol.footnotes[data-desk-fn-pills] {
   display: none;
 }
 
+/* "All 5 in the Notebook" under that line in Study (E309): the way on to
+   what is kept elsewhere. */
+.desk-mine__onward {
+  margin: 0 var(--space-1) var(--space-3);
+}
+
+.desk-mine__onward a {
+  color: var(--green-text);
+}
+
 /* Notes: a count in words (what "What I've kept" had, E17), the Notebook
    link outside the panel, and a line for a chapter with nothing kept (E22). */
 .desk-mine__count,
@@ -3103,7 +3113,9 @@ ol.footnotes[data-desk-fn-pills] {
 }
 
 /* A row a bookmark's mark in the margin asked for (`showRecord`,
-   tab-mine.js), ringed for a moment so the eye finds it in the list. A
+   tab-mine.js), or a row of the collection beside the Notebook's place
+   (`showRecord`, notebook-list.js; E309), ringed for a moment so the eye
+   finds it in the list. A
    border drawn inside the row, not a movement, so reduced motion keeps it
    and loses only the fade. */
 .desk-item--ring {
@@ -5228,6 +5240,18 @@ html[data-font="dyslexic"] .desk-passage__box:has(> .desk-follow--in-field) {
   }
 }
 
+/* A text (E308; collection-view.js, `textField`): the sheet editor's field
+   (`.desk-rich-editor`, no toolbar) under the row's head, three lines tall
+   until it holds more, its words at the row's own size. */
+.collection-page__text {
+  margin-top: var(--space-1);
+}
+
+.collection-page__text > .desk-rich {
+  min-height: 3lh;
+  font-size: inherit;
+}
+
 /* A collection on paper (collection-print.js, Print… in its place; queue
    Q354): the view drawn again into a copy only paper sees, through
    print-look.js's printLook, which stamps html[data-desk-print="collection"]
@@ -5317,9 +5341,27 @@ html[data-font="dyslexic"] .desk-passage__box:has(> .desk-follow--in-field) {
     break-after: avoid;
   }
 
-  .collection-print .desk-item__ref {
-    display: block;
-    break-after: avoid;
+  /* A text prints as its words alone (E308), and one not written in prints nothing. */
+  .collection-print .collection-page__text {
+    margin: 0;
+    border: 0;
+    background: none;
+  }
+
+  .collection-print .collection-page__text > .desk-rich {
+    min-height: 0;
+    padding: 0;
+  }
+
+  .collection-print .collection-page__text-row:has(.desk-rich[data-empty]) {
+    display: none;
+  }
+
+  /* The reference leads the head's line, as on screen (E309): "Luke 4:16–21
+     · Passage," the reference at the words' size. */
+  .collection-print .collection-page__head > .desk-item__ref {
+    font-size: 12pt;
+    font-weight: 600;
   }
 
   .collection-print .collection-page__nested {
@@ -5387,6 +5429,21 @@ html[data-font="dyslexic"] .desk-passage__box:has(> .desk-follow--in-field) {
 
 .collection-page__head {
   grid-column: 1 / -1;
+}
+
+/* Its buttons keep the kind's line, at its right (E303): a sheet part's
+   tools became a row of their own under its heading (E291), and a member's
+   head borrows their class, so it takes back what the part's had then. */
+.collection-page__head > .desk-sheet__module-tools {
+  flex: 0 1 auto;
+  margin-left: auto;
+  justify-content: flex-end;
+}
+
+/* A row's four moves are one group, as a part's are (E305), first among its
+   buttons, so a heading's wrapped buttons still start at the left. */
+.desk-np-row__buttons > .desk-sheet__card-moves {
+  margin-left: 0;
 }
 
 @media print {

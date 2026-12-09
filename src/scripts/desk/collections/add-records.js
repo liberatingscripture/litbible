@@ -125,12 +125,12 @@ function refusal(plan, shownAs) {
  *
  * @returns {Promise<"added" | "again" | "failed">}
  */
-export async function addRecordsToCollection({ store, ctx, collectionId, recordIds, name = "" }) {
+export async function addRecordsToCollection({ store, ctx, collectionId, recordIds, name = "", before = null }) {
   const wanted = [...new Set(recordIds)];
   let only = null;
   const plan = await write(store, (records) => {
     only = wanted.length === 1 ? records.find((r) => r?.id === wanted[0]) ?? null : null;
-    return planAddItems(records, collectionId, wanted, { now: new Date().toISOString(), ...ctx() });
+    return planAddItems(records, collectionId, wanted, { now: new Date().toISOString(), ...ctx() }, { before });
   });
   if (refusal(plan, name)) return "failed";
   const where = collectionName(plan.collection);
@@ -360,12 +360,14 @@ const heldIds = (collection) =>
  * A collection's "Add ▾ › Sheet…" (E177): the pick window over the reader's
  * sheets, each saying when it was last changed, or that the collection holds
  * it already. A pick adds that sheet as an item, as "Add to collection…" on
- * a sheet chosen in the list does.
+ * a sheet chosen in the list does. From a seam of My order (E306),
+ * `before` is the row it goes before.
  *
  * @param {{ store: object, ctx: () => object, collection: object,
- *   near?: { left: number, top: number } | null, back?: HTMLElement | (() => HTMLElement | null) | null }} options
+ *   near?: { left: number, top: number } | null, back?: HTMLElement | (() => HTMLElement | null) | null,
+ *   before?: string | null }} options
  */
-export async function openAddSheet({ store, ctx, collection, near = null, back = null }) {
+export async function openAddSheet({ store, ctx, collection, near = null, back = null, before = null }) {
   let records = [];
   try {
     records = await store.all();
@@ -389,7 +391,7 @@ export async function openAddSheet({ store, ctx, collection, near = null, back =
     })),
     near,
     back,
-    onPick: (pick) => addRecordsToCollection({ store, ctx, collectionId: collection.id, recordIds: [pick.id], name }),
+    onPick: (pick) => addRecordsToCollection({ store, ctx, collectionId: collection.id, recordIds: [pick.id], name, before }),
   });
 }
 

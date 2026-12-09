@@ -17,7 +17,8 @@
 //
 // What is shown comes from `collectionRows` (desk-collections.mjs) in the
 // collection's own order: Bible order, By type, or My order. Only My order
-// shows headings. Each member's row opens with a sheet part's head (E211):
+// shows headings and texts (E308: a field the reader writes in, `textField`,
+// added by "Add text" or a seam's Text). Each member's row opens with a sheet part's head (E211):
 // the grip, the kind as the part's name, and its buttons, ↑, ↓ and Remove, at
 // the right; the whole head drags. Every order moves a row (E212), by the
 // head, ↑ and ↓, or Alt+Up and Alt+Down on a row; each move is `moveShown`,
@@ -78,13 +79,16 @@
 import { iconNode, icon } from "../../../lib/icons.mjs";
 import { labelMap } from "../../../lib/desk-labels.mjs";
 import { nestRows } from "../../../lib/desk-collection-nest.mjs";
-import { COLLECTION_ORDERS, collectionTooBig } from "../../../lib/desk-collection-format.mjs";
+import { COLLECTION_LIMITS, COLLECTION_ORDERS, collectionTextHtml, collectionTextWords, collectionTooBig } from "../../../lib/desk-collection-format.mjs";
+import { pastedSheetHtml } from "../../../lib/desk-sheet-format.mjs";
 import {
   addHeading,
+  addText,
   collectionName,
   collectionRows,
   bringBack,
   editHeading,
+  editText,
   isArranged,
   leaveOut,
   moveShown,
@@ -100,6 +104,7 @@ import {
   setCollectionFields,
   setOrder,
   shownRows,
+  textTooLong,
 } from "../../../lib/desk-collections.mjs";
 import { passageForReference, passageReference } from "../../../lib/desk-sheet-passages.mjs";
 import { describeRefusal } from "../../../lib/desk-sheet-ref-refusal.mjs";
@@ -137,6 +142,7 @@ const ORDER_NAMES = { bible: "Bible order", type: "By type", mine: "Your order" 
 const FAILED = "That couldn’t be saved in this browser, so nothing changed. Try again.";
 const FULL = "This collection is full, so nothing was added.";
 const UNREAD = "These verses couldn’t be read just now.";
+const TOO_LONG = `This text is longer than Study keeps (${COLLECTION_LIMITS.text.toLocaleString("en-US")} characters), so your last changes aren’t saved. Shorten it and it saves again.`;
 
 // The caret a note and a pinned footnote open with in My Notes (E118).
 const ICON_CARET = icon("down", { size: 16 });
@@ -184,7 +190,7 @@ export function viewHost({ store, ctx, base, chapterText = readChapterText, pass
       return words.get(key);
     },
     viewState(id) {
-      if (!states.has(id)) states.set(id, { adding: false, typed: "", heading: false, headingText: "", editing: null });
+      if (!states.has(id)) states.set(id, { adding: false, typed: "", heading: false, headingText: "", editing: null, gapAt: null, gapKind: null, gapText: "" });
       return states.get(id);
     },
     // The list's New collection form (E190): open or not, and what is typed
@@ -234,7 +240,11 @@ const resized =
 function trouble(plan) {
   if (plan.gone) return "This collection can’t be changed here. It may have been deleted.";
   if (plan.failed) return FAILED;
-  if (plan.refused) return collectionTooBig(plan.refused) ? FULL : String(plan.refused.message ?? FAILED);
+  if (plan.refused) {
+    if (collectionTooBig(plan.refused)) return FULL;
+    if (textTooLong(plan.refused)) return TOO_LONG;
+    return String(plan.refused.message ?? FAILED);
+  }
   return null;
 }
 
@@ -251,7 +261,7 @@ export async function writePlan(host, plan) {
       return made.changed ? made : null;
     });
   } catch (err) {
-    if (collectionTooBig(err)) return { refused: err };
+    if (collectionTooBig(err) || textTooLong(err)) return { refused: err };
     console.error("Study: the collection couldn’t be changed", err);
     return { failed: true };
   }
@@ -271,11 +281,23 @@ const opCtx = (host) => ({ now: new Date().toISOString(), ...host.ctx() });
 const nameOfRow = (row) =>
   row.type === "heading"
     ? row.text
-    : row.type === "passage"
-      ? passageReference(row.member)
-      : row.record.kind === "sheet"
-        ? row.record.title?.trim() || "Untitled sheet"
-        : recordReference(row.record) || row.record.kind;
+    : row.type === "text"
+      ? textName(row.html)
+      : row.type === "passage"
+        ? passageReference(row.member)
+        : row.record.kind === "sheet"
+          ? row.record.title?.trim() || "Untitled sheet"
+          : recordReference(row.record) || row.record.kind;
+
+/** A text member as its buttons name it (E308): "Text “Ask the group what…”", or "Empty text." */
+function textName(html) {
+  const words = collectionTextWords(html ?? "").replace(/\s+/g, " ").trim();
+  if (!words) return "Empty text";
+  if (words.length <= 40) return `Text “${words}”`;
+  const cut = words.slice(0, 40);
+  const end = cut.lastIndexOf(" ");
+  return `Text “${(end > 20 ? cut.slice(0, end) : cut).replace(/[\s,.;:]+$/, "")}…”`;
+}
 
 /**
  * The view of collection `id`: { nodes, focus }. A collection that isn't
@@ -320,23 +342,20 @@ export async function collectionView(host, id) {
   const toSheet = button("Add to sheet…");
   toSheet.dataset.focusKey = key("add-to-sheet");
   toSheet.setAttribute("aria-haspopup", "dialog");
-  const rename = button("Rename…");
-  rename.dataset.focusKey = key("rename");
-  const del = button("Delete");
-  del.dataset.focusKey = key("delete");
-  del.setAttribute("aria-label", `Delete ${name}`);
-  // Study's place prints the collection alone (`print(id)`, collection-print.js;
-  // Phase 11e, Q354), where a plain print would print Study's page. Print… is
-  // drawn only where the host can print it, so the copy drawn for paper
-  // (`print: false`) has none.
-  actions.append(add, toSheet, rename);
-  if (typeof host.print === "function") {
-    const print = button("Print…");
-    print.dataset.focusKey = key("print");
-    print.addEventListener("click", () => host.print(id));
-    actions.append(print);
-  }
-  actions.append(del);
+  // Rename…, Print…, and Delete wait in More (E309; BVJ, 2026-12-08, from
+  // Fable's review), the kit's icon alone, as a sheet's row's More is, so the
+  // row holds what the place is for. Study's place prints the collection alone
+  // (`print(id)`, collection-print.js; Phase 11e, Q354), where a plain print
+  // would print Study's page, so Print… is a line only where the host can
+  // print it, and the copy drawn for paper (`print: false`) has none.
+  const more = make("button", "kit-icon collection-page__more", iconNode("more"));
+  more.type = "button";
+  more.dataset.focusKey = key("more");
+  more.setAttribute("aria-label", `More for ${name}`);
+  more.setAttribute("aria-haspopup", "menu");
+  more.setAttribute("aria-expanded", "false");
+  setTip(more, "More");
+  actions.append(add, toSheet, more);
   nodes.push(actions);
 
   const form = passageForm(host, c, state, () => {
@@ -387,8 +406,33 @@ export async function collectionView(host, id) {
     });
   });
 
-  rename.addEventListener("click", () => {
-    const at = rename.getBoundingClientRect();
+  // More toggles its menu, as Add does; each line closes it, and the windows
+  // it opens give focus back to More.
+  let moreMenu = null;
+  more.addEventListener("click", () => {
+    if (moreMenu) return moreMenu.close(true);
+    moreMenu = openButtonMenu({
+      button: more,
+      id: `collectionMoreMenu${host.idSuffix ? `-${host.idSuffix}` : ""}`,
+      label: `More for ${name}`,
+      items: [
+        { label: "Rename…", type: "rename" },
+        ...(typeof host.print === "function" ? [{ label: "Print…", type: "print" }] : []),
+        { label: "Delete", type: "delete" },
+      ],
+      onPick: (type) => {
+        if (type === "rename") renameIt();
+        else if (type === "print") host.print(id);
+        else if (type === "delete") deleteIt();
+      },
+      onClose: (closing) => {
+        if (moreMenu?.close === closing) moreMenu = null;
+      },
+    });
+  });
+
+  function renameIt() {
+    const at = more.getBoundingClientRect();
     openNameWindow({
       heading: "Collection",
       title: "Rename collection",
@@ -398,7 +442,7 @@ export async function collectionView(host, id) {
         { key: "description", label: "Description", value: c.description ?? "", multiline: true, maxLength: 1000 },
       ],
       near: { left: at.left, top: at.bottom + 8 },
-      back: () => keyed(host, "rename"),
+      back: () => keyed(host, "more"),
       onSubmit: async ({ name: n, description }) => {
         const plan = await writeCollection(host, id, (col) => setCollectionFields(col, { name: n, description }, opCtx(host)));
         const said = trouble(plan);
@@ -407,13 +451,14 @@ export async function collectionView(host, id) {
         // Say what changed: the window holds the description too.
         const renamed = (n ?? "").trim() !== (c.name ?? "").trim();
         if (entry) showUndo(renamed ? "Collection renamed." : "Description saved.", () => undoEntry(entry));
-        host.refresh([key("rename")]);
+        host.refresh([key("more")]);
         return null;
       },
     });
-  });
+  }
 
-  del.addEventListener("click", async () => {
+  // Delete goes at once, with Undo on the bar, as before More held it.
+  async function deleteIt() {
     let trash = null;
     try {
       trash = await host.store.remove(id);
@@ -425,7 +470,7 @@ export async function collectionView(host, id) {
     const entry = trash ? host.store.lastEntry() : null;
     if (entry) showUndo(`${name} deleted.`, () => undoEntry(entry));
     host.toList();
-  });
+  }
 
   /* ── The order ────────────────────────────────────────────────── */
   const bar = make("div", "collection-page__bar");
@@ -460,7 +505,11 @@ export async function collectionView(host, id) {
     const addHeading = button("Add heading");
     addHeading.dataset.focusKey = key("heading");
     addHeading.setAttribute("aria-expanded", String(state.heading));
-    bar.append(addHeading);
+    // "Add text" (E308) puts an empty text at the end of the order, focus in it.
+    const addTextBtn = button("Add text");
+    addTextBtn.dataset.focusKey = key("text");
+    addTextBtn.addEventListener("click", () => addTextAt(host, c, null));
+    bar.append(addHeading, addTextBtn);
     const hform = headingForm(host, c, state);
     hform.hidden = !state.heading;
     addHeading.addEventListener("click", () => {
@@ -501,11 +550,11 @@ export async function collectionView(host, id) {
     endRun();
     members.append(make(groupTag, "desk-np__h3 collection-page__group", text));
   };
-  // My order's gap pills (E196): one above the first row, one under each row.
-  const gaps = mine ? gapPills(host, c, state, shown.rows) : null;
+  // My order's seams (E196, E306): one above the first row, one under each row.
+  const gaps = mine ? gapPills(host, c, state, shown.rows, records) : null;
   if (gaps) {
     members.append(gaps.zone(null));
-    if (state.headingAt === TOP) members.append(gaps.form(null));
+    if (state.gapAt === TOP) members.append(gaps.form(null));
   }
   // In Bible order the kept sheets come first, and a label names where the verses begin.
   let byVerse = shown.order === "bible" && rows[0]?.type === "group";
@@ -524,7 +573,7 @@ export async function collectionView(host, id) {
       el = headingRow(host, c, row, state, shown.rows);
       members.append(el);
     } else {
-      const kind = row.type === "passage" ? "passage" : row.record.kind;
+      const kind = row.type === "record" ? row.record.kind : row.type;
       if (!run || kind !== runKind) {
         run = make("ul", "desk-list collection-page__run");
         runKind = kind;
@@ -541,7 +590,7 @@ export async function collectionView(host, id) {
     }
     if (gaps) {
       el.append(gaps.zone(row));
-      if (state.headingAt === row.key) {
+      if (state.gapAt === row.key) {
         endRun();
         members.append(gaps.form(row));
       }
@@ -563,44 +612,82 @@ export async function collectionView(host, id) {
 const TOP = "\u0000top";
 
 /**
- * The sheet editor's gap pill, for headings (BVJ, 2026-11-20, E196): a line
- * with "Heading" across the space under each row of My order, and above the
- * first, shown under the pointer or on keyboard focus (`.desk-sheet__after`).
- * The line stops either side of the word (BVJ, 2026-12-02).
- * It opens a heading's field right there, so a heading lands where it is
- * wanted in one step. As in the sheet editor, the pills are one Tab stop (the
- * one last used, kept in the view's state), and the up and down arrows, Home
- * and End move between them (DK6-1).
+ * The sheet editor's gap pill (BVJ, 2026-11-20, E196; E306): a line with
+ * "Add" across the space under each row of My order, and above the first,
+ * shown under the pointer or on keyboard focus (`.desk-sheet__after`). The
+ * line stops either side of the word (BVJ, 2026-12-02). It opens a menu, as a
+ * sheet's does between its parts (BVJ, 2026-12-08: "the same add line in the
+ * seam between members like sheets have between parts"): Heading and
+ * Passage… open their field right there, and Sheet… the pick window, so what
+ * is added lands where it is wanted (`before`, the row after the seam). As in
+ * the sheet editor, the pills are one Tab stop (the one last used, kept in
+ * the view's state), and the up and down arrows, Home and End move between
+ * them (DK6-1).
  */
-function gapPills(host, c, state, rows) {
+function gapPills(host, c, state, rows, records) {
   const suffix = host.idSuffix ? `-${host.idSuffix}` : "";
   const keysId = `collectionGapKeys${suffix}`;
   const keys = make("span", "sr-only", "Up and down arrows move to the other places between rows.");
   keys.id = keysId;
   const pills = [];
   const at = (row) => (row ? row.key : TOP);
+  /** The row a seam's add goes before: the one after `row` (null: the top), else none, the end. */
+  const beforeOf = (row) => {
+    const i = row ? rows.findIndex((r) => r.key === row.key) : -1;
+    return rows[i + 1]?.key ?? null;
+  };
   const sync = () => {
     if (!pills.some((p) => p.dataset.gap === state.gapStop)) state.gapStop = pills[0]?.dataset.gap ?? null;
     for (const p of pills) p.tabIndex = p.dataset.gap === state.gapStop ? 0 : -1;
   };
+  const open = (row, kind) => {
+    state.gapAt = at(row);
+    state.gapKind = kind;
+    host.refresh([focusKey(host, "gap-input")]);
+  };
   const zone = (row) => {
     const z = make("div", "desk-sheet__after collection-page__gap");
-    const pill = button("Heading", "desk-sheet__after-btn");
+    const pill = button("Add", "desk-sheet__after-btn");
     pill.prepend(iconNode("new"));
     const where = row ? `after ${nameOfRow(row)}` : "at the top";
-    pill.setAttribute("aria-label", `Add heading ${where}`);
+    pill.setAttribute("aria-label", `Add ${where}`);
     pill.setAttribute("aria-describedby", keysId);
-    pill.setAttribute("aria-expanded", String(state.headingAt === at(row)));
+    pill.setAttribute("aria-haspopup", "menu");
+    pill.setAttribute("aria-expanded", "false");
     pill.dataset.gap = at(row);
     pill.dataset.focusKey = focusKey(host, `gap-${at(row)}`);
-    setTip(pill, "Add heading here");
+    setTip(pill, "Add here");
     pill.addEventListener("focus", () => {
       state.gapStop = at(row);
       sync();
     });
+    // The pill toggles its menu, as "Add ▾" does.
+    let menu = null;
     pill.addEventListener("click", () => {
-      state.headingAt = state.headingAt === at(row) ? null : at(row);
-      host.refresh(state.headingAt ? [focusKey(host, "gap-input")] : [pill.dataset.focusKey]);
+      if (menu) return menu.close(true);
+      menu = openButtonMenu({
+        button: pill,
+        id: `collectionGapMenu${suffix}`,
+        label: `Add ${where}`,
+        items: gapLines(records),
+        onPick: (type) => {
+          if (type === "heading" || type === "passage") return open(row, type);
+          if (type === "text") return addTextAt(host, c, beforeOf(row));
+          if (type !== "sheet") return;
+          const box = pill.getBoundingClientRect();
+          openAddSheet({
+            store: host.store,
+            ctx: host.ctx,
+            collection: c,
+            near: { left: box.left, top: box.bottom + 8 },
+            back: () => keyed(host, `gap-${at(row)}`),
+            before: beforeOf(row),
+          });
+        },
+        onClose: (closing) => {
+          if (menu?.close === closing) menu = null;
+        },
+      });
     });
     pill.addEventListener("keydown", (e) => {
       if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
@@ -615,12 +702,31 @@ function gapPills(host, c, state, rows) {
     z.append(pill);
     return z;
   };
-  /** The field the pill under `row` (null: the top one) opens, as the sheet editor's passage form under a part. */
-  const form = (row) => {
-    const close = () => {
-      state.headingAt = null;
-      host.refresh([focusKey(host, `gap-${at(row)}`)]);
-    };
+  /** Close the seam's field, focus back on its pill. */
+  const closer = (row) => () => {
+    state.gapAt = null;
+    host.refresh([focusKey(host, `gap-${at(row)}`)]);
+  };
+  /** The passage field a seam's Passage… opens, as the sheet's under a part: each passage after the last it added. */
+  const passageAt = (row) => {
+    const wrap = passageForm(host, c, state, closer(row), {
+      field: "gapText",
+      key: "gap-input",
+      titleText: row ? `Add passage after ${nameOfRow(row)}` : "Add passage at the top",
+      titleId: `collectionGapTitle${suffix}`,
+      before: () => beforeOf(row),
+      // The field moves under the passage just added, so the next goes after it.
+      added: (memberId) => {
+        if (memberId) state.gapAt = memberId;
+        host.refresh([focusKey(host, "gap-input")], { reveal: true });
+      },
+    });
+    wrap.classList.add("collection-page__gap-form");
+    return wrap;
+  };
+  /** The heading field a seam's Heading opens. */
+  const headingAt = (row) => {
+    const close = closer(row);
     const wrap = make("div", "collection-page__form collection-page__gap-form");
     const head = make("div", "desk-sheet__insert-head");
     const title = make("p", "desk-sheet__insert-title", row ? `Add heading after ${nameOfRow(row)}` : "Add heading at the top");
@@ -649,9 +755,7 @@ function gapPills(host, c, state, rows) {
         input.focus();
         return;
       }
-      // Before the row that follows this one, else at the end.
-      const i = row ? rows.findIndex((r) => r.key === row.key) : -1;
-      const before = rows[i + 1]?.key ?? null;
+      const before = beforeOf(row);
       let made = null;
       const plan = await writeCollection(host, c.id, (col, records) => {
         const next = addHeading(col, text, before, records, opCtx(host));
@@ -665,7 +769,7 @@ function gapPills(host, c, state, rows) {
       }
       const entry = host.store.lastEntry();
       state.headingText = "";
-      state.headingAt = null;
+      state.gapAt = null;
       showUndo(`Heading “${text}” added.`, () => undoEntry(entry));
       host.refresh(made ? [focusKey(host, `rename-${made}`)] : [], { reveal: true });
     });
@@ -678,7 +782,26 @@ function gapPills(host, c, state, rows) {
     wrap.append(head, f);
     return wrap;
   };
+  /** The field the seam under `row` (null: the top one) has open, if any. */
+  const form = (row) => (state.gapKind === "passage" ? passageAt(row) : headingAt(row));
   return { zone, form, sync, keys };
+}
+
+/**
+ * What a seam's Add offers (E306): a heading, a text (E308) and a passage,
+ * which land at the seam, and a sheet, unavailable with its reason when there
+ * is none to add.
+ * The rest of "Add ▾" (a label's bookmarks, a color's highlights, a marker's
+ * notes, the Notebook) is placed by rule or by the Notebook, not at a seam.
+ */
+export function gapLines(records) {
+  const sheets = sheetsToAdd(records).length;
+  return [
+    { label: "Heading", type: "heading" },
+    { label: "Text", type: "text" },
+    { label: "Passage…", type: "passage" },
+    sheets ? { label: "Sheet…", type: "sheet" } : { label: "Sheet…", type: "sheet", disabled: true, why: "no sheets yet" },
+  ];
 }
 
 /* ── A rule's line ──────────────────────────────────────────────── */
@@ -786,17 +909,30 @@ export function addLines(host, records) {
 /**
  * The passage field "Add ▾ › Passage…" opens, with a × and Escape that close
  * it (`close`, which hands focus back to Add), as the sheet's passage form
- * under a card does.
+ * under a card does. A seam's Add opens it too (E306), with `options`: the
+ * view state's field its words are kept in (`field`), its input's focus key
+ * (`key`), its title and the title's id, `before` (the row of My order it
+ * puts a passage before, asked at each Add), and `added(memberId)`, what
+ * follows an add in place of drawing the view again with focus in the field.
  */
-function passageForm(host, c, state, close) {
+function passageForm(host, c, state, close, options = {}) {
+  const suffix = host.idSuffix ? `-${host.idSuffix}` : "";
+  const {
+    field = "typed",
+    key = "add-input",
+    titleText = "Add passage",
+    titleId = `collectionAddTitle${suffix}`,
+    before = () => null,
+    added = null,
+  } = options;
   const form = make("form", "desk-sheet__ref");
   const input = make("input");
   input.type = "text";
   input.placeholder = "A reference, such as John 3:16–18";
   input.setAttribute("aria-label", "Passage to add");
-  input.dataset.focusKey = focusKey(host, "add-input");
-  input.value = state.typed;
-  input.addEventListener("input", () => (state.typed = input.value));
+  input.dataset.focusKey = focusKey(host, key);
+  input.value = state[field] ?? "";
+  input.addEventListener("input", () => (state[field] = input.value));
   const go = button("Add");
   go.type = "submit";
   const problem = make("p", "desk-sheet__problem");
@@ -807,8 +943,8 @@ function passageForm(host, c, state, close) {
   form.append(input, go);
   const wrap = make("div", "collection-page__form");
   const head = make("div", "desk-sheet__insert-head");
-  const title = make("p", "desk-sheet__insert-title", "Add passage");
-  title.id = `collectionAddTitle${host.idSuffix ? `-${host.idSuffix}` : ""}`;
+  const title = make("p", "desk-sheet__insert-title", titleText);
+  title.id = titleId;
   const shut = button(iconNode("close"), "desk-sheet__icon");
   shut.setAttribute("aria-label", "Close");
   shut.addEventListener("click", close);
@@ -840,7 +976,9 @@ function passageForm(host, c, state, close) {
       return;
     }
     const where = passageReference(found.fields);
-    const plan = await writePlan(host, (records) => planAddPassage(records, c.id, found.fields, opCtx(host)));
+    const plan = await writePlan(host, (records) =>
+      planAddPassage(records, c.id, found.fields, opCtx(host), { before: before() }),
+    );
     const said = trouble(plan);
     if (said) {
       problem.textContent = said;
@@ -853,11 +991,12 @@ function passageForm(host, c, state, close) {
       return;
     }
     const entry = host.store.lastEntry();
-    state.typed = "";
+    state[field] = "";
     input.value = "";
     // A passage inside one the collection holds says so (E194).
     showUndo(`${where} added to ${collectionName(c)}.${alsoInside(c, found.fields)}`, () => undoEntry(entry));
-    host.refresh([focusKey(host, "add-input")]);
+    if (added) added(plan.memberId);
+    else host.refresh([focusKey(host, key)]);
   });
   return wrap;
 }
@@ -961,19 +1100,34 @@ function headingRow(host, c, row, state, rows) {
     state.editing = row.key;
     host.refresh([focusKey(host, `edit-${row.key}`)]);
   });
-  tools.append(...moveButtons(host, c, row, rows, "mine"), renameBtn, removeButton(host, c, row));
+  // Rename, then the moves and × as one group ending the line, as a part's (E309).
+  const [moves] = moveButtons(host, c, row, rows, "mine");
+  moves.append(removeButton(host, c, row));
+  tools.append(renameBtn, moves);
   box.append(grip(), make("h3", null, row.text), tools);
   return box;
 }
 
 /* ── A member's row ─────────────────────────────────────────────── */
 
+/**
+ * A row's ×, a sheet part's (E309; BVJ, 2026-12-08, from Fable's review: in
+ * place of the red "Remove"): the close icon alone, its tip saying what a
+ * press does and its name what it takes out of where. It ends the moves'
+ * group, as a part's × does.
+ */
+function crossButton(host, row, tip, name) {
+  const b = make("button", "desk-sheet__icon", iconNode("close"));
+  b.type = "button";
+  setTip(b, tip);
+  b.setAttribute("aria-label", name);
+  b.dataset.focusKey = focusKey(host, `remove-${row.key}`);
+  return b;
+}
+
 function removeButton(host, c, row) {
   const name = nameOfRow(row);
-  const b = make("button", "desk-item__delete", "Remove");
-  b.type = "button";
-  b.setAttribute("aria-label", `Remove ${name} from ${collectionName(c)}`);
-  b.dataset.focusKey = focusKey(host, `remove-${row.key}`);
+  const b = crossButton(host, row, "Remove from this collection", `Remove ${name} from ${collectionName(c)}`);
   b.addEventListener("click", async () => {
     const keys = neighbors(host, b);
     const plan = await writeCollection(host, c.id, (col) =>
@@ -994,10 +1148,7 @@ function removeButton(host, c, row) {
 /** "Leave it out of this collection": the record's id goes into the `except` of each rule that reaches it, and any item for it goes. */
 function leaveOutButton(host, c, row) {
   const name = nameOfRow(row);
-  const b = make("button", "desk-item__delete", "Leave it out of this collection");
-  b.type = "button";
-  b.setAttribute("aria-label", `Leave ${name} out of ${collectionName(c)}`);
-  b.dataset.focusKey = focusKey(host, `remove-${row.key}`);
+  const b = crossButton(host, row, "Leave it out of this collection", `Leave ${name} out of ${collectionName(c)}`);
   b.addEventListener("click", async () => {
     const keys = neighbors(host, b);
     // The rule keeps where the item stood, for Bring back (E201).
@@ -1026,33 +1177,57 @@ function neighbors(host, b) {
 }
 
 /**
- * Move up and Move down for a row, in any order (E212): the sheet editor's own
- * icon buttons (Lucide's arrows), with its tip, and, as there, up off on the
- * first row and down off on the last of `rows`, the rows `order` draws.
+ * A row's moves, as a sheet part's are (E291, E305; BVJ, 2026-12-08): Move to
+ * top, Move up, Move down, and Move to bottom, in that order. The tips of up
+ * and down name the keys that do the same from anywhere in the row (E200).
+ */
+const MOVES = [
+  ["top", "to-top", "Move to top", "to the top"],
+  ["up", "arrow-up", "Move up (Alt+↑)", "up"],
+  ["down", "arrow-down", "Move down (Alt+↓)", "down"],
+  ["bottom", "to-bottom", "Move to bottom", "to the bottom"],
+];
+
+/**
+ * A row's moves, in any order (E212, E305): the sheet editor's own icon
+ * buttons (Lucide's arrows) with its tips, together in one group that never
+ * parts across lines (`.desk-sheet__card-moves`), and, as there, top and up
+ * off on the first row and down and bottom off on the last of `rows`, the
+ * rows `order` draws. To the top and to the bottom are one move each, of as
+ * many places as it takes.
  */
 function moveButtons(host, c, row, rows, order) {
   const name = nameOfRow(row);
-  return [
-    // The tip names the keys that do the same from anywhere in the row (E200).
-    ["up", "arrow-up", "Move up (Alt+↑)"],
-    ["down", "arrow-down", "Move down (Alt+↓)"],
-  ].map(([where, drawing, tip]) => {
+  const group = make("span", "desk-sheet__card-moves");
+  for (const [where, drawing, tip, words] of MOVES) {
     const b = make("button", "desk-sheet__icon", iconNode(drawing));
     b.type = "button";
     setTip(b, tip);
     b.disabled = !moveTarget(rows, row.key, where);
-    b.setAttribute("aria-label", `Move ${name} ${where}`);
+    b.setAttribute("aria-label", `Move ${name} ${words}`);
     b.dataset.focusKey = focusKey(host, `${where}-${row.key}`);
     b.addEventListener("click", () => move(host, c, order, row.key, where));
-    return b;
-  });
+    group.append(b);
+  }
+  return [group];
 }
 
-/** Move a row by one place in the order on screen (moveTarget, then moveShown), keeping focus on the control used. */
+/**
+ * The moves a press of `where` hands focus to when its own button is off
+ * after the move, nearest first, the ones before it first, as on a sheet
+ * (E291's `nearestUsable`): from ⤓, ↓ then ↑.
+ */
+const nearestMoves = (where) => {
+  const all = MOVES.map(([w]) => w);
+  const at = all.indexOf(where);
+  return [...all.slice(0, at).reverse(), ...all.slice(at + 1)];
+};
+
+/** Move a row in the order on screen (moveTarget, then moveShown), keeping focus on the control used, else on the nearest move still usable. */
 function move(host, c, order, key, where, focus = null) {
   const keys = (now) => [
     focus ? focus.replace(key, now) : focusKey(host, `${where}-${now}`),
-    focusKey(host, `${where === "up" ? "down" : "up"}-${now}`),
+    ...nearestMoves(where).map((w) => focusKey(host, `${w}-${now}`)),
   ];
   return moveTo(host, c, order, key, (rows) => moveTarget(rows, key, where)?.before, keys);
 }
@@ -1200,6 +1375,9 @@ function memberRow(host, c, row, { labels, records, order, rows, rules, nested =
     li.append(head, make("span", "desk-item__kind", "Passage"));
     if (!nested) li.append(wordsOf(host, row.member, row.key, ref, row.member.verseCopy));
     li.append(make("div", "desk-np-row__buttons"));
+  } else if (row.type === "text") {
+    li = make("li", "desk-item desk-np-row collection-page__text-row");
+    li.append(make("span", "desk-item__kind", "Text"), textField(host, c, row), make("div", "desk-np-row__buttons"));
   } else {
     // A collection's rows have their moves and Remove alone: the record itself is changed in the Notebook.
     li = recordRow(row.record, { labels, chips: chipsIn(host, c, row, records, () => li), goHere: host.goHere ?? null });
@@ -1228,18 +1406,207 @@ function memberRow(host, c, row, { labels, records, order, rows, rules, nested =
   tools.classList.add("desk-sheet__module-tools");
   const kind = li.querySelector(".desk-item__kind");
   kind?.classList.add("desk-sheet__module-name");
+  // The reference leads the head's line, "Luke 4:16–21 · Passage," as the
+  // Notebook's rows say it (E309; BVJ, 2026-12-08, from Fable's review: "if
+  // it fits"). Where the line can't hold it with the buttons, the buttons
+  // wrap whole to the next, as a part's do.
+  const ref = li.querySelector(":scope > .desk-item__ref");
   const head = make("div", "desk-sheet__module-head collection-page__head");
-  head.append(grip(), ...(kind ? [kind] : []), tools);
+  head.append(grip(), ...(ref ? [ref] : []), ...(ref && kind ? [" · "] : []), ...(kind ? [kind] : []), tools);
   li.prepend(head);
-  tools.append(...moveButtons(host, c, row, rows, order));
+  const [moves] = moveButtons(host, c, row, rows, order);
+  tools.append(moves);
   // A record a rule brings in says so ("from Advent," "by its color"), and is
   // left out rather than removed (D13, step 5; Q415).
   const ruled = row.type === "record" ? rules.find((info) => info.member === row.rule) : null;
   if (ruled) {
     li.querySelector(".desk-item__kind")?.append(` · ${ruleWords(ruled)?.from ?? "from a rule"}`);
-    tools.append(leaveOutButton(host, c, row));
-  } else if (row.type !== "record" || row.member) tools.append(removeButton(host, c, row));
+    moves.append(leaveOutButton(host, c, row));
+  } else if (row.type !== "record" || row.member) moves.append(removeButton(host, c, row));
   return li;
+}
+
+/* ── A text (E308) ──────────────────────────────────────────────── */
+
+// The texts whose words are being saved, so the pane draws again only once
+// they are (collection-pane.js, `textsSaved`).
+const saving = new Set();
+
+/** Settles once every text's save under way has landed. */
+export const textsSaved = () => Promise.allSettled([...saving]);
+
+// Each text's way to save at once, for a page that closes with its last words
+// waiting (sheets keep them the same way, BA72; one listener for them all).
+const flushes = new Set();
+if (typeof window !== "undefined") {
+  window.addEventListener("pagehide", () => {
+    for (const flush of flushes) flush();
+  });
+}
+
+const EMPTY_BLOCK = "<p><br></p>";
+
+function exec(command, value) {
+  try {
+    return document.execCommand(command, false, value);
+  } catch {
+    return false;
+  }
+}
+
+/** Plain words as paragraphs (blank lines) and line breaks (single newlines). */
+function plainHtml(text) {
+  const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  return text
+    .replace(/\r\n?/g, "\n")
+    .split(/\n{2,}/)
+    .map((p) => p.replace(/^\n+|\n+$/g, ""))
+    .filter(Boolean)
+    .map((p) => `<p>${esc(p).replace(/\n/g, "<br>")}</p>`)
+    .join("");
+}
+
+/**
+ * A text member's words (E308; BVJ, 2026-12-08: "the space to write in be a
+ * member of the collection, not a new kind of record, and "Text" is fine"):
+ * a field the reader writes in, saved as they type (400 ms after the last
+ * key, and at once when focus leaves), as a sheet's text part is, in the
+ * sheet editor's look (`.desk-rich-editor`, `.desk-rich`) with no toolbar.
+ * Bold, italics and underline come by Ctrl+B, Ctrl+I and Ctrl+U (⌘ on a
+ * Mac) alone: no buttons, and nothing on the page says the keys are there
+ * (BVJ). What the field keeps is paragraphs, line breaks and those three
+ * (`collectionTextHtml`), so a paste is narrowed to them as it lands. The
+ * Collections pane draws nothing over it while focus is in it
+ * (collection-pane.js). Alt+Up and Alt+Down stay the field's, since moving
+ * the row would draw it again with words not yet saved.
+ */
+function textField(host, c, row) {
+  const box = make("div", "desk-rich-editor collection-page__text");
+  const field = make("div", "desk-rich");
+  field.contentEditable = "true";
+  field.setAttribute("role", "textbox");
+  field.setAttribute("aria-multiline", "true");
+  field.setAttribute("aria-label", `Text in ${collectionName(c)}`);
+  field.dataset.placeholder = "Write here: how to use what follows, what to ask, anything to come back to.";
+  field.dataset.focusKey = focusKey(host, `text-${row.key}`);
+  field.innerHTML = collectionTextHtml(row.html ?? "") || EMPTY_BLOCK;
+  box.append(field);
+
+  let saved = collectionTextHtml(row.html ?? "");
+  let timer = null;
+  let told = false;
+  const empty = () => {
+    if (collectionTextWords(field.innerHTML).trim()) delete field.dataset.empty;
+    else field.dataset.empty = "";
+  };
+  empty();
+
+  const save = () => {
+    clearTimeout(timer);
+    timer = null;
+    const html = collectionTextHtml(field.innerHTML);
+    if (html === saved) return;
+    if (Array.from(html).length > COLLECTION_LIMITS.text) {
+      if (!told) showNotice(TOO_LONG);
+      told = true;
+      return;
+    }
+    told = false;
+    saved = html;
+    const done = writeCollection(host, c.id, (col) => editText(col, row.member.id, html, opCtx(host))).then((plan) => {
+      const said = trouble(plan);
+      if (said) {
+        saved = null;
+        showNotice(said);
+      }
+    });
+    saving.add(done);
+    done.finally(() => saving.delete(done));
+  };
+  const soon = () => {
+    clearTimeout(timer);
+    timer = setTimeout(save, 400);
+  };
+  const prepare = () => {
+    exec("styleWithCSS", false);
+    exec("defaultParagraphSeparator", "p");
+  };
+
+  field.addEventListener("focus", () => {
+    prepare();
+    flushes.add(save);
+  });
+  field.addEventListener("blur", () => {
+    flushes.delete(save);
+    save();
+  });
+  field.addEventListener("input", () => {
+    // Emptied entirely: give typing a paragraph to land in.
+    const only = field.childNodes.length === 1 ? field.firstChild : null;
+    if (!field.firstChild || only?.nodeName === "BR") {
+      field.innerHTML = EMPTY_BLOCK;
+      const range = document.createRange();
+      range.setStart(field.firstChild, 0);
+      const sel = document.getSelection();
+      sel?.removeAllRanges();
+      sel?.addRange(range);
+    }
+    empty();
+    soon();
+  });
+  field.addEventListener("keydown", (e) => {
+    if (e.altKey && !e.ctrlKey && !e.metaKey && (e.key === "ArrowUp" || e.key === "ArrowDown")) {
+      e.stopPropagation();
+      return;
+    }
+    if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey) return;
+    const command = { b: "bold", i: "italic", u: "underline" }[e.key.toLowerCase()];
+    if (!command) return;
+    e.preventDefault();
+    prepare();
+    exec(command);
+    empty();
+    soon();
+  });
+  // A paste lands narrowed to what the text keeps, joining the line it lands
+  // in when it is one paragraph, as a sheet's text part reads one (BA68).
+  field.addEventListener("paste", (e) => {
+    const data = e.clipboardData;
+    if (!data) return;
+    e.preventDefault();
+    const clean = collectionTextHtml(pastedSheetHtml(data.getData("text/html"))) || collectionTextHtml(plainHtml(data.getData("text/plain")));
+    if (!clean) return;
+    prepare();
+    const one = /^<p>((?:(?!<\/?p>)[\s\S])*)<\/p>$/.exec(clean);
+    if (!exec("insertHTML", one ? one[1] : clean)) exec("insertText", data.getData("text/plain"));
+  });
+  // Files dropped on it would open or embed; a text holds words alone.
+  field.addEventListener("dragover", (e) => {
+    if (e.dataTransfer?.types?.includes("Files")) e.preventDefault();
+  });
+  field.addEventListener("drop", (e) => {
+    if (e.dataTransfer?.types?.includes("Files")) e.preventDefault();
+  });
+  return box;
+}
+
+/** Add an empty text before the row `before` (null: at the end of My order), with focus in it (E308). */
+async function addTextAt(host, c, before) {
+  let made = null;
+  const plan = await writeCollection(host, c.id, (col, records) => {
+    const next = addText(col, "", before, records, opCtx(host));
+    made = next.members.find((m) => m?.type === "text" && !col.members.some((o) => o?.id === m.id))?.id ?? null;
+    return next;
+  });
+  const said = trouble(plan);
+  if (said) {
+    showNotice(said);
+    return false;
+  }
+  const entry = host.store.lastEntry();
+  showUndo("Text added.", () => undoEntry(entry));
+  host.refresh(made ? [focusKey(host, `text-${made}`)] : [], { reveal: true });
+  return true;
 }
 
 /**

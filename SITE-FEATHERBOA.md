@@ -2875,7 +2875,7 @@ needs:
 | Place | Its job | Tabs beside it | Opens with |
 |-------|---------|----------------|------------|
 | Scripture | Study a passage | The LIT, Greek, Footnotes, This verse, Notes, Search | As "The Study Desk" says |
-| Notebook | Reread and tend what is kept | The LIT, This verse, Greek, Search | The LIT, This verse |
+| Notebook | Reread and tend what is kept | The LIT, This verse, Greek, Search, a collection | The LIT, This verse |
 | A collection | Gather around a theme | The LIT, Search, Notes | The LIT, Search |
 | A sheet | Build a handout | The LIT, Search, Notes, a collection, another sheet | Its collection, the LIT, Search, Notes |
 | Trash | Restore or empty | Nothing | |
@@ -2902,6 +2902,12 @@ needs:
   "From my notes · Luke 3:8." Ordering, removing, and renaming stay in the
   place. The bar is at the foot because in the tab row, at 320px, it cut
   off the open tab's name.
+- **A collection beside the Notebook** (BVJ, 2026-12-08, E304: “there's
+  gotta be a way to see the full notebook and a collection at the same
+  time, from the collection side”): "All 128 in the Notebook" in a
+  collection's place opens the Notebook with that collection's tab beside
+  it. There the tab is only for looking, since no sheet is there to take
+  its rows: no first line about a sheet, no choosing, no foot bar, no drag.
 - **Why two places and not one**: a collection holds more than sheets
   (passages, notes, headings), and a sheet can be in several collections
   or in none, so a sheet kept inside its collection would be tied to one.

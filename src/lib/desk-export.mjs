@@ -58,6 +58,7 @@ import {
   validateRecord,
 } from "./desk-records.mjs";
 import { collectionName, collectionOutline, ruleWords } from "./desk-collections.mjs";
+import { collectionTextWords } from "./desk-collection-format.mjs";
 import { cleanSheetText } from "./desk-sheet-format.mjs";
 import { sheetName } from "./desk-sheet-passages.mjs";
 import { kindName, liveRecords, recordHref, recordReference } from "./desk-store-core.mjs";
@@ -306,6 +307,30 @@ const byCollectionName = (a, b) =>
   String(a.created ?? "").localeCompare(String(b.created ?? "")) ||
   (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
 
+/**
+ * A text member's paragraphs as Markdown (E308), each escaped as a note's
+ * words are: bold as `**`, italics as `*`, a line break as a new line, and
+ * underline, which Markdown hasn't, as its words alone.
+ */
+function textMarkdown(html) {
+  const out = [];
+  for (const para of String(html ?? "").split("</p>")) {
+    const md = para
+      .replace(/^<p>/, "")
+      .split(/(<[^>]*>)/)
+      .map((piece) => {
+        if (piece === "<strong>" || piece === "</strong>") return "**";
+        if (piece === "<em>" || piece === "</em>") return "*";
+        if (piece === "<br>") return "\n";
+        return piece.startsWith("<") ? "" : collectionTextWords(piece);
+      })
+      .join("")
+      .trim();
+    if (md) out.push(escapeBody(md));
+  }
+  return out;
+}
+
 /** One line of the reader's words for a heading or a list: one line, escaped. */
 const oneLine = (text) => escapeBody(String(text ?? "").replace(/\s+/g, " ").trim());
 
@@ -313,7 +338,8 @@ const oneLine = (text) => escapeBody(String(text ?? "").replace(/\s+/g, " ").tri
  * One collection under "## Collections" (STUDY-DESK-FORMAT.md, kind 12, "In
  * the export files"): its name as a `###` heading with its id, its
  * description, then its members in My order, a passage or a record as its
- * reference, a sheet by its title, a heading as a `####` line, and a rule as
+ * reference, a sheet by its title, a heading as a `####` line, a text as its
+ * paragraphs (`textMarkdown`), and a rule as
  * its line ("Every bookmark labeled Advent," "Every yellow highlight"). Written
  * for people, never read back.
  */
@@ -323,6 +349,7 @@ function collectionMarkdown(c, records) {
   const members = [];
   for (const m of collectionOutline(c, records)) {
     if (m.type === "heading") members.push("", `#### ${oneLine(m.text)}`, "");
+    else if (m.type === "text") for (const para of textMarkdown(m.html)) members.push("", para, "");
     else if (m.type === "passage") members.push(`- ${recordReference(m.member)}`);
     else if (m.type === "rule") {
       const words = m.gone ? null : ruleWords(m);

@@ -121,7 +121,7 @@ export const RETIRED_KINDS = Object.freeze({ kept: "mine", intro: "verse" });
 /** What a place's pane may offer ("What each place shows beside it"), in the order its list shows. */
 const OFFERS = {
   scripture: ["lit", "greek", "footnotes", "verse", "mine", "search"],
-  notebook: ["lit", "verse", "greek", "search"],
+  notebook: ["lit", "verse", "greek", "search", "collection"],
   collection: ["lit", "search", "mine"],
   sheet: ["lit", "search", "mine", "collection", "sheet"],
   trash: [],
@@ -1331,7 +1331,7 @@ function checkRef(ref) {
 /** Move an entry to the front of a most-recent-first list and keep the list within MAX_KEPT. */
 const front = (list, entry) => [entry, ...list.filter((e) => e.id !== entry.id)].slice(0, MAX_KEPT);
 
-/** Make a collection's tab the one open beside a sheet: forward if it is in a pane, else opened there. */
+/** Make a collection's tab the one open beside a sheet or the Notebook: forward if it is in a pane, else opened there. */
 function collectionBeside(c, collectionId) {
   const found = tabsOf(c).find((t) => t.tab.kind === "collection" && t.tab.collection === collectionId);
   if (found) c.panes[found.pane].open = found.tab.id;
@@ -1346,11 +1346,18 @@ function collectionBeside(c, collectionId) {
  * `ctx`: `passage`; for a sheet `memberOf` (the collections it is in, the
  * one added last at the end) and `from` (the place the reader came from): from
  * a collection's own place the sheet always opens with that collection beside
- * it. A place that isn't one leaves the state as it was.
+ * it. For the Notebook `bring` (`{ collection }`): from a collection's place,
+ * the Notebook opens with that collection beside it (E304). A place that
+ * isn't one leaves the state as it was.
  */
 export function openPlace(state, ref, ctx = {}) {
   const r = checkRef(ref);
   if (!r) return state;
+  if (r.kind === "notebook" && validId(ctx.bring?.collection)) {
+    const entry = state.notebook ? clone(state.notebook) : openingPlace("notebook", null, ctx);
+    collectionBeside(entry, ctx.bring.collection);
+    return { ...state, open: r, notebook: entry };
+  }
   if (r.kind === "sheet" || r.kind === "collection") {
     const key = r.kind === "sheet" ? "sheets" : "collections";
     let entry = state[key].find((e) => e.id === r.id);

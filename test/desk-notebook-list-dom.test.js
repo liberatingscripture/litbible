@@ -570,6 +570,32 @@ test("237 rows draw 200, Show 37 more draws the rest and keeps focus on the firs
   assert.equal(moreRows(el).textContent, "Show 37 more");
 });
 
+test("showRecord lets go of the words hiding a row, draws its page, rings it, and focuses it, choosing nothing; false for what it doesn't list (E309)", async () => {
+  const { list, el, moves } = await openList([...bigNotebook(237), note("far", "revelation", 22, 21, "Amen"), rec("s1", "sheet", { title: "Advent 2" })]);
+  const field = el.querySelector(".desk-nb__field");
+  field.value = "note 5";
+  field.dispatchEvent(new window.Event("change"));
+  assert.equal(rowEl(el, "far"), null, "the words hide it");
+  assert.equal(await list.showRecord("far"), true);
+  assert.equal(field.value, "", "the words gave way");
+  const row = rowEl(el, "far");
+  assert.ok(row, "its page is drawn: it is the 238th in Bible order");
+  assert.equal(rowsOf(el).length, 238);
+  assert.equal(row.classList.contains("desk-item--ring"), true, "ringed");
+  assert.ok(document.activeElement === row, "focus is on it");
+  assert.equal(row.tabIndex, 0);
+  assert.equal(rowsOf(el).filter((r) => r.tabIndex === 0).length, 1, "one Tab stop");
+  assert.deepEqual(chosen(el), [], "nothing is chosen");
+  assert.deepEqual(moves, [], "the LIT tab beside stays where it is");
+  // Another asked for moves the ring, and what the Notebook doesn't list is refused.
+  assert.equal(await list.showRecord("big3"), true);
+  assert.equal(row.classList.contains("desk-item--ring"), false);
+  assert.equal(rowEl(el, "big3").classList.contains("desk-item--ring"), true);
+  assert.equal(await list.showRecord("s1"), false, "a sheet is a place, not a row");
+  assert.equal(await list.showRecord("nope"), false);
+  document.activeElement?.blur();
+});
+
 /** A fake store whose reads wait to be answered, and whose change listener the test can call. */
 function heldStore(records) {
   const store = fakeStore(records);

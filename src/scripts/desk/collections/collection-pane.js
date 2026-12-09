@@ -35,14 +35,16 @@
 //   with this pane's id shows the list with its New collection form open
 //   (E190), and Create shows the new collection in this pane;
 // - every change to the notebook draws it again (decision 31), so a passage
-//   the LIT pane's menus add to the collection it shows appears at once.
+//   the LIT pane's menus add to the collection it shows appears at once,
+//   save while the reader writes in a text (E308) or a press is down in the
+//   pane: that draw waits until it is over (`fromStore`, `drawHeld`).
 
 import { QUIET_KINDS } from "../../../lib/desk-store-core.mjs";
 import { showNotice } from "../undo-bar.js";
 import { make } from "../dom.js";
 import { collectionName } from "../../../lib/desk-collections.mjs";
 import { collectionList } from "./collection-list.js";
-import { collectionView, focusKey, viewHost } from "./collection-view.js";
+import { collectionView, focusKey, textsSaved, viewHost } from "./collection-view.js";
 
 const BASE = String(import.meta.env.BASE_URL || "/").replace(/\/?$/, "/");
 
@@ -169,7 +171,7 @@ export function createCollectionPane({ store, ctx, paneId, getCollection, setCol
       wanted.map((k) => keyedIn(k)).find((node) => node && !node.disabled) ??
       (was !== null ? view.focus : null);
     if (to) {
-      if (!to.matches("a, button, input, textarea")) to.tabIndex = -1;
+      if (!to.matches("a, button, input, textarea, [contenteditable='true']")) to.tabIndex = -1;
       to.focus({ preventScroll: true });
       if (reveal) (to.closest("[data-row-key]") ?? to).scrollIntoView?.({ block: "nearest" });
     }
@@ -230,9 +232,47 @@ export function createCollectionPane({ store, ctx, paneId, getCollection, setCol
   };
   document.addEventListener("desk:collection-new", onNew);
 
+  // A change heard while the reader writes in a text (E308), or while a
+  // press is down in the pane, waits to be drawn. A draw takes every node out
+  // and puts new ones in: under a text being written it would drop the caret
+  // and end the browser's undo step (SH-39), and under a press it would take
+  // the button away before its click. A text's last words are saved as focus
+  // leaves it, so the held draw waits for that save (`textsSaved`).
+  let held = false;
+  let pressing = false;
+  const writing = () => {
+    const at = document.activeElement;
+    return Boolean(at && el.contains(at) && at.closest(".collection-page__text"));
+  };
+  const holds = () => writing() || pressing;
+  async function drawHeld() {
+    if (!held || holds()) return;
+    await textsSaved();
+    if (!held || holds() || destroyed) return;
+    held = false;
+    refresh();
+  }
+  const later = () => setTimeout(drawHeld, 0);
+  const onDown = () => {
+    pressing = true;
+  };
+  const onUp = () => {
+    if (!pressing) return;
+    pressing = false;
+    later();
+  };
+  el.addEventListener("pointerdown", onDown, true);
+  el.addEventListener("focusout", later);
+  document.addEventListener("pointerup", onUp, true);
+  document.addEventListener("pointercancel", onUp, true);
+
   // Every change but a reading place's (decision 31): a note's words, a
   // sheet's name, a passage added from the LIT pane's menus.
-  const stop = store.subscribe(() => refresh(), { except: QUIET_KINDS });
+  const fromStore = () => {
+    if (holds()) held = true;
+    else refresh();
+  };
+  const stop = store.subscribe(fromStore, { except: QUIET_KINDS });
   refresh();
 
   return {
@@ -242,6 +282,8 @@ export function createCollectionPane({ store, ctx, paneId, getCollection, setCol
       destroyed = true;
       stop();
       document.removeEventListener("desk:collection-new", onNew);
+      document.removeEventListener("pointerup", onUp, true);
+      document.removeEventListener("pointercancel", onUp, true);
     },
   };
 }

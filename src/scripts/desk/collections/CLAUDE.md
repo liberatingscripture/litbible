@@ -17,7 +17,8 @@ A named grouping the reader makes for a purpose ("Advent series"): their own
 notes, highlights, bookmarks, pinned footnotes and sheets by id (`item`
 members), whole verses (`passage`), every bookmark with a label, highlight in
 a color, or note with a marker (`rule`; the last two since Q415, BVJ
-2026-12-01), and headings that divide their own order (`heading`). It is **one record of kind
+2026-12-01), headings that divide their own order (`heading`), and the
+reader's own words (`text`; this file's "A text"). It is **one record of kind
 `collection`**, so it is deleted, trashed, restored and undone whole,
 and adding or removing something writes only the collection, never the record
 it holds. **Two copies merge member by member** ("Two copies meet," below).
@@ -29,7 +30,7 @@ none carries it untouched.
 desk's new name; `SITE-FEATHERBOA.md`, "Study and its places";
 `src/scripts/desk/CLAUDE.md`, rule 18): its Collections pane, with a pane
 of tabs beside it (the LIT, Search, Notebook), and as a tab beside a sheet
-(this file's "The Collection tab beside a sheet"). The /collections page,
+or the Notebook (this file's "The Collection tab beside a sheet"). The /collections page,
 its first home, forwards there since Phase 11d, and its code went in 11e.
 
 ## Where the code is
@@ -261,7 +262,7 @@ lists every field. What to keep:
   host with none keeps the plain words. Test:
   `test/desk-collections-host.test.js` (two hosts at once).
 - **The hosts differ only by host fields** (decisions 26, 27, 29, 32 and
-  36): the pane gives `print(id)` (Print…, which prints the collection alone
+  36): the pane gives `print(id)` (Print… in More, which prints the collection alone
   where a plain print would print Study's page; Phase 11e, Q354, this
   file's "A collection on paper"), Print… drawn only where it is given, so
   the copy drawn for paper (`print: false`) has none; `goHere` (a plain
@@ -277,14 +278,20 @@ lists every field. What to keep:
   row, E186, and a help link in a new tab) is every host's now.
 - **A member's row opens with a sheet part's head** (E211; BVJ,
   2026-11-20, "matching it to sheets"): `.desk-sheet__module-head` holds the
-  grip, the kind (`.desk-item__kind`, as `.desk-sheet__module-name`) and the
-  buttons (`.desk-np-row__buttons`, as `.desk-sheet__module-tools`: up, down,
-  Remove or Leave it out), with the reference and the words under it in one
-  column. The whole head drags, as a part's does. A keyboard takes the
-  buttons before the reference, as on a sheet; in a narrow pane they wrap
-  whole to the head's second line (LV3-6), so the members need no rules of
-  their own there (decision 35's three lines are the head, the reference and
-  the words).
+  grip, the reference, the kind (`.desk-item__kind`, as
+  `.desk-sheet__module-name`), "Luke 4:16–21 · Passage" as the Notebook's
+  rows say it (E309, Fable's pick 2: "if it fits"), and the buttons
+  (`.desk-np-row__buttons`, as `.desk-sheet__module-tools`: the four moves
+  and the part's ×, "Remove from this collection" or, on a rule's row,
+  "Leave it out of this collection," by name and tooltip; E309, pick 1: no
+  red words in the list), with the words under it. The whole head drags,
+  as a part's does. In a narrow pane the buttons wrap whole to the head's
+  second line (LV3-6), so the members need no rules of their own there.
+  **The buttons end the kind's line** (E303): since E291 a
+  part's tools are a row of their own under its heading, so the member's
+  head takes back their old place (`.collection-page__head >
+  .desk-sheet__module-tools`, `desk.css`). A change to the part's tools
+  reaches the members through that class; check a collection after one.
 
 ## The Collections pane (the pane's step 4)
 
@@ -347,7 +354,14 @@ the pane's id as `idSuffix`, and keeps what only a pane has:
   no list: "Add to collection ▸ New collection…", the pick window's, and
   Rename….
 - **Every change to the notebook draws it again** but a reading place's
-  (`QUIET_KINDS`), so a passage added from the LIT pane appears at once.
+  (`QUIET_KINDS`), so a passage added from the LIT pane appears at once,
+  **save while the reader writes in a text or a press is down in the
+  pane** (E308; `fromStore`, `drawHeld`): a draw takes every node out, so
+  under a text it would drop the caret and end the browser's undo step
+  (SH-39), and under a press take the button away before its click. The
+  change waits, and is drawn once focus leaves the text and its last save
+  has landed (`textsSaved`), or the press ends. A new field that saves as
+  the reader types in this pane joins `writing()`.
 - **Its forms take the Sheets pane's card color** (E185; BVJ, 2026-11-19):
   `--desk-pane-card`, set by the one rule that sets it for the Sheets pane
   (`.desk-pane :is(.desk-sheet, .desk-collections)`), so what is drawn from
@@ -485,12 +499,77 @@ sheet," says how "Sheet…" and it choose).
   sheet's row's name in place (`syncSelf`). Any other change draws the tab
   again 60 ms later, and a draw finding the same rows replaces only those
   whose words changed (`data-sig`).
+- **Beside the Notebook it is the collection to look at** (E304; BVJ,
+  2026-12-08): "All 128 in the Notebook" in a collection's place opens the
+  Notebook's place with that collection's tab beside it, open
+  (`env.showNotebook` in `desk-page.js` passes `bring`, which `openPlace`
+  in `desk-study.mjs` reads), and "Collection…" is among what the
+  Notebook's pane beside offers; a screen reader hears where it went and
+  what came with it, with no bar (E309, Fable's pick 8). With no sheet in
+  the place (`sheetHere` null when the tab is made) it has no first line,
+  and `offerRows` is never made: no choosing, foot bar, or drag. "Open
+  Wilderness" stays, the way back to tending it. The Notebook place keeps
+  its own choosing (Q414), so the tab adds none. **A press on a row the
+  Notebook lists shows it there** (E309, pick 3; `env.showInNotebook`,
+  `showRecord` in `notebook-list.js`): a filter hiding it let go of, its
+  page drawn, brought into view and ringed, focus going with it, choosing
+  nothing. The row's control is a button over it (`.desk-beside__show`),
+  one Tab stop for them all, the arrows moving among them; a passage, a
+  heading, and a text have no row there and stay plain. Hairlines part
+  the rows (pick 7), which have no fill to part them. "From Notebook" in
+  Add ▾ is unchanged (a Notebook tab beside the collection, E177; pick 4),
+  and the Notebook tab's chapter with nothing kept points on to "All N in
+  the Notebook."
 
 Test: `test/desk-collection-beside-dom.test.js`.
 
+## A text (E308)
+
+**A collection holds the reader's own words as a member, `text`** (BVJ,
+2026-12-08: "the space to write in be a member of the collection, not a
+new kind of record, and "Text" is fine for the new collection member";
+the format's kind 12, `text`, for BDR to confirm): how to use what
+follows, what to ask, anything to come back to. Its `html` is the sheets'
+formatted text narrowed to `<p>`, `<br>`, `<strong>`, `<em>`, and `<u>`
+(`collectionTextHtml`, `desk-collection-format.mjs`), at most 10,000
+characters; `textMember`, `addText`, and `editText` all clean it, and
+past the limit throw what `textTooLong` knows. Like a heading it shows in
+Your order only. Five things to keep:
+
+- **Its field is `textField`** (`collection-view.js`): the sheet editor's
+  look (`.desk-rich-editor`, `.desk-rich`) with no toolbar, under the
+  row's head (“Text,” its moves and ×, named by its first words,
+  `textName`), saved 400 ms after the last key and at once as focus
+  leaves or the page closes, each save one `editText` through
+  `writeCollection`, so one undo step.
+- **Ctrl+B, Ctrl+I, and Ctrl+U (⌘ on a Mac) are the only formatting, and
+  nothing says so** (BVJ: “maybe not even having clickable buttons for
+  those things,” “and no explanation that it's possible”): no button, no
+  hint, no tooltip, and the help page names the Text but not the keys.
+  They are the browser's own commands, with `styleWithCSS` off so they
+  write tags; a sheet's text part already had them (`sheet-text.js`).
+- **A paste lands narrowed** (`pastedSheetHtml`, then
+  `collectionTextHtml`, plain words as paragraphs and line breaks
+  otherwise), joining the line when it is one paragraph. Alt+Up and
+  Alt+Down stay the field's, since moving the row would draw it again.
+- **The pane holds its draw while the reader writes in a text** (this
+  file's "The Collections pane"): the field must never be replaced under
+  the caret.
+- **It is added at a seam** (the Add menu's Text) **or at the end** (“Add
+  text” beside “Add heading”), empty, with focus in it and the undo bar's
+  “Text added.” Not in Add ▾, as a heading isn't, since adding one makes
+  Your order. Beside a sheet or the Notebook it is a row, its words one
+  plain line; onto a sheet it becomes a text part (the converter), on
+  paper its words alone, and an empty one prints nothing.
+
+Tests: `test/desk-collection-text.test.js` (the record, the model, the
+merge, Markdown, the converter) and
+`test/desk-collections-text-dom.test.js` (the field, the keys, paste, the
+seam, the held draw).
+
 ## A collection on paper (Phase 11e)
 
-**Print… among a collection's actions in its place prints the collection
+**Print… in a collection's More in its place prints the collection
 alone** (queue Q354; `collection-print.js`, which the pane loads by
 `import()` when pressed, its host's `print(id)`), as a sheet's Print…
 prints its copy (`src/scripts/desk/sheets/CLAUDE.md`, "The sheet's row"),
@@ -705,11 +784,20 @@ second draft of the mocks takes from where:
   two passages that partly overlap, a record inside both goes under the first
   in Bible order. A nested bookmark or passage draws no words. By type and
   My order never nest.
-- **My order's "Heading"** is the sheet editor's gap pill
+- **My order's "Add"** is the sheet editor's gap pill
   (`.desk-sheet__after`, E196): above the first row and under each, one Tab
   stop, the arrows moving among them, as DK6-1 made the editor's. **Nothing
   runs through its word** (BVJ, 2026-12-02): the line is two, one either
   side of the pill, and a row's own hairline steps aside while it shows.
+  **It opens a menu, as a sheet's does between parts** (E306; BVJ,
+  2026-12-08), `gapLines`: Heading, Text (E308), Passage…, and Sheet…, each
+  landing before the row after the seam (`before`, which `planAddItems`,
+  `planAddPassage`, and `addText` take and `placeAdded` applies after the add, so the
+  add's own rules, a passage there already or a full collection, come
+  first). Passage…'s field (`passageForm` with a seam's options) moves under
+  each passage it adds, so the next goes after it, as a sheet's under a
+  part does; Sheet… is `openAddSheet` with `before`. What Add ▾ adds by a
+  rule or from the Notebook has no place to land and stays off the menu.
 - **The title's `data-collection-shown`** tells `collectionLink` to leave
   "Open collection" off the undo bar while the collection is on screen
   (E205). It once keyed the page's column too (E207), which went with the
@@ -718,8 +806,11 @@ second draft of the mocks takes from where:
   (`.kit-segments`; Q398), over hidden radio buttons, its names one under
   another in a narrow pane. Sky never marks a toggle (E160).
 - **Moving a row**, in any order (E212), is the sheet editor's head to drag
-  (`desk-sheet__module-head`, its grip `desk-sheet__grip`) and its up and down arrows
-  (`desk-sheet__icon`), not a menu. A heading of My order drags by its whole
+  (`desk-sheet__module-head`, its grip `desk-sheet__grip`) and a part's four
+  moves (E305; `.desk-sheet__card-moves`, E290: Move to top, up, down, and
+  to bottom, by `moveTarget`), not a menu. Focus after a move goes to the
+  same move, else the nearest still usable (E291's rule; `nearestMoves`).
+  A heading of My order drags by its whole
   line, its buttons and a rename's field aside (E214).
 - **A heading's line is one center line** (E214): its name (an `h3`) keeps
   none of a heading's margin, since the row centers each box with its

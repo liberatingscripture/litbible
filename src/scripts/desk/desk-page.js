@@ -1345,7 +1345,8 @@ async function start() {
   }
 
   /**
-   * "Sheet…" and "Collection…" beside a sheet (Q312; ST-39, ST-53): the pick
+   * "Sheet…" and "Collection…" beside a sheet, and "Collection…" beside the
+   * Notebook (Q312; ST-39, ST-53; E304): the pick
    * window lists the reader's sheets (no templates, never the place's own)
    * or collections, newest change first (`besideChoices`), and the one
    * picked opens in the pane, or comes forward where it is open already, its
@@ -1380,7 +1381,9 @@ async function start() {
     openPickWindow({
       heading: "Open in this pane",
       title: sheets ? "Choose sheet" : "Choose collection",
-      lead: sheets ? "Choose the sheet to open beside this one." : "Choose the collection to open beside this sheet.",
+      lead: sheets
+        ? "Choose the sheet to open beside this one."
+        : `Choose the collection to open beside ${ref.kind === "notebook" ? "the Notebook" : "this sheet"}.`,
       noun: sheets ? ["sheet", "sheets"] : ["collection", "collections"],
       items,
       near: near ? { left: near.left, top: near.bottom + 8 } : null,
@@ -1776,10 +1779,25 @@ async function start() {
   const env = {
     store, storeError, onEdit, ctx, openGreekWord, showLabel, drafts, showPassage, showSheet, showMine, openGreekHit, backPlace,
     onGreekDraft: openDraftGreek,
-    // The Notebook's place, from the Notebook tab's "All 128 in the Notebook" (Phase 10).
-    showNotebook: () => goToPlace({ kind: "notebook" }, { focus: true }),
+    // The Notebook's place, from the Notebook tab's "All 128 in the Notebook"
+    // (Phase 10); from a collection's place, with that collection beside it
+    // (E304), so the whole Notebook and the collection show together.
+    // A screen reader hears where it went and what came with it (E309):
+    // focus lands in the Notebook's list, which says nothing of the tab.
+    showNotebook: () => {
+      const from = here();
+      const bring = from?.kind === "collection" && from.id ? { collection: from.id } : null;
+      goToPlace({ kind: "notebook" }, { focus: true, bring });
+      if (bring) announce(`Notebook, with ${names.get(`collection:${bring.collection}`) ?? NAMES.collection} beside it.`);
+    },
+    // A record's row in the Notebook's place, from its row in the collection
+    // beside (E309): brought into view and ringed. False anywhere else, or
+    // where the Notebook doesn't list it.
+    showInNotebook: async (id) => (here().kind === "notebook" ? (await own?.showRecord?.(id)) ?? false : false),
     // A sheet's place: its sheet, and the editor its own pane holds (null
     // until drawn), which a Collection tab beside it adds to (Phase 11e).
+    // Never null in a sheet's place, editor drawn or not: a Collection tab
+    // made with none is the Notebook's look-only tab (E304) for good.
     sheetHere: () => {
       const p = here();
       if (p?.kind !== "sheet" || !p.id) return null;
@@ -1846,9 +1864,10 @@ async function start() {
    * left it, or as it "Opens with" the first time (`openPlace`), the page
    * at its spot (`toSpot`). The place on screen stays, its own pane made
    * again where it shows another record (a sheet's list) than the place's.
-   * `focus` takes focus to it.
+   * `focus` takes focus to it; `bring` is what it opens beside it
+   * (`openPlace`'s: a collection beside the Notebook).
    */
-  function goToPlace(ref, { focus = false } = {}) {
+  function goToPlace(ref, { focus = false, bring = null } = {}) {
     if (!ref) return;
     toSpot();
     if (samePlace(ref, state.open)) {
@@ -1857,7 +1876,7 @@ async function start() {
         draw();
       }
     } else {
-      commit(openPlace(state, ref, placeCtx(ref)));
+      commit(openPlace(state, ref, { ...placeCtx(ref), ...(bring ? { bring } : {}) }));
     }
     if (focus) focusPlace();
   }

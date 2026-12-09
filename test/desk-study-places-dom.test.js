@@ -357,7 +357,9 @@ test("a place whose sheet or collection is gone becomes its list in the same his
     await until(() => own()?.querySelector(".collection-page__actions"), 4000, "the collection's place");
     assert.deepEqual(line(), ["Study", "Collections", "Hymns in Luke"]);
     const pane = own();
-    [...own().querySelectorAll("button")].find((b) => b.textContent.trim() === "Delete").click();
+    // Delete waits in More (E309).
+    own().querySelector(".collection-page__more").click();
+    [...document.querySelectorAll("[role=menuitem]")].find((b) => b.textContent.trim() === "Delete").click();
     await until(() => own()?.classList.contains("desk-pane--collection-list"), 4000, "the list, after Delete");
     assert.ok(own() === pane, "the pane, kept");
     assert.equal(`${location.pathname}${location.search}`, "/study/?collections");

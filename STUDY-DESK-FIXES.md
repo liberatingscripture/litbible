@@ -7905,6 +7905,154 @@ Featherboa)
   `desk-collections-sheet-wiring`, `desk-collection-sheet`,
   `desk-sheet-from-sheet`, `desk-sheet-add`, `desk-sheet-gather`.
   Status: built (all three steps, and repeats on a sheet said).
+- **E303, bug: a collection's rows parted their kind from their buttons.**
+  BVJ, 2026-12-08, with a screenshot of a collection's place: “There's
+  something about this that doesn't seem great. It needs UI massaging.”
+  Each member's head showed its grip and kind on one line, then ↑, ↓, and
+  “Remove” on a second, over the reference and the words. E291 made a
+  sheet part's tools (`.desk-sheet__module-tools`) a row of their own under
+  its heading, and a member's head borrows that class (E211). The member's
+  buttons now take back what the part's had (`.collection-page__head >
+  .desk-sheet__module-tools`, `desk.css`): they end the kind's line, at its
+  right, and in a narrow pane wrap whole under it (LV3-6). Checked in the
+  browser at the pane's width and at 600, 380, and 280px in OpenDyslexic at
+  Extra large. Status: fixed.
+- **E304, wish: the whole Notebook and a collection at once.** BVJ,
+  2026-12-08, in the same request: “there's gotta be a way to see the full
+  notebook and a collection at the same time, from the collection side,”
+  then: “Even if it's that clicking the open full notebook link in the
+  Notebook tab that's open next to the collection in the Collection place
+  goes to the Notebook place and opens a collection tab next it with the
+  collection the user was working in.” So it does: “All 5 in the Notebook”
+  in a collection's place opens the Notebook's place with that collection's
+  tab beside it, open (`openPlace`'s `bring`, `desk-study.mjs`;
+  `showNotebook`, `desk-page.js`), the Notebook's other tabs kept, and Back
+  returns to the collection. The pane beside the Notebook offers
+  “Collection…” too, whose window says “Choose the collection to open
+  beside the Notebook.” There the Collection tab is for looking
+  (`collection-beside.js`): no sheet is in the place to take its rows, so
+  it has no first line about one, its rows are a plain list (no choosing,
+  foot bar, or drag), and “Open Advent series” goes back to the place,
+  where the collection is tended. The Notebook keeps its own choosing
+  (Q414). “From Notebook” in a collection's Add ▾ still opens a Notebook
+  tab beside the collection (E177); whether it should go to the Notebook's
+  place too is BVJ's to say. Tests: `desk-study`,
+  `desk-collection-beside-dom`. Checked in the browser. Status: fixed.
+  Fable's review (2026-12-08) added two keyboard fixes there: with no Tab
+  stop in its rows, the tab's scroller is a named region that takes focus,
+  as the LIT tab's text is, so the keyboard can scroll it, and a note's
+  scripture links take Tab, being the rows' only links.
+- **E305, wish: a collection's rows move to the top and the bottom.** BVJ,
+  2026-12-08: “The items could probably use the same move to top/bottom
+  buttons used in sheets' parts.” A member's head now holds a sheet part's
+  four moves as one group (`.desk-sheet__card-moves`, E290): Move to top,
+  Move up, Move down, and Move to bottom, before Remove or Leave it out,
+  each a Lucide arrow with its tooltip, named for the row (“Move John 3:16
+  to the top”). Each is unavailable at its end (`moveTarget`'s `top` and
+  `bottom`), and after a move focus goes to the same move on the row, else
+  the nearest that can still be used, as E291's do. From Bible order or By
+  type a move makes Your order as E212's do, and the undo bar says so.
+  Headings move the same way. Tests: `desk-collections-moves-dom`,
+  `desk-collections-pane`, `desk-collections-sheets`. Status: fixed.
+- **E306, wish: Your order's seams add what a sheet's do.** BVJ,
+  2026-12-08: “what about the same add line in the seam between members
+  like sheets have between parts?” The gap pill that said “Heading” (E196)
+  now says “Add,” as a sheet's between its parts, and opens a menu there:
+  Heading, Passage…, and Sheet… (unavailable, “no sheets yet,” with none to
+  add). Heading opens the heading's field at the seam, as before;
+  Passage… opens the passage field there, each passage going after the
+  last it added, the field moving under it; Sheet… opens the pick window,
+  and the sheet picked goes at the seam. Each lands before the row that
+  followed the seam (`placeAdded` in `desk-collections.mjs`, through
+  `planAddItems`'s and `planAddPassage`'s `before`), and one undo takes it
+  back. The rest of Add ▾ (by label, by color, by marker, From Notebook)
+  places by rule or from the Notebook, so the seam leaves it out. The seams
+  are still Your order's alone. Tests: `desk-collections`,
+  `desk-collections-sheets`. Status: fixed.
+- **E307, question for BDR: may a note hold bold, italics, and
+  underlining?** BVJ, 2026-12-08, while asking for a collection's Text
+  member (E308), where Ctrl+B, I, and U format the words with no buttons
+  and nothing saying so: “It should be possible in notes also...”, then
+  “Don't worry about formatting in notes right now. We can add it to Study
+  Desk Phase 5 as a question, and add a note for BDR to weigh in on it. It
+  may prove to be an issue for a later version.” What the record says: a
+  note's `body` is “plain text, always displayed as text”
+  (`STUDY-DESK-FORMAT.md`, “The kinds,” 2), and both apps draw it so; the
+  website's note editor is a plain text box, and its words are linked for
+  references only after they are escaped (`noteBodyHtml`). A sheet's text
+  parts already take Ctrl+B, I, and U (`sheet-text.js`). What it would
+  take: the keys in the note editor, a field that can hold the formatting,
+  and a body every app can still read. One way, for BDR to weigh: an
+  optional formatted copy beside `body`, in the sheets' formatted text
+  kept to bold, italics, and underlining, with `body` still the plain
+  words, so an app that doesn't know the copy shows the note as now. Asked
+  of BDR in `STUDY-DESK-FOR-THE-APPS.md`, “Waiting to hear from the apps,”
+  29. Nothing is to be built from it yet, and it may wait for a later
+  version. Status: open, a question.
+- **E308, wish: a place to write in a collection.** BVJ, 2026-12-08:
+  “What if one of the things that can be added is a space type thoughts,
+  whether how to use items or organize things mentally or whatever a user
+  might want to jot down. Similar to the blank part in sheets, but
+  simpler. Ctrl b/i/u could bold/italicize/underline respectively, but
+  maybe not even having clickable buttons for those things,” “and no
+  explanation that it's possible,” then “the space to write in be a member
+  of the collection, not a new kind of record, and "Text" is fine for the
+  new collection member.” Built as a `text` member of kind 12
+  (`STUDY-DESK-FORMAT.md`, “Collections (kind 12),” `text`; **for BDR to
+  confirm**, `STUDY-DESK-FOR-THE-APPS.md`'s entry of this day): its words
+  in `html`, the sheet's formatted text narrowed to paragraphs, line
+  breaks, bold, italics, and underlining (`collectionTextHtml`), at most
+  10,000 characters, shown in Your order only, as a heading is. In a
+  collection's place it is a row with a part's head (“Text,” its moves and
+  ×, named by its first words) over a field in the sheet editor's look
+  with no toolbar, saved as the reader types and as focus leaves; Ctrl+B,
+  Ctrl+I, and Ctrl+U (⌘ on a Mac) format it, with no button and nothing
+  saying so; a paste keeps only what a text keeps; past the limit one
+  notice says so and nothing more is saved until it is shorter. “Add text”
+  beside “Add heading” puts one at the end, and a seam's Add menu has
+  Text (E306) between Heading and Passage…, each with focus in it and the
+  undo bar's “Text added.” The pane draws nothing over a text while the
+  reader writes in it (a change heard then waits until focus leaves and
+  the save lands), so the caret and the browser's own undo hold (SH-39).
+  Beside a sheet or the Notebook a text is a row, its words one plain
+  line; a collection onto a sheet makes it a text part (one the sheet
+  holds already goes on again and is said, as E302 made every repeat on a
+  sheet); on paper it prints its words, and an empty
+  one prints nothing; the Markdown copy carries it as paragraphs. Sheets'
+  text parts already took the three keys (`sheet-text.js`), so nothing
+  changed there; notes are E307. Tests: `desk-collection-text`,
+  `desk-collections-text-dom`, `desk-collection-format`,
+  `desk-collection-beside-dom`, `desk-collections-sheets`. Status: fixed.
+- **E309, Fable's review of E303 and E304: what BVJ chose.** BVJ asked for
+  it (“Before it's all done, consult with Fable about whether there's more
+  to change to improve user experience of the UI”) and answered its eight
+  (2026-12-08): “1, yes 2, if it fits 3, yes 4, yes 5, yes 6, yes 7, I
+  think so; I'm not totally sure what you mean 8, yes.” Built:
+  1. **A member's Remove is a part's ×** (“Remove from this collection,”
+     “Leave it out of this collection” on a rule's row, by tooltip and
+     name), ending the moves' group as on a sheet part's head, so no red
+     words stand in the list.
+  2. **The reference leads the head's line**, “Luke 4:16–21 · Passage,” as
+     the Notebook's rows say it, a line saved per member; where the line
+     can't hold it with the buttons, the buttons wrap whole.
+  3. **Beside the Notebook, a press on a row the Notebook lists shows it
+     there** (`showRecord`): a filter hiding it let go of, its page drawn,
+     brought into view and ringed, choosing nothing; passages, headings,
+     and texts stay plain. The rows are one Tab stop, the arrows among them.
+  4. **“From Notebook” stays as it is**, and a chapter with nothing kept
+     points on to the whole Notebook (“All 5 in the Notebook”).
+  5. **Rename…, Print…, and Delete wait in More** (the kit's icon, as a
+     sheet's row's More), leaving Add ▾ and Add to sheet… in the row.
+  6. **The order switch stays** (no change).
+  7. **Hairlines part the rows beside the Notebook**, as the Notebook's own
+     rows are parted, where they ran together with space alone.
+  8. **Arriving by E304 is said once** to a screen reader (where it went
+     and what came with it), with no bar.
+  With them, Fable's two keyboard fixes in E304's entry. Tests:
+  `desk-collection-beside-dom`, `desk-collections-pane`,
+  `desk-collections-page`, `desk-collections-moves-dom`,
+  `desk-collections-rule-page`, `desk-mine-scope`,
+  `desk-notebook-list-dom`. Status: fixed.
 - **E310, wish: duplicate one part of a sheet.** BVJ, 2026-12-08, on PR
   #834 (E302): “People might want repetition for liturgical or didactic
   effect. I don't think there's a way to copy parts in a sheet yet,” and

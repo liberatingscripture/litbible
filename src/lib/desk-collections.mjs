@@ -75,9 +75,11 @@ import {
   COLLECTION_LIMITS,
   COLLECTION_ORDERS,
   RULE_MATCHES,
+  TEXT_TOO_LONG,
   TOO_MANY,
   addRemoved,
   collectionOrder,
+  collectionTextHtml,
   collectionTooBig,
   memberIds,
 } from "./desk-collection-format.mjs";
@@ -132,6 +134,16 @@ function cleanHeading(text) {
   return clean;
 }
 
+/** A text member's words as kept (`collectionTextHtml`), refused past COLLECTION_LIMITS.text. */
+function cleanText(html) {
+  const clean = collectionTextHtml(html);
+  if (chars(clean) > COLLECTION_LIMITS.text) throw new Error(`desk-collections: ${TEXT_TOO_LONG}`);
+  return clean;
+}
+
+/** Whether a change was refused because a text member's words are too long. */
+export const textTooLong = (error) => String(error?.message ?? "").includes(TEXT_TOO_LONG);
+
 /* ── Members ─────────────────────────────────────────────────────────── */
 
 /** An `item` member: one of the reader's records, by id. */
@@ -175,6 +187,15 @@ export function ruleMember(match, { id } = {}) {
 /** A `heading` member: a line of plain text dividing My order into sections. */
 export function headingMember(text, { id } = {}) {
   return { id: id ?? newId(), type: "heading", text: cleanHeading(text) };
+}
+
+/**
+ * A `text` member (E308; BVJ, 2026-12-08): the reader's own words in My order,
+ * bold, italics and underline kept (`collectionTextHtml`). Not a record: it
+ * belongs to its collection alone, as a heading does.
+ */
+export function textMember(html = "", { id } = {}) {
+  return { id: id ?? newId(), type: "text", html: cleanText(html) };
 }
 
 /** Whether a member is a rule for a label: every bookmark carrying it. */
@@ -746,14 +767,40 @@ export function addHeading(c, text, before, records, ctx) {
   mustEdit(c);
   roomFor(c, 1);
   const heading = headingMember(text);
-  if (before == null) return withMembers(c, [...c.members, heading], ctx, { order: "mine", arranged: true });
+  return addOwn(c, { type: "heading", key: heading.id, member: heading, text: heading.text }, before, records, ctx);
+}
+
+/**
+ * A text member added (E308), as a heading is: before the row `before` of My
+ * order, or after every member when `before` is null, and the collection
+ * switched to My order, the one order it shows in. `id` names the new member,
+ * so the page can open it for writing.
+ */
+export function addText(c, html, before, records, ctx, { id } = {}) {
+  mustEdit(c);
+  roomFor(c, 1);
+  const text = textMember(html, { id });
+  return addOwn(c, { type: "text", key: text.id, member: text, html: text.html }, before, records, ctx);
+}
+
+/** A heading's or a text's row put into My order before `before`, or after every member. */
+function addOwn(c, row, before, records, ctx) {
+  if (before == null) return withMembers(c, [...c.members, row.member], ctx, { order: "mine", arranged: true });
   const list = myOrderRows(c, records);
   const at = list.findIndex((r) => r.key === before);
   if (at < 0) throw new Error(`desk-collections: the collection shows no row "${before}"`);
-  const row = { type: "heading", key: heading.id, member: heading, text: heading.text };
   const members = arrange(c, list, [...list.slice(0, at), row, ...list.slice(at)], row);
   if (members.length > COLLECTION_LIMITS.members) throw new Error(`desk-collections: ${TOO_MANY}`);
   return withMembers(c, members, ctx, { order: "mine", arranged: true });
+}
+
+/** A text's words changed; the collection itself when they are the same once kept. */
+export function editText(c, memberId, html, ctx) {
+  mustEdit(c);
+  const at = indexOfMember(c, memberId, "text");
+  const clean = cleanText(html);
+  if (c.members[at].html === clean) return c;
+  return withMembers(c, c.members.map((m, i) => (i === at ? { ...m, html: clean } : m)), ctx);
 }
 
 /**
@@ -907,12 +954,33 @@ export function planCollectionChange(records, id, op) {
   return { collection: next, changed: true, ...planSave(next) };
 }
 
-/** Records added as items: planCollectionChange's result, plus `added`, the ids that weren't held before. */
-export function planAddItems(records, id, recordIds, ctx) {
+/**
+ * `next`, `c` with members added, with those new members moved in My order to
+ * sit before the row `before` (a row's key), in the order they were added:
+ * an add at a seam of My order (E306). `next` itself when `before` is null or
+ * undefined (they stay at the end of `members`, above a rule's records, as a
+ * heading added at the end does), or when the collection no longer shows that
+ * row.
+ */
+function placeAdded(c, next, before, records, ctx) {
+  if (before == null || next === c) return next;
+  if (!myOrderRows(next, records).some((r) => r.key === before)) return next;
+  const had = new Set(c.members.map((m) => m?.id));
+  let placed = next;
+  for (const m of next.members) if (isObject(m) && !had.has(m.id)) placed = moveRow(placed, m.id, before, records, ctx);
+  return placed;
+}
+
+/**
+ * Records added as items: planCollectionChange's result, plus `added`, the
+ * ids that weren't held before. `before` puts them before that row of My
+ * order (a seam's Add, E306).
+ */
+export function planAddItems(records, id, recordIds, ctx, { before = null } = {}) {
   let added = [];
   const plan = planCollectionChange(records, id, (c) => {
     added = notHeld(c, recordIds);
-    return addItems(c, recordIds, ctx);
+    return placeAdded(c, addItems(c, recordIds, ctx), before, records, ctx);
   });
   return { ...plan, added: plan.changed ? added : [] };
 }
@@ -920,15 +988,19 @@ export function planAddItems(records, id, recordIds, ctx) {
 /**
  * A passage added: planCollectionChange's result, plus `again` when the
  * collection holds those verses already, in which case nothing is written and
- * the reader is told (D13 decision 12).
+ * the reader is told (D13 decision 12), and `memberId`, the new member's id.
+ * `before` puts it before that row of My order (a seam's Add, E306).
  */
-export function planAddPassage(records, id, fields, ctx) {
+export function planAddPassage(records, id, fields, ctx, { before = null } = {}) {
   let again = false;
+  let memberId = null;
   const plan = planCollectionChange(records, id, (c) => {
     again = holdsPassage(c, fields);
-    return addPassage(c, fields, ctx);
+    const next = addPassage(c, fields, ctx);
+    if (next !== c) memberId = next.members[next.members.length - 1].id;
+    return placeAdded(c, next, before, records, ctx);
   });
-  return { ...plan, again };
+  return { ...plan, again, memberId: plan.changed ? memberId : null };
 }
 
 /**
@@ -1247,6 +1319,7 @@ const group = (title) => ({ type: "group", key: `group:${title}`, title });
  *   rows    in order, each one of
  *             { type: "group", key, title }              Sheets, and By type's groups
  *             { type: "heading", key, member, text }     My order only
+ *             { type: "text", key, member, html }        My order only (E308)
  *             { type: "passage", key, member }
  *             { type: "record", key, member, record, rule }
  *           A record's `member` is its item, or null for a rule's bookmark
@@ -1258,7 +1331,8 @@ const group = (title) => ({ type: "group", key: `group:${title}`, title });
  *
  * Left out: records not live (in the trash, gone, not synced here), records
  * of kinds a collection can't hold, members of types this code doesn't know,
- * a second item for a record already shown, and headings outside My order.
+ * a second item for a record already shown, and headings and texts outside
+ * My order.
  * The members themselves are kept.
  */
 export function collectionRows(collection, records, { order } = {}) {
@@ -1276,6 +1350,7 @@ export function collectionRows(collection, records, { order } = {}) {
   for (const m of members) {
     if (!isObject(m) || typeof m.id !== "string") continue;
     if (m.type === "heading" && typeof m.text === "string") own.push({ type: "heading", key: m.id, member: m, text: m.text });
+    else if (m.type === "text" && typeof m.html === "string") own.push({ type: "text", key: m.id, member: m, html: m.html });
     else if (m.type === "passage" && onVerse(m)) own.push({ type: "passage", key: m.id, member: m });
     else if (isItem(m)) {
       const r = live.get(m.recordId);
@@ -1293,7 +1368,7 @@ export function collectionRows(collection, records, { order } = {}) {
     }
   }
 
-  const entries = [...own.filter((r) => r.type !== "heading"), ...tail];
+  const entries = [...own.filter((r) => r.type !== "heading" && r.type !== "text"), ...tail];
   let rows;
   if (want === "mine") {
     rows = [...own, ...bibleOrder(tail)];
@@ -1317,12 +1392,13 @@ export function collectionCount(collection, records) {
 
 /**
  * The collection's members in My order as the Markdown copy lists them: a
- * heading's text, a passage, a record (live, of a kind a collection holds,
- * once), and a rule as what it matches (ruleInfo's `kind`, `label`, `color`,
- * `marker`; `gone` when its label was deleted). Nothing else, and a rule's
- * records are not listed one by one.
+ * heading's text, a text's words (its html; none when empty), a passage, a
+ * record (live, of a kind a collection holds, once), and a rule as what it
+ * matches (ruleInfo's `kind`, `label`, `color`, `marker`; `gone` when its
+ * label was deleted). Nothing else, and a rule's records are not listed one
+ * by one.
  *
- * @returns {({ type: "heading", text: string } | { type: "passage", member: object }
+ * @returns {({ type: "heading", text: string } | { type: "text", html: string } | { type: "passage", member: object }
  *   | { type: "record", record: object }
  *   | { type: "rule", kind: string, label: object | null, color: string | null, marker: string | null, gone: boolean })[]}
  */
@@ -1334,6 +1410,7 @@ export function collectionOutline(collection, records) {
   for (const m of Array.isArray(collection?.members) ? collection.members : []) {
     if (!isObject(m)) continue;
     if (m.type === "heading" && typeof m.text === "string" && m.text.trim()) out.push({ type: "heading", text: m.text });
+    else if (m.type === "text" && typeof m.html === "string" && m.html) out.push({ type: "text", html: m.html });
     else if (m.type === "passage" && onVerse(m)) out.push({ type: "passage", member: m });
     else if (isItem(m)) {
       const r = live.get(m.recordId);

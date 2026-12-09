@@ -87,6 +87,12 @@ function pane(paneId, { shows = null, store: s = store, sheetWay = { changed: tr
 
 const title = (p) => p.el.querySelector(".desk-sheet__list-title")?.textContent;
 const byText = (root, sel, text) => [...root.querySelectorAll(sel)].find((el) => el.textContent.trim() === text);
+// More's menu (E309) holds Rename…, Print…, and Delete: open it in `root` and
+// return the line named `words`, or undefined where it has none.
+const moreLine = (root, words) => {
+  root.querySelector(".collection-page__more").click();
+  return byText(document, "[role=menuitem]", words);
+};
 const click = (el, init = {}) => {
   const e = new MouseEvent("click", { bubbles: true, cancelable: true, button: 0, ...init });
   el.dispatchEvent(e);
@@ -186,10 +192,13 @@ test("the place's actions have Print… and no Open on its own page (11d, 11e), 
   const p = pane("p2", { shows: c.id });
   await until(() => title(p) === "Advent series");
   const actions = p.el.querySelector(".collection-page__actions");
-  const words = [...actions.children].map((b) => b.childNodes[0].textContent.trim());
+  const words = [...actions.children].map((b) => b.getAttribute("aria-label") ?? b.childNodes[0].textContent.trim());
+  assert.deepEqual(words, ["Add", "Add to sheet…", "More for Advent series"]);
   // Print… prints the collection alone (11e, Q354); its page forwards here,
-  // so it isn't offered.
-  assert.deepEqual(words, ["Add", "Add to sheet…", "Rename…", "Print…", "Delete"]);
+  // so it isn't offered. Rename…, Print…, and Delete wait in More (E309).
+  actions.querySelector(".collection-page__more").click();
+  assert.deepEqual([...document.querySelectorAll("[role=menuitem]")].map((l) => l.textContent.trim()), ["Rename…", "Print…", "Delete"]);
+  actions.querySelector(".collection-page__more").click();
   assert.equal(actions.querySelector("a"), null);
   // Each member is a row of its own (E192; BVJ, 2026-12-02).
   assert.equal(p.el.querySelectorAll(".collection-page__member").length, 1);
@@ -200,7 +209,7 @@ test("Print… prints the collection alone, under its name and the credit line, 
   const c = await keepCollection("Advent series", [john316()]);
   const p = pane("p2", { shows: c.id });
   await until(() => title(p) === "Advent series");
-  const print = byText(p.el, ".collection-page__actions button", "Print…");
+  const print = moreLine(p.el, "Print…");
   let atPrint = null;
   const realPrint = window.print;
   window.print = () => {
@@ -247,7 +256,7 @@ test("Print… on a collection deleted meanwhile says so and prints nothing", as
   const c = await keepCollection("Gone soon", [john316()]);
   const p = pane("p2", { shows: c.id });
   await until(() => title(p) === "Gone soon");
-  const print = byText(p.el, ".collection-page__actions button", "Print…");
+  const print = p.el.querySelector(".collection-page__more");
   const { printCollection } = await import("../src/scripts/desk/collections/collection-print.js");
   let printed = false;
   const realPrint = window.print;
@@ -309,24 +318,30 @@ test("a note's reference moves the LIT pane too (decision 29)", async () => {
   assert.deepEqual(p.asked[0][2], { beside: "p2" });
 });
 
-test("a member row opens with a sheet part's head: grip, kind, then its buttons, before the reference and the words (E211)", async () => {
+test("a member row opens with a sheet part's head: grip, reference, kind, then its buttons, before the words (E211, E309)", async () => {
   await clearAll();
   const c = await keepCollection("Order", [john316()]);
   const p = pane("p2", { shows: c.id });
   await until(() => p.el.querySelector(".desk-np-row .desk-item__pin-row"));
   const li = p.el.querySelector(".desk-np-row");
   const classes = [...li.children].map((n) => n.className.split(" ")[0]);
-  assert.deepEqual(classes.slice(0, 2), ["desk-sheet__module-head", "desk-item__ref"], classes.join(" "));
-  assert.ok(classes.indexOf("desk-item__pin-row") > 1, "the words come after the reference");
+  assert.equal(classes[0], "desk-sheet__module-head", classes.join(" "));
+  assert.ok(!classes.includes("desk-item__ref"), "the reference is on the head's line (E309)");
+  assert.ok(classes.indexOf("desk-item__pin-row") > 0, "the words come after the head");
   const head = li.firstElementChild;
   assert.ok(head.classList.contains("collection-page__head"));
-  assert.deepEqual([...head.children].map((n) => n.className.split(" ")[0]), ["desk-sheet__grip", "desk-item__kind", "desk-np-row__buttons"]);
+  assert.deepEqual([...head.children].map((n) => n.className.split(" ")[0]), ["desk-sheet__grip", "desk-item__ref", "desk-item__kind", "desk-np-row__buttons"]);
+  assert.match(head.textContent, /^John 3:16 · Passage/, "the reference, then the kind, as the Notebook says them");
   assert.ok(head.querySelector(".desk-item__kind").classList.contains("desk-sheet__module-name"), "the kind as the part's name");
   assert.ok(head.lastElementChild.classList.contains("desk-sheet__module-tools"));
-  // The arrows are Lucide's icons, named for a screen reader (Q20); Remove is words.
+  // The arrows are Lucide's icons, named for a screen reader (Q20), and so is Remove's × (E309).
   const drawn = (b) => b.querySelector("svg")?.dataset.icon ?? b.textContent;
-  assert.deepEqual([...head.lastElementChild.children].map(drawn), ["arrow-up", "arrow-down", "Remove"], "in Bible order too (E212)");
-  assert.deepEqual([...head.lastElementChild.children].slice(0, 2).map((b) => b.getAttribute("aria-label").split(" ")[0]), ["Move", "Move"]);
+  // The four moves and the × are one group, as a sheet part's are (E305, E309).
+  const tools = head.lastElementChild;
+  assert.ok(tools.firstElementChild.classList.contains("desk-sheet__card-moves"));
+  assert.deepEqual([...tools.querySelectorAll("button")].map(drawn), ["to-top", "arrow-up", "arrow-down", "to-bottom", "close"], "in Bible order too (E212)");
+  assert.deepEqual([...tools.querySelectorAll(".desk-sheet__card-moves > button")].map((b) => b.getAttribute("aria-label")), ["Move John 3:16 to the top", "Move John 3:16 up", "Move John 3:16 down", "Move John 3:16 to the bottom", "Remove John 3:16 from Order"]);
+  assert.equal(tools.querySelector(".desk-sheet__card-moves > button:last-child").dataset.tip, "Remove from this collection");
   assert.equal(head.querySelector(".desk-sheet__grip svg")?.dataset.icon, "grip");
 });
 

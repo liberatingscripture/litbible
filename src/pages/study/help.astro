@@ -739,7 +739,9 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
                 <li><strong>Notebook</strong> lists what you have kept in the
                   chapter the LIT shows (“This chapter · John 3”), with a link
                   to everything, such as “All 128 in the Notebook,” which opens
-                  the Notebook here (with Ctrl or ⌘, in a new tab). Its Kind
+                  the Notebook here (with Ctrl or ⌘, in a new tab). Beside a
+                  collection it opens the Notebook with that collection in a
+                  tab beside it, so you can see both at once. Its Kind
                   ▾, Color ▾, Label ▾, and order work as the Notebook panel’s
                   do. While your
                   Notebook is empty, it offers three ways to begin: open a
@@ -762,7 +764,8 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
               </ul>
               <p>
                 In Scripture a pane can show any of the six. Beside the
-                Notebook it can show the LIT, This verse, Greek, and Search;
+                Notebook it can show the LIT, This verse, Greek, Search, and a
+                collection;
                 beside a collection, the LIT, Search, and the Notebook tab;
                 and beside a sheet, those three, a collection, and another
                 sheet. A New tab lists them, and so does “Open in this pane”
@@ -1340,8 +1343,8 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
                 verse numbers and without footnote letters, and a highlight
                 keeps the lines of a poem. Past three lines a passage or a
                 pinned footnote is cut, and its arrow shows the rest; a
-                printed collection always shows them whole. Each thing has
-                Remove,
+                printed collection always shows them whole. Each thing ends
+                its top line with an ×, “Remove from this collection,”
                 which takes it out of the collection and leaves it in your
                 Notebook.
               </p>
@@ -1349,8 +1352,8 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
                 <strong>In Study</strong>, a collection opens as a place of its
                 own: from “Collections” in the sidebar, or from the menu in
                 the title row. It opens with the LIT and Search beside it. Its
-                buttons are “Add,” “Add to sheet…,” “Rename…,” “Print…,” and
-                “Delete.” “Print…” prints the collection alone: its name, its
+                buttons are “Add” and “Add to sheet…,” and its More (···)
+                holds “Rename…,” “Print…,” and “Delete.” “Print…” prints the collection alone: its name, its
                 description, and each thing in the order it shows.
                 “All collections,” at its top, shows the list of your
                 collections in the same pane, where a press opens one, and
@@ -1383,6 +1386,16 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
                 a Leader only line naming it.
               </p>
               <p>
+                <strong>Beside the Notebook</strong>, a collection’s tab shows
+                what it holds, in its order, so you can read it beside
+                everything you have kept. There is nothing to choose or drag
+                there, and its link takes you back to its place. It comes
+                along when you open the Notebook from a collection (“All 128
+                in the Notebook” in the Notebook tab beside it), and
+                “Collection…” in the pane beside the Notebook opens any of
+                yours.
+              </p>
+              <p>
                 <strong>From a verse:</strong> “Add to collection…” in the verse
                 menu, or beside a selection, on a chapter’s page or in a LIT
                 tab, lists “New collection…” after the five collections you
@@ -1403,16 +1416,21 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
                 passage’s sheet, under its words, and one that runs past it
                 stands on its own. “By type” groups the collection by kind.
                 “Your order” is the one you arrange: drag a
-                row by the line at its top, use the up and down buttons, or
+                row by the line at its top, use its arrows (Move to top, Move
+                up, Move down, and Move to bottom), or
                 press Alt+↑ or Alt+↓ anywhere in a row. You can do that in any
                 order, and the collection switches to your own. The first time,
                 your order starts from the order you were looking at, with your
                 move made; once you have arranged it, a move made in another
                 order goes into your own arrangement, next to the row you moved
                 it past. In your own order, point to the space between two
-                rows, or Tab to it, for “Heading,” which adds a heading of
-                your own right there to divide it. Changing the order never
-                moves anything you arranged.
+                rows, or Tab to it, for “Add,” as on a sheet: a heading of
+                your own to divide it, a text, a passage, or a sheet, put
+                right there. A text is a space for your own words in the
+                collection: how to use what follows, what to ask, or
+                anything to come back to. It saves as you write, and “Add
+                text” beside “Add heading” puts one at the end. Changing the
+                order never moves anything you arranged.
               </p>
               <p>
                 <strong>Dragged in from beside it:</strong> in a collection’s
