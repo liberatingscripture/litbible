@@ -20,6 +20,7 @@
 import { collectionSheetParts } from "../../../lib/desk-collection-sheet.mjs";
 import { collectionCount, collectionName } from "../../../lib/desk-collections.mjs";
 import { canEdit } from "../../../lib/desk-records.mjs";
+import { againNote } from "../../../lib/desk-sheet-add.mjs";
 import { SHEET_LIMITS } from "../../../lib/desk-sheet-format.mjs";
 import { addModule } from "../../../lib/desk-sheets.mjs";
 import { fitModules, notAlreadyOn, notebookItems, partsFor } from "../../../lib/desk-sheet-from-notes.mjs";
@@ -32,6 +33,7 @@ import { loadChapterPage } from "../chapter-page.js";
 import { collectionsHref } from "../collections/add-passage.js";
 import { extras, nothingAdded, readChapters } from "../collections/collection-sheet.js";
 import { buttons, describe, make } from "../dom.js";
+import { showNotice } from "../undo-bar.js";
 import { plural } from "../desk-text.js";
 
 const button = buttons("desk-sheet__btn");
@@ -120,6 +122,8 @@ async function addCollection(host, c, box, close, trigger) {
   }, {
     announce: `${name} added, ${first.parts.length === 1 ? "1 part" : `${first.parts.length} parts`}.${extras(first, { full: true })}`,
     after: () => {
+      // What went on again is seen as well as heard (E302).
+      if (result.again > 0) showNotice(`${name} added, ${result.parts.length === 1 ? "1 part" : `${result.parts.length} parts`}.${extras(result, { full: true })}`);
       const card = host.cards.get(result.parts[0]?.id);
       card?.el.scrollIntoView({ block: "nearest" });
       host.focusNewPart(card);
@@ -134,8 +138,11 @@ async function addCollection(host, c, box, close, trigger) {
  * ones on as parts in one change, so one Ctrl+Z takes them all back. A
  * question becomes a Question part, any other note or a pinned footnote becomes a Text part,
  * a highlight a passage (its chapter is read first, so part of a verse
- * keeps its words). What is already on the sheet is shown but can't be
- * ticked. The parts go after the part last worked in, else at the end.
+ * keeps its words). What is already on the sheet says so, and goes on again
+ * when ticked, the bar saying how many were there (BVJ, 2026-12-08, E302:
+ * “all the ways of adding should allow the add but always note it if it's a
+ * duplicate”; E62 had refused them). The parts go after the part last
+ * worked in, else at the end.
  */
 export async function openFromNotes(host, box, close) {
   box.hidden = false;
@@ -179,8 +186,7 @@ export async function openFromNotes(host, box, close) {
     const label = make("label", "desk-sheet__from-item desk-sheet__pick");
     const tick = make("input");
     tick.type = "checkbox";
-    tick.disabled = it.onSheet;
-    label.append(tick, make("span", "desk-sheet__from-ref", recordReference(it.record)), make("span", "desk-sheet__from-kind", it.onSheet ? `${KIND[it.kind]} · on the sheet` : KIND[it.kind]));
+    label.append(tick, make("span", "desk-sheet__from-ref", recordReference(it.record)), make("span", "desk-sheet__from-kind", it.onSheet ? `${KIND[it.kind]} · on the sheet already` : KIND[it.kind]));
     if (it.words) label.append(make("span", "desk-sheet__from-words", it.words.length > 90 ? it.words.slice(0, 89) + "…" : it.words));
     tick.addEventListener("change", () => {
       if (tick.checked) picks.set(i, it);
@@ -207,26 +213,37 @@ export async function openFromNotes(host, box, close) {
     }
     const now = host.sheet();
     if (box.hidden || !now || !canEdit(now)) return;
-    const made = partsFor(chosen, { chapter: (r) => chapters.get(`${r.bookKey} ${r.chapter}`) ?? null, contentVersion: host.ctx().contentVersion });
-    const fit = fitModules(now, made);
-    if (!fit.modules.length) {
+    const opts = { chapter: (r) => chapters.get(`${r.bookKey} ${r.chapter}`) ?? null, contentVersion: host.ctx().contentVersion };
+    // The parts that fit `s`, and how many of them it holds already (E302).
+    const plan = (s) => {
+      const fresh = new Set(notAlreadyOn(s, records, chosen));
+      const made = chosen.flatMap((it) => partsFor([it], opts).map((m) => ({ m, held: !fresh.has(it) })));
+      const fit = fitModules(s, made.map((x) => x.m));
+      return { ...fit, again: made.slice(0, fit.modules.length).filter((x) => x.held).length };
+    };
+    const first = plan(now);
+    if (!first.modules.length) {
       host.say(`A sheet holds at most ${SHEET_LIMITS.modules} parts, so nothing more fits.`);
       go.disabled = false;
       return;
     }
     close(false);
-    let added = fit.modules;
+    const words = (p) =>
+      `${p.modules.length === 1 ? "1 part" : `${p.modules.length} parts`} added from your notes.${againNote(p.again, p.modules.length)}${p.dropped ? ` ${p.dropped} more didn’t fit.` : ""}`;
+    let done = first;
     host.change((s) => {
-      // Checked and fitted again on the sheet as saved, which another tab may
-      // have grown, or already put one of these on (PC8B-1).
-      const parts = partsFor(notAlreadyOn(s, records, chosen), { chapter: (r) => chapters.get(`${r.bookKey} ${r.chapter}`) ?? null, contentVersion: host.ctx().contentVersion });
-      added = fitModules(s, parts).modules;
-      if (!added.length) return s;
+      // Planned again on the sheet as saved, which another tab may have grown,
+      // or put one of these on (PC8B-1).
+      done = plan(s);
+      if (!done.modules.length) return s;
       let at = host.insertIndex(s);
-      return added.reduce((acc, m) => addModule(acc, m, at++, host.opCtx()), s);
+      return done.modules.reduce((acc, m) => addModule(acc, m, at++, host.opCtx()), s);
     }, {
-      announce: `${added.length === 1 ? "1 part" : `${added.length} parts`} added from your notes.${fit.dropped ? ` ${fit.dropped} more didn’t fit.` : ""}`,
+      announce: words(first),
       after: () => {
+        // What went on again is seen as well as heard (E302).
+        if (done.again > 0) showNotice(words(done));
+        const added = done.modules;
         const c = host.cards.get(added[0]?.id);
         c?.el.scrollIntoView({ block: "nearest" });
         host.focusNewPart(c);

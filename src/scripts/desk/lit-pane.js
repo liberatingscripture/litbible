@@ -42,6 +42,10 @@
 //   the notes from the chapter's fetched page. Study's rows come from
 //   actions.js and the Sheets, which read `book`, `chapter` and `textFor`
 //   from the panel's detail.
+// - **A selection drags** (E302, step 3): onto a sheet's page, into a
+//   collection's list, or onto either's name in the sidebar, as the panel's
+//   Add to sheet… and Add to collection… put it (drag-offers.js,
+//   `selectionOffer`).
 // - **A footnote opens as on the Read page** (margin-footnote.js): in the
 //   margin beside its line where the tab leaves room for one, else as the
 //   popover; its Pin is Study's (`lit:footnote-actions`), a reference in it
@@ -66,7 +70,8 @@
 import { corpusUnits, draftGreekLink, indexAtLine, litPrefix } from "../../lib/read-on.mjs";
 import { markList } from "../../lib/desk-lit-marks.mjs";
 import { checkPassage, passageLabel, sameChapter, stepChapter } from "../../lib/desk-passage.mjs";
-import { pageAnchorText } from "../../lib/desk-anchor-dom.mjs";
+import { pageAnchorText, rangeToOffsets } from "../../lib/desk-anchor-dom.mjs";
+import { passageFromOffsets, passageFromVerses, passageReference } from "../../lib/desk-sheet-passages.mjs";
 import { bookKeyToLabel } from "../../data/books.js";
 import { attachVerseTools } from "../chapter-tools.js";
 import { closePanel, currentPanel } from "../lit-panel.js";
@@ -90,6 +95,9 @@ import { createLeadButton } from "./lit-lead.js";
 import { announce } from "./undo-bar.js";
 import { SETTINGS_EVENT } from "./note-settings.js";
 import { make } from "./dom.js";
+import { deskCtx } from "./desk-ctx.js";
+import { selectionOffer } from "./drag-offers.js";
+import { OFFER_TYPE, holdOffer, releaseOffer } from "./sheets/sheet-offers.js";
 
 /** How far down the tab the reading line sits. */
 const LINE = 0.1;
@@ -291,6 +299,50 @@ export function createLitPane({
       };
     },
   });
+
+  // ---- a selection dragged out (E302, step 3) ----
+
+  // Selected words dragged from here onto a sheet's page, a collection's
+  // list, or either's name in the sidebar go in there: the words on a sheet,
+  // as Add to sheet puts a selection, and the verses they touch in a
+  // collection, as Add to collection does. The selection is the panel's
+  // (`tools.selection()`: one chapter's verses, whole words), read off this
+  // tab's text as the drag starts. The browser's own text goes with the drag
+  // as ever, so dropped in a field elsewhere it is the words. While it lasts
+  // the selection panel steps aside (`html[data-desk-dragging]`,
+  // desk-panes.css), since beside a sheet it may lie over the page.
+  let dragToken = null;
+  const letGo = () => {
+    if (!dragToken) return;
+    releaseOffer(dragToken);
+    dragToken = null;
+    delete document.documentElement.dataset.deskDragging;
+  };
+  text.addEventListener("dragstart", (e) => {
+    letGo();
+    const sel = window.getSelection();
+    if (!e.dataTransfer || !sel?.rangeCount || sel.isCollapsed || !sel.getRangeAt(0).intersectsNode(e.target)) return;
+    const share = tools.selection();
+    const box = share ? sectionFor(share.chapter)?.querySelector(".chapter-paragraphs") : null;
+    if (!box) return;
+    const where = parseKey(share.chapter);
+    const { contentVersion } = deskCtx();
+    try {
+      const anchor = pageAnchorText(box.children);
+      const offsets = rangeToOffsets(anchor, share.range);
+      const words = offsets
+        ? passageFromOffsets(anchor, where, offsets[0], offsets[1], contentVersion)
+        : passageFromVerses(anchor, where, share.start, share.end, contentVersion);
+      const verses = passageFromVerses(anchor, where, words.verse, words.endVerse ?? words.verse, contentVersion);
+      dragToken = holdOffer(selectionOffer({ words, verses, name: passageReference(words) }));
+      e.dataTransfer.setData(OFFER_TYPE, dragToken);
+      document.documentElement.dataset.deskDragging = "";
+    } catch (err) {
+      console.error("Study: the selection couldn’t be read for a drag", err);
+      letGo();
+    }
+  });
+  text.addEventListener("dragend", letGo);
 
   function tell(p) {
     told = p;
@@ -752,6 +804,7 @@ export function createLitPane({
       document.removeEventListener("lit:footnote-actions", routeNote);
       for (const l of lenses.splice(0)) l?.destroy?.();
       tools.destroy();
+      letGo();
       offDesk();
       if (currentPanel()?.trigger instanceof Node && el.contains(currentPanel().trigger)) closePanel();
     },

@@ -24,6 +24,8 @@ const USES = [
   ["src/scripts/desk/tab-mine.js", /<a class="kit-inline kit-go desk-mine__all"/],
   ["src/scripts/desk/tab-mine.js", /<p class="desk-mine__whatsnew" hidden><a class="kit-go" /],
   ["src/scripts/desk/tab-mine.js", /<a class="kit-go" href="\/study\/\?notebook">Notebook</],
+  // A chapter with nothing kept points on to the whole Notebook (E309).
+  ["src/scripts/desk/tab-mine.js", /<p class="desk-mine__onward" hidden><a class="kit-go" href="\/study\/\?notebook"><\/a>/],
   ["src/scripts/desk/tab-greek.js", /make\("a", "kit-go", `Glossary: /],
   ["src/scripts/desk/desk-panes.js", /make\("a", "kit-go", `Read /],
   ["src/scripts/desk/change-notice.js", /el\("a", "kit-go", "Release note"\)/],

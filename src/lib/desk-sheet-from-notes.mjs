@@ -104,7 +104,7 @@ function textWith(head, record) {
 /**
  * Every form of a record's text a sheet may hold, today's first: a note put
  * on before ST-47 opened with its reference alone, so it is still found on
- * the sheet and never offered or added twice.
+ * the sheet, marked there already, and counted when it goes on again (E302).
  *
  * @param {object} record a note or footnotePin on verses
  * @returns {string[]}
@@ -199,9 +199,10 @@ export function partsFor(items, { chapter = () => null, contentVersion = null, l
 }
 
 /**
- * The chosen items less any the sheet now holds. The chooser's own box is
- * disabled for these, but its list was read when it opened: a note put on the
- * sheet from another tab (or by an undo) since would be added twice (PC8B-1).
+ * The chosen items less any the sheet now holds. They go on all the same,
+ * and the bar counts the rest as repeats (E302). The chooser marks the ones
+ * it found when it opened, but a note put on the sheet from another tab (or by
+ * an undo) since is held too, so this reads the sheet as saved (PC8B-1).
  *
  * @param {object} sheet the sheet as it is now saved
  * @param {object[]} records the notebook's records

@@ -1191,3 +1191,10 @@ html.desk-ws--moving * {
 .desk-beside__none {
   color: rgba(var(--color-text-rgb), var(--text-2-alpha));
 }
+
+/* A selection dragged out of a LIT tab (E302, step 3; lit-pane.js): its
+   panel steps aside while the drag lasts, so the sheet or list it lay over
+   takes the drop and shows where it will land. */
+html[data-desk-dragging] .lit-panel--selection {
+  visibility: hidden;
+}

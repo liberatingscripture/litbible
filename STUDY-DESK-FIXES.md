@@ -1982,7 +1982,8 @@ BVJ was only wondering, the entry says so and nothing here is decided.)
   footnote Your text (the reference in bold, a footnote's words, then the
   note's), a highlight a passage of its verses (its chapter is read first,
   so part of a verse keeps its words). One already on the sheet is listed
-  but can't be ticked. `src/lib/desk-sheet-from-notes.mjs` (pure, tested)
+  but can't be ticked (until E302, 2026-12-08: now it can, goes on again,
+  and the bar says so). `src/lib/desk-sheet-from-notes.mjs` (pure, tested)
   took over `desk-sheet-discussion.mjs`'s overlap, order, escaping and
   limit rules, and that module and its tests are gone; nothing else read
   them. Bookmarks stay the passage form's business ("From my notebook"
@@ -7766,6 +7767,144 @@ Featherboa)
     Firefox leave the new tab open, and what a computer with no email
     program set up does (Windows may ask which app to use).
   Status: fixed.
+- **E302, wish: drag notes, bookmarks, highlights, and passages onto a
+  sheet or into a collection.** BVJ, 2026-12-08: “Could there be a way to
+  drag notes, bookmarks, highlights, selected passages from Notebook pane,
+  LIT pane, search pane to a collection or sheet and have it added that
+  way?” Claude proposed three steps: (1) the Search tab's and the Notebook
+  tab's rows drag onto a sheet or into a collection open beside them; (2)
+  the sidebar's sheets and collections take a drop; (3) a LIT tab's
+  selection drags. BVJ: “Yes, start step 1.” Step 1, built with the
+  Collection tab's drag (ST-46) as its model:
+  - **What drags**: in the Search tab a verse, a chapter by topic (whole),
+    a Greek verse, or a Notebook match; a row whose box is checked brings
+    every checked row of its kind, as Select would add them, and any other
+    goes alone. In the Notebook tab every row with a link, pinned
+    footnotes too. Each stays a link, so a modified click and a drop
+    elsewhere work as before, and each keeps a way with no drag (XA8-1,
+    D13's decision 30): Select's “Add to sheet…” and “Add to
+    collection….”
+  - **One offer for both** (`desk/drag-offers.js`, `dragOffer`): a sheet
+    takes parts made as a collection's are (`collectionSheetParts` over a
+    collection of what was dragged), so a note goes on headed “From my
+    notes · John 3:17,” a highlight as its passage and “Highlighted
+    yellow,” a bookmark as its passage and its line, through the editor's
+    `putParts` at the green line. A collection takes `members`.
+  - **Into a collection** (`collection-drop.js`; `newFromDrop`,
+    `addDropped`, `dropLanding`, `planDrop` in `desk-collections.mjs`): in
+    Your order before the row the green line shows; in Bible order and By
+    type, which place a member by its verses, at the end of Your order with
+    the order kept, the line showing where the order puts it. What it shows
+    already (an item, a rule's record, a passage on verses it holds) is
+    skipped, and the bar says so (“John 3:17 is in Advent already.”). One
+    `store.change`, one undo; focus stays in the tab and the first new row
+    is brought into view.
+  - The Collection tab beside a sheet or the Notebook (E304) takes no drop
+    (it is for using a collection). Step 1 meets the same day's other
+    collection work (E303 to E306) only at the two lines in
+    `collection-view.js` that wire the drop in, agreed with that session.
+  - **For BVJ to look at**: (a) a drop in Bible order or By type keeps the
+    order, where a move switches it to Your order (E212); Claude chose
+    keeping it, since a drop adds and doesn't arrange. (b) “From my
+    notes…” puts a highlight on a sheet as its passage alone, while a drag
+    (and the Collection tab) puts “Highlighted yellow” under it.
+  BVJ, the same day: “Do step 2.” Step 2, the sidebar's names as targets
+  (`desk/sidebar-drop.js`, wired by `sidebar.js` beside its store
+  listener):
+  - **The three most recent sheets and collections take a drop** of the
+    same rows, which go in without the place opening: on a sheet where Add
+    to sheet puts a passage (after its last passage, else under its reading
+    part), in a collection at the end of Your order with the order kept,
+    as a drop on its place does in Bible order. The bar names where it
+    went (John 3:17 added to “Lent study.”; Note on John 3:17 added to
+    Advent.) with Undo and Open sheet or Open collection, and says when it
+    was there already. One `store.change` each, one undo; focus
+    stays in the tab.
+  - **The row under the drag takes the kit's chosen tint**
+    (`kit-row--on`; decision 25, no new look). “All sheets,” “All
+    collections,” and the places' own rows take nothing, and neither does
+    a folded sidebar, which draws no names.
+  - **Only the Search and Notebook tabs' offer**: a Collection or Sheet
+    tab's offer beside a sheet is for the page's own sheet and passes by.
+  - The collection's write and bar are one function now
+    (`dropIntoCollection` in `collection-drop.js`), which the place's list
+    and the sidebar both call. No change to `desk-page.js`, agreed with
+    the session building E303 to E306.
+  BVJ, the same day: “Do step 3.” Step 3, a LIT tab's selection
+  (`lit-pane.js`; `selectionOffer` in `drag-offers.js`):
+  - **Words selected in a LIT tab drag** onto a sheet's page, into a
+    collection's list, or onto either's name in the sidebar. A sheet takes
+    the words themselves, with their quote, as Add to sheet… puts them
+    (`passageFromOffsets`); a collection takes the whole verses they touch,
+    with no quote, as Add to collection… does (D13, decision 20). What
+    drags is what the selection panel acts on (`selection()` from
+    `attachVerseTools`: one chapter's part, snapped to whole words). A
+    drag that starts outside the selection is the browser's own and holds
+    nothing, and the browser's text still goes with a selection's, so a
+    drop in a field elsewhere is the words.
+  - **The selection panel steps aside while the drag lasts**
+    (`html[data-desk-dragging]`, `desk-panes.css`): beside a sheet it may
+    lie over the page, and in the Browser pane a drop under it went
+    nowhere. A real drag in a build put words on a sheet's page, on a
+    sheet's name, and on a collection's name.
+  - **Words already on the sheet go on again, as Add to sheet… puts
+    them** (BVJ, the same day: “Go ahead and match the “add to sheet...”
+    button behavior,” over Claude's first build, where the drop added
+    nothing as the rows' drags skip what is there). The bar says so in Add
+    to sheet's words (“John 3:16 added to “Lent” again; it was already
+    there.”), and a drop on the sheet's page shows its sentence as well as
+    saying it. The Search and Notebook rows' drags still skip what the
+    sheet holds.
+  BVJ, the same day, on the pull request's three points: step 1's (a),
+  “yes,” so a drop keeps a collection's Bible order or By type. Of (b),
+  first “yes,” then “Number 2 should match either way it's done, but I'm
+  not sure which. I suppose not having ‘Highlighted yellow’ on either.” So
+  a highlight dragged onto a sheet now goes on as “From my notes…” puts
+  it: the words it marks, with no line (`collectionSheetParts`'
+  `highlights: "words"`, which `dragOffer` passes). A whole collection
+  onto a sheet keeps D13's decision 8 (whole verses and the color's line)
+  until BVJ says otherwise. On the rows' drags skipping what
+  the sheet holds: “not so sure. People might want repetition for
+  liturgical or didactic effect. I don't think there's a way to copy parts
+  in a sheet yet...,” then “Maybe there should also be a way to
+  copy/duplicate sheets' parts.” (There is none: Duplicate copies a whole
+  sheet, and “From my notes…,” the Collection tab, and the Sheet tab
+  refuse a part the sheet holds, E62. Search's Select → Add to sheet…
+  puts a passage on again without saying so.) And of collections:
+  “collections are a reference, not a presentation, so there should be no
+  need for duplication there. If someone wants to note a repetition, they
+  can do so in the Text member currently being added in the other
+  session” (E303 to E306), so a drop into a collection keeps skipping what
+  it holds. Duplicating a sheet's parts went to a session of its own.
+  Then BVJ, the same day, on the rows' drags: “all the ways of adding
+  should allow the add but always note it if it's a duplicate.” It covers
+  every way of adding to a *sheet*, and collections keep skipping (above);
+  asked, BVJ confirmed it the same day: “sheets only.”
+  - **Nothing is refused for being on the sheet**: the rows' drags, a drop
+    on a sheet's name, a whole collection onto a sheet (Add to sheet…, New
+    sheet aside), the Collection tab and the Sheet tab beside a sheet,
+    Search's Select (the Search tab's and /search's), and “From my
+    notes…,” whose item on the sheet is now marked “on the sheet
+    already” and can be checked (E62's refusal undone). Within one add a
+    passage still goes on once with its lines under it, and a sheet still
+    keeps one key terms box.
+  - **Every one counts its repeats (`again`) and says so, seen as well
+    as heard**: one thing alone in Add to sheet's words (“Note on John
+    3:17 added to “Lent” again; it was already there.”), else a
+    sentence after (`againNote`, `desk-sheet-add.mjs`: “One of them was
+    on the sheet already.”, “Both were…,” “All 3 were…,” and
+    after a collection's name “All of it” or “Part of it”).
+  - A whole collection, and the Collection tab, still put a highlight on
+    with its color's line (D13's decision 8); only a drag and “From my
+    notes…” go without it.
+  Rules: `collections/CLAUDE.md`, “Dropping into a collection (E302),”
+  and `sheets/CLAUDE.md`, “Parts a tab beside offers” and rule 23; the
+  help page's “Search results on a sheet,” “From my notes…,” “From
+  another sheet,” “Onto a sheet,” and the collection's orders say it.
+  Tests: `desk-collections-drop`, `desk-e302-drag-dom`,
+  `desk-collections-sheet-wiring`, `desk-collection-sheet`,
+  `desk-sheet-from-sheet`, `desk-sheet-add`, `desk-sheet-gather`.
+  Status: built (all three steps, and repeats on a sheet said).
 - **E303, bug: a collection's rows parted their kind from their buttons.**
   BVJ, 2026-12-08, with a screenshot of a collection's place: “There's
   something about this that doesn't seem great. It needs UI massaging.”
@@ -7876,8 +8015,9 @@ Featherboa)
   reader writes in it (a change heard then waits until focus leaves and
   the save lands), so the caret and the browser's own undo hold (SH-39).
   Beside a sheet or the Notebook a text is a row, its words one plain
-  line; a collection onto a sheet makes it a text part (unless the sheet
-  holds those words already); on paper it prints its words, and an empty
+  line; a collection onto a sheet makes it a text part (one the sheet
+  holds already goes on again and is said, as E302 made every repeat on a
+  sheet); on paper it prints its words, and an empty
   one prints nothing; the Markdown copy carries it as paragraphs. Sheets'
   text parts already took the three keys (`sheet-text.js`), so nothing
   changed there; notes are E307. Tests: `desk-collection-text`,

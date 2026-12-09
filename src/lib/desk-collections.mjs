@@ -803,6 +803,73 @@ export function editText(c, memberId, html, ctx) {
   return withMembers(c, c.members.map((m, i) => (i === at ? { ...m, html: clean } : m)), ctx);
 }
 
+/**
+ * What of a drop the collection doesn't show yet (E302): the records it
+ * neither holds as items nor brings in by a rule (`holding`), each once, and
+ * the passages on verses it holds no passage on, each once, in the order
+ * given. A record not in `records` (deleted meanwhile), or of a kind no
+ * collection holds (a label), is left out.
+ *
+ * @param {{ recordIds?: string[], passages?: object[] }} dropped
+ * @returns {{ recordIds: string[], passages: object[] }}
+ */
+export function newFromDrop(c, { recordIds = [], passages = [] } = {}, records = []) {
+  const byId = new Map((records ?? []).filter((r) => isObject(r) && ITEM_KINDS.includes(r.kind)).map((r) => [r.id, r]));
+  const cache = {};
+  const ids = notHeld(c, recordIds).filter((id) => byId.has(id) && !holding(c, byId.get(id), records, cache).held);
+  const kept = [];
+  for (const p of passages ?? []) {
+    if (!isObject(p) || holdsPassage(c, p) || kept.some((k) => sameVerses(k, p))) continue;
+    kept.push(p);
+  }
+  return { recordIds: ids, passages: kept };
+}
+
+/**
+ * A drag from beside the collection put in it (E302): records as items and
+ * passages, each it shows already left out (`newFromDrop`), records first. In
+ * My order they go before the row `before` (a row's key), as a heading does,
+ * or after every member when `before` is null; in Bible order and By type,
+ * which place them by their verses, `before` is not read and they go at the
+ * end of My order, the order kept. The collection itself when nothing is new.
+ */
+export function addDropped(c, dropped, before, records, ctx) {
+  mustEdit(c);
+  const fresh = newFromDrop(c, dropped, records);
+  const adding = [...fresh.recordIds.map((id) => itemMember(id)), ...fresh.passages.map((p) => passageMember(p))];
+  if (!adding.length) return c;
+  roomFor(c, adding.length);
+  if ((c.order ?? "bible") !== "mine" || before == null) return withMembers(c, [...c.members, ...adding], ctx);
+  const list = myOrderRows(c, records);
+  const at = list.findIndex((r) => r.key === before);
+  if (at < 0) throw new Error(`desk-collections: the collection shows no row "${before}"`);
+  const rows = adding.map((m) => ({ type: m.type === "passage" ? "passage" : "record", key: m.id, member: m }));
+  const members = arrange(c, list, [...list.slice(0, at), ...rows, ...list.slice(at)], null);
+  if (members.length > COLLECTION_LIMITS.members) throw new Error(`desk-collections: ${TOO_MANY}`);
+  return withMembers(c, members, ctx, { arranged: true });
+}
+
+/**
+ * Where a drop lands in the order on screen when the order places it (Bible
+ * order, By type): the key of the row now shown that its first new row would
+ * sit before, null for the end, or undefined when nothing in it is new. For
+ * the line a drag shows (E302). `ctx` only stamps the copy it is worked out on.
+ */
+export function dropLanding(c, dropped, records, order, ctx) {
+  let next;
+  try {
+    next = addDropped(c, dropped, null, records, ctx);
+  } catch (_) {
+    return undefined;
+  }
+  if (next === c) return undefined;
+  const now = new Set(shownRows(c, records, order).map((r) => r.key));
+  const after = shownRows(next, records, order);
+  const first = after.findIndex((r) => !now.has(r.key));
+  if (first < 0) return null;
+  return after.slice(first + 1).find((r) => now.has(r.key))?.key ?? null;
+}
+
 /** A heading's words changed; the collection itself when they are the same. */
 export function editHeading(c, memberId, text, ctx) {
   mustEdit(c);
@@ -934,6 +1001,26 @@ export function planAddPassage(records, id, fields, ctx, { before = null } = {})
     return placeAdded(c, next, before, records, ctx);
   });
   return { ...plan, again, memberId: plan.changed ? memberId : null };
+}
+
+/**
+ * A drop (E302): planCollectionChange's result over `addDropped`, plus
+ * `added`, what went in (`newFromDrop`'s shape), `newIds`, the new members'
+ * ids in the collection's order, and `asked`, how many things the drop held,
+ * so the bar can say how many were there already.
+ */
+export function planDrop(records, id, dropped, before, ctx) {
+  let added = { recordIds: [], passages: [] };
+  let newIds = [];
+  const plan = planCollectionChange(records, id, (c) => {
+    added = newFromDrop(c, dropped, records);
+    const next = addDropped(c, dropped, before, records, ctx);
+    const had = new Set(c.members.map((m) => m?.id));
+    newIds = next.members.filter((m) => isObject(m) && !had.has(m.id)).map((m) => m.id);
+    return next;
+  });
+  const asked = new Set(dropped?.recordIds ?? []).size + (dropped?.passages?.length ?? 0);
+  return plan.changed ? { ...plan, added, newIds, asked } : { ...plan, added: { recordIds: [], passages: [] }, newIds: [], asked };
 }
 
 /**

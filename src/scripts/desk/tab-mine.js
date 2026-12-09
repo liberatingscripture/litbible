@@ -145,6 +145,8 @@ import { setTip } from "../tip.js";
 import { drawBookmarkLine, followBookmark, followsHere, stopFollowing } from "./bookmark-follow.js";
 import { followLinkButton, moveItHereButton } from "./bookmark-stop.js";
 import { showUndo } from "./undo-bar.js";
+import { OFFER_TYPE, holdOffer, releaseOffer } from "./sheets/sheet-offers.js";
+import { dragOffer } from "./drag-offers.js";
 import { colorOf, highlightedWords, keepLines, nameOf, readChapterLines } from "./record-words.js";
 import { bringIntoList, listTop, scroller } from "./dom.js";
 import { drawFilterButton, drawSortButton, listMenuButton, openListMenu, sortChoices } from "./list-menus.js";
@@ -266,6 +268,28 @@ export function createMineTab({ store, storeError, scope: pageScope = null, addA
   const whatsNew = el.querySelector(".desk-mine__whatsnew");
   const countLine = el.querySelector(".desk-mine__count");
   const hereLine = el.querySelector(".desk-mine__here");
+
+  // A row dragged onto a sheet or into a collection beside the tab (E302):
+  // its links drag as links, and hold its record as an offer too
+  // (drag-offers.js), which a sheet's page or a collection's list takes.
+  // "Add to collection…" stays the way that needs no drag.
+  const drawnRecords = new Map(); // the rows' records, by id, as last drawn
+  let dragToken = null;
+  el.addEventListener("dragstart", (e) => {
+    const li = e.target instanceof Element ? e.target.closest(".desk-item[data-id]") : null;
+    const r = li && el.contains(li) ? drawnRecords.get(li.dataset.id) : null;
+    if (!r || !e.dataTransfer) return;
+    const ref = recordReference(r);
+    const name = ref ? `${kindName(r.kind)} on ${ref}` : kindName(r.kind);
+    if (dragToken) releaseOffer(dragToken);
+    dragToken = holdOffer(dragOffer({ store, ctx, recordIds: [r.id], name }));
+    e.dataTransfer.effectAllowed = "copyLink";
+    e.dataTransfer.setData(OFFER_TYPE, dragToken);
+  });
+  el.addEventListener("dragend", () => {
+    if (dragToken) releaseOffer(dragToken);
+    dragToken = null;
+  });
   // The line under the count, "Notebook," outside the panel, whose link to
   // the Notebook is in its head ("All 128 in the Notebook").
   const linksLine = el.querySelector("[data-mine-links]");
@@ -956,6 +980,7 @@ export function createMineTab({ store, storeError, scope: pageScope = null, addA
   }
 
   function rowFor(r, notice = null, labelsById = new Map()) {
+    drawnRecords.set(r.id, r);
     const li = document.createElement("li");
     li.className = "desk-item";
     li.dataset.id = r.id;
@@ -1097,6 +1122,7 @@ export function createMineTab({ store, storeError, scope: pageScope = null, addA
    * never as HTML.
    */
   function pinRowFor(r, notice = null, labelsById = new Map(), letter = null) {
+    drawnRecords.set(r.id, r);
     const li = document.createElement("li");
     li.className = "desk-item desk-item--pin";
     li.dataset.id = r.id;

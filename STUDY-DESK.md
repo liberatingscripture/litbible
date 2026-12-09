@@ -7788,9 +7788,11 @@ Why a kind of its own:
   - a heading becomes a text part holding it as a heading;
   - a sheet is skipped, and the reader is told ("2 sheets weren't added;
     each is a sheet of its own") (decision 7).
-- A verse already on the sheet isn't added twice (`notAlreadyOn`); a
-  bookmark's text and a highlight's on the same verse both go under the one
-  passage. The added texts are ordinary text parts, edited or deleted like
+- A verse already on the sheet goes on again, and the bar says how much
+  was there already (BVJ, 2026-12-08, STUDY-DESK-FIXES.md E302: “all the
+  ways of adding should allow the add but always note it if it's a
+  duplicate”; until then it wasn't added twice); a bookmark's text and a
+  highlight's on the same verse both go under the one passage. The added texts are ordinary text parts, edited or deleted like
   any other.
 - **The skipped sheets** (decision 7): each named in a text part where it
   sat ("Also in this collection: the sheet “Advent week 1.”"), leader-only
@@ -7962,7 +7964,11 @@ pane in the dropdown menus."). So BVJ chose:
     "From a collection" until E181), and
     one passage takes two presses once its reference has
     moved the LIT pane (the verse menu's Add to sheet). If it is wanted
-    later, it is an E entry with its click route.
+    later, it is an E entry with its click route. *Since then a
+    Collection tab's rows drag onto a sheet (Featherboa's ST-46), and the
+    Search tab's and the Notebook tab's onto a sheet or into a collection,
+    or onto its name in Study's sidebar, and so do words selected in a LIT
+    tab (STUDY-DESK-FIXES.md E302), each beside its button.*
 31. **No one-press add** (decision 17 and E172 already say so). While a
     Collections pane shows a collection, the LIT pane's "Add to collection
     ▸" neither splits nor lifts that collection. The pane redraws on every

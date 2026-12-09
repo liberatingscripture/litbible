@@ -207,7 +207,7 @@ its first home, forwards there since Phase 11d, and its code went in 11e.
   `src/lib/desk-collection-sheet.mjs` (pure; read its header):
   `collectionChapters` lists the chapters to read first, and
   `collectionSheetParts(collection, records, sheet, { chapters })` returns
-  `{ parts, added, alreadyOn, leftOut, skippedSheets, limit }` in the page's
+  `{ parts, added, again, leftOut, skippedSheets, limit }` in the page's
   order, run again inside the writing change over the sheet as saved.
   `collection-sheet.js` is the wiring: the view's "Add to sheet…" (after "Add
   ▾"), E154's pick window over `addableSheets`. A pick appends the block at `passageInsertIndex`; its
@@ -402,6 +402,53 @@ the pane's id as `idSuffix`, and keeps what only a pane has:
 Test: `test/desk-collections-pane.test.js`; a collection's place is in
 `test/desk-study.test.js`.
 
+## Dropping into a collection (E302)
+
+**In a collection's place its list takes a drag from the Search tab or the
+Notebook tab beside it** (BVJ, 2026-12-08, step 1 of E302;
+`collection-drop.js`, `wireDrops`, wired by `collection-view.js` after
+`wireMoves` on `.collection-page__members`). The drag holds an offer with
+`members`, `{ recordIds, passages }` (`desk/drag-offers.js`;
+`src/scripts/desk/sheets/CLAUDE.md`, "Parts a tab beside offers"), and the
+list takes only such an offer, letting a sheet's parts alone pass by. What
+to keep:
+
+- **Where it lands is the order's.** In My order, before the row the green
+  line shows (`.desk-sheet__drop`, following the pointer by the rows'
+  midpoints, as a row's move does), so the collection becomes arranged
+  there. In Bible order and By type, which place a member by its verses,
+  the line shows where it will sit (`dropLanding`) and it is added at the
+  end of My order, **the order kept**: a drop adds and doesn't arrange,
+  where a move switches to My order (E212). With nothing new in a drag
+  the line doesn't show.
+- **Only what the collection doesn't show goes in** (`newFromDrop`): a
+  record it holds as an item or a rule brings in, and a passage on verses
+  it holds, are skipped, and the bar says “John 3:17 is in Advent
+  already.” or how many were there already beside what went in.
+- **One write**: `planDrop` (`desk-collections.mjs`, over `addDropped`)
+  inside the view's `writePlan`, so the collection is read in the write's
+  own transaction and one Ctrl+Z takes it back; the bar names one thing
+  dragged alone (`addedName`, `passageReference`) with Undo and Open
+  collection. A passage dropped without its comparison copy gets one there
+  from `host.chapterText` (`withCopies`).
+- **Focus stays where it was**, as a drop on a sheet leaves it in the tab,
+  and the first row added is brought into view (`newIds`).
+- **The Collection tab beside a sheet or the Notebook takes no drop**: it
+  is for using a collection (this file's "The Collection tab beside a
+  sheet").
+- **A collection's name in Study's sidebar takes the same drop** (step 2;
+  `../sidebar-drop.js`), among the three most recent, without the
+  collection opening: `dropIntoCollection`, the write and the bar a place's
+  drop goes through too, with no view and no `before`, so it goes in at the
+  end of My order, the order kept.
+- **Words selected in a LIT tab drag in too** (step 3; `lit-pane.js`,
+  `selectionOffer` in `../drag-offers.js`), as the whole verses they touch,
+  with no quote, as Add to collection… puts a selection (D13, decision
+  20).
+
+Tests: `test/desk-collections-drop.test.js` (the model),
+`test/desk-e302-drag-dom.test.js` (the drags, the sidebar's too).
+
 ## The Collection tab beside a sheet (Phase 11e)
 
 `collection-beside.js` (`createCollectionBeside`) is the collection in a
@@ -441,8 +488,9 @@ sheet," says how "Sheet…" and it choose).
   `src/scripts/desk/sheets/CLAUDE.md`, “Parts a tab beside offers”): the
   tab hands it an offer whose parts `collectionSheetParts` makes, with
   `only` set to the rows taken, over the sheet as saved, in the editor's one
-  change, so nothing the sheet holds goes on twice and one undo takes them
-  back. A note goes on headed “From my notes · Luke 3:8” (ST-47); another
+  change, so what the sheet holds goes on again, counted and said (`again`,
+  E302; `src/scripts/desk/sheets/CLAUDE.md`, “Parts a tab beside
+  offers”), and one undo takes them back. A note goes on headed “From my notes · Luke 3:8” (ST-47); another
   sheet as the Leader only line naming it (queue Q364), which the undo bar
   says, as it says what didn't fit. A row dragged takes the chosen rows when
   it is one of them, else itself alone.

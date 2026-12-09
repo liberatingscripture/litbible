@@ -180,7 +180,7 @@ test("the Markdown copy writes a text as its paragraphs, bold and italics marked
 
 /* ── Onto a sheet ────────────────────────────────────────────────────── */
 
-test("a text becomes a text part of its words, and one the sheet holds already isn't added again", () => {
+test("a text becomes a text part of its words, and one the sheet holds already goes on again, counted (E302)", () => {
   let c = createCollection({ name: "Advent" }, ctx);
   c = addText(c, "<p>Open with <strong>silence</strong>.</p>", null, [], ctx);
   c = addText(c, "<p>Then talk.</p>", null, [], ctx);
@@ -195,5 +195,6 @@ test("a text becomes a text part of its words, and one the sheet holds already i
   assert.equal(fresh.added, 0, "texts aren't passages or records");
   const sheet = { ...createSheet({ title: "Week one" }, ctx), modules: [makeModule("text", { html: "<p>Then talk.</p>" })] };
   const again = collectionSheetParts(c, [], sheet, { contentVersion: VERSION, order: "mine" });
-  assert.deepEqual(again.parts.map((p) => p.html), ["<p>Open with <strong>silence</strong>.</p>"]);
+  assert.deepEqual(again.parts.map((p) => p.html), ["<p>Open with <strong>silence</strong>.</p>", "<p>Then talk.</p>"]);
+  assert.equal(again.again, 1, "the one the sheet holds is said");
 });

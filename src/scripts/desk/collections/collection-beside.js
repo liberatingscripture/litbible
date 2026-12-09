@@ -21,7 +21,7 @@
 //   `collectionSheetParts`' (the collection's "Add to sheet…" and "From my
 //   notes…" make theirs with it), made in the editor's one change over the
 //   sheet as saved (`putParts`, sheets/sheet-editor.js), so one Ctrl+Z takes
-//   them back and nothing the sheet holds already goes on twice. A note goes
+//   them back; what the sheet holds already goes on again, counted (E302). A note goes
 //   on headed "From my notes · Luke 3:8" (ST-47, desk-sheet-from-notes.mjs);
 //   another sheet as the Leader only line naming it (queue Q364).
 // - **It never takes a node out of the page while the reader types** (SH-39,
@@ -70,7 +70,6 @@ export const LEDE_OUT = "A collection this sheet isn’t in";
 
 /** What the reader is told when nothing chosen can go on the sheet. */
 export function nothingWords(result) {
-  if (result.alreadyOn > 0 && result.leftOut === 0) return "Everything chosen is on the sheet already, so nothing was added.";
   if (result.leftOut > 0) return "The sheet has no room for what’s chosen, so nothing was added.";
   return "Nothing chosen can go on a sheet.";
 }
@@ -467,7 +466,7 @@ export function createCollectionBeside({ store, ctx, paneId = "c", getCollection
       none: (r) => `${nothingWords(r)}${extras(r)}`,
       // What didn't fit, or a sheet named in place of being added, is seen as well as heard.
       done: (r) => {
-        if (r && (r.leftOut > 0 || r.again > 0 || r.skippedSheets?.length)) showNotice(`${partsWords(r.parts.length)} added from ${name}.${extras(r, { full: true })}`);
+        if (r && (r.leftOut > 0 || r.skippedSheets?.length || r.again > 0)) showNotice(`${partsWords(r.parts.length)} added from ${name}.${extras(r, { full: true })}`);
       },
     };
   }

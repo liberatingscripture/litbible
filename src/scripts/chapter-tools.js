@@ -1555,12 +1555,17 @@ function listenForSelections() {
  * chapters in one scroll. `view` is shaped as studyView's is, its `container`
  * the pane's text; the pane calls `enableNumbers` on each chapter it adds, and
  * `destroy` when it goes. Footnote popovers stay the pane's own (lit-pane.js).
+ * `selection()` is what the selection panel would act on for the page's
+ * selection now (`selectionShare`: its chapter, `start` and `end` verses,
+ * and `range`, clamped to one chapter's verses and snapped to whole words),
+ * or null, for a selection dragged out of the pane (E302).
  */
 export function attachVerseTools(view) {
   initVerseMenu(view);
   const stop = initSelectionShare(view);
   return {
     enableNumbers: enableVerseNumbers,
+    selection: () => selectionShare(view, window.getSelection()),
     destroy() {
       stop();
       const open = currentPanel();

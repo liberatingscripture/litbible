@@ -22,7 +22,7 @@ import { movedUnderReader } from "../../../lib/desk-sheet-tabs.mjs";
 import { passageLabel, passageReference } from "../../../lib/desk-sheet-passages.mjs";
 import { buttons, make } from "../dom.js";
 import { cardBody, cardTools, promptOf } from "./part-cards.js";
-import { offerHeld, takeOffer } from "./sheet-offers.js";
+import { heldOffer, takeOffer } from "./sheet-offers.js";
 import { setTip } from "../../tip.js";
 
 const button = buttons("desk-sheet__btn");
@@ -527,7 +527,8 @@ export function createSheetCards(host) {
   function wireOffers(zone) {
     const marker = make("div", "desk-sheet__drop");
     marker.setAttribute("aria-hidden", "true");
-    const takes = (e) => Boolean(list) && !host.readOnly() && offerHeld(e.dataTransfer);
+    // Only an offer that can go on a sheet (one for a collection alone passes by).
+    const takes = (e) => Boolean(list) && !host.readOnly() && typeof heldOffer(e.dataTransfer)?.parts === "function";
     const place = (y) => {
       const { before } = indexIn(list, y);
       if (before) {

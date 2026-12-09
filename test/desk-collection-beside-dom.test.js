@@ -199,9 +199,9 @@ test("a passage's words run on one line, without its verse numbers or footnote l
 });
 
 test("when nothing goes on, the reader is told why", () => {
-  assert.equal(nothingWords({ alreadyOn: 2, leftOut: 0 }), "Everything chosen is on the sheet already, so nothing was added.");
-  assert.equal(nothingWords({ alreadyOn: 0, leftOut: 3 }), "The sheet has no room for what’s chosen, so nothing was added.");
-  assert.equal(nothingWords({ alreadyOn: 0, leftOut: 0 }), "Nothing chosen can go on a sheet.");
+  // What the sheet holds goes on again (E302), so a sheet full is the one reason left.
+  assert.equal(nothingWords({ again: 0, leftOut: 3 }), "The sheet has no room for what’s chosen, so nothing was added.");
+  assert.equal(nothingWords({ again: 0, leftOut: 0 }), "Nothing chosen can go on a sheet.");
 });
 
 /* ── The tab alone ── */
@@ -613,7 +613,7 @@ test("Add to sheet lands after the part chosen on the page, in one change that o
   assert.deepEqual(headsOf(await savedModules(page.id)), ["Opening", "Closing"]);
 });
 
-test("with no part chosen on the page, Add to sheet lands at the end, and nothing goes on twice", async () => {
+test("with no part chosen on the page, Add to sheet lands at the end, and a second add goes on again, said (E302)", async () => {
   const { page, t } = await besideEditor();
   click(rowLined(t, "John 3:16 · Passage"));
   click(buttonNamed(t, "Add to sheet"));
@@ -622,8 +622,8 @@ test("with no part chosen on the page, Add to sheet lands at the end, and nothin
   await until(() => chosen(t).length === 0, 3000, "the choice cleared");
   click(rowLined(t, "John 3:16 · Passage"));
   click(buttonNamed(t, "Add to sheet"));
-  await until(() => notice() === "Everything chosen is on the sheet already, so nothing was added.", 3000, "the notice");
-  assert.equal((await savedModules(page.id)).length, 3);
+  await until(() => notice() === "1 part added from Advent series. It was on the sheet already.", 3000, "the notice");
+  assert.deepEqual(headsOf(await savedModules(page.id)), ["Opening", "Closing", "John 3:16", "John 3:16"]);
 });
 
 test("a row dropped on the page lands where its green line showed, and no part's words take it (ST-46)", async () => {
