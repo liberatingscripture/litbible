@@ -1598,7 +1598,14 @@ export function createSearchPane({ paneId, env, getPlace, sheets = { addTarget, 
       return;
     }
     const entry = store.lastEntry();
-    let text = gatherMessage({ made, name: sheetName(sheet), added: result.passages.length, leftOut: result.leftOut, unread: result.unknown ?? 0 });
+    let text = gatherMessage({
+      made,
+      name: sheetName(sheet),
+      added: result.passages.length,
+      leftOut: result.leftOut,
+      unread: result.unknown ?? 0,
+      again: outcome.again ?? 0,
+    });
     // Its results stay on screen. Since Featherboa's Phase 9d a sheet is a
     // place of its own (Q203): `showSheet` opens it and hands back
     // `undoLayout`, so Undo takes back both. (The old panes' "replaced" and

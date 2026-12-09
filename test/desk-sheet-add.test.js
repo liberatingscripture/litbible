@@ -5,10 +5,12 @@ import {
   addMenuSheets,
   addableSheets,
   addedMessage,
+  againNote,
   needsAllSheets,
   newSheetWithPassage,
   planAddPassages,
   planAddToSheet,
+  repeatsOn,
 } from "../src/lib/desk-sheet-add.mjs";
 import { SHEET_LIMITS } from "../src/lib/desk-sheet-format.mjs";
 import { createSheet, makeModule, templateFromSheet } from "../src/lib/desk-sheets.mjs";
@@ -68,6 +70,29 @@ test("a gathered run of passages goes after the last passage, in order, as a val
   assert.deepEqual(plan.sheet.modules.map((m) => m.type), ["text", "passage", "passage", "passage", "passage", "question"]);
   assert.deepEqual(plan.sheet.modules.slice(2, 5).map((m) => m.bookKey), ["john", "romans", "acts"]);
   assert.deepEqual(validateRecord(plan.sheet), []);
+});
+
+test("a gathered run counts the passages the sheet holds already, and adds them all (E302)", () => {
+  const s = createSheet({ title: "Study", modules: [makeModule("passage", john316)] }, ctx);
+  const run = [john316, { bookKey: "romans", chapter: 8, verse: 1, endVerse: 2 }];
+  const plan = planAddPassages(s, run, ctx);
+  assert.deepEqual([plan.sheet.modules.length, plan.again], [3, 1]);
+  assert.equal(repeatsOn(s, run), 1);
+  assert.equal(repeatsOn(null, run), 0);
+});
+
+test("the sentence that says how much was on the sheet already (E302)", () => {
+  assert.equal(againNote(0, 3), "");
+  assert.equal(againNote(1, 1), " It was on the sheet already.");
+  assert.equal(againNote(2, 2), " Both were on the sheet already.");
+  assert.equal(againNote(3, 3), " All 3 were on the sheet already.");
+  assert.equal(againNote(1, 4), " One of them was on the sheet already.");
+  assert.equal(againNote(2, 4), " 2 of them were on the sheet already.");
+  assert.equal(againNote(2, 4, { where: "this sheet" }), " 2 of them were on this sheet already.");
+  // After a sentence naming one thing (“Advent added to …”), the parts are “it.”
+  assert.equal(againNote(4, 4, { it: true }), " All of it was on the sheet already.");
+  assert.equal(againNote(1, 4, { it: true }), " Part of it was on the sheet already.");
+  assert.equal(againNote(1, 1, { it: true }), " It was on the sheet already.");
 });
 
 test("the same words again are added and said to be again", () => {

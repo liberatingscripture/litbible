@@ -25,6 +25,7 @@
 
 import { collectionChapters, collectionSheetParts } from "../../lib/desk-collection-sheet.mjs";
 import { itemMember, passageMember } from "../../lib/desk-collections.mjs";
+import { againNote } from "../../lib/desk-sheet-add.mjs";
 import { roomOnSheet } from "../../lib/desk-sheet-gather.mjs";
 import { samePassage } from "../../lib/desk-sheet-passages.mjs";
 import { makeModule } from "../../lib/desk-sheets.mjs";
@@ -48,9 +49,6 @@ export async function readChapterText(bookKey, chapter) {
  * it, or the sheet `to` names, dropped on by its name in the sidebar.
  */
 export function noneWords(result, count, to = null) {
-  const that = count === 1 ? "That is" : "Those are";
-  const on = to ? `on “${to}”` : "on the sheet";
-  if (result.alreadyOn > 0 && result.leftOut === 0) return `${that} ${on} already, so nothing was added.`;
   if (result.leftOut > 0) return `${to ? `“${to}”` : "The sheet"} has no room for that, so nothing was added.`;
   return count === 1 ? "That can’t go on a sheet." : "None of those can go on a sheet.";
 }
@@ -60,22 +58,28 @@ export function noneWords(result, count, to = null) {
  * takes none (`none`), and what it shows when some didn't fit (`done`).
  * `to` is the sheet's name, where the drop was on its name in the sidebar,
  * so the bar says where it went ("John 3:16 added to “Lent.”", as Add to
- * sheet says). A result with `again` (a selection's words already on the
- * sheet) says so as Add to sheet does: "John 3:16 added to “Lent” again; it
- * was already there."
+ * sheet says). Every repeat goes on and is said (`again`, how many parts
+ * the sheet held already; BVJ, 2026-12-08, E302): one thing named that was
+ * all there says it as Add to sheet does ("John 3:16 added to “Lent” again;
+ * it was already there."), one partly there "Part of it was on the sheet
+ * already.", and several `againNote`'s count.
  */
 function offerWords(count, name) {
   const said = (r, to = null) => {
-    const where = to ? ` to “${to}${r.again ? "”" : ".”"}` : "";
-    const end = r.again ? " again; it was already there." : to ? "" : ".";
-    return `${count === 1 && name ? name : partsWords(r.parts.length)} added${where}${end}${extras(r, { full: true })}`;
+    const n = r.parts.length;
+    const one = count === 1 && name;
+    const whole = one && r.again > 0 && r.again >= n;
+    const where = to ? ` to “${to}${whole ? "”" : ".”"}` : "";
+    const end = whole ? " again; it was already there." : to ? "" : ".";
+    const note = whole ? "" : againNote(r.again, n, { it: !!one });
+    return `${one ? name : partsWords(n)} added${where}${end}${note}${extras(r, { full: true, again: false })}`;
   };
   return {
     said,
     none: (r, to = null) => `${noneWords(r, count, to)}${extras(r)}`,
     // What didn't fit, and words put on again, are seen as well as heard.
     done: (r) => {
-      if (r?.leftOut > 0 || r?.again) showNotice(said(r));
+      if (r?.leftOut > 0 || r?.again > 0) showNotice(said(r));
     },
   };
 }
@@ -135,9 +139,9 @@ export function dragOffer({ store, ctx, recordIds = [], passages = [], name = nu
 export function selectionOffer({ words, verses, name = null }) {
   const parts = (sheet) => {
     const modules = Array.isArray(sheet?.modules) ? sheet.modules : [];
-    const none = { parts: [], added: 0, alreadyOn: 0, leftOut: 0, skippedSheets: [], limit: null };
+    const none = { parts: [], added: 0, again: 0, leftOut: 0, skippedSheets: [], limit: null };
     if (roomOnSheet(modules.length) < 1) return { ...none, leftOut: 1, limit: "parts" };
-    const again = modules.some((m) => m?.type === "passage" && samePassage(m, words));
+    const again = modules.some((m) => m?.type === "passage" && samePassage(m, words)) ? 1 : 0;
     return { ...none, parts: [makeModule("passage", { ...words })], added: 1, again };
   };
   return {

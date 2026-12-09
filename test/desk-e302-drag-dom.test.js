@@ -169,8 +169,8 @@ async function collectionPane(collection) {
 }
 
 /** A sheet's editor, its page drawn: "Opening," then "Closing." */
-async function sheetEditor() {
-  const sheet = await keep(createSheet({ title: "Lent study", modules: [makeModule("text", { html: "<h2>Opening</h2>" }), makeModule("text", { html: "<h2>Closing</h2>" })] }, opCtx()));
+async function sheetEditor({ modules = [makeModule("text", { html: "<h2>Opening</h2>" }), makeModule("text", { html: "<h2>Closing</h2>" })] } = {}) {
+  const sheet = await keep(createSheet({ title: "Lent study", modules }, opCtx()));
   let shown = sheet.id;
   const editor = createSheetEditor({ store, ctx, idSuffix: "t", getSheet: () => shown, setSheet: (id) => (shown = id), askFirst: false });
   editor.el.dataset.testRoot = "editor";
@@ -178,7 +178,7 @@ async function sheetEditor() {
   live.push(() => editor.destroy());
   await until(() => editor.el.querySelector(".desk-sheet__title"), 3000, "the sheet");
   const card = (heading) => [...editor.el.querySelectorAll(".desk-sheet__module")].find((c) => c.textContent.includes(heading));
-  stack([card("Opening"), card("Closing")]);
+  stack([...editor.el.querySelectorAll(".desk-sheet__module")]);
   return { sheet, editor, card };
 }
 const savedModules = async (id) => (await store.get(id)).modules;
@@ -262,6 +262,40 @@ test("a Notebook tab's row drags its record onto a sheet's page: a note goes on 
   drag("dragend", ref, dt);
   await until(async () => (await savedModules(sheet.id)).length === 3, 3000, "the note's part");
   assert.deepEqual(headsOf(await savedModules(sheet.id)), ["Opening", "From my notes · John 3:17", "Closing"]);
+});
+
+test("what a drag puts on a sheet that holds it goes on again, and the bar says how much was there (E302)", async () => {
+  // BVJ, 2026-12-08: “all the ways of adding should allow the add but always note it if it's a duplicate.”
+  const note = noteOn(17);
+  const store = { all: async () => [note] };
+  const one = dragOffer({ store, ctx: () => ({ contentVersion: "v1" }), recordIds: [note.id], name: "Note on John 3:17", chapterText: () => null });
+  const got = await one.ready;
+  const fresh = one.parts({ modules: [] }, got);
+  const held = one.parts({ modules: fresh.parts }, got);
+  assert.deepEqual([held.parts.length, held.again], [1, 1]);
+  assert.equal(one.said(held), "Note on John 3:17 added again; it was already there.");
+  assert.equal(one.said(held, "Lent"), "Note on John 3:17 added to “Lent” again; it was already there.");
+
+  // Two dragged, one of them there already: counted, not named.
+  const two = dragOffer({ store, ctx: () => ({ contentVersion: "v1" }), recordIds: [note.id], passages: [verses(3, 18)], chapterText: () => null });
+  const both = two.parts({ modules: fresh.parts }, await two.ready);
+  assert.deepEqual([both.parts.length, both.again], [2, 1]);
+  assert.equal(two.said(both), "2 parts added. One of them was on the sheet already.");
+  assert.equal(two.said(both, "Lent"), "2 parts added to “Lent.” One of them was on the sheet already.");
+
+  // On a sheet's page: shown as well as heard.
+  await keep(note);
+  const { sheet, card } = await sheetEditor({ modules: [makeModule("text", { html: "<h2>Opening</h2>" }), ...fresh.parts, makeModule("text", { html: "<h2>Closing</h2>" })] });
+  const tab = await notebookTab();
+  const ref = await until(() => tab.el.querySelector(`.desk-item[data-id="${note.id}"] .desk-item__ref`), 3000, "the note's row");
+  const dt = new DataTransfer();
+  drag("dragstart", ref, dt);
+  drag("dragover", card("Closing"), dt, 220);
+  drag("drop", card("Closing"), dt, 220);
+  drag("dragend", ref, dt);
+  await until(async () => (await savedModules(sheet.id)).length === 4, 3000, "the note on again");
+  assert.deepEqual(headsOf(await savedModules(sheet.id)), ["Opening", "From my notes · John 3:17", "From my notes · John 3:17", "Closing"]);
+  await until(() => /added again; it was already there\.$/.test(notice()), 3000, "said and shown");
 });
 
 test("a highlight dragged onto a sheet goes on as “From my notes…” puts it, its words with no line, and into a collection in Bible order at its place", async () => {
@@ -352,17 +386,17 @@ test("step 2: a Search tab's verse dropped on a sheet's name in the sidebar goes
   document.querySelector(".desk-undo__undo").click();
   await until(async () => (await savedModules(sheet.id)).length === 3, 3000, "taken back");
 
-  // Dropped again after Undo, then once more: on it already, nothing written.
+  // Dropped again after Undo, then once more: the second goes on again, and the bar says so (E302).
   for (let i = 0; i < 2; i++) {
     const again = new DataTransfer();
     drag("dragstart", result("John 3:17").querySelector("a"), again);
     drag("dragover", row, again);
     drag("drop", row, again);
     drag("dragend", result("John 3:17").querySelector("a"), again);
-    if (i === 0) await until(async () => (await savedModules(sheet.id)).length === 4, 3000, "on again");
+    await until(async () => (await savedModules(sheet.id)).length === 4 + i, 3000, i ? "on twice" : "on again");
   }
-  await until(() => notice() === "That is on “Lent study” already, so nothing was added.", 3000, "said it is there");
-  assert.equal((await savedModules(sheet.id)).length, 4, "nothing written twice");
+  await until(() => notice() === "John 3:17 added to “Lent study” again; it was already there.", 3000, "said it was there");
+  assert.deepEqual(headsOf(await savedModules(sheet.id)), ["Opening", "John 3:1", "John 3:17", "John 3:17", "Closing"]);
 });
 
 test("step 2: a Notebook tab's note dropped on a collection's name goes in at the end, the order kept, and once", async () => {
@@ -478,12 +512,12 @@ test("step 3: a LIT tab's selection drags as its words for a sheet and the verse
   assert.equal(made.parts.length, 1);
   assert.equal(made.parts[0].type, "passage");
   assert.equal(made.parts[0].quote?.exact, "loved the world", "the words selected");
-  assert.equal(made.again, false);
+  assert.equal(made.again, 0);
   assert.equal(offer.said(made), "John 3:16 added.");
   assert.equal(offer.said(made, "Lent"), "John 3:16 added to “Lent.”");
   // On a sheet that holds those words, they go on again, as Add to sheet puts them.
   const twice = offer.parts({ modules: [made.parts[0]] }, null);
-  assert.deepEqual([twice.parts.length, twice.again], [1, true]);
+  assert.deepEqual([twice.parts.length, twice.again], [1, 1]);
   assert.equal(offer.said(twice), "John 3:16 added again; it was already there.");
   assert.equal(offer.said(twice, "Lent"), "John 3:16 added to “Lent” again; it was already there.");
   assert.equal(document.documentElement.hasAttribute("data-desk-dragging"), true, "the selection panel steps aside");

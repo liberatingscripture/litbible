@@ -1982,7 +1982,8 @@ BVJ was only wondering, the entry says so and nothing here is decided.)
   footnote Your text (the reference in bold, a footnote's words, then the
   note's), a highlight a passage of its verses (its chapter is read first,
   so part of a verse keeps its words). One already on the sheet is listed
-  but can't be ticked. `src/lib/desk-sheet-from-notes.mjs` (pure, tested)
+  but can't be ticked (until E302, 2026-12-08: now it can, goes on again,
+  and the bar says so). `src/lib/desk-sheet-from-notes.mjs` (pure, tested)
   took over `desk-sheet-discussion.mjs`'s overlap, order, escaping and
   limit rules, and that module and its tests are gone; nothing else read
   them. Bookmarks stay the passage form's business ("From my notebook"
@@ -7874,12 +7875,35 @@ Featherboa)
   need for duplication there. If someone wants to note a repetition, they
   can do so in the Text member currently being added in the other
   session” (E303 to E306), so a drop into a collection keeps skipping what
-  it holds. Open: whether the rows' drags put a part on a sheet again.
+  it holds. Duplicating a sheet's parts went to a session of its own.
+  Then BVJ, the same day, on the rows' drags: “all the ways of adding
+  should allow the add but always note it if it's a duplicate.” Read as
+  every way of adding to a *sheet*, since collections keep skipping (above):
+  - **Nothing is refused for being on the sheet**: the rows' drags, a drop
+    on a sheet's name, a whole collection onto a sheet (Add to sheet…, New
+    sheet aside), the Collection tab and the Sheet tab beside a sheet,
+    Search's Select (the Search tab's and /search's), and “From my
+    notes…,” whose item on the sheet is now marked “on the sheet
+    already” and can be checked (E62's refusal undone). Within one add a
+    passage still goes on once with its lines under it, and a sheet still
+    keeps one key terms box.
+  - **Every one counts its repeats (`again`) and says so, seen as well
+    as heard**: one thing alone in Add to sheet's words (“Note on John
+    3:17 added to “Lent” again; it was already there.”), else a
+    sentence after (`againNote`, `desk-sheet-add.mjs`: “One of them was
+    on the sheet already.”, “Both were…,” “All 3 were…,” and
+    after a collection's name “All of it” or “Part of it”).
+  - A whole collection, and the Collection tab, still put a highlight on
+    with its color's line (D13's decision 8); only a drag and “From my
+    notes…” go without it.
   Rules: `collections/CLAUDE.md`, “Dropping into a collection (E302),”
-  and `sheets/CLAUDE.md`, “Parts a tab beside offers”; the help page's
-  “Search results on a sheet” and the collection's orders say it. Tests:
-  `desk-collections-drop`, `desk-e302-drag-dom`. Status: built (all three
-  steps); whether the rows' drags put a part on a sheet again is open.
+  and `sheets/CLAUDE.md`, “Parts a tab beside offers” and rule 23; the
+  help page's “Search results on a sheet,” “From my notes…,” “From
+  another sheet,” “Onto a sheet,” and the collection's orders say it.
+  Tests: `desk-collections-drop`, `desk-e302-drag-dom`,
+  `desk-collections-sheet-wiring`, `desk-collection-sheet`,
+  `desk-sheet-from-sheet`, `desk-sheet-add`, `desk-sheet-gather`.
+  Status: built (all three steps, and repeats on a sheet said).
 
 **Work sessions** (proposed by Claude, 2026-11-02; a grouping of the open
 items above, not a decision. E4 is folded into E9, E10 is done on the

@@ -257,7 +257,7 @@ test("Add to sheet hands the page the chosen parts, whole, under new ids, in the
   assert.equal(bar(t).hidden, true);
 });
 
-test("a part on the sheet already, or a second Key terms box, isn't added, and the reader sees why", async () => {
+test("a part on the sheet already goes on again and a second Key terms box doesn't, and the reader sees both (E302)", async () => {
   const { page, other } = await setUp({
     pageModules: [makeModule("text", { html: "<h2>Gathering</h2><p>Welcome everyone, and pray.</p>" }), makeModule("keyTerms")],
   });
@@ -270,13 +270,13 @@ test("a part on the sheet already, or a second Key terms box, isn't added, and t
   click(buttonNamed(t, "Add to sheet"));
   const [offer] = ed.offers;
   const made = offer.parts(page, await offer.ready);
-  assert.deepEqual(made.parts.map((m) => m.type), ["pageBreak"]);
+  assert.deepEqual(made.parts.map((m) => m.type), ["text", "pageBreak"]);
   offer.done(made);
   assert.equal(
     notice(),
-    "1 part added from “Echo study.” 1 part was on this sheet already. This sheet already has a Key terms box, so that one wasn’t added.",
+    "2 parts added from “Echo study.” One of them was on this sheet already. This sheet already has a Key terms box, so that one wasn’t added.",
   );
-  assert.equal(offer.none({ parts: [], alreadyOn: 1, keyTermsHeld: 0, leftOut: 0, unknown: 0 }), "Everything chosen is on this sheet already, so nothing was added.");
+  assert.equal(offer.none({ parts: [], again: 0, keyTermsHeld: 1, leftOut: 0, unknown: 0 }), "This sheet already has a Key terms box, so nothing was added.");
 });
 
 test("Add waits for its write: unavailable while it runs, so a second press adds nothing", async () => {
@@ -396,6 +396,7 @@ test("beside the page's editor, Add puts copies on after the part chosen, in one
   click(rowLined(t, "Question · Leader only"), { ctrlKey: true });
   click(buttonNamed(t, "Add to sheet"));
   await until(async () => (await savedModules(page.id)).length === 4, 3000, "the parts");
+  const firstAdd = store.lastEntry();
   assert.deepEqual(headsOf(await savedModules(page.id)), [
     "text:Opening",
     "text:Gathering Welcome everyone, and pray.",
@@ -405,12 +406,15 @@ test("beside the page's editor, Add puts copies on after the part chosen, in one
   await until(() => chosen(t).length === 0, 3000, "the choice cleared");
   // The other sheet is untouched.
   assert.deepEqual(headsOf(await savedModules(other.id)), headsOf(other.modules));
-  // Chosen again, they are on the sheet already.
+  // Chosen again, it goes on again, and the bar says it was there already (E302).
   click(rowLined(t, "Text"));
   click(buttonNamed(t, "Add to sheet"));
-  await until(() => notice() === "Everything chosen is on this sheet already, so nothing was added.", 3000, "the notice");
-  // One change: one undo takes both back.
+  await until(() => notice() === "1 part added from “Echo study.” It was on this sheet already.", 3000, "the notice");
+  await until(async () => (await savedModules(page.id)).length === 5, 3000, "the repeat");
   await undoEntry(store.lastEntry());
+  await until(async () => (await savedModules(page.id)).length === 4, 3000, "the repeat undone");
+  // One change: one undo takes both back.
+  await undoEntry(firstAdd);
   await until(async () => (await savedModules(page.id)).length === 2, 3000, "the undo");
   assert.deepEqual(headsOf(await savedModules(page.id)), ["text:Opening", "text:Closing"]);
 });

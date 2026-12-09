@@ -692,7 +692,14 @@ async function gather(bar, into) {
   drawFoot();
   say(
     bar,
-    gatherMessage({ made, name: sheetName(sheet), added: result.passages.length, leftOut: result.leftOut, unread: result.unknown ?? 0 }),
+    gatherMessage({
+      made,
+      name: sheetName(sheet),
+      added: result.passages.length,
+      leftOut: result.leftOut,
+      unread: result.unknown ?? 0,
+      again: outcome.again ?? 0,
+    }),
     { sheet, entry, parts: made ? [] : outcome.added },
   );
 }
