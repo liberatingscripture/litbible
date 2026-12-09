@@ -311,8 +311,22 @@ color (`highlights: "words"`; BVJ, 2026-12-08: the two "should match");
 tab's checked row brings every checked row of its kind, as Select would
 add them (`passagesFromVerses`, `passagesFromChapters`); any other goes
 alone. Its parts are made inside the editor's one
-`change`, over the sheet as saved, so nothing put on meanwhile goes on
-twice and one Ctrl+Z takes them all back. With no `before` (a button) they
+`change`, over the sheet as saved, so its repeats are counted against what
+the sheet holds then, and one Ctrl+Z takes them all back.
+**Every way of adding to a sheet puts on what it holds already, and says
+so** (BVJ, 2026-12-08, E302: “all the ways of adding should allow the add
+but always note it if it's a duplicate”; a collection still skips
+repeats, `src/scripts/desk/collections/CLAUDE.md`, “Dropping into a
+collection (E302)”): a result's `again` counts the parts that repeat one
+on the sheet (`collectionSheetParts`, `sheetParts`, `planAddPassages`
+over `repeatsOn`, `selectionOffer`, “From my notes…”), and the bar's
+words take `againNote` (`desk-sheet-add.mjs`: “One of them was on the
+sheet already.”, “All of it…” after a collection's name), one passage
+alone keeping Add to sheet's own (“… added again; it was already
+there.”, `addedMessage`). A repeat is shown as well as heard: every `done`
+shows the bar when `again > 0`. Within one add the converter still puts a
+passage once and a line once under it, and a sheet keeps one key terms
+box. A new way of adding counts and says its repeats the same way. With no `before` (a button) they
 land after the part chosen on the page (`sheetCards.chosen()`), else at the
 end; a drop gives `before`, the part they go before, or null for the end.
 The last part added is chosen, so the next lands after it, and focus stays
@@ -346,8 +360,8 @@ selection (`passageFromOffsets`, its `quote` the words), and its
 **Words the sheet holds already (`samePassage`) go on again, as Add to
 sheet… puts them** (BVJ, 2026-12-08): the result carries `again`, as
 `planAddToSheet`'s does, and the bar says it in Add to sheet's words
-(`addedMessage`'s), shown on the page's drop too (`done`); the rows'
-offer still skips what is there.
+(`addedMessage`'s), shown on the page's drop too (`done`), as every add says its repeats
+(above).
 The browser's own text still goes with the drag, and the selection panel
 hides while it lasts (`html[data-desk-dragging]`, `desk-panes.css`), so a
 panel lying over the page doesn't take the drop.
@@ -405,12 +419,12 @@ which its first line links to, so no sheet is edited in two panes at once.
   `src/lib/desk-sheet-from-sheet.mjs`): under new ids, in the other
   sheet's order, cleaned to the canonical form first (DI3-6), the other
   sheet read again at the press. A part the sheet holds already word for
-  word isn't put on again (`partKey`, counted one for one), though one
-  with no words of its own (a space, a page break, an empty part) always
-  is; a second key terms box never is; the sheet's limits are fitted as a
-  collection's are. The undo bar says "2 parts added from “Echo study.”"
-  and, seen as well as heard, what didn't go on (`fromSheetSaid`,
-  `fromSheetNone`).
+  word goes on again and is counted (`partKey`, one for one; E302), one
+  with no words of its own (a space, a page break, an empty part) never
+  counted; a second key terms box never goes on; the sheet's limits are
+  fitted as a collection's are. The undo bar says "2 parts added from
+  “Echo study.”" and, seen as well as heard, what repeated and what
+  didn't go on (`fromSheetSaid`, `fromSheetNone`).
 - **In place of rows it says why**: the sheet gone from the notebook
   (`GONE`), the place's own sheet (`SELF`), a newer format's (`NEWER`),
   or no parts yet (`EMPTY`).
@@ -1748,11 +1762,13 @@ on a footnote were removed, E79), is in `src/scripts/desk/CLAUDE.md`.
   in bold (Phase 11e, ST-47; `noteHtml`), a question's and a pinned
   footnote's with the reference alone; a note put on before ST-47, headed
   by its reference alone, is still found on the sheet (`noteForms`,
-  `textOnSheet`), so it is never offered or added twice. The Sheets pane's "From my notes…" is the
+  `textOnSheet`), so it is still known as on the sheet. The Sheets pane's "From my notes…" is the
   chooser (`openFromNotes`), adding the checked ones in one change
-  (E62; BVJ, 2026-11-08). Items already on the sheet can't be checked, and
-  the Add handler drops them again over the saved sheet (`notAlreadyOn`,
-  PC8B-1), so a second gathering never adds a part twice. It replaced N6's
+  (E62; BVJ, 2026-11-08). **An item on the sheet already is marked “on the
+  sheet already” and can be checked** (E302, BVJ 2026-12-08, reversing
+  E62's refusal): it goes on again, and the Add handler counts the repeats
+  over the saved sheet (`notAlreadyOn`, PC8B-1, now what it reads to
+  count), the bar saying how many (`againNote`), shown as well as heard. It replaced N6's
   "+ For discussion," which gathered only question notes (BVJ: "The
   options for sheets need to be more flexible than that, more useful to
   more people."). The chooser also has an "Or add a whole collection" section

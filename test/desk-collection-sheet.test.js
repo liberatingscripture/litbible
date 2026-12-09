@@ -119,7 +119,7 @@ test("a bookmark and a highlight on the same verses share one passage, each line
   const records = [advent, h, b, c];
   const got = convert(c, records);
   assert.deepEqual(show(got.parts), ["P john 3:16", "T Highlighted yellow", "T Bookmark labeled Advent"]);
-  assert.deepEqual([got.added, got.alreadyOn, got.leftOut, got.skippedSheets, got.limit], [3, 0, 0, [], null]);
+  assert.deepEqual([got.added, got.again, got.leftOut, got.skippedSheets, got.limit], [3, 0, 0, [], null]);
   assertValid(got.parts);
 });
 
@@ -353,7 +353,7 @@ test("a sheet is skipped, named in a Leader only line where it sat, and returned
 
 /* ── Repeats against the sheet ───────────────────────────────────────── */
 
-test("verses the sheet holds get no second passage, and their lines name their verses", () => {
+test("what the sheet holds goes on again, each repeated part counted (E302)", () => {
   const n = note("john", 3, 14);
   const h = highlight("john", 3, 16);
   const trust = label("Trust");
@@ -363,16 +363,25 @@ test("verses the sheet holds get no second passage, and their lines name their v
   const existing = [
     makeModule("passage", { bookKey: "john", chapter: 3, verse: 16, endVerse: 16 }),
     makeModule("text", { html: noteHtml(n) }),
-    // Part of verse 18 counts as holding verse 18: repeats are checked by verses.
+    // Part of verse 18 counts as holding verse 18: repeats are counted by verses.
     makeModule("passage", { bookKey: "john", chapter: 3, verse: 18, endVerse: 18, quote: { exact: "Whoever trusts", prefix: "", suffix: " in the Child" } }),
   ];
   const got = convert(c, records, { modules: existing });
-  assert.deepEqual(show(got.parts), ["T John 3:16 Highlighted yellow", "P john 3:17", "T John 3:18 Bookmark labeled Trust"]);
-  assert.deepEqual([got.added, got.alreadyOn, got.leftOut], [3, 2, 0]);
+  // BVJ, 2026-12-08: “all the ways of adding should allow the add but always note it if it's a duplicate.”
+  assert.deepEqual(show(got.parts), [
+    "T From my notes · John 3:14 A thought.",
+    "P john 3:16",
+    "T Highlighted yellow",
+    "P john 3:17",
+    "P john 3:18",
+    "T Bookmark labeled Trust",
+  ]);
+  // The note, John 3:16, and John 3:18 were there; the lines under them weren't.
+  assert.deepEqual([got.added, got.again, got.leftOut], [5, 3, 0]);
   assertValid(got.parts, existing);
 });
 
-test("adding the same collection to the same sheet twice adds nothing the second time", () => {
+test("adding the same collection to the same sheet twice adds it all again, and counts it all (E302)", () => {
   const advent = label("Advent");
   const s = sheetRecord("Advent week 1");
   const n = note("john", 3, 14);
@@ -396,13 +405,15 @@ test("adding the same collection to the same sheet twice adds nothing the second
   ]);
   const sheet = assertValid(first.parts);
   const second = convert(c, records, sheet);
-  assert.deepEqual(second.parts, []);
-  assert.deepEqual([second.added, second.alreadyOn, second.leftOut, second.skippedSheets.length], [0, 5, 0, 1]);
-  // A heading the sheet holds is added again when something new is under it.
+  assert.deepEqual(show(second.parts), show(first.parts));
+  assert.deepEqual([second.added, second.again, second.leftOut, second.skippedSheets.length], [5, 9, 0, 1]);
+  assert.equal(first.again, 0);
+  // Something new beside it is counted apart: only what the sheet held is a repeat.
   const n2 = note("romans", 8, 2, "New since.");
   const grown = { ...c, members: [...c.members, item(n2)] };
   const third = convert(grown, [...records, n2], sheet);
-  assert.deepEqual(show(third.parts), ["# Week 2", "T From my notes · Romans 8:2 New since."]);
+  assert.equal(show(third.parts).at(-1), "T From my notes · Romans 8:2 New since.");
+  assert.deepEqual([third.parts.length, third.again], [10, 9]);
 });
 
 /* ── Whole verses ────────────────────────────────────────────────────── */
@@ -421,7 +432,7 @@ test("a passage that arrives with an old quote, and a highlight on part of a ver
   assertValid(got.parts);
 });
 
-test("highlights “words” (a Notebook row dragged, E302): a highlight goes on as “From my notes…” puts it, its words and no line, once", () => {
+test("highlights “words” (a Notebook row dragged, E302): a highlight goes on as “From my notes…” puts it, its words and no line", () => {
   const h = highlight("john", 3, 16, { exact: "so loved the world" });
   const c = collectionOf([item(h)]);
   const got = convert(c, [h, c], null, { highlights: "words" });
@@ -431,12 +442,12 @@ test("highlights “words” (a Notebook row dragged, E302): a highlight goes on
   const { id: _mine, ...mine } = got.parts[0];
   const { id: _theirs, ...theirs } = fromNotes;
   assert.deepEqual(mine, theirs, "the part “From my notes…” makes");
-  assert.deepEqual([got.added, got.alreadyOn], [1, 0]);
+  assert.deepEqual([got.added, got.again], [1, 0]);
 
-  // A sheet holding a passage on its verses takes nothing, as “From my notes…” counts it there.
+  // A sheet holding a passage on its verses takes it again, counted, as “From my notes…” counts it there.
   const sheet = sheetRecord("Lent", [makeModule("passage", { bookKey: "john", chapter: 3, verse: 16, endVerse: 16 })]);
   const held = convert(c, [h, c, sheet], sheet, { highlights: "words" });
-  assert.deepEqual([held.parts.length, held.added, held.alreadyOn], [0, 0, 1]);
+  assert.deepEqual([held.parts.length, held.added, held.again], [1, 1, 1]);
 
   // A collection keeps decision 8's whole verses and line.
   assert.deepEqual(show(convert(c, [h, c]).parts), ["P john 3:16", "T Highlighted yellow"]);
@@ -488,7 +499,7 @@ test("a passage and its lines never split at the 300-part limit; the block stops
   const existing = filler(SHEET_LIMITS.modules - 3);
   const got = convert(c, records, { modules: existing });
   assert.deepEqual(show(got.parts), ["T From my notes · John 3:14 A thought."]);
-  assert.deepEqual([got.added, got.alreadyOn, got.leftOut, got.limit], [1, 0, 3, "parts"]);
+  assert.deepEqual([got.added, got.again, got.leftOut, got.limit], [1, 0, 3, "parts"]);
   assertValid(got.parts, existing);
 
   // Room for 4: everything.
@@ -526,7 +537,7 @@ test("the sheet's size is a limit too, and a group never splits there either", (
 
 test("nothing to make from nothing", () => {
   const empty = convert(collectionOf([]), []);
-  assert.deepEqual(empty, { parts: [], added: 0, alreadyOn: 0, leftOut: 0, skippedSheets: [], limit: null });
+  assert.deepEqual(empty, { parts: [], added: 0, again: 0, leftOut: 0, skippedSheets: [], limit: null });
   assert.deepEqual(collectionSheetParts(null, null, null).parts, []);
   // A record in the trash, or gone, isn't shown on the page, so it isn't on the sheet either.
   const gone = collectionOf([itemMember("missing", { id: nextId() })]);
@@ -557,10 +568,10 @@ test("only the rows chosen become parts, in the collection's order, and only the
   assert.deepEqual(collectionChapters(c, records, { only: chosen }), []);
 });
 
-test("a note put on the sheet before ST-47, its reference alone in bold, is held and not added again", () => {
+test("a note put on the sheet before ST-47, its reference alone in bold, is held, so it goes on again counted", () => {
   const n = note("john", 3, 14);
   const c = collectionOf([item(n)]);
   const sheet = { modules: [makeModule("text", { html: "<p><strong>John 3:14</strong> A thought.</p>" })] };
   const got = convert(c, [n, c], sheet);
-  assert.deepEqual([got.parts, got.alreadyOn], [[], 1]);
+  assert.deepEqual([show(got.parts), got.again], [["T From my notes · John 3:14 A thought."], 1]);
 });

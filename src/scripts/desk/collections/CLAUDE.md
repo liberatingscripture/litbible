@@ -206,7 +206,7 @@ its first home, forwards there since Phase 11d, and its code went in 11e.
   `src/lib/desk-collection-sheet.mjs` (pure; read its header):
   `collectionChapters` lists the chapters to read first, and
   `collectionSheetParts(collection, records, sheet, { chapters })` returns
-  `{ parts, added, alreadyOn, leftOut, skippedSheets, limit }` in the page's
+  `{ parts, added, again, leftOut, skippedSheets, limit }` in the page's
   order, run again inside the writing change over the sheet as saved.
   `collection-sheet.js` is the wiring: the view's "Add to sheet…" (after "Add
   ▾"), E154's pick window over `addableSheets`. A pick appends the block at `passageInsertIndex`; its
@@ -474,8 +474,9 @@ sheet," says how "Sheet…" and it choose).
   `src/scripts/desk/sheets/CLAUDE.md`, “Parts a tab beside offers”): the
   tab hands it an offer whose parts `collectionSheetParts` makes, with
   `only` set to the rows taken, over the sheet as saved, in the editor's one
-  change, so nothing the sheet holds goes on twice and one undo takes them
-  back. A note goes on headed “From my notes · Luke 3:8” (ST-47); another
+  change, so what the sheet holds goes on again, counted and said (`again`,
+  E302; `src/scripts/desk/sheets/CLAUDE.md`, “Parts a tab beside
+  offers”), and one undo takes them back. A note goes on headed “From my notes · Luke 3:8” (ST-47); another
   sheet as the Leader only line naming it (queue Q364), which the undo bar
   says, as it says what didn't fit. A row dragged takes the chosen rows when
   it is one of them, else itself alone.

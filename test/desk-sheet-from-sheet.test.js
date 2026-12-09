@@ -4,8 +4,9 @@
 // ST-67): src/lib/desk-sheet-from-sheet.mjs, which the Sheet tab beside a
 // sheet hands the editor through its offer. The mistakes these are for: a
 // part that keeps its old id (two sheets sharing one), parts in the order the
-// rows were chosen rather than the sheet's, a part added twice, a template's
-// empty parts refused as repeats, a second key terms box, a newer version's
+// rows were chosen rather than the sheet's, a repeat not counted (E302: it
+// goes on and the bar says so), a template's empty parts counted as repeats,
+// a second key terms box, a newer version's
 // part let through, and a sheet pushed past its limits. Every result is put
 // on its sheet with `addModule` and checked by the sheet's own validator.
 
@@ -48,7 +49,7 @@ test("the parts chosen go on whole, under new ids, in the other sheet's order", 
   assert.deepEqual(r.parts.map(without), [without(welcome), without(ask)], "every field but the id carries");
   for (const m of r.parts) assert.ok(![welcome.id, reading.id, ask.id].includes(m.id), "a new id");
   assert.equal(new Set(r.parts.map((m) => m.id)).size, 2);
-  assert.deepEqual([r.alreadyOn, r.keyTermsHeld, r.unknown, r.leftOut, r.limit], [0, 0, 0, 0, null]);
+  assert.deepEqual([r.again, r.keyTermsHeld, r.unknown, r.leftOut, r.limit], [0, 0, 0, 0, null]);
   putOn(target, r.parts);
 
   const passage = sheetParts(from, target, { only: [reading.id], newId: nextId });
@@ -62,36 +63,37 @@ test("nothing goes for an id the other sheet doesn't hold", () => {
   assert.equal(fromSheetNone(r), "Nothing chosen can go on this sheet.");
 });
 
-test("a part the sheet holds word for word isn't put on again, counted one for one", () => {
+test("a part the sheet holds word for word goes on again, counted one for one (E302)", () => {
   const pray = text("<p>Pray.</p>");
   const ask = part("question", { html: "<p>Why?</p>" });
   const from = sheet("Echo study", [pray, ask, text("<p>Pray.</p>")]);
   const target = sheet("Lent", [text("<p>Pray.</p>")]);
 
   const r = sheetParts(from, target, { only: [pray.id, ask.id], newId: nextId });
-  assert.equal(r.alreadyOn, 1);
-  assert.deepEqual(r.parts.map((m) => m.type), ["question"]);
-  assert.equal(fromSheetSaid(r, "Echo study"), "1 part added from “Echo study.” 1 part was on this sheet already.");
+  assert.equal(r.again, 1);
+  assert.deepEqual(r.parts.map((m) => m.type), ["text", "question"]);
+  assert.equal(fromSheetSaid(r, "Echo study"), "2 parts added from “Echo study.” One of them was on this sheet already.");
+  putOn(target, r.parts);
 
   const both = sheetParts(from, target, { only: from.modules.map((m) => m.id), newId: nextId });
-  assert.equal(both.alreadyOn, 1, "the sheet held one “Pray.”, so the second goes on");
-  assert.deepEqual(both.parts.map((m) => m.html), ["<p>Why?</p>", "<p>Pray.</p>"]);
+  assert.equal(both.again, 1, "the sheet held one “Pray.”, so the second isn't a repeat");
+  assert.deepEqual(both.parts.map((m) => m.html), ["<p>Pray.</p>", "<p>Why?</p>", "<p>Pray.</p>"]);
 });
 
-test("choosing every row again brings only the rest", () => {
+test("choosing every row again brings them all, the repeats counted", () => {
   const from = sheet("Echo study", [text("<p>One.</p>"), text("<p>Two.</p>"), part("question", { html: "<p>Three?</p>" })]);
   let target = sheet("Lent", []);
   const first = sheetParts(from, target, { only: [from.modules[0].id], newId: nextId });
   target = putOn(target, first.parts);
 
   const again = sheetParts(from, target, { only: from.modules.map((m) => m.id), newId: nextId });
-  assert.equal(again.alreadyOn, 1);
-  assert.deepEqual(again.parts.map((m) => m.html), ["<p>Two.</p>", "<p>Three?</p>"]);
+  assert.equal(again.again, 1);
+  assert.deepEqual(again.parts.map((m) => m.html), ["<p>One.</p>", "<p>Two.</p>", "<p>Three?</p>"]);
   target = putOn(target, again.parts);
 
   const third = sheetParts(from, target, { only: from.modules.map((m) => m.id), newId: nextId });
-  assert.equal(third.parts.length, 0);
-  assert.equal(fromSheetNone(third), "Everything chosen is on this sheet already, so nothing was added.");
+  assert.deepEqual([third.parts.length, third.again], [3, 3]);
+  assert.equal(fromSheetSaid(third, "Echo study"), "3 parts added from “Echo study.” All 3 were on this sheet already.");
 });
 
 test("a part with no words of its own always goes on", () => {
@@ -99,7 +101,7 @@ test("a part with no words of its own always goes on", () => {
   const from = sheet("A template's sheet", layout());
   const target = sheet("Lent", layout());
   const r = sheetParts(from, target, { only: from.modules.map((m) => m.id), newId: nextId });
-  assert.equal(r.alreadyOn, 0);
+  assert.equal(r.again, 0);
   assert.deepEqual(r.parts.map((m) => m.type), ["space", "pageBreak", "question", "text"]);
   putOn(target, r.parts);
 });
@@ -150,7 +152,7 @@ test("the other sheet is cleaned before its parts go on or are compared", () => 
 
   const stored = { ...sheet("Lent", []), modules: [{ id: nextId(), type: "text", html: raw }] };
   const clean = sheet("Echo study", [text(sanitizeSheetHtml(raw))]);
-  assert.equal(sheetParts(clean, stored, { only: [clean.modules[0].id], newId: nextId }).alreadyOn, 1);
+  assert.equal(sheetParts(clean, stored, { only: [clean.modules[0].id], newId: nextId }).again, 1);
 });
 
 test("a sheet with room for one more part takes the first and leaves the rest", () => {
@@ -176,16 +178,16 @@ test("a sheet near its size takes what fits, in order, and stops at the first th
   assert.ok(new TextEncoder().encode(JSON.stringify(out)).length <= SHEET_LIMITS.bytes);
 });
 
-test("the words for what didn't go on", () => {
-  const r = { parts: [{}, {}], alreadyOn: 2, keyTermsHeld: 1, leftOut: 1, unknown: 3, limit: "size" };
+test("the words for what went on again and what didn't go on", () => {
+  const r = { parts: [{}, {}], again: 2, keyTermsHeld: 1, leftOut: 1, unknown: 3, limit: "size" };
   assert.equal(
     fromSheetSaid(r, "Echo study"),
-    "2 parts added from “Echo study.” 2 parts were on this sheet already. This sheet already has a Key terms box, so that one wasn’t added. 1 part wasn’t added; the sheet was full. 3 parts made by a newer version of Study weren’t added.",
+    "2 parts added from “Echo study.” Both were on this sheet already. This sheet already has a Key terms box, so that one wasn’t added. 1 part wasn’t added; the sheet was full. 3 parts made by a newer version of Study weren’t added.",
   );
   assert.equal(
-    fromSheetNone({ parts: [], alreadyOn: 1, keyTermsHeld: 0, leftOut: 1, unknown: 0 }),
-    "Nothing was added. 1 part was on this sheet already. 1 part wasn’t added; they didn’t fit the sheet.",
+    fromSheetNone({ parts: [], again: 0, keyTermsHeld: 1, leftOut: 1, unknown: 0 }),
+    "Nothing was added. This sheet already has a Key terms box, so that one wasn’t added. 1 part wasn’t added; they didn’t fit the sheet.",
   );
-  assert.equal(fromSheetNone({ parts: [], alreadyOn: 0, keyTermsHeld: 0, leftOut: 2, unknown: 0 }), "The sheet has no room for what’s chosen, so nothing was added.");
-  assert.equal(fromSheetExtras({ alreadyOn: 0, keyTermsHeld: 0, leftOut: 0, unknown: 0 }), "");
+  assert.equal(fromSheetNone({ parts: [], again: 0, keyTermsHeld: 0, leftOut: 2, unknown: 0 }), "The sheet has no room for what’s chosen, so nothing was added.");
+  assert.equal(fromSheetExtras({ again: 0, keyTermsHeld: 0, leftOut: 0, unknown: 0 }), "");
 });

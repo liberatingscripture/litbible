@@ -23,7 +23,8 @@
 //   sheet as saved (`putParts`, sheet-editor.js), so one Ctrl+Z takes it
 //   back. The parts are `sheetParts`' (desk-sheet-from-sheet.mjs): whole,
 //   under new ids, in the other sheet's order; one already on the sheet word
-//   for word isn't put on again, and a second key terms box never is.
+//   for word goes on again and the bar says so (E302), and a second key
+//   terms box never goes on.
 // - **It never takes a node out of the page while the reader types** (SH-39,
 //   sheets/CLAUDE.md): it hears only changes to sheets, and only those that
 //   name its own (the place's sheet saves as the reader types), and a draw
@@ -284,9 +285,9 @@ export function createSheetBeside({ store, paneId = "s", getSheet, sheetHere = (
       parts: (sheet, fresh) => sheetParts(fresh ?? shown, sheet, { only }),
       said: (r) => fromSheetSaid(r, name),
       none: (r) => fromSheetNone(r),
-      // What didn't go on is seen as well as heard.
+      // What didn't go on, and what went on again, is seen as well as heard.
       done: (r) => {
-        if (r && (r.alreadyOn > 0 || r.keyTermsHeld > 0 || r.leftOut > 0 || r.unknown > 0)) showNotice(fromSheetSaid(r, name));
+        if (r && (r.again > 0 || r.keyTermsHeld > 0 || r.leftOut > 0 || r.unknown > 0)) showNotice(fromSheetSaid(r, name));
       },
     };
   }

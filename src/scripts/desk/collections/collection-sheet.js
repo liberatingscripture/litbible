@@ -11,8 +11,9 @@
 //
 // Both read the collection's chapters first (`readChapters`), then run
 // `collectionSheetParts` inside the one `store.change` that writes, over the
-// notebook (and the sheet) as that transaction reads them, so a part another
-// tab added meanwhile isn't added twice, and one Ctrl+Z takes it all back.
+// notebook (and the sheet) as that transaction reads them, so what another
+// tab added meanwhile is counted as there already (`again`, E302: it goes on
+// again, and the bar says so), and one Ctrl+Z takes it all back.
 // "Add to sheet…" opens E154's pick window (a page button has no menu to open
 // a flyout from, so this is the same list as "All sheets…"), with its action
 // row "New sheet".
@@ -25,7 +26,7 @@ import {
 } from "../../../lib/desk-collection-sheet.mjs";
 import { collectionName } from "../../../lib/desk-collections.mjs";
 import { SHEET_LIMITS } from "../../../lib/desk-sheet-format.mjs";
-import { addableSheets } from "../../../lib/desk-sheet-add.mjs";
+import { addableSheets, againNote } from "../../../lib/desk-sheet-add.mjs";
 import { passageInsertIndex } from "../../../lib/desk-sheet-passages.mjs";
 import { addModule, createSheet, planSheetChange, sheetTooBig } from "../../../lib/desk-sheets.mjs";
 import { undoEntry } from "../history.js";
@@ -61,8 +62,12 @@ export async function readChapters(collection, records, chapterText, { only = nu
 }
 
 /** What the bar adds to its words about members that weren't put on the sheet. */
-export function extras(result, { full = false } = {}) {
+export function extras(result, { full = false, again = true, it = false } = {}) {
   const bits = [];
+  // How many of the parts were on the sheet already (E302); `it` after a
+  // sentence naming the collection, and `again: false` for a caller that
+  // says it in its own words.
+  if (again && result.again > 0) bits.push(againNote(result.again, result.parts?.length ?? 0, { it }).trim());
   if (result.leftOut > 0) {
     bits.push(`${plural(result.leftOut, "item")} ${result.leftOut === 1 ? "wasn’t" : "weren’t"} added; ${full ? "the sheet was full" : "they didn’t fit the sheet"}.`);
   }
@@ -75,14 +80,7 @@ const openLink = sheetLink;
 
 /** The notice for a collection that puts nothing on the sheet. */
 export function nothingAdded(name, sheetName, result) {
-  const where = sheetName === null ? "" : ` “${sheetName}”`;
-  const why =
-    result.alreadyOn > 0 && result.leftOut === 0
-      ? sheetName === null
-        ? `Everything in ${name} that can go on a sheet is on one already.`
-        : `Everything in ${name} that can go on a sheet is on${where} already.`
-      : `${name} has nothing to put on a sheet yet.`;
-  return `${why} Nothing was ${sheetName === null ? "made" : "added"}.${extras(result)}`;
+  return `${name} has nothing to put on a sheet yet. Nothing was ${sheetName === null ? "made" : "added"}.${extras(result)}`;
 }
 
 /**
@@ -212,7 +210,7 @@ export async function addCollectionToSheet({ store, ctx, collectionId, sheetId, 
     return "nothing";
   }
   const entry = store.lastEntry();
-  showUndo(`${name} added to “${sheetName}.”${extras(result, { full: true })}`, () => undoEntry(entry), { link: openLink(sheetId) });
+  showUndo(`${name} added to “${sheetName}.”${extras(result, { full: true, it: true })}`, () => undoEntry(entry), { link: openLink(sheetId) });
   return "added";
 }
 
