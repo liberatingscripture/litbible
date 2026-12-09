@@ -183,7 +183,7 @@ export function viewHost({ store, ctx, base, chapterText = readChapterText, pass
       return words.get(key);
     },
     viewState(id) {
-      if (!states.has(id)) states.set(id, { adding: false, typed: "", heading: false, headingText: "", editing: null });
+      if (!states.has(id)) states.set(id, { adding: false, typed: "", heading: false, headingText: "", editing: null, gapAt: null, gapKind: null, gapText: "" });
       return states.get(id);
     },
     // The list's New collection form (E190): open or not, and what is typed
@@ -500,11 +500,11 @@ export async function collectionView(host, id) {
     endRun();
     members.append(make(groupTag, "desk-np__h3 collection-page__group", text));
   };
-  // My order's gap pills (E196): one above the first row, one under each row.
-  const gaps = mine ? gapPills(host, c, state, shown.rows) : null;
+  // My order's seams (E196, E306): one above the first row, one under each row.
+  const gaps = mine ? gapPills(host, c, state, shown.rows, records) : null;
   if (gaps) {
     members.append(gaps.zone(null));
-    if (state.headingAt === TOP) members.append(gaps.form(null));
+    if (state.gapAt === TOP) members.append(gaps.form(null));
   }
   // In Bible order the kept sheets come first, and a label names where the verses begin.
   let byVerse = shown.order === "bible" && rows[0]?.type === "group";
@@ -540,7 +540,7 @@ export async function collectionView(host, id) {
     }
     if (gaps) {
       el.append(gaps.zone(row));
-      if (state.headingAt === row.key) {
+      if (state.gapAt === row.key) {
         endRun();
         members.append(gaps.form(row));
       }
@@ -560,44 +560,81 @@ export async function collectionView(host, id) {
 const TOP = "\u0000top";
 
 /**
- * The sheet editor's gap pill, for headings (BVJ, 2026-11-20, E196): a line
- * with "Heading" across the space under each row of My order, and above the
- * first, shown under the pointer or on keyboard focus (`.desk-sheet__after`).
- * The line stops either side of the word (BVJ, 2026-12-02).
- * It opens a heading's field right there, so a heading lands where it is
- * wanted in one step. As in the sheet editor, the pills are one Tab stop (the
- * one last used, kept in the view's state), and the up and down arrows, Home
- * and End move between them (DK6-1).
+ * The sheet editor's gap pill (BVJ, 2026-11-20, E196; E306): a line with
+ * "Add" across the space under each row of My order, and above the first,
+ * shown under the pointer or on keyboard focus (`.desk-sheet__after`). The
+ * line stops either side of the word (BVJ, 2026-12-02). It opens a menu, as a
+ * sheet's does between its parts (BVJ, 2026-12-08: "the same add line in the
+ * seam between members like sheets have between parts"): Heading and
+ * Passage… open their field right there, and Sheet… the pick window, so what
+ * is added lands where it is wanted (`before`, the row after the seam). As in
+ * the sheet editor, the pills are one Tab stop (the one last used, kept in
+ * the view's state), and the up and down arrows, Home and End move between
+ * them (DK6-1).
  */
-function gapPills(host, c, state, rows) {
+function gapPills(host, c, state, rows, records) {
   const suffix = host.idSuffix ? `-${host.idSuffix}` : "";
   const keysId = `collectionGapKeys${suffix}`;
   const keys = make("span", "sr-only", "Up and down arrows move to the other places between rows.");
   keys.id = keysId;
   const pills = [];
   const at = (row) => (row ? row.key : TOP);
+  /** The row a seam's add goes before: the one after `row` (null: the top), else none, the end. */
+  const beforeOf = (row) => {
+    const i = row ? rows.findIndex((r) => r.key === row.key) : -1;
+    return rows[i + 1]?.key ?? null;
+  };
   const sync = () => {
     if (!pills.some((p) => p.dataset.gap === state.gapStop)) state.gapStop = pills[0]?.dataset.gap ?? null;
     for (const p of pills) p.tabIndex = p.dataset.gap === state.gapStop ? 0 : -1;
   };
+  const open = (row, kind) => {
+    state.gapAt = at(row);
+    state.gapKind = kind;
+    host.refresh([focusKey(host, "gap-input")]);
+  };
   const zone = (row) => {
     const z = make("div", "desk-sheet__after collection-page__gap");
-    const pill = button("Heading", "desk-sheet__after-btn");
+    const pill = button("Add", "desk-sheet__after-btn");
     pill.prepend(iconNode("new"));
     const where = row ? `after ${nameOfRow(row)}` : "at the top";
-    pill.setAttribute("aria-label", `Add heading ${where}`);
+    pill.setAttribute("aria-label", `Add ${where}`);
     pill.setAttribute("aria-describedby", keysId);
-    pill.setAttribute("aria-expanded", String(state.headingAt === at(row)));
+    pill.setAttribute("aria-haspopup", "menu");
+    pill.setAttribute("aria-expanded", "false");
     pill.dataset.gap = at(row);
     pill.dataset.focusKey = focusKey(host, `gap-${at(row)}`);
-    setTip(pill, "Add heading here");
+    setTip(pill, "Add here");
     pill.addEventListener("focus", () => {
       state.gapStop = at(row);
       sync();
     });
+    // The pill toggles its menu, as "Add ▾" does.
+    let menu = null;
     pill.addEventListener("click", () => {
-      state.headingAt = state.headingAt === at(row) ? null : at(row);
-      host.refresh(state.headingAt ? [focusKey(host, "gap-input")] : [pill.dataset.focusKey]);
+      if (menu) return menu.close(true);
+      menu = openButtonMenu({
+        button: pill,
+        id: `collectionGapMenu${suffix}`,
+        label: `Add ${where}`,
+        items: gapLines(records),
+        onPick: (type) => {
+          if (type === "heading" || type === "passage") return open(row, type);
+          if (type !== "sheet") return;
+          const box = pill.getBoundingClientRect();
+          openAddSheet({
+            store: host.store,
+            ctx: host.ctx,
+            collection: c,
+            near: { left: box.left, top: box.bottom + 8 },
+            back: () => keyed(host, `gap-${at(row)}`),
+            before: beforeOf(row),
+          });
+        },
+        onClose: (closing) => {
+          if (menu?.close === closing) menu = null;
+        },
+      });
     });
     pill.addEventListener("keydown", (e) => {
       if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
@@ -612,12 +649,31 @@ function gapPills(host, c, state, rows) {
     z.append(pill);
     return z;
   };
-  /** The field the pill under `row` (null: the top one) opens, as the sheet editor's passage form under a part. */
-  const form = (row) => {
-    const close = () => {
-      state.headingAt = null;
-      host.refresh([focusKey(host, `gap-${at(row)}`)]);
-    };
+  /** Close the seam's field, focus back on its pill. */
+  const closer = (row) => () => {
+    state.gapAt = null;
+    host.refresh([focusKey(host, `gap-${at(row)}`)]);
+  };
+  /** The passage field a seam's Passage… opens, as the sheet's under a part: each passage after the last it added. */
+  const passageAt = (row) => {
+    const wrap = passageForm(host, c, state, closer(row), {
+      field: "gapText",
+      key: "gap-input",
+      titleText: row ? `Add passage after ${nameOfRow(row)}` : "Add passage at the top",
+      titleId: `collectionGapTitle${suffix}`,
+      before: () => beforeOf(row),
+      // The field moves under the passage just added, so the next goes after it.
+      added: (memberId) => {
+        if (memberId) state.gapAt = memberId;
+        host.refresh([focusKey(host, "gap-input")], { reveal: true });
+      },
+    });
+    wrap.classList.add("collection-page__gap-form");
+    return wrap;
+  };
+  /** The heading field a seam's Heading opens. */
+  const headingAt = (row) => {
+    const close = closer(row);
     const wrap = make("div", "collection-page__form collection-page__gap-form");
     const head = make("div", "desk-sheet__insert-head");
     const title = make("p", "desk-sheet__insert-title", row ? `Add heading after ${nameOfRow(row)}` : "Add heading at the top");
@@ -646,9 +702,7 @@ function gapPills(host, c, state, rows) {
         input.focus();
         return;
       }
-      // Before the row that follows this one, else at the end.
-      const i = row ? rows.findIndex((r) => r.key === row.key) : -1;
-      const before = rows[i + 1]?.key ?? null;
+      const before = beforeOf(row);
       let made = null;
       const plan = await writeCollection(host, c.id, (col, records) => {
         const next = addHeading(col, text, before, records, opCtx(host));
@@ -662,7 +716,7 @@ function gapPills(host, c, state, rows) {
       }
       const entry = host.store.lastEntry();
       state.headingText = "";
-      state.headingAt = null;
+      state.gapAt = null;
       showUndo(`Heading “${text}” added.`, () => undoEntry(entry));
       host.refresh(made ? [focusKey(host, `rename-${made}`)] : [], { reveal: true });
     });
@@ -675,7 +729,24 @@ function gapPills(host, c, state, rows) {
     wrap.append(head, f);
     return wrap;
   };
+  /** The field the seam under `row` (null: the top one) has open, if any. */
+  const form = (row) => (state.gapKind === "passage" ? passageAt(row) : headingAt(row));
   return { zone, form, sync, keys };
+}
+
+/**
+ * What a seam's Add offers (E306): a heading and a passage, which land at the
+ * seam, and a sheet, unavailable with its reason when there is none to add.
+ * The rest of "Add ▾" (a label's bookmarks, a color's highlights, a marker's
+ * notes, the Notebook) is placed by rule or by the Notebook, not at a seam.
+ */
+export function gapLines(records) {
+  const sheets = sheetsToAdd(records).length;
+  return [
+    { label: "Heading", type: "heading" },
+    { label: "Passage…", type: "passage" },
+    sheets ? { label: "Sheet…", type: "sheet" } : { label: "Sheet…", type: "sheet", disabled: true, why: "no sheets yet" },
+  ];
 }
 
 /* ── A rule's line ──────────────────────────────────────────────── */
@@ -783,17 +854,30 @@ export function addLines(host, records) {
 /**
  * The passage field "Add ▾ › Passage…" opens, with a × and Escape that close
  * it (`close`, which hands focus back to Add), as the sheet's passage form
- * under a card does.
+ * under a card does. A seam's Add opens it too (E306), with `options`: the
+ * view state's field its words are kept in (`field`), its input's focus key
+ * (`key`), its title and the title's id, `before` (the row of My order it
+ * puts a passage before, asked at each Add), and `added(memberId)`, what
+ * follows an add in place of drawing the view again with focus in the field.
  */
-function passageForm(host, c, state, close) {
+function passageForm(host, c, state, close, options = {}) {
+  const suffix = host.idSuffix ? `-${host.idSuffix}` : "";
+  const {
+    field = "typed",
+    key = "add-input",
+    titleText = "Add passage",
+    titleId = `collectionAddTitle${suffix}`,
+    before = () => null,
+    added = null,
+  } = options;
   const form = make("form", "desk-sheet__ref");
   const input = make("input");
   input.type = "text";
   input.placeholder = "A reference, such as John 3:16–18";
   input.setAttribute("aria-label", "Passage to add");
-  input.dataset.focusKey = focusKey(host, "add-input");
-  input.value = state.typed;
-  input.addEventListener("input", () => (state.typed = input.value));
+  input.dataset.focusKey = focusKey(host, key);
+  input.value = state[field] ?? "";
+  input.addEventListener("input", () => (state[field] = input.value));
   const go = button("Add");
   go.type = "submit";
   const problem = make("p", "desk-sheet__problem");
@@ -804,8 +888,8 @@ function passageForm(host, c, state, close) {
   form.append(input, go);
   const wrap = make("div", "collection-page__form");
   const head = make("div", "desk-sheet__insert-head");
-  const title = make("p", "desk-sheet__insert-title", "Add passage");
-  title.id = `collectionAddTitle${host.idSuffix ? `-${host.idSuffix}` : ""}`;
+  const title = make("p", "desk-sheet__insert-title", titleText);
+  title.id = titleId;
   const shut = button(iconNode("close"), "desk-sheet__icon");
   shut.setAttribute("aria-label", "Close");
   shut.addEventListener("click", close);
@@ -837,7 +921,9 @@ function passageForm(host, c, state, close) {
       return;
     }
     const where = passageReference(found.fields);
-    const plan = await writePlan(host, (records) => planAddPassage(records, c.id, found.fields, opCtx(host)));
+    const plan = await writePlan(host, (records) =>
+      planAddPassage(records, c.id, found.fields, opCtx(host), { before: before() }),
+    );
     const said = trouble(plan);
     if (said) {
       problem.textContent = said;
@@ -850,11 +936,12 @@ function passageForm(host, c, state, close) {
       return;
     }
     const entry = host.store.lastEntry();
-    state.typed = "";
+    state[field] = "";
     input.value = "";
     // A passage inside one the collection holds says so (E194).
     showUndo(`${where} added to ${collectionName(c)}.${alsoInside(c, found.fields)}`, () => undoEntry(entry));
-    host.refresh([focusKey(host, "add-input")]);
+    if (added) added(plan.memberId);
+    else host.refresh([focusKey(host, key)]);
   });
   return wrap;
 }
@@ -1023,33 +1110,57 @@ function neighbors(host, b) {
 }
 
 /**
- * Move up and Move down for a row, in any order (E212): the sheet editor's own
- * icon buttons (Lucide's arrows), with its tip, and, as there, up off on the
- * first row and down off on the last of `rows`, the rows `order` draws.
+ * A row's moves, as a sheet part's are (E291, E305; BVJ, 2026-12-08): Move to
+ * top, Move up, Move down, and Move to bottom, in that order. The tips of up
+ * and down name the keys that do the same from anywhere in the row (E200).
+ */
+const MOVES = [
+  ["top", "to-top", "Move to top", "to the top"],
+  ["up", "arrow-up", "Move up (Alt+↑)", "up"],
+  ["down", "arrow-down", "Move down (Alt+↓)", "down"],
+  ["bottom", "to-bottom", "Move to bottom", "to the bottom"],
+];
+
+/**
+ * A row's moves, in any order (E212, E305): the sheet editor's own icon
+ * buttons (Lucide's arrows) with its tips, together in one group that never
+ * parts across lines (`.desk-sheet__card-moves`), and, as there, top and up
+ * off on the first row and down and bottom off on the last of `rows`, the
+ * rows `order` draws. To the top and to the bottom are one move each, of as
+ * many places as it takes.
  */
 function moveButtons(host, c, row, rows, order) {
   const name = nameOfRow(row);
-  return [
-    // The tip names the keys that do the same from anywhere in the row (E200).
-    ["up", "arrow-up", "Move up (Alt+↑)"],
-    ["down", "arrow-down", "Move down (Alt+↓)"],
-  ].map(([where, drawing, tip]) => {
+  const group = make("span", "desk-sheet__card-moves");
+  for (const [where, drawing, tip, words] of MOVES) {
     const b = make("button", "desk-sheet__icon", iconNode(drawing));
     b.type = "button";
     setTip(b, tip);
     b.disabled = !moveTarget(rows, row.key, where);
-    b.setAttribute("aria-label", `Move ${name} ${where}`);
+    b.setAttribute("aria-label", `Move ${name} ${words}`);
     b.dataset.focusKey = focusKey(host, `${where}-${row.key}`);
     b.addEventListener("click", () => move(host, c, order, row.key, where));
-    return b;
-  });
+    group.append(b);
+  }
+  return [group];
 }
 
-/** Move a row by one place in the order on screen (moveTarget, then moveShown), keeping focus on the control used. */
+/**
+ * The moves a press of `where` hands focus to when its own button is off
+ * after the move, nearest first, the ones before it first, as on a sheet
+ * (E291's `nearestUsable`): from ⤓, ↓ then ↑.
+ */
+const nearestMoves = (where) => {
+  const all = MOVES.map(([w]) => w);
+  const at = all.indexOf(where);
+  return [...all.slice(0, at).reverse(), ...all.slice(at + 1)];
+};
+
+/** Move a row in the order on screen (moveTarget, then moveShown), keeping focus on the control used, else on the nearest move still usable. */
 function move(host, c, order, key, where, focus = null) {
   const keys = (now) => [
     focus ? focus.replace(key, now) : focusKey(host, `${where}-${now}`),
-    focusKey(host, `${where === "up" ? "down" : "up"}-${now}`),
+    ...nearestMoves(where).map((w) => focusKey(host, `${w}-${now}`)),
   ];
   return moveTo(host, c, order, key, (rows) => moveTarget(rows, key, where)?.before, keys);
 }

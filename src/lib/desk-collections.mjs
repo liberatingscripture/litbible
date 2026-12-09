@@ -840,12 +840,33 @@ export function planCollectionChange(records, id, op) {
   return { collection: next, changed: true, ...planSave(next) };
 }
 
-/** Records added as items: planCollectionChange's result, plus `added`, the ids that weren't held before. */
-export function planAddItems(records, id, recordIds, ctx) {
+/**
+ * `next`, `c` with members added, with those new members moved in My order to
+ * sit before the row `before` (a row's key), in the order they were added:
+ * an add at a seam of My order (E306). `next` itself when `before` is null or
+ * undefined (they stay at the end of `members`, above a rule's records, as a
+ * heading added at the end does), or when the collection no longer shows that
+ * row.
+ */
+function placeAdded(c, next, before, records, ctx) {
+  if (before == null || next === c) return next;
+  if (!myOrderRows(next, records).some((r) => r.key === before)) return next;
+  const had = new Set(c.members.map((m) => m?.id));
+  let placed = next;
+  for (const m of next.members) if (isObject(m) && !had.has(m.id)) placed = moveRow(placed, m.id, before, records, ctx);
+  return placed;
+}
+
+/**
+ * Records added as items: planCollectionChange's result, plus `added`, the
+ * ids that weren't held before. `before` puts them before that row of My
+ * order (a seam's Add, E306).
+ */
+export function planAddItems(records, id, recordIds, ctx, { before = null } = {}) {
   let added = [];
   const plan = planCollectionChange(records, id, (c) => {
     added = notHeld(c, recordIds);
-    return addItems(c, recordIds, ctx);
+    return placeAdded(c, addItems(c, recordIds, ctx), before, records, ctx);
   });
   return { ...plan, added: plan.changed ? added : [] };
 }
@@ -853,15 +874,19 @@ export function planAddItems(records, id, recordIds, ctx) {
 /**
  * A passage added: planCollectionChange's result, plus `again` when the
  * collection holds those verses already, in which case nothing is written and
- * the reader is told (D13 decision 12).
+ * the reader is told (D13 decision 12), and `memberId`, the new member's id.
+ * `before` puts it before that row of My order (a seam's Add, E306).
  */
-export function planAddPassage(records, id, fields, ctx) {
+export function planAddPassage(records, id, fields, ctx, { before = null } = {}) {
   let again = false;
+  let memberId = null;
   const plan = planCollectionChange(records, id, (c) => {
     again = holdsPassage(c, fields);
-    return addPassage(c, fields, ctx);
+    const next = addPassage(c, fields, ctx);
+    if (next !== c) memberId = next.members[next.members.length - 1].id;
+    return placeAdded(c, next, before, records, ctx);
   });
-  return { ...plan, again };
+  return { ...plan, again, memberId: plan.changed ? memberId : null };
 }
 
 /**

@@ -30,6 +30,13 @@
 //   row's name in place (`syncSelf`), and nothing else. Any other change
 //   draws the tab again, and a draw that finds the same rows changes only the
 //   rows whose words changed.
+// - **Beside the Notebook it is the collection to look at** (E304): the
+//   Notebook's place opened from a collection's ("All 128 in the Notebook")
+//   brings it, so the whole Notebook and the collection show together. With
+//   no sheet in the place (`sheetHere` null when the tab is made) there is
+//   nothing to put rows on, so it has no lede, its rows are a plain list
+//   (no choosing, no foot bar, no drag), and "Open Wilderness" goes back to
+//   the collection's place, where it is tended.
 
 import { collectionSheetParts } from "../../../lib/desk-collection-sheet.mjs";
 import { collectionName, collectionRows, holdsItem, ruleWords } from "../../../lib/desk-collections.mjs";
@@ -88,27 +95,38 @@ export function createCollectionBeside({ store, ctx, paneId = "c", getCollection
   }
   const host = viewHost({ store, ctx, base: "", chapterText, passageText });
   const here = () => sheetHere?.() ?? null;
+  // Beside a sheet its rows go onto the sheet; anywhere else (the Notebook) they are only shown.
+  const using = Boolean(here());
 
   /* ── The tab ── */
   const scroller = make("div", "desk-beside__body");
+  // Only shown, its rows take no Tab stop, so the keyboard scrolls the tab
+  // itself, as the LIT tab's text (E304; Fable's review).
+  if (!using) {
+    scroller.tabIndex = 0;
+    scroller.setAttribute("role", "region");
+  }
   const head = make("div", "desk-beside__head");
   const lede = make("p", "desk-beside__lede");
+  lede.hidden = !using;
   const open = make("a", "kit-go desk-beside__open");
   open.addEventListener("click", (e) => {
     if (c && showCollection) follow(e, () => showCollection(c.id));
   });
   head.append(lede, open);
   const list = make("div", "desk-nb__list desk-beside__list");
-  list.setAttribute("role", "listbox");
-  list.setAttribute("aria-multiselectable", "true");
+  if (using) {
+    list.setAttribute("role", "listbox");
+    list.setAttribute("aria-multiselectable", "true");
+  } else list.setAttribute("role", "list");
   list.id = `deskBesideList-${paneId}`;
   const empty = make("p", "desk-nb__empty");
   empty.hidden = true;
   scroller.append(head, list, empty);
 
   // Choosing, the foot bar ("2 chosen · Clear · Add to sheet"), and a row's drag (ST-45, ST-46).
-  const pick = offerRows({ list, id: `deskBesideWhy-${paneId}`, here, offerOf, home: () => open });
-  el.append(scroller, pick.bar);
+  const pick = using ? offerRows({ list, id: `deskBesideWhy-${paneId}`, here, offerOf, home: () => open }) : null;
+  el.append(scroller, ...(pick ? [pick.bar] : []));
 
   /* ── State ── */
   let records = []; // the notebook as last read
@@ -122,7 +140,7 @@ export function createCollectionBeside({ store, ctx, paneId = "c", getCollection
   let destroyed = false;
 
   const rowEls = () => [...list.querySelectorAll('[role="option"]')];
-  const rowEl = (key) => (key ? list.querySelector(`[role="option"][data-key="${CSS.escape(key)}"]`) : null);
+  const rowEl = (key) => (key ? list.querySelector(`[data-key="${CSS.escape(key)}"]`) : null);
   const selfId = () => here()?.id ?? null;
   const isSelf = (row, self) => row.type === "record" && row.record.kind === "sheet" && Boolean(self) && row.record.id === self;
   // What a row a rule brought in adds to its kind line: "from Advent," "by its color" (Q415).
@@ -190,8 +208,8 @@ export function createCollectionBeside({ store, ctx, paneId = "c", getCollection
       shape = "";
       empty.hidden = false;
       setWords(empty, "This collection isn’t in your Notebook anymore.");
-      pick.setOrder([]);
-      pick.draw();
+      pick?.setOrder([]);
+      pick?.draw();
       return;
     }
     const name = collectionName(c);
@@ -201,11 +219,12 @@ export function createCollectionBeside({ store, ctx, paneId = "c", getCollection
     const href = collectionHref(c.id);
     if (open.getAttribute("href") !== href) open.href = href;
     if (list.getAttribute("aria-label") !== name) list.setAttribute("aria-label", name);
+    if (!using && scroller.getAttribute("aria-label") !== name) scroller.setAttribute("aria-label", name);
 
     const shown = collectionRows(c, records);
     rows = shown.rows;
     rules = shown.rules;
-    pick.setOrder(rows.filter((row) => row.type !== "group" && !isSelf(row, self)).map((row) => row.key));
+    pick?.setOrder(rows.filter((row) => row.type !== "group" && !isSelf(row, self)).map((row) => row.key));
 
     const next = JSON.stringify([c.id, rows.map((row) => [row.type, row.key, isSelf(row, self)])]);
     if (next === shape) update(self);
@@ -215,7 +234,7 @@ export function createCollectionBeside({ store, ctx, paneId = "c", getCollection
     list.hidden = !any;
     empty.hidden = any;
     if (!any) setWords(empty, "Nothing is in this collection yet.");
-    pick.draw();
+    pick?.draw();
   }
 
   /** Every row drawn anew: the rows changed (or the collection did). */
@@ -226,13 +245,14 @@ export function createCollectionBeside({ store, ctx, paneId = "c", getCollection
     let sheetsOnly = false; // Bible order's Sheets group holds its sheets alone
     for (const row of rows) {
       if (row.type === "group") {
+        // A listbox's group of options, or in a plain list an item holding its heading and a list of its own.
         const section = make("div", "desk-nb__section");
-        section.setAttribute("role", "presentation");
+        section.setAttribute("role", using ? "presentation" : "listitem");
         const title = make("div", "desk-nb__heading", row.title);
-        title.setAttribute("role", "presentation");
+        if (using) title.setAttribute("role", "presentation");
         title.id = `deskBesideH-${paneId}-${++headingSeq}`;
         group = make("div", "desk-nb__group");
-        group.setAttribute("role", "group");
+        group.setAttribute("role", using ? "group" : "list");
         group.setAttribute("aria-labelledby", title.id);
         section.append(title, group);
         out.push(section);
@@ -248,7 +268,7 @@ export function createCollectionBeside({ store, ctx, paneId = "c", getCollection
       else out.push(rowNode);
     }
     list.replaceChildren(...out);
-    if (hadFocus) pick.refocus();
+    if (hadFocus) pick?.refocus();
   }
 
   /** The same rows: only those whose words changed are drawn again, and this sheet's name is set in place. */
@@ -261,14 +281,14 @@ export function createCollectionBeside({ store, ctx, paneId = "c", getCollection
       const sig = sigOf(row, isSelf(row, self));
       if (node.dataset.sig !== sig) {
         const fresh = rowFor(row, self);
-        fresh.tabIndex = node.tabIndex;
+        if (using) fresh.tabIndex = node.tabIndex;
         node.replaceWith(fresh);
       } else if (isSelf(row, self)) {
         const words = node.querySelector(".desk-beside__sheet");
         if (words) setWords(words, sheetName(row.record));
       }
     }
-    if (hadFocus && !list.contains(document.activeElement)) pick.refocus();
+    if (hadFocus && !list.contains(document.activeElement)) pick?.refocus();
   }
 
   /** What a row shows, so a draw can tell whether its words changed. This sheet's name is set in place instead. */
@@ -286,10 +306,19 @@ export function createCollectionBeside({ store, ctx, paneId = "c", getCollection
     ]);
   }
 
+  /** A row shown only, beside the Notebook: a list item drawn as the Notebook's rows are, with no kit row to press. */
+  function shownRow(key, sig) {
+    const node = make("div", "desk-nb__row desk-beside__row");
+    node.setAttribute("role", "listitem");
+    node.dataset.key = key;
+    node.dataset.sig = sig;
+    return node;
+  }
+
   /** One row: its words, then its small line (the reference and the kind), as the Notebook's rows are. */
   function rowFor(row, self) {
     const own = isSelf(row, self);
-    const node = rowShell(row.key, sigOf(row, own), { offered: !own });
+    const node = using ? rowShell(row.key, sigOf(row, own), { offered: !own }) : shownRow(row.key, sigOf(row, own));
     if (own) node.dataset.self = "";
     const words = wordsFor(row);
     if (words) node.append(words);
@@ -306,7 +335,8 @@ export function createCollectionBeside({ store, ctx, paneId = "c", getCollection
       const p = make("p", "desk-nb__words desk-nb__words--note");
       const text = make("span", "desk-nb__text");
       fillNoteWords(text, r.body, "(the marker only)");
-      for (const a of text.querySelectorAll("a")) a.tabIndex = -1;
+      // A row being chosen keeps its links out of Tab, as the Notebook's; a row only shown has no other stop.
+      if (using) for (const a of text.querySelectorAll("a")) a.tabIndex = -1;
       // Inside the words' own box, as the Notebook's row has it (notebook-list.js).
       text.insertAdjacentHTML("afterbegin", glyph(r.marker, "desk-glyph desk-item__glyph"));
       p.append(text);
@@ -375,7 +405,7 @@ export function createCollectionBeside({ store, ctx, paneId = "c", getCollection
       destroyed = true;
       clearTimeout(timer);
       unsubscribe?.();
-      pick.destroy();
+      pick?.destroy();
     },
   };
 }

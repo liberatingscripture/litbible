@@ -5389,6 +5389,21 @@ html[data-font="dyslexic"] .desk-passage__box:has(> .desk-follow--in-field) {
   grid-column: 1 / -1;
 }
 
+/* Its buttons keep the kind's line, at its right (E303): a sheet part's
+   tools became a row of their own under its heading (E291), and a member's
+   head borrows their class, so it takes back what the part's had then. */
+.collection-page__head > .desk-sheet__module-tools {
+  flex: 0 1 auto;
+  margin-left: auto;
+  justify-content: flex-end;
+}
+
+/* A row's four moves are one group, as a part's are (E305), first among its
+   buttons, so a heading's wrapped buttons still start at the left. */
+.desk-np-row__buttons > .desk-sheet__card-moves {
+  margin-left: 0;
+}
+
 @media print {
   .collection-page__members .desk-sheet__grip {
     display: none;

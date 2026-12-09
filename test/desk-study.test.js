@@ -35,7 +35,7 @@ const roundTrip = (s) => readState(writeState(s));
 
 test("each place offers its own set (What each place shows beside it)", () => {
   assert.deepEqual(offers("scripture"), ["lit", "greek", "footnotes", "verse", "mine", "search"]);
-  assert.deepEqual(offers("notebook"), ["lit", "verse", "greek", "search"]);
+  assert.deepEqual(offers("notebook"), ["lit", "verse", "greek", "search", "collection"]);
   assert.deepEqual(offers("collection"), ["lit", "search", "mine"]);
   assert.deepEqual(offers("sheet"), ["lit", "search", "mine", "collection", "sheet"]);
   assert.deepEqual(offers("trash"), []);
@@ -276,6 +276,41 @@ test("beside a sheet: a collection, another sheet, never itself; opening shows t
   const again = openThing(s, sheet("s1"), { kind: "collection", collection: "c1" });
   assert.equal(tabsOf(getPlace(again, sheet("s1"))).length, 2);
   assert.equal(openThing(s, sheet("s1"), { kind: "sheet" }), s, "a sheet tab names its sheet");
+});
+
+test("the Notebook opened from a collection's place brings that collection beside it (E304)", () => {
+  let s = openPlace(freshState(), collection("c1"));
+  s = setCount(s, NOTEBOOK, 1);
+  s = openPlace(s, NOTEBOOK, { bring: { collection: "c1" } });
+  assert.deepEqual(s.open, NOTEBOOK);
+  let p = getPlace(s, NOTEBOOK);
+  assert.equal(p.count, 2, "its pane of tabs shows");
+  const open = findTab(p, p.panes[0].open).tab;
+  assert.equal(open.kind, "collection");
+  assert.equal(open.collection, "c1");
+  assert.deepEqual(kinds(p.panes[0]), ["lit", "verse", "collection"], "the tabs it opens with stay");
+  // Brought again, the same tab comes forward; nothing is added.
+  s = selectTab(s, NOTEBOOK, p.panes[0].tabs[0].id);
+  s = openPlace(s, NOTEBOOK, { bring: { collection: "c1" } });
+  p = getPlace(s, NOTEBOOK);
+  assert.equal(p.panes[0].tabs.filter((t) => t.kind === "collection").length, 1);
+  assert.equal(findTab(p, p.panes[0].open).tab.collection, "c1");
+  // Another collection is another tab; a plain visit changes nothing.
+  s = openPlace(s, NOTEBOOK, { bring: { collection: "c2" } });
+  assert.deepEqual(tabsOf(getPlace(s, NOTEBOOK)).filter((t) => t.tab.kind === "collection").map((t) => t.tab.collection), ["c1", "c2"]);
+  const plain = openPlace(openPlace(s, SCRIPTURE), NOTEBOOK);
+  assert.deepEqual(getPlace(plain, NOTEBOOK), getPlace(s, NOTEBOOK));
+  // An id that isn't one brings nothing.
+  const bad = openPlace(s, NOTEBOOK, { bring: { collection: "bad id!" } });
+  assert.deepEqual(getPlace(bad, NOTEBOOK), getPlace(s, NOTEBOOK));
+  // It is kept like any tab beside the Notebook, and "Collection…" there opens one too.
+  assert.deepEqual(getPlace(roundTrip(s), NOTEBOOK), getPlace(s, NOTEBOOK));
+  const picked = openThing(openPlace(freshState(), NOTEBOOK), NOTEBOOK, { kind: "collection", collection: "c3" });
+  assert.equal(findTab(getPlace(picked, NOTEBOOK), getPlace(picked, NOTEBOOK).panes[0].open).tab.collection, "c3");
+  // From a new reader's state too, where the Notebook was never opened.
+  const first = openPlace(freshState(), NOTEBOOK, { bring: { collection: "c1" } });
+  assert.equal(getPlace(first, NOTEBOOK).count, 2);
+  assert.ok(tabsOf(getPlace(first, NOTEBOOK)).some((t) => t.tab.collection === "c1"));
 });
 
 test("opening in a hidden pane beside the Notebook shows it, with the tabs it kept", () => {

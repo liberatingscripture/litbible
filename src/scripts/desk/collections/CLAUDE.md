@@ -29,7 +29,7 @@ none carries it untouched.
 desk's new name; `SITE-FEATHERBOA.md`, "Study and its places";
 `src/scripts/desk/CLAUDE.md`, rule 18): its Collections pane, with a pane
 of tabs beside it (the LIT, Search, Notebook), and as a tab beside a sheet
-(this file's "The Collection tab beside a sheet"). The /collections page,
+or the Notebook (this file's "The Collection tab beside a sheet"). The /collections page,
 its first home, forwards there since Phase 11d, and its code went in 11e.
 
 ## Where the code is
@@ -278,13 +278,17 @@ lists every field. What to keep:
 - **A member's row opens with a sheet part's head** (E211; BVJ,
   2026-11-20, "matching it to sheets"): `.desk-sheet__module-head` holds the
   grip, the kind (`.desk-item__kind`, as `.desk-sheet__module-name`) and the
-  buttons (`.desk-np-row__buttons`, as `.desk-sheet__module-tools`: up, down,
-  Remove or Leave it out), with the reference and the words under it in one
+  buttons (`.desk-np-row__buttons`, as `.desk-sheet__module-tools`: the four
+  moves, then Remove or Leave it out), with the reference and the words under it in one
   column. The whole head drags, as a part's does. A keyboard takes the
   buttons before the reference, as on a sheet; in a narrow pane they wrap
   whole to the head's second line (LV3-6), so the members need no rules of
   their own there (decision 35's three lines are the head, the reference and
-  the words).
+  the words). **The buttons end the kind's line** (E303): since E291 a
+  part's tools are a row of their own under its heading, so the member's
+  head takes back their old place (`.collection-page__head >
+  .desk-sheet__module-tools`, `desk.css`). A change to the part's tools
+  reaches the members through that class; check a collection after one.
 
 ## The Collections pane (the pane's step 4)
 
@@ -437,6 +441,18 @@ sheet," says how "Sheet…" and it choose).
   sheet's row's name in place (`syncSelf`). Any other change draws the tab
   again 60 ms later, and a draw finding the same rows replaces only those
   whose words changed (`data-sig`).
+- **Beside the Notebook it is the collection to look at** (E304; BVJ,
+  2026-12-08): "All 128 in the Notebook" in a collection's place opens the
+  Notebook's place with that collection's tab beside it, open
+  (`env.showNotebook` in `desk-page.js` passes `bring`, which `openPlace`
+  in `desk-study.mjs` reads), and "Collection…" is among what the
+  Notebook's pane beside offers. With no sheet in the place (`sheetHere`
+  null when the tab is made) it has no first line, its rows are a plain
+  `list` of `listitem`s with no tab stops, and `offerRows` is never made:
+  no choosing, foot bar, or drag. "Open Wilderness" stays, the way back to
+  tending it. The Notebook place keeps its own choosing (Q414), so the tab
+  adds none. "From Notebook" in Add ▾ is unchanged (a Notebook tab beside
+  the collection, E177).
 
 Test: `test/desk-collection-beside-dom.test.js`.
 
@@ -657,11 +673,20 @@ second draft of the mocks takes from where:
   two passages that partly overlap, a record inside both goes under the first
   in Bible order. A nested bookmark or passage draws no words. By type and
   My order never nest.
-- **My order's "Heading"** is the sheet editor's gap pill
+- **My order's "Add"** is the sheet editor's gap pill
   (`.desk-sheet__after`, E196): above the first row and under each, one Tab
   stop, the arrows moving among them, as DK6-1 made the editor's. **Nothing
   runs through its word** (BVJ, 2026-12-02): the line is two, one either
   side of the pill, and a row's own hairline steps aside while it shows.
+  **It opens a menu, as a sheet's does between parts** (E306; BVJ,
+  2026-12-08), `gapLines`: Heading, Passage…, and Sheet…, each landing
+  before the row after the seam (`before`, which `planAddItems` and
+  `planAddPassage` take and `placeAdded` applies after the add, so the
+  add's own rules, a passage there already or a full collection, come
+  first). Passage…'s field (`passageForm` with a seam's options) moves under
+  each passage it adds, so the next goes after it, as a sheet's under a
+  part does; Sheet… is `openAddSheet` with `before`. What Add ▾ adds by a
+  rule or from the Notebook has no place to land and stays off the menu.
 - **The title's `data-collection-shown`** tells `collectionLink` to leave
   "Open collection" off the undo bar while the collection is on screen
   (E205). It once keyed the page's column too (E207), which went with the
@@ -670,8 +695,11 @@ second draft of the mocks takes from where:
   (`.kit-segments`; Q398), over hidden radio buttons, its names one under
   another in a narrow pane. Sky never marks a toggle (E160).
 - **Moving a row**, in any order (E212), is the sheet editor's head to drag
-  (`desk-sheet__module-head`, its grip `desk-sheet__grip`) and its up and down arrows
-  (`desk-sheet__icon`), not a menu. A heading of My order drags by its whole
+  (`desk-sheet__module-head`, its grip `desk-sheet__grip`) and a part's four
+  moves (E305; `.desk-sheet__card-moves`, E290: Move to top, up, down, and
+  to bottom, by `moveTarget`), not a menu. Focus after a move goes to the
+  same move, else the nearest still usable (E291's rule; `nearestMoves`).
+  A heading of My order drags by its whole
   line, its buttons and a rename's field aside (E214).
 - **A heading's line is one center line** (E214): its name (an `h3`) keeps
   none of a heading's margin, since the row centers each box with its

@@ -458,6 +458,49 @@ test("a collection gone says so", async () => {
   assert.deepEqual(rowsOf(t), []);
 });
 
+test("beside the Notebook it is the collection to look at: a plain list, nothing to choose or drag (E304)", async () => {
+  const { collection } = await setUp();
+  const opened = [];
+  // No sheet in the place: sheetHere is null when the tab is made.
+  const t = tab(collection.id, { here: null, showCollection: (id) => opened.push(id) });
+  const shown = () => [...t.el.querySelectorAll('[role="listitem"].desk-beside__row')];
+  await until(() => shown().length === 4 && t.el.querySelector(".desk-beside__verses")?.textContent.startsWith("Verse"), 3000, "the rows");
+  assert.equal(t.el.querySelector(".desk-beside__lede").hidden, true, "no line about a sheet");
+  const list = t.el.querySelector(".desk-beside__list");
+  assert.equal(list.getAttribute("role"), "list");
+  assert.equal(list.getAttribute("aria-multiselectable"), null);
+  assert.equal(list.getAttribute("aria-label"), "Advent series");
+  assert.deepEqual(shown().map(lineOf), ["Sheet", "Sheet", "John 3:16 · Passage", "John 3:17 · Note"], "no sheet here, so none is this sheet");
+  // Bible order's "Sheets" is an item holding its heading and a list of its own.
+  const group = list.querySelector('.desk-nb__group[role="list"]');
+  assert.equal(document.getElementById(group.getAttribute("aria-labelledby")).textContent, "Sheets");
+  assert.equal(group.closest(".desk-nb__section").getAttribute("role"), "listitem");
+  assert.equal(group.querySelectorAll('[role="listitem"]').length, 2);
+  // Nothing chooses, offers, or drags: no options, no foot bar, no buttons, no tab stops in the rows.
+  assert.deepEqual(rowsOf(t), []);
+  assert.equal(bar(t), null);
+  assert.equal(t.el.querySelector("[draggable]"), null);
+  assert.equal(t.el.querySelector("button"), null);
+  assert.equal(shown().some((r) => r.hasAttribute("tabindex")), false);
+  // So the keyboard scrolls the tab itself, a named region, as the LIT tab's text.
+  const scroller = t.el.querySelector(".desk-beside__body");
+  assert.deepEqual([scroller.tabIndex, scroller.getAttribute("role"), scroller.getAttribute("aria-label")], [0, "region", "Advent series"]);
+  click(shown()[2]);
+  assert.equal(t.el.querySelector('[aria-selected="true"]'), null, "a press chooses nothing");
+  // Its place's link is the way to tend it, and focus starts there.
+  const open = t.el.querySelector("a.desk-beside__open");
+  assert.equal(open.textContent, "Open Advent series");
+  t.focus();
+  assert.ok(document.activeElement === open, "focus goes to the place's link");
+  assert.equal(click(open).defaultPrevented, true);
+  assert.deepEqual(opened, [collection.id]);
+  // A change still draws it again, and a collection gone says so.
+  await store.remove(collection.id);
+  await until(() => !t.el.querySelector(".desk-nb__empty").hidden, 3000, "the empty line");
+  assert.equal(t.el.querySelector(".desk-nb__empty").textContent, "This collection isn’t in your Notebook anymore.");
+  assert.deepEqual(shown(), []);
+});
+
 /* ── Beside a real sheet ── */
 
 /** The page's sheet in the editor, as Study's sheet place has it, with the tab beside it. */

@@ -17,6 +17,7 @@ import { createRecord } from "../src/lib/desk-records.mjs";
 import { readFileSync } from "node:fs";
 import { addItems, addRule, createCollection, headingMember, passageMember } from "../src/lib/desk-collections.mjs";
 import { planSave } from "../src/lib/desk-store-core.mjs";
+import { createSheet, makeModule } from "../src/lib/desk-sheets.mjs";
 import { assembleChapter } from "../src/lib/anchor-core.mjs";
 
 globalThis.indexedDB = new IDBFactory();
@@ -188,7 +189,7 @@ test("E199: a pinned footnote is cut at three lines with a caret, as a passage's
   page.destroy();
 });
 
-test("E196, E200: My order puts a Heading pill (with the New icon) in every gap, one Tab stop, and the arrows name Alt", async () => {
+test("E196, E200, E306: My order puts an Add pill (with the New icon) in every gap, one Tab stop, and the arrows name Alt", async () => {
   await clearAll();
   const { c } = await magnificat("mine");
   const { root, page } = await mount(`?id=${c.id}`);
@@ -198,10 +199,11 @@ test("E196, E200: My order puts a Heading pill (with the New icon) in every gap,
   assert.equal(pills.filter((p) => p.tabIndex === 0).length, 1, "one Tab stop");
   assert.deepEqual(
     pills.map((p) => p.textContent),
-    Array(6).fill("Heading"),
+    Array(6).fill("Add"),
   );
   assert.ok(pills.every((p) => p.querySelector("svg")?.getAttribute("data-icon") === "new"), "each has the New icon");
-  assert.equal(pills[0].getAttribute("aria-label"), "Add heading at the top");
+  assert.equal(pills[0].getAttribute("aria-label"), "Add at the top");
+  assert.equal(pills[0].getAttribute("aria-haspopup"), "menu");
   const up = root.querySelector('[data-focus-key^="up-"]');
   assert.equal(up.dataset.tip, "Move up (Alt+↑)");
   assert.equal(root.querySelector('[data-focus-key^="down-"]').dataset.tip, "Move down (Alt+↓)");
@@ -211,9 +213,18 @@ test("E196, E200: My order puts a Heading pill (with the New icon) in every gap,
   pills[0].dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
   assert.equal(document.activeElement === pills[1], true);
 
-  // The second pill (under the passage) opens a field there; Add puts the heading after the passage.
+  // The second pill (under the passage) opens a menu, as a sheet's does between parts (E306).
   const firstKey = root.querySelector(".collection-page__members [data-row-key]").dataset.rowKey;
   pills[1].click();
+  await until(() => document.querySelector("[role=menu]"), 3000, "the seam's menu");
+  assert.deepEqual(
+    [...document.querySelectorAll("[role=menu] [role=menuitem]")].map((b) => b.textContent.trim().replace(/\s+/g, " ")),
+    ["Heading", "Passage…", "Sheet…no sheets yet"],
+    "Heading, Passage…, and Sheet…, unavailable with its reason when there are no sheets",
+  );
+  assert.equal(pills[1].getAttribute("aria-expanded"), "true");
+  // Heading opens a field there; Add puts the heading after the passage.
+  byText(document, "[role=menuitem]", "Heading").click();
   await until(() => root.querySelector('[data-focus-key^="gap-input--"]'), 3000, "the gap's field");
   const title = root.querySelector(".collection-page__gap-form .desk-sheet__insert-title").textContent;
   assert.match(title, /^Add heading after /);
@@ -226,6 +237,70 @@ test("E196, E200: My order puts a Heading pill (with the New icon) in every gap,
   const at = saved.members.findIndex((m) => m.type === "heading");
   assert.equal(saved.members[at - 1].id, firstKey, "right after the first row");
   assert.equal(saved.members[at].text, "Week 1: Hope");
+  page.destroy();
+});
+
+test("E306: a seam's Passage… puts each passage at the seam, the next after the last, and Escape gives the pill back", async () => {
+  await clearAll();
+  const { c, note, mark } = await magnificat("mine");
+  const { root, page } = await mount(`?id=${c.id}`);
+  await until(() => root.querySelectorAll(".collection-page__member").length === 5, 3000, "five members");
+  // The seam under the note on 1:47 (the third pill: the top, the passage, then the note).
+  const pill = () => root.querySelector(`[data-gap="${c.members.find((m) => m.recordId === note.id).id}"]`);
+  pill().click();
+  await until(() => document.querySelector("[role=menu]"), 3000, "the seam's menu");
+  byText(document, "[role=menuitem]", "Passage…").click();
+  await until(() => root.querySelector('[data-focus-key^="gap-input--"]'), 3000, "the seam's passage field");
+
+  assert.match(root.querySelector(".collection-page__gap-form .desk-sheet__insert-title").textContent, /^Add passage after /);
+  const add = async (ref, count) => {
+    const input = root.querySelector('[data-focus-key^="gap-input--"]');
+    input.value = ref;
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    input.closest("form").requestSubmit();
+    await until(() => root.querySelectorAll(".collection-page__member").length === count, 3000, `${ref} drawn`);
+  };
+  await add("Luke 2:1", 6);
+  await add("Luke 2:2", 7);
+
+  const saved = (await collections())[0];
+  const ids = saved.members.map((m) => (m.type === "passage" ? `${m.chapter}:${m.verse}` : m.recordId));
+  const after = ids.indexOf(note.id);
+  assert.deepEqual(ids.slice(after, after + 4), [note.id, "2:1", "2:2", mark.id], "at the seam, in the order added, before the bookmark that followed");
+  assert.equal(saved.arranged, true);
+  // The field stays open under the last passage added, focus in it.
+  await until(() => document.activeElement?.dataset.focusKey?.startsWith("gap-input--"), 3000, "focus in the field");
+  const last = saved.members.find((m) => m.type === "passage" && m.chapter === 2 && m.verse === 2);
+  const form = root.querySelector(".collection-page__gap-form");
+  // The run of rows before it ends with Luke 2:2.
+  assert.equal(form.previousElementSibling?.lastElementChild?.dataset.rowKey, last.id, "under Luke 2:2");
+  // Escape closes it and gives focus to the seam's pill.
+  form.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+  await until(() => !root.querySelector(".collection-page__gap-form"), 3000, "the field closed");
+  await until(() => document.activeElement?.dataset.gap === last.id, 3000, "focus on the pill under Luke 2:2");
+  // The pill's tooltip watches it while it has keyboard focus (tip.js), which keeps Node running.
+  document.activeElement.blur();
+  page.destroy();
+});
+
+test("E306: a seam's Sheet… puts the sheet picked at the seam", async () => {
+  await clearAll();
+  const { c, passage } = await magnificat("mine");
+  const sheet = createSheet({ title: "Week 1", template: "blank", modules: [makeModule("text")] }, opCtx());
+  await save(sheet);
+  const { root, page } = await mount(`?id=${c.id}`);
+  await until(() => root.querySelectorAll(".collection-page__member").length === 5, 3000, "five members");
+  // The seam at the top.
+  root.querySelector(`[data-gap="\u0000top"]`).click();
+  await until(() => document.querySelector("[role=menu]"), 3000, "the seam's menu");
+  byText(document, "[role=menuitem]", "Sheet…").click();
+  await until(() => document.querySelector(".desk-pick"), 3000, "the pick window");
+  const row = [...document.querySelectorAll(".desk-pick [role=option], .desk-pick button")].find((b) => b.textContent.includes("Week 1"));
+  row.click();
+  await until(async () => (await collections())[0]?.members.some((m) => m.recordId === sheet.id), 3000, "the sheet added");
+  const saved = (await collections())[0];
+  assert.equal(saved.members[0].recordId, sheet.id, "first, above the passage");
+  assert.equal(saved.members[1].id, passage.id);
   page.destroy();
 });
 
@@ -276,7 +351,7 @@ test("E212: a move in Bible order starts My order from the screen; once arranged
   await until(() => root.querySelector(`[data-focus-key="down-${passage.id}--${page.paneId}"]`), 3000, "the passage's sheet");
   const head = root.querySelector(`[data-row-key="${passage.id}"] > .collection-page__head`);
   assert.ok(head, "a sheet part's head in Bible order (E211)");
-  assert.deepEqual([...head.querySelectorAll("button")].map((b) => b.querySelector("svg")?.dataset.icon ?? b.textContent), ["arrow-up", "arrow-down", "Remove"]);
+  assert.deepEqual([...head.querySelectorAll("button")].map((b) => b.querySelector("svg")?.dataset.icon ?? b.textContent), ["to-top", "arrow-up", "arrow-down", "to-bottom", "Remove"]);
 
   // Not arranged: ↓ on the passage puts it under the note it lies over, and My order is the screen's order.
   root.querySelector(`[data-focus-key="down-${passage.id}--${page.paneId}"]`).click();

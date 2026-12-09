@@ -7766,6 +7766,70 @@ Featherboa)
     Firefox leave the new tab open, and what a computer with no email
     program set up does (Windows may ask which app to use).
   Status: fixed.
+- **E303, bug: a collection's rows parted their kind from their buttons.**
+  BVJ, 2026-12-08, with a screenshot of a collection's place: “There's
+  something about this that doesn't seem great. It needs UI massaging.”
+  Each member's head showed its grip and kind on one line, then ↑, ↓, and
+  “Remove” on a second, over the reference and the words. E291 made a
+  sheet part's tools (`.desk-sheet__module-tools`) a row of their own under
+  its heading, and a member's head borrows that class (E211). The member's
+  buttons now take back what the part's had (`.collection-page__head >
+  .desk-sheet__module-tools`, `desk.css`): they end the kind's line, at its
+  right, and in a narrow pane wrap whole under it (LV3-6). Checked in the
+  browser at the pane's width and at 600, 380, and 280px in OpenDyslexic at
+  Extra large. Status: fixed.
+- **E304, wish: the whole Notebook and a collection at once.** BVJ,
+  2026-12-08, in the same request: “there's gotta be a way to see the full
+  notebook and a collection at the same time, from the collection side,”
+  then: “Even if it's that clicking the open full notebook link in the
+  Notebook tab that's open next to the collection in the Collection place
+  goes to the Notebook place and opens a collection tab next it with the
+  collection the user was working in.” So it does: “All 5 in the Notebook”
+  in a collection's place opens the Notebook's place with that collection's
+  tab beside it, open (`openPlace`'s `bring`, `desk-study.mjs`;
+  `showNotebook`, `desk-page.js`), the Notebook's other tabs kept, and Back
+  returns to the collection. The pane beside the Notebook offers
+  “Collection…” too, whose window says “Choose the collection to open
+  beside the Notebook.” There the Collection tab is for looking
+  (`collection-beside.js`): no sheet is in the place to take its rows, so
+  it has no first line about one, its rows are a plain list (no choosing,
+  foot bar, or drag), and “Open Advent series” goes back to the place,
+  where the collection is tended. The Notebook keeps its own choosing
+  (Q414). “From Notebook” in a collection's Add ▾ still opens a Notebook
+  tab beside the collection (E177); whether it should go to the Notebook's
+  place too is BVJ's to say. Tests: `desk-study`,
+  `desk-collection-beside-dom`. Checked in the browser. Status: fixed.
+  Fable's review (2026-12-08) added two keyboard fixes there: with no Tab
+  stop in its rows, the tab's scroller is a named region that takes focus,
+  as the LIT tab's text is, so the keyboard can scroll it, and a note's
+  scripture links take Tab, being the rows' only links.
+- **E305, wish: a collection's rows move to the top and the bottom.** BVJ,
+  2026-12-08: “The items could probably use the same move to top/bottom
+  buttons used in sheets' parts.” A member's head now holds a sheet part's
+  four moves as one group (`.desk-sheet__card-moves`, E290): Move to top,
+  Move up, Move down, and Move to bottom, before Remove or Leave it out,
+  each a Lucide arrow with its tooltip, named for the row (“Move John 3:16
+  to the top”). Each is unavailable at its end (`moveTarget`'s `top` and
+  `bottom`), and after a move focus goes to the same move on the row, else
+  the nearest that can still be used, as E291's do. From Bible order or By
+  type a move makes Your order as E212's do, and the undo bar says so.
+  Headings move the same way. Tests: `desk-collections-moves-dom`,
+  `desk-collections-pane`, `desk-collections-sheets`. Status: fixed.
+- **E306, wish: Your order's seams add what a sheet's do.** BVJ,
+  2026-12-08: “what about the same add line in the seam between members
+  like sheets have between parts?” The gap pill that said “Heading” (E196)
+  now says “Add,” as a sheet's between its parts, and opens a menu there:
+  Heading, Passage…, and Sheet… (unavailable, “no sheets yet,” with none to
+  add). Heading opens the heading's field at the seam, as before;
+  Passage… opens the passage field there, each passage going after the
+  last it added, the field moving under it; Sheet… opens the pick window,
+  and the sheet picked goes at the seam. Each lands before the row that
+  followed the seam (`placeAdded` in `desk-collections.mjs`, through
+  `planAddItems`'s and `planAddPassage`'s `before`), and one undo takes it
+  back. The rest of Add ▾ (by label, by color, by marker, From Notebook)
+  places by rule or from the Notebook, so the seam leaves it out. The seams
+  are still Your order's alone. Tests: `desk-collections`,
+  `desk-collections-sheets`. Status: fixed.
 
 **Work sessions** (proposed by Claude, 2026-11-02; a grouping of the open
 items above, not a decision. E4 is folded into E9, E10 is done on the

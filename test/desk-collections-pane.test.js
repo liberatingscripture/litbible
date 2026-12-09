@@ -325,8 +325,11 @@ test("a member row opens with a sheet part's head: grip, kind, then its buttons,
   assert.ok(head.lastElementChild.classList.contains("desk-sheet__module-tools"));
   // The arrows are Lucide's icons, named for a screen reader (Q20); Remove is words.
   const drawn = (b) => b.querySelector("svg")?.dataset.icon ?? b.textContent;
-  assert.deepEqual([...head.lastElementChild.children].map(drawn), ["arrow-up", "arrow-down", "Remove"], "in Bible order too (E212)");
-  assert.deepEqual([...head.lastElementChild.children].slice(0, 2).map((b) => b.getAttribute("aria-label").split(" ")[0]), ["Move", "Move"]);
+  // The four moves are one group, as a sheet part's are (E305), then Remove.
+  const tools = head.lastElementChild;
+  assert.ok(tools.firstElementChild.classList.contains("desk-sheet__card-moves"));
+  assert.deepEqual([...tools.querySelectorAll("button")].map(drawn), ["to-top", "arrow-up", "arrow-down", "to-bottom", "Remove"], "in Bible order too (E212)");
+  assert.deepEqual([...tools.querySelectorAll(".desk-sheet__card-moves > button")].map((b) => b.getAttribute("aria-label")), ["Move John 3:16 to the top", "Move John 3:16 up", "Move John 3:16 down", "Move John 3:16 to the bottom"]);
   assert.equal(head.querySelector(".desk-sheet__grip svg")?.dataset.icon, "grip");
 });
 

@@ -1049,7 +1049,8 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
      **Study's Notebook tab is the panel's** (ST-69;
        `tab-mine.js` with `inPanel`): "This chapter · John 3" for the chapter
        it follows, and "All 128 in the Notebook," which opens the Notebook's
-       place in this tab (`openNotebook`).
+       place in this tab (`openNotebook`), from a collection's place with
+       that collection beside it (`bring`; E304).
        **It lists no sheets** (`withoutSheets`, BVJ, 2026-11-07), nor
        does the Notebook: a sheet is a place. A new feature of
        the notebook's list goes in `notebook-list.js`; the tab lists a
