@@ -7846,11 +7846,14 @@ Featherboa)
     lie over the page, and in the Browser pane a drop under it went
     nowhere. A real drag in a build put words on a sheet's page, on a
     sheet's name, and on a collection's name.
-  - **For BVJ to look at**: words already on the sheet add nothing, and
-    the bar says “That is on the sheet already, so nothing was added.” as
-    the other drags' does, where Add to sheet… puts them on again (“added
-    to “Lent” again; it was already there”). Claude chose the drags' rule,
-    so every drop skips what the sheet holds.
+  - **Words already on the sheet go on again, as Add to sheet… puts
+    them** (BVJ, the same day: “Go ahead and match the “add to sheet...”
+    button behavior,” over Claude's first build, where the drop added
+    nothing as the rows' drags skip what is there). The bar says so in Add
+    to sheet's words (“John 3:16 added to “Lent” again; it was already
+    there.”), and a drop on the sheet's page shows its sentence as well as
+    saying it. The Search and Notebook rows' drags still skip what the
+    sheet holds.
   Rules: `collections/CLAUDE.md`, “Dropping into a collection (E302),”
   and `sheets/CLAUDE.md`, “Parts a tab beside offers”; the help page's
   “Search results on a sheet” and the collection's orders say it. Tests:

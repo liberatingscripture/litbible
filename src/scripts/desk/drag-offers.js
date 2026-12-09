@@ -59,17 +59,22 @@ export function noneWords(result, count, to = null) {
  * takes none (`none`), and what it shows when some didn't fit (`done`).
  * `to` is the sheet's name, where the drop was on its name in the sidebar,
  * so the bar says where it went ("John 3:16 added to “Lent.”", as Add to
- * sheet says).
+ * sheet says). A result with `again` (a selection's words already on the
+ * sheet) says so as Add to sheet does: "John 3:16 added to “Lent” again; it
+ * was already there."
  */
 function offerWords(count, name) {
-  const said = (r, to = null) =>
-    `${count === 1 && name ? name : partsWords(r.parts.length)} added${to ? ` to “${to}.”` : "."}${extras(r, { full: true })}`;
+  const said = (r, to = null) => {
+    const where = to ? ` to “${to}${r.again ? "”" : ".”"}` : "";
+    const end = r.again ? " again; it was already there." : to ? "" : ".";
+    return `${count === 1 && name ? name : partsWords(r.parts.length)} added${where}${end}${extras(r, { full: true })}`;
+  };
   return {
     said,
     none: (r, to = null) => `${noneWords(r, count, to)}${extras(r)}`,
-    // What didn't fit is seen as well as heard.
+    // What didn't fit, and words put on again, are seen as well as heard.
     done: (r) => {
-      if (r?.leftOut > 0) showNotice(said(r));
+      if (r?.leftOut > 0 || r?.again) showNotice(said(r));
     },
   };
 }
@@ -118,16 +123,17 @@ export function dragOffer({ store, ctx, recordIds = [], passages = [], name = nu
  * `verses` the whole verses they touch (`passageFromVerses`, with its
  * comparison copy), which a collection takes. Both were read off the tab's
  * text as the drag began, so nothing waits. A sheet holding those words
- * already, or full, takes none and says so, as a row's drag does; `name` is
- * what the bar calls it ("John 3:16").
+ * already takes them again and says so, as Add to sheet does (`again`,
+ * `planAddToSheet`; BVJ, 2026-12-08); a full one takes none. `name` is what
+ * the bar calls it ("John 3:16").
  */
 export function selectionOffer({ words, verses, name = null }) {
   const parts = (sheet) => {
     const modules = Array.isArray(sheet?.modules) ? sheet.modules : [];
     const none = { parts: [], added: 0, alreadyOn: 0, leftOut: 0, skippedSheets: [], limit: null };
-    if (modules.some((m) => m?.type === "passage" && samePassage(m, words))) return { ...none, alreadyOn: 1 };
     if (roomOnSheet(modules.length) < 1) return { ...none, leftOut: 1, limit: "parts" };
-    return { ...none, parts: [makeModule("passage", { ...words })], added: 1 };
+    const again = modules.some((m) => m?.type === "passage" && samePassage(m, words));
+    return { ...none, parts: [makeModule("passage", { ...words })], added: 1, again };
   };
   return {
     members: { recordIds: [], passages: [{ ...verses }] },
