@@ -224,6 +224,36 @@ export async function shareLink(sheet, { origin, base = "/", ...opts } = {}) {
   return `${origin}${root}${SHARE_PATH}#${await shareFragment(sheet, opts)}`;
 }
 
+/* ── An email ────────────────────────────────────────────────────────── */
+
+/**
+ * The longest email address (`mailto:`) offered, in characters (E301).
+ * Chrome and Edge on Windows hand a longer one (past 2,048, its quotes
+ * counted) to no program at all and open nothing, with no error to catch, so
+ * one past this isn't offered on any computer: the same sheet behaves the
+ * same everywhere, and Copy link carries the rest.
+ */
+export const MAILTO_LIMIT = 2000;
+
+/**
+ * A new email holding the link (E301; BVJ, 2026-12-09): its subject and
+ * message, and the `mailto:` address that opens them in the reader's own
+ * email program. It names no recipient, since the reader picks one there from
+ * their own address book, and it is sent from their own account, so nothing
+ * passes through the site. `fits` is whether the address is short enough to
+ * offer (MAILTO_LIMIT). The message's lines end in CRLF, as a `mailto:` body's
+ * must (RFC 6068).
+ */
+export function shareEmail(sheet, link) {
+  const name = String(sheet?.title ?? "").trim() || "Untitled sheet";
+  // The period goes inside the quote, and none follows a name that ends a sentence itself.
+  const end = /[.?!…]$/.test(name) ? "" : ".";
+  const subject = `A study sheet: “${name}”`;
+  const body = `Here’s a study sheet from the LIT Bible, “${name}${end}” Open this link to see it:\n\n${link}\n`;
+  const href = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body.replace(/\n/g, "\r\n"))}`;
+  return { subject, body, href, fits: href.length <= MAILTO_LIMIT };
+}
+
 /* ── The file ────────────────────────────────────────────────────────── */
 
 /**

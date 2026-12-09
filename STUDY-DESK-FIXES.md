@@ -7716,6 +7716,56 @@ Featherboa)
   and the sidebar is no taller. Checked in the pane by day and night, in
   OpenDyslexic (the line under the icon's middle), with a sheet open, and
   folded (the items hide, as before). Status: fixed.
+- **E301, wish: the Share dialog sends the link by email.** BVJ,
+  2026-12-09: “Is it possible to have it open an email dialogue where the
+  user to add a to name and address, from name and address, message, and
+  have the url auto populate?” Claude set out two ways. **The site sending
+  the email** can't send from the reader's address (mail providers refuse
+  or file as spam mail from a domain the sender doesn't control), needs a
+  sending service beyond the contact form's Email Routing (which delivers
+  only to the account's verified addresses), lets anyone mail anyone from
+  litbible.net, and would carry the sheet, a leader's answers included,
+  through the site, against the dialog's “litbible.net never sees or
+  stores it.” **The reader's own email program** costs none of that but
+  sets no sender, and can't take a long link. BVJ: “let's skip sending in
+  the background,” then, of the email program taking the recipient and
+  message itself, “Let's build it and see how it goes.” So:
+  - **Email…, after Copy link** (`EMAIL_LABEL`, `sheet-share-dialog.js`),
+    opens a new email (`shareEmail`, `desk-sheet-share.mjs`), its subject
+    “A study sheet: “Good news to the poor”” and its message “Here’s a
+    study sheet from the LIT Bible, “Good news to the poor.” Open this
+    link to see it:” and the link, following the dialog's choice (a copy,
+    and the answer key), with no one in To.
+  - **A link too long for an email address leaves it unavailable**, past
+    `MAILTO_LIMIT` (2,000 characters): Chrome and Edge on Windows hand
+    nothing longer than 2,048 to an email program and say nothing. The
+    button keeps its place and focus, and a note under the buttons says
+    why. Links measured with an article's prose for a sheet's words, two
+    passages: a light sheet (a 40-word opening, four questions) about
+    1,030 characters either copy; a typical one (120 words, six questions
+    with short answers) 1,430 for the participant's copy and 1,890 for the
+    leader's; a full one (300 words, ten questions with answers) 1,850 and
+    2,970. Short links (M14) would end the limit.
+  - **It opens from a new tab.** In the same tab Chromium counted the
+    press as leaving the page, so a note editor holding words would have
+    asked “Leave site?”; aimed at a new tab it doesn't, and Chromium
+    closed the tab itself (both checked 2026-12-09, headless). A webmail
+    site set to answer email links opens beside Study, not in its place.
+  - **No attachment.** BVJ, the same day: “Can it add the .md file as an
+    attachment?” An email link can't carry one, in any browser (an
+    attachment parameter was refused as a way to mail out a reader's
+    files). Claude offered “Email the file…” where the link is too long
+    (save the file, then open an email saying to attach it by hand); BVJ:
+    “no, I think that might confuse people.” The computer's share menu with
+    the file was weighed and not offered: no Firefox, nothing for webmail,
+    and Chrome and Edge likely refusing `.md`.
+  - The help page's Share… says it. Rule: `sheets/CLAUDE.md`, rule 21,
+    sharing, (7). Tests: `desk-sheet-share` (the email's words and limit),
+    `desk-e301-dom-sheet-share-email` (the dialog). Checked in the browser
+    by day and night. **To see on real computers**: whether Safari and
+    Firefox leave the new tab open, and what a computer with no email
+    program set up does (Windows may ask which app to use).
+  Status: fixed.
 
 **Work sessions** (proposed by Claude, 2026-11-02; a grouping of the open
 items above, not a decision. E4 is folded into E9, E10 is done on the

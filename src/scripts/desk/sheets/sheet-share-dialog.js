@@ -8,7 +8,7 @@
 
 import { iconNode } from "../../../lib/icons.mjs";
 import { COPY_NAMES } from "../../../lib/desk-sheet-copy.mjs";
-import { QR_LINK_LIMIT, shareFile, shareFileName, shareLink } from "../../../lib/desk-sheet-share.mjs";
+import { QR_LINK_LIMIT, shareEmail, shareFile, shareFileName, shareLink } from "../../../lib/desk-sheet-share.mjs";
 import { qrSvg } from "../../../lib/qr-svg.mjs";
 import { roomFor } from "../../window-room.js";
 import { buttons, describe, make } from "../dom.js";
@@ -24,6 +24,10 @@ const BASE = String(import.meta.env.BASE_URL || "/").replace(/\/?$/, "/");
 export const EXPORT_LABEL = "Export sheet file (.md)";
 /** The command in Study that opens such a file (sheet-file.js; BVJ, 2026-11-06, pairing with Export). */
 export { IMPORT_LABEL };
+/** The Share dialog's button that opens a new email holding the link in the reader's own email program (E301). */
+export const EMAIL_LABEL = "Email…";
+/** Why Email… can't be used on a sheet whose link is too long for it (MAILTO_LIMIT, E301): shown under the buttons, and said on a press. */
+export const EMAIL_TOO_LONG = "This sheet’s link is too long to email from here. Choose Copy link and paste it into an email instead.";
 
 /** A radio group of choices under its legend, one of the dialog's rows. */
 export function choices(name, legend, options, current, onChange) {
@@ -63,8 +67,9 @@ export function shareSends({ scope, answerKey, blanks }) {
 }
 
 /**
- * The Share dialog: a link (and its code, when it is short enough) or a file.
- * `opener` takes focus back when it closes. Returns the dialog, open.
+ * The Share dialog: a link (and its code, when it is short enough), an email
+ * holding the link, or a file. `opener` takes focus back when it closes.
+ * Returns the dialog, open.
  *
  * E122 (BVJ, 2026-11-12): the choice is a copy, the participant's (the
  * default; Audit 8 decision 5) or the leader's, and under the participant's
@@ -119,6 +124,14 @@ export function openShareDialog(sheet, opener) {
     "Anyone with the link can open the sheet. The link is long because the whole sheet is in it; litbible.net never sees or stores it.",
   );
   const copyLink = button("Copy link", "desk-sheet__btn desk-sheet__btn--primary");
+  // E301 (BVJ, 2026-12-09): a new email in the reader's own email program,
+  // with the subject and a line before the link written, and no one in To.
+  // Nothing passes through the site, and it goes from the reader's account.
+  const email = button(EMAIL_LABEL);
+  // Shown, and Email… described by it, only while the link is too long for it.
+  const emailNote = make("p", "sheets-page__dialog-note sheets-page__dialog-note--after", EMAIL_TOO_LONG);
+  emailNote.id = "sheet-share-email-note";
+  emailNote.hidden = true;
   const saveFile = button(EXPORT_LABEL);
   saveFile.title = `A sheet file (.md) of the sheet, which opens on another computer with “${IMPORT_LABEL}” in Study`;
   const saveFileHint = describe(saveFile, `A sheet file (.md) of the sheet, which opens on another computer with “${IMPORT_LABEL}” in Study.`);
@@ -136,13 +149,14 @@ export function openShareDialog(sheet, opener) {
   x.setAttribute("aria-label", "Close");
   const cancel = button("Cancel");
   const row = make("div", "sheets-page__dialog-actions");
-  row.append(copyLink, saveFile, cancel);
-  dialog.append(x, h, scopeChoice, sends, keyNote, note, row, fileNote, status, code, saveFileHint, keyHint);
+  row.append(copyLink, email, saveFile, cancel);
+  dialog.append(x, h, scopeChoice, sends, keyNote, note, row, emailNote, fileNote, status, code, saveFileHint, keyHint);
   document.body.append(dialog);
 
   /** What the link and the file are made with: the key only rides a participant's copy. */
   const opts = () => ({ scope, answerKey: scope === "participant" && answerKey });
   let link = "";
+  let mail = null;
   let seq = 0;
   async function refresh() {
     const n = ++seq;
@@ -153,16 +167,30 @@ export function openShareDialog(sheet, opener) {
     // The line under the buttons spoke of the choice before this one.
     status.textContent = "";
     copyLink.disabled = true;
+    email.disabled = true;
     try {
       const made = await shareLink(sheet, { origin: location.origin, base: BASE, ...opts() });
       if (n !== seq) return;
       link = made;
+      mail = shareEmail(sheet, link);
     } catch (err) {
       console.error("Study: couldn't make the link", err);
       status.textContent = `The link couldn’t be made in this browser. Choose ${EXPORT_LABEL} instead.`;
       return;
     }
     copyLink.disabled = false;
+    // Too long, Email… stays where it is and focusable, unavailable, and the
+    // note under the buttons says why (as /search's "Add to sheet" does).
+    email.disabled = false;
+    const fits = mail.fits;
+    if (fits) {
+      email.removeAttribute("aria-disabled");
+      email.removeAttribute("aria-describedby");
+    } else {
+      email.setAttribute("aria-disabled", "true");
+      email.setAttribute("aria-describedby", emailNote.id);
+    }
+    emailNote.hidden = fits;
     // The code is the link's, so it is drawn again whenever the choice changes it.
     code.replaceChildren();
     if (link.length <= QR_LINK_LIMIT) {
@@ -184,6 +212,28 @@ export function openShareDialog(sheet, opener) {
     } catch (_) {
       status.textContent = `Your browser didn’t allow the copy. Choose ${EXPORT_LABEL} instead.`;
     }
+  });
+  email.addEventListener("click", () => {
+    if (!mail) return;
+    if (!mail.fits) {
+      status.textContent = EMAIL_TOO_LONG;
+      return;
+    }
+    // A link's own press, aimed at a new tab: one in this tab counts as
+    // leaving Study, so a note editor holding words asks “Leave site?”
+    // (Chromium, checked 2026-12-09), and an email site the reader set to
+    // answer email links (Gmail, say) would open in Study's place. A browser
+    // closes the new tab once an email program takes the address.
+    const a = make("a");
+    a.href = mail.href;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    document.body.append(a);
+    a.click();
+    a.remove();
+    // The page can't tell whether a program opened, so it says what should have.
+    const withKey = opts().answerKey;
+    status.textContent = `Your email program should open with the link in a new message${withKey ? ", with the answer key" : ""}. If nothing opened, choose Copy link and paste it into an email.`;
   });
   saveFile.addEventListener("click", async () => {
     const o = opts();
