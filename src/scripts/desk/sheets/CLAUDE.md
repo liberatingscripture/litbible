@@ -901,7 +901,12 @@ The header's Study group is part 3's, built with header C.
 - **/search's sheet opens in Study**: the line after its head row's
   "Add 4 verses to a sheet…" ends in "Open sheet," the sheet's place, in
   that tab (rule 21). It offered /sheets and Study both until /sheets
-  forwarded (Phase 11d).
+  forwarded (Phase 11d). **After an add to a sheet that was kept it opens
+  at what was added** (E298; BVJ, 2026-12-08): `sheetHref(id, { parts })`
+  puts the first and the last part added in the address as `&part=`, and
+  Study, arriving, asks the sheet's editor to bring them into view as the
+  Search tab's add does (rule 18). A new sheet's link names none: it opens
+  at its top, which is them.
 - **"New sheet…" is Study's list with its templates open** (Phase 11d):
   the sidebar's New… and the title row's "Sheets ▾" open "All sheets"
   (`/study/?sheets`) and its chooser (`newRecord` in `desk-page.js`), and
@@ -1493,8 +1498,8 @@ M5, M9, S8 and "Order of work", 3k). Six things to know:
   E166). search.js announces no results when it clears the page,
   so no head row outlives its search. What it made opens where the search
   was: the line's "Open sheet" is the sheet's place in Study,
-  `/study/?sheet=<id>` (`sheetHref`, `sheet-link.js`), in that tab ("The
-  ways in").
+  `/study/?sheet=<id>` (`sheetHref`, `sheet-link.js`), in that tab, at the
+  passages added where the sheet was kept (`&part=`; "The ways in").
 - **Sharing** (S8) is `src/lib/desk-sheet-share.mjs` (pure, tested;
   format in STUDY-DESK-FORMAT.md, "Sharing a sheet"): the sheet, less
   its ids and comparison copies (and, for a participant share, its

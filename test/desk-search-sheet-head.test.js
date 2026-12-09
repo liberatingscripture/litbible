@@ -343,3 +343,30 @@ test("E299: once an add lands, the foot bar's buttons read Add to another sheetâ
   assert.equal(document.getElementById("search-pickbar").hidden, true);
   assert.equal(document.querySelector(".search-tools__select").getAttribute("aria-pressed"), "false");
 });
+
+test("E298: Open sheet after an add to a kept sheet opens it at the passage added; a new sheet's opens it at its top", async () => {
+  const { row } = draw();
+  const choose = async (label, verse) => {
+    toggle(row(`Include ${verse} in the sheet`), true);
+    click(pk(".search-pickbar__add"));
+    const panel = await until(() => pk(".desk-gather__panel"));
+    await until(() => panel.querySelector(".desk-gather__note")?.textContent !== "Reading your sheetsâ€¦");
+    click(await until(() => [...panel.querySelectorAll("button")].find((b) => b.textContent.startsWith(label))));
+    await until(() => pk(".desk-gather__done a"));
+    const href = pk(".desk-gather__done a").getAttribute("href");
+    toggle(row(`Include ${verse} in the sheet`), false);
+    return href;
+  };
+  const made = await choose("New sheet", "Romans 8:1");
+  assert.doesNotMatch(made, /part=/, "a new sheet opens at its top, which is the passage");
+  const id = new URL(made, "http://localhost").searchParams.get("sheet");
+  const store = await openStore({ ctx: () => ({ client: "web/test", contentVersion: "v1" }) });
+  const name = (await store.get(id)).title;
+  pk(".desk-gather__done").remove();
+  const kept = await choose(name, "John 3:16");
+  const url = new URL(kept, "http://localhost");
+  assert.equal(url.searchParams.get("sheet"), id);
+  const sheet = await store.get(id);
+  const john = sheet.modules.find((m) => m.type === "passage" && m.bookKey === "john");
+  assert.deepEqual(url.searchParams.getAll("part"), [john.id], "the passage it put on");
+});

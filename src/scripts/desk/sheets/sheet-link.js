@@ -14,8 +14,17 @@
 
 const BASE = String(import.meta.env.BASE_URL || "/").replace(/\/?$/, "/");
 
-/** A sheet's place in Study. */
-export const sheetHref = (id) => `${BASE}study/?sheet=${encodeURIComponent(id)}`;
+/**
+ * A sheet's place in Study, and with `parts` (ids of parts just put on it,
+ * in order) opened at them (E298): the first and the last go in the address
+ * as `&part=`, which Study reads on arrival (`parseAddress`) to bring the
+ * first into view and choose the last.
+ */
+export function sheetHref(id, { parts = [] } = {}) {
+  const ends = parts.length > 1 ? [parts[0], parts[parts.length - 1]] : parts;
+  const at = ends.map((p) => `&part=${encodeURIComponent(p)}`).join("");
+  return `${BASE}study/?sheet=${encodeURIComponent(id)}${at}`;
+}
 
 let opener = null;
 

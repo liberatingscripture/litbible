@@ -7646,10 +7646,18 @@ Featherboa)
     right at the bottom.” Its top goes a quarter of the way down what
     shows of the sheet, unless it is above that line already, even where
     it was wholly in view at the foot.
-  Tests: `ref-preview-stranded`, `desk-sheet-reveal-dom`, and the Search
-  tab's ask in `desk-search-pane-pick`, each failing on the old code.
-  Checked in the pane: the part chosen and held 262px down a 674px
-  window, from 0.8 to 4 seconds. Status: fixed.
+  - **/search's “Open sheet” opens the sheet there too.** Claude asked
+    whether it should, and BVJ said yes (2026-12-08). After an add to a
+    sheet that was kept, its link carries the first and the last part
+    added (`&part=`, `sheetHref`), and Study, arriving, makes the same
+    ask (`parseAddress`'s `parts`); the address keeps the place alone. A
+    new sheet's link names none.
+  Tests: `ref-preview-stranded`, `desk-sheet-reveal-dom`, the Search
+  tab's ask in `desk-search-pane-pick`, `desk-study-part-arrival-dom`,
+  and the link's in `desk-search-sheet-head`, each failing on the old
+  code. Checked in the pane: the part chosen and held 262px down a 674px
+  window, from 0.8 to 4 seconds, from the Search tab and from /search's
+  “Open sheet.” Status: fixed.
 - **E299, preference: after an add, /search's foot bar still offered the
   add and Cancel.** BVJ, 2026-12-08: “When I add from /search, this is what
   the bar looks like after I add one. It should change what the primary

@@ -662,7 +662,10 @@ async function gather(bar, into) {
       const plan = planAddPassages(target, result.passages, { now, ...ctx() });
       if (plan.gone) return { gone: true };
       if (plan.refused) throw plan.refused;
-      return { result, ...plan };
+      // What went on, which "Open sheet" opens the sheet at (E298).
+      const had = new Set((target.modules ?? []).map((m) => m.id));
+      const added = (plan.sheet?.modules ?? []).filter((m) => !had.has(m.id)).map((m) => m.id);
+      return { result, ...plan, added };
     });
   } catch (err) {
     console.error("Study: the sheet couldn’t be made", err);
@@ -690,12 +693,12 @@ async function gather(bar, into) {
   say(
     bar,
     gatherMessage({ made, name: sheetName(sheet), added: result.passages.length, leftOut: result.leftOut, unread: result.unknown ?? 0 }),
-    { sheet, entry },
+    { sheet, entry, parts: made ? [] : outcome.added },
   );
 }
 
 /** A line in the bar's live slot, with a link to the sheet and Undo when there is one. */
-function say(bar, text, { sheet = null, entry = null } = {}) {
+function say(bar, text, { sheet = null, entry = null, parts = [] } = {}) {
   const line = make("p", "desk-gather__done");
   line.append(make("span", null, text));
   let target = null;
@@ -704,7 +707,9 @@ function say(bar, text, { sheet = null, entry = null } = {}) {
     // sheet's page and Study's were two ways to it, S12, part 2, until
     // /sheets forwarded to Study).
     const open = make("a", "desk-gather__link", "Open sheet");
-    open.href = sheetHref(sheet.id);
+    // At the passages it added, on a sheet that was kept (E298); a new
+    // sheet opens at its top, which is them.
+    open.href = sheetHref(sheet.id, { parts });
     line.append(" ", open);
     target = open;
     if (entry) {
