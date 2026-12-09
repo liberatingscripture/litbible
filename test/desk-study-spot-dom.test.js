@@ -16,6 +16,7 @@
 
 import { test, beforeEach, after } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { IDBFactory, IDBKeyRange } from "fake-indexeddb";
 import { settle, window } from "./helpers/browser-env.mjs";
 
@@ -118,6 +119,28 @@ test("a reload and Back keep the browser's own place, and a reader who scrolled 
   await boot("http://localhost/study/?sheets", { how: "navigate", at: 30 });
   assert.equal(scrolls.length, 0, "scrolled already");
   assert.equal(scrollY, 30);
+});
+
+test("the browser's own place holds through a reload: no scroll anchoring and no smooth scrolling on Study's page from its first paint", () => {
+  // Chrome, /study/?notebook at 1214×674, reloaded with the title row at the
+  // window's top (80px; BVJ, 2026-12-09: "pressing ctrl r also makes the page
+  // scroll when it reloads"). With anchoring on until desk.css arrived, the
+  // panes drawn above the footer took the page from 127 to 462, the footer
+  // held where it was. With anchoring off but the site's smooth scrolling,
+  // the browser's restored place glided in from 0 on Scripture and was cut
+  // short at 0 on the Notebook and a collection. With both off, all three
+  // stay at 80 (and at 200) from the first frame. The page's own stylesheet
+  // loads with it, before any script, so the rules live there; happy-dom
+  // lays nothing out, so they are held here as rules.
+  const css = readFileSync(new URL("../src/styles/pages/desk-page.css", import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+  const rule = (decl) => {
+    const found = css.match(new RegExp(`([^{}]*)\\{\\s*${decl};\\s*\\}`));
+    return found ? found[1].split(",").map((s) => s.trim()) : [];
+  };
+  const anchoring = rule("overflow-anchor: none");
+  assert.ok(anchoring.includes("html:has([data-desk-page])"), "anchoring off on the root");
+  assert.ok(anchoring.includes("html:has([data-desk-page]) body"), "and on body, which Chrome reads too");
+  assert.deepEqual(rule("scroll-behavior: auto"), ["html:has([data-desk-page])"], "no glide on the root");
 });
 
 test("the sidebar's rows go to the same spot before focus moves, from the header and from the footer alike", async () => {

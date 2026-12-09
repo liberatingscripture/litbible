@@ -8092,6 +8092,30 @@ Featherboa)
     `desk-e310-dom-sheet-part-duplicate` (the rule, the button, and the
     command over a real store), `desk-audit8-dom-sheet-cards` (focus).
   Status: fixed.
+- **E311, bug: a reload moved Study's page.** BVJ, 2026-12-09: “On the
+  live preview, pressing ctrl r also makes the page scroll when it
+  reloads.” (Earlier the same day, of the dev server's reloads: “Why does
+  the browser window keep scrolling to the bottom?” Claude put that down to
+  the reloads themselves; it was this.) A reload is meant to keep the
+  browser's own place (`toSpot` runs only on an arrival by a link). Measured
+  in Chrome, /study/?notebook at 1214×674, reloaded with the title row at
+  the window's top (80px):
+  - **Scroll anchoring moved it down.** The browser put the page back while
+    “Loading Study…” showed (at 127), and the panes, drawn above the footer,
+    took it to 462, the footer held where it was: desk.css turns anchoring
+    off, but arrives with the panes, and only on the root, which Chrome
+    doesn't read alone (the Read page found the same, reading-page.css).
+  - **Smooth scrolling made it glide.** With anchoring off, the site's
+    `scroll-behavior: smooth` (global.css) gave the restored place a glide
+    in from the top on Scripture, cut short at the top on the Notebook and a
+    collection once the panes drew.
+  Fixed in /study's own stylesheet, which loads with the page
+  (`pages/desk-page.css`): anchoring off on the root and the body, and
+  smooth scrolling off on the root. All three places now stay at 80 (and
+  at 200) from the first frame, and a link's arrival still lands at the
+  title row in one instant step. Rule: `desk/CLAUDE.md`, rule 18, “The
+  panes, then the site's whole footer.” Test: `desk-study-spot-dom` (the
+  rules; happy-dom lays nothing out). Status: fixed.
 
 **Work sessions** (proposed by Claude, 2026-11-02; a grouping of the open
 items above, not a decision. E4 is folded into E9, E10 is done on the
