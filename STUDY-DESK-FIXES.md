@@ -7829,11 +7829,33 @@ Featherboa)
     (`dropIntoCollection` in `collection-drop.js`), which the place's list
     and the sidebar both call. No change to `desk-page.js`, agreed with
     the session building E303 to E306.
+  BVJ, the same day: “Do step 3.” Step 3, a LIT tab's selection
+  (`lit-pane.js`; `selectionOffer` in `drag-offers.js`):
+  - **Words selected in a LIT tab drag** onto a sheet's page, into a
+    collection's list, or onto either's name in the sidebar. A sheet takes
+    the words themselves, with their quote, as Add to sheet… puts them
+    (`passageFromOffsets`); a collection takes the whole verses they touch,
+    with no quote, as Add to collection… does (D13, decision 20). What
+    drags is what the selection panel acts on (`selection()` from
+    `attachVerseTools`: one chapter's part, snapped to whole words). A
+    drag that starts outside the selection is the browser's own and holds
+    nothing, and the browser's text still goes with a selection's, so a
+    drop in a field elsewhere is the words.
+  - **The selection panel steps aside while the drag lasts**
+    (`html[data-desk-dragging]`, `desk-panes.css`): beside a sheet it may
+    lie over the page, and in the Browser pane a drop under it went
+    nowhere. A real drag in a build put words on a sheet's page, on a
+    sheet's name, and on a collection's name.
+  - **For BVJ to look at**: words already on the sheet add nothing, and
+    the bar says “That is on the sheet already, so nothing was added.” as
+    the other drags' does, where Add to sheet… puts them on again (“added
+    to “Lent” again; it was already there”). Claude chose the drags' rule,
+    so every drop skips what the sheet holds.
   Rules: `collections/CLAUDE.md`, “Dropping into a collection (E302),”
   and `sheets/CLAUDE.md`, “Parts a tab beside offers”; the help page's
   “Search results on a sheet” and the collection's orders say it. Tests:
-  `desk-collections-drop`, `desk-e302-drag-dom`. Status: steps 1 and 2
-  built; step 3 open.
+  `desk-collections-drop`, `desk-e302-drag-dom`. Status: built (all three
+  steps).
 
 **Work sessions** (proposed by Claude, 2026-11-02; a grouping of the open
 items above, not a decision. E4 is folded into E9, E10 is done on the

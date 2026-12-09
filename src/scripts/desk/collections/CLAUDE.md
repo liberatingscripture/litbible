@@ -426,8 +426,11 @@ to keep:
   `../sidebar-drop.js`), among the three most recent, without the
   collection opening: `dropIntoCollection`, the write and the bar a place's
   drop goes through too, with no view and no `before`, so it goes in at the
-  end of My order, the order kept. Step 3 of E302 (a LIT tab's selection
-  dragged) is open.
+  end of My order, the order kept.
+- **Words selected in a LIT tab drag in too** (step 3; `lit-pane.js`,
+  `selectionOffer` in `../drag-offers.js`), as the whole verses they touch,
+  with no quote, as Add to collection… puts a selection (D13, decision
+  20).
 
 Tests: `test/desk-collections-drop.test.js` (the model),
 `test/desk-e302-drag-dom.test.js` (the drags, the sidebar's too).
