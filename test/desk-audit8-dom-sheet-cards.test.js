@@ -80,6 +80,7 @@ test("every part has Move to top and Move to bottom, unavailable at its end, bes
     "Move Space to write up",
     "Move Space to write down",
     "Move Space to write to the bottom",
+    "Duplicate Space to write",
     "Remove Space to write",
   ]);
   const top = (el) => el.querySelector('[aria-label$="to the top"]');
@@ -162,6 +163,26 @@ test("a part gone takes its card, and an empty sheet says so beside the list", (
   const none = list.parentNode.querySelector(".desk-sheet__none");
   assert.ok(none && none.nextElementSibling === list, "the line is before the list, not in it");
   assert.equal(none.tabIndex, -1, "it can take focus when the last part goes");
+});
+
+test("focus in a part taken away goes to the part before it, never to the page (E310)", () => {
+  const { view, list, set, sheet } = setup([heading, space, brk]);
+  const card = (m) => list.querySelector(`[data-module-id="${m.id}"]`);
+  // Undo of a Duplicate takes the copy, whose Duplicate has focus.
+  card(brk).querySelector('[aria-label="Duplicate Page break"]').focus();
+  set(removeModule(sheet(), brk.id, ctx));
+  view.draw();
+  assert.ok(document.activeElement === card(space).querySelector('[aria-label="Duplicate Space to write"]'), "the same control of the part before");
+  // The first part goes to the one after it.
+  card(heading).querySelector('[aria-label="Remove Text"]').focus();
+  set(removeModule(sheet(), heading.id, ctx));
+  view.draw();
+  assert.ok(document.activeElement === card(space).querySelector('[aria-label="Remove Space to write"]'), "the same control of the part after");
+  // The last goes to the line saying the sheet is empty.
+  card(space).querySelector('[aria-label="Remove Space to write"]').focus();
+  set(removeModule(sheet(), space.id, ctx));
+  view.draw();
+  assert.ok(document.activeElement === list.parentNode.querySelector(".desk-sheet__none"), "the empty sheet's line");
 });
 
 test("a lone heading shows its prompt, and a read-only sheet has no tools or gaps", async () => {

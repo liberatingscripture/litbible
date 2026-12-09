@@ -5567,8 +5567,8 @@ html[data-font="dyslexic"] .desk-passage__box:has(> .desk-follow--in-field) {
   white-space: nowrap;
 }
 
-/* A part's moves and × end its heading's row, together, never one apart
-   from the others (E290, E291). */
+/* A part's moves, Duplicate, and × end its heading's row, together, never
+   one apart from the others (E290, E291, E310). */
 .desk-sheet__card-moves {
   margin-left: auto;
   cursor: auto;
@@ -5700,7 +5700,7 @@ html[data-font="dyslexic"] .desk-passage__box:has(> .desk-follow--in-field) {
   cursor: pointer;
 }
 
-.desk-sheet__icon:disabled {
+.desk-sheet__icon:is(:disabled, [aria-disabled="true"]) {
   cursor: default;
 }
 

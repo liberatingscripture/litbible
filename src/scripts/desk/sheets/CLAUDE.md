@@ -81,9 +81,11 @@ at its right end** (`.desk-sheet__part-own`, E293; BVJ, 2026-12-08: “pin
 it to the bottom right of the bar”), whatever else the row holds. The row
 is under the heading's row, which is the grip, the part's name, and at its end
 its moves and Remove as one group (`.desk-sheet__card-moves`, E290; BVJ,
-2026-12-08): Move to top, Move up, Move down, Move to bottom, and ×, every
-part alike (E291, in place of the key terms box's “Move before the reading”
-and “Move after the reading”), each a Lucide arrow alone with its tooltip.
+2026-12-08): Move to top, Move up, Move down, Move to bottom, Duplicate,
+and ×, every part alike (E291, in place of the key terms box's “Move before
+the reading” and “Move after the reading”), each a Lucide icon alone with
+its tooltip; Duplicate (E310) is on every part but the key terms box and a
+newer version's (rule 18).
 A Leader only part carries a
 "Leader only" tag where the leader's paper prints it, drawn with its dashed
 rule in the margin as soon as the box is ticked (`setHead`, which a part's
@@ -876,7 +878,33 @@ and the layout, is in `src/scripts/desk/CLAUDE.md`.
   against the wording it was made on), and the copy opens with focus in its
   title. It reads the sheet from the store at the press. A template or a
   sheet of a newer format isn't copied: Duplicate is unavailable with its
-  reason (`sheetCommandsFor`, `desk-list-choice.mjs`). **"Save as
+  reason (`sheetCommandsFor`, `desk-list-choice.mjs`). **Duplicate on a
+  part copies that part** (E310; BVJ, 2026-12-08: repetition “for
+  liturgical or didactic effect”; `duplicateModule` in `desk-sheets.mjs`):
+  Lucide's `copy-plus` (`duplicate` in `icons.mjs`, never Copy's
+  clipboard) in the part's moves, before ×, alone with its tooltip as the
+  arrows are (BVJ's exception to the icons that may stand alone, E291).
+  The copy is every field of the part (its words, a passage's blanks,
+  hints, footnote choices and `verseCopy`, Leader only, the minutes, the
+  lines) under a new id, right after it, in one `change` over the sheet as
+  read, so one Ctrl+Z or the undo bar's Undo takes it back (“A copy of
+  Opening added after it.”), focus going back to the original's Duplicate:
+  **focus in a part a redraw takes away goes to the same control of the
+  part before it** (after it, for the first; else the empty sheet's line;
+  `keepFocusNear`, `sheet-cards.js`), never to the page, whatever took it
+  (an undo, another tab). A blank's id is unique only within its
+  passage, so the copy's keep theirs. The copy is chosen and brought into
+  view, and focus goes to its own Duplicate, as a move keeps focus on the
+  button pressed, so a second press makes a third. **Never on the key
+  terms box** (a sheet holds one) **nor a part of a type this version
+  doesn't know** (principle 6; `copiesPart`), and none on a sheet read
+  only. On a full sheet (`SHEET_LIMITS.modules`) it is `aria-disabled`
+  with its reason described and in its tooltip (`duplicateWhy`), and a
+  press writes nothing and shows and says it beside Saved. No keyboard
+  shortcut (BVJ, 2026-12-08): Ctrl+D is the browser's bookmark, and the
+  button is in the part's Tab order. Collections have none: a collection
+  is a reference, not a presentation (BVJ). Test:
+  `test/desk-e310-dom-sheet-part-duplicate.test.js`. **"Save as
   template" is the sheet's own, with its other commands** (Audit 5, D
   #1; `templateFromSheet`; E208, BVJ 2026-11-20, moved from the list's
   rows): More's last line, after a rule ("The sheet's row"), and none on a
