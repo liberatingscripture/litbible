@@ -1413,7 +1413,8 @@ function parseWord(value) {
 
 /**
  * What an address names (`location.pathname` and `location.search`):
- * `{ place, at, greek, start }`. `place` is `{ kind, id? }` or null; `at`
+ * `{ place, at, greek, start }`, and `parts` on a sheet whose address names
+ * some. `place` is `{ kind, id? }` or null; `at`
  * a passage ("john 3:16") from `?place=`, and `greek` `{ verse, t }` from
  * `&greek=16.7` (only with a passage); `start` is what the place begins on
  * arrival, else null: "new" where a list is asked to begin a new sheet or
@@ -1458,6 +1459,12 @@ export function parseAddress(pathname, search = "", { studyPath = "/study" } = {
   }
   if (Object.hasOwn(LISTS, out.place.kind) && q.has("new")) out.start = "new";
   else if (out.place.kind === "sheet" && (path === "/sheets" ? q.get("view") === "present" : q.has("present"))) out.start = "present";
+  // Parts just put on the sheet, which it opens at (`&part=`, the first and
+  // the last; /search's "Open sheet," E298).
+  if (out.place.kind === "sheet") {
+    const parts = q.getAll("part").filter(validId).slice(0, 2);
+    if (parts.length) out.parts = parts;
+  }
   return out;
 }
 

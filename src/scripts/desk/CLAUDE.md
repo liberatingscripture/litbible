@@ -1002,8 +1002,9 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        other parameters stay. **`parseAddress` also says what a place
        starts on arrival** (`start`, 11d): `&new` on a list (its templates
        or its form), `&present` on a sheet (present mode once it is drawn,
-       full screen waiting for a click; `own.present()`), both taken off
-       the address (`PAGE_PARAMS`). The old pages forward here
+       full screen waiting for a click; `own.present()`), and `&part=` on
+       a sheet its `parts`, brought into view (E298; `askReveal`), all taken
+       off the address (`PAGE_PARAMS`). The old pages forward here
        (`sheets.astro`, `collections.astro`), and the undo bar's "Open
        sheet" and "Open collection" open the place in this tab
        (`setSheetOpener`, `setCollectionOpener`), as a collection named in

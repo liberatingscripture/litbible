@@ -147,6 +147,7 @@ import {
   VERSES_FAILED,
 } from "../search-core.js";
 import { addTarget, onAddTarget } from "./sheets/sheet-pane.js";
+import { askReveal } from "./sheets/sheet-reveal.js";
 import { undoEntry } from "./history.js";
 import { showUndo } from "./undo-bar.js";
 import { buttons, chosenMark, make } from "./dom.js";
@@ -1516,7 +1517,10 @@ export function createSearchPane({ paneId, env, getPlace, sheets = { addTarget, 
         const plan = planAddPassages(existing, result.passages, { now, ...env.ctx() });
         if (plan.gone) return { gone: true };
         if (plan.refused) throw plan.refused;
-        return { result, ...plan };
+        // What went on, for the sheet to bring into view (E298).
+        const had = new Set((existing.modules ?? []).map((m) => m.id));
+        const added = (plan.sheet?.modules ?? []).filter((m) => !had.has(m.id)).map((m) => m.id);
+        return { result, ...plan, added };
       });
     } catch (err) {
       console.error("Study: the sheet couldn’t be written", err);
@@ -1545,6 +1549,10 @@ export function createSearchPane({ paneId, env, getPlace, sheets = { addTarget, 
     // `undoLayout`, so Undo takes back both. (The old panes' "replaced" and
     // "no room" answers, and their notices, went in Q319.)
     let undoLayout = null;
+    // The passages added to a sheet already kept are brought into view where
+    // it shows, opened below or beside this tab already (E298; BVJ,
+    // 2026-12-08). A new sheet opens at its top, which is them.
+    if (!made) askReveal(sheet.id, outcome.added);
     if (show && !destroyed) {
       const way = env.showSheet(sheet.id, paneId);
       if (way?.changed) undoLayout = way.undoLayout;
