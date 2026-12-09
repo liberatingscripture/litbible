@@ -219,8 +219,8 @@ test("E196, E200, E306: My order puts an Add pill (with the New icon) in every g
   await until(() => document.querySelector("[role=menu]"), 3000, "the seam's menu");
   assert.deepEqual(
     [...document.querySelectorAll("[role=menu] [role=menuitem]")].map((b) => b.textContent.trim().replace(/\s+/g, " ")),
-    ["Heading", "Passage…", "Sheet…no sheets yet"],
-    "Heading, Passage…, and Sheet…, unavailable with its reason when there are no sheets",
+    ["Heading", "Text", "Passage…", "Sheet…no sheets yet"],
+    "Heading, Text (E308), Passage…, and Sheet…, unavailable with its reason when there are no sheets",
   );
   assert.equal(pills[1].getAttribute("aria-expanded"), "true");
   // Heading opens a field there; Add puts the heading after the passage.
@@ -351,7 +351,7 @@ test("E212: a move in Bible order starts My order from the screen; once arranged
   await until(() => root.querySelector(`[data-focus-key="down-${passage.id}--${page.paneId}"]`), 3000, "the passage's sheet");
   const head = root.querySelector(`[data-row-key="${passage.id}"] > .collection-page__head`);
   assert.ok(head, "a sheet part's head in Bible order (E211)");
-  assert.deepEqual([...head.querySelectorAll("button")].map((b) => b.querySelector("svg")?.dataset.icon ?? b.textContent), ["to-top", "arrow-up", "arrow-down", "to-bottom", "Remove"]);
+  assert.deepEqual([...head.querySelectorAll("button")].map((b) => b.querySelector("svg")?.dataset.icon ?? b.textContent), ["to-top", "arrow-up", "arrow-down", "to-bottom", "close"]);
 
   // Not arranged: ↓ on the passage puts it under the note it lies over, and My order is the screen's order.
   root.querySelector(`[data-focus-key="down-${passage.id}--${page.paneId}"]`).click();

@@ -7830,6 +7830,89 @@ Featherboa)
   places by rule or from the Notebook, so the seam leaves it out. The seams
   are still Your order's alone. Tests: `desk-collections`,
   `desk-collections-sheets`. Status: fixed.
+- **E307, question for BDR: may a note hold bold, italics, and
+  underlining?** BVJ, 2026-12-08, while asking for a collection's Text
+  member (E308), where Ctrl+B, I, and U format the words with no buttons
+  and nothing saying so: “It should be possible in notes also...”, then
+  “Don't worry about formatting in notes right now. We can add it to Study
+  Desk Phase 5 as a question, and add a note for BDR to weigh in on it. It
+  may prove to be an issue for a later version.” What the record says: a
+  note's `body` is “plain text, always displayed as text”
+  (`STUDY-DESK-FORMAT.md`, “The kinds,” 2), and both apps draw it so; the
+  website's note editor is a plain text box, and its words are linked for
+  references only after they are escaped (`noteBodyHtml`). A sheet's text
+  parts already take Ctrl+B, I, and U (`sheet-text.js`). What it would
+  take: the keys in the note editor, a field that can hold the formatting,
+  and a body every app can still read. One way, for BDR to weigh: an
+  optional formatted copy beside `body`, in the sheets' formatted text
+  kept to bold, italics, and underlining, with `body` still the plain
+  words, so an app that doesn't know the copy shows the note as now. Asked
+  of BDR in `STUDY-DESK-FOR-THE-APPS.md`, “Waiting to hear from the apps,”
+  29. Nothing is to be built from it yet, and it may wait for a later
+  version. Status: open, a question.
+- **E308, wish: a place to write in a collection.** BVJ, 2026-12-08:
+  “What if one of the things that can be added is a space type thoughts,
+  whether how to use items or organize things mentally or whatever a user
+  might want to jot down. Similar to the blank part in sheets, but
+  simpler. Ctrl b/i/u could bold/italicize/underline respectively, but
+  maybe not even having clickable buttons for those things,” “and no
+  explanation that it's possible,” then “the space to write in be a member
+  of the collection, not a new kind of record, and "Text" is fine for the
+  new collection member.” Built as a `text` member of kind 12
+  (`STUDY-DESK-FORMAT.md`, “Collections (kind 12),” `text`; **for BDR to
+  confirm**, `STUDY-DESK-FOR-THE-APPS.md`'s entry of this day): its words
+  in `html`, the sheet's formatted text narrowed to paragraphs, line
+  breaks, bold, italics, and underlining (`collectionTextHtml`), at most
+  10,000 characters, shown in Your order only, as a heading is. In a
+  collection's place it is a row with a part's head (“Text,” its moves and
+  ×, named by its first words) over a field in the sheet editor's look
+  with no toolbar, saved as the reader types and as focus leaves; Ctrl+B,
+  Ctrl+I, and Ctrl+U (⌘ on a Mac) format it, with no button and nothing
+  saying so; a paste keeps only what a text keeps; past the limit one
+  notice says so and nothing more is saved until it is shorter. “Add text”
+  beside “Add heading” puts one at the end, and a seam's Add menu has
+  Text (E306) between Heading and Passage…, each with focus in it and the
+  undo bar's “Text added.” The pane draws nothing over a text while the
+  reader writes in it (a change heard then waits until focus leaves and
+  the save lands), so the caret and the browser's own undo hold (SH-39).
+  Beside a sheet or the Notebook a text is a row, its words one plain
+  line; a collection onto a sheet makes it a text part (unless the sheet
+  holds those words already); on paper it prints its words, and an empty
+  one prints nothing; the Markdown copy carries it as paragraphs. Sheets'
+  text parts already took the three keys (`sheet-text.js`), so nothing
+  changed there; notes are E307. Tests: `desk-collection-text`,
+  `desk-collections-text-dom`, `desk-collection-format`,
+  `desk-collection-beside-dom`, `desk-collections-sheets`. Status: fixed.
+- **E309, Fable's review of E303 and E304: what BVJ chose.** BVJ asked for
+  it (“Before it's all done, consult with Fable about whether there's more
+  to change to improve user experience of the UI”) and answered its eight
+  (2026-12-08): “1, yes 2, if it fits 3, yes 4, yes 5, yes 6, yes 7, I
+  think so; I'm not totally sure what you mean 8, yes.” Built:
+  1. **A member's Remove is a part's ×** (“Remove from this collection,”
+     “Leave it out of this collection” on a rule's row, by tooltip and
+     name), ending the moves' group as on a sheet part's head, so no red
+     words stand in the list.
+  2. **The reference leads the head's line**, “Luke 4:16–21 · Passage,” as
+     the Notebook's rows say it, a line saved per member; where the line
+     can't hold it with the buttons, the buttons wrap whole.
+  3. **Beside the Notebook, a press on a row the Notebook lists shows it
+     there** (`showRecord`): a filter hiding it let go of, its page drawn,
+     brought into view and ringed, choosing nothing; passages, headings,
+     and texts stay plain. The rows are one Tab stop, the arrows among them.
+  4. **“From Notebook” stays as it is**, and a chapter with nothing kept
+     points on to the whole Notebook (“All 5 in the Notebook”).
+  5. **Rename…, Print…, and Delete wait in More** (the kit's icon, as a
+     sheet's row's More), leaving Add ▾ and Add to sheet… in the row.
+  6. **The order switch stays** (no change).
+  7. **Hairlines part the rows beside the Notebook**, as the Notebook's own
+     rows are parted, where they ran together with space alone.
+  8. **Arriving by E304 is said once** to a screen reader (where it went
+     and what came with it), with no bar.
+  With them, Fable's two keyboard fixes in E304's entry. Tests:
+  `desk-collection-beside-dom`, `desk-collections-pane`,
+  `desk-collections-page`, `desk-collections-moves-dom`,
+  `desk-collections-rule-page`, `desk-mine-scope`,
+  `desk-notebook-list-dom`. Status: fixed.
 
 **Work sessions** (proposed by Claude, 2026-11-02; a grouping of the open
 items above, not a decision. E4 is folded into E9, E10 is done on the

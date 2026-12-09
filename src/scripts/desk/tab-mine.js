@@ -226,6 +226,7 @@ export function createMineTab({ store, storeError, scope: pageScope = null, addA
     <p class="desk-mine__here" hidden></p>
     <ul class="desk-list"></ul>
     <p class="desk-panel__empty" hidden></p>
+    ${openNotebook ? `<p class="desk-mine__onward" hidden><a class="kit-go" href="/study/?notebook"></a></p>` : ""}
     ${emptyAction ? `<button type="button" class="kit-btn kit-btn--tinted desk-mine__how" hidden></button>` : ""}
     <section class="desk-mine__pins" aria-labelledby="deskMinePinsTitle${n}" hidden>
       <h3 class="desk-mine__pins-title" id="deskMinePinsTitle${n}">Pinned footnotes</h3>
@@ -269,6 +270,11 @@ export function createMineTab({ store, storeError, scope: pageScope = null, addA
   // the Notebook is in its head ("All 128 in the Notebook").
   const linksLine = el.querySelector("[data-mine-links]");
   const notebookLink = linksLine.querySelector("a");
+  // Under a chapter holding nothing, the way on to what is kept elsewhere
+  // (E309; BVJ, 2026-12-08, from Fable's review: "From Notebook" in a
+  // collection opened onto "Nothing kept in John 7 yet," a dead end).
+  const onward = el.querySelector(".desk-mine__onward");
+  const onwardLink = onward?.querySelector("a") ?? null;
   if (openNotebook) {
     // In Study the Notebook is a place of the page (Phase 10): a plain press
     // opens it here, as the sidebar's row does, and a modified press or the
@@ -281,6 +287,7 @@ export function createMineTab({ store, storeError, scope: pageScope = null, addA
     };
     notebookLink.addEventListener("click", here);
     allLink?.addEventListener("click", here);
+    onwardLink?.addEventListener("click", here);
   }
   // Choosing the list's scope says how much it holds through a live region
   // that is always in the page (NB3-5; the Search pane's way, DK-2). Only a
@@ -566,6 +573,11 @@ export function createMineTab({ store, storeError, scope: pageScope = null, addA
       : scope === "chapter"
         ? typeof pageScope.empty === "function" ? pageScope.empty(following) : pageScope.empty
         : "Nothing kept yet. On a chapter, select a verse number and choose “Note,” “Highlight,” or “Bookmark.”";
+    // What the Notebook holds beyond this chapter, under its empty line.
+    if (onward) {
+      onward.hidden = empty.hidden || narrowedAway || scope !== "chapter" || lastTotal === 0;
+      onwardLink.textContent = lastTotal === 1 ? "1 in the Notebook" : `All ${lastTotal} in the Notebook`;
+    }
     // "Show me how" (NX-13): only under the chapter's own empty line.
     if (howButton) {
       howButton.hidden = empty.hidden || narrowedAway || scope !== "chapter" || (emptyAction.when ? !emptyAction.when(following) : false);

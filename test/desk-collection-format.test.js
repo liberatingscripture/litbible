@@ -42,11 +42,11 @@ const problemsOf = (r) => validateRecord(r);
 
 test("collection is a kind a record can be, with its member types, orders and limits", () => {
   assert.ok(KINDS.includes("collection"));
-  assert.deepEqual(MEMBER_TYPES, ["item", "passage", "rule", "heading"]);
+  assert.deepEqual(MEMBER_TYPES, ["item", "passage", "rule", "heading", "text"]);
   assert.deepEqual(COLLECTION_ORDERS, ["bible", "type", "mine"]);
   assert.deepEqual(
     { ...COLLECTION_LIMITS },
-    { bytes: 524288, members: 1000, name: 200, description: 1000, heading: 200 },
+    { bytes: 524288, members: 1000, name: 200, description: 1000, heading: 200, text: 10000 },
   );
 });
 

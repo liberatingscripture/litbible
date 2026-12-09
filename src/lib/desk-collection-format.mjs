@@ -19,7 +19,7 @@
 //     `quote` on one. A passage that arrives with one keeps it untouched, as a
 //     field this code doesn't read, and is shown as whole verses.
 
-import { passageVerseProblems } from "./desk-sheet-format.mjs";
+import { passageVerseProblems, sanitizeSheetHtml } from "./desk-sheet-format.mjs";
 
 /**
  * What a rule may match, and the field naming which (D13; STUDY-DESK-FORMAT.md,
@@ -52,9 +52,52 @@ export const COLLECTION_LIMITS = Object.freeze({
   name: 200,
   description: 1000,
   heading: 200,
+  text: 10000,
 });
 
-export const MEMBER_TYPES = Object.freeze(["item", "passage", "rule", "heading"]);
+export const MEMBER_TYPES = Object.freeze(["item", "passage", "rule", "heading", "text"]);
+
+/** The words a text member too long to keep is refused with. */
+export const TEXT_TOO_LONG = `a text is at most ${COLLECTION_LIMITS.text.toLocaleString("en-US")} characters`;
+
+/**
+ * A text member's words in the form the format keeps (E308; BVJ, 2026-12-08):
+ * the sheet's formatted text (sanitizeSheetHtml) narrowed to paragraphs, line
+ * breaks, bold, italics and underline, with no attributes. A heading, a list
+ * item or a quotation becomes a paragraph, and a link, a style, a strikeout or
+ * a raised letter keeps only its words. Blank lines at its start and end go
+ * (an editor leaves one), and words of only spaces are none. Idempotent; ""
+ * for nothing.
+ *
+ * @param {unknown} html
+ * @returns {string}
+ */
+export function collectionTextHtml(html) {
+  const clean = sanitizeSheetHtml(html);
+  if (!clean) return "";
+  const narrowed = clean
+    .replace(/<\/?(?:ul|ol|blockquote)>/g, "")
+    .replace(/<hr>/g, "")
+    .replace(/<(?:h2|h3|li|p)(?: [^>]*)?>/g, "<p>")
+    .replace(/<\/(?:h2|h3|li)>/g, "</p>")
+    .replace(/<\/?(?:a|span|s|sup|sub)(?: [^>]*)?>/g, "");
+  const out = sanitizeSheetHtml(narrowed).replace(/^(?:<p>(?:<br>)+<\/p>)+|(?:<p>(?:<br>)+<\/p>)+$/g, "");
+  return collectionTextWords(out).trim() ? out : "";
+}
+
+/** The plain words of a text member's html: its paragraphs and line breaks as line breaks. */
+export function collectionTextWords(html) {
+  return String(html ?? "")
+    .replace(/<br>/g, "\n")
+    .replace(/<\/p>(?=.)/g, "\n")
+    .replace(/<[^>]*>/g, "")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&amp;/g, "&");
+}
 
 /**
  * How the reader has chosen to see a collection: Bible order (the default,
@@ -93,7 +136,7 @@ const nonEmpty = (v) => typeof v === "string" && v.length > 0;
 // less the ids either copy lists in `removed`, with everything else from the
 // copy whose `editedAt` is later. So every change records two things: the
 // ids of the members it took out, and whether it changed the collection
-// itself (its name, description, order, arrangement, or headings) rather
+// itself (its name, description, order, arrangement, headings, or texts) rather
 // than only what it holds. editRecord calls collectionStamps for every
 // change to a collection; nothing else needs to.
 
@@ -121,7 +164,9 @@ const same = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 /**
  * Whether going from `prev` to `next` changed the collection itself, which
  * moves its `editedAt`: its name, description, order or `arranged`; a heading
- * added, taken out or reworded; or its arrangement, which is the order of the
+ * or a text added, taken out or reworded (when two copies meet, a member both
+ * hold is the leading copy's, so rewording a text must lead); or its
+ * arrangement, which is the order of the
  * members both hold, and a member put anywhere but after all of them (a
  * highlight's new piece beside it, a record brought back to its place). A
  * member added at the end, a member taken out, and a rule's `except` are what
@@ -132,7 +177,9 @@ export function collectionEdited(prev, next) {
     if (!same(prev?.[f], next?.[f])) return true;
   }
   const headings = (c) =>
-    (Array.isArray(c?.members) ? c.members : []).filter((m) => isObject(m) && m.type === "heading").map((m) => [m.id, m.text]);
+    (Array.isArray(c?.members) ? c.members : [])
+      .filter((m) => isObject(m) && (m.type === "heading" || m.type === "text"))
+      .map((m) => [m.id, m.type === "heading" ? m.text : m.html]);
   if (!same(headings(prev), headings(next))) return true;
   const before = memberIds(prev?.members);
   const after = memberIds(next?.members);
@@ -267,6 +314,10 @@ export function validateCollection(r) {
         break;
       case "heading":
         check(typeof m.text === "string" && chars(m.text) <= COLLECTION_LIMITS.heading, `text is not text of at most ${COLLECTION_LIMITS.heading} characters`);
+        break;
+      case "text":
+        check(typeof m.html === "string" && chars(m.html) <= COLLECTION_LIMITS.text, `html is not text of at most ${COLLECTION_LIMITS.text} characters`);
+        check(typeof m.html !== "string" || collectionTextHtml(m.html) === m.html, "html is not in a text member's form");
         break;
       default:
         break;

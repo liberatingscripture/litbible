@@ -1153,6 +1153,26 @@ html.desk-ws--moving * {
   cursor: grab;
 }
 
+/* Beside the Notebook (E304), the rows are only shown, with no fill, so a
+   hairline parts each from the one before (E309; BVJ, 2026-12-08, from
+   Fable's review), the gap given to it. */
+.desk-beside__list--shown,
+.desk-beside__list--shown .desk-nb__section {
+  gap: 0;
+}
+
+.desk-beside__list--shown .desk-beside__row + .desk-beside__row {
+  border-top: 1px solid var(--color-hairline);
+}
+
+/* A row the Notebook lists is one press over the whole row (E309), which
+   shows it there: its button lies over it, as a note's stretched marker
+   does (`.desk-stretch`), and a link in its words lies above that. */
+.desk-beside__show {
+  position: absolute;
+  inset: 0;
+}
+
 /* A heading of the collection's own order, in the headings' face. */
 .desk-beside__heading {
   font-family: var(--font-display);

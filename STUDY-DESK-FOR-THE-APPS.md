@@ -677,8 +677,58 @@ because nothing carried them there. This file is what carries them now.
        rule b reads a collection's `modified`; and an app's change to a
        collection with no `editedAt` writes the `modified` it had there.
     3. **Will 2.3 write collections**, or show them only (BVJ's answer 1)?
+29. **Bold, italics, and underlining in a note: worth doing, and when?**
+    (asked 2026-12-08; `STUDY-DESK-FIXES.md` E307). BVJ would like Ctrl+B,
+    I, and U to work in a note, as they do in a sheet's text, but not now:
+    “We can add it to Study Desk Phase 5 as a question, and add a note for
+    BDR to weigh in on it. It may prove to be an issue for a later
+    version.” Today a note's `body` is plain text, always shown as text
+    (`STUDY-DESK-FORMAT.md`, “The kinds,” 2). Nothing is built or changed.
+    1. **Would the apps want it**, and could they edit and draw formatted
+       words in a note?
+    2. **One way it could be stored**, for BDR to weigh: an optional
+       formatted copy beside `body`, in the sheets' formatted text kept to
+       bold, italics, and underlining, with `body` still the plain words,
+       so an app that doesn't know the copy shows the note as now. A
+       better shape is welcome.
+    3. **Version 1 or later?** BVJ expects it may be later.
+30. **A collection's Text member: does it work for the apps?** (asked
+    2026-12-08, the first entry in the list below; `STUDY-DESK-FIXES.md`
+    E308). BVJ chose a member, not a new kind of record, named “Text”;
+    the field, its form, and the limit are the website's proposal.
+    1. **The member as written** (`STUDY-DESK-FORMAT.md`, “Collections
+       (kind 12),” `text`): yes, or what would have to change.
+    2. **Will the apps show texts, write them, or carry them only**, and
+       from which version?
 
 ## The list
+
+### 2026-12-08, a collection's Text: a member the reader writes in
+
+**Landed on `claude/featherboa-build`** (BVJ, `STUDY-DESK-FIXES.md` E308:
+“the space to write in be a member of the collection, not a new kind of
+record, and "Text" is fine for the new collection member”; the rest is
+the website's proposal, **for BDR to confirm**, ask 30 above). Kind 12
+gains a fifth member type, `text`, with one field, `html`: the reader's
+words, in the sheets' formatted text narrowed to `<p>`, `<br>`,
+`<strong>`, `<em>`, and `<u>` with no attributes, at most 10,000
+characters, `""` for one not yet written. The full text is
+`STUDY-DESK-FORMAT.md`, “Collections (kind 12),” `text`. No
+`collectionFormat` changes: an app that doesn't know the type keeps the
+member where it is (principle 6).
+
+- **An app that shows a collection** shows a text in My order only, as a
+  heading, its words with their bold, italics, and underlining, or as
+  plain text. It counts toward nothing.
+- **An app that writes texts** checks the form as the website does
+  (`collectionTextHtml(html) === html`) and keeps to the limit. The
+  website formats with Ctrl+B, Ctrl+I, and Ctrl+U and draws no buttons
+  for them (BVJ); an app's own way to format is BDR's to choose.
+- **The merge needs nothing new**: a text is a member like a heading, so
+  member-by-member merging (the 2026-12-04 entry) covers it. A text
+  never counts as repeating another (rule 3), so two with the same words
+  are both kept.
+- **A collection made into a sheet** turns a text into a text part.
 
 ### 2026-12-08, a blank's traditional hint, and the key terms box, quote the word
 

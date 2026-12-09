@@ -520,6 +520,7 @@ function mountCollection(body, env, pane) {
     getCollection: () => pane.record?.() ?? null,
     sheetHere: env.sheetHere,
     showCollection: env.showCollection,
+    showInNotebook: env.showInNotebook ?? null,
   });
   body.append(view.el);
   return { focus: () => view.focus(), destroy: () => view.destroy() };

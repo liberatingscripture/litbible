@@ -289,3 +289,36 @@ test("ST-69: Study's Notes tab lists the chapter the LIT tab reads, as the panel
   tab.destroy();
   body.remove();
 });
+
+test("in Study a chapter holding nothing points on to the whole Notebook, and one holding something doesn't (E309)", async () => {
+  let opened = 0;
+  const records = [note("john", 3, "in john three"), note("john", 4, "in john four"), pin("john", 4, "pin in four")];
+  const scope = { label: "This chapter", dynamic: true, start: "chapter", empty: (p) => `Nothing kept in ${p?.label ?? "?"} yet.`, load: async (st, p) => (p ? st.byChapter(p.bookKey, p.chapter) : []) };
+  const tab = createMineTab({ store: fakeStore(records), storeError: null, visible: () => true, inPanel: true, scope, openNotebook: () => opened++ });
+  document.body.append(tab.el);
+  const onward = () => tab.el.querySelector(".desk-mine__onward");
+  tab.follow({ bookKey: "john", chapter: 7, label: "John 7" });
+  await tab.render();
+  assert.equal(tab.el.querySelector(".desk-panel__empty").textContent, "Nothing kept in John 7 yet.");
+  assert.equal(onward().hidden, false);
+  const link = onward().querySelector("a");
+  assert.equal(link.textContent, "All 3 in the Notebook");
+  assert.equal(link.getAttribute("href"), "/study/?notebook");
+  link.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, button: 0 }));
+  assert.equal(opened, 1, "a plain press opens the Notebook's place");
+  tab.follow({ bookKey: "john", chapter: 3, label: "John 3" });
+  await tab.render();
+  assert.equal(onward().hidden, true, "a chapter holding something has no empty line");
+  tab.destroy();
+  tab.el.remove();
+});
+
+test("outside Study (no openNotebook) the empty chapter has no such line", async () => {
+  const scope = { label: "John 7", empty: "Nothing kept in John 7 yet.", load: async () => [] };
+  const tab = createMineTab({ store: fakeStore([note("john", 3, "in john three")]), storeError: null, visible: () => true, inPanel: true, scope });
+  document.body.append(tab.el);
+  await tab.render();
+  assert.equal(tab.el.querySelector(".desk-mine__onward"), null);
+  tab.destroy();
+  tab.el.remove();
+});

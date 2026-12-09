@@ -36,8 +36,16 @@
 //   no sheet in the place (`sheetHere` null when the tab is made) there is
 //   nothing to put rows on, so it has no lede, its rows are a plain list
 //   (no choosing, no foot bar, no drag), and "Open Wilderness" goes back to
-//   the collection's place, where it is tended.
+//   the collection's place, where it is tended. **A press on a row the
+//   Notebook lists shows it there** (E309; BVJ, 2026-12-08, from Fable's
+//   review): `showInNotebook` brings the Notebook's row into view and rings
+//   it, focus going with it. The row's own control is a button stretched
+//   over it (`.desk-beside__show`, as `.desk-stretch` does), one Tab stop
+//   for them all, the arrows moving among them; a passage and a heading
+//   have no row there and stay plain. Hairlines part the rows, which have
+//   no fill to part them.
 
+import { collectionTextWords } from "../../../lib/desk-collection-format.mjs";
 import { collectionSheetParts } from "../../../lib/desk-collection-sheet.mjs";
 import { collectionName, collectionRows, holdsItem, ruleWords } from "../../../lib/desk-collections.mjs";
 import { kindWords } from "../../../lib/desk-notebook-place.mjs";
@@ -74,14 +82,16 @@ export function nothingWords(result) {
  *   paneId?: string, getCollection: () => string | null,
  *   sheetHere?: () => ({ id: string, editor: object | null } | null),
  *   showCollection?: ((id: string) => unknown) | null,
+ *   showInNotebook?: ((id: string) => Promise<boolean>) | null,
  *   chapterText?: Function, passageText?: Function }} options
  *   `paneId` is the tab's id; `sheetHere` is desk-page.js's: the place's
  *   sheet and its editor (null until it is drawn); `showCollection` opens
- *   the collection's place. `chapterText` and `passageText` are
- *   `viewHost`'s readers, which a test replaces.
+ *   the collection's place; `showInNotebook` shows a record's row in the
+ *   Notebook's place beside (none: the rows are only shown). `chapterText`
+ *   and `passageText` are `viewHost`'s readers, which a test replaces.
  * @returns {{ el: HTMLElement, focus: () => void, destroy: () => void }}
  */
-export function createCollectionBeside({ store, ctx, paneId = "c", getCollection, sheetHere = () => null, showCollection = null, chapterText, passageText }) {
+export function createCollectionBeside({ store, ctx, paneId = "c", getCollection, sheetHere = () => null, showCollection = null, showInNotebook = null, chapterText, passageText }) {
   const el = make("div", "desk-beside");
   if (!store) {
     el.append(
@@ -114,7 +124,7 @@ export function createCollectionBeside({ store, ctx, paneId = "c", getCollection
     if (c && showCollection) follow(e, () => showCollection(c.id));
   });
   head.append(lede, open);
-  const list = make("div", "desk-nb__list desk-beside__list");
+  const list = make("div", `desk-nb__list desk-beside__list${using ? "" : " desk-beside__list--shown"}`);
   if (using) {
     list.setAttribute("role", "listbox");
     list.setAttribute("aria-multiselectable", "true");
@@ -127,6 +137,38 @@ export function createCollectionBeside({ store, ctx, paneId = "c", getCollection
   // Choosing, the foot bar ("2 chosen · Clear · Add to sheet"), and a row's drag (ST-45, ST-46).
   const pick = using ? offerRows({ list, id: `deskBesideWhy-${paneId}`, here, offerOf, home: () => open }) : null;
   el.append(scroller, ...(pick ? [pick.bar] : []));
+
+  // Beside the Notebook, a press on a row shows it there (E309). The rows'
+  // buttons are one Tab stop, the arrows, Home, and End moving among them.
+  let showAt = null; // the row key whose button is the Tab stop
+  const shows = () => [...list.querySelectorAll(".desk-beside__show")];
+  function keepShowStop() {
+    const all = shows();
+    const stop = all.find((b) => b.closest("[data-key]")?.dataset.key === showAt) ?? all[0];
+    for (const b of all) b.tabIndex = b === stop ? 0 : -1;
+  }
+  if (!using && showInNotebook) {
+    list.addEventListener("click", (e) => {
+      const b = e.target instanceof Element ? e.target.closest(".desk-beside__show") : null;
+      if (!b) return;
+      showAt = b.closest("[data-key]")?.dataset.key ?? null;
+      keepShowStop();
+      showInNotebook(b.dataset.id);
+    });
+    list.addEventListener("keydown", (e) => {
+      const b = e.target instanceof Element ? e.target.closest(".desk-beside__show") : null;
+      if (!b) return;
+      const all = shows();
+      const i = all.indexOf(b);
+      const to = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: all.length - 1 }[e.key];
+      if (to === undefined) return;
+      e.preventDefault();
+      const next = all[Math.max(0, Math.min(all.length - 1, to))];
+      showAt = next.closest("[data-key]")?.dataset.key ?? null;
+      keepShowStop();
+      next.focus();
+    });
+  }
 
   /* ── State ── */
   let records = []; // the notebook as last read
@@ -268,7 +310,9 @@ export function createCollectionBeside({ store, ctx, paneId = "c", getCollection
       else out.push(rowNode);
     }
     list.replaceChildren(...out);
-    if (hadFocus) pick?.refocus();
+    keepShowStop();
+    if (hadFocus && pick) pick.refocus();
+    else if (hadFocus) shows().find((b) => b.tabIndex === 0)?.focus({ preventScroll: true });
   }
 
   /** The same rows: only those whose words changed are drawn again, and this sheet's name is set in place. */
@@ -288,12 +332,17 @@ export function createCollectionBeside({ store, ctx, paneId = "c", getCollection
         if (words) setWords(words, sheetName(row.record));
       }
     }
-    if (hadFocus && !list.contains(document.activeElement)) pick?.refocus();
+    keepShowStop();
+    if (hadFocus && !list.contains(document.activeElement)) {
+      if (pick) pick.refocus();
+      else shows().find((b) => b.tabIndex === 0)?.focus({ preventScroll: true });
+    }
   }
 
   /** What a row shows, so a draw can tell whether its words changed. This sheet's name is set in place instead. */
   function sigOf(row, self) {
     if (row.type === "heading") return JSON.stringify(["h", row.text]);
+    if (row.type === "text") return JSON.stringify(["t", row.html]);
     if (row.type === "passage") {
       const m = row.member;
       return JSON.stringify(["p", m.bookKey, m.chapter, m.verse, m.endVerse ?? null, m.verseCopy ?? null]);
@@ -323,11 +372,39 @@ export function createCollectionBeside({ store, ctx, paneId = "c", getCollection
     const words = wordsFor(row);
     if (words) node.append(words);
     node.append(lineFor(row, own));
+    if (!using && showInNotebook && listedInNotebook(row)) pressable(node, row);
     return node;
+  }
+
+  /** What the Notebook's place lists: a record, but a sheet, which is a place of its own. */
+  const listedInNotebook = (row) => row.type === "record" && row.record.kind !== "sheet";
+
+  /**
+   * A row beside the Notebook made a press that shows it there (E309): a
+   * button laid over the whole row, as a note's stretched marker is in the
+   * Notebook tab (`.desk-stretch`, `.desk-item__go`), so the row is pointed
+   * at, pressed, and ringed whole. A link in a note's words sits above it
+   * and stays the link's.
+   */
+  function pressable(node, row) {
+    node.classList.add("desk-stretch");
+    const r = row.record;
+    const ref = recordReference(r);
+    const b = make("button", "desk-item__go desk-beside__show");
+    b.type = "button";
+    b.tabIndex = -1;
+    b.dataset.id = r.id;
+    b.setAttribute("aria-label", `Show ${ref ? `${ref} ` : ""}${kindWords(r).toLowerCase()} in the Notebook`);
+    node.append(b);
   }
 
   function wordsFor(row) {
     if (row.type === "heading") return make("p", "desk-nb__words desk-beside__heading", row.text);
+    // A text's words as one plain line, as a note's are (E308); an empty one is its small line alone.
+    if (row.type === "text") {
+      const words = collectionTextWords(row.html ?? "").replace(/\s+/g, " ").trim();
+      return words ? make("p", "desk-nb__words desk-beside__text", words) : null;
+    }
     if (row.type === "passage") return versesOf(host, row.member, row.member.verseCopy ?? null);
     const r = row.record;
     if (r.kind === "sheet") return make("p", "desk-nb__words desk-beside__sheet", sheetName(r));
@@ -355,6 +432,7 @@ export function createCollectionBeside({ store, ctx, paneId = "c", getCollection
 
   function lineFor(row, own) {
     if (row.type === "heading") return smallLine("", "Heading");
+    if (row.type === "text") return smallLine("", "Text");
     if (row.type === "passage") return smallLine(passageReference(row.member), "Passage");
     const r = row.record;
     let ref = "";
@@ -389,7 +467,7 @@ export function createCollectionBeside({ store, ctx, paneId = "c", getCollection
       none: (r) => `${nothingWords(r)}${extras(r)}`,
       // What didn't fit, or a sheet named in place of being added, is seen as well as heard.
       done: (r) => {
-        if (r && (r.leftOut > 0 || r.skippedSheets?.length)) showNotice(`${partsWords(r.parts.length)} added from ${name}.${extras(r, { full: true })}`);
+        if (r && (r.leftOut > 0 || r.again > 0 || r.skippedSheets?.length)) showNotice(`${partsWords(r.parts.length)} added from ${name}.${extras(r, { full: true })}`);
       },
     };
   }

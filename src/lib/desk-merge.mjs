@@ -296,8 +296,8 @@ const utf8 = (text) => new TextEncoder().encode(text).length;
 /**
  * What makes two members the same thing, so a copy's new member that repeats
  * one kept is left out: an item's record, a passage's verses (an absent
- * `endVerse` being the first verse), a rule's `match`. Headings and types
- * this code doesn't know repeat nothing.
+ * `endVerse` being the first verse), a rule's `match`. Headings, texts
+ * (E308) and types this code doesn't know repeat nothing.
  */
 function sameAs(m) {
   if (m.type === "item" && anId(m.recordId)) return `item ${m.recordId}`;

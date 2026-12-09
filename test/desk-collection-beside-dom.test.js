@@ -16,7 +16,7 @@ import assert from "node:assert/strict";
 import "./helpers/browser-env.mjs";
 import { IDBFactory, IDBKeyRange } from "fake-indexeddb";
 import { assembleChapter } from "../src/lib/anchor-core.mjs";
-import { createCollection, headingMember, itemMember, passageMember, ruleMember } from "../src/lib/desk-collections.mjs";
+import { createCollection, headingMember, itemMember, passageMember, ruleMember, textMember } from "../src/lib/desk-collections.mjs";
 import { createRecord } from "../src/lib/desk-records.mjs";
 import { createSheet, makeModule } from "../src/lib/desk-sheets.mjs";
 import { planSave } from "../src/lib/desk-store-core.mjs";
@@ -121,7 +121,7 @@ function standIn(sheet) {
 }
 
 /** The tab, as desk-panes.js mounts it beside the sheet `here` names. */
-function tab(collectionId, { here = null, showCollection = null, paneId = "c1" } = {}) {
+function tab(collectionId, { here = null, showCollection = null, showInNotebook = null, paneId = "c1" } = {}) {
   const t = createCollectionBeside({
     store,
     ctx,
@@ -129,6 +129,7 @@ function tab(collectionId, { here = null, showCollection = null, paneId = "c1" }
     getCollection: () => collectionId,
     sheetHere: () => (typeof here === "function" ? here() : here),
     showCollection,
+    showInNotebook,
     chapterText: async () => JOHN3,
     passageText: async (where) => `Verse ${where.verse} words.`,
   });
@@ -270,6 +271,17 @@ test("in My order its headings are rows too", async () => {
   assert.deepEqual(rowsOf(t).map(lineOf), ["Heading", "This sheet", "Sheet", "John 3:16 · Passage", "John 3:17 · Note"]);
   assert.equal(rowsOf(t)[0].querySelector(".desk-beside__heading").textContent, "Opening");
   assert.equal(t.el.querySelector('[role="group"]'), null, "no groups in My order");
+});
+
+test("in My order a text is a row, its words one plain line, and an empty one its line alone (E308)", async () => {
+  const { page, collection } = await setUp({ order: "mine" });
+  const members = [textMember("<p>Ask <strong>who</strong> is missing.</p><p>Then wait.</p>"), textMember(""), ...collection.members];
+  await keep({ ...collection, members, modified: new Date(Date.parse(collection.modified) + 1000).toISOString() });
+  const t = tab(collection.id, { here: { id: page.id, editor: standIn(page) } });
+  await drawn(t);
+  assert.deepEqual(rowsOf(t).slice(0, 3).map(lineOf), ["Text", "Text", "Heading"]);
+  assert.equal(rowsOf(t)[0].querySelector(".desk-beside__text").textContent, "Ask who is missing. Then wait.");
+  assert.equal(rowsOf(t)[1].querySelector(".desk-nb__words"), null, "an empty text has no words");
 });
 
 test("a click chooses, Ctrl adds, Shift reaches; the bar at the foot counts them, and Clear clears (ST-45)", async () => {
@@ -499,6 +511,58 @@ test("beside the Notebook it is the collection to look at: a plain list, nothing
   await until(() => !t.el.querySelector(".desk-nb__empty").hidden, 3000, "the empty line");
   assert.equal(t.el.querySelector(".desk-nb__empty").textContent, "This collection isn’t in your Notebook anymore.");
   assert.deepEqual(shown(), []);
+});
+
+test("beside the Notebook a press on a row the Notebook lists shows it there; one Tab stop, the arrows among them (E309)", async () => {
+  const { collection, note } = await setUp();
+  const later = await keep(noteOn(18, "Not condemned."));
+  await store.change(async ({ get }) => {
+    const c = await get(collection.id);
+    return planSave({ ...c, members: [...c.members, itemMember(later.id)] });
+  });
+  const asked = [];
+  const t = tab(collection.id, { here: null, showInNotebook: async (id) => (asked.push(id), true) });
+  const shown = () => [...t.el.querySelectorAll('[role="listitem"].desk-beside__row')];
+  const shows = () => [...t.el.querySelectorAll("button.desk-beside__show")];
+  await until(() => shown().length === 5 && shows().length === 2, 3000, "the rows");
+  // The notes have a press; the sheets (places of their own) and the passage (no row there) stay plain.
+  const pressable = shown().filter((r) => r.querySelector(".desk-beside__show")).map(lineOf);
+  assert.deepEqual(pressable, ["John 3:17 · Note", "John 3:18 · Note"]);
+  assert.deepEqual(shows().map((b) => b.getAttribute("aria-label")), ["Show John 3:17 note in the Notebook", "Show John 3:18 note in the Notebook"]);
+  assert.equal(t.el.querySelector(".desk-beside__list").classList.contains("desk-beside__list--shown"), true, "hairlines part the rows");
+  // One Tab stop among them, the first to start.
+  assert.deepEqual(shows().map((b) => b.tabIndex), [0, -1]);
+  // A press anywhere on the row is its button's, which asks the Notebook beside.
+  click(shows()[1]);
+  assert.deepEqual(asked, [later.id]);
+  assert.deepEqual(shows().map((b) => b.tabIndex), [-1, 0], "the Tab stop goes with the press");
+  // The arrows, Home, and End move among them.
+  shows()[1].focus();
+  key(shows()[1], "ArrowUp");
+  assert.ok(document.activeElement === shows()[0]);
+  key(shows()[0], "End");
+  assert.ok(document.activeElement === shows()[1]);
+  key(shows()[1], "Home");
+  assert.ok(document.activeElement === shows()[0]);
+  key(document.activeElement, "Enter");
+  click(document.activeElement);
+  assert.deepEqual(asked, [later.id, note.id]);
+  // A redraw keeps the Tab stop and focus where they were.
+  await store.change(async ({ get }) => {
+    const c = await get(collection.id);
+    return planSave({ ...c, name: "Advent series, again" });
+  });
+  await until(() => t.el.querySelector(".desk-beside__list").getAttribute("aria-label") === "Advent series, again", 3000, "the redraw");
+  assert.deepEqual(shows().map((b) => b.tabIndex), [0, -1]);
+  assert.ok(document.activeElement === shows()[0], "focus stays on the row's press");
+  document.activeElement?.blur();
+});
+
+test("beside the Notebook with no way to show a row, the rows are only shown", async () => {
+  const { collection } = await setUp();
+  const t = tab(collection.id, { here: null });
+  await until(() => t.el.querySelectorAll('[role="listitem"].desk-beside__row').length === 4, 3000, "the rows");
+  assert.equal(t.el.querySelector("button"), null);
 });
 
 /* ── Beside a real sheet ── */

@@ -86,13 +86,25 @@ async function mount(search = "") {
     click(byText(page.el, "button", "All collections"));
     await until(() => title(page.el) === "Collections", 3000, "the list");
   };
-  return { root: page.el, page: { destroy: page.destroy, toList, paneId, field } };
+  // Focus left on a control with a tooltip (More, E309) keeps the tip's watch
+  // running, and the test with it, so it goes first.
+  const destroy = () => {
+    document.activeElement?.blur?.();
+    page.destroy();
+  };
+  return { root: page.el, page: { destroy, toList, paneId, field } };
 }
 
 const title = (root) => root.querySelector(".desk-sheet__list-title")?.textContent;
 const click = (el, init = {}) => el.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, button: 0, ...init }));
 
 const byText = (root, sel, text) => [...root.querySelectorAll(sel)].find((el) => el.textContent.trim() === text);
+// More's menu (E309) holds Rename…, Print…, and Delete: open it in `root` and
+// return the line named `words`, or undefined where it has none.
+const moreLine = (root, words) => {
+  root.querySelector(".collection-page__more").click();
+  return byText(document, "[role=menuitem]", words);
+};
 
 test("with no collections the pane says what they are, offers New collection…, and links the help in a new tab", async () => {
   await clearAll();
@@ -322,7 +334,7 @@ test("Rename… changes the name and description, and Delete goes back to the li
   const made = createCollection({ name: "Old", members: [] }, opCtx());
   await store.change(async () => planSave(made));
   const { root, page } = await mount(`?id=${made.id}`);
-  byText(root, "button", "Rename…").click();
+  moreLine(root, "Rename…").click();
   const win = document.querySelector(".desk-pick");
   const [name, description] = win.querySelectorAll("input, textarea");
   name.value = "New name";
@@ -330,7 +342,7 @@ test("Rename… changes the name and description, and Delete goes back to the li
   win.querySelector("form").requestSubmit();
   await until(() => root.querySelector("h3")?.textContent === "New name", 3000, "the renamed title");
   assert.match(root.querySelector(".collection-page__description").textContent, /About it/);
-  byText(root, "button", "Delete").click();
+  moreLine(root, "Delete").click();
   await until(() => root.querySelector("h3")?.textContent === "Collections", 3000, "the list");
   assert.equal((await collections()).length, 0);
   page.destroy();
@@ -385,10 +397,13 @@ test("a collection's actions put Add to sheet… right after Add, and have no Ma
   await store.change(async () => planSave(c));
   const { root, page } = await mount(`?id=${encodeURIComponent(c.id)}`);
   const actions = root.querySelector(".collection-page__actions");
-  const words = [...actions.children].map((n) => n.textContent.trim());
-  assert.equal(words[0], "Add");
-  assert.equal(words[1], "Add to sheet…");
-  assert.ok(words.includes("Rename…") && words.includes("Delete"));
-  assert.ok(!words.includes("Make a sheet"));
+  const words = [...actions.children].map((n) => n.getAttribute("aria-label") ?? n.textContent.trim());
+  assert.deepEqual(words, ["Add", "Add to sheet…", "More for Advent series"], "Rename…, Print…, and Delete wait in More (E309)");
+  const lines = [...document.querySelectorAll("[role=menuitem]")];
+  actions.querySelector(".collection-page__more").click();
+  const named = [...document.querySelectorAll("[role=menuitem]")].filter((l) => !lines.includes(l)).map((l) => l.textContent.trim());
+  assert.ok(named.includes("Rename…") && named.includes("Delete"));
+  assert.ok(!words.includes("Make a sheet") && !named.includes("Make a sheet"));
+  actions.querySelector(".collection-page__more").click();
   page.destroy();
 });

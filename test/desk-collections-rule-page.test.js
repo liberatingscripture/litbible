@@ -64,6 +64,8 @@ const reread = async (id) => (await store.all()).find((r) => r.id === id);
 const barText = () => document.querySelector(".desk-undo__text")?.textContent ?? "";
 const barLink = () => document.querySelector(".desk-undo__link")?.textContent ?? null;
 const byText = (root, sel, text) => [...root.querySelectorAll(sel)].find((el) => el.textContent.trim() === text);
+// A ruled row's × leaves it out (E309: the icon, in place of the words).
+const leaveOuts = (root) => [...root.querySelectorAll(".desk-sheet__card-moves button[aria-label^='Leave ']")];
 
 async function mount(id) {
   for (const old of document.querySelectorAll("[data-test-root], .desk-pick")) old.remove();
@@ -94,27 +96,27 @@ test("a rule's line counts its bookmarks, and each says it is from the label", a
   const kinds = [...root.querySelectorAll(".desk-item__kind")].map((k) => k.textContent);
   assert.equal(kinds.length, 3);
   assert.ok(kinds.every((k) => k.endsWith("from Advent")));
-  assert.equal(root.querySelectorAll(".desk-item__delete").length, 3);
-  assert.ok([...root.querySelectorAll(".desk-item__delete")].every((b) => b.textContent === "Leave it out of this collection"));
+  assert.equal(leaveOuts(root).length, 3);
+  assert.ok(leaveOuts(root).every((b) => b.dataset.tip === "Leave it out of this collection" && b.querySelector("svg")?.dataset.icon === "close"));
   page.destroy();
 });
 
 test("Leave it out puts the bookmark in the rule's exceptions; the line counts it and brings it back", async () => {
   const c = await aCollection("Advent series", [ruleMember(advent.id)]);
   const { root, page } = await mount(c.id);
-  root.querySelector(".desk-item__delete").click();
+  leaveOuts(root)[0].click();
   await until(async () => (await reread(c.id)).members[0].except.length === 1);
   assert.match(barText(), /left out of Advent series\.$/);
   const left = (await reread(c.id)).members[0].except[0];
   assert.ok([b1.id, b2.id, b3.id].includes(left));
   await until(() => root.querySelector(".collection-page__rule").textContent.includes("1 left out"));
   assert.ok(root.querySelector(".collection-page__rule").textContent.startsWith("Every bookmark labeled Advent · 2"));
-  assert.equal(root.querySelectorAll(".desk-item__delete").length, 2);
+  assert.equal(leaveOuts(root).length, 2);
 
   byText(root.querySelector(".collection-page__rule"), "button", [...root.querySelectorAll(".collection-page__rule button")].find((b) => b.textContent.startsWith("Bring back")).textContent).click();
   await until(async () => (await reread(c.id)).members[0].except.length === 0);
   await until(() => !root.querySelector(".collection-page__rule").textContent.includes("left out"));
-  assert.equal(root.querySelectorAll(".desk-item__delete").length, 3);
+  assert.equal(leaveOuts(root).length, 3);
   page.destroy();
 });
 
@@ -281,7 +283,7 @@ test("a rule by color: its line, “by its color” on each row, Bring back by r
   const kinds = [...root.querySelectorAll(".desk-item__kind")].map((k) => k.textContent);
   assert.ok(kinds.every((k) => k.endsWith(" · by its color")), kinds.join(" | "));
 
-  root.querySelector(".desk-item__delete").click();
+  leaveOuts(root)[0].click();
   await until(() => root.querySelector(".collection-page__rule")?.textContent.includes("1 left out"), 3000, "left out");
   const back = [...root.querySelectorAll(".collection-page__rule button")].find((b) => b.textContent.startsWith("Bring back"));
   assert.equal(back.textContent, "Bring back Mark 1:1");

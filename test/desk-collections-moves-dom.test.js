@@ -77,7 +77,8 @@ test("⤒ and ⤓ move a row of My order to an end in one press, off where it is
     await until(() => rowKeys(p.el).length === 3, 3000, "three rows");
     assert.deepEqual(rowKeys(p.el), [a, b, c]);
     // The group is ⤒ ↑ ↓ ⤓, each off at the end it moves to.
-    const moves = (key) => [...p.el.querySelector(`[data-row-key="${key}"] .desk-sheet__card-moves`).children];
+    // The group ends in the row's × (E309), which isn't a move.
+    const moves = (key) => [...p.el.querySelector(`[data-row-key="${key}"] .desk-sheet__card-moves`).children].filter((m) => !m.dataset.focusKey.startsWith("remove-"));
     assert.deepEqual(moves(a).map((m) => m.dataset.focusKey.split("-")[0]), ["top", "up", "down", "bottom"]);
     assert.deepEqual(moves(a).map((m) => m.disabled), [true, true, false, false], "the first row: no top, no up");
     assert.deepEqual(moves(b).map((m) => m.disabled), [false, false, false, false]);

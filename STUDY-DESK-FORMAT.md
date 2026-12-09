@@ -842,7 +842,8 @@ website the same day; **for BDR to confirm.**
 from their 2.3, may make a collection, add members, and remove them**
 (removing a record a rule brought in being "Leave it out of this
 collection," below). Arranging (moving members, and `arranged`),
-headings, writing rules, a collection's order, renaming it, its
+headings, texts (writing one or rewording it; the website's, for BDR to
+confirm), writing rules, a collection's order, renaming it, its
 description, and deleting it stay on computers. An app that edits no
 collection needs no code for it beyond principle 6: it keeps the record,
 and fields and member types it doesn't know, and writes them back
@@ -874,7 +875,7 @@ verses of its own, and its `labels` is `[]`):
 |---|---|
 | `collectionFormat` | The version of this section the collection was written in: **2** since 2026-12-04 (1 before). A client that knows a lower number shows the collection but won't edit it, so an older tab can't strip what it doesn't understand. A client that knows 2 edits a collection of 1 and writes it back as 2 (why 2, under "When two copies meet") |
 | `removed`, optional | The `id`s of the members taken out of the collection, oldest first, each once, at most **1,000** (the oldest dropped first). Absent means none yet. An id on it is never written as a member again (below) |
-| `editedAt`, optional | ISO 8601 UTC time, ending `Z`: when the collection itself last changed (its name, description, order, arrangement, or headings), as against what it holds. Absent reads as the record's `modified` |
+| `editedAt`, optional | ISO 8601 UTC time, ending `Z`: when the collection itself last changed (its name, description, order, arrangement, headings, or texts), as against what it holds. Absent reads as the record's `modified` |
 | `name` | Plain text, 1 to 200 characters ("Advent series"). Two collections may share a name, so restoring one from the trash never refuses |
 | `description`, optional | Plain text, up to 1,000 characters. Absent or empty means none |
 | `order` | `"bible"` (the default; absent means it), `"type"` or `"mine"`: how the reader has chosen to see it (below). Only `"mine"` shows `members` as they stand; the other two are worked out for display and never rewrite them. An order the client doesn't know is kept, and shown as Bible order |
@@ -915,12 +916,12 @@ below), and the rest of the reader's order stays. The field came after
 keeps it, and the apps never arrange a collection. A move moves
 `editedAt`.
 
-Headings show in My order only.
+Headings and texts show in My order only.
 
 ### Members
 
 Every member is an object with an `id` (a UUID, unique within the
-collection) and a `type`, one of the four below. A member of a type the
+collection) and a `type`, one of the five below. A member of a type the
 client doesn't know is **kept where it is and written back untouched**,
 as a sheet's unknown module is.
 
@@ -1007,6 +1008,29 @@ in `except`.
 the reader's own order into sections ("Week 1"), and is shown only in that
 order.
 
+**`text`**: the reader's own words in the collection, in `html` (BVJ,
+2026-12-08: a member of the collection, not a new kind of record, called
+"Text"; the website's proposal for the rest, **for BDR to confirm**). It
+is for whatever the reader wants to write beside what the collection holds:
+how to use the next few things, what to ask the group, a thought to come
+back to. Like a heading it belongs to the collection alone, is shown only
+in My order, and counts toward no list's count.
+
+| Field | Meaning |
+|---|---|
+| `html` | Formatted text, at most **10,000 characters** of HTML: the sheet's formatted-text form (kind 11's `sanitizeSheetHtml`) with only `<p>`, `<br>`, `<strong>`, `<em>` and `<u>`, and no attributes. Empty (`""`) is a text not yet written |
+
+A client checks the form as the website does (`collectionTextHtml(html)
+=== html`, in `src/lib/desk-collection-format.mjs`, the sheet's sanitizer
+narrowed: a heading, a list item or a quotation becomes a paragraph, a
+link, a style, a strikeout or a raised letter keeps only its words, and
+blank lines at the start and end go). The website writes it with Ctrl+B,
+Ctrl+I and Ctrl+U and offers no buttons for them (BVJ). An app that
+doesn't edit texts shows the words with their bold, italics and
+underline, or as plain text, and keeps the member untouched. The type
+came after `collectionFormat` 2 was written and needs no new version: a
+client that doesn't know it keeps it where it is (principle 6).
+
 ### When two copies meet
 
 **Two copies of one collection merge member by member** (collectionFormat
@@ -1044,8 +1068,8 @@ so each copy keeps two things for the merge:
 3. **A new member that repeats one kept is left out**: an item naming the
    same record, a passage on the same verses (the same `bookKey`,
    `chapter`, `verse` and `endVerse`, an absent `endVerse` being the
-   first verse), a rule with the same `match`. A heading, or a member of a
-   type the client doesn't know, repeats nothing.
+   first verse), a rule with the same `match`. A heading, a text, or a
+   member of a type the client doesn't know, repeats nothing.
 4. **The limits hold.** The other copy's new members stop at the first
    that would take the collection past 1,000 members or 512 KB (counted as
    UTF-8 JSON, as the record is), and the rest are left out, so a merge
@@ -1105,7 +1129,7 @@ changes it makes):
 | "Leave it out" of a record only a rule reached (`except` alone) | stays | stays |
 | Bringing a record back with no place (an item at the end) | stays | stays |
 | Renaming; the description; the order | moves | stays |
-| Moving a member; `arranged`; a heading added, reworded, or taken out; a member put anywhere but at the end (a record brought back to its place, a highlight's new piece beside its old one) | moves | gains a heading's id when one is taken out |
+| Moving a member; `arranged`; a heading or a text added, reworded, or taken out; a member put anywhere but at the end (a record brought back to its place, a highlight's new piece beside its old one) | moves | gains a heading's or a text's id when one is taken out |
 | An undo or a redo (the website's) | moves, since it puts the whole collection back | gains what it takes out; what it puts back whose id is listed gets a new id |
 
 **Why `collectionFormat` 2.** A client that knows only 1 (the website
@@ -1192,7 +1216,9 @@ Four weeks with the Thursday group
 One `###` per collection, by name, with its id; its description, escaped
 as a note's words are; then its members in My order: a passage or a record
 as its reference (a record with its kind, as an entry's second line names
-it), a sheet by its title, a heading as a `####` line, and a rule as
+it), a sheet by its title, a heading as a `####` line, a text as its
+paragraphs (bold as `**`, italics as `*`, underline as its words alone,
+escaped as a note's words are), and a rule as
 "Every bookmark labeled" and its label's name, or "(label deleted)";
 "Every yellow highlight"; or "Every note with the Question marker". A
 member that shows nothing is left out.

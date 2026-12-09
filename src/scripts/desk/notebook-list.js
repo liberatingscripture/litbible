@@ -102,6 +102,10 @@ const DELETE_FAILED = "That couldn’t be saved in this browser, so nothing was 
 // How long typing in the field waits for the next key before the list is redrawn (GF8b-8).
 const QUERY_DELAY_MS = 150;
 
+// How long a row asked for from beside stays ringed, and its fade: the Notebook tab's (tab-mine.js).
+const RING_MS = 1400;
+const RING_OUT_MS = 120;
+
 let seq = 0; // keeps two lists' ids apart
 
 /**
@@ -109,7 +113,8 @@ let seq = 0; // keeps two lists' ids apart
  *   `env` is desk-page.js's (store, storeError, ctx, showPassage); `readLines`
  *   reads a chapter's lines for a highlight's words (a test hands one).
  * @returns {{ el: HTMLElement, focus: () => void, setPassage: (p: object | null) => void,
- *   open: (hash: string) => void, refresh: () => Promise<void>, destroy: () => void }}
+ *   open: (hash: string) => void, refresh: () => Promise<void>, showLabel: (labelId: string) => void,
+ *   showRecord: (id: string) => Promise<boolean>, destroy: () => void }}
  */
 export function createNotebookList({ env, announce = () => {}, readLines = readChapterLines }) {
   const n = ++seq;
@@ -904,6 +909,58 @@ export function createNotebookList({ env, announce = () => {}, readLines = readC
     labelButton.focus();
   }
 
+  /**
+   * A record's row brought into view and ringed for a moment, focus on it:
+   * a press on its row in the collection beside (E309; BVJ, 2026-12-08, from
+   * Fable's review), as a bookmark's mark shows its row in the Notebook tab
+   * (`showRecord`, tab-mine.js). What narrows the list and hides it gives way,
+   * the words typed included, and a long list draws its pages down to it.
+   * Nothing is chosen, so the LIT tab beside stays where it is. False where
+   * the Notebook doesn't list it.
+   */
+  async function showRecord(id) {
+    if (!byId.has(id)) await refresh();
+    if (gone || !byId.has(id)) return false;
+    menu?.close(false);
+    if (!shown.some((r) => r.id === id)) {
+      window.clearTimeout(queryTimer);
+      queryTimer = 0;
+      field.value = "";
+      filters = { ...NO_FILTERS };
+      revealed = LIST_PAGE_SIZE;
+      draw();
+    }
+    const at = order.indexOf(id);
+    if (at < 0) return false;
+    if (at >= pageRows(order.length, revealed).shown) {
+      revealed = Math.ceil((at + 1) / LIST_PAGE_SIZE) * LIST_PAGE_SIZE;
+      draw();
+    }
+    const row = rowOf(id);
+    if (!row) return false;
+    row.scrollIntoView?.({ block: "center" });
+    ring(row);
+    focusId = id;
+    for (const r of rows()) r.tabIndex = r === row ? 0 : -1;
+    row.focus({ preventScroll: true });
+    return true;
+  }
+
+  // The row showRecord rings: a border for a moment, then gone at the
+  // Settled leaving speed, as the Notebook tab's (tab-mine.js). A change of
+  // color, not of place, so reduced motion keeps the border and loses only
+  // the fade.
+  let ringTimers = [];
+  function ring(row) {
+    for (const t of ringTimers) clearTimeout(t);
+    for (const r of list.querySelectorAll(".desk-item--ring")) r.classList.remove("desk-item--ring", "desk-item--ring-out");
+    row.classList.add("desk-item--ring");
+    ringTimers = [
+      setTimeout(() => row.classList.add("desk-item--ring-out"), RING_MS),
+      setTimeout(() => row.classList.remove("desk-item--ring", "desk-item--ring-out"), RING_MS + RING_OUT_MS),
+    ];
+  }
+
   /* ── Keeping up ── */
   // A sheet's autosave, a collection, and a moving bookmark redraw nothing here
   // (DK-5, BA107): the list draws none of them, as the old page's did.
@@ -917,6 +974,7 @@ export function createNotebookList({ env, announce = () => {}, readLines = readC
     refresh,
     open,
     showLabel,
+    showRecord,
     focus() {
       (rowOf(focusId) ?? rows().find((r) => r.tabIndex === 0) ?? (filtersBox.hidden ? count : field)).focus();
     },
@@ -933,6 +991,7 @@ export function createNotebookList({ env, announce = () => {}, readLines = readC
       gone = true;
       unsubscribe?.();
       observer?.disconnect();
+      for (const t of ringTimers) clearTimeout(t);
       window.clearTimeout(queryTimer);
       menu?.close(false);
       root.remove();

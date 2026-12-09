@@ -1782,11 +1782,18 @@ async function start() {
     // The Notebook's place, from the Notebook tab's "All 128 in the Notebook"
     // (Phase 10); from a collection's place, with that collection beside it
     // (E304), so the whole Notebook and the collection show together.
+    // A screen reader hears where it went and what came with it (E309):
+    // focus lands in the Notebook's list, which says nothing of the tab.
     showNotebook: () => {
       const from = here();
       const bring = from?.kind === "collection" && from.id ? { collection: from.id } : null;
       goToPlace({ kind: "notebook" }, { focus: true, bring });
+      if (bring) announce(`Notebook, with ${names.get(`collection:${bring.collection}`) ?? NAMES.collection} beside it.`);
     },
+    // A record's row in the Notebook's place, from its row in the collection
+    // beside (E309): brought into view and ringed. False anywhere else, or
+    // where the Notebook doesn't list it.
+    showInNotebook: async (id) => (here().kind === "notebook" ? (await own?.showRecord?.(id)) ?? false : false),
     // A sheet's place: its sheet, and the editor its own pane holds (null
     // until drawn), which a Collection tab beside it adds to (Phase 11e).
     // Never null in a sheet's place, editor drawn or not: a Collection tab

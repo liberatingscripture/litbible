@@ -67,13 +67,14 @@ const FOCUSABLE = 'button:not([disabled]), a[href], input:not([disabled]), selec
  * @returns {{ el: HTMLElement, kind: string, shows: () => string | null,
  *   rekey: (ref: { kind: string, id?: string }) => void, follow: (passage: object) => void,
  *   startNew: () => void, present: () => void, shown: () => void, focus: () => void,
- *   showLabel: (labelId: string) => void,
+ *   showLabel: (labelId: string) => void, showRecord: (id: string) => Promise<boolean>,
  *   title: () => string | null, destroy: () => void }}
  *   `kind` is the place's, or for a list the kind it lists ("sheet");
  *   `shows` is the record the pane shows (a sheet's or a collection's id,
  *   null for its list and for the Notebook, the Trash, and a shared sheet);
  *   `rekey` makes it the pane of that record's place; `showLabel` narrows the
- *   Notebook's list to a label; `title` is a shared sheet's name, or null.
+ *   Notebook's list to a label, and `showRecord` brings a record's row into
+ *   view there and rings it (E309); `title` is a shared sheet's name, or null.
  */
 export function createOwnPane(ref, { env, announce, passage, onRecord = () => {}, onImported = () => {}, onName = () => {} }) {
   const kind = LISTS[ref.kind] ?? ref.kind;
@@ -104,6 +105,7 @@ export function createOwnPane(ref, { env, announce, passage, onRecord = () => {}
     inst = {
       setPassage: (p) => list.setPassage(p),
       showLabel: (labelId) => list.showLabel(labelId),
+      showRecord: (id) => list.showRecord(id),
       focus: () => list.focus(),
       destroy: () => {
         window.removeEventListener("hashchange", takeAnchor);
@@ -194,6 +196,7 @@ export function createOwnPane(ref, { env, announce, passage, onRecord = () => {}
     present: () => inst.present?.(),
     follow: (p) => inst.setPassage?.(p),
     showLabel: (labelId) => inst.showLabel?.(labelId),
+    showRecord: async (id) => (await inst.showRecord?.(id)) ?? false,
     shown: () => inst.shown?.(),
     title: () => inst.title?.() ?? null,
     focus() {
