@@ -589,6 +589,25 @@ button.kit-chip::after {
   box-shadow: inset 3px 0 0 var(--color-mark);
 }
 
+/* A row under a place in Study's sidebar (a sheet, a collection, and
+   "All sheets" or "All collections"): lighter than the places, the regular
+   weight in the second ink, and "All" in the third, which counts take
+   (BVJ, 2026-12-08: "more differentiation between the Places and their
+   listed contents"). The one open takes the full ink with the kit's
+   weight, tint, and bar. */
+.kit-row--sub {
+  color: rgba(var(--color-text-rgb), var(--text-2-alpha));
+  font-weight: 400;
+}
+
+.kit-row--sub-all {
+  color: rgba(var(--color-text-rgb), var(--text-3-alpha));
+}
+
+.kit-row--sub:is([aria-current]:not([aria-current="false"])) {
+  color: var(--color-text);
+}
+
 /* A row of tabs the reader isn't working in (Study's panes, SD-23 and
    SD-24): its open tab is underlined in ink, the green kept for the pane
    where something new opens. */

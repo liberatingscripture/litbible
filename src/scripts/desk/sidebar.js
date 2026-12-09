@@ -288,7 +288,9 @@ export function createSidebar({ store = null, startTour = () => {}, onPlace = nu
     r.items.hidden = !group.count;
     if (group.count) {
       for (const it of group.recent) r.items.append(itemRow(it.name, placeAddress({ kind: r.place.kind, id: it.id }), { kind: r.place.kind, id: it.id }));
-      r.items.append(itemRow(r.place.all, placeAddress(r.place.ref), r.place.ref));
+      const all = itemRow(r.place.all, placeAddress(r.place.ref), r.place.ref);
+      all.firstChild.classList.add("kit-row--sub-all");
+      r.items.append(all);
     }
     markOpen();
     if (had >= 0) {
@@ -328,7 +330,7 @@ export function createSidebar({ store = null, startTour = () => {}, onPlace = nu
 
   function itemRow(text, href, ref = null) {
     const li = make("li");
-    const a = make("a", "kit-row kit-row--side desk-side__item");
+    const a = make("a", "kit-row kit-row--side kit-row--sub desk-side__item");
     a.href = href;
     a.draggable = false;
     if (ref) {

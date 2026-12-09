@@ -7700,6 +7700,22 @@ Featherboa)
   check changed, another tab, Undo, a new query, or Select ended puts them
   back. Study's Search tab needs nothing: its add ends Select. Test:
   `desk-search-sheet-head`. Checked in the pane. Status: fixed.
+- **E300, preference: the sidebar's sheets and collections looked like
+  places.** BVJ, 2026-12-08, of Study's sidebar: “There needs to be more
+  differentiation between the Places and their listed contents.” Each
+  item under Sheets and Collections was the places' own row (the kit's
+  600 weight in the full ink), set apart by its indent alone. Claude
+  mocked three ways: A, lighter items; B, lighter items and a guide line;
+  C, B with space above each place. BVJ chose B. The items are the kit's
+  lighter sidebar row (`.kit-row--sub`, `kit.css`): 400 in the second ink,
+  and “All sheets” and “All collections” in the third, which counts take
+  (`.kit-row--sub-all`); the one open keeps the full ink, the 700, the
+  tint, and the green bar. A hairline runs down from the middle of the
+  place's icon beside its items (`.desk-side__items::before`,
+  `desk-frame.css`), and their words keep their indent, so no row moves
+  and the sidebar is no taller. Checked in the pane by day and night, in
+  OpenDyslexic (the line under the icon's middle), with a sheet open, and
+  folded (the items hide, as before). Status: fixed.
 - **E301, wish: the Share dialog sends the link by email.** BVJ,
   2026-12-09: “Is it possible to have it open an email dialogue where the
   user to add a to name and address, from name and address, message, and

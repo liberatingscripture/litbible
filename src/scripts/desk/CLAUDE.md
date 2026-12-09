@@ -1212,7 +1212,8 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        under it), and a press there focuses the working pane;
        Notebook has its count and a dot for
        What's new; Sheets and Collections their counts, three most recent,
-       and "All" (their lists); Trash. At its foot, New… and Help
+       and "All" (their lists), lighter than the places and beside a
+       line from the place's icon (`kit-row--sub`; E300); Trash. At its foot, New… and Help
        (`floatMenu`; Help is the help page, "Start here," which starts the
        tour in place, E24, and feedback; Start here heads the sidebar too,
        hidden folded), the stage badge (`DESK_STAGE`, none
