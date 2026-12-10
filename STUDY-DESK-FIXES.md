@@ -8252,6 +8252,63 @@ Featherboa)
   too), `desk-collections-reveal`, `featherboa-spacing` (the room's
   exemption). Status: fixed.
 
+- **E315, bug: a collection could name a highlight that's gone after two
+  copies met.** Reported by BDR, 2026-12-09, answering ask 28
+  (`STUDY-DESK-FOR-THE-APPS.md`, that day's entry, 1), with a case run on
+  the website's `mergeSets`. When a highlight changed id (two of one color
+  merged, or one covered by a new color), the carry re-pointed the member
+  naming it: same member id, the survivor's record id. Members merge by
+  id and the leading copy's wins, so a re-point made on the copy that
+  didn't lead was lost: a collection holding Luke 1:26–38 and H2, John
+  3:16 added at the end on one copy and H2 merged into H1 on the other,
+  neither moving `editedAt`, merged with the first copy leading to a
+  collection still naming H2. Confirmed on the branch before the fix: with
+  the adding copy local the result named H2, with the other it named H1.
+  BDR's change: replace the member instead, the old id on `removed` and a
+  new item in its place, without moving `editedAt`. **BVJ, 2026-12-10:
+  yes** (with 2 to 4 of that entry: the apps rename and delete
+  collections too; 5, a clock for the name alone, is with BVJ).
+  **Built**: `carryHighlights` (`desk-collections.mjs`) writes a new item
+  with a new id where the old one stood and hands `editRecord` a
+  `replaced` map, which `collectionStamps` and `collectionEdited`
+  (`desk-collection-format.mjs`) read so the new member counts as the one
+  it replaced for the arrangement, while `removed` still gains the old id;
+  a split's piece put in mid-collection in the same change still moves
+  `editedAt`. Merge vectors: BDR's case from both sides
+  (`a-collection-a-highlight-s-member-replaced-and-an-add-both-hold` and
+  its `-other-way` twin), one-sided as tie cases are, the `version`
+  staying 10 since the merge didn't change. Format: “Collections (kind
+  12)”: who edits what (renaming and deleting on the apps; the rename's
+  clock is E316), `removed`, the stamps table, and “When a
+  highlight changes id,” with the reason. Tests: `desk-collections`,
+  `desk-collection-merge` (BDR's case on the live code, both ways),
+  `desk-highlights`, `desk-merge`. Status: fixed.
+- **E316, wish: a collection's name gets a clock of its own.** BDR's
+  ask of 2026-12-09, 5 (`STUDY-DESK-FOR-THE-APPS.md`, that day's
+  entry), with the apps renaming collections from their 2.3 (4 of the
+  same entry). A rename moved `editedAt`, so a phone's rename made the
+  phone's copy lead the next merge, and a computer's arrangement made
+  before it met the phone was lost. **BVJ, 2026-12-10: A** of three
+  (BDR's clock, with the website writing it too; no clock, accepting
+  the rare lost arrangement; a rename moving no clock, which loses the
+  rename instead), built before the apps' freeze of December 24.
+  **Built**: `namedAt`, moved by making and renaming and nothing else
+  (`collectionStamps`; `createCollection`), the name dropped from
+  `collectionEdited`; `mergeCollection` takes the name and `namedAt`
+  from the copy whose `namedAt` (`namedTime`, else `editedTime`) is
+  later; the clamp caps it; the history's `revived` moves it only when
+  the name it puts back differs, and `content` ignores it; the record
+  check reads it as a time. The website's two conditions, for BDR to
+  confirm: every client writes it on making and renaming, and a client
+  changing a collection without it writes the time it read as, or a
+  computer's arrangement would read as a newer name. Merge vectors
+  version 11, four cases. Format: “Collections (kind 12)”: who edits
+  what, the field table, `namedAt`, merge step 8, the clocks, the stamps
+  table, why no format 3, and what's still open. Tests:
+  `desk-collection-merge` (stamps, a collection from before the field,
+  the rename and the arrangement both ways, undo, the clamp),
+  `desk-merge`. Status: built, for BDR to confirm.
+
 **Work sessions** (proposed by Claude, 2026-11-02; a grouping of the open
 items above, not a decision. E4 is folded into E9, E10 is done on the
 website, E3 is fixed.) `desk-page.js` is touched by E14, E15, E16, E17, E21

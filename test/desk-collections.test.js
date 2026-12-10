@@ -805,7 +805,7 @@ test("collectionOutline lists the members in My order: headings, passages, recor
 
 /* ── The highlight carry, at the model's level ───────────────────────── */
 
-test("carryHighlights re-points, drops a duplicate, inserts a split's piece, and leaves a newer format alone", () => {
+test("carryHighlights replaces, drops a duplicate, inserts a split's piece, and leaves a newer format alone", () => {
   const [old, survivor, original, piece, other] = [nextId(), nextId(), nextId(), nextId(), nextId()];
   let c = createCollection({ name: "Marks" }, ctx);
   c = addItems(c, [other, old, original], at(T0));
@@ -818,10 +818,33 @@ test("carryHighlights re-points, drops a duplicate, inserts a split's piece, and
   assert.deepEqual(out.map((x) => x.name), ["Marks", "Both"]);
   const [marks, dup] = out;
   assert.deepEqual(marks.members.map((m) => m.recordId), [other, survivor, original, piece]);
-  assert.equal(marks.members[1].id, c.members[1].id, "the member keeps its id");
+  assert.notEqual(marks.members[1].id, c.members[1].id, "replaced, not re-pointed: a new member");
+  assert.deepEqual(marks.removed, [c.members[1].id], "the old member's id is on removed");
+  assert.equal(marks.editedAt, c.editedAt, "a replacement in place and a piece at the end arrange nothing");
   assert.equal(marks.modified, T1);
   assert.deepEqual(dup.members.map((m) => m.recordId), [survivor], "held already: the duplicate goes");
+  assert.deepEqual(dup.removed, [both.members[1].id]);
   assert.deepEqual(carryHighlights(records, {}, at(T1)), []);
+});
+
+test("carryHighlights' replacement takes the old member's place without moving editedAt (BDR, 2026-12-09)", () => {
+  const [old, survivor, first, last] = [nextId(), nextId(), nextId(), nextId()];
+  const c = addItems(createCollection({ name: "Marks" }, at(T0)), [first, old, last], at(T0));
+  const [out] = carryHighlights([c], { moved: new Map([[old, survivor]]) }, at(T1));
+  assert.deepEqual(out.members.map((m) => m.recordId), [first, survivor, last], "in the old one's place");
+  assert.deepEqual(out.members.map((m) => m.id).filter((id) => id !== out.members[1].id), [c.members[0].id, c.members[2].id]);
+  assert.deepEqual(out.removed, [c.members[1].id]);
+  assert.equal(out.editedAt, c.editedAt, "taking the same place is no arrangement");
+  assert.equal(out.modified, T1);
+  assert.deepEqual(validateRecord(out), []);
+
+  // A piece put in mid-collection in the same change still arranges it.
+  const [cut, piece] = [nextId(), nextId()];
+  const d = addItems(createCollection({ name: "Cut" }, at(T0)), [old, cut, last], at(T0));
+  const [both] = carryHighlights([d], { moved: new Map([[old, survivor]]), split: new Map([[cut, piece]]) }, at(T1));
+  assert.deepEqual(both.members.map((m) => m.recordId), [survivor, cut, piece, last]);
+  assert.equal(both.editedAt, T1, "the piece beside its first moves editedAt");
+  assert.deepEqual(both.removed, [d.members[0].id]);
 });
 
 test("carryHighlights puts a new colour beside the highlight it took part of, on its side (E182)", () => {

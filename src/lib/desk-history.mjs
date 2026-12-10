@@ -48,7 +48,7 @@
 //     verses, colours and every other field still count; a stamp alone
 //     isn't a change anyone made.
 
-import { COLLECTION_FORMAT, addRemoved, memberIds } from "./desk-collection-format.mjs";
+import { COLLECTION_FORMAT, addRemoved, memberIds, namedTime } from "./desk-collection-format.mjs";
 import { cleanSheetText } from "./desk-sheet-format.mjs";
 import { canEdit, laterThanAll, newId as freshId, trashRecord } from "./desk-records.mjs";
 import { deepEqual, kindName, takeOff, liveRecords, recordReference, touched } from "./desk-store-core.mjs";
@@ -79,6 +79,7 @@ function content(record) {
   // members it had taken out (`revived`), none of which the reader changed.
   if (record.kind === "collection") {
     delete rest.editedAt;
+    delete rest.namedAt;
     delete rest.removed;
     delete rest.collectionFormat;
     if (Array.isArray(rest.members)) rest.members = rest.members.map((m) => (m && typeof m === "object" ? withoutId(m) : m));
@@ -150,7 +151,7 @@ export function pushEntry(stack, entry, limit = HISTORY_LIMIT) {
 /* ── Taking a change back, or doing it again ─────────────────────────── */
 
 /** Every time a record carries that a stamp over it must step past (see the top of this file). */
-const timesOf = (r) => (r ? [r.modified, r.deletedAt, r.placedAt, r.editedAt, r.record?.modified] : []);
+const timesOf = (r) => (r ? [r.modified, r.deletedAt, r.placedAt, r.editedAt, r.namedAt, r.record?.modified] : []);
 
 /**
  * A record put back by an undo or a redo: stamped with the reader's act (only
@@ -178,7 +179,9 @@ function restamped(record, replaced, { now, client } = {}) {
  * outranks the one it goes back over. What it takes out goes on `removed`, as
  * any change's does, and a member it brings back whose id is on `removed`
  * gets a new one, since another copy's `removed` would take that id out
- * again when the copies merge.
+ * again when the copies merge. Its `namedAt` moves only when the name it
+ * puts back differs from the current one, so an undo of an arrangement
+ * doesn't outrank a rename made on another copy.
  */
 function revived(collection, current, at) {
   const has = new Set(memberIds(collection.members));
@@ -189,7 +192,8 @@ function revived(collection, current, at) {
     ? collection.members.map((m) => (m && typeof m === "object" && taken.has(m.id) ? { ...m, id: freshId() } : m))
     : collection.members;
   const removed = addRemoved([...taken], gone);
-  return { ...collection, collectionFormat: COLLECTION_FORMAT, members, editedAt: at, ...(removed.length ? { removed } : {}) };
+  const named = was && collection.name === was.name ? namedTime(was) : at;
+  return { ...collection, collectionFormat: COLLECTION_FORMAT, members, editedAt: at, namedAt: named, ...(removed.length ? { removed } : {}) };
 }
 
 /**

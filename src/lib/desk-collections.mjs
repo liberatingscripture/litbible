@@ -358,7 +358,8 @@ export function notHeld(collection, recordIds) {
 export function createCollection({ name, description = "", members = [] } = {}, ctx) {
   const desc = cleanDescription(description);
   if (members.length > COLLECTION_LIMITS.members) throw new Error(`desk-collections: ${TOO_MANY}`);
-  // Made here, so the collection itself changed now (`editedAt`; collectionFormat 2).
+  // Made here, so the collection itself and its name changed now (`editedAt`,
+  // `namedAt`; collectionFormat 2).
   const made = createRecord(
     "collection",
     {
@@ -370,7 +371,7 @@ export function createCollection({ name, description = "", members = [] } = {}, 
     },
     ctx,
   );
-  return { ...made, editedAt: made.modified };
+  return { ...made, editedAt: made.modified, namedAt: made.modified };
 }
 
 /* ── Changing one ────────────────────────────────────────────────────── */
@@ -1067,9 +1068,10 @@ export function planLabelRulesToItems(records, labelId, ctx) {
  * The collections rewritten when highlights change id (D13's order of work):
  * `moved` maps a highlight deleted by a merge or covered by another colour to
  * the highlight that took its place, and `split` maps a highlight cut in two
- * to the new record holding its second piece. An item naming a moved one
- * names the survivor instead, under its own member id, or goes when the
- * collection holds the survivor already; the second piece of a split goes in
+ * to the new record holding its second piece. An item naming a moved one is
+ * replaced in its place by a new item naming the survivor, its old id going on
+ * `removed` without moving `editedAt` (BDR's change, 2026-12-09), or goes when
+ * the collection holds the survivor already; the second piece of a split goes in
  * as a new item right after the first's. `joined` maps a highlight a new
  * colour took only part of (trimmed or split) to `{ id, before }`, the new
  * mark, which goes in as a new item beside it (E182; BVJ, 2026-11-19): before
@@ -1103,6 +1105,7 @@ export function carryHighlights(records, { moved = new Map(), split = new Map(),
     const held = new Set(c.members.filter((m) => isItem(m) && !moved.has(m.recordId)).map((m) => m.recordId));
     const members = [];
     const pieces = new Set();
+    const replaced = new Map();
     // A new item for `id`, unless the collection holds it already.
     const add = (id) => {
       if (!id || held.has(id)) return;
@@ -1122,7 +1125,14 @@ export function carryHighlights(records, { moved = new Map(), split = new Map(),
         const to = moved.get(m.recordId);
         if (held.has(to)) continue;
         held.add(to);
-        members.push({ ...m, recordId: to });
+        // Replaced, not re-pointed (BDR, 2026-12-09; BVJ, 2026-12-10): a new
+        // member in the old one's place, the old id on `removed`. Members
+        // merge by id and the leading copy's wins, so a re-point made on the
+        // copy that doesn't lead would be lost, leaving a highlight that's
+        // gone. Taking the same place arranges nothing (`replaced`).
+        const item = { ...m, id: newId(), recordId: to };
+        replaced.set(item.id, m.id);
+        members.push(item);
         continue;
       }
       const join = isItem(m) ? joined.get(m.recordId) : undefined;
@@ -1138,7 +1148,7 @@ export function carryHighlights(records, { moved = new Map(), split = new Map(),
     const same = (list) => list.length === c.members.length && list.every((m, i) => m === c.members[i]);
     const next = tries
       .filter((list) => !same(list))
-      .map((list) => editRecord(c, { members: list }, ctx))
+      .map((list) => editRecord(c, { members: list }, { ...ctx, replaced }))
       .find((r) => validateRecord(r).length === 0);
     if (next) out.push(next);
   }

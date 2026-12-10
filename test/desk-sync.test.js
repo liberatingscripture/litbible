@@ -55,6 +55,8 @@ test("the latest stamp reads every time the merge's clamp reads", () => {
   );
   assert.equal(latestStamp({ kind: "trash", modified: "2026-11-24T12:00:05.000Z", deletedAt: "2026-11-24T12:00:04.000Z", record: { modified: "2026-11-24T12:00:30.000Z" } }), at(30));
   assert.equal(latestStamp({ kind: "bookmark", modified: "2026-11-24T12:00:05.000Z", placedAt: "2026-11-24T12:00:20.000Z", editedAt: "2026-11-24T12:00:01.000Z" }), at(20));
+  assert.equal(latestStamp({ kind: "collection", modified: "2026-11-24T12:00:05.000Z", editedAt: "2026-11-24T12:00:12.000Z", namedAt: "2026-11-24T12:00:01.000Z" }), at(12));
+  assert.equal(latestStamp({ kind: "collection", modified: "2026-11-24T12:00:05.000Z", editedAt: "2026-11-24T12:00:01.000Z", namedAt: "2026-11-24T12:00:25.000Z" }), at(25));
 });
 
 test("of several rows for one id, the one with the highest revision is read", () => {
