@@ -666,8 +666,10 @@ because nothing carried them there. This file is what carries them now.
        would see.
     4. **All of it written down where the next person will look**, by
        pull request, with BDR's own “if BDR can't act.”
-28. **Collections merge member by member: does it work for the apps?**
-    (asked 2026-12-04, the first entry in the list below). BVJ's answer to
+28. **Answered 2026-12-09 by BDR: yes to all three, with one change to
+    part 1** (the entry of 2026-12-09 in the list). **Collections merge
+    member by member: does it work for the apps?** (asked 2026-12-04, the
+    first entry in the list below). BVJ's answer to
     BDR's ask of that day, written into the format by the website, so for
     BDR to confirm before the December 24 freeze. Answered by number here.
     1. **The rule as written** (`STUDY-DESK-FORMAT.md`, “Collections (kind
@@ -702,6 +704,52 @@ because nothing carried them there. This file is what carries them now.
        from which version?
 
 ## The list
+
+### 2026-12-09, BDR's answers to ask 28, and two asks: the apps rename and delete collections, with a clock for the name
+
+BDR's answers to ask 28 above, given on BDR's own design page for
+Collections in the apps and carried here by BDR's Claude, with two asks of
+the apps' own for BVJ. Docs only: nothing in the format, the vectors, or
+the code changes in this pull request.
+
+**Ask 28, answered by BDR (December 8 and 9):**
+
+1. **The rule as written: yes, with one change.** When a highlight's id
+   changes (two highlights merged, the oldest kept), a collection replaces
+   its member for it instead of repointing it. The old member's id goes on
+   `removed`, and a new item naming the surviving highlight takes the old
+   one's place. Taking the same place isn't an arrangement, so it doesn't
+   move `editedAt`. The reason: members merge by id, and the leading
+   copy's member wins, so a repoint made on the other copy is lost, and
+   the collection names a highlight that's gone. A merge-vector case shows
+   it. The website's own carry would change the same way.
+
+   *The case*, run on the website's `mergeSets`: a collection holds Luke
+   1:26–38 and a highlight, H2, as member M. The website adds John 3:16 at
+   the end; a phone merges H2 into H1 and repoints M to H1. Neither change
+   moves `editedAt`, so the tie decides which copy leads. When the
+   website's copy leads, its M wins by id, and the collection names H2,
+   which is gone. Replaced instead, M is on the phone's `removed` and a
+   new member names H1, so both changes survive whichever copy leads.
+
+2. **The three points the website chose: yes to all three.**
+3. **2.3 writes collections: yes.**
+
+**And two asks from the apps, to settle before the freeze:**
+
+4. **The apps rename and delete collections too.** A reader without an
+   account will keep collections in iCloud on the app, where there's no
+   website to rename or delete one. The format's status line would say the
+   apps make a collection, add, remove, rename, and delete; arranging,
+   headings, rules, the order, and the description stay on computers.
+5. **A clock for the name alone**, so a rename on a phone doesn't count as
+   arranging. The name would come from the copy with the newer name clock,
+   and everything else from the newer `editedAt`, as now. An absent name
+   clock reads as `editedAt`. A phone that renames sets the name clock and
+   never `editedAt`. With a merge-vector case.
+
+Nothing changes for iCloud: the apps keep the same record there, under the
+same merge.
 
 ### 2026-12-08, a collection's Text: a member the reader writes in
 
