@@ -16,6 +16,7 @@ import {
   addItems,
   addPassage,
   addRule,
+  carryHighlights,
   createCollection,
   editHeading,
   leaveOut,
@@ -232,4 +233,22 @@ test("three copies meeting in any order end alike", () => {
   assert.deepEqual(ids(left), ["p3", "p1", "p4", "p5"]);
   assert.deepEqual(right, left);
   assert.deepEqual(other, left);
+});
+
+/* ── A highlight that changes id: its member is replaced, not re-pointed (BDR, 2026-12-09) ─ */
+
+test("BDR's case: a highlight's replaced member and an add on another copy both survive, whichever copy leads", () => {
+  const [h1, h2] = [nextId(), nextId()];
+  let base = addPassage(createCollection({ name: "Advent" }, at(T0)), { bookKey: "luke", chapter: 1, verse: 26, endVerse: 38 }, at(T0));
+  base = addItems(base, [h2], at(T0));
+  const web = addPassage(base, { bookKey: "john", chapter: 3, verse: 16 }, at(T1));
+  const [phone] = carryHighlights([base], { moved: new Map([[h2, h1]]) }, at(T2));
+  assert.equal(web.editedAt, phone.editedAt, "neither moves editedAt, so the tie decides which leads");
+  const named = (c) => c.members.filter((m) => m.type === "item").map((m) => m.recordId);
+  const verses = (c) => c.members.filter((m) => m.type === "passage").map((m) => `${m.bookKey} ${m.chapter}`);
+  for (const [local, incoming] of [[web, phone], [phone, web]]) {
+    const [merged] = mergeSets([local], [incoming], { now: NOW });
+    assert.deepEqual(named(merged), [h1], "the survivor, never the highlight that's gone");
+    assert.deepEqual(verses(merged).sort(), ["john 3", "luke 1"], "the other copy's add holds too");
+  }
 });
