@@ -422,7 +422,7 @@ test("E213: a move from Bible order keeps the row where it was on screen, scroll
   }
 });
 
-test("E214: a heading's name sits level with its grip and buttons, and its whole line drags", async () => {
+test("E214, E313: a heading's name sits level with its grip and buttons, its line drags, and its words are its field", async () => {
   await clearAll();
   const heading = headingMember("Matthew");
   const passage = passageMember({ bookKey: "luke", chapter: 1, verse: 46, endVerse: 55 });
@@ -433,20 +433,91 @@ test("E214: a heading's name sits level with its grip and buttons, and its whole
   const row = root.querySelector(".collection-page__heading");
   const press = (el) => el.dispatchEvent(new Event("pointerdown", { bubbles: true }));
   const lift = () => document.dispatchEvent(new Event("pointerup"));
-  press(row.querySelector("h3"));
-  assert.equal(row.draggable, true, "the name drags");
+  press(row.querySelector(".desk-sheet__grip"));
+  assert.equal(row.draggable, true, "the grip drags");
   lift();
   assert.equal(row.draggable, false, "until the press ends");
   press(row);
   assert.equal(row.draggable, true, "and the line around it");
   lift();
-  press(byText(row, "button", "Rename"));
-  assert.equal(row.draggable, false, "a button doesn't");
+  press(row.querySelector("h3"));
+  assert.equal(row.draggable, false, "the words don't: they are the heading's field (E313)");
+  press(row.querySelector('button[aria-label^="Move"]'));
+  assert.equal(row.draggable, false, "nor a button");
+  // No Rename (E313): the line holds the moves and × alone.
+  assert.equal(byText(row, "button", "Rename"), undefined, "no Rename");
+  assert.equal(row.querySelector("h3").getAttribute("contenteditable"), "plaintext-only");
   // Layout happy-dom can't measure: the name keeps no margin, which the row
-  // would center with it, and the buttons are centered.
+  // would center with it, the buttons are centered and at the line's right,
+  // and where the line can't hold both they go above the words (E313).
   const css = readFileSync(new URL("../src/styles/desk.css", import.meta.url), "utf8");
-  assert.match(css, /\.collection-page__heading > :is\(h2, h3, h4\) \{\s*margin: 0;/);
-  assert.match(css, /\.collection-page__heading > \.desk-np-row__buttons \{\s*align-items: center;/);
+  assert.match(css, /\.collection-page__heading :is\(h2, h3, h4\) \{\s*margin: 0;/);
+  assert.match(css, /\.collection-page__heading > \.desk-np-row__buttons \{\s*align-items: center;\s*margin-left: auto;/);
+  assert.match(css, /\.collection-page__heading \{[^}]*flex-wrap: wrap-reverse;/);
+  assert.match(css, /\.collection-page__head\.desk-sheet__module-head \{\s*flex-wrap: wrap-reverse;/);
+  page.destroy();
+});
+
+test("E313: a heading is renamed in its words: leaving saves, with the undo bar; Escape puts the words back; emptied, it keeps its words", async () => {
+  await clearAll();
+  const heading = headingMember("Week 1");
+  const passage = passageMember({ bookKey: "luke", chapter: 1, verse: 46, endVerse: 55 });
+  const c = { ...createCollection({ name: "Advent", members: [heading, passage] }, opCtx()), order: "mine" };
+  await save(c);
+  const { root, page } = await mount(`?id=${c.id}`);
+  await until(() => root.querySelector(".collection-page__heading-words"), 3000, "the heading");
+  const words = () => root.querySelector(".collection-page__heading-words");
+  const key = (el, k) => el.dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true }));
+  const text = async () => (await collections())[0].members.find((m) => m.type === "heading").text;
+  // Escape puts back the words saved, and nothing is written.
+  words().focus();
+  words().textContent = "Week one";
+  key(words(), "Escape");
+  assert.equal(words().textContent, "Week 1");
+  // Typed and left, it saves, says so, and Undo is there.
+  words().textContent = "  Week   one: Hope ";
+  words().blur();
+  await until(async () => (await text()) === "Week one: Hope", 3000, "the new words saved");
+  await until(() => document.querySelector(".desk-undo__text")?.textContent === "Heading changed.", 3000, "the undo bar");
+  // Enter saves too, and keeps the caret there.
+  await until(() => words()?.textContent === "Week one: Hope", 3000, "the heading drawn again");
+  words().focus();
+  words().textContent = "Week 2";
+  key(words(), "Enter");
+  await until(async () => (await text()) === "Week 2", 3000, "Enter saves");
+  assert.equal(document.activeElement === words(), true, "the caret stays");
+  // Emptied and left, it keeps its words.
+  words().textContent = "   ";
+  words().blur();
+  await settle();
+  assert.equal(words().textContent, "Week 2");
+  assert.equal(await text(), "Week 2");
+  page.destroy();
+});
+
+test("E313: a page that closes with a heading's words unsaved writes them, over a change made while they were typed", async () => {
+  await clearAll();
+  const heading = headingMember("Week 1");
+  const passage = passageMember({ bookKey: "luke", chapter: 1, verse: 46, endVerse: 55 });
+  const c = { ...createCollection({ name: "Advent", members: [heading, passage] }, opCtx()), order: "mine" };
+  await save(c);
+  const { root, page } = await mount(`?id=${c.id}`);
+  await until(() => root.querySelector(".collection-page__heading-words"), 3000, "the heading");
+  const words = root.querySelector(".collection-page__heading-words");
+  words.focus();
+  // Another change lands while the caret is in the heading: the pane holds
+  // its draw, but reads the collection, so the close doesn't write it away.
+  const before = (await collections())[0];
+  const added = passageMember({ bookKey: "john", chapter: 3, verse: 16 });
+  await save({ ...before, members: [...before.members, added], modified: new Date(Date.parse(before.modified) + 1000).toISOString() });
+  await settle();
+  await settle();
+  words.textContent = "Week one: Hope";
+  window.dispatchEvent(new Event("pagehide"));
+  await until(async () => (await collections())[0].members.find((m) => m.type === "heading").text === "Week one: Hope", 3000, "the words written as the page closed");
+  const after = (await collections())[0];
+  assert.equal(after.members.some((m) => m.id === added.id), true, "the passage added meanwhile is kept");
+  words.blur();
   page.destroy();
 });
 

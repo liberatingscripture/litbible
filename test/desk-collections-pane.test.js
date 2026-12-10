@@ -330,7 +330,10 @@ test("a member row opens with a sheet part's head: grip, reference, kind, then i
   assert.ok(classes.indexOf("desk-item__pin-row") > 0, "the words come after the head");
   const head = li.firstElementChild;
   assert.ok(head.classList.contains("collection-page__head"));
-  assert.deepEqual([...head.children].map((n) => n.className.split(" ")[0]), ["desk-sheet__grip", "desk-item__ref", "desk-item__kind", "desk-np-row__buttons"]);
+  // The grip, the reference, and the kind are one box, the name, so where the
+  // line can't hold them with the buttons, the buttons go above them (E313).
+  assert.deepEqual([...head.children].map((n) => n.className.split(" ")[0]), ["collection-page__name", "desk-np-row__buttons"]);
+  assert.deepEqual([...head.firstElementChild.children].map((n) => n.className.split(" ")[0]), ["desk-sheet__grip", "desk-item__ref", "desk-item__kind"]);
   assert.match(head.textContent, /^John 3:16 · Passage/, "the reference, then the kind, as the Notebook says them");
   assert.ok(head.querySelector(".desk-item__kind").classList.contains("desk-sheet__module-name"), "the kind as the part's name");
   assert.ok(head.lastElementChild.classList.contains("desk-sheet__module-tools"));

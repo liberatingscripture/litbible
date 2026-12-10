@@ -421,6 +421,8 @@ const BY = {
   color: {
     read: "highlights",
     title: "Choose color",
+    // Four colors at most, so no box to filter them (E313; BVJ, 2026-12-09).
+    filter: false,
     lead: (name) => `Choose the color whose highlights go in ${name}.`,
     noun: ["color", "colors"],
     which: "Which highlights",
@@ -432,6 +434,8 @@ const BY = {
   marker: {
     read: "notes",
     title: "Choose marker",
+    // A handful of markers, as the colors are (E313).
+    filter: false,
     lead: (name) => `Choose the marker whose notes go in ${name}.`,
     noun: ["marker", "markers"],
     which: "Which notes",
@@ -468,6 +472,7 @@ async function openAddBy(by, { store, ctx, collection, near = null, back = null 
     lead: says.lead(name),
     noun: says.noun,
     filterLabel: "Filter by name",
+    filter: says.filter ?? true,
     items: offered.map(({ id, name: shown, count, match }) => ({
       id,
       name: shown,

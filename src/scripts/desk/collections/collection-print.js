@@ -73,7 +73,7 @@ export async function printCollection(host, id, env = {}) {
         words.push(read);
         return read;
       },
-      viewState: () => ({ adding: false, typed: "", heading: false, headingText: "", editing: null }),
+      viewState: () => ({ adding: false, typed: "", heading: false, headingText: "" }),
       refresh: async () => {},
       open: () => {},
       toList: () => {},
