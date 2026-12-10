@@ -176,10 +176,17 @@ test("“for” is in italics, and nothing else about it changes: no capitals, n
   assert.doesNotMatch(line, /text-transform|font-variant|font-weight/);
 });
 
-test("the line under the name is the size of “Introducing the,” in the name's ink, underlined by hand in LIT Green (Q460)", () => {
+test("the line under the name stands apart: 48px under it, a third larger than “Introducing the” as far as one line holds, never smaller (E317)", () => {
   const line = block("home-for");
-  assert.equal(line.match(/--home-size: ([^;]+);/)[1], block("home-name").match(/--home-size: ([^;]+);/)[1], "the same size");
-  assert.match(line, /margin: var\(--space-5\) 0 0;[^}]*font-variation-settings: var\(--fraunces-title\);[^}]*color: var\(--color-text\);/);
+  assert.equal(line.match(/--home-size: ([^;]+);/)[1], block("home-name").match(/--home-size: ([^;]+);/)[1], "it starts from the size of “Introducing the”");
+  assert.match(line, /margin: var\(--space-7\) 0 0;[^}]*font-variation-settings: var\(--fraunces-title\);[^}]*color: var\(--color-text\);/, "48px under the name, in the name's ink");
+  const grows = (cap) => `font-size: max(calc(var(--home-size) * var(--heading-scale, 1)), min(calc(var(--home-size) * 4 / 3 * var(--heading-scale, 1)), ${cap}cqi));`;
+  assert.ok(line.includes(grows("8")), "a third larger, held to the column (12.1em of words), never below the name's small words");
+  assert.ok(css.includes(`html[data-font="dyslexic"] .home-for {`) && css.split(`html[data-font="dyslexic"] .home-for {`)[1].split("}")[0].includes(grows("4.9")), "OpenDyslexic's 19.4em of words");
+  assert.doesNotMatch(line, /white-space/, "where the column can't hold it at the name's size, it wraps as before");
+});
+
+test("the line under the name is underlined by hand in LIT Green (Q460)", () => {
   const mark = css.match(/\.home-for__words::after \{([^}]*)\}/);
   assert.ok(mark, "the underline");
   assert.match(mark[1], /background: var\(--color-mark\);/, "the mark's green, which follows the theme");
