@@ -1071,16 +1071,120 @@ const grip = () => {
  * The grip and the words are one box, so where the line can't hold them with
  * the buttons, the buttons go whole to a line above them (desk.css).
  */
+/* ── Words edited in place ─────────────────────────────────────── */
+
+/**
+ * Focus keys of words to open for writing as they are next given focus: a
+ * text just added, which is empty (E314).
+ */
+const opening = new Set();
+
+/** Whether the reader's last press was the pointer's, not a key's (E314). */
+let pointing = false;
+if (typeof document !== "undefined") {
+  document.addEventListener("pointerdown", () => (pointing = true), true);
+  document.addEventListener("keydown", () => (pointing = false), true);
+}
+
+/**
+ * Words that read as words until the reader reaches for them (E314; BVJ,
+ * 2026-12-09, of a text: “"close" when pressing enter (unless shift + enter)
+ * and open again to edit on press”), a heading's and a text's. `el` is one
+ * Tab stop either way. A press on it, or Enter or F2 while it has focus,
+ * opens it (`contenteditable` set to `editable`), the caret where the
+ * pointer pressed or at the end. Enter (Shift+Enter is the field's own),
+ * Escape, or focus leaving closes it; `close(how)` runs first ("enter",
+ * "escape", or "leave"), and the words send `desk:words-closed`, which lets
+ * the Collections pane draw what it held. Closed by a key, focus stays on
+ * it when a key opened it, so the keyboard goes on from where it was, and
+ * leaves it when the pointer did, so nothing is left drawn around the
+ * words. `keys(e)` has the open
+ * field's other keys. Focus leaving the window (another app) leaves it
+ * open. No other key opens it: a closed field with focus leaves the page's
+ * own keys (`/`, `g`) alone.
+ */
+function editInPlace(el, editable, { close, keys }) {
+  el.tabIndex = 0;
+  const textbox = el.getAttribute("role") === "textbox";
+  const isOpen = () => el.hasAttribute("contenteditable");
+  let byPointer = false;
+  const mark = (open) => {
+    if (textbox) el.setAttribute("aria-readonly", String(!open));
+    if (open) el.removeAttribute("aria-keyshortcuts");
+    else el.setAttribute("aria-keyshortcuts", "Enter");
+  };
+  mark(false);
+  const open = (atEnd) => {
+    if (isOpen()) return;
+    byPointer = pointing;
+    el.setAttribute("contenteditable", editable);
+    mark(true);
+    if (!atEnd) return;
+    el.focus({ preventScroll: true });
+    // The caret goes inside the last line, never after it: an empty text is
+    // `<p><br></p>`, and a caret after the paragraph had the browser scroll
+    // the page as the first letter went into it.
+    let last = el;
+    while (last.lastChild) last = last.lastChild;
+    const range = document.createRange();
+    if (last.nodeType === Node.TEXT_NODE) range.setStart(last, last.length);
+    else if (last.nodeName === "BR") range.setStartBefore(last);
+    else range.selectNodeContents(last); // an element with nothing in it
+    const sel = document.getSelection();
+    sel?.removeAllRanges();
+    sel?.addRange(range);
+  };
+  const shut = (how) => {
+    if (!isOpen()) return;
+    close(how);
+    el.removeAttribute("contenteditable");
+    mark(false);
+    const sel = document.getSelection();
+    if (sel?.anchorNode && el.contains(sel.anchorNode)) sel.removeAllRanges();
+    el.dispatchEvent(new CustomEvent("desk:words-closed", { bubbles: true }));
+    if (how !== "leave" && byPointer) el.blur();
+  };
+  // Opened before the press's own default, which then puts the caret where
+  // the pointer pressed.
+  el.addEventListener("pointerdown", (e) => {
+    if (e.button === 0) open(false);
+  });
+  el.addEventListener("focus", () => {
+    if (opening.delete(el.dataset.focusKey)) open(true);
+  });
+  el.addEventListener("blur", () => {
+    if (document.activeElement === el) return;
+    shut("leave");
+  });
+  el.addEventListener("keydown", (e) => {
+    if (e.isComposing) return;
+    const plain = !e.altKey && !e.ctrlKey && !e.metaKey;
+    if (!isOpen()) {
+      if (plain && !e.shiftKey && (e.key === "Enter" || e.key === "F2")) {
+        e.preventDefault();
+        open(true);
+      }
+      return;
+    }
+    if (e.key === "Enter" && plain && !e.shiftKey) {
+      e.preventDefault();
+      shut("enter");
+    } else if (e.key === "Escape") {
+      e.preventDefault();
+      e.stopPropagation();
+      shut("escape");
+    } else keys?.(e);
+  });
+}
+
 function headingRow(host, c, row, rows) {
   const box = make("div", "collection-page__heading");
   box.dataset.rowKey = row.key;
   const words = make("h3", "collection-page__heading-words", row.text);
-  // Plain text only: a paste or a drop brings no markup, and no line breaks.
-  words.setAttribute("contenteditable", "plaintext-only");
   words.spellcheck = true;
   words.dataset.focusKey = focusKey(host, `heading-${row.key}`);
   let saved = row.text;
-  const typed = () => Array.from(words.textContent.replace(/s+/g, " ").trim()).slice(0, COLLECTION_LIMITS.heading).join("");
+  const typed = () => Array.from(words.textContent.replace(/\s+/g, " ").trim()).slice(0, COLLECTION_LIMITS.heading).join("");
   const save = () => {
     const text = typed();
     // A heading keeps words: emptied, it has its last ones back.
@@ -1115,22 +1219,22 @@ function headingRow(host, c, row, rows) {
     flushes.delete(flush);
     save();
   });
-  words.addEventListener("keydown", (e) => {
-    if (e.isComposing) return;
-    if (e.key === "Enter") {
-      e.preventDefault();
-      save();
-    } else if (e.key === "Escape" && words.textContent !== saved) {
-      e.preventDefault();
-      e.stopPropagation();
-      words.textContent = saved;
-    }
+  // Plain text only, once open: a paste or a drop brings no markup, and
+  // Shift+Enter no line break. Escape puts back the words saved.
+  editInPlace(words, "plaintext-only", {
+    close: (how) => {
+      if (how === "escape") words.textContent = saved;
+      else save();
+    },
+    keys: (e) => {
+      if (e.key === "Enter") e.preventDefault();
+    },
   });
   words.addEventListener("paste", (e) => {
     const text = e.clipboardData?.getData("text/plain");
     if (text == null) return;
     e.preventDefault();
-    document.execCommand("insertText", false, text.replace(/s+/g, " "));
+    document.execCommand("insertText", false, text.replace(/\s+/g, " "));
   });
   const tools = make("div", "desk-np-row__buttons");
   const [moves] = moveButtons(host, c, row, rows, "mine");
@@ -1578,21 +1682,20 @@ function plainHtml(text) {
 /**
  * A text member's words (E308; BVJ, 2026-12-08: "the space to write in be a
  * member of the collection, not a new kind of record, and "Text" is fine"):
- * a field the reader writes in, saved as they type (400 ms after the last
- * key, and at once when focus leaves), as a sheet's text part is, in the
- * sheet editor's look (`.desk-rich-editor`, `.desk-rich`) with no toolbar.
+ * words that open to write in when pressed (`editInPlace`, E314), saved as
+ * they are typed (400 ms after the last key, and at once as they close or
+ * focus leaves), as a sheet's text part is, in the sheet editor's look
+ * (`.desk-rich-editor`, `.desk-rich`) while open, with no toolbar.
  * Bold, italics and underline come by Ctrl+B, Ctrl+I and Ctrl+U (⌘ on a
  * Mac) alone: no buttons, and nothing on the page says the keys are there
  * (BVJ). What the field keeps is paragraphs, line breaks and those three
  * (`collectionTextHtml`), so a paste is narrowed to them as it lands. The
- * Collections pane draws nothing over it while focus is in it
- * (collection-pane.js). Alt+Up and Alt+Down stay the field's, since moving
- * the row would draw it again with words not yet saved.
+ * Collections pane draws nothing over it while it is open
+ * (collection-pane.js).
  */
 function textField(host, c, row) {
   const box = make("div", "desk-rich-editor collection-page__text");
   const field = make("div", "desk-rich");
-  field.contentEditable = "true";
   field.setAttribute("role", "textbox");
   field.setAttribute("aria-multiline", "true");
   field.setAttribute("aria-label", `Text in ${collectionName(c)}`);
@@ -1648,13 +1751,37 @@ function textField(host, c, row) {
     return { id: c.id, op: (col) => editText(col, row.member.id, html, opCtx(host)), store: host.store };
   };
   const flush = { save, unsaved };
-  field.addEventListener("focus", () => {
-    prepare();
-    flushes.add(flush);
-  });
+  field.addEventListener("focus", () => flushes.add(flush));
   field.addEventListener("blur", () => {
     flushes.delete(flush);
     save();
+  });
+  // Its words until pressed (E314): Enter, Escape, or leaving saves and
+  // closes it. Shift+Enter is a new paragraph, what Enter made before.
+  // Alt+Up and Alt+Down stay the open field's, since moving the row would
+  // draw it again with words not yet saved; closed, they move the row.
+  editInPlace(field, "true", {
+    close: () => save(),
+    keys: (e) => {
+      if (e.altKey && !e.ctrlKey && !e.metaKey && (e.key === "ArrowUp" || e.key === "ArrowDown")) {
+        e.stopPropagation();
+        return;
+      }
+      if (e.key === "Enter") {
+        e.preventDefault();
+        prepare();
+        exec("insertParagraph");
+        return;
+      }
+      if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey) return;
+      const command = { b: "bold", i: "italic", u: "underline" }[e.key.toLowerCase()];
+      if (!command) return;
+      e.preventDefault();
+      prepare();
+      exec(command);
+      empty();
+      soon();
+    },
   });
   field.addEventListener("input", () => {
     // Emptied entirely: give typing a paragraph to land in.
@@ -1667,20 +1794,6 @@ function textField(host, c, row) {
       sel?.removeAllRanges();
       sel?.addRange(range);
     }
-    empty();
-    soon();
-  });
-  field.addEventListener("keydown", (e) => {
-    if (e.altKey && !e.ctrlKey && !e.metaKey && (e.key === "ArrowUp" || e.key === "ArrowDown")) {
-      e.stopPropagation();
-      return;
-    }
-    if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey) return;
-    const command = { b: "bold", i: "italic", u: "underline" }[e.key.toLowerCase()];
-    if (!command) return;
-    e.preventDefault();
-    prepare();
-    exec(command);
     empty();
     soon();
   });
@@ -1721,7 +1834,10 @@ async function addTextAt(host, c, before) {
   }
   const entry = host.store.lastEntry();
   showUndo("Text added.", () => undoEntry(entry));
-  host.refresh(made ? [focusKey(host, `text-${made}`)] : [], { reveal: true });
+  // Empty, it opens for writing as it takes focus (E314).
+  const key = made ? focusKey(host, `text-${made}`) : null;
+  if (key) opening.add(key);
+  host.refresh(key ? [key] : [], { reveal: true });
   return true;
 }
 
@@ -1813,7 +1929,7 @@ function wireMoves(host, c, sheet, order) {
   // (BVJ, 2026-11-08; a heading's whole line since E214), so text in a row
   // selects as usual.
   sheet.addEventListener("pointerdown", (e) => {
-    if (e.target.closest?.("button, input, label, a, select, form, [contenteditable]")) return;
+    if (e.target.closest?.("button, input, label, a, select, form, [contenteditable], .collection-page__heading-words")) return;
     const row = e.target.closest?.(".desk-sheet__grip, .collection-page__head, .collection-page__heading")?.closest("[data-row-key]");
     if (!row) return;
     row.draggable = true;

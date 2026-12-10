@@ -45,6 +45,7 @@ import { make } from "../dom.js";
 import { collectionName } from "../../../lib/desk-collections.mjs";
 import { collectionList } from "./collection-list.js";
 import { collectionView, focusKey, knowCollection, textsSaved, viewHost } from "./collection-view.js";
+import { keepToWindow, revealRow } from "./reveal-row.js";
 
 const BASE = String(import.meta.env.BASE_URL || "/").replace(/\/?$/, "/");
 
@@ -171,9 +172,11 @@ export function createCollectionPane({ store, ctx, paneId, getCollection, setCol
       wanted.map((k) => keyedIn(k)).find((node) => node && !node.disabled) ??
       (was !== null ? view.focus : null);
     if (to) {
-      if (!to.matches("a, button, input, textarea, [contenteditable='true']")) to.tabIndex = -1;
+      // Focusable already (a heading's or a text's words, E314, are one Tab stop), it keeps its place.
+      if (!to.matches("a, button, input, textarea, [contenteditable], [tabindex]")) to.tabIndex = -1;
       to.focus({ preventScroll: true });
-      if (reveal) (to.closest("[data-row-key]") ?? to).scrollIntoView?.({ block: "nearest" });
+      // The pane alone scrolls, never the page (E314; `revealRow`).
+      if (reveal) revealRow(to.closest("[data-row-key]") ?? to);
     }
     drawn?.();
     // The header names the open collection (E69's place): the name, or nothing
@@ -237,13 +240,14 @@ export function createCollectionPane({ store, ctx, paneId, getCollection, setCol
   // and puts new ones in: under a text being written it would drop the caret
   // and end the browser's undo step (SH-39), and under a press it would take
   // the button away before its click. A text's or a heading's last words are
-  // saved as focus leaves it (E313), so the held draw waits for that save
-  // (`textsSaved`).
+  // saved as it closes or focus leaves it (E313), so the held draw waits for
+  // that save (`textsSaved`). Only open words hold it (E314): closed, with
+  // focus, they are drawn again with focus kept on them.
   let held = false;
   let pressing = false;
   const writing = () => {
     const at = document.activeElement;
-    return Boolean(at && el.contains(at) && at.closest(".collection-page__text, .collection-page__heading-words"));
+    return Boolean(at && el.contains(at) && at.hasAttribute?.("contenteditable") && at.closest(".collection-page__text, .collection-page__heading-words"));
   };
   const holds = () => writing() || pressing;
   async function drawHeld() {
@@ -264,6 +268,11 @@ export function createCollectionPane({ store, ctx, paneId, getCollection, setCol
   };
   el.addEventListener("pointerdown", onDown, true);
   el.addEventListener("focusout", later);
+  el.addEventListener("desk:words-closed", later);
+  // What the browser brings into view as the reader moves and types in the
+  // pane (focus, the caret) scrolls the pane, never the page (E314).
+  const fit = (e) => keepToWindow(e.target);
+  for (const type of ["focusin", "keydown", "beforeinput"]) el.addEventListener(type, fit, true);
   document.addEventListener("pointerup", onUp, true);
   document.addEventListener("pointercancel", onUp, true);
 

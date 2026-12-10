@@ -5080,6 +5080,18 @@ html[data-font="dyslexic"] .desk-passage__box:has(> .desk-follow--in-field) {
   flex-direction: column;
 }
 
+/* The room under the last member (E314; BVJ, 2026-12-09: “so when a heading
+   or text member is added at the end, only the pane has to scroll to bring
+   it into view, not the whole screen”). A pane's foot lies under the
+   window's by the header's height (80px) until the page is scrolled, and
+   the undo bar keeps 84px clear above the window's (“Text added.”), so
+   without it the pane could bring a last row no higher than its hidden
+   foot, and the page scrolled for the rest (`revealRow`, reveal-row.js).
+   In a pane only: paper ends with its last member. */
+.desk-pane .collection-page__members {
+  padding-bottom: calc(2 * var(--space-9));
+}
+
 .collection-page__member {
   position: relative; /* the gap under it hangs from it */
   padding-bottom: var(--space-3);
@@ -5134,9 +5146,14 @@ html[data-font="dyslexic"] .desk-passage__box:has(> .desk-follow--in-field) {
   margin: 0;
 }
 
+/* Its buttons are a member's size, set as a member's head is (E314; BVJ,
+   2026-12-09: “they don't line up with each other across members”): at the
+   line's own size each was 2px wider, so the first arrow sat 8px left of
+   the members'. */
 .collection-page__heading > .desk-np-row__buttons {
   align-items: center;
   margin-left: auto;
+  font-size: calc(var(--size-label) * var(--sheet-ui, 1));
 }
 
 /* The line drags, its buttons and its words aside, as a member's head does
@@ -5173,6 +5190,12 @@ html[data-font="dyslexic"] .desk-passage__box:has(> .desk-follow--in-field) {
 .collection-page__heading-words:focus {
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
+}
+
+/* Open to write in (E314; `editInPlace`), it takes a field's fill, which it
+   gives back as Enter, Escape, or leaving closes it. */
+.collection-page__heading-words[contenteditable] {
+  background: var(--desk-field);
 }
 
 /* Bible order's rows in a passage's row (E193): under its words, indented,
@@ -5293,8 +5316,27 @@ html[data-font="dyslexic"] .desk-passage__box:has(> .desk-follow--in-field) {
 }
 
 .collection-page__text > .desk-rich {
-  min-height: 3lh;
   font-size: inherit;
+  cursor: text;
+}
+
+/* Closed, it is its words (E314; BVJ, 2026-12-09: the open box “feels
+   unfinished”): no edge and no fill, a field's edge where the pointer is,
+   and the ring inside it with focus, as a heading's words are. Open, it is
+   the field, three lines tall until it holds more. */
+.collection-page__text:not(:has(> .desk-rich[contenteditable])) {
+  border-color: transparent;
+  background: none;
+}
+
+@media (hover: hover) {
+  .collection-page__text:not(:has(> .desk-rich[contenteditable])):hover {
+    border-color: var(--field-border);
+  }
+}
+
+.collection-page__text > .desk-rich[contenteditable] {
+  min-height: 3lh;
 }
 
 /* A collection on paper (collection-print.js, Print… in its place; queue

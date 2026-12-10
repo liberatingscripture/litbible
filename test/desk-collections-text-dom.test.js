@@ -101,6 +101,12 @@ const keydown = (el, key, init = {}) => {
   el.dispatchEvent(e);
   return e;
 };
+/** Focus the text and open it with Enter, as a keyboard does (E314). */
+const openField = (field) => {
+  field.focus();
+  keydown(field, "Enter");
+  assert.equal(field.getAttribute("contenteditable"), "true", "open to write in");
+};
 /** document.execCommand, recorded (happy-dom has none that formats). */
 function recordCommands() {
   const calls = [];
@@ -108,14 +114,18 @@ function recordCommands() {
   return calls;
 }
 
-test("a text in Your order is its field under the head, Text, its moves and ×, and no buttons for its words", async () => {
+test("a text in Your order is its words under the head, Text, its moves and ×, and no buttons for its words", async () => {
   const { c } = await setUp();
   const { root } = await mount(c.id);
   const row = root.querySelector(".collection-page__text-row");
   assert.ok(row, "the text's row");
   assert.equal(row.querySelector(".collection-page__head .desk-item__kind").textContent, "Text");
   const field = fieldOf(root);
-  assert.equal(field.contentEditable, "true");
+  // Closed until pressed (E314): one Tab stop, read only, Enter to open.
+  assert.equal(field.hasAttribute("contenteditable"), false, "its words, not a field, at rest");
+  assert.equal(field.tabIndex, 0);
+  assert.equal(field.getAttribute("aria-readonly"), "true");
+  assert.equal(field.getAttribute("aria-keyshortcuts"), "Enter");
   assert.equal(field.getAttribute("role"), "textbox");
   assert.equal(field.getAttribute("aria-multiline"), "true");
   assert.equal(field.getAttribute("aria-label"), "Text in Advent series");
@@ -131,7 +141,7 @@ test("typing saves after a pause, and at once as focus leaves", async () => {
   const { c, text } = await setUp();
   const { root } = await mount(c.id);
   const field = fieldOf(root);
-  field.focus();
+  openField(field);
   type(field, "<p>Ask who is <em>missing</em>.</p>");
   await wait(100);
   assert.equal((await collectionNow(c.id)).members[0].html, text.html, "not yet");
@@ -145,7 +155,7 @@ test("E313: a page that closes before a text's pause writes its last words at on
   const { c } = await setUp();
   const { root } = await mount(c.id);
   const field = fieldOf(root);
-  field.focus();
+  openField(field);
   type(field, "<p>Last words</p>");
   window.dispatchEvent(new Event("pagehide"));
   await until(async () => (await collectionNow(c.id)).members[0].html === "<p>Last words</p>", 1000, "written as the page closed, with no pause");
@@ -156,7 +166,7 @@ test("Ctrl+B, Ctrl+I, and Ctrl+U are the browser's bold, italics, and underline"
   const { c } = await setUp();
   const { root } = await mount(c.id);
   const field = fieldOf(root);
-  field.focus();
+  openField(field);
   const calls = recordCommands();
   for (const [k, command] of [["b", "bold"], ["i", "italic"], ["U", "underline"]]) {
     calls.length = 0;
@@ -178,7 +188,7 @@ test("a paste keeps only paragraphs, breaks, bold, italics, and underline, joini
   const { c } = await setUp();
   const { root } = await mount(c.id);
   const field = fieldOf(root);
-  field.focus();
+  openField(field);
   const calls = recordCommands();
   const paste = (html, plain) => {
     const e = new Event("paste", { bubbles: true, cancelable: true });
@@ -199,7 +209,7 @@ test("past 10,000 characters the reader is told once, and the last words kept st
   const { c, text } = await setUp();
   const { root } = await mount(c.id);
   const field = fieldOf(root);
-  field.focus();
+  openField(field);
   type(field, `<p>${"a".repeat(10001)}</p>`);
   await until(() => /longer than Study keeps \(10,000 characters\)/.test(notice()), 2000, "the notice");
   assert.equal((await collectionNow(c.id)).members[0].html, text.html);
@@ -207,14 +217,61 @@ test("past 10,000 characters the reader is told once, and the last words kept st
   await until(async () => (await collectionNow(c.id)).members[0].html === "<p>Short again.</p>", 2000, "the save once it is short");
 });
 
-test("Alt+Up and Alt+Down in a text stay the field's", async () => {
+test("Alt+Up and Alt+Down in an open text stay the field's; closed, they move its row", async () => {
   const { c, text } = await setUp();
   const { root } = await mount(c.id);
   const field = fieldOf(root);
-  field.focus();
+  openField(field);
   keydown(field, "ArrowDown", { altKey: true });
   await wait(100);
   assert.equal((await collectionNow(c.id)).members[0].id, text.id, "the row didn't move");
+  keydown(field, "Enter");
+  assert.equal(field.hasAttribute("contenteditable"), false, "closed");
+  keydown(field, "ArrowDown", { altKey: true });
+  await until(async () => (await collectionNow(c.id)).members[1].id === text.id, 3000, "the row moved down");
+});
+
+test("E314: a text opens on Enter or a press and closes on Enter or Escape, saving; Shift+Enter is a new paragraph", async () => {
+  const { c } = await setUp();
+  const { root } = await mount(c.id);
+  let field = fieldOf(root);
+  const textKey = field.dataset.focusKey;
+  // Opened from the keyboard, the caret goes to its end.
+  openField(field);
+  assert.equal(field.getAttribute("aria-readonly"), "false");
+  assert.equal(field.hasAttribute("aria-keyshortcuts"), false);
+  const calls = recordCommands();
+  const shifted = keydown(field, "Enter", { shiftKey: true });
+  assert.equal(shifted.defaultPrevented, true);
+  assert.deepEqual(calls.at(-1), ["insertParagraph"], "a new paragraph, still open");
+  assert.equal(field.getAttribute("contenteditable"), "true");
+  type(field, "<p>Ask who is missing.</p><p>And why.</p>");
+  // Enter closes it, saves at once, and keeps focus on its words.
+  const enter = keydown(field, "Enter");
+  assert.equal(enter.defaultPrevented, true);
+  assert.equal(field.hasAttribute("contenteditable"), false, "closed");
+  assert.equal(field.getAttribute("aria-readonly"), "true");
+  await until(async () => (await collectionNow(c.id)).members[0].html === "<p>Ask who is missing.</p><p>And why.</p>", 1000, "saved as it closed");
+  await until(() => document.activeElement?.dataset?.focusKey === textKey, 3000, "focus still on the words, drawn again or not");
+  assert.equal(document.activeElement.hasAttribute("contenteditable"), false, "and closed");
+  // F2 opens it too, and Escape closes it, saving what was typed.
+  field = fieldOf(root);
+  keydown(field, "F2");
+  assert.equal(field.getAttribute("contenteditable"), "true");
+  type(field, "<p>Who is here?</p>");
+  const escape = keydown(field, "Escape");
+  assert.equal(escape.defaultPrevented, true);
+  assert.equal(field.hasAttribute("contenteditable"), false);
+  await until(async () => (await collectionNow(c.id)).members[0].html === "<p>Who is here?</p>", 1000, "Escape saves too");
+  // A press opens it; Enter then lets focus go, leaving the words alone.
+  await until(() => document.activeElement?.dataset?.focusKey === textKey, 3000, "focus on the words");
+  field = fieldOf(root);
+  field.dispatchEvent(new MouseEvent("pointerdown", { button: 0, bubbles: true }));
+  assert.equal(field.getAttribute("contenteditable"), "true", "a press opens it");
+  field.focus();
+  keydown(field, "Enter");
+  assert.equal(field.hasAttribute("contenteditable"), false);
+  assert.equal(document.activeElement === field, false, "opened by the pointer, closing lets focus go");
 });
 
 test("the seam's Text adds an empty text there, focus in it, and “Add text” adds one at the end", async () => {
@@ -229,6 +286,7 @@ test("the seam's Text adds an empty text there, focus in it, and “Add text” 
   assert.deepEqual([after[0].id, after[1].type, after[1].html, after[2].id], [text.id, "text", "", passage.id], "between the text and the passage");
   await until(() => document.activeElement?.dataset?.focusKey === `text-${after[1].id}--${paneId}`, 3000, "focus in the new text");
   assert.equal(document.activeElement.hasAttribute("data-empty"), true, "empty, its placeholder showing");
+  assert.equal(document.activeElement.getAttribute("contenteditable"), "true", "open to write in (E314)");
   assert.equal(notice(), "Text added.");
 
   const add = [...root.querySelectorAll("button")].find((b) => b.textContent.trim() === "Add text");
@@ -244,7 +302,7 @@ test("while the reader writes in a text the pane draws nothing over it, and draw
   const { c } = await setUp();
   const { root } = await mount(c.id);
   const field = fieldOf(root);
-  field.focus();
+  openField(field);
   assert.equal(document.activeElement === field, true, "focus in the text");
   // Another change to the collection, as the LIT tab's menus make.
   await store.change(async ({ all }) =>

@@ -446,19 +446,27 @@ test("E214, E313: a heading's name sits level with its grip and buttons, its lin
   assert.equal(row.draggable, false, "nor a button");
   // No Rename (E313): the line holds the moves and × alone.
   assert.equal(byText(row, "button", "Rename"), undefined, "no Rename");
-  assert.equal(row.querySelector("h3").getAttribute("contenteditable"), "plaintext-only");
+  // Closed until pressed (E314): a heading, one Tab stop, Enter to open.
+  const h3 = row.querySelector("h3");
+  assert.equal(h3.hasAttribute("contenteditable"), false, "a heading at rest");
+  assert.equal(h3.tabIndex, 0);
+  assert.equal(h3.getAttribute("aria-keyshortcuts"), "Enter");
+  h3.dispatchEvent(new MouseEvent("pointerdown", { button: 0, bubbles: true }));
+  assert.equal(h3.getAttribute("contenteditable"), "plaintext-only", "a press opens it");
+  lift();
   // Layout happy-dom can't measure: the name keeps no margin, which the row
   // would center with it, the buttons are centered and at the line's right,
-  // and where the line can't hold both they go above the words (E313).
+  // and where the line can't hold both they go above the words (E313); they
+  // are a member's size, so they line up with the members' (E314).
   const css = readFileSync(new URL("../src/styles/desk.css", import.meta.url), "utf8");
   assert.match(css, /\.collection-page__heading :is\(h2, h3, h4\) \{\s*margin: 0;/);
-  assert.match(css, /\.collection-page__heading > \.desk-np-row__buttons \{\s*align-items: center;\s*margin-left: auto;/);
+  assert.match(css, /\.collection-page__heading > \.desk-np-row__buttons \{\s*align-items: center;\s*margin-left: auto;\s*font-size: calc\(var\(--size-label\) \* var\(--sheet-ui, 1\)\);/);
   assert.match(css, /\.collection-page__heading \{[^}]*flex-wrap: wrap-reverse;/);
   assert.match(css, /\.collection-page__head\.desk-sheet__module-head \{\s*flex-wrap: wrap-reverse;/);
   page.destroy();
 });
 
-test("E313: a heading is renamed in its words: leaving saves, with the undo bar; Escape puts the words back; emptied, it keeps its words", async () => {
+test("E313, E314: a heading is renamed in its words: Enter or a press opens them, Enter or leaving saves, with the undo bar; Escape puts the words back; emptied, it keeps its words", async () => {
   await clearAll();
   const heading = headingMember("Week 1");
   const passage = passageMember({ bookKey: "luke", chapter: 1, verse: 46, endVerse: 55 });
@@ -468,30 +476,41 @@ test("E313: a heading is renamed in its words: leaving saves, with the undo bar;
   await until(() => root.querySelector(".collection-page__heading-words"), 3000, "the heading");
   const words = () => root.querySelector(".collection-page__heading-words");
   const key = (el, k) => el.dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true }));
+  const isOpen = () => words().getAttribute("contenteditable") === "plaintext-only";
+  const open = () => {
+    words().focus();
+    key(words(), "Enter");
+    assert.equal(isOpen(), true, "Enter opens it");
+  };
   const text = async () => (await collections())[0].members.find((m) => m.type === "heading").text;
-  // Escape puts back the words saved, and nothing is written.
-  words().focus();
+  // Escape puts back the words saved, closes them, and writes nothing.
+  open();
   words().textContent = "Week one";
   key(words(), "Escape");
   assert.equal(words().textContent, "Week 1");
+  assert.equal(isOpen(), false, "Escape closes it");
   // Typed and left, it saves, says so, and Undo is there.
+  open();
   words().textContent = "  Week   one: Hope ";
   words().blur();
   await until(async () => (await text()) === "Week one: Hope", 3000, "the new words saved");
   await until(() => document.querySelector(".desk-undo__text")?.textContent === "Heading changed.", 3000, "the undo bar");
-  // Enter saves too, and keeps the caret there.
+  // Enter saves too and closes it, focus staying on the words (E314), and
+  // every "s" stays a letter (E313's spaces were /s+/, which ate them).
   await until(() => words()?.textContent === "Week one: Hope", 3000, "the heading drawn again");
-  words().focus();
-  words().textContent = "Week 2";
+  open();
+  words().textContent = "Jesus’   sayings";
   key(words(), "Enter");
-  await until(async () => (await text()) === "Week 2", 3000, "Enter saves");
-  assert.equal(document.activeElement === words(), true, "the caret stays");
+  await until(async () => (await text()) === "Jesus’ sayings", 3000, "Enter saves");
+  await until(() => document.activeElement === words(), 3000, "focus stays on the words");
+  assert.equal(isOpen(), false, "closed");
   // Emptied and left, it keeps its words.
+  open();
   words().textContent = "   ";
   words().blur();
   await settle();
-  assert.equal(words().textContent, "Week 2");
-  assert.equal(await text(), "Week 2");
+  assert.equal(words().textContent, "Jesus’ sayings");
+  assert.equal(await text(), "Jesus’ sayings");
   page.destroy();
 });
 
@@ -505,6 +524,8 @@ test("E313: a page that closes with a heading's words unsaved writes them, over 
   await until(() => root.querySelector(".collection-page__heading-words"), 3000, "the heading");
   const words = root.querySelector(".collection-page__heading-words");
   words.focus();
+  words.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
+  assert.equal(words.getAttribute("contenteditable"), "plaintext-only", "open (E314)");
   // Another change lands while the caret is in the heading: the pane holds
   // its draw, but reads the collection, so the close doesn't write it away.
   const before = (await collections())[0];
