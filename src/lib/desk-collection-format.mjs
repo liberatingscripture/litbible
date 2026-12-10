@@ -136,8 +136,10 @@ const nonEmpty = (v) => typeof v === "string" && v.length > 0;
 // less the ids either copy lists in `removed`, with everything else from the
 // copy whose `editedAt` is later. So every change records two things: the
 // ids of the members it took out, and whether it changed the collection
-// itself (its name, description, order, arrangement, headings, or texts) rather
-// than only what it holds. editRecord calls collectionStamps for every
+// itself (its description, order, arrangement, headings, or texts) rather
+// than only what it holds. The name has a clock of its own, `namedAt`
+// (BDR's ask 5 of 2026-12-09; BVJ, 2026-12-10), so a rename on a phone never
+// counts as arranging and an arrangement never as renaming. editRecord calls collectionStamps for every
 // change to a collection; nothing else needs to.
 
 /** The ids of a list of members, in order, leaving out a member with none. */
@@ -163,7 +165,8 @@ const same = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 
 /**
  * Whether going from `prev` to `next` changed the collection itself, which
- * moves its `editedAt`: its name, description, order or `arranged`; a heading
+ * moves its `editedAt`: its description, order or `arranged` (the name has
+ * its own clock, `namedAt`); a heading
  * or a text added, taken out or reworded (when two copies meet, a member both
  * hold is the leading copy's, so rewording a text must lead); or its
  * arrangement, which is the order of the
@@ -180,7 +183,7 @@ const same = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
  * (collectionStamps compares the real ids).
  */
 export function collectionEdited(prev, next, { replaced } = {}) {
-  for (const f of ["name", "description", "order", "arranged"]) {
+  for (const f of ["description", "order", "arranged"]) {
     if (!same(prev?.[f], next?.[f])) return true;
   }
   const headings = (c) =>
@@ -205,7 +208,11 @@ export function collectionEdited(prev, next, { replaced } = {}) {
  * the ids of the members the change took out (left absent while there are
  * none); and `editedAt`, the change's own time when it changed the collection
  * itself (`collectionEdited`), else the time it had, which is its `modified`
- * for a collection written before the field.
+ * for a collection written before the field; and `namedAt`, the change's time
+ * when it renamed the collection, else the time it had (`namedTime`), so a
+ * collection written before the field gains it on its next change, read as
+ * it was read before: the website writes it on every change, or an
+ * arrangement made here, moving `editedAt`, would read as a newer name.
  *
  * @param {object} prev the collection before the change
  * @param {object} next the collection after it, before these fields
@@ -219,12 +226,18 @@ export function collectionStamps(prev, next, at, { replaced } = {}) {
   const out = { collectionFormat: COLLECTION_FORMAT };
   if (gone.length || Array.isArray(next?.removed)) out.removed = addRemoved(next?.removed, gone);
   out.editedAt = collectionEdited(prev, next, { replaced }) ? at : editedTime(prev);
+  out.namedAt = same(prev?.name, next?.name) ? namedTime(prev) : at;
   return out;
 }
 
 /** When a collection itself last changed: its `editedAt`, or for one written before the field, its `modified`. */
 export function editedTime(c) {
   return typeof c?.editedAt === "string" && !Number.isNaN(Date.parse(c.editedAt)) ? c.editedAt : c?.modified;
+}
+
+/** When a collection's name was last set: its `namedAt`, or for one written before the field, `editedTime`. */
+export function namedTime(c) {
+  return typeof c?.namedAt === "string" && !Number.isNaN(Date.parse(c.namedAt)) ? c.namedAt : editedTime(c);
 }
 
 /* ── Checking a collection ───────────────────────────────────────────── */
@@ -280,6 +293,10 @@ export function validateCollection(r) {
   need(
     r?.editedAt == null || (typeof r.editedAt === "string" && /Z$/.test(r.editedAt) && !Number.isNaN(Date.parse(r.editedAt))),
     "editedAt is not an ISO 8601 UTC time",
+  );
+  need(
+    r?.namedAt == null || (typeof r.namedAt === "string" && /Z$/.test(r.namedAt) && !Number.isNaN(Date.parse(r.namedAt))),
+    "namedAt is not an ISO 8601 UTC time",
   );
 
   if (!Array.isArray(r?.members)) {

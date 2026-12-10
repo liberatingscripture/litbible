@@ -851,18 +851,18 @@ an account keeps collections in iCloud on the app, with no website to
 rename or delete one. Arranging (moving members, and `arranged`),
 headings, texts (writing one or rewording it; the website's, for BDR to
 confirm), writing rules, a collection's order, and its description stay
-on computers. **A rename moves `editedAt`** on a phone as on a computer
-(the table under "When two copies meet"), so the renaming copy leads
-the next merge as an arranging one would; a clock for the name alone is
-BDR's ask 5 of 2026-12-09, with BVJ. A deletion settles by rule b, as
-every kind's does. An app that edits no
+on computers. **A rename moves `namedAt`, the name's own clock, and
+never `editedAt`**, on a phone as on a computer (BVJ, 2026-12-10, at
+BDR's ask 5 of 2026-12-09), so a rename on one device and an
+arrangement on another both hold ("When two copies meet"). A deletion
+settles by rule b, as every kind's does. An app that edits no
 collection needs no code for it beyond principle 6: it keeps the record,
 and fields and member types it doesn't know, and writes them back
 untouched. The merge vectors hold the cases: three from version 8 under
 the rules every kind follows (`a-collection-newer-wins-whole`,
 `b-collection-deleted-after-edit` and `keep-collection-newer-format`, the
 first named before member-by-member merging and still passing under it),
-and version 10's for the merge below.
+version 10's for the merge below, and version 11's for the name's clock.
 
 A collection is **one record**, so it is deleted, trashed, restored and
 undone as a whole, by the rules every kind follows. **When two copies of
@@ -886,7 +886,8 @@ verses of its own, and its `labels` is `[]`):
 |---|---|
 | `collectionFormat` | The version of this section the collection was written in: **2** since 2026-12-04 (1 before). A client that knows a lower number shows the collection but won't edit it, so an older tab can't strip what it doesn't understand. A client that knows 2 edits a collection of 1 and writes it back as 2 (why 2, under "When two copies meet") |
 | `removed`, optional | The `id`s of the members taken out of the collection, oldest first, each once, at most **1,000** (the oldest dropped first). Absent means none yet. An id on it is never written as a member again (below) |
-| `editedAt`, optional | ISO 8601 UTC time, ending `Z`: when the collection itself last changed (its name, description, order, arrangement, headings, or texts), as against what it holds. Absent reads as the record's `modified` |
+| `editedAt`, optional | ISO 8601 UTC time, ending `Z`: when the collection itself last changed (its description, order, arrangement, headings, or texts), as against what it holds. Absent reads as the record's `modified` |
+| `namedAt`, optional | ISO 8601 UTC time, ending `Z`: when the collection's `name` was last set, by making the collection or renaming it (since 2026-12-10). Absent reads as the collection's `editedAt` (its `modified`, when that is absent too). Every client writes it ("When two copies meet") |
 | `name` | Plain text, 1 to 200 characters ("Advent series"). Two collections may share a name, so restoring one from the trash never refuses |
 | `description`, optional | Plain text, up to 1,000 characters. Absent or empty means none |
 | `order` | `"bible"` (the default; absent means it), `"type"` or `"mine"`: how the reader has chosen to see it (below). Only `"mine"` shows `members` as they stand; the other two are worked out for display and never rewrite them. An order the client doesn't know is kept, and shown as Bible order |
@@ -1063,12 +1064,25 @@ so each copy keeps two things for the merge:
   put back (bringing a record back, an undo of a removal) goes in under a
   new id, or the other copy's list would take it out again when they meet.
 - **`editedAt`**: moved by a change to the collection itself, never by a
-  change to what it holds (the table below). **A phone sets it only when it
-  makes a collection or renames one** (BVJ; renaming since 2026-12-10),
-  since the apps never arrange one. On a
+  change to what it holds or by a rename (the table below). **A phone sets
+  it only when it makes a collection** (BVJ), since the apps never
+  arrange one. On a
   collection without it, a change that doesn't move it writes the
   collection's `modified` from before the change, so the field is there
   from then on and a phone's add can't count as an arrangement.
+- **`namedAt`**: the name's own clock (BVJ, 2026-12-10, at BDR's ask 5
+  of 2026-12-09; merge vectors version 11), moved when a collection is
+  made or renamed and by nothing else. **Two conditions keep "absent
+  reads as `editedAt`" from undoing a rename** (the website's, for BDR
+  to confirm): **every client writes it** when it makes a collection and
+  when it renames one, the website included; and **a client changing a
+  collection without it writes the time it read as before the change**
+  (the collection's `editedAt`, or its `modified`), as `editedAt` is
+  filled in. Without them, a computer's arrangement, moving `editedAt` on
+  a collection without `namedAt`, would read as a newer name and beat a
+  phone's earlier rename: the very case the clock is for. The website's
+  undo and redo move it only when the name they put back differs from
+  the one they go over.
 
 **The merge** (`mergeCollection` in `src/lib/desk-merge.mjs`):
 
@@ -1099,26 +1113,39 @@ so each copy keeps two things for the merge:
    against a copy that still leaves it out.
 6. **`removed` is both lists**, the leading copy's first, each id once,
    the last 1,000 kept.
-7. **Everything else comes from the leading copy** (`name`,
-   `description`, `order`, `arranged`, and fields the client doesn't know),
-   but **`modified` and `client`**, which come from the copy whose
+7. **Everything else comes from the leading copy** (`description`,
+   `order`, `arranged`, and fields the client doesn't know), but the name
+   (step 8), **`modified` and `client`**, which come from the copy whose
    `modified` is later, and **`collectionFormat`**, the higher of the two.
    **`editedAt`** is the leading copy's (its `modified` if it had none),
    written when either copy carries one.
+8. **The name comes from the copy whose `namedAt` is later** (an absent
+   one read as that copy's `editedAt`, then its `modified`), with that
+   copy's `namedAt`, written when either copy carries one. BDR's case: a
+   phone renames a collection, and a computer that hasn't synced
+   arranges it later. The computer's copy leads, so its arrangement
+   holds, and the phone's name holds by its own clock. The merge vectors
+   `a-collection-a-phone-s-rename-and-a-computer-s-later-arrangement-both-hold`,
+   its `-other-way` twin, and
+   `a-collection-without-namedAt-reads-its-editedAt` are the cases.
 
 **Each decision "Clocks" asks for** (the website's, 2026-12-04; BDR
-confirmed them on 2026-12-09):
+confirmed them on 2026-12-09; what they say of `namedAt` is of
+2026-12-10, for BDR to confirm):
 
-- **A tie** in `editedAt`, or in `modified` for step 7, goes as rule a's
+- **A tie** in `editedAt`, in `namedAt` for step 8, or in `modified` for
+  step 7, goes as rule a's
   tie does: to the local copy, or to the store's tiebreak (under sync, the
   row the service holds). Two copies of one id inside one input (a file),
   or held by two trash records, settle a tie by the copy whose canonical
   JSON sorts first, as a bookmark's groups do, so the result never depends
   on the order the copies came in.
 - **A missing `editedAt`** (a collection written before collectionFormat
-  2) reads as the copy's `modified`.
-- **`editedAt` is clamped** as `modified` is, so an arrangement stamped by
-  a clock running ahead can't lead every later merge.
+  2) reads as the copy's `modified`, and a missing `namedAt` as its
+  `editedAt`.
+- **`editedAt` and `namedAt` are clamped** as `modified` is, so an
+  arrangement or a name stamped by a clock running ahead can't lead every
+  later merge (`clamp-a-collection-s-namedAt-from-the-future-is-written-at-the-cap`).
 - **A deletion (rule b) reads `modified`, not `editedAt`.** An add or a
   removal made after a deletion on another device brings the collection
   back, as an edit of any other kind does: unlike a bookmark's move as the
@@ -1137,15 +1164,20 @@ changes it makes):
 
 | Change | `editedAt` | `removed` |
 |---|---|---|
-| Making a collection | its `modified` | absent |
+| Making a collection | its `modified`, and `namedAt` the same | absent |
 | Adding a member at the end (an item, a passage, a rule) | stays | stays |
 | Removing a member; "Leave it out" of a record an item held; an item whose record is gone for good | stays | gains the member's id |
 | "Leave it out" of a record only a rule reached (`except` alone) | stays | stays |
 | Bringing a record back with no place (an item at the end) | stays | stays |
 | A member replaced, in its place, because the highlight it named changed id ("When a highlight changes id") | stays | gains the old member's id |
-| Renaming; the description; the order | moves | stays |
+| Renaming | stays; `namedAt` moves | stays |
+| The description; the order | moves | stays |
 | Moving a member; `arranged`; a heading or a text added, reworded, or taken out; a member put anywhere but at the end (a record brought back to its place, a highlight's new piece beside its old one) | moves | gains a heading's or a text's id when one is taken out |
-| An undo or a redo (the website's) | moves, since it puts the whole collection back | gains what it takes out; what it puts back whose id is listed gets a new id |
+| An undo or a redo (the website's) | moves, since it puts the whole collection back; `namedAt` moves only when the name it puts back differs | gains what it takes out; what it puts back whose id is listed gets a new id |
+
+`namedAt` moves only in the three rows that say so. Every other change
+keeps it, and on a collection without it writes the time it read as
+(the collection's `editedAt`, or its `modified`).
 
 **Why `collectionFormat` 2.** A client that knows only 1 (the website
 before this change) would take members out without listing them and
@@ -1153,6 +1185,14 @@ arrange without moving `editedAt`, so the next merge could undo either.
 At 2 such a client shows the collection and doesn't edit it. The apps
 edit no collection today, so the number changes nothing for them until
 they do; an app that edits one writes 2.
+
+**Why `namedAt` came without a `collectionFormat` 3.** A client that
+doesn't know the field would rename without moving it, carrying the
+old `namedAt` untouched (principle 6), and its rename would lose to
+an earlier one. On 2026-12-10 no such client had renamed a collection
+outside the website's preview, and the apps write collections from
+their 2.3, which knows it. A field like it, once the apps ship, takes
+a new number.
 
 **Why 1,000 on `removed`.** It is the member limit, so the list holds a
 whole collection's worth of removals: only a copy that missed more than
@@ -1817,10 +1857,13 @@ and accounts would live under `/sheets/`, `/notebook/`, `/account/`.
 
 ## Still open in this file
 
-- **A clock for a collection's name alone** (BDR's ask of 2026-12-09, 5;
-  `STUDY-DESK-FOR-THE-APPS.md`, that day's entry): with BVJ. Until it is
-  settled, a rename moves `editedAt` on a phone as on a computer. The
-  member-by-member merge itself was confirmed by BDR on 2026-12-09.
+- **The name's clock, `namedAt`, for BDR to confirm** (BVJ's yes of
+  2026-12-10 to BDR's ask 5 of 2026-12-09; `STUDY-DESK-FOR-THE-APPS.md`,
+  that day's entry): the field's name, and the website's two
+  conditions (every client writes it when making and renaming a
+  collection; a client changing a collection without it writes the time
+  it read as). The member-by-member merge itself was confirmed by BDR
+  on 2026-12-09.
 - **Two changes of 2026-12-01, for BDR to confirm** (BVJ, on BDR's E237
   and E239; `STUDY-DESK-FOR-THE-APPS.md`, its entry of that day): a
   bookmark's `label` left kind 4, and kind 12's `rule` matches a

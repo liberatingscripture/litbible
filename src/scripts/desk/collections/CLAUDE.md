@@ -732,14 +732,17 @@ Test: `test/desk-collections-pane.test.js`.
 - **Two copies meet member by member** (collectionFormat 2; BVJ,
   2026-12-04, for the apps' 2.3; the format's kind 12, "When two copies
   meet," for BDR to confirm; `mergeCollection` in `desk-merge.mjs`, merge
-  vectors version 10, `test/desk-collection-merge.test.js`). Every change
+  vectors version 10, the name's clock version 11,
+  `test/desk-collection-merge.test.js`). Every change
   goes through `editRecord`, whose `collectionStamps`
   (`desk-collection-format.mjs`) puts the ids of the members it took out on
   `removed` and moves `editedAt` only for a change to the collection
-  itself (`collectionEdited`: name, description, order, `arranged`,
+  itself (`collectionEdited`: description, order, `arranged`,
   headings, the order of what it held, a member put anywhere but at the
-  end). So a new change to a collection needs nothing more, **but three
-  rules are easy to break**:
+  end). A rename moves `namedAt`, the name's own clock, instead (E316;
+  BVJ, 2026-12-10), and every change writes it, so one from before the
+  field gains it as it read (`namedTime`). So a new change to a
+  collection needs nothing more, **but three rules are easy to break**:
   1. **An id on `removed` is never written as a member again**: anything
      put back gets a new id (`bringBack`, the history's `revived`), or
      another copy's list takes it out again.

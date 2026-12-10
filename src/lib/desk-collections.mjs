@@ -358,7 +358,8 @@ export function notHeld(collection, recordIds) {
 export function createCollection({ name, description = "", members = [] } = {}, ctx) {
   const desc = cleanDescription(description);
   if (members.length > COLLECTION_LIMITS.members) throw new Error(`desk-collections: ${TOO_MANY}`);
-  // Made here, so the collection itself changed now (`editedAt`; collectionFormat 2).
+  // Made here, so the collection itself and its name changed now (`editedAt`,
+  // `namedAt`; collectionFormat 2).
   const made = createRecord(
     "collection",
     {
@@ -370,7 +371,7 @@ export function createCollection({ name, description = "", members = [] } = {}, 
     },
     ctx,
   );
-  return { ...made, editedAt: made.modified };
+  return { ...made, editedAt: made.modified, namedAt: made.modified };
 }
 
 /* ── Changing one ────────────────────────────────────────────────────── */

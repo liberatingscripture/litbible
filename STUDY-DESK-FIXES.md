@@ -8278,11 +8278,36 @@ Featherboa)
   (`a-collection-a-highlight-s-member-replaced-and-an-add-both-hold` and
   its `-other-way` twin), one-sided as tie cases are, the `version`
   staying 10 since the merge didn't change. Format: “Collections (kind
-  12)”: who edits what (renaming and deleting on the apps; a rename moves
-  `editedAt` until 5 is settled), `removed`, the stamps table, and “When a
+  12)”: who edits what (renaming and deleting on the apps; the rename's
+  clock is E316), `removed`, the stamps table, and “When a
   highlight changes id,” with the reason. Tests: `desk-collections`,
   `desk-collection-merge` (BDR's case on the live code, both ways),
   `desk-highlights`, `desk-merge`. Status: fixed.
+- **E316, wish: a collection's name gets a clock of its own.** BDR's
+  ask of 2026-12-09, 5 (`STUDY-DESK-FOR-THE-APPS.md`, that day's
+  entry), with the apps renaming collections from their 2.3 (4 of the
+  same entry). A rename moved `editedAt`, so a phone's rename made the
+  phone's copy lead the next merge, and a computer's arrangement made
+  before it met the phone was lost. **BVJ, 2026-12-10: A** of three
+  (BDR's clock, with the website writing it too; no clock, accepting
+  the rare lost arrangement; a rename moving no clock, which loses the
+  rename instead), built before the apps' freeze of December 24.
+  **Built**: `namedAt`, moved by making and renaming and nothing else
+  (`collectionStamps`; `createCollection`), the name dropped from
+  `collectionEdited`; `mergeCollection` takes the name and `namedAt`
+  from the copy whose `namedAt` (`namedTime`, else `editedTime`) is
+  later; the clamp caps it; the history's `revived` moves it only when
+  the name it puts back differs, and `content` ignores it; the record
+  check reads it as a time. The website's two conditions, for BDR to
+  confirm: every client writes it on making and renaming, and a client
+  changing a collection without it writes the time it read as, or a
+  computer's arrangement would read as a newer name. Merge vectors
+  version 11, four cases. Format: “Collections (kind 12)”: who edits
+  what, the field table, `namedAt`, merge step 8, the clocks, the stamps
+  table, why no format 3, and what's still open. Tests:
+  `desk-collection-merge` (stamps, a collection from before the field,
+  the rename and the arrangement both ways, undo, the clamp),
+  `desk-merge`. Status: built, for BDR to confirm.
 
 **Work sessions** (proposed by Claude, 2026-11-02; a grouping of the open
 items above, not a decision. E4 is folded into E9, E10 is done on the
