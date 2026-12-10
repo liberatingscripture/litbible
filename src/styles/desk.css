@@ -5156,6 +5156,29 @@ html[data-font="dyslexic"] .desk-passage__box:has(> .desk-follow--in-field) {
   font-size: calc(var(--size-label) * var(--sheet-ui, 1));
 }
 
+/* A row's moves and × show only while the row is pointed at or holds focus
+   (E314; BVJ, 2026-12-09: “it looks a little goofy having all those arrows
+   all over the place. I wonder if the controls should be invisible until
+   hovering over that card”), as a footnote's Pin does (E82). Hidden by
+   opacity alone, so nothing moves as they come and go, Tab still reaches
+   each, and a screen reader hears them; at once, as pointing is (MO-07's
+   Instant). A row's own: not while the pointer or focus is in a row nested
+   in it (Bible order's, E193) or in the "Add" gap under it, which shows on
+   its own. The grip stays, so a row still looks like something to move. A
+   screen with no pointer that hovers keeps them all shown. */
+@media (hover: hover) {
+  .collection-page__members .desk-np-row__buttons {
+    opacity: 0;
+  }
+
+  .collection-page__members [data-row-key]:hover:not(:has(.collection-page__nested:hover, > .collection-page__gap:hover)) > .collection-page__head > .desk-np-row__buttons,
+  .collection-page__members [data-row-key]:hover:not(:has(.collection-page__nested:hover, > .collection-page__gap:hover)) > .desk-np-row__buttons,
+  .collection-page__members [data-row-key]:focus-within:not(:has(.collection-page__nested :focus, > .collection-page__gap :focus)) > .collection-page__head > .desk-np-row__buttons,
+  .collection-page__members [data-row-key]:focus-within:not(:has(.collection-page__nested :focus, > .collection-page__gap :focus)) > .desk-np-row__buttons {
+    opacity: 1;
+  }
+}
+
 /* The line drags, its buttons and its words aside, as a member's head does
    (E214). */
 .collection-page__heading {

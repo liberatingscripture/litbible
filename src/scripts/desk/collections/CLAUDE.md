@@ -869,7 +869,16 @@ second draft of the mocks takes from where:
   to bottom, by `moveTarget`), not a menu. Focus after a move goes to the
   same move, else the nearest still usable (E291's rule; `nearestMoves`).
   A heading of My order drags by its
-  line, its buttons and its words aside (E214, E313).
+  line, its buttons and its words aside (E214, E313). **A row's moves and
+  × show only while it is pointed at or holds focus** (E314; BVJ,
+  2026-12-09: “it looks a little goofy having all those arrows all over
+  the place”), as a footnote's Pin does (E82): hidden by opacity alone,
+  so nothing moves and Tab and a screen reader still find them, at once
+  (no fade), and kept shown where nothing hovers. A row's own: not for a
+  row nested in it, nor while the pointer or focus is in its “Add” gap.
+  The grip stays. In a narrow pane, where the buttons have a line above
+  the name, that line stands blank until the row is pointed at (accepted:
+  better than the row jumping).
 - **A heading's line is one center line** (E214): its name (an `h3`) keeps
   none of a heading's margin, since the row centers each box with its
   margins, and its buttons are centered as a part's tools are. A heading
