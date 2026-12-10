@@ -310,7 +310,7 @@ test("Add ▾ › Passage… refuses what it cannot read and writes nothing", as
 
 test("the order switch writes the collection's order and My order shows the heading form", async () => {
   await clearAll();
-  const made = createCollection({ name: "Ordered", members: [] }, opCtx());
+  const made = createCollection({ name: "Ordered", members: [passageMember({ bookKey: "john", chapter: 3, verse: 16, endVerse: 16 })] }, opCtx());
   await store.change(async () => planSave(made));
   const { root, page } = await mount(`?id=${made.id}`);
   assert.ok(!byText(root, "button", "Add heading"), "no headings outside My order");
@@ -321,11 +321,30 @@ test("the order switch writes the collection's order and My order shows the head
   assert.equal((await collections())[0].order, "mine");
   byText(root, "button", "Add heading").click();
   const input = root.querySelector('[data-focus-key^="heading-input--"]');
+  assert.ok(!input.closest(".collection-page__form").hidden, "the field opens");
   input.value = "Week 1";
-  input.closest("form").requestSubmit();
-  await until(() => root.querySelector(".collection-page__heading"), 3000, "the heading row");
-  assert.match(root.querySelector(".collection-page__heading").textContent, /Week 1/);
-  assert.equal((await collections())[0].members.filter((m) => m.type === "heading").length, 1);
+  // What the pane brings into view (happy-dom lays nothing out, so it is counted).
+  const shown = [];
+  const had = Element.prototype.scrollIntoView;
+  Element.prototype.scrollIntoView = function () {
+    shown.push(this);
+  };
+  try {
+    input.closest("form").requestSubmit();
+    await until(() => root.querySelector(".collection-page__heading"), 3000, "the heading row");
+    assert.match(root.querySelector(".collection-page__heading").textContent, /Week 1/);
+    const members = (await collections())[0].members;
+    assert.equal(members.filter((m) => m.type === "heading").length, 1);
+    assert.equal(members.at(-1).type, "heading", "at the end of the order, as Add ▾ and Add text put things");
+    // E312: the field closes, and the new heading is brought into view with focus on its Rename.
+    await until(() => document.activeElement?.closest?.(".collection-page__heading"), 3000, "focus on the new heading");
+    assert.match(document.activeElement.getAttribute("aria-label") ?? "", /^Rename heading Week 1/);
+    assert.ok(shown.some((n) => n.classList?.contains("collection-page__heading")), "the heading is brought into view");
+    assert.ok(root.querySelector('[data-focus-key^="heading-input--"]').closest(".collection-page__form").hidden, "the field closes");
+    assert.equal(byText(root, "button", "Add heading").getAttribute("aria-expanded"), "false");
+  } finally {
+    Element.prototype.scrollIntoView = had;
+  }
   page.destroy();
 });
 

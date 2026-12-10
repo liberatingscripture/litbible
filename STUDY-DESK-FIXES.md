@@ -8116,6 +8116,23 @@ Featherboa)
   title row in one instant step. Rule: `desk/CLAUDE.md`, rule 18, “The
   panes, then the site's whole footer.” Test: `desk-study-spot-dom` (the
   rules; happy-dom lays nothing out). Status: fixed.
+- **E312, preference: a heading added from the top shows where it went.**
+  BVJ, 2026-12-09, of a collection's “Add heading”: “I think the add
+  heading field should close after the heading is created,” and “either
+  the screen should move to where the new heading appears at the end of
+  the collection, or the new heading should appear at the top. One or the
+  other, not sure which is better. But adding to the bottom while the
+  screen stays at the top is bad.” The field stayed open with focus in it,
+  ready for another, and the heading went to the end of Your order out of
+  view. Claude's pick, of BVJ's two: **the end, and the view goes there**.
+  Add ▾, “Add text,” and a drop all add at the end, so the order builds
+  from the top down (Week 1, its passages, Week 2); a heading put at the
+  top would land Week 2 above Week 1, and a seam's Heading already puts one
+  at the top or anywhere else. Now the field closes and the new heading is
+  brought into view with focus on its Rename, as a seam's Heading always
+  did; both go through one `writeHeading` (`collection-view.js`). The help
+  page says it. Rule: `collections/CLAUDE.md`, “Rules this step settled.”
+  Test: `desk-collections-page`. Status: fixed.
 
 **Work sessions** (proposed by Claude, 2026-11-02; a grouping of the open
 items above, not a decision. E4 is folded into E9, E10 is done on the
