@@ -708,45 +708,110 @@ because nothing carried them there. This file is what carries them now.
 
 ## The list
 
-### 2026-12-10, BDR's asks about sheets in the apps
+### 2026-12-10, BDR's plan for sheets in the apps, and what the website should settle before the apps edit them
 
-BDR's asks, from BDR's own design page for sheets in the apps, carried
-here by BDR's Claude at BDR's word (send all four now, as written).
-Nothing here has to be settled before the freeze; it is asked now so the
-website can plan. BDR's picks the same day: after 2.3 the apps draw sheets
-themselves (the sheet's page, then Print, then Present on a TV), with the
-editor planned alongside. Docs only: nothing in the format, the vectors,
-or the code changes in this pull request.
+BDR's plan and asks, from BDR's own design page for sheets in the apps,
+carried here by BDR's Claude at BDR's word. **BDR aims for the apps to
+edit sheets in a release around February.** BDR's rule of 2026-11-29 (at
+launch the apps show and print a sheet and don't edit one) stands for 2.3.
+Editing in February means the merge that lets two copies of a sheet meet
+can no longer wait until after the freeze as an addition, so the first
+three points below are asked before December 24. Docs only: nothing in the
+format, the vectors, or the code changes in this pull request.
 
-1. **Could the website serve each chapter's term data to the apps?** The
-   apps want to draw sheets themselves later, and the hints that print
-   “traditionally ‘flesh’” and the Key terms box need what a chapter
+**The apps' plan** (BDR, 2026-12-10):
+
+- **2.3, mid-January:** a sheet opens in the website's viewer, as agreed
+  on 2026-12-01 (BVJ's yes of 2026-12-02). Nothing in 2.3 edits a sheet.
+- **Around February:** the app draws a sheet itself, as a page of its own
+  that works offline, and edits it. On a reader's screen it follows the
+  reader's own Format choices; on paper and on a TV it uses the sheet's
+  two faces, as the website's rule says. The editor is the formatting
+  editor the app's notes and collection texts will share.
+- **After that:** Print, a PDF the app draws to match the website's paper,
+  from its own button beside Present and Share, printing the copy showing;
+  and Present on a TV with the leader's view on the phone, offered only
+  when a screen is connected.
+- **Share** sends the website's link for the copy picked; Save as PDF… is
+  in the app's More menu.
+- **The website's viewer stays** the way to open a sheet holding a part
+  the app doesn't know.
+- **If the website's side below isn't ready by February,** the app keeps
+  to showing sheets, and editing waits for it.
+
+**The question first:** would you allow the apps to edit sheets, around
+February, once two copies of a sheet merge part by part as in point 1?
+
+**To settle before the freeze, December 24:**
+
+1. **How two copies of a sheet meet, part by part.** Today the later save
+   wins the whole sheet (rule a), which is safe while only computers edit
+   sheets. Once a phone edits too, a question added on a phone and a text
+   reworded on a computer the same week would lose one of the two.
+   Collections answered this with collectionFormat 2 (merge vectors 10 and
+   11), and the same shape would fit a sheet:
+   - a `removed` list of the ids of parts taken out, so a part removed on
+     one copy doesn't come back from the other;
+   - a time on each part, when it last changed, so changes to different
+     parts both hold and the later change wins a part both changed;
+   - a time for the order, so the order comes from the copy that arranged
+     it last, and a part the other copy added lands after the part it
+     followed;
+   - a time for the sheet's own fields (`title`, `subtitle`, `textSize`,
+     `commercial`), as `namedAt` is for a collection's name;
+   - whether a passage's blanks and footnote choices merge with their part
+     as a whole or each on its own (blanks already carry ids);
+   - whether a part removed on one copy and changed on the other stays
+     removed or comes back;
+   - and the decisions "Clocks" asks for (a tie, a missing time read as
+     `modified`, clamping, a deletion read by `modified`), as collections
+     settled them.
+
+   We'd also ask whether this needs `sheetFormat` 2. A client that knows a
+   lower number shows a sheet but won't edit it, so a new number would
+   keep an older tab from editing a sheet without keeping the new times.
+2. **What each change writes,** as "What each change writes" does for
+   collections: adding, removing, and moving a part; changing a part's
+   text, its blanks, its footnote choices, Leader only, or its minutes;
+   and the sheet's own fields. With merge vectors for sheets, the apps
+   would write what the website writes and test against the same cases.
+3. **The format's words** "Edited on the website only" and "The apps keep
+   it as they keep any record they don't show" would change to say the
+   apps edit sheets on the merge in point 1.
+
+**To settle before February:**
+
+4. **Each chapter's term data, served to the apps,** as a folder of its
+   own with one file per chapter carrying the chapter's hash. A blank's
+   "traditionally ‘flesh’" hint and the Key terms box need what a chapter
    page's term data holds today: each marked word (its verse, where it
    falls in the chapter's text, its term, and that verse's family word)
    and each term (its title, traditional word, Greek, and renderings). The
-   website's measurements of November 10 show the glossary alone misfits
-   about 4 hints in 10. Following “Adding more later” in the apps' data
-   format, it would be a folder of its own, one file per chapter, listed
-   with the others and carrying the chapter's hash. It isn't a new version
-   and doesn't touch the freeze. No date needed; it gates only the apps'
-   own viewer.
-2. **Would you allow the apps to edit sheets, later, on the same condition
-   as collections?** Today the apps show and print sheets and don't edit
-   them. If two copies of a sheet merge part by part, would the apps be
-   allowed to write sheets? No date; we'd like to plan knowing yes or no.
-3. **Could part-by-part merging be planned before any app writes a
-   sheet?** The format says merging module by module can be added later
-   without changing it. Collections showed it takes something more, a
-   removed list and a second time, so sheets likely would too. Since no
-   app writes a sheet until then, it can come after the freeze as an
-   addition.
-4. **Could the sheet test files be the apps' contract?** The sanitizer's
-   400-case file and the copy file, plus a few reference sheets printed to
-   PDF on Letter and A4, named in the notes for the apps, with a line
-   there whenever they or the paper's rules change. The paper has changed
-   at least three times since November 19, most recently curly quotes in
-   hints on December 8; the apps would follow each change instead of
-   discovering it.
+   glossary's one traditional word is wrong for about a third of marked
+   words (E85). Following "Adding more later" in the apps' data format, it
+   isn't a new version and doesn't touch the freeze. Without it, the app's
+   editor offers only No Hint and My Own, and the app's page can't draw
+   the Key terms box.
+5. **The templates, as data the apps can read.** Their parts live in the
+   website's code (`src/lib/desk-sheet-templates.mjs`). Served as one file
+   with a version, or written into the format, a sheet started in the app
+   would match one started on the website, and a template changed later
+   would reach the apps.
+6. **The commercial check's rule, written into the format.** The format
+   names it (S7, "This is for a commercial project"), but its rule lives
+   in the code (`commercialFindings`, E94), and it asks before a sheet
+   leaves the page. An app that prints, shares, or edits a commercial
+   sheet would run the same check, so it needs the rule written down, with
+   test cases.
+7. **The test files as the apps' contract:** the sanitizer's 400-case file
+   and the copy file, plus a few reference sheets printed to PDF on Letter
+   and A4, and now also cases for a footnote that gives a blank away (with
+   the `COMMON` word list in `src/lib/desk-sheet-lit.mjs`), since the
+   app's editor flags those too. Named in the notes for the apps, with a
+   line there whenever they or the paper's rules change. The paper has
+   changed at least three times since November 19, most recently curly
+   quotes in hints on December 8; the apps would follow each change
+   instead of discovering it.
 
 ### 2026-12-10, BVJ's answers to BDR's of 2026-12-09: yes to all five, the name's clock with two conditions
 
