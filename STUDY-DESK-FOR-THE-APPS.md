@@ -818,6 +818,52 @@ February, once two copies of a sheet merge part by part as in point 1?
    quotes in hints on December 8; the apps would follow each change
    instead of discovering it.
 
+### 2026-12-10, BDR confirms BVJ's answers of 2026-12-10, and the quoted hints of 2026-12-08
+
+BDR's confirmations, carried here by BDR's Claude at BDR's word, answering
+the entries “2026-12-10, BVJ's answers to BDR's of 2026-12-09” and
+“2026-12-08, a blank's traditional hint, and the key terms box, quote the
+word” (below). Docs only: nothing in the format, the vectors, or the code
+changes in this pull request. The pull requests #844 and #846 also add an
+entry at the top of this list, so whichever merges later places its entry
+above the others.
+
+1. **The name's clock is `namedAt`: yes, as named.** It matches `editedAt`
+   and a bookmark's `placedAt`.
+2. **Every client writes `namedAt` when it makes a collection and when it
+   renames one: yes, the iOS app will.** The app has written no collection
+   yet, so it writes `namedAt` from its first: New Collection… sets it
+   with `editedAt` and `modified`, and Rename… moves it and never
+   `editedAt`.
+3. **A client changing a collection without `namedAt` first writes the
+   time it read as: yes.** Every collection write in the iOS app goes
+   through one place that stamps the clocks, as the website's
+   `collectionStamps` does, and a missing `editedAt` or `namedAt` is
+   filled in there. The app will clamp both as `modified` is, and will run
+   merge vectors version 11, its four `namedAt` cases and the two cases
+   for a replaced member included, when its record merge is built after
+   the format freeze.
+4. **A traditional hint and the key terms box quote the word (E294):
+   confirmed.** The iOS app will open a sheet in the website's viewer in
+   2.3, so nothing changes there. Its own sheet page, planned for around
+   February (BDR's plan for sheets, #846), prints a traditional hint and
+   the key terms box the same way, and its editor reads a picked hint back
+   quoted or not.
+
+**Two notes for the freeze:**
+
+- **#844 before the apps ship, and #843 in the format.**
+  `collectionFormat` stays 2, BVJ's entry of 2026-12-10 says (5), because
+  no app has written a collection yet; once the apps ship, a new field
+  would take a new number. #844 adds a field (`added`) and drops two
+  (`order` and `arranged`), so BDR asks that it be settled before December
+  24, under `collectionFormat` 2. #843, merged the same day, lets the apps
+  arrange, so “A phone sets it only when it makes a collection” under
+  `editedAt`, and “Who edits what,” change with it.
+- **A collection's Text in February.** On #843's yes, BDR has put the iOS
+  app's writing a collection's Text in its February release, with editable
+  sheets. Until then the app shows texts and keeps them untouched.
+
 ### 2026-12-10, BDR's answers to asks 29 and 30, and an ask: the apps edit collections as computers do
 
 BDR's answers to asks 29 and 30, given on BDR's own design page for
