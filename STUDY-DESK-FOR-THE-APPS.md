@@ -708,6 +708,46 @@ because nothing carried them there. This file is what carries them now.
 
 ## The list
 
+### 2026-12-10, BDR's asks about sheets in the apps
+
+BDR's asks, from BDR's own design page for sheets in the apps, carried
+here by BDR's Claude at BDR's word (send all four now, as written).
+Nothing here has to be settled before the freeze; it is asked now so the
+website can plan. BDR's picks the same day: after 2.3 the apps draw sheets
+themselves (the sheet's page, then Print, then Present on a TV), with the
+editor planned alongside. Docs only: nothing in the format, the vectors,
+or the code changes in this pull request.
+
+1. **Could the website serve each chapter's term data to the apps?** The
+   apps want to draw sheets themselves later, and the hints that print
+   “traditionally ‘flesh’” and the Key terms box need what a chapter
+   page's term data holds today: each marked word (its verse, where it
+   falls in the chapter's text, its term, and that verse's family word)
+   and each term (its title, traditional word, Greek, and renderings). The
+   website's measurements of November 10 show the glossary alone misfits
+   about 4 hints in 10. Following “Adding more later” in the apps' data
+   format, it would be a folder of its own, one file per chapter, listed
+   with the others and carrying the chapter's hash. It isn't a new version
+   and doesn't touch the freeze. No date needed; it gates only the apps'
+   own viewer.
+2. **Would you allow the apps to edit sheets, later, on the same condition
+   as collections?** Today the apps show and print sheets and don't edit
+   them. If two copies of a sheet merge part by part, would the apps be
+   allowed to write sheets? No date; we'd like to plan knowing yes or no.
+3. **Could part-by-part merging be planned before any app writes a
+   sheet?** The format says merging module by module can be added later
+   without changing it. Collections showed it takes something more, a
+   removed list and a second time, so sheets likely would too. Since no
+   app writes a sheet until then, it can come after the freeze as an
+   addition.
+4. **Could the sheet test files be the apps' contract?** The sanitizer's
+   400-case file and the copy file, plus a few reference sheets printed to
+   PDF on Letter and A4, named in the notes for the apps, with a line
+   there whenever they or the paper's rules change. The paper has changed
+   at least three times since November 19, most recently curly quotes in
+   hints on December 8; the apps would follow each change instead of
+   discovering it.
+
 ### 2026-12-10, BVJ's answers to BDR's of 2026-12-09: yes to all five, the name's clock with two conditions
 
 **BVJ, 2026-12-10: yes to all five** of BDR's entry of 2026-12-09
