@@ -8252,6 +8252,38 @@ Featherboa)
   too), `desk-collections-reveal`, `featherboa-spacing` (the room's
   exemption). Status: fixed.
 
+- **E315, bug: a collection could name a highlight that's gone after two
+  copies met.** Reported by BDR, 2026-12-09, answering ask 28
+  (`STUDY-DESK-FOR-THE-APPS.md`, that day's entry, 1), with a case run on
+  the website's `mergeSets`. When a highlight changed id (two of one color
+  merged, or one covered by a new color), the carry re-pointed the member
+  naming it: same member id, the survivor's record id. Members merge by
+  id and the leading copy's wins, so a re-point made on the copy that
+  didn't lead was lost: a collection holding Luke 1:26–38 and H2, John
+  3:16 added at the end on one copy and H2 merged into H1 on the other,
+  neither moving `editedAt`, merged with the first copy leading to a
+  collection still naming H2. Confirmed on the branch before the fix: with
+  the adding copy local the result named H2, with the other it named H1.
+  BDR's change: replace the member instead, the old id on `removed` and a
+  new item in its place, without moving `editedAt`. **BVJ, 2026-12-10:
+  yes** (with 2 to 4 of that entry: the apps rename and delete
+  collections too; 5, a clock for the name alone, is with BVJ).
+  **Built**: `carryHighlights` (`desk-collections.mjs`) writes a new item
+  with a new id where the old one stood and hands `editRecord` a
+  `replaced` map, which `collectionStamps` and `collectionEdited`
+  (`desk-collection-format.mjs`) read so the new member counts as the one
+  it replaced for the arrangement, while `removed` still gains the old id;
+  a split's piece put in mid-collection in the same change still moves
+  `editedAt`. Merge vectors: BDR's case from both sides
+  (`a-collection-a-highlight-s-member-replaced-and-an-add-both-hold` and
+  its `-other-way` twin), one-sided as tie cases are, the `version`
+  staying 10 since the merge didn't change. Format: “Collections (kind
+  12)”: who edits what (renaming and deleting on the apps; a rename moves
+  `editedAt` until 5 is settled), `removed`, the stamps table, and “When a
+  highlight changes id,” with the reason. Tests: `desk-collections`,
+  `desk-collection-merge` (BDR's case on the live code, both ways),
+  `desk-highlights`, `desk-merge`. Status: fixed.
+
 **Work sessions** (proposed by Claude, 2026-11-02; a grouping of the open
 items above, not a decision. E4 is folded into E9, E10 is done on the
 website, E3 is fixed.) `desk-page.js` is touched by E14, E15, E16, E17, E21

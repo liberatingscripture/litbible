@@ -171,8 +171,15 @@ const same = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
  * highlight's new piece beside it, a record brought back to its place). A
  * member added at the end, a member taken out, and a rule's `except` are what
  * it holds, and move nothing.
+ *
+ * `replaced` maps the id of a new member to the id of the member whose place
+ * it took in the same change (the highlight carry: a member naming a
+ * highlight that changed id is replaced, not re-pointed; BDR, 2026-12-09).
+ * Such a member is read as the one it replaced, so taking the same place
+ * arranges nothing, while the old id still goes on `removed`
+ * (collectionStamps compares the real ids).
  */
-export function collectionEdited(prev, next) {
+export function collectionEdited(prev, next, { replaced } = {}) {
   for (const f of ["name", "description", "order", "arranged"]) {
     if (!same(prev?.[f], next?.[f])) return true;
   }
@@ -182,7 +189,7 @@ export function collectionEdited(prev, next) {
       .map((m) => [m.id, m.type === "heading" ? m.text : m.html]);
   if (!same(headings(prev), headings(next))) return true;
   const before = memberIds(prev?.members);
-  const after = memberIds(next?.members);
+  const after = memberIds(next?.members).map((id) => replaced?.get(id) ?? id);
   const had = new Set(before);
   const has = new Set(after);
   const kept = (ids, other) => ids.filter((id) => other.has(id));
@@ -203,13 +210,15 @@ export function collectionEdited(prev, next) {
  * @param {object} prev the collection before the change
  * @param {object} next the collection after it, before these fields
  * @param {string} at the change's `modified`
+ * @param {{ replaced?: Map<string, string> }} [opts] new members that took
+ *   another's place, by id (collectionEdited)
  */
-export function collectionStamps(prev, next, at) {
+export function collectionStamps(prev, next, at, { replaced } = {}) {
   const has = new Set(memberIds(next?.members));
   const gone = memberIds(prev?.members).filter((id) => !has.has(id));
   const out = { collectionFormat: COLLECTION_FORMAT };
   if (gone.length || Array.isArray(next?.removed)) out.removed = addRemoved(next?.removed, gone);
-  out.editedAt = collectionEdited(prev, next) ? at : editedTime(prev);
+  out.editedAt = collectionEdited(prev, next, { replaced }) ? at : editedTime(prev);
   return out;
 }
 

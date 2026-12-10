@@ -23,8 +23,9 @@ reader's own words (`text`; this file's "A text"). It is **one record of kind
 and adding or removing something writes only the collection, never the record
 it holds. **Two copies merge member by member** ("Two copies meet," below).
 Computers do everything; from their 2.3 the apps may make one, add members,
-and remove them (BVJ, 2026-12-04, for BDR to confirm), and an app that edits
-none carries it untouched.
+remove them, rename it, and delete it (BVJ, 2026-12-04 and 2026-12-10; BDR
+confirmed the merge on 2026-12-09), and an app that edits none carries it
+untouched.
 
 **Featherboa opens a collection as a place of its own in Study** (the
 desk's new name; `SITE-FEATHERBOA.md`, "Study and its places";
@@ -760,8 +761,13 @@ Test: `test/desk-collections-pane.test.js`.
   goes in beside what is left (`joined`), after it, before it when only its
   right part is left, and between a split's two pieces, so no recolored word
   drops out. Erasing one outright is a plain deletion and leaves its
-  collections alone, and an erase that trims one keeps what is left. The apps
-  don't do this.
+  collections alone, and an erase that trims one keeps what is left. **A
+  member naming a highlight that changed id is replaced, not re-pointed**
+  (BDR, 2026-12-09; BVJ, 2026-12-10): a new item in its place, the old id on
+  `removed`, `editedAt` unmoved (`replaced`, which `editRecord` hands to
+  `collectionStamps`), since a re-point made on the copy that doesn't lead
+  is lost when two copies meet (`STUDY-DESK-FORMAT.md`, "When a highlight
+  changes id"). An app that carries a highlight's change does the same.
 - **Bulk deletes stay apart**: "Delete all notes, highlights, and bookmarks"
   and "Delete all sheets" take no collection; `planDeleteCollections` does.
 - **Never a row** of the Notebook tab or place, nor counted there; a

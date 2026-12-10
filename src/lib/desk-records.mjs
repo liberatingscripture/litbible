@@ -219,9 +219,10 @@ export function canEdit(record) {
  * its first edit here. A collection gains `collectionFormat` 2, the ids of
  * the members the change took out on `removed`, and an `editedAt` that moves
  * only when the collection itself changed (collectionStamps, for the
- * member-by-member merge).
+ * member-by-member merge); `replaced` names the new members that took another's
+ * place in this change (the highlight carry), which arranges nothing.
  */
-export function editRecord(record, changes, { now, client, exact = false } = {}) {
+export function editRecord(record, changes, { now, client, exact = false, replaced } = {}) {
   if (!canEdit(record)) {
     throw new Error(`desk-records: record ${record?.id} can't be edited here (kind "${record?.kind}", schema ${record?.schema})`);
   }
@@ -238,7 +239,7 @@ export function editRecord(record, changes, { now, client, exact = false } = {})
   };
   // A collection records what the change took out and whether it changed the
   // collection itself, for the merge (collectionFormat 2; desk-collection-format.mjs).
-  return record.kind === "collection" ? { ...out, ...collectionStamps(record, out, modified) } : out;
+  return record.kind === "collection" ? { ...out, ...collectionStamps(record, out, modified, { replaced }) } : out;
 }
 
 /**

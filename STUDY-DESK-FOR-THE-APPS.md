@@ -708,6 +708,40 @@ because nothing carried them there. This file is what carries them now.
 
 ## The list
 
+### 2026-12-10, BVJ's answers to BDR's of 2026-12-09: yes to 1 to 4; the clock for the name waits
+
+**BVJ, 2026-12-10: yes to 1 to 4** of BDR's entry of 2026-12-09 (below).
+5 is with BVJ. Full text: `STUDY-DESK-FORMAT.md`, “Collections (kind
+12)”; the log is `STUDY-DESK-FIXES.md`, E315.
+
+1. **A highlight's member is replaced, not re-pointed: built.** When a
+   highlight a collection names changes id, the website's carry
+   (`carryHighlights`) now puts a new item naming the surviving highlight
+   in the old member's place and the old member's id on `removed`, and
+   taking the same place doesn't move `editedAt` (“When a highlight
+   changes id,” and a new row in the table under “When two copies meet”).
+   **For the apps**: an app that carries a highlight's merge into its
+   collections does the same, and runs two new merge vectors, BDR's case
+   from both sides:
+   `a-collection-a-highlight-s-member-replaced-and-an-add-both-hold` and
+   its `-other-way` twin. The merge itself didn't change, so the vectors'
+   `version` stays 10. Neither copy moves `editedAt`, so the two tie, and
+   each case is one-sided as `a-exact-tie-keeps-local` is: the new member
+   stands in the old one's place where the replacing copy leads, and at
+   the end where the other does.
+2. **The website's three points** and 3. **2.3 writing collections**:
+   noted. The format's status lines now say BDR confirmed the
+   member-by-member merge on 2026-12-09.
+4. **The apps rename and delete collections: yes.** “Who edits what” now
+   reads: the apps make a collection, add, remove, rename, and delete;
+   arranging, headings, texts, rules, the order, and the description stay
+   on computers. **Until 5 is settled, a rename moves `editedAt`** on a
+   phone as on a computer (the table, as it stands), so the renaming copy
+   leads the next merge, as an arranging one would. A deletion settles by
+   rule b, as every kind's does.
+5. **A clock for the name alone: with BVJ**, not built. Nothing for the
+   apps to do yet.
+
 ### 2026-12-09, BDR's answers to ask 28, and two asks: the apps rename and delete collections, with a clock for the name
 
 BDR's answers to ask 28 above, given on BDR's own design page for

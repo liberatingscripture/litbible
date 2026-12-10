@@ -100,6 +100,10 @@ const ONE_SIDED = new Set([
   "keep-older-trash-record-takes-its-deletedKind-from-what-it-holds",
   // Two copies of a collection whose editedAt ties: the local copy leads, as on rule a's exact tie (vectors version 10).
   "a-collection-the-same-verses-added-on-both-are-kept-once-a-tie-keeps-the-local-copy-s",
+  // A highlight's member replaced on one copy, an add on the other: neither moves
+  // editedAt, so they tie and the local copy's order leads (BDR, 2026-12-09).
+  "a-collection-a-highlight-s-member-replaced-and-an-add-both-hold",
+  "a-collection-a-highlight-s-member-replaced-and-an-add-both-hold-other-way",
 ]);
 // A migrate case changes the shape of what arrives, never of what is local.
 for (const c of vectors.cases) if (c.rule === "migrate") ONE_SIDED.add(c.name);
