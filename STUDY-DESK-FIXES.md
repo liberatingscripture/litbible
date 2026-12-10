@@ -8309,6 +8309,51 @@ Featherboa)
   the rename and the arrangement both ways, undo, the clamp),
   `desk-merge`. Status: built, for BDR to confirm.
 
+**BDR's note on Home, 2026-12-10** (E317; from BDR's use of Featherboa's
+preview, PR #736, with a screenshot of the name's last line and the line
+under it, carried here by BDR's Claude). "As built" is what BDR's Claude
+read in the branch at `9c98e275` (`src/pages/index.astro`,
+`src/styles/pages/home.css`), not measured on the preview. BDR's note,
+word for word:
+
+> The visual effect of what I have in the screenshot – "of the Christian Scripture" and "A Bible that's for everyone" being same size and font, near by one another, no period on "Scripture"... it adds up to not make the second line be as vividly distinct. We can't put it in a box, or else it'll look like a button. And a period on Scripture would be wrong. And I don't want to change the font for either. And we can't do an underline on the first line. What are our options?
+
+- **E317, rough: “A Bible that's *for* everyone” stands apart from the
+  name.** BDR, 2026-12-10, the note above. BDR's Claude sketched six
+  treatments in Fraunces within those limits (more room above the line;
+  more room and the line one size up; the name's small words in the
+  second ink; a heavier line; a small ornament between the two), and BDR
+  chose the second. As built (Q460, BVJ's version of 2026-12-03): the
+  line is the size of “Introducing the” and “of the Christian Scriptures”
+  (`clamp(1.375rem, 3cqi, 2.5rem)`), Regular with the wonk, in the name's
+  ink, 24px (`--space-5`) under the name, and about as wide as the line
+  above it, so it reads as a fourth line of the name. BDR asks for two
+  changes together:
+  - **More room above it**: about twice today's gap, near 48px
+    (`--space-7`) in place of 24, so the name reads as one block and the
+    line as a statement of its own.
+  - **One size up**: about a third larger than the name's small words
+    (near 29px where they are 22, and 53px where they are 40). It then
+    comes out wider than “of the Christian Scriptures,” which ends the
+    look of a matched pair, and the drawn underline, sized to its words,
+    grows with it.
+  Kept as they are: the face, Regular with the wonk, the name's ink,
+  “for” in italics in the line's own face and weight with no capitals
+  (E244), the hand-drawn green underline, no period after “Scriptures,”
+  and nothing boxed. What it touches:
+  - **Q460**, which set the line at the size of “Introducing the.” That
+    is BVJ's own answer, so this waits for BVJ (the rule under “BDR's
+    notes on Home, 2026-12-01,” above).
+  - **The first screen** grows by the wider gap and the larger line,
+    roughly 40px at 1440, and the buttons and the “Latest change” line
+    move down by as much.
+  - **One line only.** The underline is drawn under the whole line, so
+    the line must not wrap. At 29px it is about as wide as a phone's
+    column at 390, so on a phone, and with a reader's larger text or
+    OpenDyslexic, it grows only as far as one line allows, as the claim's
+    size is capped by its longest word.
+  For BVJ. Status: open.
+
 **Work sessions** (proposed by Claude, 2026-11-02; a grouping of the open
 items above, not a decision. E4 is folded into E9, E10 is done on the
 website, E3 is fixed.) `desk-page.js` is touched by E14, E15, E16, E17, E21

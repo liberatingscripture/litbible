@@ -697,8 +697,13 @@ because nothing carried them there. This file is what carries them now.
     **BDR, 2026-12-09** (on BDR's questions page): **later, not version
     1.** “I don't think it'll be a ton of trouble. But sure we can aim for
     later.” Parts 1 and 2 are left for when it's taken up.
-30. **A collection's Text member: does it work for the apps?** (asked
-    2026-12-08, the first entry in the list below; `STUDY-DESK-FIXES.md`
+    **Parts 1 and 2 answered 2026-12-10 by BDR** (the entry of that date in
+    the list): yes, in time, and the stored shape settled now, before the
+    freeze.
+30. **Answered 2026-12-10 by BDR: yes, with two lines, and 2.3 shows and
+    keeps texts** (the entry of 2026-12-10 in the list). **A collection's
+    Text member: does it work for the apps?** (asked 2026-12-08, the first
+    entry in the list below; `STUDY-DESK-FIXES.md`
     E308). BVJ chose a member, not a new kind of record, named “Text”;
     the field, its form, and the limit are the website's proposal.
     1. **The member as written** (`STUDY-DESK-FORMAT.md`, “Collections
@@ -812,6 +817,59 @@ February, once two copies of a sheet merge part by part as in point 1?
    changed at least three times since November 19, most recently curly
    quotes in hints on December 8; the apps would follow each change
    instead of discovering it.
+
+### 2026-12-10, BDR's answers to asks 29 and 30, and an ask: the apps edit collections as computers do
+
+BDR's answers to asks 29 and 30, given on BDR's own design page for
+Collections in the apps and carried here by BDR's Claude, with one ask of
+the apps' own for BVJ. Ask 29's part 3 went on 2026-12-09 (#839: later,
+not version 1), so this carries parts 1 and 2. Docs only: nothing in the
+format, the vectors, or the code changes in this pull request.
+
+**Ask 29, parts 1 and 2, answered by BDR (December 10).** Part 3 went on
+December 9 (#839): later, not version 1.
+
+1. **Would the apps want it: yes, in time.**
+2. **The way it could be stored: yes, settled now**, so every client built
+   before then is ready for it. A note's `body` stays the plain words,
+   always: no markup ever goes in it. The formatted copy is an optional
+   field beside `body`, in a collection Text's form (`<p>`, `<br>`,
+   `<strong>`, `<em>` and `<u>`), with no new `schema`: a client that
+   doesn't know it keeps it (principle 6), so an older app can still edit
+   the note. The plain words win: a client shows the formatted copy only
+   while its plain words (`collectionTextWords`) are the same as `body`,
+   and shows `body` otherwise, so an older app's edit to `body` just drops
+   that note's formatting. The field's name and limit are the website's to
+   choose, written into the format before the freeze.
+
+**Ask 30, answered by BDR (December 10):**
+
+1. **The member as written: yes, with two lines the website's code already
+   follows.** Adding, removing, or rewording a text changes the collection
+   itself and moves `editedAt`, as a heading does (`collectionEdited`),
+   with a merge-vector case. And a text's 10,000 characters count code
+   points, like the other character limits (`chars`), in “How a length is
+   counted.”
+2. **From 2.3 the apps show texts**, in My order with their bold, italics,
+   and underlining, **and keep them untouched. Writing texts comes
+   later**, with the formatting editor notes will use, so both share one
+   form and one editor.
+
+**And one ask from the apps, to settle before the freeze: the apps edit
+collections as computers do.** BDR wants a reader to arrange a collection
+as they see fit on any device: lift an entry and move it, add headings and
+texts. So the apps would do everything a computer does with a collection:
+arranging (moving members, and `arranged`), headings, texts, writing
+rules, its order, and its description, beside making, adding, removing,
+renaming, and deleting. Sheets don't change. Each app builds these when
+it's ready; with the format saying so before the freeze, none is shut out
+after it. The merge needs one line: a client sets `editedAt` whenever it
+changes the collection itself (`collectionStamps`), in place of “a phone
+sets it only when it makes a collection.” The rest already holds: the copy
+arranged last leads, the other's new members go at the end, and removals
+hold. Two devices that arrange one collection before they meet keep the
+later arrangement whole, as two computers do today. With merge-vector
+cases for an arrangement made on a phone.
 
 ### 2026-12-10, BVJ's answers to BDR's of 2026-12-09: yes to all five, the name's clock with two conditions
 
