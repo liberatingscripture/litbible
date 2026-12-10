@@ -652,6 +652,15 @@ Test: `test/desk-collections-pane.test.js`.
   own redraw lands (a `ResizeObserver` on `host.root`, for 1.5 s or until a
   wheel, touch, press or key). Only a row the page can't scroll to is brought
   just into view. A move within My order keeps E200's reveal.
+- **What is added shows where the reader is looking** (E312; BVJ,
+  2026-12-09: “adding to the bottom while the screen stays at the top is
+  bad”). “Add heading” beside the order puts the heading at the end of My
+  order, as Add ▾ and “Add text” put things, so the order builds from the
+  top down (a heading at the top would put Week 2 above Week 1; a seam's
+  Heading puts one anywhere). Its field then closes, and the new heading
+  is brought into view with focus on its Rename, as a seam's Heading does
+  (`writeHeading`, shared by both). A new way to add to a collection
+  brings what it added into view.
 - **A rule's records** show among everything in Bible order, under their
   kind by type, and at the end of My order until moved. Moving one (or moving a row
   past it) makes it an `item` there, since only a member keeps a place; it is

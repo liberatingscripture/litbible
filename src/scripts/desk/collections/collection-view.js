@@ -755,22 +755,10 @@ function gapPills(host, c, state, rows, records) {
         input.focus();
         return;
       }
-      const before = beforeOf(row);
-      let made = null;
-      const plan = await writeCollection(host, c.id, (col, records) => {
-        const next = addHeading(col, text, before, records, opCtx(host));
-        made = next.members.find((m) => m?.type === "heading" && !col.members.some((o) => o?.id === m.id))?.id ?? null;
-        return next;
-      });
-      const said = trouble(plan);
-      if (said) {
-        showNotice(said);
-        return;
-      }
-      const entry = host.store.lastEntry();
+      const made = await writeHeading(host, c, text, beforeOf(row));
+      if (made === false) return;
       state.headingText = "";
       state.gapAt = null;
-      showUndo(`Heading “${text}” added.`, () => undoEntry(entry));
       host.refresh(made ? [focusKey(host, `rename-${made}`)] : [], { reveal: true });
     });
     wrap.addEventListener("keydown", (e) => {
@@ -1003,6 +991,37 @@ function passageForm(host, c, state, close, options = {}) {
 
 /* ── Headings (My order) ────────────────────────────────────────── */
 
+/** The member `next` holds of `type` that `col` didn't: what an add just made. */
+const addedId = (col, next, type) => next.members.find((m) => m?.type === type && !col.members.some((o) => o?.id === m.id))?.id ?? null;
+
+/**
+ * Add a heading before the row `before` (null: at the end of My order), with
+ * the undo bar. Its member id (null if it can't be told), or false when the
+ * collection refused it, which a notice says.
+ */
+async function writeHeading(host, c, text, before) {
+  let made = null;
+  const plan = await writeCollection(host, c.id, (col, records) => {
+    const next = addHeading(col, text, before, records, opCtx(host));
+    made = addedId(col, next, "heading");
+    return next;
+  });
+  const said = trouble(plan);
+  if (said) {
+    showNotice(said);
+    return false;
+  }
+  const entry = host.store.lastEntry();
+  showUndo(`Heading “${text}” added.`, () => undoEntry(entry));
+  return made;
+}
+
+/**
+ * "Add heading" beside the order: a heading at the end of My order, as Add ▾
+ * and Add text put things, so the order builds from the top down. Once it is
+ * added the field closes and the new heading is brought into view with focus
+ * on its Rename, as a seam's Heading does (E312).
+ */
 function headingForm(host, c, state) {
   // Wrapped as Add passage’s field is: .desk-sheet__ref is a flex row, which `hidden` alone can’t close.
   const wrap = make("div", "collection-page__form");
@@ -1025,16 +1044,11 @@ function headingForm(host, c, state) {
       input.focus();
       return;
     }
-    const plan = await writeCollection(host, c.id, (col, records) => addHeading(col, text, null, records, opCtx(host)));
-    const said = trouble(plan);
-    if (said) {
-      showNotice(said);
-      return;
-    }
-    const entry = host.store.lastEntry();
+    const made = await writeHeading(host, c, text, null);
+    if (made === false) return;
     state.headingText = "";
-    showUndo(`Heading “${text}” added.`, () => undoEntry(entry));
-    host.refresh([focusKey(host, "heading-input")]);
+    state.heading = false;
+    host.refresh(made ? [focusKey(host, `rename-${made}`)] : [focusKey(host, "heading")], { reveal: true });
   });
   wrap.append(form);
   return wrap;
@@ -1595,7 +1609,7 @@ async function addTextAt(host, c, before) {
   let made = null;
   const plan = await writeCollection(host, c.id, (col, records) => {
     const next = addText(col, "", before, records, opCtx(host));
-    made = next.members.find((m) => m?.type === "text" && !col.members.some((o) => o?.id === m.id))?.id ?? null;
+    made = addedId(col, next, "text");
     return next;
   });
   const said = trouble(plan);
