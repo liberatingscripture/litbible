@@ -27,6 +27,7 @@ import { showNotice, showUndo } from "../undo-bar.js";
 import { make } from "../dom.js";
 import { collectionLink } from "./add-passage.js";
 import { addedName } from "./add-records.js";
+import { revealRow } from "./reveal-row.js";
 
 const GONE = "That collection couldn’t be changed. It may have been deleted. Nothing was added.";
 const FAILED = "That couldn’t be added. Nothing was changed. Try again in a moment.";
@@ -101,7 +102,7 @@ export function wireDrops(host, c, zone, { order, records, write }) {
     const plan = await dropIntoCollection({ ...host, collectionId: c.id, name: collectionName(c), members: offer.members, before, write });
     const key = plan?.newIds?.[0];
     if (!key || !host.refresh) return;
-    const reveal = () => host.root?.querySelector(`[data-row-key="${CSS.escape(key)}"]`)?.scrollIntoView?.({ block: "nearest" });
+    const reveal = () => revealRow(host.root?.querySelector(`[data-row-key="${CSS.escape(key)}"]`));
     await host.refresh([], { drawn: reveal });
     reveal();
   });

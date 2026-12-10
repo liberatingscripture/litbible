@@ -8192,6 +8192,52 @@ Featherboa)
   `desk-collections-sheets`, `desk-collections-pane`,
   `desk-collections-page`, `desk-collections-add-button`,
   `desk-collections-text-dom`. Status: fixed.
+- **E314, bug and preference: a collection's moves line up; a text and a
+  heading open to write in when pressed; what is added at the end
+  scrolls the pane alone.** BVJ, 2026-12-09, in three messages on E313's
+  merged work. (1) With a screenshot of a collection: “The spacing isn't
+  consistent for the move controls, so they don't line up with each
+  other across members. Also, it looks a little goofy having all those
+  arrows all over the place. I wonder if the controls should be invisible
+  until hovering over that card.” (2) Of a text member: “This member
+  feels unfinished to me. Can it respond like the heading? "close" when
+  pressing enter (unless shift + enter) and open again to edit on press?”
+  (3) “Add some empty space in the collection pane after the last entry,
+  so when a heading or text member is added at the end, only the pane has
+  to scroll to bring it into view, not the whole screen.”
+  **Built**: (1) A heading's buttons were drawn at its line's own size,
+  so each was 2px wider than a member's and its first arrow sat 8px left
+  of theirs; they are now a member's size (`desk.css`). The buttons shown
+  only on hover were a question, answered in the session, not built. (2)
+  `editInPlace` (`collection-view.js`) makes a text's and a heading's
+  words their own field: closed, they read as words (a text loses its
+  edge and fill), one Tab stop with Enter as its key; a press (the caret
+  where pressed), Enter, or F2 opens them, and Enter (not Shift+Enter, a
+  new paragraph in a text), Escape, or leaving closes them, saving, as a
+  heading already did. Closed by a key, focus stays on the words when a
+  key opened them and leaves when the pointer did, so a click-and-type
+  leaves no ring behind. A new text opens with the caret inside its last
+  line (placed after it, the first letter typed scrolled the page 12px).
+  The pane holds its redraw only while words are open. **Found in
+  passing**: E313's whitespace pattern lost its backslash in the writing
+  (`/s+/g`), so a renamed heading's every “s” became a space; fixed. (3)
+  The page scrolled because at its top a pane's foot lies 80px (the
+  header) under the window's, and Chrome counts that strip as shown: a
+  reveal, the caret as the reader typed, and focus stopped at the hidden
+  foot and then scrolled the page, as they did to clear the undo bar,
+  whose 84px the page keeps as its scroll padding. `reveal-row.js` sets
+  the pane's own `scroll-padding-bottom` to reach the window's usable foot
+  before each reveal and as the reader types, and the list keeps 192px
+  under its last member. Checked in headless Chrome over the DevTools
+  protocol (the Browser pane was hidden and drew no frames): with the page
+  at its top, Add text, five lines typed with Shift+Enter, Enter, then Add
+  heading, a name, and a rename by Enter: the page stayed at 0 throughout
+  and the pane scrolled; with the room alone and no padding for the
+  undo bar, it went 68px down at Add text and 155px by the fifth line. Help page: writing in a text, renaming a heading. Rule:
+  `collections/CLAUDE.md` (the Collections pane, a text, a heading's line
+  and its renaming). Tests: `desk-collections-text-dom`,
+  `desk-collections-sheets`, `desk-collections-reveal`,
+  `featherboa-spacing` (the room's exemption). Status: fixed.
 
 **Work sessions** (proposed by Claude, 2026-11-02; a grouping of the open
 items above, not a decision. E4 is folded into E9, E10 is done on the

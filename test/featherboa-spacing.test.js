@@ -95,6 +95,7 @@ const EXEMPT = new Map([
   [".desk-panel__name|padding|var(--ring-room)", "room for the name's focus ring: the ring's width and offset"],
   ["ol.footnotes[data-desk-fn-pills]|padding-left|var(--desk-fn-indent, 0px)", "footnote-pills.js measures what the pills leave missing and indents the list by it"],
   [".desk-lit__text|padding-bottom|var(--desk-lit-below, 40vh)", "room below the text's end for its last verses to reach the reading line, measured by lit-pane.js"],
+  [".desk-pane .collection-page__members|padding-bottom|calc(2 * var(--space-9))", "room under a collection's last member, so what is added at the end comes into view by the pane's scroll alone: the header's 80px the pane lies under the window by, and the undo bar's 84px (E314)"],
   ["html[data-desk-panes] .desk-panel|margin-top|calc(-1 * var(--stuck-header, 0px))", "places a box: the right pane starts the header's height above its rail, so it is stuck from the page's top under the header (BVJ, 2026-12-07)"],
   [".desk-lit[data-vn=\"off\"] .chapter-paragraphs sup.vn:not(:focus-visible), .desk-lit[data-fn=\"off\"] .chapter-paragraphs sup.fn-ref:not(:focus-within)|margin|-1px", "visually hidden"],
   [".desk-lit[data-vn=\"off\"] .desk-lit__heading:not(.desk-lit__heading--book):not(:focus-within), .desk-lit[data-vn=\"off\"] .desk-lit__heading-number|margin|-1px", "visually hidden"],

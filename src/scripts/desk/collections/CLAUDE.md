@@ -365,13 +365,32 @@ the pane's id as `idSuffix`, and keeps what only a pane has:
   Rename….
 - **Every change to the notebook draws it again** but a reading place's
   (`QUIET_KINDS`), so a passage added from the LIT pane appears at once,
-  **save while the reader writes in a text or a press is down in the
-  pane** (E308; `fromStore`, `drawHeld`): a draw takes every node out, so
-  under a text it would drop the caret and end the browser's undo step
-  (SH-39), and under a press take the button away before its click. The
-  change waits, and is drawn once focus leaves the text and its last save
-  has landed (`textsSaved`), or the press ends. A new field that saves as
-  the reader types in this pane joins `writing()`.
+  **save while a text or a heading is open to write in or a press is down
+  in the pane** (E308, E314; `fromStore`, `drawHeld`): a draw takes every
+  node out, so under a text it would drop the caret and end the browser's
+  undo step (SH-39), and under a press take the button away before its
+  click. The change waits, and is drawn once the words close or focus
+  leaves them and their last save has landed (`textsSaved`), or the press
+  ends. Closed words hold nothing (`writing()` asks for `contenteditable`).
+  A new field that saves as the reader types in this pane joins
+  `writing()`.
+- **What it brings into view, the pane scrolls to, never the page**
+  (E314; BVJ, 2026-12-09: “when a heading or text member is added at the
+  end, only the pane has to scroll to bring it into view, not the whole
+  screen”). At the page's top a pane's foot lies the header's height
+  under the window's, and the browser counts that hidden strip as shown,
+  so its reveals (`scrollIntoView`, the caret as the reader types, focus)
+  stopped at the hidden foot and scrolled the page for the rest, as they
+  did to clear the undo bar's room (the page's own
+  `scroll-padding-bottom`, `desk.css`). `reveal-row.js` tells the pane
+  where the window's usable foot is, as the pane's `scroll-padding-bottom`
+  (`keepToWindow`, run on the pane's `focusin`, `keydown`, and
+  `beforeinput`, and by `revealRow` before it reveals a row), and the
+  list keeps room under its last member (`.desk-pane
+  .collection-page__members`) so the pane can scroll that far. A new
+  reveal in the pane goes through `revealRow` (the refresh's `reveal` and
+  a drop's do). Test: `test/desk-collections-reveal.test.js`; what the
+  browser then does is checked in headless Chrome only.
 - **Its forms take the Sheets pane's card color** (E185; BVJ, 2026-11-19):
   `--desk-pane-card`, set by the one rule that sets it for the Sheets pane
   (`.desk-pane :is(.desk-sheet, .desk-collections)`), so what is drawn from
@@ -549,9 +568,19 @@ Your order only. Five things to keep:
 - **Its field is `textField`** (`collection-view.js`): the sheet editor's
   look (`.desk-rich-editor`, `.desk-rich`) with no toolbar, under the
   row's head (“Text,” its moves and ×, named by its first words,
-  `textName`), saved 400 ms after the last key and at once as focus
-  leaves or the page closes, each save one `editText` through
-  `writeCollection`, so one undo step.
+  `textName`), saved 400 ms after the last key and at once as it closes
+  or the page closes, each save one `editText` through `writeCollection`,
+  so one undo step. **It is its words until pressed** (E314; BVJ,
+  2026-12-09: the open box “feels unfinished … Can it respond like the
+  heading?”): closed, it has no edge or fill, a field's edge under the
+  pointer, and is one Tab stop (`tabIndex` 0, `aria-readonly`,
+  `aria-keyshortcuts="Enter"`); a press, Enter, or F2 opens it
+  (`contenteditable`, the caret where pressed), and Enter closes it,
+  saving, while Shift+Enter makes a new paragraph; Escape and leaving
+  close it too. **`editInPlace` does this for a text and a heading
+  alike**, and sends `desk:words-closed` as they close: closed by a key,
+  focus stays on the words when a key opened them, and leaves them when
+  the pointer did.
 - **A page that closes writes the words not yet saved** (E313), a text's
   and a heading's: a save reads the notebook first, which a closing page
   never gets back, so at `pagehide` each field's unsaved words
@@ -569,13 +598,14 @@ Your order only. Five things to keep:
   write tags; a sheet's text part already had them (`sheet-text.js`).
 - **A paste lands narrowed** (`pastedSheetHtml`, then
   `collectionTextHtml`, plain words as paragraphs and line breaks
-  otherwise), joining the line when it is one paragraph. Alt+Up and
-  Alt+Down stay the field's, since moving the row would draw it again.
-- **The pane holds its draw while the reader writes in a text** (this
-  file's "The Collections pane"): the field must never be replaced under
-  the caret.
+  otherwise), joining the line when it is one paragraph. Open, Alt+Up and
+  Alt+Down stay the field's, since moving the row would draw it again;
+  closed, they move the row, as on any member.
+- **The pane holds its draw while a text is open** (this file's "The
+  Collections pane"): the field must never be replaced under the caret.
 - **It is added at a seam** (the Add menu's Text) **or at the end** (“Add
-  text” beside “Add heading”), empty, with focus in it and the undo bar's
+  text” beside “Add heading”), empty and open, the caret in it
+  (`opening`), with the undo bar's
   “Text added.” Not in Add ▾, as a heading isn't, since adding one makes
   Your order. Beside a sheet or the Notebook it is a row, its words one
   plain line; onto a sheet it becomes a text part (the converter), on
@@ -846,17 +876,23 @@ second draft of the mocks takes from where:
   that sat 8px above its grip and buttons is what that margin did. **Its
   buttons end the line at its right**, lined up with the members' (E313;
   the row takes a member's inset), and go above the name as a member's do.
+  **They are a member's size** (E314; BVJ, 2026-12-09: the moves “don't
+  line up with each other across members”): at the heading's own size
+  their em-sized buttons were wider apart, so the heading's line sets
+  them at the label size times `--sheet-ui`, as a member's head is.
 - **A heading is renamed in its words** (E313; BVJ, 2026-12-09: “let's
-  remove the Rename button on headings”): its `h3` is
-  `contenteditable="plaintext-only"` (`.collection-page__heading-words`),
-  drawn as a heading until the pointer is over it (a field's 3:1 edge) or it
-  has the caret (the focus ring). Enter or leaving it saves (`editHeading`,
-  with the undo bar's "Heading changed."), the caret staying on Enter;
-  Escape puts back the words saved; emptied, it keeps its last words; a
-  paste comes in as one line; a page that closes first writes them (this
-  file's "A text"). A pane holds its redraw while a heading has
-  the caret, as it does for a text (`writing`, `collection-pane.js`), so
-  a change elsewhere never drops what is being typed.
+  remove the Rename button on headings”): its `h3`
+  (`.collection-page__heading-words`) is drawn as a heading, a field's
+  3:1 edge under the pointer and the focus ring with focus, and opens as
+  a text does (`editInPlace`, E314: a press, Enter, or F2; then
+  `contenteditable="plaintext-only"` on a field's fill). Enter or leaving
+  it saves and closes it (`editHeading`, with the undo bar's "Heading
+  changed."); Escape puts back the words saved; emptied, it keeps its last
+  words; a paste comes in as one line, each run of spaces one (`/\s+/g`);
+  a page that closes first writes them (this file's "A text"). A pane
+  holds its redraw while a heading is open, as it does for a text
+  (`writing`, `collection-pane.js`), so a change elsewhere never drops
+  what is being typed.
 - **The rule's line** is a plain line with `.desk-item__stop` links; the
   two choices (a label's, a color's, a marker's) are `desk-setting` radios
   in the pick window.
