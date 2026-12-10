@@ -719,9 +719,9 @@ BDR's confirmations, carried here by BDR's Claude at BDR's word, answering
 the entries “2026-12-10, BVJ's answers to BDR's of 2026-12-09” and
 “2026-12-08, a blank's traditional hint, and the key terms box, quote the
 word” (below). Docs only: nothing in the format, the vectors, or the code
-changes in this pull request. The pull requests #843, #844, and #846 also
-add an entry at the top of this list, so whichever merges later places its
-entry above the others.
+changes in this pull request. The pull requests #844 and #846 also add an
+entry at the top of this list, so whichever merges later places its entry
+above the others.
 
 1. **The name's clock is `namedAt`: yes, as named.** It matches `editedAt`
    and a bookmark's `placedAt`.
@@ -747,18 +747,17 @@ entry above the others.
 
 **Two notes for the freeze:**
 
-- **#843 and #844 before the apps ship.** `collectionFormat` stays 2,
-  BVJ's entry of 2026-12-10 says (5), because no app has written a
-  collection yet; once the apps ship, a new field would take a new number.
-  #844 adds a field (`added`) and drops two (`order` and `arranged`), and
-  #843 lets the apps arrange, which changes “A phone sets it only when it
-  makes a collection” under `editedAt`, and “Who edits what.” BDR asks
-  that both be settled before December 24, so they land under
-  `collectionFormat` 2.
-- **A collection's Text in February.** BDR has moved the iOS app's writing
-  a collection's Text to its February release, with editable sheets, on
-  the ask in #843 (ask 30). Until BVJ answers #843, the app shows texts
-  and keeps them untouched, as the format says.
+- **#844 before the apps ship, and #843 in the format.**
+  `collectionFormat` stays 2, BVJ's entry of 2026-12-10 says (5), because
+  no app has written a collection yet; once the apps ship, a new field
+  would take a new number. #844 adds a field (`added`) and drops two
+  (`order` and `arranged`), so BDR asks that it be settled before December
+  24, under `collectionFormat` 2. #843, merged the same day, lets the apps
+  arrange, so “A phone sets it only when it makes a collection” under
+  `editedAt`, and “Who edits what,” change with it.
+- **A collection's Text in February.** On #843's yes, BDR has put the iOS
+  app's writing a collection's Text in its February release, with editable
+  sheets. Until then the app shows texts and keeps them untouched.
 
 ### 2026-12-10, BDR's answers to asks 29 and 30, and an ask: the apps edit collections as computers do
 
