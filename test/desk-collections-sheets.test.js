@@ -466,6 +466,23 @@ test("E214, E313: a heading's name sits level with its grip and buttons, its lin
   page.destroy();
 });
 
+test("E314: a row's moves and × show only while it is pointed at or holds focus, never for a row nested in it or its gap", () => {
+  // Layout and hover happy-dom can't do: the rule itself (headless Chrome
+  // checked the nine states: at rest, a heading, a member, its gap, focus,
+  // a nested row and the row it is in).
+  const css = readFileSync(new URL("../src/styles/desk.css", import.meta.url), "utf8");
+  const block = css.match(/@media \(hover: hover\) \{\s*\.collection-page__members \.desk-np-row__buttons \{\s*opacity: 0;\s*\}([\s\S]*?)\n\}/);
+  assert.ok(block, "hidden where the pointer hovers, and only there");
+  const shown = block[1];
+  for (const own of [":hover:not(:has(.collection-page__nested:hover, > .collection-page__gap:hover))", ":focus-within:not(:has(.collection-page__nested :focus, > .collection-page__gap :focus))"]) {
+    for (const where of ["> .collection-page__head > .desk-np-row__buttons", "> .desk-np-row__buttons"]) {
+      assert.ok(shown.includes(`.collection-page__members [data-row-key]${own} ${where}`), `${own} ${where}`);
+    }
+  }
+  assert.match(shown, /opacity: 1;/);
+  assert.doesNotMatch(block[0], /transition/, "at once: pointing is Instant");
+});
+
 test("E313, E314: a heading is renamed in its words: Enter or a press opens them, Enter or leaving saves, with the undo bar; Escape puts the words back; emptied, it keeps its words", async () => {
   await clearAll();
   const heading = headingMember("Week 1");

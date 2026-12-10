@@ -8207,8 +8207,17 @@ Featherboa)
   to scroll to bring it into view, not the whole screen.”
   **Built**: (1) A heading's buttons were drawn at its line's own size,
   so each was 2px wider than a member's and its first arrow sat 8px left
-  of theirs; they are now a member's size (`desk.css`). The buttons shown
-  only on hover were a question, answered in the session, not built. (2)
+  of theirs; they are now a member's size (`desk.css`). Asked about
+  showing them only on hover, Claude recommended it, as a footnote's Pin
+  does (E82), the grip staying; BVJ: “Yes, build it here.” A row's moves
+  and × now show only while it is pointed at or holds focus, hidden by
+  opacity (nothing moves; Tab and a screen reader still find them), at
+  once, and always where nothing hovers; a row nested in a passage's
+  (Bible order) and the “Add” gap under a row show their own alone.
+  Checked in headless Chrome: at rest none show; pointing at the heading,
+  at a passage, at a nested row, and at the row it is in shows that row's
+  alone; the gap under a row shows none of the row's; focus on a move
+  shows its row's until it leaves. (2)
   `editInPlace` (`collection-view.js`) makes a text's and a heading's
   words their own field: closed, they read as words (a text loses its
   edge and fill), one Tab stop with Enter as its key; a press (the caret
@@ -8233,11 +8242,13 @@ Featherboa)
   at its top, Add text, five lines typed with Shift+Enter, Enter, then Add
   heading, a name, and a rename by Enter: the page stayed at 0 throughout
   and the pane scrolled; with the room alone and no padding for the
-  undo bar, it went 68px down at Add text and 155px by the fifth line. Help page: writing in a text, renaming a heading. Rule:
-  `collections/CLAUDE.md` (the Collections pane, a text, a heading's line
-  and its renaming). Tests: `desk-collections-text-dom`,
-  `desk-collections-sheets`, `desk-collections-reveal`,
-  `featherboa-spacing` (the room's exemption). Status: fixed.
+  undo bar, it went 68px down at Add text and 155px by the fifth line.
+  Help page: writing in a text, renaming a heading, the arrows showing on
+  pointing. Rule: `collections/CLAUDE.md` (the Collections pane, a text,
+  moving a row, a heading's line and its renaming). Tests:
+  `desk-collections-text-dom`, `desk-collections-sheets` (the hover rule
+  too), `desk-collections-reveal`, `featherboa-spacing` (the room's
+  exemption). Status: fixed.
 
 **Work sessions** (proposed by Claude, 2026-11-02; a grouping of the open
 items above, not a decision. E4 is folded into E9, E10 is done on the
