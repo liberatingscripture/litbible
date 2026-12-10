@@ -752,12 +752,13 @@ above the others.
   no app has written a collection yet; once the apps ship, a new field
   would take a new number. #844 adds a field (`added`) and drops two
   (`order` and `arranged`), so BDR asks that it be settled before December
-  24, under `collectionFormat` 2. #843, merged the same day, lets the apps
-  arrange, so “A phone sets it only when it makes a collection” under
+  24, under `collectionFormat` 2. #843 asks for the apps to arrange, so if
+  BVJ agrees, “A phone sets it only when it makes a collection” under
   `editedAt`, and “Who edits what,” change with it.
-- **A collection's Text in February.** On #843's yes, BDR has put the iOS
-  app's writing a collection's Text in its February release, with editable
-  sheets. Until then the app shows texts and keeps them untouched.
+- **A collection's Text in February.** If BVJ agrees to #843, the iOS app
+  writes a collection's Text in its February release, with editable
+  sheets, as BDR has planned. Until then the app shows texts and keeps
+  them untouched.
 
 ### 2026-12-10, BDR's answers to asks 29 and 30, and an ask: the apps edit collections as computers do
 
