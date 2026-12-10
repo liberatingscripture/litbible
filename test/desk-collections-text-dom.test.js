@@ -141,6 +141,17 @@ test("typing saves after a pause, and at once as focus leaves", async () => {
   await until(async () => (await collectionNow(c.id)).members[0].html === "<p>Two</p><p>lines</p>", 1000, "the save as focus left, in the text's form");
 });
 
+test("E313: a page that closes before a text's pause writes its last words at once", async () => {
+  const { c } = await setUp();
+  const { root } = await mount(c.id);
+  const field = fieldOf(root);
+  field.focus();
+  type(field, "<p>Last words</p>");
+  window.dispatchEvent(new Event("pagehide"));
+  await until(async () => (await collectionNow(c.id)).members[0].html === "<p>Last words</p>", 1000, "written as the page closed, with no pause");
+  field.blur();
+});
+
 test("Ctrl+B, Ctrl+I, and Ctrl+U are the browser's bold, italics, and underline", async () => {
   const { c } = await setUp();
   const { root } = await mount(c.id);

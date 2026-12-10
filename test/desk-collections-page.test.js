@@ -336,9 +336,11 @@ test("the order switch writes the collection's order and My order shows the head
     const members = (await collections())[0].members;
     assert.equal(members.filter((m) => m.type === "heading").length, 1);
     assert.equal(members.at(-1).type, "heading", "at the end of the order, as Add ▾ and Add text put things");
-    // E312: the field closes, and the new heading is brought into view with focus on its Rename.
+    // E312: the field closes, and the new heading is brought into view with
+    // focus in its words, which are its field since E313.
     await until(() => document.activeElement?.closest?.(".collection-page__heading"), 3000, "focus on the new heading");
-    assert.match(document.activeElement.getAttribute("aria-label") ?? "", /^Rename heading Week 1/);
+    assert.equal(document.activeElement.matches(".collection-page__heading-words"), true, "focus in the heading's words");
+    assert.equal(document.activeElement.textContent, "Week 1");
     assert.ok(shown.some((n) => n.classList?.contains("collection-page__heading")), "the heading is brought into view");
     assert.ok(root.querySelector('[data-focus-key^="heading-input--"]').closest(".collection-page__form").hidden, "the field closes");
     assert.equal(byText(root, "button", "Add heading").getAttribute("aria-expanded"), "false");

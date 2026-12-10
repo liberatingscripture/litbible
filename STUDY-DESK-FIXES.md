@@ -8134,6 +8134,65 @@ Featherboa)
   page says it. Rule: `collections/CLAUDE.md`, “Rules this step settled.”
   Test: `desk-collections-page`. Status: fixed.
 
+- **E313, preference: a collection's rows keep their controls on top and
+  at the right; a heading is renamed in its words; colors and markers have
+  no filter.** BVJ, 2026-12-09, in four messages on E312's branch. (1) With
+  a screenshot of a narrow Collections pane, where a heading's Rename went
+  to a line of its own and a passage's moves wrapped under “Romans 1:18 ·
+  Passage”: “if the window is narrow enough that the heading and the
+  movement controls can't fit, the controls go under the heading. My
+  instinct is that the controls should always be the top-most thing on a
+  member.” Claude agreed and proposed it only where the line can't hold
+  both, so a wide pane keeps one line, and by drawing order alone, so a
+  keyboard and a screen reader still meet the name first; BVJ: “Yes, build
+  it here.” (2) With a screenshot of a wide pane: “Some items have the
+  controls immediately following the text, and some of them right
+  aligned. They should all be right aligned.” A heading's Rename and moves
+  followed its words; a member's moves ended its line. (3) “Also, let's
+  remove the Rename button on headings.” (4) Of “Highlights by color…” and
+  “Notes by marker…”: “There doesn't need to be a filter by name for
+  highlights; there are only four options maximum,” and “Same for note
+  markers. There are at most 6 options.”
+  **Built**: a row's grip and words are one box (`.collection-page__name`)
+  and its buttons another, and the line is `flex-wrap: wrap-reverse`, so
+  where the two don't fit the buttons go whole to a line above the words
+  (`desk.css`; the member head's rule takes both its classes, since the
+  sheet's head rule comes later in the file). The heading's buttons end
+  its line at the right (`margin-left: auto`), and the heading takes a
+  member's inset, so every row's grip and buttons line up; decision 35's
+  container rule for headings went. With Rename gone, **a heading's words
+  are its field** (`contenteditable="plaintext-only"`): Claude's answer to
+  how a heading is renamed without the button, drawn as a heading until
+  the pointer is over it (a field's edge) or it has the caret (the focus
+  ring). Enter or leaving saves, with “Heading changed.” and Undo; Escape
+  puts back the words saved; emptied, it keeps them. So the words no longer
+  drag (E214's “more of it should be draggable”): the grip and the rest of
+  the line still do. E312's new heading takes focus in its words. The pick
+  window takes `filter: false` (`pick-window.js`), which colors and
+  markers use; labels, the reader's own and maybe many, keep the box.
+  **Words left in a heading when the page closes are kept**: checking the
+  rename in the pane, a reload lost the last letters typed. A save reads
+  the notebook before it writes, and a closing page never gets that read
+  back, so a heading's words were lost unless Enter or leaving saved them
+  first, and a text's last 400 ms of typing likewise (since E308). At
+  `pagehide` what is unsaved, or still being saved, is now made over the
+  newest copy of the collection this tab knows and written at once
+  (`store.writeNow`), as a sheet's is (BA72, DI8-4); the pane reads that
+  copy afresh when a change lands while it holds its draw, so a passage
+  added meanwhile isn't written away. Checked in the Browser pane: words
+  typed into a heading, then a reload with no Enter, were there after it.
+  Sheets are unchanged (from their code, not checked on screen): on a
+  sheet's page a part's head is a bar floating over the part, and its own
+  tools are a row under its heading (LV3-6), which `wrap-reverse` would
+  put on top instead. Checked in the Browser pane at a 323px pane: two passages' and
+  a long heading's buttons above their names, the others on one line, every
+  row's buttons ending at one edge; a heading renamed by typing and Enter.
+  Help page: renaming a heading. Rule: `collections/CLAUDE.md` (a member's
+  head, the narrow rows, a heading's line, Add ▾'s windows). Tests:
+  `desk-collections-sheets`, `desk-collections-pane`,
+  `desk-collections-page`, `desk-collections-add-button`,
+  `desk-collections-text-dom`. Status: fixed.
+
 **Work sessions** (proposed by Claude, 2026-11-02; a grouping of the open
 items above, not a decision. E4 is folded into E9, E10 is done on the
 website, E3 is fixed.) `desk-page.js` is touched by E14, E15, E16, E17, E21

@@ -165,7 +165,11 @@ its first home, forwards there since Phase 11d, and its code went in 11e.
   Q415 `openAddColors` (Highlights by color…) and `openAddMarkers` (Notes
   by marker…), the colors and markers in use but the plain note's: one
   window, `openAddBy`, over an entry of `BY` each, whose rows count what
-  they would add ("2 highlights") or say "new ones added already." Each reads
+  they would add ("2 highlights") or say "new ones added already." **Colors
+  and markers have no filter box** (`filter: false`, E313; BVJ,
+  2026-12-09: “there are only four options maximum”), since there are four
+  colors and six markers at most; focus starts on the two choices. Labels,
+  which the reader makes and may be many, keep theirs. Each reads
   `store.all()` as it opens, since the view
   hands them the collection as last drawn. The Notebook lists no
   collections: each is a place, in Study's sidebar (the notebook page's
@@ -278,15 +282,21 @@ lists every field. What to keep:
   row, E186, and a help link in a new tab) is every host's now.
 - **A member's row opens with a sheet part's head** (E211; BVJ,
   2026-11-20, "matching it to sheets"): `.desk-sheet__module-head` holds the
-  grip, the reference, the kind (`.desk-item__kind`, as
-  `.desk-sheet__module-name`), "Luke 4:16–21 · Passage" as the Notebook's
+  grip, the reference, and the kind (`.desk-item__kind`, as
+  `.desk-sheet__module-name`), one box (`.collection-page__name`, E313),
+  "Luke 4:16–21 · Passage" as the Notebook's
   rows say it (E309, Fable's pick 2: "if it fits"), and the buttons
   (`.desk-np-row__buttons`, as `.desk-sheet__module-tools`: the four moves
   and the part's ×, "Remove from this collection" or, on a rule's row,
   "Leave it out of this collection," by name and tooltip; E309, pick 1: no
   red words in the list), with the words under it. The whole head drags,
-  as a part's does. In a narrow pane the buttons wrap whole to the head's
-  second line (LV3-6), so the members need no rules of their own there.
+  as a part's does. **The buttons are a row's topmost line** (E313; BVJ,
+  2026-12-09: “the controls should always be the top-most thing on a
+  member”): where the line can't hold the name and the buttons, the
+  buttons go whole to a line above the name (`flex-wrap: wrap-reverse`),
+  so the name stays on the words it names. Drawing order only: the page
+  keeps the name first, so a keyboard and a screen reader meet it first.
+  A wide pane keeps one line.
   **The buttons end the kind's line** (E303): since E291 a
   part's tools are a row of their own under its heading, so the member's
   head takes back their old place (`.collection-page__head >
@@ -394,10 +404,10 @@ the pane's id as `idSuffix`, and keeps what only a pane has:
   `test/desk-lists-choose-dom.test.js`.
 - **The narrow rows** (decision 35) are a container query on
   `.desk-collections` (`deskCollection`, 26em of the pane's own type, so a
-  larger text size turns them narrow sooner). Since E211 it holds only a
-  heading's rule (its buttons under its name); a member's head wraps as a
-  sheet part's does. Check a change at 280px in OpenDyslexic at Extra
-  large.
+  larger text size turns them narrow sooner). Since E313 it holds no
+  row's rule: a heading's and a member's buttons go above the name wherever
+  the line can't hold both (`wrap-reverse`), at any width. Check a change
+  at 280px in OpenDyslexic at Extra large.
 
 Test: `test/desk-collections-pane.test.js`; a collection's place is in
 `test/desk-study.test.js`.
@@ -542,6 +552,15 @@ Your order only. Five things to keep:
   `textName`), saved 400 ms after the last key and at once as focus
   leaves or the page closes, each save one `editText` through
   `writeCollection`, so one undo step.
+- **A page that closes writes the words not yet saved** (E313), a text's
+  and a heading's: a save reads the notebook first, which a closing page
+  never gets back, so at `pagehide` each field's unsaved words
+  (`flushes`, `{ save, unsaved }`) and each save still under way
+  (`asked`, `saveField`) are made over the newest copy of the collection
+  this tab knows (`knowCollection`: drawn, written, or read while the pane
+  holds its draw) and written with `store.writeNow`, as a sheet's are
+  (BA72, DI8-4). A page going into the back-forward cache just saves. A
+  new field that saves as the reader types registers the same way.
 - **Ctrl+B, Ctrl+I, and Ctrl+U (⌘ on a Mac) are the only formatting, and
   nothing says so** (BVJ: “maybe not even having clickable buttons for
   those things,” “and no explanation that it's possible”): no button, no
@@ -658,7 +677,7 @@ Test: `test/desk-collections-pane.test.js`.
   order, as Add ▾ and “Add text” put things, so the order builds from the
   top down (a heading at the top would put Week 2 above Week 1; a seam's
   Heading puts one anywhere). Its field then closes, and the new heading
-  is brought into view with focus on its Rename, as a seam's Heading does
+  is brought into view with focus in its words, as a seam's Heading does
   (`writeHeading`, shared by both). A new way to add to a collection
   brings what it added into view.
 - **A rule's records** show among everything in Bible order, under their
@@ -819,12 +838,25 @@ second draft of the mocks takes from where:
   moves (E305; `.desk-sheet__card-moves`, E290: Move to top, up, down, and
   to bottom, by `moveTarget`), not a menu. Focus after a move goes to the
   same move, else the nearest still usable (E291's rule; `nearestMoves`).
-  A heading of My order drags by its whole
-  line, its buttons and a rename's field aside (E214).
+  A heading of My order drags by its
+  line, its buttons and its words aside (E214, E313).
 - **A heading's line is one center line** (E214): its name (an `h3`) keeps
   none of a heading's margin, since the row centers each box with its
   margins, and its buttons are centered as a part's tools are. A heading
-  that sat 8px above its grip and buttons is what that margin did.
+  that sat 8px above its grip and buttons is what that margin did. **Its
+  buttons end the line at its right**, lined up with the members' (E313;
+  the row takes a member's inset), and go above the name as a member's do.
+- **A heading is renamed in its words** (E313; BVJ, 2026-12-09: “let's
+  remove the Rename button on headings”): its `h3` is
+  `contenteditable="plaintext-only"` (`.collection-page__heading-words`),
+  drawn as a heading until the pointer is over it (a field's 3:1 edge) or it
+  has the caret (the focus ring). Enter or leaving it saves (`editHeading`,
+  with the undo bar's "Heading changed."), the caret staying on Enter;
+  Escape puts back the words saved; emptied, it keeps its last words; a
+  paste comes in as one line; a page that closes first writes them (this
+  file's "A text"). A pane holds its redraw while a heading has
+  the caret, as it does for a text (`writing`, `collection-pane.js`), so
+  a change elsewhere never drops what is being typed.
 - **The rule's line** is a plain line with `.desk-item__stop` links; the
   two choices (a label's, a color's, a marker's) are `desk-setting` radios
   in the pick window.

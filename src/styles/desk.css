@@ -5095,14 +5095,31 @@ html[data-font="dyslexic"] .desk-passage__box:has(> .desk-follow--in-field) {
   margin-top: 0;
 }
 
-/* Your order's headings stand over their rows as a group's label does. */
+/* Your order's headings stand over their rows as a group's label does. Its
+   grip and words are one box (`.collection-page__name`) and its buttons
+   another, at the line's right end, as a member's are (E313). Where the line
+   can't hold both, the buttons go whole to a line above the words
+   (`wrap-reverse`), so the controls are a row's topmost line and the words
+   stay on what they name (BVJ, 2026-12-09). The page keeps the words first,
+   so a keyboard and a screen reader meet them first at any width. */
 .collection-page__heading {
   position: relative; /* the gap under it hangs from it */
   display: flex;
+  flex-wrap: wrap-reverse;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  margin: var(--space-5) 0 0;
+  /* A row's own inset (.desk-item), so its grip and its buttons line up
+     with the members' under it. */
+  padding: 0 var(--space-1);
+  font-weight: 600;
+}
+
+.collection-page__heading > .collection-page__name {
+  display: flex;
   align-items: center;
   gap: var(--space-2);
-  margin: var(--space-5) 0 0;
-  font-weight: 600;
+  min-width: 0;
 }
 
 .collection-page__heading:first-child,
@@ -5113,21 +5130,49 @@ html[data-font="dyslexic"] .desk-passage__box:has(> .desk-follow--in-field) {
 /* Its name sits level with its grip and buttons (E214): the name keeps none of
    a heading's margin, which the row would center with it, and the buttons are
    centered as a sheet part's tools are. */
-.collection-page__heading > :is(h2, h3, h4) {
+.collection-page__heading :is(h2, h3, h4) {
   margin: 0;
 }
 
 .collection-page__heading > .desk-np-row__buttons {
   align-items: center;
+  margin-left: auto;
 }
 
-/* The whole line drags, its buttons aside, as a member's head does (E214). */
-.collection-page__heading:not(:has(> form)) {
+/* The line drags, its buttons and its words aside, as a member's head does
+   (E214). */
+.collection-page__heading {
   cursor: grab;
 }
 
 .collection-page__heading > .desk-np-row__buttons {
   cursor: auto;
+}
+
+/* Its words are its field (E313, in place of Rename): a field's 3:1 edge
+   where the pointer is, the one ring while it has the caret, and no box
+   otherwise, so it reads as a heading until it is reached for. Both are
+   outlines, which take no room, so pointing moves nothing, and the margin
+   takes back the padding, so the words stay where a heading's are. */
+.collection-page__heading-words {
+  min-width: 1em;
+  margin: 0 calc(-1 * var(--space-1));
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-press);
+  overflow-wrap: anywhere;
+  cursor: text;
+  outline: 0;
+}
+
+@media (hover: hover) {
+  .collection-page__heading-words:hover {
+    outline: 1px solid var(--field-border);
+  }
+}
+
+.collection-page__heading-words:focus {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
 }
 
 /* Bible order's rows in a passage's row (E193): under its words, indented,
@@ -5313,7 +5358,7 @@ html[data-font="dyslexic"] .desk-passage__box:has(> .desk-follow--in-field) {
   }
 
   .collection-print .collection-page__group,
-  .collection-print .collection-page__heading > :is(h2, h3, h4) {
+  .collection-print .collection-page__heading :is(h2, h3, h4) {
     font-size: 13pt;
     font-weight: 500;
   }
@@ -5341,6 +5386,17 @@ html[data-font="dyslexic"] .desk-passage__box:has(> .desk-follow--in-field) {
     break-after: avoid;
   }
 
+  /* The name's box is a line of words on paper, its spaces kept. */
+  .collection-print .collection-page__name {
+    display: block;
+  }
+
+  .collection-print .collection-page__heading-words {
+    margin: 0;
+    padding: 0;
+    outline: 0;
+  }
+
   /* A text prints as its words alone (E308), and one not written in prints nothing. */
   .collection-print .collection-page__text {
     margin: 0;
@@ -5359,7 +5415,7 @@ html[data-font="dyslexic"] .desk-passage__box:has(> .desk-follow--in-field) {
 
   /* The reference leads the head's line, as on screen (E309): "Luke 4:16–21
      · Passage," the reference at the words' size. */
-  .collection-print .collection-page__head > .desk-item__ref {
+  .collection-print .collection-page__head .desk-item__ref {
     font-size: 12pt;
     font-weight: 600;
   }
@@ -5433,7 +5489,24 @@ html[data-font="dyslexic"] .desk-passage__box:has(> .desk-follow--in-field) {
 
 /* Its buttons keep the kind's line, at its right (E303): a sheet part's
    tools became a row of their own under its heading (E291), and a member's
-   head borrows their class, so it takes back what the part's had then. */
+   head borrows their class, so it takes back what the part's had then. Its
+   grip, reference, and kind are one box, so where the line can't hold them
+   with the buttons, the buttons go whole to a line above them, as a
+   heading's do (E313). Both classes, since the sheet's rule for its head
+   comes later in this file. */
+.collection-page__head.desk-sheet__module-head {
+  flex-wrap: wrap-reverse;
+  row-gap: var(--space-1);
+}
+
+.collection-page__head > .collection-page__name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-1);
+  min-width: 0;
+}
+
 .collection-page__head > .desk-sheet__module-tools {
   flex: 0 1 auto;
   margin-left: auto;
@@ -5452,31 +5525,13 @@ html[data-font="dyslexic"] .desk-passage__box:has(> .desk-follow--in-field) {
   }
 }
 
-/* A narrow pane (decision 35; BVJ, 2026-11-19): a heading keeps its name on
-   its line, with its buttons under it. The pane measures its own width, in
-   its own type, so a larger text size turns the rows narrow sooner. At half a
-   window the rows stay as they are. A member's row needs nothing here since
-   E211: its head wraps as a sheet part's does. */
+/* A narrow pane (decision 35; BVJ, 2026-11-19). The pane measures its own
+   width, in its own type, so a larger text size turns the rows narrow
+   sooner. A heading's and a member's buttons need nothing here since E313:
+   they go above the words wherever the line can't hold both. */
 @supports (container-type: inline-size) {
   .desk-collections {
     container: deskCollection / inline-size;
-  }
-
-  @container deskCollection (max-width: 26em) {
-    .desk-collections .collection-page__heading {
-      flex-wrap: wrap;
-      row-gap: var(--space-1);
-    }
-
-    .desk-collections .collection-page__heading > :is(h2, h3, h4) {
-      flex: 1 1 0;
-      min-width: 0;
-    }
-
-    .desk-collections .collection-page__heading > .desk-np-row__buttons {
-      flex: 1 1 100%;
-      justify-content: flex-start;
-    }
   }
 
   /* The order's three names one under another where a line can't hold them;

@@ -44,7 +44,7 @@ import { showNotice } from "../undo-bar.js";
 import { make } from "../dom.js";
 import { collectionName } from "../../../lib/desk-collections.mjs";
 import { collectionList } from "./collection-list.js";
-import { collectionView, focusKey, textsSaved, viewHost } from "./collection-view.js";
+import { collectionView, focusKey, knowCollection, textsSaved, viewHost } from "./collection-view.js";
 
 const BASE = String(import.meta.env.BASE_URL || "/").replace(/\/?$/, "/");
 
@@ -236,13 +236,14 @@ export function createCollectionPane({ store, ctx, paneId, getCollection, setCol
   // press is down in the pane, waits to be drawn. A draw takes every node out
   // and puts new ones in: under a text being written it would drop the caret
   // and end the browser's undo step (SH-39), and under a press it would take
-  // the button away before its click. A text's last words are saved as focus
-  // leaves it, so the held draw waits for that save (`textsSaved`).
+  // the button away before its click. A text's or a heading's last words are
+  // saved as focus leaves it (E313), so the held draw waits for that save
+  // (`textsSaved`).
   let held = false;
   let pressing = false;
   const writing = () => {
     const at = document.activeElement;
-    return Boolean(at && el.contains(at) && at.closest(".collection-page__text"));
+    return Boolean(at && el.contains(at) && at.closest(".collection-page__text, .collection-page__heading-words"));
   };
   const holds = () => writing() || pressing;
   async function drawHeld() {
@@ -268,9 +269,21 @@ export function createCollectionPane({ store, ctx, paneId, getCollection, setCol
 
   // Every change but a reading place's (decision 31): a note's words, a
   // sheet's name, a passage added from the LIT pane's menus.
-  const fromStore = () => {
-    if (holds()) held = true;
-    else refresh();
+  const fromStore = (ids) => {
+    if (!holds()) {
+      refresh();
+      return;
+    }
+    held = true;
+    // The draw waits, but a page that closes meanwhile writes the words being
+    // typed over the newest copy it knows (E313), so it reads this one now.
+    const id = shows;
+    if (id && (!Array.isArray(ids) || ids.includes(id))) {
+      host.store
+        .all()
+        .then((records) => knowCollection(records.find((r) => r?.id === id && r.kind === "collection")))
+        .catch(() => {});
+    }
   };
   const stop = store.subscribe(fromStore, { except: QUIET_KINDS });
   refresh();

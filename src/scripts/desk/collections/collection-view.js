@@ -190,7 +190,7 @@ export function viewHost({ store, ctx, base, chapterText = readChapterText, pass
       return words.get(key);
     },
     viewState(id) {
-      if (!states.has(id)) states.set(id, { adding: false, typed: "", heading: false, headingText: "", editing: null, gapAt: null, gapKind: null, gapText: "" });
+      if (!states.has(id)) states.set(id, { adding: false, typed: "", heading: false, headingText: "", gapAt: null, gapKind: null, gapText: "" });
       return states.get(id);
     },
     // The list's New collection form (E190): open or not, and what is typed
@@ -265,6 +265,7 @@ export async function writePlan(host, plan) {
     console.error("Study: the collection couldn’t be changed", err);
     return { failed: true };
   }
+  if (made?.changed) knowCollection(made.collection);
   return made ?? { failed: true };
 }
 
@@ -307,6 +308,7 @@ function textName(html) {
 export async function collectionView(host, id) {
   const records = await host.store.all();
   const c = records.find((r) => r?.id === id && r.kind === "collection");
+  knowCollection(c);
   const back = backTo(host);
   const key = (name) => focusKey(host, name);
   if (!c) {
@@ -570,7 +572,7 @@ export async function collectionView(host, id) {
     let el;
     if (row.type === "heading") {
       endRun();
-      el = headingRow(host, c, row, state, shown.rows);
+      el = headingRow(host, c, row, shown.rows);
       members.append(el);
     } else {
       const kind = row.type === "record" ? row.record.kind : row.type;
@@ -759,7 +761,7 @@ function gapPills(host, c, state, rows, records) {
       if (made === false) return;
       state.headingText = "";
       state.gapAt = null;
-      host.refresh(made ? [focusKey(host, `rename-${made}`)] : [], { reveal: true });
+      host.refresh(made ? [focusKey(host, `heading-${made}`)] : [], { reveal: true });
     });
     wrap.addEventListener("keydown", (e) => {
       if (e.key !== "Escape") return;
@@ -1020,7 +1022,7 @@ async function writeHeading(host, c, text, before) {
  * "Add heading" beside the order: a heading at the end of My order, as Add ▾
  * and Add text put things, so the order builds from the top down. Once it is
  * added the field closes and the new heading is brought into view with focus
- * on its Rename, as a seam's Heading does (E312).
+ * in its words, as a seam's Heading does (E312; its words since E313).
  */
 function headingForm(host, c, state) {
   // Wrapped as Add passage’s field is: .desk-sheet__ref is a flex row, which `hidden` alone can’t close.
@@ -1048,7 +1050,7 @@ function headingForm(host, c, state) {
     if (made === false) return;
     state.headingText = "";
     state.heading = false;
-    host.refresh(made ? [focusKey(host, `rename-${made}`)] : [focusKey(host, "heading")], { reveal: true });
+    host.refresh(made ? [focusKey(host, `heading-${made}`)] : [focusKey(host, "heading")], { reveal: true });
   });
   wrap.append(form);
   return wrap;
@@ -1061,64 +1063,82 @@ const grip = () => {
   return g;
 };
 
-/** A heading in My order: its grip, its words, and its buttons; a field while it is being renamed. */
-function headingRow(host, c, row, state, rows) {
+/**
+ * A heading in My order: its grip and its words, then its moves and × at the
+ * line's right end, as a member's are. Its words are its own field (E313;
+ * BVJ, 2026-12-09, in place of Rename): a press or Tab puts the caret in
+ * them, Enter or leaving saves them, and Escape puts back the words saved.
+ * The grip and the words are one box, so where the line can't hold them with
+ * the buttons, the buttons go whole to a line above them (desk.css).
+ */
+function headingRow(host, c, row, rows) {
   const box = make("div", "collection-page__heading");
   box.dataset.rowKey = row.key;
-  if (state.editing === row.key) {
-    const form = make("form", "desk-sheet__ref");
-    const input = make("input");
-    input.type = "text";
-    input.value = row.text;
-    input.maxLength = 200;
-    input.setAttribute("aria-label", "Heading");
-    input.dataset.focusKey = focusKey(host, `edit-${row.key}`);
-    const save = make("button", "desk-item__edit", "Save");
-    save.type = "submit";
-    const cancel = make("button", "desk-item__edit", "Cancel");
-    cancel.type = "button";
-    cancel.addEventListener("click", () => {
-      state.editing = null;
-      host.refresh([focusKey(host, `rename-${row.key}`)]);
-    });
-    form.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const text = input.value.trim();
-      state.editing = null;
-      if (text !== row.text) {
-        const plan = await writeCollection(host, c.id, (col) => editHeading(col, row.member.id, text, opCtx(host)));
-        const said = trouble(plan);
-        if (said) showNotice(said);
-        else if (plan.changed) {
-          const entry = host.store.lastEntry();
-          showUndo("Heading changed.", () => undoEntry(entry));
-        }
+  const words = make("h3", "collection-page__heading-words", row.text);
+  // Plain text only: a paste or a drop brings no markup, and no line breaks.
+  words.setAttribute("contenteditable", "plaintext-only");
+  words.spellcheck = true;
+  words.dataset.focusKey = focusKey(host, `heading-${row.key}`);
+  let saved = row.text;
+  const typed = () => Array.from(words.textContent.replace(/s+/g, " ").trim()).slice(0, COLLECTION_LIMITS.heading).join("");
+  const save = () => {
+    const text = typed();
+    // A heading keeps words: emptied, it has its last ones back.
+    if (!text) {
+      words.textContent = saved;
+      return;
+    }
+    if (text === saved) return;
+    saved = text;
+    const done = saveField(host, c.id, (col) => editHeading(col, row.member.id, text, opCtx(host))).then((plan) => {
+      const said = trouble(plan);
+      if (said) {
+        showNotice(said);
+        return;
       }
-      host.refresh([focusKey(host, `rename-${row.key}`)]);
+      if (!plan.changed) return;
+      const entry = host.store.lastEntry();
+      showUndo("Heading changed.", () => undoEntry(entry));
     });
-    form.addEventListener("keydown", (e) => {
-      if (e.key !== "Escape") return;
-      e.stopPropagation();
-      cancel.click();
-    });
-    form.append(input, save, cancel);
-    box.append(grip(), form);
-    return box;
-  }
-  const tools = make("div", "desk-np-row__buttons");
-  const renameBtn = make("button", "desk-item__edit", "Rename");
-  renameBtn.type = "button";
-  renameBtn.setAttribute("aria-label", `Rename heading ${row.text}`);
-  renameBtn.dataset.focusKey = focusKey(host, `rename-${row.key}`);
-  renameBtn.addEventListener("click", () => {
-    state.editing = row.key;
-    host.refresh([focusKey(host, `edit-${row.key}`)]);
+    saving.add(done);
+    done.finally(() => saving.delete(done));
+  };
+  // Its words not yet saved, for a page that closes first.
+  const unsaved = () => {
+    const text = typed();
+    if (!text || text === saved || !words.isConnected) return null;
+    return { id: c.id, op: (col) => editHeading(col, row.member.id, text, opCtx(host)), store: host.store };
+  };
+  const flush = { save, unsaved };
+  words.addEventListener("focus", () => flushes.add(flush));
+  words.addEventListener("blur", () => {
+    flushes.delete(flush);
+    save();
   });
-  // Rename, then the moves and × as one group ending the line, as a part's (E309).
+  words.addEventListener("keydown", (e) => {
+    if (e.isComposing) return;
+    if (e.key === "Enter") {
+      e.preventDefault();
+      save();
+    } else if (e.key === "Escape" && words.textContent !== saved) {
+      e.preventDefault();
+      e.stopPropagation();
+      words.textContent = saved;
+    }
+  });
+  words.addEventListener("paste", (e) => {
+    const text = e.clipboardData?.getData("text/plain");
+    if (text == null) return;
+    e.preventDefault();
+    document.execCommand("insertText", false, text.replace(/s+/g, " "));
+  });
+  const tools = make("div", "desk-np-row__buttons");
   const [moves] = moveButtons(host, c, row, rows, "mine");
   moves.append(removeButton(host, c, row));
-  tools.append(renameBtn, moves);
-  box.append(grip(), make("h3", null, row.text), tools);
+  tools.append(moves);
+  const named = make("div", "collection-page__name");
+  named.append(grip(), words);
+  box.append(named, tools);
   return box;
 }
 
@@ -1413,20 +1433,22 @@ function memberRow(host, c, row, { labels, records, order, rows, rules, nested =
   li.dataset.rowKey = row.key;
   // A sheet part's head (E211; BVJ, 2026-11-20, "matching it to sheets"): the
   // grip, the kind as the part's name, and the buttons at the right, on one
-  // line above the reference and the words, in every order (E212). A keyboard
-  // takes the buttons before the reference, as a sheet part's, and in a narrow
-  // pane they wrap whole to the head's second line, as there (LV3-6).
+  // line above the words, in every order (E212).
   const tools = li.querySelector(".desk-np-row__buttons");
   tools.classList.add("desk-sheet__module-tools");
   const kind = li.querySelector(".desk-item__kind");
   kind?.classList.add("desk-sheet__module-name");
   // The reference leads the head's line, "Luke 4:16–21 · Passage," as the
   // Notebook's rows say it (E309; BVJ, 2026-12-08, from Fable's review: "if
-  // it fits"). Where the line can't hold it with the buttons, the buttons
-  // wrap whole to the next, as a part's do.
+  // it fits"). The grip and the name are one box, so where the line can't
+  // hold them with the buttons, the buttons go whole to a line above them
+  // (`.collection-page__name`, E313), and the name stays on the words it
+  // names. A keyboard still takes the reference first, then the buttons.
   const ref = li.querySelector(":scope > .desk-item__ref");
   const head = make("div", "desk-sheet__module-head collection-page__head");
-  head.append(grip(), ...(ref ? [ref] : []), ...(ref && kind ? [" · "] : []), ...(kind ? [kind] : []), tools);
+  const named = make("div", "collection-page__name");
+  named.append(grip(), ...(ref ? [ref] : []), ...(ref && kind ? [" · "] : []), ...(kind ? [kind] : []));
+  head.append(named, tools);
   li.prepend(head);
   const [moves] = moveButtons(host, c, row, rows, order);
   tools.append(moves);
@@ -1449,13 +1471,86 @@ const saving = new Set();
 /** Settles once every text's save under way has landed. */
 export const textsSaved = () => Promise.allSettled([...saving]);
 
-// Each text's way to save at once, for a page that closes with its last words
-// waiting (sheets keep them the same way, BA72; one listener for them all).
+/*
+ * A page that closes with a text's or a heading's last words unsaved (E313).
+ * A save reads the notebook before it writes (`writePlan`), and a closing
+ * page never gets that read back, so it would die with the page, as would
+ * words still waiting for their save. So at `pagehide` what hasn't landed is
+ * made over the newest copy of the collection this tab knows and written at
+ * once, without a read (`store.writeNow`), as a sheet's is (BA72, DI8-4).
+ * Not for a page going into the back-forward cache (`persisted`), which
+ * keeps running its saves when it comes back: there each field just saves.
+ *
+ * - `newest`: each collection as last drawn, written, or read while the
+ *   pane held its draw (`knowCollection`). A change another tab made in the
+ *   instant before this one closes, whose message hasn't been read, can
+ *   still be written over: only a read would find it.
+ * - `flushes`: each field with the caret, `{ save, unsaved }`, `unsaved()`
+ *   giving its words not yet saved as `{ id, op, store }`, or null.
+ * - `asked`: each save under way, until it lands.
+ */
+const newest = new Map();
 const flushes = new Set();
+const asked = new Set();
+
+/** Keep `c` as the newest copy of its collection, unless one newer is kept. */
+export function knowCollection(c) {
+  if (c?.kind !== "collection" || typeof c.id !== "string") return;
+  const had = newest.get(c.id);
+  if (!had || String(c.modified ?? "") >= String(had.modified ?? "")) newest.set(c.id, c);
+}
+
+/** Write `ops` over the newest copies, at once and without a read. */
+function writeAsClosing(ops) {
+  const plans = new Map();
+  for (const { id, op, store } of ops) {
+    const was = plans.get(id);
+    const base = was?.collection ?? newest.get(id);
+    if (!base) continue;
+    let plan;
+    try {
+      plan = planCollectionChange([base], id, op);
+    } catch (err) {
+      // A record the check refuses; the rest are still written.
+      console.error("Study: the collection couldn’t be saved as the page closed", err);
+      continue;
+    }
+    if (plan.changed) plans.set(id, { ...plan, store });
+  }
+  for (const plan of plans.values()) {
+    try {
+      plan.store.writeNow(plan);
+    } catch (err) {
+      console.error("Study: the collection couldn’t be saved as the page closed", err);
+    }
+  }
+}
+
 if (typeof window !== "undefined") {
-  window.addEventListener("pagehide", () => {
-    for (const flush of flushes) flush();
+  window.addEventListener("pagehide", (e) => {
+    if (e.persisted) {
+      for (const flush of flushes) flush.save();
+      return;
+    }
+    const ops = [...asked];
+    for (const flush of flushes) {
+      const op = flush.unsaved();
+      if (op) ops.push(op);
+    }
+    writeAsClosing(ops);
   });
+}
+
+/**
+ * Write `op` to collection `id` as a field's save, kept in `asked` until it
+ * lands, so a page closing first still writes it (`writeAsClosing`).
+ */
+function saveField(host, id, op) {
+  const ask = { id, op, store: host.store };
+  asked.add(ask);
+  const done = writeCollection(host, id, op);
+  done.finally(() => asked.delete(ask));
+  return done;
 }
 
 const EMPTY_BLOCK = "<p><br></p>";
@@ -1527,7 +1622,7 @@ function textField(host, c, row) {
     }
     told = false;
     saved = html;
-    const done = writeCollection(host, c.id, (col) => editText(col, row.member.id, html, opCtx(host))).then((plan) => {
+    const done = saveField(host, c.id, (col) => editText(col, row.member.id, html, opCtx(host))).then((plan) => {
       const said = trouble(plan);
       if (said) {
         saved = null;
@@ -1546,12 +1641,19 @@ function textField(host, c, row) {
     exec("defaultParagraphSeparator", "p");
   };
 
+  // Its words not yet saved, for a page that closes first (E313).
+  const unsaved = () => {
+    const html = collectionTextHtml(field.innerHTML);
+    if (html === saved || !field.isConnected) return null;
+    return { id: c.id, op: (col) => editText(col, row.member.id, html, opCtx(host)), store: host.store };
+  };
+  const flush = { save, unsaved };
   field.addEventListener("focus", () => {
     prepare();
-    flushes.add(save);
+    flushes.add(flush);
   });
   field.addEventListener("blur", () => {
-    flushes.delete(save);
+    flushes.delete(flush);
     save();
   });
   field.addEventListener("input", () => {
@@ -1711,7 +1813,7 @@ function wireMoves(host, c, sheet, order) {
   // (BVJ, 2026-11-08; a heading's whole line since E214), so text in a row
   // selects as usual.
   sheet.addEventListener("pointerdown", (e) => {
-    if (e.target.closest?.("button, input, label, a, select, form")) return;
+    if (e.target.closest?.("button, input, label, a, select, form, [contenteditable]")) return;
     const row = e.target.closest?.(".desk-sheet__grip, .collection-page__head, .collection-page__heading")?.closest("[data-row-key]");
     if (!row) return;
     row.draggable = true;

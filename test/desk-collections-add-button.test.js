@@ -255,6 +255,8 @@ test("Bookmarks by label… lists the labels on a bookmark with their counts, an
     ["Only the ones with that label now", "Those, and any you give that label from now on"],
   );
   assert.ok(choices[1].checked, "the rule is chosen to start, as the label's own shortcut");
+  // Labels are the reader's own and may be many, so they keep the filter box (E313).
+  assert.equal(document.activeElement === win.querySelector(".desk-pick__filter"), true, "focus in the filter box");
   rows[0].click();
   await until(async () => (await collection(c.id)).members.some(isBookmarkRule), 3000, "the rule added");
   await until(() => barText() === "2 bookmarks labeled Advent added to Readings, and new ones will be.", 3000, "the bar");
@@ -284,6 +286,10 @@ test("Highlights by color… lists the colors in use, in the Highlight menu's or
     ["Only the ones in that color now", "Those, and any you highlight in that color from now on"],
   );
   assert.ok(choices[1].checked, "the rule is chosen to start");
+  // Four colors at most, so no box to filter them, and focus starts on the choice (E313).
+  assert.equal(win.querySelector(".desk-pick__filter"), null, "no filter box");
+  assert.equal(document.activeElement === choices[1], true, "focus on the chosen choice");
+  assert.equal(win.querySelector(".desk-pick__count").hidden, true, "no count line over two rows");
   choices[0].checked = true;
   choices[0].dispatchEvent(new Event("change", { bubbles: true }));
   rows[0].click();
@@ -311,6 +317,7 @@ test("Notes by marker… lists the markers in use but the plain note's; a pick a
     [...document.querySelectorAll(".desk-pick input[type=radio]")].map((r) => r.closest("label").textContent.trim()),
     ["Only the ones with that marker now", "Those, and any you give that marker from now on"],
   );
+  assert.equal(document.querySelector(".desk-pick .desk-pick__filter"), null, "a handful of markers: no filter box (E313)");
   rows()[0].click();
   await until(async () => (await collection(c.id)).members.some((m) => m.type === "rule"), 3000, "the rule added");
   assert.deepEqual((await collection(c.id)).members.map((m) => m.match), [{ kind: "note", marker: "question" }]);
