@@ -7988,7 +7988,9 @@ Featherboa)
   words, so an app that doesn't know the copy shows the note as now. Asked
   of BDR in `STUDY-DESK-FOR-THE-APPS.md`, “Waiting to hear from the apps,”
   29. Nothing is to be built from it yet, and it may wait for a later
-  version. Status: open, a question.
+  version. **BDR, 2026-12-09** (on BDR's questions page): later, not
+  version 1: “I don't think it'll be a ton of trouble. But sure we can aim
+  for later.” Status: open, for a later version.
 - **E308, wish: a place to write in a collection.** BVJ, 2026-12-08:
   “What if one of the things that can be added is a space type thoughts,
   whether how to use items or organize things mentally or whatever a user
