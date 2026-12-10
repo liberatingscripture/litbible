@@ -692,6 +692,9 @@ because nothing carried them there. This file is what carries them now.
        so an app that doesn't know the copy shows the note as now. A
        better shape is welcome.
     3. **Version 1 or later?** BVJ expects it may be later.
+    **BDR, 2026-12-09** (on BDR's questions page): **later, not version
+    1.** “I don't think it'll be a ton of trouble. But sure we can aim for
+    later.” Parts 1 and 2 are left for when it's taken up.
 30. **A collection's Text member: does it work for the apps?** (asked
     2026-12-08, the first entry in the list below; `STUDY-DESK-FIXES.md`
     E308). BVJ chose a member, not a new kind of record, named “Text”;
