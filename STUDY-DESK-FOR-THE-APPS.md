@@ -713,6 +713,46 @@ because nothing carried them there. This file is what carries them now.
 
 ## The list
 
+### 2026-12-10, BVJ's yes: the apps edit collections as computers do
+
+**BVJ, 2026-12-10: yes** to the apps' ask in BDR's entry of the same day
+(“BDR's answers to asks 29 and 30, and an ask: the apps edit collections
+as computers do,” below; #843). BVJ's words: “Yes, I agree.” BDR's
+confirmation of that day (the next entry) already reads #843's merge as
+this yes. Full text: `STUDY-DESK-FORMAT.md`, “Collections (kind 12)”:
+“Who edits what” and “When two copies meet”; the log is
+`STUDY-DESK-FIXES.md`, E318.
+
+**From their 2.3 the apps may do everything computers do with a
+collection**: make one, add members, remove them, rename it, delete it,
+arrange it (moving members, and `arranged`), add, reword, and take out
+headings and texts, write rules, and set its order and its description.
+Each app builds these when it's ready. Sheets don't change.
+
+**For the apps:**
+
+1. **Move `editedAt` whenever you change the collection itself**, as the
+   table “What each change writes” says (the website's
+   `collectionStamps`): its description, its order, `arranged`, a member
+   moved, a heading or a text added, reworded, or taken out, a member put
+   anywhere but at the end. Adding at the end, removing, and renaming
+   don't move it (a rename moves `namedAt`). This replaces “a phone sets
+   it only when it makes a collection.”
+2. **Arrange as the website does**: a move, in any of the three orders,
+   switches the collection to My order and sets `arranged`, and once it
+   is arranged a row moves beside the row it passed (the format's “The
+   three orders”).
+3. **Run the merge vectors, now version 12**, with three new cases: a
+   phone's arrangement survives a computer's later add, from either side
+   (`a-collection-a-phone-s-arrangement-survives-a-computer-s-later-add`
+   and its `-other-way` twin), and a phone's later arrangement leads a
+   computer's earlier one whole, the computer's member the phone lacked
+   going at the end
+   (`a-collection-a-phone-s-later-arrangement-leads-a-computer-s-earlier-one`).
+   The merge didn't change, so a merge that passes version 11 passes
+   these; what changed is what a phone writes (1).
+4. **Nothing else changes**: no new field, and `collectionFormat` stays 2.
+
 ### 2026-12-10, BDR confirms BVJ's answers of 2026-12-10, and the quoted hints of 2026-12-08
 
 BDR's confirmations, carried here by BDR's Claude at BDR's word, answering

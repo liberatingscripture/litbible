@@ -460,9 +460,9 @@ generated from `src/data/books.js` (A-F9). It's never stored.
     approved by BVJ 2026-11-18, for BDR to review**; built on the
     website, page included). A
     named grouping the reader makes for a purpose ("Advent series"),
-    holding their own records by id, and passages. Computers do everything;
-    from 2.3 the apps may make one, add members, and remove them (BVJ,
-    2026-12-04, for BDR to confirm), and two copies merge member by member.
+    holding their own records by id, and passages. Computers do everything,
+    and from 2.3 the apps may too, each as it's ready (BVJ, 2026-12-04 and
+    2026-12-10), and two copies merge member by member.
     An app that edits none carries it untouched (principle 6). Its shape is
     under "Collections (kind 12)" below.
 
@@ -839,19 +839,26 @@ its page), and BDR's review can change it before anything syncs.
 website the same day. **BDR confirmed it on 2026-12-09** (ask 28: yes
 to the rule and to the website's three points, with one change: a
 highlight's member is replaced, not re-pointed, "When a highlight
-changes id"), and BVJ took the change on 2026-12-10.
+changes id"), and BVJ took the change on 2026-12-10. **The apps edit
+collections as computers do, from their 2.3**: BVJ's yes of 2026-12-10
+to BDR's ask of that day (merge vectors version 12).
 
 **Who edits what** (BVJ, 2026-12-04 and 2026-12-10): **computers do
-everything; the apps, from their 2.3, may make a collection, add
-members, remove them, rename it, and delete it** (removing a record a
-rule brought in being "Leave it out of this collection," below).
-Renaming and deleting came on 2026-12-10, at BDR's ask of 2026-12-09
-(`STUDY-DESK-FOR-THE-APPS.md`, that day's entry, 4): a reader without
-an account keeps collections in iCloud on the app, with no website to
-rename or delete one. Arranging (moving members, and `arranged`),
-headings, texts (writing one or rewording it; the website's, for BDR to
-confirm), writing rules, a collection's order, and its description stay
-on computers. **A rename moves `namedAt`, the name's own clock, and
+everything, and so may the apps, from their 2.3**: make a collection,
+add members, remove them (removing a record a rule brought in being
+"Leave it out of this collection," below), rename it, delete it,
+arrange it (moving members, and `arranged`), add, reword, and take out
+headings and texts, write rules, and set its order and its description.
+Each app builds these when it's ready. Making, adding, and removing came
+on 2026-12-04; renaming and deleting on 2026-12-10, at BDR's ask of
+2026-12-09 (`STUDY-DESK-FOR-THE-APPS.md`, that day's entry, 4), since a
+reader without an account keeps collections in iCloud on the app, with
+no website to rename or delete one; and the rest the same day, at BDR's
+ask of 2026-12-10 (that day's entry), so a reader arranges a collection
+as they see fit on any device. **Every client moves `editedAt` whenever
+it changes the collection itself** ("What each change writes," under
+"When two copies meet"), so the copy arranged last leads wherever it
+was arranged. **A rename moves `namedAt`, the name's own clock, and
 never `editedAt`**, on a phone as on a computer (BVJ, 2026-12-10, at
 BDR's ask 5 of 2026-12-09), so a rename on one device and an
 arrangement on another both hold ("When two copies meet"). A deletion
@@ -862,7 +869,8 @@ untouched. The merge vectors hold the cases: three from version 8 under
 the rules every kind follows (`a-collection-newer-wins-whole`,
 `b-collection-deleted-after-edit` and `keep-collection-newer-format`, the
 first named before member-by-member merging and still passing under it),
-version 10's for the merge below, and version 11's for the name's clock.
+version 10's for the merge below, version 11's for the name's clock, and
+version 12's for an arrangement made on a phone.
 
 A collection is **one record**, so it is deleted, trashed, restored and
 undone as a whole, by the rules every kind follows. **When two copies of
@@ -925,8 +933,8 @@ is arranged, the move is made in `members` beside the row it passed (just
 above the row it was moved above, or just below the row it was moved
 below), and the rest of the reader's order stays. The field came after
 `collectionFormat` 1, with no new version: a client that doesn't know it
-keeps it, and the apps never arrange a collection. A move moves
-`editedAt`.
+keeps it. A client that arranges (the apps may, from their 2.3) moves a
+row as above and sets `arranged` the same way. A move moves `editedAt`.
 
 Headings and texts show in My order only.
 
@@ -1064,12 +1072,15 @@ so each copy keeps two things for the merge:
   put back (bringing a record back, an undo of a removal) goes in under a
   new id, or the other copy's list would take it out again when they meet.
 - **`editedAt`**: moved by a change to the collection itself, never by a
-  change to what it holds or by a rename (the table below). **A phone sets
-  it only when it makes a collection** (BVJ), since the apps never
-  arrange one. On a
+  change to what it holds or by a rename (the table below). **Every
+  client moves it whenever it changes the collection itself**, as "What
+  each change writes" says (the website's `collectionStamps`), a phone
+  as a computer (BVJ, 2026-12-10, at BDR's ask of that day: the apps
+  arrange too; until then a phone set it only when it made a
+  collection). On a
   collection without it, a change that doesn't move it writes the
   collection's `modified` from before the change, so the field is there
-  from then on and a phone's add can't count as an arrangement.
+  from then on and an add can't count as an arrangement.
 - **`namedAt`**: the name's own clock (BVJ, 2026-12-10, at BDR's ask 5
   of 2026-12-09; merge vectors version 11), moved when a collection is
   made or renamed and by nothing else. **Two conditions keep "absent
@@ -1089,10 +1100,12 @@ so each copy keeps two things for the merge:
 1. **The copy whose `editedAt` is later leads.** Its members come first,
    in its order, less any id on either copy's `removed`.
 2. **The other copy's members that the leading one lacks go at the end**,
-   in the order the other copy holds them (the order they were added, for a
-   phone), less any id on either list. BVJ's case: a computer's arrangement
-   and a phone's later add both survive, since the phone's add doesn't move
-   its `editedAt`.
+   in the order the other copy holds them, less any id on either list.
+   BVJ's case: a computer's arrangement and a phone's later add both
+   survive, since an add at the end doesn't move `editedAt`. So do a
+   phone's arrangement and a computer's later add, and where both arrange
+   before they meet, the later arrangement leads whole, wherever it was
+   made (merge vectors version 12).
 3. **A new member that repeats one kept is left out**: an item naming the
    same record, a passage on the same verses (the same `bookKey`,
    `chapter`, `verse` and `endVerse`, an absent `endVerse` being the
@@ -1954,9 +1967,9 @@ and accounts would live under `/sheets/`, `/notebook/`, `/account/`.
 - **Collections, kind 12** (BVJ, 2026-11-18): **for BDR to review**,
   under "Collections (kind 12)". The website goes ahead meanwhile (the
   record, its model and its page are built; the merge vectors are version
-  10); an app that edits no collection need only keep the records
-  (principle 6), and from 2.3 the apps may make one, add, remove, rename,
-  and delete (BVJ, 2026-12-04 and 2026-12-10). Two points to read
+  12); an app that edits no collection need only keep the records
+  (principle 6), and from 2.3 the apps may do everything computers do,
+  arranging included (BVJ, 2026-12-04 and 2026-12-10). Two points to read
   closely: the website rewrites collections when a highlight changes id,
   replacing the member (BDR's change, 2026-12-09), and the limits are
   1,000 members and 512 KB, not the 256 KB first proposed.
