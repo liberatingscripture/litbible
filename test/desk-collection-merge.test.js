@@ -68,10 +68,9 @@ test("adding and removing are what it holds: editedAt stays, and a removal lists
   assert.deepEqual(validateRecord(passage), []);
 });
 
-test("renaming, describing, the order, a heading and a move are the collection itself: editedAt moves", () => {
+test("describing, the order, a heading and a move are the collection itself: editedAt moves", () => {
   const [a, b] = [note(), note()];
   const c = addItems(createCollection({ name: "Advent" }, at(T0)), [a.id, b.id], at(T0));
-  assert.equal(setCollectionFields(c, { name: "Advent, year C" }, at(T1)).editedAt, T1);
   assert.equal(setCollectionFields(c, { description: "Four weeks" }, at(T1)).editedAt, T1);
   assert.equal(setOrder(c, "type", at(T1)).editedAt, T1);
   const headed = addHeading(c, "Week one", null, [a, b], at(T1));
@@ -223,7 +222,7 @@ test("a collection in a newer format merges whole, by the later modified", () =>
 
 test("three copies meeting in any order end alike", () => {
   const made = coll({ members: [passage(1), passage(2), passage(3)] });
-  const one = { ...made, modified: T1, editedAt: T1, name: "Arranged", members: [passage(3), passage(1), passage(2)] };
+  const one = { ...made, modified: T1, editedAt: T1, name: "Arranged", namedAt: T1, members: [passage(3), passage(1), passage(2)] };
   const two = { ...made, modified: T2, client: "ios/2.3", members: [passage(1), passage(3), passage(4)], removed: ["p2"] };
   const three = { ...made, modified: T3, client: "android/2.3", members: [passage(1), passage(2), passage(3), passage(5)] };
   const m = (x, y) => mergeSets([x], [y], { now: NOW })[0];
@@ -233,6 +232,69 @@ test("three copies meeting in any order end alike", () => {
   assert.deepEqual(ids(left), ["p3", "p1", "p4", "p5"]);
   assert.deepEqual(right, left);
   assert.deepEqual(other, left);
+});
+
+/* ── The name's own clock, `namedAt` (BDR's ask 5 of 2026-12-09; BVJ, 2026-12-10) ─ */
+
+test("a rename moves namedAt and not editedAt; nothing else moves namedAt", () => {
+  const [a, b] = [note(), note()];
+  const c = addItems(createCollection({ name: "Advent" }, at(T0)), [a.id, b.id], at(T0));
+  assert.equal(c.namedAt, T0, "made: named then");
+  const renamed = setCollectionFields(c, { name: "Advent, year C" }, at(T1));
+  assert.equal(renamed.namedAt, T1);
+  assert.equal(renamed.editedAt, T0, "a rename is no arrangement");
+  assert.equal(setCollectionFields(c, { description: "Four weeks" }, at(T1)).namedAt, T0);
+  const moved = moveRow(c, c.members[1].id, c.members[0].id, [a, b], at(T2));
+  assert.equal(moved.editedAt, T2);
+  assert.equal(moved.namedAt, T0, "an arrangement is no rename");
+  assert.deepEqual(validateRecord(renamed), []);
+});
+
+test("a collection written before namedAt gains it on its next change, read as it was", () => {
+  const [a, b] = [note(), note()];
+  const { namedAt: _gone, ...old } = addItems(createCollection({ name: "Advent" }, at(T0)), [a.id, b.id], at(T0));
+  const older = { ...old, editedAt: T1 };
+  const moved = moveRow(older, older.members[1].id, older.members[0].id, [a, b], at(T2));
+  assert.equal(moved.editedAt, T2);
+  assert.equal(moved.namedAt, T1, "the name's time as it read before the change, not the arrangement's");
+  const { editedAt: _e, ...oldest } = old;
+  assert.equal(addPassage(oldest, { bookKey: "john", chapter: 3, verse: 16 }, at(T2)).namedAt, oldest.modified);
+});
+
+test("a phone's rename and a computer's later arrangement both hold, from either side", () => {
+  const [a, b] = [note(), note()];
+  const base = addItems(createCollection({ name: "Advent" }, at(T0)), [a.id, b.id], at(T0));
+  const phone = setCollectionFields(base, { name: "Advent, year C" }, { ...at(T1), client: "ios/2.3" });
+  const computer = moveRow(base, base.members[1].id, base.members[0].id, [a, b], at(T2));
+  for (const [local, incoming] of [[phone, computer], [computer, phone]]) {
+    const [merged] = mergeSets([local], [incoming], { now: NOW });
+    assert.equal(merged.name, "Advent, year C", "the phone's rename");
+    assert.equal(merged.namedAt, T1);
+    assert.deepEqual(merged.members.map((m) => m.recordId), [b.id, a.id], "the computer's arrangement");
+    assert.equal(merged.editedAt, T2);
+  }
+});
+
+test("an undo moves namedAt only when it puts another name back", () => {
+  const [a, b] = [note(), note()];
+  const base = addItems(createCollection({ name: "Advent" }, at(T0)), [a.id, b.id], at(T0));
+  const undo = (after) => {
+    const entry = makeEntry({ put: [after], remove: [] }, new Map([[base.id, base]]), "e1");
+    return inversePlan(entry, { ...at(T2), current: new Map([[base.id, after]]) }).put[0];
+  };
+  const unnamed = undo(setCollectionFields(base, { name: "Advent, year C" }, at(T1)));
+  assert.equal(unnamed.name, "Advent");
+  assert.ok(Date.parse(unnamed.namedAt) >= Date.parse(T2), "the old name put back is a rename now");
+  const unmoved = undo(moveRow(base, base.members[1].id, base.members[0].id, [a, b], at(T1)));
+  assert.ok(Date.parse(unmoved.editedAt) >= Date.parse(T2), "the arrangement put back leads");
+  assert.equal(unmoved.namedAt, T0, "the same name: its clock stays");
+});
+
+test("a namedAt from the future is clamped as editedAt is", () => {
+  const ahead = "2030-01-01T00:00:00.000Z";
+  const theirs = coll({ modified: T2, namedAt: ahead, name: "From the future" });
+  const [merged] = mergeSets([], [theirs], { now: NOW });
+  assert.equal(merged.namedAt, NOW);
 });
 
 /* ── A highlight that changes id: its member is replaced, not re-pointed (BDR, 2026-12-09) ─ */

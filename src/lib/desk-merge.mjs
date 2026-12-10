@@ -34,17 +34,20 @@
 //      BVJ, 2026-12-04, for the apps' 2.3, which add and remove members;
 //      merge vectors version 10). The members are both copies' less any id
 //      either lists in `removed`, in the order of the copy whose `editedAt`
-//      (when the collection itself last changed: its name, description,
-//      order, arrangement or headings) is later, the other's new members at
-//      the end; rules keep both copies' `except`; everything else comes from
-//      that copy, and `modified` and `client` from the later `modified`.
+//      (when the collection itself last changed: its description, order,
+//      arrangement or headings) is later, the other's new members at the
+//      end; rules keep both copies' `except`; everything else comes from
+//      that copy, but the name, from the copy whose `namedAt` is later (its
+//      own clock; BVJ, 2026-12-10, BDR's ask 5; merge vectors version 11),
+//      and `modified` and `client` from the later `modified`.
 //      mergeCollection has the details. A collection in a format this code
 //      doesn't know merges whole, by rule a. Two trash records holding a
 //      collection, and a deletion that stands over a live copy, merge the
 //      held copies the same way, as a bookmark's are (rule 6, rule b).
 //   clamp. A record arriving from the other side whose `modified` (or, for a
 //      trash record, `deletedAt`, or the `modified` of the copy it holds; or,
-//      for a bookmark, `placedAt` or `editedAt`; for a collection, `editedAt`) is
+//      for a bookmark, `placedAt` or `editedAt`; for a collection, `editedAt`
+//      or `namedAt`) is
 //      later than the cap is treated as the cap, and the copy written carries
 //      the clamped value. The cap is `now`, or the other side's `exported`
 //      time when that is earlier (an export file's own time: nothing in a file
@@ -131,7 +134,7 @@
 // one-sided: the local copy staying on an exact tie, clamping, and skipping.
 
 import { BOOKMARK_PLACE_FIELDS, CLOCK_TOLERANCE_MS, canEdit, emptyTrashRecord, migrateRecord } from "./desk-records.mjs";
-import { COLLECTION_LIMITS, REMOVED_LIMIT, editedTime } from "./desk-collection-format.mjs";
+import { COLLECTION_LIMITS, REMOVED_LIMIT, editedTime, namedTime } from "./desk-collection-format.mjs";
 
 /* ── Times ───────────────────────────────────────────────────────────── */
 
@@ -195,6 +198,7 @@ function clamped(r, cap, capMs, tolerance) {
     // Its group stamps too, or a place or an edit from the future would win every later argument.
     if (out.kind === "bookmark" && late(out.placedAt)) out = { ...out, placedAt: cap };
     if (late(out.editedAt)) out = { ...out, editedAt: cap };
+    if (out.kind === "collection" && late(out.namedAt)) out = { ...out, namedAt: cap };
   }
   if (out.kind === "trash") {
     if (late(out.deletedAt)) out = { ...out, deletedAt: cap };
@@ -339,10 +343,12 @@ function withExcept(rule, except, at) {
  *     record back makes an item for it, with a new id);
  *   - `removed` is both lists, the base's first, cut to REMOVED_LIMIT from
  *     the front;
- *   - everything else comes from the base, but `modified` and `client`,
- *     from the copy whose `modified` is later, and `collectionFormat`, the
- *     higher of the two.
- * A tie in either time goes to `onTie(x, y)`, as rule a settles a tie.
+ *   - everything else comes from the base, but the name, from the copy
+ *     whose `namedAt` is later (an absent one is the copy's `editedAt`),
+ *     with that `namedAt` (written when either copy carries one);
+ *     `modified` and `client`, from the copy whose `modified` is later; and
+ *     `collectionFormat`, the higher of the two.
+ * A tie in any of the three times goes to `onTie(x, y)`, as rule a settles a tie.
  */
 function mergeCollection(x, y, onTie) {
   const later = (tx, ty) => {
@@ -374,6 +380,10 @@ function mergeCollection(x, y, onTie) {
   const formats = [x.collectionFormat, y.collectionFormat].filter(Number.isInteger);
   if (formats.length) out.collectionFormat = Math.max(...formats);
   if (anId(base.editedAt) || anId(other.editedAt)) out.editedAt = editedTime(base);
+  // The name keeps its own clock: a rename on one copy and an arrangement on the other both hold.
+  const namer = later(namedTime(x), namedTime(y));
+  if ("name" in namer) out.name = namer.name;
+  if (anId(x.namedAt) || anId(y.namedAt)) out.namedAt = namedTime(namer);
   if (Array.isArray(base.removed) || Array.isArray(other.removed)) {
     const removed = [...gone];
     out.removed = removed.length > REMOVED_LIMIT ? removed.slice(removed.length - REMOVED_LIMIT) : removed;

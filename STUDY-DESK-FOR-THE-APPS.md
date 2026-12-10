@@ -708,11 +708,12 @@ because nothing carried them there. This file is what carries them now.
 
 ## The list
 
-### 2026-12-10, BVJ's answers to BDR's of 2026-12-09: yes to 1 to 4; the clock for the name waits
+### 2026-12-10, BVJ's answers to BDR's of 2026-12-09: yes to all five, the name's clock with two conditions
 
-**BVJ, 2026-12-10: yes to 1 to 4** of BDR's entry of 2026-12-09 (below).
-5 is with BVJ. Full text: `STUDY-DESK-FORMAT.md`, “Collections (kind
-12)”; the log is `STUDY-DESK-FIXES.md`, E315.
+**BVJ, 2026-12-10: yes to all five** of BDR's entry of 2026-12-09
+(below), 5 with two conditions the website added, **for BDR to
+confirm**. Full text: `STUDY-DESK-FORMAT.md`, “Collections (kind
+12)”; the log is `STUDY-DESK-FIXES.md`, E315 (1) and E316 (5).
 
 1. **A highlight's member is replaced, not re-pointed: built.** When a
    highlight a collection names changes id, the website's carry
@@ -724,8 +725,9 @@ because nothing carried them there. This file is what carries them now.
    collections does the same, and runs two new merge vectors, BDR's case
    from both sides:
    `a-collection-a-highlight-s-member-replaced-and-an-add-both-hold` and
-   its `-other-way` twin. The merge itself didn't change, so the vectors'
-   `version` stays 10. Neither copy moves `editedAt`, so the two tie, and
+   its `-other-way` twin. The merge itself didn't change for these, so
+   they hold under version 10's rules (version 11 is 5's). Neither copy
+   moves `editedAt`, so the two tie, and
    each case is one-sided as `a-exact-tie-keeps-local` is: the new member
    stands in the old one's place where the replacing copy leads, and at
    the end where the other does.
@@ -735,12 +737,35 @@ because nothing carried them there. This file is what carries them now.
 4. **The apps rename and delete collections: yes.** “Who edits what” now
    reads: the apps make a collection, add, remove, rename, and delete;
    arranging, headings, texts, rules, the order, and the description stay
-   on computers. **Until 5 is settled, a rename moves `editedAt`** on a
-   phone as on a computer (the table, as it stands), so the renaming copy
-   leads the next merge, as an arranging one would. A deletion settles by
-   rule b, as every kind's does.
-5. **A clock for the name alone: with BVJ**, not built. Nothing for the
-   apps to do yet.
+   on computers. **A rename moves the name's clock, not `editedAt`**
+   (5). A deletion settles by rule b, as every kind's does.
+5. **A clock for the name alone: yes, built, as BDR asked, with two
+   conditions.** The field is `namedAt` (the website's name, for BDR to
+   confirm), an ISO 8601 UTC time ending `Z`. The merge takes the name
+   from the copy whose `namedAt` is later, written with it, and
+   everything else as before; a rename moves `namedAt` and never
+   `editedAt`; an absent `namedAt` reads as the copy's `editedAt`.
+   **The two conditions** (the website's, for BDR to confirm), without
+   which “absent reads as `editedAt`” undoes the case the clock is for:
+   a computer arranging a collection that lacks the field moves
+   `editedAt`, which would then read as a newer name than a phone's
+   earlier rename.
+   - **Every client writes `namedAt`** when it makes a collection and
+     when it renames one. The website does from today.
+   - **A client changing a collection without it writes the time it
+     read as** before the change (its `editedAt`, or its `modified`),
+     as `editedAt` is filled in, so the field is there from then on.
+
+   **For the apps**: write `namedAt` on making and renaming, fill it in
+   on any other write of a collection without it, clamp it as
+   `editedAt` is, and run the merge vectors, now **version 11**, with
+   four new cases:
+   `a-collection-a-phone-s-rename-and-a-computer-s-later-arrangement-both-hold`
+   and its `-other-way` twin, `a-collection-without-namedAt-reads-its-editedAt`,
+   and `clamp-a-collection-s-namedAt-from-the-future-is-written-at-the-cap`.
+   **`collectionFormat` stays 2**: no client but the website's preview
+   has written a collection, so none renames without the field. Once
+   the apps ship, a field like it would take a new number.
 
 ### 2026-12-09, BDR's answers to ask 28, and two asks: the apps rename and delete collections, with a clock for the name
 
