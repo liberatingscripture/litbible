@@ -22,10 +22,11 @@ reader's own words (`text`; this file's "A text"). It is **one record of kind
 `collection`**, so it is deleted, trashed, restored and undone whole,
 and adding or removing something writes only the collection, never the record
 it holds. **Two copies merge member by member** ("Two copies meet," below).
-Computers do everything; from their 2.3 the apps may make one, add members,
-remove them, rename it, and delete it (BVJ, 2026-12-04 and 2026-12-10; BDR
-confirmed the merge on 2026-12-09), and an app that edits none carries it
-untouched.
+Computers do everything, and from their 2.3 the apps may too, arranging
+included, each as it's ready (BVJ, 2026-12-04 and 2026-12-10, the last at
+BDR's ask; BDR confirmed the merge on 2026-12-09), and an app that edits
+none carries it untouched. So nothing the website writes may assume a
+phone's copy was never arranged: the copy arranged last leads, wherever.
 
 **Featherboa opens a collection as a place of its own in Study** (the
 desk's new name; `SITE-FEATHERBOA.md`, "Study and its places";
@@ -732,7 +733,8 @@ Test: `test/desk-collections-pane.test.js`.
 - **Two copies meet member by member** (collectionFormat 2; BVJ,
   2026-12-04, for the apps' 2.3; the format's kind 12, "When two copies
   meet," for BDR to confirm; `mergeCollection` in `desk-merge.mjs`, merge
-  vectors version 10, the name's clock version 11,
+  vectors version 10, the name's clock version 11, a phone's arrangement
+  version 12,
   `test/desk-collection-merge.test.js`). Every change
   goes through `editRecord`, whose `collectionStamps`
   (`desk-collection-format.mjs`) puts the ids of the members it took out on

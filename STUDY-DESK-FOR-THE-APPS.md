@@ -745,6 +745,216 @@ merges later places its entry above the others.
    apps to arrange, and the iOS app writes a collection's Text in February
    if BVJ agrees to #843.
 
+### 2026-12-10, BVJ's yes: the apps edit collections as computers do
+
+**BVJ, 2026-12-10: yes** to the apps' ask in BDR's entry of the same day
+(“BDR's answers to asks 29 and 30, and an ask: the apps edit collections
+as computers do,” below; #843). BVJ's words: “Yes, I agree.” BDR's
+confirmation of that day (the next entry) already reads #843's merge as
+this yes. Full text: `STUDY-DESK-FORMAT.md`, “Collections (kind 12)”:
+“Who edits what” and “When two copies meet”; the log is
+`STUDY-DESK-FIXES.md`, E318.
+
+**From their 2.3 the apps may do everything computers do with a
+collection**: make one, add members, remove them, rename it, delete it,
+arrange it (moving members, and `arranged`), add, reword, and take out
+headings and texts, write rules, and set its order and its description.
+Each app builds these when it's ready. Sheets don't change.
+
+**For the apps:**
+
+1. **Move `editedAt` whenever you change the collection itself**, as the
+   table “What each change writes” says (the website's
+   `collectionStamps`): its description, its order, `arranged`, a member
+   moved, a heading or a text added, reworded, or taken out, a member put
+   anywhere but at the end. Adding at the end, removing, and renaming
+   don't move it (a rename moves `namedAt`). This replaces “a phone sets
+   it only when it makes a collection.”
+2. **Arrange as the website does**: a move, in any of the three orders,
+   switches the collection to My order and sets `arranged`, and once it
+   is arranged a row moves beside the row it passed (the format's “The
+   three orders”).
+3. **Run the merge vectors, now version 12**, with five new cases: a
+   phone's arrangement survives a computer's later add, from either side
+   (`a-collection-a-phone-s-arrangement-survives-a-computer-s-later-add`
+   and its `-other-way` twin); a phone's later arrangement leads a
+   computer's earlier one whole, the computer's member the phone lacked
+   going at the end
+   (`a-collection-a-phone-s-later-arrangement-leads-a-computer-s-earlier-one`);
+   and a text reworded on a phone leads a computer's earlier arrangement,
+   from either side, the wording and the phone's arrangement held and the
+   computer's later add at the end, though the computer's copy is the
+   newer
+   (`a-collection-a-phone-s-reworded-text-leads-a-computer-s-earlier-arrangement`
+   and its `-other-way` twin). The last two are one of ask 30's lines
+   (BDR's entry of 2026-12-10, below), which BVJ accepted that day:
+   adding, taking out, or rewording a text moves `editedAt`, as a heading
+   does. The merge didn't change, so a merge that passes version 11
+   passes these; what changed is what a phone writes (1).
+4. **Nothing else changes**: no new field, and `collectionFormat` stays 2.
+
+### 2026-12-10, BDR's plan for sheets in the apps, and what the website should settle before the apps edit them
+
+BDR's plan and asks, from BDR's own design page for sheets in the apps,
+carried here by BDR's Claude at BDR's word. **BDR aims for the apps to
+edit sheets in a release around February.** BDR's rule of 2026-11-29 (at
+launch the apps show and print a sheet and don't edit one) stands for 2.3.
+Editing in February means the merge that lets two copies of a sheet meet
+can no longer wait until after the freeze as an addition, so the first
+three points below are asked before December 24. Docs only: nothing in the
+format, the vectors, or the code changes in this pull request.
+
+**The apps' plan** (BDR, 2026-12-10):
+
+- **2.3, mid-January:** a sheet opens in the website's viewer, as agreed
+  on 2026-12-01 (BVJ's yes of 2026-12-02). Nothing in 2.3 edits a sheet.
+- **Around February:** the app draws a sheet itself, as a page of its own
+  that works offline, and edits it. On a reader's screen it follows the
+  reader's own Format choices; on paper and on a TV it uses the sheet's
+  two faces, as the website's rule says. The editor is the formatting
+  editor the app's notes and collection texts will share.
+- **After that:** Print, a PDF the app draws to match the website's paper,
+  from its own button beside Present and Share, printing the copy showing;
+  and Present on a TV with the leader's view on the phone, offered only
+  when a screen is connected.
+- **Share** sends the website's link for the copy picked; Save as PDF… is
+  in the app's More menu.
+- **The website's viewer stays** the way to open a sheet holding a part
+  the app doesn't know.
+- **If the website's side below isn't ready by February,** the app keeps
+  to showing sheets, and editing waits for it.
+
+**The question first:** would you allow the apps to edit sheets, around
+February, once two copies of a sheet merge part by part as in point 1?
+
+**To settle before the freeze, December 24:**
+
+1. **How two copies of a sheet meet, part by part.** Today the later save
+   wins the whole sheet (rule a), which is safe while only computers edit
+   sheets. Once a phone edits too, a question added on a phone and a text
+   reworded on a computer the same week would lose one of the two.
+   Collections answered this with collectionFormat 2 (merge vectors 10 and
+   11), and the same shape would fit a sheet:
+   - a `removed` list of the ids of parts taken out, so a part removed on
+     one copy doesn't come back from the other;
+   - a time on each part, when it last changed, so changes to different
+     parts both hold and the later change wins a part both changed;
+   - a time for the order, so the order comes from the copy that arranged
+     it last, and a part the other copy added lands after the part it
+     followed;
+   - a time for the sheet's own fields (`title`, `subtitle`, `textSize`,
+     `commercial`), as `namedAt` is for a collection's name;
+   - whether a passage's blanks and footnote choices merge with their part
+     as a whole or each on its own (blanks already carry ids);
+   - whether a part removed on one copy and changed on the other stays
+     removed or comes back;
+   - and the decisions "Clocks" asks for (a tie, a missing time read as
+     `modified`, clamping, a deletion read by `modified`), as collections
+     settled them.
+
+   We'd also ask whether this needs `sheetFormat` 2. A client that knows a
+   lower number shows a sheet but won't edit it, so a new number would
+   keep an older tab from editing a sheet without keeping the new times.
+2. **What each change writes,** as "What each change writes" does for
+   collections: adding, removing, and moving a part; changing a part's
+   text, its blanks, its footnote choices, Leader only, or its minutes;
+   and the sheet's own fields. With merge vectors for sheets, the apps
+   would write what the website writes and test against the same cases.
+3. **The format's words** "Edited on the website only" and "The apps keep
+   it as they keep any record they don't show" would change to say the
+   apps edit sheets on the merge in point 1.
+
+**To settle before February:**
+
+4. **Each chapter's term data, served to the apps,** as a folder of its
+   own with one file per chapter carrying the chapter's hash. A blank's
+   "traditionally ‘flesh’" hint and the Key terms box need what a chapter
+   page's term data holds today: each marked word (its verse, where it
+   falls in the chapter's text, its term, and that verse's family word)
+   and each term (its title, traditional word, Greek, and renderings). The
+   glossary's one traditional word is wrong for about a third of marked
+   words (E85). Following "Adding more later" in the apps' data format, it
+   isn't a new version and doesn't touch the freeze. Without it, the app's
+   editor offers only No Hint and My Own, and the app's page can't draw
+   the Key terms box.
+5. **The templates, as data the apps can read.** Their parts live in the
+   website's code (`src/lib/desk-sheet-templates.mjs`). Served as one file
+   with a version, or written into the format, a sheet started in the app
+   would match one started on the website, and a template changed later
+   would reach the apps.
+6. **The commercial check's rule, written into the format.** The format
+   names it (S7, "This is for a commercial project"), but its rule lives
+   in the code (`commercialFindings`, E94), and it asks before a sheet
+   leaves the page. An app that prints, shares, or edits a commercial
+   sheet would run the same check, so it needs the rule written down, with
+   test cases.
+7. **The test files as the apps' contract:** the sanitizer's 400-case file
+   and the copy file, plus a few reference sheets printed to PDF on Letter
+   and A4, and now also cases for a footnote that gives a blank away (with
+   the `COMMON` word list in `src/lib/desk-sheet-lit.mjs`), since the
+   app's editor flags those too. Named in the notes for the apps, with a
+   line there whenever they or the paper's rules change. The paper has
+   changed at least three times since November 19, most recently curly
+   quotes in hints on December 8; the apps would follow each change
+   instead of discovering it.
+
+### 2026-12-10, an ask from BDR: a collection is one list, sorted by an action, in sections
+
+BDR's ask, given on BDR's own design page for Collections in the apps and
+carried here by BDR's Claude, to settle before the freeze. It builds on
+the apps' ask in #843 (the apps edit collections as computers do). Docs
+only: nothing in the format, the vectors, or the code changes in this pull
+request.
+
+**A collection is one list, sorted by an action, in sections.** BDR wants
+a collection always in the reader's own order, open to dragging at any
+time, with sorting something the reader does rather than a view the
+collection stays in. Today Bible order and By type hide headings and
+texts, and a drag made in either lands in My order, so the list on screen
+jumps. BDR's proposal, which is more work for the website and, BDR thinks,
+worth it:
+
+1. **One order.** A collection is its `members` as they stand, always, a
+   new one included. The order switch goes, and with it `order` and
+   `arranged`. A collection written with `order` `"bible"` or `"type"` is
+   laid into `members` once, as it shows, the next time it's edited (the
+   website's `arrange`).
+2. **Sections.** A heading starts a section, which runs to the next
+   heading; what comes before the first heading is a section with no name.
+   No new field.
+3. **Sort, an action.** “Sort ▸ Bible Order, Type, Recently Added” sorts
+   every section within itself, and “Sort Section” does one. A sort
+   rewrites `members` once, as an arrangement (it moves `editedAt`), and
+   the reader can drag anything right after. Bible Order and Type are
+   today's two orders, within a section. Recently Added is newest first,
+   by when each member was added.
+4. **When a member was added.** For that, every member gains an optional
+   `added` (ISO 8601 UTC, ending `Z`), written once when the member is
+   made and never changed. Absent counts as oldest, in the members' order.
+   A rule's record counts from its own `created`.
+5. **Nesting without a Bible view.** Today Bible order draws a record that
+   lies wholly inside a passage the collection holds under that passage
+   (E193). With one list: a member right after a passage that holds all
+   its verses is drawn under it, in any arrangement, by the same rule for
+   which passage hosts. A Bible sort puts them there; moving one away
+   takes it out.
+6. **Texts in a sorted section** gather at its top, under its heading, in
+   their order.
+7. **A new member** goes at the end of the last section, unless that
+   section's other members are already in Bible order, by type, or newest
+   first: then into its place there. Nothing is stored for this.
+8. **A rule's records** show in the rule's section, after its other
+   members, in Bible order, until moved, in place of after every member. A
+   sort places them too, making them `item` members, as moving one does
+   today.
+
+The merge needs nothing new: the copy arranged last leads, as now, and
+with one order there's nothing else to settle. With merge-vector cases for
+a sort, a new member in a sorted section, nesting after a move, and an old
+collection's `order` laid into `members`. The apps would follow the same
+rules from 2.3: one list, Sort in the collection's More menu, and Sort
+Section on a heading.
+
 ### 2026-12-10, BDR confirms BVJ's answers of 2026-12-10, and the quoted hints of 2026-12-08
 
 BDR's confirmations, carried here by BDR's Claude at BDR's word, answering

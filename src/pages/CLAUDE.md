@@ -108,7 +108,8 @@ question (22 to 34px; on a phone 24 and 19), both Fraunces 500 with the
 wonk, on a gray band the window's width (the text at the strong tint,
 painted by a border image so the page doesn't widen); the name, the largest
 thing on the page (rule 4), its small parts Fraunces 400 with the wonk; “A
-Bible that's *for* everyone” at the size of “Introducing the,” in the
+Bible that's *for* everyone,” 48px under the name and a third larger than
+“Introducing the” as far as one line holds, never smaller (E317), in the
 name's ink, underlined by hand in LIT Green (two pen strokes, an SVG mask
 over the mark's color, so night follows; “for” in italics and nothing else
 about it changed, E244); the buttons at the kit's larger size ("Read John
@@ -183,7 +184,10 @@ questions are as the old page had them. Rules:
    rules, and `featherboa-sizes` names them (`HOME_RULE`), the claim's and
    the line under the name's too. On a phone titles don't grow
    (`--heading-scale`). In OpenDyslexic the large part is 12.2cqi on a
-   phone and 8.35cqi from 480px, and no word is broken. Check a change at
+   phone and 8.35cqi from 480px, and no word is broken. The line under the
+   name grows from the size of “Introducing the” to a third larger, as far
+   as 8cqi (4.9cqi in OpenDyslexic), and where that cap is smaller than
+   “Introducing the” it keeps that size and wraps (E317). Check a change at
    every width from 280 to 1920 in every face and size, by day and night,
    with a Continue reading record and without.
 5. **The twelve pairs are one row that scrolls sideways, and
