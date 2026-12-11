@@ -733,8 +733,76 @@ because nothing carried them there. This file is what carries them now.
     3. **Can the apps' editor stamp every change to a part**, as the
        table “What each change writes” says, including filling in the
        times on a sheet written before them?
+32. **`added`, a kept text's `with`, and Recently added: do they work for the
+    apps?** (asked 2026-12-10, the first entry in the list below;
+    `STUDY-DESK-FIXES.md` E320). BVJ's answer to BDR's #844, built on the
+    website: two optional member fields and a fourth order, with no new
+    `collectionFormat`. Answer by number here, before December 24.
+    1. **The two fields as written** (`STUDY-DESK-FORMAT.md`,
+       “Collections (kind 12),” “Members”): yes, or what would have to
+       change.
+    2. **Will 2.3 write `added`** on the members it adds, and **keep a
+       kept text right after its member** when it writes a collection?
+       An app that does neither still carries both fields untouched.
 
 ## The list
+
+### 2026-12-10, BVJ's answer to #844: Recently added, headings and texts within reach, and a text kept with a passage
+
+**BVJ, 2026-12-10, for BDR to confirm** (ask 32), answering BDR's ask of
+the same day (“an ask from BDR: a collection is one list, sorted by an
+action, in sections,” below; #844). BVJ took the website's recommendation
+and added a wish: “I like having the headings and text fields more readily
+available. I wonder if there's a way to link text boxes to another member
+so they always move together in different sorting arrangements (and
+always stay visible).” Then: “I don't know that it would make sense to show
+headings when sorted by newest or bible order... text can still be linked
+though.” Full text: `STUDY-DESK-FORMAT.md`, “Collections (kind 12)”: the
+`order` field, “The four orders,” “Members,” and merge step 9; the log is
+`STUDY-DESK-FIXES.md`, E320.
+
+**The orders stay views over one list**, so `order` and `arranged` stay
+and nothing in `members` is rewritten by a sort. Not taken from the ask:
+one list with no switch, Sort as an action, sections, a sorted place for
+a new member, nesting by position, and texts gathering at a section's top.
+What the website built instead:
+
+1. **A fourth order, `"newest"`, shown as “Recently added”** (BDR's
+   name, BVJ, 2026-12-10): newest first, by each member's `added`, and a
+   rule's record by the later of its rule's `added` and its own
+   `created`; no time, last.
+2. **`added`, optional on any member**: when it came into the
+   collection, written once and never changed (BDR's point 4, but absent
+   counts as last, not oldest in order).
+3. **A text's `with`, optional**: the id of the passage or item it is
+   kept with. It shows right under that member in every order and moves
+   with it. **A writer puts it right after its member in `members`**, so
+   an app that doesn't know the field still shows it there in My order.
+   Keeping or letting go moves `editedAt`.
+4. **On the website**: a new collection starts in My order (`"mine"`);
+   headings and texts not kept with anything show only in My order, and a
+   line in the other orders says they are there; “Add heading” and “Add
+   text” are in every order and go to the end of My order, switching to it.
+
+**For the apps:**
+
+1. **Carry both fields** in the member, untouched, as principle 6 asks:
+   nothing else is needed to stay safe.
+2. **To write them**: `added` on every member you add (a member made in
+   another's place keeps that one's), and a kept text right after its
+   member, after any text kept with it already, on every write.
+3. **To show them**: Recently added, if 2.3 shows orders, and a kept text under
+   its member in every order.
+4. **Run the merge vectors, now version 13**, with three new cases; the
+   merge didn't change, so a merge that passes version 12 passes these:
+   a kept text's `with` and every member's `added` hold, and a phone's
+   later add goes at the end, from either side
+   (`a-collection-a-kept-text-keeps-with-and-added-and-a-phone-s-later-add-goes-at-the-end`
+   and its `-other-way` twin), and a phone's later move that leaves a
+   kept text apart from its member leads, the text where the phone left
+   it and its `with` kept
+   (`a-collection-a-phone-s-later-move-leaves-a-kept-text-where-it-stands-its-with-kept`).
+5. **Nothing else changes**: `collectionFormat` stays 2.
 
 ### 2026-12-10, BVJ's answers: the apps may edit sheets, ask 29's field is BDR's to name, and ask 30's two lines
 
@@ -751,9 +819,10 @@ only, but for one line in the format (3).
    sheets; and the format's words that say only the website edits a
    sheet. Points 4 to 7 follow before February. Nothing is built yet: the
    website's proposal for points 1 to 3, with the questions it raises, is
-   the entry just below (ask 31, E319). Until then the whole-sheet rule stands, and an app shows a
-   sheet without editing it (`STUDY-DESK.md`, “Should a sheet merge part
-   by part?”).
+   the entry “how two copies of a sheet merge” below (ask 31, E319).
+   Until then the whole-sheet rule stands, and an app shows a sheet
+   without editing it (`STUDY-DESK.md`, “Should a sheet merge part by
+   part?”).
 2. **Ask 29, a note's formatted copy: BDR's to name.** BVJ: “Defer Ask
    29 to BDR.” BDR's answer settled the shape (an optional formatted copy
    beside `body`, in a collection Text's form, the plain words winning)
@@ -828,8 +897,8 @@ changes on its own):
 8. **An undo of a removal** puts the part back under a new id.
 9. **A share** carries none of the new fields; the receiver stamps the new
    record as made.
-10. **The merge**: run the merge vectors' next version (13, after #849's
-    12), about twenty new `a-sheet-`, `b-sheet-` and `clamp-a-sheet-`
+10. **The merge**: run the merge vectors' next version (14, after E320's
+    13), about twenty new `a-sheet-`, `b-sheet-` and `clamp-a-sheet-`
     cases with their twins, and clamp the three stamps on arrival.
 
 **For BVJ** (eight questions, each with the website's recommendation, in

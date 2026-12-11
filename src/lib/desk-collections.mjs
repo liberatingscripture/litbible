@@ -22,15 +22,22 @@
 //     moved past and removed, never edited, and shows nothing.
 //   - A passage is whole verses: no `quote` is ever written on one, and two
 //     passages on the same verses are never added.
-//   - Three orders (`collectionOrder`): Bible order (sheets first under
+//   - Four orders (`collectionOrder`): Bible order (sheets first under
 //     "Sheets," then everything on a verse in Bible order, a passage before
 //     an item on the same verse, then anything with no verse), by type
 //     (Sheets, Passages, Notes, Highlights, Bookmarks, Pinned footnotes, each
-//     in Bible order) and My order (`members` as they stand, with headings).
-//     Moving anything, or adding a heading, switches to My order (D13,
-//     decision 6). Sheets keep the reader's order in the first two, since a
-//     sheet has no verse.
-//   - A row moves in any of the three orders (E212; BVJ, 2026-11-20), and the
+//     in Bible order), My order (`members` as they stand, with headings and
+//     texts), and Newest (by when each thing was added, newest first; E320,
+//     BDR's ask of 2026-12-10). A new collection starts in My order (E320).
+//     Moving anything, or adding a heading or a text, switches to My order
+//     (D13, decision 6). Sheets keep the reader's order in the first two,
+//     since a sheet has no verse.
+//   - Headings and texts show in My order only, but a text kept with a
+//     passage or an item (its `with`; E320, BVJ, 2026-12-10) shows under it
+//     in every order, and moves with it in My order (`keepTogether`,
+//     desk-collection-format.mjs). Elsewhere the rows say how many headings
+//     and texts My order holds (`hidden`, `hiddenWords`).
+//   - A row moves in any of the orders (E212; BVJ, 2026-11-20), and the
 //     move switches to My order. Until the reader has arranged My order
 //     (`arranged`, set by the first move or heading; a heading made before
 //     the field counts), My order starts from the order on screen, with the
@@ -78,9 +85,11 @@ import {
   TEXT_TOO_LONG,
   TOO_MANY,
   addRemoved,
+  canKeepTexts,
   collectionOrder,
   collectionTextHtml,
   collectionTooBig,
+  isUtcTime,
   memberIds,
 } from "./desk-collection-format.mjs";
 import { COLORS, MARKERS, canEdit, createRecord, currentMarker, editRecord, newId, validateRecord } from "./desk-records.mjs";
@@ -146,10 +155,14 @@ export const textTooLong = (error) => String(error?.message ?? "").includes(TEXT
 
 /* ── Members ─────────────────────────────────────────────────────────── */
 
-/** An `item` member: one of the reader's records, by id. */
-export function itemMember(recordId, { id } = {}) {
+/**
+ * An `item` member: one of the reader's records, by id. `added` is when it
+ * came into the collection, for one a rule brought in earlier (E320); a new
+ * member without one gets the change's time as it is written (collectionStamps).
+ */
+export function itemMember(recordId, { id, added } = {}) {
   if (typeof recordId !== "string" || !recordId) throw new Error("desk-collections: an item needs a record id");
-  return { id: id ?? newId(), type: "item", recordId };
+  return { id: id ?? newId(), type: "item", recordId, ...(isUtcTime(added) ? { added } : {}) };
 }
 
 /**
@@ -349,8 +362,10 @@ export function notHeld(collection, recordIds) {
 /* ── Making one ──────────────────────────────────────────────────────── */
 
 /**
- * A new collection, in Bible order. The name is required (a collection's name
- * is its purpose, D13 decision 14) and need not differ from another's.
+ * A new collection, in My order (E320; BVJ, 2026-12-10, at BDR's ask: before,
+ * Bible order), each member it starts with added now. The name is required (a
+ * collection's name is its purpose, D13 decision 14) and need not differ from
+ * another's.
  *
  * @param {{ name: string, description?: string, members?: object[] }} fields
  * @param {{ now?: string, client: string, contentVersion: string, id?: string }} ctx
@@ -366,12 +381,13 @@ export function createCollection({ name, description = "", members = [] } = {}, 
       collectionFormat: COLLECTION_FORMAT,
       name: cleanName(name),
       ...(desc ? { description: desc } : {}),
-      order: "bible",
+      order: "mine",
       members: [...members],
     },
     ctx,
   );
-  return { ...made, editedAt: made.modified, namedAt: made.modified };
+  const stamped = made.members.map((m) => (isObject(m) && !isUtcTime(m.added) ? { ...m, added: made.modified } : m));
+  return { ...made, members: stamped, editedAt: made.modified, namedAt: made.modified };
 }
 
 /* ── Changing one ────────────────────────────────────────────────────── */
@@ -606,7 +622,8 @@ export function ruleToItems(c, ruleId, records, ctx) {
   const rule = c.members[at];
   if (!isKnownRule(rule)) throw new Error(`desk-collections: rule "${ruleId}" matches something this version doesn't know`);
   const info = ruleInfo(rule, liveById(records), labelIndex(records));
-  const fresh = notHeld(c, info.records.map((r) => r.id)).map((id) => itemMember(id));
+  const byId = new Map(info.records.map((r) => [r.id, r]));
+  const fresh = notHeld(c, info.records.map((r) => r.id)).map((id) => ruleItem({ record: byId.get(id), rule }));
   const members = [...c.members.filter((_, i) => i !== at), ...fresh];
   if (members.length > COLLECTION_LIMITS.members) throw new Error(`desk-collections: ${TOO_MANY}`);
   return withMembers(c, members, ctx);
@@ -640,7 +657,7 @@ function arrange(c, list, target, forced) {
   for (let i = 0; i <= last; i++) {
     const r = target[i];
     if (r.member) out.push(r.member, ...(after.get(r.member.id) ?? []));
-    else out.push(itemMember(r.record.id));
+    else out.push(ruleItem(r));
   }
   return out;
 }
@@ -784,8 +801,21 @@ export function addText(c, html, before, records, ctx, { id } = {}) {
   return addOwn(c, { type: "text", key: text.id, member: text, html: text.html }, before, records, ctx);
 }
 
-/** A heading's or a text's row put into My order before `before`, or after every member. */
+/**
+ * A heading's or a text's row put into My order before `before`, or after
+ * every member. Added at the end from another order (E320: "Add heading" and
+ * "Add text" are in every order) while My order isn't arranged, My order
+ * first becomes the order on screen, as a move from there makes it (E212),
+ * a rule's records not held as items left at the end, where they show.
+ */
 function addOwn(c, row, before, records, ctx) {
+  const from = collectionOrder(c);
+  if (before == null && from !== "mine" && !isArranged(c)) {
+    const list = shownRows(c, records, from).filter((r) => r.member);
+    const members = arrange(c, list, [...list, row], row);
+    if (members.length > COLLECTION_LIMITS.members) throw new Error(`desk-collections: ${TOO_MANY}`);
+    return withMembers(c, members, ctx, { order: "mine", arranged: true });
+  }
   if (before == null) return withMembers(c, [...c.members, row.member], ctx, { order: "mine", arranged: true });
   const list = myOrderRows(c, records);
   const at = list.findIndex((r) => r.key === before);
@@ -802,6 +832,59 @@ export function editText(c, memberId, html, ctx) {
   const clean = cleanText(html);
   if (c.members[at].html === clean) return c;
   return withMembers(c, c.members.map((m, i) => (i === at ? { ...m, html: clean } : m)), ctx);
+}
+
+/**
+ * A text kept with the passage or item `withId` (E320; BVJ, 2026-12-10), or
+ * no longer kept with anything when `withId` is null. Kept, it moves to right
+ * after that member (after any text kept with it before; collectionStamps
+ * does it), shows under it in every order, and moves with it in My order; let
+ * go, it stays where it stands in My order. The collection itself when that
+ * is so already.
+ */
+export function keepText(c, textId, withId, ctx) {
+  mustEdit(c);
+  const at = indexOfMember(c, textId, "text");
+  const text = c.members[at];
+  if (withId == null) {
+    if (text.with == null) return c;
+    const { with: _gone, ...rest } = text;
+    return withMembers(c, c.members.map((m, i) => (i === at ? rest : m)), ctx);
+  }
+  const host = c.members.find((m) => m?.id === withId);
+  if (!canKeepTexts(host)) throw new Error(`desk-collections: a text is kept with a passage or an item, not "${withId}"`);
+  if (text.with === withId) return c;
+  return withMembers(c, c.members.map((m, i) => (i === at ? { ...m, with: withId } : m)), ctx);
+}
+
+/**
+ * The row a text of My order may be kept with (E320): the row drawn just
+ * above it, when that is a passage or an item (a rule's record not held as
+ * one has no member to keep with). `rows` are My order's, in which a kept
+ * text is no row of its own. Null for none.
+ */
+export function keepCandidate(rows, key) {
+  const list = Array.isArray(rows) ? rows : [];
+  const i = list.findIndex((r) => r.key === key);
+  const above = i > 0 ? list[i - 1] : null;
+  return above && (above.type === "passage" || (above.type === "record" && above.member)) ? above : null;
+}
+
+/**
+ * What the line under the order says when My order holds headings or texts
+ * the order on screen doesn't show (E320; BVJ, 2026-12-10: "a way to
+ * indicate the headings exist … without cluttering things"): `{ before, link,
+ * after }`, the link's words "Your order," or null when there are none.
+ * "3 headings and a text show in Your order."
+ *
+ * @param {{ headings?: number, texts?: number }} hidden collectionRows' `hidden`
+ */
+export function hiddenWords({ headings = 0, texts = 0 } = {}) {
+  if (!headings && !texts) return null;
+  const some = (n, word) => (n === 1 ? `a ${word}` : `${count(n)} ${word}s`);
+  const words = [headings ? some(headings, "heading") : "", texts ? some(texts, "text") : ""].filter(Boolean).join(" and ");
+  const verb = headings + texts === 1 ? "shows" : "show";
+  return { before: `${words[0].toUpperCase()}${words.slice(1)} ${verb} in `, link: "Your order", after: "." };
 }
 
 /**
@@ -1106,11 +1189,12 @@ export function carryHighlights(records, { moved = new Map(), split = new Map(),
     const members = [];
     const pieces = new Set();
     const replaced = new Map();
-    // A new item for `id`, unless the collection holds it already.
-    const add = (id) => {
+    const tookOver = new Map(); // an item that went because the survivor is held already → the survivor's id
+    // A new item for `id`, unless the collection holds it already; a split's second piece keeps the first's `added`.
+    const add = (id, added) => {
       if (!id || held.has(id)) return;
       held.add(id);
-      const item = itemMember(id);
+      const item = itemMember(id, { added });
       pieces.add(item.id);
       members.push(item);
     };
@@ -1123,7 +1207,10 @@ export function carryHighlights(records, { moved = new Map(), split = new Map(),
       }
       if (isItem(m) && moved.has(m.recordId)) {
         const to = moved.get(m.recordId);
-        if (held.has(to)) continue;
+        if (held.has(to)) {
+          tookOver.set(m.id, to);
+          continue;
+        }
         held.add(to);
         // Replaced, not re-pointed (BDR, 2026-12-09; BVJ, 2026-12-10): a new
         // member in the old one's place, the old id on `removed`. Members
@@ -1139,7 +1226,19 @@ export function carryHighlights(records, { moved = new Map(), split = new Map(),
       if (join?.before) add(join.id);
       members.push(m);
       if (join && !join.before) add(join.id);
-      if (isItem(m)) add(split.get(m.recordId));
+      if (isItem(m)) add(split.get(m.recordId), m.added);
+    }
+    // A text kept with a member that went keeps with what took its place
+    // (E320): the new item in its place, or the item holding the survivor.
+    const pointTo = new Map([...replaced].map(([to, from]) => [from, to]));
+    for (const [from, recordId] of tookOver) {
+      const keeper = members.find((m) => isItem(m) && m.recordId === recordId);
+      if (keeper) pointTo.set(from, keeper.id);
+    }
+    if (pointTo.size) {
+      members.forEach((m, i) => {
+        if (m?.type === "text" && pointTo.has(m.with)) members[i] = { ...m, with: pointTo.get(m.with) };
+      });
     }
     const pruned = pruneMembers({ ...c, members }, records).members;
     const without = pruned.filter((m) => !pieces.has(m.id));
@@ -1219,6 +1318,39 @@ function byBible(a, b) {
   const p = placeOf(a);
   const q = placeOf(b);
   return p.book - q.book || p.chapter - q.chapter || p.verse - q.verse || p.rank - q.rank || p.end - q.end || cmp(p.created, q.created) || cmp(p.id, q.id);
+}
+
+/**
+ * When a row came into the collection (E320): its member's `added`, or for a
+ * rule's record not held as an item, when the rule was added or the record
+ * made, the later (a record a rule brings in comes in when both are there).
+ * Null when nothing says: a member added before the field.
+ */
+function whenAdded(row) {
+  if (row?.member) return isUtcTime(row.member.added) ? row.member.added : null;
+  const rule = isUtcTime(row?.rule?.added) ? row.rule.added : null;
+  const made = isUtcTime(row?.record?.created) ? row.record.created : null;
+  if (rule && made) return Date.parse(rule) >= Date.parse(made) ? rule : made;
+  return rule ?? made;
+}
+
+/** A rule's record made an item, keeping when it came in (`whenAdded`). */
+const ruleItem = (row) => itemMember(row.record.id, { added: whenAdded({ ...row, member: null }) ?? undefined });
+
+/**
+ * Newest first (E320): rows that say when they came in, latest first, then
+ * those that don't; within either, the one later in the collection first.
+ * `rows` are in the collection's order (members, then a rule's records).
+ */
+function newestFirst(rows) {
+  return rows
+    .map((row, i) => ({ row, i, t: whenAdded(row) }))
+    .sort((a, b) => {
+      if (a.t && b.t) return Date.parse(b.t) - Date.parse(a.t) || b.i - a.i;
+      if (a.t || b.t) return a.t ? -1 : 1;
+      return b.i - a.i;
+    })
+    .map((x) => x.row);
 }
 
 /** Rows with no verse: by when they were made, then id. */
@@ -1330,19 +1462,25 @@ const group = (title) => ({ type: "group", key: `group:${title}`, title });
  *             { type: "group", key, title }              Sheets, and By type's groups
  *             { type: "heading", key, member, text }     My order only
  *             { type: "text", key, member, html }        My order only (E308)
- *             { type: "passage", key, member }
- *             { type: "record", key, member, record, rule }
+ *             { type: "passage", key, member, kept? }
+ *             { type: "record", key, member, record, rule, kept? }
  *           A record's `member` is its item, or null for a rule's bookmark
  *           not held as one (its key is `rule:<id>`); `rule` is the rule that
  *           brings it in, or null. A row's `key` is what moveRow takes.
+ *           `kept` is the text rows kept with a passage or an item (E320),
+ *           each with `host`, the row's key, in every order: they are no
+ *           rows of their own (`flatKept` puts them after their row).
  *   shown   how many passages and records it shows: a list's count
  *   rules   each rule member as `ruleInfo` reads it, in member order, for the
  *           rule's line ("Every bookmark labeled Advent · 12," `ruleWords`)
+ *   hidden  `{ headings, texts }`: how many headings and texts (not kept
+ *           with anything) My order shows that this order doesn't; none in
+ *           My order (`hiddenWords`)
  *
  * Left out: records not live (in the trash, gone, not synced here), records
  * of kinds a collection can't hold, members of types this code doesn't know,
  * a second item for a record already shown, and headings and texts outside
- * My order.
+ * My order, but those kept with what shows.
  * The members themselves are kept.
  */
 export function collectionRows(collection, records, { order } = {}) {
@@ -1369,6 +1507,14 @@ export function collectionRows(collection, records, { order } = {}) {
       own.push({ type: "record", key: m.id, member: m, record: r, rule: ruleOf.get(r.id) ?? null });
     }
   }
+  // A text kept with a passage or an item shown here goes with that row (E320).
+  const hosts = new Map(own.filter((r) => r.member && canKeepTexts(r.member)).map((r) => [r.member.id, r]));
+  const loose = [];
+  for (const r of own) {
+    const host = r.type === "text" && r.member.with !== r.member.id ? hosts.get(r.member.with) : undefined;
+    if (host) (host.kept ??= []).push({ ...r, host: host.key });
+    else loose.push(r);
+  }
   const tail = [];
   for (const info of rules) {
     for (const r of info.records) {
@@ -1378,10 +1524,12 @@ export function collectionRows(collection, records, { order } = {}) {
     }
   }
 
-  const entries = [...own.filter((r) => r.type !== "heading" && r.type !== "text"), ...tail];
+  const entries = [...loose.filter((r) => r.type !== "heading" && r.type !== "text"), ...tail];
   let rows;
   if (want === "mine") {
-    rows = [...own, ...bibleOrder(tail)];
+    rows = [...loose, ...bibleOrder(tail)];
+  } else if (want === "newest") {
+    rows = newestFirst(entries);
   } else if (want === "type") {
     rows = TYPE_GROUPS.flatMap(({ title, holds }) => {
       const mine = entries.filter(holds);
@@ -1392,8 +1540,15 @@ export function collectionRows(collection, records, { order } = {}) {
     const sheets = entries.filter((r) => r.type === "record" && r.record.kind === "sheet");
     rows = [...(sheets.length ? [group("Sheets"), ...sheets] : []), ...bibleOrder(entries.filter((r) => !sheets.includes(r)))];
   }
-  return { order: want, rows, shown: entries.length, rules };
+  const hidden =
+    want === "mine"
+      ? { headings: 0, texts: 0 }
+      : { headings: loose.filter((r) => r.type === "heading").length, texts: loose.filter((r) => r.type === "text").length };
+  return { order: want, rows, shown: entries.length, rules, hidden };
 }
+
+/** Rows with each row's kept texts (E320) right after it, as rows of their own: for a list that draws them so. */
+export const flatKept = (rows) => (Array.isArray(rows) ? rows : []).flatMap((r) => (r?.kept?.length ? [r, ...r.kept] : [r]));
 
 /** How many passages and records a collection shows, for a list ("Advent series · 12"). */
 export function collectionCount(collection, records) {

@@ -41,7 +41,7 @@ its first home, forwards there since Phase 11d, and its code went in 11e.
   `src/lib/desk-collection-format.mjs` (limits, member types, orders,
   `validateCollection`, reached through `validateRecord`) and
   `src/lib/desk-collections.mjs` (making one, every change, the planner, the
-  three orders, rules, moving in My order, the ways in, the highlight
+  four orders, kept texts, rules, moving in My order, the ways in, the highlight
   carry, the Markdown outline). Elsewhere: `desk-records.mjs` (the kind,
   `canEdit`'s format gate), `desk-store-core.mjs` (`NO_CHAPTER_KINDS`, its
   name), `desk-history.mjs` (its sentence), `desk-notebook.mjs` (never a row;
@@ -565,7 +565,8 @@ formatted text narrowed to `<p>`, `<br>`, `<strong>`, `<em>`, and `<u>`
 (`collectionTextHtml`, `desk-collection-format.mjs`), at most 10,000
 characters; `textMember`, `addText`, and `editText` all clean it, and
 past the limit throw what `textTooLong` knows. Like a heading it shows in
-Your order only. Five things to keep:
+Your order only, unless it is kept with a passage or an item (this file's
+"Orders and kept texts"). Five things to keep:
 
 - **Its field is `textField`** (`collection-view.js`): the sheet editor's
   look (`.desk-rich-editor`, `.desk-rich`) with no toolbar, under the
@@ -617,6 +618,74 @@ Tests: `test/desk-collection-text.test.js` (the record, the model, the
 merge, Markdown, the converter) and
 `test/desk-collections-text-dom.test.js` (the field, the keys, paste, the
 seam, the held draw).
+
+## Orders and kept texts (E320)
+
+BVJ's answer to BDR's #844 (2026-12-10; the format's kind 12, for BDR to
+confirm): the orders stay views over one list, Recently added joins them, headings
+and texts are in reach from every order, and a text can be kept with the
+passage or item above it (BVJ: “so they always move together in different
+sorting arrangements (and always stay visible)”). What to keep:
+
+- **Four orders, Your order first** (`ORDER_SHOWN` in
+  `collection-view.js`; `COLLECTION_ORDERS` keeps the record's order of
+  names). `createCollection` writes `order: "mine"`. **Recently added**
+  (`newestFirst`, `whenAdded`) sorts by each member's `added`, a rule's
+  record by the later of its rule's `added` and its own `created`, so a
+  rule's record made an item (`ruleItem`, in `arrange` and
+  `ruleToItems`) keeps the time it showed at and never jumps. **Its
+  name is BDR's, “Recently added”** (BVJ, 2026-12-10), never “Newest”:
+  it sorts by when a thing came into the collection, not when it was
+  made, which is what the Notebook's “Newest first” sorts by, so the two
+  take different names (CT-04, one name per thing). The record and the
+  code keep `newest`, as they keep `mine` for Your order.
+- **`added` is stamped by `collectionStamps`** (`stampAdded`): every new
+  member of a type this code knows that has none gets the write's time, so
+  no way in needs to remember it; one put back by an undo keeps its own
+  (its id was there before). `itemMember` takes an `added` for a member
+  made in another's place (the carry's replacement and a split's piece).
+- **What another order doesn't show, a line says**: `collectionRows`
+  returns `hidden`, the headings and loose texts My order holds (zeros in
+  My order; a kept text shows, so it isn't counted), `hiddenWords` makes
+  the sentence, and `hiddenLine` draws it under the order bar in the rule
+  line's look, its “Your order” a `desk-item__stop` that sets the order.
+- **“Add heading” and “Add text” are in every order** (`addOwn`): from
+  another, at the end of My order, the order switched to it in the same
+  write; while not arranged, My order first becomes the order on screen
+  (`arrange`, as a move's), and the undo bar adds `intoMine`'s words
+  (“Your order now starts from Bible order.” or “It shows in Your
+  order.”). One undo takes back both.
+- **A kept text is no row of its own**: `collectionRows` puts it in its
+  host row's `kept` (each with `host`, the host's key), so `arrange`,
+  `moveRow` and `moveShown` carry it with no code of their own, and
+  `flatKept` lays a list of rows out flat, each kept text right after its
+  host, for what lists rows plainly (the Collection tab beside, the
+  converter). The view draws them inside the host's `li` in a nested list
+  (`keptUnder`; `.collection-page__kept`), “Text · kept with John 3:16”
+  in the kind line, with no grip and no moves. Alt+arrows on one move its
+  host; neither a drag (`wireMoves`) nor a drop (`collection-drop.js`)
+  treats it as a place.
+- **The toggle is `keepButton`**: the kit's plain button with the link
+  icon and its words, “Keep with Luke 4:16–21” (the link icon may not
+  stand alone, `STANDALONE`), its state in `aria-pressed`, as Pin's
+  (`src/scripts/desk/CLAUDE.md`, rule 23). It is on every kept text, and
+  in Your order on a loose text whose row above is a passage or an item
+  (`keepCandidate`; a rule's record not held as an item has no member to
+  keep with). Let go outside Your order, the text leaves the screen, so
+  focus goes on as a removed row's does (`neighbors`) and the bar says
+  where it is.
+- **Every write keeps a kept text right after its host** (`keepTogether`
+  in `collectionStamps`), and `collectionEdited` reads a text's `with`,
+  so keeping and letting go move `editedAt`. The highlight carry re-points
+  a kept text to the member that took its host's place (`pointTo`).
+- **On a sheet a kept text goes in its host's part group** (`landed` in
+  `desk-collection-sheet.mjs`), so the two never part; a kept text chosen
+  without its row (the Collection tab beside) is a part of its own.
+
+Tests: `test/desk-collection-orders.test.js` (the model, the stamps, the
+converter, the beside tab's rows) and
+`test/desk-collections-orders-dom.test.js` (the switch, the line, the adds
+from another order, the toggle, a kept text's moves).
 
 ## A collection on paper (Phase 11e)
 
@@ -672,9 +741,11 @@ Test: `test/desk-collections-pane.test.js`.
 - **A passage is whole verses**: no `quote` is written; one that arrives with
   one keeps it and is shown as whole verses. Two passages on the same verses
   are never added (`planAddPassage` reports `again`).
-- **Three orders**: Bible order (sheets first under "Sheets," then verses, a
-  passage before a record on one verse, then what has no verse), By type, and
-  My order. Moving or adding a heading switches to My order; the other two
+- **Four orders**: My order (first in the switch, and where a new
+  collection starts since E320), Bible order (sheets first under "Sheets,"
+  then verses, a passage before a record on one verse, then what has no
+  verse), By type, and Recently added (this file's "Orders and kept texts"). Moving,
+  or adding a heading or a text, switches to My order; the other three
   never rewrite `members`. An unknown order is kept and shown as Bible order.
   **The switch says “Your order”** (Featherboa's Phase 11e: no “My,” CT-04;
   queue Q368), and so do the undo bar and the help page; the record (D13,
@@ -838,7 +909,7 @@ second draft of the mocks takes from where:
      Featherboa's Phase 11a, and BVJ asked why the items were still shaded
      ("They shouldn't be"). The edge went with the fill, since it ran through
      the gap pill's word. A label and a heading stand 24px under the row
-     before them and close over their own, in all three orders.
+     before them and close over their own, in every order.
   2. **The sheet glyph** (E197): a page with a folded corner before
      "Sheet" in a kind line, as the Pin's thumbtack goes before "Pinned
      footnote" (`addKindGlyph` in `glyphs.js`), `aria-hidden`.

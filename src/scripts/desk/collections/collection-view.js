@@ -79,7 +79,7 @@
 import { iconNode, icon } from "../../../lib/icons.mjs";
 import { labelMap } from "../../../lib/desk-labels.mjs";
 import { nestRows } from "../../../lib/desk-collection-nest.mjs";
-import { COLLECTION_LIMITS, COLLECTION_ORDERS, collectionTextHtml, collectionTextWords, collectionTooBig } from "../../../lib/desk-collection-format.mjs";
+import { COLLECTION_LIMITS, COLLECTION_ORDERS, collectionOrder, collectionTextHtml, collectionTextWords, collectionTooBig } from "../../../lib/desk-collection-format.mjs";
 import { pastedSheetHtml } from "../../../lib/desk-sheet-format.mjs";
 import {
   addHeading,
@@ -89,7 +89,10 @@ import {
   bringBack,
   editHeading,
   editText,
+  hiddenWords,
   isArranged,
+  keepCandidate,
+  keepText,
   leaveOut,
   moveShown,
   moveTarget,
@@ -138,7 +141,22 @@ import { readPassageWords } from "../sheets/offer-rows.js";
 
 const button = buttons("desk-sheet__btn");
 
-const ORDER_NAMES = { bible: "Bible order", type: "By type", mine: "Your order" };
+const ORDER_NAMES = { bible: "Bible order", type: "By type", mine: "Your order", newest: "Recently added" };
+// The switch's order (E320): Your order first, where a new collection starts.
+const ORDER_SHOWN = ["mine", "bible", "type", "newest"].filter((o) => COLLECTION_ORDERS.includes(o));
+
+/**
+ * What an add from another order says after its own words (E320): the view
+ * moves to Your order, and where Your order wasn't arranged it now starts
+ * from the order that was on screen, as a move's bar says (E212).
+ */
+const intoMine = (from, started) => (!from ? "" : started ? ` Your order now starts from ${ORDER_NAMES[from] ?? "Bible order"}.` : " It shows in Your order.");
+
+/** The order on screen when an add leaves it for Your order, and whether Your order starts from it: what `intoMine` reads. */
+const leaving = (col) => {
+  const from = collectionOrder(col);
+  return from === "mine" ? { from: null, started: false } : { from, started: !isArranged(col) };
+};
 const FAILED = "That couldn’t be saved in this browser, so nothing changed. Try again.";
 const FULL = "This collection is full, so nothing was added.";
 const UNREAD = "These verses couldn’t be read just now.";
@@ -480,7 +498,7 @@ export async function collectionView(host, id) {
   const seg = make("div", "kit-choices kit-segments collection-page__order");
   seg.setAttribute("role", "radiogroup");
   seg.setAttribute("aria-label", "Order");
-  for (const order of COLLECTION_ORDERS) {
+  for (const order of ORDER_SHOWN) {
     const label = make("label", "kit-tab");
     const input = make("input", "desk-seg__input");
     input.type = "radio";
@@ -503,25 +521,32 @@ export async function collectionView(host, id) {
   bar.append(seg);
   const mine = shown.order === "mine";
   nodes.push(bar);
-  if (mine) {
-    const addHeading = button("Add heading");
-    addHeading.dataset.focusKey = key("heading");
-    addHeading.setAttribute("aria-expanded", String(state.heading));
-    // "Add text" (E308) puts an empty text at the end of the order, focus in it.
-    const addTextBtn = button("Add text");
-    addTextBtn.dataset.focusKey = key("text");
-    addTextBtn.addEventListener("click", () => addTextAt(host, c, null));
-    bar.append(addHeading, addTextBtn);
-    const hform = headingForm(host, c, state);
+  // In every order (E320; BVJ, 2026-12-10: "I like having the headings and
+  // text fields more readily available"). Headings and texts show in Your
+  // order, so one added from another order goes at its end and the view
+  // goes there with it, in the one write.
+  const addHeading = button("Add heading");
+  addHeading.dataset.focusKey = key("heading");
+  addHeading.setAttribute("aria-expanded", String(state.heading));
+  // "Add text" (E308) puts an empty text at the end of the order, focus in it.
+  const addTextBtn = button("Add text");
+  addTextBtn.dataset.focusKey = key("text");
+  addTextBtn.addEventListener("click", () => addTextAt(host, c, null));
+  bar.append(addHeading, addTextBtn);
+  // What Your order holds that this order doesn't show (E320; BVJ,
+  // 2026-12-10: "a way to indicate the headings exist … without cluttering
+  // things"): one quiet line under the order, the rule line's look.
+  const hidden = mine ? null : hiddenWords(shown.hidden);
+  if (hidden) nodes.push(hiddenLine(host, c, hidden));
+  const hform = headingForm(host, c, state);
+  hform.hidden = !state.heading;
+  addHeading.addEventListener("click", () => {
+    state.heading = !state.heading;
     hform.hidden = !state.heading;
-    addHeading.addEventListener("click", () => {
-      state.heading = !state.heading;
-      hform.hidden = !state.heading;
-      addHeading.setAttribute("aria-expanded", String(state.heading));
-      if (state.heading) hform.querySelector("input")?.focus();
-    });
-    nodes.push(hform);
-  }
+    addHeading.setAttribute("aria-expanded", String(state.heading));
+    if (state.heading) hform.querySelector("input")?.focus();
+  });
+  nodes.push(hform);
 
   /* ── The rules' lines ─────────────────────────────────────────── */
   for (const info of shown.rules) nodes.push(ruleLine(host, c, info));
@@ -533,7 +558,7 @@ export async function collectionView(host, id) {
   // them. In Bible order a record wholly inside a passage lies in that
   // passage's row, under its words (E193; the rule is nestRows').
   const members = make("div", `collection-page__members${mine ? " collection-page__members--mine" : ""}`);
-  if (!shown.rows.length) {
+  if (!shown.rows.length && !hidden) {
     members.append(make("p", "desk-sheet__empty", "Nothing in this collection yet. Add a passage with the button above."));
   }
   const labels = labelMap(records);
@@ -558,6 +583,13 @@ export async function collectionView(host, id) {
     members.append(gaps.zone(null));
     if (state.gapAt === TOP) members.append(gaps.form(null));
   }
+  // A text kept with a row (E320) lies in that row, under its words, in every order.
+  const keptUnder = (li, row) => {
+    if (!row.kept?.length) return;
+    const list = make("ul", "desk-list collection-page__nested");
+    for (const text of row.kept) list.append(memberRow(host, c, text, { ...rowCtx, keptWith: row }));
+    li.append(list);
+  };
   // In Bible order the kept sheets come first, and a label names where the verses begin.
   let byVerse = shown.order === "bible" && rows[0]?.type === "group";
   for (const row of rows) {
@@ -583,9 +615,14 @@ export async function collectionView(host, id) {
       }
       el = memberRow(host, c, row, rowCtx);
       el.classList.add("collection-page__member");
+      keptUnder(el, row);
       if (row.children) {
         const inner = make("ul", "desk-list collection-page__nested");
-        for (const child of row.children) inner.append(memberRow(host, c, child, { ...rowCtx, nested: true }));
+        for (const child of row.children) {
+          const li = memberRow(host, c, child, { ...rowCtx, nested: true });
+          keptUnder(li, child);
+          inner.append(li);
+        }
         el.append(inner);
       }
       run.append(el);
@@ -607,6 +644,28 @@ export async function collectionView(host, id) {
   wireDrops(host, c, members, { order: shown.order, records, write: (plan) => writePlan(host, plan) });
   nodes.push(members);
   return { nodes, focus: title };
+}
+
+/**
+ * The line under the order when Your order holds headings or texts the
+ * order on screen doesn't show (E320): "3 headings and a text show in Your
+ * order.", "Your order" a press that shows it, as its choice in the switch
+ * does. The rule line's look (`.collection-page__rule`, `.desk-item__stop`).
+ */
+function hiddenLine(host, c, { before, link, after }) {
+  const line = make("p", "desk-np__intro collection-page__rule collection-page__hidden");
+  const b = make("button", "desk-item__stop", link);
+  b.type = "button";
+  b.dataset.focusKey = focusKey(host, "hidden-mine");
+  b.setAttribute("aria-label", `Switch to ${link}`);
+  b.addEventListener("click", async () => {
+    const plan = await writeCollection(host, c.id, (col) => setOrder(col, "mine", opCtx(host)));
+    const said = trouble(plan);
+    if (said) showNotice(said);
+    host.refresh([focusKey(host, "order")]);
+  });
+  line.append(before, b, after);
+  return line;
 }
 
 /* ── My order's gap pills (E196) ────────────────────────────────── */
@@ -1003,7 +1062,9 @@ const addedId = (col, next, type) => next.members.find((m) => m?.type === type &
  */
 async function writeHeading(host, c, text, before) {
   let made = null;
+  let from = { from: null, started: false };
   const plan = await writeCollection(host, c.id, (col, records) => {
+    from = leaving(col);
     const next = addHeading(col, text, before, records, opCtx(host));
     made = addedId(col, next, "heading");
     return next;
@@ -1014,7 +1075,7 @@ async function writeHeading(host, c, text, before) {
     return false;
   }
   const entry = host.store.lastEntry();
-  showUndo(`Heading “${text}” added.`, () => undoEntry(entry));
+  showUndo(`Heading “${text}” added.${intoMine(from.from, from.started)}`, () => undoEntry(entry));
   return made;
 }
 
@@ -1283,6 +1344,40 @@ function removeButton(host, c, row) {
   return b;
 }
 
+/**
+ * "Keep with Luke 4:16–21" (E320; BVJ, 2026-12-10: "a way to link text boxes
+ * to another member so they always move together in different sorting
+ * arrangements (and always stay visible)"): a plain button that is on or
+ * off (`aria-pressed`), its words the same either way, as Pin's are. On, the
+ * text lies under that row in every order and moves with it in Your order;
+ * off, it stays where it stands in Your order. `to` is the row, `kept`
+ * whether it is on.
+ */
+function keepButton(host, c, row, to, kept, order) {
+  const name = nameOfRow(to);
+  const b = button(`Keep with ${name}`, "desk-sheet__btn collection-page__keep");
+  b.prepend(iconNode("link"));
+  b.setAttribute("aria-pressed", String(kept));
+  b.dataset.focusKey = focusKey(host, `keep-${row.key}`);
+  b.addEventListener("click", async () => {
+    // Let go outside Your order, the text leaves the screen: focus goes on as a removed row's does.
+    const keys = kept && order !== "mine" ? neighbors(host, b) : [focusKey(host, `keep-${row.key}`)];
+    const plan = await writeCollection(host, c.id, (col) => keepText(col, row.member.id, kept ? null : to.member.id, opCtx(host)));
+    const said = trouble(plan);
+    if (said) {
+      showNotice(said);
+      return;
+    }
+    const entry = plan.changed ? host.store.lastEntry() : null;
+    const words = kept
+      ? `${textName(row.html)} no longer kept with ${name}.${order === "mine" ? "" : " It shows in Your order."}`
+      : `${textName(row.html)} kept with ${name}.`;
+    if (entry) showUndo(words, () => undoEntry(entry));
+    host.refresh(keys);
+  });
+  return b;
+}
+
 /** "Leave it out of this collection": the record's id goes into the `except` of each rule that reaches it, and any item for it goes. */
 function leaveOutButton(host, c, row) {
   const name = nameOfRow(row);
@@ -1500,7 +1595,7 @@ function chipsIn(host, c, row, records, li) {
  * verse's words a passage or a bookmark would show, since that row shows
  * them; a highlight keeps its tinted words and a note its own.
  */
-function memberRow(host, c, row, { labels, records, order, rows, rules, nested = false }) {
+function memberRow(host, c, row, { labels, records, order, rows, rules, nested = false, keptWith = null }) {
   let li;
   if (row.type === "passage") {
     li = make("li", "desk-item desk-np-row");
@@ -1514,8 +1609,10 @@ function memberRow(host, c, row, { labels, records, order, rows, rules, nested =
     if (!nested) li.append(wordsOf(host, row.member, row.key, ref, row.member.verseCopy));
     li.append(make("div", "desk-np-row__buttons"));
   } else if (row.type === "text") {
-    li = make("li", "desk-item desk-np-row collection-page__text-row");
-    li.append(make("span", "desk-item__kind", "Text"), textField(host, c, row), make("div", "desk-np-row__buttons"));
+    // One kept with a row (E320) lies under it, says so, and has no grip or moves: it goes with its row.
+    li = make("li", `desk-item desk-np-row collection-page__text-row${keptWith ? " collection-page__kept" : ""}`);
+    const kind = keptWith ? `Text · kept with ${nameOfRow(keptWith)}` : "Text";
+    li.append(make("span", "desk-item__kind", kind), textField(host, c, row), make("div", "desk-np-row__buttons"));
   } else {
     // A collection's rows have their moves and Remove alone: the record itself is changed in the Notebook.
     li = recordRow(row.record, { labels, chips: chipsIn(host, c, row, records, () => li), goHere: host.goHere ?? null });
@@ -1551,11 +1648,16 @@ function memberRow(host, c, row, { labels, records, order, rows, rules, nested =
   const ref = li.querySelector(":scope > .desk-item__ref");
   const head = make("div", "desk-sheet__module-head collection-page__head");
   const named = make("div", "collection-page__name");
-  named.append(grip(), ...(ref ? [ref] : []), ...(ref && kind ? [" · "] : []), ...(kind ? [kind] : []));
+  named.append(...(keptWith ? [] : [grip()]), ...(ref ? [ref] : []), ...(ref && kind ? [" · "] : []), ...(kind ? [kind] : []));
   head.append(named, tools);
   li.prepend(head);
-  const [moves] = moveButtons(host, c, row, rows, order);
+  const [moves] = keptWith ? [make("span", "desk-sheet__card-moves")] : moveButtons(host, c, row, rows, order);
   tools.append(moves);
+  // A text kept with the row above it, or one Your order could keep so (E320).
+  if (row.type === "text") {
+    const to = keptWith ?? (order === "mine" ? keepCandidate(rows, row.key) : null);
+    if (to) tools.prepend(keepButton(host, c, row, to, Boolean(keptWith), order));
+  }
   // A record a rule brings in says so ("from Advent," "by its color"), and is
   // left out rather than removed (D13, step 5; Q415).
   const ruled = row.type === "record" ? rules.find((info) => info.member === row.rule) : null;
@@ -1822,7 +1924,9 @@ function textField(host, c, row) {
 /** Add an empty text before the row `before` (null: at the end of My order), with focus in it (E308). */
 async function addTextAt(host, c, before) {
   let made = null;
+  let from = { from: null, started: false };
   const plan = await writeCollection(host, c.id, (col, records) => {
+    from = leaving(col);
     const next = addText(col, "", before, records, opCtx(host));
     made = addedId(col, next, "text");
     return next;
@@ -1833,7 +1937,7 @@ async function addTextAt(host, c, before) {
     return false;
   }
   const entry = host.store.lastEntry();
-  showUndo("Text added.", () => undoEntry(entry));
+  showUndo(`Text added.${intoMine(from.from, from.started)}`, () => undoEntry(entry));
   // Empty, it opens for writing as it takes focus (E314).
   const key = made ? focusKey(host, `text-${made}`) : null;
   if (key) opening.add(key);
@@ -1917,7 +2021,8 @@ function wireMoves(host, c, sheet, order) {
   let dragging = null;
   const marker = make("div", "desk-sheet__drop");
   marker.setAttribute("aria-hidden", "true");
-  const rows = () => [...sheet.querySelectorAll("[data-row-key]")].filter((r) => r.dataset.rowKey !== dragging);
+  // A text kept with a row (E320) is no place of its own: it goes with its row.
+  const rows = () => [...sheet.querySelectorAll("[data-row-key]:not(.collection-page__kept)")].filter((r) => r.dataset.rowKey !== dragging);
   /** The row the pointer is above, or null for the end. */
   const before = (y) =>
     rows().find((r) => {
@@ -1931,7 +2036,7 @@ function wireMoves(host, c, sheet, order) {
   sheet.addEventListener("pointerdown", (e) => {
     if (e.target.closest?.("button, input, label, a, select, form, [contenteditable], .collection-page__heading-words")) return;
     const row = e.target.closest?.(".desk-sheet__grip, .collection-page__head, .collection-page__heading")?.closest("[data-row-key]");
-    if (!row) return;
+    if (!row || row.classList.contains("collection-page__kept")) return;
     row.draggable = true;
     document.addEventListener("pointerup", () => (row.draggable = false), { once: true });
   });
@@ -1973,7 +2078,8 @@ function wireMoves(host, c, sheet, order) {
     if (!e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || (e.key !== "ArrowUp" && e.key !== "ArrowDown")) return;
     // A gap's pill belongs to the space under a row, not to the row.
     if (e.target.closest?.(".desk-sheet__after")) return;
-    const row = e.target.closest?.("[data-row-key]");
+    // On a kept text (E320), its row moves, and it with it.
+    const row = e.target.closest?.("[data-row-key]:not(.collection-page__kept)");
     if (!row) return;
     e.preventDefault();
     const focus = e.target.closest?.("[data-focus-key]")?.dataset.focusKey ?? null;

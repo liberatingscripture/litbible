@@ -47,7 +47,7 @@
 
 import { collectionTextWords } from "../../../lib/desk-collection-format.mjs";
 import { collectionSheetParts } from "../../../lib/desk-collection-sheet.mjs";
-import { collectionName, collectionRows, holdsItem, ruleWords } from "../../../lib/desk-collections.mjs";
+import { collectionName, collectionRows, flatKept, holdsItem, ruleWords } from "../../../lib/desk-collections.mjs";
 import { kindWords } from "../../../lib/desk-notebook-place.mjs";
 import { passageReference, sheetName } from "../../../lib/desk-sheet-passages.mjs";
 import { QUIET_KINDS, recordReference } from "../../../lib/desk-store-core.mjs";
@@ -263,7 +263,7 @@ export function createCollectionBeside({ store, ctx, paneId = "c", getCollection
     if (!using && scroller.getAttribute("aria-label") !== name) scroller.setAttribute("aria-label", name);
 
     const shown = collectionRows(c, records);
-    rows = shown.rows;
+    rows = flatKept(shown.rows); // a text kept with a row (E320) right under it
     rules = shown.rules;
     pick?.setOrder(rows.filter((row) => row.type !== "group" && !isSelf(row, self)).map((row) => row.key));
 

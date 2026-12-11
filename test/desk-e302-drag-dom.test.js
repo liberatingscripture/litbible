@@ -309,7 +309,7 @@ test("a highlight dragged onto a sheet goes on as “From my notes…” puts it
   assert.equal(offer.said(made), "Highlight on John 3:16 added.");
 
   // Bible order places it: the line shows where it will sit, and the order stays.
-  const c = await keep(createCollection({ name: "Advent", members: [passageMember(verses(1, 1)), passageMember(verses(5, 1))] }, opCtx()));
+  const c = await keep({ ...createCollection({ name: "Advent", members: [passageMember(verses(1, 1)), passageMember(verses(5, 1))] }, opCtx()), order: "bible" });
   const { zone, rows } = await collectionPane(c);
   const dt = new DataTransfer();
   const token = holdOffer(offer);
@@ -401,7 +401,7 @@ test("step 2: a Search tab's verse dropped on a sheet's name in the sidebar goes
 
 test("step 2: a Notebook tab's note dropped on a collection's name goes in at the end, the order kept, and once", async () => {
   const note = await keep(noteOn(17));
-  const c = await keep(createCollection({ name: "Advent", members: [passageMember(verses(1, 1)), passageMember(verses(5, 1))] }, opCtx()));
+  const c = await keep({ ...createCollection({ name: "Advent", members: [passageMember(verses(1, 1)), passageMember(verses(5, 1))] }, opCtx()), order: "bible" });
   const { side, name } = await sidebar();
   const row = await until(() => name("collection", c.id), 3000, "the collection's name");
   const tab = await notebookTab();

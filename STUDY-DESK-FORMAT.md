@@ -1033,8 +1033,8 @@ only the website edits a sheet:
   copies meet," below), so a question added on a phone and a text reworded
   on a computer the same week both hold.”
 
-**The merge vectors**, proposed for the next version (13, after #849's
-12), each with an `-other-way` twin where the result doesn't rest on a
+**The merge vectors**, proposed for the next version (14, after E320's
+13), each with an `-other-way` twin where the result doesn't rest on a
 tie:
 
 - `a-sheet-a-phone-s-new-question-and-a-computer-s-reworded-text-both-hold`
@@ -1104,7 +1104,11 @@ to the rule and to the website's three points, with one change: a
 highlight's member is replaced, not re-pointed, "When a highlight
 changes id"), and BVJ took the change on 2026-12-10. **The apps edit
 collections as computers do, from their 2.3**: BVJ's yes of 2026-12-10
-to BDR's ask of that day (merge vectors version 12).
+to BDR's ask of that day (merge vectors version 12). **A fourth order,
+Recently added; when each member was added (`added`); and a text kept with a
+passage or an item (`with`)** are BVJ's answer of 2026-12-10 to BDR's
+other ask of that day (#844; `STUDY-DESK-FIXES.md`, E320; merge vectors
+version 13), **for BDR to confirm**.
 
 **Who edits what** (BVJ, 2026-12-04 and 2026-12-10): **computers do
 everything, and so may the apps, from their 2.3**: make a collection,
@@ -1132,8 +1136,9 @@ untouched. The merge vectors hold the cases: three from version 8 under
 the rules every kind follows (`a-collection-newer-wins-whole`,
 `b-collection-deleted-after-edit` and `keep-collection-newer-format`, the
 first named before member-by-member merging and still passing under it),
-version 10's for the merge below, version 11's for the name's clock, and
-version 12's for an arrangement made on a phone and a text reworded on one.
+version 10's for the merge below, version 11's for the name's clock,
+version 12's for an arrangement made on a phone and a text reworded on one,
+and version 13's for `added` and a kept text's `with`.
 
 A collection is **one record**, so it is deleted, trashed, restored and
 undone as a whole, by the rules every kind follows. **When two copies of
@@ -1161,7 +1166,7 @@ verses of its own, and its `labels` is `[]`):
 | `namedAt`, optional | ISO 8601 UTC time, ending `Z`: when the collection's `name` was last set, by making the collection or renaming it (since 2026-12-10). Absent reads as the collection's `editedAt` (its `modified`, when that is absent too). Every client writes it ("When two copies meet") |
 | `name` | Plain text, 1 to 200 characters ("Advent series"). Two collections may share a name, so restoring one from the trash never refuses |
 | `description`, optional | Plain text, up to 1,000 characters. Absent or empty means none |
-| `order` | `"bible"` (the default; absent means it), `"type"` or `"mine"`: how the reader has chosen to see it (below). Only `"mine"` shows `members` as they stand; the other two are worked out for display and never rewrite them. An order the client doesn't know is kept, and shown as Bible order |
+| `order` | `"bible"` (absent means it), `"type"`, `"mine"` or `"newest"`: how the reader has chosen to see it (below). The website writes `"mine"` on a collection it makes (since 2026-12-10, E320; `"bible"` before). Only `"mine"` shows `members` as they stand; the other three are worked out for display and never rewrite them. An order the client doesn't know is kept, and shown as Bible order |
 | `arranged`, optional | `true` once the reader has arranged My order (moved anything, or added a heading); absent or `false` means not yet. The website reads it when a row is moved in Bible order or by type (below). A collection with a heading and no `arranged` was arranged before the field existed, and counts as arranged (STUDY-DESK-FIXES.md, E212) |
 | `members` | The collection's contents, in the reader's own order (what `"mine"` shows) |
 
@@ -1175,7 +1180,8 @@ that would pass either, and writes nothing. **`removed` counts toward the
 makes a collection larger, since every member is longer than its id on
 the list.
 
-**The three orders**, as the website shows them:
+**The four orders**, as the website shows them (its switch lists My order
+first, as "Your order," then Bible order, By type, and Recently added):
 
 - **Bible order**: the collection's sheets first, under "Sheets," in their
   order in `members`; then everything on a verse, in Bible order (book,
@@ -1185,10 +1191,16 @@ the list.
 - **By type** (`"type"`): Sheets, Passages, Notes, Highlights, Bookmarks
   and Pinned footnotes, each in Bible order (sheets as above), a group left
   out when it is empty.
-- **My order** (`"mine"`): `members` as they stand, headings included.
-  Moving anything, or adding a heading, switches the collection to it.
+- **My order** (`"mine"`): `members` as they stand, headings and texts
+  included. Moving anything, or adding a heading or a text, switches the
+  collection to it, and a new collection starts in it.
+- **Recently added** (`"newest"`; E320): newest first, by each member's `added`
+  ("Members," below), and a rule's record by the later of its rule's
+  `added` and its own `created`. Two at the same time, the one later in
+  `members` first; then everything with no time, the last in `members`
+  first.
 
-A row can be moved in any of the three, and the move switches the
+A row can be moved in any of the four, and the move switches the
 collection to My order and sets `arranged`. While `arranged` is absent (and
 there is no heading), `members` is still in the order things were added, so
 the website makes My order the order on screen, with the move made. Once it
@@ -1199,7 +1211,16 @@ below), and the rest of the reader's order stays. The field came after
 keeps it. A client that arranges (the apps may, from their 2.3) moves a
 row as above and sets `arranged` the same way. A move moves `editedAt`.
 
-Headings and texts show in My order only.
+**Headings and texts show in My order only**, but for a text kept with a
+passage or an item (`with`, under "Members"), which shows right under it
+in every order. In the other three, where My order holds headings or
+texts that don't show, the website says so in one line under the switch
+("3 headings and a text show in Your order."), whose "Your order" switches
+to it. **Adding a heading or a text from another order** puts it at the
+end of My order and switches the collection there, in the one write; while
+`arranged` is absent, My order first becomes the order on screen, as a
+move makes it. A client that adds them only in My order needs none of
+this.
 
 ### Members
 
@@ -1207,6 +1228,21 @@ Every member is an object with an `id` (a UUID, unique within the
 collection) and a `type`, one of the five below. A member of a type the
 client doesn't know is **kept where it is and written back untouched**,
 as a sheet's unknown module is.
+
+**Any member may carry `added`** (optional; E320, BVJ, 2026-12-10, for
+BDR to confirm): an ISO 8601 UTC time, ending `Z`, when the member came
+into the collection, which Recently added reads. The website writes it once, on
+every member it adds by any way in (making a collection with members, an
+add, a drop, a heading or a text, a record brought back), and never
+changes it. A member made in another's place keeps that one's time: a
+rule's record made an `item` keeps the time Recently added showed it at (its
+rule's `added` or its own `created`, the later), a highlight's
+replacement takes the old member's, and a highlight's new piece its
+other piece's. A member put back by an undo keeps its own. One without it
+(written before it, or by a client that doesn't write it) is kept as it
+is and shows last in Recently added. It came after `collectionFormat` 2 and needs
+no new version: a client that doesn't know it carries it in the member,
+untouched.
 
 **`item`**: one of the reader's records.
 
@@ -1302,6 +1338,7 @@ in My order, and counts toward no list's count.
 | Field | Meaning |
 |---|---|
 | `html` | Formatted text, at most **10,000 characters** of HTML: the sheet's formatted-text form (kind 11's `sanitizeSheetHtml`) with only `<p>`, `<br>`, `<strong>`, `<em>` and `<u>`, and no attributes. Empty (`""`) is a text not yet written |
+| `with`, optional | The `id` of the `passage` or `item` member of this collection the text is kept with (E320; BVJ, 2026-12-10, for BDR to confirm). Absent means none. One naming no passage or item here (its member gone, or the text itself) reads as none, and is kept |
 
 A client checks the form as the website does (`collectionTextHtml(html)
 === html`, in `src/lib/desk-collection-format.mjs`, the sheet's sanitizer
@@ -1313,6 +1350,26 @@ doesn't edit texts shows the words with their bold, italics and
 underline, or as plain text, and keeps the member untouched. The type
 came after `collectionFormat` 2 was written and needs no new version: a
 client that doesn't know it keeps it where it is (principle 6).
+
+**A text kept with a passage or an item** (`with`; BVJ, 2026-12-10: "a
+way to link text boxes to another member so they always move together in
+different sorting arrangements (and always stay visible)") shows right
+under that member in every order, the four included, and moves with it:
+in Bible order, By type, and Recently added it lies under its member's row; in My
+order it goes wherever its member goes. Several texts may be kept with
+one member, in their order in `members`. **A writer puts each kept text
+right after its member in `members`**, after any text kept with it
+already (the website's `keepTogether`, which `collectionStamps` runs on
+every write), so a client that doesn't know `with` still shows it under
+its member in My order. Keeping a text with a member, or letting it go,
+moves `editedAt`. Let go, the text stays where it stands. If its member
+leaves the collection, the text stays, kept with nothing; and when a
+highlight's member is replaced ("When a highlight changes id"), a text
+kept with it is kept with the member that took its place. The website
+offers it on a text right under a passage or an item in My order ("Keep
+with Luke 4:16–21"), never on a heading. It came after `collectionFormat`
+2 and needs no new version: a client that doesn't know it carries the
+field, and the text shows under its member as long as it stands after it.
 
 ### When two copies meet
 
@@ -1404,6 +1461,17 @@ so each copy keeps two things for the merge:
    `a-collection-a-phone-s-rename-and-a-computer-s-later-arrangement-both-hold`,
    its `-other-way` twin, and
    `a-collection-without-namedAt-reads-its-editedAt` are the cases.
+9. **`added` and `with` travel in their member** (merge vectors version
+   13; E320), as every field of a member does: a member both copies hold
+   is the leading copy's, with its `added` and `with`, and a new member
+   keeps its own. The merge doesn't put a kept text back after its member:
+   where the leading copy holds them apart (a client that doesn't know
+   `with` moved one), the text stays where that copy left it, still
+   kept, and shows under its member wherever `with` is known; the next
+   write by such a client puts it back after its member. The cases are
+   `a-collection-a-kept-text-keeps-with-and-added-and-a-phone-s-later-add-goes-at-the-end`,
+   its `-other-way` twin, and
+   `a-collection-a-phone-s-later-move-leaves-a-kept-text-where-it-stands-its-with-kept`.
 
 **Each decision "Clocks" asks for** (the website's, 2026-12-04; BDR
 confirmed them on 2026-12-09; what they say of `namedAt` is of
@@ -1441,14 +1509,14 @@ changes it makes):
 | Change | `editedAt` | `removed` |
 |---|---|---|
 | Making a collection | its `modified`, and `namedAt` the same | absent |
-| Adding a member at the end (an item, a passage, a rule) | stays | stays |
+| Adding a member at the end (an item, a passage, a rule), with its `added` | stays | stays |
 | Removing a member; "Leave it out" of a record an item held; an item whose record is gone for good | stays | gains the member's id |
 | "Leave it out" of a record only a rule reached (`except` alone) | stays | stays |
 | Bringing a record back with no place (an item at the end) | stays | stays |
 | A member replaced, in its place, because the highlight it named changed id ("When a highlight changes id") | stays | gains the old member's id |
 | Renaming | stays; `namedAt` moves | stays |
 | The description; the order | moves | stays |
-| Moving a member; `arranged`; a heading or a text added, reworded, or taken out; a member put anywhere but at the end (a record brought back to its place, a highlight's new piece beside its old one) | moves | gains a heading's or a text's id when one is taken out |
+| Moving a member; `arranged`; a heading or a text added, reworded, or taken out; a text kept with a member, or let go; a member put anywhere but at the end (a record brought back to its place, a highlight's new piece beside its old one) | moves | gains a heading's or a text's id when one is taken out |
 | An undo or a redo (the website's) | moves, since it puts the whole collection back; `namedAt` moves only when the name it puts back differs | gains what it takes out; what it puts back whose id is listed gets a new id |
 
 `namedAt` moves only in the three rows that say so. Every other change

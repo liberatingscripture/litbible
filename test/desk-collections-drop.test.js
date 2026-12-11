@@ -78,7 +78,7 @@ test("addDropped in My order: before the row the line showed, or after every mem
 
 test("addDropped in Bible order and By type: at the end of My order, the order kept, `before` not read", () => {
   const a = note(3, 16);
-  const c = createCollection({ name: "Advent", members: [itemMember(a.id)] }, ctx);
+  const c = { ...createCollection({ name: "Advent", members: [itemMember(a.id)] }, ctx), order: "bible" };
   const records = [a];
   const next = addDropped(c, { passages: [verses(1, 1)] }, "not a row", records, ctx);
   assert.equal(next.order, "bible", "the order stays");

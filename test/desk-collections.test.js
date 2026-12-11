@@ -101,13 +101,13 @@ const shown = (c, records, order) => collectionRows(c, records, { order }).rows.
 
 /* ── Making one ──────────────────────────────────────────────────────── */
 
-test("createCollection: a named collection in Bible order, with no members", () => {
+test("createCollection: a named collection in My order (E320), with no members", () => {
   const c = createCollection({ name: "  Advent \n series ", description: "  Four weeks\r\nwith the group  " }, ctx);
   assert.equal(c.kind, "collection");
   assert.equal(c.collectionFormat, COLLECTION_FORMAT);
   assert.equal(c.name, "Advent series", "whitespace is collapsed and trimmed");
   assert.equal(c.description, "Four weeks\nwith the group");
-  assert.equal(c.order, "bible");
+  assert.equal(c.order, "mine", "a new collection starts in My order (E320; before, Bible order)");
   assert.deepEqual(c.members, []);
   assert.equal(c.created, T0);
   assert.deepEqual(validateRecord(c), []);
@@ -464,11 +464,12 @@ test("headings: added at the end or before a row, edited, and each switches to M
   assert.throws(() => editHeading(mid, mid.members[0].id, "x", at(T2)), /is not a heading/);
 });
 
-test("setOrder: one of the three, and the same order changes nothing", () => {
+test("setOrder: one of the four, and the same order changes nothing", () => {
   const c = createCollection({ name: "Advent" }, ctx);
-  assert.equal(setOrder(c, "bible", at(T1)), c);
+  assert.equal(setOrder(c, "mine", at(T1)), c);
   assert.equal(setOrder({ ...c, order: undefined }, "bible", at(T1)).order, undefined, "absent is Bible order already");
   assert.equal(setOrder(c, "type", at(T1)).order, "type");
+  assert.equal(setOrder(c, "newest", at(T1)).order, "newest");
   assert.throws(() => setOrder(c, "date", at(T1)), /not one of/);
 });
 
@@ -485,7 +486,7 @@ test("planCollectionChange: gone, refused, unchanged, and a change written whole
   const trash = trashRecord(c, at(T1));
   assert.deepEqual(planCollectionChange([n, trash], c.id, (x) => x), { gone: true }, "deleted meanwhile");
 
-  assert.deepEqual(planCollectionChange(records, c.id, (x) => setOrder(x, "bible", at(T1))), { collection: c, changed: false });
+  assert.deepEqual(planCollectionChange(records, c.id, (x) => setOrder(x, "mine", at(T1))), { collection: c, changed: false });
   const refused = planCollectionChange(records, c.id, (x) => setOrder(x, "date", at(T1)));
   assert.match(refused.refused.message, /not one of/);
 
@@ -597,7 +598,7 @@ function everything() {
   const pin = make("footnotePin", { bookKey: "john", chapter: 1, verse: 1, endVerse: 1, footnote: "Or Word" });
   const lbl = label("Not holdable");
   const records = [advent, s1, s2, n, h, g, m1, lukeB, pin, lbl];
-  let c = createCollection({ name: "Advent" }, ctx);
+  let c = { ...createCollection({ name: "Advent" }, ctx), order: "bible" };
   c = addItems(c, [s1.id, h.id, g.id, lbl.id, "not-here"], at(T1));
   c = addPassage(c, { bookKey: "luke", chapter: 1, verse: 26, endVerse: 38 }, at(T1));
   c = addItems(c, [n.id, s2.id, pin.id, lukeB.id], at(T1));
@@ -792,7 +793,7 @@ test("which collections hold a verse: a passage over it, an item on it, a rule's
 
 test("collectionOutline lists the members in My order: headings, passages, records, rules", () => {
   const { c, records, advent } = everything();
-  const withHeading = addHeading(c, "Week one", null, records, at(T2));
+  const withHeading = addHeading({ ...c, order: "mine" }, "Week one", null, records, at(T2));
   const outline = collectionOutline(withHeading, records);
   assert.deepEqual(
     outline.map((o) => o.type),

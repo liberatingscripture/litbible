@@ -96,7 +96,7 @@
                      #   screen for a room (desk-present);
                      #   the collection record and its checks
                      #   (desk-collection-format) and its model: the
-                     #   changes it takes, its three orders, its ways in
+                     #   changes it takes, its four orders, its ways in
                      #   and the highlight carry (desk-collections; see
                      #   src/scripts/desk/collections/CLAUDE.md);
                      #   merging two copies
