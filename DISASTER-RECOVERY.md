@@ -203,7 +203,7 @@ in, and who would do the work, is not decided yet.
 
 | What | What it holds | Owned by | Who else can act today |
 |------|---------------|----------|------------------------|
-| Google Play developer account | The app's listing (`com.litbible.app`), every release, the testing tracks, the testers, the store's notes | An **organization** account in the Collective's name, signed in with a Google account made for publishing the app (outside the litbible.net mail chain) | No one else is known; Play Console, "Users and permissions," shows it |
+| Google Play developer account | The app's listing (`com.litbible.app`), every release, the testing tracks, the testers, the store's notes | An **organization** account in the Collective's name, signed in with a Google account made for publishing the app (outside the litbible.net mail chain) | **BVJ**, since 2026-12-11 (below); Play Console, "Users and permissions," shows anyone else |
 | The app signing key | The key every copy readers install is signed with (Play App Signing) | **Google** holds it; no one at LIT has it | Nothing to do: it can't be lost by us and doesn't lapse |
 | The upload key | Proves to Play that a new release comes from us | A key file on **BDR's Mac**, outside the repository; its certificate is in the **Collective's** name. Its passwords are in a git-ignored `keystore.properties` on the same Mac | No one. If it's lost, the Play account's owner can ask Google for a new one (below) |
 | The source | The app's code, docs and tools: GitHub `BDRhodes/Android-LIT` | A **private** repository under **BDR's personal** GitHub account | No one: BDR is its only member |
@@ -285,16 +285,17 @@ a yearly fee: Play's registration was paid once.
 
 **Not done yet** (2026-12-04): who holds the way in and who does the
 work for BDR's side; whether the upload key and its passwords go in the
-sealed instructions; a second person on the Play account, the Cloud
-project and the repository.
+sealed instructions; a second person on the Cloud project and the
+repository. (The Play account has its second person: below.)
 
 **Decided 2026-12-04 (BVJ):** BVJ becomes the second person on the Play
 account (Play Console, "Users and permissions"), signed in with the
 Collective-domain address as a Google Account whose recovery points outside
 the litbible.net chain ("The dependency chain," above). The repository can
 move into the Collective's GitHub organization once it exists (under "If
-the owner can't act"), BDR's call; until then it stays where it is. Not
-done yet.
+the owner can't act"), BDR's call; until then it stays where it is.
+**Done 2026-12-11** for the Play account: BDR invited BVJ, and he
+accepted.
 
 ### The iOS app, if BDR can't act
 
@@ -335,7 +336,8 @@ either.
 
 - **Apple team**: only the Account Holder can renew the membership,
   accept a new agreement, or hand the role on. Admins can do nearly
-  everything else, including signing and releasing. **Whether anyone
+  everything else, including signing and releasing. **BVJ has been an
+  Admin since 2026-12-11** ("If BDR can't act," below). **Whether anyone
   else holds a role** is shown only at
   https://appstoreconnect.apple.com/access/users (Users and Access). An
   Admin needs "Access to Certificates, Identifiers & Profiles" and the
@@ -420,8 +422,11 @@ freeze (under "If the owner can't act"), and `liberatingscripture` is the
 owner's personal account, not the Collective's. So if BDR chooses to move
 it, it waits and moves once, straight into the organization.
 
-**Not done yet** (2026-12-04): BVJ is not added yet, and the GitHub
-question is open. When each is done, say so here with its date.
+**Done 2026-12-11**: BDR invited BVJ to the Apple team as an Admin, and
+he accepted.
+
+**Not done yet** (2026-12-04): the GitHub question is open. When it is
+done, say so here with its date.
 
 ## Cloudflare (the load-bearing account)
 
