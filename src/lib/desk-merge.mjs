@@ -31,8 +31,9 @@
 //      turned off elsewhere always lost to the next move. A copy without
 //      both stamps merges by rule a as before.
 //      A SECOND: collections merge member by member (collectionFormat 2;
-//      BVJ, 2026-12-04, for the apps' 2.3, which add and remove members;
-//      merge vectors version 10). The members are both copies' less any id
+//      BVJ, 2026-12-04, for the apps' 2.3, which add and remove members,
+//      and from 2026-12-10 may arrange them too; merge vectors version 10,
+//      a phone's arrangement version 12). The members are both copies' less any id
 //      either lists in `removed`, in the order of the copy whose `editedAt`
 //      (when the collection itself last changed: its description, order,
 //      arrangement or headings) is later, the other's new members at the
