@@ -8448,13 +8448,61 @@ word for word:
   - Tests: a new `test/desk-sheet-merge.test.js` on the live code, both
     ways (about 300 lines); additions to the sheets', history's and
     merge's tests, and every test that expects `sheetFormat: 1` on a new
-    sheet; merge vectors version 13 (after #849's 12) with about twenty
+    sheet; merge vectors' next version (13 went to E320) with about twenty
     hand-written cases, `keep-sheet-newer-format` moved to `sheetFormat` 3.
   - Docs: the format's section from proposed to the rule, its two
     passages that say only the website edits a sheet, the apps' entry,
     `src/scripts/desk/sheets/CLAUDE.md` on the stamps, and
     `STUDY-DESK.md`'s “Should a sheet merge part by part?” closed.
   Status: open, proposed (2026-12-10).
+
+- **E320, wish: Newest, headings and texts within reach in every order, and
+  a text kept with a passage.** BDR's ask of 2026-12-10
+  (`STUDY-DESK-FOR-THE-APPS.md`, “an ask from BDR: a collection is one
+  list, sorted by an action, in sections,” #844): one list always in the
+  reader's order, sorting an action, sections under headings, and a time on
+  each member. BVJ was unsure of it and asked for the website's
+  recommendation, then: “Do your recommendation for 844. I like having the
+  headings and text fields more readily available. I wonder if there's a
+  way to link text boxes to another member so they always move together in
+  different sorting arrangements (and always stay visible).” “I don't know
+  that it would make sense to show headings when sorted by newest or bible
+  order... text can still be linked though.” “There should be a way to
+  indicate the headings exist though, without cluttering things.” “Build
+  it.” **What was built:**
+  1. **The orders stay views over one list**, and a fourth, **Newest**,
+     sorts by each member's new `added` (a rule's record by the later of
+     its rule's `added` and its `created`), newest first, members without
+     one last. The switch reads Your order, Bible order, By type, Newest,
+     and **a new collection starts in Your order**.
+  2. **Headings and texts not kept with anything show only in Your
+     order.** Elsewhere one quiet line, the rule line's look, says what is
+     there (“3 headings and a text show in Your order.”), its “Your order”
+     a press that shows it; no line when there is nothing to say.
+  3. **“Add heading” and “Add text” are in every order.** From another
+     order they put it at the end of Your order and switch there, in one
+     write and one undo; where Your order wasn't arranged yet it first
+     becomes the order on screen, as a move makes it, and the bar says so.
+  4. **A text can be kept with the passage or item above it**: “Keep with
+     Luke 4:16–21,” a plain button that is on or off, as Pin is. Kept, it
+     lies under that row in every order and goes where it goes, several to
+     a row; let go, it stays where it is; if the row leaves, the text stays.
+     On a sheet it goes with its row's part.
+  Not taken from the ask: one list with no switch, Sort as an action,
+  sections, a sorted place for a new member, nesting by position, and
+  texts gathering at a section's top. The format gains two optional
+  member fields, `added` and a text's `with`, with no new
+  `collectionFormat` (“Collections (kind 12)”: `order`, the four orders,
+  “Members,” merge step 9, the table of what each change writes); merge
+  vectors version 13, three cases; the apps' entry, ask 32, for BDR to
+  confirm before the freeze. Code: `desk-collection-format.mjs`
+  (`keepTogether`, `stampAdded`, the checks), `desk-collections.mjs`
+  (`keepText`, `keepCandidate`, `hiddenWords`, `flatKept`, Newest,
+  `addOwn` from another order, the carry re-pointing a kept text),
+  `desk-collection-sheet.mjs`, `collection-view.js`,
+  `collection-drop.js`, `collection-beside.js`. Tests:
+  `desk-collection-orders`, `desk-collections-orders-dom`, and the
+  existing ones moved to the new default order. Status: built.
 
 **Work sessions** (proposed by Claude, 2026-11-02; a grouping of the open
 items above, not a decision. E4 is folded into E9, E10 is done on the
