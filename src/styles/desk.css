@@ -5362,6 +5362,17 @@ html[data-font="dyslexic"] .desk-passage__box:has(> .desk-follow--in-field) {
   min-height: 3lh;
 }
 
+/* Closed with words, it is as tall as they are, not the sheet editor's 7em
+   (E320: under a passage it kept with, the empty room read as a gap);
+   empty, it keeps the open field's three lines for its placeholder. */
+.collection-page__text > .desk-rich:not([contenteditable]) {
+  min-height: 3lh;
+}
+
+.collection-page__text > .desk-rich:not([contenteditable], [data-empty]) {
+  min-height: 0;
+}
+
 /* A collection on paper (collection-print.js, Print… in its place; queue
    Q354): the view drawn again into a copy only paper sees, through
    print-look.js's printLook, which stamps html[data-desk-print="collection"]
@@ -5599,16 +5610,17 @@ html[data-font="dyslexic"] .desk-passage__box:has(> .desk-follow--in-field) {
     container: deskCollection / inline-size;
   }
 
-  /* The order's three names one under another where a line can't hold them;
-     OpenDyslexic's sooner. */
-  @container deskCollection (max-width: 20em) {
+  /* The order's four names one under another where a line can't hold them
+     (24.3em in the default face and Atkinson, 33.5em in OpenDyslexic,
+     measured with Newest; E320), OpenDyslexic's sooner. */
+  @container deskCollection (max-width: 25em) {
     .desk-collections .collection-page__order {
       flex-direction: column;
       --segments-down: 1;
     }
   }
 
-  @container deskCollection (max-width: 25em) {
+  @container deskCollection (max-width: 34em) {
     html[data-font="dyslexic"] .desk-collections .collection-page__order {
       flex-direction: column;
       --segments-down: 1;
