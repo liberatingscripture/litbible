@@ -1101,8 +1101,14 @@ widths (“Keep dragging”).
   had turned off alone there comes back on. **"Verse numbers" became "Verse and
   chapter numbers"** with proposal 14, the desk's own name for its pane's
   switch, since it hides the chapters' headings too ("A whole book").
-- **"All settings →"** at the tray's foot, but not on a phone, where the
-  page would hold only a switch for a keyboard (Q491).
+- **Keyboard at the tray's foot** (BVJ, 2026-12-10, Q492): the keyboard
+  shortcuts' switch, then "The keys," folded and closed on every page
+  (“Maybe it can be an expandable section to show what the commands are but
+  is collapsed by default?”), so no line of words stands under the switch
+  (Q398). Not on a phone, which has no keyboard to speak of (Q491). The
+  switch is required, for speech-recognition users (WCAG 2.1.4). **The tray
+  is every setting the site has but a sheet's paper**, which is the sheet's
+  More ("All settings," retired).
 - **How it draws them** (Q398 to Q401; BVJ, 2026-12-01: “yes, but also remove
   the two descriptions that are added under the toggles,” “yes,” and “yes”):
   a hairline between the groups; Line spacing and Theme each one outlined
@@ -1116,29 +1122,28 @@ widths (“Keep dragging”).
 
 No reader loses a setting.
 
-### All settings
+### All settings, retired
 
-**One page every reader can reach from the tray, showing the Study Desk's
-parts only where it is on** (“4, yes”). The proposal put it "in Study," but
-it holds the keyboard-shortcuts switch, and shortcuts work for every reader,
-desk or not; that switch is required (WCAG 2.1.4, for speech-recognition
-users).
+**There is no settings page** (BVJ, 2026-12-10, Q492: “Honestly, I don't
+think the two Greek settings need to be there,” then “If we move the paper
+size setting to sheets, and the keyboard shortcuts to display settings, we
+could just eliminate the need for the whole page”). Each setting is where
+it is used: the keyboard shortcuts' switch is the tray's Keyboard
+("Display"), the paper is a sheet's More, and the Greek tab's lexicon and
+Notebook results in Greek searches are the Greek tab's and the search's.
+The account pages are the header's (its "Sign in," or the account's
+menu), as they were beside the page's link. `/settings` never went live,
+so nothing forwards. **A new setting goes in the tray or beside what it
+sets**, never on a page of its own.
 
-**It holds settings and nothing else** (BVJ, 2026-12-10, Q491: “I notice
-the settings page has almost no settings. Only one in fact: toggle keyboard
-shortcuts on/off. The rest of it is telling users what the shortcuts are
-and then global notebook actions, not settings,” then, on Claude's
-recommendation, “Yes, build it”). Top to bottom: Keyboard (the switch and
-the keys); with Study, "Study," three choices a reader keeps between
-visits, each also made where it is used and writing the same key: the Greek
-tab's lexicon (UBS or STEPBible), whether a Greek search lists Notebook
-results, and the paper for sheets (US Letter or A4); then the link to the
-account pages, which it doesn't replace (proposal 25), once accounts open.
-Backup and Delete in bulk, here from Phase 4 (proposal 22, "The Notebook"),
-left: each was already done in its place ("All settings holds the rest").
-The finer mark choices were here until BVJ took them off (2026-12-03; Q464,
-"Display"), and the Notebook panel's start setting until it retired with
-the Read page's three panes (2026-11-29).
+How it got there: proposal 13 made it one page every reader reached from
+the tray (“4, yes”), from Phase 4, with the keyboard switch, Study's
+settings, backup, and Delete in bulk (proposal 22, "The Notebook"). The
+finer mark choices left it (2026-12-03, Q464), then the Notebook panel's
+start setting with the Read page's three panes (2026-11-29); then backup
+and Delete in bulk, each already done in its place, while the Greek tab's
+lexicon, Notebook results, and the paper came (Q491: “I notice the settings
+page has almost no settings…”, “Yes, build it”); then the rest (Q492).
 
 ### Widths: dragging stays, and "Reset widths" goes
 
@@ -2550,7 +2555,7 @@ templates); all collections; and Empty the trash now. Choosing rows still
 deletes whatever is chosen. All settings is reached from the Aa tray, as on
 every page.
 
-**Revised by Q491** (BVJ, 2026-12-10; "All settings"): All settings holds
+**Revised by Q491** (BVJ, 2026-12-10; "All settings, retired"): All settings holds
 settings alone, so Delete in bulk and backup left it, since each is done in
 its place. In the Notebook, All sheets (the reader's templates with them),
 and All collections, Choose all (Ctrl+A, or More's "Choose all" in the
@@ -2559,6 +2564,10 @@ The Trash's "Empty trash…" empties it at once. Labels go one at a time in
 "Manage labels…." Backup is the sidebar foot's "Back up…." The help page's
 "Deleting everything" gives the steps for a shared computer, then clearing
 the site's data.
+
+**Retired by Q492** (BVJ, 2026-12-10): with backup and the bulk deletes
+gone, the page held only settings each made elsewhere too, so it went
+("All settings, retired").
 
 ### Links into it
 
@@ -3298,8 +3307,8 @@ refinements at the end of this section.
   the recovery code, signing out, and deleting, now with step SK4's
   "End-to-end encryption," on and off, holding "Follows my account" and
   "This device only." The proposal's three screens are its first steps,
-  drawn in Featherboa's look. All settings links to it ("Display"), and the
-  header's "Sign in" stays.
+  drawn in Featherboa's look. The header's "Sign in" stays, its way in
+  (All settings linked to it too until that page retired, Q492).
 
 ### What level 2 and PR #731 add
 
@@ -3512,7 +3521,8 @@ section above, this one holds.
 - **The front page on a phone** keeps the computer's order, the buttons
   right under the claim and the name, John 1 after them.
 - **New addresses**: `/license`, `/colophon`, `/settings` for All
-  settings, `/study/help` for the help page, and `/whats-new`.
+  settings (retired before the launch, Q492), `/study/help` for the help
+  page, and `/whats-new`.
 
 Decided later, outside a checkpoint:
 

@@ -88,9 +88,7 @@
                      #   how its page lies on the editor's desk (true size,
                      #   scaled, or reflowed: desk-sheet-page),
                      #   and its copies on paper (desk-sheet-copy, with
-                     #   qr-svg.mjs, the one QR drawing; the paper itself,
-                     #   desk-sheet-paper, which All settings reads too),
-                     #   as a document
+                     #   qr-svg.mjs, the one QR drawing), as a document
                      #   (desk-sheet-doc, the model Copy and the files
                      #   share; desk-doc-docx, desk-doc-odt, desk-doc-rtf,
                      #   over desk-zip), as slides (desk-slides, with

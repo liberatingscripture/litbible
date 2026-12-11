@@ -211,8 +211,8 @@ test("shouldAnnounce: never on a shared verse link", () => {
   assert.equal(shouldAnnounce({ cookie: COOKIE }), false);
 });
 
-test("shouldAnnounce: never on the pages BVJ named (2026-12-03): What's new, Support, Contact, Study's, settings, and the account pages", () => {
-  for (const pathname of ["/whats-new", "/whats-new/", "/support", "/support/", "/contact", "/contact/", "/contact/thanks", "/contact/thanks/", "/app-support", "/app-support/", "/app-support/thanks", "/app-support/thanks/", "/unsubscribe", "/unsubscribe/", "/delete-account", "/delete-account/", "/account", "/account/", "/account/connect", "/account/connect/", "/study", "/study/", "/study/help", "/study/help/", "/notebook", "/notebook/", "/sheets", "/sheets/", "/collections", "/collections/", "/settings", "/settings/"]) {
+test("shouldAnnounce: never on the pages BVJ named (2026-12-03): What's new, Support, Contact, Study's, and the account pages", () => {
+  for (const pathname of ["/whats-new", "/whats-new/", "/support", "/support/", "/contact", "/contact/", "/contact/thanks", "/contact/thanks/", "/app-support", "/app-support/", "/app-support/thanks", "/app-support/thanks/", "/unsubscribe", "/unsubscribe/", "/delete-account", "/delete-account/", "/account", "/account/", "/account/connect", "/account/connect/", "/study", "/study/", "/study/help", "/study/help/", "/notebook", "/notebook/", "/sheets", "/sheets/", "/collections", "/collections/"]) {
     page({ pathname });
     assert.equal(shouldAnnounce({ cookie: COOKIE }), false, pathname);
   }

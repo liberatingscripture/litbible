@@ -9,8 +9,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { settle } from "./helpers/browser-env.mjs";
 
-const { JUSTIFY_REASONS, SETTINGS_HREF, TRAY_SETTINGS, justifyBlocked, linksAllSettings, trayHtml } = await import("../src/lib/display-tray.mjs");
-const { initDisplayTray, setTraySetting, traySetting } = await import("../src/scripts/display-tray.js");
+const { JUSTIFY_REASONS, TRAY_SETTINGS, justifyBlocked, offersShortcuts, trayHtml } = await import("../src/lib/display-tray.mjs");
+const { SHORTCUTS_EVENT, SHORTCUTS_KEY, initDisplayTray, setTraySetting, traySetting } = await import("../src/scripts/display-tray.js");
 
 const root = document.documentElement;
 
@@ -24,13 +24,13 @@ function trayOf(options) {
 const legends = (tray) => Array.from(tray.querySelectorAll(".font-tray__legend"), (p) => p.textContent);
 const words = (els) => Array.from(els, (el) => el.getAttribute("aria-label") || el.textContent.trim());
 
-test("the tray's rows, in order: Font, Size, Line spacing, Justify, Theme, View, then All settings (DI-01 to DI-09; Q400)", () => {
+test("the tray's rows, in order: Font, Size, Line spacing, Justify, Theme, View, then Keyboard (DI-01 to DI-09, DI-20; Q400, Q492)", () => {
   const tray = trayOf({ view: true, justify: true });
   assert.equal(tray.id, "fontTray");
   assert.equal(tray.getAttribute("role"), "dialog");
   assert.ok(tray.hidden);
   assert.equal(tray.querySelector("#fontTrayHeading").textContent, "Display");
-  assert.deepEqual(legends(tray), ["Font", "Size", "Line spacing", "Theme", "View"]);
+  assert.deepEqual(legends(tray), ["Font", "Size", "Line spacing", "Theme", "View", "Keyboard"]);
   // Justify directly under Line spacing (RP-36): the row after it.
   const rows = Array.from(tray.querySelectorAll(".font-tray__row"));
   const justifyAt = rows.findIndex((r) => r.querySelector('[data-tray-switch="justify"]'));
@@ -53,39 +53,55 @@ test("the tray's rows, in order: Font, Size, Line spacing, Justify, Theme, View,
   assert.deepEqual(words(tray.querySelectorAll('[data-tray-choices="theme"] [role="radio"]')), ["Auto", "Light", "Dark"]);
   // View, not Show (DI-08); the desk adds "Your marks" after these.
   assert.deepEqual(words(tray.querySelectorAll("[data-tray-view] [role='switch']")), ["Verse and chapter numbers", "Footnote letters", "Key terms"]);
-  // All settings at the foot (BP-19).
-  const all = tray.querySelector(".font-tray__foot a");
-  assert.equal(all.getAttribute("href"), SETTINGS_HREF);
-  assert.equal(SETTINGS_HREF, "/settings/");
-  // The arrow is the kit's, unheard (Q396).
-  assert.equal(all.textContent, "All settings");
-  assert.ok(all.classList.contains("kit-go"));
-  assert.ok(tray.lastElementChild.classList.contains("font-tray__foot"));
+  // Keyboard at the foot (DI-20; Q492): the shortcuts' switch, then its
+  // keys, folded and closed, so no line stands under the switch (Q398).
+  const keyboard = tray.querySelector("[data-tray-keyboard]");
+  assert.ok(tray.lastElementChild.hasAttribute("data-tray-keyboard"), "last");
+  assert.equal(keyboard.getAttribute("role"), "group");
+  assert.equal(keyboard.getAttribute("aria-labelledby"), "fontTrayKeys");
+  const shortcuts = keyboard.querySelector("[data-tray-shortcuts]");
+  assert.equal(shortcuts.getAttribute("role"), "switch");
+  assert.equal(shortcuts.textContent, "Keyboard shortcuts");
+  assert.equal(shortcuts.getAttribute("aria-describedby"), "fontTrayKeyList", "described by its keys, closed or open");
+  const keys = keyboard.querySelector("details.font-tray__keys");
+  assert.equal(keys.hasAttribute("open"), false, "closed");
+  assert.equal(keys.querySelector("summary").textContent.trim(), "The keys");
+  assert.ok(keys.querySelector('summary svg[data-icon="down"]'), "its ▾");
+  assert.equal(keys.querySelector("ul").id, "fontTrayKeyList");
+  assert.deepEqual(
+    Array.from(keys.querySelectorAll("li"), (li) => li.textContent),
+    ["/ Search", "g Choose passage", "← → or [ ] Previous or next chapter", "h Hide or show your marks"],
+  );
+  assert.equal(keys.querySelectorAll("kbd").length, 7);
+  assert.ok(keys.querySelector("li:last-child").classList.contains("font-tray__desk-key"), "H, listed where Study is on");
+  // No page of settings to go to (Q492).
+  assert.equal(tray.querySelector("a"), null);
+  assert.ok(!tray.innerHTML.includes("All settings"));
 });
 
-test("Q491: a phone's tray has no All settings; a tablet's and a computer's do, at any window width", () => {
+test("Q492: a phone's tray has no Keyboard; a tablet's and a computer's do, at any window width", () => {
   const phone = { width: 390, height: 844 };
-  assert.equal(linksAllSettings({ appPlatform: true, screen: phone }), false);
-  assert.equal(linksAllSettings({ appPlatform: true, screen: { width: 844, height: 390 } }), false, "held sideways, still a phone");
-  assert.equal(linksAllSettings({ appPlatform: true, screen: { width: 744, height: 1133 } }), true, "the smallest iPad");
+  assert.equal(offersShortcuts({ appPlatform: true, screen: phone }), false);
+  assert.equal(offersShortcuts({ appPlatform: true, screen: { width: 844, height: 390 } }), false, "held sideways, still a phone");
+  assert.equal(offersShortcuts({ appPlatform: true, screen: { width: 744, height: 1133 } }), true, "the smallest iPad");
   // A computer zoomed in to a phone's width keeps it: its keyboard is the
   // one the shortcuts answer (WCAG 2.1.4).
-  assert.equal(linksAllSettings({ appPlatform: false, screen: { width: 320, height: 256 } }), true);
-  assert.equal(linksAllSettings(), true, "nothing known, the link stays");
+  assert.equal(offersShortcuts({ appPlatform: false, screen: { width: 320, height: 256 } }), true);
+  assert.equal(offersShortcuts(), true, "nothing known, the switch stays");
   // test/display-tray-phone.test.js drives the tray on a phone and on a
   // computer at a phone's width.
 });
 
-test("what left the tray is gone from it: Reset widths, Show the Notebook, the lettering, Keyboard (DI-16, DI-25)", () => {
+test("what left the tray is gone from it: Reset widths, Show the Notebook, the lettering, All settings (DI-16, DI-25; Q492)", () => {
   const html = trayHtml({ view: true, justify: true });
-  for (const gone of ["Reset widths", "Show the Notebook", "lettering", "Keyboard", "Show</", "My "]) {
+  for (const gone of ["Reset widths", "Show the Notebook", "lettering", "All settings", "Show</", "My "]) {
     assert.ok(!html.includes(gone), gone);
   }
 });
 
 test("View is a chapter's page's, and Justify is where the LIT's text is", () => {
   const plain = trayOf({});
-  assert.deepEqual(legends(plain), ["Font", "Size", "Line spacing", "Theme"]);
+  assert.deepEqual(legends(plain), ["Font", "Size", "Line spacing", "Theme", "Keyboard"]);
   assert.equal(plain.querySelector('[data-tray-switch="justify"]'), null);
   assert.equal(plain.querySelector("[data-tray-view]"), null);
   const study = trayOf({ justify: true });
@@ -98,7 +114,7 @@ test("View is a chapter's page's, and Justify is where the LIT's text is", () =>
   assert.match(header, /<Fragment set:html=\{tray\} \/>/);
 });
 
-test("every control is the kit's: rows, choices, switches, an icon alone, and a plain link (CT-10, CT-11, KT-11)", () => {
+test("every control is the kit's: rows, choices, switches, an icon alone, and a plain button (CT-10, CT-11, KT-11)", () => {
   const tray = trayOf({ view: true, justify: true });
   for (const b of tray.querySelectorAll("button")) {
     const kit = ["kit-row", "kit-tab", "kit-switch", "kit-icon"].filter((c) => b.classList.contains(c));
@@ -114,7 +130,7 @@ test("every control is the kit's: rows, choices, switches, an icon alone, and a 
   assert.ok(close.classList.contains("kit-icon"));
   assert.equal(close.getAttribute("aria-label"), "Close Display"); // the tray's own name (queue Q108)
   assert.ok(close.querySelector('svg[data-icon="close"]'));
-  assert.ok(tray.querySelector(".font-tray__all").classList.contains("kit-btn--plain"));
+  assert.ok(tray.querySelector(".font-tray__keys-summary").classList.contains("kit-btn--plain"), "The keys");
   // Every radio group names a setting the tray knows, and so does every switch.
   for (const g of tray.querySelectorAll("[data-tray-choices]")) assert.ok(g.dataset.trayChoices in TRAY_SETTINGS);
   for (const s of tray.querySelectorAll("[data-tray-switch]")) assert.ok(s.dataset.traySwitch in TRAY_SETTINGS);
@@ -255,6 +271,57 @@ test("a switch flips its setting", () => {
   assert.equal(root.getAttribute("data-terms"), "off");
   setTraySetting("terms", "on");
   assert.equal(root.hasAttribute("data-terms"), false);
+});
+
+test("Keyboard's switch turns the shortcuts off and on, tells the page, and follows another tab (DI-20; Q492)", () => {
+  const shortcuts = tray.querySelector("[data-tray-shortcuts]");
+  let told = 0;
+  const hear = () => told++;
+  document.addEventListener(SHORTCUTS_EVENT, hear);
+  try {
+    assert.equal(shortcuts.getAttribute("aria-checked"), "true", "on by default");
+    shortcuts.click();
+    assert.equal(shortcuts.getAttribute("aria-checked"), "false");
+    assert.equal(localStorage.getItem(SHORTCUTS_KEY), "off", "what keyboard-shortcuts.js reads");
+    assert.equal(told, 1, "the page is told, so “Your marks” can say whether H works");
+    shortcuts.click();
+    assert.equal(shortcuts.getAttribute("aria-checked"), "true");
+    assert.equal(localStorage.getItem(SHORTCUTS_KEY), null, "on is nothing kept");
+    // Another tab's switch.
+    localStorage.setItem(SHORTCUTS_KEY, "off");
+    window.dispatchEvent(new StorageEvent("storage", { key: SHORTCUTS_KEY }));
+    assert.equal(shortcuts.getAttribute("aria-checked"), "false");
+    localStorage.clear();
+    window.dispatchEvent(new StorageEvent("storage", { key: null }));
+    assert.equal(shortcuts.getAttribute("aria-checked"), "true");
+  } finally {
+    document.removeEventListener(SHORTCUTS_EVENT, hear);
+  }
+});
+
+test("where the browser refuses storage, the shortcuts stay on, and so does the switch", () => {
+  const shortcuts = tray.querySelector("[data-tray-shortcuts]");
+  const real = globalThis.localStorage;
+  const refuse = () => {
+    throw new Error("QuotaExceededError");
+  };
+  globalThis.localStorage = { getItem: (k) => real.getItem(k), setItem: refuse, removeItem: refuse };
+  try {
+    shortcuts.click();
+    assert.equal(shortcuts.getAttribute("aria-checked"), "true");
+  } finally {
+    globalThis.localStorage = real;
+  }
+});
+
+test("The keys open and close in place, and opening them never scrolls the page", () => {
+  const keys = tray.querySelector(".font-tray__keys");
+  const before = window.scrollY;
+  keys.querySelector("summary").click();
+  assert.equal(keys.hasAttribute("open"), true);
+  keys.querySelector("summary").click();
+  assert.equal(keys.hasAttribute("open"), false);
+  assert.equal(window.scrollY, before);
 });
 
 test("Escape closes the tray and gives focus back to Aa; so does its close button", async () => {

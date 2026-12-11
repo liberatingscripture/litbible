@@ -263,10 +263,15 @@
   small and a large A), Line spacing, Justify, Theme ("Auto," "Light,"
   "Dark"), and on a chapter's page View ("Verse and chapter numbers,"
   "Footnote letters," "Key terms," and where Study runs "Your
-  marks," which `desk/note-settings.js` adds), then "All settings →" at
-  its foot (`/settings`, every reader's: the Keyboard switch, then Study's
-  settings), which a phone's tray leaves out (`linksAllSettings`, by the
-  device, never the window's width; Q491). Every control is
+  marks," which `desk/note-settings.js` adds), then Keyboard at its foot:
+  the keyboard shortcuts' switch and "The keys," a `<details>` closed on
+  every page whose ▾ turns while open, as the header's menus' do (BVJ,
+  2026-12-10; Q492), which a phone's tray leaves out (`offersShortcuts`, by
+  the device, never the window's width; Q491). **The tray is every setting
+  the site has but a sheet's paper** (More's Paper): All settings, the page
+  its foot opened, retired with nothing left on it (Q492), so a new setting
+  goes in the tray or beside what it sets, never on a page of its own.
+  Every control is
   the kit's: a face a `kit-row`, a row of choices a `kit-choices` of
   `kit-tab`s (`role="radio"` in a `role="radiogroup"`, one Tab stop, the
   arrows, Home and End inside), a switch a `kit-switch`. "Show the
@@ -285,8 +290,8 @@
     "Font," over a stack of rows its own size, has `--space-3` under it, so
     it isn't one more of its options (Q400: "a little more space under it
     before the options"). **No line of words explains a switch** (Q398:
-    "remove the two descriptions that are added under the toggles"); All
-    settings and the help page do.
+    "remove the two descriptions that are added under the toggles"); the
+    help page does, and Keyboard's keys are folded under its switch.
   - **A chosen choice is a fill, a heavier weight, and a check, never an
     underline** (an underline reads as a line setting groups apart). Line
     spacing and Theme are the kit's outlined row ("The kit," below), as

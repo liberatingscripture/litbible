@@ -55,8 +55,8 @@ introduction on a phone has the phone's two bars instead
   at 900). Its
   right end is the magnifier, Aa, and the account's entry
   (`src/scripts/desk/account/CLAUDE.md`, rule 17). Aa opens the Display tray
-  (`src/styles/CLAUDE.md`), whose foot opens All settings (`/settings`, a
-  page in no place named "All settings"). Narrower, "Menu" (the
+  (`src/styles/CLAUDE.md`), which holds every setting the site has but a
+  sheet's paper: there is no settings page (Q492). Narrower, "Menu" (the
   kit's plain button, its icon and its word; the word alone under 400px,
   430px in OpenDyslexic, measured)
   takes the places' room.
@@ -404,7 +404,7 @@ above; `SITE-FEATHERBOA.md`, "Nothing interrupts the reader").
      `/whats-new`, `/support`, `/contact` and `/app-support` with their
      thanks pages, `/unsubscribe`, Study's pages
      (`/study`, `/study/help`, `/notebook`, `/sheets`, `/collections`; E73),
-     All settings (`/settings`), and the account pages (`/account`,
+     and the account pages (`/account`,
      `/account/connect`, `/delete-account`), most of them opened mid-task.
      BVJ named the rest as yes: Home, `/read`, `/apps`, `/release-notes`,
      the glossary, articles, the podcast, `/about`, the commitments,

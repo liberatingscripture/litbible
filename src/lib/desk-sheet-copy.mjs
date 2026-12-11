@@ -20,7 +20,6 @@ import { blanksToldByRendering, hintIsAnswer, htmlToText } from "./desk-sheet-li
 import { linkScriptureRefs } from "./scripture-refs.mjs";
 import { openExternalLinks } from "./external-links.mjs";
 import { NOTE_LINKING } from "./desk-chains.mjs";
-import { PAPER_KEY, PAPERS, defaultPaper, paperName } from "./desk-sheet-paper.mjs";
 
 /** The two copies of a sheet (S4). */
 export const COPIES = Object.freeze(["leader", "participant"]);
@@ -188,10 +187,42 @@ export function sheetHtmlForShow(html) {
 
 /* ── Paper ──────────────────────────────────────────────────────────── */
 
-// The papers, and the reader's, are desk-sheet-paper.mjs's, which imports
-// nothing so All settings can set the paper without this module; they are
-// re-exported here for the sheet's code.
-export { PAPER_KEY, PAPERS, defaultPaper, paperName };
+/** The key the reader's paper is kept under, once chosen; named in /privacy. */
+export const PAPER_KEY = "lit-sheet-paper";
+
+/** The two papers a sheet prints on (C27), with their margins; `height` lays out the screen's pages. */
+export const PAPERS = Object.freeze({
+  letter: Object.freeze({ name: "US Letter", size: "letter", margin: "0.75in", width: "8.5in", height: "11in" }),
+  a4: Object.freeze({ name: "A4", size: "A4", margin: "18mm", width: "210mm", height: "297mm" }),
+});
+
+// Where Letter is the usual paper: the United States and Canada, and the parts
+// of Latin America and Asia that follow them. Everywhere else uses A4.
+const LETTER_REGIONS = new Set(["US", "CA", "MX", "PH", "CL", "CO", "VE", "CR", "GT", "PA", "DO", "PR", "SV", "NI"]);
+
+/**
+ * The paper a reader most likely has, from their languages: the first that
+ * names (or implies) a region decides. "en" alone is taken as the United
+ * States, the way the browser's own region guess would.
+ *
+ * @param {readonly string[]} locales e.g. navigator.languages
+ * @returns {"letter" | "a4"}
+ */
+export function defaultPaper(locales) {
+  for (const tag of locales ?? []) {
+    let region = null;
+    try {
+      region = new Intl.Locale(tag).maximize().region ?? null;
+    } catch (_) {
+      continue;
+    }
+    if (region) return LETTER_REGIONS.has(region) ? "letter" : "a4";
+  }
+  return "letter";
+}
+
+/** A remembered paper name, or null when it isn't one. */
+export const paperName = (value) => (Object.hasOwn(PAPERS, value) ? value : null);
 
 /**
  * The @page rules for a paper: its size and margins, and its page numbers

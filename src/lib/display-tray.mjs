@@ -5,32 +5,43 @@
 // same thing in happy-dom. src/scripts/display-tray.js runs it.
 //
 // It keeps what changes how the page reads, in this order: Font, Size, Line
-// spacing, Justify, Theme, and on a chapter's page View, then "All settings →"
-// at its foot, which display-tray.js takes off on a phone (`linksAllSettings`).
-// The keyboard switch and Study's settings kept between visits are on
-// /settings. Every control is the kit's: a face is a
-// list row, the sizes, spacings, and themes a row of choices (each a
-// role="radio" button in a role="radiogroup"), and Justify and View's
-// settings switches.
+// spacing, Justify, Theme, and on a chapter's page View, then at its foot
+// Keyboard: the keyboard shortcuts' switch and, folded, the keys it covers,
+// which display-tray.js takes off on a phone (`offersShortcuts`). The tray
+// is every setting the site has but a sheet's paper, which is the sheet's
+// More: All settings, the page that held the rest, retired with nothing
+// left on it (BVJ, 2026-12-10; queue Q492). Every control is the kit's: a
+// face is a list row, the sizes, spacings, and themes a row of choices
+// (each a role="radio" button in a role="radiogroup"), and Justify, View's
+// settings, and the shortcuts switches.
 
 import { icon } from "./icons.mjs";
 
-/** All settings, the page the tray's foot opens (BP-19). */
-export const SETTINGS_HREF = "/settings/";
-
 /**
- * Whether the tray's foot links All settings (BVJ, 2026-12-10; queue Q491):
- * not on a phone, where the page holds only the keyboard shortcuts, and
- * Study's part isn't drawn. A phone is a device the apps serve
- * (`isAppPlatform`) whose screen's shorter side is under 700px (the phone's
- * width, PHONE_QUERY), so it is told by the device in either orientation,
- * never by the window: a computer zoomed in to a phone's width keeps the
- * link, since its keyboard is the one the shortcuts answer (WCAG 2.1.4).
+ * Whether the tray offers the keyboard shortcuts (Keyboard, at its foot): not
+ * on a phone (Q491, Q492), which has no keyboard to speak of. A phone is a
+ * device the apps serve (`isAppPlatform`) whose screen's shorter side is
+ * under 700px (the phone's width, PHONE_QUERY), so it is told by the device
+ * in either orientation, never by the window: a computer zoomed in to a
+ * phone's width keeps the switch, since its keyboard is the one the
+ * shortcuts answer (WCAG 2.1.4), and so does a tablet, which may have one.
  */
-export function linksAllSettings({ appPlatform = false, screen = null } = {}) {
+export function offersShortcuts({ appPlatform = false, screen = null } = {}) {
   if (!appPlatform || !screen) return true;
   return Math.min(screen.width, screen.height) >= 700;
 }
+
+/**
+ * The single-key shortcuts (keyboard-shortcuts.js), as Keyboard's folded list
+ * names them. `desk` is listed only where Study runs (global.css), since H
+ * does nothing elsewhere.
+ */
+export const TRAY_KEYS = Object.freeze([
+  { keys: [["/"]], words: "Search" },
+  { keys: [["g"]], words: "Choose passage" },
+  { keys: [["←", "→"], ["[", "]"]], words: "Previous or next chapter" },
+  { keys: [["h"]], words: "Hide or show your marks", desk: true },
+]);
 
 /**
  * Each setting the tray sets: an attribute on <html>, absent for the
@@ -161,6 +172,23 @@ export function trayHtml({ view = false, justify = false } = {}) {
     TRAY_SIZES,
     { group: "kit-choices font-tray__dots", item: "kit-tab font-tray__dot", inner: () => `<span class="font-tray__dot-mark" aria-hidden="true"></span>`, named: true },
   )}<span class="font-tray__size-a font-tray__size-a--large" aria-hidden="true">A</span></div>`;
+  // Keyboard (DI-20; Q492): the switch is required, not a nicety, since
+  // single-key shortcuts fire when a speech-recognition user dictates a word
+  // (WCAG 2.1.4). Its keys are folded under it, closed on every page (BVJ,
+  // 2026-12-10), so no line stands under the switch (Q398); the switch is
+  // described by the list, which a screen reader reads closed or open.
+  const keyList = TRAY_KEYS.map(
+    (k) =>
+      `<li${k.desk ? ` class="font-tray__desk-key"` : ""}>${k.keys
+        .map((set) => set.map((key) => `<kbd>${key}</kbd>`).join(" "))
+        .join(" or ")} ${k.words}</li>`,
+  ).join("");
+  const keyboard =
+    `<div class="font-tray__row font-tray__row--keys" role="group" aria-labelledby="fontTrayKeys" data-tray-keyboard>` +
+    `<p class="font-tray__legend" id="fontTrayKeys">Keyboard</p>` +
+    `<div class="font-tray__switches"><button type="button" class="kit-switch" role="switch" aria-checked="true" aria-describedby="fontTrayKeyList" data-tray-shortcuts>Keyboard shortcuts</button></div>` +
+    `<details class="font-tray__keys"><summary class="kit-btn kit-btn--plain font-tray__keys-summary">The keys${icon("down", { size: 16 })}</summary>` +
+    `<ul class="font-tray__key-list" id="fontTrayKeyList">${keyList}</ul></details></div>`;
   const parts = [
     `<div class="font-tray__header"><p class="font-tray__heading" id="fontTrayHeading">Display</p><button type="button" class="kit-icon font-tray__close" aria-label="Close Display">${icon("close")}</button></div>`,
     row("fontTrayText", "Font", faces),
@@ -177,7 +205,7 @@ export function trayHtml({ view = false, justify = false } = {}) {
           ` role="group" aria-labelledby="fontTrayView"`,
         )
       : "",
-    `<div class="font-tray__foot"><a class="kit-btn kit-btn--plain kit-go font-tray__all" href="${SETTINGS_HREF}">All settings</a></div>`,
+    keyboard,
   ];
   return `<div class="font-tray" id="fontTray" hidden role="dialog" aria-labelledby="fontTrayHeading">${parts.join("")}</div>`;
 }

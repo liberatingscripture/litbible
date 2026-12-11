@@ -580,11 +580,58 @@ html[data-font="dyslexic"] .font-tray {
   line-height: var(--leading-small-label);
 }
 
-/* "All settings →" under a hairline. */
-.font-tray__foot {
-  margin-top: var(--space-3);
-  padding: var(--space-2) var(--space-1) 0;
-  border-top: 1px solid var(--color-hairline);
+/* Keyboard, at the foot (Q492): the shortcuts switch, then "The keys,"
+   folded and closed on every page, as a plain button whose ▾ turns while it
+   is open, at once, as the header's menus' do ("Motion"). Its words start
+   where the switch's track does. */
+.font-tray__keys {
+  margin-top: var(--space-1);
+  padding: 0 var(--space-1);
+}
+
+.font-tray__keys-summary {
+  list-style: none;
+}
+
+.font-tray__keys-summary::-webkit-details-marker {
+  display: none;
+}
+
+.font-tray__keys[open] > .font-tray__keys-summary .icon {
+  transform: rotate(180deg);
+}
+
+.font-tray__key-list {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0 0 var(--space-1);
+  padding: 0 var(--space-2);
+  list-style: none;
+  color: var(--color-text);
+  font-family: var(--font-control);
+  font-size: var(--size-small-label);
+  line-height: var(--leading-small-label);
+}
+
+.font-tray__key-list kbd {
+  display: inline-block;
+  min-width: 1.7em;
+  padding: 0 var(--space-1);
+  border: 1px solid rgba(var(--color-text-rgb), 0.35);
+  border-radius: var(--radius-press);
+  font: inherit;
+  font-weight: 600;
+  text-align: center;
+}
+
+/* H hides and shows the reader's marks only where Study is on
+   (keyboard-shortcuts.js), so it is listed only there. */
+.font-tray__desk-key {
+  display: none;
+}
+
+html[data-desk] .font-tray__desk-key {
+  display: list-item;
 }
 
 /* =========================================================

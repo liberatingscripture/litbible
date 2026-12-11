@@ -81,9 +81,9 @@ From the root's project tree.
                      #   radio button back after the print dialog (Edge
                      #   clears them all; see "Printing and handouts");
                      #   display-tray, the Display tray ("Aa"; its markup is
-                     #   src/lib/display-tray.mjs); settings-page, All
-                     #   settings' keyboard switch (/settings; Study's part
-                     #   is desk/settings-page.js);
+                     #   src/lib/display-tray.mjs, the keyboard
+                     #   shortcuts' switch at its foot, its keys folded
+                     #   under it; Q492);
                      #   install-offer, the site's offer to install itself
                      #   as an app, on a computer only (E225; the manifest
                      #   note in `src/styles/CLAUDE.md`);
@@ -1009,11 +1009,12 @@ notice there or nowhere.
   `h` is Study's "Your marks" (it hides or shows them) and does nothing unless
   `html[data-desk]` is set; it only sends `lit:desk-hide`, so the desk's code
   stays out of this file.
-  They are on by default, with a "Keyboard shortcuts" switch on All settings
-  (`/settings`, `src/scripts/settings-page.js`; every reader on a computer
-  or a tablet reaches it from the Display tray's foot, which a phone's tray
-  leaves out (Q491), and it was the tray's own until Featherboa's
-  Phase 4), which writes `localStorage['lit-shortcuts'] = 'off'` (no
+  They are on by default, with a "Keyboard shortcuts" switch under
+  Keyboard at the Display tray's foot (`display-tray.js`, its keys folded
+  under it in "The keys," closed; BVJ, 2026-12-10, Q492), on a computer or
+  a tablet, since a phone's tray leaves it out (`offersShortcuts`; Q491; it
+  was on All settings from Featherboa's Phase 4 until that page retired),
+  which writes `localStorage['lit-shortcuts'] = 'off'` (no
   attribute on `<html>`, since nothing renders differently) and tells the
   page (`lit:shortcuts-changed`). **The switch is required, not a nicety**:
   single-key shortcuts fire when a speech-recognition user dictates a word

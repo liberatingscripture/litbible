@@ -20,8 +20,8 @@
 //     Featherboa's Phases 9c and 10), which people open in the middle of a
 //     task, the account pages (/account, /account/connect, /delete-account;
 //     step 4h, 2026-11-25: it came up over a device list in the middle of a
-//     removal), and All settings (/settings; Featherboa's Phase 4), opened
-//     to change one. /apps, /privacy, and /terms were on this list until
+//     removal). All settings (/settings) was on it until it retired (Q492).
+//     /apps, /privacy, and /terms were on this list until
 //     BVJ took them off (2026-12-03)
 //   - never over scripture: a chapter or an intro, or Read View. A reader
 //     who chose a passage came to read it (audit F5). /study counts too,
@@ -39,7 +39,7 @@
 // with the Android banner, say) is passed in as `skip`, so nothing about one
 // announcement is written into the slot itself.
 
-const SUPPRESSED_PATHS = /^\/(whats-new|support|contact|contact\/thanks|app-support|app-support\/thanks|unsubscribe|delete-account|account|account\/connect|study|study\/help|notebook|sheets|collections|settings)\/?$/;
+const SUPPRESSED_PATHS = /^\/(whats-new|support|contact|contact\/thanks|app-support|app-support\/thanks|unsubscribe|delete-account|account|account\/connect|study|study\/help|notebook|sheets|collections)\/?$/;
 const VERSE_LINK = /^#(?:v\d+(?:-\d+)?|[0-9a-z]+-\d+-[pv]\d+)$/;
 const SCRIPTURE_SURFACES = ".scripture-layout--scripture, .scripture-layout--intro, .rm-page, [data-desk-page], [data-sheet-page]";
 

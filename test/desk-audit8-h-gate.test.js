@@ -70,7 +70,7 @@ async function run(source, globals) {
 
 // The glossary is no page of the desk's, but with the desk on it keeps the
 // desk's reading column, whose headings' fit the gate loads (E124).
-const MARKERS = { desk: "[data-desk-page]", sheet: "[data-sheet-page]", glossary: ".glossary-entries", settings: "[data-settings-page]" };
+const MARKERS = { desk: "[data-desk-page]", sheet: "[data-sheet-page]", glossary: ".glossary-entries" };
 const gate = instrument(gateSource, [['import { cantStart, readingSurface, standDown } from "./desk-frame.js";', "const { cantStart, readingSurface, standDown } = globalThis.__gateFrame;"]]);
 
 /** Load desk-gate.js on a page with this data-desk value, reading surface, and marker; returns what it did. */
@@ -120,8 +120,8 @@ for (const [marker, module, also = []] of [
   ["sheet", "./desk/sheets/sheet-page.js", ["./desk/boot.js"]],
   // (The collections page, D13, had a branch of its own until Featherboa's
   // Phase 11e: /collections forwards to Study since 11d.)
-  // All settings (DI-19): every reader's part is the page's own; Study's part is this.
-  ["settings", "./desk/settings-page.js"],
+  // (All settings, DI-19, had a branch for Study's part until the page
+  // retired with Q492.)
   // The glossary has no Notebook panel while N11 is off (E124): its headings' fit alone.
   ["glossary", "./desk/glossary-titles.js"],
 ]) {

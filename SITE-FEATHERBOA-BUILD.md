@@ -402,7 +402,9 @@ book."
   address), holding the keyboard switch, and with the preview the finer
   mark choices, backup, the account link, the panel's start setting, and
   last, Delete in bulk in red words (since Q491, the lexicon, Notebook
-  results, the paper, and the account link: settings alone). "Reset widths" goes; each drag line
+  results, the paper, and the account link: settings alone; since Q492, no
+  page: Keyboard, the shortcuts' switch with its keys folded under it, is
+  the tray's foot, and each other setting is where it is used). "Reset widths" goes; each drag line
   keeps its menu and reset, and the text column drags only within 45 to 75
   characters.
 
@@ -6145,7 +6147,8 @@ From BVJ's messages after Checkpoint B (2026-12-01):
   did, “Pin footnote a, pressed.”
 - **Q439. E252's pass: the six keys** (`keyboard-shortcuts.js`; All settings).
   The keys `/`, `g`, `h`, and ← → or `[` `]` are listed on All settings alone
-  (its Keyboard switch). Each has a button that shows, so none is needed to do
+  (its Keyboard switch; since Q492, the tray's “The keys,” folded under its
+  Keyboard switch). Each has a button that shows, so none is needed to do
   anything. Proposal: name the key in a tooltip that already exists (the place
   line's ‹ ›: “Previous chapter (←)”); none is put on a button that has none.
   Cost: two strings. Not built. Recommendation: as built, unless BVJ wants
@@ -7082,6 +7085,40 @@ From BVJ's messages after Checkpoint B (2026-12-01):
   check`, and `npm run check:links` pass.
   Cost: none left; a “Delete all labels…” in
   Manage labels… could follow if wanted.
+- **Q492. All settings retires: Keyboard is the tray's foot, its keys
+  folded** (`display-tray.mjs`, `display-tray.js`, `global.css`,
+  `study/help.astro`, `desk-sheet-copy.mjs`; DI-01, DI-15, DI-19 to DI-22,
+  NB-24, NB-29, AC-22, BP-19). BVJ, 2026-12-10, of Q491's page: “Honestly,
+  I don't think the two Greek settings need to be there,” then “If we move
+  the paper size setting to sheets, and the keyboard shortcuts to display
+  settings, we could just eliminate the need for the whole page.” Each was
+  already made where it is used: the paper in a sheet's More, the lexicon
+  in the Greek tab, Notebook results beside a Greek search, and the account
+  in the header's “Sign in.” Claude asked whether the tray should list the
+  keys under the switch, since Q398 keeps lines of words from under its
+  switches, and BVJ: “Maybe it can be an expandable section to show what
+  the commands are but is collapsed by default?” So the tray's foot is
+  Keyboard: the “Keyboard shortcuts” switch, then “The keys,” a `<details>`
+  closed on every page, its ▾ turning while open as the header's menus'
+  do, listing `/`, `g`, ← → or `[` `]`, and where Study runs `h`. Claude's
+  calls: the switch is described by the list, so a screen reader hears the
+  keys closed or open; opening them scrolls the tray, never the page, as
+  far as they need; a phone's tray leaves Keyboard out, by Q491's device
+  rule (`offersShortcuts`, renamed from `linksAllSettings`), as the live
+  site's tray leaves its keys out on a small touch screen; the page, its two
+  scripts, its stylesheet, its tests, and its place in the sitemap, the
+  places, and the announcement gate went, with nothing forwarding, since
+  `/settings` never went live; the paper's constants went back into
+  `desk-sheet-copy.mjs`, keeping Q491's one `PAPER_KEY`; the help page's
+  links to the page went, and its Keys paragraph names Keyboard at the foot
+  of Display. The code is 62b53677.
+  On the built site at 1024 wide: the tray ends with Keyboard; the switch
+  wrote `lit-shortcuts` and took it back, telling the page each time (“Your
+  marks” kept H); “The keys” opened with its ▾ turned, the four keys listed
+  with Study on, and the tray, not the page, scrolled to show them; the
+  console was clean. In the pane's phone (Android, 375×812) the tray ends
+  at View. `npm test`, `npm run check`, and `npm run check:links` pass.
+  Cost: none left.
 
 ## Questions answered before the run
 
@@ -7434,7 +7471,9 @@ with its last commit when done; never delete a line.
   4b5dc5af and b4a6f727, and two across on a tablet held upright, three
   held sideways (Q489), b4a6f727. The Greek word card's meaning first
   (Q490), 17bcef1e and a0be4547. All settings holds settings alone,
-  and each bulk delete is its place's (Q491), 5ebd0963; queue Q419 to Q491
+  and each bulk delete is its place's (Q491), 5ebd0963. All settings
+  retires, and Keyboard is the tray's foot, its keys folded (Q492),
+  62b53677; queue Q419 to Q492
 
 **Baselines** (Phase 0), from a build of `main` at `18166ff7`, gzip at
 level 9, a page counting its HTML, its stylesheets, and the scripts it loads
