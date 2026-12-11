@@ -122,7 +122,7 @@ import {
   templateFromSheet,
 } from "../../../lib/desk-sheets.mjs";
 import { TEMPLATES, readingPart, templateAbout, templateModules } from "../../../lib/desk-sheet-templates.mjs";
-import { PAPER_FOOT, PAPERS, chapterCodes, defaultPaper, modulesForCopy, paperHead } from "../../../lib/desk-sheet-copy.mjs";
+import { PAPER_FOOT, PAPER_KEY, PAPERS, chapterCodes, defaultPaper, modulesForCopy, paperHead } from "../../../lib/desk-sheet-copy.mjs";
 import {
   passageInsertIndex,
   passageReference,
@@ -158,10 +158,9 @@ const button = buttons("desk-sheet__btn");
 const ABOUT_HIDDEN_KEY = "sheetAboutHidden";
 const ABOUT_HIDDEN_MAX = 500;
 
-// The paper the reader prints on (sheet-page.js's `PAPER_KEY`): the page is
-// drawn at its width, height, and margins, and Study's sheet's row chooses it
-// (More's Paper; sheet-row.js).
-const PAPER_KEY = "lit-sheet-paper";
+// The paper the reader prints on (`PAPER_KEY`, desk-sheet-paper.mjs): the
+// page is drawn at its width, height, and margins, and Study's sheet's row
+// chooses it (More's Paper; sheet-row.js), as All settings does.
 
 /** Said when the sheet asked for isn't there to open (Q352). */
 const GONE_SHEET = "That sheet isn’t in this browser’s Notebook. It may have been deleted.";

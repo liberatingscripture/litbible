@@ -34,7 +34,7 @@
 // /privacy's paragraph; sheets/CLAUDE.md, rule 19): a phone prints on it,
 // guessed from the reader's languages until Study's More chooses one.
 
-import { COPIES, COPY_NAMES, defaultPaper, PAPERS, pageRule, paperHead, paperName } from "../../../lib/desk-sheet-copy.mjs";
+import { COPIES, COPY_NAMES, defaultPaper, PAPER_KEY, PAPERS, pageRule, paperHead, paperName } from "../../../lib/desk-sheet-copy.mjs";
 import { ShareError, SHARE_ERRORS, openShare, shareLink } from "../../../lib/desk-sheet-share.mjs";
 import { sheetName } from "../../../lib/desk-sheet-passages.mjs";
 // Not boot.js, which brings all of desk.css: a phone showing a shared sheet
@@ -54,7 +54,6 @@ import { buttons, chosenMark, describe, make } from "../dom.js";
 // the one filled.
 const button = buttons("kit-btn kit-btn--plain");
 
-const PAPER_KEY = "lit-sheet-paper";
 const BASE = String(import.meta.env.BASE_URL || "/").replace(/\/?$/, "/");
 
 function storedPaper() {

@@ -265,7 +265,8 @@
   "Footnote letters," "Key terms," and where Study runs "Your
   marks," which `desk/note-settings.js` adds), then "All settings →" at
   its foot (`/settings`, every reader's: the Keyboard switch, then Study's
-  backup and Delete in bulk). Every control is
+  settings), which a phone's tray leaves out (`linksAllSettings`, by the
+  device, never the window's width; Q491). Every control is
   the kit's: a face a `kit-row`, a row of choices a `kit-choices` of
   `kit-tab`s (`role="radio"` in a `role="radiogroup"`, one Tab stop, the
   arrows, Home and End inside), a switch a `kit-switch`. "Show the

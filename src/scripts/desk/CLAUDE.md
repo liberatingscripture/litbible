@@ -49,7 +49,7 @@ file as it ships; a bug or preference BVJ raises in daily use goes in
 | `/study` | `study.astro` | Study, the Study Desk as a page of its own (D9): its title row, its sidebar, and one to three panes of tabs. noindex, out of the sitemap and Pagefind. Where Study isn't (a phone, a tablet, no JavaScript) it is Study's sentence and the two stores (`SMALL_SCREEN_LINE`; `test/featherboa-small-screens.test.js`), as on a computer where Study couldn't start (rule 1). `?desk-tour` starts its tour; `?notebook`, `?sheet=`, `?collection=`, `?trash`, `?shared` (a sheet someone shared), and the lists `?sheets` and `?collections` are its places (rule 18, with `&new` and `&present`), and `?sheet-tour` starts the Sheets tour in the list's place. **`/desk` and `/desk/help`, its old addresses, don't forward** (ST-12): they are the 404 page, which guesses nothing for them. See "The rules", rule 18 |
 | `/sheets` | `sheets.astro` | A sheet's old address (3i), which **since Phase 11d forwards to Study** (its head script): a sheet, the list, `?sheet-tour`, or a shared sheet (`#share1.<data>`, to `?shared` by its history entry) to its place there. It stays for what only it hosts: the presenter view's window (`&view=presenter`) and a shared sheet where Study isn't; its own list and editor went in Phase 13 (SH-40). Same treatment as `/study`. Routes in full: `sheets/CLAUDE.md`, "The ways in" and rules 19 to 21 |
 | `/collections` | `collections.astro` | The collections page's old address (D13), which **since Phase 11d forwards to Study** as `/notebook` does: `?id=` to the collection's place, anything else to the list, with a meta refresh to the list without scripts and no Layout. noindex, out of the sitemap (a `collections` rule in `astro.config.mjs`). Its rules: `collections/CLAUDE.md` |
-| `/settings` | `settings.astro` (`pages/settings.css`) | All settings: every reader's shortcuts switch (`src/scripts/settings-page.js`), then, on a computer, Study's part (`desk/settings-page.js`, which `desk-gate.js` loads on `[data-settings-page]`). noindex, out of the sitemap (`astro.config.mjs`) and Pagefind |
+| `/settings` | `settings.astro` (`pages/settings.css`) | All settings: every reader's shortcuts switch (`src/scripts/settings-page.js`), then, on a computer, Study's settings (`desk/settings-page.js`, which `desk-gate.js` loads on `[data-settings-page]`): the lexicon, Notebook results in Greek searches, and the paper for sheets, each writing the key its own control writes, and the Account link once accounts open. It opens no notebook. Backup and Delete in bulk left it (BVJ, 2026-12-10, Q491): each is in its place. noindex, out of the sitemap (`astro.config.mjs`) and Pagefind |
 
 ## The opening
 
@@ -651,13 +651,10 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        plain when six already move. A dead label id on a restored note is left (not drawn).
        **`makeEntry` allots no `undoTrash` for a record the change took out of the
        trash**, or undoing a restore would leave two trash records for one
-       deletion. **Delete in bulk is All settings' last section**
-       (`desk/settings-page.js`; Audit 8 decision 8, D13), each choice asking
-       again in place: "Delete all notes, highlights, and bookmarks" (every
-       record but sheets and collections), "Delete all sheets" (with the
-       reader's templates) and "Delete all collections," each one undoable
-       step (`planDeleteMarks`, `planDeleteSheets`, `planDeleteCollections`),
-       then "Empty the trash now," which isn't.
+       deletion. **Deleting in bulk is each place's own** (BVJ, 2026-12-10,
+       Q491; All settings' "Delete in bulk" until then): a list's Choose all
+       (Ctrl+A), then Delete…, one undoable step, and the Trash's "Empty
+       trash…," which isn't. Labels go one at a time in Manage labels….
      - **Labels** (`desk-labels.mjs`): M8's tags, on bookmarks only (E149,
        `takesLabels`; others' stored labels stay), names unique ignoring case
        and accents. **Two label

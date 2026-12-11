@@ -1010,8 +1010,9 @@ notice there or nowhere.
   `html[data-desk]` is set; it only sends `lit:desk-hide`, so the desk's code
   stays out of this file.
   They are on by default, with a "Keyboard shortcuts" switch on All settings
-  (`/settings`, `src/scripts/settings-page.js`; every reader reaches it from
-  the Display tray's foot, and it was the tray's own until Featherboa's
+  (`/settings`, `src/scripts/settings-page.js`; every reader on a computer
+  or a tablet reaches it from the Display tray's foot, which a phone's tray
+  leaves out (Q491), and it was the tray's own until Featherboa's
   Phase 4), which writes `localStorage['lit-shortcuts'] = 'off'` (no
   attribute on `<html>`, since nothing renders differently) and tells the
   page (`lit:shortcuts-changed`). **The switch is required, not a nicety**:

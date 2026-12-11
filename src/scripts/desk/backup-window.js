@@ -3,7 +3,8 @@
 // "Back up…" (Featherboa Phase 10, SD-53): the sidebar foot's way to back up
 // the notebook, to save it in other formats, and to merge a backup into it,
 // in one window. It holds what the notebook page's Back up section held
-// (export-import.js draws it; All settings still shows the same section).
+// (export-import.js draws it). All settings showed the same section until it
+// left with Q491 (BVJ, 2026-12-10), so this window is its one place.
 //
 // A float-window.js window, so it is non-modal: it stays up while the reader
 // reads, is closed by its x or Escape, and gives focus back to the control that

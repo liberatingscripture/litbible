@@ -70,8 +70,9 @@ its first home, forwards there since Phase 11d, and its code went in 11e.
   actions row, the order bar, headings, a passage's cut at three lines).
   **The views' classes keep the page's name** (`collection-page__*`):
   renaming them would touch the views, `desk.css`, and a dozen tests for no
-  reader's gain. All settings (`/settings`) has "Delete all collections" in
-  Delete in bulk, the notebook page's until Featherboa's Phase 4. Tests:
+  reader's gain. All collections' Choose all, then Delete…, deletes every
+  collection at once (All settings' "Delete all collections" until Q491;
+  BVJ, 2026-12-10). Tests:
   `test/desk-collections-page.test.js`, the page's tests, which drive the
   pane since 11e.
 - **Step 3, Add to collection ▸** (verse menu and selection panel):

@@ -4,8 +4,7 @@
 // grouped (Bible order, under a book and chapter; then notes on glossary
 // entries and on articles; pinned footnotes as their own list; places have a
 // section of their own), how a filter narrows them, how the counts read in
-// words, a long list's pages, the Trash's rows, and the bulk deletions in All
-// settings (src/scripts/desk/settings-page.js). Notes (tab-mine.js), the
+// words, a long list's pages, and the Trash's rows. Notes (tab-mine.js), the
 // Notebook's place (notebook-list.js, with desk-notebook-place.mjs), and the
 // Trash read it; the notebook page (/notebook/) it was first written for went
 // in Featherboa's Phase 10. Pure: no storage, no DOM.
@@ -13,11 +12,12 @@
 // A collection (D13) is never a row in these lists: it holds records rather
 // than marking the text, and is a place and a page of its own.
 //
-// "Delete all notes, highlights, and bookmarks" ("Delete all notes and marks"
-// until Phase 4's NB-19), "Delete all sheets" (Delete everything until Audit 8
-// decision 8) and "Delete all collections" (D13) each trash their records in one plan, so each is one
-// undoable step and the 30 days of the trash still apply. "Empty the trash
-// now" is the shared-computer button: it drops the content of every trash
+// Deleting in bulk is each place's own (BVJ, 2026-12-10; queue Q491): its
+// list's "Choose all," then "Delete…," one undoable step whose records wait
+// in the trash for 30 days. All settings' boxes for it ("Delete all notes,
+// highlights, and bookmarks," "Delete all sheets," "Delete all collections")
+// left with Q491, and their plans with them. The Trash's "Empty trash…" is
+// the shared-computer button: it drops the content of every trash
 // record at once, as emptyTrashRecord does at 30 days, and keeps each
 // tombstone so a stale backup still can't bring a record back (A-F10). That
 // one is deliberately not undoable: undoing it would be the point it exists to
@@ -280,58 +280,7 @@ export function describeCounts(records) {
   return parts.join(", ");
 }
 
-/* ── Deleting in bulk ────────────────────────────────────────────────── */
-
-/** Which bulk deletion takes a record: "sheets", "collections", or "marks" for everything else. */
-function bulkGroup(r) {
-  if (r.kind === "sheet") return "sheets";
-  if (r.kind === "collection") return "collections";
-  return "marks";
-}
-
-/**
- * Every live record to the trash, in one plan: a trash record for each, and
- * each record removed. Labels go too. Records of any kind, including ones this
- * code doesn't know, are trashed whole (trashRecord keeps all their fields),
- * so one undo brings the lot back. `which` keeps it to one bulk deletion's
- * records ("marks", "sheets" or "collections"); "all" takes everything.
- */
-export function planDeleteEverything(records, ctx, { which = "all" } = {}) {
-  const put = [];
-  const remove = [];
-  for (const r of records) {
-    if (!r || r.kind === "trash" || typeof r.id !== "string") continue;
-    if (which !== "all" && bulkGroup(r) !== which) continue;
-    put.push(trashRecord(r, ctx));
-    remove.push(r.id);
-  }
-  return { put, remove };
-}
-
-/**
- * All settings' bulk deletions (Audit 8 decision 8; BVJ, 2026-11-10; D13;
- * My Notebook's until Featherboa's Phase 4): "Delete all notes, highlights,
- * and bookmarks" (NB-19) takes every record but sheets and
- * collections (notes, highlights, bookmarks, pinned footnotes, labels, and any
- * kind this code doesn't know), "Delete all sheets" takes the sheets and the
- * reader's own templates, which are sheets too, and "Delete all collections"
- * takes every collection and nothing in them, since a collection only points
- * at its records. Each kind of thing keeps a box of its own. Each is one
- * undoable step, as Delete everything was.
- */
-export const planDeleteMarks = (records, ctx) => planDeleteEverything(records, ctx, { which: "marks" });
-export const planDeleteSheets = (records, ctx) => planDeleteEverything(records, ctx, { which: "sheets" });
-export const planDeleteCollections = (records, ctx) => planDeleteEverything(records, ctx, { which: "collections" });
-
-/** How many records each bulk deletion would take: { marks, sheets, collections }. */
-export function bulkCounts(records) {
-  const counts = { marks: 0, sheets: 0, collections: 0 };
-  for (const r of records) {
-    if (!r || r.kind === "trash" || typeof r.id !== "string") continue;
-    counts[bulkGroup(r)]++;
-  }
-  return counts;
-}
+/* ── Emptying the trash ─────────────────────────────────────────────── */
 
 /**
  * A trash record without the record it holds, however recent it is: what

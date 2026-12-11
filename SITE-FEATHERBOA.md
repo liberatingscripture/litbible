@@ -1101,7 +1101,8 @@ widths (“Keep dragging”).
   had turned off alone there comes back on. **"Verse numbers" became "Verse and
   chapter numbers"** with proposal 14, the desk's own name for its pane's
   switch, since it hides the chapters' headings too ("A whole book").
-- **"All settings →"** at the tray's foot.
+- **"All settings →"** at the tray's foot, but not on a phone, where the
+  page would hold only a switch for a keyboard (Q491).
 - **How it draws them** (Q398 to Q401; BVJ, 2026-12-01: “yes, but also remove
   the two descriptions that are added under the toggles,” “yes,” and “yes”):
   a hairline between the groups; Line spacing and Theme each one outlined
@@ -1121,11 +1122,23 @@ No reader loses a setting.
 parts only where it is on** (“4, yes”). The proposal put it "in Study," but
 it holds the keyboard-shortcuts switch, and shortcuts work for every reader,
 desk or not; that switch is required (WCAG 2.1.4, for speech-recognition
-users). Its other parts are backup and a link to the account pages, which
-it doesn't replace (proposal 25); the finer mark choices were here too until
-BVJ took them off (2026-12-03; Q464, "Display"). Proposal 22 adds
-the Notebook panel's start setting and, last, Delete in bulk ("The
-Notebook").
+users).
+
+**It holds settings and nothing else** (BVJ, 2026-12-10, Q491: “I notice
+the settings page has almost no settings. Only one in fact: toggle keyboard
+shortcuts on/off. The rest of it is telling users what the shortcuts are
+and then global notebook actions, not settings,” then, on Claude's
+recommendation, “Yes, build it”). Top to bottom: Keyboard (the switch and
+the keys); with Study, "Study," three choices a reader keeps between
+visits, each also made where it is used and writing the same key: the Greek
+tab's lexicon (UBS or STEPBible), whether a Greek search lists Notebook
+results, and the paper for sheets (US Letter or A4); then the link to the
+account pages, which it doesn't replace (proposal 25), once accounts open.
+Backup and Delete in bulk, here from Phase 4 (proposal 22, "The Notebook"),
+left: each was already done in its place ("All settings holds the rest").
+The finer mark choices were here until BVJ took them off (2026-12-03; Q464,
+"Display"), and the Notebook panel's start setting until it retired with
+the Read page's three panes (2026-11-29).
 
 ### Widths: dragging stays, and "Reset widths" goes
 
@@ -2340,11 +2353,11 @@ tools have a home).
 |--------------------|-------------------|
 | The list and its filters (words, kind, color, label) | Notes on "Everything"; the sidebar's Notebook opens it there |
 | Labels: make, rename, delete | "Manage labels…" beside the filters |
-| Delete all notes, all sheets, all collections, and Empty the trash now | Choosing rows, then Delete…, for what is chosen; the four bulk deletes, which reach labels and templates too, are All settings' last section ("The Notebook," which corrects this row) |
+| Delete all notes, all sheets, all collections, and Empty the trash now | Choosing rows, then Delete…, for what is chosen; the four bulk deletes, which reach labels and templates too, were All settings' last section ("The Notebook," which corrects this row) until Q491 made each its place's: Choose all, then Delete…, and the Trash's "Empty trash…" |
 | Back up, its "Other formats" (Markdown, and Web Annotation for other tools), and Merge a backup | The sidebar foot's "Back up…," one window holding all three (the other formats were in no line here until the docs audit of 2026-11-29 named them; they keep their home with the backup, as BVJ's “as long as the tools have a home” asks) |
 | Trash (30 days) | Trash in the sidebar, opening as a tab (not drawn yet) |
 | What's new for you | The top of Notes' Everything, with the dot on Notebook (news where its subject lives, "Nothing interrupts the reader"); renamed "Changed since you marked it" ("The Notebook") |
-| The Notebook panel's start setting | All settings ("The Notebook"; missing from this table at first) |
+| The Notebook panel's start setting | All settings ("The Notebook"; missing from this table at first), until it retired with the Read page's three panes (2026-11-29) |
 | Print… | The Notes tab's More menu |
 
 ### What goes from today's desk
@@ -2536,6 +2549,16 @@ bookmarks (with pinned footnotes and labels); all sheets (with the reader's
 templates); all collections; and Empty the trash now. Choosing rows still
 deletes whatever is chosen. All settings is reached from the Aa tray, as on
 every page.
+
+**Revised by Q491** (BVJ, 2026-12-10; "All settings"): All settings holds
+settings alone, so Delete in bulk and backup left it, since each is done in
+its place. In the Notebook, All sheets (the reader's templates with them),
+and All collections, Choose all (Ctrl+A, or More's "Choose all" in the
+Notebook), then Delete…: one undoable step, whose records wait in the trash.
+The Trash's "Empty trash…" empties it at once. Labels go one at a time in
+"Manage labels…." Backup is the sidebar foot's "Back up…." The help page's
+"Deleting everything" gives the steps for a shared computer, then clearing
+the site's data.
 
 ### Links into it
 

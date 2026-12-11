@@ -16,14 +16,6 @@
   padding-inline: var(--space-5);
 }
 
-/* With Study on, the backup section is the desk's (desk.css), whose sizes
-   multiply by --desk-ui and whose running text adds --desk-leading, as on
-   My Notebook (E110). */
-html[data-desk] .settings-page {
-  --desk-ui: var(--reading-scale, 1);
-  --desk-leading: var(--reading-leading-extra, 0);
-}
-
 .settings-page__inner {
   max-width: calc(65 * var(--ch));
   margin: 0 auto;
@@ -44,15 +36,12 @@ html[data-desk] .settings-page {
 
 .settings-page__section {
   margin: 0 0 var(--space-7);
-  /* A linked section (#backup, #delete-in-bulk) lands this far below the
-     header (the page's scroll padding, header.css). */
+  /* A linked section (#study, #account) lands this far below the header
+     (the page's scroll padding, header.css). */
   scroll-margin-top: var(--space-4);
 }
 
-/* The backup section's headings are export-import.js's (desk-np__h2 and
-   __h3, shared with My Notebook), so they take the page's here. */
-.settings-page__h2,
-.settings-page .desk-np__h2 {
+.settings-page__h2 {
   font-family: var(--font-display);
   font-size: calc(var(--size-heading) * var(--reading-scale, 1));
   line-height: var(--leading-heading);
@@ -60,13 +49,37 @@ html[data-desk] .settings-page {
   margin: 0 0 var(--space-3);
 }
 
-.settings-page__h3,
-.settings-page .desk-np__h3 {
-  font-family: var(--font-display);
-  font-size: calc(var(--size-subhead) * var(--reading-scale, 1));
-  line-height: var(--leading-subhead);
-  font-weight: 500;
-  margin: var(--space-5) 0 var(--space-2);
+/* One of Study's settings (desk/settings-page.js): a switch with its words
+   under it, or a name, its row of choices (the kit's outlined row), and its
+   words under that. */
+.settings-page__setting {
+  margin: 0 0 var(--space-5);
+  container-type: inline-size;
+}
+
+.settings-page .settings-page__label {
+  margin: 0 0 var(--space-2);
+  font-weight: 600;
+}
+
+.settings-page__choices {
+  margin: 0 0 var(--space-2);
+}
+
+/* Where a line can't hold both names, they lie one under another
+   (kit.css's --segments-down), OpenDyslexic's sooner. */
+@container (max-width: 22rem) {
+  .settings-page__choices {
+    flex-direction: column;
+    --segments-down: 1;
+  }
+}
+
+@container (max-width: 30rem) {
+  html[data-font="dyslexic"] .settings-page__choices {
+    flex-direction: column;
+    --segments-down: 1;
+  }
 }
 
 .settings-page__section p {
@@ -86,13 +99,18 @@ html[data-desk] .settings-page {
 }
 
 /* Under a switch, its words line up with the switch's label: the track's
-   36px and the switch's gap of 12 (kit.css) are the scale's 48. */
+   36px and the switch's gap of 12 (kit.css) are the scale's 48. Under a
+   row of choices they start where it does. */
 .settings-page .settings-page__hint {
   margin: 0 0 var(--space-2);
   padding-left: var(--space-7);
   color: var(--color-text-2);
   font-size: calc(var(--size-margin) * var(--reading-scale, 1));
   line-height: var(--leading-margin);
+}
+
+.settings-page .settings-page__hint--under {
+  padding-left: 0;
 }
 
 .settings-page__keys {
@@ -142,19 +160,4 @@ html[data-desk="on"] .settings-page__loading {
   color: var(--color-text-2);
   font-size: calc(var(--size-margin) * var(--reading-scale, 1));
   line-height: var(--leading-margin);
-}
-
-/* Delete in bulk: each choice its heading, what it takes, and a red button
-   (the kit's danger: red words, never filled; NB-27) that asks again in its
-   place. */
-.settings-page__danger {
-  margin: 0 0 var(--space-5);
-}
-
-/* The question each asks in its place is `.desk-ask` (ask-in-place.js), in
-   desk-panes.css, which the Trash pane shares. */
-
-.settings-page .settings-page__none {
-  margin: 0;
-  color: var(--color-text-2);
 }

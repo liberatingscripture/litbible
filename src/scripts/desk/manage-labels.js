@@ -261,7 +261,7 @@ export async function openManageLabels({ store, ctx, trigger = null, announce = 
       });
     }
 
-    // A label a collection's rule uses asks first, on the row, as Delete in bulk does in All settings (D13, step 5).
+    // A label a collection's rule uses asks first, on the row (D13, step 5).
     function askKeep(using) {
       const names = [...new Set(using.map(({ collection }) => collectionName(collection)))];
       const where = names.length < 3 ? names.join(" and ") : `${names.slice(0, -1).join(", ")}, and ${names[names.length - 1]}`;

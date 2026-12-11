@@ -2094,8 +2094,8 @@ html:has(.desk-gutter--dragging, .desk-panel__edge--dragging) {
 }
 
 /* A button the desk has made busy (focus-keep.js: aria-disabled, so focus
-   stays) looks it: Undo, and "Ask this browser to keep it" on the notebook
-   page and All settings (export-import.js; NB6-10), whose unavailable look is
+   stays) looks it: Undo, and "Ask this browser to keep it" in the Back up
+   window (export-import.js; NB6-10), whose unavailable look is
    the kit's; each takes only the cursor here. */
 .desk-undo__undo[aria-disabled="true"],
 .desk-backup__keep[aria-disabled="true"] {
