@@ -21,7 +21,10 @@
 //   - The order is the collection page's (`collectionRows`, the same call
 //     collection-view.js makes): Bible order, By type or My order, as the
 //     collection is set, a rule's bookmarks where the page shows them.
-//     Headings are only in My order, as on the page. By type's group names
+//     Headings are only in My order, as on the page, and texts too, but one
+//     kept with a passage or an item (E320), which goes with it in every
+//     order, into its unit (after its passage and the lines under it), so
+//     the two never part on the sheet. By type's group names
 //     ("Passages," "Highlights") and Bible order's "Sheets" are labels the
 //     page draws, not members, so they make no part.
 //   - Each member becomes (decision 8 and "Collections and sheets"):
@@ -108,7 +111,7 @@
 // passed over.
 
 import { COLORS } from "./desk-records.mjs";
-import { collectionRows } from "./desk-collections.mjs";
+import { collectionRows, flatKept } from "./desk-collections.mjs";
 import { labelMap, shownLabels } from "./desk-labels.mjs";
 import { SHEET_LIMITS, sanitizeSheetHtml } from "./desk-sheet-format.mjs";
 import { partsFor, textOnSheet } from "./desk-sheet-from-notes.mjs";
@@ -298,7 +301,7 @@ export function collectionSheetParts(
 ) {
   const list = Array.isArray(records) ? records : [];
   const keep = only ? new Set(only) : null;
-  const { rows: every } = collectionRows(collection, list, { order });
+  const every = flatKept(collectionRows(collection, list, { order }).rows);
   const rows = keep ? every.filter((row) => keep.has(row.key)) : every;
   const labels = labelMap(list.filter((r) => r?.kind !== "trash"));
   const chapterOf = lookup(chapters);
@@ -323,6 +326,11 @@ export function collectionSheetParts(
   const lineUnits = new Map(); // a line made in this block, with its reference → its unit
   const repeats = new Set(); // the parts that repeat one the sheet holds (E302)
   let open = null; // the group just made, which a neighbor on its verses joins
+  const landed = new Map(); // a row's key → the unit it went on, for a text kept with it (E320)
+  const land = (row, u) => {
+    statuses.push({ unit: u });
+    landed.set(row.key, u);
+  };
 
   const unit = (parts, extra = {}) => {
     const u = { parts, fits: false, ...extra };
@@ -358,18 +366,25 @@ export function collectionSheetParts(
     }
 
     // A text member is a text part of its words (E308), counted in `again` when the sheet holds them already (E302).
+    // One kept with a member (E320) goes on in that member's unit, whole with it.
     if (row.type === "text") {
+      const host = row.host != null ? landed.get(row.host) : undefined;
+      const made = row.html ? part("text", { html: row.html }, held.texts.has(row.html)) : null;
+      if (host) {
+        if (made) host.parts.push(made);
+        continue;
+      }
       open = null;
-      if (row.html) unit([part("text", { html: row.html }, held.texts.has(row.html))]);
+      if (made) unit([made]);
       continue;
     }
 
     if (row.type === "passage") {
       const fields = wholeVerses(row.member, false);
       const key = rangeKey(fields);
-      if (open?.key === key) statuses.push({ unit: open.unit });
-      else if (groups.has(key)) statuses.push({ unit: groups.get(key).unit });
-      else statuses.push({ unit: startGroup(key, fields).unit });
+      if (open?.key === key) land(row, open.unit);
+      else if (groups.has(key)) land(row, groups.get(key).unit);
+      else land(row, startGroup(key, fields).unit);
       continue;
     }
 
@@ -387,7 +402,7 @@ export function collectionSheetParts(
       const kind = r.kind === "footnotePin" ? "footnote" : r.marker === "question" ? "question" : "note";
       const made = partsFor([{ record: r, kind }], { lines });
       if (textOnSheet(held.texts, r)) for (const m of made) repeats.add(m);
-      statuses.push({ unit: unit(made) });
+      land(row, unit(made));
       open = null;
       continue;
     }
@@ -397,7 +412,7 @@ export function collectionSheetParts(
       if (!onVerse(r)) continue;
       const fields = passageFromRecord(r, chapterOf(r.bookKey, r.chapter), contentVersion);
       if (!fields) continue;
-      statuses.push({ unit: unit([part("passage", fields, held.ranges.has(rangeKey(fields)))]) });
+      land(row, unit([part("passage", fields, held.ranges.has(rangeKey(fields)))]));
       open = null;
       continue;
     }
@@ -410,13 +425,13 @@ export function collectionSheetParts(
     const words = r.kind === "bookmark" ? bookmarkWords(r, labels) : highlightWords(r);
     if (open?.key === key) {
       addLine(open, words && lineHtml(words));
-      statuses.push({ unit: open.unit });
+      land(row, open.unit);
       continue;
     }
     if (!groups.has(key)) {
       const group = startGroup(key, fields);
       addLine(group, words && lineHtml(words));
-      statuses.push({ unit: group.unit });
+      land(row, group.unit);
       continue;
     }
     // Its verses are further up this block: no second passage.
@@ -424,11 +439,11 @@ export function collectionSheetParts(
     const grouped = words && lineHtml(words);
     const alone = words && lineHtml(words, passageReference(fields));
     if (!words || above.lines.has(grouped) || lineUnits.has(alone)) {
-      statuses.push({ unit: lineUnits.get(alone) ?? above.unit });
+      land(row, lineUnits.get(alone) ?? above.unit);
     } else {
       const u = unit([part("text", { html: alone }, held.texts.has(alone))]);
       lineUnits.set(alone, u);
-      statuses.push({ unit: u });
+      land(row, u);
       open = null;
     }
   }

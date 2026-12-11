@@ -308,12 +308,12 @@ test("Add ▾ › Passage… refuses what it cannot read and writes nothing", as
   page.destroy();
 });
 
-test("the order switch writes the collection's order and My order shows the heading form", async () => {
+test("the order switch writes the collection's order, and Add heading is in every order (E320)", async () => {
   await clearAll();
-  const made = createCollection({ name: "Ordered", members: [passageMember({ bookKey: "john", chapter: 3, verse: 16, endVerse: 16 })] }, opCtx());
+  const made = { ...createCollection({ name: "Ordered", members: [passageMember({ bookKey: "john", chapter: 3, verse: 16, endVerse: 16 })] }, opCtx()), order: "bible" };
   await store.change(async () => planSave(made));
   const { root, page } = await mount(`?id=${made.id}`);
-  assert.ok(!byText(root, "button", "Add heading"), "no headings outside My order");
+  assert.ok(byText(root, "button", "Add heading"), "Add heading in every order (E320)");
   const mine = [...root.querySelectorAll(".desk-seg__input")].find((i) => i.value === "mine");
   mine.checked = true;
   mine.dispatchEvent(new Event("change", { bubbles: true }));

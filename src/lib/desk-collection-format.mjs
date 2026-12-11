@@ -100,13 +100,15 @@ export function collectionTextWords(html) {
 }
 
 /**
- * How the reader has chosen to see a collection: Bible order (the default,
- * and what an absent `order` means), by type (grouped as Sheets, Passages,
- * Notes, Highlights, Bookmarks and Pinned footnotes, each in Bible order), or
- * the reader's own order. Only "mine" shows the members as `members` lists
- * them; the other two are worked out for display and never rewrite them.
+ * How the reader has chosen to see a collection: Bible order (what an absent
+ * `order` means), by type (grouped as Sheets, Passages, Notes, Highlights,
+ * Bookmarks and Pinned footnotes, each in Bible order), the reader's own
+ * order (what a new collection starts in since E320), or newest first, by
+ * when each thing was added (`added`; E320, BDR's ask of 2026-12-10). Only
+ * "mine" shows the members as `members` lists them, headings and texts with
+ * them; the other three are worked out for display and never rewrite them.
  */
-export const COLLECTION_ORDERS = Object.freeze(["bible", "type", "mine"]);
+export const COLLECTION_ORDERS = Object.freeze(["bible", "type", "mine", "newest"]);
 
 /** A collection's order as this code shows it: an absent or unknown one is Bible order (and kept as it is). */
 export function collectionOrder(collection) {
@@ -128,6 +130,63 @@ export function collectionTooBig(error) {
 const chars = (s) => Array.from(s).length;
 const isObject = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 const nonEmpty = (v) => typeof v === "string" && v.length > 0;
+/** Whether a value is an ISO 8601 UTC time, ending `Z`, as the format's times are. */
+export const isUtcTime = (v) => typeof v === "string" && /Z$/.test(v) && !Number.isNaN(Date.parse(v));
+
+/* ── Kept together (E320) ────────────────────────────────────────────── */
+//
+// A text may be kept with a passage or an item (its `with`, the member's id;
+// E320, BVJ, 2026-12-10): it shows right under that member in every order,
+// and moves with it in My order. In `members` it stands right after its
+// member, after any text kept with it before, so a client that doesn't know
+// `with` still shows it under its member in My order. Every change the
+// website writes keeps them so (collectionStamps); a `with` naming no
+// passage or item of the collection reads as none.
+
+/** Whether a member can have texts kept with it: a passage or an item. */
+export const canKeepTexts = (m) => isObject(m) && nonEmpty(m.id) && (m.type === "item" || m.type === "passage");
+
+/**
+ * The members with each kept text moved to right after its member, in the
+ * order the texts stood; the very list given when it is so already.
+ */
+export function keepTogether(members) {
+  if (!Array.isArray(members)) return members;
+  const hosts = new Set(members.filter(canKeepTexts).map((m) => m.id));
+  const kept = new Map();
+  for (const m of members) {
+    if (!isObject(m) || m.type !== "text" || !hosts.has(m.with) || m.with === m.id) continue;
+    if (!kept.has(m.with)) kept.set(m.with, []);
+    kept.get(m.with).push(m);
+  }
+  if (!kept.size) return members;
+  const moving = new Set([...kept.values()].flat());
+  const out = [];
+  for (const m of members) {
+    if (moving.has(m)) continue;
+    out.push(m);
+    if (isObject(m) && kept.has(m.id)) out.push(...kept.get(m.id));
+  }
+  return out.every((m, i) => m === members[i]) ? members : out;
+}
+
+/**
+ * The members with `added` (when the member was put in the collection; E320)
+ * on every one of a type this code knows that is new in this change and has
+ * none: a member put back keeps the time it had. The very list given when
+ * none needs it.
+ */
+function stampAdded(before, after, at) {
+  if (!Array.isArray(after)) return after;
+  const had = new Set(memberIds(before));
+  let changed = false;
+  const out = after.map((m) => {
+    if (!isObject(m) || !nonEmpty(m.id) || had.has(m.id) || !MEMBER_TYPES.includes(m.type) || isUtcTime(m.added)) return m;
+    changed = true;
+    return { ...m, added: at };
+  });
+  return changed ? out : after;
+}
 
 /* ── What a change leaves for the merge (collectionFormat 2) ─────────── */
 //
@@ -186,11 +245,13 @@ export function collectionEdited(prev, next, { replaced } = {}) {
   for (const f of ["description", "order", "arranged"]) {
     if (!same(prev?.[f], next?.[f])) return true;
   }
-  const headings = (c) =>
+  // A text's words and the member it is kept with (E320); a kept text whose
+  // member was replaced in this change reads as kept with the one replaced.
+  const headings = (c, map) =>
     (Array.isArray(c?.members) ? c.members : [])
       .filter((m) => isObject(m) && (m.type === "heading" || m.type === "text"))
-      .map((m) => [m.id, m.type === "heading" ? m.text : m.html]);
-  if (!same(headings(prev), headings(next))) return true;
+      .map((m) => (m.type === "heading" ? [m.id, m.text] : [m.id, m.html, (map?.get(m.with) ?? m.with) ?? null]));
+  if (!same(headings(prev), headings(next, replaced))) return true;
   const before = memberIds(prev?.members);
   const after = memberIds(next?.members).map((id) => replaced?.get(id) ?? id);
   const had = new Set(before);
@@ -213,6 +274,9 @@ export function collectionEdited(prev, next, { replaced } = {}) {
  * collection written before the field gains it on its next change, read as
  * it was read before: the website writes it on every change, or an
  * arrangement made here, moving `editedAt`, would read as a newer name.
+ * And `members`, when the change needs them reshaped (E320): `added` on each
+ * new member with none, and each kept text right after its member
+ * (`keepTogether`), the reshaped list being what `editedAt` is judged on.
  *
  * @param {object} prev the collection before the change
  * @param {object} next the collection after it, before these fields
@@ -221,11 +285,14 @@ export function collectionEdited(prev, next, { replaced } = {}) {
  *   another's place, by id (collectionEdited)
  */
 export function collectionStamps(prev, next, at, { replaced } = {}) {
-  const has = new Set(memberIds(next?.members));
+  const members = keepTogether(stampAdded(prev?.members, next?.members, at));
+  const shaped = members === next?.members ? next : { ...next, members };
+  const has = new Set(memberIds(shaped?.members));
   const gone = memberIds(prev?.members).filter((id) => !has.has(id));
   const out = { collectionFormat: COLLECTION_FORMAT };
+  if (members !== next?.members) out.members = members;
   if (gone.length || Array.isArray(next?.removed)) out.removed = addRemoved(next?.removed, gone);
-  out.editedAt = collectionEdited(prev, next, { replaced }) ? at : editedTime(prev);
+  out.editedAt = collectionEdited(prev, shaped, { replaced }) ? at : editedTime(prev);
   out.namedAt = same(prev?.name, next?.name) ? namedTime(prev) : at;
   return out;
 }
@@ -317,6 +384,7 @@ export function validateCollection(r) {
 
     const here = `${at} (${m.type})`;
     const check = (ok, msg) => ok || problems.push(`${here}: ${msg}`);
+    check(m.added == null || isUtcTime(m.added), "added is not an ISO 8601 UTC time");
     switch (m.type) {
       case "item":
         check(nonEmpty(m.recordId), "recordId is empty");
@@ -344,6 +412,8 @@ export function validateCollection(r) {
       case "text":
         check(typeof m.html === "string" && chars(m.html) <= COLLECTION_LIMITS.text, `html is not text of at most ${COLLECTION_LIMITS.text} characters`);
         check(typeof m.html !== "string" || collectionTextHtml(m.html) === m.html, "html is not in a text member's form");
+        // A `with` naming no passage or item here reads as none (E320).
+        check(m.with == null || nonEmpty(m.with), "with is not a member's id");
         break;
       default:
         break;

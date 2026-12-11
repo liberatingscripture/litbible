@@ -97,7 +97,7 @@ test("addText puts a text where it is asked for, switches to My order, and arran
   assert.equal(added.order, "mine");
   assert.equal(added.arranged, true);
   assert.deepEqual(added.members.map((m) => m.type), ["item", "text", "item"]);
-  assert.deepEqual(added.members[1], { id: "t1", type: "text", html: "<p>Read these <strong>slowly</strong>.</p>" });
+  assert.deepEqual(added.members[1], { id: "t1", type: "text", html: "<p>Read these <strong>slowly</strong>.</p>", added: T1 });
   assert.equal(added.editedAt, T1, "a text added moves editedAt, as a heading does");
   const atEnd = addText(c, "", null, records, at(T1));
   assert.deepEqual(atEnd.members.map((m) => m.type), ["item", "item", "text"]);

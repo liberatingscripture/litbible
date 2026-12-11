@@ -50,7 +50,8 @@ export function wireDrops(host, c, zone, { order, records, write }) {
   if (!canEdit(c)) return;
   const marker = make("div", "desk-sheet__drop");
   marker.setAttribute("aria-hidden", "true");
-  const rows = () => [...zone.querySelectorAll("[data-row-key]")];
+  // A text kept with a row (E320) is no place of its own: it goes with its row.
+  const rows = () => [...zone.querySelectorAll("[data-row-key]:not(.collection-page__kept)")];
   const rowFor = (key) => rows().find((r) => r.dataset.rowKey === key) ?? null;
   /** My order's row the pointer is above, or null for the end. */
   const under = (y) =>
