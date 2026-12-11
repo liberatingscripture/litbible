@@ -710,8 +710,95 @@ because nothing carried them there. This file is what carries them now.
        (kind 12),” `text`): yes, or what would have to change.
     2. **Will the apps show texts, write them, or carry them only**, and
        from which version?
+31. **Sheets merge part by part: does the shape work for the apps?**
+    (asked 2026-12-10, the first entry in the list below;
+    `STUDY-DESK-FIXES.md` E319). The website's proposal, answering points
+    1 to 3 of BDR's plan for sheets (#846), written into the format as
+    proposed (“Sheets (kind 9),” “When two copies meet (proposed, for BVJ
+    and BDR)”). BVJ decides its eight questions; BDR's answer can come
+    alongside, so both are in before December 24. Answered by number here.
+    1. **The merge and the stamps as written**: yes, or what would have to
+       change.
+    2. **The field names**: a part's `editedAt`, the sheet's `arrangedAt`
+       and `editedAt`, and `removed`.
+    3. **Can the apps' editor stamp every change to a part**, as the
+       table “What each change writes” says, including filling in the
+       times on a sheet written before them?
 
 ## The list
+
+### 2026-12-10, how two copies of a sheet merge, part by part: the website's proposal
+
+**Proposed, for BVJ to decide and BDR to confirm (ask 31 above). Nothing
+is built**, and until it is decided a sheet still merges whole by rule a
+and only the website edits one. It answers points 1 to 3 of BDR's plan for
+sheets (#846) after BVJ's yes to editing in the apps (#851). The full text
+is `STUDY-DESK-FORMAT.md`, “Sheets (kind 9),” “When two copies meet
+(proposed, for BVJ and BDR)”; the log is `STUDY-DESK-FIXES.md`, E319. Docs
+only: nothing in the vectors or the code changes in this pull request.
+#851 also adds an entry at the top of this list, so whichever merges
+later places its entry above the other.
+
+**The shape** (collections', with one clock for each thing a reader
+changes on its own):
+
+- **`removed`**: the ids of the parts taken out, the last 300 (the part
+  limit). An id on it is never written as a part again.
+- **A part's `editedAt`**: when that part last changed. Each part both
+  copies hold comes whole from the copy that changed it last: its words,
+  its settings, and for a passage its verses, blanks, footnote choices and
+  `verseCopy` together.
+- **`arrangedAt`**: when the reader last moved a part. The copy that
+  arranged last leads the order; a part only the other copy holds goes
+  right after the part it followed there (BDR's suggestion), so adding a
+  part, anywhere, never moves `arrangedAt`.
+- **The sheet's `editedAt`**: when `title`, `subtitle`, `textSize` or
+  `commercial` last changed; the four come from the copy whose
+  `editedAt` is later.
+- **A part removed on one copy and changed on the other stays removed.**
+- **Ties, a missing time, clamping, and a deletion go as for collections**:
+  a tie to the local copy or the service's row; a missing time reads as the
+  copy's `modified`; all three stamps clamped; rule b on `modified`, a
+  deletion that stands holding a copy merged from both.
+- **`sheetFormat` 2**, so a client that knows only 1 shows the sheet and
+  doesn't edit it.
+- **A second key terms box is left out**, and a merge that would pass 512
+  KB with both copies' parts merges whole by rule a.
+
+**What an app would build, once decided**
+
+1. **Making a sheet**: `sheetFormat: 2`; every part's `editedAt`, the
+   sheet's `arrangedAt` and `editedAt` all equal to its `modified`; no
+   `removed`.
+2. **Adding a part**, anywhere: a new id, its `editedAt` the change's time.
+   Nothing else moves.
+3. **Removing a part**: its id on `removed` (the last 300). Nothing else
+   moves.
+4. **Moving a part**: `arrangedAt` moves.
+5. **Changing a part** (its words, settings, blanks, footnote choices):
+   that part's `editedAt` moves.
+6. **The title, the subtitle, Text size, the commercial box**: the sheet's
+   `editedAt` moves.
+7. **Every change to a sheet without the fields**: first fill in each
+   missing time with the `modified` it had before the change.
+8. **An undo of a removal** puts the part back under a new id.
+9. **A share** carries none of the new fields; the receiver stamps the new
+   record as made.
+10. **The merge**: run the merge vectors' next version (13, after #849's
+    12), about twenty new `a-sheet-`, `b-sheet-` and `clamp-a-sheet-`
+    cases with their twins, and clamp the three stamps on arrival.
+
+**For BVJ** (eight questions, each with the website's recommendation, in
+the format's section): the shape; blanks and footnote choices with their
+part; a removed part stays removed; a new part after the part it followed;
+one clock for the sheet's own fields; `sheetFormat` 2; 300 on `removed`;
+and building as soon as BVJ answers, so the vectors are there for BDR
+before December 24.
+
+**For the format's words**: once decided, the two places that say only the
+website edits a sheet (“The kinds,” 9, and the top of “Sheets (kind 9)”)
+say the apps edit sheets from their release around February; the proposed
+words are in the section.
 
 ### 2026-12-10, BDR confirms two older items: rules for highlights and notes, and a collection's Text
 

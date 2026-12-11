@@ -8399,6 +8399,63 @@ word for word:
   pull request. Tests: `desk-merge`, `desk-collection-format`. Status:
   built.
 
+- **E319, wish: two copies of a sheet merge part by part, so the apps can
+  edit sheets.** BDR's plan for sheets, 2026-12-10 (#846, points 1 to 3:
+  the apps edit sheets in a release around February), and BVJ's yes the
+  same day (#851: “I'm fine with editing in the apps if BDR wants it. I
+  have a hard time imagining it working well on screen that size”). Today
+  a sheet merges whole by rule a, so a question added on a phone and a text
+  reworded on a computer the same week lose one of the two. The format
+  freezes for the apps on December 24. **The website's proposal, for BVJ
+  to decide and BDR to confirm**, is written into `STUDY-DESK-FORMAT.md`
+  as “Sheets (kind 9),” “When two copies meet (proposed, for BVJ and
+  BDR),” after collections' merge (E315, E316, E318): `removed` (the last
+  300), a time on each part (`editedAt`), a time for the order
+  (`arrangedAt`), a time for the title, subtitle, Text size and the
+  commercial box (the sheet's `editedAt`), `sheetFormat` 2, and the table
+  of what each change writes. The pointer for the apps is
+  `STUDY-DESK-FOR-THE-APPS.md`, that day's entry, with ask 31 for BDR.
+  **BVJ's eight questions** are at the section's end, none answered yet.
+  The website recommends each as the section has it: the shape; a
+  passage's blanks and footnote choices merging with their part; a part
+  removed on one copy and changed on the other staying removed; a part the
+  other copy added going after the part it followed, not at the end; one
+  clock for the sheet's own fields; `sheetFormat` 2; 300 on `removed`; and
+  building as soon as BVJ answers.
+  **The build, once decided** (about 400 lines of code and 600 of tests and
+  vectors; one session, about the size of E315 and E316 together):
+  - `desk-sheet-format.mjs`: `SHEET_FORMAT` 2, the `removed` limit,
+    `sheetStamps` (the table, worked out by comparing the sheet before and
+    after, as `collectionStamps` does, so every way of changing a sheet is
+    stamped without touching its caller) with the times read as, and
+    `validateSheet`'s checks of the new fields (about 130 lines).
+  - `desk-records.mjs`: `editRecord` spreads `sheetStamps` for a sheet, as
+    it does `collectionStamps`, with a `quiet` option for the editor's
+    unasked `verseCopy` (a few lines; `canEdit` already reads
+    `SHEET_FORMAT`).
+  - `desk-sheets.mjs` and `desk-sheet-share.mjs`: making a sheet (New,
+    Copy, Save as template, a sheet from a template, a share imported)
+    stamps it as made and drops copied times and `removed` (about 30
+    lines). The Sheets pane's quiet copy passes `quiet` (a few lines).
+  - `desk-merge.mjs`: `mergeSheet` and `mergeSheets`, wired into
+    `pickWithin`, `pickAcross`, `collapseTrash` and rule b as the
+    collection's are, and `clamped` for the three stamps, each part's
+    included (about 160 lines). The order (step 3) is the part to test
+    hardest.
+  - `desk-history.mjs`: `content` ignores the stamps, and `restamped`
+    revives a sheet through `sheetStamps` against the copy it goes over,
+    with new ids for parts on `removed` (about 40 lines).
+  - Tests: a new `test/desk-sheet-merge.test.js` on the live code, both
+    ways (about 300 lines); additions to the sheets', history's and
+    merge's tests, and every test that expects `sheetFormat: 1` on a new
+    sheet; merge vectors version 13 (after #849's 12) with about twenty
+    hand-written cases, `keep-sheet-newer-format` moved to `sheetFormat` 3.
+  - Docs: the format's section from proposed to the rule, its two
+    passages that say only the website edits a sheet, the apps' entry,
+    `src/scripts/desk/sheets/CLAUDE.md` on the stamps, and
+    `STUDY-DESK.md`'s “Should a sheet merge part by part?” closed.
+  Status: open, proposed (2026-12-10).
+
 **Work sessions** (proposed by Claude, 2026-11-02; a grouping of the open
 items above, not a decision. E4 is folded into E9, E10 is done on the
 website, E3 is fixed.) `desk-page.js` is touched by E14, E15, E16, E17, E21
