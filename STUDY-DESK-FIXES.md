@@ -8465,7 +8465,7 @@ word for word:
     again. For BDR to confirm with the rest. **Collections' `removed` has
     the same flaw** (a list of 1,000 meeting again the copy whose oldest
     ids were cut); not changed here, since BDR confirmed version 12's
-    cases. A follow-up, with a vector.
+    cases. A follow-up, with a vector: E321.
   - Tests: `test/desk-sheet-merge.test.js`, new: what each change writes,
     the checks, a merge past 512 KB keeping the sheet whole, the part
     limit, merging again with either copy, shares, and undo and redo. Merge
@@ -8541,6 +8541,29 @@ word for word:
   first” sorts by when a record was made. The record keeps `"newest"`.
   The breakpoints above were measured again with the longer name.
   Status: built.
+
+- **E321, bug: two copies of a collection whose `removed` is full never
+  settle.** Found building E319: a collection's merge joined the two
+  `removed` lists with the leading copy's first and the other's ids after
+  them, then kept the last 1,000. A list cut to 1,000 that met again the
+  copy still listing the ids the cut dropped put them back as the newest
+  and cut newer ones, so merging the same copies again changed the
+  collection each time, and under sync two devices could trade the change
+  back and forth. The sheets' join (`joinRemoved`, E319, step 6) now
+  serves both: an id only the other copy lists goes after the id it
+  followed there, before the first id both list when none came before it,
+  and at the end when they share none, so a dropped id goes back among the
+  oldest and is dropped again. Built at BVJ's go-ahead the same day, **for
+  BDR to confirm** (ask 33), since BDR confirmed version 12's cases. No earlier case's expect changes. Merge vectors
+  version 15: `a-collection-removed-keeps-the-last-1000-other-way` (the
+  twin of version 10's case, which fails “merging again writes nothing”
+  under the old join) and
+  `a-collection-an-id-only-one-copy-removed-goes-after-the-id-it-followed`
+  with its twin (which the old join fails in one merge, R1, R3, R2 for
+  R1, R2, R3). Code: `mergeCollection` in `desk-merge.mjs`, with
+  `joinRemoved` moved above it. Docs: “Collections (kind 12),” merge step
+  6, and “Clocks”; the apps' entry and ask 33. Status: built
+  (2026-12-10), for BDR to confirm.
 
 **Work sessions** (proposed by Claude, 2026-11-02; a grouping of the open
 items above, not a decision. E4 is folded into E9, E10 is done on the
