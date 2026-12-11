@@ -8448,8 +8448,9 @@ word for word:
   - Tests: a new `test/desk-sheet-merge.test.js` on the live code, both
     ways (about 300 lines); additions to the sheets', history's and
     merge's tests, and every test that expects `sheetFormat: 1` on a new
-    sheet; merge vectors' next version (13 went to E320) with about twenty
-    hand-written cases, `keep-sheet-newer-format` moved to `sheetFormat` 3.
+    sheet; merge vectors' next version (14, since 13 went to E320) with
+    about twenty hand-written cases, `keep-sheet-newer-format` moved to
+    `sheetFormat` 3.
   - Docs: the format's section from proposed to the rule, its two
     passages that say only the website edits a sheet, the apps' entry,
     `src/scripts/desk/sheets/CLAUDE.md` on the stamps, and

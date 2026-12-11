@@ -1032,8 +1032,8 @@ only the website edits a sheet:
   copies meet," below), so a question added on a phone and a text reworded
   on a computer the same week both hold.”
 
-**The merge vectors**, proposed for the next version (13, after #849's
-12), each with an `-other-way` twin where the result doesn't rest on a
+**The merge vectors**, proposed for the next version (14, after E320's
+13), each with an `-other-way` twin where the result doesn't rest on a
 tie:
 
 - `a-sheet-a-phone-s-new-question-and-a-computer-s-reworded-text-both-hold`

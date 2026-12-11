@@ -851,8 +851,8 @@ changes on its own):
 8. **An undo of a removal** puts the part back under a new id.
 9. **A share** carries none of the new fields; the receiver stamps the new
    record as made.
-10. **The merge**: run the merge vectors' next version (13, after #849's
-    12), about twenty new `a-sheet-`, `b-sheet-` and `clamp-a-sheet-`
+10. **The merge**: run the merge vectors' next version (14, after E320's
+    13), about twenty new `a-sheet-`, `b-sheet-` and `clamp-a-sheet-`
     cases with their twins, and clamp the three stamps on arrival.
 
 **For BVJ** (eight questions, each with the website's recommendation, in
