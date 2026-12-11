@@ -818,6 +818,63 @@ February, once two copies of a sheet merge part by part as in point 1?
    quotes in hints on December 8; the apps would follow each change
    instead of discovering it.
 
+### 2026-12-10, an ask from BDR: a collection is one list, sorted by an action, in sections
+
+BDR's ask, given on BDR's own design page for Collections in the apps and
+carried here by BDR's Claude, to settle before the freeze. It builds on
+the apps' ask in #843 (the apps edit collections as computers do). Docs
+only: nothing in the format, the vectors, or the code changes in this pull
+request.
+
+**A collection is one list, sorted by an action, in sections.** BDR wants
+a collection always in the reader's own order, open to dragging at any
+time, with sorting something the reader does rather than a view the
+collection stays in. Today Bible order and By type hide headings and
+texts, and a drag made in either lands in My order, so the list on screen
+jumps. BDR's proposal, which is more work for the website and, BDR thinks,
+worth it:
+
+1. **One order.** A collection is its `members` as they stand, always, a
+   new one included. The order switch goes, and with it `order` and
+   `arranged`. A collection written with `order` `"bible"` or `"type"` is
+   laid into `members` once, as it shows, the next time it's edited (the
+   website's `arrange`).
+2. **Sections.** A heading starts a section, which runs to the next
+   heading; what comes before the first heading is a section with no name.
+   No new field.
+3. **Sort, an action.** “Sort ▸ Bible Order, Type, Recently Added” sorts
+   every section within itself, and “Sort Section” does one. A sort
+   rewrites `members` once, as an arrangement (it moves `editedAt`), and
+   the reader can drag anything right after. Bible Order and Type are
+   today's two orders, within a section. Recently Added is newest first,
+   by when each member was added.
+4. **When a member was added.** For that, every member gains an optional
+   `added` (ISO 8601 UTC, ending `Z`), written once when the member is
+   made and never changed. Absent counts as oldest, in the members' order.
+   A rule's record counts from its own `created`.
+5. **Nesting without a Bible view.** Today Bible order draws a record that
+   lies wholly inside a passage the collection holds under that passage
+   (E193). With one list: a member right after a passage that holds all
+   its verses is drawn under it, in any arrangement, by the same rule for
+   which passage hosts. A Bible sort puts them there; moving one away
+   takes it out.
+6. **Texts in a sorted section** gather at its top, under its heading, in
+   their order.
+7. **A new member** goes at the end of the last section, unless that
+   section's other members are already in Bible order, by type, or newest
+   first: then into its place there. Nothing is stored for this.
+8. **A rule's records** show in the rule's section, after its other
+   members, in Bible order, until moved, in place of after every member. A
+   sort places them too, making them `item` members, as moving one does
+   today.
+
+The merge needs nothing new: the copy arranged last leads, as now, and
+with one order there's nothing else to settle. With merge-vector cases for
+a sort, a new member in a sorted section, nesting after a move, and an old
+collection's `order` laid into `members`. The apps would follow the same
+rules from 2.3: one list, Sort in the collection's More menu, and Sort
+Section on a heading.
+
 ### 2026-12-10, BDR confirms BVJ's answers of 2026-12-10, and the quoted hints of 2026-12-08
 
 BDR's confirmations, carried here by BDR's Claude at BDR's word, answering

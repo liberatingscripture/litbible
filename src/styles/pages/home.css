@@ -150,17 +150,24 @@
   }
 }
 
-/* The size of “Introducing the,” Regular, with the wonk, in the name's ink,
-   24px under the name (Q460). “for” is in italics, in the line's own face,
-   size, and weight, never in capitals (E244; BVJ, 2026-12-01: “not changing
-   the font from what's around it other than italics. Not all caps.”). An <em>
-   is all that takes. */
+/* A statement of its own, not a fourth line of the name (BDR's E317; BVJ,
+   2026-12-10: “build the mock”): 48px under the name, and a third larger
+   than “Introducing the” (53px where it is 40), so it comes out wider than
+   the line above it. It grows only as far as one line holds: the words are
+   12.1em wide at most here (11.5 in Atkinson), so 8cqi keeps them inside
+   the column. Where even that is smaller than “Introducing the” (a phone
+   under about 320px), it keeps that size and may wrap, as it did before:
+   never smaller than Q460 left it. Regular, with the wonk, in the name's
+   ink. “for” is in italics, in the line's own face, size, and weight,
+   never in capitals (E244; BVJ, 2026-12-01: “not changing the font from
+   what's around it other than italics. Not all caps.”). An <em> is all
+   that takes. */
 .home-for {
   --home-size: clamp(1.375rem, 3cqi, 2.5rem);
-  margin: var(--space-5) 0 0;
+  margin: var(--space-7) 0 0;
   font-family: var(--font-display);
   font-variation-settings: var(--fraunces-title);
-  font-size: calc(var(--home-size) * var(--heading-scale, 1));
+  font-size: max(calc(var(--home-size) * var(--heading-scale, 1)), min(calc(var(--home-size) * 4 / 3 * var(--heading-scale, 1)), 8cqi));
   line-height: var(--leading-heading);
   color: var(--color-text);
 }
@@ -827,6 +834,13 @@ html[data-font="dyslexic"] .home-name__lit {
   html[data-font="dyslexic"] .home-name__lit {
     --home-size: 8.35cqi;
   }
+}
+
+html[data-font="dyslexic"] .home-for {
+  /* The line is 19.4em wide here, so it grows only as far as 4.9cqi, and
+     on a phone it stays the size of “Introducing the” and wraps, as before
+     E317: never smaller. */
+  font-size: max(calc(var(--home-size) * var(--heading-scale, 1)), min(calc(var(--home-size) * 4 / 3 * var(--heading-scale, 1)), 4.9cqi));
 }
 
 /* The tray's two faces keep their own letter spacing: the name's tightening
