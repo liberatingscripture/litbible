@@ -750,9 +750,9 @@ merges later places its entry above the others.
 **BVJ, 2026-12-10: yes** to the apps' ask in BDR's entry of the same day
 (“BDR's answers to asks 29 and 30, and an ask: the apps edit collections
 as computers do,” below; #843). BVJ's words: “Yes, I agree.” BDR's
-confirmation of that day (the next entry) already reads #843's merge as
-this yes. Full text: `STUDY-DESK-FORMAT.md`, “Collections (kind 12)”:
-“Who edits what” and “When two copies meet”; the log is
+confirmation of that day (“BDR confirms BVJ's answers of 2026-12-10,”
+below) already reads #843's merge as this yes. Full text:
+`STUDY-DESK-FORMAT.md`, “Collections (kind 12)”: “Who edits what” and “When two copies meet”; the log is
 `STUDY-DESK-FIXES.md`, E318.
 
 **From their 2.3 the apps may do everything computers do with a
