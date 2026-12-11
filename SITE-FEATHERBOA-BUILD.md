@@ -139,7 +139,7 @@ Build the right-hand side.
 | Display's "Verse numbers" | "Verse and chapter numbers," hiding the chapters' headings too ("A whole book") |
 | /read's rest staying under the picker | Split: /read is the picker at full size, the license its own page ("Finding a passage") |
 | A "Select" button for the desk's lists | Choosing rows, then acting ("The Notebook," "Select, then act") |
-| The bulk deletes on choosing rows | All settings' last section, "Delete in bulk" ("The Notebook") |
+| The bulk deletes on choosing rows | All settings' last section, "Delete in bulk" ("The Notebook"), then each place's Choose all and Delete…, and the Trash's "Empty trash…" (Q491) |
 | News behind a dot beside About | Marked where its subject lives; Release Notes and the What's New page placed in "Four places: the header" |
 | The line under the header naming the place in plain words, "About / Contact" ("The line under the header") | On a page in Learn or About the place is a menu of its pages, "About ▾ / Contact" ("The places' lists and About's rail") |
 | Four of About's pages with a rail of About's pages ("The places' lists and About's rail," HD-42 to HD-45) | A rail of the page's own contents on The LIT, the podcast, and the glossary, with its order's switch; none on Commitments, the license, the Collective, or the rest ("The contents rails," BVJ, Q305) |
@@ -401,7 +401,8 @@ book."
   **All settings** is a page every reader reaches (question 18 on its
   address), holding the keyboard switch, and with the preview the finer
   mark choices, backup, the account link, the panel's start setting, and
-  last, Delete in bulk in red words. "Reset widths" goes; each drag line
+  last, Delete in bulk in red words (since Q491, the lexicon, Notebook
+  results, the paper, and the account link: settings alone). "Reset widths" goes; each drag line
   keeps its menu and reset, and the text column drags only within 45 to 75
   characters.
 
@@ -7040,6 +7041,47 @@ From BVJ's messages after Checkpoint B (2026-12-01):
   first; the buttons in More at three panes and at 1024 wide, its menu
   the four searches, a rule, and Add note; the hairline once scrolled;
   the console clean. Cost: none left.
+- **Q491. All settings holds settings, and each bulk delete is its
+  place's** (`desk/settings-page.js`, `settings.astro`, `settings.css`,
+  `display-tray.js`, `study/help.astro`, `privacy.astro`; DI-19, DI-21,
+  DI-22, NB-26, NB-27). BVJ, 2026-12-10: “I notice the settings page has
+  almost no settings. Only one in fact: toggle keyboard shortcuts on/off.
+  The rest of it is telling users what the shortcuts are and then global
+  notebook actions, not settings,” and of the actions, “The Notebook Place
+  might make sense.” Each was in a place already: the Notebook's, All
+  sheets', and All collections' Choose all (Ctrl+A), then Delete…, one
+  undoable step; the Trash's “Empty trash…”; and the sidebar foot's “Back
+  up…,” a window holding the same section. So Claude recommended taking
+  them off rather than moving them, and filling the page with the choices
+  Study keeps between visits, and BVJ: “Yes, build it.” All settings is
+  Keyboard (the switch and the keys), then with Study a “Study” section of
+  three, each writing the key its own control writes, so the two always
+  agree: “Dictionary in the Greek tab” (UBS dictionary or STEPBible),
+  “Notebook results in Greek searches” (a switch), and “Paper for sheets”
+  (US Letter or A4, guessed from the browser's languages until chosen);
+  then Account, once accounts open. Labels stay one at a time in Manage
+  labels…. Claude's calls: Study's section opens no notebook, so a browser
+  that refuses IndexedDB still shows it, and it follows other tabs; the
+  paper's constants moved to `desk-sheet-paper.mjs`, which imports
+  nothing, so the page doesn't load the copy's rules; a row of choices
+  stacks where it doesn't fit, sooner in OpenDyslexic; a phone's Display
+  tray leaves out “All settings,” where the page would hold only a switch
+  for a keyboard, told by the device (one the apps serve, with a screen
+  under 700px on its shorter side) and never by the window, so a computer
+  zoomed in keeps it (WCAG 2.1.4); the help page's “Deleting everything”
+  became the steps in each place, then clearing the site's data, for a
+  shared computer; and /privacy's two sentences that named the old
+  buttons were reworded, not a material change, so its date stays. The
+  bulk plans went with their only caller. The code is 5ebd0963.
+  On the built site at 900 wide: Keyboard, then Study's three, and no
+  backup or delete; each choice wrote its key and took it back, one Tab
+  stop a row; OpenDyslexic at Extra large kept each row on one line in
+  the column; the notebook's store never loaded; the console was clean.
+  In the pane's phone (Android, 375×812) the tray has no All settings; on
+  a computer it is still the tray's last line. `npm test`, `npm run
+  check`, and `npm run check:links` pass.
+  Cost: none left; a “Delete all labels…” in
+  Manage labels… could follow if wanted.
 
 ## Questions answered before the run
 
@@ -7391,7 +7433,8 @@ with its last commit when done; never delete a line.
   phone, each on a card that grows into place and lifts (Q488),
   4b5dc5af and b4a6f727, and two across on a tablet held upright, three
   held sideways (Q489), b4a6f727. The Greek word card's meaning first
-  (Q490), 17bcef1e and a0be4547; queue Q419 to Q490
+  (Q490), 17bcef1e and a0be4547. All settings holds settings alone,
+  and each bulk delete is its place's (Q491), 5ebd0963; queue Q419 to Q491
 
 **Baselines** (Phase 0), from a build of `main` at `18166ff7`, gzip at
 level 9, a page counting its HTML, its stylesheets, and the scripts it loads
