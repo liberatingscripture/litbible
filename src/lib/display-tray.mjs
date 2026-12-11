@@ -6,8 +6,9 @@
 //
 // It keeps what changes how the page reads, in this order: Font, Size, Line
 // spacing, Justify, Theme, and on a chapter's page View, then "All settings →"
-// at its foot. The keyboard switch, the finer mark choices, and the Notebook's
-// own settings are on /settings. Every control is the kit's: a face is a
+// at its foot, which display-tray.js takes off on a phone (`linksAllSettings`).
+// The keyboard switch and Study's settings kept between visits are on
+// /settings. Every control is the kit's: a face is a
 // list row, the sizes, spacings, and themes a row of choices (each a
 // role="radio" button in a role="radiogroup"), and Justify and View's
 // settings switches.
@@ -16,6 +17,20 @@ import { icon } from "./icons.mjs";
 
 /** All settings, the page the tray's foot opens (BP-19). */
 export const SETTINGS_HREF = "/settings/";
+
+/**
+ * Whether the tray's foot links All settings (BVJ, 2026-12-10; queue Q491):
+ * not on a phone, where the page holds only the keyboard shortcuts, and
+ * Study's part isn't drawn. A phone is a device the apps serve
+ * (`isAppPlatform`) whose screen's shorter side is under 700px (the phone's
+ * width, PHONE_QUERY), so it is told by the device in either orientation,
+ * never by the window: a computer zoomed in to a phone's width keeps the
+ * link, since its keyboard is the one the shortcuts answer (WCAG 2.1.4).
+ */
+export function linksAllSettings({ appPlatform = false, screen = null } = {}) {
+  if (!appPlatform || !screen) return true;
+  return Math.min(screen.width, screen.height) >= 700;
+}
 
 /**
  * Each setting the tray sets: an attribute on <html>, absent for the

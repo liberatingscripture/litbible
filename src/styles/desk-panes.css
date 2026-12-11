@@ -763,9 +763,9 @@ html.desk-ws--moving * {
   display: none;
 }
 
-/* A question asked in its own place (ask-in-place.js): All settings' Delete
-   in bulk and the Trash pane's "Empty trash…", one look for both. On /settings
-   it takes the page's sizes; in a pane, the pane's (E109). */
+/* A question asked in its own place (ask-in-place.js): the Trash pane's
+   "Empty trash…" and the lists' Delete…, one look for all. It takes the
+   pane's sizes (E109). */
 .desk-ask {
   display: flex;
   flex-direction: column;

@@ -1,7 +1,7 @@
 // test/desk-notebook.test.js
 //
 // src/lib/desk-notebook.mjs: how the notebook page groups, filters and counts
-// what the notebook keeps, and the two bulk deletions at its foot.
+// what the notebook keeps, and emptying the trash.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -19,11 +19,6 @@ import {
   fold,
   groupRecords,
   kindsPresent,
-  planDeleteCollections,
-  planDeleteEverything,
-  planDeleteMarks,
-  planDeleteSheets,
-  bulkCounts,
   planEmptyTrashNow,
   planRestore,
   planRestoreAll,
@@ -129,44 +124,11 @@ test("describeCounts reads in words", () => {
   assert.equal(describeCounts([make("footnotePin", { bookKey: "romans", chapter: 8, verse: 3, footnote: "A" })]), "1 pinned footnote");
 });
 
-test("planDeleteEverything trashes every live record, whole, in one valid plan", () => {
-  const a = note({ bookKey: "romans", chapter: 8, verse: 3 });
-  const b = hl({ bookKey: "john", chapter: 3, verse: 16 });
-  const l = make("label", { name: "L" });
-  const oldTrash = { id: "t0", kind: "trash", deletedId: "gone", deletedAt: "2026-09-01T00:00:00.000Z" };
-  const unknown = { ...a, id: nextId(), kind: "future", extra: [1] };
-  const plan = planDeleteEverything([a, b, l, oldTrash, unknown], ctx);
-  assert.deepEqual(plan.remove.sort(), [a.id, b.id, l.id, unknown.id].sort());
-  assert.equal(plan.put.length, 4);
-  assert.ok(plan.put.every((t) => t.kind === "trash"));
-  const held = plan.put.find((t) => t.deletedId === unknown.id);
-  assert.deepEqual(held.record, unknown);
-  assert.doesNotThrow(() => planWrite(plan));
-});
-
-test("Delete all notes and marks takes every record but sheets and collections; Delete all sheets, and Delete all collections, take theirs alone (decision 8, D13)", () => {
-  const a = note({ bookKey: "romans", chapter: 8, verse: 3 });
-  const l = make("label", { name: "L" });
-  const unknown = { ...a, id: nextId(), kind: "future" };
-  const sheet = { ...a, id: nextId(), kind: "sheet" };
-  const collection = make("collection", { collectionFormat: 1, name: "Advent", order: "bible", members: [{ id: nextId(), type: "item", recordId: a.id }] });
-  const oldTrash = { id: "t0", kind: "trash", deletedId: "gone", deletedAt: "2026-09-01T00:00:00.000Z" };
-  const all = [a, l, unknown, sheet, collection, oldTrash];
-  assert.deepEqual(bulkCounts(all), { marks: 3, sheets: 1, collections: 1 });
-  assert.deepEqual(planDeleteMarks(all, ctx).remove.sort(), [a.id, l.id, unknown.id].sort());
-  assert.deepEqual(planDeleteSheets(all, ctx).remove, [sheet.id]);
-  assert.doesNotThrow(() => planWrite(planDeleteSheets(all, ctx)));
-  const collections = planDeleteCollections(all, ctx);
-  assert.deepEqual(collections.remove, [collection.id]);
-  assert.deepEqual(collections.put[0].record, collection, "the trash holds it whole");
-  assert.doesNotThrow(() => planWrite(collections));
-});
-
 test("a collection comes back from the trash though another has its name: names needn't differ (D13)", () => {
   const fields = { collectionFormat: 1, name: "Advent", order: "bible", members: [] };
   const gone = make("collection", fields);
   const live = make("collection", fields);
-  const [t] = planDeleteCollections([gone], ctx).put;
+  const t = trashRecord(gone, ctx);
   const done = planRestore([t, live], t.id, ctx);
   assert.equal(done.ok, true);
   assert.deepEqual(done.record.name, "Advent");
@@ -185,7 +147,7 @@ test("a collection is never a row of My Notes, nor counted there (D13)", () => {
 
 test("emptyNow drops the held record at once and keeps the tombstone", () => {
   const a = note({ bookKey: "romans", chapter: 8, verse: 3 });
-  const [trash] = planDeleteEverything([a], ctx).put;
+  const trash = trashRecord(a, ctx);
   assert.ok(emptyTrashRecord(trash, "2026-10-12T10:00:01.000Z").record, "the 30 days haven't passed");
   const gone = emptyNow(trash);
   assert.equal("record" in gone, false);
@@ -200,7 +162,7 @@ test("emptyNow drops the held record at once and keeps the tombstone", () => {
 test("planEmptyTrashNow writes only trash that still holds something", () => {
   const a = note({ bookKey: "romans", chapter: 8, verse: 3 });
   const b = note({ bookKey: "romans", chapter: 8, verse: 4 });
-  const { put } = planDeleteEverything([a, b], ctx);
+  const put = [trashRecord(a, ctx), trashRecord(b, ctx)];
   const tomb = emptyNow(put[1]);
   const plan = planEmptyTrashNow([put[0], tomb, a]);
   assert.deepEqual(plan.put.map((t) => t.deletedId), [a.id]);

@@ -13,7 +13,8 @@
 // - With Study the desk adds "Your marks" to View
 //   (desk/note-settings.js); nothing here imports the desk.
 
-import { TRAY_SETTINGS, justifyBlocked } from "../lib/display-tray.mjs";
+import { TRAY_SETTINGS, justifyBlocked, linksAllSettings } from "../lib/display-tray.mjs";
+import { isAppPlatform } from "../lib/app-platform.mjs";
 import { isHoldingPlace, keepReadingPlace } from "./keep-reading-place.js";
 import { windowRoom } from "./window-room.js";
 
@@ -167,6 +168,12 @@ export function initDisplayTray() {
   // its own z-index competes at the top level. It is fixed and placed by
   // this script, so it needs no positioned ancestor.
   document.body.appendChild(tray);
+
+  // No "All settings" on a phone (Q491): the page would hold only the
+  // keyboard shortcuts.
+  if (!linksAllSettings({ appPlatform: isAppPlatform(), screen: window.screen })) {
+    tray.querySelector(".font-tray__foot")?.remove();
+  }
 
   const justifyButton = tray.querySelector('[data-tray-switch="justify"]');
   const syncJustify = justifyButton ? wireJustifyReason(justifyButton) : () => {};

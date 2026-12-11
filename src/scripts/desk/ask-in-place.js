@@ -5,12 +5,12 @@
 // Cancel focused first (the safe answer is under the reader's hand), Escape
 // (not while composing) cancels, the confirm `aria-disabled` while its write
 // runs (so focus stays on it), and on a failure the question stays with a
-// `role="alert"` line and the confirm refocused. All settings' Delete in bulk
-// (settings-page.js), the Trash pane's "Empty trash…" (trash-pane.js), and the
-// Delete… of the Notebook's list and Study's lists of sheets and collections
-// use it, so they ask alike; those lists put it just above the first row
-// chosen (`placeAsk`, E275). Its look is `.desk-ask` in desk-panes.css, which
-// both pages load (boot.js).
+// `role="alert"` line and the confirm refocused. The Trash pane's "Empty
+// trash…" (trash-pane.js) and the Delete… of the Notebook's list and Study's
+// lists of sheets and collections use it, so they ask alike; those lists put
+// it just above the first row chosen (`placeAsk`, E275). All settings' Delete
+// in bulk used it until it left with Q491 (BVJ, 2026-12-10). Its look is
+// `.desk-ask` in desk-panes.css (boot.js loads it).
 
 import { el } from "./dom.js";
 

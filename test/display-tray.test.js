@@ -9,7 +9,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { settle } from "./helpers/browser-env.mjs";
 
-const { JUSTIFY_REASONS, SETTINGS_HREF, TRAY_SETTINGS, justifyBlocked, trayHtml } = await import("../src/lib/display-tray.mjs");
+const { JUSTIFY_REASONS, SETTINGS_HREF, TRAY_SETTINGS, justifyBlocked, linksAllSettings, trayHtml } = await import("../src/lib/display-tray.mjs");
 const { initDisplayTray, setTraySetting, traySetting } = await import("../src/scripts/display-tray.js");
 
 const root = document.documentElement;
@@ -61,6 +61,19 @@ test("the tray's rows, in order: Font, Size, Line spacing, Justify, Theme, View,
   assert.equal(all.textContent, "All settings");
   assert.ok(all.classList.contains("kit-go"));
   assert.ok(tray.lastElementChild.classList.contains("font-tray__foot"));
+});
+
+test("Q491: a phone's tray has no All settings; a tablet's and a computer's do, at any window width", () => {
+  const phone = { width: 390, height: 844 };
+  assert.equal(linksAllSettings({ appPlatform: true, screen: phone }), false);
+  assert.equal(linksAllSettings({ appPlatform: true, screen: { width: 844, height: 390 } }), false, "held sideways, still a phone");
+  assert.equal(linksAllSettings({ appPlatform: true, screen: { width: 744, height: 1133 } }), true, "the smallest iPad");
+  // A computer zoomed in to a phone's width keeps it: its keyboard is the
+  // one the shortcuts answer (WCAG 2.1.4).
+  assert.equal(linksAllSettings({ appPlatform: false, screen: { width: 320, height: 256 } }), true);
+  assert.equal(linksAllSettings(), true, "nothing known, the link stays");
+  // test/display-tray-phone.test.js drives the tray on a phone and on a
+  // computer at a phone's width.
 });
 
 test("what left the tray is gone from it: Reset widths, Show the Notebook, the lettering, Keyboard (DI-16, DI-25)", () => {

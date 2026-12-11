@@ -58,7 +58,7 @@ export function savedLine(lastExport, now, { linked = false } = {}) {
 }
 
 /**
- * The lead of "Back up your notebook," in the Back up window and All settings
+ * The lead of "Back up your notebook," in the Back up window
  * (export-import.js).
  * A backup file stays the one copy that needs nothing else, with an account or
  * without (step 4j, BVJ 2026-11-25).

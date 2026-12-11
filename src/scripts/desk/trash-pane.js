@@ -3,8 +3,8 @@
 // The Trash place's one pane on /study (Featherboa's Phase 9d;
 // SITE-FEATHERBOA.md, "The places"): a head row with the lede and, at its end,
 // "Empty trash…" (shown only while something is held), which asks first in
-// its own place as All settings' "Empty the trash now" does
-// (ask-in-place.js); under it the rows, each with Restore, and Restore all
+// its own place (ask-in-place.js), and since Q491 (BVJ, 2026-12-10) is the one
+// way to empty the trash at once; under it the rows, each with Restore, and Restore all
 // (trash-list.js). No Panes control. The pane's host (place-pane.js) puts
 // `el` in the scroller. It follows the other tabs (store.subscribe).
 
@@ -18,7 +18,7 @@ import { createTrashList, trashLede } from "./trash-list.js";
 const NO_NOTEBOOK =
   "This browser isn’t letting the site keep a Notebook. Private windows sometimes don’t. Open the site in a regular window to keep notes.";
 
-/** The same words All settings' "Empty the trash now" says. */
+/** The question "Empty trash…" asks (All settings' "Empty the trash now" said it until Q491). */
 const question = (n) => `Are you sure? The words of ${plural(n, "deleted item", "deleted items")} will be gone for good. This can’t be undone.`;
 const FAILED = "That couldn’t be saved in this browser, so nothing was wiped. Try again.";
 const said = (n) => `The trash is empty. The words of ${plural(n, "item", "items")} are gone.`;
