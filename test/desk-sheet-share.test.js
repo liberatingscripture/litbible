@@ -94,8 +94,8 @@ test("a link round-trips to a valid sheet with fresh ids", async () => {
   assert.equal(sheet.title, original.title);
   assert.equal(sheet.contentVersion, original.contentVersion);
   assert.deepEqual(
-    sheet.modules.map(({ id, ...m }) => m),
-    original.modules.map(({ id, verseCopy, verseCopyAsOf, ...m }) => m),
+    sheet.modules.map(({ id, editedAt, ...m }) => m),
+    original.modules.map(({ id, editedAt, verseCopy, verseCopyAsOf, ...m }) => m),
   );
   const ids = sheet.modules.map((m) => m.id);
   assert.equal(new Set(ids).size, ids.length);

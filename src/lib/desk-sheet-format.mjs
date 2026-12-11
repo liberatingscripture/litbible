@@ -2,9 +2,10 @@
 //
 // The sheet record (kind 9) as STUDY-DESK-FORMAT.md, "Sheets (kind 9)",
 // defines it: the limits, the module types, the check a sheet must pass
-// before it is saved (validateSheet), and the sanitizer for the one canonical
-// form of formatted text (sanitizeSheetHtml). Pure: no DOM, no storage, no
-// clock. Imports only the book list.
+// before it is saved (validateSheet), the sanitizer for the one canonical
+// form of formatted text (sanitizeSheetHtml), and what each change writes for
+// the part-by-part merge (sheetStamps). Pure: no DOM, no storage, no clock.
+// Imports only the book list.
 //
 // The sanitizer is security-relevant. A sheet's `html` is the reader's own
 // text, but it also arrives from an imported file, a merge or another device,
@@ -35,8 +36,21 @@
 
 import { BOOKS } from "../data/books.js";
 
-/** The version of the sheet section of the format this code writes. */
-export const SHEET_FORMAT = 1;
+/**
+ * The version of the sheet section of the format this code writes. 2 since
+ * sheets merge part by part (E319; BVJ, 2026-12-10): a client that knows only
+ * 1 shows a sheet of 2 and doesn't edit it, so it can't take parts out
+ * without listing them on `removed`, or move or change parts without moving
+ * their stamps (sheetStamps, below).
+ */
+export const SHEET_FORMAT = 2;
+
+/**
+ * How many part ids `removed` keeps, the oldest dropped first: the part
+ * limit, so only a copy that missed a whole sheet's worth of removals can
+ * bring one back. About 12 KB at most, inside the 512 KB.
+ */
+export const SHEET_REMOVED_LIMIT = 300;
 
 /**
  * The highest verse number a record or a sheet's passage may name, at either
@@ -962,13 +976,173 @@ export function cleanSheetText(r) {
   return changed ? { ...r, modules } : r;
 }
 
-/* ── Checking a sheet ────────────────────────────────────────────────── */
-
 /** The length of a string in characters (code points), as a reader counts them. */
 const chars = (s) => Array.from(s).length;
 const isObject = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 const nonEmpty = (v) => typeof v === "string" && v.length > 0;
 const isInt = Number.isInteger;
+
+/* ── What a change leaves for the merge (sheetFormat 2) ──────────────── */
+//
+// Two copies of a sheet merge part by part (STUDY-DESK-FORMAT.md, "Sheets
+// (kind 9)," "When two copies meet"; E319, BVJ 2026-12-10): each part both
+// hold from the copy that changed it later, the order from the copy that
+// arranged later, the other copy's new parts after the parts they followed,
+// less the ids either copy lists in `removed`. So every change records four
+// things besides `modified`: a time on each part it changed (`editedAt`), a
+// time when it moved parts (`arrangedAt`), a time when it changed the sheet's
+// own fields (the sheet's `editedAt`) or its commercial box (`commercialAt`,
+// a clock of its own: BVJ, 2026-12-10, so a tick is never lost to a title
+// changed elsewhere), and the ids of the parts it took out. editRecord calls
+// sheetStamps for every change to a sheet, and createRecord for every new
+// one; nothing else needs to. A time a sheet doesn't carry yet reads as its
+// `modified` (the commercial box's, as its `editedAt`), and the next change
+// writes it as it was read, so a part the change didn't touch never reads as
+// changed now.
+
+/** A time as written in the format: ISO 8601, UTC, ending `Z`. */
+const isTime = (v) => typeof v === "string" && /Z$/.test(v) && !Number.isNaN(Date.parse(v));
+const parses = (v) => typeof v === "string" && !Number.isNaN(Date.parse(v));
+
+/** When a part last changed: its `editedAt`, or for one written before the field, its sheet's `modified`. */
+export function partTime(part, sheet) {
+  return parses(part?.editedAt) ? part.editedAt : sheet?.modified;
+}
+
+/** When a sheet's parts were last moved: its `arrangedAt`, or for one written before the field, its `modified`. */
+export function arrangedTime(sheet) {
+  return parses(sheet?.arrangedAt) ? sheet.arrangedAt : sheet?.modified;
+}
+
+/** When a sheet's own fields last changed: its `editedAt`, or for one written before the field, its `modified`. */
+export function sheetEditedTime(sheet) {
+  return parses(sheet?.editedAt) ? sheet.editedAt : sheet?.modified;
+}
+
+/** When a sheet's commercial box was last set: its `commercialAt`, or for one written before the field, sheetEditedTime. */
+export function commercialTime(sheet) {
+  return parses(sheet?.commercialAt) ? sheet.commercialAt : sheetEditedTime(sheet);
+}
+
+/** The ids of a list of parts, in order, leaving out a part with none. */
+export const partIds = (modules) => (Array.isArray(modules) ? modules.filter(isObject).map((m) => m.id).filter(nonEmpty) : []);
+
+/**
+ * `list` with the ids of `more` after it, each id once, cut to
+ * SHEET_REMOVED_LIMIT by dropping the oldest (those first in the list).
+ */
+export function addRemovedParts(list, more) {
+  const out = (Array.isArray(list) ? list : []).filter(nonEmpty);
+  const seen = new Set(out);
+  for (const id of more ?? []) {
+    if (!nonEmpty(id) || seen.has(id)) continue;
+    seen.add(id);
+    out.push(id);
+  }
+  return out.length > SHEET_REMOVED_LIMIT ? out.slice(out.length - SHEET_REMOVED_LIMIT) : out;
+}
+
+/** JSON with every object's keys sorted and undefined left out, so equal values give equal text. */
+function canon(value) {
+  if (Array.isArray(value)) return `[${value.map(canon).join(",")}]`;
+  if (value && typeof value === "object") {
+    return `{${Object.keys(value)
+      .sort()
+      .filter((k) => value[k] !== undefined)
+      .map((k) => `${JSON.stringify(k)}:${canon(value[k])}`)
+      .join(",")}}`;
+  }
+  return JSON.stringify(value ?? null);
+}
+
+/** A part as the reader made it: without its stamp. */
+const partContent = ({ editedAt: _e, ...rest }) => rest;
+
+/**
+ * Whether going from part `a` to part `b` (one id) is a change of the
+ * reader's, which moves the part's `editedAt`. Every field counts but the
+ * stamp, except one write the reader didn't make: a passage's first
+ * comparison copy (`verseCopy` and `verseCopyAsOf` given to a passage that had
+ * no `verseCopy`, which the editor takes unasked, S2), or a copy made on a
+ * phone would lose to the computer that only read it.
+ */
+function partChanged(a, b) {
+  if (a === b) return false;
+  const before = partContent(a);
+  const after = partContent(b);
+  if (canon(before) === canon(after)) return false;
+  if (typeof a.verseCopy !== "string" && typeof b.verseCopy === "string") {
+    const { verseCopy: _c, verseCopyAsOf: _o, ...rest } = after;
+    const { verseCopyAsOf: _p, ...was } = before;
+    return canon(was) !== canon(rest);
+  }
+  return true;
+}
+
+/** The fields the sheet's `editedAt` covers: everything but its parts, its stamps, the commercial box, and what every record carries. */
+const NOT_OWN = new Set(["id", "kind", "schema", "created", "modified", "client", "modules", "removed", "sheetFormat", "editedAt", "arrangedAt", "commercialAt", "commercial"]);
+const ownFields = (s) => Object.fromEntries(Object.entries(s ?? {}).filter(([k]) => !NOT_OWN.has(k)));
+
+/**
+ * The fields a change to a sheet writes besides `modified` (editRecord
+ * spreads them in), from the sheet before the change (`prev`) and after it
+ * (`next`, before these fields). STUDY-DESK-FORMAT.md, "What each change
+ * writes":
+ *   - `sheetFormat`: SHEET_FORMAT;
+ *   - `modules`: each part with its `editedAt`, `at` for a part that is new
+ *     or that the change altered (partChanged), else the time it had
+ *     (partTime: a part written before the field takes the sheet's old
+ *     `modified`);
+ *   - `arrangedAt`: `at` when the parts both sides hold are in another order,
+ *     else the time it had (arrangedTime). Adding a part, anywhere, and
+ *     taking one out arrange nothing, since the merge puts a new part after
+ *     the one it followed;
+ *   - `editedAt`: `at` when the title, the subtitle, Text size, or any other
+ *     field of the sheet's own (ownFields) changed, else the time it had;
+ *   - `commercialAt`: `at` when the commercial box changed, else the time it
+ *     had (commercialTime);
+ *   - `removed`: the ids of the parts the change took out added to the list,
+ *     the oldest dropped past SHEET_REMOVED_LIMIT (left absent while there
+ *     are none).
+ * With no `prev` (a new sheet), every time is `at` and there is no `removed`.
+ *
+ * @param {object | null} prev the sheet before the change, or null for a new one
+ * @param {object} next the sheet after it
+ * @param {string} at the change's `modified`
+ */
+export function sheetStamps(prev, next, at) {
+  const out = { sheetFormat: SHEET_FORMAT };
+  const modules = Array.isArray(next?.modules) ? next.modules : [];
+  if (!prev) {
+    out.modules = modules.map((m) => (isObject(m) ? { ...m, editedAt: at } : m));
+    out.arrangedAt = at;
+    out.editedAt = at;
+    out.commercialAt = at;
+    return out;
+  }
+  const before = new Map((Array.isArray(prev.modules) ? prev.modules : []).filter((m) => isObject(m) && nonEmpty(m.id)).map((m) => [m.id, m]));
+  out.modules = modules.map((m) => {
+    if (!isObject(m)) return m;
+    const was = nonEmpty(m.id) ? before.get(m.id) : undefined;
+    const time = was && !partChanged(was, m) ? partTime(was, prev) : at;
+    return m.editedAt === time ? m : { ...m, editedAt: time };
+  });
+
+  const had = partIds(prev.modules);
+  const has = partIds(modules);
+  const hadSet = new Set(had);
+  const hasSet = new Set(has);
+  const kept = (ids, other) => ids.filter((id) => other.has(id)).join("\n");
+  out.arrangedAt = kept(had, hasSet) === kept(has, hadSet) ? arrangedTime(prev) : at;
+  out.editedAt = canon(ownFields(prev)) === canon(ownFields(next)) ? sheetEditedTime(prev) : at;
+  out.commercialAt = (prev.commercial === true) === (next?.commercial === true) ? commercialTime(prev) : at;
+
+  const gone = had.filter((id) => !hasSet.has(id));
+  if (gone.length || Array.isArray(next?.removed)) out.removed = addRemovedParts(next?.removed, gone);
+  return out;
+}
+
+/* ── Checking a sheet ────────────────────────────────────────────────── */
 
 /**
  * Whether a module's optional prompt field is absent or a usable prompt: plain
@@ -1063,7 +1237,8 @@ function passageProblems(m, at) {
  * Problems with a sheet's own fields and modules, as plain sentences; empty
  * when there are none. validateRecord calls it for a sheet once the fields
  * every record carries have passed. A module of a type this code doesn't know
- * is checked only for its `id` and `type`, since its fields aren't this
+ * is checked only for its `id`, `type` and `editedAt` (the sheet's own field,
+ * on every part), since its other fields aren't this
  * code's to judge (principle 6).
  *
  * @param {object} r a record of kind "sheet"
@@ -1080,6 +1255,10 @@ export function validateSheet(r) {
   need(r?.commercial == null || typeof r.commercial === "boolean", "commercial is not true or false");
   need(r?.isTemplate == null || typeof r.isTemplate === "boolean", "isTemplate is not true or false");
   need(r?.textSize == null || SHEET_TEXT_SIZES.includes(r.textSize), `textSize is not one of ${SHEET_TEXT_SIZES.join(", ")}`);
+  // sheetFormat 2's fields for the merge. A list past SHEET_REMOVED_LIMIT is
+  // kept as it is (the merge cuts it), so only its form is checked.
+  for (const f of ["editedAt", "arrangedAt", "commercialAt"]) need(r?.[f] == null || isTime(r[f]), `${f} is not an ISO 8601 UTC time`);
+  need(r?.removed == null || (Array.isArray(r.removed) && r.removed.every(nonEmpty)), "removed is not a list of IDs");
 
   if (!Array.isArray(r?.modules)) {
     problems.push("modules is not a list");
@@ -1101,6 +1280,8 @@ export function validateSheet(r) {
     if (!nonEmpty(m.id)) problems.push(`${at} has no id`);
     else if (ids.has(m.id)) problems.push(`${at} repeats the id of another module`);
     else ids.add(m.id);
+    // A part's time is the sheet's field, not its type's, so it is checked on every part.
+    if (m.editedAt != null && !isTime(m.editedAt)) problems.push(`${at}: editedAt is not an ISO 8601 UTC time`);
     if (!nonEmpty(m.type)) return problems.push(`${at} has no type`);
     if (!MODULE_TYPES.includes(m.type)) return;
 

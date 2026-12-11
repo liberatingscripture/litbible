@@ -19,7 +19,8 @@
 // - **A part the sheet holds already, word for word, goes on again and is
 //   counted** (`again`; BVJ, 2026-12-08, E302: “all the ways of adding
 //   should allow the add but always note it if it's a duplicate”; until
-//   then it stayed behind): every field but the id the same. They are
+//   then it stayed behind): every field but the id and the part's time
+//   (`editedAt`, sheetFormat 2's stamp for the merge) the same. They are
 //   counted against the sheet as it was before this add, one for one, so a
 //   sheet with one "Pray." counts one of two. A part with no words of its
 //   own (a space to write, a page break, an empty text or question part) is
@@ -57,9 +58,9 @@ function canonical(value) {
   return JSON.stringify(value) ?? "null";
 }
 
-/** What a part holds, without its id: equal for two parts that say the same. */
+/** What a part holds, without its id or its time: equal for two parts that say the same. */
 export function partKey(m) {
-  const { id: _id, ...rest } = m ?? {};
+  const { id: _id, editedAt: _at, ...rest } = m ?? {};
   return canonical(rest);
 }
 

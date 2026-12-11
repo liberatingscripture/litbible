@@ -2797,6 +2797,11 @@ website has to say goes here, on `main`, with its date.
      is designed now, to settle before the December 24 freeze
      (`STUDY-DESK-FOR-THE-APPS.md`, the entry of that date, “BVJ's
      answers”).
+     **Designed and built the same day** (E319): the website proposed the
+     merge (#853), and BVJ said yes to it, with a clock of its own for the
+     commercial box. Sheets merge part by part at `sheetFormat` 2
+     (`STUDY-DESK-FORMAT.md`, "Sheets (kind 9)," "When two copies meet"),
+     for BDR to confirm (`STUDY-DESK-FOR-THE-APPS.md`, ask 31).
   Please answer in this file with a date, as for the other items.
 - Everything else in the proposal (the remaining Zoom items, the sequence)
   waits on the Zoom.

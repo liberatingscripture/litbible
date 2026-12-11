@@ -33,7 +33,8 @@ function putOn(target, parts) {
   return out;
 }
 
-const without = ({ id: _id, ...rest }) => rest;
+// A part's time (`editedAt`) is the change's that put it on (E319), so it is left out too.
+const without = ({ id: _id, editedAt: _at, ...rest }) => rest;
 
 test("the parts chosen go on whole, under new ids, in the other sheet's order", () => {
   const welcome = text("<h2>Opening</h2><p>Welcome everyone.</p>", { leaderOnly: true, minutes: 5 });

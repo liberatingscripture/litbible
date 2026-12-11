@@ -1,6 +1,6 @@
 {
  "about": "Inputs to the sheet's formatted-text sanitizer (src/lib/desk-sheet-format.mjs, sanitizeSheetHtml) with the output each gave. test/desk-sheets.test.js holds every output byte for byte, so a change to a canonical form is a deliberate one: regenerate with `npm run build:sheet-golden`, and bump SHEET_FORMAT if a stored sheet could hold the old form (audit 3 DI3-6).",
- "sheetFormat": 1,
+ "sheetFormat": 2,
  "generatedBy": "npm run build:sheet-golden (scripts/build-sheet-text-golden.mjs)",
  "cases": [
   {

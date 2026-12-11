@@ -109,7 +109,7 @@ test("a newer-format sheet with a poisoned passage is carried untouched on impor
     client: "x",
     contentVersion: "unversioned",
     labels: [],
-    sheetFormat: 2, // a format this code can't edit, so it isn't field-checked
+    sheetFormat: 3, // a format this code can't edit, so it isn't field-checked
     title: "Lent week 1",
     subtitle: "",
     template: "blank",

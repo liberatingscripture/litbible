@@ -563,7 +563,7 @@ test("planImport sanitizes a sheet's text whatever its format, in the trash too 
   // whose text would run a script when the read-only Sheets pane drew it.
   const evil = '<p>Read<img src=x onerror="alert(document.domain)"></p>';
   const fields = {
-    sheetFormat: 2,
+    sheetFormat: 3,
     title: "From a newer version",
     subtitle: "",
     template: "blank",
@@ -580,7 +580,7 @@ test("planImport sanitizes a sheet's text whatever its format, in the trash too 
   for (const r of out.plan.put) assert.doesNotMatch(JSON.stringify(r), /onerror|<img/, r.kind);
   const sheetHere = out.plan.put.find((r) => r.id === newer.id);
   assert.equal(sheetHere.modules[0].html, "<p>Read</p>");
-  assert.equal(sheetHere.sheetFormat, 2, "the rest of the record is carried as it arrived");
+  assert.equal(sheetHere.sheetFormat, 3, "the rest of the record is carried as it arrived");
   // A sheet already clean is the same object, so a second import changes nothing.
   assert.equal(planChanges(planImport(out.plan.put, file.records, { now: "2026-10-13T00:00:00.000Z" }).plan), false);
 });

@@ -103,7 +103,7 @@ test("a value that isn't a string is empty text", () => {
 });
 
 test("the constants are what the format names", () => {
-  assert.equal(SHEET_FORMAT, 1);
+  assert.equal(SHEET_FORMAT, 2);
   assert.deepEqual([...MODULE_TYPES], ["passage", "text", "question", "space", "keyTerms", "pageBreak"]);
   assert.deepEqual([...HINTS], ["none", "traditional", "custom"]);
   assert.deepEqual([...ALIGNMENTS], ["center", "right", "justify"]);
@@ -796,11 +796,12 @@ const passage = (over = {}) => ({
   ...over,
 });
 
+// The overrides go on after createRecord, which stamps a new sheet as its own (E319).
 function goodSheet(over = {}) {
-  return createRecord(
+  const made = createRecord(
     "sheet",
     {
-      sheetFormat: 1,
+      sheetFormat: SHEET_FORMAT,
       title: "Freedom and the Life-breath",
       subtitle: "Thursday group",
       template: "bible-study",
@@ -813,10 +814,10 @@ function goodSheet(over = {}) {
         { id: "m-terms", type: "keyTerms", omit: ["flesh-body"] },
         { id: "m-break", type: "pageBreak" },
       ],
-      ...over,
     },
     { ...ctx, now: T0, id: nextId() },
   );
+  return { ...made, ...over };
 }
 
 const withModule = (m) => goodSheet({ modules: [m] });
@@ -1024,7 +1025,7 @@ test("problems read as plain sentences naming where they are", () => {
 });
 
 test("a sheet in a newer sheet format is checked for the common fields only, and can't be edited", () => {
-  const newer = { ...goodSheet(), sheetFormat: 2, title: 17, modules: "something new", futureField: { kept: true } };
+  const newer = { ...goodSheet(), sheetFormat: 3, title: 17, modules: "something new", futureField: { kept: true } };
   assert.deepEqual(validateRecord(newer), []);
   assert.equal(canEdit(newer), false);
   assert.equal(canEdit(goodSheet()), true);
@@ -1039,7 +1040,7 @@ test("cleanSheetText sanitizes a sheet's formatted fields whatever its format (B
   const hostile = '<p>Hi<img src=x onerror="alert(1)"></p><script>alert(2)</script>';
   const newer = {
     ...goodSheet(),
-    sheetFormat: 2,
+    sheetFormat: 3,
     modules: [
       { id: "t", type: "text", html: hostile },
       { id: "q", type: "question", html: hostile, answer: `<p onclick="x()">A</p>`, lines: 2 },
@@ -1054,7 +1055,7 @@ test("cleanSheetText sanitizes a sheet's formatted fields whatever its format (B
   assert.equal(out.modules[1].answer, "<p>A</p>");
   assert.equal(out.modules[2], newer.modules[2], "a module type this code doesn't know is carried untouched");
   assert.deepEqual(out.futureField, { kept: true });
-  assert.equal(out.sheetFormat, 2);
+  assert.equal(out.sheetFormat, 3);
   assert.equal(newer.modules[0].html, hostile, "the record passed in isn't changed");
 
   const good = goodSheet();
@@ -1186,7 +1187,8 @@ test("updateModule merges fields, sanitizes html and answer, and returns the she
   assert.equal(a.modified, T1);
   assert.equal(s.modules[0].html, "<p>one</p>");
   const q = updateModule(s, "q", { answer: "<i>A</i>", lines: 5, leaderOnly: true }, at(T1));
-  assert.deepEqual({ ...q.modules[1], id: undefined }, { id: undefined, type: "question", html: "<p>Q</p>", answer: "<p><em>A</em></p>", lines: 5, leaderOnly: true });
+  assert.deepEqual({ ...q.modules[1], id: undefined }, { id: undefined, type: "question", html: "<p>Q</p>", answer: "<p><em>A</em></p>", lines: 5, leaderOnly: true, editedAt: T1 });
+  assert.equal(q.modules[0].editedAt, T0, "a part the change didn't touch keeps its time");
   assert.equal(updateModule(s, "t", { html: "<p>one</p>" }, at(T1)), s);
   assert.equal(updateModule(s, "t", { html: "<div>one</div>" }, at(T1)), s, "the same after sanitizing");
   assert.equal(updateModule(s, "t", {}, at(T1)), s);
@@ -1238,21 +1240,24 @@ test("a change moves `modified` (principle 4), and a refused or empty one doesn'
 
 test("unknown module types are kept in place by add, move and remove, whole", () => {
   const unknown = { id: "u", type: "mapPin", coordinates: { lat: 31.7, lng: 35.2 }, extra: [1, null, { a: true }] };
+  // Every part carries the sheet's time for the merge, a type this code doesn't know too (E319): the made sheet's, T0.
+  const stamped = { ...unknown, editedAt: T0 };
   const s = sheetOf(makeModule("text", {}, { id: "a" }), unknown, makeModule("text", {}, { id: "b" }));
+  assert.deepEqual(s.modules[1], stamped);
   const added = addModule(s, makeModule("pageBreak", {}, { id: "c" }), 1, at(T1));
-  assert.deepEqual(added.modules[2], unknown);
+  assert.deepEqual(added.modules[2], stamped);
   const moved = moveModule(added, "a", 3, at(T1));
-  assert.deepEqual(moved.modules.find((m) => m.id === "u"), unknown);
+  assert.deepEqual(moved.modules.find((m) => m.id === "u"), stamped);
   const moveUnknown = moveModule(s, "u", 0, at(T1));
-  assert.deepEqual(moveUnknown.modules[0], unknown);
+  assert.deepEqual(moveUnknown.modules[0], stamped);
   const removed = removeModule(s, "a", at(T1));
-  assert.deepEqual(removed.modules[0], unknown);
+  assert.deepEqual(removed.modules[0], stamped);
   assert.deepEqual(removeModule(s, "u", at(T1)).modules.map((m) => m.id), ["a", "b"]);
   assert.deepEqual(validateRecord(moved), []);
 });
 
 test("every operation refuses a sheet this version can't edit, and anything that isn't a sheet", () => {
-  const newer = { ...sheetOf(makeModule("text", {}, { id: "a" })), sheetFormat: 2 };
+  const newer = { ...sheetOf(makeModule("text", {}, { id: "a" })), sheetFormat: 3 };
   assert.throws(() => addModule(newer, makeModule("pageBreak"), 0, at(T1)), /can't be edited/);
   assert.throws(() => moveModule(newer, "a", 0, at(T1)), /can't be edited/);
   assert.throws(() => removeModule(newer, "a", at(T1)), /can't be edited/);
@@ -1272,7 +1277,7 @@ test("planSave puts a good sheet and refuses a malformed one", () => {
   assert.throws(() => planSave({ ...s, modules: [{ id: "s", type: "space", lines: 0 }] }), /lines/);
   assert.throws(() => planSave({ ...s, title: "x".repeat(201) }), /title/);
   assert.throws(() => planWrite({ put: [{ ...s, template: "" }], remove: [] }), /template/);
-  assert.doesNotThrow(() => planSave({ ...s, sheetFormat: 2, modules: "newer" }), "a newer format is the newer client's to judge");
+  assert.doesNotThrow(() => planSave({ ...s, sheetFormat: 3, modules: "newer" }), "a newer format is the newer client's to judge");
 });
 
 test("a sheet is deleted to the trash and brought back whole, and an undo outlasts the deletion", () => {
@@ -1288,7 +1293,7 @@ test("a sheet is deleted to the trash and brought back whole, and an undo outlas
   assert.doesNotThrow(() => planWrite(undo));
   // A sheet of a newer format comes back as it was deleted, with only the
   // fields every client reads restamped, so the restore outranks the deletion (DI8-2).
-  const newer = { ...s, sheetFormat: 2, futureField: 1 };
+  const newer = { ...s, sheetFormat: 3, futureField: 1 };
   const back = planUndo(planDelete(newer, { ...ctx, now: T1, id: nextId() }).trash, { now: T2, client: "web/2026.11" });
   assert.deepEqual(back.record, { ...newer, modified: T2, client: "web/2026.11" });
 });
@@ -1521,8 +1526,10 @@ test("duplicateSheet: a new sheet with the same parts under fresh ids and a titl
   assert.equal(dup.modules.length, 2);
   for (const [i, m] of dup.modules.entries()) {
     assert.notEqual(m.id, src.modules[i].id);
-    const { id: _a, ...mine } = m;
-    const { id: _b, ...theirs } = src.modules[i];
+    // A copy is a new sheet, so its parts are stamped as made now (E319).
+    assert.equal(m.editedAt, T2);
+    const { id: _a, editedAt: _c, ...mine } = m;
+    const { id: _b, editedAt: _d, ...theirs } = src.modules[i];
     assert.deepEqual(mine, theirs);
   }
   assert.equal(new Set(dup.modules.map((m) => m.id)).size, dup.modules.length);

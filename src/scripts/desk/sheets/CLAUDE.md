@@ -36,7 +36,7 @@ STUDY-DESK-FORMAT.md, "Formatted text"; the first two 2026-11-26, the others
 2026-11-30, before any app had built sheets): the sanitizer drops each, so a
 stored one (only the invited readers' sheets could hold one) shows in the
 default face and the sheet's next edit writes it without (DI3-6). Nothing
-migrates it, and `SHEET_FORMAT` stays 1. Literata, the serif Style offered
+migrates it, and `SHEET_FORMAT` didn't move for it. Literata, the serif Style offered
 until then, left the site. On the screen a named font gives way to the
 Display tray's face; on paper it prints as named.
 **Paper takes the screen's faces, as a chapter's print does**
@@ -700,6 +700,18 @@ and the layout, is in `src/scripts/desk/CLAUDE.md`.
   a page closes is lost. One race remains and is accepted (BVJ,
   2026-11-10): a part another tab saved in the instant before this one
   closes, whose message hasn't arrived, can be written over at close.
+  **Every change stamps what it changed, for the merge** (E319;
+  `sheetStamps` in `desk-sheet-format.mjs`, which `createRecord` and
+  `editRecord` call, so no caller passes a time): a part's `editedAt`, the
+  sheet's `arrangedAt` for the order, its `editedAt` for its own fields,
+  `commercialAt` for the commercial box, and `removed` for the parts taken
+  out. A passage's first `verseCopy` moves nothing. So **a sheet is written
+  through `editRecord`, never a spread**, or a merge with another device's
+  copy takes that copy's part. Two copies merge part by part (`mergeSheet`
+  in `desk-merge.mjs`; `STUDY-DESK-FORMAT.md`, "When two copies meet"). An
+  undo that brings a removed part back gives it a new id (`revivedSheet`,
+  `desk-history.mjs`), and a share carries no stamp: the sheet saved from
+  one is stamped as new.
   **Two tabs on one sheet**
   (S12, part 4; BVJ, 2026-11-08; rules in `src/lib/desk-sheet-tabs.mjs`,
   page side `sheet-tabs.js`): every change is planned over the record as

@@ -49,7 +49,7 @@
 //     isn't a change anyone made.
 
 import { COLLECTION_FORMAT, addRemoved, memberIds, namedTime } from "./desk-collection-format.mjs";
-import { cleanSheetText } from "./desk-sheet-format.mjs";
+import { cleanSheetText, sheetStamps } from "./desk-sheet-format.mjs";
 import { canEdit, laterThanAll, newId as freshId, trashRecord } from "./desk-records.mjs";
 import { deepEqual, kindName, takeOff, liveRecords, recordReference, touched } from "./desk-store-core.mjs";
 
@@ -84,10 +84,17 @@ function content(record) {
     delete rest.collectionFormat;
     if (Array.isArray(rest.members)) rest.members = rest.members.map((m) => (m && typeof m === "object" ? withoutId(m) : m));
   }
+  // So does a sheet: its clocks, its `removed`, a time on each part, and new
+  // ids for parts it had taken out (`revivedSheet`).
+  if (record.kind === "sheet") {
+    for (const f of ["editedAt", "arrangedAt", "commercialAt", "removed", "sheetFormat"]) delete rest[f];
+    if (Array.isArray(rest.modules)) rest.modules = rest.modules.map((m) => (m && typeof m === "object" ? withoutStamp(m) : m));
+  }
   return rest;
 }
 
 const withoutId = ({ id: _id, ...rest }) => rest;
+const withoutStamp = ({ id: _id, editedAt: _e, ...rest }) => rest;
 
 /** Whether two records hold the same thing, a stamp apart or not. */
 const sameRecord = (a, b) => deepEqual(content(a), content(b));
@@ -151,7 +158,7 @@ export function pushEntry(stack, entry, limit = HISTORY_LIMIT) {
 /* ── Taking a change back, or doing it again ─────────────────────────── */
 
 /** Every time a record carries that a stamp over it must step past (see the top of this file). */
-const timesOf = (r) => (r ? [r.modified, r.deletedAt, r.placedAt, r.editedAt, r.namedAt, r.record?.modified] : []);
+const timesOf = (r) => (r ? [r.modified, r.deletedAt, r.placedAt, r.editedAt, r.namedAt, r.arrangedAt, r.commercialAt, r.record?.modified] : []);
 
 /**
  * A record put back by an undo or a redo: stamped with the reader's act (only
@@ -170,7 +177,31 @@ function restamped(record, replaced, { now, client } = {}) {
   const stamps = record.kind === "bookmark" ? { placedAt: at, editedAt: at } : {};
   // A sheet's "before" may hold span fonts since narrowed; what is written back is cleaned as an edit is (DI3-6).
   const out = { ...snapshot(cleanSheetText(record)), modified: at, ...by, ...stamps };
-  return record.kind === "collection" ? revived(out, replaced[0], at) : out;
+  if (record.kind === "collection") return revived(out, replaced[0], at);
+  if (record.kind === "sheet") return revivedSheet(out, replaced[0], at);
+  return out;
+}
+
+/**
+ * A sheet put back over `current` (sheetFormat 2), stamped as a change made
+ * now would be (sheetStamps, from `current`): a part it puts back that
+ * differs from the one it goes over moves to `at`, and so do the order and
+ * the own fields and the commercial box, each only where it differs, so an
+ * undo of a rewording doesn't outrank an arrangement made on another copy.
+ * What it takes out goes on `removed`, and a part it brings back whose id is
+ * on `removed` gets a new one, since another copy's `removed` would take that
+ * id out again when the copies merge. With no sheet to go over (a deletion
+ * undone), every time is `at`, and the sheet keeps its `removed`, so a copy
+ * from before its removals can't bring them back.
+ */
+function revivedSheet(sheet, current, at) {
+  const was = current?.kind === "sheet" ? current : null;
+  const taken = new Set([...(Array.isArray(sheet.removed) ? sheet.removed : []), ...(Array.isArray(was?.removed) ? was.removed : [])]);
+  const modules = Array.isArray(sheet.modules)
+    ? sheet.modules.map((m) => (m && typeof m === "object" && taken.has(m.id) ? { ...m, id: freshId() } : m))
+    : sheet.modules;
+  const next = { ...sheet, modules, ...(taken.size ? { removed: [...taken] } : {}) };
+  return { ...next, ...sheetStamps(was, next, at) };
 }
 
 /**
