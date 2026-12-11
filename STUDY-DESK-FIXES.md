@@ -8352,7 +8352,24 @@ word for word:
     column at 390, so on a phone, and with a reader's larger text or
     OpenDyslexic, it grows only as far as one line allows, as the claim's
     size is capped by its longest word.
-  For BVJ. Status: open.
+  **BVJ, 2026-12-10, after a mock of today's line beside BDR's ask at
+  1440, 1024, and 390: “build the mock.”** Built (`home.css`, `.home-for`):
+  48px (`--space-7`) under the name, and a third larger than “Introducing
+  the” (`--home-size` the name's, times 4 / 3), so 53px where the name's
+  small words are 40 and 29 where they are 22. It grows only as far as one
+  line holds: the words are at most 12.1em wide in Fraunces (11.5 in
+  Atkinson), so the size stops at 8cqi, and in OpenDyslexic, 19.4em, at
+  4.9cqi. **One change from the ask: never smaller than “Introducing
+  the.”** Where the cap would take it under the name's small words (a
+  phone under about 320px; in OpenDyslexic, under about 480px), it keeps
+  that size and wraps as it did before, rather than shrinking to stay on
+  one line (`src/styles/CLAUDE.md`, the font's rule 3: buy back space
+  before shrinking type). Measured on Featherboa's preview, 280 to 1920 in
+  the three faces at three text sizes: 48px everywhere, never under the
+  name's small words, and on one line wherever the column holds it at that
+  size (27px on a 390 phone, 53 at 1440). In OpenDyslexic at 280 the page
+  scrolls 13px sideways, as it did before this change, from something
+  further down (the line stays inside its column). Status: done.
 - **E318, wish: the apps edit collections as computers do.** BDR's ask
   of 2026-12-10 (`STUDY-DESK-FOR-THE-APPS.md`, “BDR's answers to asks
   29 and 30, and an ask,” #843): a reader arranges a collection as they

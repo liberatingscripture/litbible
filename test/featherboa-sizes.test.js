@@ -40,11 +40,13 @@ const NOT_TEXT = new Map([
 ]);
 
 /** Home's claim (four fifths of the Headline) and question, the three parts
- *  of its name (Q162), the line under it (Q460), and the letter's last four
- *  lines (E247) are the sizes BVJ chose from the mockups, each held in
- *  --home-size (home.css; its numbers are test/home-front.test.js's). */
+ *  of its name (Q162), the line under it (Q460; a third larger, E317), and
+ *  the letter's last four lines (E247) are the sizes BVJ chose from the
+ *  mockups, each held in --home-size (home.css; its numbers are
+ *  test/home-front.test.js's). The line's grows from it as far as the
+ *  column holds, never below it. */
 const HOME_RULE = /^(?:(?:html\[data-font="dyslexic"\] )?\.home-(?:claim|question|name|name__lit|for)|\.home-letter__line, \.home-letter__body)$/;
-const HOME_SIZE = /^(?:calc\(var\(--home-size\) \* var\(--heading-scale, 1\)\)|min\(calc\(var\(--home-size\) \* var\(--heading-scale, 1\)\), [0-9.]+cqi\))$/;
+const HOME_SIZE = /^(?:calc\(var\(--home-size\) \* var\(--heading-scale, 1\)\)|min\(calc\(var\(--home-size\) \* var\(--heading-scale, 1\)\), [0-9.]+cqi\)|max\(calc\(var\(--home-size\) \* var\(--heading-scale, 1\)\), min\(calc\(var\(--home-size\) \* 4 \/ 3 \* var\(--heading-scale, 1\)\), [0-9.]+cqi\)\))$/;
 
 const TOKEN = String.raw`var\(--size-(?:headline|title|heading|subhead|scripture|text|margin|label|small-label|verse-number)\)`;
 // A scale is a factor that falls back to 1, or to another scale that does: the
