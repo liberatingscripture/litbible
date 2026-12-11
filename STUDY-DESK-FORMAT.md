@@ -490,6 +490,12 @@ wins the whole sheet (rule a, under "Clocks"); every module carries its own
 `id`, so merging module by module can be added later without changing the
 format.
 
+**A part-by-part merge is proposed** (2026-12-10, for BVJ to decide and BDR
+to confirm), so the apps can edit sheets around February: "When two copies
+meet (proposed, for BVJ and BDR)," at the end of this section. It needs more
+than ids after all (a list of what was removed and a time on each part), so
+it would be `sheetFormat` 2. Until it is decided, the paragraph above holds.
+
 Two rules shape everything here:
 
 1. **Passages come from the live text, and the record never holds
@@ -826,6 +832,262 @@ tablet shows the sheet to read, present, print or forward, and saves
 nothing (2026-11-08, NB6-8). Forwarded from there, a participant link goes
 as it came, `answerKey` included, and a leader link goes as a participant
 share without `answerKey` unless the reader chooses the leader's version.
+
+### When two copies meet (proposed, for BVJ and BDR)
+
+**Status: the website's proposal of 2026-12-10, for BVJ to decide and BDR
+to confirm. Nothing here is built, and nothing above changes until it is
+decided.** BDR's plan of 2026-12-10 has the apps edit sheets in a release
+around February (`STUDY-DESK-FOR-THE-APPS.md`, that day's entry, points 1
+to 3; PR #846), and BVJ said yes if BDR wants it (“I'm fine with editing in
+the apps if BDR wants it”; PR #851). The format freezes for the apps on
+December 24, so the merge is settled before then. Until it is, a sheet
+merges whole by rule a and only the website edits one. The shape follows
+collections' ("Collections (kind 12)," "When two copies meet") wherever it
+fits, and says where it doesn't and why. The log is `STUDY-DESK-FIXES.md`,
+E319; the questions for BVJ close this section.
+
+**Why the whole-sheet rule has to go.** A question added on a phone and a
+text reworded on a computer the same week: whichever copy was saved later
+wins the whole sheet, and the other change is lost. Ids alone can't fix
+it, though the paragraph at this section's top says merging module by
+module "can be added later without changing the format." A merge that
+knows only ids can't tell a part one copy removed from a part the other
+added, or which copy changed a part last. It needs a list of what was
+removed and a time on each part.
+
+**The new fields**, all optional (a sheet written before them has none):
+
+| Field | On | Meaning |
+|---|---|---|
+| `editedAt` | each part | ISO 8601 UTC time, ending `Z`: when this part last changed (its words, its settings, a passage's verses, blanks and footnote choices). Absent reads as the sheet's `modified` |
+| `arrangedAt` | the sheet | ISO 8601 UTC time, ending `Z`: when the reader last moved a part. Absent reads as the sheet's `modified` |
+| `editedAt` | the sheet | ISO 8601 UTC time, ending `Z`: when the sheet's own fields last changed (`title`, `subtitle`, `textSize` and `commercial`). Absent reads as the sheet's `modified` |
+| `removed` | the sheet | The `id`s of the parts taken out of the sheet, oldest first, each once, at most **300** (the oldest dropped first). Absent means none. An id on it is never written as a part again |
+
+`editedAt` means the same at both levels, when this thing's own content
+last changed, as a bookmark's and a collection's do. A collection's
+`editedAt` also covers its order; a sheet's order has a clock of its own,
+since moving parts is much of what a leader does to a sheet, and a title
+changed on another device shouldn't undo an arrangement (the case
+`namedAt` was made for). The names are the website's, for BDR to confirm.
+
+**The merge** (to be `mergeSheet` in `src/lib/desk-merge.mjs`):
+
+1. **The copy whose `arrangedAt` is later leads the order.** Its parts come
+   first, in its order, less any id on either copy's `removed`.
+2. **Each part both copies hold comes whole from the copy whose part
+   `editedAt` is later**: its words, its settings (Leader only, minutes,
+   lines, prompts) and, for a passage, its verses, `quote`, blanks,
+   footnote choices and `verseCopy`, together (question 2 below). A part
+   taken from a copy without times carries the time it was read as.
+3. **A part only the other copy holds goes right after the part it
+   followed there**: the nearest part before it in the other copy that
+   the merged sheet holds, or at the start when there is none, a run of
+   new parts keeping its order (question 4). So a question added under a
+   passage stays under that passage wherever the leading copy moved it.
+   Here a sheet parts from a collection, whose other copy's new members go
+   at the end: a sheet's order is the handout itself.
+4. **A second key terms box is left out**, since a sheet holds one: where
+   both copies added one, the leading copy's is kept. Nothing else counts
+   as a repeat. Two parts with the same words, or a passage on the same
+   verses, are both kept (a leader may repeat a part on purpose, E310).
+5. **The limits hold.** The other copy's new parts stop at the first that
+   would take the sheet past 300 parts or 512 KB (counted as UTF-8 JSON, as
+   the record is), and the rest are left out. If the parts both copies
+   hold, each at its later version, would already pass 512 KB, the sheet
+   merges whole by rule a, as it does today, so a merge never makes a sheet
+   no client may save. If joining the two `removed` lists alone would pass
+   512 KB, the oldest ids go until it fits.
+6. **`removed` is both lists**, the leading copy's first, each id once,
+   the last 300 kept.
+7. **The sheet's own fields come from the copy whose sheet `editedAt` is
+   later** (`title`, `subtitle`, `textSize`, `commercial`, and with them
+   `template`, `isTemplate`, `contentVersion`, `labels`, and fields the
+   client doesn't know), with that `editedAt`. `modified` and `client` come
+   from the copy whose `modified` is later, and `sheetFormat` is the higher
+   of the two. Each stamp is written when either copy carries one.
+
+BDR's case, then: a phone adds a question under the second passage on
+Tuesday, and a computer that hasn't met it rewords the opening text on
+Wednesday. The text comes from the computer (its part's time is later),
+the question from the phone (only the phone holds it), under the second
+passage, and neither change is lost, whichever copy's `modified` is later
+and whichever copy arranged last.
+
+**A part removed on one copy and changed on the other stays removed**
+(question 3). An id on `removed` is never written again, as for a
+collection's members, so the list stays a plain list of ids. The change
+made on the other copy is lost; the copy that removed the part can undo the
+removal, which brings it back, as it was there, under a new id.
+
+**Each decision "Clocks" asks for**, settled as collections settled them:
+
+- **A tie** in a part's `editedAt`, in `arrangedAt`, in the sheet's
+  `editedAt`, or in `modified` for step 7 goes as rule a's tie does: to the
+  local copy, or to the store's tiebreak (under sync, the row the service
+  holds). Two copies of one id inside one input (a file), or held by two
+  trash records, settle a tie by the copy whose canonical JSON sorts first,
+  so the result never depends on the order the copies came in.
+- **A missing time** reads as the copy's `modified`. So two sheets written
+  before the fields merge as rule a merges them wherever both hold the same
+  parts (each part, the order, and the own fields from the later save), and
+  `a-sheet-newer-wins-whole` and `b-sheet-deleted-after-edit` pass
+  unchanged. What differs: a part only the older copy holds is kept, where
+  rule a dropped it, which is why a client that knows only `sheetFormat` 1
+  mustn't edit a sheet of 2 (below): its removals list nothing.
+- **A client changing a sheet without the fields first writes the time it
+  read as.** Every part without an `editedAt` takes the sheet's `modified`
+  from before the change, and so do `arrangedAt` and the sheet's
+  `editedAt`, unless the change itself moves them. Without it, a part the
+  change didn't touch would read as changed at the new `modified` and beat
+  an edit made to it elsewhere. It is the second of `namedAt`'s two
+  conditions, for every clock here.
+- **Every stamp is clamped** as `modified` is: each part's `editedAt`,
+  `arrangedAt`, and the sheet's `editedAt`.
+- **A deletion (rule b) reads `modified`, not the stamps.** A change of any
+  kind made after a deletion on another device brings the sheet back, as for
+  a collection. When the deletion stands, its trash record holds a copy
+  merged from both part by part, so a restore brings back what either copy
+  held, and two trash records of one deletion that hold a sheet merge their
+  held copies the same way (the collapse rule, kind 10).
+- **A sheet in a format the client doesn't know** (`sheetFormat` 3 or
+  later) merges whole by rule a.
+
+**What each change writes** (to be `sheetStamps` in
+`src/lib/desk-sheet-format.mjs`, which `editRecord` calls as it calls
+`collectionStamps`; an app writes the same for the changes it makes).
+"Moves" is to the change's own `modified`:
+
+| Change | A part's `editedAt` | `arrangedAt` | The sheet's `editedAt` | `removed` |
+|---|---|---|---|---|
+| Making a sheet (New, a template, Copy, Save as template, a share or file imported, a collection made into a sheet, a search's passages) | every part's is its `modified` | its `modified` | its `modified` | absent |
+| Adding a part anywhere (a + button, the gap's Add menu, Add to sheet, parts of another sheet, Duplicate) | the new part's moves | stays | stays | stays |
+| Removing a part | (gone) | stays | stays | gains its id |
+| Moving a part (the moves, a drag) | stays | moves | stays | stays |
+| Changing a part: its words, a prompt, its lines, Leader only, its minutes, the key terms box's omissions; a passage's verses, its blanks and their hints, its footnote choices (one, Select all, Unselect all), Keep the new wording | that part's moves | stays | stays | stays |
+| A passage's first `verseCopy`, which the editor takes unasked (`quiet`) | stays | stays | stays | stays |
+| The title, the subtitle, Text size, the commercial box | stays | stays | moves | stays |
+| An undo or a redo (the website's) | moves on each part it puts back that differs from the one it goes over | moves only when the order of the parts both hold differs | moves only when the own fields it puts back differ | gains what it takes out; a part it brings back whose id is listed gets a new id |
+
+**Adding a part never moves `arrangedAt`**, wherever it goes, since step 3
+puts it after its neighbor anyway. So a phone's add can't make the phone's
+copy lead the order and undo a computer's arrangement. Only a move of
+parts the sheet already held does. **A share carries none of the new
+fields**, as it carries no ids or times now ("Sharing a sheet"): the
+receiver makes a new record and stamps it as made, and `share1.` stays.
+
+**Why `sheetFormat` 2** (question 6). A client that knows only 1 (the
+website before this change) would take parts out without listing them,
+move parts without moving `arrangedAt`, and change parts without stamping
+them, so the next merge could undo any of the three. At 2 such a client
+shows the sheet and doesn't edit it (`canEdit`). A client that knows 2
+edits a sheet of 1 and writes it back as 2, filling in the times as above.
+No app edits a sheet yet, so the number costs the apps nothing, and only a
+website tab left open across the deploy could still write 1. Unlike
+`namedAt`, which came without a new number, these fields change what every
+edit writes. `keep-sheet-newer-format`, whose newer copy is `sheetFormat`
+2 today, moves to 3, as `keep-collection-newer-format` did.
+
+**Why 300 on `removed`** (question 7). It is the part limit, as a
+collection's 1,000 is its member limit, so the list holds a whole sheet's
+worth of removals: only a copy that missed more than that since it last
+met another could bring an old part back. **The stamps count toward the
+512 KB**: about 37 bytes on each part and 39 for each id on `removed`, so
+at most about 23 KB on a sheet of 300 parts with a full list.
+
+**Known and accepted** (the website's, for BDR):
+
+- Two devices changing one part before they meet keep the later change to
+  that part, whole. Words are never merged inside a part.
+- A passage's blanks changed on one device and its footnote choices on the
+  other keep the later of the two, whole (question 2).
+- Two devices arranging before they meet keep the later arrangement. Every
+  part either holds is still there, and the other's new ones sit after the
+  parts they followed.
+- The commercial box shares the own fields' clock, so a tick made on one
+  device loses to a later change of the title on another that hadn't seen
+  it, and the commercial check is off until the reader ticks it again. If
+  that matters more than one more field, the box can have a clock of its
+  own; "true if either copy's is" would not do, since a reader's untick
+  could then never win.
+- A part removed on one device and changed on the other stays removed
+  (question 3).
+
+**The format's new words, once decided**, in place of the two that say
+only the website edits a sheet:
+
+- Under "The kinds," 9, “The apps carry it untouched (principle 6, C8);
+  only the website reads or writes it” becomes: “The website edits it, and
+  the apps may from their release around February (BDR's plan and BVJ's
+  yes of 2026-12-10); a client that doesn't edit sheets carries it
+  untouched (principle 6, C8).”
+- At this section's top, “Edited on the website only (in /desk's sheet
+  pane; `/sheets/` only shows, presents and prints one). The apps keep it
+  as they keep any record they don't show. Being one record means … can be
+  added later without changing the format” becomes: “Edited on the website
+  (in Study's Sheets pane) and, from their release around February, in the
+  apps; an app that only shows sheets keeps it as it keeps any record it
+  doesn't edit (principle 6). It is deleted, trashed, restored and undone
+  as a whole, but two copies that meet merge part by part ("When two
+  copies meet," below), so a question added on a phone and a text reworded
+  on a computer the same week both hold.”
+
+**The merge vectors**, proposed for the next version (13, after #849's
+12), each with an `-other-way` twin where the result doesn't rest on a
+tie:
+
+- `a-sheet-a-phone-s-new-question-and-a-computer-s-reworded-text-both-hold`
+  (BDR's case);
+- `a-sheet-the-later-change-to-a-part-wins-that-part`, though the other
+  copy's `modified` is later;
+- `a-sheet-a-passage-s-blanks-and-footnote-choices-come-whole-from-the-later-change`;
+- `a-sheet-a-part-removed-on-one-copy-stays-removed-though-the-other-changed-it`;
+- `a-sheet-a-copy-from-before-a-removal-doesn-t-bring-the-part-back`;
+- `a-sheet-a-part-both-copies-removed-is-listed-once`;
+- `a-sheet-a-new-part-goes-after-the-part-it-followed`, the leading copy
+  having moved that part;
+- `a-sheet-the-later-arrangement-leads-the-order`, each part's content
+  still from its own later change;
+- `a-sheet-a-new-title-and-a-later-arrangement-both-hold`;
+- `a-sheet-a-second-key-terms-box-is-left-out`;
+- `a-sheet-removed-keeps-the-last-300`;
+- `a-sheet-without-stamps-reads-its-modified`, a sheet of 1 meeting one of
+  2;
+- `a-sheet-past-512-kb-merges-whole`;
+- `b-sheet-a-deletion-holds-both-copies-parts`;
+- `clamp-a-sheet-s-stamps-from-the-future-are-written-at-the-cap`, all
+  three kinds of stamp;
+- and `keep-sheet-newer-format` moved to `sheetFormat` 3.
+
+**For BVJ**, each with the website's recommendation:
+
+1. **The shape**: `removed`, a time on each part, a time for the order,
+   and a time for the sheet's own fields. *Recommended*: yes. It is
+   collections' shape, with one clock for each thing a reader changes on
+   its own.
+2. **A passage's blanks and footnote choices merge with their part**, not
+   each on its own. *Recommended*: with the part. They are judged together
+   (a footnote that gives a blank away is left out until the leader
+   decides), so merged apart they could print a pairing no one chose; a
+   leader edits a passage as one thing; and it keeps the record and the
+   apps' code smaller. The cost is the second "known and accepted" line.
+3. **A part removed on one copy and changed on the other stays removed.**
+   *Recommended*: stays removed, as for collections. The other way, a
+   later change bringing it back, needs a time on each removal (`removed`
+   as a list of ids and times), which collections' list doesn't have.
+4. **A part the other copy added goes after the part it followed** (BDR's
+   suggestion), not at the end as a collection's member does.
+   *Recommended*: after the part it followed; with it, adding never moves
+   the order's clock.
+5. **One clock for the title, the subtitle, Text size and the commercial
+   box.** *Recommended*: one, as BDR proposed; the commercial box's cost is
+   under "Known and accepted."
+6. **`sheetFormat` 2.** *Recommended*: yes, for the reason above.
+7. **`removed` keeps the last 300**, the part limit. *Recommended*: 300.
+8. **When to build.** *Recommended*: as soon as BVJ answers, as
+   collections' merge was, so the vectors are there for BDR to run before
+   December 24.
 
 ## Collections (kind 12)
 
