@@ -713,6 +713,38 @@ because nothing carried them there. This file is what carries them now.
 
 ## The list
 
+### 2026-12-10, BDR confirms two older items: rules for highlights and notes, and a collection's Text
+
+BDR's confirmations, carried here by BDR's Claude at BDR's word, of two
+things STUDY-DESK-FORMAT.md still marks “for BDR to confirm,” and a
+correction to BDR's entry just below. Docs only: nothing in the format,
+the vectors, or the code changes in this pull request. The pull requests
+#844 and #846 also add an entry at the top of this list, so whichever
+merges later places its entry above the others.
+
+1. **A rule for highlights of one color and notes with one marker (BVJ,
+   2026-12-01, queue Q415): confirmed, as the format writes it.** A `rule`
+   member matches every live bookmark carrying a label, every live
+   highlight of one `color`, or every live note with one `marker`, with
+   `except` and `exceptAt` as written. The iOS app reads all three and
+   follows them as the format says.
+2. **A collection's Text (BVJ, 2026-12-08, and the website's proposal for
+   the rest): confirmed, as the format writes it.** A `text` member,
+   called “Text,” holds the reader's words in `html`: the sheet's form
+   narrowed to `<p>`, `<br>`, `<strong>`, `<em>`, and `<u>`, with no
+   attributes, at most 10,000 characters, `""` meaning not yet written,
+   and checked with `collectionTextHtml(html) === html`. It belongs to the
+   collection alone and counts toward no list's count. If BVJ agrees to
+   #844, a collection is one list, and a text shows there as a heading
+   does. Until the iOS app writes texts, it shows them with their bold,
+   italics, and underline and keeps the member untouched.
+3. **A correction to BDR's entry just below (#847).** It merged a minute
+   before a fix to two of its lines, which said #843's merge lets the apps
+   arrange. A merge puts an entry in the record; BVJ's answer to #843 is
+   still to come. The two lines are corrected in place: #843 asks for the
+   apps to arrange, and the iOS app writes a collection's Text in February
+   if BVJ agrees to #843.
+
 ### 2026-12-10, BVJ's yes: the apps edit collections as computers do
 
 **BVJ, 2026-12-10: yes** to the apps' ask in BDR's entry of the same day
@@ -962,12 +994,13 @@ above the others.
   no app has written a collection yet; once the apps ship, a new field
   would take a new number. #844 adds a field (`added`) and drops two
   (`order` and `arranged`), so BDR asks that it be settled before December
-  24, under `collectionFormat` 2. #843, merged the same day, lets the apps
-  arrange, so “A phone sets it only when it makes a collection” under
+  24, under `collectionFormat` 2. #843 asks for the apps to arrange, so if
+  BVJ agrees, “A phone sets it only when it makes a collection” under
   `editedAt`, and “Who edits what,” change with it.
-- **A collection's Text in February.** On #843's yes, BDR has put the iOS
-  app's writing a collection's Text in its February release, with editable
-  sheets. Until then the app shows texts and keeps them untouched.
+- **A collection's Text in February.** If BVJ agrees to #843, the iOS app
+  writes a collection's Text in its February release, with editable
+  sheets, as BDR has planned. Until then the app shows texts and keeps
+  them untouched.
 
 ### 2026-12-10, BDR's answers to asks 29 and 30, and an ask: the apps edit collections as computers do
 
