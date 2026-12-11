@@ -8457,8 +8457,8 @@ word for word:
     `STUDY-DESK.md`'s “Should a sheet merge part by part?” closed.
   Status: open, proposed (2026-12-10).
 
-- **E320, wish: Newest, headings and texts within reach in every order, and
-  a text kept with a passage.** BDR's ask of 2026-12-10
+- **E320, wish: Recently added, headings and texts within reach in every
+  order, and a text kept with a passage.** BDR's ask of 2026-12-10
   (`STUDY-DESK-FOR-THE-APPS.md`, “an ask from BDR: a collection is one
   list, sorted by an action, in sections,” #844): one list always in the
   reader's order, sorting an action, sections under headings, and a time on
@@ -8471,11 +8471,11 @@ word for word:
   order... text can still be linked though.” “There should be a way to
   indicate the headings exist though, without cluttering things.” “Build
   it.” **What was built:**
-  1. **The orders stay views over one list**, and a fourth, **Newest**,
+  1. **The orders stay views over one list**, and a fourth, **Recently added**,
      sorts by each member's new `added` (a rule's record by the later of
      its rule's `added` and its `created`), newest first, members without
-     one last. The switch reads Your order, Bible order, By type, Newest,
-     and **a new collection starts in Your order**.
+     one last. The switch reads Your order, Bible order, By type, Recently
+     added, and **a new collection starts in Your order**.
   2. **Headings and texts not kept with anything show only in Your
      order.** Elsewhere one quiet line, the rule line's look, says what is
      there (“3 headings and a text show in Your order.”), its “Your order”
@@ -8498,7 +8498,7 @@ word for word:
   vectors version 13, three cases; the apps' entry, ask 32, for BDR to
   confirm before the freeze. Code: `desk-collection-format.mjs`
   (`keepTogether`, `stampAdded`, the checks), `desk-collections.mjs`
-  (`keepText`, `keepCandidate`, `hiddenWords`, `flatKept`, Newest,
+  (`keepText`, `keepCandidate`, `hiddenWords`, `flatKept`, `newestFirst`,
   `addOwn` from another order, the carry re-pointing a kept text),
   `desk-collection-sheet.mjs`, `collection-view.js`,
   `collection-drop.js`, `collection-beside.js`. Tests:
@@ -8509,7 +8509,13 @@ word for word:
   three had stacked at 20em and 25em, so Newest ran past a narrow pane's
   edge), and a closed text with words is as tall as its words, not the
   sheet editor's 7em, which left a gap under a kept text (an empty one
-  keeps three lines for its placeholder). Status: built.
+  keeps three lines for its placeholder). **The fourth order was built
+  as “Newest” and renamed “Recently added,” BDR's name** (BVJ,
+  2026-12-10, “Yes, rename it”): it sorts by when a thing came into the
+  collection, which “Newest” didn't say, and the Notebook's “Newest
+  first” sorts by when a record was made. The record keeps `"newest"`.
+  The breakpoints above were measured again with the longer name.
+  Status: built.
 
 **Work sessions** (proposed by Claude, 2026-11-02; a grouping of the open
 items above, not a decision. E4 is folded into E9, E10 is done on the

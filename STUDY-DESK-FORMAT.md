@@ -1104,7 +1104,7 @@ highlight's member is replaced, not re-pointed, "When a highlight
 changes id"), and BVJ took the change on 2026-12-10. **The apps edit
 collections as computers do, from their 2.3**: BVJ's yes of 2026-12-10
 to BDR's ask of that day (merge vectors version 12). **A fourth order,
-Newest; when each member was added (`added`); and a text kept with a
+Recently added; when each member was added (`added`); and a text kept with a
 passage or an item (`with`)** are BVJ's answer of 2026-12-10 to BDR's
 other ask of that day (#844; `STUDY-DESK-FIXES.md`, E320; merge vectors
 version 13), **for BDR to confirm**.
@@ -1180,7 +1180,7 @@ makes a collection larger, since every member is longer than its id on
 the list.
 
 **The four orders**, as the website shows them (its switch lists My order
-first, as "Your order," then Bible order, By type, and Newest):
+first, as "Your order," then Bible order, By type, and Recently added):
 
 - **Bible order**: the collection's sheets first, under "Sheets," in their
   order in `members`; then everything on a verse, in Bible order (book,
@@ -1193,7 +1193,7 @@ first, as "Your order," then Bible order, By type, and Newest):
 - **My order** (`"mine"`): `members` as they stand, headings and texts
   included. Moving anything, or adding a heading or a text, switches the
   collection to it, and a new collection starts in it.
-- **Newest** (`"newest"`; E320): newest first, by each member's `added`
+- **Recently added** (`"newest"`; E320): newest first, by each member's `added`
   ("Members," below), and a rule's record by the later of its rule's
   `added` and its own `created`. Two at the same time, the one later in
   `members` first; then everything with no time, the last in `members`
@@ -1230,16 +1230,16 @@ as a sheet's unknown module is.
 
 **Any member may carry `added`** (optional; E320, BVJ, 2026-12-10, for
 BDR to confirm): an ISO 8601 UTC time, ending `Z`, when the member came
-into the collection, which Newest reads. The website writes it once, on
+into the collection, which Recently added reads. The website writes it once, on
 every member it adds by any way in (making a collection with members, an
 add, a drop, a heading or a text, a record brought back), and never
 changes it. A member made in another's place keeps that one's time: a
-rule's record made an `item` keeps the time Newest showed it at (its
+rule's record made an `item` keeps the time Recently added showed it at (its
 rule's `added` or its own `created`, the later), a highlight's
 replacement takes the old member's, and a highlight's new piece its
 other piece's. A member put back by an undo keeps its own. One without it
 (written before it, or by a client that doesn't write it) is kept as it
-is and shows last in Newest. It came after `collectionFormat` 2 and needs
+is and shows last in Recently added. It came after `collectionFormat` 2 and needs
 no new version: a client that doesn't know it carries it in the member,
 untouched.
 
@@ -1354,7 +1354,7 @@ client that doesn't know it keeps it where it is (principle 6).
 way to link text boxes to another member so they always move together in
 different sorting arrangements (and always stay visible)") shows right
 under that member in every order, the four included, and moves with it:
-in Bible order, By type, and Newest it lies under its member's row; in My
+in Bible order, By type, and Recently added it lies under its member's row; in My
 order it goes wherever its member goes. Several texts may be kept with
 one member, in their order in `members`. **A writer puts each kept text
 right after its member in `members`**, after any text kept with it

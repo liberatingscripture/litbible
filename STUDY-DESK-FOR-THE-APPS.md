@@ -724,7 +724,7 @@ because nothing carried them there. This file is what carries them now.
     3. **Can the apps' editor stamp every change to a part**, as the
        table “What each change writes” says, including filling in the
        times on a sheet written before them?
-32. **`added`, a kept text's `with`, and Newest: do they work for the
+32. **`added`, a kept text's `with`, and Recently added: do they work for the
     apps?** (asked 2026-12-10, the first entry in the list below;
     `STUDY-DESK-FIXES.md` E320). BVJ's answer to BDR's #844, built on the
     website: two optional member fields and a fourth order, with no new
@@ -738,7 +738,7 @@ because nothing carried them there. This file is what carries them now.
 
 ## The list
 
-### 2026-12-10, BVJ's answer to #844: Newest, headings and texts within reach, and a text kept with a passage
+### 2026-12-10, BVJ's answer to #844: Recently added, headings and texts within reach, and a text kept with a passage
 
 **BVJ, 2026-12-10, for BDR to confirm** (ask 32), answering BDR's ask of
 the same day (“an ask from BDR: a collection is one list, sorted by an
@@ -758,9 +758,10 @@ one list with no switch, Sort as an action, sections, a sorted place for
 a new member, nesting by position, and texts gathering at a section's top.
 What the website built instead:
 
-1. **A fourth order, `"newest"`**: newest first, by each member's
-   `added`, and a rule's record by the later of its rule's `added` and
-   its own `created`; no time, last.
+1. **A fourth order, `"newest"`, shown as “Recently added”** (BDR's
+   name, BVJ, 2026-12-10): newest first, by each member's `added`, and a
+   rule's record by the later of its rule's `added` and its own
+   `created`; no time, last.
 2. **`added`, optional on any member**: when it came into the
    collection, written once and never changed (BDR's point 4, but absent
    counts as last, not oldest in order).
@@ -781,7 +782,7 @@ What the website built instead:
 2. **To write them**: `added` on every member you add (a member made in
    another's place keeps that one's), and a kept text right after its
    member, after any text kept with it already, on every write.
-3. **To show them**: Newest, if 2.3 shows orders, and a kept text under
+3. **To show them**: Recently added, if 2.3 shows orders, and a kept text under
    its member in every order.
 4. **Run the merge vectors, now version 13**, with three new cases; the
    merge didn't change, so a merge that passes version 12 passes these:

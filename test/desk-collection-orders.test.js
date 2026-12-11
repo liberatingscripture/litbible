@@ -2,7 +2,7 @@
 //
 // A collection's orders and its kept texts, at the model's level (E320; BDR's
 // ask of 2026-12-10, #844, and BVJ's answers): a new collection in My order;
-// `added` on every member a change brings in; Newest, by `added`, a rule's
+// `added` on every member a change brings in; Recently added, by `added`, a rule's
 // record by the later of its rule's and its own; what another order hides
 // from My order (`hidden`, `hiddenWords`); a heading or a text added from
 // another order; and a text kept with a passage or an item (`with`):
@@ -96,9 +96,9 @@ test("`added` and `with` are checked when they're there", () => {
   assert.deepEqual(validateCollection(gone), [], "a `with` naming no member here is no problem: it reads as none");
 });
 
-/* ── Newest ──────────────────────────────────────────────────────────── */
+/* ── Recently added ──────────────────────────────────────────────────────────── */
 
-test("Newest puts the latest added first, two at one time the later in members first, then those with no time, the last first", () => {
+test("Recently added puts the latest added first, two at one time the later in members first, then those with no time, the last first", () => {
   const [a, b, c2, d, e] = [john(1), john(2), john(3), john(4), john(5)];
   const c = {
     ...createCollection({ name: "Advent" }, ctx),
@@ -115,7 +115,7 @@ test("Newest puts the latest added first, two at one time the later in members f
   assert.deepEqual(rows.map((r) => r.member.verse), [2, 4, 1, 5, 3]);
 });
 
-test("Newest dates a rule's record by the later of the rule's `added` and its own `created`, and making it an item keeps that", () => {
+test("Recently added dates a rule's record by the later of the rule's `added` and its own `created`, and making it an item keeps that", () => {
   const old = highlight(16, "yellow", T0); // made before the rule
   const fresh = highlight(17, "yellow", T3); // made after it
   const item = note(18, T0);
@@ -133,7 +133,7 @@ test("Newest dates a rule's record by the later of the rule's `added` and its ow
   );
   const items = ruleToItems(c, rule.id, records, at("2026-12-11T09:00:00.000Z"));
   const byRecord = new Map(items.members.filter((m) => m.type === "item").map((m) => [m.recordId, m.added]));
-  assert.deepEqual([byRecord.get(old.id), byRecord.get(fresh.id)], [T1, T3], "each keeps the time Newest showed it at");
+  assert.deepEqual([byRecord.get(old.id), byRecord.get(fresh.id)], [T1, T3], "each keeps the time Recently added showed it at");
   assert.deepEqual(
     collectionRows(items, records, { order: "newest" }).rows.map((r) => r.record.id),
     newest.map((r) => r.record.id),
@@ -141,7 +141,7 @@ test("Newest dates a rule's record by the later of the rule's `added` and its ow
   );
 });
 
-test("Newest, Bible order and By type hide headings and loose texts, and say how many; My order hides none", () => {
+test("Recently added, Bible order and By type hide headings and loose texts, and say how many; My order hides none", () => {
   const c = createCollection({ name: "Advent", members: [heading("Week 1"), john(16), text("Read slowly."), heading("Week 2"), john(17)] }, ctx);
   for (const order of ["newest", "bible", "type"]) {
     const { rows, hidden } = collectionRows(c, [], { order });

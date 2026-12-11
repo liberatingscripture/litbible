@@ -622,18 +622,23 @@ seam, the held draw).
 ## Orders and kept texts (E320)
 
 BVJ's answer to BDR's #844 (2026-12-10; the format's kind 12, for BDR to
-confirm): the orders stay views over one list, Newest joins them, headings
+confirm): the orders stay views over one list, Recently added joins them, headings
 and texts are in reach from every order, and a text can be kept with the
 passage or item above it (BVJ: “so they always move together in different
 sorting arrangements (and always stay visible)”). What to keep:
 
 - **Four orders, Your order first** (`ORDER_SHOWN` in
   `collection-view.js`; `COLLECTION_ORDERS` keeps the record's order of
-  names). `createCollection` writes `order: "mine"`. **Newest**
+  names). `createCollection` writes `order: "mine"`. **Recently added**
   (`newestFirst`, `whenAdded`) sorts by each member's `added`, a rule's
   record by the later of its rule's `added` and its own `created`, so a
   rule's record made an item (`ruleItem`, in `arrange` and
-  `ruleToItems`) keeps the time it showed at and never jumps.
+  `ruleToItems`) keeps the time it showed at and never jumps. **Its
+  name is BDR's, “Recently added”** (BVJ, 2026-12-10), never “Newest”:
+  it sorts by when a thing came into the collection, not when it was
+  made, which is what the Notebook's “Newest first” sorts by, so the two
+  take different names (CT-04, one name per thing). The record and the
+  code keep `newest`, as they keep `mine` for Your order.
 - **`added` is stamped by `collectionStamps`** (`stampAdded`): every new
   member of a type this code knows that has none gets the write's time, so
   no way in needs to remember it; one put back by an undo keeps its own
@@ -739,7 +744,7 @@ Test: `test/desk-collections-pane.test.js`.
 - **Four orders**: My order (first in the switch, and where a new
   collection starts since E320), Bible order (sheets first under "Sheets,"
   then verses, a passage before a record on one verse, then what has no
-  verse), By type, and Newest (this file's "Orders and kept texts"). Moving,
+  verse), By type, and Recently added (this file's "Orders and kept texts"). Moving,
   or adding a heading or a text, switches to My order; the other three
   never rewrite `members`. An unknown order is kept and shown as Bible order.
   **The switch says “Your order”** (Featherboa's Phase 11e: no “My,” CT-04;

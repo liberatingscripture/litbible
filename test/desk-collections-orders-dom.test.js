@@ -1,6 +1,6 @@
 // A collection's orders and its kept texts in Study's Collections pane (E320;
 // BDR's ask of 2026-12-10, #844, and BVJ's answers): the switch with Your
-// order first and Newest fourth; the quiet line saying what Your order holds
+// order first and Recently added fourth; the quiet line saying what Your order holds
 // that another order doesn't show, whose "Your order" shows it; "Add text"
 // and "Add heading" in every order, which go to Your order in one write and
 // one undo; and "Keep with …", a text kept with the passage or item above it,
@@ -85,12 +85,12 @@ const choose = async (root, order) => {
   input.dispatchEvent(new Event("change", { bubbles: true }));
 };
 
-test("the switch has Your order first, then Bible order, By type, and Newest, and a new collection starts in Your order", async () => {
+test("the switch has Your order first, then Bible order, By type, and Recently added, and a new collection starts in Your order", async () => {
   const c = createCollection({ name: "Advent", members: [john(16)] }, opCtx());
   await save(c);
   const { root } = await mount(c.id);
   const names = [...root.querySelectorAll(".collection-page__order .kit-tab")].map((l) => l.textContent.trim());
-  assert.deepEqual(names, ["Your order", "Bible order", "By type", "Newest"]);
+  assert.deepEqual(names, ["Your order", "Bible order", "By type", "Recently added"]);
   assert.equal(root.querySelector(".desk-seg__input:checked").value, "mine");
   await choose(root, "newest");
   await until(async () => (await collectionNow(c.id)).order === "newest", 3000, "Newest written");
@@ -193,10 +193,10 @@ test("Keep with: the text under a passage keeps with it, lies in its row, and sh
   assert.equal(document.activeElement === on, true, "focus stays on the toggle");
   assert.ok(kept.querySelector('[aria-label="Remove Text “Ask who is missing.” from Advent"]'), "its ×");
 
-  // In Newest it still lies under John 3:16.
+  // In Recently added it still lies under John 3:16.
   await choose(root, "newest");
   await until(async () => (await collectionNow(c.id)).order === "newest", 3000, "Newest");
-  const there = await until(() => !kept.isConnected && root.querySelector(".collection-page__kept"), 3000, "kept in Newest, drawn again");
+  const there = await until(() => !kept.isConnected && root.querySelector(".collection-page__kept"), 3000, "kept in Recently added, drawn again");
   assert.equal(there.parentElement.closest("[data-row-key]").dataset.rowKey, now.members[0].id);
   assert.equal(root.querySelector(".collection-page__hidden") === null, true, "a kept text is shown, so not counted");
 
@@ -204,7 +204,7 @@ test("Keep with: the text under a passage keeps with it, lies in its row, and sh
   byText(there, "button", "Keep with John 3:16").click();
   await until(async () => !(await collectionNow(c.id)).members.find((m) => m.id === text.id)?.with, 3000, "let go");
   await until(() => notice() === "Text “Ask who is missing.” no longer kept with John 3:16. It shows in Your order.", 3000, `the bar's words, not “${notice()}”`);
-  await until(() => !root.querySelector(".collection-page__kept"), 3000, "gone from Newest");
+  await until(() => !root.querySelector(".collection-page__kept"), 3000, "gone from Recently added");
   assert.equal(root.querySelector(".collection-page__hidden")?.textContent, "A text shows in Your order.");
 });
 

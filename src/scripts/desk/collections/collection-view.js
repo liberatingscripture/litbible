@@ -141,7 +141,7 @@ import { readPassageWords } from "../sheets/offer-rows.js";
 
 const button = buttons("desk-sheet__btn");
 
-const ORDER_NAMES = { bible: "Bible order", type: "By type", mine: "Your order", newest: "Newest" };
+const ORDER_NAMES = { bible: "Bible order", type: "By type", mine: "Your order", newest: "Recently added" };
 // The switch's order (E320): Your order first, where a new collection starts.
 const ORDER_SHOWN = ["mine", "bible", "type", "newest"].filter((o) => COLLECTION_ORDERS.includes(o));
 
