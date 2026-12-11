@@ -8368,11 +8368,19 @@ word for word:
   changes the collection itself, where a phone moved it only on making
   one), merge step 2, and the two lists of what the apps may do. Merge
   vectors version 12, the merge unchanged and what a phone writes
-  changed, with three cases: a phone's arrangement survives a computer's
-  later add, from either side, and a phone's later arrangement, a heading
+  changed, with five cases: a phone's arrangement survives a computer's
+  later add, from either side; a phone's later arrangement, a heading
   added and members moved, leads a computer's earlier one whole, the
-  computer's member the phone lacked at the end. Tests: `desk-merge`,
-  `desk-collection-format`. Status: built.
+  computer's member the phone lacked at the end; and a text reworded on
+  a phone leads a computer's earlier arrangement, from either side,
+  though the computer's copy is the newer
+  (`a-collection-a-phone-s-reworded-text-leads-a-computer-s-earlier-arrangement`),
+  one of BDR's ask 30 lines, which BVJ accepted on 2026-12-10: adding,
+  taking out, or rewording a text moves `editedAt`, as a heading does
+  (`collectionEdited` already counted texts). The ask's other line, that
+  a text's 10,000 characters count code points, goes in its own docs
+  pull request. Tests: `desk-merge`, `desk-collection-format`. Status:
+  built.
 
 **Work sessions** (proposed by Claude, 2026-11-02; a grouping of the open
 items above, not a decision. E4 is folded into E9, E10 is done on the

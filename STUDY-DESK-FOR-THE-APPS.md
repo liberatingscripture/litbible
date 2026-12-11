@@ -742,15 +742,23 @@ Each app builds these when it's ready. Sheets don't change.
    switches the collection to My order and sets `arranged`, and once it
    is arranged a row moves beside the row it passed (the format's “The
    three orders”).
-3. **Run the merge vectors, now version 12**, with three new cases: a
+3. **Run the merge vectors, now version 12**, with five new cases: a
    phone's arrangement survives a computer's later add, from either side
    (`a-collection-a-phone-s-arrangement-survives-a-computer-s-later-add`
-   and its `-other-way` twin), and a phone's later arrangement leads a
+   and its `-other-way` twin); a phone's later arrangement leads a
    computer's earlier one whole, the computer's member the phone lacked
    going at the end
-   (`a-collection-a-phone-s-later-arrangement-leads-a-computer-s-earlier-one`).
-   The merge didn't change, so a merge that passes version 11 passes
-   these; what changed is what a phone writes (1).
+   (`a-collection-a-phone-s-later-arrangement-leads-a-computer-s-earlier-one`);
+   and a text reworded on a phone leads a computer's earlier arrangement,
+   from either side, the wording and the phone's arrangement held and the
+   computer's later add at the end, though the computer's copy is the
+   newer
+   (`a-collection-a-phone-s-reworded-text-leads-a-computer-s-earlier-arrangement`
+   and its `-other-way` twin). The last two are one of ask 30's lines
+   (BDR's entry of 2026-12-10, below), which BVJ accepted that day:
+   adding, taking out, or rewording a text moves `editedAt`, as a heading
+   does. The merge didn't change, so a merge that passes version 11
+   passes these; what changed is what a phone writes (1).
 4. **Nothing else changes**: no new field, and `collectionFormat` stays 2.
 
 ### 2026-12-10, BDR confirms BVJ's answers of 2026-12-10, and the quoted hints of 2026-12-08

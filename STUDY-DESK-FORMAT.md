@@ -870,7 +870,7 @@ the rules every kind follows (`a-collection-newer-wins-whole`,
 `b-collection-deleted-after-edit` and `keep-collection-newer-format`, the
 first named before member-by-member merging and still passing under it),
 version 10's for the merge below, version 11's for the name's clock, and
-version 12's for an arrangement made on a phone.
+version 12's for an arrangement made on a phone and a text reworded on one.
 
 A collection is **one record**, so it is deleted, trashed, restored and
 undone as a whole, by the rules every kind follows. **When two copies of
