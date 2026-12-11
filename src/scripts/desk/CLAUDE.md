@@ -49,7 +49,6 @@ file as it ships; a bug or preference BVJ raises in daily use goes in
 | `/study` | `study.astro` | Study, the Study Desk as a page of its own (D9): its title row, its sidebar, and one to three panes of tabs. noindex, out of the sitemap and Pagefind. Where Study isn't (a phone, a tablet, no JavaScript) it is Study's sentence and the two stores (`SMALL_SCREEN_LINE`; `test/featherboa-small-screens.test.js`), as on a computer where Study couldn't start (rule 1). `?desk-tour` starts its tour; `?notebook`, `?sheet=`, `?collection=`, `?trash`, `?shared` (a sheet someone shared), and the lists `?sheets` and `?collections` are its places (rule 18, with `&new` and `&present`), and `?sheet-tour` starts the Sheets tour in the list's place. **`/desk` and `/desk/help`, its old addresses, don't forward** (ST-12): they are the 404 page, which guesses nothing for them. See "The rules", rule 18 |
 | `/sheets` | `sheets.astro` | A sheet's old address (3i), which **since Phase 11d forwards to Study** (its head script): a sheet, the list, `?sheet-tour`, or a shared sheet (`#share1.<data>`, to `?shared` by its history entry) to its place there. It stays for what only it hosts: the presenter view's window (`&view=presenter`) and a shared sheet where Study isn't; its own list and editor went in Phase 13 (SH-40). Same treatment as `/study`. Routes in full: `sheets/CLAUDE.md`, "The ways in" and rules 19 to 21 |
 | `/collections` | `collections.astro` | The collections page's old address (D13), which **since Phase 11d forwards to Study** as `/notebook` does: `?id=` to the collection's place, anything else to the list, with a meta refresh to the list without scripts and no Layout. noindex, out of the sitemap (a `collections` rule in `astro.config.mjs`). Its rules: `collections/CLAUDE.md` |
-| `/settings` | `settings.astro` (`pages/settings.css`) | All settings: every reader's shortcuts switch (`src/scripts/settings-page.js`), then, on a computer, Study's settings (`desk/settings-page.js`, which `desk-gate.js` loads on `[data-settings-page]`): the lexicon, Notebook results in Greek searches, and the paper for sheets, each writing the key its own control writes, and the Account link once accounts open. It opens no notebook. Backup and Delete in bulk left it (BVJ, 2026-12-10, Q491): each is in its place. noindex, out of the sitemap (`astro.config.mjs`) and Pagefind |
 
 ## The opening
 
@@ -406,7 +405,7 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
      (pure, unit-tested), applied only when this reader makes or removes a
      highlight, never to records from elsewhere, and committed in one
      transaction (`store.commit`). Only "Your marks" switches it (All
-     settings' switches went, Q464); Read View's own (`lit-desk-read-highlights`) is still
+     settings' switches went, Q464, and the page with Q492); Read View's own (`lit-desk-read-highlights`) is still
      put back by the hide, though no page offers it (queue Q88). On /study
      each LIT tab has its own (rule 18, E108).
   8. **Notes on a glossary entry or an article** (N11) are **out of
@@ -465,8 +464,9 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
      BS-31): Print… (on a chapter's page), Whole Notebook,
      Notebook actions, Column widths…, Take the tour, Help, and Feedback, the kit's rows in a
      float over the notes. **There is
-     no Settings tab** (DI-17): its switches are the Display tray's and All
-     settings', its lines about keeping the backup section's (`mountBackup`,
+     no Settings tab** (DI-17), **and no settings page** (Q492): its
+     switches are the Display tray's, its lines about keeping the backup
+     section's (`mountBackup`,
      `export-import.js`), and where the notebook is kept is the foot line
      (rule 13). **The Notebook has no Close** (BVJ, 2026-10-29), and beside
      the text no minimize (rule 3); floating, Escape and the place line's

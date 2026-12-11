@@ -99,14 +99,6 @@ if (shellHere) {
     console.error("Study: the sheet page didn't load", err);
     standDown(); // its "Loading" line gives way to the note again (BA153)
   });
-} else if (document.documentElement.dataset.desk === "on" && document.querySelector("[data-settings-page]")) {
-  // All settings (/settings/, DI-19): every reader's part is the page's own
-  // script; Study's (the lexicon, Notebook results in Greek searches, the
-  // paper for sheets; Q491) is this one.
-  import("./desk/settings-page.js").catch((err) => {
-    console.error("Study: All settings didn't load", err);
-    standDown(); // its "Loading" line goes, and the page is every reader's again (BA153)
-  });
 } else if (document.documentElement.dataset.desk === "on" && document.querySelector(".glossary-entries")) {
   // The glossary keeps its reading column with the desk on (pages/glossary.css)
   // but has no Notebook panel while N11 is off (E124), so of the desk it takes

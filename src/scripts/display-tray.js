@@ -8,12 +8,18 @@
 // - Each row of choices is one stop for Tab (the one chosen), and the arrows,
 //   Home and End move through it and choose as they go, as a group of radio
 //   buttons does. A switch is pressed.
+// - Keyboard, at the foot, is the keyboard shortcuts' switch (DI-20; WCAG
+//   2.1.4), with the keys folded under it, closed (Q492). It writes what
+//   keyboard-shortcuts.js reads, localStorage["lit-shortcuts"] = "off" while
+//   they're off and nothing while they're on, then tells the page
+//   (`lit:shortcuts-changed`), so "Your marks" can say whether H works. A
+//   phone's tray leaves Keyboard out (`offersShortcuts`).
 // - Every choice keeps the reader's place (keep-reading-place.js), the face
 //   through both of its reflows: the attribute's, and its files' arriving.
 // - With Study the desk adds "Your marks" to View
 //   (desk/note-settings.js); nothing here imports the desk.
 
-import { TRAY_SETTINGS, justifyBlocked, linksAllSettings } from "../lib/display-tray.mjs";
+import { TRAY_SETTINGS, justifyBlocked, offersShortcuts } from "../lib/display-tray.mjs";
 import { isAppPlatform } from "../lib/app-platform.mjs";
 import { isHoldingPlace, keepReadingPlace } from "./keep-reading-place.js";
 import { windowRoom } from "./window-room.js";
@@ -154,6 +160,55 @@ function wireJustifyReason(button) {
   };
 }
 
+export const SHORTCUTS_KEY = "lit-shortcuts";
+export const SHORTCUTS_EVENT = "lit:shortcuts-changed";
+
+/** Whether the single-key shortcuts are on (absent, or anything but "off"). */
+export function shortcutsOn() {
+  try {
+    return localStorage.getItem(SHORTCUTS_KEY) !== "off";
+  } catch {
+    return true;
+  }
+}
+
+/** Turn the shortcuts on or off, and tell the page. */
+export function setShortcuts(on) {
+  try {
+    if (on) localStorage.removeItem(SHORTCUTS_KEY);
+    else localStorage.setItem(SHORTCUTS_KEY, "off");
+  } catch {
+    /* storage refused: the keys stay on, and the switch reads that back */
+  }
+  document.dispatchEvent(new CustomEvent(SHORTCUTS_EVENT));
+}
+
+/**
+ * Keyboard's switch, read back after each press (where the browser refuses
+ * storage, the keys stay on, and so does the switch), and its keys: opening
+ * them scrolls the tray, never the page, as far as they need. Returns the
+ * switch's `sync`.
+ */
+function wireKeyboard(row, tray) {
+  const button = row.querySelector("[data-tray-shortcuts]");
+  const keys = row.querySelector(".font-tray__keys");
+  const sync = () => button?.setAttribute("aria-checked", String(shortcutsOn()));
+  button?.addEventListener("click", () => {
+    setShortcuts(button.getAttribute("aria-checked") !== "true");
+    sync();
+  });
+  keys?.addEventListener("toggle", () => {
+    if (!keys.open) return;
+    const over = keys.getBoundingClientRect().bottom - tray.getBoundingClientRect().bottom + parseFloat(getComputedStyle(tray).paddingBottom || "0");
+    if (over > 0) tray.scrollTop += over;
+  });
+  // Another tab's switch.
+  window.addEventListener("storage", (e) => {
+    if (e.key === SHORTCUTS_KEY || e.key === null) sync();
+  });
+  return sync;
+}
+
 let started = false;
 
 export function initDisplayTray() {
@@ -169,11 +224,9 @@ export function initDisplayTray() {
   // this script, so it needs no positioned ancestor.
   document.body.appendChild(tray);
 
-  // No "All settings" on a phone (Q491): the page would hold only the
-  // keyboard shortcuts.
-  if (!linksAllSettings({ appPlatform: isAppPlatform(), screen: window.screen })) {
-    tray.querySelector(".font-tray__foot")?.remove();
-  }
+  // No Keyboard on a phone (Q491, Q492), which has no keyboard to speak of.
+  const keyboard = tray.querySelector("[data-tray-keyboard]");
+  if (keyboard && !offersShortcuts({ appPlatform: isAppPlatform(), screen: window.screen })) keyboard.remove();
 
   const justifyButton = tray.querySelector('[data-tray-switch="justify"]');
   const syncJustify = justifyButton ? wireJustifyReason(justifyButton) : () => {};
@@ -188,6 +241,7 @@ export function initDisplayTray() {
     ...Array.from(tray.querySelectorAll("[data-tray-switch]"))
       .filter((b) => b.dataset.traySwitch in TRAY_SETTINGS)
       .map((b) => wireSwitch(b, tray)),
+    ...(keyboard?.isConnected ? [wireKeyboard(keyboard, tray)] : []),
   ];
   const syncAll = () => {
     for (const sync of syncs) sync();

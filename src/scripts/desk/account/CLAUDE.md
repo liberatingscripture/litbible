@@ -186,9 +186,8 @@ without the switch. The announcement popover stays off all three
     “(being tested, and not open to everyone yet)” in three places and
     “Accounts are being tested…” opening “An account,” and both pages'
     effective dates. **Study's empty state reads the same stamp** (its
-    foot to /account/, AC-04: `accountsOpen()` in `first-use.js`), as do
-    the Back up window's account line (`export-import.js`) and All
-    settings' Account section (`desk/settings-page.js`), so whatever
+    foot to /account/, AC-04: `accountsOpen()` in `first-use.js`), as does
+    the Back up window's account line (`export-import.js`), so whatever
     replaces the switch must still stamp `data-account="open"` for every
     reader, or that function must change with it.
 12. **Split by the key, and a phone gets the basics** (BVJ, the same day).

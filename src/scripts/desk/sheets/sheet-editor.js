@@ -158,9 +158,10 @@ const button = buttons("desk-sheet__btn");
 const ABOUT_HIDDEN_KEY = "sheetAboutHidden";
 const ABOUT_HIDDEN_MAX = 500;
 
-// The paper the reader prints on (`PAPER_KEY`, desk-sheet-paper.mjs): the
+// The paper the reader prints on (`PAPER_KEY`, desk-sheet-copy.mjs): the
 // page is drawn at its width, height, and margins, and Study's sheet's row
-// chooses it (More's Paper; sheet-row.js), as All settings does.
+// chooses it (More's Paper; sheet-row.js), its one place since All settings
+// retired (Q492).
 
 /** Said when the sheet asked for isn't there to open (Q352). */
 const GONE_SHEET = "That sheet isn’t in this browser’s Notebook. It may have been deleted.";

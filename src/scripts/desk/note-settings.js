@@ -175,8 +175,8 @@ export function initNoteSettings() {
     try { v = localStorage.getItem(SETTINGS[name].key); } catch (_) {}
     applyAttr(name, v || SETTINGS[name].fallback);
   }
-  // A kind turned off alone on All settings, which no longer has a switch
-  // for it, comes back (Q464).
+  // A kind turned off alone on All settings, which had a switch for it
+  // until Q464 (the page itself retired with Q492), comes back.
   for (const name of strandedMarks(markValues(), readHideRecord())) setSetting(name, "on");
   try { localStorage.removeItem(OLD_SHOW_KEY); } catch (_) {}
   try { forgetStart((k) => localStorage.removeItem(k)); } catch (_) {}
@@ -245,7 +245,7 @@ function marksSwitch({ from }) {
  * on a chapter's page, "Your marks" ends View. No line stands under a switch
  * here (BVJ, 2026-12-01, Q398: "remove the two descriptions that are added
  * under the toggles"): what marks are is the help page's to say, and H is in
- * All settings' list of keys and the help page's, and
+ * the tray's own keys, folded under Keyboard (Q492), and the help page's, and
  * that a selection reaches a verse number's actions with the numbers hidden
  * (audit C10) is the help page's. Study's tray has no View: "Highlights," the
  * one mark that means anything there, is on each LIT pane's bar and is that
@@ -269,12 +269,13 @@ function injectIntoTray() {
 
 /**
  * An article or the glossary (N11) has no View in the tray, since it has no
- * verse numbers, so "Your marks" gets one of its own before the tray's foot.
- * Never called in version 1, where N11 is off and prosePage() is null.
+ * verse numbers, so "Your marks" gets one of its own before Keyboard, or at
+ * the end where a phone's tray has none. Never called in version 1, where
+ * N11 is off and prosePage() is null.
  */
 function injectProseView() {
-  const foot = document.querySelector("#fontTray .font-tray__foot");
-  if (!foot) return;
+  const tray = document.getElementById("fontTray");
+  if (!tray) return;
   const row = document.createElement("div");
   row.className = "font-tray__row";
   row.dataset.desk = "";
@@ -284,5 +285,5 @@ function injectProseView() {
   const button = marksSwitch({ from: "tray" });
   button.dataset.traySwitch = "marks";
   row.lastElementChild.append(button);
-  foot.before(row);
+  tray.insertBefore(row, tray.querySelector("[data-tray-keyboard]"));
 }

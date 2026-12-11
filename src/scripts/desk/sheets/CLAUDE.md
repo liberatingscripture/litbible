@@ -211,12 +211,10 @@ second press, or an action gives focus back to More. Seven things to know:
   up to 2.5 seconds for its faces (`desk/print-fonts.js`, which a
   collection's Print… shares). Copy and Save as read a detached copy,
   since `readCopy` needs no layout.
-- **The paper is the reader's** (`lit-sheet-paper`, rule 19; the editor's
-  `setPaper` lays the page out on it at once), and All settings sets it
-  too (Q491). `PAPER_KEY`, `PAPERS`, `defaultPaper`, and `paperName` are
-  `src/lib/desk-sheet-paper.mjs`, which imports nothing, so All settings
-  needn't load the copy's rules; `desk-sheet-copy.mjs` re-exports them.
-  Print…'s description
+- **The paper is the reader's** (`lit-sheet-paper`, `PAPER_KEY` in
+  `desk-sheet-copy.mjs`, rule 19; the editor's `setPaper` lays the page out
+  on it at once), and a sheet's More is its one control (All settings set
+  it too from Q491 until that page retired, Q492). Print…'s description
   names the copy and the paper. **The Text size is the sheet's** (E101): a
   size picked shows chosen at once and holds once its save lands; a sheet
   made with a newer version of Study shows the line unavailable, "Made with
@@ -1155,8 +1153,7 @@ ways in"). Twelve things to know:
   modules each copy prints (`modulesForCopy`: the participant's leaves
   out Leader only), one code per chapter (`chapterCodes`, the address
   form of STUDY-DESK-FORMAT.md, "Addresses"), the key terms box where
-  its words are blanked, the paper (`pageRule`, and `defaultPaper` from
-  `desk-sheet-paper.mjs`), and
+  its words are blanked, the paper (`pageRule`, `defaultPaper`), and
   `sheetHtmlForShow`, which sanitizes a sheet's formatted words again
   and links their references. **A new place that shows a sheet's
   formatted words uses it**, never `innerHTML` of the stored html.

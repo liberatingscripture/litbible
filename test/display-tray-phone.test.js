@@ -1,8 +1,9 @@
-// The Display tray's "All settings" on a phone (queue Q491; BVJ, 2026-12-10):
-// src/scripts/display-tray.js takes it off where the device is a phone, and
-// keeps it on a computer whatever the window's width, since a computer zoomed
-// in to a phone's width is where the keyboard shortcuts' switch matters
-// (WCAG 2.1.4). The rule itself is `linksAllSettings`
+// The Display tray's Keyboard on a phone (queue Q491, Q492; BVJ,
+// 2026-12-10): src/scripts/display-tray.js takes it off where the device is
+// a phone, which has no keyboard to speak of, and keeps it on a computer
+// whatever the window's width, since a computer zoomed in to a phone's width
+// is where the keyboard shortcuts' switch matters (WCAG 2.1.4). The rule
+// itself is `offersShortcuts`
 // (test/display-tray.test.js). Each case imports a fresh copy of the script
 // (`?case=`), whose start runs once a copy.
 
@@ -29,18 +30,19 @@ async function trayOn({ userAgent, screen, viewport = screen }) {
   return document.getElementById("fontTray");
 }
 
-test("a phone's tray has no All settings, held upright or sideways", async () => {
+test("a phone's tray has no Keyboard, held upright or sideways", async () => {
   for (const screen of [{ width: 390, height: 844 }, { width: 844, height: 390 }]) {
     const tray = await trayOn({ userAgent: IPHONE, screen });
-    assert.equal(tray.querySelector(".font-tray__foot"), null, `${screen.width}×${screen.height}`);
-    assert.equal(tray.querySelector('a[href="/settings/"]'), null);
+    assert.equal(tray.querySelector("[data-tray-keyboard]"), null, `${screen.width}×${screen.height}`);
+    assert.equal(tray.querySelector("[data-tray-shortcuts]"), null);
+    assert.equal(tray.lastElementChild.querySelector("[data-tray-view]") !== null, true, "View ends it");
   }
 });
 
-test("a computer's tray keeps All settings, even zoomed in to a phone's width", async () => {
+test("a computer's tray keeps Keyboard, even zoomed in to a phone's width", async () => {
   const tray = await trayOn({ userAgent: WINDOWS, screen: { width: 1280, height: 800 }, viewport: { width: 320, height: 200 } });
-  const link = tray.querySelector(".font-tray__foot a");
-  assert.ok(link, "the foot stays");
-  assert.equal(link.getAttribute("href"), "/settings/");
-  assert.ok(tray.lastElementChild.classList.contains("font-tray__foot"), "still last");
+  const keyboard = tray.querySelector("[data-tray-keyboard]");
+  assert.ok(keyboard, "it stays");
+  assert.ok(tray.lastElementChild.hasAttribute("data-tray-keyboard"), "still last");
+  assert.equal(keyboard.querySelector("[data-tray-shortcuts]").getAttribute("aria-checked"), "true", "and is wired");
 });

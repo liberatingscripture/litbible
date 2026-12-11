@@ -79,8 +79,9 @@ Before touching it:
 - **The tab never moves the page.** Its text scrolls on its own and
   opens at the verse being read, with "Go to verse N" to catch up; its
   words are one roving tab stop. The lexicon choice is
-  `localStorage['lit-desk-lexicon']` (in /privacy), which All settings
-  sets too (Q491). **The line between the Greek and a word's
+  `localStorage['lit-desk-lexicon']` (in /privacy), set only here (All
+  settings set it too, Q491, until that page retired, Q492). **The line
+  between the Greek and a word's
   entry is draggable** (BVJ, 2026-10-17), the entry taking a quarter to
   three quarters of their room (`src/lib/desk-greek-split.mjs`; the handle is
   in `tab-greek.js`, on `--desk-greek-split`). A click or Enter on it opens
@@ -140,7 +141,7 @@ Before touching it:
   rule; a chosen English kind keeps to that kind). It is remembered as
   `localStorage['lit-desk-greek-notes']` = "off", absent = on, named in
   /privacy; the rule is `src/lib/desk-greek-notes.mjs`, the reads are in
-  `notebook-search.js`, and All settings has a switch for it (Q491); English searches are not governed by it. Every
+  `notebook-search.js`, and nowhere else sets it (All settings had a switch for it, Q491, until that page retired, Q492); English searches are not governed by it. Every
   other query gets exactly the pre-1h search, unless the reader chooses
   "Greek" in “English | Greek” under the field (shown by script, only with
   the gate on; BVJ, 2026-12-01: the Greek was a line of the type menu and

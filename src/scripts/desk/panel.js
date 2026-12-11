@@ -60,8 +60,8 @@
 //   - Its title is a menu, "Notebook ▾" (notebook-menu.js; BS-25 to BS-31):
 //     Print…, the whole notebook, Notebook actions, Take the tour, Help, and
 //     Feedback. The Settings tab is gone and nothing in it is lost (DI-17):
-//     its switches are the Display tray's and All settings', where the
-//     notebook is kept is the foot line, and the rest is the title menu.
+//     its switches are the Display tray's, where the notebook is kept is
+//     the foot line, and the rest is the title menu.
 //   - "Start here: Take the tour" heads it until the tour is taken or the
 //     reader says they know their way around (NX-19, NX-20), and its foot
 //     line says where the notebook is kept and when a backup is due (BS-23,

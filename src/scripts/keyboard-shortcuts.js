@@ -11,9 +11,9 @@
 //              tab being read (the LIT tab the others follow)
 //   h          hide or show your marks ("Your marks"), where Study is on (M1)
 //
-// On by default, with a "Keyboard shortcuts" switch on All settings
-// (/settings, settings-page.js; the Display tray's box until Featherboa's
-// Phase 4) to turn them off (localStorage["lit-shortcuts"] = "off"; absent =
+// On by default, with a "Keyboard shortcuts" switch under Keyboard at the
+// Display tray's foot (display-tray.js; on All settings from Featherboa's
+// Phase 4 until that page retired, Q492) to turn them off (localStorage["lit-shortcuts"] = "off"; absent =
 // on). The off switch is required, not a nicety: single-key shortcuts fire
 // when a speech-recognition user dictates a word (WCAG 2.1.4).
 //
