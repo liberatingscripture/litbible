@@ -2,7 +2,7 @@
 //
 // Collections merge member by member (collectionFormat 2; BVJ, 2026-12-04;
 // STUDY-DESK-FORMAT.md, "Collections (kind 12)", "When two copies meet").
-// The shared cases are merge vectors version 10 (test/desk-merge.test.js runs
+// The shared cases are merge vectors versions 10 to 12 (test/desk-merge.test.js runs
 // them); this file holds what they don't: what each of the website's changes
 // writes for the merge (`removed`, `editedAt`, `collectionFormat`), undo and
 // redo, the merge's limits, and copies meeting in any order.
