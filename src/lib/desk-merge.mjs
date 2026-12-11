@@ -352,6 +352,45 @@ function withExcept(rule, except, at) {
 }
 
 /**
+ * Two copies' `removed` lists joined, each id once, the last `limit` kept:
+ * the first list, with each id only the second lists placed after the id it
+ * followed there, before the first id both list when none came before it, and
+ * at the end when the lists share none. Placed so, an id the cap dropped stays
+ * dropped when the joined list meets a copy that still lists it (it goes back
+ * among the oldest and is cut again), so merging again writes nothing. A
+ * collection's and a sheet's lists are joined so (E319, E321).
+ */
+function joinRemoved(first, second, limit) {
+  const out = [];
+  const held = new Set();
+  for (const id of idList(first)) {
+    if (held.has(id)) continue;
+    held.add(id);
+    out.push(id);
+  }
+  let after = null;
+  let waiting = [];
+  for (const id of idList(second)) {
+    if (held.has(id)) {
+      if (waiting.length && !waiting.includes(id)) {
+        out.splice(out.indexOf(id), 0, ...waiting);
+        waiting = [];
+      }
+      if (!waiting.length) after = id;
+      continue;
+    }
+    held.add(id);
+    if (after == null) waiting.push(id);
+    else {
+      out.splice(out.indexOf(after) + 1, 0, id);
+      after = id;
+    }
+  }
+  out.push(...waiting);
+  return out.length > limit ? out.slice(out.length - limit) : out;
+}
+
+/**
  * Two copies of one collection merged member by member (STUDY-DESK-FORMAT.md,
  * kind 12, "When two copies meet"; BVJ, 2026-12-04):
  *   - the members are every member of both, less any id either copy lists in
@@ -364,8 +403,8 @@ function withExcept(rule, except, at) {
  *   - each rule both hold keeps both copies' `except` and `exceptAt`, and a
  *     record an item names is taken off every rule's `except` (bringing a
  *     record back makes an item for it, with a new id);
- *   - `removed` is both lists, the base's first, cut to REMOVED_LIMIT from
- *     the front;
+ *   - `removed` is both lists joined by `joinRemoved`, the last REMOVED_LIMIT
+ *     kept;
  *   - everything else comes from the base, but the name, from the copy
  *     whose `namedAt` is later (an absent one is the copy's `editedAt`),
  *     with that `namedAt` (written when either copy carries one);
@@ -407,10 +446,7 @@ function mergeCollection(x, y, onTie) {
   const namer = later(namedTime(x), namedTime(y));
   if ("name" in namer) out.name = namer.name;
   if (anId(x.namedAt) || anId(y.namedAt)) out.namedAt = namedTime(namer);
-  if (Array.isArray(base.removed) || Array.isArray(other.removed)) {
-    const removed = [...gone];
-    out.removed = removed.length > REMOVED_LIMIT ? removed.slice(removed.length - REMOVED_LIMIT) : removed;
-  }
+  if (Array.isArray(base.removed) || Array.isArray(other.removed)) out.removed = joinRemoved(base.removed, other.removed, REMOVED_LIMIT);
 
   // Joining the two lists can take a copy near 512 KB past it: then the oldest
   // ids go, as the cap drops them, since a collection past the limit can't be saved.
@@ -463,44 +499,6 @@ function mergeCollections(copies) {
  * this code doesn't know.
  */
 const mergeableSheet = (r) => r?.kind === "sheet" && canEdit(r) && Array.isArray(r.modules);
-
-/**
- * Two copies' `removed` lists joined, each id once, the last `limit` kept:
- * the first list, with each id only the second lists placed after the id it
- * followed there, before the first id both list when none came before it, and
- * at the end when the lists share none. Placed so, an id the cap dropped stays
- * dropped when the joined list meets a copy that still lists it (it goes back
- * among the oldest and is cut again), so merging again writes nothing.
- */
-function joinRemoved(first, second, limit) {
-  const out = [];
-  const held = new Set();
-  for (const id of idList(first)) {
-    if (held.has(id)) continue;
-    held.add(id);
-    out.push(id);
-  }
-  let after = null;
-  let waiting = [];
-  for (const id of idList(second)) {
-    if (held.has(id)) {
-      if (waiting.length && !waiting.includes(id)) {
-        out.splice(out.indexOf(id), 0, ...waiting);
-        waiting = [];
-      }
-      if (!waiting.length) after = id;
-      continue;
-    }
-    held.add(id);
-    if (after == null) waiting.push(id);
-    else {
-      out.splice(out.indexOf(after) + 1, 0, id);
-      after = id;
-    }
-  }
-  out.push(...waiting);
-  return out.length > limit ? out.slice(out.length - limit) : out;
-}
 
 /** Whether a copy of a sheet carries any of sheetFormat 2's stamps. */
 const stampedSheet = (s) =>

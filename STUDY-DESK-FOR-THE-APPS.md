@@ -749,8 +749,49 @@ because nothing carried them there. This file is what carries them now.
     2. **Will 2.3 write `added`** on the members it adds, and **keep a
        kept text right after its member** when it writes a collection?
        An app that does neither still carries both fields untouched.
+33. **A collection's two `removed` lists joined as a sheet's are: does it
+    work for the apps?** (asked 2026-12-10, the list's entry “a
+    collection's `removed` lists joined as a sheet's are”;
+    `STUDY-DESK-FIXES.md` E321). It changes collections' merge step 6,
+    whose cases BDR confirmed with version 12. Yes, or what would have to
+    change, before December 24.
 
 ## The list
+
+### 2026-12-10, a collection's `removed` lists joined as a sheet's are
+
+**Built on the website, for BDR to confirm (ask 33 above).** Full text:
+`STUDY-DESK-FORMAT.md`, “Collections (kind 12),” “When two copies meet,”
+step 6; the log is `STUDY-DESK-FIXES.md`, E321.
+
+Building sheets' merge (the entry below) showed a flaw that collections
+share. Step 6 joined the two `removed` lists with the leading copy's ids
+first and the other's after them, then kept the last 1,000. When a list
+cut to 1,000 met again a copy still listing the ids the cut dropped,
+those ids came back as the newest and newer ones were cut, so merging the
+same copies again changed the collection every time, and two devices
+under sync could trade the change back and forth.
+
+**The rule now**, the same as a sheet's step 6: the leading copy's list,
+with an id only the other copy lists placed right after the id it
+followed there, before the first id both list when none came before it,
+and at the end when the two lists share none; then the last 1,000 kept.
+A dropped id goes back among the oldest and is dropped again.
+
+**For the apps:**
+
+1. **Join the lists so** wherever 2.3 merges two copies of a collection.
+   It is the sheets' join with 1,000 for 300, so one function serves both.
+2. **Run the merge vectors, now version 15**, with three new cases; no
+   earlier case's expect changes:
+   - `a-collection-removed-keeps-the-last-1000-other-way`, the twin of
+     version 10's case. Its first merge gives what the old join gave;
+     merging the result with the same copy again must write nothing,
+     which the old join fails.
+   - `a-collection-an-id-only-one-copy-removed-goes-after-the-id-it-followed`
+     and its `-other-way` twin: an id the phone removed between two the
+     computer also removed goes between them, where the old join put it
+     last.
 
 ### 2026-12-10, sheets merge part by part: BVJ's answers, and the website's build
 

@@ -1434,8 +1434,19 @@ so each copy keeps two things for the merge:
    is in. So "Leave it out" on one copy holds against a copy made before it,
    and bringing a record back (which makes an item, under `rule`) holds
    against a copy that still leaves it out.
-6. **`removed` is both lists**, the leading copy's first, each id once,
-   the last 1,000 kept.
+6. **`removed` is both lists, joined as a sheet's are** (merge vectors
+   version 15; E321, 2026-12-10, for BDR to confirm), each id once: the
+   leading copy's list, with an id only the other copy lists placed right
+   after the id it followed there, before the first id both list when none
+   came before it, and at the end when the two lists share none; the last
+   1,000 kept. Placed so, an id the cap dropped goes back among the oldest
+   when the merged copy meets a copy that still lists it, and is dropped
+   again: merging the same copies again writes nothing. Until version 15
+   the other copy's ids all went after the leading copy's, so a dropped id
+   came back as the newest and the merge never settled
+   (`a-collection-removed-keeps-the-last-1000-other-way`).
+   `a-collection-an-id-only-one-copy-removed-goes-after-the-id-it-followed`
+   and its twin show the order in one merge.
 7. **Everything else comes from the leading copy** (`description`,
    `order`, `arranged`, and fields the client doesn't know), but the name
    (step 8), **`modified` and `client`**, which come from the copy whose
@@ -1981,7 +1992,9 @@ deletion made in between, every time (BA4). So:
   members, `removed` and `editedAt` as "Collections (kind 12)," "When two
   copies meet" says, with each tie settled as rule a settles one. Rule b
   reads a collection's `modified`, as before. The `a-collection-`,
-  `b-collection-` and `clamp-a-collection-` cases show it.
+  `b-collection-` and `clamp-a-collection-` cases show it. Since version
+  15 (E321, for BDR to confirm) the two `removed` lists are joined as a
+  sheet's are, so merging again writes nothing.
 - **A sheet merges part by part** (merge vectors version 14, 2026-12-10;
   BVJ's yes to the website's proposal, **for BDR to confirm**): a copy's
   parts, `removed`, `arrangedAt`, `editedAt` and `commercialAt` as
