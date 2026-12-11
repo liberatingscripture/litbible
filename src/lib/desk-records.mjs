@@ -43,7 +43,7 @@
 import { BOOKS } from "../data/books.js";
 import { makeAnchor, rangeOf, resolveAnchor } from "./anchor-core.mjs";
 import { COLLECTION_FORMAT, collectionStamps, validateCollection } from "./desk-collection-format.mjs";
-import { MAX_VERSE, SHEET_FORMAT, cleanSheetText, validateSheet } from "./desk-sheet-format.mjs";
+import { MAX_VERSE, SHEET_FORMAT, cleanSheetText, sheetStamps, validateSheet } from "./desk-sheet-format.mjs";
 
 /** The format version this code writes. */
 export const SCHEMA_VERSION = 1;
@@ -176,7 +176,7 @@ export function createRecord(kind, fields, { now, client, contentVersion, id } =
     if (fields && f in fields) throw new Error(`desk-records: "${f}" is set by createRecord, not passed in`);
   }
   const at = now ?? new Date().toISOString();
-  return {
+  const out = {
     id: id ?? newId(),
     kind,
     schema: SCHEMA_VERSION,
@@ -189,6 +189,13 @@ export function createRecord(kind, fields, { now, client, contentVersion, id } =
     ...(kind === "bookmark" ? { placedAt: at, editedAt: at } : {}),
     ...fields,
   };
+  // A sheet in a newer format than this code's is never made here (every way
+  // in refuses one), and if it were, its stamps would be the newer client's.
+  if (kind !== "sheet" || (Number.isInteger(out.sheetFormat) && out.sheetFormat > SHEET_FORMAT)) return out;
+  // A new sheet (a copy, a template, a share) is stamped as made now, part by
+  // part, whatever times the sheet it came from carried, and keeps no `removed`.
+  delete out.removed;
+  return { ...out, ...sheetStamps(null, out, at) };
 }
 
 /**
@@ -220,7 +227,11 @@ export function canEdit(record) {
  * the members the change took out on `removed`, and an `editedAt` that moves
  * only when the collection itself changed (collectionStamps, for the
  * member-by-member merge); `replaced` names the new members that took another's
- * place in this change (the highlight carry), which arranges nothing.
+ * place in this change (the highlight carry), which arranges nothing. A sheet
+ * gains `sheetFormat` 2, a time on each part it changed, `arrangedAt`,
+ * `editedAt` and `commercialAt` that move only when the change moved parts,
+ * changed its own fields or ticked its commercial box, and the ids of the
+ * parts it took out on `removed` (sheetStamps, for the part-by-part merge).
  */
 export function editRecord(record, changes, { now, client, exact = false, replaced } = {}) {
   if (!canEdit(record)) {
@@ -238,8 +249,11 @@ export function editRecord(record, changes, { now, client, exact = false, replac
     ...(record.kind === "bookmark" ? bookmarkStamps(record, Object.keys(changes), modified) : {}),
   };
   // A collection records what the change took out and whether it changed the
-  // collection itself, for the merge (collectionFormat 2; desk-collection-format.mjs).
-  return record.kind === "collection" ? { ...out, ...collectionStamps(record, out, modified, { replaced }) } : out;
+  // collection itself, for the merge (collectionFormat 2; desk-collection-format.mjs),
+  // and a sheet what it took out and which of its clocks moved (sheetFormat 2).
+  if (record.kind === "collection") return { ...out, ...collectionStamps(record, out, modified, { replaced }) };
+  if (record.kind === "sheet") return { ...out, ...sheetStamps(record, out, modified) };
+  return out;
 }
 
 /**

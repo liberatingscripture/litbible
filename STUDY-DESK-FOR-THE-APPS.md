@@ -722,19 +722,24 @@ because nothing carried them there. This file is what carries them now.
 31. **Sheets merge part by part: does the shape work for the apps?**
     (asked 2026-12-10, the list's entry “how two copies of a sheet merge”;
     `STUDY-DESK-FIXES.md` E319). The website's proposal, answering points
-    1 to 3 of BDR's plan for sheets (#846), written into the format as
-    proposed (“Sheets (kind 9),” “When two copies meet (proposed, for BVJ
-    and BDR)”). BVJ decides its eight questions; BDR's answer can come
-    alongside, so both are in before December 24. Answered by number here.
+    1 to 3 of BDR's plan for sheets (#846). **BVJ answered its eight
+    questions and the website built it the same day** (the list's entry
+    “sheets merge part by part: BVJ's answers”): the format's “Sheets (kind
+    9),” “When two copies meet,” and merge vectors version 14. Answered by number here, before
+    December 24.
     1. **The merge and the stamps as written**: yes, or what would have to
        change.
-    2. **The field names**: a part's `editedAt`, the sheet's `arrangedAt`
-       and `editedAt`, and `removed`.
+    2. **The field names**: a part's `editedAt`, the sheet's `arrangedAt`,
+       `editedAt` and `commercialAt` (BVJ's clock of its own for the
+       commercial box), and `removed`.
     3. **Can the apps' editor stamp every change to a part**, as the
        table “What each change writes” says, including filling in the
        times on a sheet written before them?
+    4. **Two `removed` lists joined as the parts are** (step 6, changed
+       from the proposal when it was built): yes, or what would have to
+       change.
 32. **`added`, a kept text's `with`, and Recently added: do they work for the
-    apps?** (asked 2026-12-10, the first entry in the list below;
+    apps?** (asked 2026-12-10, the list's entry “BVJ's answer to #844”;
     `STUDY-DESK-FIXES.md` E320). BVJ's answer to BDR's #844, built on the
     website: two optional member fields and a fourth order, with no new
     `collectionFormat`. Answer by number here, before December 24.
@@ -746,6 +751,49 @@ because nothing carried them there. This file is what carries them now.
        An app that does neither still carries both fields untouched.
 
 ## The list
+
+### 2026-12-10, sheets merge part by part: BVJ's answers, and the website's build
+
+**BVJ said yes to the proposal (the entry “how two copies of a sheet
+merge” below), with one change: the commercial box has a clock of its
+own. Built on the website the same day, for BDR to confirm (ask 31
+above).** The full text is
+`STUDY-DESK-FORMAT.md`, “Sheets (kind 9),” “When two copies meet,” now the
+rule; the log is `STUDY-DESK-FIXES.md`, E319.
+
+- **BVJ's answers**: yes to the shape; to blanks and footnote choices
+  merging with their part; to a removed part staying removed; to a new
+  part going after the part it followed; to `sheetFormat` 2; to 300 on
+  `removed`; and to building now. To question 5, a clock of its own for
+  the commercial box: **`commercialAt`**, moved only by ticking or
+  unticking the box, and read as the sheet's `editedAt` when absent. The
+  box comes from the copy whose `commercialAt` is later, and the sheet's
+  `editedAt` covers `title`, `subtitle` and `textSize` (and what goes with
+  them), no longer `commercial`.
+- **One change from the proposal, in step 6**: two copies' `removed`
+  lists are joined as the parts are, an id only the other copy lists
+  placed after the id it followed there (before the first id both list,
+  or at the end when they share none), where the proposal put them all
+  after the leading copy's. With the leading copy's first, an id the cap of
+  300 dropped came back as the newest when the merged copy met a copy that
+  still listed it, so merging the same copies again kept changing the
+  sheet.
+- **A sheet of `sheetFormat` 1 merges part by part too**, each missing time
+  read as its `modified`, and the stamps are written only when a copy
+  carries one, as the proposal said.
+- **Merge vectors version 14** (13 is E320's, the entry below): 29 new cases (`a-sheet-`, `b-sheet-`,
+  `clamp-a-sheet-`; each but the clamp case with its `-other-way` twin),
+  and `keep-sheet-newer-format` moved to `sheetFormat` 3. The rule that a
+  merge past 512 KB keeps the sheet whole by rule a has no shared case,
+  for its size.
+
+**What an app builds** is the proposal's list (the entry “how two copies
+of a sheet merge” below), with three changes: making a sheet sets `commercialAt` to its `modified` too; ticking
+or unticking the commercial box moves `commercialAt`, not the sheet's
+`editedAt`; and the arrival clamp covers `commercialAt` with the other
+stamps. The editor's unasked first `verseCopy` (a passage's `verseCopy` and
+`verseCopyAsOf` written where it had none, and nothing else) moves no
+stamp, if an app's editor writes one.
 
 ### 2026-12-10, BVJ's answer to #844: Recently added, headings and texts within reach, and a text kept with a passage
 
@@ -822,7 +870,8 @@ only, but for one line in the format (3).
    the entry “how two copies of a sheet merge” below (ask 31, E319).
    Until then the whole-sheet rule stands, and an app shows a sheet
    without editing it (`STUDY-DESK.md`, “Should a sheet merge part by
-   part?”).
+   part?”). **Decided and built the same day**: the entry “sheets merge
+   part by part: BVJ's answers” above.
 2. **Ask 29, a note's formatted copy: BDR's to name.** BVJ: “Defer Ask
    29 to BDR.” BDR's answer settled the shape (an optional formatted copy
    beside `body`, in a collection Text's form, the plain words winning)
@@ -842,12 +891,16 @@ only, but for one line in the format (3).
 
 ### 2026-12-10, how two copies of a sheet merge, part by part: the website's proposal
 
+**Answered and built the same day: the entry “sheets merge part by part:
+BVJ's answers” above.** What follows is the proposal as it was written.
+
 **Proposed, for BVJ to decide and BDR to confirm (ask 31 above). Nothing
 is built**, and until it is decided a sheet still merges whole by rule a
 and only the website edits one. It answers points 1 to 3 of BDR's plan for
 sheets (#846) after BVJ's yes to editing in the apps (#851). The full text
-is `STUDY-DESK-FORMAT.md`, “Sheets (kind 9),” “When two copies meet
-(proposed, for BVJ and BDR)”; the log is `STUDY-DESK-FIXES.md`, E319. Docs
+is `STUDY-DESK-FORMAT.md`, “Sheets (kind 9),” “When two copies meet”
+(then headed “proposed, for BVJ and BDR”); the log is
+`STUDY-DESK-FIXES.md`, E319. Docs
 only: nothing in the vectors or the code changes in this pull request.
 #851 also adds an entry at the top of this list, so whichever merges
 later places its entry above the other.

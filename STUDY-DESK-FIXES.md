@@ -8407,55 +8407,80 @@ word for word:
   a sheet merges whole by rule a, so a question added on a phone and a text
   reworded on a computer the same week lose one of the two. The format
   freezes for the apps on December 24. **The website's proposal, for BVJ
-  to decide and BDR to confirm**, is written into `STUDY-DESK-FORMAT.md`
-  as “Sheets (kind 9),” “When two copies meet (proposed, for BVJ and
-  BDR),” after collections' merge (E315, E316, E318): `removed` (the last
-  300), a time on each part (`editedAt`), a time for the order
+  to decide and BDR to confirm**, was written into `STUDY-DESK-FORMAT.md`
+  as “Sheets (kind 9),” “When two copies meet,” after collections' merge
+  (E315, E316, E318): `removed` (the last 300), a time on each part
+  (`editedAt`), a time for the order
   (`arrangedAt`), a time for the title, subtitle, Text size and the
   commercial box (the sheet's `editedAt`), `sheetFormat` 2, and the table
   of what each change writes. The pointer for the apps is
   `STUDY-DESK-FOR-THE-APPS.md`, that day's entry, with ask 31 for BDR.
-  **BVJ's eight questions** are at the section's end, none answered yet.
-  The website recommends each as the section has it: the shape; a
-  passage's blanks and footnote choices merging with their part; a part
-  removed on one copy and changed on the other staying removed; a part the
-  other copy added going after the part it followed, not at the end; one
-  clock for the sheet's own fields; `sheetFormat` 2; 300 on `removed`; and
-  building as soon as BVJ answers.
-  **The build, once decided** (about 400 lines of code and 600 of tests and
-  vectors; one session, about the size of E315 and E316 together):
-  - `desk-sheet-format.mjs`: `SHEET_FORMAT` 2, the `removed` limit,
-    `sheetStamps` (the table, worked out by comparing the sheet before and
-    after, as `collectionStamps` does, so every way of changing a sheet is
-    stamped without touching its caller) with the times read as, and
-    `validateSheet`'s checks of the new fields (about 130 lines).
-  - `desk-records.mjs`: `editRecord` spreads `sheetStamps` for a sheet, as
-    it does `collectionStamps`, with a `quiet` option for the editor's
-    unasked `verseCopy` (a few lines; `canEdit` already reads
-    `SHEET_FORMAT`).
-  - `desk-sheets.mjs` and `desk-sheet-share.mjs`: making a sheet (New,
-    Copy, Save as template, a sheet from a template, a share imported)
-    stamps it as made and drops copied times and `removed` (about 30
-    lines). The Sheets pane's quiet copy passes `quiet` (a few lines).
-  - `desk-merge.mjs`: `mergeSheet` and `mergeSheets`, wired into
-    `pickWithin`, `pickAcross`, `collapseTrash` and rule b as the
-    collection's are, and `clamped` for the three stamps, each part's
-    included (about 160 lines). The order (step 3) is the part to test
-    hardest.
-  - `desk-history.mjs`: `content` ignores the stamps, and `restamped`
-    revives a sheet through `sheetStamps` against the copy it goes over,
-    with new ids for parts on `removed` (about 40 lines).
-  - Tests: a new `test/desk-sheet-merge.test.js` on the live code, both
-    ways (about 300 lines); additions to the sheets', history's and
-    merge's tests, and every test that expects `sheetFormat: 1` on a new
-    sheet; merge vectors' next version (14, since 13 went to E320) with
-    about twenty hand-written cases, `keep-sheet-newer-format` moved to
-    `sheetFormat` 3.
-  - Docs: the format's section from proposed to the rule, its two
-    passages that say only the website edits a sheet, the apps' entry,
-    `src/scripts/desk/sheets/CLAUDE.md` on the stamps, and
-    `STUDY-DESK.md`'s “Should a sheet merge part by part?” closed.
-  Status: open, proposed (2026-12-10).
+  **BVJ's answers, 2026-12-10**: yes to questions 1 to 4 and 6 to 8, as
+  recommended. To 5 (one clock for the sheet's own fields, the commercial
+  box included), BVJ was unsure; the website then recommended a clock of
+  its own for the box, so a tick is never lost to a title changed on
+  another device, and BVJ chose it: “Its own clock.” So `commercialAt`,
+  read as the sheet's `editedAt` when absent. For BDR to confirm (ask 31,
+  its field names now four, and the change to step 6 below).
+  **Built the same day** (`sheetFormat` 2; merge vectors version 14, since
+  E320's pull request, #854, took 13):
+  - `desk-sheet-format.mjs`: `SHEET_FORMAT` 2, `SHEET_REMOVED_LIMIT` 300,
+    `sheetStamps` (the format's table, worked out by comparing the sheet
+    before and after, so no caller passes anything), the times read as
+    (`partTime`, `arrangedTime`, `sheetEditedTime`, `commercialTime`), and
+    `validateSheet`'s checks of the fields. The editor's unasked first
+    `verseCopy` is known by what it changes (a passage's `verseCopy` and
+    `verseCopyAsOf` written where it had none, and nothing else), so the
+    planned `quiet` option, and any change to the Sheets pane, wasn't
+    needed.
+  - `desk-records.mjs`: `editRecord` spreads `sheetStamps` for every sheet;
+    `createRecord` stamps every new sheet as made and drops `removed`, so
+    Copy, templates, shares, and a sheet from a collection need nothing of
+    their own.
+  - `desk-merge.mjs`: `mergeSheet` and `mergeSheets`, in `pickWithin`,
+    `pickAcross`, `collapseTrash` and rule b, and the clamp for every
+    stamp, each part's included. A sheet of format 1 merges part by part
+    too, each missing time its `modified`, as the proposal said, and the
+    stamps are written only when a copy carries one, so
+    `a-sheet-newer-wins-whole` and `b-sheet-deleted-after-edit` pass
+    unchanged.
+  - `desk-history.mjs`: `content` leaves a sheet's stamps, `removed`, and
+    its parts' ids out, and an undo or a redo of a sheet is stamped through
+    `sheetStamps` against the copy it goes over (`revivedSheet`), a part it
+    brings back whose id is on `removed` given a new one.
+  - `desk-sheet-share.mjs`: a part's `editedAt` doesn't travel.
+    `desk-sheet-from-sheet.mjs`: a part's time doesn't count when “From
+    another sheet” looks for a repeat (E302), or every part would differ.
+  - **One change to the proposal, in step 6.** The proposal joined two
+    copies' `removed` lists with the leading copy's first. Building the
+    vectors showed the flaw: a list cut to 300 that met again the copy
+    whose oldest ids were cut put them back as the newest and cut newer
+    ones instead, so the merge never settled
+    (`a-sheet-removed-keeps-the-last-300-other-way` failed “merging again
+    writes nothing”), and under sync two devices could trade the change
+    back and forth. The lists are now joined as the parts are: an id only
+    the other copy lists goes after the id it followed there, before the
+    first id both list when none came before it, and at the end when they
+    share none, so a dropped id goes back among the oldest and is dropped
+    again. For BDR to confirm with the rest. **Collections' `removed` has
+    the same flaw** (a list of 1,000 meeting again the copy whose oldest
+    ids were cut); not changed here, since BDR confirmed version 12's
+    cases. A follow-up, with a vector.
+  - Tests: `test/desk-sheet-merge.test.js`, new: what each change writes,
+    the checks, a merge past 512 KB keeping the sheet whole, the part
+    limit, merging again with either copy, shares, and undo and redo. Merge
+    vectors version 14: 29 cases (14 with their twins, and the clamp case),
+    `keep-sheet-newer-format` moved to `sheetFormat` 3. Tests that took
+    `sheetFormat` 2 for a newer format take 3; tests that compare parts
+    leave the time out; the sanitizer's golden file names format 2 (its
+    cases unchanged). The 512 KB rule has no shared case, for its size.
+  - Docs: the format's section from proposed to the rule, with BVJ's
+    answers; “The kinds,” 9, and the section's top, in the words the
+    proposal gave; the own fields' table, the modules' list, “Sharing a
+    sheet,” and “Clocks”; the apps' entry and ask 31;
+    `src/scripts/desk/sheets/CLAUDE.md`; `STUDY-DESK.md`'s “Should a sheet
+    merge part by part?” closed.
+  Status: built (2026-12-10), for BDR to confirm.
 
 - **E320, wish: Recently added, headings and texts within reach in every
   order, and a text kept with a passage.** BDR's ask of 2026-12-10

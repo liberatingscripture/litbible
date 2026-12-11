@@ -67,9 +67,11 @@ test("a copy is the part whole under a new id, right after it, on a sheet that s
   const sheet = createSheet({ title: "Study", modules: [first, reading, last] }, opCtx());
   const next = duplicateModule(sheet, reading.id, opCtx(), { id: "copy-1" });
   assert.deepEqual(next.modules.map((m) => m.id), [first.id, reading.id, "copy-1", last.id]);
-  const { id, ...copied } = next.modules[2];
+  // The copy is a new part, so its time (`editedAt`) is the change's, not the part's it copies (E319).
+  const { id, editedAt, ...copied } = next.modules[2];
+  assert.equal(editedAt, next.modified);
   const { id: _, ...original } = reading;
-  assert.deepEqual(copied, original, "every field but the id: blanks, hints, Leader only, the minutes");
+  assert.deepEqual(copied, original, "every field but the id and the time: blanks, hints, Leader only, the minutes");
   assert.deepEqual(validateSheet(next), [], "a blank's id need only be unique within its passage");
   next.modules[2].blanks[0].exact = "changed";
   assert.equal(reading.blanks[0].exact, "loved", "the copy shares nothing with the original");

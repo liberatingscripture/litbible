@@ -78,8 +78,12 @@ export const MAX_SHARE_FILE_BYTES = 4 * 1024 * 1024;
 /** The longest data line that could decompress within MAX_JSON_BYTES (base64 of it, with room for deflate's framing). */
 const MAX_FRAGMENT_LENGTH = SHARE_PREFIX.length + Math.ceil(((MAX_JSON_BYTES + 4096) * 4) / 3);
 
-/** Module fields that never travel. */
-const DROP = new Set(["id", "verseCopy", "verseCopyAsOf"]);
+/**
+ * Module fields that never travel: a part's id and its time (`editedAt`,
+ * sheetFormat 2's stamp for the merge), since a share starts a new sheet,
+ * and the verses' copy, which the reader's own text gives back.
+ */
+const DROP = new Set(["id", "editedAt", "verseCopy", "verseCopyAsOf"]);
 /**
  * Module fields a participant share leaves out besides: a part's planned
  * minutes (Audit 5, D #2) and the editor's prompts, which are for whoever
