@@ -700,6 +700,11 @@ because nothing carried them there. This file is what carries them now.
     **Parts 1 and 2 answered 2026-12-10 by BDR** (the entry of that date in
     the list): yes, in time, and the stored shape settled now, before the
     freeze.
+    **BVJ, 2026-12-10, leaves the rest to BDR** (“Defer Ask 29 to BDR”):
+    the formatted copy's field name and its limit, which BDR's answer left
+    to the website, are BDR's to choose. **BDR, please name them here**;
+    the website writes them into the format, under kind 2, before December
+    24.
 30. **Answered 2026-12-10 by BDR: yes, with two lines, and 2.3 shows and
     keeps texts** (the entry of 2026-12-10 in the list). **A collection's
     Text member: does it work for the apps?** (asked 2026-12-08, the first
@@ -710,8 +715,47 @@ because nothing carried them there. This file is what carries them now.
        (kind 12),” `text`): yes, or what would have to change.
     2. **Will the apps show texts, write them, or carry them only**, and
        from which version?
+    **BVJ, 2026-12-10: BDR's two lines, yes** (“If BDR has a thought,
+    that's great”). Both say what the website's code already does; the
+    website writes them in (the entry of 2026-12-10 in the list, “BVJ's
+    answers”).
 
 ## The list
+
+### 2026-12-10, BVJ's answers: the apps may edit sheets, ask 29's field is BDR's to name, and ask 30's two lines
+
+**BVJ, 2026-12-10**, answering BDR's plan for sheets (#846) and BDR's
+answers to asks 29 and 30 (#843). BVJ's yes to #843's own ask, that the
+apps edit collections as computers do, is #849's entry (E318). Docs
+only, but for one line in the format (3).
+
+1. **The apps edit sheets, around February: yes, if BDR wants it.** BVJ:
+   “I'm fine with editing in the apps if BDR wants it. I have a hard time
+   imagining it working well on screen that size.” So the website settles
+   #846's points 1 to 3 before December 24: how two copies of a sheet
+   meet, part by part; what each change writes, with merge vectors for
+   sheets; and the format's words that say only the website edits a
+   sheet. Points 4 to 7 follow before February. Nothing is built yet: the
+   website's proposal for point 1, with the questions it raises, comes
+   here first. Until then the whole-sheet rule stands, and an app shows a
+   sheet without editing it (`STUDY-DESK.md`, “Should a sheet merge part
+   by part?”).
+2. **Ask 29, a note's formatted copy: BDR's to name.** BVJ: “Defer Ask
+   29 to BDR.” BDR's answer settled the shape (an optional formatted copy
+   beside `body`, in a collection Text's form, the plain words winning)
+   and left the field's name and its limit to the website. BVJ leaves
+   both to BDR. **For the apps**: BDR, name the field and its limit here;
+   the website writes them into `STUDY-DESK-FORMAT.md`, kind 2, before
+   December 24.
+3. **Ask 30, a collection's Text: BDR's two lines, yes.** BVJ: “If BDR
+   has a thought, that's great.” Both say what the website's code already
+   does:
+   - **A text's 10,000 characters count code points**, as every other
+     limit in characters does (`chars`). “How a length is counted” now
+     names a text's `html` among those fields, its tags included.
+   - **Adding, removing, or rewording a text moves `editedAt`**, as a
+     heading does (`collectionEdited`). Its merge-vector case comes with
+     #849's version 12.
 
 ### 2026-12-10, BDR confirms BVJ's answers of 2026-12-10, and the quoted hints of 2026-12-08
 

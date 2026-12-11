@@ -102,7 +102,8 @@ the same way, or a record one client accepts another refuses:
   values). These fields are a label's `name`
   (200), a sheet's `title`, `subtitle`, and prompts (200 each), a blank's
   `hintText` (100), and a collection's `name` (200), `description` (1,000),
-  and a heading's `text` (200). Count with JavaScript's
+  a heading's `text` (200), and a text's `html` (10,000, its tags
+  included; BDR's line, BVJ's yes of 2026-12-10). Count with JavaScript's
   `Array.from(text).length`, Swift's `text.unicodeScalars.count`, or
   Kotlin's `text.codePointCount(0, text.length)`. Never use Swift's
   `count`, which counts graphemes. So “🙂” is one, and a family emoji built

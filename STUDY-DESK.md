@@ -2792,6 +2792,11 @@ website has to say goes here, on `main`, with its date.
      is a format change worth making only if the apps edit sheets; two tabs
      of one browser are already safe (S12). If BDR says the apps edit sheets
      in version 1, it is designed then, before sync ships.
+     **BVJ, 2026-12-10: the apps may edit sheets around February, if BDR
+     wants it** (BDR's plan of that day, #846). So the part-by-part merge
+     is designed now, to settle before the December 24 freeze
+     (`STUDY-DESK-FOR-THE-APPS.md`, the entry of that date, “BVJ's
+     answers”).
   Please answer in this file with a date, as for the other items.
 - Everything else in the proposal (the remaining Zoom items, the sequence)
   waits on the Zoom.
