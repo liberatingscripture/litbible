@@ -2006,9 +2006,12 @@ the rest “yes,” and “Left Out: yes”).
   “Translation,” as wide as the column on a phone and two thirds of it from
   480px, and whose small parts are Fraunces 400 with the wonk (“Have the
   Fraunces Light change to Regular, and give them both wonk”). “A Bible
-  that's *for* everyone” is the size of “Introducing the,” Regular with the
-  wonk, in the name's ink, 24px under it, and underlined in LIT Green by a
-  line drawn as if by hand (“Underline … with green,” then “Try replacing
+  that's *for* everyone” is a third larger than “Introducing the,” as far
+  as one line holds and never smaller, Regular with the wonk, in the name's
+  ink, 48px under it (BDR's E317; BVJ, 2026-12-10: “build the mock”;
+  until then the size of “Introducing the,” 24px under it), and underlined
+  in LIT Green by a line drawn as if by hand (“Underline … with green,”
+  then “Try replacing
   the plain underline with one that looks hand drawn”). The buttons are the
   kit's larger size (“Make the CTA Buttons bigger”), 64px under it (48 on a
   phone), stacked at one width on a phone. **John 1:1 to 5 and its note are

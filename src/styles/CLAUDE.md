@@ -49,7 +49,7 @@
   its `NOT_TEXT` names the few sizes that aren't text's, an icon's or a
   field's, its `HOME_RULE` Home's claim, question, name, and the line under it,
   and its letter's last four lines, whose sizes BVJ chose from the
-  mockups (Q162, E247, Q460), and its
+  mockups (Q162, E247, Q460, E317), and its
   `LATER` the one stylesheet that waits,
   the sync's, for the session on the sync (Q135); print keeps its points, as a sheet's
   paper and the screens present mode shows a room keep theirs, `onPaper`
