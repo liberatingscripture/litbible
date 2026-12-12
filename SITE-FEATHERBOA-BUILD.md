@@ -4972,6 +4972,10 @@ Entered by the run:
   docs keep the name My order. Other choices: “Arranged” or “Own order,”
   which name no one; or “Custom.” Recommendation: as built.
   Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
+  **Overtaken** (BVJ, 2026-12-12, approving BDR's #861; STUDY-DESK-FIXES.md
+  E323): the switch is “Sort by,” and its choices are the apps' Notebook's
+  names, Custom, Book, Entry type, and Newest; the bar says “… moved. Now
+  sorted by Custom, starting from Book.”
 - **Q369. Which part of a collection's line is its menu** (ST-66, HD-18;
   53364dcf; `drawTitle` in `desk-page.js`). ST-66 makes the old tab's
   menu the place's title, “whose name is still a menu (another, a new one,

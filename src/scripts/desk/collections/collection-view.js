@@ -141,18 +141,24 @@ import { readPassageWords } from "../sheets/offer-rows.js";
 
 const button = buttons("desk-sheet__btn");
 
-const ORDER_NAMES = { bible: "Bible order", type: "By type", mine: "Your order", newest: "Recently added" };
-// The switch's order (E320): Your order first, where a new collection starts.
+// The apps' Notebook's names for its sorts (BDR's #861; BVJ, 2026-12-12),
+// under the switch's name "Sort by." The record keeps "mine," "bible,"
+// "type," and "newest."
+const ORDER_NAMES = { bible: "Book", type: "Entry type", mine: "Custom", newest: "Newest" };
+// The switch's order (E320): Custom first, where a new collection starts.
 const ORDER_SHOWN = ["mine", "bible", "type", "newest"].filter((o) => COLLECTION_ORDERS.includes(o));
+
+/** "Now sorted by Custom, starting from Book.": a move's or an add's words once it takes the view to Custom (E212, E320). */
+const nowCustom = (from) => ` Now sorted by ${ORDER_NAMES.mine}${from ? `, starting from ${ORDER_NAMES[from] ?? ORDER_NAMES.bible}` : ""}.`;
 
 /**
  * What an add from another order says after its own words (E320): the view
- * moves to Your order, and where Your order wasn't arranged it now starts
- * from the order that was on screen, as a move's bar says (E212).
+ * moves to Custom, and where Custom wasn't arranged it now starts from the
+ * order that was on screen, as a move's bar says (E212).
  */
-const intoMine = (from, started) => (!from ? "" : started ? ` Your order now starts from ${ORDER_NAMES[from] ?? "Bible order"}.` : " It shows in Your order.");
+const intoMine = (from, started) => (!from ? "" : started ? nowCustom(from) : ` It shows when sorted by ${ORDER_NAMES.mine}.`);
 
-/** The order on screen when an add leaves it for Your order, and whether Your order starts from it: what `intoMine` reads. */
+/** The order on screen when an add leaves it for Custom, and whether Custom starts from it: what `intoMine` reads. */
 const leaving = (col) => {
   const from = collectionOrder(col);
   return from === "mine" ? { from: null, started: false } : { from, started: !isArranged(col) };
@@ -497,7 +503,7 @@ export async function collectionView(host, id) {
   // The kit's outlined row of choices, as the Display tray's are (Q398).
   const seg = make("div", "kit-choices kit-segments collection-page__order");
   seg.setAttribute("role", "radiogroup");
-  seg.setAttribute("aria-label", "Order");
+  seg.setAttribute("aria-label", "Sort by");
   for (const order of ORDER_SHOWN) {
     const label = make("label", "kit-tab");
     const input = make("input", "desk-seg__input");
@@ -533,7 +539,7 @@ export async function collectionView(host, id) {
   addTextBtn.dataset.focusKey = key("text");
   addTextBtn.addEventListener("click", () => addTextAt(host, c, null));
   bar.append(addHeading, addTextBtn);
-  // What Your order holds that this order doesn't show (E320; BVJ,
+  // What Custom holds that this order doesn't show (E320; BVJ,
   // 2026-12-10: "a way to indicate the headings exist … without cluttering
   // things"): one quiet line under the order, the rule line's look.
   const hidden = mine ? null : hiddenWords(shown.hidden);
@@ -647,9 +653,9 @@ export async function collectionView(host, id) {
 }
 
 /**
- * The line under the order when Your order holds headings or texts the
- * order on screen doesn't show (E320): "3 headings and a text show in Your
- * order.", "Your order" a press that shows it, as its choice in the switch
+ * The line under the order when Custom holds headings or texts the order
+ * on screen doesn't show (E320): "3 headings and a text show when sorted by
+ * Custom.", "Custom" a press that sorts by it, as its choice in the switch
  * does. The rule line's look (`.collection-page__rule`, `.desk-item__stop`).
  */
 function hiddenLine(host, c, { before, link, after }) {
@@ -657,7 +663,7 @@ function hiddenLine(host, c, { before, link, after }) {
   const b = make("button", "desk-item__stop", link);
   b.type = "button";
   b.dataset.focusKey = focusKey(host, "hidden-mine");
-  b.setAttribute("aria-label", `Switch to ${link}`);
+  b.setAttribute("aria-label", `Sort by ${link}`);
   b.addEventListener("click", async () => {
     const plan = await writeCollection(host, c.id, (col) => setOrder(col, "mine", opCtx(host)));
     const said = trouble(plan);
@@ -1349,8 +1355,8 @@ function removeButton(host, c, row) {
  * to another member so they always move together in different sorting
  * arrangements (and always stay visible)"): a plain button that is on or
  * off (`aria-pressed`), its words the same either way, as Pin's are. On, the
- * text lies under that row in every order and moves with it in Your order;
- * off, it stays where it stands in Your order. `to` is the row, `kept`
+ * text lies under that row in every order and moves with it in Custom;
+ * off, it stays where it stands in Custom. `to` is the row, `kept`
  * whether it is on.
  */
 function keepButton(host, c, row, to, kept, order) {
@@ -1360,7 +1366,7 @@ function keepButton(host, c, row, to, kept, order) {
   b.setAttribute("aria-pressed", String(kept));
   b.dataset.focusKey = focusKey(host, `keep-${row.key}`);
   b.addEventListener("click", async () => {
-    // Let go outside Your order, the text leaves the screen: focus goes on as a removed row's does.
+    // Let go outside Custom, the text leaves the screen: focus goes on as a removed row's does.
     const keys = kept && order !== "mine" ? neighbors(host, b) : [focusKey(host, `keep-${row.key}`)];
     const plan = await writeCollection(host, c.id, (col) => keepText(col, row.member.id, kept ? null : to.member.id, opCtx(host)));
     const said = trouble(plan);
@@ -1370,7 +1376,7 @@ function keepButton(host, c, row, to, kept, order) {
     }
     const entry = plan.changed ? host.store.lastEntry() : null;
     const words = kept
-      ? `${textName(row.html)} no longer kept with ${name}.${order === "mine" ? "" : " It shows in Your order."}`
+      ? `${textName(row.html)} no longer kept with ${name}.${order === "mine" ? "" : ` It shows when sorted by ${ORDER_NAMES.mine}.`}`
       : `${textName(row.html)} kept with ${name}.`;
     if (entry) showUndo(words, () => undoEntry(entry));
     host.refresh(keys);
@@ -1495,7 +1501,7 @@ async function moveTo(host, c, order, key, pick, keys, at = screenTop(host, key)
   else if (plan.changed && order !== "mine" && row) {
     const entry = host.store.lastEntry();
     const name = nameOfRow(row);
-    const words = arranged ? `${name} moved in your order.` : `${name} moved. Your order now starts from ${ORDER_NAMES[order]}.`;
+    const words = `${name} moved.${nowCustom(arranged ? null : order)}`;
     if (entry) showUndo(words, () => undoEntry(entry));
   }
   const held = row?.type === "record" && !row.member ? next?.members.find((m) => m?.type === "item" && m.recordId === row.record.id) : null;
@@ -1653,7 +1659,7 @@ function memberRow(host, c, row, { labels, records, order, rows, rules, nested =
   li.prepend(head);
   const [moves] = keptWith ? [make("span", "desk-sheet__card-moves")] : moveButtons(host, c, row, rows, order);
   tools.append(moves);
-  // A text kept with the row above it, or one Your order could keep so (E320).
+  // A text kept with the row above it, or one Custom could keep so (E320).
   if (row.type === "text") {
     const to = keptWith ?? (order === "mine" ? keepCandidate(rows, row.key) : null);
     if (to) tools.prepend(keepButton(host, c, row, to, Boolean(keptWith), order));

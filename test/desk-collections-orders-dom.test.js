@@ -1,8 +1,9 @@
 // A collection's orders and its kept texts in Study's Collections pane (E320;
-// BDR's ask of 2026-12-10, #844, and BVJ's answers): the switch with Your
-// order first and Recently added fourth; the quiet line saying what Your order holds
-// that another order doesn't show, whose "Your order" shows it; "Add text"
-// and "Add heading" in every order, which go to Your order in one write and
+// BDR's ask of 2026-12-10, #844, and BVJ's answers): the switch, "Sort by,"
+// with Custom (My order) first and Newest (Recently added) fourth, the names
+// BVJ approved from BDR's #861 on 2026-12-12; the quiet line saying what My
+// order holds that another order doesn't show, whose "Custom" sorts by it;
+// "Add text" and "Add heading" in every order, which go to My order in one write and
 // one undo; and "Keep with …", a text kept with the passage or item above it,
 // which lies under that row in every order and goes with it. Driven through
 // the real pane over fake-indexeddb, as test/desk-collections-text-dom.test.js
@@ -85,18 +86,19 @@ const choose = async (root, order) => {
   input.dispatchEvent(new Event("change", { bubbles: true }));
 };
 
-test("the switch has Your order first, then Bible order, By type, and Recently added, and a new collection starts in Your order", async () => {
+test("the switch, Sort by, has Custom first, then Book, Entry type, and Newest, and a new collection starts in Custom", async () => {
   const c = createCollection({ name: "Advent", members: [john(16)] }, opCtx());
   await save(c);
   const { root } = await mount(c.id);
   const names = [...root.querySelectorAll(".collection-page__order .kit-tab")].map((l) => l.textContent.trim());
-  assert.deepEqual(names, ["Your order", "Bible order", "By type", "Recently added"]);
+  assert.deepEqual(names, ["Custom", "Book", "Entry type", "Newest"]);
+  assert.equal(root.querySelector(".collection-page__order").getAttribute("aria-label"), "Sort by");
   assert.equal(root.querySelector(".desk-seg__input:checked").value, "mine");
   await choose(root, "newest");
   await until(async () => (await collectionNow(c.id)).order === "newest", 3000, "Newest written");
 });
 
-test("another order says what Your order holds that it doesn't show, and its “Your order” shows it", async () => {
+test("another order says what Custom holds that it doesn't show, and its “Custom” sorts by it", async () => {
   const c = {
     ...createCollection({ name: "Advent", members: [headingMember("Week 1"), john(16), textMember("<p>Read slowly.</p>"), headingMember("Week 2"), john(17)] }, opCtx()),
     order: "bible",
@@ -105,26 +107,26 @@ test("another order says what Your order holds that it doesn't show, and its “
   const { root } = await mount(c.id);
   const line = root.querySelector(".collection-page__hidden");
   assert.ok(line, "the line under the order");
-  assert.equal(line.textContent, "2 headings and a text show in Your order.");
+  assert.equal(line.textContent, "2 headings and a text show when sorted by Custom.");
   assert.equal(root.querySelector(".collection-page__heading") === null, true, "no headings drawn in Bible order");
-  assert.doesNotMatch(root.textContent, /Nothing in this collection yet/, "not empty: it holds what Your order shows");
+  assert.doesNotMatch(root.textContent, /Nothing in this collection yet/, "not empty: it holds what My order shows");
   const show = line.querySelector("button");
-  assert.equal(show.getAttribute("aria-label"), "Switch to Your order");
+  assert.equal(show.getAttribute("aria-label"), "Sort by Custom");
   show.click();
-  await until(async () => (await collectionNow(c.id)).order === "mine", 3000, "Your order written");
+  await until(async () => (await collectionNow(c.id)).order === "mine", 3000, "My order written");
   await until(() => root.querySelector(".collection-page__heading"), 3000, "the headings drawn");
-  assert.equal(root.querySelector(".collection-page__hidden") === null, true, "no line in Your order");
+  assert.equal(root.querySelector(".collection-page__hidden") === null, true, "no line in My order");
 });
 
-test("in Your order, and with nothing hidden, there is no line", async () => {
+test("in My order, and with nothing hidden, there is no line", async () => {
   const c = { ...createCollection({ name: "Advent", members: [john(16), john(17)] }, opCtx()), order: "type" };
   await save(c);
   const { root } = await mount(c.id);
   assert.equal(root.querySelector(".collection-page__hidden") === null, true);
 });
 
-test("Add text in Bible order goes to the end of Your order, which starts from Bible order, in one write and one undo", async () => {
-  // Added out of Bible order, never arranged: Your order is what Bible order shows once a text is added.
+test("Add text in Bible order goes to the end of My order, which starts from Bible order, in one write and one undo", async () => {
+  // Added out of Bible order, never arranged: My order is what Bible order shows once a text is added.
   const c = { ...createCollection({ name: "Advent", members: [john(17), john(16)] }, opCtx()), order: "bible" };
   await save(c);
   const { root } = await mount(c.id);
@@ -138,7 +140,7 @@ test("Add text in Bible order goes to the end of Your order, which starts from B
     [16, 17, "text"],
     "Bible order's, then the text",
   );
-  await until(() => notice() === "Text added. Your order now starts from Bible order.", 3000, "the bar's words");
+  await until(() => notice() === "Text added. Now sorted by Custom, starting from Book.", 3000, "the bar's words");
   await until(() => document.activeElement?.closest?.(".collection-page__text"), 3000, "focus in the new text");
   document.querySelector(".desk-undo__undo").click();
   await until(async () => (await collectionNow(c.id)).members.length === 2, 3000, "undone");
@@ -147,7 +149,7 @@ test("Add text in Bible order goes to the end of Your order, which starts from B
   assert.deepEqual(back.members.map((m) => m.verse), [17, 16]);
 });
 
-test("Add heading in By type adds at the end of Your order once it is arranged, and says it shows there", async () => {
+test("Add heading in By type adds at the end of My order once it is arranged, and says it shows there", async () => {
   const c = { ...createCollection({ name: "Advent", members: [john(16), headingMember("Week 1"), john(17)] }, opCtx()), order: "type" };
   await save(c);
   const { root } = await mount(c.id);
@@ -162,9 +164,9 @@ test("Add heading in By type adds at the end of Your order once it is arranged, 
   assert.deepEqual(
     now.members.map((m) => m.text ?? m.verse),
     [16, "Week 1", 17, "Week 2"],
-    "arranged already: Your order kept, the heading at its end",
+    "arranged already: My order kept, the heading at its end",
   );
-  await until(() => notice() === "Heading “Week 2” added. It shows in Your order.", 3000, "the bar's words");
+  await until(() => notice() === "Heading “Week 2” added. It shows when sorted by Custom.", 3000, "the bar's words");
 });
 
 test("Keep with: the text under a passage keeps with it, lies in its row, and shows in every order", async () => {
@@ -200,15 +202,15 @@ test("Keep with: the text under a passage keeps with it, lies in its row, and sh
   assert.equal(there.parentElement.closest("[data-row-key]").dataset.rowKey, now.members[0].id);
   assert.equal(root.querySelector(".collection-page__hidden") === null, true, "a kept text is shown, so not counted");
 
-  // Let go there, it leaves the screen for Your order, and the bar says so.
+  // Let go there, it leaves the screen for My order, and the bar says so.
   byText(there, "button", "Keep with John 3:16").click();
   await until(async () => !(await collectionNow(c.id)).members.find((m) => m.id === text.id)?.with, 3000, "let go");
-  await until(() => notice() === "Text “Ask who is missing.” no longer kept with John 3:16. It shows in Your order.", 3000, `the bar's words, not “${notice()}”`);
+  await until(() => notice() === "Text “Ask who is missing.” no longer kept with John 3:16. It shows when sorted by Custom.", 3000, `the bar's words, not “${notice()}”`);
   await until(() => !root.querySelector(".collection-page__kept"), 3000, "gone from Recently added");
-  assert.equal(root.querySelector(".collection-page__hidden")?.textContent, "A text shows in Your order.");
+  assert.equal(root.querySelector(".collection-page__hidden")?.textContent, "A text shows when sorted by Custom.");
 });
 
-test("Keep with is offered only under a passage or an item, in Your order", async () => {
+test("Keep with is offered only under a passage or an item, in My order", async () => {
   const c = {
     ...createCollection({ name: "Advent", members: [headingMember("Week 1"), textMember("<p>Under a heading.</p>"), textMember("<p>Under a text.</p>")] }, opCtx()),
     order: "mine",

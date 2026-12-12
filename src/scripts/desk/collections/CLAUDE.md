@@ -566,7 +566,7 @@ formatted text narrowed to `<p>`, `<br>`, `<strong>`, `<em>`, and `<u>`
 (`collectionTextHtml`, `desk-collection-format.mjs`), at most 10,000
 characters; `textMember`, `addText`, and `editText` all clean it, and
 past the limit throw what `textTooLong` knows. Like a heading it shows in
-Your order only, unless it is kept with a passage or an item (this file's
+My order only, unless it is kept with a passage or an item (this file's
 "Orders and kept texts"). Five things to keep:
 
 - **Its field is `textField`** (`collection-view.js`): the sheet editor's
@@ -611,7 +611,7 @@ Your order only, unless it is kept with a passage or an item (this file's
   text” beside “Add heading”), empty and open, the caret in it
   (`opening`), with the undo bar's
   “Text added.” Not in Add ▾, as a heading isn't, since adding one makes
-  Your order. Beside a sheet or the Notebook it is a row, its words one
+  My order. Beside a sheet or the Notebook it is a row, its words one
   plain line; onto a sheet it becomes a text part (the converter), on
   paper its words alone, and an empty one prints nothing.
 
@@ -628,18 +628,29 @@ and texts are in reach from every order, and a text can be kept with the
 passage or item above it (BVJ: “so they always move together in different
 sorting arrangements (and always stay visible)”). What to keep:
 
-- **Four orders, Your order first** (`ORDER_SHOWN` in
+- **Four orders, My order first** (`ORDER_SHOWN` in
   `collection-view.js`; `COLLECTION_ORDERS` keeps the record's order of
   names). `createCollection` writes `order: "mine"`. **Recently added**
   (`newestFirst`, `whenAdded`) sorts by each member's `added`, a rule's
   record by the later of its rule's `added` and its own `created`, so a
   rule's record made an item (`ruleItem`, in `arrange` and
-  `ruleToItems`) keeps the time it showed at and never jumps. **Its
-  name is BDR's, “Recently added”** (BVJ, 2026-12-10), never “Newest”:
-  it sorts by when a thing came into the collection, not when it was
-  made, which is what the Notebook's “Newest first” sorts by, so the two
-  take different names (CT-04, one name per thing). The record and the
-  code keep `newest`, as they keep `mine` for Your order.
+  `ruleToItems`) keeps the time it showed at and never jumps.
+- **On screen the switch is “Sort by,” and the orders are Custom, Book,
+  Entry type, and Newest** (`ORDER_NAMES`; BVJ, 2026-12-12, approving
+  BDR's #861: “approve the four names”), as the apps' Notebook names its
+  sorts, so a reader going between an app and Study meets one set of
+  words. They replaced Your order, Bible order, By type, and Recently
+  added. **“Newest” reverses BVJ's call of 2026-12-10** for BDR's earlier
+  “Recently added” over “Newest” (CT-04, one name per thing: it sorts by
+  when a thing came into the collection, and the Notebook's “Newest
+  first” by when it was made); BVJ approved the apps' name with that
+  flagged, and the help page says what it sorts by (“puts the last things
+  you added first”). The record and the code keep `mine`, `bible`,
+  `type`, and `newest`, and these docs and the format keep the names My
+  order, Bible order, By type, and Recently added. The undo bar and the
+  line under the switch say “sorted by Custom” (`nowCustom`, `intoMine`,
+  `hiddenWords`). **The website's Notebook menus keep “Bible order ▾” and
+  “Newest first ▾”**: BDR's ask left them to BVJ, who hasn't been asked.
 - **`added` is stamped by `collectionStamps`** (`stampAdded`): every new
   member of a type this code knows that has none gets the write's time, so
   no way in needs to remember it; one put back by an undo keeps its own
@@ -648,14 +659,15 @@ sorting arrangements (and always stay visible)”). What to keep:
 - **What another order doesn't show, a line says**: `collectionRows`
   returns `hidden`, the headings and loose texts My order holds (zeros in
   My order; a kept text shows, so it isn't counted), `hiddenWords` makes
-  the sentence, and `hiddenLine` draws it under the order bar in the rule
-  line's look, its “Your order” a `desk-item__stop` that sets the order.
+  the sentence (“3 headings and a text show when sorted by Custom.”), and
+  `hiddenLine` draws it under the order bar in the rule line's look, its
+  “Custom” a `desk-item__stop` that sets the order.
 - **“Add heading” and “Add text” are in every order** (`addOwn`): from
   another, at the end of My order, the order switched to it in the same
   write; while not arranged, My order first becomes the order on screen
   (`arrange`, as a move's), and the undo bar adds `intoMine`'s words
-  (“Your order now starts from Bible order.” or “It shows in Your
-  order.”). One undo takes back both.
+  (“Now sorted by Custom, starting from Book.” or “It shows when sorted
+  by Custom.”). One undo takes back both.
 - **A kept text is no row of its own**: `collectionRows` puts it in its
   host row's `kept` (each with `host`, the host's key), so `arrange`,
   `moveRow` and `moveShown` carry it with no code of their own, and
@@ -670,9 +682,9 @@ sorting arrangements (and always stay visible)”). What to keep:
   icon and its words, “Keep with Luke 4:16–21” (the link icon may not
   stand alone, `STANDALONE`), its state in `aria-pressed`, as Pin's
   (`src/scripts/desk/CLAUDE.md`, rule 23). It is on every kept text, and
-  in Your order on a loose text whose row above is a passage or an item
+  in My order on a loose text whose row above is a passage or an item
   (`keepCandidate`; a rule's record not held as an item has no member to
-  keep with). Let go outside Your order, the text leaves the screen, so
+  keep with). Let go outside My order, the text leaves the screen, so
   focus goes on as a removed row's does (`neighbors`) and the bar says
   where it is.
 - **Every write keeps a kept text right after its host** (`keepTogether`
@@ -748,9 +760,10 @@ Test: `test/desk-collections-pane.test.js`.
   verse), By type, and Recently added (this file's "Orders and kept texts"). Moving,
   or adding a heading or a text, switches to My order; the other three
   never rewrite `members`. An unknown order is kept and shown as Bible order.
-  **The switch says “Your order”** (Featherboa's Phase 11e: no “My,” CT-04;
-  queue Q368), and so do the undo bar and the help page; the record (D13,
-  `order: "mine"`), the code, and these docs keep the name My order.
+  **On screen it is “Custom”** (BVJ, 2026-12-12; this file's “Orders and
+  kept texts”), and was “Your order” from Featherboa's Phase 11e (no “My,”
+  CT-04; queue Q368); the record (D13, `order: "mine"`), the code, and
+  these docs keep the name My order.
 - **A row moves in every order** (E212; BVJ, 2026-11-20), by `moveShown`,
   which counts places in `shownRows` (the rows as drawn: Bible order's nested
   rows right after their passage, no group labels). Until the reader has
@@ -760,9 +773,9 @@ Test: `test/desk-collections-pane.test.js`.
   above the row it now sits above; down, just below the row it passed; the
   rest, headings included, stays. The flag is needed because `members` keeps
   the order things were added in, which looks just like an arrangement. A
-  move from another order says so in the undo bar ("… moved. Your order now
-  starts from Bible order." or "… moved in your order."), since the view
-  changes under it.
+  move from another order says so in the undo bar ("… moved. Now sorted by
+  Custom, starting from Book." or "… moved. Now sorted by Custom."), since
+  the view changes under it.
 - **A move from another order keeps the row where it was on screen** (E213;
   BVJ, 2026-11-20: the jump to the top and the scroll back were
   "disorienting"). The whole list is drawn again in My order, so `moveTo`

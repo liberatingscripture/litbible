@@ -1170,8 +1170,11 @@ that would pass either, and writes nothing. **`removed` counts toward the
 makes a collection larger, since every member is longer than its id on
 the list.
 
-**The four orders**, as the website shows them (its switch lists My order
-first, as "Your order," then Bible order, By type, and Recently added):
+**The four orders**, as the website shows them (its switch, "Sort by,"
+lists My order first, as "Custom," then Bible order as "Book," By type as
+"Entry type," and Recently added as "Newest": the names the apps' Notebook
+gives its sorts, which BVJ approved on 2026-12-12; this document
+keeps the names below, and the stored values are unchanged):
 
 - **Bible order**: the collection's sheets first, under "Sheets," in their
   order in `members`; then everything on a verse, in Bible order (book,
@@ -1205,8 +1208,8 @@ row as above and sets `arranged` the same way. A move moves `editedAt`.
 passage or an item (`with`, under "Members"), which shows right under it
 in every order. In the other three, where My order holds headings or
 texts that don't show, the website says so in one line under the switch
-("3 headings and a text show in Your order."), whose "Your order" switches
-to it. **Adding a heading or a text from another order** puts it at the
+("3 headings and a text show when sorted by Custom."), whose "Custom"
+switches to it. **Adding a heading or a text from another order** puts it at the
 end of My order and switches the collection there, in the one write; while
 `arranged` is absent, My order first becomes the order on screen, as a
 move makes it. A client that adds them only in My order needs none of
