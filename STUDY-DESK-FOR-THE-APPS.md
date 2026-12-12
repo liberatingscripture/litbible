@@ -758,6 +758,43 @@ because nothing carried them there. This file is what carries them now.
 
 ## The list
 
+### 2026-12-11, an ask from BDR: a collection's orders named as the apps' Notebook names its sorts
+
+BDR's ask, carried here by BDR's Claude at BDR's word, after trying the
+four orders (E320) in the iOS app on BDR's phone. Docs only: nothing in the
+format, the vectors, or the code changes in this pull request. The stored
+values (`"mine"`, `"newest"`, `"bible"`, `"type"`) stay as they are; only
+the words a reader sees change.
+
+**BDR recommends naming a collection's four orders as the apps' Notebook
+names its sorts:** one menu headed "Sort by", with
+
+| Today on the website | BDR's name |
+|---|---|
+| Your order (`"mine"`) | Custom |
+| Recently added (`"newest"`) | Newest |
+| Bible order (`"bible"`) | Book |
+| By type (`"type"`) | Entry Type |
+
+The iOS app's Notebook menu already reads "Sort by: Newest, Book, Highlight
+Color, Note Type": one short noun for each choice, under one heading that
+says what choosing does. A collection's menu would read the same way. The
+iOS app is making the change now, in its Debug builds, as "Sort by: Custom,
+Newest, Book, Entry Type". The website would write the names in its own
+casing ("Entry type").
+
+Two places follow from it:
+
+1. **The line under the order** (E320): the app now writes "2 headings and a
+   text show when sorted by Custom." in place of "… show in Your order.",
+   with "Custom" the press that sorts by it.
+2. **The website's own Notebook menus** say "Bible order ▾" and "Newest
+   first ▾" (E238). Whether those take the same words is BVJ's call; BDR's
+   ask covers a collection's orders.
+
+The pull request #859 also adds an entry at the top of this list, so
+whichever merges later places its entry above the other.
+
 ### 2026-12-10, a collection's `removed` lists joined as a sheet's are
 
 **Built on the website, for BDR to confirm (ask 33 above).** Full text:
