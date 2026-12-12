@@ -1,0 +1,308 @@
+/* =========================================================
+   Study's frame (Featherboa's Phase 9c; SITE-FEATHERBOA.md, "The Study
+   Desk" and "The sidebar"): the title row, which is the page's line
+   (src/scripts/desk/title-row.js), the sidebar of Study's places beside the
+   panes (sidebar.js), and the box that holds the two together and pins
+   them. boot.js adds it as a <style> beside desk.css (style[data-desk-frame]),
+   for the reason desk.css is one (src/scripts/desk/CLAUDE.md, rule 2). The
+   panes themselves are desk-panes.css's.
+
+   Every size, step, color, corner, and speed here is a token (tokens.css),
+   and the controls are the kit's, which draws their looks (kit.css): a rule
+   here says only where one sits. test/featherboa-sizes.test.js and
+   test/featherboa-spacing.test.js hold this file whole. Nothing here needs
+   its own dark rule: every color is a token the themes set.
+   ========================================================= */
+
+/* ---------- The title row (HD-17, HD-19, HD-20, SD-05, SD-68) ----------
+   The place line's own look (header.css, .place-line), across the window as
+   every page's line is, so it runs out past the page's gutters. Its hairline
+   is drawn inside it, so the row is one control tall
+   and the header and the row together are no taller than the header and
+   the command row were (SD-68). It stays at the window's top once the
+   header has scrolled away, over the panes as they go up under it toward
+   the footer: the lines between the panes meet its hairline at
+   right angles (BVJ, 2026-11-29, of the Read page and Study: "just the
+   background separated by lines that intersect at right angles"). Over the
+   panes and everything that opens on them, as the Read page's place line
+   is, so no window covers it (header.css; BVJ, 2026-12-02). */
+.desk-titlerow {
+  position: sticky;
+  top: 0;
+  z-index: 1120;
+  margin: 0 calc(-1 * var(--space-4));
+  border-bottom: 0;
+  background: var(--color-page);
+  box-shadow: inset 0 -1px 0 var(--color-hairline);
+}
+
+/* On one line while it fits: the trail takes the room between, and what is
+   open ends in an ellipsis before its name would meet the count (the whole
+   name is the tab's title and the page's own). Where 6rem of the name
+   doesn't fit beside the rest, as in a window zoomed far in, the parts wrap,
+   starting at the left, so no word lies over another. */
+.desk-titlerow .place-line__inner {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 0 var(--space-3);
+  max-width: none;
+  padding: 0 var(--space-4);
+}
+
+.desk-titlerow .place-line__trail {
+  flex: 1 1 auto;
+  row-gap: 0;
+  white-space: nowrap;
+}
+
+.desk-titlerow .place-line__page[aria-current] {
+  flex: 1 1 auto;
+  width: 6rem;
+  max-width: max-content;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.desk-titlerow .place-line__commands {
+  flex-wrap: wrap;
+  margin-left: 0;
+}
+
+/* ---------- The sidebar and the panes together ----------
+   Right under the title row, and the footer right under them
+   (desk.css), so the lines that part the sidebar and the panes run from the
+   row's hairline to the footer's (BVJ, 2026-11-29). No gaps and no boxes:
+   the page's background, parted by lines. The box is always the window's
+   height less the title row, the most it can show (fitHeight in
+   desk-page.js, on a resize alone, never as the page scrolls): while the
+   header shows, its foot is below the window, and on toward the footer its
+   top goes up under the row. Both stretch to it. */
+.desk-ws__body {
+  display: flex;
+  min-height: 160px;
+}
+
+/* ---------- The sidebar (SD-44 to SD-46, ST-17 to ST-19, SZ-23) ----------
+   The icon that folds it at its top, the places under it, scrolling inside
+   themselves where the window is short, and its foot at the bottom. Rows are
+   the kit's 32px rows (.kit-row--side); the place open has the tint and the
+   green bar (kit.css). Its controls' words are the kit's face; a count or a
+   passage stands at a row's right in the quiet ink. A line parts it from the
+   panes (BVJ, 2026-11-29), with the room the gap between them kept before
+   it. */
+.desk-side {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: calc(var(--col-sidebar) + var(--space-3));
+  min-height: 0;
+  padding: var(--space-1) var(--space-3) 0 0;
+  border-right: 1px solid var(--color-hairline);
+}
+
+/* The fold button's row (E257): the icon alone, at the sidebar's right edge
+   with the rows' ends, over everything that scrolls, so it stays in view. */
+.desk-side__top {
+  display: flex;
+  flex: none;
+  justify-content: flex-end;
+  padding: var(--space-1) 0 0;
+}
+
+/* "Start here: Take the tour" at its head until Study's tour is taken
+   (NX-19, NX-20; sidebar.js, its line drawn by first-use.js and desk.css),
+   standing aside while Notes' empty state shows (AC-01). Space and a
+   hairline set it off the places; its words keep the kit's size, as the
+   rest of the sidebar does, and folded there is no room for it. */
+.desk-side .desk-start {
+  flex: none;
+  padding: var(--space-2) var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--color-hairline);
+}
+
+.desk-side .desk-start__lead {
+  font-size: var(--size-label);
+}
+
+.desk-side--folded .desk-start {
+  display: none;
+}
+
+/* Out by a step and in by one, so a row's focus ring isn't clipped by the
+   list's scrolling while the rows stay under the title row's words. A wheel
+   over it is the page's once the list has no more to scroll (BVJ,
+   2026-12-01), so it is never contained: a list that contains its scrolling
+   takes the wheel even when all of it shows. */
+.desk-side__places {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0 calc(-1 * var(--space-1));
+  padding: var(--space-1);
+  overflow-y: auto;
+  list-style: none;
+}
+
+/* A place's sheets or collections, under it (BVJ, 2026-12-08: "more
+   differentiation between the Places and their listed contents"). Their
+   rows are the kit's lighter ones (kit.css, .kit-row--sub), and a hairline
+   runs down from the middle of the place's icon beside them, so they read
+   as its own; their words keep the indent they had. The
+   line is placed, not padded: a row's gutter, its 1px edge, and half its
+   icon (1.25em). */
+.desk-side__items {
+  position: relative;
+  margin: 0;
+  padding: 0 0 0 var(--space-6);
+  list-style: none;
+}
+
+.desk-side__items::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--space-2) + 1px + 0.625 * var(--size-label));
+  border-left: 1px solid var(--color-hairline);
+}
+
+.desk-side__items[hidden] {
+  display: none;
+}
+
+.desk-side__word {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Short of room, it comes closer to the name before the name is cut: a row's
+   gap less a step ("Scripture 1 Thessalonians 5" needs it). */
+.desk-side__aside {
+  flex: 1 0 auto;
+  margin-left: calc(-1 * var(--space-2));
+  color: var(--color-text-3);
+  text-align: right;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+/* In OpenDyslexic most books' passages don't fit beside Scripture's name,
+   so the passage stands under it, whichever book it is: the row keeps its
+   height as the reader goes from one book to another. */
+html[data-font="dyslexic"] .desk-side:not(.desk-side--folded) .desk-side__place[data-place="scripture"] {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0 var(--space-3);
+}
+
+html[data-font="dyslexic"] .desk-side:not(.desk-side--folded) .desk-side__place[data-place="scripture"] .desk-side__aside {
+  grid-column: 2;
+  margin-left: 0;
+  text-align: left;
+}
+
+/* The Notebook's news (what "What's new for you" counts): the header's news
+   dot (header.css, .site-nav__dot), set after the word. */
+.desk-side__dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-round);
+  background: var(--color-press);
+}
+
+.desk-side__dot[hidden] {
+  display: none;
+}
+
+@media (forced-colors: active) {
+  .desk-side__dot {
+    forced-color-adjust: none;
+    background: Highlight;
+  }
+}
+
+/* ---------- The sidebar's foot (SU-10, SU-11, NB-34, NX-24) ----------
+   "New…" and Help, the stage badge, then the Notebook's foot line, as the
+   panel's (desk.css, .desk-panel__foot), without its rule: the foot's own
+   hairline sets the whole foot off the places. */
+.desk-side__foot {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-2) 0 0;
+  border-top: 1px solid var(--color-hairline);
+}
+
+.desk-side__commands {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.desk-side__stage {
+  margin: 0;
+  padding: 0 var(--space-2);
+}
+
+/* The stage in words, Study's one badge (NX-24): the Notebook panel beside
+   a chapter draws none. */
+.desk-side__badge {
+  display: inline-block;
+  padding: 0 var(--space-2);
+  border: 1px solid rgba(var(--color-text-rgb), 0.3);
+  border-radius: var(--radius-press);
+  color: var(--color-text-2);
+  font-family: var(--font-control);
+  font-size: var(--size-small-label);
+  font-weight: 700;
+  line-height: var(--leading-small-label);
+}
+
+.desk-side .desk-panel__foot {
+  padding: 0 var(--space-2) var(--space-2);
+  border-top: 0;
+}
+
+/* ---------- Folded (SD-46) ----------
+   A strip of icons, each with its word under it: the places, "New…," and
+   Help, and first the icon that opens it again, alone and as wide as the
+   strip. What a row says at its right, a group's most recent, the down
+   icons, and the foot line wait for the sidebar to open. The badge stays. */
+.desk-side--folded {
+  width: auto;
+}
+
+.desk-side--folded .desk-side__fold {
+  flex: 1 1 auto;
+}
+
+.desk-side--folded :is(.desk-side__place, .desk-side__new, .desk-side__help) {
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-1);
+  text-align: center;
+}
+
+.desk-side--folded .desk-side__word {
+  font-size: var(--size-small-label);
+  line-height: var(--leading-small-label);
+}
+
+.desk-side--folded :is(.desk-side__aside, .desk-side__items, .desk-panel__foot),
+.desk-side--folded :is(.desk-side__new, .desk-side__help) > .icon[data-icon="down"] {
+  display: none;
+}
+
+.desk-side--folded .desk-side__commands {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.desk-side--folded .desk-side__stage {
+  text-align: center;
+}

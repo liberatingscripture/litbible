@@ -1,26 +1,34 @@
 // src/scripts/desk/collections/add-records.js
 //
-// Records and a label's bookmarks put into a collection from My Notebook and My
-// Notes (D13, step 5; E176; STUDY-DESK.md, "Getting things in"). Two windows,
-// both E154's pick window (pick-window.js, decision 25: no look of their own):
+// Records and a label's bookmarks put into a collection from a list (D13,
+// step 5; STUDY-DESK.md, "Getting things in"). Two windows, both E154's pick
+// window (pick-window.js, decision 25: no look of their own):
 //
-//   openAddRecords  "Add these 12 to a collection…" under either list's count,
-//                   while its search or label filter is on (kept-list.js,
-//                   tab-mine.js): whatever the list shows that a collection can hold
+//   openAddRecords  "Add to collection…" on the rows chosen, in the Notebook
+//                   (notebook-list.js, Phase 10) and the list of sheets
+//                   (my-sheets.js): whatever a collection can hold of them
 //                   (ITEM_KINDS). A pick adds them as items; its "New
-//                   collection…" row makes a collection holding them.
-//   openAddLabel    a label's "Add all bookmarks labeled Advent…": the same
+//                   collection…" row makes a collection holding them. (Notes'
+//                   "Add these 12 to a collection…," E176's, went with its
+//                   search and label filter at Featherboa's Checkpoint B.)
+//   openAddLabel    a label's "Add all bookmarks labeled Advent…," in Manage
+//                   labels… (manage-labels.js): the same
 //                   window with decision 23's two choices above the list, "Only
 //                   the 12 labeled Advent now" (items) and "These 12, and any
 //                   you label Advent from now on" (a rule member).
 //
-// And two that start from the collection, its "Add ▾" (E177; collection-view.js):
+// And four that start from the collection, its "Add ▾" (E177; collection-view.js):
 //
 //   openAddSheet    "Sheet…": the reader's sheets (no templates). A pick adds
 //                   the sheet as an item.
-//   openAddLabels   "A label's bookmarks…": the labels on a bookmark, with
+//   openAddLabels   "Bookmarks by label…": the labels on a bookmark, with
 //                   decision 23's two choices above the list, in words that
 //                   name no label, since none is chosen yet.
+//   openAddColors   "Highlights by color…" and "Notes by marker…" (Q415; BVJ,
+//   openAddMarkers  2026-12-01): the same, over the colors in use and the
+//                   markers in use (not the plain note's, which marks
+//                   nothing), so a rule can add every yellow highlight or
+//                   every note with the Question marker.
 //
 // Every write is one `store.change` over the notebook as that transaction
 // reads it (planAddItems, planCollectionChange with addRule), so one Ctrl+Z
@@ -32,15 +40,20 @@ import {
   addRule,
   addableCollections,
   collectionName,
-  isBookmarkRule,
   itemMember,
   labelBookmarks,
   planAddItems,
   planCollectionChange,
+  ruleAddedWords,
+  ruleFor,
   ruleMember,
+  ruleRecords,
+  ruleWords,
 } from "../../../lib/desk-collections.mjs";
+import { COLORS, MARKERS } from "../../../lib/desk-records.mjs";
+import { markerName } from "../../../lib/desk-notes.mjs";
 import { kindName, recordReference } from "../../../lib/desk-store-core.mjs";
-import { labelIds, liveLabels } from "../../../lib/desk-labels.mjs";
+import { liveLabels } from "../../../lib/desk-labels.mjs";
 import { sheetName, sortSheets } from "../../../lib/desk-sheet-passages.mjs";
 import { isOwnTemplate } from "../../../lib/desk-sheets.mjs";
 import { undoEntry } from "../history.js";
@@ -60,7 +73,7 @@ const pickItems = (list) =>
  * The Magnificat"), anything else by its kind and reference ("Note on John
  * 3:16"). Two or more are counted by the caller instead.
  */
-function addedName(record) {
+export function addedName(record) {
   if (record.kind === "sheet") return sheetName(record);
   const ref = recordReference(record);
   const kind = kindName(record.kind);
@@ -82,7 +95,7 @@ async function write(store, planFor) {
       return plan.changed ? plan : null;
     });
   } catch (err) {
-    if (!collectionTooBig(err)) console.error("Study Desk: the records couldn’t be added to the collection", err);
+    if (!collectionTooBig(err)) console.error("Study: the records couldn’t be added to the collection", err);
     return { refused: err };
   }
   return plan ?? { failed: true };
@@ -112,12 +125,12 @@ function refusal(plan, shownAs) {
  *
  * @returns {Promise<"added" | "again" | "failed">}
  */
-export async function addRecordsToCollection({ store, ctx, collectionId, recordIds, name = "" }) {
+export async function addRecordsToCollection({ store, ctx, collectionId, recordIds, name = "", before = null }) {
   const wanted = [...new Set(recordIds)];
   let only = null;
   const plan = await write(store, (records) => {
     only = wanted.length === 1 ? records.find((r) => r?.id === wanted[0]) ?? null : null;
-    return planAddItems(records, collectionId, wanted, { now: new Date().toISOString(), ...ctx() });
+    return planAddItems(records, collectionId, wanted, { now: new Date().toISOString(), ...ctx() }, { before });
   });
   if (refusal(plan, name)) return "failed";
   const where = collectionName(plan.collection);
@@ -135,42 +148,47 @@ export async function addRecordsToCollection({ store, ctx, collectionId, recordI
 }
 
 /**
- * Add a label's bookmarks to a collection: as items (`rule` false), or as a
- * rule that keeps adding (`rule` true). The bookmarks are read in the write's
- * own transaction, so the count is what it held.
+ * Add what a rule for `match` reaches (ruleMember's argument: a label's id,
+ * `{ kind: "highlight", color }`, or `{ kind: "note", marker }`) to a
+ * collection: as items (`rule` false), or as the rule itself, which keeps
+ * adding (`rule` true). `words` are ruleWords' for it. The records are read
+ * in the write's own transaction, so the count is what it held.
  *
  * @returns {Promise<"added" | "again" | "failed">}
  */
-export async function addLabelToCollection({ store, ctx, collectionId, label, rule, name = "" }) {
+export async function addRuleToCollection({ store, ctx, collectionId, match, words, rule, name = "" }) {
   const stamp = () => ({ now: new Date().toISOString(), ...ctx() });
   let count = 0;
   let again = false;
   let only = null;
+  let added = 0;
   const plan = await write(store, (records) => {
-    const bookmarks = labelBookmarks(records, label.id);
-    count = bookmarks.length;
+    const reached = ruleRecords(records, match);
+    count = reached.length;
+    const done = rule
+      ? planCollectionChange(records, collectionId, (c) => addRule(c, match, records, stamp()))
+      : planAddItems(records, collectionId, reached.map((r) => r.id), stamp());
     if (!rule) {
-      only = bookmarks.length === 1 ? bookmarks[0] : null;
-      const done = planAddItems(records, collectionId, bookmarks.map((b) => b.id), stamp());
-      again = !done.changed && !done.gone && !done.refused;
-      return done;
+      added = done.added?.length ?? 0;
+      only = added === 1 ? reached.find((r) => r.id === done.added[0]) ?? null : null;
     }
-    const done = planCollectionChange(records, collectionId, (c) => addRule(c, label.id, records, stamp()));
     again = !done.changed && !done.gone && !done.refused;
     return done;
   });
   if (refusal(plan, name)) return "failed";
   const where = collectionName(plan.collection);
   if (again) {
-    showNotice(
-      rule ? `${where} adds every bookmark labeled ${label.name} already.` : `Those bookmarks are in ${where} already.`,
-      { link: openLink(collectionId) },
-    );
+    showNotice(rule ? `${where} adds ${words.every} already.` : `Those ${words.kinds.toLowerCase()} are in ${where} already.`, {
+      link: openLink(collectionId),
+    });
     return "again";
   }
   const entry = store.lastEntry();
+  const skipped = count - added;
   showUndo(
-    rule ? `${count} labeled ${label.name} added to ${where}, and new ones will be.` : `${only ? addedName(only) : count} added to ${where}.`,
+    rule
+      ? ruleAddedWords(count, words, where)
+      : `${only ? addedName(only) : added} added to ${where}.${skipped > 0 ? ` ${skipped} ${skipped === 1 ? "was" : "were"} there already.` : ""}`,
     () => undoEntry(entry),
     { link: openLink(collectionId) },
   );
@@ -181,7 +199,7 @@ export async function addLabelToCollection({ store, ctx, collectionId, label, ru
 const readCollections = async (store) => addableCollections(await store.byKind("collection"));
 
 /**
- * "Add these N to a collection…": the pick window over the records `recordIds`.
+ * "Add to collection…" on the rows chosen: the pick window over the records `recordIds`.
  *
  * @param {{ store: object, ctx: () => object, recordIds: string[],
  *   near?: { left: number, top: number } | null, back?: HTMLElement | (() => HTMLElement | null) | null }} options
@@ -192,7 +210,7 @@ export async function openAddRecords({ store, ctx, recordIds, near = null, back 
   const list = await readCollections(store);
   return openPickWindow({
     heading: "Add to collection",
-    title: "Add to a collection",
+    title: "Add to collection",
     lead: `Choose the collection for ${these}.`,
     noun: ["collection", "collections"],
     items: pickItems(list),
@@ -227,9 +245,10 @@ export async function openAddRecords({ store, ctx, recordIds, near = null, back 
  */
 export async function openAddLabel({ store, ctx, label, count, near = null, back = null }) {
   const list = await readCollections(store);
+  const words = ruleWords({ kind: "bookmark", label });
   return openPickWindow({
     heading: "Labels",
-    title: "Add to a collection",
+    title: "Add to collection",
     noun: ["collection", "collections"],
     items: pickItems(list),
     near,
@@ -243,7 +262,7 @@ export async function openAddLabel({ store, ctx, label, count, near = null, back
       ],
     },
     onPick: (pick, choice) =>
-      addLabelToCollection({ store, ctx, collectionId: pick.id, label, rule: choice === "rule", name: pick.name }),
+      addRuleToCollection({ store, ctx, collectionId: pick.id, match: label.id, words, rule: choice === "rule", name: pick.name }),
     action: {
       label: "New collection…",
       onPress: async (choice) => {
@@ -264,7 +283,7 @@ export async function openAddLabel({ store, ctx, label, count, near = null, back
             const only = !rule && members.length === 1 ? (await store.all()).find((r) => r?.id === members[0].recordId) : null;
             showUndo(
               rule
-                ? `${count} labeled ${label.name} added to ${collectionName(collection)}, and new ones will be.`
+                ? ruleAddedWords(count, words, collectionName(collection))
                 : `${only ? addedName(only) : members.length} added to ${collectionName(collection)}.`,
               () => undoEntry(entry),
               { link: openLink(collection.id) },
@@ -285,7 +304,7 @@ export async function openAddLabel({ store, ctx, label, count, near = null, back
 export const sheetsToAdd = (records) => sortSheets((records ?? []).filter((r) => r?.kind === "sheet" && !isOwnTemplate(r)));
 
 /**
- * The labels "A label's bookmarks…" offers: each label on at least one
+ * The labels "Bookmarks by label…" offers: each label on at least one
  * bookmark, by name, with how many it is on.
  *
  * @param {object[]} records the notebook
@@ -294,6 +313,39 @@ export const sheetsToAdd = (records) => sortSheets((records ?? []).filter((r) =>
 export function labelsToAdd(records) {
   return liveLabels(records ?? [])
     .map((label) => ({ label, count: labelBookmarks(records, label.id).length }))
+    .filter((x) => x.count > 0);
+}
+
+/** "Yellow" for "yellow". */
+const capital = (s) => `${s[0].toUpperCase()}${s.slice(1)}`;
+
+/**
+ * The colors "Highlights by color…" offers: each with a highlight, in the
+ * Highlight menu's order, with how many.
+ *
+ * @param {object[]} records the notebook
+ * @returns {{ id: string, name: string, count: number, match: object, words: object }[]}
+ */
+export function colorsToAdd(records) {
+  return COLORS.map((color) => {
+    const match = { kind: "highlight", color };
+    return { id: color, name: capital(color), count: ruleRecords(records ?? [], match).length, match, words: ruleWords(match) };
+  }).filter((x) => x.count > 0);
+}
+
+/**
+ * The markers "Notes by marker…" offers: each on a note, in the note
+ * editor's order, with how many; never the plain note's, which marks nothing.
+ *
+ * @param {object[]} records the notebook
+ * @returns {{ id: string, name: string, count: number, match: object, words: object }[]}
+ */
+export function markersToAdd(records) {
+  return MARKERS.filter((marker) => marker !== "note")
+    .map((marker) => {
+      const match = { kind: "note", marker };
+      return { id: marker, name: markerName(marker), count: ruleRecords(records ?? [], match).length, match, words: ruleWords(match) };
+    })
     .filter((x) => x.count > 0);
 }
 
@@ -307,18 +359,20 @@ const heldIds = (collection) =>
 /**
  * A collection's "Add ▾ › Sheet…" (E177): the pick window over the reader's
  * sheets, each saying when it was last changed, or that the collection holds
- * it already. A pick adds that sheet as an item, as a sheet row's
- * "Collections…" does.
+ * it already. A pick adds that sheet as an item, as "Add to collection…" on
+ * a sheet chosen in the list does. From a seam of My order (E306),
+ * `before` is the row it goes before.
  *
  * @param {{ store: object, ctx: () => object, collection: object,
- *   near?: { left: number, top: number } | null, back?: HTMLElement | (() => HTMLElement | null) | null }} options
+ *   near?: { left: number, top: number } | null, back?: HTMLElement | (() => HTMLElement | null) | null,
+ *   before?: string | null }} options
  */
-export async function openAddSheet({ store, ctx, collection, near = null, back = null }) {
+export async function openAddSheet({ store, ctx, collection, near = null, back = null, before = null }) {
   let records = [];
   try {
     records = await store.all();
   } catch (err) {
-    console.error("Study Desk: couldn’t read the sheets", err);
+    console.error("Study: couldn’t read the sheets", err);
   }
   const sheets = sheetsToAdd(records);
   // The collection as it is now, which a view drawn a moment ago may not show yet.
@@ -327,7 +381,7 @@ export async function openAddSheet({ store, ctx, collection, near = null, back =
   const held = heldIds(now);
   return openPickWindow({
     heading: "Add to collection",
-    title: "Choose a sheet",
+    title: "Choose sheet",
     lead: `Choose the sheet to add to ${name}.`,
     noun: ["sheet", "sheets"],
     items: sheets.map((s) => ({
@@ -337,54 +391,121 @@ export async function openAddSheet({ store, ctx, collection, near = null, back =
     })),
     near,
     back,
-    onPick: (pick) => addRecordsToCollection({ store, ctx, collectionId: collection.id, recordIds: [pick.id], name }),
+    onPick: (pick) => addRecordsToCollection({ store, ctx, collectionId: collection.id, recordIds: [pick.id], name, before }),
   });
 }
 
 /**
- * A collection's "Add ▾ › A label's bookmarks…" (E177): the pick window over
- * the labels on a bookmark, with decision 23's two choices above the list. A
- * pick adds that label's bookmarks as items, or a rule that keeps adding, as a
- * label's "Add all bookmarks labeled Advent…" does.
- *
- * @param {{ store: object, ctx: () => object, collection: object,
- *   near?: { left: number, top: number } | null, back?: HTMLElement | (() => HTMLElement | null) | null }} options
+ * What a collection's three rule windows say, and what each offers: a label's
+ * bookmarks, a color's highlights, a marker's notes.
  */
-export async function openAddLabels({ store, ctx, collection, near = null, back = null }) {
+const BY = {
+  label: {
+    read: "labels",
+    title: "Choose label",
+    lead: (name) => `Choose the label whose bookmarks go in ${name}.`,
+    noun: ["label", "labels"],
+    which: "Which bookmarks",
+    now: "Only the ones with that label now",
+    later: "Those, and any you give that label from now on",
+    count: ["bookmark", "bookmarks"],
+    offered: (records) =>
+      labelsToAdd(records).map(({ label, count }) => ({
+        id: label.id,
+        name: label.name,
+        count,
+        match: label.id,
+        words: ruleWords({ kind: "bookmark", label }),
+      })),
+  },
+  color: {
+    read: "highlights",
+    title: "Choose color",
+    // Four colors at most, so no box to filter them (E313; BVJ, 2026-12-09).
+    filter: false,
+    lead: (name) => `Choose the color whose highlights go in ${name}.`,
+    noun: ["color", "colors"],
+    which: "Which highlights",
+    now: "Only the ones in that color now",
+    later: "Those, and any you highlight in that color from now on",
+    count: ["highlight", "highlights"],
+    offered: colorsToAdd,
+  },
+  marker: {
+    read: "notes",
+    title: "Choose marker",
+    // A handful of markers, as the colors are (E313).
+    filter: false,
+    lead: (name) => `Choose the marker whose notes go in ${name}.`,
+    noun: ["marker", "markers"],
+    which: "Which notes",
+    now: "Only the ones with that marker now",
+    later: "Those, and any you give that marker from now on",
+    count: ["note", "notes"],
+    offered: markersToAdd,
+  },
+};
+
+/**
+ * A collection's "Add ▾ › Bookmarks by label…", "Highlights by color…", or
+ * "Notes by marker…" (E177; Q415): the pick window over what is in use, each
+ * with its count, and decision 23's two choices above the list. A pick adds
+ * those records as items, or a rule that keeps adding, as a label's "Add all
+ * bookmarks labeled Advent…" does. One the collection has a rule for already
+ * says so.
+ */
+async function openAddBy(by, { store, ctx, collection, near = null, back = null }) {
+  const says = BY[by];
   let records = [];
   try {
     records = await store.all();
   } catch (err) {
-    console.error("Study Desk: couldn’t read the labels", err);
+    console.error(`Study: couldn’t read the ${says.read}`, err);
   }
   const now = latest(records, collection);
   const name = collectionName(now);
-  // A label the collection adds new bookmarks from already says so.
-  const ruled = new Set((now?.members ?? []).filter(isBookmarkRule).map((m) => m.match.label));
+  const offered = says.offered(records);
+  const byId = new Map(offered.map((x) => [x.id, x]));
   return openPickWindow({
     heading: "Add to collection",
-    title: "Choose a label",
-    lead: `Choose the label whose bookmarks go in ${name}.`,
-    noun: ["label", "labels"],
+    title: says.title,
+    lead: says.lead(name),
+    noun: says.noun,
     filterLabel: "Filter by name",
-    items: labelsToAdd(records).map(({ label, count }) => ({
-      id: label.id,
-      name: label.name,
-      detail: labelIds(records, label.id).some((id) => ruled.has(id))
-        ? `${plural(count, "bookmark", "bookmarks")}, new ones added already`
-        : plural(count, "bookmark", "bookmarks"),
+    filter: says.filter ?? true,
+    items: offered.map(({ id, name: shown, count, match }) => ({
+      id,
+      name: shown,
+      detail: ruleFor(now, match, records) ? `${plural(count, ...says.count)}, new ones added already` : plural(count, ...says.count),
     })),
     near,
     back,
     choices: {
-      label: "Which bookmarks",
+      label: says.which,
       value: "rule",
       options: [
-        { value: "now", label: "Only the ones with that label now" },
-        { value: "rule", label: "Those, and any you give that label from now on" },
+        { value: "now", label: says.now },
+        { value: "rule", label: says.later },
       ],
     },
-    onPick: (pick, choice) =>
-      addLabelToCollection({ store, ctx, collectionId: collection.id, label: { id: pick.id, name: pick.name }, rule: choice === "rule", name }),
+    onPick: (pick, choice) => {
+      const x = byId.get(pick.id);
+      if (!x) return "failed";
+      return addRuleToCollection({ store, ctx, collectionId: collection.id, match: x.match, words: x.words, rule: choice === "rule", name });
+    },
   });
 }
+
+/**
+ * A collection's "Add ▾ › Bookmarks by label…" (E177).
+ *
+ * @param {{ store: object, ctx: () => object, collection: object,
+ *   near?: { left: number, top: number } | null, back?: HTMLElement | (() => HTMLElement | null) | null }} options
+ */
+export const openAddLabels = (options) => openAddBy("label", options);
+
+/** A collection's "Add ▾ › Highlights by color…" (Q415), with openAddLabels' options. */
+export const openAddColors = (options) => openAddBy("color", options);
+
+/** A collection's "Add ▾ › Notes by marker…" (Q415), with openAddLabels' options. */
+export const openAddMarkers = (options) => openAddBy("marker", options);

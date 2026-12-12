@@ -12,7 +12,6 @@ import { glyph } from "../src/scripts/desk/glyphs.js";
 import { noteBodyHtml } from "../src/lib/desk-chains.mjs";
 import { markerName } from "../src/lib/desk-notes.mjs";
 import { planImport } from "../src/lib/desk-export.mjs";
-import { BOOKMARK_NAME_MAX } from "../src/lib/desk-bookmarks.mjs";
 import { LABEL_NAME_MAX, MAX_RECORD_BYTES, SCHEMA_VERSION, createRecord, recordBytes, trashRecord, validateRecord } from "../src/lib/desk-records.mjs";
 import { COLLECTION_FORMAT } from "../src/lib/desk-collection-format.mjs";
 import { SHEET_FORMAT } from "../src/lib/desk-sheet-format.mjs";
@@ -73,11 +72,9 @@ test("a deletion holding a record over 1 MB is kept as its tombstone, not as the
   assert.equal(out.warnings.length, 1);
 });
 
-test("a bookmark's name and a label's name have a limit (SEC3-4)", () => {
-  const long = "n".repeat(BOOKMARK_NAME_MAX + 1);
-  assert.match(validateRecord(make("bookmark", { bookKey: "mark", chapter: 4, verse: 35, label: long })).join(";"), /label is too long/);
-  assert.deepEqual(validateRecord(make("bookmark", { bookKey: "mark", chapter: 4, verse: 35, label: "n".repeat(BOOKMARK_NAME_MAX) })), []);
-  assert.deepEqual(validateRecord(make("bookmark", { bookKey: "mark", chapter: 4, verse: 35, label: "🙂".repeat(BOOKMARK_NAME_MAX) })), [], "counted by character, as the form cuts it");
+test("a label's name has a limit, and a bookmark's old label is carried whole up to the size limit (SEC3-4)", () => {
+  // A bookmark's `label` (its old name) is no longer checked: it is carried untouched.
+  assert.deepEqual(validateRecord(make("bookmark", { bookKey: "mark", chapter: 4, verse: 35, label: "n".repeat(500) })), []);
   assert.match(validateRecord(make("label", { name: "l".repeat(LABEL_NAME_MAX + 1) })).join(";"), /name is too long/);
   assert.deepEqual(validateRecord(make("label", { name: "l".repeat(LABEL_NAME_MAX) })), []);
   const out = planImport([], [make("bookmark", { bookKey: "mark", chapter: 4, verse: 35, label: "n".repeat(5_000_000) }), make("label", { name: "l".repeat(5_000_000) })], { now: NOW });

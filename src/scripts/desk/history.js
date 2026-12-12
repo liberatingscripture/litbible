@@ -133,7 +133,8 @@ export function createHistory({ store, ctx }) {
           overtaken = true;
           return null;
         }
-        return planWrite(side === "undo" ? inversePlan(entry, stamp) : redoPlan(entry, stamp));
+        const now = { ...stamp, current: have };
+        return planWrite(side === "undo" ? inversePlan(entry, now) : redoPlan(entry, now));
       },
       { record: false },
     );
@@ -203,7 +204,7 @@ export function createHistory({ store, ctx }) {
     });
 
   const failed = (err, what) => {
-    console.error(`Study Desk: ${what} failed`, err);
+    console.error(`Study: ${what} failed`, err);
     showNotice(`That couldn’t be ${what === "undo" ? "undone" : "redone"}, so nothing changed. Try again.`);
   };
 

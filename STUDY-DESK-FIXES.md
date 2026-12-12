@@ -545,7 +545,9 @@ sign of a feature: log it, and move it when it's clear where it belongs).
   `bookmark` as `ribbon` and writes `ribbon` (see the 2026-10-27 entry
   under "Decisions").
 - **E11, wish: a Greek search should let the reader turn their notes on or
-  off in its results.** BVJ (2026-10-28), right after BA40's call (FA1-s,
+  off in its results.** (Since E283, 2026-12-08: notes are listed with the
+  Greek chosen too, and the checkbox is “Notebook results,” beside English |
+  Greek.) BVJ (2026-10-28), right after BA40's call (FA1-s,
   #399), which made a Greek search under all types list the reader's
   matching notes ahead of the Greek, in the search tray and on /search's
   first page. Today the only way to leave them out is to pick the "Greek"
@@ -1980,7 +1982,8 @@ BVJ was only wondering, the entry says so and nothing here is decided.)
   footnote Your text (the reference in bold, a footnote's words, then the
   note's), a highlight a passage of its verses (its chapter is read first,
   so part of a verse keeps its words). One already on the sheet is listed
-  but can't be ticked. `src/lib/desk-sheet-from-notes.mjs` (pure, tested)
+  but can't be ticked (until E302, 2026-12-08: now it can, goes on again,
+  and the bar says so). `src/lib/desk-sheet-from-notes.mjs` (pure, tested)
   took over `desk-sheet-discussion.mjs`'s overlap, order, escaping and
   limit rules, and that module and its tests are gone; nothing else read
   them. Bookmarks stay the passage form's business ("From my notebook"
@@ -5923,7 +5926,21 @@ wording (E202).
   commit. Its paper now follows the screen, which knowingly reverses E222
   ("Type"), so the questions above about what still names Fraunces are
   settled by that; the rest stand, with Featherboa's list as the choices.
-  Status: open, deferred.
+  **Closed by option C** (BVJ, 2026-11-30, that evening; Featherboa's queue
+  Q391, in `SITE-FEATHERBOA-BUILD.md`): weighing it, BVJ asked whether to
+  cut the Font group instead (“It doesn't make sense to have the fonts
+  mismatched. Font styling should stay, but with only one font option.”),
+  or keep “two options, for headings and body text typed into the fields,”
+  and chose “Option C, naming them as Heading and Paragraph, Body, or Body
+  Text (recommendation?)”. Style's Font group is now the sheet's own two
+  faces, “Body text” (the default, Source Sans 3) and “Heading”
+  (`display`, Fraunces), so every face on a sheet is one the Sheets
+  already draw their own words and headings in, and a choice of faces for
+  the sheet would have nothing left to choose. `serif` and `atkinson`
+  left the format's set, and Literata the site (47b4b695); “Body text” was
+  Claude's pick of BVJ's three names (queue Q394). A serif could come back
+  as a choice for the whole sheet, since the set may grow. Status: closed
+  by option C.
 - **E225, wish: the site offers to install itself as an app from the address
   bar, on a computer only.** BVJ, 2026-11-22. Chrome's menu item “Install page
   as app” already works on any page, but it installs the page the reader was
@@ -5957,7 +5974,19 @@ wording (E202).
   in the same change to say there are two and why, and `public/CLAUDE.md` if
   anything there changes. **Still wanted with Featherboa** (BVJ,
   2026-11-30); Featherboa's build (PR #736) takes it after Study's opening
-  commit. Status: open.
+  commit. **Built** (615d47e9): `public/app.webmanifest` (standalone, the
+  whole site, opening at Home, with Featherboa's paper behind the window)
+  and `src/scripts/install-offer.js`, which after load points a
+  computer's manifest link at it. It tells a computer by Study's own test
+  (`isAppPlatform`), not the pointer and width named above (queue Q392),
+  so an iPhone, an iPad, and an Android tablet in desktop mode keep the
+  site's manifest, which Chrome won't install. Headless Chrome finds a
+  computer's Home and John 3 installable with no errors; the address bar's
+  icon itself is for BVJ to see in desktop Chrome at Checkpoint B. No
+  `shortcuts` yet (queue Q393). The manifest note in
+  `src/styles/CLAUDE.md` now says there are two and why, and
+  `src/scripts/CLAUDE.md`'s module map names the script; nothing in
+  `public/CLAUDE.md` changed. Status: done.
 - **E226, bug: the site's menu button disappears on /desk between 760px and
   1100px.** BVJ, 2026-11-22, found while looking at the installed window
   (about 900px wide): the button that opens the side tray menu is there at
@@ -5982,6 +6011,12 @@ wording (E202).
   own header goes, and a page without the bar keeps the header's menu
   button (`SITE-FEATHERBOA.md`, "Four places: the header" and "The menu").
   The widths above are still the ones to try on Featherboa's header.
+  Checked at Featherboa's Checkpoint B (headless Chrome, 2026-11-30): on
+  /study at 759, 760, 900, 1100, and 1101px, in the default face and
+  OpenDyslexic, where Study runs and where it couldn't start, the header
+  always has one way to the site's pages, never none: its menus (Study's
+  from 1100px), or the menu button under OpenDyslexic's fold at 900px.
+  Nothing overflows.
 - **E227, wish: the Search pane shows five topic results before "Show N more."**
   BVJ, 2026-11-22: topic results ("chapters by topic") drew a long list before
   the button. The topic group now shows 5, then pages by 20 as before; keyword,
@@ -6617,8 +6652,8 @@ Of the entries below, Q164 (E245) is Checkpoint A's section C; Q162
   match the site's other cards.”): the teal, clay, and plum (Q395) come
   off, and Home's three cards look like the site's other cards. #736 is
   building it, and updates the color table's row.
-  **BDR's third way, for Study alone: Sunshine, on a branch of its own**
-  (BVJ, 2026-12-01, shown Study in Sunshine, plum, and blue, and every
+  **BDR's third way, for Study alone: Sunshine, on a branch of its own,
+  since scrapped** (the last lines here; BVJ, 2026-12-01, shown Study in Sunshine, plum, and blue, and every
   section in a color of its own: “Yes, study only. Study in Sunshine. I
   like the places where sunshine in your mockup replaces green in Study,
   but not where it replaces gray or black.” Then: “Let's do it in a branch
@@ -6644,9 +6679,1891 @@ Of the entries below, Q164 (E245) is Checkpoint A's section C; Q162
   (1.4:1), so the name stays bold and the color is never the only sign.
   **The number of panes is Sunshine** (BVJ asked whether its line is black
   in #736, then: “No, I see it. The Green was just hard to see for me. Go
-  ahead with sunshine there.”). Built on `claude/featherboa-study-sunshine`
-  (2026-12-01; not in #736), where the record is `SITE-FEATHERBOA.md`,
-  "Color," and `kit.css`, "Study in Sunshine." Status: open.
+  ahead with sunshine there.”). It was built on a branch of its own
+  (2026-12-01), and never in #736. **Scrapped** (BVJ, 2026-12-02: “We're
+  going to scrap the sunshine branch.”): the branch is deleted (its one
+  commit was `d79961c6`), and Study keeps its lines as #736 draws them.
+  Status: settled, for the cards by Q395 and for Study by this.
+
+**BDR's note on Study's title row, 2026-12-02** (E257; from BDR's use of
+Featherboa's preview, PR #736, carried here by BDR's Claude).
+
+- **E257, rough: “Fold sidebar” crowds the line, and its icon reads as a
+  book.** BDR, 2026-12-02, with a screenshot of the Claude desktop app's
+  own sidebar button: “I suggest removing the glyph-plus-"Fold sidebar"
+  from the navigation breadcrumb row. It's busy, dilutes purpose of
+  content on that row, and the glyph looks more like a folding phone or
+  book than a left-side-sidebar. Instead I suggest using something like
+  what this Claude app uses (and has similar equivalents all over the
+  place) of a horizontal rectangle with some line or sub-section that
+  marks off a smaller portion of the left side of the rectangle, to show
+  "collapse this sidebar." It could go up there (they're best up high)
+  but I'm not sure about it sharing a line with the navigation
+  breadcrumbs. Maybe down at the bottom of the sidebar? I dunno... it's
+  gotta be visible when sidebar collapsed (or have a corresponding symbol
+  for "return sidebar") whichever path we take.” As built (SD-05, HD-17;
+  `title-row.js`): the title row starts with “Fold sidebar,” icon and
+  word, its icon standing over the sidebar's icons (`desk-frame.css`),
+  then “Study / Scripture,” then the pane count and Full screen. The row
+  stays at the window's top, and the button stays pressed while the
+  sidebar is folded to its strip of icons, its words unchanged (Q257,
+  approved at Checkpoint B). The icon is the set's “layout,” drawn from
+  Lucide's `columns-2`, a square split down the middle, which is why it
+  reads as a book. What it touches:
+  - **The icon.** Lucide's `panel-left` is the shape BDR describes: a
+    frame with a narrow strip marked off at its left. `panel-left-close`
+    and `panel-left-open` add an arrow for each way, if the two states
+    should look different. All three are in the lucide-static version the
+    set is built from. Lucide draws them square, not wide like the Claude
+    app's; a wide one would be the set's only drawing not from Lucide.
+    Adding one is a line in `scripts/build-icons.mjs` and
+    `npm run build:icons`, as circle-help was (Q273).
+  - **Dropping the words asks to change a rule.** An icon stands alone
+    only if it is one of five everyone knows (search, close, back,
+    forward, and more; `SITE-FEATHERBOA.md`, "Icons"), and every other
+    icon keeps its word. The sidebar's icon alone would be a sixth, with
+    “Fold sidebar” as its name for screen readers and as its tooltip.
+  - **Where it goes**, visible both ways, as BDR asks. (a) Where it is,
+    the icon alone: it stands over the sidebar's column, so it reads as
+    the sidebar's corner more than as part of the line, and it stays high
+    and in view. (b) The sidebar's own top, above its places; folded, the
+    strip's first icon. Off the line, but a row taller. (c) The sidebar's
+    foot, beside New… and Help, as BDR wonders; folded, the strip's last
+    icon. Off the line, but low, where BDR says controls are less at
+    home.
+  BDR's Claude would pick (a) with `panel-left`: it answers both of BDR's
+  points (the words go, and the icon says “sidebar”) and moves nothing
+  else. Whether an icon alone may share the line is BDR's open question.
+  Q448 is about the same button: answered by BVJ on 2026-12-02 and built
+  (`0766974b`), so the sidebar starts folded where the panes would be
+  narrow. **BVJ's answer** (2026-12-02, shown pictures of the choices drawn
+  on #736's preview: (a); the new icon with its words, in the line and at
+  the sidebar's top and foot; and the top with the icon alone, at its left
+  (“C1”) and its right (“C2”)): “C2, but black when sidebar is open, green
+  when it's folded. Yes, include the text on hover and screenreader.” So:
+  - **The button leaves the title row** for a row of its own at the
+    sidebar's top, above the places, an icon alone. Open, it is at the
+    sidebar's right edge; folded, it is the strip's first icon, centered
+    over the others as C2 drew it.
+  - **Its icon says what a press does**: `panel-left-close`, its arrow
+    pointing left, while the sidebar is open, and `panel-left-open`, its
+    arrow pointing right, while it is folded (BVJ, later the same day:
+    “What about using Lucide panel-left-open and panel-left-close,
+    respectively?”; then, shown pictures with and without the arrows and
+    this order in words: “Yes, use arrows”). C2 was drawn with the plain
+    `panel-left`.
+  - **Black while the sidebar is open**, the color of the places' icons,
+    **and green while it is folded**, the plain command's green.
+  - **Its words show on hover and are its name for screen readers**: “Fold
+    sidebar” while open and “Open sidebar” while folded, as the question
+    BVJ answered put it. This changes Q257's words, which stayed the same.
+    (Claude's note: a name that changes takes the place of `aria-pressed`,
+    since the two together say it twice.)
+  - **The sidebar's icon is the sixth that may stand alone**
+    (`SITE-FEATHERBOA.md`, "Icons"; `STANDALONE` and its tests), as the
+    question put it, in both its drawings.
+  - It also changes what says where the button is: SD-05 and HD-17, the
+    tour's step (`desk-first-use.mjs`), the help page
+    (`study/help.astro`), and where focus goes from what folding hides
+    (`desk-page.js`).
+  Status: decided; to be built in #736.
+
+**BDR's notes on Home and /apps, 2026-12-03** (E258 to E262; from BDR's use
+of Featherboa's preview, PR #736, carried here by BDR's Claude). BDR's notes
+on Home, word for word:
+
+> * I suggest moving the "Read John 1" set of buttons and info from being right-aligned across from the "of the Christian Scriptures" and instead have it sit centered beneath that "A Bible that's for everyone" row, but above the John 1 sample. That Read button really should be larger. It's our singular CTA.
+> * I suggest moving the "Hi I'm Brandon" bit to beneath the faith-salvation-righteousness trio. The order of all these parts feels disjointed and I'm hoping that will help. The change into first person with that section pairs well with the following first-person-user-questions after that.
+> * Honestly I'd suggest the title be broken with carriage returns and have the font be closer to full width. "Introducing the [break] Liberation [break] & Inclusion [Break] Translation"... maybe the "Liberation & Inclusion Translation" lines should be 2/3 or 3/4 width desktop & tablet, and full width on phones.
+
+And BDR's answers to four of #736's questions about /apps (2026-12-03, on
+BDR's questions page), for the queue to record: **Q275**, the title at
+Title: as built. **Q277**, the store buttons: as built, with a note (E261).
+**Q280**, the devices without shadows: as built. **Q281**, the comparison's
+two columns: not answered yet. BDR's note on Q277 holds a second note, on
+the callouts' titles (E262).
+
+"As built" below is what BDR's Claude read in the branch at `b83cac2c`
+(`src/pages/index.astro`, `src/styles/pages/home.css`, `src/styles/kit.css`,
+`src/pages/apps.astro`, `src/components/apps/ReaderCallouts.astro`) and
+measured on the preview at 1440px, not run. **None of the five is in the
+category BVJ tentatively approves** (a change to a section C or D entry;
+the rule is under "BDR's notes on Home, 2026-12-01," above): E258 and E260
+change BVJ's own answers (Q162 and Q451), E262 changes Q276, which BVJ
+answered at Checkpoint B, and E259 and E261 change the record ("The front
+page" and the kit). Each waits for BVJ. **BVJ, 2026-12-03**: the /apps two
+built (E261, E262), and the three on Home (E258 to E260) wait for BVJ and
+BDR to talk them over together.
+
+- **E258, rough: the way in stands at the right, and “Read John 1” is
+  small.** BDR, 2026-12-03, the first note above. As built (Q162, BVJ's
+  pick of 2026-12-01; `.home-first__way`'s grid): from 900px, “Read John
+  1,” “Choose a passage ▾,” and a returning reader's Continue stand at the
+  right, level with “of the Christian Scriptures,” and the “Latest change”
+  line under them is level with “A Bible that's *for* everyone”; narrower,
+  they follow the name at the left. “Read John 1” is the page's one filled
+  button, at the kit's one size: 36px tall, its words at the label size,
+  14.5px (`kit.css`, `--target`). BDR asks for the buttons and the “Latest
+  change” line to sit centered under “A Bible that's *for* everyone,” above
+  John 1, and for “Read John 1” to be larger, as the page's one call to
+  action. What it touches:
+  - **The kit has one size of button.** A larger “Read John 1” would be its
+    first second size, or Home's own. E261 asks the same of /apps' store
+    buttons, so the two may want one answer.
+  - **Everything else on the first screen starts at the left edge**: the
+    claim, the name, and John 1. The group would be its one centered part.
+  - BDR names only “Read John 1” as larger; whether “Choose a passage” and
+    Continue grow with it is open.
+  - E260 makes the name taller, which moves this group lower (below).
+  For BVJ. Status: open.
+- **E259, rough: the letter after the three pairs.** BDR, 2026-12-03, the
+  second note. As built ("The front page," "Top to bottom," decided
+  2026-11-27): the first screen, then the letter (“Hi there. I'm
+  Brandon.”), the three pairs, the three cards, and the questions (“I've
+  got more questions…”). BDR asks for the pairs before the letter (the first screen,
+  the pairs, the letter, the cards, and the questions), so that the
+  letter's first person leads into the cards' and the questions' own. What
+  it touches:
+  - **The letter's last line leads into the pairs now.** It ends “One Greek
+    word at a time,” which the record has introduce them. After them, the
+    line closes the letter on what the reader has just seen.
+  - **The pairs would follow John 1 and its note on “Conversation,”** a
+    word the LIT translates anew, so the page goes from one such word to
+    three before the letter.
+  For BVJ. Status: open.
+- **E260, rough: the name on four lines, nearer the full width.** BDR,
+  2026-12-03, the third note. As built (Q451, BVJ's of 2026-12-02: “Keep
+  it”): “Introducing the,” then, in a window wider than 600px, “Liberation
+  & Inclusion” at the column's full width (125px at 1440) with
+  “Translation” under it, and at 600 and narrower three lines,
+  “Liberation,” “& Inclusion,” and “Translation” (53px at 390, 74 at
+  most); then “of the Christian Scriptures.” BDR asks for the phone's break
+  at every width (“Introducing the / Liberation / & Inclusion /
+  Translation”), the three large lines two-thirds to three-quarters of the
+  width on a computer and a tablet, and the full width on a phone. What it
+  touches:
+  - **Sizes.** The longest of the three, “& Inclusion,” is about 5.6 of its
+    em (measured on the preview: 698px at 125). At 1440, two-thirds to
+    three-quarters of the 1,358px column is roughly 160 to 180px, from 125;
+    on a phone at 390, the full width is about 60px, from 53.
+  - **The first screen.** Three lines that size are roughly 250 to 320px
+    taller than today's two. At 1440 by 900 the first screen now ends at
+    the “Latest change” line (Q451); with the buttons under “A Bible that's
+    *for* everyone” (E258), it would end inside the name, and “Read John 1”
+    would fall below it. Smaller gaps over and under the name (96px each,
+    Q451) or a smaller claim would win some of that back. E258 and E260
+    pull against each other here, so they may want to be drawn together.
+  - **The name's own rules**: it doesn't grow with the reader's text size,
+    so that its first line keeps its words, and OpenDyslexic, whose letters
+    are wider, has rules of its own. Both would be redone at the new sizes.
+  For BVJ. Status: open.
+- **E261, rough: /apps' store buttons are too small.** BDR, 2026-12-03,
+  answering Q277: “One tinted, one filled is fine, but the buttons are too
+  small.” As built: the hero's and the closing section's store buttons are
+  the kit's (`apps.astro` hands `kit-btn kit-btn--filled` and `kit-btn
+  kit-btn--tinted` to the mirror's hooks), 36px tall with their words at
+  the label size, as every button on the site is. It touches the kit's one
+  size, as E258's “Read John 1” does. **BVJ, 2026-12-03: “Go ahead with
+  the /apps changes.”** Built: the kit's large button,
+  `.kit-btn--large` (`kit.css`; `--target-large`, 48px at any pointer,
+  in `tokens.css`), its words at the Text size (18px) in the label's
+  face, 24px at each side, its looks its level's; `apps.astro` passes it
+  with both store buttons, in the hero and the closing section. In
+  OpenDyslexic at 320 the words wrap as before, nothing wider than the
+  page. The Studio's board draws its stand-ins at the same size. Home's
+  “Read John 1” (E258) can take the same class if BVJ chooses it there.
+  Status: done.
+- **E262, rough: /apps' callout titles should be larger.** BDR,
+  2026-12-03, in the same note: “Also note on that page that the feature
+  titles ("Read with the church all year" etc) uses that great font but
+  should be larger.” As built (Q276, AP-10; BVJ at Checkpoint B: “yes”):
+  the callouts' three titles (“Read with the church all year” among them)
+  and the carousel's (“Mark sacred time”) are cards' titles, Fraunces at
+  the Subhead size, 21px, down from the old page's 30
+  (`--apps-type-card`, `ReaderCallouts.astro`). It reopens Q276, whose
+  other choice was Heading (28px), the sections' size; BDR names no size.
+  The comparison's reference shares the size too, so it moves with them
+  unless they are split. **BVJ, 2026-12-03: “Go ahead with the /apps
+  changes.”** Built, split: litbible's answer to `--apps-type-card` is
+  Heading (28px), so the callouts' three titles and the carousel's, the
+  page's h2s, stand at the sections' size; the comparison's reference
+  (“John 1:1–5”), the page's one h3, under its section's 28px title,
+  keeps Subhead (21px) by a second answer on `.apps .examples` in
+  `apps-site.css`. No hook changed, so the LSC site's bridge needs
+  nothing. Status: done.
+
+**BDR's note on Home's cards and questions, 2026-12-04** (E263; from
+BDR's look at Featherboa's preview, PR #736, carried here by BDR's
+Claude). BDR asked why Home's cards are boxes with buttons while its
+questions are set apart by a line and end in links:
+
+> I'm curious for the rationale behind the top three questions being in boxes but the rest being formatted differently. Top questions are in boxes and the answer/action is a button. Below they're gently separated and the answer/action is a raw link. The top looks better IMHO
+>
+> Earlier we have "Read John 1" in full tint button, but here it's the softer tint. Why do these buttons get softer tints? And what if they were the same size as the one above? I'm not sure they should be strong or soft tint but I'm looking for the underlying pattern, assuming this isn't an accumulated design lapse.
+
+BDR's Claude answered from the record. The buttons follow "Emphasis: four
+levels" (one filled button for the main action, tinted for the usual next
+step), and the larger size is a page's way in ("Targets and figures"), so
+the cards' tinted buttons at the kit's size are by rule. The record gives
+no reason for cards beside a list beyond where each came from: "the
+questions as a list" was common to all three of "Three front doors"'
+directions, and the cards were colored panels until Q395 (BVJ,
+2026-12-01) drew them as the site's other cards, after which a box and a
+rule are all that tell the two apart. BDR, having read that, asked for
+this note, and:
+
+> I'm open to being less dogmatic about the buttons-vs-arrows, and prefer buttons in these. After all, the distinction between "do" and "go" is pretty thin here. They all go, and in a sense, therefore, "do." Not to get to meta about it.
+
+**It is not in the category BVJ tentatively approves** (a change to a
+section C or D entry; the rule is under "BDR's notes on Home,
+2026-12-01," above): it changes "The front page" ("The questions as a
+list") and the rule BVJ took on Q396, so it waits for BVJ.
+
+- **E263, rough: Home's four questions as cards, with buttons.** BDR,
+  2026-12-04. As built (“The front page”; `index.astro`, `home.css`):
+  the cards (the apps, Study where it runs, and the podcast) are a
+  hairline box on the page's color, each with a tinted kit button (“Get
+  the app,” “Study John 1,” “Listen now”; Study's “Take the tour” is
+  plain), three across from 820px. Under “I've got more questions…” the
+  four questions are a list, each under a full-width rule, two across
+  from 820px, each ending in a plain kit link with an arrow (“Read the
+  Commitments →”; Q396). BDR asks for the questions to be drawn as the
+  cards are, and for their links to be buttons, in preference to the
+  arrow rule here: from Home every one of the seven goes to another page,
+  so the line between a button's “do” and an arrow's “go” is thin. What
+  it touches:
+  - **Q396's rule** (“A link that stands alone,” BVJ, 2026-12-01: a link
+    that stands alone ends in an arrow). BDR is open to it bending where
+    a link is a card's way onward. It could still hold elsewhere, as for
+    “Read the glossary →” under the pairs, which BDR doesn't name.
+  - **The ladder.** As tinted buttons the four join the cards' at the
+    second level, and “Read John 1” stays the page's one filled button.
+    They would be the kit's size, not the larger one, which is the first
+    screen's.
+  - **The page's run of boxes**: two cards, or three where Study runs,
+    then four more, two across as the questions are now. The full-width
+    rules the questions stand under are the page's firmer break below the
+    pairs (Q473 says so), and the section reads lighter than the cards
+    today; drawn as cards, the two read as one system instead.
+  - **The record's line on the larger button** (“Targets and figures”:
+    “It is /apps' store buttons' alone so far”) is out of date since Q460
+    gave it to Home's way in. A fix to the record, whatever is decided
+    here.
+  For BVJ. Status: open.
+  **BVJ, 2026-12-04, decided:** “Let's go with cards,” then, after a mock
+  of the questions as cards with arrow links and with buttons: “the latter
+  four questions are actions for all but one. Maybe we just redo that
+  card.” So the four questions are drawn as Home's cards are, each ending
+  in a tinted kit button (not the larger one), and Q396's arrow rule holds
+  everywhere else. The one that wasn't an action, “Who are you, to
+  translate the Bible?!” with “I'm just a person,” is rewritten in BVJ's
+  words:
+  - Question: “Who created the LIT and why?” (BVJ kept “and why”: the
+    answer opens the why, so without it the answer doesn't answer.)
+  - Answer: “Like most adventures, mine started with things going wrong.”
+  - Button: “Read my story” (to `/about`, as before).
+  In the mock, the questions' titles were set at the cards' title size,
+  so all of them match. The larger button: “The larger button belongs to
+  /apps or home” (BVJ), fixed in “Targets and figures.” Status: decided,
+  to build.
+  **Built** (c05d80c1): each question is an `<li class="home-card">` with
+  the cards' title (`home-card__title`, Subhead) and a `kit-btn
+  kit-btn--tinted` at its foot, the list's gap the cards' (`--space-5`), two
+  across from 820px; the list's rules and its full-width lines are gone.
+  The second question carries BVJ's words, still to `/about`. “Read the
+  glossary →” keeps Q396's arrow. `test/home-front.test.js` holds the
+  cards, the buttons, and the words. Status: done.
+
+**BVJ, 2026-12-07** (E264 to E267; asked in a Claude session, for
+Featherboa)
+
+- **E264, wish: a + after a pane's last tab, and a New tab in place of an
+  empty pane.** BVJ, 2026-12-07: “Let's add a + next to the last tab in a
+  pane that opens a new tab,” then “instead of an empty pane, adding a pane
+  or tab should open a "New tab" that has the options for what content to
+  give it.” Built on `claude/pane-plus-and-bookmarks`: a New tab is a tab
+  of its own kind (`NEW_KIND`, `desk-study.mjs`) whose body is the place's
+  list, grouped as “Open in this pane ▸” is, under “Choose what this tab
+  shows.” (`mountNew`, `drawOffer`); a choice there takes its place
+  (`giveWay`), as does whatever opens or moves into a pane whose open tab
+  is one. No pane is empty: a pane left with no tabs, a new one from
+  “Panes” or “New pane at the right” included, holds one (`fillEmpty`),
+  and one alone in its pane has no ×, Delete, or Close (`canClose`). The +
+  (`desk-tabrow__new`, Lucide's plus, named “New tab”) sits after the last
+  tab or “N more,” and hides while a New tab is open; a pane holds one at
+  most, so the + brings one behind another tab forward (`openNewTab`).
+  Panes drawn as one leave theirs out where there are other tabs (`joinNew`,
+  `rowOf`, `openIn`). The + is the one more icon that may stand alone
+  (SITE-FEATHERBOA.md, “Icons”); “This pane is empty.” is gone (ST-08), and
+  the help page says it. Status: done, for BVJ to look at.
+- **E265, rough: the verse menu's Bookmark choices with more than one
+  bookmark.** BVJ, 2026-12-07: “The verse menu when there are more than one
+  bookmark needs work.” As it was: a line for each bookmark, every button
+  naming the kind in full (“Remove bookmark that stays put,” “Edit bookmark
+  that moves…”), four long lines with nothing tying one to its mark in the
+  margin; and on a verse with one, “Add bookmark” said nothing of which kind
+  it adds. Built (Claude's design, BVJ's two rules kept: Edit right beside
+  Remove, 2026-11-04; “Add bookmark” for the kind a verse lacks, CT-08 and
+  Q150): one line a kind, what stays put first, then what moves, each led
+  by the kind's mark in its color and the word its Notebook row says
+  (“Stays put,” “Moves,” and for the one this tab follows “Following” or
+  “Paused”); the buttons' words short (Remove, Edit…, Start following;
+  Add bookmark; Leave it here, Edit…), their names full for a screen
+  reader (“Remove bookmark that moves,” “Add bookmark that stays put”); a
+  kind the verse lacks in the third ink with an outlined mark, so it never
+  reads as one that is there; and the resting one's sentence, “It’s resting
+  here while it follows you.” (or “waits for you”), no longer names a label,
+  which left the format on 2026-12-01. `test/desk-verse-actions-dom.test.js`
+  holds the lines. Which kind comes first and the words at the head of each
+  line are Claude's calls. Status: done, for BVJ to look at.
+- **E266, bug: the + did nothing, or brought the Notebook forward.** BVJ,
+  2026-12-07, after E264 merged: “It's treating a notebook tab for an empty
+  notebook as if it were a New tab,” then “When the notebook tab was at the
+  front, nothing happened when I clicked the +. When a different tab was at
+  the front, it brought the notebook tab to the front.” The + made its New
+  tab and opened it, but the drawing dropped it: `drawnPanes` ran its last
+  pane through `joinNew` (E264's rule for panes joined into one), which
+  leaves out a New tab beside other tabs, even where the last pane is drawn
+  alone, and then opened that row's first tab, the Notebook. The notebook
+  being empty had nothing to do with it. Fixed: a row drawn for several
+  panes leaves out only a pane that only waits, its New tab all it holds
+  (`waits`, `rowOf`, `openIn`), never a New tab the + put beside other
+  tabs; `joinNew` is now for panes really joined (a lower count, a saved
+  place with too many). The + takes the drawn row's panes and puts its New
+  tab at the row's end, in the last pane that shows anything, or brings the
+  row's one forward (`openNewTab`). `test/desk-study-drawing.test.js` holds
+  it. Status: fixed.
+- **E267, rough: a moving bookmark could catch up sooner.** BVJ,
+  2026-12-07: “Maybe the bookmark following delay could be a little
+  shorter.” E45's two waits still stacked behind the page's own half
+  second (a scroll reports where the reader is 500 ms after it stops):
+  the follower wrote at most every 2 seconds (`MOVE_EVERY_MS`) and the
+  mark redrew 2.5 seconds after the last write (`MOVE_SETTLE_MS`), so it
+  jumped about 3 seconds after the reader stopped, and 5 at most. Now 1
+  and 1.5: about 2 seconds, and 3 at most. The settle stays longer than
+  the gap, so steady scrolling still never steps the mark along, and
+  `test/desk-bookmarks.test.js` now holds that. **For BDR:** a follow
+  can write a move every second instead of every 2; the sync pass still
+  waits for 2 seconds of quiet (10 at most), so passes don't double;
+  STUDY-DESK-FORMAT.md states the new rate. Status: fixed.
+- **E268, rough: This verse's Collections line was smaller than its
+  button.** BVJ, 2026-12-07, of “In Testing.” over “Add to collection…”:
+  “The proportions seem wrong. Either they should be the same size, or if
+  they stay different, the add link would be the smaller one.” The line
+  had borrowed the small lead line of “Notes that cite this verse”
+  (Small label, 12.5px) under a button at the Label size (14.5px). Now it
+  is drawn as the Notebook section's “Nothing kept on this verse.” is
+  (Margin, 16px, the third ink, the same space around it), so each
+  section says what it holds at one size, over a smaller button (Note,
+  Add to collection…), as BVJ's rule has it. The collection's name stays
+  the green link. Status: fixed.
+- **E269, rough: the Read page's This verse and Footnotes didn't follow the
+  reading, and Study's lock had gone into More.** BVJ, 2026-12-07: “If the
+  footnotes and this verse tabs don't follow automatically on Read (is that
+  on purpose? I can't remember), then there should be a button to have it
+  jump to the verse at the current location. Another alternative, or
+  something to combine, would be to add the lock/unlock button that was on
+  the panes in Study Desk on main.” As it was: This verse moved only when
+  the chapter in view changed (to that chapter's verse at the line), not
+  verse by verse as Q148's words have it; Footnotes followed the chapter
+  in view but marked nothing; Study's lock had become More's “Follow
+  reading” switch (Q197). BVJ's answer, the same day: “This verse should
+  follow by default but be able to be controlled by the user. Footnotes
+  should not. They should be independent and move when a footnote marker
+  is selected if that tab is open or open and move when the ‘In the
+  footnotes’ link is pressed. Also, change that link to ‘See in
+  footnotes’. The location you proposed for the lock button sounds good.
+  … If we're bringing that back, then it can be on the footnotes tab in
+  Read, but off by default. … have it do that [jump to the reading] but
+  only when the user scrolls after unlocking it. not immediately,” and
+  “Use Lucide ‘lock’ and ‘lock-open’.” Built:
+  - **One lock, `follow-lock.js`**: Lucide's `lock-open` while the tab
+    follows and `lock` while it stays (`follow` and `follow-off` in
+    `icons.mjs`), the kit's toggle in a field as “Lead” is (green on, gray
+    off, no fill), named “Follow reading,” its tooltip what a press does.
+    It keeps its word, “Follow” (CT-19: a lock isn't among the icons that
+    stand alone), and gives it up where its line is narrow.
+  - **The Read page**: the lock ends This verse's top line and the Footnotes
+    heading's line. This verse's is open to begin with and follows the verse
+    at the reading line in whichever chapter holds it (`lit:last-read`, half
+    a second after a scroll settles); a pick still closes it (N10: the verse
+    menu, Show in Notebook, “N more notes,” its arrows, This chapter).
+    Footnotes' is closed to begin with: the tab opens at the chapter in view
+    and then stays, even as other chapters come into view. A footnote letter
+    pressed while Footnotes is the tab showing moves it to that note, marked,
+    with focus left on the footnote (`lit:footnote-open`, sent by
+    `margin-footnote.js`; this reverses BS-16's “the list doesn't scroll or
+    change”); “See in footnotes” opens the tab at the note with focus there,
+    as before. Opening either lock moves nothing until the reader next
+    scrolls. Neither lock is remembered: each page opens with This verse's
+    open and Footnotes' closed.
+  - **Study**: the lock is inside the end of each following tab's passage
+    field (This verse, Footnotes, Greek), where “Lead” sits on a LIT tab, and
+    More's “Follow reading” stays as the same state. Opened, a tab waits
+    (`waking`, `desk-page.js`) and follows from the next time the passage it
+    would follow moves, unless it already shows it; a reload while it waits
+    finds it closed, since nothing is kept until it moves. While no LIT tab
+    leads, the lock is unavailable (“Turn on Lead first”). The Notebook tab
+    has no passage field, so More's switch stays its only way. Study's
+    Footnotes tab still follows to begin with.
+  - **The link** under a footnote is “See in footnotes” (with the kit's
+    arrow), on the Read page and in Study's LIT tab.
+  - **The notebook tour** opens a verse menu, which closes This verse's
+    lock, so its ending puts both locks back as it found them (`panel.js`'s
+    snapshot and restore).
+  The help page and the Study tour's “Reading in sync” say it.
+  `test/desk-verse-read-on.test.js` (the Read page's two tabs),
+  `test/desk-study-page-dom.test.js` (Study's lock and its wait), and
+  `test/margin-footnote.test.js` (`lit:footnote-open`) hold it. Claude's
+  calls, for BVJ to look at: a pick still closes This verse's lock; the
+  word beside the lock; Footnotes held keeps its chapter too; the locks
+  not remembered; Study's lock waiting where the Read page's does.
+  Status: done, for BVJ to look at.
+- **E270, bug: no Print… in a chapter the page had read on into.** BVJ,
+  2026-12-07, from the tester checklist's Share item: “I don't see the
+  print option that is listed here.” Share's Print… (E40, Q149) was offered
+  only in the chapter the page opened on: scroll on into the next and
+  Share held Share image… alone, though the address, the title and the
+  place line all follow the reader there, so nothing said why. Featherboa's
+  Phase 5 had kept it to the page's own chapter when reading on came (the
+  print code found only that chapter), a limit written into the desk
+  CLAUDE.md, never BVJ's. Fixed: Print… is in every chapter the page holds
+  that has text, in the verse menu and the selection panel. The print finds
+  that chapter (`surface(where)`, `readOnTextBox`), names it on `<html>`
+  (`data-desk-print-chapter`, “john-4”), and read-on.js prints that chapter
+  alone with its own running head and address, as a plain print of the
+  chapter in view already did (WB-37). “With my notes” prints the reader's
+  notes on those verses beside them, as on the page's own chapter.
+  `test/desk-print-part-read-on.test.js` and
+  `test/featherboa-continuous.test.js` hold it. Printed to PDF in headless
+  Chrome from the branch's build: John 4:3 plainly and John 4:3–5 with room
+  to write, read on into from John 3, each with John 4's running head and
+  address and only its cited footnote, and John 3:16 as before; “with my
+  notes” only in the tests. Status: fixed, for BVJ to look at.
+- **E271, bug: on the Read page, a click almost anywhere in the Notebook
+  pressed E269's lock.** BVJ, 2026-12-07, after E269 merged: “Clicking on
+  most places on the Notebook pane on Read just activates/deactivates the
+  lock, instead of interacting with whatever else is there. It should only
+  respond directly on the lock/follow button.” The kit's toggle in a field
+  reaches the target's size through an absolute `::after`, measured from
+  the toggle, but the kit never made the toggle a containing block: Lead
+  and Study's lock are placed `absolute` in their fields, which did it for
+  them, and the Read page's lock, laid in a line, wasn't. Its reach
+  stretched over the nearest positioned box, the whole tab, and took every
+  click there (540 of 540 points sampled over the Footnotes tab). E269's
+  check in the Browser pane pressed things by script, which skips hit
+  testing, so it never showed. Now `kit.css` makes every toggle in a field
+  `position: relative` without weight (`:where`), so one placed `absolute`
+  stays so: the Read page's lock takes only its own box and reach (8 points
+  of 540 on This verse, 4 on Footnotes), and Study's lock sits in its field
+  as before. `test/featherboa-kit.test.js` holds the rule. Status: fixed.
+- **E272, rough: the Read page's Notebook pane jumped as the header came
+  back.** BVJ, 2026-12-07: “I noticed how much the notebook pane on Read
+  jumps around when the header returns. I still want the returning header,
+  so maybe that's just the cost of it?” The whole pane rode with the place
+  line, so its list moved down by the header's height each time the header
+  came back, and its foot went below the window (at 1440 by 900 on John 3's
+  Footnotes, a note's top went from 391 to 471). Three ways were drawn side
+  by side (as built; the title row and tabs riding with the line over a list
+  that holds still; the pane held below the header's place, which left an
+  empty band above it while reading), and BVJ chose: “Build Option 1.”
+  Built:
+  - **The pane holds its place**: pinned where the line sits while the
+    header is away, the header and the line covering its top while the
+    header shows, its foot always the window's (`desk.css`; it starts the
+    header's height above its rail, so it is pinned from the page's top).
+    At the footer it goes up with the page, as before.
+  - **The title row, “Start here,” the tabs, and the title's menu are one
+    block** (`.desk-panel__top`, `panel.js`), which comes down with the line
+    by the header's height, at its speeds, over the top of the list.
+  - **The list holds still** (`pane-still.js`): each list has the header's
+    height of room at its top, and the showing list scrolls by as much as
+    that room grows or shrinks, in the same frame (the same note stays at
+    391); one shown again from another tab catches up. A list scrolled less
+    far than the room shrinks goes up with the row, its first line staying
+    under it, and one with nothing to scroll comes down with the row.
+  - **A row scrolled to a list's top stops below the block** (`listTop`,
+    `dom.js`): Footnotes following the verse, the Notebook following a row,
+    a row brought into view, and a keyboard's focus (the list's scroll
+    padding).
+  - **`pane-rise.js` is gone** (SD-70, BVJ's yes of 2026-12-01): with the
+    foot always in the window, nothing needs raising.
+  Checked in headless Chrome at 1440 by 900 on John 3 and John 21 (the
+  page's top, mid-page, a list at its top, the tabs, the title's menu,
+  focus, the footer, and floating at 1000);
+  `test/desk-pane-still.test.js` and `test/desk-margin.test.js` hold it.
+  Claude's calls, for BVJ to look at: a list at its very top when the
+  header comes back keeps its words where they were, so its first lines go
+  under the title row until it is scrolled up (as the drawing showed); the
+  top of the list's scroll bar goes under the row too. Status: done, for
+  BVJ to look at.
+- **E273, bug: on the Read page, the Footnotes tab's lock never showed its
+  word.** BVJ, 2026-12-07, of the lock alone beside “Footnotes on John 1”:
+  “The logic holds, but the implementation doesn't. Look how much room
+  there is even with the four word heading; plenty.” E269's lock keeps
+  its word, “Follow” (CT-19), and gives it up where its line can't hold it,
+  which `fit` (`follow-lock.js`) judged by whether the line was taller with
+  the word. But hiding the word also takes away the lock's padding, which
+  the word brings back, and beside the Footnotes heading, small and shorter
+  than the lock, that padding alone set the line's height: the line was
+  always taller with the word (at 1440 by 900 on John 1, 21.9px against
+  19.7), so the word always went. This verse's line holds its 32px arrows,
+  so its height never changed and its word stayed. Now `fit` measures what
+  else the line holds, with the word and without: the word goes only where
+  it wraps one of them onto a second row or pushes the line past its end.
+  Checked in the Browser pane on the branch's build: “Follow” beside
+  “Footnotes on John 1” on the 329px line, gone with the line at 190px (the
+  heading kept to one row) and back when it widens, and This verse's as
+  before. `test/desk-follow-lock-fit.test.js` holds it. Status: fixed.
+- **E274, decision: the Notebook's rows keep the arrow pointer.** BVJ,
+  2026-12-07, asking whether the pointer should stay an arrow over the
+  Notebook's list items or turn to a hand as over a button. The rows are
+  the kit's list row, which shows a hand, but the Notebook place's rows
+  were built with `cursor: default` (`.desk-nb__row`, `desk-panes.css`)
+  and nothing recorded why. A press there chooses the row rather than
+  going anywhere, as in a list of files or messages, where the pointer
+  stays an arrow; a link or a button inside a row keeps its hand. BVJ:
+  “Keep the arrow.” Nothing changed but the comment on the rule and a
+  line in `SITE-FEATHERBOA.md`, “Select, then act.” Status: decided, as
+  built.
+- **E275, the Delete key deletes what is chosen, and Delete… asks just above
+  the row.** BVJ, 2026-12-07, asking whether the keyboard's Delete key should
+  delete a selected item, since “right now it seems to bring focus to it”:
+  nothing heard the key, and what showed was the focus ring appearing on a
+  row that already had focus. Claude proposed the key do just what Delete…
+  does (ask first, Cancel first, then one undoable change), Backspace too,
+  since a Mac keyboard calls it “delete,” and in the lists of sheets and
+  collections as well. BVJ: “Yes, add it,” and reported a bug: the question
+  “appears at the top of the notebook pane, but it doesn't move focus onto
+  it, so if the notebook is scrolled down, it appears off screen. It could
+  be made to scroll back into view, or it could just appear directly above
+  the item being deleted. I lean toward the latter.” (Focus did go to
+  Cancel, but the browser scrolled only far enough to show that button,
+  never the question over it.) Built:
+  - **The question stands just above the first row chosen**, in the
+    Notebook and in both lists (`placeAsk`, `ask-in-place.js`; `askDelete`'s
+    `list` and `home` in `choose-rows.js`), and back in its old place only
+    where no chosen row is drawn. `openAskInPlace` brings the whole question
+    into view, then focuses Cancel without a second scroll. The Notebook
+    keeps it over its row, focus with it, when the list is drawn again
+    while it asks.
+  - **The Delete key and Backspace ask Delete…** of what is chosen
+    (`isDeleteKey`, `desk-choose.mjs`: alone or with ⌘, never with Ctrl,
+    Alt, or Shift, nor while composing). With nothing chosen, the row with
+    focus is chosen first, without moving the LIT tab beside or opening the
+    row; a command that can't act says its reason, as a press does
+    (`choiceBar`'s `run`). Cancel and Escape give focus back to the row the
+    key was pressed on. The tabs beside a sheet, which only offer parts,
+    take no Delete key.
+  The question is a group inside the listbox, between two options: ARIA
+  allows a group there, and the rows' keys ignore it. Tests:
+  `test/desk-notebook-list-dom.test.js`, `test/desk-lists-choose-dom.test.js`,
+  `test/desk-choose.test.js`. Status: fixed.
+- **E276, bug: the slash in the line under the header stood farther from a
+  menu than from a word.** BVJ, 2026-12-07: “The spacing in the title row is
+  not consistent. I haven't checked it across the whole site, but on Study,
+  Sheets and Collections have more space before that word than Scripture
+  and Notebook.” The trail's gap was the only space around a slash, so a
+  part drawn as a button (Study's “Sheets ▾” and “Collections ▾”, a page's
+  “Learn ▾” or “About ▾” list, the glossary's “Glossary ▾”, About's “The
+  LIT ▾”) added its own padding and edge to it. Measured from ink to slash
+  at 1400px: Study's words 8 and its menus 17; elsewhere 4 beside a word and
+  13 beside a list. Now the slash carries the space
+  (`.place-line__sep`, `header.css`): a step at each side, and none at the
+  side of a button, whose padding and edge are that step, so every slash on
+  the site stands 8px from a word and 9 from a button's word (its 1px edge).
+  The rule looks past a list's own script and the comma a screen reader
+  hears, which stand between a place's list and its slash.
+  The trails' gaps went (`header.css`'s place list and reading line,
+  `contents-line.css`), keeping a wrapped trail's row gap. A side effect: a
+  word beside a slash on the site's lines is 8px away, where it was 4.
+  Measured again on the branch's build at every line's page. Status: fixed.
+- **E277, wording: Study's empty state says “Your Notebook is empty.”** BVJ,
+  2026-12-07: “‘Your notebook is empty, and it is yours’ is weird. Remove
+  the ‘and it is yours.’” The words were the AC-01 drawing's
+  (`SITE-FEATHERBOA.md`, “The three screens”); `desk-first-use.mjs`'s title,
+  its two tests, and the record follow. Status: fixed.
+- **E278, wording: a tab's More says “Left pane,” “Middle pane,” and “Right
+  pane.”** BVJ, 2026-12-07: “In the pane menu, where it says Move this tab
+  to ‘Left’ ‘Right’, etc. it's ambiguous. I assumed it meant tabs, but it
+  means panes. Have it say ‘Left pane’ ‘Right pane’, etc.” The lines are
+  built in `desk-page.js` (`moves`); `study-tabs.js` names each for a
+  screen reader from its words, so “Move this tab to the right pane” is
+  unchanged. “New pane at the right” already said so. Checked in the
+  Browser pane on the branch's build. Tests: `desk-study-tabs-dom`,
+  `desk-menu-fit-dom`. Status: fixed.
+- **E279, preference: Study's notices are drawn in ink and rise into
+  place.** BVJ, 2026-12-07: “In general the notification bars (undo, etc.)
+  are not super eye-catching. I know they're supposed to be unobtrusive, but
+  maybe they're too unobtrusive.” Claude mocked today's bar beside two on a
+  chapter in both themes (A, an ink bar that rises; B, the same at the
+  reading size with an icon before the words); BVJ: “Build A.” The undo bar
+  (`.desk-undo__bar`, `desk.css`), which carries every notice Study gives
+  through it (Undo, a bookmark paused, the sync's),
+  was the float's paper with a hairline, which by night was nearly the page.
+  Now the page's colors turn over, as the tooltip's do (`.lit-tip`): ink with
+  the paper's words by day, and by night the night's words as ground with the
+  night page's color as words. Its pressed words take the other theme's
+  press green, the one that reads on that ground (#4DD383 on ink, deep green
+  on the night's light bar), and its focus ring the same. The kit's colors
+  resolve on `:root`, so the bar restates them from its own, as present mode
+  does (`src/styles/CLAUDE.md`, “The kit”), with the night's strengths of
+  light words by day and the day's by night. It rises 8px into place at the
+  Settled speed and goes in two thirds of it (`@starting-style` and
+  `allow-discrete`); a notice that takes another's place moves nothing. In
+  forced colors its edge is `CanvasText`. Checked on the branch's build by
+  day and by night (the ground, the words, Undo, ×, and the ring), with the
+  style tests. Status: fixed.
+- **E280, bug and preference: a LIT tab's View switches come first in More,
+  and two of them no longer close it.** BVJ, 2026-12-08: “In the LIT pane on
+  Study, these options in the menu are too buried. Also, the footnotes
+  toggle and the verse/chapter numbers toggle automatically close the menu,
+  which is annoying.” More drew the pane's lines first (Open in this pane,
+  Move this tab to, Place in row, Column widths…) and the tab's own (View,
+  Open on its page, Print…) under them. Now the tab's own lines come first,
+  then a rule and the pane's (`openMore`, `study-tabs.js`), and focus opens
+  on the first switch. The close: those two switches rewrap the text, and
+  the tab puts the reading line back (`setMarks`'s `held.back()`, a
+  `scrollTop` change), whose `scroll` More heard as the reader's and closed
+  on; Key terms and Highlights rewrap nothing. More now closes on a scroll
+  only where the box scrolling holds its button (the page, Study), and on
+  the reader's wheel outside it, so a box beside it scrolling by itself
+  leaves it open. Tests: `desk-study-tabs-dom` (two new), `desk-lit-show`,
+  `desk-study-page-dom`. Status: fixed.
+- **E281, bug: a LIT tab sent to a verse the LIT leaves out lands on the
+  verse before the gap.** BVJ, 2026-12-08: “When selecting a verse that
+  isn't in the text, like Matthew 17:21, the Greek pane correctly navigates
+  to the verse preceding, but the LIT pane navigates to the beginning of the
+  chapter (Matthew 17:1 in this example). They should both navigate to the
+  verse preceding the gap.” The tab looked for the verse's own number
+  (`targetIn`, `lit-pane.js`), and a gap (`verse-gaps.js`) has none, so it
+  fell back to the chapter's top. It now takes the nearest number before
+  it; the field still names the verse asked for. Test:
+  `desk-lit-read-on-dom`. Status: fixed.
+- **E282, preference: the “Build a search” window's first opening, and its
+  link, ring for a moment.** BVJ, 2026-12-08, of the window opening by
+  itself at a first Greek search (2026-10-14's decision): “I didn't even
+  realize it at first.” Then: “Can we make it flash an outline just to grab
+  attention but still not block?”, “Maybe the build a search link should
+  flash with it,” and “like, a border around the link, not the link
+  itself.” `openGreekCommandsOnce` (`greek-commands.js`) now puts
+  `.greek-hello` (`global.css`) on the window and on the page's “Build a
+  search…” (`link`, which /search and Study's Search tab pass): a 3px ring
+  in the mark's green, 2px outside, pulsing three times (six of Large,
+  alternate, ending lit) and held until 2.4 seconds have passed or the
+  reader presses in the window. Focus stays where it was, as before.
+  Reduced motion keeps a steady ring for the same time. BVJ asked whether
+  focus should land on the link; Claude advised against it (the reader's
+  next keys belong to the field, and 2026-10-14 said “without taking
+  focus”). BVJ then asked whether a page can tell that a screen reader is
+  running, to skip the opening for one; it can't, reliably, so a screen
+  reader hears it instead, once, through a live region outside the window:
+  “The ‘Build a search’ window opened beside the search field. ‘Build a
+  search…’ takes you to it.” (“Yes, add it.”) Test: `greek-commands-hello`.
+  Status: fixed.
+- **E283, bug and preference: a Greek search lists the reader's notes with
+  the Greek chosen first, and the checkbox is “Notebook results,” beside
+  English | Greek.** BVJ, 2026-12-08, testing E11's checklist item (“write a
+  note that mentions πίστις, then search it with ‘Greek’ chosen”): no note
+  showed. Notes were listed only under all types (BA40), so a Greek-letter
+  query typed under “All” found the note, but choosing Greek first hid both
+  the notes and the checkbox. BVJ: “It should work when the user selects
+  Greek search from the beginning.” Then, mid-fix: “Have the checkbox label
+  say ‘Notebook results’ instead of ‘Notes’ and move it next to the
+  English/Greek toggle.” Now one rule, `greekListsNotes` (`search-core.js`),
+  lists them under all types or the Greek, in the tray, /search and Study's
+  Search tab (a chosen English kind still keeps to that kind, as an English
+  search does), and the checkbox sits at the end of the English | Greek
+  row in all three. Test: `desk-search-pane-greek-notes`. Status: fixed.
+- **E284, preference: Select sits over the results, the book menu follows
+  English | Greek, and English clears a Greek query.** BVJ, 2026-12-08,
+  after E283: “The select button would make sense closer to the results,”
+  then “it might make more sense to have the book selector next to the
+  English Greek toggle, then the notebook results checkbox,” then “instead
+  of disabling the English toggle when a Greek word is in the search box,
+  clicking English should clear the search box.” On /search and in Study's
+  Search tab, Select ends the status line, the line just over the results
+  (`#search-status-row`, `.desk-stab__status-row`), in English and the
+  Greek alike; it was at the end of the tabs' row, which the Greek has
+  none of. The English | Greek line is now English | Greek, the book menu,
+  and “Notebook results,” the sort still at its right end; the tray's
+  controls take the same order. Q77's unavailable English is gone:
+  `languageSwitch` (`search-language.mjs`) keeps English a choice, and
+  pressing it over a query that can only be Greek tells the page to clear
+  the field (`onPick`'s `clear`), which empties it, goes back to English
+  and puts focus in the field. An arrow key only moves onto English there,
+  so a keyboard reader never clears the field by passing over it, and a
+  screen reader hears what it does (“Choosing English clears the
+  search…”, English's description); the line that said why it was
+  unavailable is no longer shown. Tests: `search-language`,
+  `search-page-language`, `desk-search-tab-dom`,
+  `desk-search-pane-greek-notes`, `desk-search-sheet-head`. Status: fixed.
+- **E285, preference: a sheet has a way back to All sheets.** BVJ,
+  2026-12-08, with a screenshot of a sheet open in Study: “There's no
+  obvious way back to the sheets landing screen after opening a sheet.
+  There are ways, like clicking on the Sheets place in the sidebar or
+  opening the menu in the bar above the sheet, but I think it needs a back
+  button to the left of the title.” The sheet's row now opens with ‹, the
+  kit's back icon alone, named and tipped “All sheets” (`sheet-row.js`'s
+  `back`). A press saves typing still waiting for its delay and goes to the
+  list's place as a new history entry, as “‹ All collections” does
+  (`toList`'s `asked`, handed through `setSheet` to `onRecord`), so Back
+  returns to the sheet, and focus lands on the sheet's row in the list. A
+  new sheet never changed stays unwritten, as leaving it any other way
+  leaves it. A sheet someone shared has none, since it isn't on that list.
+  Test: `desk-study-sheet-back-dom` (and `desk-study-sheet-file-dom` for the
+  shared sheet). Status: fixed.
+- **E286, preference: a press on a row of All sheets or All collections
+  chooses it, and Open opens it.** BVJ, 2026-12-08: “It needs to be easier
+  to select a sheet from the list. There's nothing to direct a user to hold
+  control before pressing. Make a press select instead of open
+  automatically. Then a button to open it is needed.” BVJ left open where
+  the button goes and what it does with more than one row chosen. Claude's
+  call, for BVJ to confirm: **Open** is the first command of the choice
+  bar at the head of the list, beside Duplicate and Delete…, since the row
+  holds no buttons and every other command of the list is there; with two
+  or more chosen it stays and is unavailable, “Open works on one at a
+  time.,” as Duplicate is, because a browser opens one new tab for one
+  press and blocks the rest, so opening the others in tabs would fail
+  unseen. Enter and a double-click on a row open it too
+  (`choose-rows.js`'s `open`, in place of `plain`). With one row chosen,
+  the bar's “· Ctrl or Shift adds more” (Q437) now shows after the first
+  press, which is the hint BVJ found missing. The collections' list does
+  the same (SITE-FEATHERBOA.md, “Select, then act”: the two lists work the
+  same way). BVJ then asked that Open be the primary and the bar's other
+  commands secondary: Open is the kit's filled button, the one in view
+  while rows are chosen (New sheet… and New collection… are put away), and
+  Duplicate, Add to collection…, Choose all, and Clear are tinted. Delete…
+  keeps the kit's red words, since every Delete is drawn that way
+  (`levelOf`, `choose-rows.js`). Tests: `desk-lists-choose-dom`,
+  `desk-list-choice`. Status: fixed.
+- **E287, preference: a sheet's More groups the files.** BVJ, 2026-12-08:
+  “The import file and save as template options should be grouped with
+  save as and copy in the sheet menu.” More now opens with Copy, Save as ▸,
+  Save as template, and Import sheet file, then the QR codes and answer
+  key, then the paper and Text size (`moreLines`, `sheet-row.js`). Test:
+  `desk-sheet-row-dom`. Status: fixed.
+- **E288, bug: a passage part's controls ran off its bar.** BVJ,
+  2026-12-08, with a screenshot: with words blanked, “Select blanked
+  words…” pushed “Footnotes” and the × past the bar's right end. The
+  passage's tools now wrap inside the controls line (`desk.css`): Blank,
+  Unblank, Blanks, and Footnotes keep one row, and the message takes a row
+  of its own under them. In the same request BVJ asked that “Show in the
+  LIT” say “Show in the LIT pane,” then “Show in LIT pane,” asking “or
+  should it be ‘Show in LIT tab’?” It says **“Show in LIT tab”**
+  (`part-cards.js`), Claude's pick for BVJ to confirm: the help page and
+  the tours call it a LIT tab, and the press moves the LIT tab that leads,
+  not a pane. Checked in the browser on every kind of part. Status: fixed.
+- **E289, preference: a press outside the passage form closes it.** BVJ,
+  2026-12-08: “A click outside the passage picker for the Add passage part
+  should close the panel that opens to show passage options.” The form a
+  gap's “Passage…” opens, and the reading part's that opens by itself,
+  close on a press anywhere outside them (a capturing `pointerdown`,
+  `sheet-editor.js`), leaving focus where the press put it; a press on the
+  tour's card doesn't count. The reading part's then stays closed until the
+  sheet is opened again, as after its ×. Test:
+  `desk-audit8-dom-sheets-editor`. Status: fixed.
+- **E290, bug: a part's ↑, ↓, and × parted across lines.** BVJ,
+  2026-12-08, with two screenshots: beside a part's other controls, ↓ and
+  × dropped under ↑ in some places on the sheet. The three now wrap as one
+  (`.desk-sheet__card-moves`, `sheet-cards.js`), so they stay side by side
+  wherever the line breaks. Checked in the browser on all nine kinds of
+  part. Status: fixed.
+- **E291, preference: every part moves to the sheet's top or bottom.** BVJ,
+  2026-12-08, first asking whether the key terms box's “Move before the
+  reading” and “Move after the reading” should be Lucide's
+  arrow-up-to-line and arrow-down-to-line, then: “I think all the parts
+  having a move to top and move to bottom option makes sense. We can have
+  it replace the before and after passage options.” Every part's controls
+  line now ends ⤒ ↑ ↓ ⤓ × (`sheet-cards.js`): Move to top and Move to
+  bottom are those two icons alone with their tooltips, as ↑ and ↓ are,
+  each one move of as many places as it takes, unavailable at their end. A
+  press that reaches an end puts focus on the nearest of the part's moves
+  still usable. The key terms box's two buttons are gone (`part-cards.js`);
+  the help page says to move the box above or below the reading. Then:
+  “Let's have the move and close buttons in the same row with the bar
+  heading, above the other controls.” The moves and × now end the heading's
+  row, and the part's own controls are a row under it, at every width
+  (`desk.css`). Test: `desk-audit8-dom-sheet-cards`. Status: fixed.
+- **E292, bug: a part's bar showed on the page before its words.** BVJ,
+  2026-12-08, with a screenshot of a passage whose heading and words began
+  page 2 while its controls line and green bar began at page 1's foot: “A
+  part's bar should always display on the same page. … there is nothing
+  visible to the user on the upper page, and there's no reason to expect
+  the bar to appear there.” The paginator put the page's spacer inside the
+  part, before its first block, so the part's own space above stayed on
+  page 1. A spacer that would go before a box's first block now goes before
+  the box (`startNextPage`, `sheet-pages.js`), unless the box already
+  begins its page. Measured in the browser: the passage part began 245px
+  above its heading before, and begins at it now. Test:
+  `desk-sheet-pages`. Status: fixed.
+- **E293, preference: a passage's words are blanked where they are, with
+  an invitation first.** BVJ, 2026-12-08, of the passage's controls line
+  (Blank, Unblank, Blanks, Footnotes, and a message about selecting
+  blanked words): asked for mocks, BVJ found the first two (A, the
+  controls rearranged; B, a toolbar) “not ideal,” asked Claude to “think
+  outside the current constraints,” and chose C with E: a small menu at
+  the words themselves, with the key terms outlined in the passage. Of
+  that: “It still feels like it assumes the user knows how it works
+  without inviting them into it first.” So an invitation and a preview
+  were added, and BVJ: “That's good. Let's build it and we can tweak
+  details if we need to. The one thing I noticed is that the Leader only
+  option and minutes field seem to move around a lot. Let's pin it to the
+  bottom right of the bar when it's present.” What was built:
+  - **A click, a drag, or the keyboard opens a menu at the words**
+    (`blank-menu.js`, `createBlankMenu`; `sheet-lit.js`), above them, or
+    under them where there is no room, at true size on a scaled page. It
+    shows what the Participant's copy will print there (“On the
+    Participant’s copy:”, the gap and its hint between up to four words
+    either side) and “Blank.” On a key term it names the term and its
+    uses, with “Blank both” or “Blank all N” and “Blank this one”; on a
+    blank, its hint (the preview following it), “Remove blank,” and for a
+    term “Remove both” or “Remove all N” and “Remove this one.” Words
+    reaching a blank join it, as Blank did. Blank, Unblank, and the
+    message left the controls line.
+  - **Key terms are outlined in the chosen passage** (a dashed green
+    outline, `.desk-sheet__term-use`), ready to blank in one click.
+    “Outline key terms,” a switch at the foot of All blanks, turns them
+    off in every passage for the visit (kept in memory, never stored).
+  - **The invitation**: with no blanks, the controls line opens with “No
+    blanks yet. Click any words to leave a blank for the group to fill
+    in.” and “Try a key term,” which opens the first term's menu. Once
+    there are blanks, “All blanks (N)” takes its place (it was “Blanks”),
+    whose rows' words open that blank's menu at the passage.
+  - **Leader only and the minutes end the controls line's last row**, at
+    its right, on every kind of part (`.desk-sheet__part-own`,
+    `part-cards.js`).
+  The blank chips in the old list went with it, so `.desk-sheet__chip`
+  left the kit's tinted list. The Sheets tour's blanks step opens the
+  menu from “Try a key term,” and the help page says how. Tests:
+  `desk-e85-dom-sheet-hints`, `desk-audit8-dom-sheets-editor`,
+  `desk-e129-sheet-how`. Checked in the browser, at true size and
+  scaled. Status: fixed, details open to BVJ's tweaks.
+- **E294, preference: a blank's traditional hint quotes its word.** BVJ,
+  2026-12-08: “in the hints, put single quotes around the traditional
+  terms.” A traditional hint now prints “traditionally ‘believe’”
+  wherever it shows: under the blank on the sheet and on paper, in the
+  blank's menu and its preview, in the hint's choices, and in what a
+  screen reader hears. One function makes its words (`traditionalHint`,
+  `term-words.mjs`), so all of them follow it. A word picked where the
+  verse leaves a choice is stored as the blank's own hint in the same
+  words, so a pick stored before this change, unquoted, still reads as
+  picked (`pickedChoice`). The help page's example follows.
+  **The key terms box too** (BVJ, the same day, asked whether it should:
+  “do it in the key terms box too”): each of a term's traditional words is
+  quoted, and the comma before the Greek goes inside the last quote, the
+  American way: “trusted / trusts, traditionally ‘believe’ / ‘faith,’
+  pisteuo / pistis.” One function makes those words (`traditionalWords`,
+  `desk-sheet-lit.mjs`) for `keyTermLine` (its words counted for the
+  sheet's length), the box on the sheet and on paper (`keyTermList`), and
+  the box's list of terms to leave out; a Copy, a document and slides take
+  the box from the paper. The sentence a screen reader hears when a hint
+  is chosen now ends with its period inside the quote too (“Beneath
+  “trusted”: traditionally ‘believe.’”). Tests: `desk-sheet-lit`,
+  `term-words`, `desk-e85-dom-sheet-hints`, `desk-sheet-page-print-dom`.
+  Status: fixed.
+- **E295, bug and preference: a passage's floats and blank menu closed when
+  pressed, and a press on the words to close the menu opened another.**
+  BVJ, 2026-12-08: “The click to close is weird. Sometimes clicking in
+  footnotes window closes it, and sometimes it doesn't, and sometimes
+  clicking outside it closes it and sometimes it doesn't. I think it's
+  dependent on where the window is on the screen relative to the sheet.”
+  Then: “I had trouble closing the blanking menu too when trying to click
+  outside it.” What was found and done:
+  - **A press inside closed them, depending on where focus had been, not
+    where the window was.** A float (All blanks, Footnotes, Terms) and the
+    blank menu each close when focus leaves the part or the words, and a
+    press on their words, not a control, gave focus to the nearest box
+    around them that takes it: the pane, outside the part. So once focus
+    had been on one of their controls, a press on their words or their
+    padding closed them. Each now takes focus itself (`tabIndex = -1`,
+    `floatTool` in `part-cards.js`, `createBlankMenu`), with no ring, since
+    a mouse's focus isn't `:focus-visible`. Presses outside them closed
+    them every time in the browser (the part above, the controls line, the
+    sidebar, the scrollbar); in the dev server only, Astro's toolbar at
+    the window's foot takes presses near its middle.
+  - **A press on the words while the menu is open only closes it.** The
+    words count as inside the menu, and a press on them, or on the empty
+    end of a line in their box, moved the menu to the nearest word. BVJ:
+    “I wonder about making a click on one of the text words while the
+    blanking menu is already open just close the menu and not select the
+    new word. It feels like stumbling around a mine field when trying to
+    click outside it to close. Would that be a bad idea?” Claude thought
+    not, at the cost of a second click to go from one word's menu to
+    another's, and BVJ set its bounds: “Other buttons and links on the page
+    should still work while the window is open. Just the other words for
+    blanking should be exempt.” So a plain click on the words with the menu
+    open closes it and chooses nothing (`closing`, in `armWordCursor`'s
+    mousedown); Shift and a click, a drag, and a double-click still choose,
+    and a press anywhere else closes it and goes on to what it pressed.
+  - **A click far from every word opens nothing** (Claude's, which BVJ
+    kept, 2026-12-08: “Keep it”): `wordAtPoint` takes a `reach`, half a
+    word's height
+    (`reachOf`), so a click between words or lines still finds one and a
+    click in the empty end of a short line, or under the last, doesn't.
+  Tests: `desk-sheet-press-close-dom` (fails on the old code), and
+  `desk-sheet-lit` for the reach. Checked in the browser with real clicks.
+  Status: fixed.
+- **E296, bug: a Leader only part's tag stayed on the page before its
+  words.** BVJ, 2026-12-08, with a screenshot of “Leader only” alone at the
+  top of a page and the passage under it beginning the next: “I tried
+  moving the sheet to 18 pt font, and it brought back the page break in
+  the middle of a part problem.” E292 starts a part on the next page when
+  its words all go there, but the tag is a line of its own before the
+  words, so the words left and the tag stayed. On the page the tag
+  (`.desk-sheet__only`) now keeps with what follows it (`break-after:
+  avoid`, which `startNextPage` reads, `desk-sheet-page.css`), and the part
+  moves whole. **The paper broke there too**, for a text part or a space,
+  whose tag is a box on a line of its own before the words or lines (a
+  passage's is in its head, which kept already): Chrome's print left the
+  tag at the page's foot in 17 of 29 positions tried, and none with the
+  block after a tag taking `break-before: avoid` (`sheet-copy.css`), since
+  a rule on the tag, an inline box, can't keep it. Measured in the browser
+  at 18 pt, the part pushed down a page a step at a time: a Leader only
+  passage's tag left its reference in 9 of 25 positions, and a text part's
+  its words in 56 of 61; in none of 61 each now. Tests:
+  `desk-sheet-pages` (the page's rule through the paginator, and the
+  paper's rule). Status: fixed.
+- **E297, bug: ticking Leader only showed no tag until the sheet was
+  opened again.** Found by Claude while checking E296. A part's own Leader
+  only box saved, but the page drew neither its “Leader only” tag nor its
+  dashed rule in the margin, in every kind of part: the editor marks the
+  part drawn after its own change, since its controls show it
+  (`settled`, SH8-4), and since Phase 11a the tag and the rule are drawn
+  by `setHead`, which that skipped. `settled` now calls it when the head
+  changed. Test: `desk-audit8-dom-sheets-editor` (fails on the old code).
+  Checked in the browser. Status: fixed.
+- **E298, bug and preference: a passage added from Study's Search tab
+  opened a stray window, and the sheet didn't show where it went.** BVJ,
+  2026-12-08: “I added a passage from search results to a sheet, and it
+  took me to the sheet, opened the passage in a window next to the sheet
+  and displayed a bar telling me 1 passage was added to the sheet... but
+  the passage was not on the sheet.” Then: “I tried it again. It did add to
+  the sheet this time, but it still opened a window next to the sheet
+  (over the sidebar).” What was found and done:
+  - **The window was a reference's hover preview, stranded.** Picking the
+    sheet in the pick window left the pointer resting on a result's
+    reference once the window closed, and the Search tab went as the
+    sheet's place opened. `ref-preview.js`'s wait (350 ms) then opened a
+    preview for a link no longer on the page, which, with no place of its
+    own, stood at the window's top left over the sidebar, and stayed: no
+    pointerout comes from a link taken out under the pointer. Now a link
+    gone previews nothing (`openPreview`), and a hover's preview whose link
+    goes closes at the pointer's next move off it (`dropStranded`); one
+    opened on purpose keeps its ×. Not seen live, since the pane's pointer
+    can't be aimed through the pick window; the tests play it.
+  - **“Not on the sheet” was a passage out of view.** It wasn't
+    reproduced: every add wrote the passage, after the sheet's last
+    passage (`passageInsertIndex`), which on a long sheet is below the
+    window, and the sheet opened at its top. BVJ: “it would make more sense
+    not to have the window and instead to bring the place on the sheet
+    where it was added into view on the screen.” So the Search tab asks,
+    after its write, for the parts it put on (`askReveal`,
+    `sheets/sheet-reveal.js`), and the editor showing that sheet, opened
+    for it or beside the search already, takes the ask once they are drawn
+    (`revealAsked`): it chooses the last (Claude's choice, so its green bar
+    marks it and the next add lands after it) and brings the first into
+    view in the sheet's own scroller, never the page. An ask is good for
+    five seconds and taken once. A new sheet asks nothing: it opens at its
+    top, which is them.
+  - **It is held there while the sheet settles.** Checked in the pane, the
+    part was brought into view and then pushed below the window as the
+    passages above it drew their words and the page was laid out again; it
+    is now held at its place for three seconds, or until the reader
+    scrolls, presses, or types (`holdInView`).
+  - **Its place is high on the screen.** BVJ, watching: “When it brings
+    the added passage into view, it should be higher on the screen, not
+    right at the bottom.” Its top goes a quarter of the way down what
+    shows of the sheet, unless it is above that line already, even where
+    it was wholly in view at the foot.
+  - **/search's “Open sheet” opens the sheet there too.** Claude asked
+    whether it should, and BVJ said yes (2026-12-08). After an add to a
+    sheet that was kept, its link carries the first and the last part
+    added (`&part=`, `sheetHref`), and Study, arriving, makes the same
+    ask (`parseAddress`'s `parts`); the address keeps the place alone. A
+    new sheet's link names none.
+  Tests: `ref-preview-stranded`, `desk-sheet-reveal-dom`, the Search
+  tab's ask in `desk-search-pane-pick`, `desk-study-part-arrival-dom`,
+  and the link's in `desk-search-sheet-head`, each failing on the old
+  code. Checked in the pane: the part chosen and held 262px down a 674px
+  window, from 0.8 to 4 seconds, from the Search tab and from /search's
+  “Open sheet.” Status: fixed.
+- **E299, preference: after an add, /search's foot bar still offered the
+  add and Cancel.** BVJ, 2026-12-08: “When I add from /search, this is what
+  the bar looks like after I add one. It should change what the primary
+  button is so that add to sheet isn't still the focus. And cancel doesn't
+  make sense after the action was already performed. Maybe switch to
+  "Close" as primary and "Add to another sheet" as a secondary?” Then:
+  “same positions, but the styling flipped.” So once an add lands, while
+  the checks stand as they were, the bar reads “1 chosen · Add to another
+  sheet… · Close,” the first plain and Close filled, each in its place
+  (`addedSig` in `search-sheet.js`); Close ends Select, as Cancel did. A
+  check changed, another tab, Undo, a new query, or Select ended puts them
+  back. Study's Search tab needs nothing: its add ends Select. Test:
+  `desk-search-sheet-head`. Checked in the pane. Status: fixed.
+- **E300, preference: the sidebar's sheets and collections looked like
+  places.** BVJ, 2026-12-08, of Study's sidebar: “There needs to be more
+  differentiation between the Places and their listed contents.” Each
+  item under Sheets and Collections was the places' own row (the kit's
+  600 weight in the full ink), set apart by its indent alone. Claude
+  mocked three ways: A, lighter items; B, lighter items and a guide line;
+  C, B with space above each place. BVJ chose B. The items are the kit's
+  lighter sidebar row (`.kit-row--sub`, `kit.css`): 400 in the second ink,
+  and “All sheets” and “All collections” in the third, which counts take
+  (`.kit-row--sub-all`); the one open keeps the full ink, the 700, the
+  tint, and the green bar. A hairline runs down from the middle of the
+  place's icon beside its items (`.desk-side__items::before`,
+  `desk-frame.css`), and their words keep their indent, so no row moves
+  and the sidebar is no taller. Checked in the pane by day and night, in
+  OpenDyslexic (the line under the icon's middle), with a sheet open, and
+  folded (the items hide, as before). Status: fixed.
+- **E301, wish: the Share dialog sends the link by email.** BVJ,
+  2026-12-09: “Is it possible to have it open an email dialogue where the
+  user to add a to name and address, from name and address, message, and
+  have the url auto populate?” Claude set out two ways. **The site sending
+  the email** can't send from the reader's address (mail providers refuse
+  or file as spam mail from a domain the sender doesn't control), needs a
+  sending service beyond the contact form's Email Routing (which delivers
+  only to the account's verified addresses), lets anyone mail anyone from
+  litbible.net, and would carry the sheet, a leader's answers included,
+  through the site, against the dialog's “litbible.net never sees or
+  stores it.” **The reader's own email program** costs none of that but
+  sets no sender, and can't take a long link. BVJ: “let's skip sending in
+  the background,” then, of the email program taking the recipient and
+  message itself, “Let's build it and see how it goes.” So:
+  - **Email…, after Copy link** (`EMAIL_LABEL`, `sheet-share-dialog.js`),
+    opens a new email (`shareEmail`, `desk-sheet-share.mjs`), its subject
+    “A study sheet: “Good news to the poor”” and its message “Here’s a
+    study sheet from the LIT Bible, “Good news to the poor.” Open this
+    link to see it:” and the link, following the dialog's choice (a copy,
+    and the answer key), with no one in To.
+  - **A link too long for an email address leaves it unavailable**, past
+    `MAILTO_LIMIT` (2,000 characters): Chrome and Edge on Windows hand
+    nothing longer than 2,048 to an email program and say nothing. The
+    button keeps its place and focus, and a note under the buttons says
+    why. Links measured with an article's prose for a sheet's words, two
+    passages: a light sheet (a 40-word opening, four questions) about
+    1,030 characters either copy; a typical one (120 words, six questions
+    with short answers) 1,430 for the participant's copy and 1,890 for the
+    leader's; a full one (300 words, ten questions with answers) 1,850 and
+    2,970. Short links (M14) would end the limit.
+  - **It opens from a new tab.** In the same tab Chromium counted the
+    press as leaving the page, so a note editor holding words would have
+    asked “Leave site?”; aimed at a new tab it doesn't, and Chromium
+    closed the tab itself (both checked 2026-12-09, headless). A webmail
+    site set to answer email links opens beside Study, not in its place.
+  - **No attachment.** BVJ, the same day: “Can it add the .md file as an
+    attachment?” An email link can't carry one, in any browser (an
+    attachment parameter was refused as a way to mail out a reader's
+    files). Claude offered “Email the file…” where the link is too long
+    (save the file, then open an email saying to attach it by hand); BVJ:
+    “no, I think that might confuse people.” The computer's share menu with
+    the file was weighed and not offered: no Firefox, nothing for webmail,
+    and Chrome and Edge likely refusing `.md`.
+  - The help page's Share… says it. Rule: `sheets/CLAUDE.md`, rule 21,
+    sharing, (7). Tests: `desk-sheet-share` (the email's words and limit),
+    `desk-e301-dom-sheet-share-email` (the dialog). Checked in the browser
+    by day and night. **To see on real computers**: whether Safari and
+    Firefox leave the new tab open, and what a computer with no email
+    program set up does (Windows may ask which app to use).
+  Status: fixed.
+- **E302, wish: drag notes, bookmarks, highlights, and passages onto a
+  sheet or into a collection.** BVJ, 2026-12-08: “Could there be a way to
+  drag notes, bookmarks, highlights, selected passages from Notebook pane,
+  LIT pane, search pane to a collection or sheet and have it added that
+  way?” Claude proposed three steps: (1) the Search tab's and the Notebook
+  tab's rows drag onto a sheet or into a collection open beside them; (2)
+  the sidebar's sheets and collections take a drop; (3) a LIT tab's
+  selection drags. BVJ: “Yes, start step 1.” Step 1, built with the
+  Collection tab's drag (ST-46) as its model:
+  - **What drags**: in the Search tab a verse, a chapter by topic (whole),
+    a Greek verse, or a Notebook match; a row whose box is checked brings
+    every checked row of its kind, as Select would add them, and any other
+    goes alone. In the Notebook tab every row with a link, pinned
+    footnotes too. Each stays a link, so a modified click and a drop
+    elsewhere work as before, and each keeps a way with no drag (XA8-1,
+    D13's decision 30): Select's “Add to sheet…” and “Add to
+    collection….”
+  - **One offer for both** (`desk/drag-offers.js`, `dragOffer`): a sheet
+    takes parts made as a collection's are (`collectionSheetParts` over a
+    collection of what was dragged), so a note goes on headed “From my
+    notes · John 3:17,” a highlight as its passage and “Highlighted
+    yellow,” a bookmark as its passage and its line, through the editor's
+    `putParts` at the green line. A collection takes `members`.
+  - **Into a collection** (`collection-drop.js`; `newFromDrop`,
+    `addDropped`, `dropLanding`, `planDrop` in `desk-collections.mjs`): in
+    Your order before the row the green line shows; in Bible order and By
+    type, which place a member by its verses, at the end of Your order with
+    the order kept, the line showing where the order puts it. What it shows
+    already (an item, a rule's record, a passage on verses it holds) is
+    skipped, and the bar says so (“John 3:17 is in Advent already.”). One
+    `store.change`, one undo; focus stays in the tab and the first new row
+    is brought into view.
+  - The Collection tab beside a sheet or the Notebook (E304) takes no drop
+    (it is for using a collection). Step 1 meets the same day's other
+    collection work (E303 to E306) only at the two lines in
+    `collection-view.js` that wire the drop in, agreed with that session.
+  - **For BVJ to look at**: (a) a drop in Bible order or By type keeps the
+    order, where a move switches it to Your order (E212); Claude chose
+    keeping it, since a drop adds and doesn't arrange. (b) “From my
+    notes…” puts a highlight on a sheet as its passage alone, while a drag
+    (and the Collection tab) puts “Highlighted yellow” under it.
+  BVJ, the same day: “Do step 2.” Step 2, the sidebar's names as targets
+  (`desk/sidebar-drop.js`, wired by `sidebar.js` beside its store
+  listener):
+  - **The three most recent sheets and collections take a drop** of the
+    same rows, which go in without the place opening: on a sheet where Add
+    to sheet puts a passage (after its last passage, else under its reading
+    part), in a collection at the end of Your order with the order kept,
+    as a drop on its place does in Bible order. The bar names where it
+    went (John 3:17 added to “Lent study.”; Note on John 3:17 added to
+    Advent.) with Undo and Open sheet or Open collection, and says when it
+    was there already. One `store.change` each, one undo; focus
+    stays in the tab.
+  - **The row under the drag takes the kit's chosen tint**
+    (`kit-row--on`; decision 25, no new look). “All sheets,” “All
+    collections,” and the places' own rows take nothing, and neither does
+    a folded sidebar, which draws no names.
+  - **Only the Search and Notebook tabs' offer**: a Collection or Sheet
+    tab's offer beside a sheet is for the page's own sheet and passes by.
+  - The collection's write and bar are one function now
+    (`dropIntoCollection` in `collection-drop.js`), which the place's list
+    and the sidebar both call. No change to `desk-page.js`, agreed with
+    the session building E303 to E306.
+  BVJ, the same day: “Do step 3.” Step 3, a LIT tab's selection
+  (`lit-pane.js`; `selectionOffer` in `drag-offers.js`):
+  - **Words selected in a LIT tab drag** onto a sheet's page, into a
+    collection's list, or onto either's name in the sidebar. A sheet takes
+    the words themselves, with their quote, as Add to sheet… puts them
+    (`passageFromOffsets`); a collection takes the whole verses they touch,
+    with no quote, as Add to collection… does (D13, decision 20). What
+    drags is what the selection panel acts on (`selection()` from
+    `attachVerseTools`: one chapter's part, snapped to whole words). A
+    drag that starts outside the selection is the browser's own and holds
+    nothing, and the browser's text still goes with a selection's, so a
+    drop in a field elsewhere is the words.
+  - **The selection panel steps aside while the drag lasts**
+    (`html[data-desk-dragging]`, `desk-panes.css`): beside a sheet it may
+    lie over the page, and in the Browser pane a drop under it went
+    nowhere. A real drag in a build put words on a sheet's page, on a
+    sheet's name, and on a collection's name.
+  - **Words already on the sheet go on again, as Add to sheet… puts
+    them** (BVJ, the same day: “Go ahead and match the “add to sheet...”
+    button behavior,” over Claude's first build, where the drop added
+    nothing as the rows' drags skip what is there). The bar says so in Add
+    to sheet's words (“John 3:16 added to “Lent” again; it was already
+    there.”), and a drop on the sheet's page shows its sentence as well as
+    saying it. The Search and Notebook rows' drags still skip what the
+    sheet holds.
+  BVJ, the same day, on the pull request's three points: step 1's (a),
+  “yes,” so a drop keeps a collection's Bible order or By type. Of (b),
+  first “yes,” then “Number 2 should match either way it's done, but I'm
+  not sure which. I suppose not having ‘Highlighted yellow’ on either.” So
+  a highlight dragged onto a sheet now goes on as “From my notes…” puts
+  it: the words it marks, with no line (`collectionSheetParts`'
+  `highlights: "words"`, which `dragOffer` passes). A whole collection
+  onto a sheet keeps D13's decision 8 (whole verses and the color's line)
+  until BVJ says otherwise. On the rows' drags skipping what
+  the sheet holds: “not so sure. People might want repetition for
+  liturgical or didactic effect. I don't think there's a way to copy parts
+  in a sheet yet...,” then “Maybe there should also be a way to
+  copy/duplicate sheets' parts.” (There is none: Duplicate copies a whole
+  sheet, and “From my notes…,” the Collection tab, and the Sheet tab
+  refuse a part the sheet holds, E62. Search's Select → Add to sheet…
+  puts a passage on again without saying so.) And of collections:
+  “collections are a reference, not a presentation, so there should be no
+  need for duplication there. If someone wants to note a repetition, they
+  can do so in the Text member currently being added in the other
+  session” (E303 to E306), so a drop into a collection keeps skipping what
+  it holds. Duplicating a sheet's parts went to a session of its own.
+  Then BVJ, the same day, on the rows' drags: “all the ways of adding
+  should allow the add but always note it if it's a duplicate.” It covers
+  every way of adding to a *sheet*, and collections keep skipping (above);
+  asked, BVJ confirmed it the same day: “sheets only.”
+  - **Nothing is refused for being on the sheet**: the rows' drags, a drop
+    on a sheet's name, a whole collection onto a sheet (Add to sheet…, New
+    sheet aside), the Collection tab and the Sheet tab beside a sheet,
+    Search's Select (the Search tab's and /search's), and “From my
+    notes…,” whose item on the sheet is now marked “on the sheet
+    already” and can be checked (E62's refusal undone). Within one add a
+    passage still goes on once with its lines under it, and a sheet still
+    keeps one key terms box.
+  - **Every one counts its repeats (`again`) and says so, seen as well
+    as heard**: one thing alone in Add to sheet's words (“Note on John
+    3:17 added to “Lent” again; it was already there.”), else a
+    sentence after (`againNote`, `desk-sheet-add.mjs`: “One of them was
+    on the sheet already.”, “Both were…,” “All 3 were…,” and
+    after a collection's name “All of it” or “Part of it”).
+  - A whole collection, and the Collection tab, still put a highlight on
+    with its color's line (D13's decision 8); only a drag and “From my
+    notes…” go without it.
+  Rules: `collections/CLAUDE.md`, “Dropping into a collection (E302),”
+  and `sheets/CLAUDE.md`, “Parts a tab beside offers” and rule 23; the
+  help page's “Search results on a sheet,” “From my notes…,” “From
+  another sheet,” “Onto a sheet,” and the collection's orders say it.
+  Tests: `desk-collections-drop`, `desk-e302-drag-dom`,
+  `desk-collections-sheet-wiring`, `desk-collection-sheet`,
+  `desk-sheet-from-sheet`, `desk-sheet-add`, `desk-sheet-gather`.
+  Status: built (all three steps, and repeats on a sheet said).
+- **E303, bug: a collection's rows parted their kind from their buttons.**
+  BVJ, 2026-12-08, with a screenshot of a collection's place: “There's
+  something about this that doesn't seem great. It needs UI massaging.”
+  Each member's head showed its grip and kind on one line, then ↑, ↓, and
+  “Remove” on a second, over the reference and the words. E291 made a
+  sheet part's tools (`.desk-sheet__module-tools`) a row of their own under
+  its heading, and a member's head borrows that class (E211). The member's
+  buttons now take back what the part's had (`.collection-page__head >
+  .desk-sheet__module-tools`, `desk.css`): they end the kind's line, at its
+  right, and in a narrow pane wrap whole under it (LV3-6). Checked in the
+  browser at the pane's width and at 600, 380, and 280px in OpenDyslexic at
+  Extra large. Status: fixed.
+- **E304, wish: the whole Notebook and a collection at once.** BVJ,
+  2026-12-08, in the same request: “there's gotta be a way to see the full
+  notebook and a collection at the same time, from the collection side,”
+  then: “Even if it's that clicking the open full notebook link in the
+  Notebook tab that's open next to the collection in the Collection place
+  goes to the Notebook place and opens a collection tab next it with the
+  collection the user was working in.” So it does: “All 5 in the Notebook”
+  in a collection's place opens the Notebook's place with that collection's
+  tab beside it, open (`openPlace`'s `bring`, `desk-study.mjs`;
+  `showNotebook`, `desk-page.js`), the Notebook's other tabs kept, and Back
+  returns to the collection. The pane beside the Notebook offers
+  “Collection…” too, whose window says “Choose the collection to open
+  beside the Notebook.” There the Collection tab is for looking
+  (`collection-beside.js`): no sheet is in the place to take its rows, so
+  it has no first line about one, its rows are a plain list (no choosing,
+  foot bar, or drag), and “Open Advent series” goes back to the place,
+  where the collection is tended. The Notebook keeps its own choosing
+  (Q414). “From Notebook” in a collection's Add ▾ still opens a Notebook
+  tab beside the collection (E177); whether it should go to the Notebook's
+  place too is BVJ's to say. Tests: `desk-study`,
+  `desk-collection-beside-dom`. Checked in the browser. Status: fixed.
+  Fable's review (2026-12-08) added two keyboard fixes there: with no Tab
+  stop in its rows, the tab's scroller is a named region that takes focus,
+  as the LIT tab's text is, so the keyboard can scroll it, and a note's
+  scripture links take Tab, being the rows' only links.
+- **E305, wish: a collection's rows move to the top and the bottom.** BVJ,
+  2026-12-08: “The items could probably use the same move to top/bottom
+  buttons used in sheets' parts.” A member's head now holds a sheet part's
+  four moves as one group (`.desk-sheet__card-moves`, E290): Move to top,
+  Move up, Move down, and Move to bottom, before Remove or Leave it out,
+  each a Lucide arrow with its tooltip, named for the row (“Move John 3:16
+  to the top”). Each is unavailable at its end (`moveTarget`'s `top` and
+  `bottom`), and after a move focus goes to the same move on the row, else
+  the nearest that can still be used, as E291's do. From Bible order or By
+  type a move makes Your order as E212's do, and the undo bar says so.
+  Headings move the same way. Tests: `desk-collections-moves-dom`,
+  `desk-collections-pane`, `desk-collections-sheets`. Status: fixed.
+- **E306, wish: Your order's seams add what a sheet's do.** BVJ,
+  2026-12-08: “what about the same add line in the seam between members
+  like sheets have between parts?” The gap pill that said “Heading” (E196)
+  now says “Add,” as a sheet's between its parts, and opens a menu there:
+  Heading, Passage…, and Sheet… (unavailable, “no sheets yet,” with none to
+  add). Heading opens the heading's field at the seam, as before;
+  Passage… opens the passage field there, each passage going after the
+  last it added, the field moving under it; Sheet… opens the pick window,
+  and the sheet picked goes at the seam. Each lands before the row that
+  followed the seam (`placeAdded` in `desk-collections.mjs`, through
+  `planAddItems`'s and `planAddPassage`'s `before`), and one undo takes it
+  back. The rest of Add ▾ (by label, by color, by marker, From Notebook)
+  places by rule or from the Notebook, so the seam leaves it out. The seams
+  are still Your order's alone. Tests: `desk-collections`,
+  `desk-collections-sheets`. Status: fixed.
+- **E307, question for BDR: may a note hold bold, italics, and
+  underlining?** BVJ, 2026-12-08, while asking for a collection's Text
+  member (E308), where Ctrl+B, I, and U format the words with no buttons
+  and nothing saying so: “It should be possible in notes also...”, then
+  “Don't worry about formatting in notes right now. We can add it to Study
+  Desk Phase 5 as a question, and add a note for BDR to weigh in on it. It
+  may prove to be an issue for a later version.” What the record says: a
+  note's `body` is “plain text, always displayed as text”
+  (`STUDY-DESK-FORMAT.md`, “The kinds,” 2), and both apps draw it so; the
+  website's note editor is a plain text box, and its words are linked for
+  references only after they are escaped (`noteBodyHtml`). A sheet's text
+  parts already take Ctrl+B, I, and U (`sheet-text.js`). What it would
+  take: the keys in the note editor, a field that can hold the formatting,
+  and a body every app can still read. One way, for BDR to weigh: an
+  optional formatted copy beside `body`, in the sheets' formatted text
+  kept to bold, italics, and underlining, with `body` still the plain
+  words, so an app that doesn't know the copy shows the note as now. Asked
+  of BDR in `STUDY-DESK-FOR-THE-APPS.md`, “Waiting to hear from the apps,”
+  29. Nothing is to be built from it yet, and it may wait for a later
+  version. **BDR, 2026-12-09** (on BDR's questions page): later, not
+  version 1: “I don't think it'll be a ton of trouble. But sure we can aim
+  for later.” Status: open, for a later version.
+- **E308, wish: a place to write in a collection.** BVJ, 2026-12-08:
+  “What if one of the things that can be added is a space type thoughts,
+  whether how to use items or organize things mentally or whatever a user
+  might want to jot down. Similar to the blank part in sheets, but
+  simpler. Ctrl b/i/u could bold/italicize/underline respectively, but
+  maybe not even having clickable buttons for those things,” “and no
+  explanation that it's possible,” then “the space to write in be a member
+  of the collection, not a new kind of record, and "Text" is fine for the
+  new collection member.” Built as a `text` member of kind 12
+  (`STUDY-DESK-FORMAT.md`, “Collections (kind 12),” `text`; **for BDR to
+  confirm**, `STUDY-DESK-FOR-THE-APPS.md`'s entry of this day): its words
+  in `html`, the sheet's formatted text narrowed to paragraphs, line
+  breaks, bold, italics, and underlining (`collectionTextHtml`), at most
+  10,000 characters, shown in Your order only, as a heading is. In a
+  collection's place it is a row with a part's head (“Text,” its moves and
+  ×, named by its first words) over a field in the sheet editor's look
+  with no toolbar, saved as the reader types and as focus leaves; Ctrl+B,
+  Ctrl+I, and Ctrl+U (⌘ on a Mac) format it, with no button and nothing
+  saying so; a paste keeps only what a text keeps; past the limit one
+  notice says so and nothing more is saved until it is shorter. “Add text”
+  beside “Add heading” puts one at the end, and a seam's Add menu has
+  Text (E306) between Heading and Passage…, each with focus in it and the
+  undo bar's “Text added.” The pane draws nothing over a text while the
+  reader writes in it (a change heard then waits until focus leaves and
+  the save lands), so the caret and the browser's own undo hold (SH-39).
+  Beside a sheet or the Notebook a text is a row, its words one plain
+  line; a collection onto a sheet makes it a text part (one the sheet
+  holds already goes on again and is said, as E302 made every repeat on a
+  sheet); on paper it prints its words, and an empty
+  one prints nothing; the Markdown copy carries it as paragraphs. Sheets'
+  text parts already took the three keys (`sheet-text.js`), so nothing
+  changed there; notes are E307. Tests: `desk-collection-text`,
+  `desk-collections-text-dom`, `desk-collection-format`,
+  `desk-collection-beside-dom`, `desk-collections-sheets`. Status: fixed.
+- **E309, Fable's review of E303 and E304: what BVJ chose.** BVJ asked for
+  it (“Before it's all done, consult with Fable about whether there's more
+  to change to improve user experience of the UI”) and answered its eight
+  (2026-12-08): “1, yes 2, if it fits 3, yes 4, yes 5, yes 6, yes 7, I
+  think so; I'm not totally sure what you mean 8, yes.” Built:
+  1. **A member's Remove is a part's ×** (“Remove from this collection,”
+     “Leave it out of this collection” on a rule's row, by tooltip and
+     name), ending the moves' group as on a sheet part's head, so no red
+     words stand in the list.
+  2. **The reference leads the head's line**, “Luke 4:16–21 · Passage,” as
+     the Notebook's rows say it, a line saved per member; where the line
+     can't hold it with the buttons, the buttons wrap whole.
+  3. **Beside the Notebook, a press on a row the Notebook lists shows it
+     there** (`showRecord`): a filter hiding it let go of, its page drawn,
+     brought into view and ringed, choosing nothing; passages, headings,
+     and texts stay plain. The rows are one Tab stop, the arrows among them.
+  4. **“From Notebook” stays as it is**, and a chapter with nothing kept
+     points on to the whole Notebook (“All 5 in the Notebook”).
+  5. **Rename…, Print…, and Delete wait in More** (the kit's icon, as a
+     sheet's row's More), leaving Add ▾ and Add to sheet… in the row.
+  6. **The order switch stays** (no change).
+  7. **Hairlines part the rows beside the Notebook**, as the Notebook's own
+     rows are parted, where they ran together with space alone.
+  8. **Arriving by E304 is said once** to a screen reader (where it went
+     and what came with it), with no bar.
+  With them, Fable's two keyboard fixes in E304's entry. Tests:
+  `desk-collection-beside-dom`, `desk-collections-pane`,
+  `desk-collections-page`, `desk-collections-moves-dom`,
+  `desk-collections-rule-page`, `desk-mine-scope`,
+  `desk-notebook-list-dom`. Status: fixed.
+- **E310, wish: duplicate one part of a sheet.** BVJ, 2026-12-08, on PR
+  #834 (E302): “People might want repetition for liturgical or didactic
+  effect. I don't think there's a way to copy parts in a sheet yet,” and
+  “Maybe there should also be a way to copy/duplicate sheets' parts.” Not
+  collections: “collections are a reference, not a presentation, so there
+  should be no need for duplication there.” Claude set out three places
+  (an icon in the part's row of moves, a ⋯ menu there, or the gap's Add
+  menu) and two answers on a shortcut (none, or Ctrl+D, the browser's
+  bookmark key); BVJ: “Yes, build it,” the row's icon with no shortcut.
+  - **Duplicate is a sixth icon in the part's moves, before ×**: Lucide's
+    `copy-plus` (`duplicate` in `icons.mjs`), so it isn't Copy's
+    clipboard, alone with its tooltip as the arrows are (E291's
+    exception), named for the part (“Duplicate Opening,” a text part by
+    its heading as the gap's pill calls it).
+  - **The copy is the part whole**, its words, a passage's blanks, hints,
+    footnote choices and `verseCopy`, Leader only, the minutes, and the
+    lines, under a new id, right after it (`duplicateModule`,
+    `desk-sheets.mjs`), in one change through `change` and
+    `planSheetChange`, so one Ctrl+Z or the undo bar's Undo takes it back
+    (“A copy of Opening added after it.”; “the question” for a part with
+    no heading). A blank's id is unique only within its passage, so the
+    copy's keep theirs. The copy is chosen and brought into view, and
+    focus goes to its own Duplicate, as a move keeps focus on the button
+    pressed, so a second press makes a third. Ctrl+Z from there gives
+    focus back to the original's Duplicate: a part a redraw takes away
+    with focus in it now hands focus to the same control of the part
+    before it (`keepFocusNear`, `sheet-cards.js`), where until now it
+    fell to the page, an undo's or another tab's removal alike.
+  - **Never on the key terms box** (a sheet holds one) nor a part a newer
+    version made (principle 6), nor on a sheet read only. **On a full
+    sheet** (300 parts) it is `aria-disabled`, keeping its focus, its
+    reason described and in its tooltip (“Duplicate is unavailable: a
+    sheet holds at most 300 parts.”), and a press writes nothing and
+    shows and says it beside Saved.
+  - The help page says it (“Repeating a part”). Rule: `sheets/CLAUDE.md`,
+    rule 18, beside Duplicate for a whole sheet. Tests:
+    `desk-e310-dom-sheet-part-duplicate` (the rule, the button, and the
+    command over a real store), `desk-audit8-dom-sheet-cards` (focus).
+  Status: fixed.
+- **E311, bug: a reload moved Study's page.** BVJ, 2026-12-09: “On the
+  live preview, pressing ctrl r also makes the page scroll when it
+  reloads.” (Earlier the same day, of the dev server's reloads: “Why does
+  the browser window keep scrolling to the bottom?” Claude put that down to
+  the reloads themselves; it was this.) A reload is meant to keep the
+  browser's own place (`toSpot` runs only on an arrival by a link). Measured
+  in Chrome, /study/?notebook at 1214×674, reloaded with the title row at
+  the window's top (80px):
+  - **Scroll anchoring moved it down.** The browser put the page back while
+    “Loading Study…” showed (at 127), and the panes, drawn above the footer,
+    took it to 462, the footer held where it was: desk.css turns anchoring
+    off, but arrives with the panes, and only on the root, which Chrome
+    doesn't read alone (the Read page found the same, reading-page.css).
+  - **Smooth scrolling made it glide.** With anchoring off, the site's
+    `scroll-behavior: smooth` (global.css) gave the restored place a glide
+    in from the top on Scripture, cut short at the top on the Notebook and a
+    collection once the panes drew.
+  Fixed in /study's own stylesheet, which loads with the page
+  (`pages/desk-page.css`): anchoring off on the root and the body, and
+  smooth scrolling off on the root. All three places now stay at 80 (and
+  at 200) from the first frame, and a link's arrival still lands at the
+  title row in one instant step. Rule: `desk/CLAUDE.md`, rule 18, “The
+  panes, then the site's whole footer.” Test: `desk-study-spot-dom` (the
+  rules; happy-dom lays nothing out). Status: fixed.
+- **E312, preference: a heading added from the top shows where it went.**
+  BVJ, 2026-12-09, of a collection's “Add heading”: “I think the add
+  heading field should close after the heading is created,” and “either
+  the screen should move to where the new heading appears at the end of
+  the collection, or the new heading should appear at the top. One or the
+  other, not sure which is better. But adding to the bottom while the
+  screen stays at the top is bad.” The field stayed open with focus in it,
+  ready for another, and the heading went to the end of Your order out of
+  view. Claude's pick, of BVJ's two: **the end, and the view goes there**.
+  Add ▾, “Add text,” and a drop all add at the end, so the order builds
+  from the top down (Week 1, its passages, Week 2); a heading put at the
+  top would land Week 2 above Week 1, and a seam's Heading already puts one
+  at the top or anywhere else. Now the field closes and the new heading is
+  brought into view with focus on its Rename, as a seam's Heading always
+  did; both go through one `writeHeading` (`collection-view.js`). The help
+  page says it. Rule: `collections/CLAUDE.md`, “Rules this step settled.”
+  Test: `desk-collections-page`. Status: fixed.
+
+- **E313, preference: a collection's rows keep their controls on top and
+  at the right; a heading is renamed in its words; colors and markers have
+  no filter.** BVJ, 2026-12-09, in four messages on E312's branch. (1) With
+  a screenshot of a narrow Collections pane, where a heading's Rename went
+  to a line of its own and a passage's moves wrapped under “Romans 1:18 ·
+  Passage”: “if the window is narrow enough that the heading and the
+  movement controls can't fit, the controls go under the heading. My
+  instinct is that the controls should always be the top-most thing on a
+  member.” Claude agreed and proposed it only where the line can't hold
+  both, so a wide pane keeps one line, and by drawing order alone, so a
+  keyboard and a screen reader still meet the name first; BVJ: “Yes, build
+  it here.” (2) With a screenshot of a wide pane: “Some items have the
+  controls immediately following the text, and some of them right
+  aligned. They should all be right aligned.” A heading's Rename and moves
+  followed its words; a member's moves ended its line. (3) “Also, let's
+  remove the Rename button on headings.” (4) Of “Highlights by color…” and
+  “Notes by marker…”: “There doesn't need to be a filter by name for
+  highlights; there are only four options maximum,” and “Same for note
+  markers. There are at most 6 options.”
+  **Built**: a row's grip and words are one box (`.collection-page__name`)
+  and its buttons another, and the line is `flex-wrap: wrap-reverse`, so
+  where the two don't fit the buttons go whole to a line above the words
+  (`desk.css`; the member head's rule takes both its classes, since the
+  sheet's head rule comes later in the file). The heading's buttons end
+  its line at the right (`margin-left: auto`), and the heading takes a
+  member's inset, so every row's grip and buttons line up; decision 35's
+  container rule for headings went. With Rename gone, **a heading's words
+  are its field** (`contenteditable="plaintext-only"`): Claude's answer to
+  how a heading is renamed without the button, drawn as a heading until
+  the pointer is over it (a field's edge) or it has the caret (the focus
+  ring). Enter or leaving saves, with “Heading changed.” and Undo; Escape
+  puts back the words saved; emptied, it keeps them. So the words no longer
+  drag (E214's “more of it should be draggable”): the grip and the rest of
+  the line still do. E312's new heading takes focus in its words. The pick
+  window takes `filter: false` (`pick-window.js`), which colors and
+  markers use; labels, the reader's own and maybe many, keep the box.
+  **Words left in a heading when the page closes are kept**: checking the
+  rename in the pane, a reload lost the last letters typed. A save reads
+  the notebook before it writes, and a closing page never gets that read
+  back, so a heading's words were lost unless Enter or leaving saved them
+  first, and a text's last 400 ms of typing likewise (since E308). At
+  `pagehide` what is unsaved, or still being saved, is now made over the
+  newest copy of the collection this tab knows and written at once
+  (`store.writeNow`), as a sheet's is (BA72, DI8-4); the pane reads that
+  copy afresh when a change lands while it holds its draw, so a passage
+  added meanwhile isn't written away. Checked in the Browser pane: words
+  typed into a heading, then a reload with no Enter, were there after it.
+  Sheets are unchanged (from their code, not checked on screen): on a
+  sheet's page a part's head is a bar floating over the part, and its own
+  tools are a row under its heading (LV3-6), which `wrap-reverse` would
+  put on top instead. Checked in the Browser pane at a 323px pane: two passages' and
+  a long heading's buttons above their names, the others on one line, every
+  row's buttons ending at one edge; a heading renamed by typing and Enter.
+  Help page: renaming a heading. Rule: `collections/CLAUDE.md` (a member's
+  head, the narrow rows, a heading's line, Add ▾'s windows). Tests:
+  `desk-collections-sheets`, `desk-collections-pane`,
+  `desk-collections-page`, `desk-collections-add-button`,
+  `desk-collections-text-dom`. Status: fixed.
+- **E314, bug and preference: a collection's moves line up; a text and a
+  heading open to write in when pressed; what is added at the end
+  scrolls the pane alone.** BVJ, 2026-12-09, in three messages on E313's
+  merged work. (1) With a screenshot of a collection: “The spacing isn't
+  consistent for the move controls, so they don't line up with each
+  other across members. Also, it looks a little goofy having all those
+  arrows all over the place. I wonder if the controls should be invisible
+  until hovering over that card.” (2) Of a text member: “This member
+  feels unfinished to me. Can it respond like the heading? "close" when
+  pressing enter (unless shift + enter) and open again to edit on press?”
+  (3) “Add some empty space in the collection pane after the last entry,
+  so when a heading or text member is added at the end, only the pane has
+  to scroll to bring it into view, not the whole screen.”
+  **Built**: (1) A heading's buttons were drawn at its line's own size,
+  so each was 2px wider than a member's and its first arrow sat 8px left
+  of theirs; they are now a member's size (`desk.css`). Asked about
+  showing them only on hover, Claude recommended it, as a footnote's Pin
+  does (E82), the grip staying; BVJ: “Yes, build it here.” A row's moves
+  and × now show only while it is pointed at or holds focus, hidden by
+  opacity (nothing moves; Tab and a screen reader still find them), at
+  once, and always where nothing hovers; a row nested in a passage's
+  (Bible order) and the “Add” gap under a row show their own alone.
+  Checked in headless Chrome: at rest none show; pointing at the heading,
+  at a passage, at a nested row, and at the row it is in shows that row's
+  alone; the gap under a row shows none of the row's; focus on a move
+  shows its row's until it leaves. (2)
+  `editInPlace` (`collection-view.js`) makes a text's and a heading's
+  words their own field: closed, they read as words (a text loses its
+  edge and fill), one Tab stop with Enter as its key; a press (the caret
+  where pressed), Enter, or F2 opens them, and Enter (not Shift+Enter, a
+  new paragraph in a text), Escape, or leaving closes them, saving, as a
+  heading already did. Closed by a key, focus stays on the words when a
+  key opened them and leaves when the pointer did, so a click-and-type
+  leaves no ring behind. A new text opens with the caret inside its last
+  line (placed after it, the first letter typed scrolled the page 12px).
+  The pane holds its redraw only while words are open. **Found in
+  passing**: E313's whitespace pattern lost its backslash in the writing
+  (`/s+/g`), so a renamed heading's every “s” became a space; fixed. (3)
+  The page scrolled because at its top a pane's foot lies 80px (the
+  header) under the window's, and Chrome counts that strip as shown: a
+  reveal, the caret as the reader typed, and focus stopped at the hidden
+  foot and then scrolled the page, as they did to clear the undo bar,
+  whose 84px the page keeps as its scroll padding. `reveal-row.js` sets
+  the pane's own `scroll-padding-bottom` to reach the window's usable foot
+  before each reveal and as the reader types, and the list keeps 192px
+  under its last member. Checked in headless Chrome over the DevTools
+  protocol (the Browser pane was hidden and drew no frames): with the page
+  at its top, Add text, five lines typed with Shift+Enter, Enter, then Add
+  heading, a name, and a rename by Enter: the page stayed at 0 throughout
+  and the pane scrolled; with the room alone and no padding for the
+  undo bar, it went 68px down at Add text and 155px by the fifth line.
+  Help page: writing in a text, renaming a heading, the arrows showing on
+  pointing. Rule: `collections/CLAUDE.md` (the Collections pane, a text,
+  moving a row, a heading's line and its renaming). Tests:
+  `desk-collections-text-dom`, `desk-collections-sheets` (the hover rule
+  too), `desk-collections-reveal`, `featherboa-spacing` (the room's
+  exemption). Status: fixed.
+
+- **E315, bug: a collection could name a highlight that's gone after two
+  copies met.** Reported by BDR, 2026-12-09, answering ask 28
+  (`STUDY-DESK-FOR-THE-APPS.md`, that day's entry, 1), with a case run on
+  the website's `mergeSets`. When a highlight changed id (two of one color
+  merged, or one covered by a new color), the carry re-pointed the member
+  naming it: same member id, the survivor's record id. Members merge by
+  id and the leading copy's wins, so a re-point made on the copy that
+  didn't lead was lost: a collection holding Luke 1:26–38 and H2, John
+  3:16 added at the end on one copy and H2 merged into H1 on the other,
+  neither moving `editedAt`, merged with the first copy leading to a
+  collection still naming H2. Confirmed on the branch before the fix: with
+  the adding copy local the result named H2, with the other it named H1.
+  BDR's change: replace the member instead, the old id on `removed` and a
+  new item in its place, without moving `editedAt`. **BVJ, 2026-12-10:
+  yes** (with 2 to 4 of that entry: the apps rename and delete
+  collections too; 5, a clock for the name alone, is with BVJ).
+  **Built**: `carryHighlights` (`desk-collections.mjs`) writes a new item
+  with a new id where the old one stood and hands `editRecord` a
+  `replaced` map, which `collectionStamps` and `collectionEdited`
+  (`desk-collection-format.mjs`) read so the new member counts as the one
+  it replaced for the arrangement, while `removed` still gains the old id;
+  a split's piece put in mid-collection in the same change still moves
+  `editedAt`. Merge vectors: BDR's case from both sides
+  (`a-collection-a-highlight-s-member-replaced-and-an-add-both-hold` and
+  its `-other-way` twin), one-sided as tie cases are, the `version`
+  staying 10 since the merge didn't change. Format: “Collections (kind
+  12)”: who edits what (renaming and deleting on the apps; the rename's
+  clock is E316), `removed`, the stamps table, and “When a
+  highlight changes id,” with the reason. Tests: `desk-collections`,
+  `desk-collection-merge` (BDR's case on the live code, both ways),
+  `desk-highlights`, `desk-merge`. Status: fixed.
+- **E316, wish: a collection's name gets a clock of its own.** BDR's
+  ask of 2026-12-09, 5 (`STUDY-DESK-FOR-THE-APPS.md`, that day's
+  entry), with the apps renaming collections from their 2.3 (4 of the
+  same entry). A rename moved `editedAt`, so a phone's rename made the
+  phone's copy lead the next merge, and a computer's arrangement made
+  before it met the phone was lost. **BVJ, 2026-12-10: A** of three
+  (BDR's clock, with the website writing it too; no clock, accepting
+  the rare lost arrangement; a rename moving no clock, which loses the
+  rename instead), built before the apps' freeze of December 24.
+  **Built**: `namedAt`, moved by making and renaming and nothing else
+  (`collectionStamps`; `createCollection`), the name dropped from
+  `collectionEdited`; `mergeCollection` takes the name and `namedAt`
+  from the copy whose `namedAt` (`namedTime`, else `editedTime`) is
+  later; the clamp caps it; the history's `revived` moves it only when
+  the name it puts back differs, and `content` ignores it; the record
+  check reads it as a time. The website's two conditions, for BDR to
+  confirm: every client writes it on making and renaming, and a client
+  changing a collection without it writes the time it read as, or a
+  computer's arrangement would read as a newer name. Merge vectors
+  version 11, four cases. Format: “Collections (kind 12)”: who edits
+  what, the field table, `namedAt`, merge step 8, the clocks, the stamps
+  table, why no format 3, and what's still open. Tests:
+  `desk-collection-merge` (stamps, a collection from before the field,
+  the rename and the arrangement both ways, undo, the clamp),
+  `desk-merge`. Status: built, for BDR to confirm.
+
+**BDR's note on Home, 2026-12-10** (E317; from BDR's use of Featherboa's
+preview, PR #736, with a screenshot of the name's last line and the line
+under it, carried here by BDR's Claude). "As built" is what BDR's Claude
+read in the branch at `9c98e275` (`src/pages/index.astro`,
+`src/styles/pages/home.css`), not measured on the preview. BDR's note,
+word for word:
+
+> The visual effect of what I have in the screenshot – "of the Christian Scripture" and "A Bible that's for everyone" being same size and font, near by one another, no period on "Scripture"... it adds up to not make the second line be as vividly distinct. We can't put it in a box, or else it'll look like a button. And a period on Scripture would be wrong. And I don't want to change the font for either. And we can't do an underline on the first line. What are our options?
+
+- **E317, rough: “A Bible that's *for* everyone” stands apart from the
+  name.** BDR, 2026-12-10, the note above. BDR's Claude sketched six
+  treatments in Fraunces within those limits (more room above the line;
+  more room and the line one size up; the name's small words in the
+  second ink; a heavier line; a small ornament between the two), and BDR
+  chose the second. As built (Q460, BVJ's version of 2026-12-03): the
+  line is the size of “Introducing the” and “of the Christian Scriptures”
+  (`clamp(1.375rem, 3cqi, 2.5rem)`), Regular with the wonk, in the name's
+  ink, 24px (`--space-5`) under the name, and about as wide as the line
+  above it, so it reads as a fourth line of the name. BDR asks for two
+  changes together:
+  - **More room above it**: about twice today's gap, near 48px
+    (`--space-7`) in place of 24, so the name reads as one block and the
+    line as a statement of its own.
+  - **One size up**: about a third larger than the name's small words
+    (near 29px where they are 22, and 53px where they are 40). It then
+    comes out wider than “of the Christian Scriptures,” which ends the
+    look of a matched pair, and the drawn underline, sized to its words,
+    grows with it.
+  Kept as they are: the face, Regular with the wonk, the name's ink,
+  “for” in italics in the line's own face and weight with no capitals
+  (E244), the hand-drawn green underline, no period after “Scriptures,”
+  and nothing boxed. What it touches:
+  - **Q460**, which set the line at the size of “Introducing the.” That
+    is BVJ's own answer, so this waits for BVJ (the rule under “BDR's
+    notes on Home, 2026-12-01,” above).
+  - **The first screen** grows by the wider gap and the larger line,
+    roughly 40px at 1440, and the buttons and the “Latest change” line
+    move down by as much.
+  - **One line only.** The underline is drawn under the whole line, so
+    the line must not wrap. At 29px it is about as wide as a phone's
+    column at 390, so on a phone, and with a reader's larger text or
+    OpenDyslexic, it grows only as far as one line allows, as the claim's
+    size is capped by its longest word.
+  **BVJ, 2026-12-10, after a mock of today's line beside BDR's ask at
+  1440, 1024, and 390: “build the mock.”** Built (`home.css`, `.home-for`):
+  48px (`--space-7`) under the name, and a third larger than “Introducing
+  the” (`--home-size` the name's, times 4 / 3), so 53px where the name's
+  small words are 40 and 29 where they are 22. It grows only as far as one
+  line holds: the words are at most 12.1em wide in Fraunces (11.5 in
+  Atkinson), so the size stops at 8cqi, and in OpenDyslexic, 19.4em, at
+  4.9cqi. **One change from the ask: never smaller than “Introducing
+  the.”** Where the cap would take it under the name's small words (a
+  phone under about 320px; in OpenDyslexic, under about 480px), it keeps
+  that size and wraps as it did before, rather than shrinking to stay on
+  one line (`src/styles/CLAUDE.md`, the font's rule 3: buy back space
+  before shrinking type). Measured on Featherboa's preview, 280 to 1920 in
+  the three faces at three text sizes: 48px everywhere, never under the
+  name's small words, and on one line wherever the column holds it at that
+  size (27px on a 390 phone, 53 at 1440). In OpenDyslexic at 280 the page
+  scrolls 13px sideways, as it did before this change, from something
+  further down (the line stays inside its column). Status: done.
+- **E318, wish: the apps edit collections as computers do.** BDR's ask
+  of 2026-12-10 (`STUDY-DESK-FOR-THE-APPS.md`, “BDR's answers to asks
+  29 and 30, and an ask,” #843): a reader arranges a collection as they
+  see fit on any device, so the apps would do everything a computer does
+  with one (arranging, with `arranged`, headings, texts, rules, its
+  order, and its description, beside making, adding, removing, renaming,
+  and deleting), each app building these when it's ready. **BVJ,
+  2026-12-10: “Yes, I agree.”** **Built** in the format and the
+  vectors; the code needed nothing, since `collectionStamps`,
+  `collectionEdited`, and `mergeCollection` don't ask which client wrote
+  a change. Format: “Collections (kind 12)”: its status line, who edits
+  what, `arranged`, `editedAt` (every client moves it whenever it
+  changes the collection itself, where a phone moved it only on making
+  one), merge step 2, and the two lists of what the apps may do. Merge
+  vectors version 12, the merge unchanged and what a phone writes
+  changed, with five cases: a phone's arrangement survives a computer's
+  later add, from either side; a phone's later arrangement, a heading
+  added and members moved, leads a computer's earlier one whole, the
+  computer's member the phone lacked at the end; and a text reworded on
+  a phone leads a computer's earlier arrangement, from either side,
+  though the computer's copy is the newer
+  (`a-collection-a-phone-s-reworded-text-leads-a-computer-s-earlier-arrangement`),
+  one of BDR's ask 30 lines, which BVJ accepted on 2026-12-10: adding,
+  taking out, or rewording a text moves `editedAt`, as a heading does
+  (`collectionEdited` already counted texts). The ask's other line, that
+  a text's 10,000 characters count code points, goes in its own docs
+  pull request. Tests: `desk-merge`, `desk-collection-format`. Status:
+  built.
+
+- **E319, wish: two copies of a sheet merge part by part, so the apps can
+  edit sheets.** BDR's plan for sheets, 2026-12-10 (#846, points 1 to 3:
+  the apps edit sheets in a release around February), and BVJ's yes the
+  same day (#851: “I'm fine with editing in the apps if BDR wants it. I
+  have a hard time imagining it working well on screen that size”). Today
+  a sheet merges whole by rule a, so a question added on a phone and a text
+  reworded on a computer the same week lose one of the two. The format
+  freezes for the apps on December 24. **The website's proposal, for BVJ
+  to decide and BDR to confirm**, was written into `STUDY-DESK-FORMAT.md`
+  as “Sheets (kind 9),” “When two copies meet,” after collections' merge
+  (E315, E316, E318): `removed` (the last 300), a time on each part
+  (`editedAt`), a time for the order
+  (`arrangedAt`), a time for the title, subtitle, Text size and the
+  commercial box (the sheet's `editedAt`), `sheetFormat` 2, and the table
+  of what each change writes. The pointer for the apps is
+  `STUDY-DESK-FOR-THE-APPS.md`, that day's entry, with ask 31 for BDR.
+  **BVJ's answers, 2026-12-10**: yes to questions 1 to 4 and 6 to 8, as
+  recommended. To 5 (one clock for the sheet's own fields, the commercial
+  box included), BVJ was unsure; the website then recommended a clock of
+  its own for the box, so a tick is never lost to a title changed on
+  another device, and BVJ chose it: “Its own clock.” So `commercialAt`,
+  read as the sheet's `editedAt` when absent. For BDR to confirm (ask 31,
+  its field names now four, and the change to step 6 below).
+  **Built the same day** (`sheetFormat` 2; merge vectors version 14, since
+  E320's pull request, #854, took 13):
+  - `desk-sheet-format.mjs`: `SHEET_FORMAT` 2, `SHEET_REMOVED_LIMIT` 300,
+    `sheetStamps` (the format's table, worked out by comparing the sheet
+    before and after, so no caller passes anything), the times read as
+    (`partTime`, `arrangedTime`, `sheetEditedTime`, `commercialTime`), and
+    `validateSheet`'s checks of the fields. The editor's unasked first
+    `verseCopy` is known by what it changes (a passage's `verseCopy` and
+    `verseCopyAsOf` written where it had none, and nothing else), so the
+    planned `quiet` option, and any change to the Sheets pane, wasn't
+    needed.
+  - `desk-records.mjs`: `editRecord` spreads `sheetStamps` for every sheet;
+    `createRecord` stamps every new sheet as made and drops `removed`, so
+    Copy, templates, shares, and a sheet from a collection need nothing of
+    their own.
+  - `desk-merge.mjs`: `mergeSheet` and `mergeSheets`, in `pickWithin`,
+    `pickAcross`, `collapseTrash` and rule b, and the clamp for every
+    stamp, each part's included. A sheet of format 1 merges part by part
+    too, each missing time its `modified`, as the proposal said, and the
+    stamps are written only when a copy carries one, so
+    `a-sheet-newer-wins-whole` and `b-sheet-deleted-after-edit` pass
+    unchanged.
+  - `desk-history.mjs`: `content` leaves a sheet's stamps, `removed`, and
+    its parts' ids out, and an undo or a redo of a sheet is stamped through
+    `sheetStamps` against the copy it goes over (`revivedSheet`), a part it
+    brings back whose id is on `removed` given a new one.
+  - `desk-sheet-share.mjs`: a part's `editedAt` doesn't travel.
+    `desk-sheet-from-sheet.mjs`: a part's time doesn't count when “From
+    another sheet” looks for a repeat (E302), or every part would differ.
+  - **One change to the proposal, in step 6.** The proposal joined two
+    copies' `removed` lists with the leading copy's first. Building the
+    vectors showed the flaw: a list cut to 300 that met again the copy
+    whose oldest ids were cut put them back as the newest and cut newer
+    ones instead, so the merge never settled
+    (`a-sheet-removed-keeps-the-last-300-other-way` failed “merging again
+    writes nothing”), and under sync two devices could trade the change
+    back and forth. The lists are now joined as the parts are: an id only
+    the other copy lists goes after the id it followed there, before the
+    first id both list when none came before it, and at the end when they
+    share none, so a dropped id goes back among the oldest and is dropped
+    again. For BDR to confirm with the rest. **Collections' `removed` has
+    the same flaw** (a list of 1,000 meeting again the copy whose oldest
+    ids were cut); not changed here, since BDR confirmed version 12's
+    cases. A follow-up, with a vector: E321.
+  - Tests: `test/desk-sheet-merge.test.js`, new: what each change writes,
+    the checks, a merge past 512 KB keeping the sheet whole, the part
+    limit, merging again with either copy, shares, and undo and redo. Merge
+    vectors version 14: 29 cases (14 with their twins, and the clamp case),
+    `keep-sheet-newer-format` moved to `sheetFormat` 3. Tests that took
+    `sheetFormat` 2 for a newer format take 3; tests that compare parts
+    leave the time out; the sanitizer's golden file names format 2 (its
+    cases unchanged). The 512 KB rule has no shared case, for its size.
+  - Docs: the format's section from proposed to the rule, with BVJ's
+    answers; “The kinds,” 9, and the section's top, in the words the
+    proposal gave; the own fields' table, the modules' list, “Sharing a
+    sheet,” and “Clocks”; the apps' entry and ask 31;
+    `src/scripts/desk/sheets/CLAUDE.md`; `STUDY-DESK.md`'s “Should a sheet
+    merge part by part?” closed.
+  Status: built (2026-12-10), for BDR to confirm.
+
+- **E320, wish: Recently added, headings and texts within reach in every
+  order, and a text kept with a passage.** BDR's ask of 2026-12-10
+  (`STUDY-DESK-FOR-THE-APPS.md`, “an ask from BDR: a collection is one
+  list, sorted by an action, in sections,” #844): one list always in the
+  reader's order, sorting an action, sections under headings, and a time on
+  each member. BVJ was unsure of it and asked for the website's
+  recommendation, then: “Do your recommendation for 844. I like having the
+  headings and text fields more readily available. I wonder if there's a
+  way to link text boxes to another member so they always move together in
+  different sorting arrangements (and always stay visible).” “I don't know
+  that it would make sense to show headings when sorted by newest or bible
+  order... text can still be linked though.” “There should be a way to
+  indicate the headings exist though, without cluttering things.” “Build
+  it.” **What was built:**
+  1. **The orders stay views over one list**, and a fourth, **Recently added**,
+     sorts by each member's new `added` (a rule's record by the later of
+     its rule's `added` and its `created`), newest first, members without
+     one last. The switch reads Your order, Bible order, By type, Recently
+     added, and **a new collection starts in Your order**.
+  2. **Headings and texts not kept with anything show only in Your
+     order.** Elsewhere one quiet line, the rule line's look, says what is
+     there (“3 headings and a text show in Your order.”), its “Your order”
+     a press that shows it; no line when there is nothing to say.
+  3. **“Add heading” and “Add text” are in every order.** From another
+     order they put it at the end of Your order and switch there, in one
+     write and one undo; where Your order wasn't arranged yet it first
+     becomes the order on screen, as a move makes it, and the bar says so.
+  4. **A text can be kept with the passage or item above it**: “Keep with
+     Luke 4:16–21,” a plain button that is on or off, as Pin is. Kept, it
+     lies under that row in every order and goes where it goes, several to
+     a row; let go, it stays where it is; if the row leaves, the text stays.
+     On a sheet it goes with its row's part.
+  Not taken from the ask: one list with no switch, Sort as an action,
+  sections, a sorted place for a new member, nesting by position, and
+  texts gathering at a section's top. The format gains two optional
+  member fields, `added` and a text's `with`, with no new
+  `collectionFormat` (“Collections (kind 12)”: `order`, the four orders,
+  “Members,” merge step 9, the table of what each change writes); merge
+  vectors version 13, three cases; the apps' entry, ask 32, for BDR to
+  confirm before the freeze. Code: `desk-collection-format.mjs`
+  (`keepTogether`, `stampAdded`, the checks), `desk-collections.mjs`
+  (`keepText`, `keepCandidate`, `hiddenWords`, `flatKept`, `newestFirst`,
+  `addOwn` from another order, the carry re-pointing a kept text),
+  `desk-collection-sheet.mjs`, `collection-view.js`,
+  `collection-drop.js`, `collection-beside.js`. Tests:
+  `desk-collection-orders`, `desk-collections-orders-dom`, and the
+  existing ones moved to the new default order. Two fixes the browser
+  check found (`desk.css`): the order's names go one under another below
+  25em, 34em in OpenDyslexic (measured: the four need 24.3em and 33.5em;
+  three had stacked at 20em and 25em, so Newest ran past a narrow pane's
+  edge), and a closed text with words is as tall as its words, not the
+  sheet editor's 7em, which left a gap under a kept text (an empty one
+  keeps three lines for its placeholder). **The fourth order was built
+  as “Newest” and renamed “Recently added,” BDR's name** (BVJ,
+  2026-12-10, “Yes, rename it”): it sorts by when a thing came into the
+  collection, which “Newest” didn't say, and the Notebook's “Newest
+  first” sorts by when a record was made. The record keeps `"newest"`.
+  The breakpoints above were measured again with the longer name.
+  Status: built.
+
+- **E321, bug: two copies of a collection whose `removed` is full never
+  settle.** Found building E319: a collection's merge joined the two
+  `removed` lists with the leading copy's first and the other's ids after
+  them, then kept the last 1,000. A list cut to 1,000 that met again the
+  copy still listing the ids the cut dropped put them back as the newest
+  and cut newer ones, so merging the same copies again changed the
+  collection each time, and under sync two devices could trade the change
+  back and forth. The sheets' join (`joinRemoved`, E319, step 6) now
+  serves both: an id only the other copy lists goes after the id it
+  followed there, before the first id both list when none came before it,
+  and at the end when they share none, so a dropped id goes back among the
+  oldest and is dropped again. Built at BVJ's go-ahead the same day, **for
+  BDR to confirm** (ask 33), since BDR confirmed version 12's cases. No earlier case's expect changes. Merge vectors
+  version 15: `a-collection-removed-keeps-the-last-1000-other-way` (the
+  twin of version 10's case, which fails “merging again writes nothing”
+  under the old join) and
+  `a-collection-an-id-only-one-copy-removed-goes-after-the-id-it-followed`
+  with its twin (which the old join fails in one merge, R1, R3, R2 for
+  R1, R2, R3). Code: `mergeCollection` in `desk-merge.mjs`, with
+  `joinRemoved` moved above it. Docs: “Collections (kind 12),” merge step
+  6, and “Clocks”; the apps' entry and ask 33. Status: built
+  (2026-12-10), for BDR to confirm.
 
 **Work sessions** (proposed by Claude, 2026-11-02; a grouping of the open
 items above, not a decision. E4 is folded into E9, E10 is done on the

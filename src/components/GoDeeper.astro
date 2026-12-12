@@ -8,6 +8,7 @@
 // Past the first two episodes or three articles, the rest wait behind a
 // "N more" disclosure (owner, 2026-09-28). It is a <details>, so it works
 // without JS and the page never shifts when it loads.
+import Icon from "./Icon.astro";
 import {
   goDeeperFor,
   type ArticleItem,
@@ -74,7 +75,7 @@ const moreLabel = (row: Row) => {
                   );
                   return g === 0 ? list : (
                     <details class="go-deeper__more">
-                      <summary>{moreLabel(row)}</summary>
+                      <summary class="kit-btn kit-btn--plain">{moreLabel(row)}<Icon name="down" /></summary>
                       {list}
                     </details>
                   );
@@ -90,20 +91,20 @@ const moreLabel = (row: Row) => {
 
 <style>
   .go-deeper {
-    margin: 28px 0 8px;
-    padding: 18px 20px 6px;
-    border-radius: 14px;
+    margin: var(--space-5) 0 var(--space-2);
+    padding: var(--space-4) var(--space-4) var(--space-1);
+    border-radius: var(--radius-press);
     background: var(--surface-raised);
     border: 1px solid rgba(var(--ink-rgb), 0.1);
   }
 
+  /* Subhead, a panel's title ("Ten sizes"), in the headings' Fraunces 500.
+     Follows the Display tray's text size through --reading-scale (see
+     src/styles/CLAUDE.md). */
   .go-deeper h2 {
-    margin: 0 0 12px;
-    /* Follows the Display tray's text size and line spacing through
-       --reading-scale / --reading-leading-extra (see src/styles/CLAUDE.md). */
-    font-size: calc(1.25rem * var(--reading-scale, 1));
-    line-height: 1.2;
-    font-weight: 700;
+    margin: 0 0 var(--space-3);
+    font-size: calc(var(--size-subhead) * var(--reading-scale, 1));
+    line-height: var(--leading-subhead);
   }
 
   .go-deeper__rows {
@@ -113,16 +114,18 @@ const moreLabel = (row: Row) => {
   .go-deeper__row {
     display: grid;
     grid-template-columns: 7.5rem 1fr;
-    gap: 4px 16px;
-    padding: 10px 0 12px;
+    gap: var(--space-1) var(--space-4);
+    padding: var(--space-2) 0 var(--space-3);
     border-top: 1px solid rgba(var(--ink-rgb), 0.1);
   }
 
+  /* A row's label, in sentence case at the Label size, Atkinson Next 600
+     (the audit's capitals and tracking went with Featherboa's small
+     labels). */
   .go-deeper dt {
-    font-size: calc(0.8rem * var(--reading-scale, 1));
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    font-family: var(--font-control);
+    font-size: calc(var(--size-label) * var(--reading-scale, 1));
+    font-weight: 600;
     padding-top: 0.2em;
   }
 
@@ -138,7 +141,7 @@ const moreLabel = (row: Row) => {
   }
 
   .go-deeper__list li + li {
-    margin-top: 8px;
+    margin-top: var(--space-2);
   }
 
   .go-deeper__inline {
@@ -149,8 +152,11 @@ const moreLabel = (row: Row) => {
     display: block;
   }
 
+  /* The places an episode plays: Label, as links that are pressed. */
   .go-deeper__platforms {
-    font-size: calc(0.9rem * var(--reading-scale, 1));
+    font-family: var(--font-control);
+    font-size: calc(var(--size-label) * var(--reading-scale, 1));
+    line-height: var(--leading-label);
   }
 
   .go-deeper a {
@@ -166,14 +172,11 @@ const moreLabel = (row: Row) => {
   /* "N more": a quiet link-coloured summary with a chevron drawn in CSS, so
      a screen reader hears the words and the expanded state, not a glyph. */
   .go-deeper__more {
-    margin-top: 8px;
+    margin-top: var(--space-2);
   }
 
   .go-deeper__more summary {
     width: fit-content;
-    font-size: calc(0.9rem * var(--reading-scale, 1));
-    color: var(--link);
-    cursor: pointer;
     list-style: none;
   }
 
@@ -181,30 +184,18 @@ const moreLabel = (row: Row) => {
     display: none;
   }
 
-  .go-deeper__more summary::after {
-    content: "";
-    display: inline-block;
-    width: 0.4em;
-    height: 0.4em;
-    margin-left: 0.45em;
-    border-right: 2px solid currentColor;
-    border-bottom: 2px solid currentColor;
-    transform: translateY(-0.2em) rotate(45deg);
-    transition: transform 0.15s ease;
+  .go-deeper__more summary :global(.icon) {
+    width: 1em;
+    height: 1em;
+    flex: none;
+  }
+
+  .go-deeper__more[open] summary :global(.icon) {
+    transform: rotate(180deg);
   }
 
   .go-deeper__more[open] summary {
-    margin-bottom: 8px;
-  }
-
-  .go-deeper__more[open] summary::after {
-    transform: translateY(0.05em) rotate(-135deg);
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .go-deeper__more summary::after {
-      transition: none;
-    }
+    margin-bottom: var(--space-2);
   }
 
   @media print {

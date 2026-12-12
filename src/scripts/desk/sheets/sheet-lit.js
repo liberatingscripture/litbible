@@ -15,6 +15,7 @@
 // chapter's anchor text (desk-anchor-dom.mjs), the same measure a blank's
 // quote is stored in.
 
+import { iconNode } from "../../../lib/icons.mjs";
 import { offsetsToRange, pageAnchorText, rangeToOffsets } from "../../../lib/desk-anchor-dom.mjs";
 import { LIT_CREDIT_LINE } from "../../../lib/lit-credit.mjs";
 import { BOOKS } from "../../../data/books.js";
@@ -44,6 +45,7 @@ import {
   termBlanksLeft,
   termMarkOffsets,
   traditionalHint,
+  traditionalWords,
   verseLabel,
   wordAtPoint,
   wordOnLine,
@@ -51,14 +53,17 @@ import {
   wordsTouching,
 } from "../../../lib/desk-sheet-lit.mjs";
 import { locatePassage, passageReference } from "../../../lib/desk-sheet-passages.mjs";
-import { freshCopy, passageAsRecord, passageCheck } from "../../../lib/desk-sheet-check.mjs";
+import { freshCopy, newestVersion, passageAsRecord, passageCheck, textAsOfLine } from "../../../lib/desk-sheet-check.mjs";
+import { blankedTermsNote, keyTermsForCopy } from "../../../lib/desk-sheet-copy.mjs";
 import { releaseNoteFor } from "../../../lib/desk-change.mjs";
 import { loadChapterPage } from "../chapter-page.js";
 import { diffParagraph } from "../diff-view.js";
 import { loadReleaseNotes } from "../release-feed.js";
-import { buttons, describe, make } from "../dom.js";
+import { buttons, make } from "../dom.js";
 import { plural } from "../desk-text.js";
 import { newId } from "../../../lib/desk-records.mjs";
+import { setTip } from "../../tip.js";
+import { createBlankMenu } from "./blank-menu.js";
 
 const button = buttons("desk-sheet__btn");
 
@@ -80,6 +85,11 @@ function restoreFocus(root, key, fallback = null) {
 }
 
 const quoted = (words) => `“${words.length > 60 ? words.slice(0, 59) + "…" : words}”`;
+/** `text` ending a sentence: its period inside a closing quote, the American way ("traditionally ‘believe.’"), and none after a . ? or ! (E294). */
+const sentence = (text) => {
+  const [, words, quotes] = /^(.*?)([’”]*)$/su.exec(text);
+  return /[.?!]$/.test(words) ? text : `${words}.${quotes}`;
+};
 
 /* ── Reading a passage from its chapter ──────────────────────────────── */
 
@@ -136,7 +146,7 @@ function footnotePositions(source, chapter) {
  */
 export const UNREAD_PASSAGE = "This passage couldn’t be read from the chapter.";
 export const UNREAD_PASSAGE_STEP = `${UNREAD_PASSAGE} Try adding these verses again from the LIT pane, then remove this passage.`;
-export const UNREAD_PASSAGE_ON_PAPER = `${UNREAD_PASSAGE} In the Study Desk, try adding these verses to the sheet again, then remove this passage.`;
+export const UNREAD_PASSAGE_ON_PAPER = `${UNREAD_PASSAGE} In Study, try adding these verses to the sheet again, then remove this passage.`;
 
 /**
  * A passage module read against today's chapter: { ok: true, source, chapter,
@@ -209,9 +219,10 @@ function blanksKey(sheet) {
 
 let blanksMemo = { key: null, promise: null };
 /**
- * Every blank on the sheet that prints, as its words and the passage's
- * reference. A list that met a passage it couldn't read isn't kept, so the
- * next change reads that passage again.
+ * Every blank on the sheet that prints, as its words, the passage's
+ * reference, and whether the passage is on the leader's copy alone (the
+ * participant's copy leaves its blanks out). A list that met a passage it
+ * couldn't read isn't kept, so the next change reads that passage again.
  */
 function sheetPrintingBlanks(sheet) {
   const key = blanksKey(sheet);
@@ -228,7 +239,7 @@ function sheetPrintingBlanks(sheet) {
         continue;
       }
       for (const b of locateBlanks(v, x)) {
-        if (b.prints) out.push({ ...blankWords(b, v.chapter.text, v.allMarks, v.terms), ref: passageReference(x) });
+        if (b.prints) out.push({ ...blankWords(b, v.chapter.text, v.allMarks, v.terms), ref: passageReference(x), leaderOnly: x.leaderOnly === true });
       }
     }
     if (!complete && blanksMemo === memo) blanksMemo = { key: null, promise: null };
@@ -242,6 +253,18 @@ function sheetPrintingBlanks(sheet) {
 }
 
 /* ── The passage's words ─────────────────────────────────────────────── */
+
+/** The node after `node` in tree order, past its own descendants, inside `root`. */
+function nodeFollowing(node, root) {
+  for (let n = node; n && n !== root; n = n.parentNode) if (n.nextSibling) return n.nextSibling;
+  return null;
+}
+
+/** The node a boundary point stands directly before, or null where a character of text follows it. */
+function nodeAtPoint(container, offset, root) {
+  if (container.nodeType === 3) return offset < container.data.length ? null : nodeFollowing(container, root);
+  return container.childNodes[offset] ?? nodeFollowing(container, root);
+}
 
 /**
  * The passage's words as Chapter View prints them, verse numbers kept, footnote
@@ -280,6 +303,15 @@ export function passageWords(view, m, { keepNotes = null } = {}) {
       // The end first: trimming the start can shorten the text node the end is in.
       const after = document.createRange();
       after.setStart(inner.endContainer, inner.endOffset);
+      // A footnote letter on the passage's last word is the word's, as a
+      // selection's end takes it (extendOverNotes, chapter-tools.js): cut
+      // off with the words after the passage, a last verse's closing note
+      // went unprinted while the footnote list said it printed (Q345).
+      for (let n = nodeAtPoint(inner.endContainer, inner.endOffset, words); n; n = nodeFollowing(n, words)) {
+        if (n.nodeType === 3 && !n.data) continue;
+        if (n.nodeType !== 1 || !n.matches("sup.fn-ref")) break;
+        after.setStartAfter(n);
+      }
       after.setEnd(words, words.childNodes.length);
       after.deleteContents();
       const before = document.createRange();
@@ -320,6 +352,101 @@ export function passageWords(view, m, { keepNotes = null } = {}) {
   return { el: words, base };
 }
 
+/**
+ * One footnote as a sheet lists it under its passage, on paper, on a screen
+ * in present mode, and on the editor's page (Q345): the chapter's letter,
+ * then the note's words as the chapter's page has them, links included, less
+ * the way back to the letter and every id; its plain text where the page
+ * can't give them. The three draw a note with this, so they can't differ.
+ *
+ * @param {object} view the passage as readPassage read it
+ * @param {{ id: string, text: string }} r the note's row (footnoteRows)
+ * @param {string} cls the list item's class
+ */
+export function noteItem(view, r, cls) {
+  const li = make("li", cls);
+  li.append(make("span", "sheet-copy__note-label", view.labels.get(r.id) ?? ""));
+  const body = make("span", "sheet-copy__note-text");
+  const source = view.source.footnoteBody(r.id);
+  if (source) {
+    const clone = document.importNode(source, true);
+    clone.querySelectorAll(".footnote-backlink").forEach((x) => x.remove());
+    clone.querySelectorAll("[id]").forEach((x) => x.removeAttribute("id"));
+    body.append(...clone.childNodes);
+  } else {
+    body.textContent = r.text;
+  }
+  li.append(body);
+  return li;
+}
+
+/**
+ * A blank as it prints. On the participant's copy, a line with the hint
+ * beneath; on the leader's, the answer itself, underlined, with the same hint.
+ */
+export function blankElement({ copy, answer, hint }) {
+  const span = make("span", `sheet-blank sheet-blank--${copy}`);
+  const line = make("span", "sheet-blank__line");
+  if (copy === "participant") {
+    line.setAttribute("role", "img");
+    line.setAttribute("aria-label", "blank");
+  } else {
+    line.append(answer);
+  }
+  span.append(line);
+  if (hint) span.append(make("span", "sheet-blank__hint", hint));
+  span.dataset.hint = hint ?? "";
+  return span;
+}
+
+/**
+ * The key terms box's list as a copy prints it (keyTermsForCopy's terms):
+ * each term's renderings, one that would give a blank away drawn as a blank,
+ * then its traditional word and its Greek. The paper, present mode, and the
+ * editor's page (Q345) draw it with this.
+ */
+export function keyTermList(terms, copy) {
+  const ul = make("ul", "sheet-copy__term-list");
+  for (const t of terms) {
+    const li = make("li");
+    // Renderings that are all blank print as one blank, not a row of them.
+    const shown = t.renderings.every((r) => r.blank) ? t.renderings.slice(0, 1) : t.renderings;
+    shown.forEach((r, i) => {
+      if (i) li.append(document.createTextNode(" / "));
+      if (r.blank) li.append(blankElement({ copy, answer: null, hint: null }));
+      else li.append(make("strong", null, r.text));
+    });
+    // keyTermLine's words, the Greek in italics.
+    if (t.traditional) li.append(document.createTextNode(`, ${traditionalWords(t.traditional, { comma: !!t.greek })}`));
+    if (t.greek) {
+      li.append(document.createTextNode(t.traditional ? " " : ", "));
+      li.append(make("em", null, t.greek));
+    }
+    ul.append(li);
+  }
+  return ul;
+}
+
+/**
+ * The foot every copy of a sheet ends with: the LIT's notice, the address of
+ * each chapter the copy quotes (S5), and the day its text is from ("Text as
+ * of November 29, 2026", S2). The paper and the editor's page (Q345) draw it
+ * with this.
+ *
+ * @param {{ printable: string }[]} chapters the copy's chapters (chapterCodes)
+ * @param {object[]} views the copy's passages as readPassage read them
+ */
+export function sheetFoot(chapters, views) {
+  const foot = make("footer", "sheet-copy__foot");
+  foot.append(make("p", "sheet-copy__credit", LIT_CREDIT_LINE));
+  if (chapters.length) foot.append(make("p", "sheet-copy__addresses", chapters.map((c) => c.printable).join(" · ")));
+  const read = views.filter((v) => v?.ok);
+  const newest = newestVersion(read.map((v) => v.contentVersion));
+  const asOf = textAsOfLine(newest, read.find((v) => v.contentVersion === newest)?.contentUpdated);
+  if (asOf) foot.append(make("p", "sheet-copy__as-of", asOf));
+  return foot;
+}
+
 // The blanked words in every sheet card, drawn with one CSS Custom Highlight,
 // so marking them changes nothing in the copy of the text (its anchor text
 // stays readable for the next selection). The list under each passage names
@@ -335,15 +462,6 @@ function drawBlankHighlight() {
   else CSS.highlights.delete(BLANK_HIGHLIGHT);
 }
 
-/** Snap chapter offsets out to whole words, as the selection panel does. */
-function wholeWords(text, start, end) {
-  const letter = (ch) => /[\p{L}\p{N}]/u.test(ch ?? "");
-  const inner = (i) => /['’-]/.test(text[i] ?? "") && letter(text[i - 1]) && letter(text[i + 1]);
-  while (start > 0 && (letter(text[start - 1]) || inner(start - 1))) start--;
-  while (end < text.length && (letter(text[end]) || inner(end))) end++;
-  return [start, end];
-}
-
 /* ── A passage's card: words, blanks, footnotes ──────────────────────── */
 
 /**
@@ -351,7 +469,7 @@ function wholeWords(text, start, end) {
  * today's wording either way (format rule 1); this tells the leader, shows
  * what moved, links the release note that says why when there is one, and
  * offers "Keep the new wording", which takes a fresh comparison copy so the
- * notice goes. Until then the sheet's own page says so above the paper too.
+ * notice goes.
  */
 function wordingNotice(view, mod, { readOnly, update }) {
   const box = make("div", "desk-sheet__changed");
@@ -368,7 +486,7 @@ function wordingNotice(view, mod, { readOnly, update }) {
   loadReleaseNotes().then((entries) => {
     const found = entries ? releaseNoteFor(entries, passageAsRecord(mod)) : null;
     if (!found || !box.isConnected) return;
-    const link = make("a", null, "Release note");
+    const link = make("a", "kit-go", "Release note");
     link.href = found.href;
     when.replaceChildren(`Changed ${found.label} · `, link);
     when.hidden = false;
@@ -387,28 +505,107 @@ function wordingNotice(view, mod, { readOnly, update }) {
 }
 
 /**
+ * Whether a sheet's key terms are outlined in its passages' words while a
+ * passage is chosen (E293): the All blanks list's switch, for the visit
+ * alone (nothing is stored), and for every passage at once.
+ */
+let outlineTerms = true;
+const outlineHeard = new Set(); // each live passage body's redraw
+
+function setOutlineTerms(on) {
+  outlineTerms = on;
+  for (const redraw of outlineHeard) redraw();
+}
+
+/**
+ * Wraps the passage's words from `r` (offsetsToRange's) in spans of `cls`,
+ * one for each text node the run crosses, leaving out a footnote letter or a
+ * verse number inside it. The words' text is unchanged, so the anchor text
+ * read off them is the same.
+ */
+function wrapRun(root, r, cls, data) {
+  if (r.startContainer.nodeType !== 3 || r.endContainer.nodeType !== 3) return;
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const texts = [];
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) texts.push(n);
+  const a = texts.indexOf(r.startContainer);
+  const b = texts.indexOf(r.endContainer);
+  if (a < 0 || b < a) return;
+  const pieces = [];
+  for (let i = a; i <= b; i++) {
+    const n = texts[i];
+    const from = i === a ? r.startOffset : 0;
+    const to = i === b ? r.endOffset : n.data.length;
+    if (to > from && n.data.slice(from, to).trim() && !n.parentElement?.closest("sup")) pieces.push([n, from, to]);
+  }
+  for (const [n, from, to] of pieces) {
+    const mid = from > 0 ? n.splitText(from) : n;
+    if (to - from < mid.data.length) mid.splitText(to - from);
+    const span = make("span", cls);
+    Object.assign(span.dataset, data);
+    mid.replaceWith(span);
+    span.append(mid);
+  }
+}
+
+/**
  * The body of a passage module's card.
  *
  * @param {{ m: object, readOnly: boolean, getSheet: () => object,
  *   update: (fields: object, announce?: string) => Promise<boolean>, say: (text: string) => void,
- *   fill?: (fields: object) => void }} opts
+ *   fill?: (fields: object) => void,
+ *   place?: ((boxes: { blanks: HTMLElement, notes: HTMLElement, actions: HTMLElement | null, count: number } | null)
+ *     => ({ closeList?: () => void } | void)) | null }} opts
  *   `fill` takes a passage's first comparison copy without an undo step
  *   (one gathered from a search has none until it is first read here).
+ *   `place` puts the list of blanks, the footnote list and the line that
+ *   invites a first blank where the page wants them (`count` is how many
+ *   blanks the passage has), and may hand back `closeList`, which closes
+ *   the list's float.
  * @returns {{ el: HTMLElement, update: (m: object) => void, sheetChanged: () => void,
  *   hasFocus: () => boolean, destroy: () => void }}
  */
-export function createPassageBody({ m, readOnly, getSheet, update, say, fill = null }) {
+export function createPassageBody({ m, readOnly, getSheet, update, say, fill = null, place = null }) {
   const el = make("div", "desk-sheet__passage");
   el.append(make("p", "desk-sheet__status", "Reading the passage…"));
   let gone = false;
   let mod = m;
   let view = null;
   let words = null; // { el, base }
-  let blanksBox = null;
-  let notesBox = null;
-  let notesOpen = false;
-  let blankNote = null; // under the Blanks heading: why a blank wasn't made
+  let pageNotes = null; // on the page, the notes that print, under the words (Q345)
+  // The passage's list of blanks and its footnote list, made once and filled
+  // at each draw. With `place` (Featherboa's page: the chosen part's
+  // controls line) they go where it puts them, the list as "All blanks,"
+  // with the line inviting a first blank in a box of their own
+  // (`actionsBox`), and the footnote list shows whole; without it they
+  // follow the words, as before.
+  const blanksBox = make("div", "desk-sheet__blanks");
+  // In its float the list is always shown, under a line that says what
+  // prints; without one it folds under a summary, as before.
+  const notesBox = make(place ? "div" : "details", "desk-sheet__notes");
+  const actionsBox = place ? make("span", "desk-sheet__blank-actions") : null;
+  let closeList = null; // closes the All blanks float, where `place` put the list in one
   let seq = 0;
+  // The menu at the words (E293): what a click, a drag, or Enter on the
+  // words offers, over them. `menuAt` is what it shows, kept across redraws:
+  // { kind: "words", s, e } (words not blank), { kind: "term", id, k } (the
+  // k-th use of a key term in the passage), or { kind: "blank", id }.
+  let menuAt = null;
+  const menu = readOnly
+    ? null
+    : createBlankMenu({
+        host: el,
+        words: () => words?.el ?? null,
+        onClose: () => {
+          menuAt = null;
+          if (document.activeElement !== words?.el) clearCursor();
+        },
+      });
+  /** Whether a node is the passage's: its words and menu, or its lists or buttons wherever they were put. */
+  const holds = (node) => Boolean(node) && [el, blanksBox, notesBox, actionsBox].some((box) => box?.contains(node));
+  /** Where focus is found again after a draw: the whole part, where the boxes are placed in it. */
+  const focusRoot = () => (place ? el.closest(".desk-sheet__module") ?? el : el);
+  const listName = place ? "All blanks" : "the list below";
 
   const ownBlanks = () => (view ? locateBlanks(view, mod) : []);
 
@@ -429,29 +626,34 @@ export function createPassageBody({ m, readOnly, getSheet, update, say, fill = n
     const inputs = notesInputs();
     const [v, blanks] = await Promise.all([readPassage(mod), sheetPrintingBlanks(getSheet())]);
     if (gone || n !== seq) return;
-    const focusKey = el.contains(document.activeElement) ? document.activeElement?.dataset.focusKey : null;
+    const focusKey = holds(document.activeElement) ? document.activeElement?.dataset.focusKey : null;
     blankRanges.delete(el);
     if (!v.ok) {
       view = null;
+      menu?.close();
       el.replaceChildren(make("p", "desk-sheet__status", v.message));
+      place?.(null);
       drawBlankHighlight();
       return;
     }
     view = v;
-    // Every footnote letter in the passage shows, so the Footnotes list below
-    // can be matched to the words; paintNotes marks the ones that print (E98).
+    // Every footnote letter in the passage is kept in the words, and
+    // paintNotes says which print: off the page every letter shows, so the
+    // Footnotes list below can be matched to the words (E98); on the page only
+    // the printing ones, with their notes under the words (Q345).
     words = passageWords(v, mod, { keepNotes: new Set(v.footnoteIds) });
     const box = make("div", "desk-sheet__passage-text");
     if (!words) {
+      menu?.close();
       box.append(make("p", "desk-sheet__status", readOnly ? UNREAD_PASSAGE : UNREAD_PASSAGE_STEP));
       el.replaceChildren(box);
+      place?.(null);
       return;
     }
     box.append(words.el);
-    if (!readOnly && words.base != null) {
-      // An instruction, drawn as the sheet's other notes are, so it never
-      // reads as more of the passage (E129).
-      box.append(make("p", "desk-sheet__how", "Click a word, double-click it, or drag across words to choose them. With the keyboard: Tab to the passage, move by word with the left and right arrows and by line with up and down (Shift extends), and press Enter to blank them, or to unblank words that are already blank."));
+    const editable = !readOnly && words.base != null;
+    if (editable) {
+      markTerms();
       armWordCursor();
     }
     if (v.check.state === "changed") {
@@ -463,16 +665,34 @@ export function createPassageBody({ m, readOnly, getSheet, update, say, fill = n
       const fields = freshCopy(v.chapter, mod, v.contentVersion);
       if (fields) fill(fields);
     }
-    blanksBox = make("div", "desk-sheet__blanks");
-    notesBox = make("details", "desk-sheet__notes");
-    notesBox.open = notesOpen;
-    notesBox.addEventListener("toggle", () => { notesOpen = notesBox.open; });
-    el.replaceChildren(box, blanksBox, notesBox);
+    const tail = menu ? [menu.el] : [];
+    if (place) {
+      el.replaceChildren(box, ...tail);
+      const placed = place({ blanks: blanksBox, notes: notesBox, actions: readOnly ? null : actionsBox, count: (mod.blanks ?? []).length });
+      closeList = placed?.closeList ?? null;
+    } else {
+      el.replaceChildren(box, blanksBox, notesBox, ...tail);
+    }
     drawBlanks();
     ++notesSeq; // a list still being worked out is out of date now
     paintNotes(blanks, inputs, null);
-    // A removed blank's row is gone: focus goes to the button that makes one.
-    restoreFocus(el, focusKey, "blank-selection");
+    if (editable) drawMenu();
+    else menu?.close();
+    // A control a redraw took away gives focus to the one nearest it: the
+    // menu's first, the list's heading, or the words.
+    const fallback = !focusKey
+      ? null
+      : focusKey.startsWith("menu-")
+        ? (menu?.first()?.dataset.focusKey ?? "passage-words")
+        : /^(go|hint|remove)-/.test(focusKey)
+          ? "blanks-head"
+          : "passage-words";
+    restoreFocus(focusRoot(), focusKey, fallback);
+  }
+
+  /** How to blank words and change a blank, at the head of the list (E129, E293). */
+  function howNote() {
+    return make("p", "desk-sheet__how", "Click or drag across words in the passage to blank them. Click a blank to change its hint or remove it.");
   }
 
   function markBlanks(located) {
@@ -493,97 +713,480 @@ export function createPassageBody({ m, readOnly, getSheet, update, say, fill = n
     drawBlankHighlight();
   }
 
-  // ---- blanks ----
-
   /**
-   * A blank refused: shown under the Blanks heading as well as announced, so
-   * a reader who pressed the button sees why nothing happened (CP-13). The
-   * line isn't a live region; `say` is the one announcement.
+   * Outlines each use of a key term that isn't blank (E293), so a reader sees
+   * where one press blanks a key term. Drawn as spans round the words, since a
+   * highlight can't draw an outline; the stylesheet shows them only while the
+   * part is chosen. Each mark is read off the words again, since wrapping one
+   * splits the text the next may be in.
    */
-  function refuse(text) {
-    if (blankNote?.isConnected) {
-      blankNote.textContent = text;
-      blankNote.hidden = false;
+  function markTerms() {
+    if (!outlineTerms || !view.marks.length) return;
+    const located = ownBlanks();
+    for (const mk of view.marks) {
+      if (overlapsBlank(located, mk.start, mk.end)) continue;
+      const r = offsetsToRange(pageAnchorText(words.el.children), mk.start - words.base, mk.end - words.base);
+      if (r) wrapRun(words.el, r, "desk-sheet__term-use", { term: mk.id });
     }
-    say(text);
   }
+
+  // ---- blanks ----
 
   function setBlanks(blanks, announce) {
     return update({ blanks }, announce);
   }
 
+  /** The text of chapter offsets [s, e). */
+  const textOf = (s, e) => view.chapter.text.slice(s, e);
+
+  /**
+   * The hint a new blank on [s, e) starts with: the hint the blanks of its key
+   * term already share where some are blank (they are one row of the list,
+   * with one hint), else the traditional word where the verse leaves no doubt
+   * which it is and it isn't the answer itself (S10, E85).
+   */
+  function startFields(s, e, located = ownBlanks()) {
+    const term = termForWords(s, e, view.allMarks, view.terms);
+    if (term?.traditional) {
+      const same = (b) => {
+        if (!b.prints || b.status === "changed") return false;
+        const t = termForWords(b.start, b.end, view.allMarks, view.terms);
+        return t?.id === term.id && t.traditional === term.traditional;
+      };
+      const kin = located.find(same);
+      if (kin) return kin.blank.hint === "custom" ? { hint: "custom", hintText: kin.blank.hintText ?? "" } : { hint: kin.blank.hint ?? "none" };
+    }
+    return { hint: startingHint(textOf(s, e), term) };
+  }
+
+  /** What prints beneath a blank on [s, e) with these hint fields, or null. */
+  const hintFor = (fields, s, e) => blankHint(fields, { start: s, end: e }, view.allMarks, view.terms);
+
+  /**
+   * Blanks each of `spans` not already blank, and returns what it made, as
+   * { s, e, blank } in the passage's order, or null where there was none to
+   * make.
+   */
   function addBlanks(spans, announce) {
     const located = ownBlanks();
     const fresh = [];
     for (const [s, e] of spans) {
       if (overlapsBlank(located, s, e) || fresh.some((b) => b.s < e && s < b.e)) continue;
-      // A key term starts with its traditional word beneath, where the verse
-      // leaves no doubt which that is; where it holds more than one word of
-      // the term's family, the leader chooses in the list, and where the word
-      // is the blanked word itself, the hint would be the answer (E85).
-      const term = termForWords(s, e, view.allMarks, view.terms);
-      fresh.push({ s, e, blank: blankFromOffsets(view.chapter, s, e, { id: newId(), hint: startingHint(view.chapter.text.slice(s, e), term) }) });
+      fresh.push({ s, e, blank: blankFromOffsets(view.chapter, s, e, { id: newId(), ...startFields(s, e, located) }) });
     }
     if (!fresh.length) {
-      refuse("Those words are already blank.");
-      return;
+      say("Those words are already blank.");
+      return null;
     }
     setBlanks([...(mod.blanks ?? []), ...fresh.map((f) => f.blank)], announce ?? `${plural(fresh.length, "blank")} added.`);
+    return fresh;
   }
 
-  function blankSelection() {
-    const sel = window.getSelection();
-    const range = sel?.rangeCount ? sel.getRangeAt(0) : null;
-    if (blankNote) blankNote.hidden = true;
-    const picked = range && !range.collapsed && words?.el.contains(range.commonAncestorContainer) && words.base != null;
-    const offsets = picked ? rangeToOffsets(pageAnchorText(words.el.children), range) : null;
-    // A click in the passage lights a word without selecting it; that word counts.
-    const held = offsets ? null : shownCursorSpan();
-    if (!offsets && !held) {
-      refuse("Select words in this passage first, then choose “Blank.”");
-      return;
-    }
-    let [s, e] = wholeWords(view.chapter.text, ...(offsets ? [words.base + offsets[0], words.base + offsets[1]] : held));
-    s = Math.max(s, view.at.start);
-    e = Math.min(e, view.at.end);
-    sel.removeAllRanges();
-    addBlanks([[s, e]]);
+  /**
+   * Blanks words that may run into blanks already made: they become one
+   * blank, keeping the hint of the one they join where they join one.
+   */
+  function blankRun(s, e) {
+    const located = ownBlanks();
+    const touched = blanksTouching(located, s, e);
+    if (!touched.length) return addBlanks([[s, e]], `${quoted(textOf(s, e))} blanked.`)?.[0]?.blank ?? null;
+    const from = Math.min(s, ...touched.map((b) => b.start));
+    const to = Math.max(e, ...touched.map((b) => b.end));
+    const gone = new Set(touched.map((b) => b.blank.id));
+    const kept = touched.length === 1 ? touched[0].blank : null;
+    const fields = kept ? { hint: kept.hint ?? "none", ...(kept.hint === "custom" ? { hintText: kept.hintText ?? "" } : {}) } : startFields(from, to, located);
+    const blank = blankFromOffsets(view.chapter, from, to, { id: newId(), ...fields });
+    setBlanks([...(mod.blanks ?? []).filter((b) => !gone.has(b.id)), blank], `${quoted(textOf(from, to))} blanked, joined with ${touched.length > 1 ? "the blanks" : "the blank"} beside it.`);
+    return blank;
   }
 
-  /** Unblank every blank the span touches (a blank is one unit). */
-  function fillIn(s, e) {
-    const hit = blanksTouching(ownBlanks(), s, e);
-    if (!hit.length) {
-      refuse("None of the chosen words are blank.");
-      return;
+  /** A key term's uses in the passage, in the order they come. */
+  const usesOf = (id) => view.marks.filter((mk) => mk.id === id).sort((a, b) => a.start - b.start);
+
+  /** The key term use holding any of [s, e), as { id, k }, or null; `exact` asks for one on [s, e) itself. */
+  function useAt(s, e, exact = false) {
+    for (const mk of view.marks) {
+      const hit = exact ? mk.start === s && mk.end === e : mk.start < e && s < mk.end;
+      if (hit) return { id: mk.id, k: usesOf(mk.id).indexOf(mk) };
     }
-    const ids = new Set(hit.map((b) => b.blank.id));
-    const words = hit.map((b) => view.chapter.text.slice(b.start, b.end));
-    const label = hit.length > 1 ? `${hit.length} blanks` : quoted(words[0]);
-    setBlanks((mod.blanks ?? []).filter((x) => !ids.has(x.id)), `${label} unblanked.`);
+    return null;
   }
 
-  function fillInSelection() {
-    const sel = window.getSelection();
-    const range = sel?.rangeCount ? sel.getRangeAt(0) : null;
-    if (blankNote) blankNote.hidden = true;
-    const offsets =
-      range && !range.collapsed && words?.el.contains(range.commonAncestorContainer) && words.base != null
-        ? rangeToOffsets(pageAnchorText(words.el.children), range)
-        : null;
-    const held = offsets ? null : shownCursorSpan();
-    if (!offsets && !held) {
-      refuse("Select blanked words in this passage first, then choose “Unblank.”");
+  /** The first key term in the passage's words, for "Try a key term." */
+  function firstUse() {
+    const first = [...view.marks].sort((a, b) => a.start - b.start)[0];
+    return first ? { id: first.id, k: usesOf(first.id).indexOf(first) } : null;
+  }
+
+  // ---- the menu at the words (E293) ----
+
+  /** Where chapter offsets [s, e) are drawn now, line by line. */
+  function rectsOf(s, e) {
+    if (!words?.el || words.base == null) return [];
+    const r = offsetsToRange(pageAnchorText(words.el.children), s - words.base, e - words.base);
+    if (!r) return [];
+    const range = document.createRange();
+    range.setStart(r.startContainer, r.startOffset);
+    range.setEnd(r.endContainer, r.endOffset);
+    return [...(range.getClientRects?.() ?? [])];
+  }
+
+  /**
+   * Opens the menu on `at`. `focus` moves focus into it (a key opened it);
+   * `reveal` brings the words into view first (the list or "Try a key term"
+   * opened it).
+   */
+  function openMenu(at, { focus = false, reveal = false } = {}) {
+    if (!menu || !view) return;
+    menuAt = at;
+    if (at.kind !== "words") clearCursor();
+    if (reveal) {
+      const span = spanOf(at);
+      const r = span ? offsetsToRange(pageAnchorText(words.el.children), span[0] - words.base, span[1] - words.base) : null;
+      (r?.startContainer.parentElement ?? words.el).scrollIntoView?.({ block: "nearest" });
+    }
+    closeList?.();
+    drawMenu({ focus });
+  }
+
+  /** The chapter offsets the menu is about, or null when they are gone. */
+  function spanOf(at, located = ownBlanks()) {
+    if (at.kind === "words") return [at.s, at.e];
+    if (at.kind === "term") {
+      const mk = usesOf(at.id)[at.k];
+      return mk ? [mk.start, mk.end] : null;
+    }
+    const b = located.find((x) => x.blank.id === at.id);
+    return b?.prints ? [b.start, b.end] : null;
+  }
+
+  /** Draws the menu for `menuAt`, or closes it where what it was about is gone. */
+  function drawMenu({ focus = false } = {}) {
+    if (!menu) return;
+    if (!menuAt || !view || !words?.el || words.base == null) {
+      menu.close();
       return;
     }
-    sel.removeAllRanges();
-    fillIn(...(offsets ? [words.base + offsets[0], words.base + offsets[1]] : held));
+    const located = ownBlanks();
+    // A key term's use made blank (here, or in another tab) is a blank's menu now.
+    if (menuAt.kind === "term") {
+      const span = spanOf(menuAt, located);
+      const hit = span ? blanksTouching(located, span[0], span[1])[0] : null;
+      if (hit) menuAt = { kind: "blank", id: hit.blank.id };
+    }
+    const span = spanOf(menuAt, located);
+    const drawn = !span ? null : menuAt.kind === "words" ? wordsMenu(span) : menuAt.kind === "term" ? termMenu(span, located) : blankMenu(located);
+    if (!drawn) {
+      menu.close();
+      return;
+    }
+    menu.show(drawn.nodes, { rects: () => rectsOf(span[0], span[1]), label: drawn.label, focus });
+  }
+
+  /** One of the menu's buttons: the kit's, keeping the words' focus and choice when pressed with a mouse. */
+  function menuButton(label, level, key, onPress) {
+    const b = make("button", `kit-btn kit-btn--${level}`, label);
+    b.type = "button";
+    b.dataset.focusKey = key;
+    b.addEventListener("mousedown", (e) => e.preventDefault());
+    b.addEventListener("click", onPress);
+    return b;
+  }
+
+  /** The menu's first line: the words, then what they are, quieter. */
+  function menuTitle(words, what) {
+    const p = make("p", "desk-sheet__blank-menu-title", quoted(words));
+    p.append(make("span", null, ` · ${what}`));
+    return p;
+  }
+
+  /**
+   * What the participant's copy will print for a blank on [s, e) with `hint`
+   * beneath: a few words either side, and the paper's own blank between
+   * them (blankElement). `setHint` draws it again under another hint.
+   */
+  function preview(s, e, hint) {
+    const box = make("div", "desk-sheet__preview");
+    box.append(make("p", "desk-sheet__preview-label", "On the Participant’s copy:"));
+    const p = make("p", "desk-sheet__preview-text");
+    const list = cursorList();
+    const lo = list.findIndex(([, we]) => we > s);
+    let hi = -1;
+    list.forEach(([ws], i) => {
+      if (ws < e) hi = i;
+    });
+    const from = lo < 0 ? s : Math.min(s, list[Math.max(0, lo - 4)][0]);
+    let to = hi < 0 ? e : Math.max(e, list[Math.min(list.length - 1, hi + 4)][1]);
+    // The punctuation after the last word shown is the sentence's.
+    while (to < view.at.end && /[^\s\p{L}\p{N}]/u.test(view.chapter.text[to] ?? "")) to++;
+    const tidy = (t) => t.replace(/\s+/g, " ");
+    if (from > view.at.start) p.append("…");
+    p.append(tidy(textOf(from, s)));
+    let blank = blankElement({ copy: "participant", answer: "", hint });
+    p.append(blank, tidy(textOf(e, to)));
+    if (to < view.at.end) p.append("…");
+    box.append(p);
+    return {
+      el: box,
+      setHint(next) {
+        const again = blankElement({ copy: "participant", answer: "", hint: next });
+        blank.replaceWith(again);
+        blank = again;
+        menu?.place();
+      },
+    };
+  }
+
+  /** Words chosen that aren't one blank or one key term: the preview and "Blank." */
+  function wordsMenu([s, e]) {
+    const located = ownBlanks();
+    const touched = blanksTouching(located, s, e);
+    const from = Math.min(s, ...touched.map((b) => b.start));
+    const to = Math.max(e, ...touched.map((b) => b.end));
+    const kept = touched.length === 1 ? touched[0].blank : null;
+    const hint = kept ? blankHint(kept, touched[0], view.allMarks, view.terms) : hintFor(startFields(from, to, located), from, to);
+    const nodes = [preview(from, to, hint).el];
+    if (touched.length) nodes.push(make("p", "desk-sheet__blank-menu-line", touched.length > 1 ? "Some of these words are blank already: blanking them joins those blanks into one." : "Some of these words are blank already: blanking them makes one blank of both."));
+    const acts = make("div", "desk-sheet__blank-menu-acts");
+    acts.append(
+      menuButton("Blank", "tinted", "menu-blank", () => {
+        const made = blankRun(s, e);
+        if (made) menuAt = { kind: "blank", id: made.id };
+      }),
+    );
+    nodes.push(acts);
+    return { nodes, label: `Blank ${quoted(textOf(s, e))}` };
+  }
+
+  /** A key term's use not yet blank: what it would print, and "Blank" (its other uses too). */
+  function termMenu([s, e], located) {
+    const uses = usesOf(menuAt.id);
+    const words = textOf(s, e);
+    const term = termForWords(s, e, view.allMarks, view.terms);
+    const fields = startFields(s, e, located);
+    const nodes = [menuTitle(words, `key term${uses.length > 1 ? `, ${uses.length} times here` : ""}`), preview(s, e, hintFor(fields, s, e)).el];
+    if (term && !term.traditional) {
+      nodes.push(make("p", "desk-sheet__blank-menu-line", "This verse has more than one Greek word of this key term, so you choose its hint once it is blank."));
+    } else if (term?.traditional && fields.hint === "none" && startingHint(words, term) === "none") {
+      nodes.push(make("p", "desk-sheet__blank-menu-line", "No hint beneath it: the traditional word is the same."));
+    }
+    const left = uses.filter((mk) => !overlapsBlank(located, mk.start, mk.end));
+    const acts = make("div", "desk-sheet__blank-menu-acts");
+    // The menu stays with the use it was opened on, a blank's menu now.
+    const blankThese = (list) => {
+      const made = addBlanks(list.map((mk) => [mk.start, mk.end]), termAnnounce(words, list, located));
+      const mine = made?.find((f) => f.s === s) ?? made?.[0];
+      if (mine) menuAt = { kind: "blank", id: mine.blank.id };
+    };
+    if (left.length > 1) {
+      acts.append(
+        menuButton(`Blank ${left.length === 2 ? "both" : `all ${left.length}`}`, "tinted", "menu-blank-all", () => blankThese(left)),
+        menuButton("Blank this one", "plain", "menu-blank-one", () => blankThese(uses.filter((mk) => mk.start === s))),
+      );
+    } else {
+      acts.append(menuButton("Blank", "tinted", "menu-blank", () => blankThese(uses.filter((mk) => mk.start === s))));
+    }
+    nodes.push(acts);
+    return { nodes, label: `Key term ${quoted(words)}` };
+  }
+
+  /** What blanking a key term's uses says: how many, and what prints beneath them. */
+  function termAnnounce(word, list, located) {
+    const n = list.length;
+    const times = n > 1 ? ` ${n} times` : "";
+    const uses = list.map((mk) => {
+      const term = termForWords(mk.start, mk.end, view.allMarks, view.terms);
+      const fields = startFields(mk.start, mk.end, located);
+      return { term, hint: hintFor(fields, mk.start, mk.end), same: term?.traditional && fields.hint === "none" && startingHint(textOf(mk.start, mk.end), term) === "none" };
+    });
+    const unsure = uses.filter((u) => u.term && !u.term.traditional).length;
+    const hints = new Set(uses.map((u) => u.hint));
+    if (!unsure && hints.size === 1 && uses[0].hint) return `${quoted(word)} blanked${times}, with ${quoted(uses[0].hint)} beneath.`;
+    if (unsure) {
+      const which = n === 1 ? "its hint" : unsure === n ? "their hints" : unsure === 1 ? "a hint for one of them" : `hints for ${unsure} of them`;
+      return `${quoted(word)} blanked${times}. Choose ${which} in ${listName}.`;
+    }
+    if (uses.every((u) => u.same)) return `${quoted(word)} blanked${times}. No hint beneath, since the traditional word is the same.`;
+    return `${quoted(word)} blanked${times}.`;
+  }
+
+  /** A blank: what it prints, its hint, and Remove. */
+  function blankMenu(located) {
+    const at = located.find((b) => b.blank.id === menuAt.id);
+    if (!at?.prints) return null;
+    const group = groupBlanks(located, view.allMarks, view.terms).find((g) => g.blanks.some((b) => b.blank.id === at.blank.id));
+    if (!group) return null;
+    const members = group.blanks;
+    const words = textOf(at.start, at.end);
+    const where = members.length > 1 ? `blank, ${members.length} times, ${verseLabel(group.verses)}` : `blank, ${verseLabel(group.verses)}`;
+    const shown = preview(at.start, at.end, blankHint(at.blank, at, view.allMarks, view.terms));
+    const hint = hintControls(group, { select: "menu-hint", text: "menu-hint-text", label: true }, (fields) => shown.setHint(blankHint({ ...at.blank, ...fields }, at, view.allMarks, view.terms)));
+    const nodes = [menuTitle(words, where), shown.el, hint.el, ...problemLines(group)];
+    const acts = make("div", "desk-sheet__blank-menu-acts");
+    const remove = (ids, sentence) => {
+      menu.close({ refocus: true });
+      setBlanks((mod.blanks ?? []).filter((x) => !ids.has(x.id)), sentence);
+    };
+    const termId = group.termId ?? termForWords(at.start, at.end, view.allMarks, view.terms)?.id ?? null;
+    if (members.length > 1) {
+      const all = new Set(members.map((b) => b.blank.id));
+      const many = members.length === 2 ? "both" : `all ${members.length}`;
+      acts.append(
+        menuButton(`Remove ${many}`, "plain", "menu-remove-all", () => {
+          const left = termBlanksLeft(located, view.allMarks, view.terms, termId, all);
+          remove(all, `${quoted(words)} unblanked, ${many}${left ? `; ${left} still blank` : ""}.`);
+        }),
+        menuButton("Remove this one", "plain", "menu-remove-one", () => {
+          const one = new Set([at.blank.id]);
+          const left = termBlanksLeft(located, view.allMarks, view.terms, termId, one);
+          remove(one, `${quoted(words)} unblanked here; ${left} still blank.`);
+        }),
+      );
+    } else {
+      acts.append(
+        menuButton("Remove blank", "plain", "menu-remove", () => {
+          const one = new Set([at.blank.id]);
+          const left = termBlanksLeft(located, view.allMarks, view.terms, termId, one);
+          remove(one, `${quoted(words)} unblanked${left ? `; ${left} still blank` : ""}.`);
+        }),
+      );
+    }
+    nodes.push(acts);
+    return { nodes, label: `Blank on ${quoted(words)}` };
+  }
+
+  /**
+   * What a row of blanks needs said: one that no longer prints, one whose
+   * verse leaves its traditional word to be chosen, one whose words changed.
+   */
+  function problemLines(group) {
+    const first = group.blanks[0];
+    const picks = group.termId && !group.traditional ? group.choices : [];
+    const picked = group.termId ? pickedChoice({ hint: group.hint, hintText: group.hintText }, group) : null;
+    if (!first.prints) return [make("p", "desk-sheet__problem", "These words can no longer be found in the passage, so this blank won’t print.")];
+    if (!readOnly && picks.length && group.hint === "traditional" && !picked) {
+      // The blank asks for the traditional word and its verse can't say which
+      // that is (a sheet made before E85, or a verse revised since): say why
+      // nothing prints, rather than drop the hint in silence.
+      return [make("p", "desk-sheet__problem", "This verse has more than one Greek word of this key term, so no hint prints here until you choose its traditional word from the menu.")];
+    }
+    if (first.status === "changed") return [make("p", "desk-sheet__problem", `The blanked words have changed since you chose them (they were ${quoted(first.blank.exact)}), so this blank covers the closest match.`)];
+    return [];
+  }
+
+  /**
+   * The hint's menu for a row of blanks, and the field for the leader's own
+   * words, in a box (`el`). Every change is made to each blank in the row.
+   * `keys` names them for the focus restore (`select`, `text`), and `label`
+   * puts "Beneath it" before them, in the menu; `onShown` hears the fields a
+   * choice shows before it is saved (the menu's preview follows them).
+   */
+  function hintControls(group, keys, onShown = null) {
+    const { blanks: members } = group;
+    const ids = new Set(members.map((b) => b.blank.id));
+    const words = wordsOfGroup(group);
+    const box = make("div", "desk-sheet__hint-row");
+    // The traditional word is the one for the Greek word these blanks render
+    // (E85). Where their verse holds more than one word of the term's family,
+    // nothing says which it is, so each is offered and the one picked is kept
+    // as the leader's own hint: the record has nowhere else to say which.
+    const PICK = "word:";
+    const picks = group.termId && !group.traditional ? group.choices : [];
+    const picked = group.termId ? pickedChoice({ hint: group.hint, hintText: group.hintText }, group) : null;
+    const select = make("select", "desk-sheet__hint");
+    select.dataset.focusKey = keys.select;
+    select.setAttribute("aria-label", `Hint beneath ${quoted(words)}`);
+    const opt = (value, label) => {
+      const o = make("option", null, label);
+      o.value = value;
+      select.append(o);
+    };
+    opt("none", "No hint");
+    if (group.traditional) opt("traditional", traditionalHint(group.traditional));
+    else if (!group.termId && group.hint === "traditional") opt("traditional", "The traditional word");
+    for (const word of picks) opt(`${PICK}${word}`, traditionalHint(word));
+    opt("custom", "Your own hint…");
+    if (group.hint === "mixed") {
+      opt("mixed", "Different hints");
+      select.lastChild.disabled = true;
+    }
+    // A traditional hint on blanks that have a choice to make prints nothing.
+    if (picked) select.value = `${PICK}${picked}`;
+    else select.value = group.hint === "traditional" && picks.length ? "none" : group.hint;
+    const custom = make("input", "desk-sheet__hint-text");
+    custom.type = "text";
+    custom.maxLength = 100;
+    custom.value = group.hintText;
+    custom.placeholder = "A hint to print beneath";
+    custom.dataset.focusKey = keys.text;
+    custom.setAttribute("aria-label", `Your hint beneath ${quoted(words)}`);
+    custom.hidden = group.hint !== "custom" || !!picked;
+    const save = (fields) => {
+      const blanks = (mod.blanks ?? []).map((x) => {
+        if (!ids.has(x.id)) return x;
+        const next = { ...x, ...fields };
+        if (next.hint !== "custom") delete next.hintText;
+        return next;
+      });
+      const first = members[0];
+      const shown = first.prints ? blankHint({ ...first.blank, ...fields }, first, view.allMarks, view.terms) : null;
+      setBlanks(blanks, shown ? `Beneath ${quoted(words)}: ${sentence(shown)}` : `${quoted(words)} has no hint beneath it.`);
+    };
+    select.addEventListener("change", () => {
+      if (select.value.startsWith(PICK)) {
+        save({ hint: "custom", hintText: traditionalHint(select.value.slice(PICK.length)) });
+        return;
+      }
+      if (select.value === "custom") {
+        custom.hidden = false;
+        // Start from the traditional word, selected: it is a dictionary form
+        // and the usual word, so "believe" may want to be "believed", or
+        // another word where this verse is traditionally read differently.
+        if (!custom.value.trim() && group.traditional) custom.value = traditionalHint(group.traditional);
+        onShown?.({ hint: "custom", hintText: custom.value.trim() });
+        menu?.place();
+        custom.focus();
+        custom.select();
+        // A word picked from the menu is this text already: saving it again
+        // would only redraw the row with the menu back on that word and the
+        // field hidden, so the field waits for the leader to change it.
+        const text = custom.value.trim();
+        if (text && !(group.hint === "custom" && text === group.hintText)) save({ hint: "custom", hintText: text });
+        return;
+      }
+      save({ hint: select.value });
+    });
+    custom.addEventListener("input", () => onShown?.({ hint: "custom", hintText: custom.value.trim() }));
+    custom.addEventListener("change", () => {
+      const text = custom.value.trim();
+      if (text) save({ hint: "custom", hintText: text });
+      else if (group.hint === "custom") save({ hint: "none" });
+    });
+    if (keys.label) {
+      // For the eye: the menu's own name says it to a screen reader.
+      const label = make("span", "desk-sheet__hint-label", "Beneath it");
+      label.setAttribute("aria-hidden", "true");
+      box.append(label);
+    }
+    box.append(select, custom);
+    return { el: box, select, custom };
+  }
+
+  /** A row's words as printed, each form once ("deviation" and "Deviation" are one). */
+  function wordsOfGroup(group) {
+    const seen = new Set();
+    return group.blanks
+      .map((b) => (b.prints ? textOf(b.start, b.end) : b.blank.exact))
+      .filter((w) => !seen.has(w.toLowerCase()) && seen.add(w.toLowerCase()))
+      .join(" / ");
   }
 
   // ---- the word cursor (DK-1) ----
   // A keyboard reader chooses words without a selection: the passage takes
-  // focus, the arrows move a cursor by word (Shift extends it), Enter blanks
-  // the chosen words. The cursor is two word indexes, kept across redraws.
+  // focus, the arrows move a cursor by word (Shift extends it), and Enter
+  // opens the menu on the chosen words. The cursor is two word indexes, kept
+  // across redraws. A click, a double-click or a drag makes it too, and opens
+  // the menu where it was made (E293).
 
   let cur = null; // { a: anchor index, b: moving index }
   const CURSOR_HIGHLIGHT = "desk-sheet-cursor";
@@ -597,18 +1200,8 @@ export function createPassageBody({ m, readOnly, getSheet, update, say, fill = n
     return [list[lo][0], list[hi][1], hi - lo + 1];
   }
 
-  let cursorShown = false; // the cursor's words are lit, so they are what the buttons act on
-
   function clearCursor() {
-    cursorShown = false;
     if (typeof CSS !== "undefined" && CSS.highlights) CSS.highlights.delete(CURSOR_HIGHLIGHT);
-  }
-
-  /** The words the cursor holds while it is showing, as chapter offsets, else null. */
-  function shownCursorSpan() {
-    if (!cursorShown) return null;
-    const span = cursorSpan(cursorList());
-    return span ? [span[0], span[1]] : null;
   }
 
   function drawCursor(list) {
@@ -621,7 +1214,6 @@ export function createPassageBody({ m, readOnly, getSheet, update, say, fill = n
     range.setStart(r.startContainer, r.startOffset);
     range.setEnd(r.endContainer, r.endOffset);
     CSS.highlights.set(CURSOR_HIGHLIGHT, new Highlight(range));
-    cursorShown = true;
     (range.startContainer.parentElement ?? words.el).scrollIntoView?.({ block: "nearest" });
   }
 
@@ -638,6 +1230,14 @@ export function createPassageBody({ m, readOnly, getSheet, update, say, fill = n
       const box = range.getClientRects()[0] ?? range.getBoundingClientRect();
       return box && (box.width || box.height) ? { left: box.left, right: box.right, top: box.top, bottom: box.bottom } : null;
     });
+  }
+
+  // How far from a word a click still lands on it: half a word's height, so
+  // a click between words or lines finds one and a click in the empty end of
+  // a short line, or under the last, finds none.
+  function reachOf(boxes) {
+    const box = boxes.find(Boolean);
+    return box ? Math.max(4, (box.bottom - box.top) / 2) : Infinity;
   }
 
   /**
@@ -663,12 +1263,34 @@ export function createPassageBody({ m, readOnly, getSheet, update, say, fill = n
     return { lo: hit[0], hi: hit[1], backward: back.collapsed };
   }
 
+  /**
+   * Words chosen by a drag, a double-click, Shift and a click, or the
+   * keyboard: the menu of the one blank they lie in, of the key term they
+   * are exactly, or of the words.
+   */
+  function choose(s, e, opts) {
+    const touched = blanksTouching(ownBlanks(), s, e);
+    if (touched.length === 1 && touched[0].start <= s && e <= touched[0].end) return openMenu({ kind: "blank", id: touched[0].blank.id }, opts);
+    const use = touched.length ? null : useAt(s, e, true);
+    if (use) return openMenu({ kind: "term", ...use }, opts);
+    openMenu({ kind: "words", s, e }, opts);
+  }
+
+  /** One word clicked: its blank, its key term while they are outlined, or the word. */
+  function chooseWord([s, e]) {
+    const hit = blanksTouching(ownBlanks(), s, e)[0];
+    if (hit) return openMenu({ kind: "blank", id: hit.blank.id });
+    const use = outlineTerms ? useAt(s, e) : null;
+    if (use) return openMenu({ kind: "term", ...use });
+    openMenu({ kind: "words", s, e });
+  }
+
   function armWordCursor() {
     const w = words.el;
     w.tabIndex = 0;
     w.dataset.focusKey = "passage-words";
     w.setAttribute("role", "group");
-    w.setAttribute("aria-label", "Passage text. Use the arrow keys to move by word or line, Shift to choose more words, and Enter to blank the chosen words, or to fill them in again if they are already blank. With a mouse, click to place the cursor, double-click a word, or drag across words to choose them.");
+    w.setAttribute("aria-label", "Passage text. Use the arrow keys to move by word or line, Shift to choose more words, and Enter to blank the chosen words or change their blank. With a mouse, click a word, double-click it, or drag across words.");
     let pressing = false; // the mouse is down in the passage: the press decides the cursor
     let goalX = null; // the column an Up or Down run keeps to
     const said = (list) => {
@@ -680,13 +1302,20 @@ export function createPassageBody({ m, readOnly, getSheet, update, say, fill = n
       const list = cursorList();
       if (!list.length) return;
       if (!cur || cur.a >= list.length || cur.b >= list.length) cur = { a: 0, b: 0 };
-      drawCursor(list);
+      if (!menuAt || menuAt.kind === "words") drawCursor(list);
     });
-    w.addEventListener("blur", clearCursor);
+    // Into the menu, the chosen words stay lit: they are what it is about.
+    w.addEventListener("blur", (e) => {
+      if (!menu?.el.contains(e.relatedTarget)) clearCursor();
+    });
     w.addEventListener("mousedown", (e) => {
       if (e.button !== 0) return;
       pressing = true;
       goalX = null;
+      // A plain click while the menu is open only closes it (BVJ, 2026-12-08:
+      // clicking away from it shouldn't land on another word's menu). Shift
+      // and a click, a drag, and a double-click still choose.
+      const closing = Boolean(menu?.isOpen()) && !e.shiftKey;
       document.addEventListener(
         "mouseup",
         (up) => {
@@ -694,33 +1323,31 @@ export function createPassageBody({ m, readOnly, getSheet, update, say, fill = n
           const list = cursorList();
           if (!list.length || !w.isConnected) return;
           const chosen = selectedWords(list);
+          let span = null;
           if (chosen) {
-            // A drag or a double-click: whole words, shown as the browser's selection.
+            // A drag or a double-click: whole words.
             cur = chosen.backward ? { a: chosen.hi, b: chosen.lo } : { a: chosen.lo, b: chosen.hi };
-            const span = cursorSpan(list);
-            const r = offsetsToRange(pageAnchorText(w.children), span[0] - words.base, span[1] - words.base);
-            const sel = window.getSelection();
-            if (r && sel) {
-              const range = document.createRange();
-              range.setStart(r.startContainer, r.startOffset);
-              range.setEnd(r.endContainer, r.endOffset);
-              sel.removeAllRanges();
-              sel.addRange(range);
+          } else {
+            // A click: the word clicked (Shift extends from where it was).
+            if (!w.contains(up.target)) return;
+            const boxes = wordBoxes(list);
+            const at = closing ? null : wordAtPoint(boxes, up.clientX, up.clientY, reachOf(boxes));            if (at == null) {
+              menu?.close();
+              clearCursor();
+              return;
             }
-            clearCursor();
-            said(list);
-            return;
+            const keep = cur && cur.a < list.length && cur.b < list.length ? cur.a : at;
+            cur = { a: up.shiftKey ? keep : at, b: at };
+            if (!up.shiftKey) span = list[at];
           }
-          // A click: the cursor goes to the word clicked (Shift extends from where it was).
-          if (!w.contains(up.target)) return;
-          const at = wordAtPoint(wordBoxes(list), up.clientX, up.clientY);
-          if (at == null) return;
-          const keep = cur && cur.a < list.length && cur.b < list.length ? cur.a : at;
-          cur = { a: up.shiftKey ? keep : at, b: at };
           window.getSelection()?.removeAllRanges();
           if (document.activeElement !== w) w.focus({ preventScroll: true });
           drawCursor(list);
-          said(list);
+          if (span) chooseWord(span);
+          else {
+            const [s, en] = cursorSpan(list);
+            choose(s, en);
+          }
         },
         { once: true },
       );
@@ -754,17 +1381,20 @@ export function createPassageBody({ m, readOnly, getSheet, update, say, fill = n
       if (!vertical) goalX = null;
       if (move != null) {
         e.preventDefault();
+        menu?.close();
         cur = { a: e.shiftKey ? cur.a : move, b: move };
         drawCursor(list);
         said(list);
       } else if (e.key === "Enter" || e.key === " ") {
+        // The menu on the chosen words, with focus in it.
         e.preventDefault();
         const span = cursorSpan(list);
-        if (!span) return;
-        // Enter on words that are already blank fills them in again.
-        const covered = list.slice(Math.min(cur.a, cur.b), Math.max(cur.a, cur.b) + 1).every(([ws, we]) => overlapsBlank(ownBlanks(), ws, we));
-        if (covered) fillIn(span[0], span[1]);
-        else addBlanks([[span[0], span[1]]]);
+        if (span) choose(span[0], span[1], { focus: true });
+      } else if (e.key === "Escape" && menu?.isOpen()) {
+        e.preventDefault();
+        e.stopPropagation();
+        menu.close();
+        drawCursor(list);
       } else if (e.key === "Escape" && cur.a !== cur.b) {
         cur = { a: cur.b, b: cur.b };
         drawCursor(list);
@@ -772,229 +1402,114 @@ export function createPassageBody({ m, readOnly, getSheet, update, say, fill = n
     });
   }
 
+  // ---- the list of blanks, and the line before the first ----
+
   function drawBlanks() {
     const located = ownBlanks();
     markBlanks(located);
     blanksBox.replaceChildren();
-    const head = make("div", "desk-sheet__lit-head");
-    head.append(make("span", "desk-sheet__lit-title", "Fill in the blank"));
-    if (!readOnly) {
-      const pick = button("Blank");
-      pick.dataset.focusKey = "blank-selection";
-      pick.title = "Leave the words you’ve chosen in this passage blank on the participant’s version";
-      // Keep the selection: pressing the button would otherwise clear it first.
-      pick.addEventListener("mousedown", (e) => e.preventDefault());
-      pick.addEventListener("click", blankSelection);
-      head.append(pick, describe(pick, "Leaves the words you’ve chosen in this passage blank on the participant’s version."));
-      const unpick = button("Unblank");
-      unpick.dataset.focusKey = "fill-in-selection";
-      unpick.title = "Print the blanked words you’ve chosen in this passage in full again";
-      unpick.addEventListener("mousedown", (e) => e.preventDefault());
-      unpick.addEventListener("click", fillInSelection);
-      head.append(unpick, describe(unpick, "Prints the blanked words you’ve chosen in this passage in full again, on the participant’s version too."));
-    }
-    blankNote = make("p", "desk-sheet__empty");
-    blankNote.hidden = true;
-    blanksBox.append(head, blankNote);
-
-    // The key terms in the passage, one button each: the LIT-only kind of
-    // blank, with the traditional word beneath as the hint (S10).
-    const byTerm = new Map();
-    for (const mk of view.marks) {
-      if (!byTerm.has(mk.id)) byTerm.set(mk.id, []);
-      byTerm.get(mk.id).push(mk);
-    }
-    if (byTerm.size && !readOnly) {
-      const row = make("div", "desk-sheet__term-blanks");
-      row.setAttribute("role", "group");
-      row.setAttribute("aria-label", "Blank a key term");
-      row.append(make("span", "desk-sheet__hint-label", "Key terms:"));
-      for (const [id, marks] of byTerm) {
-        const word = view.chapter.text.slice(marks[0].start, marks[0].end);
-        const blanked = marks.every((mk) => overlapsBlank(located, mk.start, mk.end));
-        // What goes beneath: each use's own traditional word (E85), which is
-        // one word for the whole term only where every use renders the same
-        // Greek word. A use whose verse leaves that in doubt gets no hint
-        // until the leader picks one in the list, and a use whose traditional
-        // word is the word itself gets none, since it would be the answer.
-        const uses = marks.map((mk) => {
-          const term = termForWords(mk.start, mk.end, view.allMarks, view.terms);
-          return { word: term?.traditional ?? null, starts: startingHint(view.chapter.text.slice(mk.start, mk.end), term) };
-        });
-        const many = marks.length > 1;
-        const unsure = uses.filter((u) => !u.word).length;
-        const same = uses.filter((u) => u.word && u.starts === "none").length;
-        const hinted = uses.filter((u) => u.starts === "traditional").map((u) => u.word);
-        const one = hinted.length === marks.length && new Set(hinted).size === 1 ? hinted[0] : null;
-        const times = many ? ` (${marks.length} times)` : "";
-        const chip = button(word, "desk-sheet__chip");
-        chip.dataset.focusKey = `term-${id}`;
-        chip.setAttribute("aria-pressed", String(blanked));
-        if (blanked) chip.title = `Unblank “${word}”`;
-        else if (one) chip.title = `Blank “${word}”${times} with “${traditionalHint(one)}” beneath`;
-        else if (unsure === marks.length) chip.title = `Blank “${word}”${times} and choose ${many ? "their hints" : "its hint"} in the list below`;
-        else if (same === marks.length) chip.title = `Blank “${word}”${times} with no hint, since the traditional word is the same`;
-        else chip.title = `Blank “${word}”${times}, each with its own traditional word beneath where it has one to show`;
-        const chipHint = describe(chip, `${chip.title}.`);
-        chip.addEventListener("click", () => {
-          if (blanked) {
-            const keep = located.filter((b) => !marks.some((mk) => b.start != null && b.start < mk.end && mk.start < b.end));
-            setBlanks(keep.map((b) => b.blank), `“${word}” unblanked.`);
-          } else {
-            const which = !many ? "it" : unsure === marks.length ? "them" : unsure === 1 ? "one of them" : `${unsure} of them`;
-            const choose = unsure ? ` Choose a hint for ${which} in the list below.` : "";
-            const plain = !unsure && same === marks.length ? " No hint beneath, since the traditional word is the same." : "";
-            addBlanks(marks.map((mk) => [mk.start, mk.end]), `“${word}” blanked${many ? ` ${marks.length} times` : ""}.${choose}${plain}`);
-          }
-        });
-        row.append(chip, chipHint);
+    actionsBox?.replaceChildren();
+    const editable = !readOnly && words?.base != null;
+    // While the passage has no blanks, the line says how to make one, with a
+    // button that starts on a real one: teaching is the empty state's, so
+    // nothing opens by itself and nothing asks to be dismissed (Featherboa,
+    // "Nothing interrupts the reader"; E293).
+    if (!located.length && editable) {
+      const invite = make(actionsBox ? "span" : "p", "desk-sheet__invite");
+      invite.append(make("span", "desk-sheet__invite-words", "No blanks yet. Click any words to leave a blank for the group to fill in."));
+      const use = firstUse();
+      if (use) {
+        const go = make("button", "kit-btn kit-btn--tinted desk-sheet__try", "Try a key term");
+        go.type = "button";
+        go.dataset.focusKey = "try-term";
+        go.addEventListener("click", (e) => openMenu({ kind: "term", ...use }, { focus: e.detail === 0, reveal: true }));
+        invite.append(go);
       }
-      blanksBox.append(row);
+      (actionsBox ?? blanksBox).append(invite);
     }
 
+    const head = make("p", "desk-sheet__lit-title", "Blanks in this passage");
+    head.tabIndex = -1;
+    head.dataset.focusKey = "blanks-head";
+    blanksBox.append(head);
+    if (editable) blanksBox.append(howNote());
     if (!located.length) {
-      // The key terms row, when there is one, sits above this line.
-      const how = byTerm.size
-        ? "Select words in the passage and choose “Blank,” or choose a key term above."
-        : "Select words in the passage and choose “Blank.”";
-      blanksBox.append(make("p", "desk-sheet__empty", readOnly ? "No blanks." : `No blanks yet. ${how} Blanked words print as a gap on the participant’s version and in full on the leader’s.`));
-      return;
+      blanksBox.append(make("p", "desk-sheet__empty", readOnly ? "No blanks." : "No blanks yet. Blanked words print as a gap on the participant’s copy and in full on the leader’s."));
+    } else {
+      const ul = make("ul", "desk-sheet__blank-list");
+      // One row for each key term's blanks that share a traditional word, one for
+      // each other blank, in order of first occurrence in the passage (SH5-9, E85).
+      for (const group of groupBlanks(located, view.allMarks, view.terms)) ul.append(blankRow(group, located));
+      blanksBox.append(ul);
     }
-    const ul = make("ul", "desk-sheet__blank-list");
-    // One row for each key term's blanks that share a traditional word, one for
-    // each other blank, in order of first occurrence in the passage (SH5-9, E85).
-    for (const group of groupBlanks(located, view.allMarks, view.terms)) ul.append(blankRow(group, located));
-    blanksBox.append(ul);
+    // Whether key terms are outlined in the words, for the visit.
+    if (editable && view.marks.length) {
+      const sw = make("button", "kit-switch desk-sheet__outline-switch", "Outline key terms");
+      sw.type = "button";
+      sw.setAttribute("role", "switch");
+      sw.setAttribute("aria-checked", String(outlineTerms));
+      sw.dataset.focusKey = "outline-terms";
+      sw.addEventListener("click", () => {
+        setOutlineTerms(!outlineTerms);
+        say(outlineTerms ? "Key terms are outlined in the passage." : "Key terms aren’t outlined.");
+      });
+      blanksBox.append(sw);
+    }
   }
 
   /**
    * One row of the list: a glossary term's blanks that render one traditional
    * word together, or a single blank (words chosen by hand, one that no longer
-   * prints, one whose words changed). Every change a row makes is made to each
-   * of its blanks.
+   * prints, one whose words changed). Its words open the blank's menu at the
+   * words; every change a row makes is made to each of its blanks.
    */
   function blankRow(group, located) {
     const { blanks: members } = group;
     const first = members[0];
-    const ids = new Set(members.map((m) => m.blank.id));
+    const ids = new Set(members.map((b) => b.blank.id));
     const li = make("li", "desk-sheet__blank");
-    const wordsOf = (m) => (m.prints ? view.chapter.text.slice(m.start, m.end) : m.blank.exact);
-    // The words as printed, each form once ("deviation" and "Deviation" are one).
-    const seen = new Set();
-    const forms = members.map(wordsOf).filter((w) => !seen.has(w.toLowerCase()) && seen.add(w.toLowerCase()));
-    const words = forms.join(" / ");
-    const ref = make("span", "desk-sheet__blank-words", quoted(words));
-    li.append(ref);
-    li.append(make("span", "desk-sheet__blank-verse", members.length > 1 ? `${members.length} times, ${verseLabel(group.verses)}` : verseLabel(group.verses)));
+    const words = wordsOfGroup(group);
+    const where = members.length > 1 ? `${members.length} times, ${verseLabel(group.verses)}` : verseLabel(group.verses);
     // A term's row is named by its key, since a term can have a row for each
     // traditional word its blanks render (E85).
     const suffix = group.termId ? group.key : first.blank.id;
-    const blank = first.blank;
-    // The traditional word is the one for the Greek word these blanks render
-    // (E85). Where their verse holds more than one word of the term's family,
-    // nothing says which it is, so each is offered and the one picked is kept
-    // as the leader's own hint: the record has nowhere else to say which.
-    const PICK = "word:";
-    const picks = group.termId && !group.traditional ? group.choices : [];
-    const picked = group.termId ? pickedChoice({ hint: group.hint, hintText: group.hintText }, group) : null;
+    const label = [make("span", "desk-sheet__blank-words", quoted(words)), make("span", "desk-sheet__blank-verse", where)];
+    if (!readOnly && first.prints && words) {
+      const go = make("button", "kit-btn kit-btn--plain desk-sheet__blank-go");
+      go.type = "button";
+      go.append(...label);
+      go.dataset.focusKey = `go-${suffix}`;
+      go.setAttribute("aria-label", `Show blank on ${quoted(words)} in the passage, ${where}`);
+      go.addEventListener("click", (e) => openMenu({ kind: "blank", id: first.blank.id }, { focus: e.detail === 0, reveal: true }));
+      li.append(go);
+    } else {
+      li.append(...label);
+    }
     if (!readOnly) {
-      const select = make("select", "desk-sheet__hint");
-      select.dataset.focusKey = `hint-${suffix}`;
-      select.setAttribute("aria-label", `Hint beneath ${quoted(words)}`);
-      const opt = (value, label) => {
-        const o = make("option", null, label);
-        o.value = value;
-        select.append(o);
-      };
-      opt("none", "No hint");
-      if (group.traditional) opt("traditional", traditionalHint(group.traditional));
-      else if (!group.termId && group.hint === "traditional") opt("traditional", "The traditional word");
-      for (const word of picks) opt(`${PICK}${word}`, traditionalHint(word));
-      opt("custom", "My own hint…");
-      if (group.hint === "mixed") {
-        opt("mixed", "Different hints");
-        select.lastChild.disabled = true;
-      }
-      // A traditional hint on blanks that have a choice to make prints nothing.
-      if (picked) select.value = `${PICK}${picked}`;
-      else select.value = group.hint === "traditional" && picks.length ? "none" : group.hint;
-      li.append(select);
-      const custom = make("input", "desk-sheet__hint-text");
-      custom.type = "text";
-      custom.maxLength = 100;
-      custom.value = group.hintText;
-      custom.placeholder = "A hint to print beneath";
-      custom.dataset.focusKey = `hint-text-${suffix}`;
-      custom.setAttribute("aria-label", `Your hint beneath ${quoted(words)}`);
-      custom.hidden = group.hint !== "custom" || !!picked;
-      li.append(custom);
-      // The same hint goes to every blank in the row.
-      const save = (fields) => {
-        const blanks = (mod.blanks ?? []).map((x) => {
-          if (!ids.has(x.id)) return x;
-          const next = { ...x, ...fields };
-          if (next.hint !== "custom") delete next.hintText;
-          return next;
-        });
-        setBlanks(blanks);
-      };
-      select.addEventListener("change", () => {
-        if (select.value.startsWith(PICK)) {
-          save({ hint: "custom", hintText: traditionalHint(select.value.slice(PICK.length)) });
-          return;
-        }
-        if (select.value === "custom") {
-          custom.hidden = false;
-          // Start from the traditional word, selected: it is a dictionary form
-          // and the usual word, so "believe" may want to be "believed", or
-          // another word where this verse is traditionally read differently.
-          if (!custom.value.trim() && group.traditional) custom.value = traditionalHint(group.traditional);
-          custom.focus();
-          custom.select();
-          // A word picked from the menu is this text already: saving it again
-          // would only redraw the row with the menu back on that word and the
-          // field hidden, so the field waits for the leader to change it.
-          const text = custom.value.trim();
-          if (text && !(group.hint === "custom" && text === group.hintText)) save({ hint: "custom", hintText: text });
-          return;
-        }
-        save({ hint: select.value });
-      });
-      custom.addEventListener("change", () => {
-        const text = custom.value.trim();
-        if (text) save({ hint: "custom", hintText: text });
-        else if (group.hint === "custom") save({ hint: "none" });
-      });
-      const remove = button("×", "desk-sheet__icon");
+      const hint = hintControls(group, { select: `hint-${suffix}`, text: `hint-text-${suffix}` });
+      li.append(hint.select, hint.custom);
+      const remove = button(iconNode("close"), "desk-sheet__icon");
       remove.dataset.focusKey = `remove-${suffix}`;
-      remove.title = "Unblank";
-      remove.setAttribute("aria-label", members.length > 1 ? `Unblank ${quoted(words)}, all ${members.length} times` : `Unblank ${quoted(words)}`);
+      const many = members.length === 2 ? "both" : `all ${members.length}`;
+      remove.setAttribute("aria-label", members.length > 1 ? `Remove blank on ${quoted(words)}, ${many}` : `Remove blank on ${quoted(words)}`);
+      setTip(remove, "Remove blank");
       remove.addEventListener("click", () => {
-        // A row unblanks all of its blanks. A blank of a term kept apart from the
-        // term's row (its words changed) can leave others blank, and the
+        // A row removes all of its blanks. A blank of a term kept apart from
+        // the term's row (its words changed) can leave others blank, and the
         // sentence says how many (SH5-17).
         const termId = group.termId ?? (first.prints ? termForWords(first.start, first.end, view.allMarks, view.terms)?.id : null) ?? null;
         const left = termBlanksLeft(located, view.allMarks, view.terms, termId, ids);
         setBlanks(
           (mod.blanks ?? []).filter((x) => !ids.has(x.id)),
-          `${quoted(words)} unblanked${left ? `; ${left} still blank.` : "."}`,
+          `${quoted(words)} unblanked${members.length > 1 ? `, ${many}` : ""}${left ? `; ${left} still blank.` : "."}`,
         );
       });
       li.append(remove);
     } else {
-      const shown = [...new Set(members.map((m) => blankHint(m.blank, m, view.allMarks, view.terms)).filter(Boolean))];
+      const shown = [...new Set(members.map((b) => blankHint(b.blank, b, view.allMarks, view.terms)).filter(Boolean))];
       if (shown.length) li.append(make("span", "desk-sheet__hint-label", shown.join(", ")));
     }
-    if (!first.prints) {
-      li.append(make("p", "desk-sheet__problem", "These words can no longer be found in the passage, so this blank won’t print."));
-    } else if (!readOnly && picks.length && group.hint === "traditional") {
-      // The blank asks for the traditional word and its verse can't say which
-      // that is (a sheet made before E85, or a verse revised since): say why
-      // nothing prints, rather than drop the hint in silence.
-      li.append(make("p", "desk-sheet__problem", "This verse has more than one Greek word of this key term, so no hint prints here until you choose its traditional word from the menu."));
-    } else if (first.status === "changed") {
-      li.append(make("p", "desk-sheet__problem", `The blanked words have changed since you chose them (they were ${quoted(blank.exact)}), so this blank covers the closest match.`));
-    }
+    li.append(...problemLines(group));
     return li;
   }
 
@@ -1019,15 +1534,13 @@ export function createPassageBody({ m, readOnly, getSheet, update, say, fill = n
   function paintNotes(blanks, inputs, focusKey) {
     notesDrawn = inputs;
     const rows = footnoteRows(view.list, view.footnoteIds, mod.footnotes, blanks);
-    // The letters in the words say which footnotes print, as the list does.
-    const prints = new Set(rows.filter((r) => r.print).map((r) => r.id));
-    words?.el?.querySelectorAll("sup.fn-ref[data-note]").forEach((sup) => {
-      sup.classList.toggle("desk-sheet__fnref--off", !prints.has(sup.dataset.note));
-    });
+    paintLetters(rows, blanks);
     const printing = rows.filter((r) => r.print).length;
     const flagged = rows.filter((r) => r.givesAway.length && !r.decided).length;
     notesBox.replaceChildren();
-    const summary = make("summary", "desk-sheet__notes-summary");
+    const summary = place ? make("p", "desk-sheet__notes-head") : make("summary", "desk-sheet__notes-summary");
+    // The float's first line takes focus when a redraw drops it (restoreFocus).
+    if (place) summary.tabIndex = -1;
     summary.append(make("span", null, rows.length ? `Footnotes: ${printing} of ${rows.length} print` : "Footnotes: none in these verses"));
     if (flagged) summary.append(document.createTextNode(" · "), make("span", "desk-sheet__flag", `${plural(flagged, "footnote")} would give a blank away`));
     summary.dataset.focusKey = "notes-summary";
@@ -1093,26 +1606,84 @@ export function createPassageBody({ m, readOnly, getSheet, update, say, fill = n
     restoreFocus(notesBox, focusKey, "notes-summary");
   }
 
+  /**
+   * The letters in the words say which footnotes print, as the list does
+   * (E98): a letter whose note doesn't print is `--off`, muted off the page
+   * and left out on it. On the page the notes that print follow the words
+   * as the paper's do (Q345), and each copy shows its own: a note that would
+   * give away a blank in a part on the leader's copy alone is left out of
+   * the leader's copy until the leader decides, but prints on the
+   * participant's, which leaves that blank out (modulesForCopy), so a note
+   * or letter one copy alone shows says which (`data-for-copy`).
+   */
+  function paintLetters(rows, blanks) {
+    const leader = new Set(rows.filter((r) => r.print).map((r) => r.id));
+    let theirs = leader;
+    if (place && !mod.leaderOnly) {
+      const shared = blanks.filter((b) => !b.leaderOnly);
+      if (shared.length < blanks.length) {
+        theirs = new Set(footnoteRows(view.list, view.footnoteIds, mod.footnotes, shared).filter((r) => r.print).map((r) => r.id));
+      }
+    }
+    // "" for a note both copies print, the copy for one that one alone does, null for neither.
+    const forCopy = (id) => (leader.has(id) ? (theirs.has(id) ? "" : "leader") : theirs.has(id) ? "participant" : null);
+    const letters = [...(words?.el?.querySelectorAll("sup.fn-ref[data-note]") ?? [])];
+    for (const sup of letters) {
+      const w = forCopy(sup.dataset.note);
+      sup.classList.toggle("desk-sheet__fnref--off", w === null);
+      if (w) sup.dataset.forCopy = w;
+      else delete sup.dataset.forCopy;
+    }
+    if (!place) return;
+    pageNotes?.remove();
+    pageNotes = null;
+    // As the paper lists them: the printing notes whose letters are in the words.
+    const inWords = new Set(letters.map((s) => s.dataset.note));
+    const listed = rows.filter((r) => inWords.has(r.id) && forCopy(r.id) !== null);
+    if (!listed.length || !words.el.parentNode) return;
+    pageNotes = make("ol", "sheet-copy__notes");
+    pageNotes.setAttribute("aria-label", `Footnotes to ${passageReference(mod)}`);
+    for (const r of listed) {
+      const li = noteItem(view, r, "sheet-copy__note");
+      const w = forCopy(r.id);
+      if (w) li.dataset.forCopy = w;
+      pageNotes.append(li);
+    }
+    // A list whose every note is one copy's is that copy's, its rule too.
+    const fors = new Set(listed.map((r) => forCopy(r.id)));
+    if (fors.size === 1 && !fors.has("")) pageNotes.dataset.forCopy = [...fors][0];
+    words.el.after(pageNotes);
+  }
+
   // A hint being typed isn't redrawn under the reader: the change waits
   // until they leave the field.
-  const typing = () => el.contains(document.activeElement) && document.activeElement?.matches("input[type=text]");
+  const typing = () => holds(document.activeElement) && document.activeElement?.matches("input[type=text]");
   let pending = false;
-  el.addEventListener("focusout", () => {
-    setTimeout(() => {
-      if (pending && !typing() && !gone) {
-        pending = false;
-        render();
-      }
+  for (const box of [el, blanksBox, notesBox]) {
+    box.addEventListener("focusout", () => {
+      setTimeout(() => {
+        if (pending && !typing() && !gone) {
+          pending = false;
+          render();
+        }
+      });
     });
-  });
+  }
+
+  // The list's "Outline key terms" redraws every passage, waiting as an
+  // update does while a hint is being typed.
+  const redraw = () => {
+    if (typing()) pending = true;
+    else render();
+  };
+  if (!readOnly) outlineHeard.add(redraw);
 
   render();
   return {
     el,
     update(next) {
       mod = next;
-      if (typing()) pending = true;
-      else render();
+      redraw();
     },
     sheetChanged() {
       if (view && notesBox && !typing() && notesInputs() !== notesDrawn) drawNotes();
@@ -1120,6 +1691,8 @@ export function createPassageBody({ m, readOnly, getSheet, update, say, fill = n
     hasFocus: typing,
     destroy() {
       gone = true;
+      outlineHeard.delete(redraw);
+      menu?.destroy();
       blankRanges.delete(el);
       drawBlankHighlight();
       if (el.contains(document.activeElement)) clearCursor();
@@ -1139,17 +1712,31 @@ async function readPassages(sheet, { leader = true } = {}) {
   return out;
 }
 
+/** What collectKeyTerms reads of each passage read. */
+const termFacts = (passages) => passages.map(({ view }) => ({ chapter: view.chapter, marks: view.marks, terms: view.terms }));
+
+const NO_TERMS = "None of the sheet’s passages uses a key term yet. As you add passages, their key terms are listed here for you.";
+// A sheet that can't be changed here says only what prints (Checkpoint B).
+const NO_TERMS_READ = "None of the sheet’s passages uses a key term, so the box doesn’t print.";
+
 /**
  * The key terms box's card: every glossary term in the sheet's passages, with
  * its traditional word and the Greek (S3), worked out live. The leader can
  * leave a term out, which is all the module stores (`omit`).
  *
+ * With `place` (Featherboa's page, Q345) the card is the box as each copy
+ * prints it, and the terms with their boxes go where `place` puts them (the
+ * part's Terms float); without it they are the card.
+ *
  * @param {{ m: object, readOnly: boolean, getSheet: () => object,
- *   update: (fields: object, announce?: string) => Promise<boolean> }} opts
+ *   update: (fields: object, announce?: string) => Promise<boolean>,
+ *   place?: ((boxes: { choices: HTMLElement }) => void) | null }} opts
  */
-export function createKeyTermsBody({ m, readOnly, getSheet, update }) {
+export function createKeyTermsBody({ m, readOnly, getSheet, update, place = null }) {
   const el = make("div", "desk-sheet__terms");
   el.append(make("p", "desk-sheet__status", "Gathering the key terms…"));
+  // The terms with their boxes: the card itself, or on the page the float's.
+  const choices = place ? make("div", "desk-sheet__terms-choices") : el;
   let mod = m;
   let gone = false;
   let seq = 0;
@@ -1157,20 +1744,72 @@ export function createKeyTermsBody({ m, readOnly, getSheet, update }) {
 
   async function render() {
     const n = ++seq;
-    const passages = (await readPassages(getSheet())).filter((p) => p.view.ok);
+    const sheet = getSheet();
+    const passages = (await readPassages(sheet)).filter((p) => p.view.ok);
+    // On the page the participant's copy has blanks of its own, which a term's rendering may give away.
+    const blanks = place ? await sheetPrintingBlanks(sheet) : [];
     if (gone || n !== seq) return;
-    const terms = collectKeyTerms(
-      passages.map(({ view }) => ({ chapter: view.chapter, marks: view.marks, terms: view.terms })),
-      mod.omit ?? [],
-    );
-    const focusKey = el.contains(document.activeElement) ? document.activeElement?.dataset.focusKey : null;
-    el.replaceChildren();
+    const terms = collectKeyTerms(termFacts(passages), mod.omit ?? []);
+    const focusKey = choices.contains(document.activeElement) ? document.activeElement?.dataset.focusKey : null;
+    drawChoices(terms);
+    if (place) {
+      el.replaceChildren(termsBox(passages, blanks, terms));
+      place({ choices });
+    }
+    restoreFocus(choices, focusKey, "terms-note");
+  }
+
+  /**
+   * The box as each copy prints it (keyTermsSection's): “Key terms” over the
+   * terms left in. The participant's copy reads only the passages it prints,
+   * and a rendering that would give one of its blanks away is a blank there,
+   * with a line saying so; where the two copies differ, each list says whose
+   * it is (`data-for-copy`). A copy whose box would hold nothing, which the
+   * paper leaves off, says why in the third ink, as an empty part shows its
+   * prompt.
+   */
+  function termsBox(passages, blanks, terms) {
+    const box = make("section", "sheet-copy__terms");
+    box.append(make("h2", "sheet-copy__terms-title", "Key terms"));
+    const none = (text) => make("p", "desk-sheet__terms-none", text);
+    const leader = keyTermsForCopy(terms, [], "leader");
+    if (!leader.terms.length) {
+      box.append(none(terms.length ? "Every key term is left out, so the box doesn’t print." : readOnly ? NO_TERMS_READ : NO_TERMS));
+      return box;
+    }
+    const theirs = mod.leaderOnly
+      ? leader
+      : keyTermsForCopy(
+          collectKeyTerms(termFacts(passages.filter((p) => !p.m.leaderOnly)), mod.omit ?? []),
+          blanks.filter((b) => !b.leaderOnly),
+          "participant",
+        );
+    const drawn = (k, copy) => {
+      if (!k.terms.length) return [none("None of the passages on this copy uses a key term, so the box doesn’t print on it.")];
+      const note = blankedTermsNote(k.blanked);
+      return [keyTermList(k.terms, copy), ...(note ? [make("p", "sheet-copy__terms-note", note)] : [])];
+    };
+    if (JSON.stringify(leader) === JSON.stringify(theirs)) {
+      box.append(...drawn(leader, "leader"));
+      return box;
+    }
+    for (const [k, copy] of [[leader, "leader"], [theirs, "participant"]]) {
+      for (const node of drawn(k, copy)) {
+        node.dataset.forCopy = copy;
+        box.append(node);
+      }
+    }
+    return box;
+  }
+
+  /** The terms with their boxes, the note over them, and each term's Glossary link. */
+  function drawChoices(terms) {
+    choices.replaceChildren();
     if (!terms.length) {
-      const none = make("p", "desk-sheet__empty", "None of the sheet’s passages uses a key term yet. As you add passages, their key terms are listed here for you.");
+      const none = make("p", "desk-sheet__empty", readOnly ? NO_TERMS_READ : NO_TERMS);
       none.tabIndex = -1;
       none.dataset.focusKey = "terms-note";
-      el.append(none);
-      restoreFocus(el, focusKey, "terms-note");
+      choices.append(none);
       return;
     }
     const note = make("p", "desk-sheet__lit-note", readOnly
@@ -1178,7 +1817,7 @@ export function createKeyTermsBody({ m, readOnly, getSheet, update }) {
       : "Filled in from the sheet’s passages: the LIT’s word, the traditional one, and the Greek. Clear the box beside a term to leave it out.");
     note.tabIndex = -1;
     note.dataset.focusKey = "terms-note";
-    el.append(note);
+    choices.append(note);
     const ul = make("ul", "desk-sheet__term-list");
     for (const t of terms) {
       const li = make("li", "desk-sheet__term");
@@ -1196,9 +1835,9 @@ export function createKeyTermsBody({ m, readOnly, getSheet, update }) {
       });
       const line = make("span", "desk-sheet__term-line");
       line.append(make("strong", null, t.renderings.join(" / ")));
-      if (t.traditional) line.append(document.createTextNode(`, traditionally ${t.traditional}`));
+      if (t.traditional) line.append(document.createTextNode(`, ${traditionalWords(t.traditional, { comma: !!t.greek })}`));
       if (t.greek) {
-        line.append(document.createTextNode(", "));
+        line.append(document.createTextNode(t.traditional ? " " : ", "));
         line.append(make("em", null, t.greek));
       }
       label.append(box, line);
@@ -1211,14 +1850,18 @@ export function createKeyTermsBody({ m, readOnly, getSheet, update }) {
       if (t.omitted) li.classList.add("is-omitted");
       ul.append(li);
     }
-    el.append(ul);
-    restoreFocus(el, focusKey, "terms-note");
+    choices.append(ul);
   }
 
-  const passagesKey = () =>
-    JSON.stringify((getSheet()?.modules ?? []).filter((x) => x?.type === "passage").map((x) => [x.bookKey, x.chapter, x.verse, x.endVerse, x.quote?.exact]));
+  // What the box is drawn from besides its own part: the sheet's passages,
+  // which copies print each, and on the page their blanks.
+  const inputsKey = () => {
+    const passages = (getSheet()?.modules ?? []).filter((x) => x?.type === "passage");
+    const key = JSON.stringify(passages.map((x) => [x.bookKey, x.chapter, x.verse, x.endVerse, x.quote?.exact, x.leaderOnly === true]));
+    return place ? `${key}\n${blanksKey(getSheet())}` : key;
+  };
 
-  lastKey = passagesKey();
+  lastKey = inputsKey();
   render();
   return {
     el,
@@ -1227,7 +1870,7 @@ export function createKeyTermsBody({ m, readOnly, getSheet, update }) {
       render();
     },
     sheetChanged() {
-      const key = passagesKey();
+      const key = inputsKey();
       if (key === lastKey) return;
       lastKey = key;
       render();
@@ -1243,10 +1886,7 @@ async function keyTermWords(sheet) {
   const box = sheet.modules.find((x) => x?.type === "keyTerms");
   if (!box || box.leaderOnly) return 0;
   const passages = (await readPassages(sheet, { leader: false })).filter((p) => p.view.ok);
-  const terms = collectKeyTerms(
-    passages.map(({ view }) => ({ chapter: view.chapter, marks: view.marks, terms: view.terms })),
-    box.omit ?? [],
-  ).filter((t) => !t.omitted);
+  const terms = collectKeyTerms(termFacts(passages), box.omit ?? []).filter((t) => !t.omitted);
   return terms.reduce((n, t) => n + countWords(keyTermLine(t)), 0);
 }
 
@@ -1328,7 +1968,7 @@ export function createLicenseCard({ getSheet, readOnly, setCommercial, idPrefix 
     document.createTextNode(" "),
   );
   const terms = make("a", null, "Read the license terms");
-  terms.href = `${BASE}read/#license-terms`;
+  terms.href = `${BASE}license/#license-terms`;
   terms.target = "_blank";
   terms.rel = "noopener";
   terms.setAttribute("aria-label", "Read the license terms (opens in a new tab)");

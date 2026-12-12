@@ -105,9 +105,33 @@ function normalizeStudyVerseGlue(html: string): string {
   return String(html ?? "").replace(
     /<span class="vglue">\s*(<sup\b[^>]*\bclass=(['"])[^'"]*\bvn\b[^'"]*\2[^>]*>[\s\S]*?<\/sup>)\s*(?:&nbsp;|\s)\s*([\s\S]*?)<\/span>/gi,
     (_match, sup: string, _quote: string, text: string) => {
-      return `<span class="vglue">${sup}&nbsp;${text}</span>`;
+      const [glued, spill] = splitGlueAtFirstDash(text);
+      return `<span class="vglue">${sup}&nbsp;${glued}</span>${spill}`;
     },
   );
+}
+
+/**
+ * A verse's first word may be a run joined by dashes ("Then—unexpectedly—
+ * there," Matthew 8:24). The whole run in one no-break line would run off a
+ * narrow phone, so the number is glued only to the run's first piece, up to
+ * and including its first dash; the rest follows outside the span and wraps
+ * after any dash as the text always did. The letters drawn are unchanged.
+ * Left whole when no letter comes before the dash, a tag straddles it (the split would unbalance the
+ * markup) or when nothing follows the dash.
+ */
+function splitGlueAtFirstDash(text: string): [string, string] {
+  const dash = text.search(/[—–]/);
+  if (dash < 0) return [text, ""];
+  const head = text.slice(0, dash + 1);
+  const rest = text.slice(dash + 1);
+  if (!rest.replace(/<[^>]*>/g, "").trim()) return [text, ""];
+  const opens = (head.match(/<[a-z][^>]*>/gi) ?? []).length;
+  const closes = (head.match(/<\/[a-z][^>]*>/gi) ?? []).length;
+  if (opens !== closes) return [text, ""];
+  // A dash leading the word (“—To) has no piece before it to glue to.
+  if (!/\p{L}/u.test(head.replace(/<[^>]*>/g, ""))) return [text, ""];
+  return [head, rest];
 }
 
 /**
@@ -368,4 +392,41 @@ export function prepareReadParagraph(
     ),
     verseState,
   );
+}
+
+/* ── Footnotes ───────────────────────────────────────────────────────── */
+
+/**
+ * Draw a `<wbr>` after each slash that stands between two letters in a
+ * footnote's HTML ("affliction/oppression/suffering/distress," 1 Corinthians
+ * 7). A browser takes no break at such a slash, so on a narrow sheet or
+ * popover the rule kept for raw web addresses (`overflow-wrap: anywhere`)
+ * broke the run inside a word. `<wbr>` adds no character, so copying and
+ * `textContent` give the same text.
+ *
+ * Left alone: a web address (a word with "://", "www.", or a dotted domain
+ * before a slash), anything inside an `<a>` (a link's text and its `href`),
+ * and a slash with a digit, a colon, or another slash beside it. Footnotes
+ * only: scripture's own text and the owner's prose elsewhere are not passed
+ * through here.
+ */
+export function breakSlashRuns(html: string): string {
+  const source = String(html ?? "");
+  if (!source.includes("/")) return source;
+  let inLink = 0;
+  return source
+    .split(/(<[^>]*>)/)
+    .map((piece) => {
+      if (piece.startsWith("<")) {
+        if (/^<a[\s>]/i.test(piece)) inLink += 1;
+        else if (/^<\/a\s*>/i.test(piece)) inLink = Math.max(0, inLink - 1);
+        return piece;
+      }
+      if (inLink || !piece.includes("/")) return piece;
+      return piece.replace(/\S+/g, (word) => {
+        if (/:\/\/|www\.|\.[a-z]{2,}\//i.test(word)) return word;
+        return word.replace(/(?<=\p{L})\/(?=\p{L})/gu, "/<wbr>");
+      });
+    })
+    .join("");
 }

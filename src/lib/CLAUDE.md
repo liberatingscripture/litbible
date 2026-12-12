@@ -12,13 +12,32 @@
                      #   / prepareReadParagraph; both views wrap each verse in
                      #   a data-verse span), draft-chapters.mjs (single source
                      #   for indexed:false draft data, and for draft intros —
-                     #   used by astro.config.mjs, ReadMenu, and the /read
-                     #   lede), claude-docs-guard.mjs (keeps every CLAUDE.md
-                     #   out of the built site, for astro.config.mjs and
-                     #   check:links: scripts/CLAUDE.md, "Build Pipeline"),
+                     #   used by astro.config.mjs, the passage picker,
+                     #   and the /about FAQ), claude-docs-guard.mjs
+                     #   (keeps every CLAUDE.md out of the built site, for
+                     #   astro.config.mjs and check:links: scripts/CLAUDE.md,
+                     #   "Build Pipeline"),
                      #   chapter-nav.mjs + chapter-nav-data.mjs (the one
-                     #   Previous/Next rule, which steps over drafts, and its
-                     #   build shell), fetchPodcastEpisodes.ts +
+                     #   Previous/Next rule, which steps over drafts and,
+                     #   from a chapter, intros, and its build shell),
+                     #   read-on.mjs (reading on, through a book for a
+                     #   chapter's page and the New Testament for the LIT
+                     #   tab: units with a run of drafts as one, prefixed ids,
+                     #   the verse at the reading line, the progress line's
+                     #   share; src/scripts/CLAUDE.md, "Reading on through a
+                     #   book"), passage-picker.mjs (the passage
+                     #   picker's books and what its field offers:
+                     #   readTyping, pickerBooks, draftNote;
+                     #   src/components/CLAUDE.md, "The passage picker"),
+                     #   read-hold.mjs, line-search.mjs, and
+                     #   picker-first.mjs (scripts written into a page,
+                     #   which run before it is first drawn: the wait for
+                     #   the part the crossfade arrives at, Search's place
+                     #   on the line, and /read's Continue row and book)
+                     #   with read-ahead.mjs (the list of the files a
+                     #   chapter needs, for astro.config.mjs and
+                     #   check:links), all in `src/layouts/CLAUDE.md`,
+                     #   fetchPodcastEpisodes.ts +
                      #   podcast-feed-core.ts (shell/core split: the shell holds
                      #   the two imports Node can't resolve — the JSON overrides
                      #   and podcast-feed.xml?raw — so the core stays import-free
@@ -35,7 +54,7 @@
                      #   ebible-refs.mjs (the apocrypha it links to eBible.org),
                      #   glossary-crossrefs.mjs, glossary-sort.mjs (the
                      #   glossary's A to Z, which skips a leading "The", "A"
-                     #   or "An"; /glossary's sort and its 2.0 list share
+                     #   or "An"; /glossary's sort and jump menu share
                      #   it), release-note-links.mjs +
                      #   release-note-linker.ts (see "Scripture references link
                      #   at render" in Conventions below), release-notes-view.mjs (how
@@ -60,11 +79,14 @@
                      #   the templates it starts from (desk-sheet-templates),
                      #   a search's or topic's passages (desk-sheet-gather),
                      #   what it takes from the notebook (desk-sheet-from-notes),
+                     #   parts of another sheet put on it (desk-sheet-from-sheet),
                      #   sharing it by link or file (desk-sheet-share),
                      #   two tabs editing it (desk-sheet-tabs),
                      #   a chapter page's "Add to sheet" (desk-sheet-add,
                      #   and desk-pick, the filter of its "All sheets…"
                      #   window, which knows nothing of sheets),
+                     #   how its page lies on the editor's desk (true size,
+                     #   scaled, or reflowed: desk-sheet-page),
                      #   and its copies on paper (desk-sheet-copy, with
                      #   qr-svg.mjs, the one QR drawing), as a document
                      #   (desk-sheet-doc, the model Copy and the files
@@ -74,7 +96,7 @@
                      #   screen for a room (desk-present);
                      #   the collection record and its checks
                      #   (desk-collection-format) and its model: the
-                     #   changes it takes, its three orders, its ways in
+                     #   changes it takes, its four orders, its ways in
                      #   and the highlight carry (desk-collections; see
                      #   src/scripts/desk/collections/CLAUDE.md);
                      #   merging two copies
@@ -102,30 +124,47 @@
                      #   the scrub a fetched
                      #   page's parts get before a pane imports them
                      #   (desk-inert); finding a pinned
-                     #   footnote again (desk-footnotes); the notebook page
-                     #   and its files (desk-notebook, desk-export,
-                     #   desk-labels), bookmarks and Continue reading (desk-bookmarks,
+                     #   footnote again (desk-footnotes); the notebook's
+                     #   lists and files (desk-notebook, desk-export,
+                     #   desk-labels), the Notebook's place (desk-notebook-place,
+                     #   and desk-list-filters, the filters a chapter's
+                     #   Notebook tab shares with it, and what an empty
+                     #   list says)
+                     #   and choosing rows, then acting (desk-choose,
+                     #   and desk-list-choice, the commands of Study's
+                     #   lists of sheets and collections),
+                     #   bookmarks (desk-bookmarks,
                      #   desk-bookmark-change), the
                      #   notebook search and commands
                      #   (desk-search, desk-commands) and first use
-                     #   (desk-first-use); the Greek tab's helpers
+                     #   (desk-first-use); "Your marks," the one switch
+                     #   over the notes', bookmarks', and highlights'
+                     #   settings (desk-marks); the Greek tab's helpers
                      #   (desk-greek) and a note started from its words
-                     #   (desk-note-from-greek); /desk's panes and their
-                     #   layouts (desk-layout), the passages they show
+                     #   (desk-note-from-greek); Study's places, panes,
+                     #   and tabs (desk-study: the model, the saved state
+                     #   under the old layout's key, and the migration of
+                     #   the old tree of split panes), the passages they show
                      #   (desk-passage), the search pane's rules
-                     #   (desk-search-pane), and the LIT pane's corpus,
-                     #   text and what each pane's text shows (desk-corpus,
-                     #   desk-lit-text, desk-lit-marks)), greek-parse.mjs (MorphGNT's parsing
+                     #   (desk-search-pane), and what each LIT pane's text
+                     #   shows (desk-lit-marks; its corpus and text are
+                     #   read-on.mjs)), greek-parse.mjs (MorphGNT's parsing
                      #   codes in words, shared with the phase 2 tool),
-                     #   read-view-retirement.mjs (Read View's launch
-                     #   redirects and saved-place rules; dormant until
-                     #   the cutover, nothing imports it),
+                     #   read-view-retirement.mjs (where Read View's old
+                     #   addresses and saved places land on a chapter's
+                     #   page; read/[book].astro's script runs it),
                      #   greek-detect.mjs (what runs before the Greek search
                      #   loads: telling a query is Greek, and the code
                      #   matching the Greek tab needs),
                      #   greek-search.mjs (searching the Greek: folding,
                      #   transliteration keys, matching; shared by both
                      #   search UIs, the Greek tab and build:greek),
+                     #   search-language.mjs ("English | Greek," the
+                     #   row that says which a search is in; its words and
+                     #   keys, for the search box and Study's Search tab),
+                     #   greek-translit.mjs (a Greek word in the
+                     #   glossary's Latin letters, "logos," for the Greek
+                     #   tab's card; search keeps its own keys),
                      #   greek-query.mjs (Greek search commands: parsing
                      #   and constructions, the readback, the commands
                      #   list) + greek-commands-ui.mjs (its pure UI helpers;
@@ -138,14 +177,62 @@
                      #   levenshtein.mjs, selection-end.mjs (where a
                      #   mouse selection of scripture ends when the drag
                      #   finishes off the text; chapter-tools.js),
+                     #   footnote-head.mjs (what heads a footnote, E234:
+                     #   the word its letter hangs on and its verse, read
+                     #   from a chapter's HTML by the rule the Read page's
+                     #   card uses in the browser; Home's note),
+                     #   verse-actions.mjs (the one list the verse menu
+                     #   and the selection panel build from, with
+                     #   Copy's three choices (COPY_CHOICES), and how a
+                     #   panel moves as its choices grow it;
+                     #   `src/scripts/CLAUDE.md`, "One set of actions,
+                     #   two ways in"),
                      #   osis.mjs (the OSIS book codes,
                      #   shared by chapter-html.ts and the export),
                      #   app-platform.mjs
                      #   (the one "is this a phone or tablet" test, read by
-                     #   the desk's gate and the app announcement),
+                     #   the desk's gate and "Share image"; and what
+                     #   Study says there, its sentence and the two stores'
+                     #   links, which /study and the account page use),
                      #   content-version.mjs (the build's content version,
                      #   stamped on <html> for desk records, and its build
-                     #   time, for a sheet's "Text as of" day)
+                     #   time, for a sheet's "Text as of" day),
+                     #   places.mjs (the header's four places, their menus'
+                     #   rows, and which place and name a page has, and
+                     #   whether its line lists the place's pages: the
+                     #   header, the line under it, the footer and the menu
+                     #   sheet draw from it), about-contents.mjs (what is
+                     #   on /about, for its rail and its line;
+                     #   `src/components/CLAUDE.md`, "The rail of what is
+                     #   on the page") + news.mjs (the header's news
+                     #   marks, empty until there is news) + launch.mjs
+                     #   (a launch's words and set time, BVJ's, none yet:
+                     #   the header's "Study · New," Home's band, and the
+                     #   announcement window read it; all three in
+                     #   `src/components/CLAUDE.md`), whats-new.mjs (the
+                     #   What's New page's entries, written by hand;
+                     #   `src/pages/CLAUDE.md`), phone-bars.mjs (the rule
+                     #   by which a phone's two reading bars hide together
+                     #   on a scroll down and come back on any scroll up;
+                     #   `src/layouts/CLAUDE.md`), header-return.mjs (the
+                     #   same rule for the header and the line under it on
+                     #   every other page; `src/components/CLAUDE.md`),
+                     #   display-tray.mjs (the
+                     #   Display tray's markup and its settings' keys, pure;
+                     #   `src/styles/CLAUDE.md`, "The Display tray"),
+                     #   print-head.mjs (the printed page's running head
+                     #   and footer as @page rules, with lit-credit.mjs's
+                     #   LIT_CREDIT_LINE; `src/scripts/CLAUDE.md`,
+                     #   "Printing and handouts"),
+                     #   icons.mjs (Featherboa's one icon set, GENERATED by
+                     #   `npm run build:icons` from lucide-static: icon(),
+                     #   iconNode() for scripts, Icon.astro for pages, and
+                     #   STANDALONE, the few that may stand alone;
+                     #   `src/styles/CLAUDE.md`, "The kit"),
+                     #   same-site-links.mjs (a link to litbible.net written
+                     #   from the root, which SameSiteLinks.astro does to
+                     #   the /apps mirror, so its links to the site's own
+                     #   pages keep to a preview; `src/components/apps/CLAUDE.md`)
 ```
 
 ## Conventions
@@ -270,7 +357,16 @@
   **Previews** (`src/scripts/ref-preview.js`): hovering a reference with a mouse,
   or tapping one on a touch screen, shows its verses (up to six) in the shared
   floating panel with an "Open John 3 →" link. A mouse click and the keyboard
-  still just follow the link. They read the per-chapter files `build:verses`
+  still just follow the link. **While a panel the reader opened is up (a
+  footnote, a note's popover, a verse menu), a reference hovered in its
+  words or anywhere else previews over it, and it stays** (`showOver` in
+  `lit-panel.js`; BVJ, 2026-12-05, who missed them: where Study runs, a
+  computer reads a footnote in the margin, and the list at the chapter's
+  foot, where its references previewed, is out of the flow; and a note's
+  popover left open stopped the Notebook tab's references). Leaving the
+  link closes the preview alone, Escape closes it first and the panel
+  next, and a press in it is inside the panel. A finger's tap still opens
+  the preview in the open panel's place. They read the per-chapter files `build:verses`
   writes, and apply to `a.sref`, the glossary's "Where it appears" lists, and
   hand-written scripture links in article bodies, never to navigation. A
   Sefaria or eBible link has no preview; it is an ordinary link to another site.
@@ -289,7 +385,7 @@
   the page lands on the verses too is a content call for the owner.
   `src/scripts/lit-panel.js` is the one panel all reader tools share (verse
   menu, footnote popover, selection panel, preview): one open at a time, closed
-  by an outside click or Escape. A click inside the Study Desk's Notebook
+  by an outside click or Escape, save the one preview shown over it. A click inside the Study Desk's Notebook
   panel doesn't count as outside, and a panel is placed clear of it
   (`src/scripts/desk/CLAUDE.md`, "The Notebook panel sits in the right
   margin").
@@ -305,16 +401,28 @@
   decision. Anchors written by hand in `.astro` files can't pass through a
   string transform, so they carry the same two attributes in the markup; a
   new one needs them too. Check with a scan of built `dist/` HTML for an
-  external anchor missing either.
+  external anchor missing either. **The mark that says so is kit.css's**
+  (`src/styles/CLAUDE.md`, "The kit"), and the punctuation after such a
+  link comes before it: `holdNewTabTails`, run after `openExternalLinks` in
+  `linkRefs` and in the Greek credit (`creditHtml`), wraps the link and the
+  punctuation that follows it in `.newtab-tail` (BVJ, Checkpoint A, Q6). A
+  hand-written anchor followed by punctuation takes the span itself.
+  Notes and a sheet's copy call `openExternalLinks` alone.
 - **"Go deeper" closes every published chapter** (audit X3, owner
   2026-09-28): `GoDeeper.astro`, right after Previous/Next and above the
   notes, with one row per kind that has something (Listen, Read, Key terms,
-  Book), so a chapter never shows an empty row. (Featherboa takes it, and the
-  footnote list, off the screen where chapters read on into each other: on a
-  computer they are the Notebook's This verse and Footnotes tabs, and both
-  stay in the page for readers without JavaScript and for the desk, which
-  reads them there; `SITE-FEATHERBOA.md`, "A whole book." Until it is built,
-  this holds.) Everything is worked out at
+  Book), so a chapter never shows an empty row. A chapter's heading carries
+  a "Go deeper" button that scrolls to it, and every chapter the page reads on
+  into brings its own (WB-23). Where the Notebook panel runs (a computer from
+  1100px), it and the footnote list leave the flow
+  (WB-18, `reading-page.css`): the button opens This verse at "This
+  chapter" instead, and the footnotes are the Notebook's Footnotes tab
+  (WB-20, WB-28); both stay in the markup for printing, for readers without
+  JavaScript, and for the desk, which reads them there. Under 1100px
+  where Study isn't both leave the flow too and open as one sheet on a
+  phone and a panel on a tablet, with a tab each (WB-21, WB-22;
+  `go-deeper-sheet.js`, `src/scripts/CLAUDE.md`, "The phone's sheets and
+  the tablet's panel"). Everything is worked out at
   build (`go-deeper-data.ts`, with the pure rules in `go-deeper.mjs`):
   - **Listen** takes the episodes whose **title** names the chapter
     (`episodeChapters` in `podcast-feed-core.ts`: "Matthew 14 & 15",
@@ -350,7 +458,8 @@
      contain straight quotes, so a quotation ends where the grammar allows,
      never at the first `"`.
   2. **Entry ids are permalinks** (`/release-notes/#2026-09-26`, used by the
-     feed and /read's "What's new"). A second publish on one day gets `-2`,
+     feed, Home's "Latest change," and Study's What's new). A second
+     publish on one day gets `-2`,
      counted from the oldest entry so prepending never renumbers one.
   3. **The filters read a row's book from `location`, else from the
      description's leading label**, since older rows and intro and

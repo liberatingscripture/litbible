@@ -103,14 +103,25 @@ test("a minutes value out of range goes back to what is stored, not to what the 
   assert.equal(field.value, "10");
 });
 
-test("a part's tools read Leader only, then minutes, then Move, in tab order too (E87)", async () => {
+test("a part's heading row ends in its moves and ×, then its tools read Leader only, then minutes, in tab order too, as one group last in the line (E87, E291, E293)", async () => {
   const part = makeModule("text", { html: "<p>Words</p>" });
   const { card } = await editorOn([part]);
-  const tools = [...card(part).querySelector(".desk-sheet__module-tools").children];
-  const at = (sel) => tools.findIndex((n) => n.matches(sel) || n.querySelector(sel));
-  assert.ok(at(".desk-sheet__leader") >= 0 && at(".desk-sheet__minutes") >= 0 && at(".desk-sheet__icon") >= 0);
-  assert.ok(at(".desk-sheet__leader") < at(".desk-sheet__minutes"), "Leader only comes before the minutes");
-  assert.ok(at(".desk-sheet__minutes") < at(".desk-sheet__icon"), "and the minutes before Move");
+  const head = card(part).querySelector(".desk-sheet__module-head");
+  const moves = head.querySelector(":scope > .desk-sheet__card-moves");
+  assert.ok(moves, "the moves are the heading's, not the tools'");
+  assert.equal(head.querySelector(".desk-sheet__module-tools .desk-sheet__card-moves"), null);
+  const tools = head.querySelector(".desk-sheet__module-tools");
+  // One group, the line's last item, which the stylesheet pins to its right
+  // end (E293), so the two don't move as the part's other controls come and go.
+  const own = tools.lastElementChild;
+  assert.ok(own?.matches(".desk-sheet__part-own"), "Leader only and the minutes are the line's last group");
+  const leader = own.querySelector(".desk-sheet__leader");
+  const minutes = own.querySelector(".desk-sheet__minutes");
+  assert.ok(leader && minutes);
+  assert.ok(leader.compareDocumentPosition(minutes) & Node.DOCUMENT_POSITION_FOLLOWING, "Leader only comes before the minutes");
+  // Tab follows the rows: the heading's moves, then the row of tools under it.
+  const order = [...head.querySelectorAll("button, input")];
+  assert.ok(order.indexOf(moves.querySelector("button")) < order.indexOf(head.querySelector(".desk-sheet__leader input")), "Move before Leader only");
 });
 
 test("a minutes field left without typing shows what another tab stored meanwhile (SH8-4, DI8-7)", async () => {
@@ -229,7 +240,7 @@ test("a save the upgraded notebook refused says to reload, and the words typed s
   const editable = card(part).querySelector(".desk-rich");
   type(editable, "<p>Words not yet saved</p>");
   await quietly(() => until(() => el.querySelector(".desk-sheet__saved")?.textContent.startsWith("Not saved"), 3000, "the failed save"));
-  assert.match(el.querySelector(".desk-sheet__saved").textContent, /newer Study Desk opened in another tab.*reload this page/);
+  assert.match(el.querySelector(".desk-sheet__saved").textContent, /newer version of Study opened in another tab.*reload this page/);
   assert.match(card(part).querySelector(".desk-rich").textContent, /Words not yet saved/);
 });
 
@@ -271,36 +282,60 @@ test("a destroyed editor lets go: another tab's change draws nothing", async () 
   assert.equal(shown.textContent, "one", "the old editor didn't redraw");
 });
 
-test("example mode changes the sheet on screen and writes nothing; endExample shows the stored sheet again", async () => {
-  const one = makeModule("text", { html: "<p>one</p>" });
-  const { sheet, el } = await editorOn([one]);
-  const stored = JSON.stringify(await here.get(sheet.id));
-  editor.setExample(true);
+/** Types `words` into the sheet's title, as a reader does, and leaves it. */
+function retitle(el, words) {
   const title = el.querySelector(".desk-sheet__title");
   title.focus();
-  title.value = "Tour title";
+  title.value = words;
   title.dispatchEvent(new Event("input", { bubbles: true }));
   title.blur();
+}
+
+const sheetCount = async () => (await here.all()).filter((r) => r.kind === "sheet").length;
+
+test("the Sheets tour's example mode changes its new sheet in memory and never writes it (E63, Phase 13)", async () => {
+  const before = await sheetCount();
+  let shown = null;
+  editor = createSheetEditor({ store: here, ctx, idSuffix: "t", getSheet: () => shown, setSheet: (id) => { shown = id; }, askFirst: false });
+  document.body.replaceChildren(editor.el);
+  editor.setExample(true);
+  editor.startFrom("bible-study");
+  await until(() => editor.el.querySelector(".desk-sheet__title"), 3000, "the new sheet");
+  assert.equal(editor.unwritten(), true, "a new sheet, not yet written");
+  retitle(editor.el, "Tour title");
   await settle(700);
-  assert.equal(JSON.stringify(await here.get(sheet.id)), stored, "nothing written");
-  editor.endExample();
-  const back = await (async () => {
-    const end = Date.now() + 3000;
-    while (Date.now() < end) {
-      const t = editor.el.querySelector(".desk-sheet__title");
-      if (t && t !== title) return t;
-      await settle(10);
-    }
-    return null;
-  })();
-  assert.equal(back?.value, "Study", "the stored title is back");
+  assert.equal(editor.el.querySelector(".desk-sheet__title").value, "Tour title", "the change shows");
+  assert.equal(editor.sheet().title, "Tour title", "and is the sheet's, in memory");
+  assert.equal(editor.unwritten(), true, "still never written");
+  assert.equal(await sheetCount(), before, "nothing written");
+});
+
+test("a sheet the reader opens during the tour is theirs, and saves as usual", async () => {
+  const one = makeModule("text", { html: "<p>one</p>" });
+  const { sheet, el } = await editorOn([one]);
+  editor.setExample(true);
+  assert.equal(editor.unwritten(), false);
+  retitle(el, "Kept title");
+  await until(async () => (await here.get(sheet.id))?.title === "Kept title", 3000, "the title, saved");
+});
+
+test("choosePart chooses a part as a press does, and null chooses none (the Sheets tour's parts step)", async () => {
+  const one = makeModule("text", { html: "<p>one</p>" });
+  const two = makeModule("question", { html: "<p>two?</p>" });
+  const { card } = await editorOn([one, two]);
+  assert.equal(editor.choosePart(two.id), true);
+  assert.equal(card(two).hasAttribute("data-chosen"), true);
+  assert.equal(card(one).hasAttribute("data-chosen"), false);
+  assert.equal(editor.choosePart(null), true);
+  assert.equal(card(two).hasAttribute("data-chosen"), false);
+  assert.equal(editor.choosePart("no-such-part"), false);
 });
 
 test("show() puts a sheet in an editor already open on its list, and the host hears which (E117)", async () => {
   let shown = null;
   editor = createSheetEditor({ store: here, ctx, idSuffix: "t", getSheet: () => shown, setSheet: (id) => { shown = id; }, askFirst: false });
   document.body.replaceChildren(editor.el);
-  await until(() => !editor.el.querySelector(".desk-sheet__title") && editor.el.textContent.includes("My sheets"), 3000, "the list");
+  await until(() => !editor.el.querySelector(".desk-sheet__title") && editor.el.querySelector(".desk-sheet__list-title")?.textContent === "Sheets", 3000, "the list");
   const made = createSheet({ title: "Search: groaning", modules: [] }, opCtx());
   await here.save(made);
   editor.show(made.id);
@@ -319,4 +354,44 @@ test("show() saves the typing on the sheet shown before it moves to another (E11
   editor.show(next.id);
   await until(() => editor.el.querySelector(".desk-sheet__title")?.value === "Next", 3000, "the next sheet");
   await until(async () => (await stored(sheet.id))?.title === "Renamed", 3000, "the typing saved");
+});
+
+test("the gap's passage form closes on a press outside it, and stays for a press inside (E289)", async () => {
+  const one = makeModule("text", { html: "<h2>Opening</h2>" });
+  const two = makeModule("text", { html: "<p>After</p>" });
+  const { el, card } = await editorOn([one, two]);
+  card(one).querySelector(".desk-sheet__after-btn").click();
+  await until(() => document.querySelector(".desk-sheet__insert-menu"), 3000, "the gap's menu");
+  const menu = document.querySelector(".desk-sheet__insert-menu");
+  [...menu.querySelectorAll("button, [role^='menuitem']")].find((b) => b.textContent.startsWith("Passage")).click();
+  await until(() => el.querySelector(".desk-sheet__insert-form"), 3000, "the passage form");
+  const form = el.querySelector(".desk-sheet__insert-form");
+  const press = (target) => target.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, cancelable: true }));
+  press(form.querySelector(".desk-sheet__passage-form") ?? form);
+  assert.ok(form.isConnected, "a press inside keeps it");
+  press(card(two));
+  assert.equal(el.querySelector(".desk-sheet__insert-form"), null, "a press outside closes it");
+});
+
+test("a part's own Leader only box shows its tag and its rule in the margin at once, and takes them off (E297)", async () => {
+  const text = makeModule("text", { html: "<p>For the leader</p>" });
+  const { sheet, card } = await editorOn([text]);
+  const before = card(text);
+  const box = before.querySelector(".desk-sheet__leader input");
+  const tag = () => card(text).querySelector(".desk-sheet__only");
+  assert.equal(before.hasAttribute("data-leader-only"), false);
+  assert.equal(tag().hidden, true);
+  box.focus();
+  box.click();
+  await until(async () => (await stored(sheet.id)).modules[0].leaderOnly === true, 3000, "Leader only to save");
+  await settle(50);
+  assert.ok(card(text) === before, "drawn in place, not rebuilt");
+  assert.equal(before.hasAttribute("data-leader-only"), true, "the margin's rule");
+  assert.equal(tag().hidden, false, "the tag over the part");
+  assert.ok(document.activeElement === box, "focus stays on the box");
+  box.click();
+  await until(async () => (await stored(sheet.id)).modules[0].leaderOnly === undefined, 3000, "both copies to save");
+  await settle(50);
+  assert.equal(before.hasAttribute("data-leader-only"), false);
+  assert.equal(tag().hidden, true);
 });

@@ -57,13 +57,14 @@ import {
   recordBytes,
   validateRecord,
 } from "./desk-records.mjs";
-import { collectionName, collectionOutline } from "./desk-collections.mjs";
+import { collectionName, collectionOutline, ruleWords } from "./desk-collections.mjs";
+import { collectionTextWords } from "./desk-collection-format.mjs";
 import { cleanSheetText } from "./desk-sheet-format.mjs";
 import { sheetName } from "./desk-sheet-passages.mjs";
 import { kindName, liveRecords, recordHref, recordReference } from "./desk-store-core.mjs";
 
 export const ORIGIN = "https://litbible.net";
-export const LICENSE_URL = `${ORIGIN}/read/#license-terms`;
+export const LICENSE_URL = `${ORIGIN}/license/#license-terms`;
 /** The file format's own name and version, for the full backup and the Markdown header. */
 export const BACKUP_FORMAT = "lit-notebook";
 export const BACKUP_VERSION = 1;
@@ -160,8 +161,7 @@ function targetOf(r) {
 /** One record as an annotation, carrying the whole record under `lit.record`. */
 export function toAnnotation(r, labels = new Map()) {
   const body = [];
-  const words = r.kind === "bookmark" ? r.label : r.body;
-  if (typeof words === "string" && words) body.push(textual(words, r.kind === "bookmark" ? "describing" : motivationOf(r)));
+  if (typeof r.body === "string" && r.body && r.kind !== "bookmark") body.push(textual(r.body, motivationOf(r)));
   for (const l of labelsOf(r, labels)) body.push(textual(l.name, "tagging"));
   const osis = r.bookKey ? osisRef(r.bookKey, r.chapter, r.verse, r.endVerse) : "";
   return {
@@ -190,7 +190,7 @@ export function webAnnotationCollection(records, { exported = isoNow(), contentV
   return {
     "@context": ANNO_CONTEXT,
     type: "AnnotationCollection",
-    label: "My LIT notebook",
+    label: "LIT Notebook",
     created: exported,
     total: items.length,
     first: { type: "AnnotationPage", items },
@@ -204,7 +204,7 @@ export function toWebAnnotation(records, opts) {
 
 /* ── Markdown ────────────────────────────────────────────────────────── */
 
-const MD_TITLE = "# My LIT notebook";
+const MD_TITLE = "# LIT Notebook";
 const MD_END = "<!-- lit-notebook end -->";
 // An entry's comment carries its record's `modified` (BA1), so opening an
 // older copy can tell an edit made in the file from words changed here since.
@@ -261,7 +261,7 @@ function entryMarkdown(r, labels) {
   if (quoted) {
     lines.push("", ...String(quoted).replace(/\r\n?/g, "\n").split("\n").map((l) => `> ${l}`.trimEnd()));
   }
-  const words = r.kind === "bookmark" ? r.label : r.body;
+  const words = r.kind === "bookmark" ? null : r.body;
   if (typeof words === "string" && words.trim()) lines.push("", escapeBody(words.trim()));
   return lines.join("\n");
 }
@@ -307,6 +307,30 @@ const byCollectionName = (a, b) =>
   String(a.created ?? "").localeCompare(String(b.created ?? "")) ||
   (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
 
+/**
+ * A text member's paragraphs as Markdown (E308), each escaped as a note's
+ * words are: bold as `**`, italics as `*`, a line break as a new line, and
+ * underline, which Markdown hasn't, as its words alone.
+ */
+function textMarkdown(html) {
+  const out = [];
+  for (const para of String(html ?? "").split("</p>")) {
+    const md = para
+      .replace(/^<p>/, "")
+      .split(/(<[^>]*>)/)
+      .map((piece) => {
+        if (piece === "<strong>" || piece === "</strong>") return "**";
+        if (piece === "<em>" || piece === "</em>") return "*";
+        if (piece === "<br>") return "\n";
+        return piece.startsWith("<") ? "" : collectionTextWords(piece);
+      })
+      .join("")
+      .trim();
+    if (md) out.push(escapeBody(md));
+  }
+  return out;
+}
+
 /** One line of the reader's words for a heading or a list: one line, escaped. */
 const oneLine = (text) => escapeBody(String(text ?? "").replace(/\s+/g, " ").trim());
 
@@ -314,8 +338,10 @@ const oneLine = (text) => escapeBody(String(text ?? "").replace(/\s+/g, " ").tri
  * One collection under "## Collections" (STUDY-DESK-FORMAT.md, kind 12, "In
  * the export files"): its name as a `###` heading with its id, its
  * description, then its members in My order, a passage or a record as its
- * reference, a sheet by its title, a heading as a `####` line, and a rule as
- * "Every bookmark labeled …". Written for people, never read back.
+ * reference, a sheet by its title, a heading as a `####` line, a text as its
+ * paragraphs (`textMarkdown`), and a rule as
+ * its line ("Every bookmark labeled Advent," "Every yellow highlight"). Written
+ * for people, never read back.
  */
 function collectionMarkdown(c, records) {
   const lines = [`### ${oneLine(collectionName(c))} ${idComment(c.id)}`];
@@ -323,8 +349,12 @@ function collectionMarkdown(c, records) {
   const members = [];
   for (const m of collectionOutline(c, records)) {
     if (m.type === "heading") members.push("", `#### ${oneLine(m.text)}`, "");
+    else if (m.type === "text") for (const para of textMarkdown(m.html)) members.push("", para, "");
     else if (m.type === "passage") members.push(`- ${recordReference(m.member)}`);
-    else if (m.type === "rule") members.push(`- Every bookmark labeled ${m.gone || !m.label ? "(label deleted)" : oneLine(m.label.name)}`);
+    else if (m.type === "rule") {
+      const words = m.gone ? null : ruleWords(m);
+      members.push(`- ${words ? oneLine(words.rule) : "Every bookmark labeled (label deleted)"}`);
+    }
     else if (m.record.kind === "sheet") members.push(`- Sheet “${oneLine(sheetName(m.record))}”`);
     else {
       const ref = recordReference(m.record);
@@ -500,7 +530,7 @@ function parseMarkdown(text, { local = [], ctx = {}, now = isoNow() } = {}) {
     if (have) {
       // A known id: the words may have been edited. Nothing else is read back,
       // so a heading or a date edited in the file changes nothing.
-      const field = have.kind === "note" ? "body" : have.kind === "bookmark" ? "label" : null;
+      const field = have.kind === "note" ? "body" : null;
       if (field && canEdit(have) && body !== String(have[field] ?? "").trim()) {
         if (have.kind === "note" && !body && !have.quote && !have.marker) {
           records.push(have);
@@ -536,7 +566,7 @@ function parseMarkdown(text, { local = [], ctx = {}, now = isoNow() } = {}) {
 
     if (kind !== "Note") {
       problems.push(
-        fail(e.line, `“${e.heading}” is ${/^[AEIOU]/i.test(kind) ? "an" : "a"} ${kind.toLowerCase()}, which Markdown can’t add to this notebook. Use a full backup (JSON) to bring those over.`),
+        fail(e.line, `“${e.heading}” is ${/^[AEIOU]/i.test(kind) ? "an" : "a"} ${kind.toLowerCase()}, which Markdown can’t add to this Notebook. Use a full backup (JSON) to bring those over.`),
       );
       continue;
     }
@@ -549,7 +579,7 @@ function parseMarkdown(text, { local = [], ctx = {}, now = isoNow() } = {}) {
     const marker = MARKERS.includes(currentMarker(qualifier)) ? currentMarker(qualifier) : "note";
     const place = placeOf(e);
     if (!place) {
-      problems.push(fail(e.line, `“${e.heading}” isn’t a reference this notebook can read, like “Romans 8:3–4.”`));
+      problems.push(fail(e.line, `“${e.heading}” isn’t a reference this Notebook can read, like “Romans 8:3–4.”`));
       continue;
     }
     if (place.verse == null && !place.type) {
@@ -627,14 +657,15 @@ export function parseImport(text, opts = {}) {
     try {
       data = JSON.parse(trimmed);
     } catch {
-      return { kind: "unknown", records: [], problems: [fail(null, "This file isn’t a notebook backup this page can read. Choose a file made by “Download a full backup.”")], notes: [] };
+      return { kind: "unknown", records: [], problems: [fail(null, "This file isn’t a Notebook backup this page can read. Choose a file made by “Download full backup.”")], notes: [] };
     }
     if (data && !Array.isArray(data) && data.format === BACKUP_FORMAT) return parseBackup(data);
     if (isAnnotation(data)) return parseAnnotations(data);
-    return { kind: "unknown", records: [], problems: [fail(null, "This isn’t a notebook file this page knows how to open.")], notes: [] };
+    return { kind: "unknown", records: [], problems: [fail(null, "This isn’t a Notebook file this page knows how to open.")], notes: [] };
   }
-  if (/^\s*#\s+My LIT notebook\b/m.test(source) || /<!--\s*lit-notebook\b/.test(source)) return parseMarkdown(source, opts);
-  return { kind: "unknown", records: [], problems: [fail(null, "This isn’t a notebook file this page knows how to open.")], notes: [] };
+  // The title was "My LIT notebook," then "LIT notebook," and since Q416 "LIT Notebook": a file under any of them opens.
+  if (/^\s*#\s+(?:My )?LIT [Nn]otebook\b/m.test(source) || /<!--\s*lit-notebook\b/.test(source)) return parseMarkdown(source, opts);
+  return { kind: "unknown", records: [], problems: [fail(null, "This isn’t a Notebook file this page knows how to open.")], notes: [] };
 }
 
 function parseBackup(data) {
@@ -644,7 +675,7 @@ function parseBackup(data) {
     return { kind: "backup", records: [], problems: [fail(null, "This backup file has no entries in it.")], notes };
   }
   if (Number.isFinite(data.version) && data.version > BACKUP_VERSION) {
-    notes.push("This backup was made by a newer version of the notebook. Anything this version doesn’t know is kept as it is.");
+    notes.push("This backup was made by a newer version of the Notebook. Anything this version doesn’t know is kept as it is.");
   }
   return { kind: "backup", records: data.records, problems, notes, ...savedTime(data.exported) };
 }
@@ -666,11 +697,11 @@ function parseAnnotations(data) {
   items.forEach((a, i) => {
     const record = a?.lit?.record;
     if (record && typeof record === "object") records.push(record);
-    else problems.push(fail(null, `Annotation ${i + 1}${a?.id ? ` (${a.id})` : ""} wasn’t made by the LIT notebook, so it was left out.`));
+    else problems.push(fail(null, `Annotation ${i + 1}${a?.id ? ` (${a.id})` : ""} wasn’t made by the LIT Notebook, so it was left out.`));
   });
   if (Array.isArray(data.lit?.records)) records.push(...data.lit.records);
   if (data.lit?.version > BACKUP_VERSION) {
-    notes.push("This backup was made by a newer version of the notebook. Anything this version doesn’t know is kept as it is.");
+    notes.push("This backup was made by a newer version of the Notebook. Anything this version doesn’t know is kept as it is.");
   }
   return { kind: "webAnnotation", records, problems, notes, ...savedTime(data.lit?.exported ?? data.created) };
 }
@@ -875,7 +906,7 @@ export function planImport(local, incoming, ctx = {}) {
 
 /**
  * Read a chosen file and plan opening it against what the notebook holds
- * now: everything the “Merge a backup” result shows. Run it again when the
+ * now: everything the “Merge backup” result shows. Run it again when the
  * reader presses Open, since the notebook may have changed since the file was
  * chosen, here, in another tab, or by Keep (BA3), and write that plan.
  *
@@ -889,7 +920,7 @@ export function planImport(local, incoming, ctx = {}) {
  */
 export function planOpen(text, { local, ctx, now = isoNow() }) {
   const read = parseImport(text, { local, ctx, now });
-  if (read.kind === "unknown") return { message: read.problems[0]?.message ?? "This isn’t a notebook file." };
+  if (read.kind === "unknown") return { message: read.problems[0]?.message ?? "This isn’t a Notebook file." };
   const planned = planImport(local, read.records, { now, exported: read.exported });
   const sentence = describeSummary({ ...planned.summary, skipped: planned.summary.skipped + read.problems.length });
   return { read, planned, sentence, ahead: describeAhead(planned.ahead) };
@@ -907,8 +938,8 @@ export function plainReason(problems) {
   const first = String(problems[0] ?? "");
   if (/^its held record/.test(first)) return "The version it holds in the trash couldn’t be read.";
   if (/too large to keep/.test(first)) return `It is too large to keep (over ${MAX_RECORD_BYTES / 1024 / 1024} MB).`;
-  if (/^marker .* is not one of/i.test(first)) return "It has a marker the notebook doesn’t know.";
-  if (/^color .* is not one of/i.test(first)) return "It has a color the notebook doesn’t know.";
+  if (/^marker .* is not one of/i.test(first)) return "It has a marker the Notebook doesn’t know.";
+  if (/^color .* is not one of/i.test(first)) return "It has a color the Notebook doesn’t know.";
   if (/ISO 8601/.test(first)) return "Its date couldn’t be read.";
   if (/comes before/.test(first)) return "Its verses are out of order.";
   return "It couldn’t be read.";

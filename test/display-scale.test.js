@@ -71,19 +71,27 @@ test("a menu is a control and a panel of text takes the reader's size and spacin
   };
   const panel = body(".lit-panel");
   assert.match(panel, /--panel-scale:\s*1;/);
-  assert.match(panel, /font-size:\s*calc\(0\.95rem \* var\(--panel-scale, 1\)\);/);
+  // Margin, a note's size (SITE-FEATHERBOA.md, "Ten sizes"); a menu's is Label.
+  assert.match(panel, /font-size:\s*calc\(var\(--size-margin\) \* var\(--panel-scale, 1\)\);/);
   assert.match(panel, /max-width:\s*calc\(380px \* var\(--panel-scale, 1\)\);/);
   assert.match(body(".lit-panel--menu"), /--panel-scale:\s*var\(--control-scale, 1\);/);
+  assert.match(body(".lit-panel--menu"), /font-size:\s*calc\(var\(--size-label\) \* var\(--panel-scale, 1\)\);/);
   const text = body(".lit-panel--footnote");
   assert.match(text, /--panel-scale:\s*var\(--reading-scale, 1\);/);
-  assert.match(text, /line-height:\s*calc\(1\.55 \+ var\(--reading-leading-extra, 0\)\);/);
+  // At the Margin size, a note beside a line (SITE-FEATHERBOA.md, "Ten sizes").
+  assert.match(text, /font-size:\s*calc\(var\(--size-margin\) \* var\(--panel-scale, 1\)\);/);
+  assert.match(text, /line-height:\s*calc\(var\(--leading-margin\) \+ var\(--reading-leading-extra, 0\)\);/);
+  const preview = body(".lit-panel--preview .ref-preview__text");
+  assert.match(preview, /font-size:\s*calc\(var\(--size-margin\) \* var\(--panel-scale, 1\)\);/);
+  assert.match(preview, /line-height:\s*calc\(var\(--leading-margin\) \+ var\(--reading-leading-extra, 0\)\);/);
 });
 
 test("every size inside the shared panel multiplies by the panel's scale", () => {
   // The × glyph, a window's title and the tooltip are not panel text: the
-  // glyph is an icon in a fixed 30px button, and the other two are their own
-  // components (float-window.js, tip.js).
-  const kept = /^\.lit-panel__close$|^\.lit-window__title$|^\.lit-tip$/;
+  // glyph is an icon in a fixed 30px button (the kit's icon alone, where a
+  // panel has moved to it, sizes itself in kit.css), and the other two are
+  // their own components (float-window.js, tip.js).
+  const kept = /^\.lit-panel__close(?::not\(\.kit-icon\))?$|^\.lit-window__title$|^\.lit-tip$/;
   const fixed = [];
   for (const [sel, body] of rules(globalCss)) {
     if (!/\.lit-(?:panel|flyout|image|window|tip)|\.ref-preview/.test(sel) || kept.test(sel)) continue;
@@ -97,12 +105,12 @@ test("every size inside the shared panel multiplies by the panel's scale", () =>
 test("the panel's width is the stylesheet's, read back by the scripts that place it", () => {
   const panelJs = read("scripts/lit-panel.js");
   assert.match(panelJs, /export function panelMaxWidth\(el\)/);
-  assert.match(panelJs, /Math\.min\(panelMaxWidth\(el\), room - 24\)/);
-  assert.match(read("scripts/panel-pieces.js"), /Math\.min\(panelMaxWidth\(el\), room - 2 \* PANEL_EDGE\)/);
+  assert.match(panelJs, /Math\.min\(panelMaxWidth\(el\), across - 2 \* PANEL_MARGIN\)/);
+  assert.match(read("scripts/panel-pieces.js"), /Math\.min\(panelMaxWidth\(el\), across - 2 \* PANEL_EDGE\)/);
 });
 
 test("the preview's own pages follow only behind the gate", () => {
-  // /desk/help reads without the desk, so its two factors are 1 and 0 there.
+  // /study/help reads without the desk, so its two factors are 1 and 0 there.
   const help = css("styles/pages/desk-help.css");
   const helpRules = rules(help);
   const base = helpRules.find(([s]) => s === ".nbhelp");
@@ -114,25 +122,18 @@ test("the preview's own pages follow only behind the gate", () => {
   assert.match(gated[1], /--help-leading:\s*var\(--reading-leading-extra, 0\);/);
   assert.doesNotMatch(help, /var\(--reading-scale[^)]*\)\s*\)/, "no size reads the tray's scale directly");
 
-  const notebook = rules(css("styles/pages/notebook.css"));
-  const page = notebook.find(([s]) => s === "html[data-desk] .notebook-page");
-  assert.ok(page, "/notebook sets the desk's two variables under html[data-desk]");
-  assert.match(page[1], /--desk-ui:\s*var\(--reading-scale, 1\);/);
-  assert.match(page[1], /--desk-leading:\s*var\(--reading-leading-extra, 0\);/);
-  assert.equal(
-    notebook.filter(([s, b]) => /--desk-ui|reading-scale/.test(b) && !s.startsWith("html[data-desk]")).length,
-    0,
-    "nothing on /notebook follows the tray without the gate",
-  );
 });
 
-test("the desk look of the glossary scales its entries once", () => {
-  // The entries' .wrap sits inside the hero's, and both match the rule that
-  // scales the column; without the inner reset the entries took it twice.
+test("the glossary scales its entries once", () => {
+  // The scale is on the page's one element, and the columns inside it take it
+  // by inheritance (they once nested two scaled wraps, and the entries took
+  // the size twice).
   const glossary = rules(css("styles/pages/glossary.css"));
-  const outer = glossary.find(([s]) => s === "html[data-desk] .glossary-page .wrap");
-  assert.match(outer[1], /font-size:\s*calc\(1em \* var\(--reading-scale, 1\)\);/);
-  const inner = glossary.find(([s]) => s === "html[data-desk] .glossary-page .wrap .wrap");
-  assert.ok(inner, "the nested wrap has its own rule");
-  assert.match(inner[1], /font-size:\s*1em;/);
+  const page = glossary.find(([s]) => s === ".glossary-page");
+  assert.match(page[1], /font-size:\s*calc\(var\(--size-text\) \* var\(--reading-scale, 1\)\);/);
+  for (const [selector, body] of glossary) {
+    if (/gloss-col|entries-wrap/.test(selector)) {
+      assert.doesNotMatch(body, /--reading-scale/, `${selector} must not scale again`);
+    }
+  }
 });

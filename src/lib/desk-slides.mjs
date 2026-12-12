@@ -14,7 +14,7 @@
 //      differently. Clicking forward is the reveal.
 //   2. The Leader only parts and each question's answer go in the speaker
 //      notes, as present mode sends them to the presenter view. Slides saved
-//      while the participant version is on screen have no speaker notes at
+//      while the participant's copy is on screen have no speaker notes at
 //      all (SEC3-3; BVJ, 2026-11-07, decision 6): no answers, no Leader only
 //      parts, no list of a slide's blanks.
 //   3. The footnotes a passage shows get a slide of their own after it, so the
@@ -29,16 +29,16 @@
 // doesn't shrink a text box's words when a file opens; a sentence longer than
 // a slide is cut after a word. A long title is set smaller (`titlePoints`).
 //
-// The look is present mode's room screen (sheets-page.css, .present-stage):
+// The look is present mode's room screen (sheet-present.css, .present-stage):
 // dark in either theme, its words, its green for a passage's reference, its
 // colors for a sheet's own colored and highlighted words.
 
-import { DOC_COLORS, DOC_MARKS, docRuns } from "./desk-sheet-doc.mjs";
+import { DOC_COLORS, DOC_FONTS, DOC_MARKS, docRuns } from "./desk-sheet-doc.mjs";
 
 /** The slide: 16:9, 13.333 by 7.5 inches, in EMU (914400 an inch) and inches. */
 export const SLIDE = Object.freeze({ width: 12192000, height: 6858000, inchWidth: 13.333, inchHeight: 7.5 });
 
-/** Present mode's room screen (sheets-page.css, .present-stage), as hex. */
+/** Present mode's room screen (sheet-present.css, .present-stage), as hex. */
 export const SLIDE_LOOK = Object.freeze({
   ground: "#111511",
   words: "#f2eee4",
@@ -63,8 +63,17 @@ const MARK_ON_DARK = new Map([
   [DOC_MARKS.pink, "#582b3d"],
 ]);
 
-/** The fonts the slides name: present mode's Fraunces for the titles and references. */
-export const SLIDE_FONTS = Object.freeze({ heading: "Fraunces", headingFallback: "Georgia" });
+/**
+ * The fonts the slides name, present mode's and the documents' (DOC_FONTS):
+ * Source Sans 3 for the words, Fraunces for the titles and references, each
+ * with its stand-in. Greek and Hebrew take scriptFont's, as in a document.
+ */
+export const SLIDE_FONTS = Object.freeze({
+  text: DOC_FONTS.text,
+  textFallback: DOC_FONTS.textFallback,
+  heading: DOC_FONTS.heading,
+  headingFallback: DOC_FONTS.headingFallback,
+});
 
 /** Type sizes in points. */
 export const SLIDE_PT = Object.freeze({
@@ -357,7 +366,7 @@ const para = (text) => ({ type: "para", inlines: [{ t: "text", text }] });
  * credit and addresses.
  *
  * @param {object[]} screens
- * `participant`: the participant version is on screen, so no slide has
+ * `participant`: the participant's copy is on screen, so no slide has
  * speaker notes (decision 2 above).
  *
  * @param {{ credit: string, max?: number, participant?: boolean }} opts

@@ -10,6 +10,7 @@ import assert from "node:assert/strict";
 import { createRecord } from "../src/lib/desk-records.mjs";
 import {
   CHANNEL,
+  anotherMovesOn,
   bookmarksOn,
   followChoices,
   byPlace,
@@ -35,10 +36,10 @@ import {
   planUndo,
   planWrite,
   readChangeKinds,
+  restingPlace,
   readChangeMessage,
   readMetaMessage,
   recordHref,
-  recordReadHref,
   recordReference,
   takeOff,
   touched,
@@ -325,12 +326,10 @@ test("a note on an article reads as its title, or its slug, and links to the art
   assert.equal(recordReference({ ...titled, targetTitle: "" }), "many-and-all");
 });
 
-test("a prose target wins over verse fields, and a prose note has no Read View address", () => {
+test("a prose target wins over verse fields, and a prose note has no verse address", () => {
   const stray = { glossaryEntry: "flesh-body", bookKey: "romans", chapter: 8, verse: 3 };
   assert.equal(recordReference(stray), "Glossary: flesh-body");
   assert.equal(recordHref(stray), "/glossary/#flesh-body");
-  assert.equal(recordReadHref({ glossaryEntry: "flesh-body" }), null);
-  assert.equal(recordReadHref({ article: "many-and-all" }), null);
   assert.equal(recordReference({ article: 5 }), "", "a target that isn't text is no target");
   assert.equal(recordHref({ article: 5 }), null);
 });
@@ -603,7 +602,7 @@ test("NO_CHAPTER_KINDS: a sheet's autosave or a place wakes no view of marks, bu
   assert.equal(hearsChange(filter, null), true, "unknown kinds reach all");
 });
 
-test("a verse holds one bookmark that stays put and one that moves; the one being followed only rests", () => {
+test("a verse holds one bookmark that stays put and one that moves; the one being followed rests, and counts", () => {
   const stays = bookmark(HERE);
   const moves = bookmark(HERE, { follow: true });
   const second = bookmark(HERE, { follow: true });
@@ -614,20 +613,48 @@ test("a verse holds one bookmark that stays put and one that moves; the one bein
   assert.ok(planBookmark([stays], bookmark(HERE, { follow: true })));
   assert.equal(planBookmark([stays, moves], second), null);
 
-  // The bookmark this tab is following doesn't belong to the verse yet.
+  // The bookmark this tab is following doesn't belong to the verse yet: the
+  // menu's lines leave it out (bookmarksOn's `except`). It still counts as the
+  // verse's one that moves (BVJ, 2026-12-05, Q485), and another that moves on
+  // its verse keeps it following (anotherMovesOn).
   assert.deepEqual(bookmarksOn([stays, moves], HERE, { except: moves.id }), [stays]);
-  assert.ok(planBookmark([stays, moves], second, { except: moves.id }), "a verse may hold a second one that moves while the first rests");
+  assert.equal(planBookmark([stays, moves], second), null, "no second one that moves where the followed one rests");
+  assert.equal(anotherMovesOn([stays, moves], moves), false);
+  assert.equal(anotherMovesOn([stays, moves, second], moves), true);
+  assert.equal(anotherMovesOn([stays, moves], stays), true, "for any bookmark, another that moves is one that isn't it");
 
   // Which values the switch may take.
   assert.deepEqual(followChoices([stays], bookmark(HERE)), { moves: true, stays: true });
   assert.deepEqual(followChoices([stays], moves), { moves: true, stays: false }, "a verse that has one that stays put gets one that moves");
   assert.deepEqual(followChoices([stays, moves], stays), { moves: false, stays: true });
-  assert.deepEqual(followChoices([stays, moves], moves, { except: moves.id }), { moves: true, stays: false });
+  assert.deepEqual(followChoices([moves], stays), { moves: false, stays: true }, "the followed one, resting, fixes the other at stays put");
 
   // Remove takes the one chosen (and identical copies), not the other kind.
   const plan = planUnbookmark([stays, moves], HERE, context, { id: moves.id });
   assert.deepEqual(plan.remove, [moves.id]);
   assert.equal(planUnbookmark([stays, moves], HERE, context, { id: moves.id, except: moves.id }), null, "the resting one is never removed from the verse menu, and nothing else goes with it");
+});
+
+test("Q486: the bookmark being followed never rests where another moves: it waits a verse back, or on at a chapter's start", () => {
+  const at = (verse, extra = {}) => bookmark({ bookKey: "romans", chapter: 8, verse }, extra);
+  const followed = at(1, { follow: true });
+  const pos = (verse) => ({ bookKey: "romans", chapter: 8, verse });
+  const other = at(12, { follow: true });
+
+  assert.deepEqual(restingPlace([followed, other], followed, pos(11)), pos(11), "a free verse is where the reader is");
+  assert.deepEqual(restingPlace([followed, other], followed, pos(12)), pos(11), "a verse with another that moves: the one before it");
+  assert.deepEqual(restingPlace([followed, other, at(11, { follow: true })], followed, pos(12)), pos(10), "the nearest free one before it");
+  assert.deepEqual(restingPlace([followed, at(12)], followed, pos(12)), pos(12), "one that stays put leaves room");
+  assert.deepEqual(restingPlace([{ ...followed, verse: 12, endVerse: 12 }], followed, pos(12)), pos(12), "itself doesn't count");
+  assert.deepEqual(restingPlace([followed, at(1, { follow: true }), at(2, { follow: true })], followed, pos(1)), pos(3), "at a chapter's start, the nearest after it");
+
+  // A verse the LIT leaves out is passed over (Matthew 17:21).
+  const there = (verse, extra = {}) => bookmark({ bookKey: "matthew", chapter: 17, verse }, extra);
+  assert.deepEqual(restingPlace([there(22, { follow: true })], followed, { bookKey: "matthew", chapter: 17, verse: 22 }), { bookKey: "matthew", chapter: 17, verse: 20 });
+
+  // Every verse of the chapter taken: nowhere to rest, so it stays where it is.
+  const full = Array.from({ length: 25 }, (_, i) => bookmark({ bookKey: "philemon", chapter: 1, verse: i + 1 }, { follow: true }));
+  assert.equal(restingPlace(full, followed, { bookKey: "philemon", chapter: 1, verse: 10 }), null);
 });
 
 test("a change message carries a saved sheet whole, and only a sheet it names (DI8-4)", async () => {

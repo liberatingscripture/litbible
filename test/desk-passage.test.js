@@ -264,9 +264,9 @@ test("parsePlaceParam ignores anything that isn't a passage in the New Testament
 });
 
 test("deskPlaceHref names the chapter, and the verse when there is one", () => {
-  assert.equal(deskPlaceHref(p("romans", 8)), "/desk/?place=romans-8");
-  assert.equal(deskPlaceHref(p("romans", 8, 16)), "/desk/?place=romans-8:16");
-  assert.equal(deskPlaceHref(p("nonsense", 1)), "/desk/");
+  assert.equal(deskPlaceHref(p("romans", 8)), "/study/?place=romans-8");
+  assert.equal(deskPlaceHref(p("romans", 8, 16)), "/study/?place=romans-8:16");
+  assert.equal(deskPlaceHref(p("nonsense", 1)), "/study/");
   assert.equal(parsePlaceParam(new URL(deskPlaceHref(p("1john", 4, 8)), "https://x.test").searchParams.get("place")), "1john 4:8");
 });
 

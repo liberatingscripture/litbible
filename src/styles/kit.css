@@ -1,0 +1,1005 @@
+/* =========================================================
+   The kit (SITE-FEATHERBOA.md, "Controls" and "The kit"): every control,
+   drawn once, in each state a reader can meet. The header, the reading
+   page, and Study draw from it; a screen that needs something not here is
+   a design conversation before it is a line of code.
+
+   Eleven controls: filled, tinted, plain, destructive, icon alone, field,
+   checkbox, switch, tabs (and a row of choices), list row, and chip. Five
+   states: at rest, pointed at, pressed or on, keyboard focus, and
+   unavailable.
+
+   - Emphasis is a ladder: filled (deep green) is the one main action, and
+     a view uses it once; tinted is the usual next step; plain (words and an
+     icon, no box until pointed at) is everything else; red words delete,
+     and are never filled.
+   - Pointed at is one step stronger, with no movement and no shadow.
+   - On is a fill or a green underline plus a heavier weight, so it never
+     rests on color alone. A tab takes the underline; a row of choices drawn
+     as one outlined row takes the fill and a check (Q398).
+   - Focus is the one ring (global.css's :focus-visible, from tokens.css):
+     2px, 2px off the control.
+   - Unavailable stays legible: the fill stays, the words stand at 4.5:1 or
+     more on every surface, and nothing is faded with opacity. Its reason is
+     given in words a keyboard and a screen reader reach too (beside the
+     control, or by aria-describedby), never only on hover.
+   - What is pressed has 6px corners; a switch, a color dot, and the emblem
+     are the only round things.
+   - Pressing is Instant ("Motion"): no transition on any control.
+
+   Words on what can be pressed are deep green (--color-press), but a tab
+   and a list row, whose words are names, keep the ink and take green only
+   for "on"; a chip, a name too, keeps the second ink.
+
+   THE KIT'S OTHER NAMES. Until each surface's phase redraws its markup
+   with the kit's classes, today's names draw from the kit here. Each level
+   below is one list, the kit's own class first and then, inside :where(),
+   the names that take its look, so every name has the kit class's weight
+   and no more; the same list opens each of the level's rules. A name
+   leaves its list when its markup takes the kit's class. Outside this
+   file a control's rule says only where it sits and how big it is.
+   test/featherboa-kit.test.js holds these rules, keeps each level's lists
+   alike, and works out the states' contrast by day and by night.
+   ========================================================= */
+
+/* ---------- The kit's own classes: size and type ----------
+   Label type (Atkinson Hyperlegible Next 600, 14.5 / 1.4) and the target:
+   36px with a mouse, 44 on touch ("Sizes"). Today's names keep their own
+   sizes until their surface is redrawn. */
+.kit-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  box-sizing: border-box;
+  min-height: var(--target);
+  padding: 0 var(--space-3);
+  font-size: var(--size-label);
+  line-height: var(--leading-label);
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.kit-btn--plain,
+.kit-btn--danger {
+  padding: 0 var(--space-2);
+}
+
+/* Icon alone: only the five everyone knows (search, close, back, forward,
+   and more) and Study's sidebar's (src/lib/icons.mjs, STANDALONE), with an
+   aria-label. */
+.kit-icon {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  box-sizing: border-box;
+  min-width: var(--target);
+  min-height: var(--target);
+  padding: 0;
+  cursor: pointer;
+}
+
+.kit-icon > .icon {
+  width: 20px;
+  height: 20px;
+}
+
+/* Study's sidebar's own (sidebar.js; E257): 40 by 32 with a mouse, as tall as
+   the rows under it (.kit-row--side) and its icon their size, and 44 on touch
+   as every icon alone is (the touch rule below follows it). */
+.kit-icon--side {
+  min-width: calc(var(--target-sidebar) + var(--space-2));
+  min-height: var(--target-sidebar);
+}
+
+.kit-icon--side > .icon {
+  width: calc(1.25 * var(--size-label));
+  height: calc(1.25 * var(--size-label));
+}
+
+/* A toggle inside the end of a field ("Lead" in a LIT tab's passage field;
+   BVJ, 2026-12-02, Q198): as tall as the field holds, and its reach the
+   target's. */
+.kit-btn.kit-btn--in-field {
+  gap: var(--space-1);
+  min-height: 0;
+}
+
+/* Its reach is measured from the toggle itself, so the toggle is always a
+   containing block: one laid in a line rather than placed in a field (the
+   Read page's lock, E269) otherwise stretched its reach over the nearest
+   positioned box, the whole Notebook, and took every click there (E271).
+   Without weight, so a toggle placed `absolute` in its field stays so. */
+:where(.kit-btn--in-field) {
+  position: relative;
+}
+
+.kit-btn--in-field::after {
+  content: "";
+  position: absolute;
+  inset: min(0px, calc((100% - var(--target)) / 2));
+}
+
+/* An icon in any control sits at its word's size, as the glyph it
+   replaces did; the kit's classes size theirs above and below. */
+:where(button, a, summary, [role="button"], [role="tab"], [role="menuitem"]) > .icon {
+  flex: none;
+  width: 1.25em;
+  height: 1.25em;
+  vertical-align: -0.25em;
+}
+
+.kit-btn > .icon,
+.kit-row > .icon,
+.kit-tab > .icon {
+  flex: none;
+  width: 1.25em;
+  height: 1.25em;
+}
+
+.kit-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  box-sizing: border-box;
+  width: 100%;
+  min-height: var(--target);
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--size-label);
+  line-height: var(--leading-label);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+/* A row in Study's sidebar (sidebar.js): 32px with a mouse, the one
+   exception to 36 ("Sizes"; SZ-23), and 44 on touch as every row is (the
+   touch rule below follows it). Its gutters are a step narrower. */
+.kit-row--side {
+  min-height: var(--target-sidebar);
+  padding: var(--space-1) var(--space-2);
+}
+
+/* Tabs change what a pane shows (role="tab", aria-selected); a row of
+   choices sets one value (aria-pressed or aria-checked). */
+.kit-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  border-bottom: 1px solid var(--color-hairline);
+}
+
+.kit-choices {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.kit-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  box-sizing: border-box;
+  min-height: var(--target);
+  padding: 0 var(--space-3);
+  font-size: var(--size-label);
+  line-height: var(--leading-label);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.kit-tabs > .kit-tab {
+  border-radius: var(--radius-press) var(--radius-press) 0 0;
+}
+
+/* A link in the kit's look takes no underline when pointed at or focused:
+   its fill is the step, the ring is the focus, and an underline marks the
+   tab that is on. `a` is here to outweigh the page's own `a:hover`. */
+a:is(.kit-btn, .kit-row, .kit-icon, .kit-tab):is(:hover, :focus) {
+  text-decoration: none;
+}
+
+/* A row of choices drawn as one outlined row (.kit-segments beside
+   .kit-choices; its look is with the tabs', below): the choices are cells
+   of it, 36px or taller, and keep their words on one line. A host too
+   narrow for them lays them one under another (flex-direction: column) and
+   sets --segments-down to 1, which turns the lines between them. */
+.kit-choices.kit-segments {
+  /* Half the check's room, its 16px and the gap after it, beside the step a
+     cell has at each side. */
+  --segments-room: calc(var(--space-2) + 10px);
+
+  flex-wrap: nowrap;
+  gap: 0;
+  box-sizing: border-box;
+  max-width: 100%;
+}
+
+.kit-segments > .kit-tab {
+  position: relative;
+  justify-content: center;
+  gap: var(--space-1);
+  text-align: center;
+}
+
+/* The ring is drawn over the cell beside it. */
+.kit-segments > .kit-tab:is(:focus-visible, :has(> :focus-visible)) {
+  z-index: 1;
+}
+
+/* The check before a chosen choice's words (chosenMark, desk/dom.js; the
+   Display tray's own), drawn on the chosen one alone. A choice that isn't
+   chosen keeps the check's room, half at each side, so choosing another
+   moves nothing. */
+.kit-chosen {
+  display: none;
+  flex: none;
+  line-height: 0;
+}
+
+[aria-checked="true"] > .kit-chosen,
+[aria-pressed="true"] > .kit-chosen,
+:has(> :checked) > .kit-chosen {
+  display: inline-flex;
+}
+
+.kit-segments > .kit-tab:where(:has(> .kit-chosen)) {
+  padding: 0 var(--segments-room, var(--space-4));
+}
+
+.kit-segments > .kit-tab:where([aria-checked="true"], [aria-pressed="true"], :has(> :checked)):where(:has(> .kit-chosen)) {
+  padding: 0 var(--space-2);
+}
+
+/* A field: 16px keeps a phone from zooming in on it. */
+.kit-field {
+  box-sizing: border-box;
+  min-height: var(--target);
+  padding: var(--space-2) var(--space-3);
+  font-family: var(--font-control);
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
+/* A checkbox is for a list of things to tick, then act on. */
+.kit-check {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  cursor: pointer;
+}
+
+.kit-check:disabled {
+  cursor: not-allowed;
+}
+
+/* A color dot: a highlight's color, a label's. The component sets
+   --kit-dot to the color it stands for. */
+.kit-dot {
+  box-sizing: border-box;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  cursor: pointer;
+}
+
+/* A chip is something a thing has, by name, and opens a small menu of what
+   can be done with it (a label, a collection: BVJ, 2026-12-01, for BDR's E254
+   and E255). Its icon is 14px and its name may wrap. It is drawn 24px tall,
+   and its reach is the target's. Plain words where there is nothing to press
+   (paper, the Trash), which keep the look. */
+.kit-chip {
+  position: relative;
+  display: inline-grid;
+  grid-template-columns: auto minmax(0, auto);
+  align-content: center;
+  align-items: start;
+  column-gap: var(--space-1);
+  box-sizing: border-box;
+  max-width: 100%;
+  min-height: 24px;
+  padding: 0 var(--space-2);
+  font-size: calc(var(--size-small-label) * var(--desk-ui, 1));
+  line-height: var(--leading-small-label);
+  text-align: start;
+}
+
+.kit-chip > .icon {
+  width: 14px;
+  height: 1lh;
+}
+
+.kit-chip__name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+button.kit-chip {
+  cursor: pointer;
+}
+
+button.kit-chip::after {
+  content: "";
+  position: absolute;
+  inset: min(0px, calc((100% - var(--target)) / 2)) 0;
+}
+
+/* "Anything pressed is 36px tall with a mouse, 44 on touch" ("Sizes"): a
+   field is pressed too (Checkpoint A: the search field was 40 on touch). */
+@media (pointer: coarse) {
+  .kit-btn,
+  .kit-icon,
+  .kit-tab,
+  .kit-row,
+  .kit-field {
+    min-height: var(--target-touch);
+  }
+
+  .kit-icon {
+    min-width: var(--target-touch);
+  }
+
+  button.kit-chip::after {
+    inset-block: min(0px, calc((100% - var(--target-touch)) / 2));
+  }
+
+  .kit-btn--in-field::after {
+    inset: min(0px, calc((100% - var(--target-touch)) / 2));
+  }
+}
+
+/* The large button, the kit's one other size (BVJ, 2026-12-03, E261):
+   for the way in on a page that is itself a door, /apps' store buttons.
+   48px tall at any pointer, its words at the Text size in the label's
+   face, the side room a step wider; its looks are its level's, as every
+   button's are. Two classes, so it outranks the touch rule's one. */
+.kit-btn.kit-btn--large {
+  min-height: var(--target-large);
+  padding: 0 var(--space-5);
+  font-size: var(--size-text);
+}
+
+/* Every checkbox and radio button the site draws, and a range's thumb,
+   take the deep green ("Color": what can be pressed). */
+:root {
+  accent-color: var(--color-press);
+}
+
+/* =========================================================
+   The levels: what each control looks like in each state.
+   ========================================================= */
+
+/* ---------- Filled: the one main action; a view uses it once ---------- */
+:is(.kit-btn--filled, :where(.welcome-cta-primary, .desk-sheet__btn--primary, .desk-undo__choice--primary, .desk-editor__save, .desk-notice__keep, .desk-tour__next, .desk-rich-link__button--primary, .desk-backup__import, .desk-gather__btn--primary:not(.desk-gather__go))) {
+  border: 1px solid transparent;
+  border-radius: var(--radius-press);
+  background: var(--color-press);
+  color: var(--color-on-press);
+  font-family: var(--font-control);
+  font-weight: 600;
+}
+
+@media (hover: hover) {
+  :is(.kit-btn--filled, :where(.welcome-cta-primary, .desk-sheet__btn--primary, .desk-undo__choice--primary, .desk-editor__save, .desk-notice__keep, .desk-tour__next, .desk-rich-link__button--primary, .desk-backup__import, .desk-gather__btn--primary:not(.desk-gather__go))):hover:not(:disabled, [aria-disabled="true"]) {
+    background: color-mix(in srgb, var(--color-press) 86%, var(--color-text));
+  }
+}
+
+:is(.kit-btn--filled, :where(.welcome-cta-primary, .desk-sheet__btn--primary, .desk-undo__choice--primary, .desk-editor__save, .desk-notice__keep, .desk-tour__next, .desk-rich-link__button--primary, .desk-backup__import, .desk-gather__btn--primary:not(.desk-gather__go))):is(:active, [aria-pressed="true"], [aria-expanded="true"]):not(:disabled, [aria-disabled="true"]) {
+  background: color-mix(in srgb, var(--color-press) 74%, var(--color-text));
+}
+
+:is(.kit-btn--filled, :where(.welcome-cta-primary, .desk-sheet__btn--primary, .desk-undo__choice--primary, .desk-editor__save, .desk-notice__keep, .desk-tour__next, .desk-rich-link__button--primary, .desk-backup__import, .desk-gather__btn--primary:not(.desk-gather__go)))[aria-pressed="true"] {
+  font-weight: 700;
+}
+
+/* Unavailable, it keeps a light fill of its own green and says so in it. */
+:is(.kit-btn--filled, :where(.welcome-cta-primary, .desk-sheet__btn--primary, .desk-undo__choice--primary, .desk-editor__save, .desk-notice__keep, .desk-tour__next, .desk-rich-link__button--primary, .desk-backup__import, .desk-gather__btn--primary:not(.desk-gather__go))):is(:disabled, [aria-disabled="true"]) {
+  border-color: color-mix(in srgb, var(--color-press) 40%, transparent);
+  background: color-mix(in srgb, var(--color-press) 10%, transparent);
+  color: var(--color-press);
+  cursor: not-allowed;
+}
+
+/* ---------- Tinted: the usual next step, and a chip in a set ---------- */
+:is(.kit-btn--tinted, :where(.lit-panel--chips .lit-panel__btn, .greek-chip, .greek-builder__add, .greek-builder__again, .greek-lemma-btn, .desk-pin, .desk-gather__go, .desk-lit__back)) {
+  border: 1px solid transparent;
+  border-radius: var(--radius-press);
+  background: color-mix(in srgb, var(--color-press) 10%, transparent);
+  color: var(--color-press);
+  font-family: var(--font-control);
+  font-weight: 600;
+}
+
+@media (hover: hover) {
+  :is(.kit-btn--tinted, :where(.lit-panel--chips .lit-panel__btn, .greek-chip, .greek-builder__add, .greek-builder__again, .greek-lemma-btn, .desk-pin, .desk-gather__go, .desk-lit__back)):hover:not(:disabled, [aria-disabled="true"]) {
+    background: color-mix(in srgb, var(--color-press) 16%, transparent);
+  }
+}
+
+:is(.kit-btn--tinted, :where(.lit-panel--chips .lit-panel__btn, .greek-chip, .greek-builder__add, .greek-builder__again, .greek-lemma-btn, .desk-pin, .desk-gather__go, .desk-lit__back)):is(:active, [aria-pressed="true"], [aria-expanded="true"]):not(:disabled, [aria-disabled="true"]) {
+  background: color-mix(in srgb, var(--color-press) 22%, transparent);
+}
+
+:is(.kit-btn--tinted, :where(.lit-panel--chips .lit-panel__btn, .greek-chip, .greek-builder__add, .greek-builder__again, .greek-lemma-btn, .desk-pin, .desk-gather__go, .desk-lit__back))[aria-pressed="true"] {
+  font-weight: 700;
+}
+
+:is(.kit-btn--tinted, :where(.lit-panel--chips .lit-panel__btn, .greek-chip, .greek-builder__add, .greek-builder__again, .greek-lemma-btn, .desk-pin, .desk-gather__go, .desk-lit__back)):is(:disabled, [aria-disabled="true"]) {
+  color: rgba(var(--color-text-rgb), var(--text-3-alpha));
+  cursor: not-allowed;
+}
+
+/* ---------- Plain, and an icon alone: no box until pointed at ----------
+   Most commands on a tool surface. E159 (a button is never the color of
+   what lies behind it) is relaxed for these on purpose ("Controls"): a
+   plain command has no box to lose. A toggle that is on fills and grows
+   heavier; a menu button whose menu is open fills. */
+:is(.kit-btn--plain, .kit-icon, :where(.lit-panel__close, .greek-card__x, .greek-cmds__summary, .welcome-close, .welcome-cta-secondary, .see-more-btn, .searchbar__tip, .license-faq-q, .faq-q, .rn-month__summary, .desk-passage__step, .desk-item__edit, .desk-item__more, .desk-item__stop:not([data-focus-key^="rule-remove"]), .desk-item__tag, .desk-verse__step, .desk-mine__more-button, .desk-mine__add, .desk-np__restore-all, .desk-editor__cancel, .desk-notice__show, .desk-dp__retry, .desk-undo__undo, .desk-undo__choice, .desk-undo__quiet, .desk-undo__close, .desk-undo__link, .desk-sheet__btn:not(.desk-sheet__btn--primary, [data-focus-key^="delete"]), .desk-sheet__icon, .desk-sheet__after-btn, .desk-tour__back, .desk-tour__skip, .desk-sheet__tour, .desk-labels__add, .desk-rich-link__button:not(.desk-rich-link__button--primary), .desk-rich-tool, .desk-backup__save, .desk-backup__file-button, .desk-backup__cancel, .desk-fns__verse, .desk-flag, .desk-tab, .desk-sync__again, .account__more-ways summary, .desk-greek__comment summary, .desk-chapter__rows summary, .desk-sheet__notes-summary, .social-links a, .desk-gather__btn:not(.desk-gather__btn--primary, .desk-gather__btn--quiet), .desk-editor__actions > button:not([class]), button.desk-bookmark-mark)) {
+  border: 1px solid transparent;
+  border-radius: var(--radius-press);
+  background: transparent;
+  color: var(--color-press);
+  font-family: var(--font-control);
+  font-weight: 600;
+}
+
+@media (hover: hover) {
+  :is(.kit-btn--plain, .kit-icon, :where(.lit-panel__close, .greek-card__x, .greek-cmds__summary, .welcome-close, .welcome-cta-secondary, .see-more-btn, .searchbar__tip, .license-faq-q, .faq-q, .rn-month__summary, .desk-passage__step, .desk-item__edit, .desk-item__more, .desk-item__stop:not([data-focus-key^="rule-remove"]), .desk-item__tag, .desk-verse__step, .desk-mine__more-button, .desk-mine__add, .desk-np__restore-all, .desk-editor__cancel, .desk-notice__show, .desk-dp__retry, .desk-undo__undo, .desk-undo__choice, .desk-undo__quiet, .desk-undo__close, .desk-undo__link, .desk-sheet__btn:not(.desk-sheet__btn--primary, [data-focus-key^="delete"]), .desk-sheet__icon, .desk-sheet__after-btn, .desk-tour__back, .desk-tour__skip, .desk-sheet__tour, .desk-labels__add, .desk-rich-link__button:not(.desk-rich-link__button--primary), .desk-rich-tool, .desk-backup__save, .desk-backup__file-button, .desk-backup__cancel, .desk-fns__verse, .desk-flag, .desk-tab, .desk-sync__again, .account__more-ways summary, .desk-greek__comment summary, .desk-chapter__rows summary, .desk-sheet__notes-summary, .social-links a, .desk-gather__btn:not(.desk-gather__btn--primary, .desk-gather__btn--quiet), .desk-editor__actions > button:not([class]), button.desk-bookmark-mark)):hover:not(:disabled, [aria-disabled="true"]) {
+    background: var(--color-tint);
+  }
+}
+
+:is(.kit-btn--plain, .kit-icon, :where(.lit-panel__close, .greek-card__x, .greek-cmds__summary, .welcome-close, .welcome-cta-secondary, .see-more-btn, .searchbar__tip, .license-faq-q, .faq-q, .rn-month__summary, .desk-passage__step, .desk-item__edit, .desk-item__more, .desk-item__stop:not([data-focus-key^="rule-remove"]), .desk-item__tag, .desk-verse__step, .desk-mine__more-button, .desk-mine__add, .desk-np__restore-all, .desk-editor__cancel, .desk-notice__show, .desk-dp__retry, .desk-undo__undo, .desk-undo__choice, .desk-undo__quiet, .desk-undo__close, .desk-undo__link, .desk-sheet__btn:not(.desk-sheet__btn--primary, [data-focus-key^="delete"]), .desk-sheet__icon, .desk-sheet__after-btn, .desk-tour__back, .desk-tour__skip, .desk-sheet__tour, .desk-labels__add, .desk-rich-link__button:not(.desk-rich-link__button--primary), .desk-rich-tool, .desk-backup__save, .desk-backup__file-button, .desk-backup__cancel, .desk-fns__verse, .desk-flag, .desk-tab, .desk-sync__again, .account__more-ways summary, .desk-greek__comment summary, .desk-chapter__rows summary, .desk-sheet__notes-summary, .social-links a, .desk-gather__btn:not(.desk-gather__btn--primary, .desk-gather__btn--quiet), .desk-editor__actions > button:not([class]), button.desk-bookmark-mark)):is(:active, [aria-pressed="true"], [aria-expanded="true"]):not(:disabled, [aria-disabled="true"]) {
+  background: var(--color-tint-strong);
+}
+
+:is(.kit-btn--plain, .kit-icon, :where(.lit-panel__close, .greek-card__x, .greek-cmds__summary, .welcome-close, .welcome-cta-secondary, .see-more-btn, .searchbar__tip, .license-faq-q, .faq-q, .rn-month__summary, .desk-passage__step, .desk-item__edit, .desk-item__more, .desk-item__stop:not([data-focus-key^="rule-remove"]), .desk-item__tag, .desk-verse__step, .desk-mine__more-button, .desk-mine__add, .desk-np__restore-all, .desk-editor__cancel, .desk-notice__show, .desk-dp__retry, .desk-undo__undo, .desk-undo__choice, .desk-undo__quiet, .desk-undo__close, .desk-undo__link, .desk-sheet__btn:not(.desk-sheet__btn--primary, [data-focus-key^="delete"]), .desk-sheet__icon, .desk-sheet__after-btn, .desk-tour__back, .desk-tour__skip, .desk-sheet__tour, .desk-labels__add, .desk-rich-link__button:not(.desk-rich-link__button--primary), .desk-rich-tool, .desk-backup__save, .desk-backup__file-button, .desk-backup__cancel, .desk-fns__verse, .desk-flag, .desk-tab, .desk-sync__again, .account__more-ways summary, .desk-greek__comment summary, .desk-chapter__rows summary, .desk-sheet__notes-summary, .social-links a, .desk-gather__btn:not(.desk-gather__btn--primary, .desk-gather__btn--quiet), .desk-editor__actions > button:not([class]), button.desk-bookmark-mark))[aria-pressed="true"] {
+  font-weight: 700;
+}
+
+:is(.kit-btn--plain, .kit-icon, :where(.lit-panel__close, .greek-card__x, .greek-cmds__summary, .welcome-close, .welcome-cta-secondary, .see-more-btn, .searchbar__tip, .license-faq-q, .faq-q, .rn-month__summary, .desk-passage__step, .desk-item__edit, .desk-item__more, .desk-item__stop:not([data-focus-key^="rule-remove"]), .desk-item__tag, .desk-verse__step, .desk-mine__more-button, .desk-mine__add, .desk-np__restore-all, .desk-editor__cancel, .desk-notice__show, .desk-dp__retry, .desk-undo__undo, .desk-undo__choice, .desk-undo__quiet, .desk-undo__close, .desk-undo__link, .desk-sheet__btn:not(.desk-sheet__btn--primary, [data-focus-key^="delete"]), .desk-sheet__icon, .desk-sheet__after-btn, .desk-tour__back, .desk-tour__skip, .desk-sheet__tour, .desk-labels__add, .desk-rich-link__button:not(.desk-rich-link__button--primary), .desk-rich-tool, .desk-backup__save, .desk-backup__file-button, .desk-backup__cancel, .desk-fns__verse, .desk-flag, .desk-tab, .desk-sync__again, .account__more-ways summary, .desk-greek__comment summary, .desk-chapter__rows summary, .desk-sheet__notes-summary, .social-links a, .desk-gather__btn:not(.desk-gather__btn--primary, .desk-gather__btn--quiet), .desk-editor__actions > button:not([class]), button.desk-bookmark-mark)):is(:disabled, [aria-disabled="true"]) {
+  color: rgba(var(--color-text-rgb), var(--text-3-alpha));
+  cursor: not-allowed;
+}
+
+/* A toggle inside a field is gray while it is off and green while it is on
+   (BVJ, 2026-12-02, Q198), with no fill at rest: its icon says which, and
+   the field is its box. */
+.kit-btn--in-field[aria-pressed="false"] {
+  color: rgba(var(--color-text-rgb), var(--text-3-alpha));
+}
+
+.kit-btn--in-field[aria-pressed="true"]:not(:active, :disabled) {
+  background: transparent;
+}
+
+@media (hover: hover) {
+  .kit-btn--in-field:hover:not(:active, :disabled) {
+    background: var(--color-tint);
+  }
+}
+
+/* An icon alone in the ink, as the rows' icons under it are: Study's
+   sidebar's while the sidebar is open (E257; BVJ, 2026-12-02: "black when
+   sidebar is open, green when it's folded"). */
+.kit-icon--ink {
+  color: var(--color-text);
+}
+
+/* ---------- Destructive: red words, never a fill ---------- */
+:is(.kit-btn--danger, :where(.desk-item__delete, .desk-verse__remove, .desk-notice__delete, .desk-editor__delete, .desk-editor__discard, .desk-sheet__btn[data-focus-key^="delete"], .desk-item__stop[data-focus-key^="rule-remove"])) {
+  border: 1px solid transparent;
+  border-radius: var(--radius-press);
+  background: transparent;
+  color: var(--color-danger);
+  font-family: var(--font-control);
+  font-weight: 600;
+}
+
+@media (hover: hover) {
+  :is(.kit-btn--danger, :where(.desk-item__delete, .desk-verse__remove, .desk-notice__delete, .desk-editor__delete, .desk-editor__discard, .desk-sheet__btn[data-focus-key^="delete"], .desk-item__stop[data-focus-key^="rule-remove"])):hover:not(:disabled, [aria-disabled="true"]) {
+    background: color-mix(in srgb, var(--color-danger) 8%, transparent);
+  }
+}
+
+:is(.kit-btn--danger, :where(.desk-item__delete, .desk-verse__remove, .desk-notice__delete, .desk-editor__delete, .desk-editor__discard, .desk-sheet__btn[data-focus-key^="delete"], .desk-item__stop[data-focus-key^="rule-remove"])):is(:active, [aria-expanded="true"]):not(:disabled, [aria-disabled="true"]) {
+  background: color-mix(in srgb, var(--color-danger) 14%, transparent);
+}
+
+:is(.kit-btn--danger, :where(.desk-item__delete, .desk-verse__remove, .desk-notice__delete, .desk-editor__delete, .desk-editor__discard, .desk-sheet__btn[data-focus-key^="delete"], .desk-item__stop[data-focus-key^="rule-remove"])):is(:disabled, [aria-disabled="true"]) {
+  color: rgba(var(--color-text-rgb), var(--text-3-alpha));
+  cursor: not-allowed;
+}
+
+/* ---------- List row: a menu's item, a list's entry ---------- */
+:is(.kit-row, :where(.lit-panel__btn:not(.lit-panel--chips .lit-panel__btn), button.greek-cmd, .greek-ex, .searchbar__link--button, .desk-pane__menu-item, .desk-rich-menu__item, .desk-pick__row, .desk-sheet__from-item, .desk-verse__go, .desk-item__go, .desk-print-menu__choices > :is(a, button), .desk-gather__sheet, .desk-cmds__row, .desk-command)) {
+  border: 1px solid transparent;
+  border-radius: var(--radius-press);
+  background: transparent;
+  color: var(--color-text);
+  font-family: var(--font-control);
+  font-weight: 600;
+}
+
+@media (hover: hover) {
+  :is(.kit-row, :where(.lit-panel__btn:not(.lit-panel--chips .lit-panel__btn), button.greek-cmd, .greek-ex, .searchbar__link--button, .desk-pane__menu-item, .desk-rich-menu__item, .desk-pick__row, .desk-sheet__from-item, .desk-verse__go, .desk-item__go, .desk-print-menu__choices > :is(a, button), .desk-gather__sheet, .desk-cmds__row, .desk-command)):hover:not(:disabled, [aria-disabled="true"]) {
+    background: var(--color-tint);
+  }
+}
+
+:is(.kit-row, :where(.lit-panel__btn:not(.lit-panel--chips .lit-panel__btn), button.greek-cmd, .greek-ex, .searchbar__link--button, .desk-pane__menu-item, .desk-rich-menu__item, .desk-pick__row, .desk-sheet__from-item, .desk-verse__go, .desk-item__go, .desk-print-menu__choices > :is(a, button), .desk-gather__sheet, .desk-cmds__row, .desk-command)):is(:active, [aria-expanded="true"]):not(:disabled, [aria-disabled="true"]) {
+  background: var(--color-tint-strong);
+}
+
+/* The one that is chosen, or where the reader is. A row whose markup can't
+   carry the state (a label around a radio button) is named in the second
+   list. */
+:is(.kit-row, :where(.lit-panel__btn:not(.lit-panel--chips .lit-panel__btn), button.greek-cmd, .greek-ex, .searchbar__link--button, .desk-pane__menu-item, .desk-rich-menu__item, .desk-pick__row, .desk-sheet__from-item, .desk-verse__go, .desk-item__go, .desk-print-menu__choices > :is(a, button), .desk-gather__sheet, .desk-cmds__row, .desk-command)):is([aria-selected="true"], [aria-checked="true"], [aria-current]:not([aria-current="false"])),
+:is(.kit-row--on, :where(.greek-cmd.is-target, .desk-sheet__pick:has(:checked))) {
+  background: var(--color-tint-strong);
+  font-weight: 700;
+}
+
+:is(.kit-row, :where(.lit-panel__btn:not(.lit-panel--chips .lit-panel__btn), button.greek-cmd, .greek-ex, .searchbar__link--button, .desk-pane__menu-item, .desk-rich-menu__item, .desk-pick__row, .desk-sheet__from-item, .desk-verse__go, .desk-item__go, .desk-print-menu__choices > :is(a, button), .desk-gather__sheet, .desk-cmds__row, .desk-command)):is(:disabled, [aria-disabled="true"]) {
+  color: rgba(var(--color-text-rgb), var(--text-3-alpha));
+  cursor: not-allowed;
+}
+
+/* ---------- Tabs, and a row of choices ----------
+   On is a green underline and a heavier weight, in place of today's
+   green-filled pills. */
+:is(.kit-tab, :where(.desk-seg__option, .desk-editor__marker)) {
+  border: 1px solid transparent;
+  border-radius: var(--radius-press);
+  background: transparent;
+  color: rgba(var(--color-text-rgb), var(--text-2-alpha));
+  font-family: var(--font-control);
+  font-weight: 600;
+}
+
+@media (hover: hover) {
+  :is(.kit-tab, :where(.desk-seg__option, .desk-editor__marker)):hover:not(:disabled, [aria-disabled="true"]) {
+    background: var(--color-tint);
+  }
+}
+
+:is(.kit-tab, :where(.desk-seg__option, .desk-editor__marker)):is([aria-selected="true"], [aria-pressed="true"], [aria-checked="true"], [aria-current]:not([aria-current="false"])),
+:is(.kit-tab--on, :where(.desk-seg__option:has(:checked), .desk-editor__marker:has(:checked))) {
+  box-shadow: inset 0 -2px 0 var(--color-press);
+  /* Square below, so the underline runs straight to both ends (an inset
+     shadow follows a rounded corner up). */
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+  color: var(--color-text);
+  font-weight: 700;
+}
+
+/* The place open in Study's sidebar (ST-19): the row's tint, which every
+   row "where the reader is" takes, and a bar of LIT Green at its left,
+   the "you are here" line ("Color"). Folded, the same row is the place's
+   icon over its word, so the mark is the icon's. Square at the left, so
+   the bar runs straight (an inset shadow follows a rounded corner). */
+.kit-row--side:is([aria-current]:not([aria-current="false"])) {
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+  box-shadow: inset 3px 0 0 var(--color-mark);
+}
+
+/* A row under a place in Study's sidebar (a sheet, a collection, and
+   "All sheets" or "All collections"): lighter than the places, the regular
+   weight in the second ink, and "All" in the third, which counts take
+   (BVJ, 2026-12-08: "more differentiation between the Places and their
+   listed contents"). The one open takes the full ink with the kit's
+   weight, tint, and bar. */
+.kit-row--sub {
+  color: rgba(var(--color-text-rgb), var(--text-2-alpha));
+  font-weight: 400;
+}
+
+.kit-row--sub-all {
+  color: rgba(var(--color-text-rgb), var(--text-3-alpha));
+}
+
+.kit-row--sub:is([aria-current]:not([aria-current="false"])) {
+  color: var(--color-text);
+}
+
+/* A row of tabs the reader isn't working in (Study's panes, SD-23 and
+   SD-24): its open tab is underlined in ink, the green kept for the pane
+   where something new opens. */
+.kit-tabs--away > .kit-tab:is([aria-selected="true"], .kit-tab--on) {
+  box-shadow: inset 0 -2px 0 var(--color-text);
+}
+
+/* A row of choices drawn as one outlined row: the Display tray's Line
+   spacing and Theme, and the rows of choices in Study's settings (BVJ,
+   2026-12-01, Q398: "yes"). The chosen one is a fill, a heavier weight, and
+   a check, never a tab's underline, which a reader could take for a line
+   setting groups apart. The outline is the ink at 55%: 3.6:1 on the paper
+   by day and 5.3:1 on the float by night (the ink flips with
+   --color-text-rgb, so night needs no rule of its own). */
+.kit-segments {
+  --segments-edge: rgba(var(--color-text-rgb), 0.55);
+
+  border: 1px solid var(--segments-edge);
+  border-radius: var(--radius-press);
+}
+
+.kit-segments > .kit-tab {
+  border: 0;
+  border-radius: 0;
+}
+
+.kit-segments > .kit-tab ~ .kit-tab {
+  border-top: calc(var(--segments-down, 0) * 1px) solid var(--segments-edge);
+  border-left: calc((1 - var(--segments-down, 0)) * 1px) solid var(--segments-edge);
+}
+
+.kit-segments > .kit-tab:first-child {
+  border-radius: var(--radius-press) calc(var(--segments-down, 0) * var(--radius-press)) 0 calc((1 - var(--segments-down, 0)) * var(--radius-press));
+}
+
+.kit-segments > .kit-tab:last-child {
+  border-radius: 0 calc((1 - var(--segments-down, 0)) * var(--radius-press)) var(--radius-press) calc(var(--segments-down, 0) * var(--radius-press));
+}
+
+.kit-segments > .kit-tab:is([aria-checked="true"], [aria-pressed="true"], :has(> :checked)) {
+  background: var(--color-tint-strong);
+  box-shadow: none;
+  color: var(--color-text);
+  font-weight: 700;
+}
+
+@media (hover: hover) {
+  /* Pointed at, the chosen one takes the next step stronger; it never moves. */
+  .kit-segments > .kit-tab:is([aria-checked="true"], [aria-pressed="true"], :has(> :checked)):hover {
+    background: rgba(var(--color-text-rgb), 0.11);
+  }
+}
+
+/* A choice drawn over a hidden radio button takes its ring. */
+.kit-segments > .kit-tab:has(> :focus-visible) {
+  outline: var(--focus-width) solid var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+:is(.kit-tab, :where(.desk-seg__option, .desk-editor__marker)):is(:disabled, [aria-disabled="true"]) {
+  color: rgba(var(--color-text-rgb), var(--text-3-alpha));
+  cursor: not-allowed;
+}
+
+/* A draft (SITE-FEATHERBOA.md, "Finding a passage"): a tab or a row that
+   still opens, dimmed to the quiet ink an unavailable one takes, which
+   holds 4.5:1 on the page and on a float, with "in progress" beside it in
+   words. On, it reads as any other (a tab's "on" sets the ink). Search's
+   tab with no results takes the same look (SE-07), its 0 saying why. */
+.kit-tab--draft,
+.kit-tab--none,
+.kit-row--draft:not([aria-selected="true"], [aria-current]:not([aria-current="false"])) {
+  color: rgba(var(--color-text-rgb), var(--text-3-alpha));
+}
+
+/* ---------- A press that reads as text ----------
+   A verse number, a footnote letter, a key term, a reference: buttons
+   that sit in a line of text and read as its links do ("Color": deep
+   green is what can be pressed). No box; pointed at, underlined; its
+   panel open, a tint behind it. */
+:is(.kit-inline, :where(.greek-cmd-link, .desk-gather__btn--quiet)) {
+  border: 0;
+  background: none;
+  color: var(--color-press);
+  font-family: inherit;
+  font-weight: inherit;
+}
+
+@media (hover: hover) {
+  :is(.kit-inline, :where(.greek-cmd-link, .desk-gather__btn--quiet)):hover:not(:disabled, [aria-disabled="true"]) {
+    text-decoration: underline;
+  }
+}
+
+:is(.kit-inline, :where(.greek-cmd-link, .desk-gather__btn--quiet)):is(:active, [aria-expanded="true"], [aria-pressed="true"]):not(:disabled, [aria-disabled="true"]) {
+  background: var(--color-tint-strong);
+}
+
+:is(.kit-inline, :where(.greek-cmd-link, .desk-gather__btn--quiet)):is(:disabled, [aria-disabled="true"]) {
+  color: rgba(var(--color-text-rgb), var(--text-3-alpha));
+  cursor: not-allowed;
+}
+
+/* ---------- Field ----------
+   Its fill is the page's, so its edge is --field-border (3:1). */
+:is(.kit-field, :where(.greek-card__word, .signup input[type="email"], .searchbar__input, .searchbar__book, .searchbar__mode, .desk-pick__filter, .desk-bookmark-form__verse, .desk-labels__input, .desk-np input[type="search"], .desk-np input[type="text"], .desk-np select, .desk-passage__field, .desk-editor__body, .desk-rich-link__field, .desk-sheet__minutes input, .desk-sheet__lines input, .desk-sheet__ref input, .desk-sheet__hint, .desk-sheet__hint-text)) {
+  border: 1px solid var(--field-border);
+  border-radius: var(--radius-press);
+  background: var(--color-page);
+  color: var(--color-text);
+  font-family: var(--font-control);
+}
+
+:is(.kit-field, :where(.greek-card__word, .signup input[type="email"], .searchbar__input, .searchbar__book, .searchbar__mode, .desk-pick__filter, .desk-bookmark-form__verse, .desk-labels__input, .desk-np input[type="search"], .desk-np input[type="text"], .desk-np select, .desk-passage__field, .desk-editor__body, .desk-rich-link__field, .desk-sheet__minutes input, .desk-sheet__lines input, .desk-sheet__ref input, .desk-sheet__hint, .desk-sheet__hint-text))::placeholder {
+  color: rgba(var(--color-text-rgb), var(--text-3-alpha));
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  :is(.kit-field, :where(.greek-card__word, .signup input[type="email"], .searchbar__input, .searchbar__book, .searchbar__mode, .desk-pick__filter, .desk-bookmark-form__verse, .desk-labels__input, .desk-np input[type="search"], .desk-np input[type="text"], .desk-np select, .desk-passage__field, .desk-editor__body, .desk-rich-link__field, .desk-sheet__minutes input, .desk-sheet__lines input, .desk-sheet__ref input, .desk-sheet__hint, .desk-sheet__hint-text)):hover:not(:disabled, [aria-disabled="true"], [readonly], :focus) {
+    border-color: rgba(var(--color-text-rgb), var(--text-2-alpha));
+  }
+}
+
+:is(.kit-field, :where(.greek-card__word, .signup input[type="email"], .searchbar__input, .searchbar__book, .searchbar__mode, .desk-pick__filter, .desk-bookmark-form__verse, .desk-labels__input, .desk-np input[type="search"], .desk-np input[type="text"], .desk-np select, .desk-passage__field, .desk-editor__body, .desk-rich-link__field, .desk-sheet__minutes input, .desk-sheet__lines input, .desk-sheet__ref input, .desk-sheet__hint, .desk-sheet__hint-text)):is(:disabled, [aria-disabled="true"], [readonly]) {
+  background: var(--color-tint);
+  color: rgba(var(--color-text-rgb), var(--text-2-alpha));
+}
+
+:is(.kit-field, :where(.greek-card__word, .signup input[type="email"], .searchbar__input, .searchbar__book, .searchbar__mode, .desk-pick__filter, .desk-bookmark-form__verse, .desk-labels__input, .desk-np input[type="search"], .desk-np input[type="text"], .desk-np select, .desk-passage__field, .desk-editor__body, .desk-rich-link__field, .desk-sheet__minutes input, .desk-sheet__lines input, .desk-sheet__ref input, .desk-sheet__hint, .desk-sheet__hint-text)):is(:disabled, [aria-disabled="true"]) {
+  cursor: not-allowed;
+}
+
+/* ---------- Color dot ----------
+   On draws a ring of the press green beside its 3:1 edge, a change of
+   shape as well as color. */
+:is(.kit-dot) {
+  border: 1px solid var(--field-border);
+  border-radius: var(--radius-round);
+  background: var(--kit-dot, transparent);
+  /* A dot has no words of its own, but one may hold a sample (Highlight's
+     "ab"), which takes the controls' face rather than the browser's. */
+  font-family: var(--font-control);
+  font-weight: 600;
+}
+
+@media (hover: hover) {
+  :is(.kit-dot):hover:not(:disabled, [aria-disabled="true"]) {
+    border-color: var(--color-text);
+  }
+}
+
+:is(.kit-dot):is([aria-pressed="true"], [aria-checked="true"], [aria-selected="true"]) {
+  box-shadow: 0 0 0 2px var(--color-press);
+}
+
+:is(.kit-dot):is(:disabled, [aria-disabled="true"]) {
+  cursor: not-allowed;
+}
+
+/* ---------- Switch: one thing on, at once ----------
+   A button with role="switch" and aria-checked; the track and knob are
+   drawn before its words. On moves the knob as well as filling the track,
+   so it never rests on color alone. */
+.kit-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--target);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  font-family: var(--font-control);
+  font-size: var(--size-label);
+  font-weight: 600;
+  line-height: var(--leading-label);
+  text-align: left;
+  cursor: pointer;
+}
+
+.kit-switch::before {
+  content: "";
+  flex: none;
+  box-sizing: border-box;
+  width: 36px;
+  height: 20px;
+  border-radius: var(--radius-round);
+  background:
+    radial-gradient(circle at 10px 50%, var(--color-page) 0 7px, transparent 7.5px),
+    rgba(var(--color-text-rgb), 0.58);
+}
+
+.kit-switch[aria-checked="true"]::before {
+  background:
+    radial-gradient(circle at 26px 50%, var(--color-on-press) 0 7px, transparent 7.5px),
+    var(--color-press);
+}
+
+@media (hover: hover) {
+  .kit-switch:hover:not(:disabled, [aria-disabled="true"])::before {
+    background:
+      radial-gradient(circle at 10px 50%, var(--color-page) 0 7px, transparent 7.5px),
+      rgba(var(--color-text-rgb), var(--text-2-alpha));
+  }
+
+  .kit-switch[aria-checked="true"]:hover:not(:disabled, [aria-disabled="true"])::before {
+    background:
+      radial-gradient(circle at 26px 50%, var(--color-on-press) 0 7px, transparent 7.5px),
+      color-mix(in srgb, var(--color-press) 86%, var(--color-text));
+  }
+}
+
+.kit-switch:is(:disabled, [aria-disabled="true"]) {
+  color: rgba(var(--color-text-rgb), var(--text-3-alpha));
+  cursor: not-allowed;
+}
+
+/* ---------- Chip: a label, a collection ----------
+   An outline and no fill, so it never reads as a command; pointed at and
+   open, the kit's two tints. */
+.kit-chip {
+  border: 1px solid rgba(var(--color-text-rgb), 0.25);
+  border-radius: var(--radius-press);
+  background: transparent;
+  color: rgba(var(--color-text-rgb), var(--text-2-alpha));
+  font-family: var(--font-control);
+  font-weight: 400;
+}
+
+@media (hover: hover) {
+  button.kit-chip:hover:not(:disabled, [aria-disabled="true"]) {
+    background: var(--color-tint);
+  }
+}
+
+button.kit-chip:is(:active, [aria-expanded="true"]):not(:disabled, [aria-disabled="true"]) {
+  background: var(--color-tint-strong);
+}
+
+button.kit-chip:is(:disabled, [aria-disabled="true"]) {
+  color: rgba(var(--color-text-rgb), var(--text-3-alpha));
+  cursor: not-allowed;
+}
+
+/* ---------- A link that opens a new tab ----------
+   The icon set's new-tab mark after the link's last word, in its color
+   (BVJ, Checkpoint A, Q6; E71's mark, which Site 2.0 drew everywhere as
+   D7 of E132), on screen only: a printed link opens nothing, and print.css
+   clears every ::after's background, so a mark there would hold its room
+   and draw nothing (E215). Kept off a link that is a picture or an icon (it
+   names itself), the Android banner's store button, /study's two on a phone
+   (SITE-FEATHERBOA.md, "Small screens"), and /apps' body (a store link says
+   where it goes, and the mark made /apps' hero buttons too wide to share a
+   row), and a link that draws Study's own mark (E71, E135).
+   A LIT tab's chapter headings are plain since Phase 9b2 (queue Q218), so
+   none needs keeping off.
+
+   Where punctuation follows the link, the mark follows the punctuation:
+   holdNewTabTails (src/lib/external-links.mjs) wraps the two in
+   .newtab-tail, and a hand-written link takes the same span (BVJ,
+   2026-11-17: "The period should be up against the '4.0'"). The drawing is
+   src/lib/icons.mjs's "new-tab" at the set's stroke; test/featherboa-
+   newtab.test.js holds the two alike. */
+@media screen {
+  a[target="_blank"]:not(:has(img, picture, .desk-newtab, .desk-open-icon), .kit-icon, .social-links a, .litab__cta, .apps a, .desk-page__stores a, .newtab-tail > a)::after,
+  .newtab-tail::after {
+    content: "";
+    display: inline-block;
+    width: 0.9em;
+    height: 0.9em;
+    margin-inline-start: var(--space-1);
+    vertical-align: -0.1em;
+    background-color: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 3h6v6'/%3E%3Cpath d='M10 14 21 3'/%3E%3Cpath d='M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 3h6v6'/%3E%3Cpath d='M10 14 21 3'/%3E%3Cpath d='M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+
+  /* The held punctuation is the sentence's, so the mark takes a link's
+     color by name. */
+  .newtab-tail::after {
+    background-color: var(--link);
+  }
+
+  /* In a button the button's own gap sets it off. */
+  .kit-btn[target="_blank"]::after {
+    margin-inline-start: 0;
+  }
+}
+
+/* A background draws nothing in forced colors (BA149). */
+@media screen and (forced-colors: active) {
+  a[target="_blank"]:not(:has(img, picture, .desk-newtab, .desk-open-icon), .kit-icon, .social-links a, .litab__cta, .apps a, .desk-page__stores a, .newtab-tail > a)::after,
+  .newtab-tail::after {
+    forced-color-adjust: none;
+    background-color: LinkText;
+  }
+}
+
+/* ---------- A link that stands alone ----------
+   Outside a sentence, a link ends in an arrow (BVJ, 2026-12-01, Q396: "go
+   with the best practice"): a sign beyond its color that it can be pressed,
+   and that it goes somewhere. It stays with the last word, says nothing to a
+   screen reader (the second content; a browser that can't read it keeps the
+   first), and is on no paper, where a link goes nowhere. */
+@media screen {
+  .kit-go::after {
+    content: "\00a0→";
+    content: "\00a0→" / "";
+  }
+
+  /* In a button the button's own gap sets it off, as it does a new tab's. */
+  .kit-btn.kit-go::after {
+    content: "→";
+    content: "→" / "";
+  }
+}
+
+/* ---------- Forced colors ----------
+   Backgrounds and shadows draw nothing there, so an edge says what a fill
+   said (BA149): every control a button's border, on and chosen ones
+   Highlight, unavailable ones GrayText. */
+@media (forced-colors: active) {
+  :is(.kit-btn--filled, :where(.welcome-cta-primary, .desk-sheet__btn--primary, .desk-undo__choice--primary, .desk-editor__save, .desk-notice__keep, .desk-tour__next, .desk-rich-link__button--primary, .desk-backup__import, .desk-gather__btn--primary:not(.desk-gather__go))),
+  :is(.kit-btn--tinted, :where(.lit-panel--chips .lit-panel__btn, .greek-chip, .greek-builder__add, .greek-builder__again, .greek-lemma-btn, .desk-pin, .desk-gather__go, .desk-lit__back)),
+  :is(.kit-btn--plain, .kit-icon, :where(.lit-panel__close, .greek-card__x, .greek-cmds__summary, .welcome-close, .welcome-cta-secondary, .see-more-btn, .searchbar__tip, .license-faq-q, .faq-q, .rn-month__summary, .desk-passage__step, .desk-item__edit, .desk-item__more, .desk-item__stop:not([data-focus-key^="rule-remove"]), .desk-item__tag, .desk-verse__step, .desk-mine__more-button, .desk-mine__add, .desk-np__restore-all, .desk-editor__cancel, .desk-notice__show, .desk-dp__retry, .desk-undo__undo, .desk-undo__choice, .desk-undo__quiet, .desk-undo__close, .desk-undo__link, .desk-sheet__btn:not(.desk-sheet__btn--primary, [data-focus-key^="delete"]), .desk-sheet__icon, .desk-sheet__after-btn, .desk-tour__back, .desk-tour__skip, .desk-sheet__tour, .desk-labels__add, .desk-rich-link__button:not(.desk-rich-link__button--primary), .desk-rich-tool, .desk-backup__save, .desk-backup__file-button, .desk-backup__cancel, .desk-fns__verse, .desk-flag, .desk-tab, .desk-sync__again, .account__more-ways summary, .desk-greek__comment summary, .desk-chapter__rows summary, .desk-sheet__notes-summary, .social-links a, .desk-gather__btn:not(.desk-gather__btn--primary, .desk-gather__btn--quiet), .desk-editor__actions > button:not([class]), button.desk-bookmark-mark)),
+  :is(.kit-btn--danger, :where(.desk-item__delete, .desk-verse__remove, .desk-notice__delete, .desk-editor__delete, .desk-editor__discard, .desk-sheet__btn[data-focus-key^="delete"], .desk-item__stop[data-focus-key^="rule-remove"])),
+  :is(.kit-row, :where(.lit-panel__btn:not(.lit-panel--chips .lit-panel__btn), button.greek-cmd, .greek-ex, .searchbar__link--button, .desk-pane__menu-item, .desk-rich-menu__item, .desk-pick__row, .desk-sheet__from-item, .desk-verse__go, .desk-item__go, .desk-print-menu__choices > :is(a, button), .desk-gather__sheet, .desk-cmds__row, .desk-command)),
+  :is(.kit-tab, :where(.desk-seg__option, .desk-editor__marker)) {
+    border-color: ButtonBorder;
+  }
+
+  :is(.kit-btn--filled, :where(.welcome-cta-primary, .desk-sheet__btn--primary, .desk-undo__choice--primary, .desk-editor__save, .desk-notice__keep, .desk-tour__next, .desk-rich-link__button--primary, .desk-backup__import, .desk-gather__btn--primary:not(.desk-gather__go)))[aria-pressed="true"],
+  :is(.kit-btn--tinted, :where(.lit-panel--chips .lit-panel__btn, .greek-chip, .greek-builder__add, .greek-builder__again, .greek-lemma-btn, .desk-pin, .desk-gather__go, .desk-lit__back))[aria-pressed="true"],
+  :is(.kit-btn--plain, .kit-icon, :where(.lit-panel__close, .greek-card__x, .greek-cmds__summary, .welcome-close, .welcome-cta-secondary, .see-more-btn, .searchbar__tip, .license-faq-q, .faq-q, .rn-month__summary, .desk-passage__step, .desk-item__edit, .desk-item__more, .desk-item__stop:not([data-focus-key^="rule-remove"]), .desk-item__tag, .desk-verse__step, .desk-mine__more-button, .desk-mine__add, .desk-np__restore-all, .desk-editor__cancel, .desk-notice__show, .desk-dp__retry, .desk-undo__undo, .desk-undo__choice, .desk-undo__quiet, .desk-undo__close, .desk-undo__link, .desk-sheet__btn:not(.desk-sheet__btn--primary, [data-focus-key^="delete"]), .desk-sheet__icon, .desk-sheet__after-btn, .desk-tour__back, .desk-tour__skip, .desk-sheet__tour, .desk-labels__add, .desk-rich-link__button:not(.desk-rich-link__button--primary), .desk-rich-tool, .desk-backup__save, .desk-backup__file-button, .desk-backup__cancel, .desk-fns__verse, .desk-flag, .desk-tab, .desk-sync__again, .account__more-ways summary, .desk-greek__comment summary, .desk-chapter__rows summary, .desk-sheet__notes-summary, .social-links a, .desk-gather__btn:not(.desk-gather__btn--primary, .desk-gather__btn--quiet), .desk-editor__actions > button:not([class]), button.desk-bookmark-mark)):is([aria-pressed="true"], [aria-expanded="true"]),
+  :is(.kit-row, :where(.lit-panel__btn:not(.lit-panel--chips .lit-panel__btn), button.greek-cmd, .greek-ex, .searchbar__link--button, .desk-pane__menu-item, .desk-rich-menu__item, .desk-pick__row, .desk-sheet__from-item, .desk-verse__go, .desk-item__go, .desk-print-menu__choices > :is(a, button), .desk-gather__sheet, .desk-cmds__row, .desk-command)):is([aria-selected="true"], [aria-checked="true"], [aria-current]:not([aria-current="false"])),
+  :is(.kit-row--on, :where(.greek-cmd.is-target, .desk-sheet__pick:has(:checked))),
+  :is(.kit-tab, :where(.desk-seg__option, .desk-editor__marker)):is([aria-selected="true"], [aria-pressed="true"], [aria-checked="true"], [aria-current]:not([aria-current="false"])),
+  :is(.kit-tab--on, :where(.desk-seg__option:has(:checked), .desk-editor__marker:has(:checked))),
+  :is(.kit-dot):is([aria-pressed="true"], [aria-checked="true"], [aria-selected="true"]) {
+    border-color: Highlight;
+    border-width: 2px;
+  }
+
+  :is(.kit-btn--filled, :where(.welcome-cta-primary, .desk-sheet__btn--primary, .desk-undo__choice--primary, .desk-editor__save, .desk-notice__keep, .desk-tour__next, .desk-rich-link__button--primary, .desk-backup__import, .desk-gather__btn--primary:not(.desk-gather__go))):is(:disabled, [aria-disabled="true"]),
+  :is(.kit-btn--tinted, :where(.lit-panel--chips .lit-panel__btn, .greek-chip, .greek-builder__add, .greek-builder__again, .greek-lemma-btn, .desk-pin, .desk-gather__go, .desk-lit__back)):is(:disabled, [aria-disabled="true"]),
+  :is(.kit-btn--plain, .kit-icon, :where(.lit-panel__close, .greek-card__x, .greek-cmds__summary, .welcome-close, .welcome-cta-secondary, .see-more-btn, .searchbar__tip, .license-faq-q, .faq-q, .rn-month__summary, .desk-passage__step, .desk-item__edit, .desk-item__more, .desk-item__stop:not([data-focus-key^="rule-remove"]), .desk-item__tag, .desk-verse__step, .desk-mine__more-button, .desk-mine__add, .desk-np__restore-all, .desk-editor__cancel, .desk-notice__show, .desk-dp__retry, .desk-undo__undo, .desk-undo__choice, .desk-undo__quiet, .desk-undo__close, .desk-undo__link, .desk-sheet__btn:not(.desk-sheet__btn--primary, [data-focus-key^="delete"]), .desk-sheet__icon, .desk-sheet__after-btn, .desk-tour__back, .desk-tour__skip, .desk-sheet__tour, .desk-labels__add, .desk-rich-link__button:not(.desk-rich-link__button--primary), .desk-rich-tool, .desk-backup__save, .desk-backup__file-button, .desk-backup__cancel, .desk-fns__verse, .desk-flag, .desk-tab, .desk-sync__again, .account__more-ways summary, .desk-greek__comment summary, .desk-chapter__rows summary, .desk-sheet__notes-summary, .social-links a, .desk-gather__btn:not(.desk-gather__btn--primary, .desk-gather__btn--quiet), .desk-editor__actions > button:not([class]), button.desk-bookmark-mark)):is(:disabled, [aria-disabled="true"]),
+  :is(.kit-btn--danger, :where(.desk-item__delete, .desk-verse__remove, .desk-notice__delete, .desk-editor__delete, .desk-editor__discard, .desk-sheet__btn[data-focus-key^="delete"], .desk-item__stop[data-focus-key^="rule-remove"])):is(:disabled, [aria-disabled="true"]),
+  :is(.kit-row, :where(.lit-panel__btn:not(.lit-panel--chips .lit-panel__btn), button.greek-cmd, .greek-ex, .searchbar__link--button, .desk-pane__menu-item, .desk-rich-menu__item, .desk-pick__row, .desk-sheet__from-item, .desk-verse__go, .desk-item__go, .desk-print-menu__choices > :is(a, button), .desk-gather__sheet, .desk-cmds__row, .desk-command)):is(:disabled, [aria-disabled="true"]),
+  :is(.kit-tab, :where(.desk-seg__option, .desk-editor__marker)):is(:disabled, [aria-disabled="true"]) {
+    border-color: GrayText;
+    color: GrayText;
+  }
+
+  /* A row of choices' outline and the lines between its choices stay its
+     own, and the chosen one's edge is drawn inside its cell, so choosing
+     another moves nothing. */
+  .kit-segments {
+    --segments-edge: ButtonBorder;
+  }
+
+  .kit-segments > .kit-tab:is([aria-checked="true"], [aria-pressed="true"], :has(> :checked)) {
+    border-width: 0;
+    border-color: ButtonBorder;
+  }
+
+  .kit-segments > .kit-tab ~ .kit-tab:is([aria-checked="true"], [aria-pressed="true"], :has(> :checked)) {
+    border-width: calc(var(--segments-down, 0) * 1px) 0 0 calc((1 - var(--segments-down, 0)) * 1px);
+  }
+
+  .kit-segments > .kit-tab:is([aria-checked="true"], [aria-pressed="true"], :has(> :checked))::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 2px solid Highlight;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+
+  /* The one main action keeps its weight where fills are forced away: a
+     thicker edge (Audit 8, XA8-7). */
+  :is(.kit-btn--filled, :where(.welcome-cta-primary, .desk-sheet__btn--primary, .desk-undo__choice--primary, .desk-editor__save, .desk-notice__keep, .desk-tour__next, .desk-rich-link__button--primary, .desk-backup__import, .desk-gather__btn--primary:not(.desk-gather__go))) {
+    border-width: 2px;
+  }
+
+  .kit-switch::before {
+    forced-color-adjust: none;
+    border: 1px solid ButtonText;
+    background: radial-gradient(circle at 10px 50%, ButtonText 0 7px, transparent 7.5px), Canvas;
+  }
+
+  .kit-switch[aria-checked="true"]::before {
+    background: radial-gradient(circle at 26px 50%, Canvas 0 7px, transparent 7.5px), Highlight;
+  }
+}

@@ -42,9 +42,8 @@
 
 import { BOOKS } from "../data/books.js";
 import { makeAnchor, rangeOf, resolveAnchor } from "./anchor-core.mjs";
-import { BOOKMARK_NAME_MAX } from "./desk-bookmarks.mjs";
-import { COLLECTION_FORMAT, validateCollection } from "./desk-collection-format.mjs";
-import { MAX_VERSE, SHEET_FORMAT, validateSheet } from "./desk-sheet-format.mjs";
+import { COLLECTION_FORMAT, collectionStamps, validateCollection } from "./desk-collection-format.mjs";
+import { MAX_VERSE, SHEET_FORMAT, cleanSheetText, sheetStamps, validateSheet } from "./desk-sheet-format.mjs";
 
 /** The format version this code writes. */
 export const SCHEMA_VERSION = 1;
@@ -123,7 +122,7 @@ const FIXED = new Set(["id", "kind", "schema", "created"]);
 /**
  * A bookmark's place: the fields its `placedAt` stamps (audit 3 DI3-3; BVJ's
  * decision 2, 2026-11-07). A bookmark that moves as the reader reads is
- * written every two seconds, so under rule a (the whole record, newer
+ * written as often as every second, so under rule a (the whole record, newer
  * `modified` wins) a rename, a label or "Move as I read" turned off on
  * another device always lost to the reading device's next move. So a
  * bookmark carries two stamps beside `modified`: `placedAt` for these
@@ -177,7 +176,7 @@ export function createRecord(kind, fields, { now, client, contentVersion, id } =
     if (fields && f in fields) throw new Error(`desk-records: "${f}" is set by createRecord, not passed in`);
   }
   const at = now ?? new Date().toISOString();
-  return {
+  const out = {
     id: id ?? newId(),
     kind,
     schema: SCHEMA_VERSION,
@@ -190,6 +189,13 @@ export function createRecord(kind, fields, { now, client, contentVersion, id } =
     ...(kind === "bookmark" ? { placedAt: at, editedAt: at } : {}),
     ...fields,
   };
+  // A sheet in a newer format than this code's is never made here (every way
+  // in refuses one), and if it were, its stamps would be the newer client's.
+  if (kind !== "sheet" || (Number.isInteger(out.sheetFormat) && out.sheetFormat > SHEET_FORMAT)) return out;
+  // A new sheet (a copy, a template, a share) is stamped as made now, part by
+  // part, whatever times the sheet it came from carried, and keeps no `removed`.
+  delete out.removed;
+  return { ...out, ...sheetStamps(null, out, at) };
 }
 
 /**
@@ -217,9 +223,17 @@ export function canEdit(record) {
  * including fields this code doesn't know. A bookmark's `placedAt` or
  * `editedAt` moves with `modified` when the change touches that group
  * (BOOKMARK_PLACE_FIELDS), and a bookmark without the stamps gains them on
- * its first edit here.
+ * its first edit here. A collection gains `collectionFormat` 2, the ids of
+ * the members the change took out on `removed`, and an `editedAt` that moves
+ * only when the collection itself changed (collectionStamps, for the
+ * member-by-member merge); `replaced` names the new members that took another's
+ * place in this change (the highlight carry), which arranges nothing. A sheet
+ * gains `sheetFormat` 2, a time on each part it changed, `arrangedAt`,
+ * `editedAt` and `commercialAt` that move only when the change moved parts,
+ * changed its own fields or ticked its commercial box, and the ids of the
+ * parts it took out on `removed` (sheetStamps, for the part-by-part merge).
  */
-export function editRecord(record, changes, { now, client, exact = false } = {}) {
+export function editRecord(record, changes, { now, client, exact = false, replaced } = {}) {
   if (!canEdit(record)) {
     throw new Error(`desk-records: record ${record?.id} can't be edited here (kind "${record?.kind}", schema ${record?.schema})`);
   }
@@ -227,13 +241,19 @@ export function editRecord(record, changes, { now, client, exact = false } = {})
     if (FIXED.has(f)) throw new Error(`desk-records: "${f}" can't change`);
   }
   const modified = exact ? (now ?? new Date().toISOString()) : laterThan(record.modified, now ?? new Date().toISOString());
-  return {
+  const out = {
     ...record,
     ...changes,
     modified,
     ...(client ? { client } : {}),
     ...(record.kind === "bookmark" ? bookmarkStamps(record, Object.keys(changes), modified) : {}),
   };
+  // A collection records what the change took out and whether it changed the
+  // collection itself, for the merge (collectionFormat 2; desk-collection-format.mjs),
+  // and a sheet what it took out and which of its clocks moved (sheetFormat 2).
+  if (record.kind === "collection") return { ...out, ...collectionStamps(record, out, modified, { replaced }) };
+  if (record.kind === "sheet") return { ...out, ...sheetStamps(record, out, modified) };
+  return out;
 }
 
 /**
@@ -332,8 +352,9 @@ export function restoreFromTrash(trash, { now, client } = {}) {
   if (trash.record.id !== trash.deletedId) return null;
   const modified = laterThanAll(now ?? new Date().toISOString(), trash.record.modified, trash.deletedAt);
   if (!canEdit(trash.record)) return { ...trash.record, modified, ...(client ? { client } : {}) };
+  // A sheet deleted before the span fonts narrowed can't be edited in the Trash, so it is cleaned as it comes back (DI3-6).
   return {
-    ...trash.record,
+    ...cleanSheetText(trash.record),
     modified,
     ...(client ? { client } : {}),
     // A restore is the reader acting on the whole bookmark: both stamps move.
@@ -433,10 +454,10 @@ export function recordBytes(r) {
 /** The longest a label's name may be (SEC3-4); the form's field stops at 60. */
 export const LABEL_NAME_MAX = 200;
 
-const ISO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/;
-
-/** A string's length as a reader counts it (code points), as cleanBookmarkName cuts it. */
+/** A string's length as a reader counts it (code points). */
 const chars = (s) => Array.from(s).length;
+
+const ISO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/;
 
 /**
  * Problems with the fields the format names, as plain sentences; empty when
@@ -495,8 +516,8 @@ export function validateRecord(r) {
   }
   if (k === "place") need(typeof r.name === "string", "name is not text");
   if (k === "bookmark") {
-    need(r.label == null || typeof r.label === "string", "label is not text");
-    need(typeof r.label !== "string" || chars(r.label) <= BOOKMARK_NAME_MAX, `label is too long (over ${BOOKMARK_NAME_MAX} characters)`);
+    // A bookmark's `label` (its old name) is not checked: a record that still
+    // carries one keeps it untouched (format, principle 6).
     need(r.follow == null || typeof r.follow === "boolean", "follow is not true or false");
     need(r.placedAt == null || ISO.test(r.placedAt), "placedAt is not an ISO 8601 UTC time");
     need(r.editedAt == null || ISO.test(r.editedAt), "editedAt is not an ISO 8601 UTC time");

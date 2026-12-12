@@ -61,7 +61,7 @@ test("the blank template is one empty text module", () => {
 test("the class template keeps the background for the leader, and one answer prompt", () => {
   const mods = templateModules("class");
   assert.equal(mods[4].leaderOnly, true);
-  assert.match(mods[4].prompt, /leader’s version only/);
+  assert.match(mods[4].prompt, /leader’s copy only/);
   assert.equal(mods[5].answer, "");
   assert.match(mods[5].answerPrompt, /^Optional\./);
   assert.equal(mods[6].answer, "");
@@ -73,7 +73,7 @@ test("the group templates open with Before you lead, for the leader alone (Audit
     const [first] = templateModules(id);
     assert.equal(first.html, "<h2>Before you lead</h2>", id);
     assert.equal(first.leaderOnly, true, id);
-    assert.match(first.prompt, /leader’s version only/, id);
+    assert.match(first.prompt, /leader’s copy only/, id);
   }
   for (const id of ["sermon", "blank"]) assert.notEqual(templateModules(id)[0].html, "<h2>Before you lead</h2>", id);
 });

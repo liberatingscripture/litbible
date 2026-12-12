@@ -42,11 +42,11 @@ const problemsOf = (r) => validateRecord(r);
 
 test("collection is a kind a record can be, with its member types, orders and limits", () => {
   assert.ok(KINDS.includes("collection"));
-  assert.deepEqual(MEMBER_TYPES, ["item", "passage", "rule", "heading"]);
-  assert.deepEqual(COLLECTION_ORDERS, ["bible", "type", "mine"]);
+  assert.deepEqual(MEMBER_TYPES, ["item", "passage", "rule", "heading", "text"]);
+  assert.deepEqual(COLLECTION_ORDERS, ["bible", "type", "mine", "newest"]);
   assert.deepEqual(
     { ...COLLECTION_LIMITS },
-    { bytes: 524288, members: 1000, name: 200, description: 1000, heading: 200 },
+    { bytes: 524288, members: 1000, name: 200, description: 1000, heading: 200, text: 10000 },
   );
 });
 
@@ -128,6 +128,22 @@ test("a bookmark rule names a label and lists what it leaves out", () => {
   assert.ok(problemsOf(collection({ members: [{ ...rule(), except: [1] }] })).some((p) => /except/.test(p)));
 });
 
+test("a highlight rule names a color and a note rule a marker (Q415), and each lists what it leaves out", () => {
+  const byColor = { id: nextId(), type: "rule", match: { kind: "highlight", color: "yellow" }, except: [] };
+  const byMarker = { id: nextId(), type: "rule", match: { kind: "note", marker: "question" }, except: [nextId()] };
+  assert.deepEqual(problemsOf(collection({ members: [byColor, byMarker] })), []);
+  assert.ok(problemsOf(collection({ members: [{ ...byColor, match: { kind: "highlight", color: "" } }] })).some((p) => /match\.color is empty/.test(p)));
+  assert.ok(problemsOf(collection({ members: [{ ...byMarker, match: { kind: "note" } }] })).some((p) => /match\.marker is empty/.test(p)));
+  const { except: _gone, ...noExcept } = byColor;
+  assert.ok(problemsOf(collection({ members: [noExcept] })).some((p) => /except/.test(p)));
+  // A color or a marker this code doesn't know is kept, and matches nothing (principle 6).
+  const newer = [
+    { ...byColor, id: nextId(), match: { kind: "highlight", color: "violet" } },
+    { ...byMarker, id: nextId(), match: { kind: "note", marker: "star-of-david" } },
+  ];
+  assert.deepEqual(problemsOf(collection({ members: newer })), []);
+});
+
 test("a bookmark rule's exceptAt, where a left-out item stood, is a map of places (E201)", () => {
   const place = { memberId: nextId(), after: nextId(), before: null };
   assert.deepEqual(problemsOf(collection({ members: [{ ...rule(), exceptAt: { [nextId()]: place } }] })), []);
@@ -142,7 +158,7 @@ test("what this code doesn't know is kept, not refused (principle 6)", () => {
   const c = collection({
     members: [
       { id: nextId(), type: "search", query: "liberation" },
-      { id: nextId(), type: "rule", match: { kind: "highlight", color: "yellow" } },
+      { id: nextId(), type: "rule", match: { kind: "topic", topic: "hope" } },
       { ...rule(), weight: 3 },
     ],
     cover: { color: "sky" },
@@ -188,8 +204,11 @@ test("the shared merge vectors' collections pass the check", () => {
       assert.deepEqual(validateRecord(record), [], `${c.name}: ${record.id}`);
     }
   }
-  assert.deepEqual(
-    [...new Set(found)].sort(),
-    ["a-collection-newer-wins-whole", "b-collection-deleted-after-edit", "keep-collection-newer-format"],
-  );
+  // Every case named for a collection holds one (version 10 added the member-by-member merge's).
+  const named = vectors.cases.map((c) => c.name).filter((n) => /collection/.test(n));
+  assert.deepEqual([...new Set(found)].sort(), [...named].sort());
+  for (const n of ["a-collection-newer-wins-whole", "b-collection-deleted-after-edit", "keep-collection-newer-format"]) {
+    assert.ok(named.includes(n), n);
+  }
+  assert.ok(named.length >= 15, `${named.length} cases`);
 });

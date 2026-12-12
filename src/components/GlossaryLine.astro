@@ -1,0 +1,83 @@
+---
+// The line under the header on /glossary (SITE-FEATHERBOA.md, "The glossary
+// and articles" and "The line under the header"; GL-04 to GL-06, GL-09,
+// HD-16): "Learn ▾ / Glossary ▾ / trust", the third part naming the entry in
+// view while the reader scrolls, and ‹ › stepping from entry to entry.
+// "Learn ▾" lists Learn's pages (PlaceList.astro; HD-40), so the line has
+// both lists, one open at a time: the page's shares the place's `name`.
+// "Glossary ▾" lists the entries, with the order switch (by the LIT word or
+// by the traditional word; GlossaryOrder.astro) at its top, in place of the
+// old jump list. On a computer the rail beside the page has both, in view the
+// whole way down (glossary.astro). It is
+// the contents line (src/scripts/contents-line.js), which About's line shares
+// (AboutLine.astro); its stylesheet, src/styles/contents-line.css, is the
+// page's to import (glossary.astro), since PlaceLine.astro is on every page
+// and a component's stylesheet goes wherever the component is imported.
+//
+// Without JavaScript the list is a native disclosure: it still reaches every
+// entry (the LIT order), and the line names the page. The switch, the entry's
+// name, and ‹ › are in the markup hidden, and src/scripts/glossary-line.js
+// shows them. PlaceLine.astro draws this for the glossary alone.
+import { getCollection } from "astro:content";
+import GlossaryOrder from "./GlossaryOrder.astro";
+import Icon from "./Icon.astro";
+import PlaceList from "./PlaceList.astro";
+import { compareGlossaryLabels } from "../lib/glossary-sort.mjs";
+import { placeBy, placeOf } from "../lib/places.mjs";
+
+// The place's list, from the page's own answer (only /glossary draws this).
+const where = placeOf(Astro.url.pathname);
+const listed = where.list && where.place ? placeBy(where.place) : null;
+
+const entries = (await getCollection("glossary")).filter((e) => !e.data.draft);
+const byLit = [...entries].sort((a, b) => compareGlossaryLabels(a.data.litMenu, b.data.litMenu));
+const byTraditional = [...entries].sort((a, b) =>
+  compareGlossaryLabels(a.data.menuTraditional ?? a.data.traditional, b.data.menuTraditional ?? b.data.traditional),
+);
+// What the line calls an entry in view: its LIT word ("trust"), as the
+// entry's own headline says it.
+const nameOf = (e: (typeof entries)[number]) => e.data.lit.split(" / ")[0];
+---
+
+<div class="place-line place-line--glossary place-line--contents place-line--sticky" data-place-line data-gloss-line data-pagefind-ignore>
+  <div class="place-line__inner">
+    <div class="place-line__trail">
+      {listed ? <PlaceList place={listed} where={where} /> : <span class="place-line__place">Learn</span>}<span
+        class="sr-only">, </span><span class="place-line__sep" aria-hidden="true">/</span>
+      <details class="line-list" name="place-line-lists" data-line-list>
+        <summary class="kit-btn kit-btn--plain line-list__button">
+          <span class="place-line__page">Glossary</span><Icon name="down" />
+        </summary>
+        <div class="line-list__panel">
+          <GlossaryOrder id="gloss-order-label" />
+          <ul class="line-list__rows" data-gloss-list="lit" aria-label="Entries by the LIT word">
+            {byLit.map((e) => (
+              <li><a class="kit-row" href={`#${e.data.id}`} data-line-target={e.data.id}>{e.data.litMenu}</a></li>
+            ))}
+          </ul>
+          <ul class="line-list__rows" data-gloss-list="traditional" aria-label="Entries by the traditional word" hidden>
+            {byTraditional.map((e) => (
+              <li><a class="kit-row" href={`#${e.data.id}`} data-line-target={e.data.id}>{e.data.menuTraditional ?? e.data.traditional}</a></li>
+            ))}
+          </ul>
+        </div>
+      </details>
+      <span class="place-line__sep" aria-hidden="true" data-line-sep hidden>/</span>
+      <span class="place-line__page" data-line-current hidden></span>
+    </div>
+    <nav class="place-line__turn" aria-label="Entries" data-line-turn hidden>
+      <button class="kit-icon" type="button" aria-label="Previous entry" data-line-step="-1"><Icon name="back" /></button>
+      <button class="kit-icon" type="button" aria-label="Next entry" data-line-step="1"><Icon name="forward" /></button>
+    </nav>
+    {/* Entry names for the line, so the script needn't read them off the page */}
+    <script
+      type="application/json"
+      data-gloss-names
+      set:html={JSON.stringify(Object.fromEntries(entries.map((e) => [e.data.id, nameOf(e)])))}
+    />
+  </div>
+</div>
+
+<script>
+  import "../scripts/glossary-line.js";
+</script>

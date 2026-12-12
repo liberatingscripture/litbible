@@ -171,7 +171,7 @@ test("the next page shows the dot and says nothing more, until a day has passed"
   const r = rig();
   const first = r.page({ first: waiting({ what: "replace" }) });
   await until(() => first.bar.shown.length === 1, "the bar");
-  assert.match(first.bar.shown[0].message, /^Someone signed in to your account asked to replace your account’s notebook\. /);
+  assert.match(first.bar.shown[0].message, /^Someone signed in to your account asked to replace your account’s Notebook\. /);
 
   r.now += 60 * 60_000;
   const next = r.page({ first: waiting({ what: "replace" }) });
@@ -300,7 +300,7 @@ test("a device that joined is told once: a dot on the account button alone, and 
   const page = r.page();
   await until(() => page.bar.shown.length === 1, "the bar");
   const shown = page.bar.shown[0];
-  assert.equal(shown.message, "“Chrome on a Mac” joined your notebook on November 25, with your recovery code.");
+  assert.equal(shown.message, "“Chrome on a Mac” joined your Notebook on November 25, with your recovery code.");
   assert.deepEqual(shown.choices.map((c) => [c.label, c.primary === true]), [[REVIEW_WORDS, true], [WORDS.ok, false]]);
   assert.equal(html().getAttribute(ACCOUNT_ATTR), "news");
   assert.equal(says(page.account), NEWS_WORDS);
@@ -383,7 +383,7 @@ test("a device this browser approved isn't news here, and one another device app
   await until(() => next.bar.shown.length === 1, "the bar");
   assert.equal(
     next.bar.shown[0].message,
-    "“Safari on an iPhone” joined your notebook on November 25, approved from “Chrome on a Mac.” A new recovery code was added to your notebook on November 25 from “Chrome on a Mac.”",
+    "“Safari on an iPhone” joined your Notebook on November 25, approved from “Chrome on a Mac.” A new recovery code was added to your Notebook on November 25 from “Chrome on a Mac.”",
     "each thing that is new in its own sentence, as the account page writes them",
   );
   assert.deepEqual(r.db.kv.get("news").unseen, ["device-3", "holder-9"]);
@@ -455,7 +455,7 @@ test("with both to say, the request that waits is said first and what is new tak
   page.bar.up = false; // the reader closes the first
   await page.timers.fire();
   await until(() => page.bar.shown.length === 2, "the second bar");
-  assert.match(page.bar.shown[1].message, /joined your notebook/);
+  assert.match(page.bar.shown[1].message, /joined your Notebook/);
 });
 
 test("nothing is read or said while the sync is starting, syncing, or stopped", async () => {
@@ -543,7 +543,7 @@ test("another sign-in asks to replace the notebook: the computer that has it say
   const chapter = await openChapter(first.b);
   await until(() => chapter.bars().length === 1, "the bar on the chapter");
   const said = chapter.bars()[0];
-  assert.match(said.message, /^Someone signed in to your account asked to replace your account’s notebook\. It takes effect on [A-Z][a-z]+ \d{1,2}(, \d{4})?\.$/);
+  assert.match(said.message, /^Someone signed in to your account asked to replace your account’s Notebook\. It takes effect on [A-Z][a-z]+ \d{1,2}(, \d{4})?\.$/);
   assert.deepEqual(said.choices.map((c) => c.label), [REVIEW_WORDS]);
   assert.equal(html().getAttribute(ACCOUNT_ATTR), "waiting");
   assert.equal(says(chapter.account), WAITING_WORDS);
@@ -555,7 +555,7 @@ test("another sign-in asks to replace the notebook: the computer that has it say
   // On the account page the request is the page's own to show, with its Cancel.
   const home = await openPage(first.b, { header: true });
   await synced(home);
-  await home.shows("Someone signed in to your account asked to replace your account’s notebook.");
+  await home.shows("Someone signed in to your account asked to replace your account’s Notebook.");
   assert.equal(first.b.bar.shown.length, 1, "no bar on the account page");
   await home.press(WORDS.cancelRequest);
   await home.shows(WORDS.canceled);
@@ -586,7 +586,7 @@ test("another computer joins with the recovery code: the first says so on its ne
   const chapter = await openChapter(first.b);
   await until(() => chapter.bars().length === 1, "the bar on the chapter");
   const said = chapter.bars()[0];
-  assert.match(said.message, /^“Safari on Mac” joined your notebook on [A-Z][a-z]+ \d{1,2}, with your recovery code\.$/);
+  assert.match(said.message, /^“Safari on Mac” joined your Notebook on [A-Z][a-z]+ \d{1,2}, with your recovery code\.$/);
   assert.deepEqual(said.choices.map((c) => c.label), [REVIEW_WORDS, WORDS.ok]);
   assert.equal(html().getAttribute(ACCOUNT_ATTR), "news");
   assert.equal(says(chapter.account), NEWS_WORDS);
@@ -605,7 +605,7 @@ test("another computer joins with the recovery code: the first says so on its ne
   // The account page still says it, and its “OK” is the one that ends it.
   const home = await openPage(first.b);
   await synced(home);
-  await home.shows("“Safari on Mac” joined your notebook");
+  await home.shows("“Safari on Mac” joined your Notebook");
   await home.press(WORDS.ok);
   const last = await openChapter(first.b);
   await new Promise((resolve) => setTimeout(resolve, 30));

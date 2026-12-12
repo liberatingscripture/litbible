@@ -1,0 +1,124 @@
+/* =========================================================
+   /apps in Featherboa: litbible.net's answer to the mirror's hooks.
+
+   apps.css and src/components/apps/ are the same files on both sites and
+   carry the page (its sections, grids, device stage, bands, and season
+   colors); each site says how the page looks in its own design through
+   the hooks apps.css lists. This file is that answer for litbible.net,
+   and is not mirrored: the LSC site's is its apps-bridge.css. Every hook
+   is a Featherboa token (SITE-FEATHERBOA.md), so the page follows the
+   site's type, inks, corners, and speeds, and changes with them, by day
+   and by night (the tokens switch in both of the site's selectors, so
+   nothing here needs its own night).
+
+   The page's controls are the kit's: src/pages/apps.astro passes the
+   kit's class names for the store buttons and the carousel's seasons
+   (render.ts, `Classes`), and kit.css draws them. The one thing said
+   here about them is the seasons' surface: they lie on a season's band,
+   lettered white, so the kit's inks are pinned to white on their row,
+   as Home's colored panels pin them (home.css).
+   ========================================================= */
+
+.apps {
+  /* ---- Type: the record's roles. A page's title (Title, the wonk kept),
+     a section's (Heading), and a card's: the callouts' and the carousel's
+     at Heading too, as the page's h2s they are (BDR, 2026-12-03: "should
+     be larger"; BVJ, E262), and the comparison's reference, its one h3,
+     at Subhead (below); words read are Text, the
+     comparison's two passages Scripture size, its labels and the
+     eyebrows Small label in the controls' face, and the line under the
+     comparison Margin. Headings carry no tracking, and nothing is set in
+     capitals. ---- */
+  --apps-type-hero: 400 var(--size-title)/var(--leading-title) var(--font-display);
+  --apps-type-section: 500 var(--size-heading)/var(--leading-heading) var(--font-display);
+  --apps-type-closing: 500 var(--size-heading)/var(--leading-heading) var(--font-display);
+  --apps-type-card: 500 var(--size-heading)/var(--leading-heading) var(--font-display);
+  --apps-type-lede: 400 var(--size-text)/var(--leading-text) var(--font-text);
+  --apps-type-body: 400 var(--size-text)/var(--leading-text) var(--font-text);
+  --apps-type-scripture: 400 var(--size-scripture)/var(--leading-scripture) var(--font-text);
+  --apps-type-small: 600 var(--size-small-label)/var(--leading-small-label) var(--font-control);
+  --apps-type-note: 400 var(--size-margin)/var(--leading-margin) var(--font-text);
+  --apps-track-hero: normal;
+  --apps-track-section: normal;
+  --apps-track-card: normal;
+  --apps-track-small: normal;
+  --apps-axes-hero: var(--fraunces-title);
+  --apps-axes-display: var(--fraunces-heading);
+  --apps-case-small: none;
+  --apps-ch: var(--ch);
+
+  /* ---- Color by role: the ink at its three strengths; the words set
+     apart (eyebrows, the negations, the LIT column's label) in the
+     second ink, since green is for what can be pressed; the page, the
+     tint, and the hairline. The comparison's columns are told apart by a
+     hairline and a tint, not a color: the LIT's lies on the page, the
+     traditional text on the tint. ---- */
+  --apps-text: var(--color-text);
+  --apps-text-2: var(--color-text-2);
+  --apps-text-3: var(--color-text-3);
+  --apps-accent: var(--color-text-2);
+  --apps-page: var(--color-page);
+  --apps-tint: var(--color-tint);
+  --apps-hairline: var(--color-hairline);
+  --apps-card-lit: var(--color-page);
+  --apps-card-trad: var(--color-tint);
+  --apps-mark: var(--color-mark);
+
+  /* ---- Surfaces and motion: a card takes the corner of what floats (a
+     band of the app's, as Home's panels are); a device's picture casts
+     nothing, since the one shadow is for what floats and goes away; the
+     carousel crossfades at Settled and changes its season at Large, on
+     the one curve. ---- */
+  --apps-radius-card: var(--radius-float);
+  --apps-device-filter: none;
+  --apps-dur-fade: var(--dur-settled);
+  --apps-dur-tint: var(--dur-large);
+  --apps-ease: var(--ease);
+  --apps-gutter: var(--gutter);
+}
+
+/* The comparison's reference is a card's title under its section's h2,
+   so it stays a size under it, at Subhead, where the callouts' and the
+   carousel's titles, h2s themselves, are at Heading (E262). */
+.apps .examples {
+  --apps-type-card: 500 var(--size-subhead)/var(--leading-subhead) var(--font-display);
+}
+
+/* In OpenDyslexic, this site's own face, the title's longest word
+   ("Testament") and a store button's words are wider than a 320px phone's
+   column, so the title follows the window's width and the words wrap. */
+html[data-font="dyslexic"] .apps {
+  --apps-type-hero: 400 min(var(--size-title), 12.2vw)/var(--leading-title) var(--font-display);
+}
+
+html[data-font="dyslexic"] .apps .kit-btn {
+  white-space: normal;
+}
+
+/* The carousel's seasons are the kit's tabs (each shows its season on
+   the stage; queue Q282) on the showing season's band. White is their
+   ink there: at full strength at rest, so the words keep the band's own
+   contrast (the second ink's 78% falls under 4.5:1 on Christmas's red by
+   day), and the underline of the one showing white. A tab pointed at is
+   shaded, not lit (BDR, 2026-11-30, queue Q278): by day a tenth of black,
+   the band a step deeper as its foot is, so white words gain contrast
+   there (5.5 to 1 on Easter's gold, where a tenth of white measured 3.9,
+   and a white wash faint enough to keep 4.5, about 1.5%, can't be seen);
+   after dark, where a shade of the near-black bands wouldn't show, a
+   tenth of white, which keeps every band above 9 to 1. */
+.apps .church-year__chips {
+  --color-text: #FFFFFF;
+  --color-text-rgb: 255, 255, 255;
+  --text-2-alpha: 1;
+  --text-3-alpha: 1;
+  --color-press: #FFFFFF;
+  --color-tint: rgba(0, 0, 0, 0.1);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .apps .church-year__chips {
+    --color-tint: rgba(255, 255, 255, 0.1);
+  }
+}
+:root[data-theme="dark"] .apps .church-year__chips {
+  --color-tint: rgba(255, 255, 255, 0.1);
+}

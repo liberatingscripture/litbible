@@ -1,19 +1,23 @@
 // src/lib/desk-notebook.mjs
 //
-// What the notebook page (/notebook/, src/scripts/desk/notebook-page.js) shows
-// and does, apart from the page: how the records are grouped (Bible order,
-// under a book and chapter; then notes on glossary entries and on articles;
-// pinned footnotes as their own list; places have a section of their own), how a
-// filter narrows them, how the counts read in words, and the bulk deletions
-// at the page's foot. Pure: no storage, no DOM.
+// What the notebook's lists share, apart from any page: how the records are
+// grouped (Bible order, under a book and chapter; then notes on glossary
+// entries and on articles; pinned footnotes as their own list; places have a
+// section of their own), how a filter narrows them, how the counts read in
+// words, a long list's pages, and the Trash's rows. Notes (tab-mine.js), the
+// Notebook's place (notebook-list.js, with desk-notebook-place.mjs), and the
+// Trash read it; the notebook page (/notebook/) it was first written for went
+// in Featherboa's Phase 10. Pure: no storage, no DOM.
 //
 // A collection (D13) is never a row in these lists: it holds records rather
-// than marking the text, and gets a section, a page and a filter of its own.
+// than marking the text, and is a place and a page of its own.
 //
-// "Delete all notes and marks", "Delete all sheets" (Delete everything until Audit 8
-// decision 8) and "Delete all collections" (D13) each trash their records in one plan, so each is one
-// undoable step and the 30 days of the trash still apply. "Empty the trash
-// now" is the shared-computer button: it drops the content of every trash
+// Deleting in bulk is each place's own (BVJ, 2026-12-10; queue Q491): its
+// list's "Choose all," then "Delete…," one undoable step whose records wait
+// in the trash for 30 days. All settings' boxes for it ("Delete all notes,
+// highlights, and bookmarks," "Delete all sheets," "Delete all collections")
+// left with Q491, and their plans with them. The Trash's "Empty trash…" is
+// the shared-computer button: it drops the content of every trash
 // record at once, as emptyTrashRecord does at 30 days, and keeps each
 // tombstone so a stale backup still can't bring a record back (A-F10). That
 // one is deliberately not undoable: undoing it would be the point it exists to
@@ -45,7 +49,6 @@ export function searchText(record, labels = new Map()) {
     record.body,
     record.note,
     record.name,
-    record.label,
     record.quote?.exact,
     record.footnote,
     record.targetTitle,
@@ -70,6 +73,39 @@ const byPlace = (a, b) =>
 
 const byCreated = (a, b) => String(a.created).localeCompare(String(b.created)) || (a.id < b.id ? -1 : 1);
 
+/* ── The order a list is in ──────────────────────────────────────────── */
+
+/**
+ * The two orders a list of what is kept takes (BDR's E238, BVJ 2026-12-01;
+ * Q414): Bible order, under each chapter's name, or newest first by when each
+ * was kept, one run of rows with no names over it, as /search's sort has its
+ * books' names in Bible order only. `line` is how a count says it ("128
+ * kept, newest first"). The Notebook place and a chapter's Notes both offer
+ * them; neither is stored.
+ */
+export const BIBLE_ORDER = "bible";
+export const NEWEST_FIRST = "newest";
+export const SORTS = Object.freeze([
+  Object.freeze({ value: BIBLE_ORDER, label: "Bible order", line: "in Bible order" }),
+  Object.freeze({ value: NEWEST_FIRST, label: "Newest first", line: "newest first" }),
+]);
+
+// When a record was kept, as a number, so a `created` written with an offset
+// or without its milliseconds (another client's) sorts by the moment it names.
+const keptAt = (r) => {
+  const t = Date.parse(r?.created ?? "");
+  return Number.isFinite(t) ? t : -Infinity;
+};
+
+/**
+ * `records` newest first, by when each was kept (`created`); one with no time
+ * last, and a tie (two kept in one write) in Bible order, then by id, so the
+ * order never changes between two drawings.
+ */
+export function newestFirst(records) {
+  return [...records].sort((a, b) => keptAt(b) - keptAt(a) || byPlace(a, b) || (a.id === b.id ? 0 : String(a.id) < String(b.id) ? -1 : 1));
+}
+
 /** Filter choices, in the order they are offered. */
 export const KIND_CHOICES = Object.freeze([
   { value: "note", plural: "Notes", one: "note", many: "notes" },
@@ -92,8 +128,8 @@ export function listable(records) {
 }
 
 /**
- * What My Notes lists: not a sheet, which is a page of its own with a list on
- * /sheets and in the Sheets pane (LV3-3, BVJ 2026-11-07), and not a
+ * What My Notes lists: not a sheet, which has a list of its own in Study's
+ * Sheets place (LV3-3, BVJ 2026-11-07), and not a
  * collection, which has its own page too (D13). The notebook page's "What I've
  * kept" still lists sheets, under "Sheets" (S12).
  */
@@ -110,6 +146,11 @@ const BOOKMARK_SPLITS = Object.freeze([
   { value: BOOKMARK_STAYS, plural: "Bookmarks that stay put" },
 ]);
 
+/** A Kind ▾ choice's words ("Notes," "Bookmarks that move"), or null for a kind it never offers. */
+export function kindPlural(value) {
+  return (KIND_CHOICES.find((k) => k.value === value) ?? BOOKMARK_SPLITS.find((k) => k.value === value))?.plural ?? null;
+}
+
 /** Which of the filter's kinds have at least one record. */
 export function kindsPresent(records) {
   const present = new Set(records.map((r) => r.kind));
@@ -119,11 +160,6 @@ export function kindsPresent(records) {
   if (!moving || !staying) return kinds;
   const at = kinds.findIndex((k) => k.value === "bookmark") + 1;
   return [...kinds.slice(0, at), ...BOOKMARK_SPLITS, ...kinds.slice(at)];
-}
-
-/** The highlight colours in use, in the format's order. */
-export function colorsPresent(records, colors) {
-  return colors.filter((c) => records.some((r) => r.kind === "highlight" && r.color === c));
 }
 
 /**
@@ -244,57 +280,7 @@ export function describeCounts(records) {
   return parts.join(", ");
 }
 
-/* ── Deleting in bulk ────────────────────────────────────────────────── */
-
-/** Which bulk deletion takes a record: "sheets", "collections", or "marks" for everything else. */
-function bulkGroup(r) {
-  if (r.kind === "sheet") return "sheets";
-  if (r.kind === "collection") return "collections";
-  return "marks";
-}
-
-/**
- * Every live record to the trash, in one plan: a trash record for each, and
- * each record removed. Labels go too. Records of any kind, including ones this
- * code doesn't know, are trashed whole (trashRecord keeps all their fields),
- * so one undo brings the lot back. `which` keeps it to one bulk deletion's
- * records ("marks", "sheets" or "collections"); "all" takes everything.
- */
-export function planDeleteEverything(records, ctx, { which = "all" } = {}) {
-  const put = [];
-  const remove = [];
-  for (const r of records) {
-    if (!r || r.kind === "trash" || typeof r.id !== "string") continue;
-    if (which !== "all" && bulkGroup(r) !== which) continue;
-    put.push(trashRecord(r, ctx));
-    remove.push(r.id);
-  }
-  return { put, remove };
-}
-
-/**
- * The notebook page's bulk deletions (Audit 8 decision 8; BVJ, 2026-11-10;
- * D13): "Delete all notes and marks" takes every record but sheets and
- * collections (notes, highlights, bookmarks, pinned footnotes, labels, and any
- * kind this code doesn't know), "Delete all sheets" takes the sheets and the
- * reader's own templates, which are sheets too, and "Delete all collections"
- * takes every collection and nothing in them, since a collection only points
- * at its records. Each kind of thing keeps a box of its own. Each is one
- * undoable step, as Delete everything was.
- */
-export const planDeleteMarks = (records, ctx) => planDeleteEverything(records, ctx, { which: "marks" });
-export const planDeleteSheets = (records, ctx) => planDeleteEverything(records, ctx, { which: "sheets" });
-export const planDeleteCollections = (records, ctx) => planDeleteEverything(records, ctx, { which: "collections" });
-
-/** How many records each bulk deletion would take: { marks, sheets, collections }. */
-export function bulkCounts(records) {
-  const counts = { marks: 0, sheets: 0, collections: 0 };
-  for (const r of records) {
-    if (!r || r.kind === "trash" || typeof r.id !== "string") continue;
-    counts[bulkGroup(r)]++;
-  }
-  return counts;
-}
+/* ── Emptying the trash ─────────────────────────────────────────────── */
 
 /**
  * A trash record without the record it holds, however recent it is: what

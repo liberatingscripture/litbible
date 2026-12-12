@@ -75,7 +75,7 @@ face, is out: it is a serif (BVJ had taken it for a sans).
 | Hebrew in sans text | Noto Sans Hebrew | the same |
 | Greek and Hebrew in Fraunces | Cardo | the same |
 | Paper (printing a chapter, an introduction, or a Read View book; handouts; a sheet's paper copy; its slides) and the verse image | **The same as the screen**: Fraunces headings, Source Sans 3 text | Crimson Text (the verse image: the verse in Crimson Text, the reference in Fraunces, the address in Inter) |
-| A sheet's serif, a leader's choice for a handout's words ("Sheets") | **Literata** | Crimson Text |
+| A sheet's serif, a leader's choice for a handout's words ("Sheets") | **Literata**, until it left with the serif (2026-11-30): a sheet's own two faces are Source Sans 3 and Fraunces | Crimson Text |
 
 What each choice carries with it:
 
@@ -90,8 +90,9 @@ What each choice carries with it:
   `@fontsource-variable` package ships. The settings wait for the first
   heading drawn in it. The specimen used softness 50 with wonk on for
   headings, and softness 100 for the chapter numeral.
-- **Fraunces's italic gets one large line on a front-door page**, never
-  more and never in reading or Study ("The dares," viii).
+- **Fraunces's italic is for a page's one flourish**, large, on a page that
+  is neither scripture nor legal ("The dares," viii), and for an italic word
+  in a Fraunces line, which is emphasis and doesn't count.
 - **Controls stay Atkinson Hyperlegible Next**, as the proposal had them.
   Claude suggested Source Sans 3 there too, for one sans family; BVJ chose
   “Keep Atkinson,” so the two families stand side by side.
@@ -141,7 +142,7 @@ left for proposal 3.
 | Deep green `#0F6B33` | What can be pressed: links, and the one filled button on a view |
 | Sunshine `#FFD23F` | The reader's own. No longer a bar over titles. The proposal names highlights, notes, and bookmarks, but bookmarks stay red and the note icons keep their own colors (below) |
 | Red `#B3261E` | Deleting and errors, and bookmarks (below) |
-| /apps' cobalt, red, and forest | Front-page feature panels only, never in reading or study |
+| /apps' cobalt, red, and forest | /apps alone, where each stands for a liturgical season (BVJ, 2026-12-01, Q395: “they mean something”). The front page's feature panels had them until then |
 
 - **Links stay green, in deep green** (BVJ: “Links should stay green,” “the
   dark green of the proposal”).
@@ -183,11 +184,42 @@ then puts boxes in the box, so it takes the boxes away. BVJ took it
 - **Two corner radii**: 6px on what is pressed, 10px on what floats. The
   proposal counts 14 different values today.
 - **One shadow, and it means one thing**: this floats over the page and will
-  go away. Menus, popovers, and dialogs have it; nothing else does.
+  go away. Menus, popovers, and dialogs have it; nothing else does, but
+  the card in view in Home's row of terms on a phone, lifted as it grows
+  into place (BVJ, 2026-12-05: “The card in view should be shadowed, so
+  that the shrinking and growing looks like lifting”; Q488).
 - **No ornament**: the sunshine bar over titles (gone already under
   "Color"), the Marks, and the emblem watermark (Site 2.0's 404 and forms).
 - **One exception: a sheet's page in its editor sits on a tinted desk**,
   since it stands for a real sheet of paper ("Sheets").
+- **What is cut off and scrolls fades where it is cut** (BDR's E246, on
+  Home's note, which scrolled with no sign of more; BVJ, 2026-12-01: “that's
+  the site's convention for things that scroll because they're cut off.
+  Ensure that it's how things behave sitewide,” and “Fade alone”). The last
+  line that shows fades while there is more below, with no “…”, only where
+  the words are too long to fit, and is whole at the end: in notes, menus,
+  cards, sheets, and windows, in all of Study too. A row of tabs that
+  scrolls sideways on a phone fades at an end that is cut off. Text fields,
+  whole columns and panes, and wide things that scroll sideways have none
+  (Q419 to Q421; BVJ, 2026-12-02: “yes,” as recommended).
+- **What opens stays on the screen and off the header** (BVJ, 2026-12-02,
+  of the bookmark's window, which grew past the window's foot as a label was
+  added: “It shouldn't be able to move or expand itself off the screen. I
+  had to scroll the whole screen down to see it. … That should be true of
+  all dialogue boxes or windows that open sitewide. … They also shouldn't be
+  able to cover the header.”). Every window, menu, panel, and dialog opens,
+  grows, and is dragged between the header's foot and the window's, and
+  scrolls inside itself past that, its name and × staying at its top.
+  “The header” was read as the header, the line that stays under it, and
+  Study's title row. A window fixed to the screen moves down as the header
+  comes back; one that scrolls with the page goes under the header with the
+  words around it. The header's own menus and the Display tray hang from
+  its foot and may lie over the line; the dim behind a dialog covers the
+  header, and present mode is the whole screen. This replaced the rule the
+  day before (0c471141) that what the reader's own press adds grows in
+  place; a tablet's Go deeper panel now starts under the header rather than
+  at the window's top ("Sizes, space, and the measure"); and the articles
+  page's results keep to the screen, over the box where there is more room.
 - **The stage badge stays while the Study Desk is in a stage** (BVJ: “The
   preview badge shouldn't go while it's still a preview. It's not a
   decoration. It's information.”). The proposal counts it as ornament and
@@ -216,7 +248,7 @@ reading sizes refit for Source Sans 3 (“Take it, refit”).
 
 | Size | Face, weight, size / line height | Its job |
 |------|----------------------------------|---------|
-| Headline | Fraunces 300 to 800, 56 to 104 / 0.95 | The front door only, one per screen |
+| Headline | Fraunces 300, 34 to 66 / 1.06 (the proposal: 300 to 800, 56 to 104 / 0.95) | Home's claim alone (BVJ, 2026-12-01, Q162: "The front page") |
 | Title | Fraunces 400, 48 to 62 / 1.0 | The name of a book or a page |
 | Heading | Fraunces 500, 28 / 1.15 | Sections of an article, a sheet's title |
 | Subhead | Fraunces 500, 21 / 1.2 | Panel and pane titles |
@@ -263,7 +295,7 @@ below).
 | Screen | Text | Notes and footnotes | Navigation |
 |--------|------|---------------------|------------|
 | Phone, under 700 | Full width, 24 at each side | A sheet from the bottom | One row on top, a bar at the thumb |
-| Tablet, 700 to 1099 | 660, centered | A panel that slides over the right edge | The full header |
+| Tablet, 700 to 1099 | 660, centered | A panel that slides over the right edge, under the header | The full header |
 | Computer, 1100 and up | 660 | The 320 margin, beside the line | The full header and the place line |
 | Study, 1100 and up | Two panes share what is left | The companion pane | A 236 sidebar that never moves |
 
@@ -275,6 +307,12 @@ a sidebar that folds ("The Study Desk").
 
 - **Anything pressed is 36px tall with a mouse, 44 on touch**, and 32 only
   inside the Study sidebar. The smallest today is 24 (the proposal's count).
+- **The kit has one larger button, 48px at any pointer**, its words at the
+  Text size in the label's face (`.kit-btn--large`; BVJ, 2026-12-03, on
+  BDR's E261: “Go ahead with the /apps changes”). It belongs to /apps'
+  store buttons and Home's way in (Q460) alone: the way in on a page that
+  is itself a door (BVJ, 2026-12-04, E263: “The larger button belongs to
+  /apps or home”).
 - **Old-style figures in running text, lining figures in the interface**
   (counts and dates, which align in columns). The proposal named Literata's;
   whether Source Sans 3's served file carries both is open.
@@ -301,13 +339,13 @@ The renames the proposal draws:
 
 | Today | Featherboa |
 |-------|------------|
-| Notebook, My Notebook, the Notebook, My Notes | **Notebook** (the place), **Notes** (what is in it) |
+| Notebook, My Notebook, the Notebook, My Notes | **Notebook** (the place, and since Q418 the tab listing a chapter's and This verse's section of what is kept), **Notes** (what is in it) |
 | Sheets, My sheets, Sheets page | **Sheets** |
 | Add a note, Add bookmark, Add a bookmark that moves | **Add note**, **Add bookmark** |
 | Open in Study Desk, Edit in Study Desk, Open the Study Desk | One label, **Study Romans 8**, the verb with its passage ("Study and its places"; the proposal's "Open in Desk" is not taken) |
 | “Show” (four different controls) | **View** for what a page displays, **Filter** for lists |
 | Display settings, Display, Display options | **Display** |
-| Stay here, Stop following | One switch: **Follow reading** |
+| Stay here, Stop following | One switch: **Follow reading** (and since E269 its lock, beside the word “Follow”) |
 | Layout…, Make this pane wider | A layout switch in view, and dragging the divider |
 
 - **This reverses “My Notes” and “My Notebook.”** BVJ chose “My Notes” for
@@ -319,6 +357,13 @@ The renames the proposal draws:
 - **The workspace is "Study"** ("Study and its places"), which reversed
   proposal 21's “Study Desk” ("The Study Desk"). The proposal's “Desk”
   (“Open in Desk,” and Desk among the places) is not taken.
+- **“Notebook” always takes its capital** (BDR's E240; BVJ, 2026-12-01,
+  Q416: “Add notes to go ahead with E234, E235, E236, E238, E240”): the
+  place, the panel, and what the reader keeps alike (“Back up my
+  Notebook,” “Import into my Notebook,” “Whole Notebook”), which ends the
+  lowercase kept since 2026-10-26 for what the reader has kept. The apps
+  take the same rule. /privacy's and the Terms' words are BVJ's and keep
+  theirs until BVJ changes them (SK5).
 
 ### Icons
 
@@ -328,7 +373,21 @@ grid with a 1.5-pixel stroke and round ends, sized to sit beside its label.
 alone only if it is one of five everyone knows: **search, close, back,
 forward, and more**. Every other icon keeps its word. The set the proposal
 draws: Read, Notebook, Sheet, Collection, Highlight, Note, Bookmark, Copy,
-Share, Print, Layout, New, Search, Close, Back, More.
+Share, Print, Layout, New, Search, Close, Back, More. **Amended** (BVJ,
+2026-12-02; E257): the icon that folds Study's sidebar is the sixth that may
+stand alone, in both its drawings ("The sidebar"), and Layout's leaves the
+set. **Amended** (BVJ, 2026-12-07: “add a + next to the last tab in a pane
+that opens a new tab”): New's + stands alone there, named “New tab” ("Panes
+of tabs"). Study's Full screen has Lucide's maximize beside its word, and “Exit full
+screen” its minimize (BVJ, the same day: “Use Lucide maximize with the
+fullscreen button and minimize with Exit fullscreen”). Study's pane counts have
+one each, beside their numbers (BVJ, 2026-12-03: “add glyphs with the numbers of
+panes. 1 rectangle-horizontal, 2 columns-2, 3 columns-3”; Q455). The thumbtack
+is Lucide's pin, on a footnote's Pin and a pinned footnote's line (BVJ,
+2026-12-04: “sitewide, replace the pin glyphs with Lucide ‘pin’”; Q474).
+A tab's lock is Lucide's lock-open while it follows the reading and lock
+while it stays, beside its word, “Follow” (BVJ, 2026-12-07: “Use Lucide
+‘lock’ and ‘lock-open’”; E269).
 
 ### Emphasis: four levels
 
@@ -365,7 +424,9 @@ the reading page. BVJ took it with unavailable controls kept legible (“Take
 it, legible”).
 
 **Ten controls, five states.** The controls: filled, tinted, plain,
-destructive, icon alone, field, checkbox, switch, tabs, and list row. The
+destructive, icon alone, field, checkbox, switch, tabs, and list row. (The
+eleventh is the chip, 2026-12-01: "What a record has, and what the reader can
+do," in "Select, then act.") The
 states: at rest, pointed at, pressed or on, keyboard focus, and unavailable.
 They live in one small stylesheet of control classes shared by the header,
 the reading page, and the Study Desk, in place of rules repeated in
@@ -376,7 +437,9 @@ the reading page, and the Study Desk, in place of rules repeated in
 - **Pointed at** is one step stronger, with no movement and no shadow (no
   lift on hover, as the Study Desk's ordinary button has today).
 - **On** is a fill or a green underline plus a heavier weight, so it never
-  depends on color alone.
+  depends on color alone. A row of choices in settings takes the fill, the
+  weight, and a check, and no underline (Q398; "Choosing between
+  look-alikes").
 - **Focus** is the same 2-pixel green ring everywhere, set 2 pixels off the
   control (`--focus-ring`, as today).
 - **Unavailable stays legible** (BVJ, “Take it, legible”), where the
@@ -397,6 +460,31 @@ the reading page, and the Study Desk, in place of rules repeated in
 - **This settles E160** (BVJ, 2026-11-18, open until now: whether a chosen
   segment and a lone toggle that is on share one look). They do: on is a
   fill or a green underline with a heavier weight.
+- **Tabs keep the underline, and a row of choices in settings is one
+  outlined row** (BDR's note that a selection's wide underline “is easily
+  confusable with a section-separating partial line”; Q398, BVJ, 2026-12-01:
+  “yes, but also remove the two descriptions that are added under the
+  toggles”). Lines part its choices, and the chosen one is filled, heavier,
+  and checked: the Display tray's Line spacing and Theme, a collection's
+  order, the Greek's Dictionary, and a phone's "What to share." "Panes 1 2
+  3" keeps the underline, since an outline as tall as the title row would
+  meet its line (Q422, approved 2026-12-02). The glossary's "Order by" is the outlined row
+  since it stands in the page's rail too (Q305; "The rails").
+- **A toggle at the end of a field** stands inside it, with no fill and no edge
+  of its own: gray while it is off, green and heavier while it is on, its icon
+  changing with it. “Lead,” in a LIT tab's passage field, is the one (BVJ,
+  2026-12-02: “C, circle-check”; Q198).
+
+### A link that stands alone
+
+**It ends in an arrow: “Read the glossary →”** (BVJ, 2026-12-01, Q396: “Yes,
+go with the best practice.”; BDR asked what best practice says of links
+outside a block of text). A link needs a sign beyond its color that it can be
+pressed, and an arrow says it goes somewhere, where a button says to do
+something and an underline marks the tab that is on. The arrow isn't read
+aloud and isn't printed. A link in a sentence is underlined when pointed at,
+as before, and a row, a card, a menu's line, a link with an icon or with an
+arrow that says which way, and one that opens a new tab take none.
 
 ### Shapes
 
@@ -425,7 +513,8 @@ but together they give the site no physical character. BVJ took it as drawn
 
 - **One curve**: everything arrives fast and settles gently (a sharp
   ease-out). Leaving takes two thirds as long as arriving. Nothing bounces,
-  and nothing loops.
+  and nothing loops, but Home's terms on a computer, which start over
+  after their fourth set by BVJ's choice (Q487; "The front page").
 - **Scripture never moves.** It does not animate, shift, or reflow when a
   note or panel opens: the margin is already reserved, so the text stays
   where the eye left it. Today some panels do reflow it, which is what
@@ -531,7 +620,9 @@ Note, Highlight, or Bookmark," with "Show me how." The foot line under it
 reads "Kept on this computer only" with "Back up…", and in its other states
 "In sync," "Offline. Your changes are saved here.," and "Signed out. Your
 notebook is still here." with "Sign in" (four of the sync states the site
-already defines).
+already defines). **Amended** (BVJ, 2026-12-01; Q418): the sentence begins
+“Nothing kept in John 1 yet.” (“Yes, change it”), since the tab holds
+highlights and bookmarks too.
 
 ### The adjustments
 
@@ -632,9 +723,14 @@ working; the margin footnote is the new behavior.
   ink. Site 2.0 had made Next the one green filled button (BVJ); here it is
   green as type. Since proposal 14 chapters read on into each other, so it
   shows at the book's end, and at each chapter's foot without JavaScript
-  ("A whole book").
+  ("A whole book"). At the book's end it is Next alone (BVJ, 2026-12-04,
+  Q480: Previous there took the reader “back to the previous chapter when
+  it's all on the same page”); without JavaScript both stay.
 
 ### The margin
+
+BVJ replaced this with the Read page’s three panes at Checkpoint A; see
+"Decided at Checkpoint A."
 
 Footnotes and the reader's notes share the 320 margin, one place for
 everything about a line.
@@ -683,9 +779,13 @@ everything about a line.
 
 ### The page's controls
 
-One line under the header says where the reader is, and each part of it is
-a picker: "John" lists the books, "Chapter 1" the chapters. Previous and
-next are plain arrows there, and large type at the foot.
+One line under the header says where the reader is, and it is the picker.
+**One button names the book and the chapter, “John / Chapter 3 ▾,” with one
+caret** (BVJ, 2026-12-02: “It doesn't make sense to have a caret on both the
+book and chapter number on the reading page since they both open the same
+menu”; Q453). It replaces a picker in each part, "John" listing the books and
+"Chapter 1" the chapters. Previous and next are plain arrows there, and large
+type at the foot.
 
 **The line's right end loses "Switch to Read View" and keeps "Open in
 Study Desk"** (BVJ, “Yes,” and “Read View pages are being retired”). Read
@@ -789,7 +889,9 @@ panel for the foot of the Study sidebar ("Nothing interrupts the reader").
     it shows the choices of today's "Bookmark ▸" flyout (BVJ, 2026-11-04):
     Remove, Edit, Add another that moves or stays put, and Leave it here.
   - **Copy** copies the text, then offers Copy link and Copy with footnotes,
-    so E39's three copies stay together.
+    so E39's three copies stay together. (Changed at Checkpoint A: Copy
+    copies nothing itself and opens its three choices; "Decided at
+    Checkpoint A.")
   - **Note** opens the editor.
 - **Rows below**: Add to sheet…, Add to collection…, Share… (Share text…,
   Share image…, and Print), and **Show in Notebook last**, the one-press
@@ -802,12 +904,17 @@ panel for the foot of the Study sidebar ("Nothing interrupts the reader").
   15 draws it as a sheet at the thumb with Copy text, Copy link, Share
   text…, Share image…, and Copy with footnotes, and **revisits Share**
   (“7, yes, with revisiting share at 15”): on a phone its two actions stand
-  alone, with no Print ("The phone").
+  alone, with no Print ("The phone"). (Changed at Checkpoint A: Copy
+  across the top, opening its three choices, then Share text… and Share
+  image…; "Decided at Checkpoint A.")
 
 This replaces E39's "Copy text" split row and the Share flyout as the
 menu's layout, and E112's order of the Notebook's rows.
 
 ### The Notebook panel
+
+BVJ replaced this with the Read page’s three panes at Checkpoint A; see
+"Decided at Checkpoint A."
 
 - **Four tabs, in BVJ's order: Notes, Footnotes, This verse, Greek** (“yes
   but in this order”). Notes, Footnotes, and Greek each list the chapter one
@@ -821,7 +928,14 @@ menu's layout, and E112's order of the Notebook's rows.
   the panel shows** (“2, yes”), as in "The reading page," now over the
   panel. The Footnotes list doesn't scroll or change, so a reader can read
   one footnote in the list and another floating (BVJ: “a user might want to
-  see two footnotes at once”). The floating footnote **drags aside by its
+  see two footnotes at once”). **Amended** (BVJ, 2026-12-07, E269):
+  Footnotes moves to a letter's note when that letter is pressed while
+  Footnotes is the tab showing (“move when a footnote marker is selected if
+  that tab is open”), its note marked, focus staying on the floating
+  footnote; otherwise it stays where it is as the reader reads (“Footnotes
+  should not [follow]. They should be independent”), and its lock, closed
+  to begin with (“off by default”), makes it follow from the reader's next
+  scroll. The floating footnote **drags aside by its
   header**, as the verse menu and the selection panel do (BVJ, 2026-10-14),
   and keeps its Pin button; pinned footnotes are listed in Notes.
 - **This verse stays.** The proposal dropped it; BVJ was “most resistant”
@@ -833,7 +947,11 @@ menu's layout, and E112's order of the Notebook's rows.
   gap view (E157). The last three exist nowhere else, and it passes the
   proposal's own test, being about the page the reader is on. "N more
   notes" opens it, and opening a verse's menu moves it to that verse, as
-  today.
+  today. **It follows the verse being read** (BVJ, 2026-12-07, E269: “This
+  verse should follow by default but be able to be controlled by the
+  user”), once each scroll settles, in whichever chapter holds that verse;
+  its lock at the end of its top line, open to begin with, is the reader's
+  control, and a verse the reader picks closes it (N10).
 - **The Settings tab goes, and nothing in it is lost** (BVJ: “Before
   agreeing, we need a way to replace what is lost,” then yes once the title
   menu was shown):
@@ -850,7 +968,7 @@ menu's layout, and E112's order of the Notebook's rows.
   | Help, Feedback | The title menu |
 
   **The panel's title is a menu, "Notebook ▾,"** as /desk's "Study Desk ▾"
-  is today (E15; "The Study Desk" retires that one): Print…, the whole notebook, Notebook actions, Take the tour,
+  is today (E15; "The Study Desk" retires that one): Print…, Whole Notebook, Notebook actions, Take the tour,
   Help, and Feedback. It opens over the reader's notes rather than replacing
   them, as the tab did.
 
@@ -867,7 +985,7 @@ to all of what you just said”).
 
 ### The picker
 
-Pressing the book's name in the place line, or G as now, opens one panel:
+Pressing the passage in the place line, or G as now, opens one panel:
 
 - **A field at the top** ("book, chapter, or verse"): typing wins over
   picking, so "rom 8" offers "Go to Romans 8" at once and Enter takes the
@@ -899,10 +1017,15 @@ row, as a sheet rising nearly to the top ("The phone").
   JavaScript. BVJ called the idea “good overall” and asked how people would
   then reach /read (“We could potentially rename the /read page if that
   would help differentiate”); the answer was to split the page, so the
-  panel is all /read is for.
+  panel is all /read is for. Superseded at Checkpoint A: Read leads to
+  /read, the Read page with the books (“Decided at Checkpoint A”); and
+  since 2026-12-02 it opens a menu whose first row leads there ("Four
+  places: the header").
 - **/read becomes the picker at full size**, which is also where "Read"
   leads without JavaScript. Home has the picker too, as "Choose a passage
-  ▾" on its first screen ("The front page").
+  ▾" on its first screen ("The front page"). At Checkpoint A it took a
+  chapter's frame, the picker where the chapter would be (“Decided at
+  Checkpoint A”).
 - **The license gets its own page, "License,"** under About and in the
   footer, with the owner's words unchanged. Today it sits folded at the foot
   of /read, which "Read" doesn't name. The old addresses (`/read#license`,
@@ -926,6 +1049,10 @@ row, as a sheet rising nearly to the top ("The phone").
   and Notebook would only be about a 1/2 inch lower, so people looking at
   the top right would still see it, and it would be clearly tied to the
   text.” Claude had recommended the header, on every page, and agreed.
+  (Amended 2026-11-29: the line is now the picker with ‹ › right after it,
+  then Search over the text's right edge as the page opens it, then the
+  Notebook and "Study John 3"; "Decided at Checkpoint A," "Decided later,
+  outside a checkpoint.")
 - **Pressing it, or /, opens the field in place of the line**, as the phone's
   row does today (audit F3), reading "Search the LIT, or go to a passage,"
   with results dropping below, verses first.
@@ -947,9 +1074,13 @@ widths (“Keep dragging”).
 
 ### The tray
 
-- **Text: Default, Atkinson, OpenDyslexic**, each set in its own face as
+- **Font: Default, Atkinson, OpenDyslexic**, each set in its own face as
   today. The default keeps the name "Default" (“1, yes”): the proposal's
-  "Book" named a book face, and the reading face is Source Sans 3.
+  "Book" named a book face, and the reading face is Source Sans 3. The
+  group was "Text," then "Typeface" (BDR's note); BVJ, 2026-12-01, Q400:
+  “use Font. And right now it looks like just another option in that stack
+  of options. It should be visually distinct. I think just a little more
+  space under it before the options would do it.”
 - **Size: four steps, drawn as a small A, four dots, and a large A** in
   place of S, M, L, and XL, which are letters to decode. To a screen reader
   they are four labeled choices (Small, Medium, Large, Extra large).
@@ -964,26 +1095,55 @@ widths (“Keep dragging”).
   It is "Your," not the proposal's "My" (“2, yes”): it sits beside the
   translation's own marks, so it needs a word for whose, and "Your" is what
   the margin's notes say ("Your note · verse 5"). The finer choices (only
-  highlights, say) are in All settings. **"Verse numbers" became "Verse and
+  highlights, say) were in All settings until BVJ took them off (2026-12-03:
+  “I don't think the marks toggles need to be on the settings page”; Q464),
+  so the switch shows all of a reader's marks or none, and a kind a reader
+  had turned off alone there comes back on. **"Verse numbers" became "Verse and
   chapter numbers"** with proposal 14, the desk's own name for its pane's
   switch, since it hides the chapters' headings too ("A whole book").
-- **"All settings →"** at the tray's foot.
+- **Keyboard at the tray's foot** (BVJ, 2026-12-10, Q492): the keyboard
+  shortcuts' switch, then "The keys," folded and closed on every page
+  (“Maybe it can be an expandable section to show what the commands are but
+  is collapsed by default?”), so no line of words stands under the switch
+  (Q398). Not on a phone, which has no keyboard to speak of (Q491). The
+  switch is required, for speech-recognition users (WCAG 2.1.4). **The tray
+  is every setting the site has but a sheet's paper**, which is the sheet's
+  More ("All settings," retired).
+- **How it draws them** (Q398 to Q401; BVJ, 2026-12-01: “yes, but also remove
+  the two descriptions that are added under the toggles,” “yes,” and “yes”):
+  a hairline between the groups; Line spacing and Theme each one outlined
+  row, the chosen choice filled, heavier, and checked; a check on the chosen
+  face's row; Size's chosen dot in deep green; Justify drawn unavailable,
+  with its reason, where it can't apply; and no line of words under a switch
+  but that reason.
 - **"Show the Notebook" is the Notebook button itself**, on the place line,
   and **the notes' lettering is gone** with Playpen Sans ("The reading
   page").
 
 No reader loses a setting.
 
-### All settings
+### All settings, retired
 
-**One page every reader can reach from the tray, showing the Study Desk's
-parts only where it is on** (“4, yes”). The proposal put it "in Study," but
-it holds the keyboard-shortcuts switch, and shortcuts work for every reader,
-desk or not; that switch is required (WCAG 2.1.4, for speech-recognition
-users). Its other parts are the finer mark choices, backup, and a link to
-the account pages, which it doesn't replace (proposal 25). Proposal 22 adds
-the Notebook panel's start setting and, last, Delete in bulk ("The
-Notebook").
+**There is no settings page** (BVJ, 2026-12-10, Q492: “Honestly, I don't
+think the two Greek settings need to be there,” then “If we move the paper
+size setting to sheets, and the keyboard shortcuts to display settings, we
+could just eliminate the need for the whole page”). Each setting is where
+it is used: the keyboard shortcuts' switch is the tray's Keyboard
+("Display"), the paper is a sheet's More, and the Greek tab's lexicon and
+Notebook results in Greek searches are the Greek tab's and the search's.
+The account pages are the header's (its "Sign in," or the account's
+menu), as they were beside the page's link. `/settings` never went live,
+so nothing forwards. **A new setting goes in the tray or beside what it
+sets**, never on a page of its own.
+
+How it got there: proposal 13 made it one page every reader reached from
+the tray (“4, yes”), from Phase 4, with the keyboard switch, Study's
+settings, backup, and Delete in bulk (proposal 22, "The Notebook"). The
+finer mark choices left it (2026-12-03, Q464), then the Notebook panel's
+start setting with the Read page's three panes (2026-11-29); then backup
+and Delete in bulk, each already done in its place, while the Greek tab's
+lexicon, Notebook results, and the paper came (Q491: “I notice the settings
+page has almost no settings…”, “Yes, build it”); then the rest (Q492).
 
 ### Widths: dragging stays, and "Reset widths" goes
 
@@ -999,7 +1159,15 @@ widths" to All settings. Decided (“Keep dragging”):
   every page starts.
 - **The text column drags only within 45 to 75 characters a line**, the
   range proposal 4 cites, so lines can be shorter or a little longer but
-  never too long to read well.
+  never too long to read well. **Amended** (BVJ, 2026-12-01; Q146: “I’m ok
+  keeping it as long as we have a fix that doesn’t involve characters
+  floating out of bounds.”): Extra large stays in OpenDyslexic, whose 45
+  characters are wider than 660 (901 pixels at Extra large). Where the
+  Notebook can't sit beside them, the column gives way toward 660 rather
+  than the Notebook floating over the ends of the lines, so a line there
+  holds fewer than 45 (about 42 at Extra large in a 1280-pixel window), and
+  OpenDyslexic keeps the Notebook beside the text wherever the default face
+  does.
 - **"Reset widths" leaves the tray and goes nowhere.** Each line's own menu
   is the local reset BVJ asked for, and the widths are kept only for the
   visit anyway.
@@ -1041,8 +1209,8 @@ settled the rest point by point.
   chapters?”): ‹ › go to the start of the previous or next chapter, loading
   it first if it isn't on the page, and so do ← → and [ ].
 - **Previous and Next in large type** ("The reading page") appear at the
-  book's end ("John 1 →" after Luke 24) and, without JavaScript, at each
-  chapter's foot.
+  book's end ("John 1 →" after Luke 24, Next alone since Q480) and,
+  without JavaScript, at each chapter's foot.
 - **Why not one page per book**, the other build. The chapter addresses
   are on every verse link already out there (shares, release notes,
   emails, the Collective's site, and each verse image, which prints
@@ -1101,7 +1269,9 @@ settled the rest point by point.
   line still say where the reader is. The switch takes the desk's name
   ("Display," below).
 - **Footnote letters start again each chapter**, as today, and the
-  Footnotes tab lists the chapter in view (“d, yes”).
+  Footnotes tab lists the chapter in view (“d, yes”). **Amended** (BVJ,
+  2026-12-07, E269): it opens at the chapter in view and then stays, unless
+  its lock is open ("The Notebook panel").
 - **A chapter still being translated loads as the desk's text pane loads
   it** (“c”): a run of drafts in one book is one entry, headed "Luke 23–24"
   (or "Acts" when the whole book is in draft), saying the chapters are still
@@ -1210,7 +1380,9 @@ thumb. Claude recommended it with ten adjustments, and BVJ took them all
   **Copy with footnotes**. The names are the computer's, by BVJ's rule that
   an action has one name everywhere (2026-09-29; E39, E111); the proposal's
   were Copy, Link, Share, and Image. In OpenDyslexic a label may take two
-  lines. The selection panel matches, as today.
+  lines. The selection panel matches, as today. (Changed at Checkpoint A: Copy
+  across the top, opening Copy text, Copy link, and Copy with footnotes,
+  then Share text… and Share image…; "Decided at Checkpoint A.")
 - **Share, revisited** (as BVJ asked with proposal 11): on a phone, Share
   text… and Share image… stand on their own, with no "Share…" group and no
   Print, since the phone's own share sheet offers printing. The computer
@@ -1254,13 +1426,16 @@ its quieter redraw) was the other option and is not taken.
   results"). The visible title and the instruction go; **a "Search"
   heading stays for screen readers**.
 - **One row of tabs under it does the filtering**: **Scripture**,
-  **Chapters about it**, **Glossary**, **Articles**, **Introductions**, and,
-  with the Study Desk on, **My Notebook** and **Greek** (below). They
+  **Chapters**, **Glossary**, **Articles**, **Introductions**, and,
+  with the Study Desk on, **My Notebook**. They
   replace the type filter, its help button, and the list of result groups.
   **Every tab shows its count**; a tab with none reads 0 and is dimmed. The
   page opens on Scripture, or on the first tab with results when Scripture
-  has none.
-- **"All books ▾" and the sort sit at the row's right end.** **Relevance
+  has none. (The Greek was the row's last tab until 2026-12-02; it is a
+  choice of its own, "English or the Greek," below.)
+- **"All books ▾" and the sort sit at the row's right end** (where the
+  Greek is searched, at the right end of the line over the tabs, beside
+  "English | Greek"). **Relevance
   stays the default**, as today (exact forms above related ones, so
   "liberation" lists its own verses before "liberate"'s); the menu's other
   choice is **"Bible order,"** today's "Book order." **Book headings appear
@@ -1269,8 +1444,14 @@ its quieter redraw) was the other option and is not taken.
 - **Results are reading**: each match is the verse in the book face with
   its reference, the matched word bold with a green underline. **No
   sunshine on a match**: yellow means "yours" ("Green is ink").
-- **"Chapters about it"** is today's "Topic matches," the proposal's name
-  kept. It avoids the word "topic," so it holds if topics become tags.
+- **"Chapters"** is today's "Topic matches" (BVJ, 2026-11-29, in place
+  of the proposal's "Chapters about it": “I don't like ‘Chapters about
+  it’ as a replacement for ‘Topics,’” and, after Fable's list of other
+  names, “I guess Chapters.”). It names the kind of result, as
+  "Scripture" does, and avoids the word "topic," which BVJ is considering
+  keeping for a curated set later (“like ‘dating’ or ‘politics’ or
+  ‘discrimination’”), a thought and not a decision. The line over the
+  verses (below) and each row's matched label keep their words.
 - **On a phone** the tabs scroll sideways in one row, with the book and
   sort menus on a row under them.
 
@@ -1298,21 +1479,73 @@ its quieter redraw) was the other option and is not taken.
   Notebook" tab (matches in the reader's own notes), the "Notebook
   actions" link in the field's row, and ">" in the field offering commands.
   The drawing had left out all three.
-- **The Greek tab shows only where the Greek search runs**, with the Study
-  Desk on, as today; a Greek word or a Strong's number typed there opens
-  it.
+- **The Greek is offered only where the Greek search runs**, with the Study
+  Desk on, as today; a Greek word or a Strong's number typed there turns
+  the search to it.
 - **Underneath, nothing changes**: the verse index, Pagefind, and the Greek
   search. The page links stay, and so do the "Showing results for
   ‘jerusalem’" note, related forms, and the topics a chapter matched.
 
 ### Sheets
 
-**"Select" sits at the right end of the tab row, with the Study Desk on
-only.** The proposal said "the page's menu," which /search doesn't have.
-It puts a box on each row of Scripture and Chapters about it, and a bar at
+**"Select" sits at the right end of the status line, just over the
+results, with the Study Desk on only** (E284, BVJ 2026-12-08: “The select
+button would make sense closer to the results”; it was at the tab row's
+right end, beside the sort). The proposal said "the page's menu," which /search doesn't have.
+It puts a box on each row of Scripture and Chapters, and a bar at
 the foot reads "3 chosen · Add to a sheet… · Cancel." A reader who is only
 looking sees no boxes. One verse still goes to a sheet from its own verse
 menu.
+
+### English or the Greek (2026-12-02)
+
+BVJ, 2026-12-01: “There's no way for a user to doesn't already know to
+learn that clicking the Greek tab in search opens up new options unless
+they just happen to click. That seems less likely because none of the other
+tabs change the behavior of the pane. We need to do something to make it
+obvious that there's another search mode available for Greek.”
+
+**The Greek leaves the row of tabs and becomes a choice of its own under
+the field: "English | Greek,"** the kit's outlined row ("Controls"), on a
+line over the tabs. It was the seventh tab, beside kinds of result, and it
+isn't one: choosing it changes what is searched, what the field takes, its
+placeholder, and what stands beside it, and "one query never gets both
+English and Greek results" (BVJ, 2026-10-13). Built as Claude recommended,
+and approved (Q425; BVJ, 2026-12-02: “yes”). It amends "One row of tabs" above, Q76 and
+Q77 (the tab drawn last, and the other tabs drawn unavailable on a Greek
+query), and "Searching the Greek" (the tab a word's card opened on).
+
+- **Wherever the Greek is searched**: /search, the tray under a reading
+  page's Search and the header's magnifier (first in its controls, in place
+  of "Greek" among the types), and Study's Search tab. Nowhere else.
+- **In English everything is as it was**, less that tab: the tabs with
+  their counts, opening on Scripture. The menus move up to the new line,
+  so the line adds no height, and nothing but the tabs changes when the
+  Greek is chosen: the book menu just after "English | Greek," then
+  "Notebook results" for a Greek search, and the sort at the line's right
+  end (E284, BVJ 2026-12-08: “it might make more sense to have the book
+  selector next to the English Greek toggle, then the notebook results
+  checkbox”). Where the line has no room for
+  them, in a narrow pane or window, they are a line of their own, which
+  starts at the left (BVJ, 2026-12-02: “The "All Books" filter row needs to
+  be left-aligned”).
+- **In the Greek there are no tabs** (its results are of one kind), and in
+  the tray no type menu. "Build a search…" comes to the field's row, the
+  placeholder gives its example, and the first time, the builder opens by
+  itself, all as before. Going back to English goes back to the tab or the
+  type it was on.
+- **A query that can only be Greek** (Greek letters, a Strong's number, a
+  search command) turns it to Greek; an English query gives it back.
+  Pressing "English" then clears the field and goes back to English (E284,
+  BVJ 2026-12-08: “instead of disabling the English toggle when a Greek
+  word is in the search box, clicking English should clear the search
+  box”), which replaces Q77's unavailable "English" and its reason.
+- **The other answers Claude weighed**: a standing link, "Search the
+  Greek," in the field's row of every tab (smaller, the tab kept, but two
+  ways to one thing, and in a tray with little room); a line under the
+  English results offering the Greek (seen only after a search, and at the
+  foot); and the tab set apart by a divider, with words (it still reads as
+  a kind of result).
 
 ### The same rows everywhere
 
@@ -1332,7 +1565,10 @@ and book introductions take the reading page's column, margin, and faces.
 Claude recommended it with ten adjustments, and BVJ took them all (“Yes,
 1–10”). Site 2.0's choices (the glossary's list of entries in a left
 column, an article's picture edge to edge, an introduction's headings
-beside the text) were the other option and are not taken.
+beside the text) were the other option and are not taken. **Amended** (BVJ,
+2026-12-01; Q305): the first of them is taken after all, on a computer, the
+switch that orders the entries included (“like on Site 2.0”; "The rails,"
+under "Four places: the header").
 
 ### The glossary page
 
@@ -1348,7 +1584,8 @@ beside the text) were the other option and are not taken.
   today's styling ("in bold… In italics… Underlined…"), so Claude drafts a
   replacement for BVJ to approve or rewrite (Open, below).
 - **Both orders stay**, by the LIT word or by the traditional word, as a
-  switch at the top of the "Glossary ▾" list; the page follows it.
+  switch at the top of the "Glossary ▾" list; the page follows it. Since
+  2026-12-01 (Q305) the switch is at the top of the page's rail too.
 - **The copy-link button stays** beside each entry's pair, as today.
 
 ### An entry
@@ -1419,7 +1656,9 @@ to drop it on screen don't apply.”).
   (`LIT_CREDIT_LINE`, unchanged). A browser that can't draw page margins
   prints neither, so the credit line and address still print once at the
   end, as today, since the license asks for the notice; the SBLGNT notice
-  still prints after the text.
+  still prints after the text. **Amended** (2026-12-01, with the notice gone
+  from the page, Q285): the SBLGNT's one sentence prints with that credit, the
+  addresses it links written out, and the rest of the notice doesn't.
 - **Page numbers follow the Sheets' rule** (BVJ, 2026-11-10): page 1's
   centered at the foot, then at the top right. The drawing put it at the
   bottom right; this way a chapter and a handout look alike, the proposal's
@@ -1477,11 +1716,29 @@ New page), and took the answers (“2, yes / 3, yes … / 5, yes”).
 - **Read, Study, Learn, and About, the current one underlined in green**
   (the mark's green, "Color"). The black "Read" button goes: Read is a
   place like the others. It opens the passage picker, as decided ("Finding
-  a passage"). The proposal's "Read View becomes a whole-book switch"
-  falls away, since every chapter reads on into the next ("A whole book").
+  a passage"; amended below). The proposal's "Read View becomes a whole-book
+  switch" falls away, since every chapter reads on into the next ("A whole
+  book").
+- **Read opens a menu too** (BVJ, 2026-12-02: “I'm thinking the Read in the
+  header nav should have a menu that opens as well. It would have
+  "Scripture"/"LIT"/"LIT Bible" then Apps, then Release notes. The first one
+  would take it to /read, like it does now.”). **This reverses** Checkpoint
+  A's Q169, by which Read was a link straight to /read (and FP-15 before it,
+  by which it opened the passage picker): reading is two presses from the
+  header, and the apps' page, under Read since 2026-12-01, has a row in the
+  header on a computer, which it hadn't had since it left About. Of BVJ's
+  three names the first row is **“Scripture,”** as Study's first row is:
+  “LIT” would read as About's “The LIT,” and “LIT Bible” is the name beside
+  it, which goes Home. The name takes the place of “Books” wherever the page
+  had that (the menu sheet, the footer, /read's line, a phone's row on it;
+  Q290), and on a chapter or an introduction the menu marks Scripture, as an
+  article marks Articles.
 - **Learn, Study, and About open menus, and keep their ▾.** No address
   changes, so no page gathers Learn's or About's pages for the word to lead
-  to. **Study's rows are the Study sidebar's places**: Scripture, Notebook,
+  to. (Amended 2026-11-29: still no such page, but on a page in Learn or
+  About the place's name in the line under the header lists the place's
+  pages; "The line under the header," "The places' lists and the rails.")
+  **Study's rows are the Study sidebar's places**: Scripture, Notebook,
   Sheets, and Collections ("Study and its places"). So the decisions that
   assumed a Study menu hold: "New" beside a Study feature and "Take the
   tour" for a first-time visitor ("Nothing interrupts the reader"), and
@@ -1508,8 +1765,9 @@ New page), and took the answers (“2, yes / 3, yes … / 5, yes”).
   for bringing the page title back that I told you to remove on the Study
   page. If that's the site convention, it should be consistent. And if it
   functions as a menu, that's helpful,” then “2, yes”). "Fold sidebar"
-  stays at its left, then "Study / Sheets ▾ / Advent 2 handout," then the
-  pane count and Full screen at its right. "Sheets ▾" lists the reader's
+  stays at its left (until E257 made it the sidebar's own; "The sidebar"), then
+  "Study / Sheets ▾ / Advent 2 handout," then the pane count and Full screen at
+  its right. "Sheets ▾" lists the reader's
   sheets and "Collections ▾" their collections, so a reader switches
   without the sidebar, which matters most when it is folded to icons.
   Scripture, Notebook, and Trash list nothing, so their line reads plainly
@@ -1522,11 +1780,104 @@ New page), and took the answers (“2, yes / 3, yes … / 5, yes”).
 - **A page in no menu marks no place**: Privacy, the Terms of Use, the
   account pages, and the 404 page.
 
+#### The places' lists and the rails (decided 2026-11-29; the rails' contents 2026-12-01)
+
+BVJ asked whether Study's side panel and places would suit the rest of the
+site: “What if we did the same thing with ‘Learn’ as a single frame with a
+side panel, and the podcast page, articles, and glossary were Places
+there? And the same with About, and having the pages currently in the
+dropdown menu under About as Places there?” Fable's read, asked for as an
+independent opinion: the wish behind it is sound (a reader sees where they
+are and what else is there), but Study's frame is the wrong vehicle. Its
+sidebar is there because Study is a workspace a reader moves around in
+all sitting, on a computer; Learn's and About's pages are read once, often
+by someone arriving from a search or a shared link, and often on a phone,
+where a sidebar can only fold into the menu the header already has. It
+recommended the smaller thing below, and trying the rail after launch.
+BVJ: “I'm not worried about it pushing back launch. I'd rather only build
+it once.” “Go with Fable's recommendation,” “other than the part about
+waiting until after launch.” The opinion's two other alternatives (rows
+of a place's pages at each page's foot, and pages with no side navigation
+at all) were not taken.
+
+- **Learn and About get no frame.** The sidebar, its places, and their
+  panes stay Study's alone, so the sidebar keeps meaning "your workspace."
+  No page gathers Learn's or About's pages, as before.
+- **On a page in Learn or About, the place's name in the line under the
+  header is a menu of the place's pages**: "About ▾ / License," "Learn ▾ /
+  Glossary." It lists what the header's menu lists, by the same names in
+  the same order, from the one list (`src/lib/places.mjs`), with the
+  page's own row marked; under an article, Articles' row is the marked
+  one ("Learn ▾ / Articles," Articles still the link up). This **amends
+  the first rule above**, where the place was plain words, and it is the
+  same grammar as Study's "Sheets ▾": a part with ▾ lists what sits beside
+  the page. Where the page's own name is already a menu of its parts, the
+  line has both ("About ▾ / The LIT ▾ / About this site," "Learn ▾ /
+  Glossary ▾ / trust"), one open at a time.
+- **It is the same on a phone**, where the line already shows on these
+  pages: the list hangs from the line's own edges, as the glossary's does
+  on a narrow phone. The header's menu sheet is unchanged. **Amended**
+  (BVJ, 2026-12-01; Q306: “yes”): where the part in view would show fewer
+  than about six of its letters, it goes, with its slash, and the line
+  reads “Learn ▾ / Glossary ▾ ‹ ›”: under 372px in the default face and
+  Atkinson Hyperlegible Next (which sets the line in both), and on every
+  phone in OpenDyslexic (under 458px).
+- **Read's and Study's lines don't change.** Read has no menu (its line's
+  parts open the passage picker, and /read's says "Read / Books"), Study's
+  sidebar lists its places, and a page in no place still names itself
+  alone. **Amended** (2026-12-02, by this rule, now that Read has a menu):
+  /read's line says “Read ▾ / Scripture,” /apps' “Read ▾ / Apps,” and Release
+  Notes' “Read ▾ / Release Notes,” listing Read's three; a chapter's and an
+  introduction's keep their picker.
+- **The rails: a page's contents** (BVJ, 2026-12-01, Q305: “I think the
+  rail should show the page's contents, not the other pages under About. I
+  know that's changing a decision. Commitments probably doesn't need one.
+  Podcast page should get one for seasons nave that starts where the episode
+  cards start. It would replace the line of seasons links that's there right
+  now. LIT needs one. License doesn't. The Collective doesn't. Release notes,
+  support, and contact don't. Glossary needs one, and it should include the
+  toggle for arranging by traditional or LIT term, like on Site 2.0.”). **This
+  reverses the rail decided here on 2026-11-29**: About's pages, beside The
+  LIT, Commitments, License, and The Collective (HD-42 to HD-45; Phase 9f).
+  The line's "About ▾" lists them, on all of About's pages and at every
+  width. As built:
+  - **The LIT** lists its four sections and, a step in, the parts of each, in
+    their headings' own words, from 1100px. The line still lists the four.
+  - **The podcast page** lists its seasons beside the episode cards, from
+    1100px, the first level with the first season's heading. The row of
+    seasons and each season's “↑ All seasons” are the way in a narrower
+    window alone, and “All Episodes” stands over the cards.
+  - **The glossary** lists its entries under the switch that orders them,
+    which stays as the list scrolls under it, from 1200px (1320 in
+    OpenDyslexic at Extra large, whose column is wider): it stands in the
+    quiet side, and the text and "Where it appears" where they stood. The
+    switch is the kit's outlined row ("Choosing between look-alikes"), here
+    and in the line's list, the two always alike, and changing the order
+    leaves the entry being read where it is in the window.
+  - **They look as the rail did**: plain links in the controls' face, in the
+    reading page's 220 at the page's left, staying in view under the header
+    and the line; the part in view is marked as a menu marks its page (never
+    with the sidebar's tint and green bar), and is the one the line names.
+    Where the window is shorter than the rail its rows scroll, fading where
+    they are cut off, and a wheel past their ends scrolls the page. A rail
+    never folds, holds nothing of the reader's, and remembers nothing, and no
+    page's words or layout changed for it.
+
 ### Names
 
 - **A menu's names match the pages they open.** Study: Notebook, Sheets,
-  and Collections, without "My." About: The LIT, Commitments, The
-  Collective, Apps, Release Notes, Support, and Contact.
+  and Collections, without "My." About: The LIT, Commitments, License, The
+  Collective, Support, and Contact (Apps and Release Notes are Read's,
+  below).
+- **The apps' page is Read's** (BVJ, 2026-12-01: “The apps page should be
+  under Read in the nav menus”), the apps being another way to read the
+  LIT. On /apps the header's Read is marked, and About's menu and its line's
+  list have the rest. Built (bf09f2de).
+- **So is Release Notes** (BVJ, 2026-12-02, in Read's menu, above). It was
+  in both Read's groups (the menu sheet's and the footer's) and About's
+  until 2026-12-01 (BVJ: “Release notes is under both Read and About in the
+  footer nav. It should only be under one.”), and About's alone for a day.
+  Read's rows everywhere are Scripture, Apps, and Release Notes.
 - **/about stays as it is, at its address, and its row is "The LIT"**, in
   place of today's "About the LIT" and the proposal's "The translation."
   BVJ asked whether /about was changing (Claude had written that no page
@@ -1538,7 +1889,9 @@ New page), and took the answers (“2, yes / 3, yes … / 5, yes”).
   me"); the line under the header carries the matching name.
 - **Courses joins Learn when a course opens** (BVJ: “courses page should
   not be easily (or at all) findable for a user right now”). Until then
-  /courses is in no menu.
+  /courses is in no menu, and (BVJ, 2026-11-29: “courses should be kept
+  out of the footer, search, and sitemap,” and “no index until courses are
+  developed”) not in the footer, search, or the sitemap, and noindex.
 
 ### News in the header
 
@@ -1550,10 +1903,13 @@ New page), and took the answers (“2, yes / 3, yes … / 5, yes”).
 - **Release Notes sits at the foot of Read's picker as well as under
   About**, since text changes belong where reading starts, as /read's
   "Latest text changes" does today; BVJ had said About is visited once.
+  **In the menus and the footer it is under Read alone** (BVJ, 2026-12-02,
+  above; under About alone for the day before).
 - **The What's New page has no row of its own.** A menu carrying a "New"
-  mark ends with "See what's new →," an app update marks About's Apps row,
-  and the footer links it. The launch window introduces the page when it
-  opens ("Nothing interrupts the reader").
+  mark ends with "See what's new →," and the footer links it. An app update
+  marks Read's Apps row (About's until the apps' page moved under Read, and
+  no row's until Read had a menu; "Names"). The launch window
+  introduces the page when it opens ("Nothing interrupts the reader").
 
 ### The phone and the footer
 
@@ -1562,7 +1918,12 @@ New page), and took the answers (“2, yes / 3, yes … / 5, yes”).
   stays off the phone's menu, as today, since Study is for computers
   ("Small screens").
 - **The footer takes the same four groups and names**, plus Privacy, the
-  Terms of Use, and the newsletter ("Nothing interrupts the reader").
+  Terms of Use, and the newsletter ("Nothing interrupts the reader"). The
+  brand marks, the social ones and the apps', go under “Stay informed,” and
+  the line with Search, the Terms, and the rest runs along the bottom (BVJ,
+  2026-12-02, choosing the third of three mockups: “c”; Q397), 32px under
+  what is over it (BVJ, 2026-12-03: “the row of links that starts with
+  ‘search’ can move up”; Q469).
 
 ## The front page (decided 2026-11-27)
 
@@ -1599,42 +1960,167 @@ the rest “yes,” and “Left Out: yes”).
 - **The first screen.** BVJ's claim and question ("The Bible is a library
   of sacred literature from oppressed & marginalized communities. So why
   do we translate it to justify more trauma, authoritarianism, and
-  exclusion?") in large, light Fraunces. Under it the full name
-  ("Introducing the Liberation & Inclusion Translation of the Christian
+  exclusion?") in light Fraunces. Under it, as wide as the page, the full
+  name ("Introducing the Liberation & Inclusion Translation of the Christian
   Scriptures"), since the header always says "LIT Bible" ("Four places:
-  the header"), and after that **“A Bible that's FOR everyone”** (BVJ's
-  addition, in BVJ's capitals; B's headline set "for" in italics). Then
+  the header"), and after that **“A Bible that's *for* everyone”** (BVJ's
+  addition; in BVJ's capitals, “FOR,” until BDR's E244 and BVJ's answer,
+  2026-12-01: “but not changing the font from what's around it other than
+  italics. Not all caps.” B's headline set "for" in italics too). Then
   "Read John 1," the page's one filled button; "Choose a passage ▾," the
   picker ("Finding a passage"); and "Continue: Romans 8" for a returning
   reader ("Nothing interrupts the reader"). A quiet "Latest change" line
-  sits under the buttons, as today. Beside them, John 1:1–5 drawn by the
-  Read page itself, with the "Conversation" note in the margin ("The
+  sits under the buttons, as today. Under all of it, John 1:1–5 drawn by
+  the Read page itself, with the "Conversation" note in the margin ("The
   reading page"), so a stranger sees what reading here looks like. The
-  words are A's and the layout B's.
+  words are A's, and the layout was B's (the passage beside the name)
+  until Checkpoint A, when BVJ asked for a rethinking of it (Q162).
+  **The opening is BVJ's pick from four rounds of mockups** (2026-12-01:
+  “I like number 1,” “Yes, record it”; BDR's E241 to E243): the claim 34
+  to 66px and the question 22 to 34, indented, both Fraunces 300 and
+  neither in italics; the name in three parts, “Introducing the” and “of
+  the Christian Scriptures” in Fraunces 300 at 22 to 40px and “Liberation &
+  Inclusion Translation” between them in Fraunces 700, the largest thing on
+  the page: wider than 600px two lines, “Liberation & Inclusion” as wide as
+  the column and “Translation” under it, and at 600 and narrower three
+  (“Liberation,” “& Inclusion,” “Translation”; Q451), all three parts with
+  the wonk, as the claim has it (Q241); from
+  900px the buttons and the "Latest change" line at
+  the right, level with the name's last part and the line under it, and
+  narrower under the name at the left; then the passage and its note at the
+  full width. What the mockups hadn't tried (the reader's text sizes,
+  Atkinson, OpenDyslexic, night, and Continue reading's button) is worked
+  out in the build and shown to BVJ. **The name's lines are BVJ's of
+  2026-12-02** (“Try keeping the same basic layout of the Name band, but
+  increasing font size so that Liberation & Inclusion take up the full line
+  and Translation wraps to the next one”; “At 600, it should break to 3
+  lines”; “Keep it”; Q451), in place of the pick's one line on a computer and
+  two from 480 to 899px. **John 1 has as much room over it as the name has**
+  (BVJ, the same day: “Also add some space before the John 1 passage. That'll
+  help the name stand out a bit more,” and then “More space both above and
+  below the name band”): 96px each, and 64 on a phone (“Yes, 64 on phones”; “I
+  was actually thinking the spacing break should be narrower than 600, not
+  wider”; “Yes, 480”: under 480px). **On a phone the name is a little larger**
+  (“Can you bump the font size a bit on mobile?”). **A footnote letter shows its own note
+  in the card where the card stands beside the text**, and everywhere else
+  goes to its note on John 1's page (BDR's E245; BVJ, 2026-12-01, for
+  Q164). **As the window narrows, the passage and its note move together,
+  still side by side**, and the note goes under the text only where the
+  two no longer fit (BVJ: “I think the first step if the screen needs to
+  reflow to adjust to a narrower screen is to move the passage and the
+  footnote together, so they're still side by side”), the text keeping its
+  45 characters.
+  **Since 2026-12-03 the first screen is BVJ's version** (Q460; from BDR's
+  E258 to E260 and a day of mockups, BVJ: “build it”), and what it replaces
+  above is the record of how it was. All of it is centered. The claim and
+  the question are Fraunces 500, the claim four fifths of the Headline
+  (“The Bible is a library…” 53px at most) and both smaller on a phone (24
+  and 19px), on a gray band the window's width from the header down, 48px of
+  it above and below the words: the text at the strong tint, since a color
+  there would mean something (Q395): green, what can be pressed; Sunshine,
+  the reader's own (BVJ: “Make BVJ's version gray band at the top, no band
+  and keep thin line for Letter”). Then 64px (48 on a phone) to the name,
+  whose large part is three lines, “Liberation,” “& Inclusion,” and
+  “Translation,” as wide as the column on a phone and two thirds of it from
+  480px, and whose small parts are Fraunces 400 with the wonk (“Have the
+  Fraunces Light change to Regular, and give them both wonk”). “A Bible
+  that's *for* everyone” is a third larger than “Introducing the,” as far
+  as one line holds and never smaller, Regular with the wonk, in the name's
+  ink, 48px under it (BDR's E317; BVJ, 2026-12-10: “build the mock”;
+  until then the size of “Introducing the,” 24px under it), and underlined
+  in LIT Green by a line drawn as if by hand (“Underline … with green,”
+  then “Try replacing
+  the plain underline with one that looks hand drawn”). The buttons are the
+  kit's larger size (“Make the CTA Buttons bigger”), 64px under it (48 on a
+  phone), stacked at one width on a phone. **John 1:1 to 5 and its note are
+  gone** (“Take the passage and footnote out of BVJ's version”), so no
+  scripture is on Home; the letter follows the buttons, with a thin line in
+  the text's ink, as wide as the letter, halfway between (“Add a thin dark
+  line between the buttons and the Letter”). The pairs' words start where
+  the cards' words do (“Have the left edges of each term … align with the
+  left edge of the text in the cards below them”).
 - **The letter, whole** ("Hi there. I'm Brandon."), as today. It ends
-  "One Greek word at a time," which leads into the pairs.
-- **"One Greek word at a time": three pairs, faith, salvation, and
-  righteousness** (BVJ: “faith, liberation, righteousness”). Each is
+  "One Greek word at a time," which leads into the pairs. Its first line is
+  the page's flourish ("The dares," viii), and **its last four are Fraunces
+  300 at 26px, line height 1.3** (BDR's E247, that they be of a family with
+  the two above them; BVJ, 2026-12-01: “Use your pick”), so "Type"'s
+  “Fraunces for headings” bends for these four lines.
+- **"One Greek word at a time": twelve pairs, in four sets of three**
+  (Q487; BVJ, 2026-12-05: “12 total. Agathos and kakos should be
+  included. I'll let you recommend the rest”): faith, salvation, and
+  righteousness (BVJ's first three: “faith, liberation, righteousness”);
+  good, bad, and sin; repentance, forgiveness, and grace; church,
+  atonement, and spirit (in place of submit and hell: “replace submit and
+  Hell”). Each is
   drawn as the glossary draws an entry's head ("The glossary and
   articles": the pair is the headline), worded as its entry
   (`faith-trust`, `salvation-liberation`, `righteousness-justness`), and
   opens it. B's first pair, Word → Conversation, has no entry, and John 1
-  shows it on the first screen.
-- **Three panels in /apps' colors** ("Color"): the apps (cobalt) and the
-  podcast (red), the "Ways to read" /read hands to the front page
-  ("Finding a passage"), and, on a computer, Study (forest), its way in
-  from Home, offering "Take the tour" to a first-time visitor ("Nothing
-  interrupts the reader").
+  showed it on the first screen until Q460. **On Home "Traditionally" always stands
+  over "In the LIT"** (BDR's E248; BVJ, 2026-12-01: “yes”); an entry keeps
+  the two side by side where they fit. **A short hairline stands over each
+  pair** (Q473; BVJ, 2026-12-04: “I'm trying to help visually break things
+  up so that it's not all one long trail of text, but I am hoping to keep
+  some connection between the Letter and the terms”): the cards' hairline
+  color, starting where the pair's words start, half a card's width where
+  the pairs stand across and a third where they stack, 24px over
+  "Traditionally"; on a phone's cards the card's edge says it (Q488).
+  “Read the glossary” has none.
+  **They are one row that scrolls sideways, and moves differently by
+  input** (Q487). On a phone, one pair at a time with the next peeking in
+  (“so that it is clear it's swipeable”), **each on a card of its own**
+  (Q488; BVJ, 2026-12-05: “Instead of the fade on mobile, let's put each
+  on a discreet card”): the peeking ones smaller, a card grows into place
+  and lifts in the middle (“The card in view should be shadowed, so that
+  the shrinking and growing looks like lifting”) and shrinks back into a
+  peek as the reader swipes on, and the first has a peek on its right
+  alone and the last on its left. It never moves by itself, has no dots,
+  and ends at the twelfth. On a tablet held upright, two at a time
+  (Q489; BVJ: “Maybe tablets should show two at a time in portrait or
+  three in landscape”), as a computer's three move. On a computer, or a
+  tablet held sideways, where three fit across, three at a time, moving
+  on by itself to the next set every ten seconds (“maybe 10 seconds
+  instead of 12”), starting once it comes into view and starting over
+  after the last; Pause, a dot, or the reader's own sideways move stops it
+  (“as soon as a reader controls it manually, that should also pause the
+  auto-movement”), and a pointer moved over it or the keyboard in it holds
+  it. Under it, Pause (with its word) and a dot for each set (four, or six
+  in twos), the current one drawn wide and filling as its time runs (“add a
+  feature of the wide dot filling in gradually to show how much time before
+  it moves”). With reduced motion it starts stopped.
+- **Three cards, drawn as the site's other cards are**: the apps, Study on
+  a computer (its way in from Home, offering "Take the tour" to a first-time
+  visitor, "Nothing interrupts the reader"), and the podcast, in that order
+  (BDR's E250; BVJ, 2026-12-01: “sure, make it so”), each title a question
+  (E249: “What if I'd rather read on my phone?” “What if I'm *also* a Bible
+  nerd?” with “also” in italics, and “What if I'm more of an auditory
+  learner?”). **They have no colors of their own** (BVJ, 2026-12-01, Q395:
+  “Forget all the colors. The site convention is that color means something
+  and is not purely for decoration. The reason the cards on /apps can do it
+  is because they represent liturgical seasons; they mean something. For the
+  home page, have the cards match the cards elsewhere on the site (except
+  /apps)”). They were /apps' cobalt, red, and forest here, and then Claude's
+  try from BDR's note, teal, clay, and plum. A fourth, the "Ways to read"
+  /read handed to the front page ("Finding a passage"), left at Checkpoint A
+  (BVJ, Q162).
 - **The questions as a list, their pictures gone**: four of today's six
   (the values, who is translating, who keeps it going, and the work
-  shown), since the apps and the podcast have panels.
+  shown), since the apps and the podcast have panels. The first one's link
+  says “Read the Commitments” (BDR's E251, “More about Commitments” until
+  then; BVJ, 2026-12-01: “your pick”). **Changed 2026-12-04 (E263, BVJ):**
+  the questions are drawn as cards, as the panels are, each with a tinted
+  kit button in place of its arrow link, and the second is now “Who
+  created the LIT and why?” (STUDY-DESK-FIXES.md, E263, has the words).
+  Built (c05d80c1): the cards' box, title size, and gap, two across from
+  820px, each button the kit's size; “Read the glossary” keeps its arrow.
 - **No green band, save a launch's**, under the first screen for its set
   time ("Color," "Nothing interrupts the reader").
 
 ### Left out
 
 - **The conversation, and the Luke 3:4–6 after it** (BVJ: “we can ditch
-  it”). Claude had proposed keeping it, set as two voices in type, with
+  it”; and of the passage, 2026-11-29: “Luke 3 doesn't need to be on the
+  front page”). Claude had proposed keeping it, set as two voices in type, with
   liberation left out of the pairs to keep its reveal; liberation is a
   pair instead. Its bubbles' accents, sky and ocean, were already gone
   ("Color").
@@ -1680,7 +2166,8 @@ and what follows holds for the panes, which are now the Scripture place.
   the reader is.
 - **The title row**: "Fold sidebar" (icon and word), the page's heading
   "Study Desk," and at the right "Panes 1 2 3" and "Full screen" (the
-  browser's own, E43).
+  browser's own, E43). "Fold sidebar" is the sidebar's own since E257 ("The
+  sidebar").
 - **The command row and the title menu go** (E68's row, and "Study Desk ▾").
   Each command has a home: Add pane and Layout… become the pane count;
   New sheet… and New collection… go to "New…" in the sidebar; Print… goes
@@ -1692,8 +2179,9 @@ and what follows holds for the panes, which are now the Scripture place.
 ### Panes of tabs
 
 - **One, two, or three panes**, chosen with "Panes 1 2 3" on the title
-  row: always in view and in words, E68's reason for worded buttons. A
-  pane is at least 280px wide. A count the window can't hold is dimmed,
+  row: always in view and in words, E68's reason for worded buttons, each
+  number after its icon (BVJ, 2026-12-03; "Icons"). A pane is at least 280px
+  wide. A count the window can't hold is dimmed,
   its reason ("Needs a wider window") reachable without a pointer ("The
   kit").
 - **Every pane is one row of tabs**, and a tab is one thing: the LIT at a
@@ -1709,18 +2197,34 @@ and what follows holds for the panes, which are now the Scripture place.
 - **Tabs are plain words.** The open tab in each pane is underlined in
   ink. In the pane the reader is working in, the underline is green,
   proposal 2's "you are here," and it also shows where something new will
-  open.
+  open. The one mark a name carries is “Lead”'s circle, while a LIT tab leads
+  from behind another (below; Q198).
 - **× shows on hover or focus only.** Everything else a tab can do is in
-  More: "Open in this pane ▸," "Move this tab to" Left, Middle, or Right
-  (the keyboard's way to move it), "Pin to this passage" on a tab that
-  follows, and Close. More is one of the five icons that may stand alone
+  More: first what the tab itself offers (a LIT tab's View switches,
+  “Open on its page,” Print…; BVJ, 2026-12-08, E280: they were “too
+  buried” under the pane's lines), then "Open in this pane ▸," "Move this tab to" Left pane, Middle
+  pane, or Right pane (BVJ, 2026-12-07, E278: “Left” alone read as a
+  tab), and "Place in row," with a step left and a step right (the ways to move
+  it without dragging; Q457), "Pin to this passage" on a tab that
+  follows, and Close. More is one of the icons that may stand alone
   ("Controls").
+- **A + right after the last tab opens a New tab** (BVJ, 2026-12-07: “add a
+  + next to the last tab in a pane that opens a new tab”), after “2 more”
+  where tabs fold. **A New tab's body is the pane's list** of what it can
+  show (below), and a choice there takes the New tab's place (BVJ, the same
+  day: “instead of an empty pane, adding a pane or tab should open a "New
+  tab" that has the options for what content to give it”). **No pane is
+  empty**: one left with no tabs, a new pane included, holds a New tab, and
+  a New tab alone in its pane has no × or Close. Whatever opens or moves
+  into a pane whose open tab is a New tab takes its place; a pane with one
+  already brings it forward rather than adding a second.
 - **Tabs that don't fit fold into "2 more ▾,"** and the open tab always
   shows.
 - **What a pane can show is one grouped list**: Scripture (The LIT,
   Greek, Footnotes, This verse), Yours (Notes, Sheets, Collections), and
-  Search on its own line. More's "Open in this pane ▸" holds it, and an
-  empty pane shows it whole.
+  Search on its own line. More's "Open in this pane ▸" holds it, and a New
+  tab shows it whole under “Choose what this tab shows.” (BVJ, 2026-12-07,
+  which replaced an empty pane's list with no row over it, Q456).
 
 ### Opening, moving, and following
 
@@ -1730,11 +2234,64 @@ and what follows holds for the panes, which are now the Scripture place.
   the sidebar onto it.
 - **Tabs move between panes** by dragging, or with "Move this tab to."
   That is how panes switch places.
+- **A tab drags along its row** to another place in it (BVJ, 2026-12-03:
+  “Dragging to reorder the tabs could be nice”), or between another pane's
+  tabs; on the rest of a pane it goes to the end, as before (“I didn't
+  realize they were draggable. Leave that as it is”). While it is held, a
+  line stands where it would land, and the tab itself lifts out of its row and
+  goes with the pointer (BVJ, the same day, shown that and a folder in the
+  pointer's fist: “The tab itself”; Q459). Along its own row **only the order
+  changes**: the open tab, the working pane, the LIT tab that leads, and
+  what follows it are as they were. More's "Place in row" moves it a place
+  at a time without dragging. Tabs folded into “2 more” come after the ones
+  that show. (Q457)
+- **Over the rest of another pane, nothing covers it** (BVJ, 2026-12-03:
+  “I'm not sure about the pane outline for a pane that's already there. It
+  can allow the tab to be dropped, but maybe not mark the whole pane?”;
+  shown four ways, BVJ chose “B: line at row end”). The line stands at the
+  end of that pane's row, where the tab will land, and “Move to right pane”
+  is by the tab in hand. The new pane at the edge is the only box drawn.
+  (Q466)
+- **At the panes' right edge a new pane peeks in** (BVJ, 2026-12-03: “if I
+  drag it to the far right side of the screen while there are 1 or 2 panes,
+  it would have another pane peek onto the screen to receive it, and if I
+  release it there, it adds that pane”; “Yes, build it”). Let go there, the
+  tab is in a pane of its own at the right and the count is one more, as
+  More's “New pane at the right” puts it. Not at three panes, nor where the
+  window has no room for another. (Q461)
 - **Changing the count keeps everything.** Going down a pane moves its
-  tabs into the last pane still open; a new pane opens empty, showing
-  the list.
+  tabs into the last pane still open, leaving a New tab out where there are
+  others; a new pane opens with a New tab, showing the list.
 - **Following stays**: Notes (on "This chapter"), This verse, Footnotes, and
-  Greek follow the LIT tab the reader last moved in, unless pinned.
+  Greek follow the LIT, unless pinned. **With two LIT tabs or more, one
+  leads**, and the others follow that one whichever LIT tab the reader uses
+  (BVJ, 2026-12-02, Q198: “It needs a way for the user to designate a primary
+  one,” then “What if the primary button says ‘Lead’ instead and uses the
+  footprints? Let's try that”). **The one that was there first leads to begin
+  with; “Lead” on another switches to it; “Lead” on the one that leads turns
+  following off** (BVJ, later that day: “one is on by default when a second LIT
+  pane is added (the one that was already there), and if a user presses it on
+  the other, it switches, but if the user presses it on the one that's already
+  on, it turns following off completely until they turn one on again”). So
+  they no longer follow the LIT tab last used. **A note, a search result, or an
+  address moves the tab that leads** (BVJ, 2026-12-02: “tab that leads”), even
+  where the reader last read in another. **“Lead” is a circle and its word
+  inside the end of the LIT tab's passage field: green with a check on the tab
+  that leads, gray and empty on another. A tab's name carries the circle only
+  while that tab leads from behind another in its pane** (BVJ, 2026-12-02: “C,
+  circle-check,” of three looks and two icons left to choose from, tried in the
+  real page). It took the place of the button and its footprints (“It just
+  feels busy or crowded visually”; Q198).
+- **A following tab's lock is back, inside the end of its passage field**
+  (BVJ, 2026-12-07, E269: “add the lock/unlock button that was on the panes
+  in Study Desk on main,” “The location you proposed for the lock button
+  sounds good,” and “Use Lucide ‘lock’ and ‘lock-open’”): This verse,
+  Footnotes, and Greek have it where “Lead” sits on a LIT tab, the same
+  state as More's “Follow reading,” open and green while the tab follows,
+  closed and gray while it stays, beside its word “Follow.” **Opened, a tab
+  follows from the next time the passage moves, not at once** (BVJ: “only
+  when the user scrolls after unlocking it. not immediately”). The Notebook
+  tab has no passage field, so More's switch is its way.
 - **Widths still drag** (BVJ: “keep the adjustable column widths”). Each
   line between panes has its menu of steps and its own reset, as on the
   reading page (E189), and each pane count remembers its own widths, so
@@ -1745,7 +2302,13 @@ and what follows holds for the panes, which are now the Scripture place.
   After that, the page reopens as the reader left it.
 - **The LIT tab is the reading page's text**: chapters read on ("A whole
   book"), footnotes float in the margin ("The reading page"), and Display
-  reaches it.
+  reaches it. **It reads on through the whole New Testament**, Matthew to
+  Revelation, where the Read page stays in its book (BVJ's decision of
+  2026-10-18, `STUDY-DESK.md`, "Phase 3a's answers," 5). Phase 9 had built
+  it for one book at a time, on a recommendation (Q214) that didn't say it
+  reversed that decision; BVJ asked “What happened to LIT pane being
+  continuous scroll of the whole NT?” and answered “yes” to having it back
+  (2026-12-01).
 - **Search is a tab.** On the Study Desk the header's magnifier, or "/",
   brings the Search tab forward or opens one in the pane marked green. The
   sidebar has no field of its own, so the page keeps one way in (audit U6).
@@ -1765,6 +2328,22 @@ and what follows holds for the panes, which are now the Scripture place.
   the page remembers whether it is folded. Three panes want a wide window
   or a folded sidebar: in the mock, at 1,163px, each pane was about 300px
   wide with the sidebar open and 360 with it folded.
+- **What folds it is an icon of its own, at its top** (E257, from BDR's note
+  that “Fold sidebar” crowds the line and its icon reads as a book; BVJ,
+  2026-12-02, from pictures of the choices: “C2, but black when sidebar is
+  open, green when it's folded. Yes, include the text on hover and
+  screenreader.” Then, of Lucide's panel-left-close and panel-left-open: “Yes,
+  use arrows”). Open, it is black, at the sidebar's right edge, above the
+  places; folded, it is green, and the strip's first icon. Its words, “Fold
+  sidebar” and “Open sidebar,” show on hover and are its name. It is the sixth
+  icon that may stand alone ("Icons"). It changes the title row's “Fold
+  sidebar” (icon and word), and Q257's words, which stayed the same. Built
+  (5a348761).
+- **A wheel over it scrolls the page** (BVJ, 2026-12-01: “trying to scroll
+  the page while the mouse is over the sidebar on Study does nothing. Users
+  should be able to scroll the page there”). In a window too short for its
+  places, their list scrolls first, and the page after it. The panes keep
+  their scrolling to themselves, as before.
 
 ### The Notebook page's tools
 
@@ -1779,11 +2358,11 @@ tools have a home).
 |--------------------|-------------------|
 | The list and its filters (words, kind, color, label) | Notes on "Everything"; the sidebar's Notebook opens it there |
 | Labels: make, rename, delete | "Manage labels…" beside the filters |
-| Delete all notes, all sheets, all collections, and Empty the trash now | Choosing rows, then Delete…, for what is chosen; the four bulk deletes, which reach labels and templates too, are All settings' last section ("The Notebook," which corrects this row) |
-| Back up, and Merge a backup | The sidebar foot's "Back up…," one window holding both |
+| Delete all notes, all sheets, all collections, and Empty the trash now | Choosing rows, then Delete…, for what is chosen; the four bulk deletes, which reach labels and templates too, were All settings' last section ("The Notebook," which corrects this row) until Q491 made each its place's: Choose all, then Delete…, and the Trash's "Empty trash…" |
+| Back up, its "Other formats" (Markdown, and Web Annotation for other tools), and Merge a backup | The sidebar foot's "Back up…," one window holding all three (the other formats were in no line here until the docs audit of 2026-11-29 named them; they keep their home with the backup, as BVJ's “as long as the tools have a home” asks) |
 | Trash (30 days) | Trash in the sidebar, opening as a tab (not drawn yet) |
 | What's new for you | The top of Notes' Everything, with the dot on Notebook (news where its subject lives, "Nothing interrupts the reader"); renamed "Changed since you marked it" ("The Notebook") |
-| The Notebook panel's start setting | All settings ("The Notebook"; missing from this table at first) |
+| The Notebook panel's start setting | All settings ("The Notebook"; missing from this table at first), until it retired with the Read page's three panes (2026-11-29) |
 | Print… | The Notes tab's More menu |
 
 ### What goes from today's desk
@@ -1797,7 +2376,8 @@ already built”):
 - **The Layout window, and Add pane with its four directions.** The pane
   count replaces both.
 - **Dragging a pane onto another's edge to split it.** Dropping a tab on a
-  pane moves it there.
+  pane moves it there. (One edge came back: a tab let go at the panes' right
+  edge adds a pane there, Q461.)
 - **"My default."** The page reopens as the reader left it.
 
 No saved data needs moving, since the preview has one user (BVJ). A saved
@@ -1840,7 +2420,46 @@ than the Notes tab on "Everything."
 - **"128 kept, in Bible order"** heads it, and Bible order stays the only
   order, as today.
 - **A row carries only the reader's words**, with a small line under them:
-  the kind, the date, and a bookmark's label chips.
+  the kind and the date. (A bookmark's label chips were on that line until
+  E255, below.)
+
+**Q414 adds an order and gives a chapter's Notes the menus** (BDR's E238;
+BVJ, 2026-12-01: “Add notes to go ahead with E234, E235, E236, E238,
+E240”): "Newest first" is the list's other order ("128 kept, newest
+first," one run of rows with no chapter names over them), and the Notes
+tab, which lists a chapter ("Study and its places"), has Kind ▾, Color ▾,
+Label ▾ (the labels on its bookmarks), and the order over the chapter's
+marks and pinned footnotes, kept for the visit, with no words field.
+
+**What a record has, and what the reader can do** (BDR's E254 and E255).
+BVJ, 2026-12-01, shown a mockup of one chip for each collection in place of
+“In Advent small group” and “In 2 collections”: “LOL, yes”; shown three
+versions of the whole row: “yes, but is it possible to have two labels on the
+same bookmark? If so, that's great” (it always was); and of what a press
+does, since a link would “unexpectedly navigate away from the Read page”:
+“yes, small menu.”
+
+- **Chips are what a record has**, all in one line that wraps, under its
+  words: its labels first (a tag and the label's name), then the collections
+  it is in (the collections' glyph and the name). A chip is the kit's eleventh
+  control: an outline with the 6-pixel corner and no fill, its name in the
+  second ink, drawn 24px tall with the target's whole reach.
+- **Words are what the reader can do**, on one line under the chips, all in
+  Edit's look: “Edit,” “Label…” for a bookmark, “Add to collection…” (always
+  those words), and at the line's far end “Delete” or “Remove” in its red.
+  The row's words take the full width, and a pinned footnote keeps its
+  thumbtack and caret.
+- **A chip opens a small menu and goes nowhere by itself.** A collection's:
+  “Open Advent small group,” the one choice that leaves the page, and “Take
+  out of this collection.” A label's: “Show only Advent,” which narrows the
+  list where it has a label filter, and “Remove this label.” In This verse
+  and a collection's rows, which have none, “Show only Advent” opens the
+  Notebook tab at the bookmark's chapter, narrowed to that label by the tab's
+  own Label ▾ (BVJ, 2026-12-02: “I suppose it should open Notebook tab to
+  fulfill the request”). Taking out and removing are one undoable change each.
+- **The same look** in the Notebook tab, This verse, the Notebook's place,
+  and a collection's rows; plain chips on paper and in the Trash. What the
+  build settled for itself is in the queue (Q426 to Q428, approved 2026-12-02).
 
 ### Select, then act
 
@@ -1850,18 +2469,34 @@ than the Notes tab on "Everything."
   at the end of the pane's row: **Edit, Label…, Add to collection…, and
   Delete…**. Edit acts on one row, and Label… only on bookmarks (below); a
   command that can't act is dimmed with its reason ("The kit").
+- **The pointer stays an arrow over a row** (BVJ, 2026-12-07, E274: “Keep
+  the arrow”), since a press chooses it rather than going somewhere; a
+  link or button inside the row keeps its hand.
+- **The Delete key, or Backspace, is Delete…** (BVJ, 2026-12-07, E275: “Yes,
+  add it”): it asks of what is chosen, or of the row with focus when nothing
+  is. **Delete… asks just above the first row chosen** (E275: “it could just
+  appear directly above the item being deleted. I lean toward the latter”),
+  so a list scrolled down never asks off the screen.
 - **The sheets' and collections' lists work the same way.** This replaces
   the "Select" button drawn for "The Study Desk."
 
 ### The passage beside it
 
-- **Choosing a note takes the LIT tab the reader last read in to its
-  verse, with the note in the margin**: one click from “what did I write?”
-  to “what does it say?” (the proposal's words). It is not a pane inside
-  the list.
+- **Choosing a note takes the LIT tab the reader last read in to its verse**:
+  one click from “what did I write?” to “what does it say?” (the proposal's
+  words). With two LIT tabs or more it takes the one that leads (BVJ,
+  2026-12-02, Q198: “tab that leads”). It is not a pane inside the list. The
+  record added “with the note in the margin,” which BVJ dropped (2026-12-01,
+  Q217: “keep as is”): a LIT tab draws nothing beside its text, and the note
+  is in the list the reader chose it from.
 - **If that LIT tab shares the list's pane, the passage opens in the
   pane beside instead.** With one pane, the LIT tab comes forward and
   the list is one tab away. The drawing's toggle button isn't needed.
+- **A row in Scripture's Notes tab does the same as a Search row**
+  (queue Q223, approved at Checkpoint B, 2026-12-01): its passage shows
+  beside the list, and with one pane a second opens where two fit, as the
+  Notebook place's does ("Study and its places"). This verse and a
+  footnote's references still move the LIT tab where it is.
 
 ### Changed since you marked it
 
@@ -1884,6 +2519,14 @@ than the Notes tab on "Everything."
   scripture" and "The Study Desk"), holding all three kinds as it does on
   the reading page. The Display tray's "Your marks" ("Display") stays too,
   since it names what is drawn on the text, not the things kept.
+  **Amended** (BVJ, 2026-12-01; Q418): “I think the Notes tab and Notes
+  pane should be Notebook instead of notes. It holds the notebook
+  contents, not just notes.” The tab is “Notebook,” in the panel under its
+  “Notebook ▾” title and in Study, and a collection's last Add line is
+  “From Notebook.” This verse's section of what is kept is “Notebook” too,
+  and empty it says “Nothing kept on this verse.” (BVJ, the same day: “Yes,
+  This verse's items should change.”), and the tab's own empty line begins
+  “Nothing kept in John 3 yet.” (“Yes, change it”).
 
 ### Labels stay on bookmarks
 
@@ -1904,13 +2547,27 @@ table; Claude had missed both:
 - **The bulk deletes that choosing rows can't reach**: labels, the reader's
   own templates, and "Empty the trash now."
 
-They go to All settings, which "Display" already gave backup and the finer
-choices about marks. **Delete in bulk is its last section, in red words**,
+They go to All settings, which "Display" already gave backup and (until
+Q464) the finer choices about marks. **Delete in bulk is its last section, in red words**,
 with today's four choices and what each takes: all notes, highlights, and
 bookmarks (with pinned footnotes and labels); all sheets (with the reader's
 templates); all collections; and Empty the trash now. Choosing rows still
 deletes whatever is chosen. All settings is reached from the Aa tray, as on
 every page.
+
+**Revised by Q491** (BVJ, 2026-12-10; "All settings, retired"): All settings holds
+settings alone, so Delete in bulk and backup left it, since each is done in
+its place. In the Notebook, All sheets (the reader's templates with them),
+and All collections, Choose all (Ctrl+A, or More's "Choose all" in the
+Notebook), then Delete…: one undoable step, whose records wait in the trash.
+The Trash's "Empty trash…" empties it at once. Labels go one at a time in
+"Manage labels…." Backup is the sidebar foot's "Back up…." The help page's
+"Deleting everything" gives the steps for a shared computer, then clearing
+the site's data.
+
+**Retired by Q492** (BVJ, 2026-12-10): with backup and the bulk deletes
+gone, the page held only settings each made elsewhere too, so it went
+("All settings, retired").
 
 ### Links into it
 
@@ -1987,14 +2644,43 @@ Desk, with an idea of their own, which is open ("Where a sheet sits," below).
   3's, it has the Greek with its accents (Crimson Text has none, so a Greek
   word falls back to another face), and one variable file serves every
   size. A leader chooses it for their own handout; the site's own reading
-  face stays sans ("Type").
+  face stays sans ("Type"). Superseded on 2026-11-30: Style's fonts are the
+  sheet's own two (below).
 - **"Sans" (Inter) and "Handwriting" (Playpen Sans) leave the format's
   set**, since those faces leave the site and nothing outside it reads them
   (BVJ: “The apps haven't built anything with sheets yet, so no need to keep
   anything for the apps' sake”). A stored one, which only the preview's
-  sheets can hold, shows in the default face. "Serif" is drawn in Literata.
-  This changes the set in `STUDY-DESK-FORMAT.md` ("can grow later … but
-  never shrink") when it is built.
+  sheets can hold, shows in the default face. "Serif" is drawn in Literata
+  (until it left too, below). This changes the set in
+  `STUDY-DESK-FORMAT.md` ("can grow later … but never shrink") when it is
+  built.
+- **Style's fonts are the sheet's own two, “Body text” and “Heading”**
+  (BVJ, 2026-11-30, that evening; `STUDY-DESK-FIXES.md`, E223; the plan's
+  queue Q391, option C). E223 asked for a leader's choice of faces for a
+  sheet's headings and for the words the Sheets draw themselves. BVJ
+  weighed cutting it with the Font group: “It doesn't make sense to have
+  the fonts mismatched. Font styling should stay, but with only one font
+  option,” then “Or, I suppose it could be two options, for headings and
+  body text typed into the fields,” and chose “Option C, naming them as
+  Heading and Paragraph, Body, or Body Text (recommendation?)”. So the Font
+  group is the default (no attribute, Source Sans 3, “Body text”) and
+  `display` (Fraunces, “Heading”), each drawn in its face, and every face
+  on a sheet is one the Sheets already set their own words and headings
+  in, which leaves E223 nothing to choose. “Body text” is Claude's pick of
+  the three: “Paragraph” is already the Paragraph style menu's name and
+  its first line, and “Body” alone reads as printers' jargon. `serif` and
+  `atkinson` leave the format's set as "Sans" and "Handwriting" did, a
+  second shrink before any app read a sheet (`STUDY-DESK-FORMAT.md`,
+  “Formatted text”), with one note for BDR to confirm (BDR confirmed it,
+  2026-12-01), and Literata leaves the site. A serif could return as a
+  choice for the whole sheet, since the set may grow.
+- **The sheet editor offers no font** (BVJ, 2026-12-03: “The font options
+  in the sheet editor can be removed. It's redundant with the
+  heading/quotation/etc. setting”; Q467), which takes back the Font group
+  above: the Paragraph menu's Heading and Subheading set the headings'
+  face. The format keeps `display`, since its set only grows, so a sheet
+  that holds one still draws it and prints it, and Clear formatting takes
+  it off.
 
 ### Names
 
@@ -2050,7 +2736,7 @@ notice in the editor (E84).
 does** (BVJ: “Make sure the shared sheets interface get the same
 Featherboa updates as the rest of the site”). That holds for both of the
 ways a shared link opens: on a computer, a place on the Study page ("Study
-and its places"), read only until "Import into my notebook"; on a phone or
+and its places"), read only until "Import into my Notebook"; on a phone or
 tablet, the viewer that reads, presents with taps, prints, and shares,
 with nothing saved ("Small screens"). Each shows the sheet as this section
 draws it (on a phone, fitted to the screen's width with its words at true
@@ -2063,10 +2749,26 @@ things make the phone's viewer easy to miss when it is built:
 
 - **It loads only `desk-sheet-view.css`, never `desk.css`**
   (`src/scripts/desk/sheets/CLAUDE.md`, rule 21), so every Featherboa rule
-  it needs goes there too, with the faces it uses (Literata among them),
-  and its test holds them.
+  it needs goes there too, with the faces it uses (Literata among them,
+  until it left with a sheet's serif), and its test holds them.
 - **It must work at its floor, Safari 16.4** (the same rule), so a newer
   CSS feature in Featherboa's look needs a fallback there.
+
+**A reader's own sheet, opened by an app, has a line of its own** (BVJ,
+2026-12-02: “yes” to Claude's recommendation;
+`STUDY-DESK-FOR-THE-APPS.md`, 2026-12-01). The apps mark its address,
+`/sheets/?own#share1.<data>`, and the viewer then says only “To change this
+sheet, open Study on a computer.” The mark is in the address and not in the
+share, and it never travels: Share… and Copy link write the plain link.
+
+**A phone presents to a room by mirroring its screen** (BVJ asked: “Would
+the shared sheet view on a phone allow projecting the presentation?”;
+Claude's answer, which BVJ heard with no reply, for information): AirPlay
+or an HDMI adapter on an iPhone, Cast or USB-C video out on Android.
+Present refits when the phone is turned sideways, and the phone stays
+awake (PR #735). There is no presenter view on a phone ("Present" gives it
+to a computer only), so a leader sees only what the room sees. It is
+untested on a real device; the build's end list carries the check.
 
 ### Where a sheet sits
 
@@ -2117,7 +2819,8 @@ the header's.
   screen readers, out of sight, since every page has one. **"Four places:
   the header" reverses this** (BVJ, 2026-11-27): the title row carries the
   line every page has, "Study / Sheets ▾ / Advent 2 handout," between
-  "Fold sidebar" and the pane count.
+  "Fold sidebar" and the pane count; and since E257 (BVJ, 2026-12-02) "Fold
+  sidebar" is the sidebar's own ("The sidebar").
 - **The word is "pane," not "column"** (BVJ: “Panes”). BVJ asked: “Is
   ‘Columns’ the right word to use? ‘Panes’ or ‘Sections’ could also work.
   A column could be two columns of the same text, like on a document.”
@@ -2127,7 +2830,8 @@ the header's.
   help page already say "pane." "Sections" suggests parts of a document,
   and "panel" is the Read page's Notebook panel. So the title row reads
   "Panes 1 2 3" ("Panes 1 2" in a place), More says "Open in this pane ▸,"
-  and an empty one says "This pane is empty." The reading page keeps
+  and an empty one said "This pane is empty." until a New tab took its
+  place (BVJ, 2026-12-07). The reading page keeps
   "column" for its text column, a layout. Study's sections here say "pane"
   since; BVJ's quoted words keep theirs.
 - **The reading page is "the Read page."** BVJ: “The first tab in the
@@ -2158,6 +2862,14 @@ the header's.
   foot "The Study Desk" drew. Each row opens its place in the page's
   panes. The sidebar marks the place that is open with a tint and a green
   bar; folded, it marks the group's icon.
+- **A place opens with the title row at the window's top** (BVJ,
+  2026-12-01: “Navigating to Scripture, Sheets, or Collections from the
+  header nav should place the page at the same spot that clicking on one
+  of those in the sidebar does”): the header scrolled away, so the sidebar
+  and the panes show whole. The sidebar's rows, the line's menus, and a
+  link from elsewhere (the header's Study menu, "Study Romans 8") all land
+  there at once; a reload and Back keep where the reader was, and the
+  header is a scroll up away.
 - **Scripture is "The Study Desk"'s panes of tabs**: Panes 1 2 3, any of
   its kinds in any pane, following, and the widths, all as decided there.
   BVJ weighed "Desk" and "Workspace" for its name too, “since it's more
@@ -2176,7 +2888,13 @@ the header's.
 - **Beside a sheet, the pane keeps its own width** (320px at first) and
   the page takes the rest; the Notebook and a collection start half and
   half. Every line drags, with its menu and its reset (E189). The pane
-  beside is on the right, as drawn.
+  beside is on the right, as drawn. **A sheet always keeps at least two
+  thirds of the space** (BVJ, 2026-11-29, after the docs audit: “I think
+  we're saying the same thing about sheets width,” then, of capping the
+  drag, “Yes, cap it”): the pane beside a sheet drags no wider than a third
+  of the panes' width, so BVJ's first picture, a sheet in two or three of
+  three slots and never one, holds. The Notebook and a collection
+  keep the 280px floor every pane has.
 - **The Trash is one pane**, with no Panes control: each row with
   Restore, and "Empty trash…" at the row's end, which asks first.
 - **The header's magnifier and "/" open Search beside the place's own
@@ -2192,7 +2910,7 @@ needs:
 | Place | Its job | Tabs beside it | Opens with |
 |-------|---------|----------------|------------|
 | Scripture | Study a passage | The LIT, Greek, Footnotes, This verse, Notes, Search | As "The Study Desk" says |
-| Notebook | Reread and tend what is kept | The LIT, This verse, Greek, Search | The LIT, This verse |
+| Notebook | Reread and tend what is kept | The LIT, This verse, Greek, Search, a collection | The LIT, This verse |
 | A collection | Gather around a theme | The LIT, Search, Notes | The LIT, Search |
 | A sheet | Build a handout | The LIT, Search, Notes, a collection, another sheet | Its collection, the LIT, Search, Notes |
 | Trash | Restore or empty | Nothing | |
@@ -2219,16 +2937,34 @@ needs:
   "From my notes · Luke 3:8." Ordering, removing, and renaming stay in the
   place. The bar is at the foot because in the tab row, at 320px, it cut
   off the open tab's name.
+- **A collection beside the Notebook** (BVJ, 2026-12-08, E304: “there's
+  gotta be a way to see the full notebook and a collection at the same
+  time, from the collection side”): "All 128 in the Notebook" in a
+  collection's place opens the Notebook with that collection's tab beside
+  it. There the tab is only for looking, since no sheet is there to take
+  its rows: no first line about a sheet, no choosing, no foot bar, no drag.
 - **Why two places and not one**: a collection holds more than sheets
   (passages, notes, headings), and a sheet can be in several collections
   or in none, so a sheet kept inside its collection would be tied to one.
+- **A collection's items are rows, with no fill and no box** (BVJ,
+  2026-12-02: “Why are the items in the collection shaded? They shouldn't
+  be.”). They were cards, shaded and edged (E192), to match the cards a
+  sheet's parts were before this design set them on a white page. Each row
+  has a hairline under it, since a row here holds its controls, a reference,
+  and words, and a heading or a group's name stands over its own rows, 24px
+  under the row before it.
+- **A line that shows where something can be added never runs through the
+  words that add it** (BVJ, 2026-12-02: “The line going straight through
+  "Heading" makes it difficult to read”): it stops either side of them,
+  between a collection's rows and between a sheet's parts alike, and a row's
+  hairline steps aside while it shows.
 - **No Notes beside the Notebook**, which is the notes. **No Footnotes
   outside Scripture**: the LIT floats a verse's footnotes in its margin,
   This verse lists them, and a sheet's passage chooses its own with
   "Footnotes…."
 - **Search is in every set**, so the magnifier never takes the reader away
   from their work.
-- **The empty pane and "Open in this pane ▸" list only the place's
+- **A New tab and "Open in this pane ▸" list only the place's
   set**, and the LIT tab's More offers **"Open in Scripture"** at the same
   passage, for anything a place doesn't hold.
 - **No Greek beside a sheet.** Claude was least sure of this one (a leader
@@ -2282,7 +3018,8 @@ needs:
   Notebook ("All 128 in the Notebook"). "Everything" is the Notebook place,
   so in the table of /notebook's tools the list and its filters, Manage
   labels…, Print…, and "Changed since you marked it" go there, and the
-  Trash is the place above rather than a tab.
+  Trash is the place above rather than a tab. (Since Q414 the tab has the
+  list's menus over its chapter: "The list.")
 - **Every address keeps working but /desk**, now /study (above).
 - **The title row has no heading** ("The names").
 
@@ -2342,28 +3079,57 @@ is the one "Study and its places" replaced.
 
 ### A word's card
 
-Choosing a word opens its card under the text, in the house's plain rows:
+Choosing a word opens its card under the text, in the house's plain rows.
+**Its meaning comes before the rest** (BVJ, 2026-12-07, on a mock of the
+card today beside the order below: “Yes, build it”; Q490): BVJ found the
+card “better in the previous version overall, with the definitions being
+more accessible to the user,” and at two panes in a 1366×768 window the
+first definition had fallen below the card's first screen (σάρξ's 398px
+down, where the card shows 284px). In this order it is in the first
+screen at two panes for every word measured (σάρξ's at 249px), and at
+three panes for all but a glossary word, whose "In the LIT here" comes
+first (σάρξ's at 336px, from 492px):
 
+- **A strip that stays at the card's top while it scrolls**: the word,
+  "Find this word ▾," "Add note," and Close, on one line, a hairline under
+  it once the card has scrolled. Where the four don't fit (three panes, a
+  large text size), the two buttons fold into More (⋯), the kit's one icon
+  for it, which holds the same searches and then Add note.
 - **The word, its dictionary form, and that form's transliteration**
   ("λόγος logos"), as the glossary shows "πίστις pistis" ("The glossary
   and articles"). One rule makes them when the site is built, matching the
-  glossary's.
-- **Form**: the parsing in words, with MorphGNT's code beside it, as today.
-- **In the LIT here**: today's two lines, "rendered here as “Conversation”"
-  with its glossary link (for the glossary's words), and "LIT notes on
-  verse 1: a," each letter opening This verse. It never names one footnote
+  glossary's. The Strong's number follows on the form's line ("· Strong's
+  G3056"), then **how often it comes in the chapter** ("· 4 in this
+  chapter"), which was Elsewhere's row. **The word, its dictionary form, and
+  the number are links** to the searches for this form, every form, and
+  that number (BVJ, 2026-12-03: “I'd really like the word, lemma, and
+  Strong number to be clickable. Keep the search selection menu that's
+  already there, but add the terms as links as well”; Q458).
+- **The parsing in words**, with MorphGNT's code beside it, as today, a
+  plain line under the form's with no "Form" label (Q490).
+- **In the LIT here**: "rendered here as “Conversation”" with its glossary
+  link, for the glossary's words. **It doesn't list the verse's footnotes**
+  (BVJ, 2026-12-02: “The Greek term card on Featherboa doesn't need to list
+  the footnotes of the verse”; Q454); today's second line, "LIT notes on
+  verse 1: a," each letter opening This verse, goes. It never names one footnote
   as a word's explanation, since the site doesn't know which note is about
   which word (the alignment file: nobody guesses), so the proposal's
   "footnote a explains the choice" goes. Outside the glossary's words the
   row stays hidden.
-- **Dictionary**: "UBS dictionary · STEPBible" as a plain row of choices
-  at its top ("The kit"), not a menu that hides the second. STEPBible
+- **Dictionary**, next: "UBS dictionary" and "STEPBible" as a row of
+  choices beside its name ("The kit"; outlined since Q398), not a menu that
+  hides the second. STEPBible
   keeps the full LSJ entry under its brief one (BVJ, 2026-10-13), and UBS
-  its "At this word" and "Other senses." The line "A lexicon and the LIT
-  can differ" moves into this row, where the difference would show.
-- **Elsewhere**: "4 in this chapter · Every place it appears →," the
-  chapter's count as today, its link the search for every form. The
-  proposal counted the verse, which is 1 for most words.
+  its "At this word" and "Other senses." **Each UBS sense leads with its
+  glosses**, in full ink, then its definition, then its domain in small
+  type (Q490). The line "A lexicon and the LIT can differ" moves into this
+  row, where the difference would show, **after the first meaning** (UBS's
+  "At this word," STEPBible's brief entry), so it doesn't stand between the
+  reader and that meaning (Q490).
+- **Elsewhere's row goes** (Q490). Its count, the chapter's as today, joins
+  the dictionary form's line, and its link, "Every place it appears →,"
+  was the same search as the dictionary form's own link. The proposal
+  counted the verse, which is 1 for most words.
 - **"Find this word ▾"**: one press, then today's four searches as its
   choices: this form, every form of λόγος, Strong's G3056, and words parsed
   the same. BVJ asked for each (2026-10-13 and 14), and the proposal's one
@@ -2387,7 +3153,7 @@ Choosing a word opens its card under the text, in the house's plain rows:
   being translated takes none: a note is kept on the LIT's words, and the
   record format never anchors a mark on a draft (`STUDY-DESK-FORMAT.md`,
   "Not covered: draft chapters"), which leaves Acts 2–28 and Revelation
-  without them.
+  without them. Both buttons sit in the strip (Q490).
 - **Where a chapter can't take a note, the Greek says why** (BVJ: “no
   explanation why it's missing. If it behaves that way for others, they
   will be just as confused”). Today's tab leaves the button and the
@@ -2397,7 +3163,8 @@ Choosing a word opens its card under the text, in the house's plain rows:
   reason ("This chapter
   is still being translated, so it can't take notes yet."), as "The kit"
   asks of every unavailable control, and a selection of the Greek opens
-  its menu with that line unavailable and the same reason beside it.
+  its menu with that line unavailable and the same reason beside it. Where
+  the strip's buttons fold, More's "Add note" line is the same (Q490).
 
 ### Kept from today
 
@@ -2429,9 +3196,11 @@ commands" under it. Claude recommended five points, and BVJ took them
   the notebook, since it is kept apart from Notebook actions (BVJ's
   choice).
 - **Its one way in is a quiet link in the field's row, shown only while
-  the Greek tab is chosen**, wherever that row is: /search, the tray, and
+  the Greek is chosen** (a tab until 2026-12-02, and then "English | Greek"
+  under the field: "Search," "English or the Greek"), wherever that row is:
+  /search, the tray, and
   Study's Search tab ("Search," "The same rows everywhere"). It replaces
-  today's three buttons. A Greek tab with nothing searched yet shows a few
+  today's three buttons. The Greek with nothing searched yet shows a few
   examples where results would be, as today.
 - **It meets "Find this word ▾" through the field.** Each of the word
   card's four searches puts the search it ran into the Search tab's field,
@@ -2468,8 +3237,9 @@ refinements at the end of this section.
 
 ### The three screens
 
-- **The first visit is Study's empty state**: "Your notebook is empty,
-  and it is yours," with three ways to begin, "Open a chapter and mark a
+- **The first visit is Study's empty state**: "Your Notebook is empty"
+  (BVJ, 2026-12-07, E277, of the drawing's “…, and it is yours”: “weird”),
+  with three ways to begin, "Open a chapter and mark a
   verse," "Start a sheet from a template," and **"Take the tour"** in
   place of the drawing's "See how Study works," as the screen's one filled
   button. That is the acting tour, with "Start here" at Study's head
@@ -2537,8 +3307,8 @@ refinements at the end of this section.
   the recovery code, signing out, and deleting, now with step SK4's
   "End-to-end encryption," on and off, holding "Follows my account" and
   "This device only." The proposal's three screens are its first steps,
-  drawn in Featherboa's look. All settings links to it ("Display"), and the
-  header's "Sign in" stays.
+  drawn in Featherboa's look. The header's "Sign in" stays, its way in
+  (All settings linked to it too until that page retired, Q492).
 
 ### What level 2 and PR #731 add
 
@@ -2577,7 +3347,11 @@ BVJ: “1, yes. 2, yes. 3, just use the apps! 4, yes.”
   “Study is made for a computer. On a phone or tablet, the free LIT Bible
   app keeps your notes, highlights, and bookmarks.” Once the apps sync, it
   adds “and, once you sign in, the notebook you keep here.” The words are
-  BVJ's to approve.
+  BVJ's to approve. **Amended** (BVJ, 2026-12-01; Q388: “yes. We’re
+  keeping the staging.”): a computer where Study couldn't start, because
+  its code failed to load or the browser refuses the site's storage, says
+  so in place of the sentence and the stores: “Study couldn’t start in
+  this browser. Reload the page, or check that this site may keep data.”
 - **Tablets use the apps too, with no tablet version planned** (BVJ:
   “just use the apps!”). This drops the version 2 idea of 2026-10-28, a
   tablet or an unfolded foldable choosing to use the desk
@@ -2608,10 +3382,18 @@ and declining seven, five of those already settled; BVJ took them all
   use, which "Type"'s rule allows, and it gives back the voice the
   Squarespace page had. **It stays one large line, never a sentence of
   reading text**, since the research behind "Type" found italics read
-  worse for dyslexic readers. On Home the dare's line is the letter's
-  first, “No, I don't want my kids near most Bibles, either.”; the other
-  candidate is “A Bible that's FOR everyone,” whose "for" B's headline set
-  in italics ("The front page"). The lines are open (below).
+  worse for dyslexic readers. On Home it is the letter's first, “No, I
+  don't want my kids near most Bibles, either.” (BVJ, 2026-12-01, asked
+  whether it stays so now that “for” is in italics too, E244: “So, yes,
+  keep it”).
+  **The rule, as BVJ says it** (2026-12-01): “it's one textual flourish,
+  which is more than just italics. The flourish can be larger than the text
+  around it and italics, or even Dark Green as part of that. Just italics
+  is just regular typeface indicating emphasis,” and “we keep the ability
+  to have one flamboyant textual gesture per non-scripture, non-legalese
+  page.” So a page that is neither scripture nor legal may have one
+  flourish, and an italic word or phrase at its line's own size (Home's
+  “for” and “also”) is emphasis and doesn't count.
 - **ix, a colophon**: a page at /colophon, "How this site is made," linked
   from the footer. In plain words it gives the faces and why, what each
   color means, and the site's promises about contrast, motion, and reading
@@ -2672,13 +3454,25 @@ section above, this one holds.
 
 - **Featherboa and Study launch together** (BVJ: “they launch together”),
   in one merge that is also Study's public beta, so no computer ever has
-  the new site without Study.
+  the new site without Study. **Amended 2026-11-30** (BVJ): they still
+  launch together, with accounts, on the day sync launches, and the merge
+  is not the launch: “When PR 736 merges, there should be no changes for
+  most site visitors. Only with previews turned on in the browser.” The
+  steps that make them public are `STUDY-DESK.md`'s, Phase 6, "At launch";
+  when the merge comes is `SITE-FEATHERBOA-BUILD.md`'s Q373. **Amended
+  again that evening** (BVJ): the pull request waits to merge until the
+  launch, and the merge is the launch after all, of the new site and
+  Study's public beta together by default (“without any extra step on my
+  part”), the build's Phase 14 building Study's opening into it; accounts
+  open by their own change, and another staging stays BVJ's to choose
+  later (`STUDY-DESK.md`, Phase 6; the build's Q373 and Q375).
 - **Site 2.0's code is removed**, and `SITE-2.0.md` stays as the record.
 - **Search's tab for the reader's notes is "Notebook,"** not "My Notebook"
   ("Search"), by "Controls"' rule of no "My."
 - **About's rows include License**: The LIT, Commitments, License, The
-  Collective, Apps, Release Notes, Support, Contact ("Four places: the
-  header"'s list had left it out; "Finding a passage" put it under About).
+  Collective, Release Notes, Support, Contact ("Four places: the
+  header"'s list had left it out; "Finding a passage" put it under About),
+  and Apps until it moved under Read ("Names").
 - **The What's New page is built with the rest** (BVJ: “There isn't a
   feed. It's not automatic like the release notes. You can build it with an
   announcement about the apps, dated to when the apps were released, and an
@@ -2692,8 +3486,27 @@ section above, this one holds.
   footer, with their words and order as today. /read is the picker at full
   size under its lede, and /license the owner's words in the reading
   column. BVJ reviews them built, and any redrawn becomes its own decision.
+  At Checkpoint A BVJ redrew /read as the Read page with the books, its
+  lede, heading, and emblem retired (“Decided at Checkpoint A”).
+- **The Collective's page has no moving row of cards** (BVJ, 2026-12-03:
+  “remove the carousel from that page”; Q468): its commitments and goals
+  are the details under their heading. Its top is as tall as what it holds,
+  where it was a window tall (BVJ: “a lot of extra space above ‘Who we
+  are’”).
+- **/contact has no emblem** (BVJ, 2026-12-03: “Remove the logo from the
+  /contact page”; Q470), nor its thanks page, nor App support's two pages
+  (BVJ: “Scrap the logo from the app support form page too”).
+- **/support has no photo** (BVJ, 2026-12-03: “Remove support's stock
+  photo”; Q472): its top is its words alone, in the body's column. The
+  photo, never traced to a source, left the site.
 - **/apps keeps its own look and faces** inside the new header and footer,
-  since its stylesheet is the LSC site's too.
+  since its stylesheet is the LSC site's too. Superseded at Checkpoint A:
+  /apps gets the same overhaul (“Decided at Checkpoint A”).
+- **/apps' links to the site's own pages keep to the site in view** (Q471,
+  after BVJ found that App support's link “took me to the live site
+  instead of that page in the preview I was looking at,” 2026-12-03). The
+  mirror writes them in full for the LSC site's copy; litbible.net writes
+  them from the root.
 - **The icons are Lucide's** (ISC license) at a 1.5-pixel stroke, credited
   in the colophon ("Controls").
 - **Fraunces starts at the specimen's settings**: softness 50 and wonk on
@@ -2701,37 +3514,347 @@ section above, this one holds.
   the preview.
 - **The italic lines are each page's own words**: on Home the letter's
   first line, set as its opening; on About “So… who am I?”; on the 404 page
-  “Page not found.”
+  “Page not found.” (Each is its page's one flourish: "The dares," viii.)
 - **Study on a phone or tablet** says “Study is made for a computer. On a
   phone or tablet, the free LIT Bible app keeps your notes, highlights,
   and bookmarks.” ("Small screens," approved).
 - **The front page on a phone** keeps the computer's order, the buttons
   right under the claim and the name, John 1 after them.
 - **New addresses**: `/license`, `/colophon`, `/settings` for All
-  settings, `/study/help` for the help page, and `/whats-new`.
+  settings (retired before the launch, Q492), `/study/help` for the help
+  page, and `/whats-new`.
+
+Decided later, outside a checkpoint:
+
+- **/search's tab for chapters is "Chapters"** (BVJ, 2026-11-29: “I
+  guess Chapters.”), not "Chapters about it" ("Search," "The page").
+  Keeping "Topics" for a curated set later is BVJ's thought, not a
+  decision; `TOPICS.md` and the `topics` field the apps read are
+  unchanged.
+- **The SBLGNT's credit is in the band under every page's footer** (BVJ,
+  2026-11-29, following Fable's licensing research: “Yes, send it”):
+  the source-text notice's one sentence beside BVJ's CC BY-NC-ND line,
+  with "Source text and license" to the whole credit on /license, in
+  the words they had. The notice at the end of the Read page and Study,
+  the whole credit on /license, and the notice at the end of a print
+  stay as they were. **Amended** (BVJ, 2026-12-01, Q285: “let's go ahead and
+  only have the short version that's in the footer. The full version can
+  live on /license.” Q286: “see Q285”): the notice is gone from the ends of
+  chapters, introductions, /read, and Study, the footer's sentence is the
+  credit there, and the footer's own top line is the one the panes' lines
+  run down to. A print has no footer, so it keeps the sentence ("Off the
+  screen").
+- **Learn and About get no Study-style frame; the place's name in the
+  line under the header becomes a menu of its pages, and four of About's
+  pages get a rail, all built before launch** (BVJ, 2026-11-29: “Go with
+  Fable's recommendation,” “other than the part about waiting until after
+  launch”; “I'd rather only build it once”). The decision, its reasons,
+  and what it amends are in "Four places: the header," "The places' lists
+  and the rails," with what BVJ changed on 2026-12-01 (Q305): a rail lists
+  what is on its page.
+- **The Read page's line: ‹ › after the picker, and Search over the text**
+  (BVJ, 2026-11-29: “I think the previous/next chevrons should be on the
+  left, sitting to the right of The book and chapter dropdown picker,”
+  offering two places, “directly follow the picker, which will mean it
+  shifts location as the book titles change lengths, or have it
+  right-aligned with the default seam between the left pane (margin notes)
+  and the center pane (text)”; and “the magnifying glass on Read pages
+  should be above the text column, right-aligned to the column width,”
+  “over the right edge of where the text pane is located AT ITS DEFAULT
+  SETTING; it should not move if the user resizes the panes”). The line is
+  “John / Chapter 3 ▾ ‹ ›,” then Search, the end of its word on the
+  text's right edge as the page opens it (the window, the reader's size
+  and face, and Study's move for the Notebook move it, and a dragged line
+  never does), then the Notebook and "Study John 3" at the line's right.
+  Where Search would meet the passage or the commands it stays with the
+  commands. The arrows follow the picker, the first of BVJ's two places
+  (Q330; BVJ, 2026-12-01: “yes”). This replaces "Search on a reading
+  page"'s order (Search · ‹ › · Notebook) and FP-28's.
+- **Panes are parted by lines, not boxes, on the Read page and in Study**
+  (BVJ, 2026-11-29: “the panes with lines like the notebook panel and the
+  ones on Study shouldn't be boxes with rounded corners. They should be
+  just the background separated by lines that intersect at right angles,
+  so the right pane (notebook) should not be enclosed by its own box. It
+  should be separated from the text by the thin line, and that line should
+  intersect with the horizontal line that serves as a progress bar at the
+  top, and another horizontal line that separates the license bar from the
+  text. That should be the same for the Study screen also.”). The
+  Notebook beside the text has the page's background and a hairline down
+  its left, from the place line's progress line to the license band's
+  line, beside every chapter the page holds (BVJ's bug of the same day: “if
+  I use the passage picker to navigate to John 3, then the notebook pane
+  only shows the notebook at chapter 3 and later, but not in chapters 1 or
+  2,” fixed). In Study the sidebar and the panes have no box, parted by
+  lines that meet the title row's line and the notice's. A pane floating
+  over the text, in a window too narrow for three, keeps its card. (The
+  license bar, whose line these met, went on 2026-12-01, Q285; they meet the
+  footer's top line, which parts the footer from the text.)
+- **The Notebook beside the text is always its full height, and not
+  resizable** (BVJ, 2026-11-29: “For the notebook, it should always be what
+  its current maximum height would be, and if scrolling above or below
+  where it can show that much, the rest should be hidden above or below
+  the screen,” and “it shouldn't be height adjustable anymore”): the
+  window's height less the place line, pinned where the line sits while the
+  header is away, its foot always the window's; at the page's foot its head
+  goes up under the line. **It holds still as the header comes and goes**
+  (BVJ, 2026-12-07, of three ways drawn side by side: “Build Option 1”):
+  while the header shows, the header and the line cover the pane's top, and
+  its title row, “Start here,” and tabs ride down with the line over the top
+  of its list, which doesn't move, as the text beside it doesn't; scrolling
+  the list up brings its first lines out from under them. Until then the
+  whole pane moved with the line, so its list jumped by the header's height
+  each time the header came back (BVJ, 2026-12-07: “how much the notebook
+  pane on Read jumps around when the header returns. I still want the
+  returning header”), and its foot went below the window, which a list at
+  its end raised the pane to show (BVJ, 2026-12-01: “It would require
+  allowing the top of that pane to scroll under the places line and header.
+  I approve that.”); with the foot always in the window, nothing rises. **Study takes the
+  same rule** on its panes' height, the build's
+  reading of “the same for the Study screen”: the sidebar and the panes
+  are the window's height less the title row, which sticks at the window's
+  top, so the footer is reached by scrolling the page and the panes' tops go
+  up under the row (Q331; BVJ, 2026-12-01: “yes”).
+- **A sheet keeps at least two thirds of Study's space; Luke 3:4–6 is off
+  the front page; /courses is hidden until a course opens** (BVJ,
+  2026-11-29, answering the docs audit by the session that wrote this
+  record): "The places," "Left out," and "Names" carry each in BVJ's words.
+
+## Decided at Checkpoint A (2026-11-28)
+
+BVJ answered the build's first checkpoint (`SITE-FEATHERBOA-BUILD.md`,
+"The queue"): the questions that needed words or a go-ahead one by one,
+and what the run built as recommended or the build settled approved
+whole. These are the ones that decide the design; where one differs from
+a section above, this one holds.
+
+- **Copy opens its three choices, always** (BVJ: “Don’t have it auto copy
+  on that first click. It should always open the three options.”). Copy
+  copies nothing itself: a press opens Copy text, Copy link, and Copy with
+  footnotes beneath it, in the verse menu and the selection panel, with a
+  mouse or a finger, with Study on or off. A phone's verse sheet ("Beside
+  the text") is Copy across the top, then Share text… and Share image…
+  side by side, three buttons where it held five; "The verse menu"'s
+  “Copy copies the text, then offers Copy link and Copy with footnotes”
+  no longer holds.
+- **A footnote's way to the chapter's list is “See in footnotes →,”**
+  since the record keeps "notes" for the reader's own (BVJ, 2026-12-07,
+  E269: “change that link to ‘See in footnotes’”; it was “In the footnotes
+  →”). Its arrow pointed down until BVJ, 2026-12-01: “which made sense when
+  each page was a chapter and the footnotes were below, but now they're
+  beside in another pane. Have the arrow point to the right like other
+  links that open another place on the site.”
+- **The front page is "Home" wherever a link names it**: “Go to Home” on
+  the 404 page and the two thank-you pages. Home's Study button says
+  “Study John 1” and opens Study there, the verb with its passage like
+  every other way in, and "Ways to read" is one row, “Read a book,” since
+  BVJ called “Read a chapter” outdated.
+- **The app's button is “Get the app,”** Home's apps panel included. The
+  phone's banner keeps “Get app” for now: BVJ's yes held “as long as the
+  banner still fits a 320 phone on one line,” and the longer words wrap
+  its title there ("Open," below).
+- **An article page draws no search box of its own**: the header's
+  magnifier takes the reader to search, and /articles keeps the filter on
+  its list.
+- **The Display tray's close button is “Close Display.”**
+- **Read View's hidden verse numbers no longer reach a chapter's page**: a
+  reader who hid them there sees them again and turns them off once, since
+  a hidden number is too small for a finger to open the verse menu.
+- **A verse's number keeps to its first word's first piece**: where the
+  first word is a run joined by dashes (“Then—unexpectedly—there,” Matthew
+  8:24), the number is held to the run up to its first dash, so the rest
+  can wrap on a 320 phone.
+- **A footnote's run joined by slashes**
+  (“affliction/oppression/suffering/distress”) breaks after a slash
+  between letters, never inside a word.
+- **Poetry and the chiasm are on the spacing scale**: a poem 8 in and 16
+  to its rule; 1 Corinthians 11's chiasm 16, 32, 48, and 64 in.
+- **The small panels rise on a first opening**: the verse menu, a key
+  term's card, a reference's preview, and a tooltip take Quick's fade and
+  4-pixel rise when they open, and none when one replaces another. The
+  menu's and the picker's sheets take the grip and drag the others have.
+  Both come in the build's pass over small screens (Phase 13).
+- **The colophon says nothing about who makes the site** (“Drop it”), and
+  the glossary's third paragraph is Claude's draft (“yes”).
+- **The launch's words and times, and Study's stage at launch, are decided
+  in Study Desk Phase 6** (`STUDY-DESK.md`, "Before launch"), as is
+  /privacy's line for the news marks; the build supplies none of them.
+  The What's New drafts stay for that phase to review (“keep for now”).
+- **Old-style figures and a smaller Fraunces file** are cut with fonttools
+  once Fraunces's settings are settled.
+- **The Read page's three panes** (BVJ, 2026-11-29: “To clarify, instead of
+  a notebook panel, the reading page should be divided into three panes,
+  with only user notes and bookmarks icons in the left pane, the text in
+  the center pane, and what was the notebook panel in the right pane with
+  no option to ‘close’ or ‘minimize’ it. The lines between panes should be
+  draggable. When a user clicks on a footnote marker, it was supposed to
+  open the footnote hovering over the left pane. If the window narrows
+  enough, the left pane is supposed to be collapsed, only wide enough to
+  show the bookmark icon and note icon, and footnotes open hovering over
+  the righthand pane instead.”). With Study, the page is three panes: the
+  reader’s note and bookmark icons on the left, the text in the middle, and
+  what was the Notebook panel on the right, with no close or minimize. The
+  lines between them drag. A footnote opens over the left pane, or over the
+  right pane where the window has folded the left pane to its icons. This
+  replaces the Notebook panel and the notes in the right margin (“The
+  margin,” “The Notebook panel”). Built (f74d6e3b); what the build chose is
+  the queue's Q294 to Q303.
+- **The verse menu's lines** (BVJ, Q149: “let’s have the menu be organized
+  with Highlight, Note, and bookmark at the top, as they are shown in the
+  preview. Then the next line is Copy and Share, both with their
+  sub-options opening in line. Then the dividing line, and the other three
+  items.”). Share acts like Copy: pressing it shares nothing, and its
+  choices, Share text…, Share image…, and Study’s Print…, open beneath it.
+  Add to sheet…, Add to collection…, and Show in Notebook follow the
+  dividing line. A finger with Study off keeps its list (Copy, then Share
+  text… and Share image…). Built.
+- **A printed chapter's text is 12pt** (BVJ, Q158: “I think it’s just a tad
+  bigger than it needs to be as the default. 12pt would probably be
+  right.”), times the Display tray’s size, in place of the 12.8pt refit to
+  Source Sans 3's letter height (“Off the screen”). Built.
+- **The passage picker's books run down in columns, Mark under Matthew**
+  (BVJ: “Make it columns, with Mark below Matthew.”), and **a phone takes
+  the books and the chapters one step at a time** (Q187: “It should not
+  display the chapter numbers at first; they should replace the book names
+  when a book is selected. Introduction should do the same. Release notes
+  can be at the bottom at both stages.”). **Go deeper's sheet and panel put
+  Footnotes first** (Q174: “they should swap, with Footnotes tab left, then
+  Go deeper to the right.”). Built.
+- **Fraunces's wonk is on for page titles and Home's claim, question, and
+  name only** (BVJ, Q168, from a mock of variations: “Home claim and
+  question: Today / Chapter title and drop numeral: Today, except wonk off.
+  / Drop numeral alone: Today, except wonk off. / Glossary pair: Today,
+  except wonk off / Page title: today / Section heading: today, except wonk
+  off.”; the name's by BVJ's pick of 2026-12-02, Q241, “I like the wonk for
+  Q241,” from boards of the page with and without it, so its “&” curls as
+  the claim's does). Built.
+- **“Ways to read the LIT” leaves Home** (BVJ, Q162: “the Ways to read the
+  LIT card has become irrelevant. The Study card takes care of one of the
+  options, and chapter view is becoming ‘read’ and read view is
+  retiring.”). Home's question is set apart from its claim and given more
+  room after it (“there should be a little something else to set it apart.
+  Italics or indented or spaced further down, or something. You decide what
+  to try and I’ll see if it works at the next checkpoint”). Built further
+  down and, from 820px, indented as a reply, which BVJ kept with the
+  opening picked from the mockups (2026-12-01, Q162).
+- **An introduction's title, and a draft's, sit at the left**, as an
+  article's does (Q97, “yes”). **Search and the colophon go in the footer,
+  and /app-support has no way in from the site** (BVJ, Q27: “/app-support
+  doesn’t need a way in from the site. It’s actually intended for app
+  users, and it’s linked in the apps. I suppose we could add a link near
+  the bottom of the page on /apps… /search and /colophon can go in the
+  footer.”); the link near the foot of /apps is built (f7fe42b9), a line
+  of litbible.net's own under the mirror's sections until BVJ had it
+  mirrored (2026-12-01; Q284: “yes, and it can be mirrored on the LSC site
+  also”): it ends the closing section, its address in full, so the LSC
+  site's copy carries it too. A page in no place is in none of the header's menus, so the
+  line under the header names it alone (BVJ: “I think you mean that they
+  aren’t in the header; that’s correct”).
+- **A link that opens a new tab ends in the icon set's new-tab mark** (Q6,
+  “yes”), on screen only, as Site 2.0 drew one; punctuation after such a
+  link comes before the mark. Built.
+- **The header returns on a scroll up, and the Read page's place line stays
+  at the top.** BVJ on the header: “There should be a way to have the
+  header show quickly, whether it opens down like a tray when the scrolling
+  up, or there's a ‘back to top’ button like in the glossary, or something
+  else.” On the place line (Q85): “The place line should move with it;
+  scripture picker, < and > buttons, magnifying glass, Study [book chapter]
+  all need to be accessible as a user scrolls.” Built: on every page but
+  Study's own the header comes back, with the line the reader works under
+  it (the Read page's place line, the glossary's, and About's); a phone's
+  reading page keeps its two bars. A press in that line keeps the header
+  as it is, shown or away, so ‹ › step with the line where it was.
+- **/read is the Read page with the books** (BVJ, Q169: “The /read page
+  should be what opens when someone clicks ‘read’ in the header. But it
+  should look like the scripture page, including the places line and
+  everything above it in every way, except that where the chapter would be
+  displayed … it’s the current books grid. The effect should be that
+  picking a book and chapter should appear to just open it in the same
+  location, even though the site is actually navigating. My paragraph
+  explaining the project and its heading, and the logo can be retired.”).
+  Built (516d168a): the header's Read is a link to /read (since 2026-12-02 a
+  menu whose first row it is, the page named “Scripture” for “Books”; "Four
+  places: the header"), which has a chapter's
+  header and place line (“Read / Books,” then ‹ ›, drawn unavailable, and
+  Search over the picker's right edge, in the order of 2026-11-29 below;
+  **amended** (BVJ, 2026-12-01; Q289, “yes”): Search stands where a chapter's
+  does, so it holds still as one is picked, and the arrows still follow the
+  passage's words)
+  and on a phone its two bars, with the passage picker at
+  full size where the chapter and its margins would be. A chapter picked
+  is fetched as the reader points at it, so it opens under the same header
+  and line where the grid was. The emblem, the heading, and the lede are
+  gone. **Amended** (BVJ, 2026-12-01; Q291: “let’s try it”): a chapter
+  picked, and /read from a chapter, cross over where the browser draws
+  transitions between pages (Chrome, Edge, and Safari; Firefox loads as
+  before): the books and the chapter fade at the Settled speed while the
+  header, the line, and a phone's bottom bar hold still. Only /read and a
+  chapter take part, one chapter to another loads as before, and a reader
+  whose device asks for less motion gets none. **The first click fades too**
+  (BVJ, 2026-12-02: “On the first click, it didn't look like it faded because
+  it just looked like it loaded various pieces. When I went back and then to
+  the passage again, then I could see the fade.”): a browser draws a page as
+  soon as its styles are in, which on a first visit was before its words, so
+  the books faded into an empty page. Now a page opened this way is first drawn
+  once its words are read, and /read, while it is idle, fetches what a chapter's
+  page needs (nothing for a reader saving data or on a slow line). Built
+  (80443731), and **kept as it is** (BVJ, 2026-12-02: “I think the fade is
+  better,” then “Yes, keep it”; Q291).
+- **/about's sticky line is the glossary's**, back to top included (BVJ:
+  “The sticky TOC on the /about page wasn't updated. It should match the
+  design of the sticky line on /glossary, including the back to top button
+  like on /glossary.”). Built: "About / The LIT ▾ / About this site," the
+  glossary's own line over About's four sections, and Back to top floating
+  as the glossary's does, in place of the links at the sections' ends.
+- **Justify is drawn unavailable where it can't apply, and the words say
+  “left aligned”** (BVJ, Q106: “It should be disabled visibly. It’s left
+  aligned, not ‘ragged.’”). **The Display tray's group headings are set
+  apart from its controls** (Q105: “It’s a bit hard to tell what is a
+  heading and what is a control.”). Both built at Checkpoint B (0bccfadc),
+  with BDR's notes on the tray (the queue, Q398 and Q401).
+- **/apps gets the same overhaul, and the mirror principle with the
+  Liberating Scripture Collective changes.** BVJ: “You know what, /apps
+  should get the same overhaul. I think most of what it will affect is
+  fonts, spacing, and buttons, but there might be more. Analyze it based on
+  site-featherboa.md principles and update it to the same fidelity
+  standards based on site-featherboa-build.md.” And: “We'll want to update
+  the mirror principle with LSC so that it mirrors content and
+  page-specific design, but site design elements stay with LSC convention,
+  including fonts, buttons, colors, etc.” So the two sites' /apps pages
+  share their content and the page's own design, with litbible's copy the
+  one LSC takes, while each site keeps its own design elements (fonts,
+  buttons, colors). Built (af7be978): the mirrored files read hooks,
+  custom properties listed at the head of `apps.css`, which each site
+  answers in a stylesheet of its own (litbible's `pages/apps-site.css`,
+  with Featherboa's tokens), and each site's page passes the class names
+  of its own buttons and tabs (`src/components/apps/CLAUDE.md`, the
+  ledger's AP rows). The LSC site answers the hooks before its next copy
+  (queue Q274).
+- **Everything else the run built as recommended, and everything the
+  build settled** (the checkpoint's sections C and D), is approved
+  (“Sections C and D from checkpoint A are approved.”).
 
 ## Open
 
-- **Fraunces's settings**, adjusted on the preview from the starting
-  values above.
+- **Fraunces's cut**: BVJ has picked its settings (above). The cut of
+  its file, and of a Source Sans 3 file with old-style figures, follows.
 - **What else names Inter**, beyond the two settled: the verse image's
   name and address take Source Sans 3 ("Off the screen"), and the margin
   notes' Plain face goes with Playpen Sans ("The reading page"). A search
-  of the code when it is built answers it; /apps keeps it (above).
-- **Whether Source Sans 3 has the SBLGNT's text-critical signs**, and
-  whether its served file has old-style figures ("Sizes, space, and the
-  measure").
-- **The glossary's third opening paragraph** ("The glossary and
-  articles"), asked at the build's review (BVJ: “ask me at the review”).
-  Claude's draft, for BVJ to approve or rewrite: “As you look through the
-  entries below, you’ll find the traditional word on the left and, on the
-  right, what the LIT Bible uses in its place most often (it can change
-  based on context). Under them is the Greek behind it.”
-- **The colophon's sentence about how the site is made** ("The dares,"
-  ix), asked at the build's review (BVJ: “You can draft it, but we'll see
-  what is decided”).
-- **The What's New page's words**: its three entries, and the launch's
-  announcement, drafted in the build.
+  of the code when it is built answers it; /apps no longer names it
+  (af7be978).
+- **Whether Source Sans 3 has the SBLGNT's text-critical signs** ("Sizes,
+  space, and the measure"). Its served file has no old-style figures, so
+  one that has them is cut (above).
+- **What BVJ has still to say** (the queue, whose entries say each): Q441 alone,
+  present mode's keys, where BVJ asked “?” and was told the entry was wrong, so
+  it stays as built unless BVJ says otherwise. Checkpoint B and BVJ's answers of
+  2026-12-02 closed the rest, the crossfade (Q291), “Lead”'s look and icon
+  (Q198), the phone banner's button (Q181), Extra large in OpenDyslexic (Q146),
+  the account button's tooltip (Q28), and Home's opening (Q162) among them. The
+  launch's own are the next entry.
+- **The What's New page's words and the launch's**: the entries drafted in
+  the build, the launch's announcement and its set times, and Study's
+  stage, all decided in Study Desk Phase 6 (above).
 
 When a part is built, its rules go into the area file for its code
 (`src/styles/CLAUDE.md` for fonts), and this file keeps the decisions and

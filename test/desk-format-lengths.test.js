@@ -10,7 +10,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { BOOKMARK_NAME_MAX } from "../src/lib/desk-bookmarks.mjs";
 import { LABEL_NAME_MAX, MAX_NOTE_BODY, createRecord, validateRecord } from "../src/lib/desk-records.mjs";
 import { SHEET_LIMITS } from "../src/lib/desk-sheet-format.mjs";
 import { createSheet } from "../src/lib/desk-sheets.mjs";
@@ -32,7 +31,6 @@ test("an emoji is one code point, two UTF-16 units, and four bytes, as the cases
 
 test("a field's limit in characters counts code points", () => {
   const cases = [
-    ["a bookmark's label", BOOKMARK_NAME_MAX, (s) => make("bookmark", { bookKey: "mark", chapter: 4, verse: 35, label: s })],
     ["a label's name", LABEL_NAME_MAX, (s) => make("label", { name: s })],
     ["a sheet's title", SHEET_LIMITS.title, (s) => ({ ...createSheet({ title: "x" }, at()), title: s })],
     ["a sheet's subtitle", SHEET_LIMITS.subtitle, (s) => ({ ...createSheet({ title: "x" }, at()), subtitle: s })],

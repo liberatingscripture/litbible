@@ -1,19 +1,24 @@
 // src/scripts/desk/collections/collection-view.js
 //
-// One collection (STUDY-DESK.md, D13, mock part b), drawn by both of its homes:
-// "‹ My collections", its name and description, its actions (Add ▾,
-// Add to sheet…, Rename…, Print, Delete), the order switch, and its members,
-// each on a sheet of its own in the Sheets editor's part look (E192), as the
-// desk's own rows (record-rows.js, as My Notebook draws them). In Bible order
-// a record inside a collected passage lies on that passage's sheet (E193).
+// One collection (STUDY-DESK.md, D13, mock part b), drawn in Study's
+// Collections pane (collection-pane.js) and on paper (collection-print.js):
+// "‹ All collections", its name and description, its actions (Add ▾,
+// Add to sheet…, Rename…, Print…, Delete), the order switch, and its members,
+// each a row with a hairline under it and no fill (BVJ, 2026-12-02), as the
+// desk's own rows (record-rows.js, as the Notebook draws them). In Bible order
+// a record inside a collected passage lies in that passage's row (E193).
 // There is no "Make a sheet" (D13, decision 36; BVJ, 2026-11-19): Add to
 // sheet…'s "New sheet" row makes that sheet.
 // Nothing here has a look of its own (decision 25): every class is one the
-// site already has, and styles/v2/collections.css only places them.
+// site already has, and desk.css's "Collections (D13)" section only places
+// them. The view's own classes keep the name of its first home, the
+// /collections page (`collection-page__*`), which went in Featherboa's
+// Phase 11e.
 //
 // What is shown comes from `collectionRows` (desk-collections.mjs) in the
 // collection's own order: Bible order, By type, or My order. Only My order
-// shows headings. Each member's sheet opens with a sheet part's head (E211):
+// shows headings and texts (E308: a field the reader writes in, `textField`,
+// added by "Add text" or a seam's Text). Each member's row opens with a sheet part's head (E211):
 // the grip, the kind as the part's name, and its buttons, ↑, ↓ and Remove, at
 // the right; the whole head drags. Every order moves a row (E212), by the
 // head, ↑ and ↓, or Alt+Up and Alt+Down on a row; each move is `moveShown`,
@@ -32,63 +37,62 @@
 // "Leave it out of this collection" (its id goes into the rule's `except`);
 // the line then counts "1 left out" and brings each back.
 //
-// The host. The page (collection-page.js) and, from step 4 of the pane's order
-// of work, /desk's Collections pane each hand the view and the list
-// (collection-list.js) one object, the shared part of it made by `viewHost`:
+// The host. Study's Collections pane and the copy drawn for paper each hand
+// the view and the list (collection-list.js) one object, the shared part of
+// it made by `viewHost`:
 // - `store`, `ctx` and `base`;
 // - `root`, the host's own element. Everything a view looks for (focus keys,
 //   the button a window gives focus back to) is found inside it, never with
 //   `document.querySelector`, so two Collections panes never answer for each
 //   other;
 // - `idSuffix`, which ids, the order switch's radio name and focus keys carry
-//   (`focusKey`); none on the page, whose keys are the plain words;
-// - `open(id)` and `toList()`, which show one collection or the list (they
-//   replace the page's `go(href)`): the page turns them into its address and
-//   history, the pane into its layout field;
+//   (`focusKey`): the pane's id, or the paper's "print"; with none, the
+//   keys are the plain words;
+// - `open(id)` and `toList(how)`, which show one collection or the list: the
+//   pane keeps them in its layout field; "‹ All collections" passes
+//   `{ asked: true }`, which Study's place turns into a new history entry,
+//   where a list it falls back to (a deletion) takes the entry it had (Q352);
 // - `refresh(focusKeys, { reveal, drawn })`, which draws the view again and
 //   puts focus on the first of those keys that is there; `reveal` scrolls that
 //   row into view (E200), and `drawn` runs as soon as the view is in, before
 //   anything is awaited (E213's hold);
-// - optional: `listHref` and `href(id)`, the list's and a collection's
-//   addresses, which make "‹ My collections" and a row of the list links
-//   (the page); `backLabel`; `headingTag` and `headingClass` for the title;
-//   `newTabLinks`, which opens the help link in a new tab;
-// - optional, for the two homes' differences (D13, decisions 26, 27, 29, 32
-//   and 36): `deskHref(id)`, the page's "Open in Study Desk" link after
-//   its actions (E210); `ownPageHref(id)`, the pane's "Open on its own page" (a new
-//   tab) in Print's place, since a print from /desk prints the desk;
-//   and `goHere`, `{ can(member),
+// - optional: `headingTag` and `headingClass` for the title;
+// - optional: `print(id)`, which Print… runs (Study's place: collection-print.js,
+//   Phase 11e, Q354), Print… drawn only where it is given, so the copy drawn
+//   for paper, which sets `print: false`, has none; and `goHere`, `{ can(member),
 //   go(member) }`, which a plain click on a reference (a passage's or a
 //   record's, a sheet's name included) runs in place of following its link,
-//   as My Notes' `goHere` does (BA124). A modified click still opens the page;
-//   and `listHead`, the list's title and "New collection" in one row, as a
-//   Sheets pane's "My sheets" and "New sheet" are (E186), where the page's
-//   "New collection…" sits under its title, as /sheets' "New sheet…" does;
-//   and `listIntro`, the page's short description of the feature under the
-//   list's title, as /sheets has one (E187);
-// - optional, the last line of "Add ▾" (E177; BVJ, 2026-11-19: "On
-//   /collections it should Go to My Notebook. On /desk, it should open the My
-//   Notes pane."): `notebookHref`, the page's "From My Notebook," a link in
-//   this tab, or `openNotes()`, the pane's "From My Notes," which opens a My
-//   Notes pane beside it;
+//   as Notes' `goHere` does (BA124). A modified click still opens the page;
+// - optional, the last line of "Add ▾" (E177): `openNotes()`, the pane's
+//   "From Notebook," which opens a Notebook tab beside it; and
+//   `showLabel(record, labelId)`, a label's "Show only Advent" (E255), which
+//   opens one at the record's chapter, narrowed to the label;
 // - from `viewHost`: `viewState(id)` (what a view keeps while it is drawn
 //   again: an open form, a heading being renamed), `listState` (the list's
-//   New collection form, E190: open or not, and its words), `openWords` (the passages
+//   New collection form, E190: open or not, and its words; and the rows
+//   chosen, NB-11), `openWords` (the passages
 //   shown whole, by row key, for the visit), `chapterText` (a chapter's anchor
 //   text, for checking a typed reference), `passageText` (a passage's words,
 //   read once a place), and `parse` (the reference reader). A test replaces
 //   the last three.
 
+import { iconNode, icon } from "../../../lib/icons.mjs";
 import { labelMap } from "../../../lib/desk-labels.mjs";
 import { nestRows } from "../../../lib/desk-collection-nest.mjs";
-import { COLLECTION_ORDERS, collectionTooBig } from "../../../lib/desk-collection-format.mjs";
+import { COLLECTION_LIMITS, COLLECTION_ORDERS, collectionOrder, collectionTextHtml, collectionTextWords, collectionTooBig } from "../../../lib/desk-collection-format.mjs";
+import { pastedSheetHtml } from "../../../lib/desk-sheet-format.mjs";
 import {
   addHeading,
+  addText,
   collectionName,
   collectionRows,
   bringBack,
   editHeading,
+  editText,
+  hiddenWords,
   isArranged,
+  keepCandidate,
+  keepText,
   leaveOut,
   moveShown,
   moveTarget,
@@ -97,45 +101,72 @@ import {
   removeItem,
   removeMember,
   removeRule,
+  ruleStoppedWords,
   ruleToItems,
+  ruleWords,
   setCollectionFields,
   setOrder,
   shownRows,
+  textTooLong,
 } from "../../../lib/desk-collections.mjs";
 import { passageForReference, passageReference } from "../../../lib/desk-sheet-passages.mjs";
 import { describeRefusal } from "../../../lib/desk-sheet-ref-refusal.mjs";
 import { bookKeyToLabel } from "../../../data/books.js";
-import { recordHref, recordReference } from "../../../lib/desk-store-core.mjs";
+import { kindName, recordHref, recordReference } from "../../../lib/desk-store-core.mjs";
 import { undoEntry } from "../history.js";
 import { recordRow } from "../record-rows.js";
 import { showNotice, showUndo } from "../undo-bar.js";
-import { buttons, make } from "../dom.js";
+import { buttons, chosenMark, follow, make } from "../dom.js";
 import { setTip } from "../../tip.js";
-import { plural } from "../desk-text.js";
-import { newTabMark } from "../glyphs.js";
 import { parseReference } from "../../search-core.js";
 import { openButtonMenu } from "../button-menu.js";
-import { labelsToAdd, openAddLabels, openAddSheet, sheetsToAdd } from "./add-records.js";
+import {
+  colorsToAdd,
+  labelsToAdd,
+  markersToAdd,
+  openAddColors,
+  openAddLabels,
+  openAddMarkers,
+  openAddSheet,
+  sheetsToAdd,
+} from "./add-records.js";
 import { alsoInside } from "./add-passage.js";
 import { openAddToSheet } from "./collection-sheet.js";
+import { wireDrops } from "./collection-drop.js";
 import { openNameWindow } from "./name-window.js";
+// A passage's words as a scripture page sets them, or null when they can't be
+// read (E171; BVJ, 2026-11-19): its paragraphs and poetry lines, italics, and
+// verse numbers, with no footnote letters. A test may hand back plain text.
+import { readPassageWords } from "../sheets/offer-rows.js";
 
 const button = buttons("desk-sheet__btn");
 
-const ORDER_NAMES = { bible: "Bible order", type: "By type", mine: "My order" };
+const ORDER_NAMES = { bible: "Bible order", type: "By type", mine: "Your order", newest: "Recently added" };
+// The switch's order (E320): Your order first, where a new collection starts.
+const ORDER_SHOWN = ["mine", "bible", "type", "newest"].filter((o) => COLLECTION_ORDERS.includes(o));
+
+/**
+ * What an add from another order says after its own words (E320): the view
+ * moves to Your order, and where Your order wasn't arranged it now starts
+ * from the order that was on screen, as a move's bar says (E212).
+ */
+const intoMine = (from, started) => (!from ? "" : started ? ` Your order now starts from ${ORDER_NAMES[from] ?? "Bible order"}.` : " It shows in Your order.");
+
+/** The order on screen when an add leaves it for Your order, and whether Your order starts from it: what `intoMine` reads. */
+const leaving = (col) => {
+  const from = collectionOrder(col);
+  return from === "mine" ? { from: null, started: false } : { from, started: !isArranged(col) };
+};
 const FAILED = "That couldn’t be saved in this browser, so nothing changed. Try again.";
 const FULL = "This collection is full, so nothing was added.";
 const UNREAD = "These verses couldn’t be read just now.";
+const TOO_LONG = `This text is longer than Study keeps (${COLLECTION_LIMITS.text.toLocaleString("en-US")} characters), so your last changes aren’t saved. Shorten it and it saves again.`;
 
 // The caret a note and a pinned footnote open with in My Notes (E118).
-const ICON_CARET = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
-  stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-  <path d="M6 9l6 6 6-6" /></svg>`;
+const ICON_CARET = icon("down", { size: 16 });
 
-// "Add ▾"'s caret, at /sheets' "Save as ▾" size (E177).
-const ICON_ADD_CARET = `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor"
-  stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-  <path d="M6 9l6 6 6-6" /></svg>`;
+// "Add ▾"'s caret (E177), a size under ICON_CARET's.
+const ICON_ADD_CARET = icon("down", { size: 14 });
 
 /* ── The host's shared part, and what every view looks for in it ──── */
 
@@ -146,28 +177,6 @@ async function readChapterText(bookKey, chapter) {
     const source = await loadChapterPage(bookKey, chapter);
     return source.textBox ? source.anchorText() : null;
   } catch (_) {
-    return null;
-  }
-}
-
-/**
- * The words of `where` ({ bookKey, chapter, verse, endVerse }) as a scripture
- * page sets them, or null when they can't be read (E171; BVJ, 2026-11-19): an
- * element holding its paragraphs and poetry lines, italics, and verse
- * numbers, with no footnote letters (`passageWords` drops them when asked to
- * keep none). A test may hand back plain text instead.
- */
-async function readPassageWords(where) {
-  try {
-    const { readPassage, passageWords } = await import("../sheets/sheet-lit.js");
-    const m = { bookKey: where.bookKey, chapter: where.chapter, verse: where.verse, endVerse: where.endVerse };
-    const view = await readPassage(m);
-    if (!view.ok) return null;
-    // passageWords gives { el, base }: the words are its element.
-    return passageWords(view, m)?.el ?? null;
-  } catch (err) {
-    // Said aloud: a quiet failure here once hid that no live words were ever read.
-    console.error("Study Desk: a collection's passage couldn’t be read", err);
     return null;
   }
 }
@@ -199,11 +208,12 @@ export function viewHost({ store, ctx, base, chapterText = readChapterText, pass
       return words.get(key);
     },
     viewState(id) {
-      if (!states.has(id)) states.set(id, { adding: false, typed: "", heading: false, headingText: "", editing: null });
+      if (!states.has(id)) states.set(id, { adding: false, typed: "", heading: false, headingText: "", gapAt: null, gapKind: null, gapText: "" });
       return states.get(id);
     },
-    // The list's New collection form (E190): open or not, and what is typed in it.
-    listState: { open: false, name: "", description: "" },
+    // The list's New collection form (E190): open or not, and what is typed
+    // in it; and the collections chosen (NB-11), a desk-choose.mjs choice.
+    listState: { open: false, name: "", description: "", choice: null },
   };
 }
 
@@ -214,46 +224,21 @@ export const focusKey = (host, name) => (host.idSuffix ? `${name}--${host.idSuff
 export const keyed = (host, name) =>
   host.root?.querySelector(`[data-focus-key="${CSS.escape(focusKey(host, name))}"]`) ?? null;
 
-/** The view's title: the page's h1, or what the host asks for. */
+/** The view's title: an h1 unless the host asks for another heading. */
 export const heading = (host, text) => make(host.headingTag ?? "h1", host.headingClass ?? "sheets-page__title", text);
 
-/** A plain click on a link runs `run` in place; a modified one is left to the browser (a new tab). */
-export function follow(e, run) {
-  if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button !== 0) return;
-  e.preventDefault();
-  run();
-}
-
 /**
- * "‹ My collections": a link where the host gives the list's address, else a
- * button in the Sheets pane's top row (`desk-sheet__top`), whose spacing puts
- * the title where a sheet's title sits under "‹ All sheets" (the mock).
+ * The way back to the list, "‹ All collections": a button in the pane's top
+ * row (`desk-sheet__top`).
  */
 function backTo(host) {
-  const label = host.backLabel ?? "‹ My collections";
-  if (host.listHref) {
-    const back = make("a", "sheets-page__back", label);
-    back.href = host.listHref;
-    back.addEventListener("click", (e) => follow(e, () => host.toList()));
-    back.dataset.focusKey = focusKey(host, "back");
-    return back;
-  }
-  const back = button(label, "desk-sheet__btn desk-sheet__btn--quiet");
-  back.addEventListener("click", () => host.toList());
+  const back = button("All collections", "desk-sheet__btn desk-sheet__btn--quiet");
+  back.prepend(iconNode("back"));
+  back.addEventListener("click", () => host.toList({ asked: true }));
   back.dataset.focusKey = focusKey(host, "back");
   const top = make("div", "desk-sheet__top");
   top.append(back);
   return top;
-}
-
-/** The pane's "Open on its own page", in a new tab: the Sheets pane's quiet link. */
-function ownPageLink(href) {
-  const a = make("a", "desk-sheet__btn desk-sheet__btn--quiet desk-sheet__print", "Open on its own page");
-  a.href = href;
-  a.target = "_blank";
-  a.rel = "noopener";
-  a.append(newTabMark(), make("span", "sr-only", " (opens in a new tab)"));
-  return a;
 }
 
 // Each row's words measured again when their box changes size (the window, the
@@ -273,7 +258,11 @@ const resized =
 function trouble(plan) {
   if (plan.gone) return "This collection can’t be changed here. It may have been deleted.";
   if (plan.failed) return FAILED;
-  if (plan.refused) return collectionTooBig(plan.refused) ? FULL : String(plan.refused.message ?? FAILED);
+  if (plan.refused) {
+    if (collectionTooBig(plan.refused)) return FULL;
+    if (textTooLong(plan.refused)) return TOO_LONG;
+    return String(plan.refused.message ?? FAILED);
+  }
   return null;
 }
 
@@ -290,10 +279,11 @@ export async function writePlan(host, plan) {
       return made.changed ? made : null;
     });
   } catch (err) {
-    if (collectionTooBig(err)) return { refused: err };
-    console.error("Study Desk: the collection couldn’t be changed", err);
+    if (collectionTooBig(err) || textTooLong(err)) return { refused: err };
+    console.error("Study: the collection couldn’t be changed", err);
     return { failed: true };
   }
+  if (made?.changed) knowCollection(made.collection);
   return made ?? { failed: true };
 }
 
@@ -310,32 +300,46 @@ const opCtx = (host) => ({ now: new Date().toISOString(), ...host.ctx() });
 const nameOfRow = (row) =>
   row.type === "heading"
     ? row.text
-    : row.type === "passage"
-      ? passageReference(row.member)
-      : row.record.kind === "sheet"
-        ? row.record.title?.trim() || "Untitled sheet"
-        : recordReference(row.record) || row.record.kind;
+    : row.type === "text"
+      ? textName(row.html)
+      : row.type === "passage"
+        ? passageReference(row.member)
+        : row.record.kind === "sheet"
+          ? row.record.title?.trim() || "Untitled sheet"
+          : recordReference(row.record) || row.record.kind;
+
+/** A text member as its buttons name it (E308): "Text “Ask the group what…”", or "Empty text." */
+function textName(html) {
+  const words = collectionTextWords(html ?? "").replace(/\s+/g, " ").trim();
+  if (!words) return "Empty text";
+  if (words.length <= 40) return `Text “${words}”`;
+  const cut = words.slice(0, 40);
+  const end = cut.lastIndexOf(" ");
+  return `Text “${(end > 20 ? cut.slice(0, end) : cut).replace(/[\s,.;:]+$/, "")}…”`;
+}
 
 /**
- * The view of collection `id`: { nodes, title, focus }. A collection that
- * isn't there (deleted, or another browser's) is a note with the way back.
+ * The view of collection `id`: { nodes, focus }. A collection that isn't
+ * there (deleted, or another browser's) is a note with the way back, marked
+ * `gone`, which Study's pane never draws: it goes to its list (Q352).
  */
 export async function collectionView(host, id) {
   const records = await host.store.all();
   const c = records.find((r) => r?.id === id && r.kind === "collection");
+  knowCollection(c);
   const back = backTo(host);
   const key = (name) => focusKey(host, name);
   if (!c) {
     const title = heading(host, "Collection not found");
-    const note = make("p", "desk-np__intro", "This collection isn’t in this browser’s notebook. It may have been deleted.");
-    return { nodes: [back, title, note], title: "Collection not found | Liberation and Inclusion Translation", focus: title };
+    const note = make("p", "desk-np__intro", "This collection isn’t in this browser’s Notebook. It may have been deleted.");
+    return { nodes: [back, title, note], focus: title, gone: true };
   }
   const name = collectionName(c);
   const shown = collectionRows(c, records);
   const state = host.viewState(id);
   const title = heading(host, name);
   title.dataset.focusKey = key("title");
-  // The undo bar leaves out "Open the collection" while it is on screen (E205; add-passage.js).
+  // The undo bar leaves out "Open collection" while it is on screen (E205; add-passage.js).
   title.dataset.collectionShown = id;
   const nodes = [back, title];
   if (c.description) nodes.push(make("p", "desk-np__intro collection-page__description", c.description));
@@ -344,7 +348,7 @@ export async function collectionView(host, id) {
   const actions = make("div", "collection-page__actions");
   // The page's one primary button (E126): adding is what the page is for (BVJ,
   // 2026-11-19). "Add ▾" (E177) opens a menu of what can go in, its caret
-  // drawn as /sheets' "Save as ▾" draws one.
+  // drawn small after the word.
   const add = button("Add", "desk-sheet__btn desk-sheet__btn--primary collection-page__add");
   const caret = make("span", "collection-page__add-more");
   caret.setAttribute("aria-hidden", "true");
@@ -358,31 +362,20 @@ export async function collectionView(host, id) {
   const toSheet = button("Add to sheet…");
   toSheet.dataset.focusKey = key("add-to-sheet");
   toSheet.setAttribute("aria-haspopup", "dialog");
-  const rename = button("Rename…");
-  rename.dataset.focusKey = key("rename");
-  const print = button("Print");
-  print.dataset.focusKey = key("print");
-  const del = button("Delete");
-  del.dataset.focusKey = key("delete");
-  del.setAttribute("aria-label", `Delete ${name}`);
-  // Each home offers the other (decision 27). A print from /desk would print
-  // the desk, so the pane has "Open on its own page" in Print's place
-  // (decisions 32 and 36); the page keeps Print and ends with "Open in Study
-  // Desk", in this tab, in the look of /sheets' "Edit in Study Desk": a green
-  // link set apart from the buttons, since it leaves the page (E210).
-  if (host.ownPageHref) {
-    const own = ownPageLink(host.ownPageHref(id));
-    own.dataset.focusKey = key("own-page");
-    actions.append(add, toSheet, rename, del, own);
-  } else {
-    actions.append(add, toSheet, rename, print, del);
-    if (host.deskHref) {
-      const desk = make("a", "collection-page__desk-link", "Open in Study Desk");
-      desk.href = host.deskHref(id);
-      desk.dataset.focusKey = key("desk");
-      actions.append(desk);
-    }
-  }
+  // Rename…, Print…, and Delete wait in More (E309; BVJ, 2026-12-08, from
+  // Fable's review), the kit's icon alone, as a sheet's row's More is, so the
+  // row holds what the place is for. Study's place prints the collection alone
+  // (`print(id)`, collection-print.js; Phase 11e, Q354), where a plain print
+  // would print Study's page, so Print… is a line only where the host can
+  // print it, and the copy drawn for paper (`print: false`) has none.
+  const more = make("button", "kit-icon collection-page__more", iconNode("more"));
+  more.type = "button";
+  more.dataset.focusKey = key("more");
+  more.setAttribute("aria-label", `More for ${name}`);
+  more.setAttribute("aria-haspopup", "menu");
+  more.setAttribute("aria-expanded", "false");
+  setTip(more, "More");
+  actions.append(add, toSheet, more);
   nodes.push(actions);
 
   const form = passageForm(host, c, state, () => {
@@ -392,19 +385,10 @@ export async function collectionView(host, id) {
   });
   form.hidden = !state.adding;
   nodes.push(form);
-  // Add toggles its menu. A mouse press on Add while the menu is open takes
-  // focus out of it, which closes it before the click, so whether it was open
-  // is noted at the press, or the click would open it again.
+  // Add toggles its menu (a mouse's second press is the menu's own to answer).
   let menu = null;
-  let openAtPress = false;
-  add.addEventListener("pointerdown", () => {
-    openAtPress = Boolean(menu);
-  });
   add.addEventListener("click", () => {
-    const wasOpen = openAtPress || Boolean(menu);
-    openAtPress = false;
-    menu?.close(true);
-    if (wasOpen) return;
+    if (menu) return menu.close(true);
     menu = openButtonMenu({
       button: add,
       id: `collectionAddMenu${host.idSuffix ? `-${host.idSuffix}` : ""}`,
@@ -420,8 +404,8 @@ export async function collectionView(host, id) {
         const at = add.getBoundingClientRect();
         const near = { left: at.left, top: at.bottom + 8 };
         const back = () => keyed(host, "add");
-        if (type === "sheet") openAddSheet({ store: host.store, ctx: host.ctx, collection: c, near, back });
-        else if (type === "label") openAddLabels({ store: host.store, ctx: host.ctx, collection: c, near, back });
+        const opens = { sheet: openAddSheet, label: openAddLabels, color: openAddColors, marker: openAddMarkers }[type];
+        if (opens) opens({ store: host.store, ctx: host.ctx, collection: c, near, back });
         else if (type === "notes") host.openNotes?.();
       },
       onClose: (closing) => {
@@ -442,8 +426,33 @@ export async function collectionView(host, id) {
     });
   });
 
-  rename.addEventListener("click", () => {
-    const at = rename.getBoundingClientRect();
+  // More toggles its menu, as Add does; each line closes it, and the windows
+  // it opens give focus back to More.
+  let moreMenu = null;
+  more.addEventListener("click", () => {
+    if (moreMenu) return moreMenu.close(true);
+    moreMenu = openButtonMenu({
+      button: more,
+      id: `collectionMoreMenu${host.idSuffix ? `-${host.idSuffix}` : ""}`,
+      label: `More for ${name}`,
+      items: [
+        { label: "Rename…", type: "rename" },
+        ...(typeof host.print === "function" ? [{ label: "Print…", type: "print" }] : []),
+        { label: "Delete", type: "delete" },
+      ],
+      onPick: (type) => {
+        if (type === "rename") renameIt();
+        else if (type === "print") host.print(id);
+        else if (type === "delete") deleteIt();
+      },
+      onClose: (closing) => {
+        if (moreMenu?.close === closing) moreMenu = null;
+      },
+    });
+  });
+
+  function renameIt() {
+    const at = more.getBoundingClientRect();
     openNameWindow({
       heading: "Collection",
       title: "Rename collection",
@@ -453,7 +462,7 @@ export async function collectionView(host, id) {
         { key: "description", label: "Description", value: c.description ?? "", multiline: true, maxLength: 1000 },
       ],
       near: { left: at.left, top: at.bottom + 8 },
-      back: () => keyed(host, "rename"),
+      back: () => keyed(host, "more"),
       onSubmit: async ({ name: n, description }) => {
         const plan = await writeCollection(host, id, (col) => setCollectionFields(col, { name: n, description }, opCtx(host)));
         const said = trouble(plan);
@@ -462,35 +471,35 @@ export async function collectionView(host, id) {
         // Say what changed: the window holds the description too.
         const renamed = (n ?? "").trim() !== (c.name ?? "").trim();
         if (entry) showUndo(renamed ? "Collection renamed." : "Description saved.", () => undoEntry(entry));
-        host.refresh([key("rename")]);
+        host.refresh([key("more")]);
         return null;
       },
     });
-  });
+  }
 
-  print.addEventListener("click", () => window.print());
-
-  del.addEventListener("click", async () => {
+  // Delete goes at once, with Undo on the bar, as before More held it.
+  async function deleteIt() {
     let trash = null;
     try {
       trash = await host.store.remove(id);
     } catch (err) {
-      console.error("Study Desk: couldn’t delete a collection", err);
+      console.error("Study: couldn’t delete a collection", err);
       showNotice("The collection couldn’t be deleted in this browser. Try again in a moment.");
       return;
     }
     const entry = trash ? host.store.lastEntry() : null;
     if (entry) showUndo(`${name} deleted.`, () => undoEntry(entry));
     host.toList();
-  });
+  }
 
   /* ── The order ────────────────────────────────────────────────── */
   const bar = make("div", "collection-page__bar");
-  const seg = make("div", "desk-seg");
+  // The kit's outlined row of choices, as the Display tray's are (Q398).
+  const seg = make("div", "kit-choices kit-segments collection-page__order");
   seg.setAttribute("role", "radiogroup");
   seg.setAttribute("aria-label", "Order");
-  for (const order of COLLECTION_ORDERS) {
-    const label = make("label", "desk-seg__option");
+  for (const order of ORDER_SHOWN) {
+    const label = make("label", "kit-tab");
     const input = make("input", "desk-seg__input");
     input.type = "radio";
     // Each host's own group: two panes showing collections must not share one,
@@ -506,47 +515,57 @@ export async function collectionView(host, id) {
       if (said) showNotice(said);
       host.refresh([key("order")]);
     });
-    label.append(input, make("span", "desk-seg__text", ORDER_NAMES[order]));
+    label.append(input, chosenMark(), make("span", null, ORDER_NAMES[order]));
     seg.append(label);
   }
   bar.append(seg);
   const mine = shown.order === "mine";
   nodes.push(bar);
-  if (mine) {
-    const addHeading = button("Add a heading");
-    addHeading.dataset.focusKey = key("heading");
-    addHeading.setAttribute("aria-expanded", String(state.heading));
-    bar.append(addHeading);
-    const hform = headingForm(host, c, state);
+  // In every order (E320; BVJ, 2026-12-10: "I like having the headings and
+  // text fields more readily available"). Headings and texts show in Your
+  // order, so one added from another order goes at its end and the view
+  // goes there with it, in the one write.
+  const addHeading = button("Add heading");
+  addHeading.dataset.focusKey = key("heading");
+  addHeading.setAttribute("aria-expanded", String(state.heading));
+  // "Add text" (E308) puts an empty text at the end of the order, focus in it.
+  const addTextBtn = button("Add text");
+  addTextBtn.dataset.focusKey = key("text");
+  addTextBtn.addEventListener("click", () => addTextAt(host, c, null));
+  bar.append(addHeading, addTextBtn);
+  // What Your order holds that this order doesn't show (E320; BVJ,
+  // 2026-12-10: "a way to indicate the headings exist … without cluttering
+  // things"): one quiet line under the order, the rule line's look.
+  const hidden = mine ? null : hiddenWords(shown.hidden);
+  if (hidden) nodes.push(hiddenLine(host, c, hidden));
+  const hform = headingForm(host, c, state);
+  hform.hidden = !state.heading;
+  addHeading.addEventListener("click", () => {
+    state.heading = !state.heading;
     hform.hidden = !state.heading;
-    addHeading.addEventListener("click", () => {
-      state.heading = !state.heading;
-      hform.hidden = !state.heading;
-      addHeading.setAttribute("aria-expanded", String(state.heading));
-      if (state.heading) hform.querySelector("input")?.focus();
-    });
-    nodes.push(hform);
-  }
+    addHeading.setAttribute("aria-expanded", String(state.heading));
+    if (state.heading) hform.querySelector("input")?.focus();
+  });
+  nodes.push(hform);
 
   /* ── The rules' lines ─────────────────────────────────────────── */
   for (const info of shown.rules) nodes.push(ruleLine(host, c, info));
 
   /* ── The members ──────────────────────────────────────────────── */
-  // Each member lies on a sheet of its own, the Sheets editor's part
-  // (.desk-sheet__module; BVJ, 2026-11-20, E192), on the page and in a pane
-  // alike: in a run of one kind the sheets touch, and a change of kind leaves
-  // the gap between a sheet's parts. A group's label and a heading lie on the
-  // page between them. In Bible order a record wholly inside a passage lies on
-  // that passage's sheet, under its words (E193; the rule is nestRows').
+  // Each member is a row, parted from the next by a hairline (BVJ,
+  // 2026-12-02), and the rows of one kind in a row are one list
+  // (`ul.collection-page__run`). A group's label and a heading stand between
+  // them. In Bible order a record wholly inside a passage lies in that
+  // passage's row, under its words (E193; the rule is nestRows').
   const members = make("div", `collection-page__members${mine ? " collection-page__members--mine" : ""}`);
-  if (!shown.rows.length) {
+  if (!shown.rows.length && !hidden) {
     members.append(make("p", "desk-sheet__empty", "Nothing in this collection yet. Add a passage with the button above."));
   }
   const labels = labelMap(records);
   // What a move counts places in: the rows as they are drawn (E212).
-  const rowCtx = { labels, order: shown.order, rows: shownRows(c, records, shown.order), rules: shown.rules };
+  const rowCtx = { labels, records, order: shown.order, rows: shownRows(c, records, shown.order), rules: shown.rules };
   const rows = shown.order === "bible" ? nestRows(shown.rows) : shown.rows;
-  // My Notebook's serif group heading (E195), a level under the view's title.
+  // The notebook page's serif group heading (E195, `.desk-np__h3`), a level under the view's title.
   const groupTag = host.headingTag === "h3" ? "h4" : "h2";
   let run = null;
   let runKind = null;
@@ -558,13 +577,20 @@ export async function collectionView(host, id) {
     endRun();
     members.append(make(groupTag, "desk-np__h3 collection-page__group", text));
   };
-  // My order's gap pills (E196): one above the first row, one under each row.
-  const gaps = mine ? gapPills(host, c, state, shown.rows) : null;
+  // My order's seams (E196, E306): one above the first row, one under each row.
+  const gaps = mine ? gapPills(host, c, state, shown.rows, records) : null;
   if (gaps) {
     members.append(gaps.zone(null));
-    if (state.headingAt === TOP) members.append(gaps.form(null));
+    if (state.gapAt === TOP) members.append(gaps.form(null));
   }
-  // In Bible order the sheets come first, and a label names where the verses begin.
+  // A text kept with a row (E320) lies in that row, under its words, in every order.
+  const keptUnder = (li, row) => {
+    if (!row.kept?.length) return;
+    const list = make("ul", "desk-list collection-page__nested");
+    for (const text of row.kept) list.append(memberRow(host, c, text, { ...rowCtx, keptWith: row }));
+    li.append(list);
+  };
+  // In Bible order the kept sheets come first, and a label names where the verses begin.
   let byVerse = shown.order === "bible" && rows[0]?.type === "group";
   for (const row of rows) {
     if (row.type === "group") {
@@ -578,10 +604,10 @@ export async function collectionView(host, id) {
     let el;
     if (row.type === "heading") {
       endRun();
-      el = headingRow(host, c, row, state, shown.rows);
+      el = headingRow(host, c, row, shown.rows);
       members.append(el);
     } else {
-      const kind = row.type === "passage" ? "passage" : row.record.kind;
+      const kind = row.type === "record" ? row.record.kind : row.type;
       if (!run || kind !== runKind) {
         run = make("ul", "desk-list collection-page__run");
         runKind = kind;
@@ -589,16 +615,21 @@ export async function collectionView(host, id) {
       }
       el = memberRow(host, c, row, rowCtx);
       el.classList.add("collection-page__member");
+      keptUnder(el, row);
       if (row.children) {
         const inner = make("ul", "desk-list collection-page__nested");
-        for (const child of row.children) inner.append(memberRow(host, c, child, { ...rowCtx, nested: true }));
+        for (const child of row.children) {
+          const li = memberRow(host, c, child, { ...rowCtx, nested: true });
+          keptUnder(li, child);
+          inner.append(li);
+        }
         el.append(inner);
       }
       run.append(el);
     }
     if (gaps) {
       el.append(gaps.zone(row));
-      if (state.headingAt === row.key) {
+      if (state.gapAt === row.key) {
         endRun();
         members.append(gaps.form(row));
       }
@@ -609,8 +640,32 @@ export async function collectionView(host, id) {
     members.append(gaps.keys);
   }
   wireMoves(host, c, members, shown.order);
+  // A tab's results and records dragged in from beside (E302).
+  wireDrops(host, c, members, { order: shown.order, records, write: (plan) => writePlan(host, plan) });
   nodes.push(members);
-  return { nodes, title: `${name} | Liberation and Inclusion Translation`, focus: title };
+  return { nodes, focus: title };
+}
+
+/**
+ * The line under the order when Your order holds headings or texts the
+ * order on screen doesn't show (E320): "3 headings and a text show in Your
+ * order.", "Your order" a press that shows it, as its choice in the switch
+ * does. The rule line's look (`.collection-page__rule`, `.desk-item__stop`).
+ */
+function hiddenLine(host, c, { before, link, after }) {
+  const line = make("p", "desk-np__intro collection-page__rule collection-page__hidden");
+  const b = make("button", "desk-item__stop", link);
+  b.type = "button";
+  b.dataset.focusKey = focusKey(host, "hidden-mine");
+  b.setAttribute("aria-label", `Switch to ${link}`);
+  b.addEventListener("click", async () => {
+    const plan = await writeCollection(host, c.id, (col) => setOrder(col, "mine", opCtx(host)));
+    const said = trouble(plan);
+    if (said) showNotice(said);
+    host.refresh([focusKey(host, "order")]);
+  });
+  line.append(before, b, after);
+  return line;
 }
 
 /* ── My order's gap pills (E196) ────────────────────────────────── */
@@ -618,42 +673,82 @@ export async function collectionView(host, id) {
 const TOP = "\u0000top";
 
 /**
- * The sheet editor's gap pill, for headings (BVJ, 2026-11-20, E196): a line
- * with "+ Heading" across the space under each row of My order, and above the
- * first, shown under the pointer or on keyboard focus (`.desk-sheet__after`).
- * It opens a heading's field right there, so a heading lands where it is
- * wanted in one step. As in the sheet editor, the pills are one Tab stop (the
- * one last used, kept in the view's state), and the up and down arrows, Home
- * and End move between them (DK6-1).
+ * The sheet editor's gap pill (BVJ, 2026-11-20, E196; E306): a line with
+ * "Add" across the space under each row of My order, and above the first,
+ * shown under the pointer or on keyboard focus (`.desk-sheet__after`). The
+ * line stops either side of the word (BVJ, 2026-12-02). It opens a menu, as a
+ * sheet's does between its parts (BVJ, 2026-12-08: "the same add line in the
+ * seam between members like sheets have between parts"): Heading and
+ * Passage… open their field right there, and Sheet… the pick window, so what
+ * is added lands where it is wanted (`before`, the row after the seam). As in
+ * the sheet editor, the pills are one Tab stop (the one last used, kept in
+ * the view's state), and the up and down arrows, Home and End move between
+ * them (DK6-1).
  */
-function gapPills(host, c, state, rows) {
+function gapPills(host, c, state, rows, records) {
   const suffix = host.idSuffix ? `-${host.idSuffix}` : "";
   const keysId = `collectionGapKeys${suffix}`;
   const keys = make("span", "sr-only", "Up and down arrows move to the other places between rows.");
   keys.id = keysId;
   const pills = [];
   const at = (row) => (row ? row.key : TOP);
+  /** The row a seam's add goes before: the one after `row` (null: the top), else none, the end. */
+  const beforeOf = (row) => {
+    const i = row ? rows.findIndex((r) => r.key === row.key) : -1;
+    return rows[i + 1]?.key ?? null;
+  };
   const sync = () => {
     if (!pills.some((p) => p.dataset.gap === state.gapStop)) state.gapStop = pills[0]?.dataset.gap ?? null;
     for (const p of pills) p.tabIndex = p.dataset.gap === state.gapStop ? 0 : -1;
   };
+  const open = (row, kind) => {
+    state.gapAt = at(row);
+    state.gapKind = kind;
+    host.refresh([focusKey(host, "gap-input")]);
+  };
   const zone = (row) => {
     const z = make("div", "desk-sheet__after collection-page__gap");
-    const pill = button("+ Heading", "desk-sheet__after-btn");
+    const pill = button("Add", "desk-sheet__after-btn");
+    pill.prepend(iconNode("new"));
     const where = row ? `after ${nameOfRow(row)}` : "at the top";
-    pill.setAttribute("aria-label", `Add a heading ${where}`);
+    pill.setAttribute("aria-label", `Add ${where}`);
     pill.setAttribute("aria-describedby", keysId);
-    pill.setAttribute("aria-expanded", String(state.headingAt === at(row)));
+    pill.setAttribute("aria-haspopup", "menu");
+    pill.setAttribute("aria-expanded", "false");
     pill.dataset.gap = at(row);
     pill.dataset.focusKey = focusKey(host, `gap-${at(row)}`);
-    setTip(pill, "Add a heading here");
+    setTip(pill, "Add here");
     pill.addEventListener("focus", () => {
       state.gapStop = at(row);
       sync();
     });
+    // The pill toggles its menu, as "Add ▾" does.
+    let menu = null;
     pill.addEventListener("click", () => {
-      state.headingAt = state.headingAt === at(row) ? null : at(row);
-      host.refresh(state.headingAt ? [focusKey(host, "gap-input")] : [pill.dataset.focusKey]);
+      if (menu) return menu.close(true);
+      menu = openButtonMenu({
+        button: pill,
+        id: `collectionGapMenu${suffix}`,
+        label: `Add ${where}`,
+        items: gapLines(records),
+        onPick: (type) => {
+          if (type === "heading" || type === "passage") return open(row, type);
+          if (type === "text") return addTextAt(host, c, beforeOf(row));
+          if (type !== "sheet") return;
+          const box = pill.getBoundingClientRect();
+          openAddSheet({
+            store: host.store,
+            ctx: host.ctx,
+            collection: c,
+            near: { left: box.left, top: box.bottom + 8 },
+            back: () => keyed(host, `gap-${at(row)}`),
+            before: beforeOf(row),
+          });
+        },
+        onClose: (closing) => {
+          if (menu?.close === closing) menu = null;
+        },
+      });
     });
     pill.addEventListener("keydown", (e) => {
       if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
@@ -668,17 +763,36 @@ function gapPills(host, c, state, rows) {
     z.append(pill);
     return z;
   };
-  /** The field the pill under `row` (null: the top one) opens, as the sheet editor's passage form under a part. */
-  const form = (row) => {
-    const close = () => {
-      state.headingAt = null;
-      host.refresh([focusKey(host, `gap-${at(row)}`)]);
-    };
+  /** Close the seam's field, focus back on its pill. */
+  const closer = (row) => () => {
+    state.gapAt = null;
+    host.refresh([focusKey(host, `gap-${at(row)}`)]);
+  };
+  /** The passage field a seam's Passage… opens, as the sheet's under a part: each passage after the last it added. */
+  const passageAt = (row) => {
+    const wrap = passageForm(host, c, state, closer(row), {
+      field: "gapText",
+      key: "gap-input",
+      titleText: row ? `Add passage after ${nameOfRow(row)}` : "Add passage at the top",
+      titleId: `collectionGapTitle${suffix}`,
+      before: () => beforeOf(row),
+      // The field moves under the passage just added, so the next goes after it.
+      added: (memberId) => {
+        if (memberId) state.gapAt = memberId;
+        host.refresh([focusKey(host, "gap-input")], { reveal: true });
+      },
+    });
+    wrap.classList.add("collection-page__gap-form");
+    return wrap;
+  };
+  /** The heading field a seam's Heading opens. */
+  const headingAt = (row) => {
+    const close = closer(row);
     const wrap = make("div", "collection-page__form collection-page__gap-form");
     const head = make("div", "desk-sheet__insert-head");
-    const title = make("p", "desk-sheet__insert-title", row ? `Add a heading after ${nameOfRow(row)}` : "Add a heading at the top");
+    const title = make("p", "desk-sheet__insert-title", row ? `Add heading after ${nameOfRow(row)}` : "Add heading at the top");
     title.id = `collectionGapTitle${suffix}`;
-    const shut = button("×", "desk-sheet__icon");
+    const shut = button(iconNode("close"), "desk-sheet__icon");
     shut.setAttribute("aria-label", "Close");
     shut.addEventListener("click", () => close());
     head.append(title, shut);
@@ -702,25 +816,11 @@ function gapPills(host, c, state, rows) {
         input.focus();
         return;
       }
-      // Before the row that follows this one, else at the end.
-      const i = row ? rows.findIndex((r) => r.key === row.key) : -1;
-      const before = rows[i + 1]?.key ?? null;
-      let made = null;
-      const plan = await writeCollection(host, c.id, (col, records) => {
-        const next = addHeading(col, text, before, records, opCtx(host));
-        made = next.members.find((m) => m?.type === "heading" && !col.members.some((o) => o?.id === m.id))?.id ?? null;
-        return next;
-      });
-      const said = trouble(plan);
-      if (said) {
-        showNotice(said);
-        return;
-      }
-      const entry = host.store.lastEntry();
+      const made = await writeHeading(host, c, text, beforeOf(row));
+      if (made === false) return;
       state.headingText = "";
-      state.headingAt = null;
-      showUndo(`Heading “${text}” added.`, () => undoEntry(entry));
-      host.refresh(made ? [focusKey(host, `rename-${made}`)] : [], { reveal: true });
+      state.gapAt = null;
+      host.refresh(made ? [focusKey(host, `heading-${made}`)] : [], { reveal: true });
     });
     wrap.addEventListener("keydown", (e) => {
       if (e.key !== "Escape") return;
@@ -731,7 +831,26 @@ function gapPills(host, c, state, rows) {
     wrap.append(head, f);
     return wrap;
   };
+  /** The field the seam under `row` (null: the top one) has open, if any. */
+  const form = (row) => (state.gapKind === "passage" ? passageAt(row) : headingAt(row));
   return { zone, form, sync, keys };
+}
+
+/**
+ * What a seam's Add offers (E306): a heading, a text (E308) and a passage,
+ * which land at the seam, and a sheet, unavailable with its reason when there
+ * is none to add.
+ * The rest of "Add ▾" (a label's bookmarks, a color's highlights, a marker's
+ * notes, the Notebook) is placed by rule or by the Notebook, not at a seam.
+ */
+export function gapLines(records) {
+  const sheets = sheetsToAdd(records).length;
+  return [
+    { label: "Heading", type: "heading" },
+    { label: "Text", type: "text" },
+    { label: "Passage…", type: "passage" },
+    sheets ? { label: "Sheet…", type: "sheet" } : { label: "Sheet…", type: "sheet", disabled: true, why: "no sheets yet" },
+  ];
 }
 
 /* ── A rule's line ──────────────────────────────────────────────── */
@@ -739,7 +858,8 @@ function gapPills(host, c, state, rows) {
 /**
  * "Every bookmark labeled Advent · 12 · 1 left out (John 1:5). Bring it back ·
  * Stop adding new ones · Remove": a plain line with quiet links, one per rule
- * (decision 25). A rule whose label is gone says so, and can only be removed.
+ * (decision 25), in its words ("Every yellow highlight · 40," Q415,
+ * `ruleWords`). A rule whose label is gone says so, and can only be removed.
  */
 function ruleLine(host, c, info) {
   const line = make("p", "desk-np__intro collection-page__rule");
@@ -764,24 +884,29 @@ function ruleLine(host, c, info) {
     if (entry) showUndo(said, () => undoEntry(entry));
     host.refresh(focus.map((k) => focusKey(host, k)));
   };
-  const remove = (label) =>
-    link("Remove", `rule-remove-${id}`, `Remove the rule “${label}” from ${where}`, () =>
-      write((col) => removeRule(col, id, opCtx(host)), `The rule “${label}” was removed from ${where}. Bookmarks added by hand stay.`),
+  // "Remove rule “Every yellow highlight” from Advent series," or, for a rule
+  // whose label is gone, "Remove this rule from Advent series."
+  const remove = (words) =>
+    link("Remove", `rule-remove-${id}`, words ? `Remove rule “${words.rule}” from ${where}` : `Remove this rule from ${where}`, () =>
+      write(
+        (col) => removeRule(col, id, opCtx(host)),
+        `${words ? `The rule “${words.rule}”` : "The rule"} was removed from ${where}. ${words?.kinds ?? "Bookmarks"} added by hand stay.`,
+      ),
     );
   if (!info.known) {
-    line.textContent = "This collection has a rule from a newer version of the Study Desk, which this version can’t show.";
+    line.textContent = "This collection has a rule from a newer version of Study, which this version can’t show.";
     return line;
   }
   if (info.gone) {
-    line.append("The label for this rule is gone, so it adds no more bookmarks. ", remove("this rule"));
+    line.append("The label for this rule is gone, so it adds no more bookmarks. ", remove(null));
     return line;
   }
-  const label = info.label.name;
-  line.append(`Every bookmark labeled ${label} · ${info.bookmarks.length}`);
+  const words = ruleWords(info);
+  line.append(`${words.rule} · ${info.records.length}`);
   if (info.leftOut.length) {
     line.append(` · ${info.leftOut.length} left out`);
     for (const b of info.leftOut) {
-      const ref = recordReference(b) || "bookmark";
+      const ref = recordReference(b) || kindName(b.kind).toLowerCase();
       line.append(
         " · ",
         link(`Bring back ${ref}`, `rule-back-${b.id}`, `Bring ${ref} back into ${where}`, () =>
@@ -797,16 +922,11 @@ function ruleLine(host, c, info) {
   }
   line.append(
     " · ",
-    link("Stop adding new ones", `rule-stop-${id}`, `Stop adding new bookmarks labeled ${label} to ${where}`, () =>
-      write(
-        (col, records) => ruleToItems(col, id, records, opCtx(host)),
-        info.bookmarks.length === 1
-          ? `${label}’s bookmark stays in ${where}, and new ones won’t be added.`
-          : `${label}’s ${plural(info.bookmarks.length, "bookmark", "bookmarks")} stay in ${where}, and new ones won’t be added.`,
-      ),
+    link("Stop adding new ones", `rule-stop-${id}`, `Stop adding new ${words.many} to ${where}`, () =>
+      write((col, records) => ruleToItems(col, id, records, opCtx(host)), ruleStoppedWords(info.records.length, words, where)),
     ),
     " · ",
-    remove(label),
+    remove(words),
   );
   return line;
 }
@@ -815,22 +935,21 @@ function ruleLine(host, c, info) {
 
 /**
  * The lines of a collection's "Add ▾" (E177), from the notebook as the view
- * was drawn (it is drawn again on every change): Passage…, Sheet… and A
- * label's bookmarks… (each disabled, with its reason, where there is nothing
- * to choose), then the host's way to the notebook's list, if it has one.
+ * was drawn (it is drawn again on every change): Passage…, Sheet…, Bookmarks
+ * by label…, Highlights by color…, and Notes by marker… (Q415; each disabled,
+ * with its reason, where there is nothing to choose), then "From Notebook"
+ * where the host can open a Notebook tab beside it (`openNotes`).
  */
 export function addLines(host, records) {
+  const line = (label, type, any, why) => (any ? { label, type } : { label, type, disabled: true, why });
   const lines = [
     { label: "Passage…", type: "passage" },
-    sheetsToAdd(records).length
-      ? { label: "Sheet…", type: "sheet" }
-      : { label: "Sheet…", type: "sheet", disabled: true, why: "no sheets yet" },
-    labelsToAdd(records).length
-      ? { label: "A label’s bookmarks…", type: "label" }
-      : { label: "A label’s bookmarks…", type: "label", disabled: true, why: "no labeled bookmarks yet" },
+    line("Sheet…", "sheet", sheetsToAdd(records).length, "no sheets yet"),
+    line("Bookmarks by label…", "label", labelsToAdd(records).length, "no labeled bookmarks yet"),
+    line("Highlights by color…", "color", colorsToAdd(records).length, "no highlights yet"),
+    line("Notes by marker…", "marker", markersToAdd(records).length, "no notes with a marker yet"),
   ];
-  if (host.notebookHref) lines.push({ label: "From My Notebook", type: "notebook", href: host.notebookHref });
-  else if (host.openNotes) lines.push({ label: "From My Notes", type: "notes" });
+  if (host.openNotes) lines.push({ label: "From Notebook", type: "notes" });
   return lines;
 }
 
@@ -839,17 +958,30 @@ export function addLines(host, records) {
 /**
  * The passage field "Add ▾ › Passage…" opens, with a × and Escape that close
  * it (`close`, which hands focus back to Add), as the sheet's passage form
- * under a card does.
+ * under a card does. A seam's Add opens it too (E306), with `options`: the
+ * view state's field its words are kept in (`field`), its input's focus key
+ * (`key`), its title and the title's id, `before` (the row of My order it
+ * puts a passage before, asked at each Add), and `added(memberId)`, what
+ * follows an add in place of drawing the view again with focus in the field.
  */
-function passageForm(host, c, state, close) {
+function passageForm(host, c, state, close, options = {}) {
+  const suffix = host.idSuffix ? `-${host.idSuffix}` : "";
+  const {
+    field = "typed",
+    key = "add-input",
+    titleText = "Add passage",
+    titleId = `collectionAddTitle${suffix}`,
+    before = () => null,
+    added = null,
+  } = options;
   const form = make("form", "desk-sheet__ref");
   const input = make("input");
   input.type = "text";
   input.placeholder = "A reference, such as John 3:16–18";
   input.setAttribute("aria-label", "Passage to add");
-  input.dataset.focusKey = focusKey(host, "add-input");
-  input.value = state.typed;
-  input.addEventListener("input", () => (state.typed = input.value));
+  input.dataset.focusKey = focusKey(host, key);
+  input.value = state[field] ?? "";
+  input.addEventListener("input", () => (state[field] = input.value));
   const go = button("Add");
   go.type = "submit";
   const problem = make("p", "desk-sheet__problem");
@@ -860,9 +992,9 @@ function passageForm(host, c, state, close) {
   form.append(input, go);
   const wrap = make("div", "collection-page__form");
   const head = make("div", "desk-sheet__insert-head");
-  const title = make("p", "desk-sheet__insert-title", "Add a passage");
-  title.id = `collectionAddTitle${host.idSuffix ? `-${host.idSuffix}` : ""}`;
-  const shut = button("×", "desk-sheet__icon");
+  const title = make("p", "desk-sheet__insert-title", titleText);
+  title.id = titleId;
+  const shut = button(iconNode("close"), "desk-sheet__icon");
   shut.setAttribute("aria-label", "Close");
   shut.addEventListener("click", close);
   head.append(title, shut);
@@ -893,7 +1025,9 @@ function passageForm(host, c, state, close) {
       return;
     }
     const where = passageReference(found.fields);
-    const plan = await writePlan(host, (records) => planAddPassage(records, c.id, found.fields, opCtx(host)));
+    const plan = await writePlan(host, (records) =>
+      planAddPassage(records, c.id, found.fields, opCtx(host), { before: before() }),
+    );
     const said = trouble(plan);
     if (said) {
       problem.textContent = said;
@@ -906,17 +1040,51 @@ function passageForm(host, c, state, close) {
       return;
     }
     const entry = host.store.lastEntry();
-    state.typed = "";
+    state[field] = "";
     input.value = "";
     // A passage inside one the collection holds says so (E194).
     showUndo(`${where} added to ${collectionName(c)}.${alsoInside(c, found.fields)}`, () => undoEntry(entry));
-    host.refresh([focusKey(host, "add-input")]);
+    if (added) added(plan.memberId);
+    else host.refresh([focusKey(host, key)]);
   });
   return wrap;
 }
 
 /* ── Headings (My order) ────────────────────────────────────────── */
 
+/** The member `next` holds of `type` that `col` didn't: what an add just made. */
+const addedId = (col, next, type) => next.members.find((m) => m?.type === type && !col.members.some((o) => o?.id === m.id))?.id ?? null;
+
+/**
+ * Add a heading before the row `before` (null: at the end of My order), with
+ * the undo bar. Its member id (null if it can't be told), or false when the
+ * collection refused it, which a notice says.
+ */
+async function writeHeading(host, c, text, before) {
+  let made = null;
+  let from = { from: null, started: false };
+  const plan = await writeCollection(host, c.id, (col, records) => {
+    from = leaving(col);
+    const next = addHeading(col, text, before, records, opCtx(host));
+    made = addedId(col, next, "heading");
+    return next;
+  });
+  const said = trouble(plan);
+  if (said) {
+    showNotice(said);
+    return false;
+  }
+  const entry = host.store.lastEntry();
+  showUndo(`Heading “${text}” added.${intoMine(from.from, from.started)}`, () => undoEntry(entry));
+  return made;
+}
+
+/**
+ * "Add heading" beside the order: a heading at the end of My order, as Add ▾
+ * and Add text put things, so the order builds from the top down. Once it is
+ * added the field closes and the new heading is brought into view with focus
+ * in its words, as a seam's Heading does (E312; its words since E313).
+ */
 function headingForm(host, c, state) {
   // Wrapped as Add passage’s field is: .desk-sheet__ref is a flex row, which `hidden` alone can’t close.
   const wrap = make("div", "collection-page__form");
@@ -939,94 +1107,226 @@ function headingForm(host, c, state) {
       input.focus();
       return;
     }
-    const plan = await writeCollection(host, c.id, (col, records) => addHeading(col, text, null, records, opCtx(host)));
-    const said = trouble(plan);
-    if (said) {
-      showNotice(said);
-      return;
-    }
-    const entry = host.store.lastEntry();
+    const made = await writeHeading(host, c, text, null);
+    if (made === false) return;
     state.headingText = "";
-    showUndo(`Heading “${text}” added.`, () => undoEntry(entry));
-    host.refresh([focusKey(host, "heading-input")]);
+    state.heading = false;
+    host.refresh(made ? [focusKey(host, `heading-${made}`)] : [focusKey(host, "heading")], { reveal: true });
   });
   wrap.append(form);
   return wrap;
 }
 
 const grip = () => {
-  const g = make("span", "desk-sheet__grip", "⠿");
+  const g = make("span", "desk-sheet__grip", iconNode("grip"));
   g.setAttribute("aria-hidden", "true");
   g.title = "Drag to move";
   return g;
 };
 
-/** A heading in My order: its grip, its words, and its buttons; a field while it is being renamed. */
-function headingRow(host, c, row, state, rows) {
-  const box = make("div", "collection-page__heading v2-rule");
-  box.dataset.rowKey = row.key;
-  if (state.editing === row.key) {
-    const form = make("form", "desk-sheet__ref");
-    const input = make("input");
-    input.type = "text";
-    input.value = row.text;
-    input.maxLength = 200;
-    input.setAttribute("aria-label", "Heading");
-    input.dataset.focusKey = focusKey(host, `edit-${row.key}`);
-    const save = make("button", "desk-item__edit", "Save");
-    save.type = "submit";
-    const cancel = make("button", "desk-item__edit", "Cancel");
-    cancel.type = "button";
-    cancel.addEventListener("click", () => {
-      state.editing = null;
-      host.refresh([focusKey(host, `rename-${row.key}`)]);
-    });
-    form.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const text = input.value.trim();
-      state.editing = null;
-      if (text !== row.text) {
-        const plan = await writeCollection(host, c.id, (col) => editHeading(col, row.member.id, text, opCtx(host)));
-        const said = trouble(plan);
-        if (said) showNotice(said);
-        else if (plan.changed) {
-          const entry = host.store.lastEntry();
-          showUndo("Heading changed.", () => undoEntry(entry));
-        }
-      }
-      host.refresh([focusKey(host, `rename-${row.key}`)]);
-    });
-    form.addEventListener("keydown", (e) => {
-      if (e.key !== "Escape") return;
-      e.stopPropagation();
-      cancel.click();
-    });
-    form.append(input, save, cancel);
-    box.append(grip(), form);
-    return box;
-  }
-  const tools = make("div", "desk-np-row__buttons");
-  const renameBtn = make("button", "desk-item__edit", "Rename");
-  renameBtn.type = "button";
-  renameBtn.setAttribute("aria-label", `Rename heading ${row.text}`);
-  renameBtn.dataset.focusKey = focusKey(host, `rename-${row.key}`);
-  renameBtn.addEventListener("click", () => {
-    state.editing = row.key;
-    host.refresh([focusKey(host, `edit-${row.key}`)]);
+/**
+ * A heading in My order: its grip and its words, then its moves and × at the
+ * line's right end, as a member's are. Its words are its own field (E313;
+ * BVJ, 2026-12-09, in place of Rename): a press or Tab puts the caret in
+ * them, Enter or leaving saves them, and Escape puts back the words saved.
+ * The grip and the words are one box, so where the line can't hold them with
+ * the buttons, the buttons go whole to a line above them (desk.css).
+ */
+/* ── Words edited in place ─────────────────────────────────────── */
+
+/**
+ * Focus keys of words to open for writing as they are next given focus: a
+ * text just added, which is empty (E314).
+ */
+const opening = new Set();
+
+/** Whether the reader's last press was the pointer's, not a key's (E314). */
+let pointing = false;
+if (typeof document !== "undefined") {
+  document.addEventListener("pointerdown", () => (pointing = true), true);
+  document.addEventListener("keydown", () => (pointing = false), true);
+}
+
+/**
+ * Words that read as words until the reader reaches for them (E314; BVJ,
+ * 2026-12-09, of a text: “"close" when pressing enter (unless shift + enter)
+ * and open again to edit on press”), a heading's and a text's. `el` is one
+ * Tab stop either way. A press on it, or Enter or F2 while it has focus,
+ * opens it (`contenteditable` set to `editable`), the caret where the
+ * pointer pressed or at the end. Enter (Shift+Enter is the field's own),
+ * Escape, or focus leaving closes it; `close(how)` runs first ("enter",
+ * "escape", or "leave"), and the words send `desk:words-closed`, which lets
+ * the Collections pane draw what it held. Closed by a key, focus stays on
+ * it when a key opened it, so the keyboard goes on from where it was, and
+ * leaves it when the pointer did, so nothing is left drawn around the
+ * words. `keys(e)` has the open
+ * field's other keys. Focus leaving the window (another app) leaves it
+ * open. No other key opens it: a closed field with focus leaves the page's
+ * own keys (`/`, `g`) alone.
+ */
+function editInPlace(el, editable, { close, keys }) {
+  el.tabIndex = 0;
+  const textbox = el.getAttribute("role") === "textbox";
+  const isOpen = () => el.hasAttribute("contenteditable");
+  let byPointer = false;
+  const mark = (open) => {
+    if (textbox) el.setAttribute("aria-readonly", String(!open));
+    if (open) el.removeAttribute("aria-keyshortcuts");
+    else el.setAttribute("aria-keyshortcuts", "Enter");
+  };
+  mark(false);
+  const open = (atEnd) => {
+    if (isOpen()) return;
+    byPointer = pointing;
+    el.setAttribute("contenteditable", editable);
+    mark(true);
+    if (!atEnd) return;
+    el.focus({ preventScroll: true });
+    // The caret goes inside the last line, never after it: an empty text is
+    // `<p><br></p>`, and a caret after the paragraph had the browser scroll
+    // the page as the first letter went into it.
+    let last = el;
+    while (last.lastChild) last = last.lastChild;
+    const range = document.createRange();
+    if (last.nodeType === Node.TEXT_NODE) range.setStart(last, last.length);
+    else if (last.nodeName === "BR") range.setStartBefore(last);
+    else range.selectNodeContents(last); // an element with nothing in it
+    const sel = document.getSelection();
+    sel?.removeAllRanges();
+    sel?.addRange(range);
+  };
+  const shut = (how) => {
+    if (!isOpen()) return;
+    close(how);
+    el.removeAttribute("contenteditable");
+    mark(false);
+    const sel = document.getSelection();
+    if (sel?.anchorNode && el.contains(sel.anchorNode)) sel.removeAllRanges();
+    el.dispatchEvent(new CustomEvent("desk:words-closed", { bubbles: true }));
+    if (how !== "leave" && byPointer) el.blur();
+  };
+  // Opened before the press's own default, which then puts the caret where
+  // the pointer pressed.
+  el.addEventListener("pointerdown", (e) => {
+    if (e.button === 0) open(false);
   });
-  tools.append(...moveButtons(host, c, row, rows, "mine"), renameBtn, removeButton(host, c, row));
-  box.append(grip(), make("h3", null, row.text), tools);
+  el.addEventListener("focus", () => {
+    if (opening.delete(el.dataset.focusKey)) open(true);
+  });
+  el.addEventListener("blur", () => {
+    if (document.activeElement === el) return;
+    shut("leave");
+  });
+  el.addEventListener("keydown", (e) => {
+    if (e.isComposing) return;
+    const plain = !e.altKey && !e.ctrlKey && !e.metaKey;
+    if (!isOpen()) {
+      if (plain && !e.shiftKey && (e.key === "Enter" || e.key === "F2")) {
+        e.preventDefault();
+        open(true);
+      }
+      return;
+    }
+    if (e.key === "Enter" && plain && !e.shiftKey) {
+      e.preventDefault();
+      shut("enter");
+    } else if (e.key === "Escape") {
+      e.preventDefault();
+      e.stopPropagation();
+      shut("escape");
+    } else keys?.(e);
+  });
+}
+
+function headingRow(host, c, row, rows) {
+  const box = make("div", "collection-page__heading");
+  box.dataset.rowKey = row.key;
+  const words = make("h3", "collection-page__heading-words", row.text);
+  words.spellcheck = true;
+  words.dataset.focusKey = focusKey(host, `heading-${row.key}`);
+  let saved = row.text;
+  const typed = () => Array.from(words.textContent.replace(/\s+/g, " ").trim()).slice(0, COLLECTION_LIMITS.heading).join("");
+  const save = () => {
+    const text = typed();
+    // A heading keeps words: emptied, it has its last ones back.
+    if (!text) {
+      words.textContent = saved;
+      return;
+    }
+    if (text === saved) return;
+    saved = text;
+    const done = saveField(host, c.id, (col) => editHeading(col, row.member.id, text, opCtx(host))).then((plan) => {
+      const said = trouble(plan);
+      if (said) {
+        showNotice(said);
+        return;
+      }
+      if (!plan.changed) return;
+      const entry = host.store.lastEntry();
+      showUndo("Heading changed.", () => undoEntry(entry));
+    });
+    saving.add(done);
+    done.finally(() => saving.delete(done));
+  };
+  // Its words not yet saved, for a page that closes first.
+  const unsaved = () => {
+    const text = typed();
+    if (!text || text === saved || !words.isConnected) return null;
+    return { id: c.id, op: (col) => editHeading(col, row.member.id, text, opCtx(host)), store: host.store };
+  };
+  const flush = { save, unsaved };
+  words.addEventListener("focus", () => flushes.add(flush));
+  words.addEventListener("blur", () => {
+    flushes.delete(flush);
+    save();
+  });
+  // Plain text only, once open: a paste or a drop brings no markup, and
+  // Shift+Enter no line break. Escape puts back the words saved.
+  editInPlace(words, "plaintext-only", {
+    close: (how) => {
+      if (how === "escape") words.textContent = saved;
+      else save();
+    },
+    keys: (e) => {
+      if (e.key === "Enter") e.preventDefault();
+    },
+  });
+  words.addEventListener("paste", (e) => {
+    const text = e.clipboardData?.getData("text/plain");
+    if (text == null) return;
+    e.preventDefault();
+    document.execCommand("insertText", false, text.replace(/\s+/g, " "));
+  });
+  const tools = make("div", "desk-np-row__buttons");
+  const [moves] = moveButtons(host, c, row, rows, "mine");
+  moves.append(removeButton(host, c, row));
+  tools.append(moves);
+  const named = make("div", "collection-page__name");
+  named.append(grip(), words);
+  box.append(named, tools);
   return box;
 }
 
 /* ── A member's row ─────────────────────────────────────────────── */
 
+/**
+ * A row's ×, a sheet part's (E309; BVJ, 2026-12-08, from Fable's review: in
+ * place of the red "Remove"): the close icon alone, its tip saying what a
+ * press does and its name what it takes out of where. It ends the moves'
+ * group, as a part's × does.
+ */
+function crossButton(host, row, tip, name) {
+  const b = make("button", "desk-sheet__icon", iconNode("close"));
+  b.type = "button";
+  setTip(b, tip);
+  b.setAttribute("aria-label", name);
+  b.dataset.focusKey = focusKey(host, `remove-${row.key}`);
+  return b;
+}
+
 function removeButton(host, c, row) {
   const name = nameOfRow(row);
-  const b = make("button", "desk-item__delete", "Remove");
-  b.type = "button";
-  b.setAttribute("aria-label", `Remove ${name} from ${collectionName(c)}`);
-  b.dataset.focusKey = focusKey(host, `remove-${row.key}`);
+  const b = crossButton(host, row, "Remove from this collection", `Remove ${name} from ${collectionName(c)}`);
   b.addEventListener("click", async () => {
     const keys = neighbors(host, b);
     const plan = await writeCollection(host, c.id, (col) =>
@@ -1044,13 +1344,44 @@ function removeButton(host, c, row) {
   return b;
 }
 
-/** "Leave it out of this collection": the bookmark's id goes into its rule's `except`, and any item for it goes. */
+/**
+ * "Keep with Luke 4:16–21" (E320; BVJ, 2026-12-10: "a way to link text boxes
+ * to another member so they always move together in different sorting
+ * arrangements (and always stay visible)"): a plain button that is on or
+ * off (`aria-pressed`), its words the same either way, as Pin's are. On, the
+ * text lies under that row in every order and moves with it in Your order;
+ * off, it stays where it stands in Your order. `to` is the row, `kept`
+ * whether it is on.
+ */
+function keepButton(host, c, row, to, kept, order) {
+  const name = nameOfRow(to);
+  const b = button(`Keep with ${name}`, "desk-sheet__btn collection-page__keep");
+  b.prepend(iconNode("link"));
+  b.setAttribute("aria-pressed", String(kept));
+  b.dataset.focusKey = focusKey(host, `keep-${row.key}`);
+  b.addEventListener("click", async () => {
+    // Let go outside Your order, the text leaves the screen: focus goes on as a removed row's does.
+    const keys = kept && order !== "mine" ? neighbors(host, b) : [focusKey(host, `keep-${row.key}`)];
+    const plan = await writeCollection(host, c.id, (col) => keepText(col, row.member.id, kept ? null : to.member.id, opCtx(host)));
+    const said = trouble(plan);
+    if (said) {
+      showNotice(said);
+      return;
+    }
+    const entry = plan.changed ? host.store.lastEntry() : null;
+    const words = kept
+      ? `${textName(row.html)} no longer kept with ${name}.${order === "mine" ? "" : " It shows in Your order."}`
+      : `${textName(row.html)} kept with ${name}.`;
+    if (entry) showUndo(words, () => undoEntry(entry));
+    host.refresh(keys);
+  });
+  return b;
+}
+
+/** "Leave it out of this collection": the record's id goes into the `except` of each rule that reaches it, and any item for it goes. */
 function leaveOutButton(host, c, row) {
   const name = nameOfRow(row);
-  const b = make("button", "desk-item__delete", "Leave it out of this collection");
-  b.type = "button";
-  b.setAttribute("aria-label", `Leave ${name} out of ${collectionName(c)}`);
-  b.dataset.focusKey = focusKey(host, `remove-${row.key}`);
+  const b = crossButton(host, row, "Leave it out of this collection", `Leave ${name} out of ${collectionName(c)}`);
   b.addEventListener("click", async () => {
     const keys = neighbors(host, b);
     // The rule keeps where the item stood, for Bring back (E201).
@@ -1079,33 +1410,57 @@ function neighbors(host, b) {
 }
 
 /**
- * ↑ and ↓ for a row, in any order (E212): the sheet editor's own icon
- * buttons, with its tip, and, as there, ↑ off on the first row and ↓ off on
- * the last of `rows`, the rows `order` draws.
+ * A row's moves, as a sheet part's are (E291, E305; BVJ, 2026-12-08): Move to
+ * top, Move up, Move down, and Move to bottom, in that order. The tips of up
+ * and down name the keys that do the same from anywhere in the row (E200).
+ */
+const MOVES = [
+  ["top", "to-top", "Move to top", "to the top"],
+  ["up", "arrow-up", "Move up (Alt+↑)", "up"],
+  ["down", "arrow-down", "Move down (Alt+↓)", "down"],
+  ["bottom", "to-bottom", "Move to bottom", "to the bottom"],
+];
+
+/**
+ * A row's moves, in any order (E212, E305): the sheet editor's own icon
+ * buttons (Lucide's arrows) with its tips, together in one group that never
+ * parts across lines (`.desk-sheet__card-moves`), and, as there, top and up
+ * off on the first row and down and bottom off on the last of `rows`, the
+ * rows `order` draws. To the top and to the bottom are one move each, of as
+ * many places as it takes.
  */
 function moveButtons(host, c, row, rows, order) {
   const name = nameOfRow(row);
-  return [
-    // The tip names the keys that do the same from anywhere in the row (E200).
-    ["up", "↑", "Move up (Alt+↑)"],
-    ["down", "↓", "Move down (Alt+↓)"],
-  ].map(([where, glyph, tip]) => {
-    const b = make("button", "desk-sheet__icon", glyph);
+  const group = make("span", "desk-sheet__card-moves");
+  for (const [where, drawing, tip, words] of MOVES) {
+    const b = make("button", "desk-sheet__icon", iconNode(drawing));
     b.type = "button";
     setTip(b, tip);
     b.disabled = !moveTarget(rows, row.key, where);
-    b.setAttribute("aria-label", `Move ${name} ${where}`);
+    b.setAttribute("aria-label", `Move ${name} ${words}`);
     b.dataset.focusKey = focusKey(host, `${where}-${row.key}`);
     b.addEventListener("click", () => move(host, c, order, row.key, where));
-    return b;
-  });
+    group.append(b);
+  }
+  return [group];
 }
 
-/** Move a row by one place in the order on screen (moveTarget, then moveShown), keeping focus on the control used. */
+/**
+ * The moves a press of `where` hands focus to when its own button is off
+ * after the move, nearest first, the ones before it first, as on a sheet
+ * (E291's `nearestUsable`): from ⤓, ↓ then ↑.
+ */
+const nearestMoves = (where) => {
+  const all = MOVES.map(([w]) => w);
+  const at = all.indexOf(where);
+  return [...all.slice(0, at).reverse(), ...all.slice(at + 1)];
+};
+
+/** Move a row in the order on screen (moveTarget, then moveShown), keeping focus on the control used, else on the nearest move still usable. */
 function move(host, c, order, key, where, focus = null) {
   const keys = (now) => [
     focus ? focus.replace(key, now) : focusKey(host, `${where}-${now}`),
-    focusKey(host, `${where === "up" ? "down" : "up"}-${now}`),
+    ...nearestMoves(where).map((w) => focusKey(host, `${w}-${now}`)),
   ];
   return moveTo(host, c, order, key, (rows) => moveTarget(rows, key, where)?.before, keys);
 }
@@ -1140,7 +1495,7 @@ async function moveTo(host, c, order, key, pick, keys, at = screenTop(host, key)
   else if (plan.changed && order !== "mine" && row) {
     const entry = host.store.lastEntry();
     const name = nameOfRow(row);
-    const words = arranged ? `${name} moved in My order.` : `${name} moved. My order now starts from ${ORDER_NAMES[order]}.`;
+    const words = arranged ? `${name} moved in your order.` : `${name} moved. Your order now starts from ${ORDER_NAMES[order]}.`;
     if (entry) showUndo(words, () => undoEntry(entry));
   }
   const held = row?.type === "record" && !row.member ? next?.members.find((m) => m?.type === "item" && m.recordId === row.record.id) : null;
@@ -1213,12 +1568,34 @@ function keepAt(host, key, top) {
 }
 
 /**
+ * A row's chips (row-chips.js): its labels, and the other collections it is
+ * in. Each is named where it is taken out of, since "this collection" here is
+ * the page's own.
+ */
+function chipsIn(host, c, row, records, li) {
+  const key = (i) => focusKey(host, `chip-${i}-${row.key}`);
+  return {
+    store: host.store,
+    ctx: host.ctx,
+    records,
+    except: c.id,
+    named: true,
+    pressable: host.print !== false,
+    openOnly: host.showLabel ? (labelId) => host.showLabel(row.record, labelId) : null,
+    focusKey: key,
+    // The same chip or one before it, else the row's Remove, else (a label
+    // gone whose rule brought the row in) where a removed row's focus goes.
+    after: (at) => host.refresh([...Array.from({ length: at + 1 }, (_, n) => key(at - n)), focusKey(host, `remove-${row.key}`), ...neighbors(host, li())]),
+  };
+}
+
+/**
  * A passage or record's row. A passage's words are read from its chapter once
- * the row is drawn. A row `nested` on a passage's sheet (E193) leaves out the
- * verse's words a passage or a bookmark would show, since the sheet shows
+ * the row is drawn. A row `nested` in a passage's row (E193) leaves out the
+ * verse's words a passage or a bookmark would show, since that row shows
  * them; a highlight keeps its tinted words and a note its own.
  */
-function memberRow(host, c, row, { labels, order, rows, rules, nested = false }) {
+function memberRow(host, c, row, { labels, records, order, rows, rules, nested = false, keptWith = null }) {
   let li;
   if (row.type === "passage") {
     li = make("li", "desk-item desk-np-row");
@@ -1231,15 +1608,22 @@ function memberRow(host, c, row, { labels, order, rows, rules, nested = false })
     li.append(head, make("span", "desk-item__kind", "Passage"));
     if (!nested) li.append(wordsOf(host, row.member, row.key, ref, row.member.verseCopy));
     li.append(make("div", "desk-np-row__buttons"));
+  } else if (row.type === "text") {
+    // One kept with a row (E320) lies under it, says so, and has no grip or moves: it goes with its row.
+    li = make("li", `desk-item desk-np-row collection-page__text-row${keptWith ? " collection-page__kept" : ""}`);
+    const kind = keptWith ? `Text · kept with ${nameOfRow(keptWith)}` : "Text";
+    li.append(make("span", "desk-item__kind", kind), textField(host, c, row), make("div", "desk-np-row__buttons"));
   } else {
-    li = recordRow(row.record, { labels, onDelete: () => {}, onLabels: () => {}, goHere: host.goHere ?? null });
-    // A collection's rows have Remove alone: the record itself is changed in My Notebook.
-    li.querySelector(".desk-np-row__buttons")?.replaceChildren();
+    // A collection's rows have their moves and Remove alone: the record itself is changed in the Notebook.
+    li = recordRow(row.record, { labels, chips: chipsIn(host, c, row, records, () => li), goHere: host.goHere ?? null });
     if (row.record.kind === "bookmark" && Number.isInteger(row.record.verse) && !nested) {
-      li.append(wordsOf(host, row.record, row.key, recordReference(row.record), row.record.quote?.exact));
+      const words = wordsOf(host, row.record, row.key, recordReference(row.record), row.record.quote?.exact);
+      // What a bookmark has stands under its verse's words, as under any row's.
+      const chips = li.querySelector(":scope > .desk-chips");
+      if (chips) chips.before(words);
+      else li.append(words);
     }
-    // A pinned footnote is cut at three lines with My Notes' caret (E199),
-    // where My Notebook's list shows it whole.
+    // A pinned footnote is cut at three lines with Notes' caret (E199).
     const pin = row.record.kind === "footnotePin" ? li.querySelector(".desk-np-row__pin") : null;
     if (pin) {
       const ref = recordReference(row.record);
@@ -1250,24 +1634,315 @@ function memberRow(host, c, row, { labels, order, rows, rules, nested = false })
   li.dataset.rowKey = row.key;
   // A sheet part's head (E211; BVJ, 2026-11-20, "matching it to sheets"): the
   // grip, the kind as the part's name, and the buttons at the right, on one
-  // line above the reference and the words, in every order (E212). A keyboard
-  // takes the buttons before the reference, as a sheet part's, and in a narrow
-  // pane they wrap whole to the head's second line, as there (LV3-6).
+  // line above the words, in every order (E212).
   const tools = li.querySelector(".desk-np-row__buttons");
   tools.classList.add("desk-sheet__module-tools");
   const kind = li.querySelector(".desk-item__kind");
   kind?.classList.add("desk-sheet__module-name");
+  // The reference leads the head's line, "Luke 4:16–21 · Passage," as the
+  // Notebook's rows say it (E309; BVJ, 2026-12-08, from Fable's review: "if
+  // it fits"). The grip and the name are one box, so where the line can't
+  // hold them with the buttons, the buttons go whole to a line above them
+  // (`.collection-page__name`, E313), and the name stays on the words it
+  // names. A keyboard still takes the reference first, then the buttons.
+  const ref = li.querySelector(":scope > .desk-item__ref");
   const head = make("div", "desk-sheet__module-head collection-page__head");
-  head.append(grip(), ...(kind ? [kind] : []), tools);
+  const named = make("div", "collection-page__name");
+  named.append(...(keptWith ? [] : [grip()]), ...(ref ? [ref] : []), ...(ref && kind ? [" · "] : []), ...(kind ? [kind] : []));
+  head.append(named, tools);
   li.prepend(head);
-  tools.append(...moveButtons(host, c, row, rows, order));
-  // A bookmark a rule brings in says so, and is left out rather than removed (D13, step 5).
+  const [moves] = keptWith ? [make("span", "desk-sheet__card-moves")] : moveButtons(host, c, row, rows, order);
+  tools.append(moves);
+  // A text kept with the row above it, or one Your order could keep so (E320).
+  if (row.type === "text") {
+    const to = keptWith ?? (order === "mine" ? keepCandidate(rows, row.key) : null);
+    if (to) tools.prepend(keepButton(host, c, row, to, Boolean(keptWith), order));
+  }
+  // A record a rule brings in says so ("from Advent," "by its color"), and is
+  // left out rather than removed (D13, step 5; Q415).
   const ruled = row.type === "record" ? rules.find((info) => info.member === row.rule) : null;
   if (ruled) {
-    li.querySelector(".desk-item__kind")?.append(` · from ${ruled.label?.name ?? "a label"}`);
-    tools.append(leaveOutButton(host, c, row));
-  } else if (row.type !== "record" || row.member) tools.append(removeButton(host, c, row));
+    li.querySelector(".desk-item__kind")?.append(` · ${ruleWords(ruled)?.from ?? "from a rule"}`);
+    moves.append(leaveOutButton(host, c, row));
+  } else if (row.type !== "record" || row.member) moves.append(removeButton(host, c, row));
   return li;
+}
+
+/* ── A text (E308) ──────────────────────────────────────────────── */
+
+// The texts whose words are being saved, so the pane draws again only once
+// they are (collection-pane.js, `textsSaved`).
+const saving = new Set();
+
+/** Settles once every text's save under way has landed. */
+export const textsSaved = () => Promise.allSettled([...saving]);
+
+/*
+ * A page that closes with a text's or a heading's last words unsaved (E313).
+ * A save reads the notebook before it writes (`writePlan`), and a closing
+ * page never gets that read back, so it would die with the page, as would
+ * words still waiting for their save. So at `pagehide` what hasn't landed is
+ * made over the newest copy of the collection this tab knows and written at
+ * once, without a read (`store.writeNow`), as a sheet's is (BA72, DI8-4).
+ * Not for a page going into the back-forward cache (`persisted`), which
+ * keeps running its saves when it comes back: there each field just saves.
+ *
+ * - `newest`: each collection as last drawn, written, or read while the
+ *   pane held its draw (`knowCollection`). A change another tab made in the
+ *   instant before this one closes, whose message hasn't been read, can
+ *   still be written over: only a read would find it.
+ * - `flushes`: each field with the caret, `{ save, unsaved }`, `unsaved()`
+ *   giving its words not yet saved as `{ id, op, store }`, or null.
+ * - `asked`: each save under way, until it lands.
+ */
+const newest = new Map();
+const flushes = new Set();
+const asked = new Set();
+
+/** Keep `c` as the newest copy of its collection, unless one newer is kept. */
+export function knowCollection(c) {
+  if (c?.kind !== "collection" || typeof c.id !== "string") return;
+  const had = newest.get(c.id);
+  if (!had || String(c.modified ?? "") >= String(had.modified ?? "")) newest.set(c.id, c);
+}
+
+/** Write `ops` over the newest copies, at once and without a read. */
+function writeAsClosing(ops) {
+  const plans = new Map();
+  for (const { id, op, store } of ops) {
+    const was = plans.get(id);
+    const base = was?.collection ?? newest.get(id);
+    if (!base) continue;
+    let plan;
+    try {
+      plan = planCollectionChange([base], id, op);
+    } catch (err) {
+      // A record the check refuses; the rest are still written.
+      console.error("Study: the collection couldn’t be saved as the page closed", err);
+      continue;
+    }
+    if (plan.changed) plans.set(id, { ...plan, store });
+  }
+  for (const plan of plans.values()) {
+    try {
+      plan.store.writeNow(plan);
+    } catch (err) {
+      console.error("Study: the collection couldn’t be saved as the page closed", err);
+    }
+  }
+}
+
+if (typeof window !== "undefined") {
+  window.addEventListener("pagehide", (e) => {
+    if (e.persisted) {
+      for (const flush of flushes) flush.save();
+      return;
+    }
+    const ops = [...asked];
+    for (const flush of flushes) {
+      const op = flush.unsaved();
+      if (op) ops.push(op);
+    }
+    writeAsClosing(ops);
+  });
+}
+
+/**
+ * Write `op` to collection `id` as a field's save, kept in `asked` until it
+ * lands, so a page closing first still writes it (`writeAsClosing`).
+ */
+function saveField(host, id, op) {
+  const ask = { id, op, store: host.store };
+  asked.add(ask);
+  const done = writeCollection(host, id, op);
+  done.finally(() => asked.delete(ask));
+  return done;
+}
+
+const EMPTY_BLOCK = "<p><br></p>";
+
+function exec(command, value) {
+  try {
+    return document.execCommand(command, false, value);
+  } catch {
+    return false;
+  }
+}
+
+/** Plain words as paragraphs (blank lines) and line breaks (single newlines). */
+function plainHtml(text) {
+  const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  return text
+    .replace(/\r\n?/g, "\n")
+    .split(/\n{2,}/)
+    .map((p) => p.replace(/^\n+|\n+$/g, ""))
+    .filter(Boolean)
+    .map((p) => `<p>${esc(p).replace(/\n/g, "<br>")}</p>`)
+    .join("");
+}
+
+/**
+ * A text member's words (E308; BVJ, 2026-12-08: "the space to write in be a
+ * member of the collection, not a new kind of record, and "Text" is fine"):
+ * words that open to write in when pressed (`editInPlace`, E314), saved as
+ * they are typed (400 ms after the last key, and at once as they close or
+ * focus leaves), as a sheet's text part is, in the sheet editor's look
+ * (`.desk-rich-editor`, `.desk-rich`) while open, with no toolbar.
+ * Bold, italics and underline come by Ctrl+B, Ctrl+I and Ctrl+U (⌘ on a
+ * Mac) alone: no buttons, and nothing on the page says the keys are there
+ * (BVJ). What the field keeps is paragraphs, line breaks and those three
+ * (`collectionTextHtml`), so a paste is narrowed to them as it lands. The
+ * Collections pane draws nothing over it while it is open
+ * (collection-pane.js).
+ */
+function textField(host, c, row) {
+  const box = make("div", "desk-rich-editor collection-page__text");
+  const field = make("div", "desk-rich");
+  field.setAttribute("role", "textbox");
+  field.setAttribute("aria-multiline", "true");
+  field.setAttribute("aria-label", `Text in ${collectionName(c)}`);
+  field.dataset.placeholder = "Write here: how to use what follows, what to ask, anything to come back to.";
+  field.dataset.focusKey = focusKey(host, `text-${row.key}`);
+  field.innerHTML = collectionTextHtml(row.html ?? "") || EMPTY_BLOCK;
+  box.append(field);
+
+  let saved = collectionTextHtml(row.html ?? "");
+  let timer = null;
+  let told = false;
+  const empty = () => {
+    if (collectionTextWords(field.innerHTML).trim()) delete field.dataset.empty;
+    else field.dataset.empty = "";
+  };
+  empty();
+
+  const save = () => {
+    clearTimeout(timer);
+    timer = null;
+    const html = collectionTextHtml(field.innerHTML);
+    if (html === saved) return;
+    if (Array.from(html).length > COLLECTION_LIMITS.text) {
+      if (!told) showNotice(TOO_LONG);
+      told = true;
+      return;
+    }
+    told = false;
+    saved = html;
+    const done = saveField(host, c.id, (col) => editText(col, row.member.id, html, opCtx(host))).then((plan) => {
+      const said = trouble(plan);
+      if (said) {
+        saved = null;
+        showNotice(said);
+      }
+    });
+    saving.add(done);
+    done.finally(() => saving.delete(done));
+  };
+  const soon = () => {
+    clearTimeout(timer);
+    timer = setTimeout(save, 400);
+  };
+  const prepare = () => {
+    exec("styleWithCSS", false);
+    exec("defaultParagraphSeparator", "p");
+  };
+
+  // Its words not yet saved, for a page that closes first (E313).
+  const unsaved = () => {
+    const html = collectionTextHtml(field.innerHTML);
+    if (html === saved || !field.isConnected) return null;
+    return { id: c.id, op: (col) => editText(col, row.member.id, html, opCtx(host)), store: host.store };
+  };
+  const flush = { save, unsaved };
+  field.addEventListener("focus", () => flushes.add(flush));
+  field.addEventListener("blur", () => {
+    flushes.delete(flush);
+    save();
+  });
+  // Its words until pressed (E314): Enter, Escape, or leaving saves and
+  // closes it. Shift+Enter is a new paragraph, what Enter made before.
+  // Alt+Up and Alt+Down stay the open field's, since moving the row would
+  // draw it again with words not yet saved; closed, they move the row.
+  editInPlace(field, "true", {
+    close: () => save(),
+    keys: (e) => {
+      if (e.altKey && !e.ctrlKey && !e.metaKey && (e.key === "ArrowUp" || e.key === "ArrowDown")) {
+        e.stopPropagation();
+        return;
+      }
+      if (e.key === "Enter") {
+        e.preventDefault();
+        prepare();
+        exec("insertParagraph");
+        return;
+      }
+      if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey) return;
+      const command = { b: "bold", i: "italic", u: "underline" }[e.key.toLowerCase()];
+      if (!command) return;
+      e.preventDefault();
+      prepare();
+      exec(command);
+      empty();
+      soon();
+    },
+  });
+  field.addEventListener("input", () => {
+    // Emptied entirely: give typing a paragraph to land in.
+    const only = field.childNodes.length === 1 ? field.firstChild : null;
+    if (!field.firstChild || only?.nodeName === "BR") {
+      field.innerHTML = EMPTY_BLOCK;
+      const range = document.createRange();
+      range.setStart(field.firstChild, 0);
+      const sel = document.getSelection();
+      sel?.removeAllRanges();
+      sel?.addRange(range);
+    }
+    empty();
+    soon();
+  });
+  // A paste lands narrowed to what the text keeps, joining the line it lands
+  // in when it is one paragraph, as a sheet's text part reads one (BA68).
+  field.addEventListener("paste", (e) => {
+    const data = e.clipboardData;
+    if (!data) return;
+    e.preventDefault();
+    const clean = collectionTextHtml(pastedSheetHtml(data.getData("text/html"))) || collectionTextHtml(plainHtml(data.getData("text/plain")));
+    if (!clean) return;
+    prepare();
+    const one = /^<p>((?:(?!<\/?p>)[\s\S])*)<\/p>$/.exec(clean);
+    if (!exec("insertHTML", one ? one[1] : clean)) exec("insertText", data.getData("text/plain"));
+  });
+  // Files dropped on it would open or embed; a text holds words alone.
+  field.addEventListener("dragover", (e) => {
+    if (e.dataTransfer?.types?.includes("Files")) e.preventDefault();
+  });
+  field.addEventListener("drop", (e) => {
+    if (e.dataTransfer?.types?.includes("Files")) e.preventDefault();
+  });
+  return box;
+}
+
+/** Add an empty text before the row `before` (null: at the end of My order), with focus in it (E308). */
+async function addTextAt(host, c, before) {
+  let made = null;
+  let from = { from: null, started: false };
+  const plan = await writeCollection(host, c.id, (col, records) => {
+    from = leaving(col);
+    const next = addText(col, "", before, records, opCtx(host));
+    made = addedId(col, next, "text");
+    return next;
+  });
+  const said = trouble(plan);
+  if (said) {
+    showNotice(said);
+    return false;
+  }
+  const entry = host.store.lastEntry();
+  showUndo(`Text added.${intoMine(from.from, from.started)}`, () => undoEntry(entry));
+  // Empty, it opens for writing as it takes focus (E314).
+  const key = made ? focusKey(host, `text-${made}`) : null;
+  if (key) opening.add(key);
+  host.refresh(key ? [key] : [], { reveal: true });
+  return true;
 }
 
 /**
@@ -1278,7 +1953,7 @@ function memberRow(host, c, row, { labels, order, rows, rules, nested = false })
  * copy kept with it shows as one plain paragraph. Past three lines the words
  * are cut, with the caret a pinned footnote has (`.desk-item__pin-row`,
  * `.desk-item__more`); shown only when they are cut or open, and kept open
- * for the visit. On paper they are always whole (v2/collections.css).
+ * for the visit. On paper they are always whole (desk.css).
  */
 function wordsOf(host, where, key, ref, fallback = null) {
   const box = make("div", "desk-sheet__words chapter-paragraphs");
@@ -1346,7 +2021,8 @@ function wireMoves(host, c, sheet, order) {
   let dragging = null;
   const marker = make("div", "desk-sheet__drop");
   marker.setAttribute("aria-hidden", "true");
-  const rows = () => [...sheet.querySelectorAll("[data-row-key]")].filter((r) => r.dataset.rowKey !== dragging);
+  // A text kept with a row (E320) is no place of its own: it goes with its row.
+  const rows = () => [...sheet.querySelectorAll("[data-row-key]:not(.collection-page__kept)")].filter((r) => r.dataset.rowKey !== dragging);
   /** The row the pointer is above, or null for the end. */
   const before = (y) =>
     rows().find((r) => {
@@ -1358,9 +2034,9 @@ function wireMoves(host, c, sheet, order) {
   // (BVJ, 2026-11-08; a heading's whole line since E214), so text in a row
   // selects as usual.
   sheet.addEventListener("pointerdown", (e) => {
-    if (e.target.closest?.("button, input, label, a, select, form")) return;
+    if (e.target.closest?.("button, input, label, a, select, form, [contenteditable], .collection-page__heading-words")) return;
     const row = e.target.closest?.(".desk-sheet__grip, .collection-page__head, .collection-page__heading")?.closest("[data-row-key]");
-    if (!row) return;
+    if (!row || row.classList.contains("collection-page__kept")) return;
     row.draggable = true;
     document.addEventListener("pointerup", () => (row.draggable = false), { once: true });
   });
@@ -1402,7 +2078,8 @@ function wireMoves(host, c, sheet, order) {
     if (!e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || (e.key !== "ArrowUp" && e.key !== "ArrowDown")) return;
     // A gap's pill belongs to the space under a row, not to the row.
     if (e.target.closest?.(".desk-sheet__after")) return;
-    const row = e.target.closest?.("[data-row-key]");
+    // On a kept text (E320), its row moves, and it with it.
+    const row = e.target.closest?.("[data-row-key]:not(.collection-page__kept)");
     if (!row) return;
     e.preventDefault();
     const focus = e.target.closest?.("[data-focus-key]")?.dataset.focusKey ?? null;

@@ -18,11 +18,11 @@ export const BOOK_RANK = new Map(BOOK_ORDER.map((k, i) => [k, i]));
 
 /** Bucket labels shared by group titles and active-filter pills. */
 export const MODE_LABELS = {
-  subject: "Topic matches",
-  keyword: "Keyword matches",
-  glossary: "Glossary matches",
-  article: "Article matches",
-  intro: "Book introductions",
+  subject: "Chapters",
+  keyword: "Scripture",
+  glossary: "Glossary",
+  article: "Articles",
+  intro: "Introductions",
   greek: "Greek",
 };
 
@@ -160,20 +160,8 @@ export function makeStudyReferenceHref(ref) {
   return `${base}#v${ref.verse}${range}`;
 }
 
-export function makeReadReferenceHref(ref) {
-  const base = `/read/${ref.bookKey}`;
-  const hash = ref.verse
-    ? `${ref.bookKey}-${ref.chapter}-v${ref.verse}`
-    : `ch-${ref.chapter}`;
-  return `${base}#${hash}`;
-}
-
 export function makeStudyBookHref(bookKey) {
   return `/${bookKey}-intro`;
-}
-
-export function makeReadBookHref(bookKey) {
-  return `/read/${bookKey}`;
 }
 
 /* ── Mistyped addresses (the 404 page) ──────────────────────────────── */
@@ -211,6 +199,11 @@ function pathWordsToReference(words) {
  * `sure` is false when the book is clear but the chapter doesn't exist
  * ("/john-30"), so the page can ask rather than send the reader somewhere
  * they didn't mean.
+ *
+ * "/read/<book>" was Read View's address, retired in Featherboa's Phase 4:
+ * a mistyped one lands where src/lib/read-view-retirement.mjs sends a real
+ * one, the chapter's page, and a book alone (or a chapter it lacks) at its
+ * chapter 1, the book's start, rather than its introduction.
  */
 export function resolveMistypedPath(pathname) {
   let path;
@@ -224,6 +217,8 @@ export function resolveMistypedPath(pathname) {
 
   const readView = /^read\/(.+)$/.exec(path);
   const words = readView ? readView[1] : path;
+  const bookStart = (bookKey) =>
+    readView ? makeStudyReferenceHref({ bookKey, chapter: 1 }) : makeStudyBookHref(bookKey);
 
   const intro = /^(.+?)[/_+ -]*intro(?:duction)?$/.exec(words);
   if (intro && !readView) {
@@ -241,20 +236,10 @@ export function resolveMistypedPath(pathname) {
   if (ref) {
     const label = bookKeyToLabel(ref.bookKey);
     if (ref.chapter > (BOOKS[ref.bookKey] || 0)) {
-      return {
-        href: withTrailingSlash(
-          readView
-            ? makeReadBookHref(ref.bookKey)
-            : makeStudyBookHref(ref.bookKey),
-        ),
-        label,
-        sure: false,
-      };
+      return { href: withTrailingSlash(bookStart(ref.bookKey)), label, sure: false };
     }
     return {
-      href: withTrailingSlash(
-        readView ? makeReadReferenceHref(ref) : makeStudyReferenceHref(ref),
-      ),
+      href: withTrailingSlash(makeStudyReferenceHref(ref)),
       label: formatReferenceLabel(ref),
       sure: true,
     };
@@ -263,11 +248,7 @@ export function resolveMistypedPath(pathname) {
   const book = parseBookOnly(words.replace(/[/_+-]+/g, " "));
   if (!book) return null;
   return {
-    href: withTrailingSlash(
-      readView
-        ? makeReadBookHref(book.bookKey)
-        : makeStudyBookHref(book.bookKey),
-    ),
+    href: withTrailingSlash(bookStart(book.bookKey)),
     label: bookKeyToLabel(book.bookKey),
     sure: true,
   };
@@ -284,36 +265,6 @@ export function makeStudyJumpHref(jump) {
   return jump.kind === "book"
     ? makeStudyBookHref(jump.bookKey)
     : makeStudyReferenceHref(jump);
-}
-
-export function makeReadJumpHref(jump) {
-  return jump.kind === "book"
-    ? makeReadBookHref(jump.bookKey)
-    : makeReadReferenceHref(jump);
-}
-
-/**
- * The Study Desk in its Reading layout at a jump's passage (E114; BVJ,
- * 2026-11-12): `/desk/?place=john-3:16&layout=reading`. A book opens at its
- * chapter 1, and so does a chapter the book lacks, as Read View landed at the
- * book's top; a range opens at its first verse. desk-passage.mjs's
- * deskPlaceHref with `&layout=reading`, written out because shared reader
- * code never imports desk code.
- */
-export function makeDeskReadingHref(jump) {
-  const isRef = jump.kind !== "book" && jump.chapter <= (BOOKS[jump.bookKey] || 0);
-  const at = isRef ? `${jump.chapter}${jump.verse ? `:${jump.verse}` : ""}` : "1";
-  return `/desk/?place=${jump.bookKey}-${at}&layout=reading`;
-}
-
-/**
- * The jump's second link, the one that stood for Read View: Read View, or
- * with the Study Desk preview on the desk's Reading layout (E114). `desk`
- * tells the tray and /search which words to put on it.
- */
-export function readingJumpLink(jump) {
-  const desk = deskEnabled();
-  return { href: desk ? makeDeskReadingHref(jump) : makeReadJumpHref(jump), desk };
 }
 
 /* ── Query normalization + Pagefind query building ───────────────────── */
@@ -465,27 +416,44 @@ export function topicTokenMatches(normTopic, token) {
 }
 
 /**
- * The topics-index documents a query finds, for /search and /desk's Search
- * pane alike (E166): the exact topic phrase first; a one-word query with no
- * exact topic falls back to every topic holding that word whole ("forgive"
- * finds "forgive us our debts"), capped to avoid an avalanche on broad words
- * ("god"). `book`, a book key, keeps one book's. `topics` is loadTopicsIndex's
+ * Words that are no subject by themselves, so one of them finds no topic that
+ * only holds it: "35 chapters about the" is no answer, and the tray would say
+ * it at "the" on the way to "the kingdom" (Q444). A topic that is one of them
+ * whole is still found.
+ */
+const LITTLE_WORDS = new Set(
+  (
+    "the and but nor for from with into onto upon over under among after before between through against about " +
+    "without within you your yours our ours his her hers him she they them their theirs its who whom whose what " +
+    "which that this these those are was were been being has have had will shall would should could can may might " +
+    "must does did not than then there here when where while how why let too also any"
+  ).split(" "),
+);
+
+/**
+ * The topics-index documents a query finds, for /search, its tray (Q444),
+ * and Study's Search pane alike (E166): the exact topic phrase first; a
+ * one-word query with no exact topic falls back to every topic holding that
+ * word whole ("forgive" finds "forgive us our debts"), capped to avoid an
+ * avalanche on broad words ("god"), and never for a little word ("the").
+ * `book`, a book key, keeps one book's. `topics` is loadTopicsIndex's
  * `{ topicsList, topicsUrlMap }`; `qPhrase` is normalizePhrase's.
  *
  * Returns `docs` in the index's order (a chapter under two loose topics comes
- * twice, as the bucketing expects), and `labels`, every topic label that
- * matched each URL, so a result can name the topics behind a loose match.
+ * twice, as the bucketing expects), `labels`, every topic label that matched
+ * each URL, so a result can name the topics behind a loose match, and
+ * `loose`, whether the word is only part of the topics found.
  */
 export function topicMatches(topics, qPhrase, { book = "" } = {}) {
   const docs = [];
   const labels = new Map();
-  if (!topics || !qPhrase) return { docs, labels };
+  if (!topics || !qPhrase) return { docs, labels, loose: false };
   const { topicsList, topicsUrlMap } = topics;
 
   const exact = topicsUrlMap.get(qPhrase) || [];
 
   let loose = [];
-  if (!exact.length && !/\s/.test(qPhrase)) {
+  if (!exact.length && !/\s/.test(qPhrase) && !LITTLE_WORDS.has(qPhrase)) {
     const MAX_TOPICS = 30;
     const MAX_DOCS = 60;
 
@@ -517,7 +485,7 @@ export function topicMatches(topics, qPhrase, { book = "" } = {}) {
     }
     docs.push(doc);
   }
-  return { docs, labels };
+  return { docs, labels, loose: !exact.length && docs.length > 0 };
 }
 
 /* ── URL classification ──────────────────────────────────────────────── */
@@ -1150,15 +1118,14 @@ export function topicsIndexSubjectItem(d) {
  *   2026-07-09: intro prose is Pagefind-indexed, but hits must display
  *   under their own "Book introductions" label so they can't be confused
  *   with scripture results), Bible order
- * - subject: exact topic hits (plus/instead of `extraSubjectItems` from the
- *   topics index — `replaceSubject` replaces Pagefind subject hits when
- *   extras exist, otherwise extras merge in with URL dedupe), Bible order
+ * - subject: exact topic hits, with `extraSubjectItems` from the topics
+ *   index merged in, each URL once, Bible order
  * - article: every non-scripture non-glossary URL from either source,
  *   relevance order
  */
 export function bucketSearchResults(
   enriched,
-  { extraSubjectItems = [], replaceSubject = false } = {},
+  { extraSubjectItems = [] } = {},
 ) {
   const glossary = [];
   const intro = [];
@@ -1171,18 +1138,12 @@ export function bucketSearchResults(
 
   let subject = nonGlossary.filter((it) => it.subjectHit);
 
-  if (extraSubjectItems.length) {
-    if (replaceSubject) {
-      subject = extraSubjectItems.slice();
-    } else {
-      const seen = new Set(subject.map((it) => it.d?.url));
-      for (const it of extraSubjectItems) {
-        const url = it.d?.url;
-        if (!url || seen.has(url)) continue;
-        seen.add(url);
-        subject.push(it);
-      }
-    }
+  const seen = new Set(subject.map((it) => it.d?.url));
+  for (const it of extraSubjectItems) {
+    const url = it.d?.url;
+    if (!url || seen.has(url)) continue;
+    seen.add(url);
+    subject.push(it);
   }
 
   const article = [];
@@ -1328,15 +1289,15 @@ let deskSearchPromise = null;
  * The Study Desk's search module (src/scripts/desk/notebook-search.js: the
  * reader's notebook and the commands), or null when the desk is off. Both
  * search surfaces reach the desk only through here, and the module is
- * imported only with <html data-desk="on">, so a reader without the preview
- * downloads none of it (STUDY-DESK.md, D2 and D3). Resolves to null too if the
+ * imported only with <html data-desk="on">, so a reader without Study (a phone
+ * or tablet) downloads none of it (STUDY-DESK.md, D2 and D3). Resolves to null too if the
  * module fails to load; search then goes on without it.
  */
 export function loadDeskSearch() {
   if (!deskEnabled()) return null;
   // A failed import is forgotten, so a page left open across a deploy tries again (GK-14).
   deskSearchPromise ||= import("./desk/notebook-search.js").catch((err) => {
-    console.error("Study Desk: search couldn't load its part", err);
+    console.error("Study: search couldn't load its part", err);
     deskSearchPromise = null;
     return null;
   });
@@ -1354,13 +1315,13 @@ export function deskEnabled() {
  * The Study Desk's "make a sheet of these results" (M5; src/scripts/desk/
  * search-sheet.js), or null when the desk is off. Reached like loadDeskSearch
  * and for the same reason: only /search calls it, and the module is imported
- * only with <html data-desk="on">, so a reader without the preview downloads
- * none of it. Resolves to null if the module fails to load.
+ * only with <html data-desk="on">, so a reader without Study (a phone or
+ * tablet) downloads none of it. Resolves to null if the module fails to load.
  */
 export function loadDeskSheets() {
   if (!deskEnabled()) return null;
   deskSheetsPromise ||= import("./desk/sheets/search-sheet.js").catch((err) => {
-    console.error("Study Desk: search couldn't load its sheets", err);
+    console.error("Study: search couldn't load its sheets", err);
     deskSheetsPromise = null;
     return null;
   });
@@ -1375,13 +1336,26 @@ export function loadDeskSheets() {
 // the loader (LG-6).
 
 /**
- * Whether search looks in the Greek at all. Until the Notebook is released
- * (BVJ, 2026-10-13) only a reader with the preview on gets it, so everyone
- * else downloads none of the index and sees exactly today's search. At
- * launch this becomes `return true`.
+ * Whether search looks in the Greek at all. (BVJ, 2026-10-13) Only a reader
+ * with Study on gets it (a computer), so everyone else downloads none of the
+ * index and sees exactly today's search. It stayed with Study when Study
+ * opened to every computer (Featherboa's Phase 14; queue Q384): a phone or
+ * tablet still has no Greek tab to go to.
  */
 export function greekSearchEnabled() {
   return deskEnabled();
+}
+
+/**
+ * Whether a Greek search lists the reader's own matching notes ahead of the
+ * Greek (BA40), and shows the "Notebook results" checkbox that turns them off (E11):
+ * under all types (`mode` "all", or none chosen) and under the Greek chosen
+ * (E283, BVJ 2026-12-08: picking the Greek first must not lose them). A
+ * chosen English kind of result keeps to that kind, as it does for an
+ * English search. The tray, /search and Study's Search tab all ask here.
+ */
+export function greekListsNotes(mode) {
+  return !mode || mode === "all" || mode === "greek";
 }
 
 let greekSearchPromise = null;
@@ -1427,19 +1401,20 @@ export function isGreekQuery(raw) {
   return hasGreek(q) || Boolean(parseStrong(q)) || usesGreekCommand(q);
 }
 
-/* The results-type menu's "Greek" (BVJ, 2026-10-13). The option is added by
-   script and only while the Greek is searched at all, so a reader without the
-   preview sees today's menu. A query that can only be Greek makes the menu
-   read "Greek" without that being the reader's own pick: their pick is kept
-   aside (dataset.ownMode) and comes back when the query is Latin again. */
+/* The results-type menu's "greek" (BVJ, 2026-10-13). The menu is the one value
+   the search's scripts read and write, and the Greek is a value of it that its
+   list doesn't show: a reader chooses the Greek in the row under the field
+   (src/lib/search-language.mjs), and the menu steps aside while it is chosen.
+   The option is added by script and only while the Greek is searched at all.
+   A query that can only be Greek makes the menu's value "greek" without that
+   being the reader's own pick: their pick is kept aside (dataset.ownMode) and
+   comes back when the query is Latin again. */
 
 /**
- * Adds the "Greek" option to a results-type <select> (once, and only with the
- * Greek on), set apart from the other types by a rule, since it is a different
- * search, not a seventh kind of result (BVJ, 2026-11-04). It also shows the
- * Greek line of the menu's tooltip, which a page without the Greek never says.
- * "All results" keeps its name: it is true for a Greek-letter query, and a
- * Latin word that is also a Greek one gets `greekOfferFor`'s offer instead.
+ * Adds the "greek" value to a results-type <select> (once, and only with the
+ * Greek on), unlisted. "All results" keeps its name: it is true for a
+ * Greek-letter query, and a Latin word that is also a Greek one gets
+ * `greekOfferFor`'s offer instead.
  */
 export function addGreekMode(select) {
   if (!select || !greekSearchEnabled()) return;
@@ -1447,11 +1422,8 @@ export function addGreekMode(select) {
   const opt = document.createElement("option");
   opt.value = "greek";
   opt.textContent = MODE_LABELS.greek;
-  select.append(document.createElement("hr"), opt);
-  const tip = select.closest(".searchbar__filter")?.querySelector(".searchbar__tip");
-  tip?.querySelector("[data-greek-tip]")?.removeAttribute("hidden");
-  const label = tip?.getAttribute("aria-label");
-  if (label?.endsWith("Book introductions)")) tip.setAttribute("aria-label", `${label.slice(0, -1)}, Greek)`);
+  opt.hidden = true;
+  select.append(opt);
 }
 
 /* ── The offer: a Latin word that is also a Greek one ─────────────────── */
@@ -1562,22 +1534,4 @@ export function showModeFor(select, q) {
     delete select.dataset.shownGreek;
     delete select.dataset.ownMode;
   }
-}
-
-/** A Greek result's link, plus whether it is for the chapter already on screen. */
-export function greekHitIsHere(hit) {
-  const here = parseScripturePath(window.location.pathname);
-  return Boolean(here && here.bookKey === hit.book && Number(here.chapter) === hit.chapter);
-}
-
-/**
- * Follow a Greek result for the chapter on screen without reloading: asks
- * the Notebook (desk/greek-link.js) to show the word, and returns true when
- * it did, so the caller can keep its link from loading.
- */
-export function showGreekHere(hit) {
-  if (!greekHitIsHere(hit)) return false;
-  const ev = new CustomEvent("lit:greek-word", { cancelable: true, detail: { verse: hit.verse, t: hit.t } });
-  document.dispatchEvent(ev);
-  return ev.defaultPrevented;
 }

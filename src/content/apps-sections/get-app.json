@@ -15,5 +15,12 @@
       "label": "Get it on Google Play",
       "href": "https://play.google.com/store/apps/details?id=com.litbible.app&pcampaignid=web_share"
     }
-  ]
+  ],
+  "help": {
+    "text": "Something not working, or an idea for the app?",
+    "link": {
+      "label": "Write to App support",
+      "href": "https://litbible.net/app-support/"
+    }
+  }
 }

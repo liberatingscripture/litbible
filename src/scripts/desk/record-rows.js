@@ -1,27 +1,31 @@
 // src/scripts/desk/record-rows.js
 //
-// One row of the notebook page's lists (notebook-page.js, and a What I've
-// kept pane on /desk, through kept-list.js): the record's
-// reference, linked to its verse, its kind, its words, its labels as small
-// chips, and its buttons: Edit (notes and bookmarks), Labels… (bookmarks, E149), Collections… and Delete
-// (Unpin for a pinned footnote). The same facts the panel's My Notes tab shows (tab-mine.js), set
-// out for a page rather than a narrow column, so the words are in full.
+// One row of a list set out as a page: a collection's members
+// (collection-view.js) and the Trash (trash-list.js), as the notebook page's
+// lists were until Featherboa's Phase 10 (the Notebook's place draws its own
+// rows, notebook-list.js). The record's reference, linked to its verse, its
+// kind, its words, what it has as chips (row-chips.js; plain words in the
+// Trash), and an empty place for its
+// buttons (`.desk-np-row__buttons`), which a collection fills with its moves
+// and the Trash with Restore. The same facts Notes shows (tab-mine.js), set
+// out for a page rather than a narrow column, so the words are in full. A
+// row's own Edit, Labels…, Collections…, and Delete went when every list
+// came to choose rows, then act (Featherboa's Phase 11e, NB-11).
 //
 // Everything a reader wrote goes on the page as text, never as HTML (a note's
 // body is escaped and its scripture references linked, note-words.js). The
 // build-up is deliberately plain: the page decides what happens when a button
 // is pressed (`actions`), this only draws.
 
-import { canEdit } from "../../lib/desk-records.mjs";
 import { isFollowing } from "../../lib/desk-bookmarks.mjs";
-import { ITEM_KINDS } from "../../lib/desk-collections.mjs";
-import { shownLabels, takesLabels } from "../../lib/desk-labels.mjs";
 import { sheetName } from "../../lib/desk-sheet-passages.mjs";
-import { kindName, recordHref, takeOff, recordReference } from "../../lib/desk-store-core.mjs";
+import { kindName, recordHref, recordReference } from "../../lib/desk-store-core.mjs";
 import { drawBookmarkLine, followBookmark, stopFollowing } from "./bookmark-follow.js";
 import { followLinkButton, moveItHereButton } from "./bookmark-stop.js";
 import { addKindGlyph, glyph } from "./glyphs.js";
 import { fillNoteWords } from "./note-words.js";
+import { rowChips } from "./row-chips.js";
+import { sheetHref } from "./sheets/sheet-link.js";
 import { colorOf, highlightedWords, keepLines, nameOf, readChapterLines } from "./record-words.js";
 
 const button = (className, text, label, onClick) => {
@@ -36,14 +40,12 @@ const button = (className, text, label, onClick) => {
 
 /**
  * @param {object} record
- * @param {{ labels: Map<string, object>,
- *   onEdit?: (record: object, trigger: Element) => void,
- *   onLabels: (record: object, trigger: Element) => void,
- *   onCollections?: ((record: object, trigger: Element) => void) | null,
- *   onDelete: (record: object, li: Element) => void,
+ * @param {{ labels: Map<string, object>, chips?: object | null,
  *   goHere?: { can(record: object): boolean, go(record: object): void } | null,
  *   trash?: { when: string, onRestore: (record: object, trigger: Element) => void } | null,
  *   readLines?: Function }} actions
+ *   `chips` is what a collection hands `rowChips` (row-chips.js); with none,
+ *   the record's labels are plain words.
  *   `goHere` is for a list in a /desk pane: a plain click on a reference it
  *   can take moves the LIT pane there rather than leaving /desk (BA124), as
  *   My Notes' does (tab-mine.js). A modified or middle click still follows
@@ -53,16 +55,16 @@ const button = (className, text, label, onClick) => {
  *   lines for a highlight's words (record-words.js `keepLines`); a test hands one.
  * @returns {HTMLLIElement}
  */
-export function recordRow(record, { labels, onEdit = null, onLabels, onDelete, goHere = null, trash = null, onCollections = null, readLines = readChapterLines }) {
+export function recordRow(record, { labels, chips = null, goHere = null, trash = null, readLines = readChapterLines }) {
   const r = record;
   const li = document.createElement("li");
   li.className = "desk-item desk-np-row";
   li.dataset.id = r.id;
-  // A sheet is a page of its own (/sheets/?id=), listed by its name, so its
-  // row and its buttons say which sheet they are (LV-3).
+  // A sheet is a place of its own (/study/?sheet=), listed by its name, so
+  // its row and its buttons say which sheet they are (LV-3).
   const isSheet = r.kind === "sheet";
   const ref = isSheet ? sheetName(r) : recordReference(r);
-  const href = isSheet ? `/sheets/?id=${encodeURIComponent(r.id)}` : recordHref(r);
+  const href = isSheet ? sheetHref(r.id) : recordHref(r);
   const subject = isSheet ? `sheet “${sheetName(r)}”` : `${nameOf(r).toLowerCase()}${ref ? ` on ${ref}` : ""}`;
 
   const head = document.createElement(href ? "a" : "span");
@@ -128,35 +130,17 @@ export function recordRow(record, { labels, onEdit = null, onLabels, onDelete, g
     words.textContent = r.footnote ?? "";
     li.append(words);
   } else if (!isSheet) {
-    const text = r.label ?? r.name ?? r.body ?? r.note ?? r.title ?? r.quote?.exact;
+    const text = r.name ?? r.body ?? r.note ?? r.title ?? r.quote?.exact;
     if (typeof text === "string" && text) {
       const words = document.createElement("p");
       words.className = "desk-item__words";
       words.textContent = text;
-      // A bookmark's name sits right under its reference, above the line that
-      // says whether it moves (BVJ, 2026-11-04).
-      if (r.kind === "bookmark") {
-        words.className = "desk-item__bookmark-name";
-        li.insertBefore(words, kind);
-      } else {
-        li.append(words);
-      }
+      li.append(words);
     }
   }
 
-  const chips = shownLabels(r, labels);
-  if (chips.length) {
-    const ul = document.createElement("ul");
-    ul.className = "desk-chips";
-    ul.setAttribute("aria-label", "Labels");
-    for (const l of chips) {
-      const chip = document.createElement("li");
-      chip.className = "desk-chip";
-      chip.textContent = l.name;
-      ul.append(chip);
-    }
-    li.append(ul);
-  }
+  const has = rowChips(r, { labelsById: labels, reference: ref, pressable: false, ...chips });
+  if (has) li.append(has);
 
   if (trash) {
     const when = document.createElement("p");
@@ -167,30 +151,7 @@ export function recordRow(record, { labels, onEdit = null, onLabels, onDelete, g
 
   const buttons = document.createElement("div");
   buttons.className = "desk-np-row__buttons";
-  if (trash) {
-    buttons.append(button("desk-item__edit desk-item__restore", "Restore", `Restore ${subject}`, (b) => trash.onRestore(r, b)));
-    li.append(buttons);
-    return li;
-  }
-  if ((r.kind === "note" || r.kind === "bookmark") && onEdit && canEdit(r)) {
-    buttons.append(button("desk-item__edit", "Edit", `Edit ${subject}`, (b) => onEdit(r, b)));
-  }
-  if (takesLabels(r) && canEdit(r)) {
-    buttons.append(button("desk-item__edit desk-item__labels", "Labels…", `Labels for ${subject}`, (b) => onLabels(r, b)));
-  }
-  // Collections… after Labels… (D13, decision 24). A list that gives no
-  // handler, as a collection's own page doesn't, has none.
-  if (onCollections && ITEM_KINDS.includes(r.kind) && canEdit(r)) {
-    buttons.append(button("desk-item__edit desk-item__collections", "Collections…", `Collections for ${subject}`, (b) => onCollections(r, b)));
-  }
-  buttons.append(
-    button(
-      "desk-item__delete",
-      takeOff(r.kind)[0],
-      `${takeOff(r.kind)[0]} ${subject}`,
-      () => onDelete(r, li),
-    ),
-  );
+  if (trash) buttons.append(button("desk-item__edit desk-item__restore", "Restore", `Restore ${subject}`, (b) => trash.onRestore(r, b)));
   li.append(buttons);
   return li;
 }

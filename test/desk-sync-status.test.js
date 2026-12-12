@@ -93,7 +93,7 @@ test("what waits is counted, in the singular and the plural", () => {
   assert.match(statusWords(status("signedOut", { pending: 2 })).line, /2 changes will sync after you sign in again\./);
   assert.equal(statusWords(status("syncing", { pending: 4 })).line, "Syncing 4 changes.");
   assert.equal(statusWords(status("syncing")).line, "Syncing.");
-  assert.deepEqual(statusWords(status("removed", { pending: 1 })).detail, ["1 change made here will sync once this browser joins your notebook again."]);
+  assert.deepEqual(statusWords(status("removed", { pending: 1 })).detail, ["1 change made here will sync once this browser joins your Notebook again."]);
   assert.match(statusWords(status("cantOpen")).detail[0], /^It will sync once/);
 });
 
@@ -145,7 +145,7 @@ test("a replaced notebook says when, from where, and how it was signed in", () =
 test("what couldn't be synced is listed under the line, each kind in its own sentence", () => {
   const detail = statusWords(status("upToDate", { problems: { stuck: 1, blocked: 1, unread: 1, aside: 1, ahead: 1 } })).detail;
   assert.equal(detail.length, 5);
-  assert.match(detail[0], /^1 entry couldn’t be sent to your account\. It is still in this browser’s notebook\.$/);
+  assert.match(detail[0], /^1 entry couldn’t be sent to your account\. It is still in this browser’s Notebook\.$/);
   assert.match(detail[1], /^1 change from another device is dated later than this computer’s clock/);
   assert.match(detail[2], /^1 change made here is waiting behind an entry/);
   assert.match(detail[3], /^1 entry in your account was written by a newer version of LIT Bible/);
@@ -165,7 +165,7 @@ test("a deletion or a replacement that is waiting is said, with who asked and wh
   const mine = statusWords(status("upToDate", { account: { waiting: { what: "delete", mine: true, due: "2026-12-01T00:00:00.000Z" } } }), format).detail;
   assert.deepEqual(mine, ["You asked to delete your account. It takes effect on December 1."]);
   const theirs = statusWords(status("upToDate", { account: { waiting: { what: "replace", mine: false } } }), format).detail;
-  assert.deepEqual(theirs, ["Someone signed in to your account asked to replace your account’s notebook."]);
+  assert.deepEqual(theirs, ["Someone signed in to your account asked to replace your account’s Notebook."]);
   assert.deepEqual(statusWords(status("upToDate", { account: { waiting: { what: "somethingElse" } } })).detail, []);
 });
 
@@ -218,7 +218,7 @@ const asked = (extra = {}) => ({ what: "delete", asked: "2026-11-25T18:00:00.000
 
 test("a request that waits is one sentence, the status line's own and the notice's", () => {
   assert.equal(waitingSentence(asked(), format), "Someone signed in to your account asked to delete your account. It takes effect on December 1.");
-  assert.equal(waitingSentence(asked({ what: "replace", mine: true }), format), "You asked to replace your account’s notebook. It takes effect on December 1.");
+  assert.equal(waitingSentence(asked({ what: "replace", mine: true }), format), "You asked to replace your account’s Notebook. It takes effect on December 1.");
   assert.equal(waitingSentence(asked()), "Someone signed in to your account asked to delete your account.", "with no way to write a day, the day is left out");
   assert.equal(waitingSentence(null, format), null);
   assert.equal(waitingSentence(asked({ what: "rename" }), format), null, "a kind of request this page doesn't know says nothing");

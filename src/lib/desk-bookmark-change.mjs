@@ -1,8 +1,9 @@
 // src/lib/desk-bookmark-change.mjs
 //
-// What changing a bookmark's name, its verse and its "Move as I read" switch
-// decide, as a plan over the records the notebook holds *now*
-// (STUDY-DESK-AUDIT-1.md BA102, kept through STUDY-DESK-FIXES.md E9 and E46).
+// What changing a bookmark's verse, its "Move as I read" switch, and its
+// labels decide, as a plan over the records the notebook holds *now*
+// (STUDY-DESK-AUDIT-1.md BA102, kept through STUDY-DESK-FIXES.md E9 and E46;
+// the labels since Q415).
 // The function takes the `{ get, all }` that `store.change` hands its builder,
 // so the read and the write are one transaction: a bookmark another tab (or a
 // /desk pane) deleted meanwhile is reported as gone and nothing is written,
@@ -21,7 +22,8 @@ import { BOOKS, bookKeyToLabel } from "../data/books.js";
 import { verseCount } from "../data/verse-counts.js";
 import { isVerseGap } from "../data/verse-gaps.js";
 import { canEdit, editRecord } from "./desk-records.mjs";
-import { canFollowMore, cleanBookmarkName, MAX_FOLLOWING } from "./desk-bookmarks.mjs";
+import { canFollowMore, MAX_FOLLOWING } from "./desk-bookmarks.mjs";
+import { chooseLabels } from "./desk-labels.mjs";
 import { bookmarksOn, followChoices, planSave } from "./desk-store-core.mjs";
 import { numberWord } from "./desk-wording.mjs";
 
@@ -54,8 +56,8 @@ export function kindTakenAt(place, follow) {
 }
 
 /**
- * The verse a bookmark goes to (E46), from a reference as the Go to passage
- * field reads one (`parseReference` in search-core.js: "John 3:16", "jn 3.16",
+ * The verse a bookmark goes to (E46), from a reference as the search box and
+ * the passage picker read one (`parseReference` in search-core.js: "John 3:16", "jn 3.16",
  * "Rom 8"), as `{ place, problem }`. A bookmark is one verse, so a range keeps
  * its first, and a chapter alone is its verse 1, as a chapter opened at its
  * top is for a bookmark that follows (`positionOnPage`). A verse past the
@@ -92,14 +94,14 @@ const samePlace = (a, b) => a.bookKey === b.bookKey && a.chapter === b.chapter &
  * kind that verse doesn't already hold. On its own verse that is
  * `followChoices` (its own value is always allowed, so a bookmark that is
  * already a second of its kind can still be edited); on another, only what
- * the verse lacks. `except` is the bookmark this tab is following, which only
- * rests where it is.
+ * the verse lacks. The bookmark this tab is following counts where it rests
+ * (BVJ, 2026-12-05, Q485).
  *
  * @returns {{ moves: boolean, stays: boolean }}
  */
-export function roomAt(records, record, place = record, { except = null } = {}) {
-  if (samePlace(record, place)) return followChoices(records, record, { except });
-  const others = bookmarksOn(records, place, { except }).filter((r) => r.id !== record.id);
+export function roomAt(records, record, place = record) {
+  if (samePlace(record, place)) return followChoices(records, record);
+  const others = bookmarksOn(records, place).filter((r) => r.id !== record.id);
   return {
     moves: !others.some((r) => r.follow === true),
     stays: !others.some((r) => r.follow !== true),
@@ -107,32 +109,31 @@ export function roomAt(records, record, place = record, { except = null } = {}) 
 }
 
 /**
- * Change a bookmark's name, its verse and whether it moves as the reader reads.
- * `change` is `{ name?, follow?, place? }`; a field left out stays as it is.
+ * Change a bookmark's verse, whether it moves as the reader reads, and its
+ * labels. `change` is `{ follow?, place?, labels? }`; a field left out stays
+ * as it is.
  * `place` is a reference as `bookmarkPlace` takes one (null for one that
  * didn't read as a verse), and is sent only when the reader changed the verse,
  * so a move the follower made while the form was open is kept otherwise.
+ * `labels` is `{ on, off }`, the labels the reader ticked and unticked
+ * (`chooseLabels`; Q415), applied over the labels the bookmark holds now.
  * Refused when the bookmark is gone, when it would be the seventh to move, or
- * when the verse it would be on already holds a bookmark of its kind. A name
- * that comes out empty removes the bookmark's `label`; `follow: false` removes
+ * when the verse it would be on already holds a bookmark of its kind. `follow: false` removes
  * `follow`, so a plain bookmark is the record it always was. A new verse is
  * written as a new bookmark's is (`verse` and `endVerse` the one verse, and
  * `contentVersion` the text it is on now, from `stamp`). The same values over
  * themselves write nothing.
  *
  * @param {{ now?: string, client?: string, contentVersion?: string }} stamp
- * @param {{ except?: string | null }} [options] `except`: the bookmark this tab follows
  */
-export async function planBookmarkEdit({ get, all }, id, change, stamp, { except = null } = {}) {
+export async function planBookmarkEdit({ get, all }, id, change, stamp) {
   const current = await get(id);
   if (!current || current.kind !== "bookmark") return refused(BOOKMARK_GONE);
   if (!canEdit(current)) return refused(BOOKMARK_NEWER);
 
+  let read = null;
+  const everything = async () => (read ??= await all());
   const fields = {};
-  if (change.name !== undefined) {
-    const name = cleanBookmarkName(change.name);
-    if (name !== (current.label ?? "")) fields.label = name || undefined;
-  }
   // The verse (E46): the record's anchor is rebuilt for the new verse.
   let place = null;
   if (change.place !== undefined) {
@@ -143,11 +144,11 @@ export async function planBookmarkEdit({ get, all }, id, change, stamp, { except
   const follow = change.follow === undefined ? current.follow === true : change.follow === true;
   const turned = follow !== (current.follow === true);
   if (turned || place) {
-    const records = await all();
+    const records = await everything();
     if (turned && follow && !canFollowMore(records, id)) return refused(FOLLOW_LIMIT_REACHED);
     // A verse holds one bookmark of each kind (BVJ, 2026-11-04), the verse it
     // goes to included.
-    const room = roomAt(records, { ...current, follow }, place ?? current, { except });
+    const room = roomAt(records, { ...current, follow }, place ?? current);
     if (!(follow ? room.moves : room.stays)) {
       if (place && !samePlace(current, place)) return refused(kindTakenAt(place, follow));
       return refused(follow ? KIND_TAKEN_MOVES : KIND_TAKEN_STAYS);
@@ -157,6 +158,10 @@ export async function planBookmarkEdit({ get, all }, id, change, stamp, { except
       Object.assign(fields, place);
       if (stamp?.contentVersion) fields.contentVersion = stamp.contentVersion;
     }
+  }
+  if (change.labels) {
+    const labels = chooseLabels(current.labels, await everything(), change.labels);
+    if (labels) fields.labels = labels;
   }
   if (!Object.keys(fields).length) return { plan: null, problem: null, record: current, moved: false };
   const record = withoutUndefined(editRecord(current, fields, stamp));

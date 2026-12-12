@@ -18,6 +18,7 @@
 // changed it since (BA6). If one did, or deleted it, nothing is written and the
 // editor stays open with the reader's words, saying so.
 
+import { icon } from "../../lib/icons.mjs";
 import { MARKERS, MAX_NOTE_BODY, createRecord, currentMarker, proseTarget, verseCopyFor } from "../../lib/desk-records.mjs";
 import { MARKER_NAMES, shortQuote } from "../../lib/desk-notes.mjs";
 import { noteSavedMessage } from "../../lib/desk-announce.mjs";
@@ -25,7 +26,7 @@ import { planEdit } from "../../lib/desk-store-core.mjs";
 import { closePanel, currentPanel, showPanel } from "../lit-panel.js";
 import { glyph } from "./glyphs.js";
 import { undoEntry } from "./history.js";
-import { chapterText } from "./page.js";
+import { chapterText, verseNumber } from "./page.js";
 import { hiddenNotice } from "./note-settings.js";
 import { announce, showUndo } from "./undo-bar.js";
 import { escapeHtml } from "./dom.js";
@@ -98,7 +99,7 @@ export function openNoteEditor({
   panel.innerHTML = `
     <div class="lit-panel__header">
       <p class="lit-panel__heading" id="deskEditorTitle${n}">${editing ? "Edit note" : "New note"}</p>
-      <button type="button" class="lit-panel__close" aria-label="Close">×</button>
+      <button type="button" class="lit-panel__close" aria-label="Close">${icon("close")}</button>
     </div>
     <figure class="desk-editor__quote">
       ${words ? `<blockquote>${escapeHtml(shortQuote(words, 24))}</blockquote>` : ""}
@@ -115,7 +116,7 @@ export function openNoteEditor({
         ).join("")}
       </div>
     </fieldset>
-    <label class="sr-only" for="deskEditorBody${n}">My note</label>
+    <label class="sr-only" for="deskEditorBody${n}">Note</label>
     <textarea class="desk-editor__body" id="deskEditorBody${n}" rows="4" placeholder="Write your note…"></textarea>
     <p class="desk-editor__error" role="alert" hidden></p>
     <div class="desk-editor__actions">
@@ -151,7 +152,7 @@ export function openNoteEditor({
   }
 
   const failed = (err) => {
-    console.error("Study Desk: the note wasn't saved", err);
+    console.error("Study: the note wasn't saved", err);
     error.hidden = false;
     error.textContent = /too long/i.test(err?.message ?? "")
       ? `That note is too long to keep (over ${MAX_NOTE_BODY.toLocaleString("en-US")} characters). Shorten it, or split it into two notes.`
@@ -415,6 +416,7 @@ function landFocus(place) {
   const now = document.activeElement;
   if (now && now !== document.body) return;
   if (!Number.isInteger(place.verse)) return;
-  document.getElementById(`v${place.verse}`)?.focus({ preventScroll: true });
+  // In whichever chapter the page shows it (the reading page reads on).
+  verseNumber(place.bookKey, place.chapter, place.verse)?.focus({ preventScroll: true });
 }
 

@@ -67,7 +67,6 @@ here when found (a stock site's download history is the quickest place).
 | `articles/sunrise-silhouette` | A woman with raised arms against a sunrise |
 | `articles/upside-down-sunrise` | A glass sphere inverting a sunrise |
 | `articles/woman-shh` | A woman with a finger to her lips |
-| `book-heart.webp` | Book pages folded into a heart |
 | `campaigns/4cc4802d5087cea649dc713bf6faa623.jpg` | A raised fist made of words (the Pentecost 2026 email) |
 
 ## The project's own

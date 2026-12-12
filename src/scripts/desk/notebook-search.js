@@ -5,7 +5,7 @@
 // "Commands" group. The search tray (searchbar.js) and
 // /search (search.js) reach this file only through loadDeskSearch() in
 // search-core.js, which imports it only when <html data-desk="on">, so a
-// reader without the preview downloads none of it, and it is the only place
+// reader without Study (a phone or tablet) downloads none of it, and it is the only place
 // either of them meets the notebook.
 //
 // Everything happens in this browser. The notebook is read straight out of
@@ -25,7 +25,7 @@ import { matchNouns, NOTEBOOK_GROUP_TITLE, notebookSearchHref, searchNotebook } 
 import { readingSurface } from "../desk-frame.js";
 import { followBookmark, stopFollowing } from "./bookmark-follow.js";
 import { openCommandsWindow } from "./commands-window.js";
-import { greekChapter, pageChapter, readBook } from "./page.js";
+import { greekChapter, pageChapter } from "./page.js";
 import { readRecords } from "./readonly-notebook.js";
 import { addSearchStyle } from "./search-style.js";
 
@@ -46,8 +46,8 @@ const ensureStyles = addSearchStyle;
 // "Hide my marks" (M1) as it stands in the saved settings. note-settings.js
 // has the same test over the attributes it stamps on <html>, but it runs only
 // where the desk's shell does, and this file also runs on /search; the saved
-// values are what the attributes mirror. Read View's highlights are off by
-// default, so only "on" counts as showing.
+// values are what the attributes mirror. The old Read View highlights
+// setting is off by default, so only "on" counts as showing.
 function notesHidden() {
   const get = (key) => {
     try {
@@ -79,8 +79,8 @@ export async function search(query, { bookKey = "" } = {}) {
 /* ── Whether a Greek search lists the notes (E11) ────────────────────── */
 
 /**
- * Whether a Greek search under all types lists the reader's notes (the "My
- * notes" checkbox beside it). On unless the reader turned it off; read each
+ * Whether a Greek search under all types or the Greek (E283) lists the
+ * reader's notes (the "Notebook results" checkbox beside it). On unless the reader turned it off; read each
  * time, so the tray and /search stay in step. Storage that can't be read
  * leaves it on.
  */
@@ -107,7 +107,7 @@ export function setGreekNotes(on) {
 
 export { GREEK_NOTES_KEY };
 
-/** The "My notes" checkbox for a Greek search, checked per the saved choice. */
+/** The "Notebook results" checkbox (E283) for a Greek search, checked per the saved choice. */
 export function greekNotesSwitch() {
   const label = document.createElement("label");
   label.className = "greek-notes-switch";
@@ -115,7 +115,7 @@ export function greekNotesSwitch() {
   box.type = "checkbox";
   box.checked = greekNotesOn();
   box.dataset.greekNotes = "";
-  label.append(box, document.createTextNode("My Notes"));
+  label.append(box, document.createTextNode("Notebook results"));
   return label;
 }
 
@@ -126,10 +126,9 @@ function commandContext() {
     surface: Boolean(readingSurface()),
     study: Boolean(pageChapter()),
     greek: Boolean(greekChapter()),
-    print: Boolean(pageChapter() || readBook()),
+    print: Boolean(pageChapter()),
     // The shell marks a browser that keeps no notebook (shell.js).
     keeps: !document.documentElement.hasAttribute("data-desk-no-notebook"),
-    panelOpen: document.documentElement.hasAttribute("data-desk-panel"),
     hidden: notesHidden(),
   };
 }
@@ -285,7 +284,7 @@ export function renderTray(host, { commands = [], notebook = null, query = "", o
       const more = document.createElement("a");
       more.className = "desk-more";
       more.href = notebookSearchHref(query);
-      more.textContent = `${rest} more in your notebook`;
+      more.textContent = `${rest} more in your Notebook`;
       group.append(more);
     }
     groups.push(group);

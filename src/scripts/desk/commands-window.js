@@ -35,9 +35,10 @@ export const COMMANDS_MORE = "More appear when you are reading a chapter.";
 /** The open window: { win, anchor, beside, opener, refresh, runCommand, stop }, or null. */
 let current = null;
 
-// What the list says depends on the page ("Hide my marks" or "Show my marks",
-// "Open the Notebook" only while it is closed), and the window stays open while
-// the reader changes either, so it is drawn again then (GF8a-7).
+// What the list says depends on the page ("Hide your marks" or "Show your marks"),
+// and the window stays open while the reader changes it, so it is drawn again
+// then (GF8a-7). "Show Notebook" is offered open or closed since it shows the
+// Notebook tab (Q418), so the panel's state changes nothing here.
 const SETTINGS_EVENT = "desk:settings";
 
 function row(command, run) {
@@ -73,7 +74,7 @@ function draw(body, { here, more }, run) {
  * search box when there is room, else against the right edge below it; to the
  * left of the Notebook when it was opened from the Notebook (`beside`).
  */
-function place(el) {
+function place(el, room) {
   if (!current) return;
   const w = el.offsetWidth || WIDTH;
   const dock = dockWidth();
@@ -82,7 +83,7 @@ function place(el) {
   const right = dock ? innerWidth - dock : beside ? beside.left : innerWidth;
   const box = current.anchor?.isConnected ? current.anchor.getBoundingClientRect() : null;
   let left = right - w - GAP;
-  let top = box ? box.bottom + 10 : GAP;
+  let top = box ? box.bottom + 10 : room.top + GAP;
   if (box && !beside && box.right + GAP + w <= right - EDGE) {
     left = box.right + GAP;
     top = box.top;
@@ -90,11 +91,12 @@ function place(el) {
     top = box.top;
   }
   left = Math.max(EDGE, left);
-  top = Math.max(EDGE, top);
+  top = Math.max(room.top + EDGE, top);
   el.style.left = `${left}px`;
   el.style.top = `${top}px`;
-  const room = innerHeight - top - EDGE;
-  el.style.maxHeight = room >= MIN_HEIGHT ? `${Math.min(room, MAX_HEIGHT)}px` : "";
+  const rest = room.bottom - top - EDGE;
+  if (rest >= MIN_HEIGHT) el.style.setProperty("--window-most", `${Math.min(rest, MAX_HEIGHT)}px`);
+  else el.style.removeProperty("--window-most");
 }
 
 const onPageHide = () => closeCommandsWindow("page");
@@ -113,12 +115,7 @@ function redraw() {
 function watch() {
   const again = redraw;
   document.addEventListener(SETTINGS_EVENT, again);
-  const seen = new MutationObserver(again);
-  seen.observe(document.documentElement, { attributes: true, attributeFilter: ["data-desk-panel"] });
-  return () => {
-    document.removeEventListener(SETTINGS_EVENT, again);
-    seen.disconnect();
-  };
+  return () => document.removeEventListener(SETTINGS_EVENT, again);
 }
 
 /**
@@ -133,7 +130,7 @@ function watch() {
  *   opened it, which takes focus back when the window is closed with its ×.
  *   `onRun` hears that a command was chosen (the tray closes itself).
  *   `refresh`, when given, returns the list again: the window draws it anew when
- *   a setting or the Notebook's open state changes while it is up.
+ *   a setting changes while it is up.
  */
 export function openCommandsWindow({ list, run, anchor = null, beside = null, opener = null, onRun = () => {}, refresh = null }) {
   const runCommand = (command) => {

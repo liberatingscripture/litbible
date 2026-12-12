@@ -1,9 +1,10 @@
-// /desk's Collections pane (STUDY-DESK.md, D13, "A Collections pane on /desk",
+// Study's Collections pane (STUDY-DESK.md, D13, "A Collections pane on /desk",
 // decisions 26 to 36; step 4 of its order of work), driven in a browser DOM:
 // the list and one collection in a pane, the layout field it keeps, two panes
 // at once, references that move the LIT pane, a sheet shown in a Sheets pane,
-// the command row's "New collection…", "Open on its own page", and the one
-// line a browser keeping no notebook gets. Over the real store on
+// the command row's "New collection…", the actions with Print… and what it
+// prints (Phase 11e, Q354), and the one line a browser keeping no notebook
+// gets. Over the real store on
 // fake-indexeddb, with the readers faked.
 
 import { test } from "node:test";
@@ -60,7 +61,7 @@ const john316 = () => passageMember({ bookKey: "john", chapter: 3, verse: 16, en
  * A pane as desk-panes.js mounts one: `field` is the layout's collection for
  * it, and `asked` records every showPassage and showSheet the pane makes.
  */
-function pane(paneId, { shows = null, store: s = store, sheetWay = { outcome: "shown" } } = {}) {
+function pane(paneId, { shows = null, store: s = store, sheetWay = { changed: true } } = {}) {
   const field = { value: shows };
   const asked = [];
   const p = createCollectionPane({
@@ -86,6 +87,12 @@ function pane(paneId, { shows = null, store: s = store, sheetWay = { outcome: "s
 
 const title = (p) => p.el.querySelector(".desk-sheet__list-title")?.textContent;
 const byText = (root, sel, text) => [...root.querySelectorAll(sel)].find((el) => el.textContent.trim() === text);
+// More's menu (E309) holds Rename…, Print…, and Delete: open it in `root` and
+// return the line named `words`, or undefined where it has none.
+const moreLine = (root, words) => {
+  root.querySelector(".collection-page__more").click();
+  return byText(document, "[role=menuitem]", words);
+};
 const click = (el, init = {}) => {
   const e = new MouseEvent("click", { bubbles: true, cancelable: true, button: 0, ...init });
   el.dispatchEvent(e);
@@ -103,28 +110,32 @@ test("the pane opens on the list; a row opens its collection and keeps it in the
   await clearAll();
   const c = await keepCollection("Advent series", [john316()]);
   const p = pane("p2");
-  await until(() => title(p) === "My collections", 3000, "the list");
+  await until(() => title(p) === "Collections", 3000, "the list");
   assert.equal(p.el.querySelector(".desk-sheet__list-title").tagName, "H3", "a pane's title is under its bar's");
-  const row = p.el.querySelector("button.desk-sheet__open");
+  // A row is an option of the list: a press chooses it, and Enter opens it (NB-11, E286).
+  const row = p.el.querySelector('[role="listbox"] [role="option"]');
   click(row);
+  row.dispatchEvent(new row.ownerDocument.defaultView.KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
   await until(() => title(p) === "Advent series", 3000, "the collection");
   assert.equal(p.field.value, c.id, "kept on the pane in the layout (decision 26)");
   assert.equal(document.activeElement, p.el.querySelector(".desk-sheet__list-title"), "focus is on its title");
-  const back = byText(p.el, "button", "‹ All collections");
+  const back = byText(p.el, "button", "All collections");
   assert.ok(back.closest(".desk-sheet__top"), "in the Sheets pane's top row");
   click(back);
-  await until(() => title(p) === "My collections", 3000, "the list again");
+  await until(() => title(p) === "Collections", 3000, "the list again");
   assert.equal(p.field.value, null);
   assert.equal(document.activeElement?.dataset.focusKey, `open-${c.id}--p2`, "back on the row it came from");
 });
 
-test("E186: the list's New collection sits beside its title, as a Sheets pane's New sheet does, with or without collections", async () => {
+test("E186: the list's New collection… sits beside its title, as the Sheets list's New sheet… does, with or without collections (CT-03)", async () => {
   await clearAll();
   const p = pane("p2");
-  await until(() => title(p) === "My collections", 3000, "the empty list");
+  await until(() => title(p) === "Collections", 3000, "the empty list");
   const head = () => p.el.querySelector(".desk-sheet__list-head");
-  const words = () => [...head().children].map((n) => n.textContent.trim());
-  assert.deepEqual(words(), ["My collections", "New collection"], "one row, no ellipsis");
+  // What the row shows: the choice's bar waits there, hidden, and its live
+  // region, empty, until rows are chosen (NB-11).
+  const words = () => [...head().children].filter((n) => !n.hidden && !n.classList.contains("sr-only")).map((n) => n.textContent.trim());
+  assert.deepEqual(words(), ["Collections", "New collection…"], "one row, the ellipsis since Phase 11e (CT-03)");
   assert.ok(head().querySelector("button").classList.contains("desk-sheet__btn--primary"));
   assert.equal(p.el.firstElementChild, head(), "the row comes first");
   const form = head().nextElementSibling;
@@ -132,16 +143,18 @@ test("E186: the list's New collection sits beside its title, as a Sheets pane's 
   assert.equal(form.nextElementSibling.className, "desk-np__intro", "the intro under it");
   assert.equal(p.el.querySelector(".collection-page__actions"), null, "no second row of its own");
   await keepCollection("Advent series", [john316()]);
-  await until(() => p.el.querySelector(".desk-sheet__sheet"), 3000, "the row");
-  assert.deepEqual(words(), ["My collections", "New collection"]);
-  assert.equal(head().nextElementSibling.nextElementSibling.className, "desk-sheet__sheets", "the cards under it");
+  await until(() => p.el.querySelector('[role="option"]'), 3000, "the row");
+  assert.deepEqual(words(), ["Collections", "New collection…"]);
+  const ask = head().nextElementSibling.nextElementSibling;
+  assert.ok(ask.classList.contains("desk-lists__ask") && ask.hidden, "Delete…'s place, empty, above the rows (NB-11)");
+  assert.equal(ask.nextElementSibling.getAttribute("role"), "listbox", "the rows under it");
 });
 
-test("E190: the pane's New collection opens its form under the title row, as a Sheets pane's New sheet opens its templates; Create shows the new one here", async () => {
+test("E190: the pane's New collection… opens its form under the title row, as a Sheets pane's New sheet… opens its templates; Create shows the new one here", async () => {
   await clearAll();
   const p = pane("p2");
-  await until(() => title(p) === "My collections", 3000, "the list");
-  const fresh = byText(p.el, "button", "New collection");
+  await until(() => title(p) === "Collections", 3000, "the list");
+  const fresh = byText(p.el, "button", "New collection…");
   click(fresh);
   const form = p.el.querySelector(".collection-page__new");
   assert.equal(document.querySelector(".desk-pick"), null, "no window");
@@ -160,10 +173,10 @@ test("E190: the pane's New collection opens its form under the title row, as a S
   const made = (await store.all()).find((r) => r.kind === "collection");
   assert.equal(p.field.value, made.id, "kept in the layout");
   assert.match(barText(), /^Advent series made\./);
-  click(byText(p.el, "button", "‹ All collections"));
-  await until(() => title(p) === "My collections", 3000, "the list again");
+  click(byText(p.el, "button", "All collections"));
+  await until(() => title(p) === "Collections", 3000, "the list again");
   assert.equal(p.el.querySelector(".collection-page__new").hidden, true, "shut again");
-  assert.equal(byText(p.el, "button", "New collection").classList.contains("desk-sheet__btn--primary"), true);
+  assert.equal(byText(p.el, "button", "New collection…").classList.contains("desk-sheet__btn--primary"), true);
 });
 
 test("a reload shows the collection the layout kept", async () => {
@@ -173,23 +186,91 @@ test("a reload shows the collection the layout kept", async () => {
   await until(() => title(p) === "Lent", 3000, "the kept collection");
 });
 
-test("the pane's actions end with Open on its own page in a new tab, in Print's place, and its members lie on the pane", async () => {
+test("the place's actions have Print… and no Open on its own page (11d, 11e), and its members lie on the pane", async () => {
   await clearAll();
   const c = await keepCollection("Advent series", [john316()]);
   const p = pane("p2", { shows: c.id });
   await until(() => title(p) === "Advent series");
   const actions = p.el.querySelector(".collection-page__actions");
-  const words = [...actions.children].map((b) => b.childNodes[0].textContent.trim());
-  assert.deepEqual(words, ["Add", "Add to sheet…", "Rename…", "Delete", "Open on its own page"]);
-  const own = actions.lastElementChild;
-  assert.equal(own.tagName, "A");
-  assert.equal(own.getAttribute("href"), `/collections/?id=${encodeURIComponent(c.id)}`);
-  assert.equal(own.target, "_blank");
-  assert.match(own.textContent, /\(opens in a new tab\)/);
-  // Each member is a sheet of its own, in a pane as on the page (E192).
-  const members = p.el.querySelector(".collection-page__members");
-  assert.ok(!members.classList.contains("v2-sheet"), "no sheet under the members' sheets");
+  const words = [...actions.children].map((b) => b.getAttribute("aria-label") ?? b.childNodes[0].textContent.trim());
+  assert.deepEqual(words, ["Add", "Add to sheet…", "More for Advent series"]);
+  // Print… prints the collection alone (11e, Q354); its page forwards here,
+  // so it isn't offered. Rename…, Print…, and Delete wait in More (E309).
+  actions.querySelector(".collection-page__more").click();
+  assert.deepEqual([...document.querySelectorAll("[role=menuitem]")].map((l) => l.textContent.trim()), ["Rename…", "Print…", "Delete"]);
+  actions.querySelector(".collection-page__more").click();
+  assert.equal(actions.querySelector("a"), null);
+  // Each member is a row of its own (E192; BVJ, 2026-12-02).
   assert.equal(p.el.querySelectorAll(".collection-page__member").length, 1);
+});
+
+test("Print… prints the collection alone, under its name and the credit line, in a look that goes again after (Q354)", async () => {
+  await clearAll();
+  const c = await keepCollection("Advent series", [john316()]);
+  const p = pane("p2", { shows: c.id });
+  await until(() => title(p) === "Advent series");
+  const print = moreLine(p.el, "Print…");
+  let atPrint = null;
+  const realPrint = window.print;
+  window.print = () => {
+    const paper = document.querySelector(".collection-print");
+    atPrint = {
+      look: document.documentElement.getAttribute("data-desk-print"),
+      inBody: paper?.parentElement === document.body,
+      text: paper?.textContent ?? null,
+      hidden: paper?.getAttribute("aria-hidden"),
+      title: paper?.querySelector("h1.collection-print__title")?.textContent ?? null,
+      buttons: paper ? paper.querySelectorAll(".collection-page__actions").length : -1,
+      shown: paper ? paper.querySelectorAll("[data-collection-shown]").length : -1,
+      page: document.querySelector("style[data-collection-print-page]")?.textContent ?? "",
+      paneIds: paper ? [...paper.querySelectorAll("[id]")].filter((el) => el.id.endsWith("--p2")).length : -1,
+    };
+  };
+  try {
+    click(print);
+    await until(() => atPrint, 6000, "the print");
+    assert.equal(atPrint.look, "collection");
+    assert.ok(atPrint.inBody, "the paper is on <body>, beside the page");
+    assert.equal(atPrint.hidden, "true", "which no screen reader meets");
+    assert.equal(atPrint.title, "Advent series", "its name heads the paper");
+    assert.match(atPrint.text, /For God so loved the world\./, "with each passage's words");
+    assert.match(atPrint.text, /Scripture and footnote quotations are from the LIT Bible/, "and the credit line at its end");
+    assert.equal(atPrint.shown, 0, "the undo bar isn't told the copy is the collection on screen (E205)");
+    assert.equal(atPrint.paneIds, 0, "the copy's ids are its own, not the pane's");
+    // A Learn page's head and foot: the name at the top left of every page,
+    // the credit line across the foot.
+    assert.match(atPrint.page, /@top-left \{ content: "Advent series"; \}/);
+    assert.match(atPrint.page, /@bottom-center \{ content: counter\(page\) "\\A " "Scripture and footnote quotations are from the LIT Bible/);
+    window.dispatchEvent(new Event("afterprint"));
+    assert.equal(document.documentElement.hasAttribute("data-desk-print"), false);
+    assert.ok(!document.querySelector(".collection-print"), "the paper goes");
+    assert.ok(!document.querySelector("style[data-collection-print-page]"), "and its page rule");
+    assert.equal(title(p), "Advent series", "the place is as it was");
+  } finally {
+    window.print = realPrint;
+  }
+});
+
+test("Print… on a collection deleted meanwhile says so and prints nothing", async () => {
+  await clearAll();
+  const c = await keepCollection("Gone soon", [john316()]);
+  const p = pane("p2", { shows: c.id });
+  await until(() => title(p) === "Gone soon");
+  const print = p.el.querySelector(".collection-page__more");
+  const { printCollection } = await import("../src/scripts/desk/collections/collection-print.js");
+  let printed = false;
+  const realPrint = window.print;
+  window.print = () => (printed = true);
+  try {
+    // As a press that lands after another tab's deletion: the pane's own copy
+    // still shows, but the notebook no longer holds it.
+    await printCollection({ store: { all: async () => [] } }, c.id);
+    assert.equal(printed, false);
+    assert.match(barText(), /can’t be printed here/);
+    assert.ok(print.isConnected, "the place is untouched");
+  } finally {
+    window.print = realPrint;
+  }
 });
 
 test("two Collections panes at once keep their own order switch and keys", async () => {
@@ -202,8 +283,8 @@ test("two Collections panes at once keep their own order switch and keys", async
   assert.deepEqual([...names(a)], ["collection-order-pa"]);
   assert.deepEqual([...names(b)], ["collection-order-pb"]);
   // Opening one in a pane leaves the other alone.
-  click(byText(a.el, "button", "‹ All collections"));
-  await until(() => title(a) === "My collections");
+  click(byText(a.el, "button", "All collections"));
+  await until(() => title(a) === "Collections");
   assert.equal(title(b), "Twice");
   assert.equal(b.field.value, c.id);
 });
@@ -220,7 +301,7 @@ test("a passage's reference moves the LIT pane beside this one, as a jump; a mod
   assert.deepEqual(p.asked, []);
   const plain = click(ref);
   assert.equal(plain.defaultPrevented, true);
-  assert.deepEqual(p.asked, [["passage", { bookKey: "john", chapter: 3, verse: 16 }, { beside: "p2", asker: "collection" }]]);
+  assert.deepEqual(p.asked, [["passage", { bookKey: "john", chapter: 3, verse: 16 }, { beside: "p2" }]]);
 });
 
 test("a note's reference moves the LIT pane too (decision 29)", async () => {
@@ -234,58 +315,59 @@ test("a note's reference moves the LIT pane too (decision 29)", async () => {
   assert.equal(p.asked[0][0], "passage");
   assert.equal(p.asked[0][1].bookKey, "romans");
   assert.equal(p.asked[0][1].chapter, 8);
-  assert.deepEqual(p.asked[0][2], { beside: "p2", asker: "collection" });
+  assert.deepEqual(p.asked[0][2], { beside: "p2" });
 });
 
-test("a member row opens with a sheet part's head: grip, kind, then its buttons, before the reference and the words (E211)", async () => {
+test("a member row opens with a sheet part's head: grip, reference, kind, then its buttons, before the words (E211, E309)", async () => {
   await clearAll();
   const c = await keepCollection("Order", [john316()]);
   const p = pane("p2", { shows: c.id });
   await until(() => p.el.querySelector(".desk-np-row .desk-item__pin-row"));
   const li = p.el.querySelector(".desk-np-row");
   const classes = [...li.children].map((n) => n.className.split(" ")[0]);
-  assert.deepEqual(classes.slice(0, 2), ["desk-sheet__module-head", "desk-item__ref"], classes.join(" "));
-  assert.ok(classes.indexOf("desk-item__pin-row") > 1, "the words come after the reference");
+  assert.equal(classes[0], "desk-sheet__module-head", classes.join(" "));
+  assert.ok(!classes.includes("desk-item__ref"), "the reference is on the head's line (E309)");
+  assert.ok(classes.indexOf("desk-item__pin-row") > 0, "the words come after the head");
   const head = li.firstElementChild;
   assert.ok(head.classList.contains("collection-page__head"));
-  assert.deepEqual([...head.children].map((n) => n.className.split(" ")[0]), ["desk-sheet__grip", "desk-item__kind", "desk-np-row__buttons"]);
+  // The grip, the reference, and the kind are one box, the name, so where the
+  // line can't hold them with the buttons, the buttons go above them (E313).
+  assert.deepEqual([...head.children].map((n) => n.className.split(" ")[0]), ["collection-page__name", "desk-np-row__buttons"]);
+  assert.deepEqual([...head.firstElementChild.children].map((n) => n.className.split(" ")[0]), ["desk-sheet__grip", "desk-item__ref", "desk-item__kind"]);
+  assert.match(head.textContent, /^John 3:16 · Passage/, "the reference, then the kind, as the Notebook says them");
   assert.ok(head.querySelector(".desk-item__kind").classList.contains("desk-sheet__module-name"), "the kind as the part's name");
   assert.ok(head.lastElementChild.classList.contains("desk-sheet__module-tools"));
-  assert.deepEqual([...head.lastElementChild.children].map((b) => b.textContent), ["↑", "↓", "Remove"], "in Bible order too (E212)");
+  // The arrows are Lucide's icons, named for a screen reader (Q20), and so is Remove's × (E309).
+  const drawn = (b) => b.querySelector("svg")?.dataset.icon ?? b.textContent;
+  // The four moves and the × are one group, as a sheet part's are (E305, E309).
+  const tools = head.lastElementChild;
+  assert.ok(tools.firstElementChild.classList.contains("desk-sheet__card-moves"));
+  assert.deepEqual([...tools.querySelectorAll("button")].map(drawn), ["to-top", "arrow-up", "arrow-down", "to-bottom", "close"], "in Bible order too (E212)");
+  assert.deepEqual([...tools.querySelectorAll(".desk-sheet__card-moves > button")].map((b) => b.getAttribute("aria-label")), ["Move John 3:16 to the top", "Move John 3:16 up", "Move John 3:16 down", "Move John 3:16 to the bottom", "Remove John 3:16 from Order"]);
+  assert.equal(tools.querySelector(".desk-sheet__card-moves > button:last-child").dataset.tip, "Remove from this collection");
+  assert.equal(head.querySelector(".desk-sheet__grip svg")?.dataset.icon, "grip");
 });
 
-test("a sheet in the collection shows in a Sheets pane, this pane keeping its place; the bar says what it took the place of", async () => {
+test("a sheet in the collection opens its own place, this pane's id given, and nothing is said (Phase 9d; Q319)", async () => {
   await clearAll();
   const sheet = await keep(createSheet({ title: "Week 1", template: "blank", modules: [makeModule("text")] }, opCtx()));
   const c = await keepCollection("Series", [itemMember(sheet.id)]);
-  const p = pane("p2", { shows: c.id, sheetWay: { outcome: "replaced", replaced: { id: "p3", kind: "verse" } } });
+  // The answer desk-page.js's showSheet gives: its place opened, nothing replaced.
+  const p = pane("p2", { shows: c.id });
   await until(() => byText(p.el, ".desk-item__ref", "Week 1"));
+  const before = barText();
   const plain = click(byText(p.el, ".desk-item__ref", "Week 1"));
   assert.equal(plain.defaultPrevented, true);
-  assert.deepEqual(p.asked[0], ["sheet", sheet.id, "p2"]);
-  assert.match(barText(), /^Sheets shown in place of This verse\./);
-  click(byText(document.body, ".desk-undo button", "Undo"));
-  assert.deepEqual(p.asked.at(-1), ["undo layout"]);
-});
-
-test("with no room for a Sheets pane, the notice says why and offers the sheet's page", async () => {
-  await clearAll();
-  const sheet = await keep(createSheet({ title: "Week 2", template: "blank", modules: [makeModule("text")] }, opCtx()));
-  const c = await keepCollection("Series", [itemMember(sheet.id)]);
-  const p = pane("p2", { shows: c.id, sheetWay: { outcome: "none", reason: "pinned" } });
-  await until(() => byText(p.el, ".desk-item__ref", "Week 2"));
-  click(byText(p.el, ".desk-item__ref", "Week 2"));
-  assert.match(barText(), /this collection keep their places/);
-  const link = document.querySelector(".desk-undo__link");
-  assert.equal(link.textContent.trim().startsWith("Open the sheet"), true);
-  assert.equal(link.getAttribute("href"), `/sheets/?id=${encodeURIComponent(sheet.id)}`);
+  assert.deepEqual(p.asked, [["sheet", sheet.id, "p2"]]);
+  await settle(20);
+  assert.equal(barText(), before, "no notice and no undo bar of its own");
 });
 
 test("desk:collection-new for this pane opens the list's form there (E190), and Create shows the new collection here", async () => {
   await clearAll();
   const a = pane("pa");
   const b = pane("pb");
-  await until(() => title(a) === "My collections" && title(b) === "My collections");
+  await until(() => title(a) === "Collections" && title(b) === "Collections");
   document.dispatchEvent(new CustomEvent("desk:collection-new", { detail: { paneId: "pb" } }));
   assert.equal(document.querySelector(".desk-pick"), null, "no window");
   const form = b.el.querySelector(".collection-page__new");
@@ -297,7 +379,7 @@ test("desk:collection-new for this pane opens the list's form there (E190), and 
   input.dispatchEvent(new Event("input", { bubbles: true }));
   click(byText(form, "button", "Create"));
   await until(() => title(b) === "Holy Week", 3000, "the new collection in the pane that asked");
-  assert.equal(title(a), "My collections", "the other pane is left as it was");
+  assert.equal(title(a), "Collections", "the other pane is left as it was");
   const made = (await store.all()).find((r) => r.kind === "collection");
   assert.equal(b.field.value, made.id);
   assert.match(barText(), /^Holy Week made\./);
@@ -309,7 +391,7 @@ test("E190: desk:collection-new while the pane shows a collection goes back to t
   const p = pane("p2", { shows: c.id });
   await until(() => title(p) === "Lent", 3000, "the collection");
   document.dispatchEvent(new CustomEvent("desk:collection-new", { detail: { paneId: "p2" } }));
-  await until(() => title(p) === "My collections", 3000, "the list");
+  await until(() => title(p) === "Collections", 3000, "the list");
   assert.equal(p.field.value, null, "the layout keeps the list, as New sheet… leaves a sheet for the list");
   const form = p.el.querySelector(".collection-page__new");
   assert.equal(form.hidden, false);
@@ -321,8 +403,8 @@ test("E190: desk:collection-new while the pane shows a collection goes back to t
   assert.equal(document.activeElement, form.querySelector('[data-focus-key="new-name--p2"]'));
   click(byText(form, "button", "Cancel"));
   assert.equal(form.hidden, true);
-  assert.equal(document.activeElement, byText(p.el, "button", "New collection"), "focus on the pane's own button");
-  assert.equal(title(p), "My collections");
+  assert.equal(document.activeElement, byText(p.el, "button", "New collection…"), "focus on the pane's own button");
+  assert.equal(title(p), "Collections");
 });
 
 test("a change to the notebook draws the pane again: a passage added elsewhere appears at once (decision 31)", async () => {
@@ -339,7 +421,7 @@ test("a change to the notebook draws the pane again: a passage added elsewhere a
 test("destroy stops the pane listening", async () => {
   await clearAll();
   const p = pane("p2");
-  await until(() => title(p) === "My collections");
+  await until(() => title(p) === "Collections");
   p.destroy();
   live.splice(live.indexOf(p), 1);
   document.dispatchEvent(new CustomEvent("desk:collection-new", { detail: { paneId: "p2" } }));

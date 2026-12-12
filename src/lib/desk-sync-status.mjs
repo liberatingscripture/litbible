@@ -139,16 +139,16 @@ export function statusWords(status, format = {}) {
       busy = true;
       break;
     case "upToDate":
-      line = "Your notebook is in sync.";
+      line = "Your Notebook is in sync.";
       if (status.lastSynced && format.time) detail.push(`Last synced at ${format.time(status.lastSynced)}.`);
       action = null;
       ok = true;
       break;
     case "offline":
-      line = `You’re offline. Your notebook is in this browser, and ${waiting(pending)} when you’re back online.`;
+      line = `You’re offline. Your Notebook is in this browser, and ${waiting(pending)} when you’re back online.`;
       break;
     case "signedOut":
-      line = `You’ve been signed out. Your notebook is still in this browser, and ${waiting(pending)} after you sign in again.`;
+      line = `You’ve been signed out. Your Notebook is still in this browser, and ${waiting(pending)} after you sign in again.`;
       break;
     case "slowed":
       line = `Sync is paused for a moment because it made too many requests. It will try again in ${roughly((status.retry ?? 60) * 1000)}.`;
@@ -164,21 +164,21 @@ export function statusWords(status, format = {}) {
       );
       break;
     case "removed":
-      line = "This browser was removed from your notebook’s devices, so it isn’t syncing. Your notebook is still in this browser.";
-      if (pending > 0) detail.push(`${plural(pending, "change")} made here will sync once this browser joins your notebook again.`);
+      line = "This browser was removed from your Notebook’s devices, so it isn’t syncing. Your Notebook is still in this browser.";
+      if (pending > 0) detail.push(`${plural(pending, "change")} made here will sync once this browser joins your Notebook again.`);
       break;
     case "otherNotebook": {
       const how = status.replaced ? replacedWords(status.replaced, format) : "";
-      line = `Your account’s notebook was replaced${how}, so this browser isn’t syncing. The notebook in this browser is still here, and nothing in it was changed.`;
+      line = `Your account’s Notebook was replaced${how}, so this browser isn’t syncing. The Notebook in this browser is still here, and nothing in it was changed.`;
       break;
     }
     case "noKeys":
     case "cantOpen":
-      line = "This browser can’t open your synced notebook, so it isn’t syncing. Your notebook is still in this browser.";
+      line = "This browser can’t open your synced Notebook, so it isn’t syncing. Your Notebook is still in this browser.";
       detail.push(
         pending > 0
-          ? `${plural(pending, "change")} made here will sync once this browser joins your notebook again.`
-          : "It will sync once this browser joins your notebook again.",
+          ? `${plural(pending, "change")} made here will sync once this browser joins your Notebook again.`
+          : "It will sync once this browser joins your Notebook again.",
       );
       break;
     case "error":
@@ -189,12 +189,12 @@ export function statusWords(status, format = {}) {
       }
     // falls through
     default:
-      line = `Sync ran into a problem and will try again. Your notebook is in this browser, and ${waiting(pending)} when it works again.`;
+      line = `Sync ran into a problem and will try again. Your Notebook is in this browser, and ${waiting(pending)} when it works again.`;
   }
 
   const problems = status?.problems ?? {};
   if (problems.stuck > 0) {
-    detail.push(`${plural(problems.stuck, "entry", "entries")} couldn’t be sent to your account. ${problems.stuck === 1 ? "It is" : "They are"} still in this browser’s notebook.`);
+    detail.push(`${plural(problems.stuck, "entry", "entries")} couldn’t be sent to your account. ${problems.stuck === 1 ? "It is" : "They are"} still in this browser’s Notebook.`);
   }
   if (problems.ahead > 0) {
     detail.push(
@@ -245,7 +245,7 @@ export const REVIEW_WORDS = "Review";
  */
 export function waitingSentence(asked, format = {}) {
   if (!asked || (asked.what !== "delete" && asked.what !== "replace")) return null;
-  const what = asked.what === "delete" ? "delete your account" : "replace your account’s notebook";
+  const what = asked.what === "delete" ? "delete your account" : "replace your account’s Notebook";
   const who = asked.mine ? "You asked" : "Someone signed in to your account asked";
   const due = asked.due && format.day ? ` It takes effect on ${format.day(asked.due)}.` : "";
   return `${who} to ${what}.${due}`;

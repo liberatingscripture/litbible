@@ -1,18 +1,18 @@
 // src/scripts/desk-gate.js
 //
 // The Study Desk's gate (STUDY-DESK.md, phase 1b). Layout.astro's pre-paint
-// script sets <html data-desk="on"> only on a computer and only where the
-// preview is switched on (?desk=on). The desk loads only there, and only on a
-// page with the Notebook panel (desk-frame.js: Chapter View and Read View) or
+// script sets <html data-desk="on"> only on a computer, every computer since
+// Study's public beta (Featherboa's Phase 14). The desk loads only there, and
+// only on a page with the Notebook panel (desk-frame.js: a chapter's page) or
 // on one of the desk's own pages; the glossary takes its headings' fit alone.
 // Everywhere else this is the whole of the desk a reader downloads: the desk
 // is a dynamic import, which Vite splits into chunks of its own.
 
-import { readingSurface, standDown } from "./desk-frame.js";
+import { cantStart, readingSurface, standDown } from "./desk-frame.js";
 
 const shellHere = document.documentElement.dataset.desk === "on" && readingSurface();
-// /desk (the desk as a page) follows the reader itself, through its leading LIT
-// pane (STUDY-DESK-FIXES.md E28; BVJ, 2026-11-06).
+// /desk (the desk as a page) follows the reader itself, through the LIT tab last
+// moved in (STUDY-DESK-FIXES.md E28; BVJ, 2026-11-06).
 const deskPageHere = document.documentElement.dataset.desk === "on" && document.querySelector("[data-desk-page]") != null;
 
 // A bookmark that moves as the reader reads follows only while the reader reads
@@ -20,7 +20,7 @@ const deskPageHere = document.documentElement.dataset.desk === "on" && document.
 // surface, so every other page (home, search, /notebook, and since E124 book
 // introductions, articles and the glossary) pauses the tab's
 // flag here (BA101; it ended the follow until 2026-11-04). /desk is the
-// exception: its leading LIT pane is reading, and desk-page.js runs the same
+// exception: its LIT tab is reading, and desk-page.js runs the same
 // follower the shell does (E28). The key
 // is FOLLOW_FLAG_KEY in src/lib/desk-bookmarks.mjs, which this file doesn't
 // import, to stay small. (Telling a duplicated tab from its original is the
@@ -55,7 +55,7 @@ export function loadShell(importer, stand = standDown) {
     .then(
       () => {},
       (err) => {
-        console.error("Study Desk: the desk didn't load", err);
+        console.error("Study: the desk didn't load", err);
         stand();
       },
     );
@@ -71,10 +71,9 @@ if (document.documentElement.dataset.desk === "on" && document.documentElement.d
   import("./desk/account/header-entry.js")
     .then((m) => m.start())
     .catch((err) => {
-      console.error("Study Desk: the header’s account entry didn’t load", err);
-      // The plain link still works without the script. It may be wider than the room kept: the title is fitted again.
+      console.error("Study: the header’s account entry didn’t load", err);
+      // The plain link still works without the script, so it shows.
       for (const entry of document.querySelectorAll("[data-account-entry]")) entry.setAttribute("data-account-state", "out");
-      document.dispatchEvent(new CustomEvent("lit:header-tools"));
     });
 }
 
@@ -83,32 +82,21 @@ if (shellHere) {
   // Notebook's tab and a look at the notebook first, and the shell
   // (desk/shell.js) when there is something to draw or the reader asks.
   loadShell(() => import("./desk/first-stage.js"));
-} else if (document.documentElement.dataset.desk === "on" && document.querySelector("[data-notebook-page]")) {
-  // The notebook page (/notebook/) is not a reading surface: it has no panel
-  // and its own module opens the notebook.
-  import("./desk/notebook-page.js").catch((err) => {
-    console.error("Study Desk: the notebook page didn't load", err);
-    standDown(); // its "Loading" line gives way to the note again (BA153)
-  });
 } else if (document.documentElement.dataset.desk === "on" && document.querySelector("[data-desk-page]")) {
   // The desk as a page of its own (/desk/, D9): panes rather than a panel.
   import("./desk/desk-page.js").catch((err) => {
-    console.error("Study Desk: the desk page didn't load", err);
+    console.error("Study: the desk page didn't load", err);
     standDown(); // its "Loading" line gives way to the note again (BA153)
   });
 } else if (document.documentElement.dataset.desk === "on" && document.querySelector("[data-sheet-page]")) {
-  // A sheet's own address (/sheets/, 3i): shown, printed and copied, never edited.
-  // The desk's styles are a download of their own there (LG8-10), asked for
-  // here too so it runs beside the page's; sheet-page.js handles a failure.
+  // /sheets/, for what only it hosts where Study runs: the presenter
+  // view's window (sheets.astro forwards the rest to Study before this runs).
+  // The desk's styles, which the presenter view's previews are drawn with, are
+  // a download of their own (LG8-10), asked for here too so it runs beside
+  // the page's; sheet-page.js handles a failure.
   import("./desk/boot.js").catch(() => {});
   import("./desk/sheets/sheet-page.js").catch((err) => {
-    console.error("Study Desk: the sheet page didn't load", err);
-    standDown(); // its "Loading" line gives way to the note again (BA153)
-  });
-} else if (document.documentElement.dataset.desk === "on" && document.querySelector("[data-collections-page]")) {
-  // The collections page (/collections/, D13): the list, and one collection.
-  import("./desk/collections/collection-page.js").catch((err) => {
-    console.error("Study Desk: the collections page didn't load", err);
+    console.error("Study: the sheet page didn't load", err);
     standDown(); // its "Loading" line gives way to the note again (BA153)
   });
 } else if (document.documentElement.dataset.desk === "on" && document.querySelector(".glossary-entries")) {
@@ -118,5 +106,10 @@ if (shellHere) {
   // Unfitted headings still read, so a failure is only logged.
   import("./desk/glossary-titles.js")
     .then((m) => m.fitGlossaryTitles())
-    .catch((err) => console.error("Study Desk: the glossary's headings didn't fit", err));
+    .catch((err) => console.error("Study: the glossary's headings didn't fit", err));
+} else if (document.documentElement.dataset.desk !== "on" && (document.querySelector("[data-desk-page]") || document.querySelector("[data-sheet-page]"))) {
+  // Study's own pages where the pre-paint script couldn't stamp Study on: on a
+  // computer, the browser refuses the site's storage, so the page says Study
+  // couldn't start rather than the phone's sentence (Q388).
+  cantStart();
 }

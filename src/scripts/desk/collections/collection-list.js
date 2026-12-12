@@ -1,49 +1,56 @@
 // src/scripts/desk/collections/collection-list.js
 //
-// The list of the reader's collections (STUDY-DESK.md, D13), drawn by both of
-// its homes as my-sheets.js serves the Sheets pane and /sheets (E64): the
-// /collections/ page (collection-page.js) and, from step 4 of the pane's order
-// of work, /desk's Collections pane. It is drawn as My sheets is: a title, one
-// primary "New collection…" (E126), and a card per collection in
-// `desk-sheet__*` with its name, a line of what it holds, and Delete, which
-// takes it to the trash with the undo bar. With none, two sentences say what a
-// collection is, beside "New collection…" and the help page's section.
+// The list of the reader's collections (STUDY-DESK.md, D13): Study's
+// Collections pane on its list (collection-pane.js; the place All
+// collections, `?collections`), drawn as my-sheets.js draws the list of
+// sheets. The title and one primary "New collection…" share a row (E126,
+// E186; its ellipsis since Featherboa's Phase 11e, CT-03, as "New sheet…"
+// has), then the collections, newest change first, as one listbox of the
+// kit's rows (the Notebook's), each its name and a line of what it holds.
+// With none, a sentence says what a collection is, over the help page's
+// section.
 //
-// Each home follows its Sheets twin (E186; BVJ, 2026-11-19): the page's
-// button sits under the title, named "New collection…" as /sheets' "New
-// sheet…" is, and a host that gives `listHead` (the pane) puts it beside the
-// title in one row, named "New collection" as a Sheets pane's "New sheet" is.
-// A host that gives `listIntro` (the page) puts a short description of the
-// feature under the title, as /sheets has one (E187); the pane has none, so
-// its empty list says what a collection is instead.
+// **It chooses rows, then acts** (Phase 11e; SITE-FEATHERBOA.md, "Select,
+// then act"; NB-11; ../choose-rows.js): a press chooses a collection, and
+// Enter or a double-click opens it (E286); Ctrl (⌘), Shift, and Space choose
+// more. While any are chosen, "New collection…" gives its place to "3
+// chosen," Open (one), Delete…,
+// and Clear; Delete… asks above the rows and takes them all to the trash in
+// one change, which one Ctrl+Z, or the bar's Undo, brings back. The pane
+// draws the list again at every change to the notebook, so what is chosen
+// lives in the host's `listState` (`choice`), as the form's words do.
 //
 // The button opens its form in place, under its row (E190; BVJ, 2026-11-19),
-// as a Sheets pane's "New sheet" opens its templates: `newCollectionForm`
+// as a Sheets pane's "New sheet…" opens its templates: `newCollectionForm`
 // (new-collection.js), whose words live in the host's `listState`, so a list
-// drawn again while it is open keeps it open with what was typed. The name
-// window stays for the ways in that have no list to open on.
+// drawn again while it is open keeps it open with what was typed. Rows
+// chosen put it away, keeping the words. The name window stays for the ways
+// in that have no list to open on.
 //
 // It knows nothing of addresses or panes. Its host (see collection-view.js,
-// "The host") opens a collection with `open(id)`, and a row is a link only
-// where the host gives `href(id)` (the page), else a button. Focus keys are
-// the host's (`key`), and everything this looks for is found inside the host's
-// own element (`root`), never with `document.querySelector`, so two
-// Collections panes never answer for each other.
+// "The host") opens a collection with `open(id)` and draws the list again
+// with `refresh(keys)`. Focus keys are the host's (`key`), and everything
+// this looks for is found inside the host's own element (`root`), never with
+// `document.querySelector`, so two Collections panes never answer for each
+// other.
 
+import { NOTHING, focusAfter } from "../../../lib/desk-choose.mjs";
 import { collectionCount, collectionName } from "../../../lib/desk-collections.mjs";
+import { COLLECTION_COMMANDS, collectionCommandsFor, listDeleteWords } from "../../../lib/desk-list-choice.mjs";
 import { undoEntry } from "../history.js";
-import { showNotice, showUndo } from "../undo-bar.js";
+import { showUndo } from "../undo-bar.js";
+import { askDelete, choiceBar, chooseRows } from "../choose-rows.js";
 import { dateWords, plural } from "../desk-text.js";
 import { buttons, make } from "../dom.js";
 import { newTabMark } from "../glyphs.js";
-import { follow, focusKey, heading } from "./collection-view.js";
+import { focusKey, heading } from "./collection-view.js";
 import { newCollectionForm } from "./new-collection.js";
 
 const button = buttons("desk-sheet__btn");
 const DESCRIPTION_SHOWN = 140;
-const TITLE = "Liberation and Inclusion Translation";
+let seq = 0;
 
-/** A collection card's second line: its description, how many it shows, and when it changed. */
+/** A collection's small line: its description, how many it shows, and when it changed. */
 export function metaLine(c, records) {
   const text = (c.description ?? "").replace(/\s+/g, " ").trim();
   const description = text.length > DESCRIPTION_SHOWN ? `${text.slice(0, DESCRIPTION_SHOWN - 1)}…` : text;
@@ -56,8 +63,8 @@ export const byChange = (a, b) =>
   String(b.modified ?? "").localeCompare(String(a.modified ?? "")) || collectionName(a).localeCompare(collectionName(b)) || (a.id < b.id ? -1 : 1);
 
 /**
- * The list view: { nodes, title, focus }, as `collectionView` returns one
- * collection's. `title` is the page's document title; a pane ignores it.
+ * The list view: { nodes, focus }, as `collectionView` returns one
+ * collection's.
  *
  * @param {object} host the view's host (collection-view.js)
  */
@@ -65,17 +72,18 @@ export async function collectionList(host) {
   const { store, ctx } = host;
   const records = await store.all();
   const all = records.filter((r) => r?.kind === "collection").sort(byChange);
-  const title = heading(host, "My collections");
+  const n = ++seq;
+  const title = heading(host, "Collections");
+  title.id = `deskCollectionsTitle${n}`;
   title.dataset.focusKey = focusKey(host, "title");
-  // The pane's title and button share a row (`desk-sheet__list-head`, the
-  // Sheets pane's); the page's button has a row of its own under the title.
-  const actions = make("div", host.listHead ? "desk-sheet__list-head" : "collection-page__actions");
-  const nodes = host.listHead ? [actions] : [title];
-  if (host.listHead) actions.append(title);
-  const fresh = button(host.listHead ? "New collection" : "New collection…", "desk-sheet__btn desk-sheet__btn--primary");
+  // The title and the button share a row (`desk-sheet__list-head`, the
+  // Sheets list's).
+  const actions = make("div", "desk-sheet__list-head desk-lists__head");
+  const nodes = [actions];
+  const fresh = button("New collection…", "desk-sheet__btn desk-sheet__btn--primary");
   fresh.dataset.focusKey = focusKey(host, "new");
   // Its form opens in place under the button's row (E190), as a Sheets pane's
-  // templates do under "New sheet".
+  // templates do under "New sheet…".
   const form = newCollectionForm({
     store,
     ctx,
@@ -90,100 +98,133 @@ export async function collectionList(host) {
     },
   });
   fresh.addEventListener("click", () => form.toggle());
-  actions.append(fresh);
-  // The page's description (E187), always shown, as /sheets' is.
-  if (host.listIntro) nodes.push(pageIntro(host));
-  if (!host.listHead) nodes.push(actions);
+  const acts = make("span", "desk-sheet__list-acts");
+  acts.append(fresh);
+
+  const byId = new Map(all.map((c) => [c.id, c]));
+  const order = all.map((c) => c.id);
+  const chosen = () => rows.choice.chosen.map((id) => byId.get(id)).filter(Boolean);
+  let asking = false;
+  const bar = choiceBar({
+    id: `deskCollectionsWhy${n}`,
+    commands: COLLECTION_COMMANDS,
+    onRun: (key, trigger) => {
+      if (key === "open") host.open(chosen()[0].id);
+      else if (key === "delete") askDeleteHere(chosen(), trigger);
+    },
+    onAll: () => {
+      rows.all();
+      rows.refocus();
+    },
+    onClear: () => {
+      rows.clear();
+      rows.refocus();
+    },
+    keys: (name) => focusKey(host, name),
+  });
+  const ask = make("div", "desk-lists__ask");
+  ask.hidden = true;
+  actions.append(title, acts, bar.el, bar.live);
   nodes.push(form);
-  if (!all.length) {
-    if (host.listIntro) {
-      nodes.push(make("p", "desk-np__intro", "You haven’t made a collection yet."));
-    } else {
-      // A pane has no description, so its empty list says what a collection is.
-      nodes.push(
-        make(
-          "p",
-          "desk-np__intro",
-          "A collection gathers your notes, highlights, bookmarks, sheets, and passages for one purpose, such as a class, a sermon series, or a season. Start one here with “New collection,” or from any verse’s menu with “Add to collection.”",
-        ),
-      );
-      const help = make("p");
-      help.append(helpLink(host));
-      nodes.push(help);
-    }
-    return { nodes, title: `My collections | ${TITLE}`, focus: title };
+
+  const box = make("div", "desk-nb__list desk-lists__rows");
+  box.setAttribute("role", "listbox");
+  box.setAttribute("aria-multiselectable", "true");
+  box.setAttribute("aria-labelledby", title.id);
+  for (const c of all) box.append(listRow(host, c, records));
+  const rows = chooseRows({
+    list: box,
+    choice: host.listState.choice ?? NOTHING,
+    // Enter or a double-click opens the collection, as Open does (E286).
+    open: (id) => {
+      if (!byId.has(id)) return false;
+      host.open(id);
+      return true;
+    },
+    onChange: (choice) => {
+      host.listState.choice = choice;
+      const count = choice.chosen.length;
+      acts.hidden = count > 0;
+      if (count) form.shut();
+      bar.draw(collectionCommandsFor(chosen()), count, order.length);
+    },
+    // The Delete key asks Delete… of what is chosen (E275).
+    remove: (row) => bar.run("delete", row),
+  });
+  rows.setOrder(order);
+  rows.draw();
+  // "New collection…" while rows are chosen: the choice goes, and the button is back.
+  const toggle = form.toggle;
+  form.toggle = () => {
+    if (rows.choice.chosen.length) rows.clear();
+    toggle();
+  };
+
+  /** Delete…, asked just above the first row chosen (E275); focus then goes to the next row not chosen, else the one before, else New collection…. */
+  function askDeleteHere(these, trigger) {
+    if (asking || !these.length) return;
+    asking = true;
+    const after = focusAfter(order, these.map((c) => c.id));
+    askDelete({
+      slot: ask,
+      list: box,
+      home: (slot) => box.before(slot),
+      store,
+      ctx,
+      records: these,
+      words: listDeleteWords(these),
+      onCancel: () => {
+        asking = false;
+        if (trigger.isConnected) trigger.focus();
+      },
+      onDone: () => {
+        asking = false;
+        host.listState.choice = NOTHING;
+        host.refresh([...(after ? [focusKey(host, `open-${after}`)] : []), focusKey(host, "new")]);
+      },
+    });
   }
-  const ul = make("ul", "desk-sheet__sheets");
-  for (const c of all) ul.append(listRow(host, c, records, ul));
-  nodes.push(ul);
-  return { nodes, title: `My collections | ${TITLE}`, focus: title };
+
+  if (!all.length) {
+    // The empty list says what a collection is.
+    nodes.push(
+      make(
+        "p",
+        "desk-np__intro",
+        "A collection gathers your notes, highlights, bookmarks, sheets, and passages for one purpose, such as a class, a sermon series, or a season. Start one here with “New collection…,” or with “Add to collection…” in any verse’s menu.",
+      ),
+    );
+    const help = make("p");
+    help.append(helpLink(host));
+    nodes.push(help);
+    return { nodes, focus: title };
+  }
+  nodes.push(ask, box);
+  return { nodes, focus: title };
 }
 
-/** "How collections work", the help page's section; in a pane in a new tab, saying so (the desk's other help links do). */
+/** "How collections work", the help page's section, in a new tab, saying so (the desk's other help links do). */
 function helpLink(host) {
   const link = make("a", null, "How collections work");
-  link.href = `${host.base}desk/help/#collections`;
-  if (host.newTabLinks) {
-    link.target = "_blank";
-    link.rel = "noopener noreferrer";
-    link.append(newTabMark(), make("span", "sr-only", " (opens in a new tab)"));
-  }
+  link.href = `${host.base}study/help/#collections`;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  link.append(newTabMark(), make("span", "sr-only", " (opens in a new tab)"));
   return link;
 }
 
 /**
- * The page's description (E187; BVJ, 2026-11-19: "giving an idea what the
- * feature is and how it works. Relatively short."), shaped as /sheets' is:
- * what one is, the ways in, what it does, the Study Desk linked, and the help
- * page's section last, where /sheets has its tour.
+ * One collection's row, the kit's row as the Notebook's are: its name, then
+ * its line. Its focus key is the one "‹ All collections" gives back
+ * (`open-<id>`).
  */
-function pageIntro(host) {
-  const desk = make("a", null, "the Study Desk");
-  desk.href = `${host.base}desk/`;
-  const p = make("p", "desk-np__intro");
-  p.append(
-    "A collection gathers your notes, highlights, bookmarks, sheets, and passages for one purpose, such as a class, a sermon series, or a season. Add to one with “Add to collection” in a verse’s menu or “Collections…” on a row in My Notebook. Each can be printed or put on a sheet, and a Collections pane in ",
-    desk,
-    " shows one beside the LIT. ",
-    helpLink(host),
-  );
-  return p;
-}
-
-/** One collection's card: its name and line, opening it, and Delete. */
-function listRow(host, c, records, ul) {
-  const name = collectionName(c);
-  const li = make("li", "desk-sheet__sheet");
-  const href = host.href?.(c.id);
-  let open;
-  if (href) {
-    open = make("a", "desk-sheet__open");
-    open.href = href;
-    open.addEventListener("click", (e) => follow(e, () => host.open(c.id)));
-  } else {
-    open = button("", "desk-sheet__open");
-    open.addEventListener("click", () => host.open(c.id));
-  }
-  open.dataset.focusKey = focusKey(host, `open-${c.id}`);
-  open.append(make("span", "desk-sheet__open-name", name), make("span", "desk-sheet__open-meta", metaLine(c, records)));
-  const del = button("Delete", "desk-sheet__btn desk-sheet__btn--quiet");
-  del.setAttribute("aria-label", `Delete ${name}`);
-  del.dataset.focusKey = focusKey(host, `delete-${c.id}`);
-  del.addEventListener("click", async () => {
-    const keys = [...ul.querySelectorAll(".desk-sheet__open")].map((a) => a.dataset.focusKey);
-    const at = keys.indexOf(open.dataset.focusKey);
-    let trash = null;
-    try {
-      trash = await host.store.remove(c.id);
-    } catch (err) {
-      console.error("Study Desk: couldn’t delete a collection", err);
-      showNotice("The collection couldn’t be deleted in this browser. Try again in a moment.");
-      return;
-    }
-    const entry = trash ? host.store.lastEntry() : null;
-    if (entry) showUndo(`${name} deleted.`, () => undoEntry(entry));
-    host.refresh([keys[at + 1], keys[at - 1], focusKey(host, "new")].filter(Boolean));
-  });
-  li.append(open, del);
-  return li;
+function listRow(host, c, records) {
+  const node = make("div", "kit-row desk-nb__row desk-lists__row");
+  node.setAttribute("role", "option");
+  node.dataset.key = c.id;
+  node.dataset.focusKey = focusKey(host, `open-${c.id}`);
+  node.tabIndex = -1;
+  node.setAttribute("aria-selected", "false");
+  node.append(make("p", "desk-nb__words desk-lists__name", collectionName(c)), make("div", "desk-nb__line", metaLine(c, records)));
+  return node;
 }

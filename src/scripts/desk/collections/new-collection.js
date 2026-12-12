@@ -54,7 +54,7 @@ async function writeNew({ store, ctx, name, description = "", members = [], onCr
     });
   } catch (err) {
     if (collectionTooBig(err)) return "That collection is too big to keep.";
-    console.error("Study Desk: the collection couldn’t be made", err);
+    console.error("Study: the collection couldn’t be made", err);
     return FAILED;
   }
   onCreated(made, store.lastEntry?.() ?? null);
@@ -64,7 +64,7 @@ async function writeNew({ store, ctx, name, description = "", members = [], onCr
 /**
  * Open the window. `ctx` is what a record is stamped with ({ client,
  * contentVersion }). `firstMember` becomes the collection's first member; `members`
- * (step 5: "Add these 12 to a collection…" and a label's shortcut) start it
+ * (step 5: "Add to collection…" on rows chosen, and a label's shortcut) start it
  * with several, or with a rule.
  * `onCreated(collection, entry)` is called after the write, with the history
  * entry that undoes it. `heading` names where the window was opened from:
@@ -183,6 +183,15 @@ export function newCollectionForm({ store, ctx, opener, idSuffix = "", state, ke
     if (focus) name.focus();
   };
   box.toggle = () => (box.hidden ? box.show() : close());
+  // Put away with no word lost, where focus is elsewhere: rows chosen in the
+  // list take its opener's place (NB-11). Not Cancel: what was typed waits in
+  // `state` for the next "New collection…".
+  box.shut = () => {
+    if (box.hidden) return;
+    state.open = false;
+    box.hidden = true;
+    showState(false);
+  };
   box.hidden = !state.open;
   showState(state.open);
   return box;

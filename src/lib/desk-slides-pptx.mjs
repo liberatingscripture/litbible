@@ -2,8 +2,8 @@
 //
 // A sheet's slides as a PowerPoint file (STUDY-DESK-FIXES.md, E37 phase B),
 // written by hand from the deck desk-slides.mjs lays out and zipped by
-// desk-zip.mjs: no library. Loaded by sheet-page.js's "Save as" only when
-// "PowerPoint (.pptx)" is chosen.
+// desk-zip.mjs: no library. Loaded by sheet-save.js (More's "Save as" on a
+// sheet's row in Study) only when "PowerPoint (.pptx)" is chosen.
 //
 // What it writes, and why:
 //   - One master and one layout ("Title Only"), dark as present mode's room
@@ -11,10 +11,12 @@
 //     layout's title placeholder, so PowerPoint's outline, a screen reader and
 //     the slide sorter know each slide by its passage; its body is a text box.
 //   - The words carry their own font, size and color, so the file looks the
-//     same whatever theme a program applies: Crimson Text for the words,
-//     Fraunces for the titles, Cardo for Greek and Hebrew, named and never
-//     embedded (BVJ, 2026-11-06). Hebrew is marked with its language; the
-//     program's bidirectional algorithm sets it right to left.
+//     same whatever theme a program applies: present mode's faces
+//     (SLIDE_FONTS), Source Sans 3 for the words and Fraunces for the titles;
+//     Greek in the words' face, Hebrew in Noto Sans Hebrew, and both in Cardo
+//     in a title, named and never embedded (BVJ, 2026-11-06). Hebrew is
+//     marked with its language; the program's bidirectional algorithm sets it
+//     right to left.
 //   - Speaker notes through a notes master and a notes slide per slide that
 //     has any: the Leader only parts, each question's answer, and a covered
 //     slide's blanks.
@@ -27,7 +29,7 @@
 // inside a:pPr, a:rPr and p:presentation below is the schema's. Keep it when
 // adding one.
 
-import { DOC_CREDIT, DOC_FONTS, docDate, docRuns, xmlEscape as x } from "./desk-sheet-doc.mjs";
+import { DOC_CREDIT, docDate, docRuns, scriptFont, xmlEscape as x } from "./desk-sheet-doc.mjs";
 import { SLIDE, SLIDE_FONTS, SLIDE_LOOK, SLIDE_PT, bodyPoints, slideBoxes, slideParagraphs, slideRuns, titlePoints } from "./desk-slides.mjs";
 import { zipFiles } from "./desk-zip.mjs";
 
@@ -50,7 +52,8 @@ const NUMBERS = ["arabicPeriod", "alphaLcPeriod", "romanLcPeriod"];
 
 /**
  * One run. `look` is the paragraph's: { pt, color, font, b }. A run's own
- * color, size and marks win over it.
+ * color, size and marks win over it, and its Greek or Hebrew takes
+ * scriptFont's face, Cardo's where the paragraph is a title's.
  */
 function runXml(ctx, run, look) {
   const pt = look.pt * (run.size ?? 1);
@@ -65,8 +68,8 @@ function runXml(ctx, run, look) {
   // Children in the schema's order: fill, highlight, latin, cs, hlinkClick.
   let kids = `<a:solidFill><a:srgbClr val="${hex(run.color ?? look.color)}"/></a:solidFill>`;
   if (run.mark) kids += `<a:highlight><a:srgbClr val="${hex(run.mark)}"/></a:highlight>`;
-  const latin = run.script ? DOC_FONTS.ancient : look.font;
-  kids += `<a:latin typeface="${x(latin)}"/><a:cs typeface="${x(run.script ? DOC_FONTS.ancient : look.font)}"/>`;
+  const font = run.script ? scriptFont(run.script, look.font === SLIDE_FONTS.heading) : look.font;
+  kids += `<a:latin typeface="${x(font)}"/><a:cs typeface="${x(font)}"/>`;
   if (run.href) kids += `<a:hlinkClick r:id="${ctx.link(run.href)}"/>`;
   return `<a:r><a:rPr ${attrs.join(" ")}>${kids}</a:rPr><a:t>${x(run.text)}</a:t></a:r>`;
 }
@@ -142,8 +145,8 @@ function picture(ctx, box, code) {
   );
 }
 
-const WORDS = { color: SLIDE_LOOK.words, font: DOC_FONTS.text };
-const QUIET = { color: SLIDE_LOOK.quiet, font: DOC_FONTS.text };
+const WORDS = { color: SLIDE_LOOK.words, font: SLIDE_FONTS.text };
+const QUIET = { color: SLIDE_LOOK.quiet, font: SLIDE_FONTS.text };
 
 /** A slide's shapes. */
 function slideShapes(ctx, slide) {
@@ -194,7 +197,7 @@ const GROUP = '<p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p
 
 const fontScheme = () =>
   `<a:fontScheme name="LIT"><a:majorFont><a:latin typeface="${SLIDE_FONTS.heading}"/><a:ea typeface=""/><a:cs typeface=""/></a:majorFont>` +
-  `<a:minorFont><a:latin typeface="${DOC_FONTS.text}"/><a:ea typeface=""/><a:cs typeface=""/></a:minorFont></a:fontScheme>`;
+  `<a:minorFont><a:latin typeface="${SLIDE_FONTS.text}"/><a:ea typeface=""/><a:cs typeface=""/></a:minorFont></a:fontScheme>`;
 
 const solid = (c) => `<a:solidFill><a:srgbClr val="${c}"/></a:solidFill>`;
 const THEME =
@@ -212,11 +215,11 @@ const THEME =
   `<a:bgFillStyleLst>${solid("111511")}${solid("1D231C")}${solid("2A3128")}</a:bgFillStyleLst></a:fmtScheme>` +
   "</a:themeElements><a:objectDefaults/><a:extraClrSchemeLst/></a:theme>";
 
-/** A text style's nine levels, all alike. */
+/** A text style's nine levels, all alike; Hebrew typed into one later takes scriptFont's face. */
 const levels = (pt, color, font, b = false) =>
   Array.from({ length: 9 }, (_, i) =>
     `<a:lvl${i + 1}pPr marL="0" indent="0" algn="l"><a:buNone/><a:defRPr sz="${pt * 100}"${b ? ' b="1"' : ""}>${solid(color)}` +
-    `<a:latin typeface="${font}"/><a:cs typeface="${font}"/></a:defRPr></a:lvl${i + 1}pPr>`,
+    `<a:latin typeface="${font}"/><a:cs typeface="${scriptFont("hebrew", font === SLIDE_FONTS.heading)}"/></a:defRPr></a:lvl${i + 1}pPr>`,
   ).join("");
 
 const TITLE_SHAPE = (id, box) =>
@@ -232,8 +235,8 @@ const MASTER =
   '<p:clrMap bg1="dk1" tx1="lt1" bg2="dk2" tx2="lt2" accent1="accent1" accent2="accent2" accent3="accent3" accent4="accent4" accent5="accent5" accent6="accent6" hlink="hlink" folHlink="folHlink"/>' +
   `<p:sldLayoutIdLst><p:sldLayoutId id="2147483649" r:id="rId1"/></p:sldLayoutIdLst>` +
   `<p:txStyles><p:titleStyle>${levels(SLIDE_PT.heading, hex(SLIDE_LOOK.accent), SLIDE_FONTS.heading, true)}</p:titleStyle>` +
-  `<p:bodyStyle>${levels(SLIDE_PT.body, hex(SLIDE_LOOK.words), DOC_FONTS.text)}</p:bodyStyle>` +
-  `<p:otherStyle>${levels(18, hex(SLIDE_LOOK.words), DOC_FONTS.text)}</p:otherStyle></p:txStyles></p:sldMaster>`;
+  `<p:bodyStyle>${levels(SLIDE_PT.body, hex(SLIDE_LOOK.words), SLIDE_FONTS.text)}</p:bodyStyle>` +
+  `<p:otherStyle>${levels(18, hex(SLIDE_LOOK.words), SLIDE_FONTS.text)}</p:otherStyle></p:txStyles></p:sldMaster>`;
 
 const LAYOUT =
   `${XML}<p:sldLayout ${PML} type="titleOnly" preserve="1"><p:cSld name="Title Only"><p:spTree>${GROUP}${TITLE_SHAPE(2, HEAD_BOX)}</p:spTree></p:cSld>` +
@@ -260,7 +263,7 @@ const NOTES_MASTER =
   `${XML}<p:notesMaster ${PML}><p:cSld><p:bg><p:bgRef idx="1001"><a:schemeClr val="bg1"/></p:bgRef></p:bg>` +
   `<p:spTree>${GROUP}${notesShapes('<a:p><a:endParaRPr lang="en-US" dirty="0"/></a:p>')}</p:spTree></p:cSld>` +
   '<p:clrMap bg1="lt1" tx1="dk1" bg2="lt2" tx2="dk2" accent1="accent1" accent2="accent2" accent3="accent3" accent4="accent4" accent5="accent5" accent6="accent6" hlink="hlink" folHlink="folHlink"/>' +
-  `<p:notesStyle>${levels(SLIDE_PT.notes, "1D231C", DOC_FONTS.text)}</p:notesStyle></p:notesMaster>`;
+  `<p:notesStyle>${levels(SLIDE_PT.notes, "1D231C", SLIDE_FONTS.text)}</p:notesStyle></p:notesMaster>`;
 
 // The notes are dark on white, so the notes' theme is the paper's.
 const NOTES_THEME = THEME.replace(`<a:dk1><a:srgbClr val="${hex(SLIDE_LOOK.ground)}"/></a:dk1><a:lt1><a:srgbClr val="${hex(SLIDE_LOOK.words)}"/></a:lt1>`, '<a:dk1><a:srgbClr val="1D231C"/></a:dk1><a:lt1><a:srgbClr val="FFFFFF"/></a:lt1>');
@@ -321,7 +324,7 @@ export function pptxParts(deck, { title = deck.title ?? "", date = Date.now() } 
         },
         image: () => "",
       };
-      const look = { pt: SLIDE_PT.notes, color: "#1d231c", font: DOC_FONTS.text };
+      const look = { pt: SLIDE_PT.notes, color: "#1d231c", font: SLIDE_FONTS.text };
       const paras = blocksXml(noteCtx, slide.notes, look, { toRuns: docRuns, gap: 0.5 });
       notesParts.push(
         {
@@ -366,7 +369,7 @@ export function pptxParts(deck, { title = deck.title ?? "", date = Date.now() } 
     `<p:notesMasterIdLst><p:notesMasterId r:id="rId${after}"/></p:notesMasterIdLst>` +
     `<p:sldIdLst>${Array.from({ length: count }, (_, i) => `<p:sldId id="${256 + i}" r:id="rId${i + 2}"/>`).join("")}</p:sldIdLst>` +
     `<p:sldSz cx="${SLIDE.width}" cy="${SLIDE.height}"/><p:notesSz cx="${NOTES_W}" cy="${NOTES_H}"/>` +
-    `<p:defaultTextStyle>${levels(18, hex(SLIDE_LOOK.words), DOC_FONTS.text)}</p:defaultTextStyle></p:presentation>`;
+    `<p:defaultTextStyle>${levels(18, hex(SLIDE_LOOK.words), SLIDE_FONTS.text)}</p:defaultTextStyle></p:presentation>`;
 
   const when = docDate(date);
   const core =

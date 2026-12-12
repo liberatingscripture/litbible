@@ -99,10 +99,11 @@ to confirm**). This file counts in four units. Every client counts each one
 the same way, or a record one client accepts another refuses:
 
 - **A field's limit in characters counts code points** (Unicode scalar
-  values). These fields are a bookmark's `label` (40), a label's `name`
+  values). These fields are a label's `name`
   (200), a sheet's `title`, `subtitle`, and prompts (200 each), a blank's
   `hintText` (100), and a collection's `name` (200), `description` (1,000),
-  and a heading's `text` (200). Count with JavaScript's
+  a heading's `text` (200), and a text's `html` (10,000, its tags
+  included; BDR's line, BVJ's yes of 2026-12-10). Count with JavaScript's
   `Array.from(text).length`, Swift's `text.unicodeScalars.count`, or
   Kotlin's `text.codePointCount(0, text.length)`. Never use Swift's
   `count`, which counts graphemes. So “🙂” is one, and a family emoji built
@@ -247,15 +248,22 @@ generated from `src/data/books.js` (A-F9). It's never stored.
    `keep-a-hidden-record-arrives-as-it-is` (version 9).
 4. **`bookmark`** (B2; E9)
    - a verse;
-   - an optional `label`: the bookmark's name, up to 40 characters. Names
-     need not differ, and a bookmark needs none. Plain text, always shown as
-     text;
+   - ~~an optional `label`: the bookmark's name, up to 40 characters~~.
+     **A bookmark has no name since 2026-12-01** (BVJ, on BDR's E237: “The
+     apps haven't done anything yet with bookmark names. Just remove it”):
+     it is its verse, its labels (kind 8's `labels`), and `follow`. No
+     client writes `label` on a bookmark. One that arrives on a bookmark
+     (only the website wrote them, and only its preview's readers have any)
+     is kept untouched and shown nowhere (principle 6), checked by no
+     client, and carried through a merge, a backup, and a sync as it
+     arrived. **For BDR to confirm**;
    - an optional `follow`: `true` when the bookmark moves as the reader reads
      ("Move as I read"; absent otherwise). A bookmark without it stays on its
      verse. When the reader opens a bookmark that follows and reads on, the
      client moves it to the verse they are reading, only while they stay in
      that book and only in the tab they opened it in (the website writes a move
-     at most every 2 seconds, 4 until 2026-11-05 (E45), and `modified` moves
+     at most every second, 4 seconds until 2026-11-05 (E45) and 2 until
+     2026-12-07 (E267), and `modified` moves
      with it). It is the
      reader's reading, so it makes no undo step. Other clients may choose
      their own rule for when to move it, but must not move a bookmark whose
@@ -278,7 +286,7 @@ generated from `src/data/books.js` (A-F9). It's never stored.
      whole by rule a as before, so an app that hasn't adopted them still
      syncs, and gains them on its next write by a client that has. The
      only field-level rule in the format, and confined to this kind. Why: a
-     bookmark that moves as the reader reads is written every two seconds,
+     bookmark that moves as the reader reads is written every second or two,
      so by the whole record a rename, a label, or "Move as I read" turned
      off on another device always lost to the reading device's next move,
      which also turned the switch back on. (Stopping the follower when the
@@ -294,7 +302,8 @@ generated from `src/data/books.js` (A-F9). It's never stored.
    2026-10-23; built on the website 2026-11-02**). The feature the website's
    preview first called a ribbon, a `place` with `ribbon: true` and a `name`,
    has been folded into this kind. Any client that meets one reads it as a
-   bookmark: the same `id`, `name` becoming `label`, `follow: true` added,
+   bookmark: the same `id`, `name` becoming `label` (kept and shown nowhere
+   since 2026-12-01, above), `follow: true` added,
    `ribbon` and `name` dropped, every other field as it was, `modified`
    unchanged (reading isn't an edit). A trash record that holds one is read
    the same way, and its `deletedKind` becomes `bookmark`. Writing a bookmark
@@ -351,9 +360,11 @@ generated from `src/data/books.js` (A-F9). It's never stored.
    separately is not wrong about the data, only shows the name twice.
 9. **`sheet`** (S1–S10, M9, D9): one document the reader builds, for a
    study group, a sermon, a class or anything else. **The website's
-   proposal of 2026-10-18 (phase 3b), approved by BVJ the same day.** The apps carry it
-   untouched (principle 6, C8); only the website reads or writes it. Its
-   shape is under "Sheets (kind 9)" below.
+   proposal of 2026-10-18 (phase 3b), approved by BVJ the same day.** The
+   website edits it, and the apps may from their release around February
+   (BDR's plan and BVJ's yes of 2026-12-10); a client that doesn't edit
+   sheets carries it untouched (principle 6, C8). Its shape is under
+   "Sheets (kind 9)" below.
 10. **`trash`** (M7): the whole deleted record for 30 days. After that the
     deleted record (`record`) is dropped and the rest is kept indefinitely,
     as a **tombstone**, so a stale backup can't bring a deleted note back
@@ -449,12 +460,14 @@ generated from `src/data/books.js` (A-F9). It's never stored.
     the change notice (Keep rewrites `footnote`, the verse and `n`); and
     otherwise `lost`.
 12. **`collection`** (STUDY-DESK.md, D13; **the website's proposal,
-    approved by BVJ 2026-11-18, for BDR to review**; the record and its
-    model are built, step 1 of D13's order of work, with no page yet). A
+    approved by BVJ 2026-11-18, for BDR to review**; built on the
+    website, page included). A
     named grouping the reader makes for a purpose ("Advent series"),
-    holding their own records by id, and passages. Computer only: the apps
-    carry it untouched (principle 6), as they carry sheets, and need show
-    nothing. Its shape is under "Collections (kind 12)" below.
+    holding their own records by id, and passages. Computers do everything,
+    and from 2.3 the apps may too, each as it's ready (BVJ, 2026-12-04 and
+    2026-12-10), and two copies merge member by member.
+    An app that edits none carries it untouched (principle 6). Its shape is
+    under "Collections (kind 12)" below.
 
 **Reserved:** `encryptedBody`, an envelope for an end-to-end encrypted body,
 unused for now (A-F12). Under plan C, BDR's proposal (2026-10-07) makes the
@@ -470,14 +483,13 @@ fields are under "How each store holds the records" below.
 proposal, with the rich-text set BVJ chose). The reference is
 `src/lib/desk-sheet-format.mjs` (the checks and `sanitizeSheetHtml`), with
 `src/lib/desk-sheets.mjs` for the changes a sheet takes. A sheet is **one
-record**, so it is deleted, trashed, restored, merged and undone as a whole,
-by the rules every kind follows. Edited on the website only (in /desk's
-sheet pane; `/sheets/` only shows, presents and prints one). The apps keep
-it as they keep any record they don't show. Being one record means that
-when two computers edit the same sheet before they meet, the later save
-wins the whole sheet (rule a, under "Clocks"); every module carries its own
-`id`, so merging module by module can be added later without changing the
-format.
+record**. Edited on the website (in Study's Sheets pane) and, from their
+release around February, in the apps; an app that only shows sheets keeps
+it as it keeps any record it doesn't edit (principle 6). It is deleted,
+trashed, restored and undone as a whole, but two copies that meet merge
+part by part ("When two copies meet," at the end of this section; BVJ's
+yes of 2026-12-10, for BDR to confirm, `sheetFormat` 2), so a question
+added on a phone and a text reworded on a computer the same week both hold.
 
 Two rules shape everything here:
 
@@ -499,7 +511,7 @@ verses of its own):
 
 | Field | Meaning |
 |---|---|
-| `sheetFormat` | The version of this section the sheet was written in (1). A client that knows a lower number shows the sheet but won't edit it, so an older tab can't strip what it doesn't understand |
+| `sheetFormat` | The version of this section the sheet was written in: 2 since 2026-12-10 (the merge's stamps, below), 1 before. A client that knows a lower number shows the sheet but won't edit it, so an older tab can't strip what it doesn't understand |
 | `title` | Plain text, up to 200 characters ("Freedom and the Life-breath") |
 | `subtitle` | Plain text, up to 200 characters, may be empty ("Thursday group · October 2, 2026") |
 | `template` | The template it was started from (`bible-study`, `sermon`, `class`, `lectio-divina`, `swedish`, `contextual`, `blank`, `search` (a sheet of passages made from a search), …). A record of where it came from, read by nothing that changes how it works: once made, every sheet is the same thing |
@@ -507,6 +519,7 @@ verses of its own):
 | `isTemplate` | `true` when the record is one of the reader's own templates, not a sheet (added 2026-11-08, Audit 5, section D, #1): "Save as template" made it from a sheet, without the sheet's passages. Absent or `false` otherwise. A client that lists sheets leaves a template out of that list, or lists it apart as a template; a sheet made from it is an ordinary sheet whose `template` is the template's own `template`. A share never carries it |
 | `textSize` | The size the sheet's text prints at, in points: 11, 14, 16 or 18 (added 2026-11-11, E101). Absent means 12, the standard, and a sheet set back to 12 drops the field. Everything the paper prints scales by `textSize / 12`, and so do the files made from it; a client showing the sheet on a screen for a room or on a phone may ignore it. Any other value fails the check |
 | `modules` | The sheet's contents, in order |
+| `arrangedAt`, `editedAt`, `commercialAt`, `removed` | What the part-by-part merge reads (`sheetFormat` 2): when the reader last moved a part, changed the sheet's own fields, and ticked or unticked the commercial box, and the ids of the parts taken out. Under "When two copies meet" |
 
 A sheet is at most **512 KB** as JSON (CloudKit's records stop at 1 MB, and
 a sheet should fit any home with room to spare) and **300 modules**. Nothing
@@ -516,7 +529,9 @@ else in it has a limit of its own.
 
 Every module is an object with:
 - `id`: unique within the sheet (a UUID), so a module can be moved, undone
-  and, one day, merged on its own;
+  and merged on its own;
+- `editedAt`: when the part last changed (`sheetFormat` 2; "When two
+  copies meet"), on every part, of a type the client knows or not;
 - `type`: one of the types below;
 - `leaderOnly`, optional: `true` prints and presents it on the leader's copy
   only (S4). Any module may carry it, a passage included (background
@@ -550,7 +565,7 @@ words blanked, found like any quote (`verse` is the verse they start in), and
 the hint printed beneath:
 - `hint: "none"`: just the blank;
 - `hint: "traditional"`: the traditional word for the Greek word the
-  blanked words render ("traditionally believe" under a blank on "trusted"),
+  blanked words render ("traditionally ‘believe’" under a blank on "trusted"),
   looked up from today's term lens data when printed, so it never goes
   stale. It is that Greek word's own, not its glossary entry's for every
   blank (since 2026-11-11, STUDY-DESK-FIXES.md E85: an entry governs a family
@@ -559,9 +574,12 @@ the hint printed beneath:
   doubt which word of the family the blank renders. Where the verse holds
   more than one, with different traditional words, a `"traditional"` hint
   prints nothing; the website's editor offers each word there and stores the
-  one picked as a `"custom"` hint ("traditionally believe"), so the record
+  one picked as a `"custom"` hint ("traditionally ‘believe’"), so the record
   takes no new field. The word prints as the website's list spells it,
-  lowercase but for a name ("traditionally Satan"). Where it is the blanked
+  lowercase but for a name ("traditionally ‘Satan’"), in curly single quotes,
+  since the hint names the word rather than using it (since 2026-12-08,
+  STUDY-DESK-FIXES.md E294). A pick stored before then has no quotes
+  ("traditionally believe") and still reads as that word picked. Where it is the blanked
   word itself (the LIT keeps "faithful" and "demon"), the website's editor
   starts a new blank with `"none"`, since the hint would be the answer; a
   `"traditional"` hint a leader sets there still prints.
@@ -645,8 +663,12 @@ lectio divina's rest.
 the sheet's passages. `omit` lists the glossary ids the leader took out, may
 be empty. At most one per sheet. Each term prints its renderings in those
 passages, then the traditional word and the Greek of the Greek words their
-verses hold ("trusted, traditionally believe, pisteuo"; since 2026-11-11,
+verses hold ("trusted, traditionally ‘believe,’ pisteuo"; since 2026-11-11,
 E85), from the same website-only term data as a blank's `"traditional"` hint.
+Each traditional word is in curly single quotes, as a hint's is, and the
+comma before the Greek goes inside the last ("traditionally ‘faith’ /
+‘believe,’ pistis / pisteuo"; since 2026-12-08, STUDY-DESK-FIXES.md E294).
+Nothing of this is stored: the box is drawn from the passages each time.
 
 **`pageBreak`**: a new page when printed. Nothing else.
 
@@ -703,10 +725,16 @@ the named styles the same day). The
 mock's sheet showed bold, italic, headings, bulleted lists, quotations and
 links; the blank canvas wanted more. The same set holds in every text
 module (the record can't tell a canvas from a template), and it can grow
-later (`sheetFormat` 2) but never shrink. (Featherboa takes `sans` and
-`handwriting` out of the fonts and draws `serif` in Literata, BVJ agreeing
-since no app reads sheets yet: `SITE-FEATHERBOA.md`, "Sheets"; until it is
-built, this holds.)
+later (in a later `sheetFormat`) but never shrink. **It shrank twice, before any app
+read a sheet**: Featherboa took `sans` and `handwriting` out of the fonts
+(BVJ, 2026-11-26: “The apps haven't built anything with sheets yet, so no
+need to keep anything for the apps' sake”), then `serif` and `atkinson`,
+so that every face on a sheet is one of the two it uses for its own words
+and headings (BVJ, 2026-11-30: “It doesn't make sense to have the fonts
+mismatched”; `SITE-FEATHERBOA.md`, "Sheets"). A span stored with any of the
+four loses it like any value outside the list (the rule above), so its words
+show in the default face and the sheet's next edit writes them without it;
+`sheetFormat` stayed 1. From here the set only grows.
 
 | Group | Tags |
 |---|---|
@@ -714,7 +742,7 @@ built, this holds.)
 | Lists | bulleted `ul`, numbered `ol`, items `li`, nested up to three deep |
 | Inline | bold `strong`, italic `em`, underline `u`, strikethrough `s`, superscript `sup`, subscript `sub`, link `a`, line break `br` |
 | Alignment | left (the default), center, right and justified, on paragraphs and headings (`data-align`) |
-| Font (`data-font`) | the default, `sans` (Inter), `serif` (Crimson Text), `display` (Fraunces), `handwriting` (Playpen Sans) and `atkinson` (Atkinson Hyperlegible) |
+| Font (`data-font`) | the default (Source Sans 3, the text's face; “Body text” on the website) and `display` (Fraunces, the headings'; “Heading”) |
 | Size (`data-size`) | `small`, normal (the default), `large` and `larger`, scaled from the reader's own text size |
 | Text color (`data-color`) | the default, `red`, `blue`, `green`, `purple` and `gray` |
 | Background (`data-mark`) | none (the default), `yellow`, `green`, `blue` and `pink`, the notebook's highlight colors |
@@ -746,13 +774,13 @@ anything else.
 | `scope` | `"leader"` (everything) or `"participant"` (no module marked `leaderOnly`, no module of a type the sender doesn't know, every question's `answer` empty, and no module's `minutes`, `prompt` or `answerPrompt`) |
 | `contentVersion` | The sheet's own, so the receiver knows which text it was made on |
 | `answerKey` | Optional, `true` only (added 2026-11-12, E122), and only with `scope: "participant"`: the sharer chose to include the answer key, so the receiver shows the key after the participant's version (on the website, as its last page, on screen and on paper). **A display instruction, not data**: the key is built from the passages' blanks as always. Absent means no key is shown. A receiver ignores it on a leader share, never stores it on the sheet record, and never writes it into a record's export |
-| `modules` | The sheet's modules, each **without its `id`**, and passages without `verseCopy` and `verseCopyAsOf` |
+| `modules` | The sheet's modules, each **without its `id` or `editedAt`**, and passages without `verseCopy` and `verseCopyAsOf` |
 
 A participant share leaves out a module of a type the sender doesn't know
 (2026-10-27, BA81), as the participant's paper copy does, since the sender
 can't tell which of its fields are for the leader. A leader share keeps it
 whole, as the editor does. Nothing else of the record travels (its id,
-client, times, labels). A
+client, times, the merge's stamps and `removed`, labels). A
 receiver gives every module a fresh id, **drops `verseCopy` and
 `verseCopyAsOf` from every module whatever the share holds** (a shared sheet
 is never flagged as changed; BA82), and makes the sheet a record of its
@@ -803,27 +831,310 @@ nothing (2026-11-08, NB6-8). Forwarded from there, a participant link goes
 as it came, `answerKey` included, and a leader link goes as a participant
 share without `answerKey` unless the reader chooses the leader's version.
 
+### When two copies meet
+
+**Status: BVJ's yes of 2026-12-10 to the website's proposal of that day,
+for BDR to confirm (`STUDY-DESK-FOR-THE-APPS.md`, ask 31), and built on
+the website the same day: `sheetFormat` 2, merge vectors version 14.**
+BDR's plan of 2026-12-10 has the apps edit sheets in a release around
+February (`STUDY-DESK-FOR-THE-APPS.md`, that day's entry, points 1 to 3;
+PR #846), and BVJ said yes if BDR wants it (“I'm fine with editing in the
+apps if BDR wants it”; PR #851). The format freezes for the apps on
+December 24. The shape follows collections' ("Collections (kind 12),"
+"When two copies meet") wherever it fits, and says where it doesn't and
+why. The log is `STUDY-DESK-FIXES.md`, E319; BVJ's answers close this
+section.
+
+**Why the whole-sheet rule had to go.** A question added on a phone and a
+text reworded on a computer the same week: whichever copy was saved later
+won the whole sheet, and the other change was lost. Ids alone couldn't fix
+it, though this section once said merging module by module "can be added
+later without changing the format." A merge that knows only ids can't tell
+a part one copy removed from a part the other added, or which copy changed
+a part last. It needs a list of what was removed and a time on each part.
+
+**The fields**, all optional in the check (a sheet written before them has
+none; every change this code makes writes them all):
+
+| Field | On | Meaning |
+|---|---|---|
+| `editedAt` | each part | ISO 8601 UTC time, ending `Z`: when this part last changed (its words, its settings, a passage's verses, blanks and footnote choices). Absent reads as the sheet's `modified`. On every part, of a type the client knows or not, since it is the sheet's field |
+| `arrangedAt` | the sheet | ISO 8601 UTC time, ending `Z`: when the reader last moved a part. Absent reads as the sheet's `modified` |
+| `editedAt` | the sheet | ISO 8601 UTC time, ending `Z`: when the sheet's own fields last changed (`title`, `subtitle`, `textSize`, and what goes with them, step 7). Absent reads as the sheet's `modified` |
+| `commercialAt` | the sheet | ISO 8601 UTC time, ending `Z`: when the reader last ticked or unticked the commercial box (`commercial`). Absent reads as the sheet's `editedAt` |
+| `removed` | the sheet | The `id`s of the parts taken out of the sheet, oldest first, each once, at most **300** (the oldest dropped first). Absent means none. An id on it is never written as a part again |
+
+`editedAt` means the same at both levels, when this thing's own content
+last changed, as a bookmark's and a collection's do. A collection's
+`editedAt` also covers its order; a sheet's order has a clock of its own,
+since moving parts is much of what a leader does to a sheet, and a title
+changed on another device shouldn't undo an arrangement (the case
+`namedAt` was made for). **The commercial box has a clock of its own too**
+(BVJ, 2026-12-10, question 5): under the own fields' clock, a tick made on
+one device lost to a later change of the title on another that hadn't seen
+it, and the commercial check went off without the reader knowing. The
+names are the website's, for BDR to confirm.
+
+**The merge** (`mergeSheet` in `src/lib/desk-merge.mjs`):
+
+1. **The copy whose `arrangedAt` is later leads the order.** Its parts come
+   first, in its order, less any id on either copy's `removed`.
+2. **Each part both copies hold comes whole from the copy whose part
+   `editedAt` is later**: its words, its settings (Leader only, minutes,
+   lines, prompts) and, for a passage, its verses, `quote`, blanks,
+   footnote choices and `verseCopy`, together (question 2). A part taken
+   from a copy without times carries the time it was read as.
+3. **A part only the other copy holds goes right after the part it
+   followed there**: the nearest part before it in the other copy that
+   the merged sheet holds, or at the start when there is none, a run of
+   new parts keeping its order (question 4). So a question added under a
+   passage stays under that passage wherever the leading copy moved it.
+   Here a sheet parts from a collection, whose other copy's new members go
+   at the end: a sheet's order is the handout itself.
+4. **A second key terms box is left out**, since a sheet holds one: where
+   both copies added one, the leading copy's is kept. Nothing else counts
+   as a repeat. Two parts with the same words, or a passage on the same
+   verses, are both kept (a leader may repeat a part on purpose, E310).
+5. **The limits hold.** The other copy's new parts stop at the first that
+   would take the sheet past 300 parts or 512 KB (counted as UTF-8 JSON, as
+   the record is), and the rest are left out. If the sheet before them
+   (the leading copy's parts, each at its later version) would already pass
+   512 KB, the sheet merges whole by rule a, so a merge never makes a sheet
+   no client may save. If joining the two `removed` lists alone would pass
+   512 KB, the oldest ids go until it fits.
+6. **`removed` is both lists, joined as the parts are**, each id once: the
+   leading copy's list, with an id only the other copy lists placed right
+   after the id it followed there, before the first id both list when none
+   came before it, and at the end when the two lists share none; the last
+   300 kept. Placed so, an id the cap dropped goes back among the oldest
+   when the merged copy meets a copy that still lists it, and is dropped
+   again: merging the same copies again writes nothing.
+7. **The sheet's own fields come from the copy whose sheet `editedAt` is
+   later** (`title`, `subtitle`, `textSize`, and with them `template`,
+   `isTemplate`, `contentVersion`, `labels`, and fields the client doesn't
+   know), with that `editedAt`. **The commercial box comes from the copy
+   whose `commercialAt` is later**, with that time. `modified` and `client`
+   come from the copy whose `modified` is later, and `sheetFormat` is the
+   higher of the two. The stamps are written, each with the time it was
+   read as, when either copy carries one; two copies written before them
+   merge into one without them.
+
+BDR's case, then: a phone adds a question under the second passage on
+Tuesday, and a computer that hasn't met it rewords the opening text on
+Wednesday. The text comes from the computer (its part's time is later),
+the question from the phone (only the phone holds it), under the second
+passage, and neither change is lost, whichever copy's `modified` is later
+and whichever copy arranged last.
+
+**A part removed on one copy and changed on the other stays removed**
+(question 3). An id on `removed` is never written again, as for a
+collection's members, so the list stays a plain list of ids. The change
+made on the other copy is lost; the copy that removed the part can undo the
+removal, which brings it back, as it was there, under a new id.
+
+**Each decision "Clocks" asks for**, settled as collections settled them:
+
+- **A tie** in a part's `editedAt`, in `arrangedAt`, in the sheet's
+  `editedAt`, in `commercialAt`, or in `modified` for step 7 goes as rule
+  a's tie does: to the local copy, or to the store's tiebreak (under sync,
+  the row the service holds). Two copies of one id inside one input (a
+  file), or held by two trash records, settle a tie by the copy whose
+  canonical JSON sorts first, so the result never depends on the order the
+  copies came in.
+- **A missing time** reads as the copy's `modified`, and a missing
+  `commercialAt` as the sheet's `editedAt` (so its `modified` too, on a
+  sheet without stamps). So two sheets written before the fields merge as
+  rule a merges them wherever both hold the same parts (each part, the
+  order, and the own fields from the later save), and
+  `a-sheet-newer-wins-whole` and `b-sheet-deleted-after-edit` pass
+  unchanged. What differs: a part only the older copy holds is kept, where
+  rule a dropped it, which is why a client that knows only `sheetFormat` 1
+  mustn't edit a sheet of 2 (below): its removals list nothing.
+- **A client changing a sheet without the fields first writes the time it
+  read as.** Every part without an `editedAt` takes the sheet's `modified`
+  from before the change, and so do `arrangedAt`, the sheet's `editedAt`,
+  and `commercialAt` (read as above), unless the change itself moves them.
+  Without it, a part the change didn't touch would read as changed at the
+  new `modified` and beat an edit made to it elsewhere. It is the second
+  of `namedAt`'s two conditions, for every clock here.
+- **Every stamp is clamped** as `modified` is: each part's `editedAt`,
+  `arrangedAt`, the sheet's `editedAt`, and `commercialAt`.
+- **A deletion (rule b) reads `modified`, not the stamps.** A change of any
+  kind made after a deletion on another device brings the sheet back, as for
+  a collection. When the deletion stands, its trash record holds a copy
+  merged from both part by part, so a restore brings back what either copy
+  held, and two trash records of one deletion that hold a sheet merge their
+  held copies the same way (the collapse rule, kind 10).
+- **A sheet in a format the client doesn't know** (`sheetFormat` 3 or
+  later) merges whole by rule a.
+
+**What each change writes** (`sheetStamps` in
+`src/lib/desk-sheet-format.mjs`, which `editRecord` calls for every change
+to a sheet, as it calls `collectionStamps`, and `createRecord` for every
+new one; it compares the sheet before and after, so no caller passes
+anything; an app writes the same for the changes it makes). "Moves" is to
+the change's own `modified`:
+
+| Change | A part's `editedAt` | `arrangedAt` | The sheet's `editedAt` | `commercialAt` | `removed` |
+|---|---|---|---|---|---|
+| Making a sheet (New, a template, Copy, Save as template, a share or file imported, a collection made into a sheet, a search's passages) | every part's is its `modified` | its `modified` | its `modified` | its `modified` | absent |
+| Adding a part anywhere (a + button, the gap's Add menu, Add to sheet, parts of another sheet, Duplicate) | the new part's moves | stays | stays | stays | stays |
+| Removing a part | (gone) | stays | stays | stays | gains its id |
+| Moving a part (the moves, a drag) | stays | moves | stays | stays | stays |
+| Changing a part: its words, a prompt, its lines, Leader only, its minutes, the key terms box's omissions; a passage's verses, its blanks and their hints, its footnote choices (one, Select all, Unselect all), Keep the new wording | that part's moves | stays | stays | stays | stays |
+| A passage's first `verseCopy` (with its `verseCopyAsOf`), which the editor takes unasked, and nothing else | stays | stays | stays | stays | stays |
+| The title, the subtitle, Text size | stays | stays | moves | stays | stays |
+| The commercial box | stays | stays | stays | moves | stays |
+| An undo or a redo (the website's) | moves on each part it puts back that differs from the one it goes over | moves only when the order of the parts both hold differs | moves only when the own fields it puts back differ | moves only when the box it puts back differs | gains what it takes out; a part it brings back whose id is listed gets a new id |
+
+**Adding a part never moves `arrangedAt`**, wherever it goes, since step 3
+puts it after its neighbor anyway. So a phone's add can't make the phone's
+copy lead the order and undo a computer's arrangement. Only a move of
+parts the sheet already held does. **The first `verseCopy` moves nothing**
+because the editor writes it the first time it reads a passage, unasked:
+were it the reader's change, a computer that only opened a sheet would win
+a part changed on a phone the same day. **A share carries none of the
+fields**, as it carries no ids or times ("Sharing a sheet"): the receiver
+makes a new record and stamps it as made, and `share1.` stays.
+
+**Why `sheetFormat` 2** (question 6). A client that knows only 1 (the
+website before this change) would take parts out without listing them,
+move parts without moving `arrangedAt`, and change parts without stamping
+them, so the next merge could undo any of the three. At 2 such a client
+shows the sheet and doesn't edit it (`canEdit`). A client that knows 2
+edits a sheet of 1 and writes it back as 2, filling in the times as above.
+No app edits a sheet yet, so the number costs the apps nothing, and only a
+website tab left open across the deploy could still write 1. Unlike
+`namedAt`, which came without a new number, these fields change what every
+edit writes. `keep-sheet-newer-format`, whose newer copy was `sheetFormat`
+2, moved to 3, as `keep-collection-newer-format` did.
+
+**Why 300 on `removed`** (question 7). It is the part limit, as a
+collection's 1,000 is its member limit, so the list holds a whole sheet's
+worth of removals: only a copy that missed more than that since it last
+met another could bring an old part back. **The stamps count toward the
+512 KB**: about 37 bytes on each part and 39 for each id on `removed`, so
+at most about 23 KB on a sheet of 300 parts with a full list.
+
+**Known and accepted** (the website's, for BDR):
+
+- Two devices changing one part before they meet keep the later change to
+  that part, whole. Words are never merged inside a part.
+- A passage's blanks changed on one device and its footnote choices on the
+  other keep the later of the two, whole (question 2).
+- Two devices arranging before they meet keep the later arrangement. Every
+  part either holds is still there, and the other's new ones sit after the
+  parts they followed.
+- A part removed on one device and changed on the other stays removed
+  (question 3).
+
+**The merge vectors**, version 14, each with an `-other-way` twin (the
+same case with the two sides swapped):
+
+- `a-sheet-a-phone-s-new-question-and-a-computer-s-reworded-text-both-hold`
+  (BDR's case);
+- `a-sheet-the-later-change-to-a-part-wins-that-part`, though the other
+  copy's `modified` is later;
+- `a-sheet-a-passage-s-blanks-and-footnote-choices-come-whole-from-the-later-change`;
+- `a-sheet-a-part-removed-on-one-copy-stays-removed-though-the-other-changed-it`;
+- `a-sheet-a-copy-from-before-a-removal-doesn-t-bring-the-part-back`;
+- `a-sheet-a-part-both-copies-removed-is-listed-once`;
+- `a-sheet-a-new-part-goes-after-the-part-it-followed`, the leading copy
+  having moved that part;
+- `a-sheet-the-later-arrangement-leads-the-order`, each part's content
+  still from its own later change;
+- `a-sheet-a-new-title-and-a-later-arrangement-both-hold`;
+- `a-sheet-a-ticked-commercial-box-and-a-later-title-both-hold`;
+- `a-sheet-a-second-key-terms-box-is-left-out`;
+- `a-sheet-removed-keeps-the-last-300`;
+- `a-sheet-without-stamps-reads-its-modified`, a sheet of 1 meeting one of
+  2;
+- `b-sheet-a-deletion-holds-both-copies-parts`;
+- `clamp-a-sheet-s-stamps-from-the-future-are-written-at-the-cap`, every
+  kind of stamp, without a twin, as every clamp case;
+- and `keep-sheet-newer-format` moved to `sheetFormat` 3.
+
+The rule that a sheet past 512 KB merges whole has no shared case, since
+two copies near the limit would more than double the file; the website's
+`test/desk-sheet-merge.test.js` holds it, beside what each change writes,
+shares, and undo and redo.
+
+**BVJ's answers** (2026-12-10), to the website's eight questions:
+
+1. **The shape** (`removed`, a time on each part, a time for the order,
+   and a time for the sheet's own fields): yes.
+2. **A passage's blanks and footnote choices merge with their part**, not
+   each on its own: yes. They are judged together (a footnote that gives a
+   blank away is left out until the leader decides), so merged apart they
+   could print a pairing no one chose.
+3. **A part removed on one copy and changed on the other stays removed**:
+   yes, as for collections.
+4. **A part the other copy added goes after the part it followed** (BDR's
+   suggestion), not at the end: yes.
+5. **One clock for the title, the subtitle, Text size and the commercial
+   box?** BVJ was unsure; the website then recommended a clock of its own
+   for the box, and BVJ chose it: “Its own clock.” So `commercialAt`.
+6. **`sheetFormat` 2**: yes.
+7. **`removed` keeps the last 300**, the part limit: yes.
+8. **When to build**: as soon as BVJ answered, so the vectors are there
+   for BDR before December 24. Built the same day.
+
 ## Collections (kind 12)
 
 **Status: the website's proposal (STUDY-DESK.md, "D13. Collections"),
 approved by BVJ, 2026-11-18; for BDR to review.** The website has built
-the record and its model (step 1 of D13's order of work:
-`src/lib/desk-collection-format.mjs` checks it, `src/lib/desk-collections.mjs`
-makes, changes and shows it), with no page yet, so no reader writes one
-yet; the website is going ahead with it ("We're plowing ahead"), and BDR's
-review can change it before anything syncs. Edited on the website only, on
-computers. **The apps need no code for it beyond principle 6**: they keep
-the record, and fields and member types they don't know, and write them
-back untouched. The merge vectors (version 8) hold three collection cases
-under the rules every kind follows: `a-collection-newer-wins-whole`,
-`b-collection-deleted-after-edit` and `keep-collection-newer-format`.
+it (`src/lib/desk-collection-format.mjs` checks the record,
+`src/lib/desk-collections.mjs` makes, changes and shows it, and Study has
+its page), and BDR's review can change it before anything syncs.
+**Member-by-member merging, with `removed`, `editedAt` and
+`collectionFormat` 2, is BVJ's answer to BDR's ask of 2026-12-04**
+(`STUDY-DESK-FOR-THE-APPS.md`, that day's entry), written here by the
+website the same day. **BDR confirmed it on 2026-12-09** (ask 28: yes
+to the rule and to the website's three points, with one change: a
+highlight's member is replaced, not re-pointed, "When a highlight
+changes id"), and BVJ took the change on 2026-12-10. **The apps edit
+collections as computers do, from their 2.3**: BVJ's yes of 2026-12-10
+to BDR's ask of that day (merge vectors version 12). **A fourth order,
+Recently added; when each member was added (`added`); and a text kept with a
+passage or an item (`with`)** are BVJ's answer of 2026-12-10 to BDR's
+other ask of that day (#844; `STUDY-DESK-FIXES.md`, E320; merge vectors
+version 13), **for BDR to confirm**.
 
-A collection is **one record**, so it is deleted, trashed, restored,
-merged and undone as a whole, by the rules every kind follows; when two
-computers change one collection before they meet, the later save wins the
-whole collection (rule a, under "Clocks"). Every member carries its own
-`id`, so merging member by member can be added later without changing the
-format, as for a sheet's modules.
+**Who edits what** (BVJ, 2026-12-04 and 2026-12-10): **computers do
+everything, and so may the apps, from their 2.3**: make a collection,
+add members, remove them (removing a record a rule brought in being
+"Leave it out of this collection," below), rename it, delete it,
+arrange it (moving members, and `arranged`), add, reword, and take out
+headings and texts, write rules, and set its order and its description.
+Each app builds these when it's ready. Making, adding, and removing came
+on 2026-12-04; renaming and deleting on 2026-12-10, at BDR's ask of
+2026-12-09 (`STUDY-DESK-FOR-THE-APPS.md`, that day's entry, 4), since a
+reader without an account keeps collections in iCloud on the app, with
+no website to rename or delete one; and the rest the same day, at BDR's
+ask of 2026-12-10 (that day's entry), so a reader arranges a collection
+as they see fit on any device. **Every client moves `editedAt` whenever
+it changes the collection itself** ("What each change writes," under
+"When two copies meet"), so the copy arranged last leads wherever it
+was arranged. **A rename moves `namedAt`, the name's own clock, and
+never `editedAt`**, on a phone as on a computer (BVJ, 2026-12-10, at
+BDR's ask 5 of 2026-12-09), so a rename on one device and an
+arrangement on another both hold ("When two copies meet"). A deletion
+settles by rule b, as every kind's does. An app that edits no
+collection needs no code for it beyond principle 6: it keeps the record,
+and fields and member types it doesn't know, and writes them back
+untouched. The merge vectors hold the cases: three from version 8 under
+the rules every kind follows (`a-collection-newer-wins-whole`,
+`b-collection-deleted-after-edit` and `keep-collection-newer-format`, the
+first named before member-by-member merging and still passing under it),
+version 10's for the merge below, version 11's for the name's clock,
+version 12's for an arrangement made on a phone and a text reworded on one,
+and version 13's for `added` and a kept text's `with`.
+
+A collection is **one record**, so it is deleted, trashed, restored and
+undone as a whole, by the rules every kind follows. **When two copies of
+it meet, they merge member by member** ("When two copies meet," below),
+which is what lets a phone add a verse in the same week a computer
+arranges the collection without either change being lost.
 
 **Why a kind of its own, not the `labels` field.** Adding a record to a
 collection, or taking it out, writes only the collection. The record
@@ -839,10 +1150,13 @@ verses of its own, and its `labels` is `[]`):
 
 | Field | Meaning |
 |---|---|
-| `collectionFormat` | The version of this section the collection was written in (1). A client that knows a lower number shows the collection but won't edit it, so an older tab can't strip what it doesn't understand |
+| `collectionFormat` | The version of this section the collection was written in: **2** since 2026-12-04 (1 before). A client that knows a lower number shows the collection but won't edit it, so an older tab can't strip what it doesn't understand. A client that knows 2 edits a collection of 1 and writes it back as 2 (why 2, under "When two copies meet") |
+| `removed`, optional | The `id`s of the members taken out of the collection, oldest first, each once, at most **1,000** (the oldest dropped first). Absent means none yet. An id on it is never written as a member again (below) |
+| `editedAt`, optional | ISO 8601 UTC time, ending `Z`: when the collection itself last changed (its description, order, arrangement, headings, or texts), as against what it holds. Absent reads as the record's `modified` |
+| `namedAt`, optional | ISO 8601 UTC time, ending `Z`: when the collection's `name` was last set, by making the collection or renaming it (since 2026-12-10). Absent reads as the collection's `editedAt` (its `modified`, when that is absent too). Every client writes it ("When two copies meet") |
 | `name` | Plain text, 1 to 200 characters ("Advent series"). Two collections may share a name, so restoring one from the trash never refuses |
 | `description`, optional | Plain text, up to 1,000 characters. Absent or empty means none |
-| `order` | `"bible"` (the default; absent means it), `"type"` or `"mine"`: how the reader has chosen to see it (below). Only `"mine"` shows `members` as they stand; the other two are worked out for display and never rewrite them. An order the client doesn't know is kept, and shown as Bible order |
+| `order` | `"bible"` (absent means it), `"type"`, `"mine"` or `"newest"`: how the reader has chosen to see it (below). The website writes `"mine"` on a collection it makes (since 2026-12-10, E320; `"bible"` before). Only `"mine"` shows `members` as they stand; the other three are worked out for display and never rewrite them. An order the client doesn't know is kept, and shown as Bible order |
 | `arranged`, optional | `true` once the reader has arranged My order (moved anything, or added a heading); absent or `false` means not yet. The website reads it when a row is moved in Bible order or by type (below). A collection with a heading and no `arranged` was arranged before the field existed, and counts as arranged (STUDY-DESK-FIXES.md, E212) |
 | `members` | The collection's contents, in the reader's own order (what `"mine"` shows) |
 
@@ -850,9 +1164,14 @@ At most **1,000 members** and **512 KB** as JSON, far inside the 1 MB every
 record is held to. (The proposal said 256 KB; a passage carries its
 verses' words in `verseCopy`, so a thousand one-verse passages need about
 400 KB, and 512 KB is a sheet's limit too.) The website refuses a change
-that would pass either, and writes nothing.
+that would pass either, and writes nothing. **`removed` counts toward the
+512 KB**, as every field of the record does: at its 1,000 ids it is about
+39 KB, so a full list leaves about 470 KB for the members. A removal never
+makes a collection larger, since every member is longer than its id on
+the list.
 
-**The three orders**, as the website shows them:
+**The four orders**, as the website shows them (its switch lists My order
+first, as "Your order," then Bible order, By type, and Recently added):
 
 - **Bible order**: the collection's sheets first, under "Sheets," in their
   order in `members`; then everything on a verse, in Bible order (book,
@@ -862,10 +1181,16 @@ that would pass either, and writes nothing.
 - **By type** (`"type"`): Sheets, Passages, Notes, Highlights, Bookmarks
   and Pinned footnotes, each in Bible order (sheets as above), a group left
   out when it is empty.
-- **My order** (`"mine"`): `members` as they stand, headings included.
-  Moving anything, or adding a heading, switches the collection to it.
+- **My order** (`"mine"`): `members` as they stand, headings and texts
+  included. Moving anything, or adding a heading or a text, switches the
+  collection to it, and a new collection starts in it.
+- **Recently added** (`"newest"`; E320): newest first, by each member's `added`
+  ("Members," below), and a rule's record by the later of its rule's
+  `added` and its own `created`. Two at the same time, the one later in
+  `members` first; then everything with no time, the last in `members`
+  first.
 
-A row can be moved in any of the three, and the move switches the
+A row can be moved in any of the four, and the move switches the
 collection to My order and sets `arranged`. While `arranged` is absent (and
 there is no heading), `members` is still in the order things were added, so
 the website makes My order the order on screen, with the move made. Once it
@@ -873,16 +1198,41 @@ is arranged, the move is made in `members` beside the row it passed (just
 above the row it was moved above, or just below the row it was moved
 below), and the rest of the reader's order stays. The field came after
 `collectionFormat` 1, with no new version: a client that doesn't know it
-keeps it, and the apps edit no collection.
+keeps it. A client that arranges (the apps may, from their 2.3) moves a
+row as above and sets `arranged` the same way. A move moves `editedAt`.
 
-Headings show in My order only.
+**Headings and texts show in My order only**, but for a text kept with a
+passage or an item (`with`, under "Members"), which shows right under it
+in every order. In the other three, where My order holds headings or
+texts that don't show, the website says so in one line under the switch
+("3 headings and a text show in Your order."), whose "Your order" switches
+to it. **Adding a heading or a text from another order** puts it at the
+end of My order and switches the collection there, in the one write; while
+`arranged` is absent, My order first becomes the order on screen, as a
+move makes it. A client that adds them only in My order needs none of
+this.
 
 ### Members
 
 Every member is an object with an `id` (a UUID, unique within the
-collection) and a `type`, one of the four below. A member of a type the
+collection) and a `type`, one of the five below. A member of a type the
 client doesn't know is **kept where it is and written back untouched**,
 as a sheet's unknown module is.
+
+**Any member may carry `added`** (optional; E320, BVJ, 2026-12-10, for
+BDR to confirm): an ISO 8601 UTC time, ending `Z`, when the member came
+into the collection, which Recently added reads. The website writes it once, on
+every member it adds by any way in (making a collection with members, an
+add, a drop, a heading or a text, a record brought back), and never
+changes it. A member made in another's place keeps that one's time: a
+rule's record made an `item` keeps the time Recently added showed it at (its
+rule's `added` or its own `created`, the later), a highlight's
+replacement takes the old member's, and a highlight's new piece its
+other piece's. A member put back by an undo keeps its own. One without it
+(written before it, or by a client that doesn't write it) is kept as it
+is and shows last in Recently added. It came after `collectionFormat` 2 and needs
+no new version: a client that doesn't know it carries it in the member,
+untouched.
 
 **`item`**: one of the reader's records.
 
@@ -911,44 +1261,295 @@ collection (the same `bookKey`, `chapter`, `verse` and `endVerse`, an
 absent `endVerse` being the first verse); the website says it is there
 already.
 
-**`rule`**: every bookmark carrying a label, now and later.
+**`rule`**: every record of one kind that its `match` names, now and
+later: every bookmark carrying a label, every highlight of one color, or
+every note with one marker. Highlights and notes joined bookmarks on
+2026-12-01 (BVJ, queue Q415; **for BDR to confirm**), and nothing else about
+the member changed.
 
 | Field | Meaning |
 |---|---|
-| `match` | `{ "kind": "bookmark", "label": "<label id>" }`. Any id of the label will do: it matches every live bookmark whose `labels` holds any id of that label, joined as kind 8 joins them, so renaming the label changes nothing here |
-| `except` | Ids of bookmarks the reader left out of this collection ("Leave it out of this collection"); may be empty |
-| `exceptAt`, optional | Where a bookmark in `except` stood as an `item` member before it was left out, so bringing it back returns it there: an object keyed by the bookmark's id, each value `{ "memberId": "<the item's id>", "after": "<id of the member before it>", "before": "<id of the member after it>" }`, each id absent or null at an end. Absent or empty means no places (STUDY-DESK-FIXES.md, E201) |
+| `match` | One of three. `{ "kind": "bookmark", "label": "<label id>" }`: every live bookmark whose `labels` holds any id of that label, joined as kind 8 joins them, so renaming the label changes nothing here; any id of the label will do. `{ "kind": "highlight", "color": "<color>" }`: every live highlight of that `color`, one of kind 1's four. `{ "kind": "note", "marker": "<marker>" }`: every live note with that `marker`, named as kind 2 names it now and compared with each note's marker as read, so an old `ribbon` counts as `note` and an old `star` as `emphasis`; the website offers a rule for every marker but the plain `note` |
+| `except` | Ids of the records the reader left out of this collection ("Leave it out of this collection"); may be empty |
+| `exceptAt`, optional | Where a record in `except` stood as an `item` member before it was left out, so bringing it back returns it there: an object keyed by the record's id, each value `{ "memberId": "<the item's id>", "after": "<id of the member before it>", "before": "<id of the member after it>" }`, each id absent or null at an end. Absent or empty means no places (STUDY-DESK-FIXES.md, E201) |
 
-A `match` naming a kind or a field the client doesn't know is kept and
+For a kind it knows, the field the kind names (`label`, `color` or
+`marker`) is never empty, and `except` is a list. A `match` naming a
+kind, a field, a color or a marker the client doesn't know is kept and
 matches nothing there. A label deleted for good matches nothing; the
 website asks before deleting a label a rule uses, and offers to turn the
-rule's bookmarks into `item` members first. A bookmark reached both by an
+rule's bookmarks into `item` members first. A record reached both by an
 `item` and by a `rule` is shown once, where the item puts it; removing the
-rule leaves the item. Version 1 matches by label only; the same member can
-later match other things ("every question note in Romans") with new
-`match` fields.
+rule leaves the item. A highlight that changes id is followed as "When a
+highlight changes id" says. The kinds `highlight` and `note` came after
+`collectionFormat` 1 was written and need no new version: a client that
+doesn't know them keeps the member and matches nothing by it. The same
+member can later match other things ("every question note in Romans")
+with new `match` fields.
 
-Where a rule's bookmarks show: in Bible order among everything else; by
-type, under Bookmarks; in My order **after every member**, in Bible order
-among themselves, until the reader moves one. Moving one makes it an
-`item` member at that spot (still shown once, still marked as reached by
-the rule), and so does moving a row below it, since only a member keeps a
-place. "Leave it out of this collection" adds the bookmark's id to
-`except` on every rule that reaches it, and takes out any `item` naming
-it; the website keeps that item's place in `exceptAt` on the same rules.
-Bringing the bookmark back takes its id off every `except` and its place
-off every `exceptAt`, and puts an `item` back where the place says: before
-the member named `before` if it is still there, else after `after`, else
-at the end, with the item's old `id` when that is free. A place is advice,
-and a bookmark with none (one only the rule brought in) comes back by the
-rule alone. The field came after `collectionFormat` 1 was written, and
-needs no new version: a client that doesn't know it keeps it untouched,
-and an older one that brings a bookmark back leaves a place that a newer
-one reads only while the bookmark is in `except`.
+Where a rule's records show: in Bible order among everything else; by
+type, under their kind (Bookmarks, Highlights or Notes); in My order
+**after every member**, in Bible order among themselves, until the reader
+moves one. Moving one makes it an `item` member at that spot (still shown
+once, still marked as reached by the rule), and so does moving a row below
+it, since only a member keeps a place. "Leave it out of this collection"
+adds the record's id to `except` on every rule that reaches it, and takes
+out any `item` naming it; the website keeps that item's place in
+`exceptAt` on the same rules. Bringing the record back takes its id off
+every `except` and its place off every `exceptAt`, and puts an `item`
+back where the place says: before the member named `before` if it is
+still there, else after `after`, else at the end, with the item's old
+`id` when that is free, which it isn't once that id is on `removed`
+(taking the item out put it there), so in collectionFormat 2 the item
+comes back under a new id. A place is advice, and **a record with none
+(one only the rule brought in) comes back as an `item` at the end of
+`members`**, with a new id (collectionFormat 2; before, it came back by
+the rule alone). An item is what outlasts another copy that still leaves
+the record out, since the merge takes a record an item names off every
+rule's `except`; a rule alone would be left out again. So the item stays
+if the rule is later removed. The field came
+after `collectionFormat` 1 was written, and needs no new version: a client
+that doesn't know it keeps it untouched, and an older one that brings a
+record back leaves a place that a newer one reads only while the record is
+in `except`.
 
 **`heading`**: plain text, up to 200 characters, in `text`. It divides
 the reader's own order into sections ("Week 1"), and is shown only in that
 order.
+
+**`text`**: the reader's own words in the collection, in `html` (BVJ,
+2026-12-08: a member of the collection, not a new kind of record, called
+"Text"; the website's proposal for the rest, **for BDR to confirm**). It
+is for whatever the reader wants to write beside what the collection holds:
+how to use the next few things, what to ask the group, a thought to come
+back to. Like a heading it belongs to the collection alone, is shown only
+in My order, and counts toward no list's count.
+
+| Field | Meaning |
+|---|---|
+| `html` | Formatted text, at most **10,000 characters** of HTML: the sheet's formatted-text form (kind 11's `sanitizeSheetHtml`) with only `<p>`, `<br>`, `<strong>`, `<em>` and `<u>`, and no attributes. Empty (`""`) is a text not yet written |
+| `with`, optional | The `id` of the `passage` or `item` member of this collection the text is kept with (E320; BVJ, 2026-12-10, for BDR to confirm). Absent means none. One naming no passage or item here (its member gone, or the text itself) reads as none, and is kept |
+
+A client checks the form as the website does (`collectionTextHtml(html)
+=== html`, in `src/lib/desk-collection-format.mjs`, the sheet's sanitizer
+narrowed: a heading, a list item or a quotation becomes a paragraph, a
+link, a style, a strikeout or a raised letter keeps only its words, and
+blank lines at the start and end go). The website writes it with Ctrl+B,
+Ctrl+I and Ctrl+U and offers no buttons for them (BVJ). An app that
+doesn't edit texts shows the words with their bold, italics and
+underline, or as plain text, and keeps the member untouched. The type
+came after `collectionFormat` 2 was written and needs no new version: a
+client that doesn't know it keeps it where it is (principle 6).
+
+**A text kept with a passage or an item** (`with`; BVJ, 2026-12-10: "a
+way to link text boxes to another member so they always move together in
+different sorting arrangements (and always stay visible)") shows right
+under that member in every order, the four included, and moves with it:
+in Bible order, By type, and Recently added it lies under its member's row; in My
+order it goes wherever its member goes. Several texts may be kept with
+one member, in their order in `members`. **A writer puts each kept text
+right after its member in `members`**, after any text kept with it
+already (the website's `keepTogether`, which `collectionStamps` runs on
+every write), so a client that doesn't know `with` still shows it under
+its member in My order. Keeping a text with a member, or letting it go,
+moves `editedAt`. Let go, the text stays where it stands. If its member
+leaves the collection, the text stays, kept with nothing; and when a
+highlight's member is replaced ("When a highlight changes id"), a text
+kept with it is kept with the member that took its place. The website
+offers it on a text right under a passage or an item in My order ("Keep
+with Luke 4:16–21"), never on a heading. It came after `collectionFormat`
+2 and needs no new version: a client that doesn't know it carries the
+field, and the text shows under its member as long as it stands after it.
+
+### When two copies meet
+
+**Two copies of one collection merge member by member** (collectionFormat
+2; BVJ, 2026-12-04, answering BDR's ask of that day; merge vectors version
+10; **BDR confirmed it on 2026-12-09**). Before, the later save won the whole
+collection (rule a), which was safe while only computers edited one. Once
+a phone adds too, a verse added on a phone and an arrangement made on a
+computer the same week would lose one of the two. Members carry no times,
+so each copy keeps two things for the merge:
+
+- **`removed`**: the id of every member a change takes out goes on the
+  list: a member removed, an item taken out by "Leave it out of this
+  collection," an item whose record was deleted for good (dropped when the
+  collection is next written), a member naming a highlight that changed
+  id (replaced by a new one, or taken out where another already names
+  the highlight that took over; "When a highlight changes id"), a
+  heading taken out, and what an undo takes out.
+  **An id on `removed` is never written as a member again.** Whatever is
+  put back (bringing a record back, an undo of a removal) goes in under a
+  new id, or the other copy's list would take it out again when they meet.
+- **`editedAt`**: moved by a change to the collection itself, never by a
+  change to what it holds or by a rename (the table below). **Every
+  client moves it whenever it changes the collection itself**, as "What
+  each change writes" says (the website's `collectionStamps`), a phone
+  as a computer (BVJ, 2026-12-10, at BDR's ask of that day: the apps
+  arrange too; until then a phone set it only when it made a
+  collection). On a
+  collection without it, a change that doesn't move it writes the
+  collection's `modified` from before the change, so the field is there
+  from then on and an add can't count as an arrangement.
+- **`namedAt`**: the name's own clock (BVJ, 2026-12-10, at BDR's ask 5
+  of 2026-12-09; merge vectors version 11), moved when a collection is
+  made or renamed and by nothing else. **Two conditions keep "absent
+  reads as `editedAt`" from undoing a rename** (the website's, for BDR
+  to confirm): **every client writes it** when it makes a collection and
+  when it renames one, the website included; and **a client changing a
+  collection without it writes the time it read as before the change**
+  (the collection's `editedAt`, or its `modified`), as `editedAt` is
+  filled in. Without them, a computer's arrangement, moving `editedAt` on
+  a collection without `namedAt`, would read as a newer name and beat a
+  phone's earlier rename: the very case the clock is for. The website's
+  undo and redo move it only when the name they put back differs from
+  the one they go over.
+
+**The merge** (`mergeCollection` in `src/lib/desk-merge.mjs`):
+
+1. **The copy whose `editedAt` is later leads.** Its members come first,
+   in its order, less any id on either copy's `removed`.
+2. **The other copy's members that the leading one lacks go at the end**,
+   in the order the other copy holds them, less any id on either list.
+   BVJ's case: a computer's arrangement and a phone's later add both
+   survive, since an add at the end doesn't move `editedAt`. So do a
+   phone's arrangement and a computer's later add, and where both arrange
+   before they meet, the later arrangement leads whole, wherever it was
+   made (merge vectors version 12).
+3. **A new member that repeats one kept is left out**: an item naming the
+   same record, a passage on the same verses (the same `bookKey`,
+   `chapter`, `verse` and `endVerse`, an absent `endVerse` being the
+   first verse), a rule with the same `match`. A heading, a text, or a
+   member of a type the client doesn't know, repeats nothing.
+4. **The limits hold.** The other copy's new members stop at the first
+   that would take the collection past 1,000 members or 512 KB (counted as
+   UTF-8 JSON, as the record is), and the rest are left out, so a merge
+   never makes a collection no client may save. If joining the two
+   `removed` lists alone would pass 512 KB, the oldest ids go until it
+   fits.
+5. **A rule both copies hold** (the same member `id`) keeps both copies'
+   `except`, and both copies' `exceptAt`, the leading copy's place where
+   both keep one. Then **a record an `item` names is taken off every rule's
+   `except`**, and its place off `exceptAt`, since an item says the record
+   is in. So "Leave it out" on one copy holds against a copy made before it,
+   and bringing a record back (which makes an item, under `rule`) holds
+   against a copy that still leaves it out.
+6. **`removed` is both lists, joined as a sheet's are** (merge vectors
+   version 15; E321, 2026-12-10, for BDR to confirm), each id once: the
+   leading copy's list, with an id only the other copy lists placed right
+   after the id it followed there, before the first id both list when none
+   came before it, and at the end when the two lists share none; the last
+   1,000 kept. Placed so, an id the cap dropped goes back among the oldest
+   when the merged copy meets a copy that still lists it, and is dropped
+   again: merging the same copies again writes nothing. Until version 15
+   the other copy's ids all went after the leading copy's, so a dropped id
+   came back as the newest and the merge never settled
+   (`a-collection-removed-keeps-the-last-1000-other-way`).
+   `a-collection-an-id-only-one-copy-removed-goes-after-the-id-it-followed`
+   and its twin show the order in one merge.
+7. **Everything else comes from the leading copy** (`description`,
+   `order`, `arranged`, and fields the client doesn't know), but the name
+   (step 8), **`modified` and `client`**, which come from the copy whose
+   `modified` is later, and **`collectionFormat`**, the higher of the two.
+   **`editedAt`** is the leading copy's (its `modified` if it had none),
+   written when either copy carries one.
+8. **The name comes from the copy whose `namedAt` is later** (an absent
+   one read as that copy's `editedAt`, then its `modified`), with that
+   copy's `namedAt`, written when either copy carries one. BDR's case: a
+   phone renames a collection, and a computer that hasn't synced
+   arranges it later. The computer's copy leads, so its arrangement
+   holds, and the phone's name holds by its own clock. The merge vectors
+   `a-collection-a-phone-s-rename-and-a-computer-s-later-arrangement-both-hold`,
+   its `-other-way` twin, and
+   `a-collection-without-namedAt-reads-its-editedAt` are the cases.
+9. **`added` and `with` travel in their member** (merge vectors version
+   13; E320), as every field of a member does: a member both copies hold
+   is the leading copy's, with its `added` and `with`, and a new member
+   keeps its own. The merge doesn't put a kept text back after its member:
+   where the leading copy holds them apart (a client that doesn't know
+   `with` moved one), the text stays where that copy left it, still
+   kept, and shows under its member wherever `with` is known; the next
+   write by such a client puts it back after its member. The cases are
+   `a-collection-a-kept-text-keeps-with-and-added-and-a-phone-s-later-add-goes-at-the-end`,
+   its `-other-way` twin, and
+   `a-collection-a-phone-s-later-move-leaves-a-kept-text-where-it-stands-its-with-kept`.
+
+**Each decision "Clocks" asks for** (the website's, 2026-12-04; BDR
+confirmed them on 2026-12-09; what they say of `namedAt` is of
+2026-12-10, for BDR to confirm):
+
+- **A tie** in `editedAt`, in `namedAt` for step 8, or in `modified` for
+  step 7, goes as rule a's
+  tie does: to the local copy, or to the store's tiebreak (under sync, the
+  row the service holds). Two copies of one id inside one input (a file),
+  or held by two trash records, settle a tie by the copy whose canonical
+  JSON sorts first, as a bookmark's groups do, so the result never depends
+  on the order the copies came in.
+- **A missing `editedAt`** (a collection written before collectionFormat
+  2) reads as the copy's `modified`, and a missing `namedAt` as its
+  `editedAt`.
+- **`editedAt` and `namedAt` are clamped** as `modified` is, so an
+  arrangement or a name stamped by a clock running ahead can't lead every
+  later merge (`clamp-a-collection-s-namedAt-from-the-future-is-written-at-the-cap`).
+- **A deletion (rule b) reads `modified`, not `editedAt`.** An add or a
+  removal made after a deletion on another device brings the collection
+  back, as an edit of any other kind does: unlike a bookmark's move as the
+  reader reads, it is the reader acting on the collection. When the deletion
+  stands, its trash record holds a copy merged from both as above, so a
+  restore brings back what either copy held. Two trash records of one
+  deletion that hold a collection merge their held copies the same way (the
+  collapse rule, kind 10).
+- **A collection in a format the client doesn't know** (collectionFormat 3
+  or later) merges whole by rule a, as before, since its own merge may
+  differ.
+
+**What each change writes** (the website's `collectionStamps`, in
+`src/lib/desk-collection-format.mjs`; an app writes the same for the
+changes it makes):
+
+| Change | `editedAt` | `removed` |
+|---|---|---|
+| Making a collection | its `modified`, and `namedAt` the same | absent |
+| Adding a member at the end (an item, a passage, a rule), with its `added` | stays | stays |
+| Removing a member; "Leave it out" of a record an item held; an item whose record is gone for good | stays | gains the member's id |
+| "Leave it out" of a record only a rule reached (`except` alone) | stays | stays |
+| Bringing a record back with no place (an item at the end) | stays | stays |
+| A member replaced, in its place, because the highlight it named changed id ("When a highlight changes id") | stays | gains the old member's id |
+| Renaming | stays; `namedAt` moves | stays |
+| The description; the order | moves | stays |
+| Moving a member; `arranged`; a heading or a text added, reworded, or taken out; a text kept with a member, or let go; a member put anywhere but at the end (a record brought back to its place, a highlight's new piece beside its old one) | moves | gains a heading's or a text's id when one is taken out |
+| An undo or a redo (the website's) | moves, since it puts the whole collection back; `namedAt` moves only when the name it puts back differs | gains what it takes out; what it puts back whose id is listed gets a new id |
+
+`namedAt` moves only in the three rows that say so. Every other change
+keeps it, and on a collection without it writes the time it read as
+(the collection's `editedAt`, or its `modified`).
+
+**Why `collectionFormat` 2.** A client that knows only 1 (the website
+before this change) would take members out without listing them and
+arrange without moving `editedAt`, so the next merge could undo either.
+At 2 such a client shows the collection and doesn't edit it. The apps
+edit no collection today, so the number changes nothing for them until
+they do; an app that edits one writes 2.
+
+**Why `namedAt` came without a `collectionFormat` 3.** A client that
+doesn't know the field would rename without moving it, carrying the
+old `namedAt` untouched (principle 6), and its rename would lose to
+an earlier one. On 2026-12-10 no such client had renamed a collection
+outside the website's preview, and the apps write collections from
+their 2.3, which knows it. A field like it, once the apps ship, takes
+a new number.
+
+**Why 1,000 on `removed`.** It is the member limit, so the list holds a
+whole collection's worth of removals: only a copy that missed more than
+that many since it last met another can bring an old member back. A
+bigger list would cost room the members need (about 39 bytes an id, inside
+the 512 KB).
+
+**Known and accepted** (the website's, for BDR): undoing "Leave it out"
+of a record only a rule reached, after that change has reached another
+copy, is lost when the copies next meet, since the undo only takes the id
+off `except` and the other copy's `except` puts it back. Leaving it out
+and bringing it back makes an item, which holds.
 
 ### When a highlight changes id
 
@@ -956,11 +1557,16 @@ Two highlights of one colour that meet become one, and a new colour over a
 highlight trims it, deletes it or cuts it in two ("Highlights that meet").
 **The website carries the collections with it**, in the same write as the
 highlights, so one undo reverts both: an `item` naming a highlight
-absorbed by a merge, or deleted because a new colour covered it, names the
-highlight that took its place instead (the member keeps its `id`; if the
-collection holds that highlight already, the second member goes); when a
+absorbed by a merge, or deleted because a new colour covered it, is
+**replaced, not re-pointed**: a new `item` naming the highlight that took
+its place goes where it stood, and the old member's `id` goes on
+`removed` (if the collection names that highlight already, the old
+member just goes); when a
 highlight is cut in two, the piece that keeps the id keeps its members,
-and the new piece goes in as a new `item` right after each one. When a new
+and the new piece goes in as a new `item` right after each one; a rule
+that left the highlight out leaves out the new piece too (its id joins
+`except`; Q415), and a merge changes no `except`, so the highlight that
+survives one is in or out as it was. When a new
 colour takes only part of a highlight (trimming it or cutting it in two),
 the new mark goes in as a new `item` beside each member naming it: after it,
 before it when only its right part is left, and between the two pieces of a
@@ -968,9 +1574,28 @@ cut (E182), so the recoloured words stay in the collection, as they do when
 the new colour covers the whole highlight. A highlight erased outright is a
 plain deletion, and its members stay, so a restore brings it back into its
 collections; an erase that trims one leaves its members as they are. The collection's `modified`
-moves. **The apps don't do this** (they edit no collection): for BDR, a
-highlight an app merges or cuts leaves the website's collection naming the
-id the app deleted, which shows nothing until the reader adds the new one.
+moves. In collectionFormat 2 every member this takes out goes on
+`removed`. A replacement takes the old member's place, so it **doesn't
+move `editedAt`**; a new piece put in beside its old one does, as any
+member put anywhere but at the end does ("When two copies meet").
+
+**Why replaced, not re-pointed** (BDR, 2026-12-09, answering ask 28;
+BVJ, 2026-12-10). Members merge by `id`, and where both copies hold one
+the leading copy's wins. A re-point keeps the `id`, so one made on the
+copy that doesn't lead is lost, and the collection names a highlight
+that's gone. BDR's case: a collection holds Luke 1:26–38 and a
+highlight, H2; a computer adds John 3:16 at the end while a phone merges
+H2 into H1. Neither change moves `editedAt`, so the tie decides which
+copy leads, and where the computer's does, a re-pointed member names H2.
+Replaced, the old `id` is on the phone's `removed` and the new member
+names H1, so both changes survive whichever copy leads: the new member
+stands in the old one's place where the phone's copy leads, and at the
+end where the other does. The merge vectors
+`a-collection-a-highlight-s-member-replaced-and-an-add-both-hold` and
+its `-other-way` twin are the case. **An app that carries a highlight's
+change into its collections replaces the member the same way**; one
+that doesn't leaves the collection naming the id it deleted, which
+shows nothing until the reader adds the new one.
 
 ### Deleting in bulk
 
@@ -1008,8 +1633,11 @@ Four weeks with the Thursday group
 One `###` per collection, by name, with its id; its description, escaped
 as a note's words are; then its members in My order: a passage or a record
 as its reference (a record with its kind, as an entry's second line names
-it), a sheet by its title, a heading as a `####` line, and a rule as
-"Every bookmark labeled" and its label's name, or "(label deleted)". A
+it), a sheet by its title, a heading as a `####` line, a text as its
+paragraphs (bold as `**`, italics as `*`, underline as its words alone,
+escaped as a note's words are), and a rule as
+"Every bookmark labeled" and its label's name, or "(label deleted)";
+"Every yellow highlight"; or "Every note with the Question marker". A
 member that shows nothing is left out.
 
 ## The quote (an anchor)
@@ -1356,7 +1984,23 @@ deletion made in between, every time (BA4). So:
 - **What is clamped**: `modified`, a trash record's `deletedAt`, the
   `modified` of the copy a trash record holds (BA12; a held copy from the
   future would outrank every later one, and an undo would bring back its
-  words), and a bookmark's `placedAt` and `editedAt` (version 5).
+  words), a bookmark's `placedAt` and `editedAt` (version 5), a
+  collection's `editedAt` (version 10), and a sheet's `arrangedAt`,
+  `editedAt`, `commercialAt`, and each part's `editedAt` (version 14).
+- **A collection merges member by member** (merge vectors version 10,
+  2026-12-04; BVJ's answer to BDR, **for BDR to confirm**): a copy's
+  members, `removed` and `editedAt` as "Collections (kind 12)," "When two
+  copies meet" says, with each tie settled as rule a settles one. Rule b
+  reads a collection's `modified`, as before. The `a-collection-`,
+  `b-collection-` and `clamp-a-collection-` cases show it. Since version
+  15 (E321, for BDR to confirm) the two `removed` lists are joined as a
+  sheet's are, so merging again writes nothing.
+- **A sheet merges part by part** (merge vectors version 14, 2026-12-10;
+  BVJ's yes to the website's proposal, **for BDR to confirm**): a copy's
+  parts, `removed`, `arrangedAt`, `editedAt` and `commercialAt` as
+  "Sheets (kind 9)," "When two copies meet" says, with each tie settled as
+  rule a settles one. Rule b reads a sheet's `modified`, as before. The
+  `a-sheet-`, `b-sheet-` and `clamp-a-sheet-` cases show it.
 - **A bookmark merges by group** (audit 3 DI3-3; merge vectors version 5,
   2026-11-07; for BDR to review): where both copies carry `placedAt` and
   `editedAt` (kind 4), the place comes from the later `placedAt`, the rest
@@ -1567,6 +2211,18 @@ and accounts would live under `/sheets/`, `/notebook/`, `/account/`.
 
 ## Still open in this file
 
+- **The name's clock, `namedAt`, for BDR to confirm** (BVJ's yes of
+  2026-12-10 to BDR's ask 5 of 2026-12-09; `STUDY-DESK-FOR-THE-APPS.md`,
+  that day's entry): the field's name, and the website's two
+  conditions (every client writes it when making and renaming a
+  collection; a client changing a collection without it writes the time
+  it read as). The member-by-member merge itself was confirmed by BDR
+  on 2026-12-09.
+- **Two changes of 2026-12-01, for BDR to confirm** (BVJ, on BDR's E237
+  and E239; `STUDY-DESK-FOR-THE-APPS.md`, its entry of that day): a
+  bookmark's `label` left kind 4, and kind 12's `rule` matches a
+  highlight's `color` and a note's `marker` as well as a label, a split's
+  second piece joining `except`.
 - ~~Bookmarks vs the `bookmark` marker (kind 4)~~: **settled 2026-10-23** —
   the marker is renamed `ribbon` (E10, BDR); bookmarks stay their own kind,
   with ribbons folded in (E9, accepted by BDR). **E9 is built on the website
@@ -1651,11 +2307,13 @@ and accounts would live under `/sheets/`, `/notebook/`, `/account/`.
   a record.
 - **Collections, kind 12** (BVJ, 2026-11-18): **for BDR to review**,
   under "Collections (kind 12)". The website goes ahead meanwhile (the
-  record and its model are built; the merge vectors are version 8); the
-  apps need only keep the records (principle 6). Two points to read
+  record, its model and its page are built; the merge vectors are version
+  12); an app that edits no collection need only keep the records
+  (principle 6), and from 2.3 the apps may do everything computers do,
+  arranging included (BVJ, 2026-12-04 and 2026-12-10). Two points to read
   closely: the website rewrites collections when a highlight changes id,
-  which the apps don't, and the limits are 1,000 members and 512 KB, not
-  the 256 KB first proposed.
+  replacing the member (BDR's change, 2026-12-09), and the limits are
+  1,000 members and 512 KB, not the 256 KB first proposed.
 - **Draft 2's list** (BDR's proposal, 2026-10-07): rules a to e for
   collisions, a placement value meaning "place me from my verses and quoted
   words" for records the website writes, and the envelope above. See

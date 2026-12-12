@@ -1,11 +1,12 @@
 ---
 import PlatformIcon from './PlatformIcon.astro';
-import { band, inline, type Section } from './render';
+import { band, inline, type Classes, type Section } from './render';
 
 interface Props {
   section: Section<'hero'>;
+  classes: Classes;
 }
-const { section } = Astro.props;
+const { section, classes } = Astro.props;
 const { back, front } = section.phones;
 ---
 
@@ -16,7 +17,7 @@ const { back, front } = section.phones;
       <p class="hero__sub" set:html={inline(section.subtitle)}></p>
       <div class="hero__ctas">
         {section.buttons.map((b, i) => (
-          <a href={b.href} class={i === 0 ? 'btn btn-primary' : 'btn btn-secondary'} target="_blank" rel="external noopener noreferrer"><PlatformIcon platform={b.platform} />{b.label}</a>
+          <a href={b.href} class={i === 0 ? classes.primary : classes.secondary} target="_blank" rel="external noopener noreferrer"><PlatformIcon platform={b.platform} />{b.label}</a>
         ))}
       </div>
     </div>
@@ -68,17 +69,15 @@ const { back, front } = section.phones;
     }
   }
   .hero__title {
-    font-size: var(--text-5xl);
-    line-height: 1.05;
-    letter-spacing: -0.03em;
-    max-width: 16ch;
+    font: var(--apps-type-hero);
+    font-variation-settings: var(--apps-axes-hero);
+    letter-spacing: var(--apps-track-hero);
+    max-width: calc(16 * var(--apps-ch));
   }
   .hero__sub {
-    font-family: var(--font-serif);
-    font-size: var(--text-xl);
-    line-height: var(--leading-snug);
-    color: var(--text-soft);
-    max-width: 36ch;
+    font: var(--apps-type-lede);
+    color: var(--apps-text-2);
+    max-width: calc(36 * var(--apps-ch));
     margin-top: var(--space-5);
   }
   .hero__ctas {
@@ -86,11 +85,6 @@ const { back, front } = section.phones;
     flex-wrap: wrap;
     gap: var(--space-3);
     margin-top: var(--space-7);
-  }
-  .hero__beta {
-    font-size: var(--text-sm);
-    color: var(--text-faint);
-    margin-top: var(--space-4);
   }
   .hero__image {
     display: flex;

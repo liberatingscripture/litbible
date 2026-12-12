@@ -4,14 +4,15 @@
 // "Collections and sheets", and step 7 of its order of work): a collection's
 // members turned into the parts to add to a sheet, a new one (the "New sheet"
 // row of the collection's "Add to sheet…") or one the reader has ("Add to
-// sheet…", and the Collection choice in "+ From my notes…"). Pure: no DOM, no store, no fetch, no clock; the only
+// sheet…", and the Collection choice in "From my notes…"). Pure: no DOM, no store, no fetch, no clock; the only
 // randomness is makeModule's ids. The caller reads the chapters first
 // (`collectionChapters` lists them, as add-forms.js reads a highlight's before
-// "+ From my notes…" adds it) and hands them in, then runs
+// "From my notes…" adds it) and hands them in, then runs
 // `collectionSheetParts` again inside its change over the sheet as saved, as
-// add-forms.js runs `notAlreadyOn` and `fitModules` there (PC8B-1), so a part
-// another tab added meanwhile isn't added twice. Where the block goes is the
-// caller's (the end, or after the part last worked in, as "+ From my notes…"
+// add-forms.js runs `fitModules` there (PC8B-1), so what fits and what
+// repeats are counted against the sheet another tab may have changed
+// meanwhile. Where the block goes is the
+// caller's (the end, or after the part last worked in, as "From my notes…"
 // puts its parts); for a new sheet, hand the parts to createSheet as its
 // `modules`, so the sheet doesn't open with Blank canvas's empty text part.
 //
@@ -20,7 +21,10 @@
 //   - The order is the collection page's (`collectionRows`, the same call
 //     collection-view.js makes): Bible order, By type or My order, as the
 //     collection is set, a rule's bookmarks where the page shows them.
-//     Headings are only in My order, as on the page. By type's group names
+//     Headings are only in My order, as on the page, and texts too, but one
+//     kept with a passage or an item (E320), which goes with it in every
+//     order, into its unit (after its passage and the lines under it), so
+//     the two never part on the sheet. By type's group names
 //     ("Passages," "Highlights") and Bible order's "Sheets" are labels the
 //     page draws, not members, so they make no part.
 //   - Each member becomes (decision 8 and "Collections and sheets"):
@@ -38,6 +42,8 @@
 //                   A note on a glossary entry or an article has no verse but
 //                   is in the collection, so it comes too, named by its page;
 //       a heading   a text part holding it as an <h2> (below);
+//       a text      a text part of its words (E308), left out when the sheet
+//                   holds the same words already;
 //       a sheet     nothing: sheets aren't merged (version 2). It is named
 //                   where it sat in a Leader only text part ("Also in this
 //                   collection: the sheet “Advent week 1.”"), which the leader
@@ -55,24 +61,24 @@
 //     verses (nothing else added between), it goes under that passage (one
 //     passage part, then each text part), whichever member made the passage.
 //     The order wins over gathering: a record on verses this block put
-//     further up, or the sheet already holds, makes no second passage, and its
-//     text part stays at its own place in the order, opening with its
-//     reference in bold (as a note's does), so it never reads as part of the
-//     passage above it. The sheet's existing passages are left where the
-//     leader put them: the new parts are one block, never threaded into it.
-//     "The same verses" is book, chapter, first and last verse; a passage on
-//     the sheet with a `quote` (part of a verse) counts as holding its verses,
-//     since repeats are checked by verses.
-//   - Repeats are checked against the sheet (`notAlreadyOn` checks records,
-//     not verses, and passes bookmarks over, so it can't be used here): a
-//     passage whose verses the sheet holds is left out; a text part whose words
-//     the sheet holds already (anywhere, or, for a bookmark's or highlight's
-//     line, among the text parts right under a passage of the same verses, up
-//     to the next heading) is
-//     left out; and a heading the sheet holds already is left out when nothing
-//     under it is new. Adding the same collection twice adds nothing the
-//     second time. Within the block, a line a group already has isn't
-//     repeated (two yellow highlights on one verse say so once).
+//     further up makes no second passage, and its text part stays at its own
+//     place in the order, opening with its reference in bold (as a note's
+//     does), so it never reads as part of the passage above it. The sheet's
+//     existing passages are left where the leader put them: the new parts are
+//     one block, never threaded into it. "The same verses" is book, chapter,
+//     first and last verse. Within the block, a line a group already has
+//     isn't repeated (two yellow highlights on one verse say so once).
+//   - What the sheet holds already goes on again, and is counted (`again`)
+//     so the reader is told (BVJ, 2026-12-08, E302: “all the ways of adding
+//     should allow the add but always note it if it's a duplicate”; until
+//     then it was left out). A part repeats one on the sheet when it is a
+//     passage on verses the sheet has a passage on (one with a `quote`, part
+//     of a verse, counts), a note's or a footnote's part whose words the
+//     sheet holds (`textOnSheet`, its older forms too), a bookmark's or
+//     highlight's line among the text parts right under a passage of the same
+//     verses (up to the next heading), or any other text part whose words
+//     the sheet holds. Adding the same collection twice adds it all twice,
+//     the second time saying so.
 //   - A heading is an <h2> that a template never takes for its "Reading"
 //     part. A sheet marks no part as the reading; the editor finds it by its
 //     heading's words alone (`readingPart`: "Reading," "Read," "The text,"
@@ -93,22 +99,22 @@
 //   added          how many of the collection's passages and records are on
 //                  the sheet because of these parts (one with a part of its
 //                  own, or one riding on a passage the block makes)
-//   alreadyOn      how many add nothing because the sheet holds them already
+//   again          how many of `parts` repeat one the sheet holds (above)
 //   leftOut        how many didn't fit the sheet's limits
 //   skippedSheets  each sheet in the collection, as { id, title }; sheets are
 //                  never added, whatever else fits
 //   limit          null, or the limit that stopped the block: "parts" or
 //                  "size"
-// added + alreadyOn + leftOut + skippedSheets.length is the count the
+// added + leftOut + skippedSheets.length is the count the
 // collection's page shows, less any record nothing can be made of (a bookmark
 // or highlight with no verse, a pinned footnote with no words), which is
 // passed over.
 
 import { COLORS } from "./desk-records.mjs";
-import { collectionRows } from "./desk-collections.mjs";
+import { collectionRows, flatKept } from "./desk-collections.mjs";
 import { labelMap, shownLabels } from "./desk-labels.mjs";
 import { SHEET_LIMITS, sanitizeSheetHtml } from "./desk-sheet-format.mjs";
-import { noteHtml, partsFor } from "./desk-sheet-from-notes.mjs";
+import { partsFor, textOnSheet } from "./desk-sheet-from-notes.mjs";
 import { passageFromRecord, passageFromVerses, passageReference } from "./desk-sheet-passages.mjs";
 import { readingPart } from "./desk-sheet-templates.mjs";
 import { makeModule } from "./desk-sheets.mjs";
@@ -129,16 +135,20 @@ const rangeKey = (p) => `${p.bookKey} ${p.chapter} ${p.verse} ${isInt(p.endVerse
 /**
  * The chapters a collection's parts need read first, each once, in Bible
  * order: those of its passages, bookmarks and highlights (rule bookmarks
- * included). A note's part doesn't need its chapter.
+ * included). A note's part doesn't need its chapter. `only` is
+ * `collectionSheetParts`'s: the rows chosen, by key.
  *
  * @param {object} collection a record of kind "collection"
  * @param {object[]} records the notebook's records
+ * @param {{ only?: Iterable<string> | null }} [opts]
  * @returns {{ bookKey: string, chapter: number }[]}
  */
-export function collectionChapters(collection, records) {
+export function collectionChapters(collection, records, { only = null } = {}) {
   const seen = new Set();
   const out = [];
+  const keep = only ? new Set(only) : null;
   for (const row of collectionRows(collection, records ?? [], { order: "bible" }).rows) {
+    if (keep && !keep.has(row.key)) continue;
     const x = row.type === "passage" ? row.member : row.type === "record" && (row.record.kind === "bookmark" || row.record.kind === "highlight") ? row.record : null;
     if (!onVerse(x)) continue;
     const key = chapterKey(x.bookKey, x.chapter);
@@ -156,9 +166,8 @@ function listOf(words) {
 }
 
 /**
- * The line a bookmark's text part holds (decision 8): its name and its labels,
- * whichever it has. "Bookmark “Hope,” labeled Advent", "Bookmark “Hope”",
- * "Bookmark labeled Advent and Lent", or "" when it has neither. `labels` is
+ * The line a bookmark's text part holds (decision 8): its labels, when it has
+ * any. "Bookmark labeled Advent and Lent", or "" when it has none. `labels` is
  * labelMap's Map, or the records to make one from.
  *
  * @param {object} bookmark
@@ -166,14 +175,9 @@ function listOf(words) {
  * @returns {string}
  */
 export function bookmarkWords(bookmark, labels) {
-  const name = oneLine(bookmark?.label);
   const names = shownLabels(bookmark, labels ?? []).map((l) => oneLine(l.name)).filter(Boolean);
   const labeled = names.length ? `labeled ${listOf(names)}` : "";
-  if (!name) return labeled ? `Bookmark ${labeled}` : "";
-  if (!labeled) return `Bookmark “${name}”`;
-  // The comma goes inside the closing quote, unless the name ends in a mark of its own.
-  const lead = /[!?…]$/.test(name) ? name : `${name.replace(/[.,;:]$/, "")},`;
-  return `Bookmark “${lead}” ${labeled}`;
+  return labeled ? `Bookmark ${labeled}` : "";
 }
 
 /** The line a highlight's text part holds (decision 8): "Highlighted yellow", or "Highlighted" for a color the format doesn't know. */
@@ -251,7 +255,8 @@ function lookup(chapters) {
   return () => null;
 }
 
-function jsonBytes(value) {
+/** A value's size as JSON, in bytes, as a sheet's limit counts it (Infinity for one that can't be written). */
+export function jsonBytes(value) {
   try {
     return new TextEncoder().encode(JSON.stringify(value)).length;
   } catch {
@@ -259,8 +264,11 @@ function jsonBytes(value) {
   }
 }
 
-/** Room left for the sheet's own fields to change as it is written (its title, `modified`, `client`). */
-const SIZE_MARGIN = 2048;
+/**
+ * Room left for the sheet's own fields to change as it is written (its
+ * title, `modified`, `client`). desk-sheet-from-sheet.mjs fits by it too.
+ */
+export const SIZE_MARGIN = 2048;
 
 /**
  * The parts a collection becomes on a sheet, in the collection page's order,
@@ -269,18 +277,32 @@ const SIZE_MARGIN = 2048;
  * `chapters` gives a chapter's anchor text, from `collectionChapters`' list,
  * as a function of (bookKey, chapter) or a Map keyed by `chapterKey`, null
  * where it couldn't be read (the passage is then made without its comparison
- * copy, as "+ From my notes…" makes one). `lines` is a question's lines to
- * write on; `order` overrides the collection's own.
+ * copy, as "From my notes…" makes one). `lines` is a question's lines to
+ * write on; `order` overrides the collection's own. `only` (row keys, as
+ * `collectionRows` gives them) keeps those rows alone, in the same order: the
+ * rows chosen in a collection's tab beside a sheet (Featherboa's ST-45).
+ * `highlights: "words"` puts a highlight on as "From my notes…" does
+ * (`partsFor`): a passage of the words it marks, with no line naming its
+ * color, counted in `again` when the sheet holds a passage on its verses. A row of the
+ * Notebook tab dragged onto a sheet asks for it (E302; BVJ, 2026-12-08: the
+ * two "should match"); a collection keeps decision 8's verses and line.
  *
  * @param {object} collection a record of kind "collection"
  * @param {object[]} records the notebook's records
  * @param {{ modules: object[] } | null} sheet
- * @param {{ chapters?: Function | Map<string, object> | null, contentVersion?: string | null, lines?: number, order?: string }} [opts]
- * @returns {{ parts: object[], added: number, alreadyOn: number, leftOut: number, skippedSheets: { id: string, title: string }[], limit: null | "parts" | "size" }}
+ * @param {{ chapters?: Function | Map<string, object> | null, contentVersion?: string | null, lines?: number, order?: string, only?: Iterable<string> | null, highlights?: "verses" | "words" }} [opts]
+ * @returns {{ parts: object[], added: number, again: number, leftOut: number, skippedSheets: { id: string, title: string }[], limit: null | "parts" | "size" }}
  */
-export function collectionSheetParts(collection, records, sheet, { chapters = null, contentVersion = null, lines = 3, order } = {}) {
+export function collectionSheetParts(
+  collection,
+  records,
+  sheet,
+  { chapters = null, contentVersion = null, lines = 3, order, only = null, highlights = "verses" } = {},
+) {
   const list = Array.isArray(records) ? records : [];
-  const { rows } = collectionRows(collection, list, { order });
+  const keep = only ? new Set(only) : null;
+  const every = flatKept(collectionRows(collection, list, { order }).rows);
+  const rows = keep ? every.filter((row) => keep.has(row.key)) : every;
   const labels = labelMap(list.filter((r) => r?.kind !== "trash"));
   const chapterOf = lookup(chapters);
   const modules = Array.isArray(sheet?.modules) ? sheet.modules : [];
@@ -298,21 +320,31 @@ export function collectionSheetParts(collection, records, sheet, { chapters = nu
   // The block is built as units, each added whole or not at all: a group (a
   // passage and the text parts under it), a heading, or a single part.
   const units = [];
-  const statuses = []; // one per passage or record shown (sheets aside): { unit } or { on: true }
+  const statuses = []; // one per passage or record shown (sheets aside): { unit }, the unit it is on
   const skippedSheets = [];
   const groups = new Map(); // a verse range this block makes a passage for → its group
   const lineUnits = new Map(); // a line made in this block, with its reference → its unit
+  const repeats = new Set(); // the parts that repeat one the sheet holds (E302)
   let open = null; // the group just made, which a neighbor on its verses joins
-  let section = null; // the heading unit the rows fall under, in My order
+  const landed = new Map(); // a row's key → the unit it went on, for a text kept with it (E320)
+  const land = (row, u) => {
+    statuses.push({ unit: u });
+    landed.set(row.key, u);
+  };
 
   const unit = (parts, extra = {}) => {
     const u = { parts, fits: false, ...extra };
     units.push(u);
-    if (section && !u.heading) section.fresh += 1;
     return u;
   };
+  /** A part, noted as a repeat when the sheet holds one like it. */
+  const part = (type, fields, held = false) => {
+    const m = makeModule(type, fields);
+    if (held) repeats.add(m);
+    return m;
+  };
   const startGroup = (key, fields) => {
-    const group = { key, unit: unit([makeModule("passage", fields)], { group: true }), lines: new Set() };
+    const group = { key, unit: unit([part("passage", fields, held.ranges.has(key))], { group: true }), lines: new Set() };
     groups.set(key, group);
     open = group;
     return group;
@@ -320,7 +352,7 @@ export function collectionSheetParts(collection, records, sheet, { chapters = nu
   const addLine = (group, html) => {
     if (!html || group.lines.has(html)) return;
     group.lines.add(html);
-    group.unit.parts.push(makeModule("text", { html }));
+    group.unit.parts.push(part("text", { html }, held.under.get(group.key)?.has(html) === true));
   };
 
   for (const row of rows) {
@@ -329,17 +361,30 @@ export function collectionSheetParts(collection, records, sheet, { chapters = nu
     if (row.type === "heading") {
       open = null;
       const html = headingHtml(row.text);
-      section = html ? unit([makeModule("text", { html })], { heading: true, html, fresh: 0 }) : null;
+      if (html) unit([part("text", { html }, held.texts.has(html))], { heading: true });
+      continue;
+    }
+
+    // A text member is a text part of its words (E308), counted in `again` when the sheet holds them already (E302).
+    // One kept with a member (E320) goes on in that member's unit, whole with it.
+    if (row.type === "text") {
+      const host = row.host != null ? landed.get(row.host) : undefined;
+      const made = row.html ? part("text", { html: row.html }, held.texts.has(row.html)) : null;
+      if (host) {
+        if (made) host.parts.push(made);
+        continue;
+      }
+      open = null;
+      if (made) unit([made]);
       continue;
     }
 
     if (row.type === "passage") {
       const fields = wholeVerses(row.member, false);
       const key = rangeKey(fields);
-      if (open?.key === key) statuses.push({ unit: open.unit });
-      else if (held.ranges.has(key)) statuses.push({ on: true });
-      else if (groups.has(key)) statuses.push({ unit: groups.get(key).unit });
-      else statuses.push({ unit: startGroup(key, fields).unit });
+      if (open?.key === key) land(row, open.unit);
+      else if (groups.has(key)) land(row, groups.get(key).unit);
+      else land(row, startGroup(key, fields).unit);
       continue;
     }
 
@@ -347,21 +392,27 @@ export function collectionSheetParts(collection, records, sheet, { chapters = nu
     if (r.kind === "sheet") {
       skippedSheets.push({ id: r.id, title: oneLine(r.title) || "Untitled sheet" });
       const html = lineHtml(skippedSheetWords(r));
-      if (!held.texts.has(html)) {
-        unit([makeModule("text", { html, leaderOnly: true })]);
-        open = null;
-      }
+      unit([part("text", { html, leaderOnly: true }, held.texts.has(html))]);
+      open = null;
       continue;
     }
 
     if (r.kind === "note" || r.kind === "footnotePin") {
       if (r.kind === "footnotePin" && typeof r.footnote !== "string") continue;
-      if (held.texts.has(noteHtml(r))) {
-        statuses.push({ on: true });
-        continue;
-      }
       const kind = r.kind === "footnotePin" ? "footnote" : r.marker === "question" ? "question" : "note";
-      statuses.push({ unit: unit(partsFor([{ record: r, kind }], { lines })) });
+      const made = partsFor([{ record: r, kind }], { lines });
+      if (textOnSheet(held.texts, r)) for (const m of made) repeats.add(m);
+      land(row, unit(made));
+      open = null;
+      continue;
+    }
+
+    // A highlight as "From my notes…" puts it: the words it marks, alone.
+    if (r.kind === "highlight" && highlights === "words") {
+      if (!onVerse(r)) continue;
+      const fields = passageFromRecord(r, chapterOf(r.bookKey, r.chapter), contentVersion);
+      if (!fields) continue;
+      land(row, unit([part("passage", fields, held.ranges.has(rangeKey(fields)))]));
       open = null;
       continue;
     }
@@ -374,34 +425,28 @@ export function collectionSheetParts(collection, records, sheet, { chapters = nu
     const words = r.kind === "bookmark" ? bookmarkWords(r, labels) : highlightWords(r);
     if (open?.key === key) {
       addLine(open, words && lineHtml(words));
-      statuses.push({ unit: open.unit });
+      land(row, open.unit);
       continue;
     }
-    if (!held.ranges.has(key) && !groups.has(key)) {
+    if (!groups.has(key)) {
       const group = startGroup(key, fields);
       addLine(group, words && lineHtml(words));
-      statuses.push({ unit: group.unit });
+      land(row, group.unit);
       continue;
     }
-    // Its verses are on the sheet already, or further up this block: no second passage.
-    const above = groups.get(key) ?? null;
+    // Its verses are further up this block: no second passage.
+    const above = groups.get(key);
     const grouped = words && lineHtml(words);
     const alone = words && lineHtml(words, passageReference(fields));
-    if (!words || above?.lines.has(grouped) || lineUnits.has(alone)) {
-      const rides = above?.unit ?? lineUnits.get(alone) ?? null;
-      statuses.push(rides ? { unit: rides } : { on: true });
-    } else if (held.texts.has(alone) || held.under.get(key)?.has(grouped)) {
-      statuses.push({ on: true });
+    if (!words || above.lines.has(grouped) || lineUnits.has(alone)) {
+      land(row, lineUnits.get(alone) ?? above.unit);
     } else {
-      const u = unit([makeModule("text", { html: alone })]);
+      const u = unit([part("text", { html: alone }, held.texts.has(alone))]);
       lineUnits.set(alone, u);
-      statuses.push({ unit: u });
+      land(row, u);
       open = null;
     }
   }
-
-  // A heading the sheet holds already, with nothing new under it, is left out.
-  for (const u of units) if (u.heading && u.fresh === 0 && held.texts.has(u.html)) u.parts = [];
 
   // Fit to the sheet's limits, a unit whole or not at all, stopping at the first that doesn't fit.
   let room = Math.max(0, SHEET_LIMITS.modules - modules.length);
@@ -426,12 +471,11 @@ export function collectionSheetParts(collection, records, sheet, { chapters = nu
   if (limit) while (fitted.length && fitted[fitted.length - 1].heading) fitted.pop().fits = false;
 
   let added = 0;
-  let alreadyOn = 0;
   let leftOut = 0;
   for (const s of statuses) {
-    if (!s.unit) alreadyOn += 1;
-    else if (s.unit.fits) added += 1;
+    if (s.unit.fits) added += 1;
     else leftOut += 1;
   }
-  return { parts: fitted.flatMap((u) => u.parts), added, alreadyOn, leftOut, skippedSheets, limit };
+  const parts = fitted.flatMap((u) => u.parts);
+  return { parts, added, again: parts.filter((m) => repeats.has(m)).length, leftOut, skippedSheets, limit };
 }

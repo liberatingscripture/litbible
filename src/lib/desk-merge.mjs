@@ -30,9 +30,38 @@
 //      seconds, so by the whole record a rename, a label or "Move as I read"
 //      turned off elsewhere always lost to the next move. A copy without
 //      both stamps merges by rule a as before.
+//      A SECOND: collections merge member by member (collectionFormat 2;
+//      BVJ, 2026-12-04, for the apps' 2.3, which add and remove members,
+//      and from 2026-12-10 may arrange them too; merge vectors version 10,
+//      a phone's arrangement version 12). The members are both copies' less any id
+//      either lists in `removed`, in the order of the copy whose `editedAt`
+//      (when the collection itself last changed: its description, order,
+//      arrangement or headings) is later, the other's new members at the
+//      end; rules keep both copies' `except`; everything else comes from
+//      that copy, but the name, from the copy whose `namedAt` is later (its
+//      own clock; BVJ, 2026-12-10, BDR's ask 5; merge vectors version 11),
+//      and `modified` and `client` from the later `modified`.
+//      mergeCollection has the details. A collection in a format this code
+//      doesn't know merges whole, by rule a. Two trash records holding a
+//      collection, and a deletion that stands over a live copy, merge the
+//      held copies the same way, as a bookmark's are (rule 6, rule b).
+//      A THIRD: sheets merge part by part (sheetFormat 2; E319, BVJ
+//      2026-12-10, so the apps can edit sheets; merge vectors version 14).
+//      The order is the copy's whose `arrangedAt` is later, each part both
+//      hold is the copy's whose part `editedAt` is later, the other copy's
+//      new parts go after the parts they followed there, and an id either
+//      lists in `removed` is left out; the sheet's own fields come from the
+//      later sheet `editedAt`, the commercial box from the later
+//      `commercialAt`, `modified` and `client` from the later `modified`.
+//      mergeSheet has the details. A sheet written before the stamps
+//      (sheetFormat 1) reads each missing time as its `modified`; one in a
+//      format this code doesn't know merges whole by rule a. Held copies
+//      merge as a collection's do.
 //   clamp. A record arriving from the other side whose `modified` (or, for a
 //      trash record, `deletedAt`, or the `modified` of the copy it holds; or,
-//      for a bookmark, `placedAt` or `editedAt`) is
+//      for a bookmark, `placedAt` or `editedAt`; for a collection, `editedAt`
+//      or `namedAt`; for a sheet, `editedAt`, `arrangedAt`, `commercialAt`,
+//      or a part's `editedAt`) is
 //      later than the cap is treated as the cap, and the copy written carries
 //      the clamped value. The cap is `now`, or the other side's `exported`
 //      time when that is earlier (an export file's own time: nothing in a file
@@ -118,7 +147,9 @@
 // A end with the same records, apart from the places the rules name as
 // one-sided: the local copy staying on an exact tie, clamping, and skipping.
 
-import { BOOKMARK_PLACE_FIELDS, CLOCK_TOLERANCE_MS, emptyTrashRecord, migrateRecord } from "./desk-records.mjs";
+import { BOOKMARK_PLACE_FIELDS, CLOCK_TOLERANCE_MS, canEdit, emptyTrashRecord, migrateRecord } from "./desk-records.mjs";
+import { COLLECTION_LIMITS, REMOVED_LIMIT, editedTime, namedTime } from "./desk-collection-format.mjs";
+import { SHEET_LIMITS, SHEET_REMOVED_LIMIT, arrangedTime, commercialTime, partTime, sheetEditedTime } from "./desk-sheet-format.mjs";
 
 /* ── Times ───────────────────────────────────────────────────────────── */
 
@@ -178,10 +209,19 @@ function clamped(r, cap, capMs, tolerance) {
   const late = (t) => instant(t) > capMs + tolerance;
   let out = r;
   if (late(out.modified)) out = { ...out, modified: cap };
-  if (out.kind === "bookmark") {
+  if (out.kind === "bookmark" || out.kind === "collection" || out.kind === "sheet") {
     // Its group stamps too, or a place or an edit from the future would win every later argument.
-    if (late(out.placedAt)) out = { ...out, placedAt: cap };
+    if (out.kind === "bookmark" && late(out.placedAt)) out = { ...out, placedAt: cap };
     if (late(out.editedAt)) out = { ...out, editedAt: cap };
+    if (out.kind === "collection" && late(out.namedAt)) out = { ...out, namedAt: cap };
+    if (out.kind === "sheet") {
+      // A sheet's other clocks, and the time on each of its parts (vectors version 14).
+      if (late(out.arrangedAt)) out = { ...out, arrangedAt: cap };
+      if (late(out.commercialAt)) out = { ...out, commercialAt: cap };
+      if (Array.isArray(out.modules) && out.modules.some((m) => late(m?.editedAt))) {
+        out = { ...out, modules: out.modules.map((m) => (late(m?.editedAt) ? { ...m, editedAt: cap } : m)) };
+      }
+    }
   }
   if (out.kind === "trash") {
     if (late(out.deletedAt)) out = { ...out, deletedAt: cap };
@@ -266,6 +306,332 @@ function fromGroups(place, edit, whole) {
   return out;
 }
 
+/* ── Collections: member by member (collectionFormat 2; vectors version 10) ─ */
+
+/**
+ * A collection this code can merge member by member: one in a collection
+ * format it knows, with a list of members. Any other merges whole by rule a,
+ * since a newer format may merge by rules this code doesn't know.
+ */
+const mergeableCollection = (r) => r?.kind === "collection" && canEdit(r) && Array.isArray(r.members);
+
+const isObject = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+const anId = (v) => typeof v === "string" && v.length > 0;
+const idList = (list) => (Array.isArray(list) ? list.filter(anId) : []);
+const utf8 = (text) => new TextEncoder().encode(text).length;
+
+/**
+ * What makes two members the same thing, so a copy's new member that repeats
+ * one kept is left out: an item's record, a passage's verses (an absent
+ * `endVerse` being the first verse), a rule's `match`. Headings, texts
+ * (E308) and types this code doesn't know repeat nothing.
+ */
+function sameAs(m) {
+  if (m.type === "item" && anId(m.recordId)) return `item ${m.recordId}`;
+  if (m.type === "passage") return `passage ${canonical([m.bookKey, m.chapter, m.verse, m.endVerse ?? m.verse])}`;
+  if (m.type === "rule" && isObject(m.match)) return `rule ${canonical(m.match)}`;
+  return null;
+}
+
+/** A rule's `except` and `exceptAt` with `more`'s joined in, the rule's own place winning where both keep one. */
+function joinExcept(rule, more) {
+  if (!Array.isArray(rule.except) || !Array.isArray(more?.except)) return rule;
+  const except = [...rule.except];
+  for (const id of more.except) if (!except.includes(id)) except.push(id);
+  const at = { ...(isObject(more.exceptAt) ? more.exceptAt : {}), ...(isObject(rule.exceptAt) ? rule.exceptAt : {}) };
+  return withExcept(rule, except, at);
+}
+
+/** A rule with `except` and its places as given, `exceptAt` keeping only the ids in `except` and left out when empty. */
+function withExcept(rule, except, at) {
+  const { exceptAt: _old, ...rest } = rule;
+  const kept = Object.fromEntries(Object.entries(at).filter(([id]) => except.includes(id)));
+  const out = { ...rest, except };
+  if (Object.keys(kept).length || (isObject(rule.exceptAt) && Object.keys(rule.exceptAt).length === 0)) out.exceptAt = kept;
+  return canonical(out) === canonical(rule) ? rule : out;
+}
+
+/**
+ * Two copies' `removed` lists joined, each id once, the last `limit` kept:
+ * the first list, with each id only the second lists placed after the id it
+ * followed there, before the first id both list when none came before it, and
+ * at the end when the lists share none. Placed so, an id the cap dropped stays
+ * dropped when the joined list meets a copy that still lists it (it goes back
+ * among the oldest and is cut again), so merging again writes nothing. A
+ * collection's and a sheet's lists are joined so (E319, E321).
+ */
+function joinRemoved(first, second, limit) {
+  const out = [];
+  const held = new Set();
+  for (const id of idList(first)) {
+    if (held.has(id)) continue;
+    held.add(id);
+    out.push(id);
+  }
+  let after = null;
+  let waiting = [];
+  for (const id of idList(second)) {
+    if (held.has(id)) {
+      if (waiting.length && !waiting.includes(id)) {
+        out.splice(out.indexOf(id), 0, ...waiting);
+        waiting = [];
+      }
+      if (!waiting.length) after = id;
+      continue;
+    }
+    held.add(id);
+    if (after == null) waiting.push(id);
+    else {
+      out.splice(out.indexOf(after) + 1, 0, id);
+      after = id;
+    }
+  }
+  out.push(...waiting);
+  return out.length > limit ? out.slice(out.length - limit) : out;
+}
+
+/**
+ * Two copies of one collection merged member by member (STUDY-DESK-FORMAT.md,
+ * kind 12, "When two copies meet"; BVJ, 2026-12-04):
+ *   - the members are every member of both, less any id either copy lists in
+ *     `removed`, in the order of the copy whose `editedAt` is later (the
+ *     base; an absent `editedAt` is the copy's `modified`), the other
+ *     copy's new members after them, in the order it holds them;
+ *   - a new member repeating one kept (`sameAs`) is left out, and so is
+ *     every new member from the first that would take the collection past
+ *     1,000 members or 512 KB;
+ *   - each rule both hold keeps both copies' `except` and `exceptAt`, and a
+ *     record an item names is taken off every rule's `except` (bringing a
+ *     record back makes an item for it, with a new id);
+ *   - `removed` is both lists joined by `joinRemoved`, the last REMOVED_LIMIT
+ *     kept;
+ *   - everything else comes from the base, but the name, from the copy
+ *     whose `namedAt` is later (an absent one is the copy's `editedAt`),
+ *     with that `namedAt` (written when either copy carries one);
+ *     `modified` and `client`, from the copy whose `modified` is later; and
+ *     `collectionFormat`, the higher of the two.
+ * A tie in any of the three times goes to `onTie(x, y)`, as rule a settles a tie.
+ */
+function mergeCollection(x, y, onTie) {
+  const later = (tx, ty) => {
+    const dx = instant(tx);
+    const dy = instant(ty);
+    return dx > dy ? x : dy > dx ? y : onTie(x, y);
+  };
+  const base = later(editedTime(x), editedTime(y));
+  const other = base === x ? y : x;
+  const whole = later(x.modified, y.modified);
+
+  const gone = new Set([...idList(base.removed), ...idList(other.removed)]);
+  const theirs = new Map(other.members.filter((m) => isObject(m) && anId(m.id)).map((m) => [m.id, m]));
+  const members = [];
+  const ids = new Set();
+  const seen = new Set();
+  for (const m of base.members) {
+    if (isObject(m) && gone.has(m.id)) continue;
+    const kept = isObject(m) && m.type === "rule" && theirs.get(m.id)?.type === "rule" ? joinExcept(m, theirs.get(m.id)) : m;
+    members.push(kept);
+    if (isObject(m) && anId(m.id)) ids.add(m.id);
+    const key = isObject(m) ? sameAs(m) : null;
+    if (key) seen.add(key);
+  }
+
+  const out = { ...base, members, modified: whole.modified };
+  if ("client" in whole) out.client = whole.client;
+  else delete out.client;
+  const formats = [x.collectionFormat, y.collectionFormat].filter(Number.isInteger);
+  if (formats.length) out.collectionFormat = Math.max(...formats);
+  if (anId(base.editedAt) || anId(other.editedAt)) out.editedAt = editedTime(base);
+  // The name keeps its own clock: a rename on one copy and an arrangement on the other both hold.
+  const namer = later(namedTime(x), namedTime(y));
+  if ("name" in namer) out.name = namer.name;
+  if (anId(x.namedAt) || anId(y.namedAt)) out.namedAt = namedTime(namer);
+  if (Array.isArray(base.removed) || Array.isArray(other.removed)) out.removed = joinRemoved(base.removed, other.removed, REMOVED_LIMIT);
+
+  // Joining the two lists can take a copy near 512 KB past it: then the oldest
+  // ids go, as the cap drops them, since a collection past the limit can't be saved.
+  let bytes = utf8(JSON.stringify(out));
+  if (bytes > COLLECTION_LIMITS.bytes && Array.isArray(out.removed)) {
+    let cut = 0;
+    for (let over = bytes - COLLECTION_LIMITS.bytes; over > 0 && cut < out.removed.length; cut++) {
+      over -= utf8(JSON.stringify(out.removed[cut])) + 1;
+    }
+    out.removed = out.removed.slice(cut);
+    bytes = utf8(JSON.stringify(out));
+  }
+
+  // The other copy's new members, at the end, while they fit the limits.
+  for (const m of other.members) {
+    if (!isObject(m) || !anId(m.id) || ids.has(m.id) || gone.has(m.id)) continue;
+    const key = sameAs(m);
+    if (key && seen.has(key)) continue;
+    const more = utf8(JSON.stringify(m)) + (members.length ? 1 : 0);
+    if (members.length + 1 > COLLECTION_LIMITS.members || bytes + more > COLLECTION_LIMITS.bytes) break;
+    members.push(m);
+    ids.add(m.id);
+    if (key) seen.add(key);
+    bytes += more;
+  }
+
+  // A record an item holds is in the collection, whatever a rule's `except` says.
+  const held = new Set(members.filter((m) => isObject(m) && m.type === "item" && anId(m.recordId)).map((m) => m.recordId));
+  out.members = members.map((m) => {
+    if (!isObject(m) || m.type !== "rule" || !Array.isArray(m.except) || !m.except.some((id) => held.has(id))) return m;
+    return withExcept(m, m.except.filter((id) => !held.has(id)), isObject(m.exceptAt) ? m.exceptAt : {});
+  });
+  return out;
+}
+
+/** Several copies of one collection merged member by member in an order of their own, so the result can't depend on arrival. */
+function mergeCollections(copies) {
+  return [...copies].sort((a, b) => (canonical(a) <= canonical(b) ? -1 : 1)).reduce((a, b) => mergeCollection(a, b, smallerJson));
+}
+
+/* ── Sheets: part by part (sheetFormat 2; vectors version 14) ────────── */
+
+/**
+ * A sheet this code merges part by part: one it can edit, with a list of
+ * parts. One written before the stamps (sheetFormat 1) merges part by part
+ * too, each missing time read as its `modified` (the format's "Clocks"), so
+ * where both copies hold the same parts it merges as rule a would; a part only
+ * the older copy holds is kept, where rule a dropped it. A sheet in a format
+ * this code doesn't know merges whole by rule a, since it may merge by rules
+ * this code doesn't know.
+ */
+const mergeableSheet = (r) => r?.kind === "sheet" && canEdit(r) && Array.isArray(r.modules);
+
+/** Whether a copy of a sheet carries any of sheetFormat 2's stamps. */
+const stampedSheet = (s) =>
+  (Number.isInteger(s.sheetFormat) && s.sheetFormat >= 2) ||
+  ["arrangedAt", "editedAt", "commercialAt", "removed"].some((f) => s[f] != null) ||
+  s.modules.some((m) => isObject(m) && m.editedAt != null);
+
+/**
+ * Two copies of one sheet merged part by part (STUDY-DESK-FORMAT.md, "Sheets
+ * (kind 9)," "When two copies meet"; E319, BVJ 2026-12-10):
+ *   1. the copy whose `arrangedAt` is later (the lead) gives the order: its
+ *      parts, less any id either copy lists in `removed`;
+ *   2. each part both copies hold comes whole from the copy whose part
+ *      `editedAt` is later (an absent one is its sheet's `modified`), with
+ *      that time;
+ *   3. a part only the other copy holds goes right after the part it followed
+ *      there (the nearest part before it there that the merge holds), or
+ *      first when there is none, so a run of new parts keeps its order;
+ *   4. a second key terms box is left out, the lead's kept;
+ *   5. the other copy's new parts stop at the first that would take the
+ *      sheet past 300 parts or 512 KB; where the parts both hold would pass
+ *      512 KB already, the sheet merges whole by rule a (`whole`);
+ *   6. `removed` is both lists, each id once, the last 300 kept: the lead's,
+ *      with the other's own ids placed as its new parts are (joinRemoved);
+ *   7. the sheet's own fields come from the copy whose sheet `editedAt` is
+ *      later, the commercial box from the copy whose `commercialAt` is later
+ *      (a clock of its own: BVJ, 2026-12-10), `modified` and `client` from
+ *      the copy whose `modified` is later, and `sheetFormat` is the higher of
+ *      the two.
+ * A tie in any time goes to `onTie(x, y)`, as rule a settles a tie. The
+ * stamps are written, every one with the time it was read as, when either
+ * copy carries one (stampedSheet): two copies written before them merge
+ * into one without them, as rule a would leave it.
+ */
+function mergeSheet(x, y, onTie) {
+  const later = (tx, ty) => {
+    const dx = instant(tx);
+    const dy = instant(ty);
+    return dx > dy ? x : dy > dx ? y : onTie(x, y);
+  };
+  const lead = later(arrangedTime(x), arrangedTime(y));
+  const other = lead === x ? y : x;
+  const owner = later(sheetEditedTime(x), sheetEditedTime(y));
+  const ticker = later(commercialTime(x), commercialTime(y));
+  const whole = later(x.modified, y.modified);
+  const stamped = stampedSheet(x) || stampedSheet(y);
+
+  const gone = new Set([...idList(lead.removed), ...idList(other.removed)]);
+  const partsOf = (s) => new Map(s.modules.filter((m) => isObject(m) && anId(m.id)).map((m) => [m.id, m]));
+  const inX = partsOf(x);
+  const inY = partsOf(y);
+  /** The part with its time written: the later of the two copies' where both hold it. */
+  const chosen = (id) => {
+    const a = inX.get(id);
+    const b = inY.get(id);
+    const from = !a ? y : !b ? x : later(partTime(a, x), partTime(b, y));
+    const part = from === x ? a : b;
+    if (!stamped) return part;
+    const time = partTime(part, from);
+    return part.editedAt === time ? part : { ...part, editedAt: time };
+  };
+
+  const modules = [];
+  const ids = new Set();
+  let keyTerms = false;
+  for (const m of lead.modules) {
+    if (!isObject(m) || !anId(m.id)) {
+      modules.push(m);
+      continue;
+    }
+    if (gone.has(m.id) || ids.has(m.id)) continue;
+    const part = chosen(m.id);
+    modules.push(part);
+    ids.add(m.id);
+    if (part.type === "keyTerms") keyTerms = true;
+  }
+
+  const out = { ...owner, modules, modified: whole.modified };
+  if ("client" in whole) out.client = whole.client;
+  else delete out.client;
+  if ("commercial" in ticker) out.commercial = ticker.commercial;
+  else delete out.commercial;
+  out.sheetFormat = Math.max(x.sheetFormat ?? 1, y.sheetFormat ?? 1);
+  if (stamped) {
+    out.arrangedAt = arrangedTime(lead);
+    out.editedAt = sheetEditedTime(owner);
+    out.commercialAt = commercialTime(ticker);
+  }
+  if (Array.isArray(lead.removed) || Array.isArray(other.removed)) out.removed = joinRemoved(lead.removed, other.removed, SHEET_REMOVED_LIMIT);
+  else delete out.removed;
+
+  // Joining the two lists can take a sheet near 512 KB past it: then the
+  // oldest ids go, as the cap drops them. Past it with the parts both hold,
+  // at their later versions, it merges whole: a sheet past the limit can't be saved.
+  let bytes = utf8(JSON.stringify(out));
+  if (bytes > SHEET_LIMITS.bytes && Array.isArray(out.removed)) {
+    let cut = 0;
+    for (let over = bytes - SHEET_LIMITS.bytes; over > 0 && cut < out.removed.length; cut++) {
+      over -= utf8(JSON.stringify(out.removed[cut])) + 1;
+    }
+    out.removed = out.removed.slice(cut);
+    bytes = utf8(JSON.stringify(out));
+  }
+  if (bytes > SHEET_LIMITS.bytes) return whole;
+
+  // The other copy's new parts, each after the part it followed there, while they fit.
+  let before = null;
+  for (const m of other.modules) {
+    if (!isObject(m) || !anId(m.id)) continue;
+    if (ids.has(m.id)) {
+      before = m.id;
+      continue;
+    }
+    if (gone.has(m.id)) continue;
+    if (m.type === "keyTerms" && keyTerms) continue;
+    const part = chosen(m.id);
+    const more = utf8(JSON.stringify(part)) + (modules.length ? 1 : 0);
+    if (modules.length + 1 > SHEET_LIMITS.modules || bytes + more > SHEET_LIMITS.bytes) break;
+    const at = before == null ? 0 : modules.findIndex((p) => isObject(p) && p.id === before) + 1;
+    modules.splice(at, 0, part);
+    ids.add(m.id);
+    if (part.type === "keyTerms") keyTerms = true;
+    bytes += more;
+    before = m.id;
+  }
+  return out;
+}
+
+/** Several copies of one sheet merged part by part in an order of their own, so the result can't depend on arrival. */
+function mergeSheets(copies) {
+  return [...copies].sort((a, b) => (canonical(a) <= canonical(b) ? -1 : 1)).reduce((a, b) => mergeSheet(a, b, smallerJson));
+}
+
 /** Of two copies, the one whose canonical JSON sorts first: the merge's order-free tie rule. */
 const smallerJson = (p, q) => (canonical(p) <= canonical(q) ? p : q);
 
@@ -274,6 +640,8 @@ function pickWithin(x, y) {
   if (bothTrash(x, y)) return collapseTrash([x, y].sort((a, b) => (canonical(a) <= canonical(b) ? -1 : 1)));
   const smaller = smallerJson;
   if (stampedBookmark(x) && stampedBookmark(y)) return mergeBookmark(x, y, smaller);
+  if (mergeableCollection(x) && mergeableCollection(y)) return mergeCollection(x, y, smaller);
+  if (mergeableSheet(x) && mergeableSheet(y)) return mergeSheet(x, y, smaller);
   const dx = instant(x.modified);
   const dy = instant(y.modified);
   if (dx !== dy) return dx > dy ? x : y;
@@ -291,6 +659,8 @@ function pickAcross(local, incoming, tiebreak) {
   }
   const onTie = (l, i) => ((tiebreak ? tiebreak(l, i) : 0) < 0 ? i : l);
   if (stampedBookmark(local) && stampedBookmark(incoming)) return mergeBookmark(local, incoming, onTie);
+  if (mergeableCollection(local) && mergeableCollection(incoming)) return mergeCollection(local, incoming, onTie);
+  if (mergeableSheet(local) && mergeableSheet(incoming)) return mergeSheet(local, incoming, onTie);
   const dl = instant(local.modified);
   const di = instant(incoming.modified);
   if (dl > di) return local;
@@ -336,6 +706,16 @@ function collapseTrash(group) {
   if (held.length > 1 && held.every(stampedBookmark)) {
     const record = mergeBookmarks(held);
     if (record !== out.record) out.record = record;
+  }
+  // And held copies of a collection merge member by member (vectors version 10).
+  if (held.length > 1 && held.every(mergeableCollection)) {
+    const record = mergeCollections(held);
+    if (canonical(record) !== canonical(out.record)) out.record = record;
+  }
+  // And held copies of a sheet part by part (vectors version 14).
+  if (held.length > 1 && held.every(mergeableSheet)) {
+    const record = mergeSheets(held);
+    if (canonical(record) !== canonical(out.record)) out.record = record;
   }
   return out;
 }
@@ -446,6 +826,14 @@ function combine(local, incoming, { now, exported, tiebreak } = {}) {
           // The deletion keeps the live copy's newer groups too (DI8-3).
           const record = mergeBookmarks([survivor.record, live]);
           if (record !== survivor.record) merged.set(survivor.id, { ...survivor, record, deletedKind: live.kind });
+        } else if (holds(survivor) && mergeableCollection(live) && mergeableCollection(survivor.record)) {
+          // A collection held by the deletion keeps the live copy's members too (vectors version 10).
+          const record = mergeCollections([survivor.record, live]);
+          if (canonical(record) !== canonical(survivor.record)) merged.set(survivor.id, { ...survivor, record, deletedKind: live.kind });
+        } else if (holds(survivor) && mergeableSheet(live) && mergeableSheet(survivor.record)) {
+          // A sheet held by the deletion keeps the live copy's parts too (vectors version 14).
+          const record = mergeSheets([survivor.record, live]);
+          if (canonical(record) !== canonical(survivor.record)) merged.set(survivor.id, { ...survivor, record, deletedKind: live.kind });
         } else if (!holds(survivor) || instant(live.modified) > instant(survivor.record.modified)) {
           merged.set(survivor.id, { ...survivor, record: live, deletedKind: live.kind });
         }
