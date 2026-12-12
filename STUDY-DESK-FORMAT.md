@@ -113,9 +113,12 @@ the same way, or a record one client accepts another refuses:
   `maxlength` counts UTF-16 units; that only keeps a name inside the limit.
   Its bookmark form cuts between graphemes, so no emoji is split
   (`cleanBookmarkName`).
-- **A note's `body` counts UTF-16 code units**: at most 65,536
-  (`MAX_NOTE_BODY` in `desk-records.mjs`). The “64 KB” above is that count,
-  not a number of bytes.
+- **A note's `body` and `bodyHtml` count UTF-16 code units**: at most
+  65,536 for `body` (`MAX_NOTE_BODY` in `desk-records.mjs`), and 131,072,
+  twice that, for `bodyHtml` (kind 2; BDR, 2026-12-11). The “64 KB” above
+  is `body`'s count, not a number of bytes. **`bodyHtml` counts UTF-16
+  units, not code points as a text's `html` does**, though both hold HTML
+  in one form: it is a copy of `body`, so it counts as `body` does.
 - **Anchor text counts UTF-16 code units**: its offsets, the 32 of
   `prefix` and `suffix`, and the counts in “Finding a mark again” (“Anchor
   text”).
@@ -167,6 +170,33 @@ generated from `src/data/books.js` (A-F9). It's never stored.
      original wording, so it says when its copy was taken.
 2. **`note`**
    - `body`: plain text, always displayed as text;
+   - `bodyHtml`, optional: **a formatted copy of `body`** (ask 29: the
+     shape BDR's of 2026-12-10, the name and the limit BDR's of
+     2026-12-11, #859, which BVJ left to BDR: “Defer Ask 29 to BDR”), in
+     a collection Text's form (`<p>`, `<br>`, `<strong>`, `<em>` and
+     `<u>`, with no attributes; “Collections (kind 12),” `text`), so kept
+     to bold, italics, and underlining. **`body` stays the plain words, and
+     wins**: no markup ever goes in `body`, and a client shows the copy
+     only while its plain words (`collectionTextWords`) are the same as
+     `body`, and shows `body` otherwise. So an app that doesn't know
+     `bodyHtml` shows the note as now, and an edit to `body` by a client
+     that doesn't write the copy just drops that note's formatting.
+     **At most 131,072 UTF-16 code units, counted as `body` is** (twice
+     `MAX_NOTE_BODY`; “How a length is counted”): a note whose copy would
+     pass it is written without the copy, so its words are never cut. No
+     new `schema`: a client that doesn't know the field keeps it
+     (principle 6), so an older app can still edit the note. **No client
+     writes it in version 1** (BDR, 2026-12-09: later); the shape is
+     here before the freeze so every client built before then is ready
+     for it. **Until a client writes or draws it, none need check it, and
+     the website's `validateRecord` doesn't** (2026-12-12): `body` holds
+     the words either way, so refusing a note for its copy would lose
+     words a client can show, and on the website, where every save passes
+     the check, it would refuse the reader's own edit to that note. A
+     client that writes or draws it checks it then, as a text's `html` is
+     checked (`collectionTextHtml(copy) === copy`) and within its limit,
+     and shows `body` for a copy that fails (the website's reading of
+     “`body` wins,” **for BDR to confirm**);
    - `marker`: `note`, `emphasis`, `question`, `heart`, `lightbulb` or
      `flame`. N6's question is the `question` marker.
      **The `ribbon` marker left the format on 2026-11-23** (the call's
