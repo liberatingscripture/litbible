@@ -8565,6 +8565,42 @@ word for word:
   6, and “Clocks”; the apps' entry and ask 33. Status: built
   (2026-12-10), for BDR to confirm.
 
+- **E323, wording: a collection's orders named as the apps' Notebook names
+  its sorts.** BDR's ask of 2026-12-11 (#861; `STUDY-DESK-FOR-THE-APPS.md`,
+  “an ask from BDR: a collection's orders named as the apps' Notebook names
+  its sorts”), after trying E320's orders in the iOS app. BVJ, 2026-12-12:
+  “approve PR 861, and approve the four names,” then, with the reversal of
+  E320's rename flagged, “Yes, build it.” **What was built:**
+  1. **The switch is “Sort by”** (its group's name) and its choices are
+     **Custom** (My order), **Book** (Bible order), **Entry type** (By
+     type), and **Newest** (Recently added), in E320's order.
+  2. **The line under it** reads “3 headings and a text show when sorted by
+     Custom.”, its “Custom” a press named “Sort by Custom.”
+  3. **The undo bar**, after a move or an add from another order: “… moved.
+     Now sorted by Custom, starting from Book.” (Custom not yet arranged),
+     “… moved. Now sorted by Custom.” (arranged; it was “… moved in your
+     order.”), and “It shows when sorted by Custom.”
+  4. **The help page's** paragraphs on the orders, a kept text, and a drop
+     use the new names.
+  **“Newest” reverses E320's rename** (BVJ, 2026-12-10: “Recently added,”
+  so that it isn't the Notebook's “Newest first,” which sorts by when a
+  record was made; CT-04), approved with that flagged; the help page says
+  it puts the last things added first. The stored values (`mine`, `bible`,
+  `type`, `newest`) and the format are unchanged, and the format and the
+  docs keep the names My order, Bible order, By type, and Recently added.
+  **Not changed**: the Notebook's “Bible order ▾” and “Newest first ▾”
+  (E238), which BDR's ask left to BVJ and BVJ hasn't been asked about; and
+  the choices' order, where the iOS app's Debug build reads Custom, Newest,
+  Book, Entry Type. The names now need 21.8em on one line (29.0em in
+  OpenDyslexic; measured in the browser, the method checked against E320's
+  27.7em and 39.1em), so they go one under another below 22.25em and 29.5em
+  (`desk.css`; 28em and 39.5em before). Code: `ORDER_NAMES`, `nowCustom`,
+  `intoMine`, and `hiddenLine` in `collection-view.js`; `hiddenWords` in
+  `desk-collections.mjs`. Docs: `src/scripts/desk/collections/CLAUDE.md`
+  (“Orders and kept texts,” “Rules this step settled”), the format's “The
+  four orders,” `SITE-FEATHERBOA-BUILD.md`'s Q368 (overtaken), the ledger's
+  CT-04, and the apps' entry. Status: built (2026-12-12).
+
 **Work sessions** (proposed by Claude, 2026-11-02; a grouping of the open
 items above, not a decision. E4 is folded into E9, E10 is done on the
 website, E3 is fixed.) `desk-page.js` is touched by E14, E15, E16, E17, E21

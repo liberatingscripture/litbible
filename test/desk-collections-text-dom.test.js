@@ -114,7 +114,7 @@ function recordCommands() {
   return calls;
 }
 
-test("a text in Your order is its words under the head, Text, its moves and ×, and no buttons for its words", async () => {
+test("a text in My order is its words under the head, Text, its moves and ×, and no buttons for its words", async () => {
   const { c } = await setUp();
   const { root } = await mount(c.id);
   const row = root.querySelector(".collection-page__text-row");

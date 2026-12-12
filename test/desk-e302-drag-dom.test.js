@@ -216,7 +216,7 @@ test("a verse row drags its verse alone; a checked one brings every checked vers
   drag("dragend", row("John 3:17").querySelector("a"), alone);
 });
 
-test("a verse dragged from the Search tab goes into a collection in your order where the line showed, and once", async () => {
+test("a verse dragged from the Search tab goes into a collection in My order where the line showed, and once", async () => {
   const c = await keep({ ...createCollection({ name: "Advent", members: [passageMember(verses(3, 1)), passageMember(verses(5, 1))] }, opCtx()), order: "mine" });
   const { zone, rows } = await collectionPane(c);
   const { row } = await searchTab();
@@ -321,7 +321,7 @@ test("a highlight dragged onto a sheet goes on as “From my notes…” puts it
   await until(async () => (await store.get(c.id)).members.length === 3, 3000, "the highlight in");
   const saved = await store.get(c.id);
   assert.equal(saved.order, "bible", "the order kept");
-  assert.deepEqual(keysOf(saved), ["P 1:1", "P 5:1", "item"], "added at the end of your order");
+  assert.deepEqual(keysOf(saved), ["P 1:1", "P 5:1", "item"], "added at the end of My order");
   await until(() => notice() === "Highlight on John 3:16 added to Advent.", 3000, "the bar's words");
 });
 
@@ -415,7 +415,7 @@ test("step 2: a Notebook tab's note dropped on a collection's name goes in at th
   await until(async () => (await store.get(c.id)).members.length === 3, 3000, "the note in");
   const saved = await store.get(c.id);
   assert.equal(saved.order, "bible", "the order kept");
-  assert.deepEqual(keysOf(saved), ["P 1:1", "P 5:1", "item"], "at the end of your order");
+  assert.deepEqual(keysOf(saved), ["P 1:1", "P 5:1", "item"], "at the end of My order");
   assert.equal(saved.members[2].recordId, note.id, "the note itself, by id");
   await until(() => notice() === "Note on John 3:17 added to Advent.", 3000, "the bar's words");
 
