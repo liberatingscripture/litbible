@@ -195,9 +195,10 @@ ask 27). This is the Android app's half; the iOS app's is beside it.
 Sign-in addresses, recovery contacts and passwords stay in the private
 "Accounts & Recovery" doc, as the website's do.
 
-**Today no one but BDR can act on any of this.** Every line below is
-reached through BDR's own sign-ins or BDR's Mac. Who would hold the way
-in, and who would do the work, is not decided yet.
+**Today only BDR can act on most of this.** The Play account has a second
+person, BVJ, since 2026-12-11 (below); every other line below is reached
+through BDR's own sign-ins or BDR's Mac. Who would hold the way in, and
+who would do the work, is not decided yet.
 
 **What the app rests on.**
 
@@ -294,7 +295,7 @@ Collective-domain address as a Google Account whose recovery points outside
 the litbible.net chain ("The dependency chain," above). The repository can
 move into the Collective's GitHub organization once it exists (under "If
 the owner can't act"), BDR's call; until then it stays where it is.
-**Done 2026-12-11** for the Play account: BDR invited BVJ, and he
+**Done 2026-12-11** for the Play account: BDR invited BVJ, and BVJ
 accepted.
 
 ### The iOS app, if BDR can't act
@@ -423,7 +424,9 @@ owner's personal account, not the Collective's. So if BDR chooses to move
 it, it waits and moves once, straight into the organization.
 
 **Done 2026-12-11**: BDR invited BVJ to the Apple team as an Admin, and
-he accepted.
+BVJ accepted. Still to confirm at Users and Access: whether the role has
+"Access to Certificates, Identifiers & Profiles" and the cloud-managed
+distribution certificate, which releasing needs (section 4, step 1).
 
 **Not done yet** (2026-12-04): the GitHub question is open. When it is
 done, say so here with its date.
