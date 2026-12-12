@@ -679,7 +679,9 @@ because nothing carried them there. This file is what carries them now.
        rule b reads a collection's `modified`; and an app's change to a
        collection with no `editedAt` writes the `modified` it had there.
     3. **Will 2.3 write collections**, or show them only (BVJ's answer 1)?
-29. **Bold, italics, and underlining in a note: worth doing, and when?**
+29. **Answered 2026-12-11 by BDR: `bodyHtml`, at most 131,072, counted as
+    `body` is** (the entry of 2026-12-11 in the list). **Bold, italics, and
+    underlining in a note: worth doing, and when?**
     (asked 2026-12-08; `STUDY-DESK-FIXES.md` E307). BVJ would like Ctrl+B,
     I, and U to work in a note, as they do in a sheet's text, but not now:
     “We can add it to Study Desk Phase 5 as a question, and add a note for
@@ -719,7 +721,9 @@ because nothing carried them there. This file is what carries them now.
     that's great”). Both say what the website's code already does; the
     website writes them in (the entry of 2026-12-10 in the list, “BVJ's
     answers”).
-31. **Sheets merge part by part: does the shape work for the apps?**
+31. **Answered 2026-12-11 by BDR: yes to all four** (the entry of
+    2026-12-11 in the list). **Sheets merge part by part: does the shape
+    work for the apps?**
     (asked 2026-12-10, the list's entry “how two copies of a sheet merge”;
     `STUDY-DESK-FIXES.md` E319). The website's proposal, answering points
     1 to 3 of BDR's plan for sheets (#846). **BVJ answered its eight
@@ -738,7 +742,9 @@ because nothing carried them there. This file is what carries them now.
     4. **Two `removed` lists joined as the parts are** (step 6, changed
        from the proposal when it was built): yes, or what would have to
        change.
-32. **`added`, a kept text's `with`, and Recently added: do they work for the
+32. **Answered 2026-12-11 by BDR: yes to both, with one note** (the entry
+    of 2026-12-11 in the list). **`added`, a kept text's `with`, and
+    Recently added: do they work for the
     apps?** (asked 2026-12-10, the list's entry “BVJ's answer to #844”;
     `STUDY-DESK-FIXES.md` E320). BVJ's answer to BDR's #844, built on the
     website: two optional member fields and a fourth order, with no new
@@ -749,7 +755,8 @@ because nothing carried them there. This file is what carries them now.
     2. **Will 2.3 write `added`** on the members it adds, and **keep a
        kept text right after its member** when it writes a collection?
        An app that does neither still carries both fields untouched.
-33. **A collection's two `removed` lists joined as a sheet's are: does it
+33. **Answered 2026-12-11 by BDR: yes** (the entry of 2026-12-11 in the
+    list). **A collection's two `removed` lists joined as a sheet's are: does it
     work for the apps?** (asked 2026-12-10, the list's entry “a
     collection's `removed` lists joined as a sheet's are”;
     `STUDY-DESK-FIXES.md` E321). It changes collections' merge step 6,
@@ -757,6 +764,70 @@ because nothing carried them there. This file is what carries them now.
     change, before December 24.
 
 ## The list
+
+### 2026-12-11, BDR's answers to asks 29, 31, 32, and 33
+
+BDR's answers to the four asks above, carried here by BDR's Claude. Docs
+only: nothing in the format, the vectors, or the code changes in this pull
+request.
+
+**Ask 29, a note's formatted copy: `bodyHtml`, at most 131,072, counted as
+`body` is.** BVJ left the name and the limit to BDR (#851).
+
+- **The name, `bodyHtml`**: it says what it copies, and it is spelled as
+  the format spells its other names (`deletedId`). A note, not an ask: the
+  website's `noteBodyHtml(body)` draws the plain words and is never
+  stored, so the two names read alike in the website's code.
+- **The limit, 131,072 UTF-16 code units**, counted as `body` is: twice
+  `body`'s 65,536, since the formatted copy always runs longer than its
+  plain words. A note whose copy would pass it is written without the
+  copy, so its words are never cut. `body` and the copy together stay well
+  inside a record's 1 MB.
+
+**Ask 31, sheets merge part by part: yes to all four.**
+
+1. **The merge and the stamps as written: yes.** The apps merge sheets
+   only through the account, since sheets need one, and count a sheet's
+   512 KB as the website writes its JSON.
+2. **The field names: yes**, as named.
+3. **Yes.** The app's editor stamps as `sheetStamps` does: after every
+   save it compares the sheet before and after, filling in missing times
+   first. A part the reader opened but didn't change is written back as it
+   was stored, so it moves no stamp.
+4. **The two `removed` lists joined as the parts are: yes.** One join
+   serves sheets (300) and collections (1,000).
+
+On BVJ's doubt about editing on a phone (“I have a hard time imagining it
+working well on screen that size”): on an iPhone the app edits a sheet as
+a list of its parts, each opened on its own, not as the page. Picking
+blanks in a long passage, and the key terms box, will be tried on a small
+iPhone before February's plan is fixed. An iPad or an open iPhone Duo can
+show the list beside the page.
+
+**Ask 32, `added`, a kept text's `with`, and Recently added: yes, with one
+note.**
+
+1. **The two fields as written: yes.**
+2. **Yes to both.** 2.3 writes `added` on every member it adds, and a
+   highlight's replacement keeps the old member's. 2.3 writes no texts
+   (they come in a later release), but every write keeps a kept text right
+   after its member, as `keepTogether` does.
+
+**The note.** With the orders as views, a reader who has arranged a
+collection by hand can't lay Bible order or Recently added into My order
+and fine-tune from there: a move in another order switches to My order,
+which still holds the old arrangement. So the apps may offer a one-time
+“Sort My Order by…” that writes `members` in the order shown, sets
+`arranged`, and moves `editedAt`, as any move does. It needs no new field,
+so it doesn't touch the freeze. Where it puts headings and loose texts
+would be settled with the website before either builds it, and the website
+may want the same. If BVJ sees a problem with it, the apps won't offer it.
+
+**Ask 33, a collection's `removed` lists joined as a sheet's are: yes.**
+The iOS app's merge still joins them the old way (the leading copy's ids
+first). It moves to the new join, with merge vectors version 15, before
+2.3 ships. Today the iOS app runs version 11's collection cases; versions
+12 and 13 change only what a phone writes.
 
 ### 2026-12-11, an ask from BDR: a collection's orders named as the apps' Notebook names its sorts
 
