@@ -32,10 +32,11 @@
 //     one, a line led by its mark and its name: Remove, Edit…, and Start
 //     following (E44); for the bookmark this tab is moving, which only rests
 //     here, Leave it here and Edit…, with a sentence under them.
-//   - Add to sheet… and Add to collection…, rows (sheets/sheet-add.js,
-//     collections/collection-add.js), on the Read page and /desk's LIT pane,
-//     where a pick of the Sheets pane's sheet goes through that pane
-//     (`paneSheet`, which desk-page.js hands in).
+//   - Add to sheet…, a row (sheets/sheet-add.js), on the Read page and
+//     /desk's LIT pane, where a pick of the Sheets pane's sheet goes through
+//     that pane (`paneSheet`, which desk-page.js hands in). A collection is
+//     Save's (E324: a passage put in a collection is saved to the Notebook
+//     too), so there is no Add to collection… row.
 //   - Print…, a step among Share's choices (E40, Q149; print-part.js): this verse or range,
 //     or the selected words, plainly, with my notes, or with room to write.
 //     Any chapter the Read page holds, its own or one read on into (E270),
@@ -72,7 +73,6 @@ import { startFollowingNow, stopFollowingNow } from "./bookmark-stop.js";
 import { drawSaveState, saveChoices } from "./save-choices.js";
 import { openNoteEditor } from "./note-editor.js";
 import { createSheetAdd } from "./sheets/sheet-add.js";
-import { createCollectionAdd } from "./collections/collection-add.js";
 import { getSetting, hiddenNotice, highlightSetting, highlightsSupported, setSetting } from "./note-settings.js";
 import { blockAt, chapterTextFor, pageChapter } from "./page.js";
 import { undoEntry } from "./history.js";
@@ -130,7 +130,6 @@ export function initActions({ store, ctx, showVerse = null, printPart = null, pa
   if (!store) return;
   const here = pageChapter();
   const sheetRow = createSheetAdd({ store, ctx, paneSheet });
-  const collectionRow = createCollectionAdd({ store, ctx });
 
   document.addEventListener("lit:panel-actions", (e) => {
     const d = e.detail;
@@ -407,13 +406,10 @@ export function initActions({ store, ctx, showVerse = null, printPart = null, pa
       made.focus.select();
     });
 
-    // The rows, in the list's order: Add to sheet… (S12; E170), Add to
-    // collection… (D13), and Show in Notebook last; and Print… among Share's
-    // choices (E40, Q149).
+    // The rows, in the list's order: Add to sheet… (S12; E170) and Show in
+    // Notebook last; and Print… among Share's choices (E40, Q149).
     const sheetBox = sheetRow(d, where);
     if (sheetBox) d.place("sheet", sheetBox);
-    const collectionBox = collectionRow(d, where);
-    if (collectionBox) d.place("collection", collectionBox);
     const print = printChoices(d, where, chips);
     if (print) d.place("print", print);
     if (d.view === "study" && showVerse) {

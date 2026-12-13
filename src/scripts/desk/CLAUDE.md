@@ -678,10 +678,10 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        and closes the menu. **Saved passages may overlap, but exactly the
        same verses are saved once** (`savedOn`): there the top line reads
        "Saved" and Unsave sits beside Save. Under a ticked label, it and a
-       row's Edit… ("Edit saved passage": Verses, Labels) offer its
-       collections' rules (Q415; BVJ: “from the beginning”), one planner
-       (`desk-label-rules.mjs`) and one set of boxes (`label-rules.js`).
-       Labels made, rules and the record are one `store.change`, one undo.
+       row's Edit… offer its collections' rules (Q415; BVJ: “from the
+       beginning”), one planner (`desk-label-rules.mjs`) and one set of
+       boxes (`label-rules.js`), then Collections (`collections/CLAUDE.md`,
+       "Saving into a collection"): one `store.change`, one undo.
        Its mark is a pin at its first verse in the saved footnotes' tint,
        under a setting of its own (BVJ: “no link whatsoever” with bookmarks).
      - **Bookmarks, and Continue reading** (`desk-bookmarks.mjs`,

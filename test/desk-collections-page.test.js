@@ -288,23 +288,27 @@ test("a collection that isn't there is never drawn: the pane goes to its list, t
   page.destroy();
 });
 
-test("Add ▾ › Passage… refuses what it cannot read and writes nothing", async () => {
+test("Add ▾ › Passage…: the Save window refuses what it cannot read and writes nothing (E324)", async () => {
   await clearAll();
   const made = createCollection({ name: "Readings", members: [] }, opCtx());
   await store.change(async () => planSave(made));
-  const chapter = Array.from({ length: 3 }, (_, i) => `⟦v${i + 1}⟧ Verse ${i + 1}. `).join("");
-  assert.ok(chapter);
   const { root, page } = await mount(`?id=${made.id}`);
   assert.equal(root.querySelector("h3").textContent, "Readings");
   byText(root, "button", "Add").click();
   byText(document, "[role=menuitem]", "Passage…").click();
-  const input = root.querySelector('[data-focus-key^="add-input--"]');
-  assert.ok(input && !input.closest(".collection-page__form").hidden);
-  input.value = "Nonsense";
-  input.closest("form").requestSubmit();
-  await settle();
-  assert.ok(root.querySelector(".desk-sheet__problem").textContent.length > 0);
+  const win = document.querySelector(".desk-saved-form");
+  const error = win.querySelector(".desk-editor__error");
+  win.querySelector(".desk-editor__save").click();
+  await until(() => !error.hidden, 3000, "the empty field's line");
+  assert.equal(error.textContent, "Type the verses first, such as John 3:16–18.");
+  win.querySelector(".desk-bookmark-form__verse").value = "Nonsense";
+  win.querySelector(".desk-editor__save").click();
+  await until(() => error.textContent !== "Type the verses first, such as John 3:16–18.", 3000, "the refusal");
+  assert.ok(error.textContent.length > 0);
+  assert.ok(win.isConnected, "the window stays open");
   assert.equal((await collections())[0].members.length, 0);
+  assert.equal((await store.all()).filter((r) => r.kind === "savedPassage").length, 0, "nothing saved");
+  win.querySelector(".desk-editor__cancel").click();
   page.destroy();
 });
 
@@ -427,4 +431,34 @@ test("a collection's actions put Add to sheet… right after Add, and have no Ma
   assert.ok(!words.includes("Make a sheet") && !named.includes("Make a sheet"));
   actions.querySelector(".collection-page__more").click();
   page.destroy();
+});
+
+test("an older passage's Save to Notebook saves it and puts its saved passage in its place, focus on the new row's Remove (E324)", async () => {
+  await clearAll();
+  const a = passageMember({ bookKey: "john", chapter: 3, verse: 16, endVerse: 16 });
+  const b = passageMember({ bookKey: "john", chapter: 1, verse: 1, endVerse: 1 });
+  const made = { ...createCollection({ name: "Older", members: [a, b] }, opCtx()), order: "mine" };
+  await store.change(async () => planSave(made));
+  const { root, page } = await mount(`?id=${made.id}`);
+  // Focus left on Remove keeps its tooltip's watch running, so the pane goes whatever happens.
+  try {
+    await until(() => root.querySelectorAll("[data-row-key]").length === 2, 3000, "two rows");
+    const save = root.querySelector(`[data-focus-key="save-${a.id}--${page.paneId}"]`);
+    assert.equal(save.textContent.trim(), "Save to Notebook");
+    assert.equal(save.getAttribute("aria-label"), "Save John 3:16 to your Notebook");
+    click(save);
+    await until(async () => (await store.all()).some((r) => r.kind === "savedPassage" && !r.deleted), 3000, "the saved passage");
+    const all = await store.all();
+    const sp = all.find((r) => r.kind === "savedPassage");
+    assert.deepEqual([sp.bookKey, sp.chapter, sp.verse, sp.endVerse], ["john", 3, 16, 16]);
+    const c = all.find((r) => r.id === made.id);
+    assert.deepEqual(c.members.map((m) => m.type), ["item", "passage"], "in the passage's place");
+    assert.equal(c.members[0].recordId, sp.id);
+    assert.equal(document.querySelector(".desk-undo__text")?.textContent, "John 3:16 saved to your Notebook.");
+    const item = c.members[0].id;
+    await until(() => document.activeElement?.dataset.focusKey === `remove-${item}--${page.paneId}`, 3000, "focus on the new row's Remove");
+    assert.equal(root.querySelector(`[data-focus-key="save-${item}--${page.paneId}"]`), null, "a saved passage's row has no Save to Notebook");
+  } finally {
+    page.destroy();
+  }
 });

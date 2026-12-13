@@ -12,13 +12,12 @@
 //    unsupported; the scroll still works). A floating chip (or Esc)
 //    clears the highlight.
 // 2. Verse menu — tapping a verse number opens the verse's actions, from the
-//    one list (src/lib/verse-actions.mjs): Highlight, Note, and Bookmark
-//    (Study's) on one line, Copy and Share on the next, each showing its
+//    one list (src/lib/verse-actions.mjs): Highlight, Note, Save, and
+//    Bookmark (Study's) on one line, Copy and Share on the next, each showing its
 //    choices beneath its line once pressed (Copy and Share act on nothing
 //    themselves: Copy opens Copy text, Copy link, and Copy with footnotes,
 //    Q170; Share opens Share text…, Share image…, and Study's Print…, Q149),
-//    then past a line Add to sheet…, Add to collection…, and Show in
-//    Notebook (Study's). Tapping more verse numbers while the menu is open
+//    then past a line Add to sheet… and Show in Notebook (Study's). Tapping more verse numbers while the menu is open
 //    extends the selection to a range (e.g. John 3:16–18). Its layout
 //    follows the input: a finger gets chips, a mouse the rows of a
 //    computer's menu. Where Study is off (a phone, a tablet), a finger gets

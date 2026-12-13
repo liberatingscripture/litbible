@@ -233,7 +233,11 @@ test("a verse dragged from the Search tab goes into a collection in My order whe
   drag("drop", zone(), dt, 120);
   drag("dragend", link, dt);
   await until(async () => (await store.get(c.id)).members.length === 3, 3000, "the verse in");
-  assert.deepEqual(keysOf(await store.get(c.id)), ["P 3:1", "P 3:17", "P 5:1"]);
+  // A passage dropped in is saved to the Notebook too, and goes in as its saved passage (E324).
+  const held = await store.get(c.id);
+  assert.deepEqual(keysOf(held), ["P 3:1", "item", "P 5:1"]);
+  const sp = await store.get(held.members[1].recordId);
+  assert.deepEqual([sp.kind, sp.chapter, sp.verse, sp.endVerse], ["savedPassage", 3, 17, 17]);
   assert.equal(zone().querySelector(".desk-sheet__drop"), null, "the line goes with the drop");
   await until(() => notice() === "John 3:17 added to Advent.", 3000, "the bar's words");
 
@@ -593,6 +597,8 @@ test("step 3: the selection dropped on a sheet's page goes on as its words, and 
   drag("dragend", span(16), toName);
   await until(async () => (await store.get(c.id)).members.length === 2, 3000, "the verse in");
   const member = (await store.get(c.id)).members[1];
-  assert.deepEqual([member.type, member.verse, member.endVerse, member.verseCopy], ["passage", 16, 16, "For God so loved the world."]);
+  assert.equal(member.type, "item", "saved to the Notebook too, and in as its saved passage (E324)");
+  const sp = await store.get(member.recordId);
+  assert.deepEqual([sp.kind, sp.verse, sp.endVerse, sp.verseCopy], ["savedPassage", 16, 16, "For God so loved the world."]);
   await until(() => notice() === "John 3:16 added to Advent.", 3000, "the bar's words");
 });

@@ -153,6 +153,10 @@ export const TOUR_PARTS = ["Marking the text", "The Notebook", "Finding and keep
  * gained its two collection cards (decision 22's second answer, 2026-11-19),
  * "This verse" named the collections it lists, again under its own id.
  *
+ * E324 (BVJ, 2026-12-12): the menu's “Add to collection…” went, Save taking
+ * a passage into a collection, so "The verse menu" and the Study tour's
+ * "Adding to a collection" name Save; ids unchanged.
+ *
  * Featherboa's Phase 5 (BS-01 to BS-09, CT-08): the menu has no "My Notebook"
  * row, so "The verse menu" names the four actions across its top, "Writing a
  * note" names “Note,” and the cards name the rows with their ellipses (“Add to
@@ -169,7 +173,7 @@ export const TOUR_STEPS = [
     title: "The verse menu",
     body: {
       study:
-        "Select a verse number to open its menu. “Highlight,” “Note,” “Save,” “Bookmark,” and “Copy” show their choices beneath. Select any words instead, and they work on just those words. “Add to sheet…” puts the verse on one of your sheets, and “Add to collection…” in one of your collections.",
+        "Select a verse number to open its menu. “Highlight,” “Note,” “Save,” “Bookmark,” and “Copy” show their choices beneath. Select any words instead, and they work on just those words. “Add to sheet…” puts the verse on one of your sheets, and “Save” keeps it in your Notebook, and in your collections if you choose.",
       prose: "Select any words. The panel that opens has a “Notebook” row with “Add a note.”",
     },
   },
@@ -540,7 +544,7 @@ export const DESK_TOUR_STEPS = [
     title: "Adding to a collection",
     body: {
       default:
-        "Select a verse number in the LIT to open its menu: “Add to collection…” puts the verse in one of your collections, or a new one. In the Notebook tab, a row’s “Add to collection…” does the same for what you’ve kept, and a collection’s own “Add” brings in a sheet or a label’s saved passages. Nothing is added here.",
+        "Select a verse number in the LIT to open its menu: “Save” keeps the verse in your Notebook, and its “Collections” put it in one of your collections, or a new one. In the Notebook tab, a row’s “Add to collection…” does the same for what you’ve kept, and a collection’s own “Add” brings in a sheet or a label’s saved passages. Nothing is saved here.",
     },
   },
   // The commands moved out of the title menu into a row under the header

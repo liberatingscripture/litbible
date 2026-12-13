@@ -95,10 +95,10 @@ test("the shared flyout is not desk code, and the desk uses it", () => {
     const source = read(`../src/scripts/${file}`);
     assert.doesNotMatch(source, /^\s*import[^;]*["'][^"']*\/desk\//m, `${file} imports desk code`);
   }
-  for (const file of ["sheets/sheet-add.js", "collections/collection-add.js"]) {
+  for (const file of ["sheets/sheet-add.js"]) {
     assert.match(read(`../src/scripts/desk/${file}`), /from "\.\.\/\.\.\/panel-flyout\.js"/, file);
   }
-  for (const file of ["actions.js", "sheets/sheet-add.js", "collections/collection-add.js"]) {
+  for (const file of ["actions.js", "sheets/sheet-add.js"]) {
     assert.doesNotMatch(read(`../src/scripts/desk/${file}`), /function flyoutRow/, file);
   }
   assert.doesNotMatch(read("../src/styles/desk.css"), /desk-bookmark-fly/);

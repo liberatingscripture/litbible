@@ -72,9 +72,8 @@
 //   New collection form, E190: open or not, and its words; and the rows
 //   chosen, NB-11), `openWords` (the passages
 //   shown whole, by row key, for the visit), `chapterText` (a chapter's anchor
-//   text, for checking a typed reference), `passageText` (a passage's words,
-//   read once a place), and `parse` (the reference reader). A test replaces
-//   the last three.
+//   text, for a dropped passage's words and a sheet's), and `passageText` (a
+//   passage's words, read once a place). A test replaces the last two.
 
 import { iconNode, icon } from "../../../lib/icons.mjs";
 import { labelMap } from "../../../lib/desk-labels.mjs";
@@ -96,8 +95,8 @@ import {
   leaveOut,
   moveShown,
   moveTarget,
-  planAddPassage,
   planCollectionChange,
+  planPassageToSaved,
   removeItem,
   removeMember,
   removeRule,
@@ -109,16 +108,13 @@ import {
   shownRows,
   textTooLong,
 } from "../../../lib/desk-collections.mjs";
-import { passageForReference, passageReference } from "../../../lib/desk-sheet-passages.mjs";
-import { describeRefusal } from "../../../lib/desk-sheet-ref-refusal.mjs";
-import { bookKeyToLabel } from "../../../data/books.js";
+import { passageReference } from "../../../lib/desk-sheet-passages.mjs";
 import { kindName, recordHref, recordReference } from "../../../lib/desk-store-core.mjs";
 import { undoEntry } from "../history.js";
 import { recordRow } from "../record-rows.js";
 import { showNotice, showUndo } from "../undo-bar.js";
 import { buttons, chosenMark, follow, make } from "../dom.js";
 import { setTip } from "../../tip.js";
-import { parseReference } from "../../search-core.js";
 import { openButtonMenu } from "../button-menu.js";
 import {
   colorsToAdd,
@@ -130,7 +126,7 @@ import {
   openAddSheet,
   sheetsToAdd,
 } from "./add-records.js";
-import { alsoInside } from "./add-passage.js";
+import { openSavedPassageForm } from "../saved-passage-form.js";
 import { openAddToSheet } from "./collection-sheet.js";
 import { wireDrops } from "./collection-drop.js";
 import { openNameWindow } from "./name-window.js";
@@ -197,9 +193,9 @@ async function readChapterText(bookKey, chapter) {
  * loads neither.
  *
  * @param {{ store: object, ctx: () => object, base: string,
- *   chapterText?: Function, passageText?: Function, parse?: Function }} options
+ *   chapterText?: Function, passageText?: Function }} options
  */
-export function viewHost({ store, ctx, base, chapterText = readChapterText, passageText = readPassageWords, parse = parseReference }) {
+export function viewHost({ store, ctx, base, chapterText = readChapterText, passageText = readPassageWords }) {
   const words = new Map();
   const states = new Map();
   return {
@@ -207,7 +203,6 @@ export function viewHost({ store, ctx, base, chapterText = readChapterText, pass
     ctx,
     base,
     chapterText,
-    parse,
     openWords: new Set(),
     passageText(where) {
       const key = `${where.bookKey} ${where.chapter}:${where.verse}-${where.endVerse ?? where.verse}`;
@@ -215,7 +210,7 @@ export function viewHost({ store, ctx, base, chapterText = readChapterText, pass
       return words.get(key);
     },
     viewState(id) {
-      if (!states.has(id)) states.set(id, { adding: false, typed: "", heading: false, headingText: "", gapAt: null, gapKind: null, gapText: "" });
+      if (!states.has(id)) states.set(id, { heading: false, headingText: "", gapAt: null });
       return states.get(id);
     },
     // The list's New collection form (E190): open or not, and what is typed
@@ -275,7 +270,7 @@ function trouble(plan) {
 
 /**
  * Write what `plan(records)` makes of the notebook as one transaction reads
- * it: a collection plan (planCollectionChange, planAddPassage). Resolves to
+ * it: a collection plan (planCollectionChange, planDrop). Resolves to
  * that plan, or `{ failed: true }`, or `{ refused }` for a size limit.
  */
 export async function writePlan(host, plan) {
@@ -385,13 +380,6 @@ export async function collectionView(host, id) {
   actions.append(add, toSheet, more);
   nodes.push(actions);
 
-  const form = passageForm(host, c, state, () => {
-    state.adding = false;
-    form.hidden = true;
-    keyed(host, "add")?.focus();
-  });
-  form.hidden = !state.adding;
-  nodes.push(form);
   // Add toggles its menu (a mouse's second press is the menu's own to answer).
   let menu = null;
   add.addEventListener("click", () => {
@@ -402,12 +390,7 @@ export async function collectionView(host, id) {
       label: `Add to ${name}`,
       items: addLines(host, records),
       onPick: (type) => {
-        if (type === "passage") {
-          state.adding = true;
-          form.hidden = false;
-          form.querySelector("input")?.focus();
-          return;
-        }
+        if (type === "passage") return savePassage(host, c, { trigger: add, before: null, focus: "add" });
         const at = add.getBoundingClientRect();
         const near = { left: at.left, top: at.bottom + 8 };
         const back = () => keyed(host, "add");
@@ -708,9 +691,8 @@ function gapPills(host, c, state, rows, records) {
     if (!pills.some((p) => p.dataset.gap === state.gapStop)) state.gapStop = pills[0]?.dataset.gap ?? null;
     for (const p of pills) p.tabIndex = p.dataset.gap === state.gapStop ? 0 : -1;
   };
-  const open = (row, kind) => {
+  const open = (row) => {
     state.gapAt = at(row);
-    state.gapKind = kind;
     host.refresh([focusKey(host, "gap-input")]);
   };
   const zone = (row) => {
@@ -739,7 +721,8 @@ function gapPills(host, c, state, rows, records) {
         label: `Add ${where}`,
         items: gapLines(records),
         onPick: (type) => {
-          if (type === "heading" || type === "passage") return open(row, type);
+          if (type === "heading") return open(row);
+          if (type === "passage") return savePassage(host, c, { trigger: pill, before: beforeOf(row), focus: `gap-${at(row)}` });
           if (type === "text") return addTextAt(host, c, beforeOf(row));
           if (type !== "sheet") return;
           const box = pill.getBoundingClientRect();
@@ -774,23 +757,6 @@ function gapPills(host, c, state, rows, records) {
   const closer = (row) => () => {
     state.gapAt = null;
     host.refresh([focusKey(host, `gap-${at(row)}`)]);
-  };
-  /** The passage field a seam's Passage… opens, as the sheet's under a part: each passage after the last it added. */
-  const passageAt = (row) => {
-    const wrap = passageForm(host, c, state, closer(row), {
-      field: "gapText",
-      key: "gap-input",
-      titleText: row ? `Add passage after ${nameOfRow(row)}` : "Add passage at the top",
-      titleId: `collectionGapTitle${suffix}`,
-      before: () => beforeOf(row),
-      // The field moves under the passage just added, so the next goes after it.
-      added: (memberId) => {
-        if (memberId) state.gapAt = memberId;
-        host.refresh([focusKey(host, "gap-input")], { reveal: true });
-      },
-    });
-    wrap.classList.add("collection-page__gap-form");
-    return wrap;
   };
   /** The heading field a seam's Heading opens. */
   const headingAt = (row) => {
@@ -838,8 +804,8 @@ function gapPills(host, c, state, rows, records) {
     wrap.append(head, f);
     return wrap;
   };
-  /** The field the seam under `row` (null: the top one) has open, if any. */
-  const form = (row) => (state.gapKind === "passage" ? passageAt(row) : headingAt(row));
+  /** The field the seam under `row` (null: the top one) has open, if any: its heading's. */
+  const form = (row) => headingAt(row);
   return { zone, form, sync, keys };
 }
 
@@ -963,98 +929,23 @@ export function addLines(host, records) {
 /* ── Passage… ──────────────────────────────────────────────────── */
 
 /**
- * The passage field "Add ▾ › Passage…" opens, with a × and Escape that close
- * it (`close`, which hands focus back to Add), as the sheet's passage form
- * under a card does. A seam's Add opens it too (E306), with `options`: the
- * view state's field its words are kept in (`field`), its input's focus key
- * (`key`), its title and the title's id, `before` (the row of My order it
- * puts a passage before, asked at each Add), and `added(memberId)`, what
- * follows an add in place of drawing the view again with focus in the field.
+ * "Add ▾ › Passage…" and a seam's Passage… (E306) open the Save window
+ * (saved-passage-form.js; E324, BVJ 2026-12-12: a passage put in a
+ * collection is always saved to the Notebook too, and goes in as an item for
+ * its saved passage): the Verses field empty and this collection ticked, its
+ * passage landing before the row `before` (null: the end of My order). Once
+ * saved, the view is drawn with focus on what opened it (`focus`, a focus
+ * key), the row added brought into view.
  */
-function passageForm(host, c, state, close, options = {}) {
-  const suffix = host.idSuffix ? `-${host.idSuffix}` : "";
-  const {
-    field = "typed",
-    key = "add-input",
-    titleText = "Add passage",
-    titleId = `collectionAddTitle${suffix}`,
-    before = () => null,
-    added = null,
-  } = options;
-  const form = make("form", "desk-sheet__ref");
-  const input = make("input");
-  input.type = "text";
-  input.placeholder = "A reference, such as John 3:16–18";
-  input.setAttribute("aria-label", "Passage to add");
-  input.dataset.focusKey = focusKey(host, key);
-  input.value = state[field] ?? "";
-  input.addEventListener("input", () => (state[field] = input.value));
-  const go = button("Add");
-  go.type = "submit";
-  const problem = make("p", "desk-sheet__problem");
-  problem.setAttribute("role", "alert");
-  const note = make("p", "desk-sheet__empty");
-  note.setAttribute("role", "status");
-  note.hidden = true;
-  form.append(input, go);
-  const wrap = make("div", "collection-page__form");
-  const head = make("div", "desk-sheet__insert-head");
-  const title = make("p", "desk-sheet__insert-title", titleText);
-  title.id = titleId;
-  const shut = button(iconNode("close"), "desk-sheet__icon");
-  shut.setAttribute("aria-label", "Close");
-  shut.addEventListener("click", close);
-  head.append(title, shut);
-  form.setAttribute("aria-labelledby", title.id);
-  wrap.append(head, form, problem, note);
-  wrap.addEventListener("keydown", (e) => {
-    if (e.key !== "Escape") return;
-    e.preventDefault();
-    e.stopPropagation();
-    close();
+function savePassage(host, c, { trigger, before = null, focus }) {
+  return openSavedPassageForm({
+    trigger,
+    store: host.store,
+    ctx: host.ctx,
+    tick: { collectionId: c.id, name: collectionName(c), before },
+    restoreFocus: trigger,
+    onSaved: () => host.refresh([focusKey(host, focus)], { reveal: true }),
   });
-  form.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    note.hidden = true;
-    const typed = input.value.replace(/[–—]/g, "-");
-    const ref = host.parse(typed);
-    if (!ref) {
-      problem.textContent =
-        describeRefusal(typed, { parse: host.parse, label: bookKeyToLabel }) ??
-        "That isn’t a reference the LIT can read. Try a book, a chapter, and verses, such as Romans 5:6–10.";
-      return;
-    }
-    problem.textContent = "";
-    const chapter = await host.chapterText(ref.bookKey, ref.chapter);
-    const found = passageForReference(chapter, ref, host.ctx().contentVersion);
-    if (found.problem) {
-      problem.textContent = found.problem;
-      return;
-    }
-    const where = passageReference(found.fields);
-    const plan = await writePlan(host, (records) =>
-      planAddPassage(records, c.id, found.fields, opCtx(host), { before: before() }),
-    );
-    const said = trouble(plan);
-    if (said) {
-      problem.textContent = said;
-      return;
-    }
-    // The same verses already in it: nothing is added, and the reader is told (D13 decision 12).
-    if (plan.again) {
-      note.textContent = `${where} is already in ${collectionName(c)}.`;
-      note.hidden = false;
-      return;
-    }
-    const entry = host.store.lastEntry();
-    state[field] = "";
-    input.value = "";
-    // A passage inside one the collection holds says so (E194).
-    showUndo(`${where} added to ${collectionName(c)}.${alsoInside(c, found.fields)}`, () => undoEntry(entry));
-    if (added) added(plan.memberId);
-    else host.refresh([focusKey(host, key)]);
-  });
-  return wrap;
 }
 
 /* ── Headings (My order) ────────────────────────────────────────── */
@@ -1385,6 +1276,34 @@ function keepButton(host, c, row, to, kept, order) {
   return b;
 }
 
+/**
+ * "Save to Notebook" on an older passage member (E324; BVJ, 2026-12-12: a
+ * passage in a collection is always saved to the Notebook too): the passage
+ * is saved (or the saved passage on its verses found) and its row becomes
+ * that saved passage's, where it stood, in one write and one undo
+ * (`planPassageToSaved`). Focus goes to the new row's Remove.
+ */
+function saveToNotebookButton(host, c, row) {
+  const ref = passageReference(row.member);
+  const b = button("Save to Notebook", "desk-sheet__btn collection-page__save");
+  b.prepend(iconNode("pin"));
+  b.setAttribute("aria-label", `Save ${ref} to your Notebook`);
+  b.dataset.focusKey = focusKey(host, `save-${row.key}`);
+  b.addEventListener("click", async () => {
+    const plan = await writePlan(host, (records) => planPassageToSaved(records, c.id, row.member.id, opCtx(host)));
+    const said = trouble(plan);
+    if (said) {
+      showNotice(said);
+      return;
+    }
+    const entry = plan.changed ? host.store.lastEntry() : null;
+    if (entry) showUndo(`${ref} saved to your Notebook.`, () => undoEntry(entry));
+    const item = plan.changed ? plan.collection.members.find((m) => m?.type === "item" && m.recordId === plan.record?.id) : null;
+    host.refresh([...(item ? [focusKey(host, `remove-${item.id}`)] : []), ...neighbors(host, b)]);
+  });
+  return b;
+}
+
 /** "Leave it out of this collection": the record's id goes into the `except` of each rule that reaches it, and any item for it goes. */
 function leaveOutButton(host, c, row) {
   const name = nameOfRow(row);
@@ -1660,6 +1579,8 @@ function memberRow(host, c, row, { labels, records, order, rows, rules, nested =
   li.prepend(head);
   const [moves] = keptWith ? [make("span", "desk-sheet__card-moves")] : moveButtons(host, c, row, rows, order);
   tools.append(moves);
+  // An older passage member can become a saved passage in its place (E324).
+  if (row.type === "passage") tools.prepend(saveToNotebookButton(host, c, row));
   // A text kept with the row above it, or one Custom could keep so (E320).
   if (row.type === "text") {
     const to = keptWith ?? (order === "mine" ? keepCandidate(rows, row.key) : null);

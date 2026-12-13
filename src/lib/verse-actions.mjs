@@ -33,10 +33,13 @@ export const TOP_ACTIONS = Object.freeze([
   Object.freeze({ key: "share", label: "Share", icon: "share", study: false, line: 2 }),
 ]);
 
-/** The rows under them, past a line, in order; each a place Study fills. */
+/**
+ * The rows under them, past a line, in order; each a place Study fills. No
+ * Add to collection… since E324: Save puts a passage in a collection, saving
+ * it to the Notebook too (BVJ, 2026-12-12).
+ */
 export const ROW_ACTIONS = Object.freeze([
   Object.freeze({ key: "sheet", label: "Add to sheet…", icon: "sheet", study: true }),
-  Object.freeze({ key: "collection", label: "Add to collection…", icon: "collection", study: true }),
   Object.freeze({ key: "notebook", label: "Show in Notebook", icon: "notebook", study: true }),
 ]);
 

@@ -118,11 +118,32 @@ test("planDrop: one write, with what went in, the new members' ids, and how many
   assert.equal(plan.added.passages.length, 1);
   assert.equal(plan.asked, 3);
   assert.equal(plan.newIds.length, 2);
-  assert.deepEqual(plan.put.map((r) => r.id), [c.id], "only the collection is written");
+  const [saved] = plan.saved;
+  assert.equal(saved.kind, "savedPassage", "the passage is saved to the Notebook (E324)");
+  assert.deepEqual(plan.put.map((r) => r.id), [saved.id, c.id], "the saved passage and the collection, in one write");
+  assert.ok(plan.collection.members.some((m) => m.type === "item" && m.recordId === saved.id), "it goes in as the saved passage's item");
+  assert.ok(!plan.collection.members.some((m) => m.type === "passage"), "no passage member is written");
 
   const again = planDrop(records, c.id, { recordIds: [a.id] }, null, ctx);
   assert.equal(again.changed, false);
   assert.deepEqual(again.newIds, []);
   assert.equal(again.asked, 1);
-  assert.deepEqual(planDrop(records, "no such", { recordIds: [b.id] }, null, ctx), { gone: true, added: { recordIds: [], passages: [] }, newIds: [], asked: 1 });
+  assert.deepEqual(planDrop(records, "no such", { recordIds: [b.id] }, null, ctx), { gone: true, added: { recordIds: [], passages: [] }, newIds: [], saved: [], asked: 1 });
+});
+
+test("planDrop: a passage reuses the saved passage on its verses, and one the collection shows is there already (E324)", () => {
+  const kept = make("savedPassage", { ...verses(3, 16, 17), labels: [] });
+  const old = passageMember(verses(5, 1));
+  const c = createCollection({ name: "Advent", members: [old] }, ctx);
+  const records = [kept, c];
+
+  const plan = planDrop(records, c.id, { passages: [verses(3, 16, 17), verses(3, 16, 17)] }, null, ctx);
+  assert.deepEqual(plan.saved, [], "nothing new is saved");
+  assert.deepEqual(plan.put.map((r) => r.id), [c.id]);
+  assert.deepEqual(plan.collection.members.filter((m) => m.type === "item").map((m) => m.recordId), [kept.id], "once, as the saved passage there");
+  assert.deepEqual(plan.added.passages, [verses(3, 16, 17)], "the bar names the passage");
+
+  const after = [kept, plan.collection];
+  assert.equal(planDrop(after, c.id, { passages: [verses(3, 16, 17)] }, null, ctx).changed, false, "held as its saved passage");
+  assert.equal(planDrop(after, c.id, { passages: [verses(5, 1)] }, null, ctx).changed, false, "held as an older passage");
 });

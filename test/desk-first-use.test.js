@@ -411,7 +411,7 @@ test("D13's tour cards: two in the Study Desk tour, new to a reader who took the
   assert.match(stepBody(desk("collections"), null), /Collections, in the sidebar, lists your newest, and “New…” at its foot starts one\.$/);
   assert.equal(desk("collections").more, "More on the help page: How collections work");
   assert.match(stepBody(desk("collect"), null), /“Add to collection…”/);
-  assert.match(stepBody(desk("collect"), null), /Nothing is added here\.$/);
+  assert.match(stepBody(desk("collect"), null), /Nothing is saved here\.$/);
   // A reader who took the nine-card tour (four of its cards gone since) is offered just these two.
   const nine = ["panes", "mine", "sync", "stay", "sheets", "title", "newsheet", "add", "layout"];
   const seen = parseTourState(JSON.stringify(nine), DESK_TOUR_STEPS).seen;

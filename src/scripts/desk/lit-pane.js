@@ -44,7 +44,7 @@
 //   from the panel's detail.
 // - **A selection drags** (E302, step 3): onto a sheet's page, into a
 //   collection's list, or onto either's name in the sidebar, as the panel's
-//   Add to sheet… and Add to collection… put it (drag-offers.js,
+//   Add to sheet… and Save put it (drag-offers.js,
 //   `selectionOffer`).
 // - **A footnote opens as on the Read page** (margin-footnote.js): in the
 //   margin beside its line where the tab leaves room for one, else as the
@@ -305,7 +305,7 @@ export function createLitPane({
   // Selected words dragged from here onto a sheet's page, a collection's
   // list, or either's name in the sidebar go in there: the words on a sheet,
   // as Add to sheet puts a selection, and the verses they touch in a
-  // collection, as Add to collection does. The selection is the panel's
+  // collection, saved to the Notebook as Save does. The selection is the panel's
   // (`tools.selection()`: one chapter's verses, whole words), read off this
   // tab's text as the drag starts. The browser's own text goes with the drag
   // as ever, so dropped in a field elsewhere it is the words. While it lasts

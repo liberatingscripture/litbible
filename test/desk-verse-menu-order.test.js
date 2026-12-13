@@ -1,10 +1,10 @@
 // The verse menu and the selection panel, built from one list
 // (src/lib/verse-actions.mjs; SITE-FEATHERBOA.md, "Beside scripture"), as BVJ
-// laid it out at Checkpoint A (Q149): Highlight, Note, and Bookmark on one
-// line, Copy and Share on the next, each an icon and a word, Share's choices
+// laid it out at Checkpoint A (Q149): Highlight, Note, Save, and Bookmark on
+// one line (Save since E324), Copy and Share on the next, each an icon and a word, Share's choices
 // (Share text…, Share image…, and Print…) opening beneath its line as Copy's
-// do; then a line, and the rows Add to sheet…, Add to collection…, and Show
-// in Notebook last (BS-01, BS-07, BS-08); the selection panel the same, under
+// do; then a line, and the rows Add to sheet… and Show in Notebook last (Add
+// to collection… went with E324, Save taking a passage into one) (BS-01, BS-07, BS-08); the selection panel the same, under
 // the same names, in the same order (BS-09). This replaces E112's order of the
 // "My Notebook" rows (BS-11). Over the real chapter-tools.js and
 // desk/actions.js, opened as a reader opens them, with a notebook that holds
@@ -220,7 +220,7 @@ function litPane() {
   };
 }
 
-test("/desk's LIT pane: the same five over Add to sheet… and Add to collection…, and no Print or Show in Notebook", async () => {
+test("/desk's LIT pane: the same top actions over Add to sheet…, and no Print or Show in Notebook", async () => {
   const done = litPane();
   try {
     press(document.querySelector("#p1-john-3-v16"));
@@ -229,7 +229,7 @@ test("/desk's LIT pane: the same five over Add to sheet… and Add to collection
     assert.ok(panel, "the pane's menu opened");
     assert.deepEqual(topKeys(panel), TOP);
     assert.deepEqual(topLines(panel), LINES);
-    assert.deepEqual(rowKeys(panel), ["sheet", "collection"]);
+    assert.deepEqual(rowKeys(panel), ["sheet"]);
     assert.deepEqual(await shareWords(panel), shareItems("text", "image"));
   } finally {
     done();

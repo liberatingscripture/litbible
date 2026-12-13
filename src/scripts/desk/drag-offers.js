@@ -21,7 +21,8 @@
 // A selection dragged out of a LIT tab offers the same two (`selectionOffer`,
 // step 3), made where it starts from the tab's own text: a sheet takes the
 // selected words, as Add to sheet takes a selection, and a collection the
-// whole verses they touch, as Add to collection does (D13, decision 20).
+// whole verses they touch, saved to the Notebook as Save saves a selection
+// (D13, decision 20; E324).
 
 import { collectionChapters, collectionSheetParts } from "../../lib/desk-collection-sheet.mjs";
 import { itemMember, passageMember } from "../../lib/desk-collections.mjs";

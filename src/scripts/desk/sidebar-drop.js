@@ -13,7 +13,7 @@
 // passes by. The row under the drag takes the kit's chosen tint
 // (`kit-row--on`; decision 25: no new look), and nothing else moves.
 //
-// Where it goes is where Add to sheet… and Add to collection… put it: on a
+// Where it goes is where Add to sheet… and Save's Collections put it: on a
 // sheet after its last passage, else under its reading part
 // (`passageInsertIndex`), and in a collection at the end of My order, its
 // order kept (`dropIntoCollection`). Each drop is one `store.change` over

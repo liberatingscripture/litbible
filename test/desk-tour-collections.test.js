@@ -3,8 +3,8 @@
 // runner over a stand-in page. Collections open on their own page until
 // Featherboa's Phase 9d (ST-65), so the first card points at the sidebar's
 // Collections (Phase 9c; sidebar.js names it `place-collections` for the
-// tour); the second opens the LIT tab's verse menu at its "Add to
-// collection" row and closes it; and the reader's own panes come back.
+// tour); the second opens the LIT tab's verse menu at its Save, whose
+// choices end with Collections since E324, and closes it; and the reader's own panes come back.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -17,7 +17,7 @@ const { currentPanel, showPanel } = await import("../src/scripts/lit-panel.js");
 const rect = (r) => () => ({ ...r, width: r.right - r.left, height: r.bottom - r.top, x: r.left, y: r.top });
 const SCRIPTURE = { kind: "scripture" };
 
-test("the collection cards mark the sidebar's Collections, then the verse menu's Add to collection, and leave nothing behind", async () => {
+test("the collection cards mark the sidebar's Collections, then the verse menu's Save, and leave nothing behind", async () => {
   resetDom();
   localStorage.clear();
   sessionStorage.clear();
@@ -69,8 +69,8 @@ test("the collection cards mark the sidebar's Collections, then the verse menu's
         // The verse menu as chapter-tools.js opens it, with Study's rows.
         sup.addEventListener("click", () => {
           const menu = document.createElement("div");
-          menu.innerHTML = `<div class="lit-panel__row lit-flyout"><button type="button" class="lit-flyout__trigger">Add to sheet…</button></div>
-            <div class="lit-panel__row lit-flyout"><button type="button" class="lit-flyout__trigger">Add to collection…</button></div>`;
+          menu.innerHTML = `<button type="button" data-action="highlight">Highlight</button><button type="button" data-action="save">Save</button>
+            <div class="lit-panel__row lit-flyout"><button type="button" class="lit-flyout__trigger">Add to sheet…</button></div>`;
           menuOpened.push(menu);
           showPanel(sup, menu, { pinned: true });
         });
@@ -126,15 +126,14 @@ test("the collection cards mark the sidebar's Collections, then the verse menu's
   assert.equal(more.target, "_blank");
   assert.equal(more.rel, "noopener noreferrer");
 
-  // Card 2: the LIT tab's verse menu is open at its Add to collection row,
-  // which is marked and not pressed.
+  // Card 2: the LIT tab's verse menu is open, its Save marked and not pressed.
   card.querySelector(".desk-tour__next").click();
   await settle(60);
   assert.equal(title(), "Adding to a collection");
   assert.equal(link.classList.contains("desk-tour-target"), false, "the last card's mark is gone");
   assert.equal(menuOpened.length, 1);
   assert.ok(currentPanel()?.el === menuOpened[0], "the verse menu is the panel open");
-  const row = Array.from(menuOpened[0].querySelectorAll("button")).find((b) => b.textContent === "Add to collection…");
+  const row = Array.from(menuOpened[0].querySelectorAll("button")).find((b) => b.textContent === "Save");
   assert.ok(row.classList.contains("desk-tour-target"));
   assert.ok(card.querySelector(".desk-tour__more").hidden, "this card links nowhere");
 

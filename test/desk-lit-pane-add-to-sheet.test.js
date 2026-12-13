@@ -95,12 +95,11 @@ test("E170: with no sheet in a Sheets pane, the LIT pane's menu has the Read pag
   assert.deepEqual(names(row), ["“Freedom”", "“Lent”", "New sheet…"]);
 });
 
-test("E170: the row sits before Add to collection…, as on the Read page", async () => {
+test("E170: the row is the LIT pane's one row, as on the Read page (Add to collection… went with E324)", async () => {
   inPane = null;
   const panel = await openMenu();
-  assert.deepEqual(menu.rowKeys(panel), ["sheet", "collection"]);
+  assert.deepEqual(menu.rowKeys(panel), ["sheet"]);
   assert.equal(menu.row(panel, "sheet").querySelector(".desk-sheet-add") !== null, true);
-  assert.equal(menu.row(panel, "collection").querySelector(".desk-collection-add") !== null, true);
 });
 
 test("E172: with a sheet in a Sheets pane the row is still the plain flyout, the five changed last: no one-press add", async () => {

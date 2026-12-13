@@ -797,6 +797,34 @@ because nothing carried them there. This file is what carries them now.
 
 ## The list
 
+### 2026-12-12, saving into a collection is part of Save on the website
+
+The change the entry below names as next, built the same day on
+Featherboa's branch (BVJ: “Yes, start PR B”). Nothing in the format,
+the merge vectors, or the record check changes: it writes what ask 34's
+point 5 already says (a passage put into a collection is a saved passage
+held by an `item`; no new `passage` members). `STUDY-DESK-FIXES.md`,
+E324, has the list. For BDR to confirm with ask 34.
+
+- **Words the apps may want to match**: Save's choices end with
+  “Collections,” a box for each collection that shows the passage and for
+  the five changed last, then “All 12 collections” and a “New collection”
+  field. None starts ticked. The bar says “John 3:16 saved to your
+  Notebook and “Advent.”” and, where it applies, “It’s also inside Luke
+  1:46–55.”
+- **A collection holds a passage once, whichever shape**: an older
+  `passage` member on the same verses as a saved passage the collection
+  holds is not drawn twice (a merge can bring both), and Save counts
+  either as held.
+- **An older `passage` member's row has “Save to Notebook”**: one write
+  makes the saved passage (its words' copy carried as `verseCopy`, or the
+  one already on those verses) and puts an `item` in the member's place,
+  under a new id with the old on `removed`, `added` kept, and a kept
+  text's `with` moved to it. Nothing rewrites older members by itself.
+- **Nothing new for the apps to build.** Next on the website: saved
+  footnotes take labels and collections as saved passages do (BVJ's ask),
+  a format change that will get its own entry.
+
 ### 2026-12-12, saved passages and named bookmarks are built on the website
 
 BVJ asked for the build the same day (“Let's start building”), ahead of

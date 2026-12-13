@@ -9,11 +9,11 @@
 //   Sheets pane's "New sheet" opens its templates in place. The command row's
 //   "New collection…" opens the same card in its pane.
 // - `openNewCollection`, the name window (name-window.js), for the ways in
-//   that have no list to open on: "Add to collection ▸ / New collection…"
-//   opens it from a passage with `firstMember` (the passage as a member, or
-//   an item) and a `lead` saying what the new collection will start with
-//   ("Luke 2:10 will be its first passage."), and the pick window's and My
-//   Notebook's lines open it too.
+//   that have no list to open on: the pick window's and the Notebook's
+//   "New collection…" open it with `members`, and `firstMember` (one member)
+//   with a `lead` saying what the new collection will start with ("Luke 2:10
+//   will be its first passage.") stays for one, though since E324 a passage
+//   starts a collection through Save's "New collection" field instead.
 //
 // Both draw their fields with `nameForm` (name-window.js): Name, which is
 // required, and an optional Description (E174). The module knows nothing of
@@ -68,7 +68,7 @@ async function writeNew({ store, ctx, name, description = "", members = [], onCr
  * with several, or with a rule.
  * `onCreated(collection, entry)` is called after the write, with the history
  * entry that undoes it. `heading` names where the window was opened from:
- * from a passage it is "Add to collection".
+ * by default "Add to collection", the rows' command.
  *
  * @param {{ store: object, ctx: () => object,
  *   near?: { left: number, top: number } | null,

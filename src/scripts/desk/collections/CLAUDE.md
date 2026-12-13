@@ -56,17 +56,15 @@ its first home, forwards there since Phase 11d, and its code went in 11e.
   code went in 11e (`collection-page.js`, `desk-gate.js`'s branch, and
   `styles/pages/collections.css`). What it built is Study's now:
   `collection-list.js` (the list and the empty list), `collection-view.js`
-  (one collection: actions, order switch, the members as sheets, Add ▾ and
-  its passage form, headings, moving), `name-window.js` (the one
+  (one collection: actions, order switch, the members as sheets, Add ▾,
+  headings, moving), `name-window.js` (the one
   name/description window, and `nameForm`, its form without the window),
   `new-collection.js` (`newCollectionForm`, the list's form in place, E190,
   and `openNewCollection`, the window, which step 3's "New collection…"
   reuses with `firstMember` and `lead`; one write serves both),
-  `add-passage.js` (`addPassageToCollection`: the one way a passage goes in
-  from outside a collection's place, the verse menu's and This verse's, so
-  both say "John 3:16 added to Advent series." with Open collection, or
-  that it is there already; `alsoInside` adds "It’s also inside Luke
-  1:46–55.", E194). Styles: `desk.css`'s "Collections (D13)" section (the
+  `add-passage.js` (where a collection is: `collectionLink` and
+  `openCollectionHere`; its add went with E324, a passage going in through
+  Save, this file's "Saving into a collection"). Styles: `desk.css`'s "Collections (D13)" section (the
   actions row, the order bar, headings, a passage's cut at three lines).
   **The views' classes keep the page's name** (`collection-page__*`):
   renaming them would touch the views, `desk.css`, and a dozen tests for no
@@ -75,17 +73,10 @@ its first home, forwards there since Phase 11d, and its code went in 11e.
   BVJ, 2026-12-10). Tests:
   `test/desk-collections-page.test.js`, the page's tests, which drive the
   pane since 11e.
-- **Step 3, Add to collection ▸** (verse menu and selection panel):
-  `collection-add.js` (`createCollectionAdd`), wired into `actions.js` right
-  after Add to sheet's row, and built as `sheets/sheet-add.js` is: the five
-  changed last, "New collection…" (`openNewCollection` with the passage as
-  `firstMember`), and "All collections…" past five (E154's pick window). It
-  shows in Chapter View and /desk's LIT pane (whose panel gives `textFor`),
-  never the glossary. A selection's offsets only find its first
-  and last verse; the passage is rebuilt whole with `passageFromVerses`, so
-  no `quote` (decision 20). Every pick goes through `addPassageToCollection`.
-  A finger's chips are flat, as Add to sheet's. Test:
-  `test/desk-collections-add-menu.test.js`.
+- **Step 3 was Add to collection ▸ in the verse menu and the selection
+  panel** (`collection-add.js`), which went with E324: Save's Collections
+  do what it did (this file's "Saving into a collection"). A selection
+  still saves its whole verses, with no `quote` (decision 20).
 - **Step 4, Add to collection… on rows, and This verse's line:**
   `collections-popover.js` (`openCollectionsPopover`, Label…'s twin: a
   checkbox per collection, by name so a ticked box never moves, and an
@@ -142,9 +133,8 @@ its first home, forwards there since Phase 11d, and its code went in 11e.
   Study's list of sheets adds the sheets chosen with Add to collection…
   (`openAddRecords`, step 5). This verse's Collections section
   (`tab-verse.js`) names the collections holding the verse
-  (`collectionsHolding`) as links, with "Add to collection…": E154's pick
-  window, whose optional `action` row ("New collection…") no filter hides,
-  every pick going through `addPassageToCollection`. A collection's write
+  (`collectionsHolding`) as links, with "Save…", which opens the Save
+  window at the verse (E324). A collection's write
   wakes no view of marks, so This verse subscribes to
   `{ kinds: ["collection"] }` itself. Tests:
   `test/desk-collections-rows.test.js`, `test/desk-collections-verse.test.js`.
@@ -248,6 +238,47 @@ its first home, forwards there since Phase 11d, and its code went in 11e.
   work" (its "On the Study Desk" paragraph, and "Finding things"); a
   change to what the pane
   does changes those words too.
+
+## Saving into a collection (E324)
+
+**A passage put into a collection is always saved to the Notebook too**
+(BVJ, 2026-12-12: “Maybe it should always add to notebook, so it becomes
+not a question of 'and/or' but just notebook or both.”), and goes in as an
+`item` for its saved passage; the website writes no new `passage` member.
+What to keep:
+
+- **Save's Collections** (`../save-collections.js`, `collectionBoxes`),
+  under the labels in the verse menu's Save and the Save window
+  (`../saved-passage-form.js`): a box for each collection showing the
+  passage (`passageHeld`: as an item, by a label's rule, or as an older
+  passage), and for the five changed last (`ADD_MENU_COLLECTIONS`), "All 12
+  collections" for the rest, and a "New collection" field whose Add ticks
+  one made at Save. None starts ticked (BVJ: “90% of the time, the user
+  probably won't want to add it to a collection”), and nothing is written
+  until Save: `planSaveTo` inside `planSaveAll`'s one `store.change`, so one
+  undo. Unticking takes the passage out (an item removed, a rule's record
+  left out, an older passage on its verses removed). The bar says where it
+  went, and "It’s also inside Luke 1:46–55." (`passageInside`, E194).
+- **What was Add to collection opens the Save window**: This verse's
+  "Save…" (`tab-verse.js`), and in a collection's place Add ▾'s Passage…
+  and a seam's, with an empty Verses field and that collection ticked
+  (`tick`, with the seam's `before`, so it lands there).
+- **A drop saves too**: `planDrop`'s `dropAsItems` saves the verses
+  dropped, reusing a saved passage on exactly those verses.
+- **One passage per collection**: `holdsPassage` counts an older `passage`
+  member and a saved passage on the same verses that it shows, and
+  `collectionRows` hides an older passage member where an item for a saved
+  passage on its verses is present, since a merge can bring both.
+- **An older `passage` member stays readable** (and the apps' copies, until
+  they follow), and its row has "Save to Notebook" (`saveToNotebookButton`,
+  `planPassageToSaved`): one write saves it (its words' copy kept, or reuses
+  a saved passage on its verses) and puts an item in its place under a new
+  id (the old on `removed`), its `added` kept and a kept text's `with`
+  moved to it; focus goes to the new row's Remove.
+
+Tests: `test/desk-collections-save-to.test.js`,
+`test/desk-save-collections-dom.test.js`, and the swap in
+`test/desk-collections-page.test.js`.
 
 ## The views' host (the pane's step 2)
 
@@ -369,8 +400,7 @@ the pane's id as `idSuffix`, and keeps what only a pane has:
   (`box.shut`), keeping the words, and "New collection…" asked for while
   rows are chosen (the opener, or `desk:collection-new`) clears them
   first. **The name window stays** where there is
-  no list: "Add to collection ▸ New collection…", the pick window's, and
-  Rename….
+  no list: the pick window's "New collection…" and Rename….
 - **Every change to the notebook draws it again** but a reading place's
   (`QUIET_KINDS`), so a passage added from the LIT pane appears at once,
   **save while a text or a heading is open to write in or a press is down
@@ -402,8 +432,7 @@ the pane's id as `idSuffix`, and keeps what only a pane has:
 - **Its forms take the Sheets pane's card color** (E185; BVJ, 2026-11-19):
   `--desk-pane-card`, set by the one rule that sets it for the Sheets pane
   (`.desk-pane :is(.desk-sheet, .desk-collections)`), so what is drawn from
-  the same classes looks the same in both panes: the New collection form,
-  Add ▾'s passage form. **A collection's items have no fill** (BVJ,
+  the same classes looks the same in both panes: the New collection form. **A collection's items have no fill** (BVJ,
   2026-12-02; this file's "Every look is one the site already has"), and the list's rows are the kit's, as
   the Notebook's are, since NB-11.
 - **The list chooses, then acts** (Phase 11e; NB-11, Q370;
@@ -480,8 +509,8 @@ to keep:
   end of My order, the order kept.
 - **Words selected in a LIT tab drag in too** (step 3; `lit-pane.js`,
   `selectionOffer` in `../drag-offers.js`), as the whole verses they touch,
-  with no quote, as Add to collection… puts a selection (D13, decision
-  20).
+  with no quote, saved to the Notebook as Save saves a selection (D13,
+  decision 20; E324).
 
 Tests: `test/desk-collections-drop.test.js` (the model),
 `test/desk-e302-drag-dom.test.js` (the drags, the sidebar's too).
@@ -877,8 +906,8 @@ Test: `test/desk-collections-pane.test.js`.
   pane built, "Add to the desk tour"). "Collections" shows a Collections
   pane for the step (`showKind` in `desk-tour.js`, the Sheets card's way)
   and links the help page's "How collections work"; "Adding to a
-  collection" opens the LIT pane's verse menu with its row marked, never
-  pressed. Elsewhere the tours name collections where they meet them: the
+  collection" opens the LIT pane's verse menu with its Save marked (E324),
+  never pressed. Elsewhere the tours name collections where they meet them: the
   Notebook tour's "The verse menu," "This verse," and "The whole Notebook,
   and where it’s kept," the Study tour's command card ("New
   collection"), and the Sheets tour's "Your own words, and more" (a whole
@@ -956,9 +985,9 @@ second draft of the mocks takes from where:
   landing before the row after the seam (`before`, which `planAddItems`,
   `planAddPassage`, and `addText` take and `placeAdded` applies after the add, so the
   add's own rules, a passage there already or a full collection, come
-  first). Passage…'s field (`passageForm` with a seam's options) moves under
-  each passage it adds, so the next goes after it, as a sheet's under a
-  part does; Sheet… is `openAddSheet` with `before`. What Add ▾ adds by a
+  first). Passage… opens the Save window with this collection ticked and
+  the seam's `before` (E324; this file's "Saving into a collection");
+  Sheet… is `openAddSheet` with `before`. What Add ▾ adds by a
   rule or from the Notebook has no place to land and stays off the menu.
 - **The title's `data-collection-shown`** tells `collectionLink` to leave
   "Open collection" off the undo bar while the collection is on screen
@@ -1010,8 +1039,6 @@ second draft of the mocks takes from where:
   two choices (a label's, a color's, a marker's) are `desk-setting` radios
   in the pick window.
 - **The undo bar** is `showUndo`'s, with its `link`.
-- **"Add to collection ▸"** is a `flyoutRow`, so `panel-flyout.js` places it
-  (6px right of its trigger, level with the trigger's top).
 - **New collection, All collections, and the label's shortcut** are E154's
   pick window (`openPickWindow`, `desk-pick`), with `desk-editor__actions`
   (Cancel plain, the save button filled). The list's New collection
