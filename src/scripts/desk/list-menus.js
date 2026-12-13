@@ -1,9 +1,9 @@
 // src/scripts/desk/list-menus.js
 //
 // The menus over a list of what is kept: Kind ▾, Color ▾, and Label ▾, each a
-// menu of its choices with their counts (NB-03), and the order, "Bible order
-// ▾" or "Newest first ▾" (BDR's E238, BVJ 2026-12-01: "sort and filter
-// options like the apps have"; Q414). The Notebook place's filter row
+// menu of its choices with their counts (NB-03), and the order, "Sort by:
+// Book ▾" or "Sort by: Newest ▾" (BDR's E238, BVJ 2026-12-01: "sort and filter
+// options like the apps have"; Q414; a collection's words since E323). The Notebook place's filter row
 // (notebook-list.js) and a chapter's Notes (tab-mine.js) both draw them here,
 // so the two say the same words and name their buttons alike. What each menu
 // offers and counts is desk-list-filters.mjs's; what a pick does is the
@@ -11,7 +11,7 @@
 
 import { icon } from "../../lib/icons.mjs";
 import { menuWords } from "../../lib/desk-list-filters.mjs";
-import { SORTS } from "../../lib/desk-notebook.mjs";
+import { SORTS, sortOf } from "../../lib/desk-notebook.mjs";
 import { openButtonMenu } from "./button-menu.js";
 import { make } from "./dom.js";
 
@@ -48,11 +48,15 @@ export function drawFilterButton(b, choices, value) {
   else b.removeAttribute("aria-label");
 }
 
-/** The order's button says the order in force ("Bible order"), and is named "Sort: Bible order." */
+/**
+ * The order's button says its name and the order in force, "Sort by: Book"
+ * (E323), never the order alone: "Book ▾" beside Kind ▾ would read as a
+ * filter by book. It is named the same.
+ */
 export function drawSortButton(b, sort) {
-  const words = (SORTS.find((s) => s.value === sort) ?? SORTS[0]).label;
+  const words = `${b.dataset.name}: ${sortOf(sort).label}`;
   wordsOn(b, words);
-  b.setAttribute("aria-label", `${b.dataset.name}: ${words}`);
+  b.setAttribute("aria-label", words);
 }
 
 /** The order's choices, as a filter's are given (`{ value, label }`). */

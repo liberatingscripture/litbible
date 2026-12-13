@@ -62,8 +62,8 @@
 // The list narrows and orders as the Notebook place's does (BDR's E238;
 // BVJ, 2026-12-01, Q414, which ends Checkpoint B's "nothing narrows it" for
 // these menus): a row of Kind ▾, Color ▾ (with highlights), Label ▾ (with
-// labeled bookmarks here), and the order, "Bible order ▾" or "Newest first
-// ▾" (list-menus.js, the place's own menus), over the chapter's marks, its
+// labeled bookmarks here), and the order, "Sort by: Book ▾" or "Sort by:
+// Newest ▾" (list-menus.js, the place's own menus), over the chapter's marks, its
 // pinned footnotes included. They are kept in memory, so they hold as the
 // chapter in view changes, and the row shows while the list holds two marks,
 // or one with a filter on. The whole notebook's words filter and choosing rows
@@ -340,7 +340,7 @@ export function createMineTab({ store, storeError, scope: pageScope = null, addA
   const kindButton = listMenuButton("kind", "Kind", (b) => openFilterMenu("kind", b));
   const colorButton = listMenuButton("color", "Color", (b) => openFilterMenu("color", b));
   const labelButton = listMenuButton("labelId", "Label", (b) => openFilterMenu("labelId", b));
-  const sortButton = listMenuButton("sort", "Sort", (b) => openSortMenu(b));
+  const sortButton = listMenuButton("sort", "Sort by", (b) => openSortMenu(b));
   filtersBox.append(kindButton, colorButton, labelButton, sortButton);
   let filters = { ...NO_FILTERS };
   let sort = BIBLE_ORDER;

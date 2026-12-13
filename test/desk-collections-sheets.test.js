@@ -356,7 +356,7 @@ test("E212: a move in Bible order starts My order from the screen; once arranged
   // Not arranged: ↓ on the passage puts it under the note it lies over, and My order is the screen's order.
   root.querySelector(`[data-focus-key="down-${passage.id}--${page.paneId}"]`).click();
   await until(() => document.querySelector(".desk-undo__text")?.textContent.includes("moved"), 3000, "the undo bar");
-  assert.equal(document.querySelector(".desk-undo__text").textContent, "Luke 1:46–55 moved. Your order now starts from Bible order.");
+  assert.equal(document.querySelector(".desk-undo__text").textContent, "Luke 1:46–55 moved. Now sorted by Custom, starting from Book.");
   let saved = (await collections())[0];
   assert.equal(saved.order, "mine");
   assert.equal(saved.arranged, true);
@@ -372,7 +372,7 @@ test("E212: a move in Bible order starts My order from the screen; once arranged
   await until(() => root.querySelector(".collection-page__nested [data-focus-key^='up-']"), 3000, "Bible order");
   const before = order((await collections())[0]);
   root.querySelector(`[data-focus-key="up-${acrossKey}--${page.paneId}"]`).click();
-  await until(() => /moved in your order\.$/.test(document.querySelector(".desk-undo__text")?.textContent ?? ""), 3000, "the undo bar's words");
+  await until(() => /moved\. Now sorted by Custom\.$/.test(document.querySelector(".desk-undo__text")?.textContent ?? ""), 3000, "the undo bar's words");
   saved = (await collections())[0];
   assert.equal(saved.order, "mine");
   const mark = before[before.length - 2];

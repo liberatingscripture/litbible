@@ -158,10 +158,10 @@ test("hiddenWords says what is in My order, a link's words apart, and nothing wh
     const w = hiddenWords(h);
     return w && `${w.before}[${w.link}]${w.after}`;
   };
-  assert.equal(say({ headings: 3, texts: 1 }), "3 headings and a text show in [Your order].");
-  assert.equal(say({ headings: 1, texts: 0 }), "A heading shows in [Your order].");
-  assert.equal(say({ headings: 0, texts: 2 }), "2 texts show in [Your order].");
-  assert.equal(say({ headings: 1, texts: 1 }), "A heading and a text show in [Your order].");
+  assert.equal(say({ headings: 3, texts: 1 }), "3 headings and a text show when sorted by [Custom].");
+  assert.equal(say({ headings: 1, texts: 0 }), "A heading shows when sorted by [Custom].");
+  assert.equal(say({ headings: 0, texts: 2 }), "2 texts show when sorted by [Custom].");
+  assert.equal(say({ headings: 1, texts: 1 }), "A heading and a text show when sorted by [Custom].");
   assert.equal(say({ headings: 0, texts: 0 }), null);
   assert.equal(say(undefined), null);
 });

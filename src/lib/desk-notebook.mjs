@@ -79,16 +79,22 @@ const byCreated = (a, b) => String(a.created).localeCompare(String(b.created)) |
  * The two orders a list of what is kept takes (BDR's E238, BVJ 2026-12-01;
  * Q414): Bible order, under each chapter's name, or newest first by when each
  * was kept, one run of rows with no names over it, as /search's sort has its
- * books' names in Bible order only. `line` is how a count says it ("128
- * kept, newest first"). The Notebook place and a chapter's Notes both offer
- * them; neither is stored.
+ * books' names in Bible order only. Their words are a collection's orders'
+ * and the apps' (BVJ, 2026-12-12, E323: "We should have the wording match on
+ * the site"): "Sort by" Newest or Book, in the iOS app's order (E323), though
+ * a list starts in Book. `line` is how a count says it ("128 kept, sorted by
+ * Newest"). The Notebook place and a chapter's Notes both offer them; neither
+ * is stored.
  */
 export const BIBLE_ORDER = "bible";
 export const NEWEST_FIRST = "newest";
 export const SORTS = Object.freeze([
-  Object.freeze({ value: BIBLE_ORDER, label: "Bible order", line: "in Bible order" }),
-  Object.freeze({ value: NEWEST_FIRST, label: "Newest first", line: "newest first" }),
+  Object.freeze({ value: NEWEST_FIRST, label: "Newest", line: "sorted by Newest" }),
+  Object.freeze({ value: BIBLE_ORDER, label: "Book", line: "sorted by Book" }),
 ]);
+
+/** The order `sort` names, from SORTS; one it doesn't name is Book, where a list starts. */
+export const sortOf = (sort) => SORTS.find((s) => s.value === sort) ?? SORTS.find((s) => s.value === BIBLE_ORDER);
 
 // When a record was kept, as a number, so a `created` written with an offset
 // or without its milliseconds (another client's) sorts by the moment it names.

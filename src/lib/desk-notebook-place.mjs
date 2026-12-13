@@ -2,7 +2,7 @@
 //
 // The Notebook place's list (Featherboa's Phase 10; SITE-FEATHERBOA.md, "The
 // Notebook" and "Study and its places"; NB-01 to NB-30, ST-70, ST-74, ST-76):
-// what it lists and what heads it ("128 kept, in Bible order"), what Kind ▾,
+// what it lists and what heads it ("128 kept, sorted by Book"), what Kind ▾,
 // Color ▾, and Label ▾ offer with their counts, its two orders (Q414), a row's small line, the rows
 // the text has changed under since they were marked ("Text changed Nov 1"),
 // what each command for the chosen rows can do, which of them fold into More
@@ -16,7 +16,7 @@
 
 import { ITEM_KINDS } from "./desk-collections.mjs";
 import { takesLabels } from "./desk-labels.mjs";
-import { BIBLE_ORDER, KIND_CHOICES, NEWEST_FIRST, SORTS, groupRecords, listable, newestFirst, withoutSheets } from "./desk-notebook.mjs";
+import { BIBLE_ORDER, KIND_CHOICES, NEWEST_FIRST, groupRecords, listable, newestFirst, sortOf, withoutSheets } from "./desk-notebook.mjs";
 import { COLORS, TRASH_DAYS, canEdit } from "./desk-records.mjs";
 import { takeOff } from "./desk-store-core.mjs";
 import { whatsNewForYou } from "./desk-whats-new.mjs";
@@ -65,13 +65,13 @@ export function drawnOrder(records, sort = BIBLE_ORDER) {
 export const headed = (sort) => sort !== NEWEST_FIRST;
 
 /**
- * What heads the list (NB-06, NB-18): "128 kept, in Bible order," and with a
- * filter on, "12 of 128 kept, in Bible order"; newest first, "128 kept,
- * newest first" (Q414). An empty notebook says so.
+ * What heads the list (NB-06, NB-18): "128 kept, sorted by Book," and with a
+ * filter on, "12 of 128 kept, sorted by Book"; newest first, "128 kept,
+ * sorted by Newest" (Q414, E323). An empty notebook says so.
  */
 export function keptLine(shown, total, sort = BIBLE_ORDER) {
   if (!total) return "Nothing kept yet.";
-  const how = (SORTS.find((s) => s.value === sort) ?? SORTS[0]).line;
+  const how = sortOf(sort).line;
   return shown === total ? `${total} kept, ${how}` : `${shown} of ${total} kept, ${how}`;
 }
 

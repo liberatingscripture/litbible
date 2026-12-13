@@ -5056,7 +5056,7 @@ html[data-font="dyslexic"] .desk-passage__box:has(> .desk-follow--in-field) {
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-3);
-  margin: 0 0 var(--space-4); /* room for Your order's first gap under it */
+  margin: 0 0 var(--space-4); /* room for My order's first gap under it */
 }
 
 /* The order is the kit's outlined row of choices (Q398), at the pane's text
@@ -5075,7 +5075,7 @@ html[data-font="dyslexic"] .desk-passage__box:has(> .desk-follow--in-field) {
    was a card from E192, to match the cards the sheet editor's parts were
    until Featherboa's Phase 11a set them on a white page. */
 .collection-page__members {
-  position: relative; /* Your order's top gap hangs from it */
+  position: relative; /* My order's top gap hangs from it */
   display: flex;
   flex-direction: column;
 }
@@ -5107,7 +5107,7 @@ html[data-font="dyslexic"] .desk-passage__box:has(> .desk-follow--in-field) {
   margin-top: 0;
 }
 
-/* Your order's headings stand over their rows as a group's label does. Its
+/* My order's headings stand over their rows as a group's label does. Its
    grip and words are one box (`.collection-page__name`) and its buttons
    another, at the line's right end, as a member's are (E313). Where the line
    can't hold both, the buttons go whole to a line above the words
@@ -5235,7 +5235,7 @@ html[data-font="dyslexic"] .desk-passage__box:has(> .desk-follow--in-field) {
   border-bottom: 0;
 }
 
-/* Your order's gap pills (E196) are the sheet editor's (.desk-sheet__after).
+/* My order's gap pills (E196) are the sheet editor's (.desk-sheet__after).
    Under a row the pill's line lies where the row's hairline does, which steps
    aside while the line shows, so nothing runs through the pill's word; under
    a heading it lies between the heading's words and the next row's; above
@@ -5611,16 +5611,18 @@ html[data-font="dyslexic"] .desk-passage__box:has(> .desk-follow--in-field) {
   }
 
   /* The order's four names one under another where a line can't hold them
-     (27.6em in the default face and Atkinson, 38.9em in OpenDyslexic,
-     measured with Recently added; E320), OpenDyslexic's sooner. */
-  @container deskCollection (max-width: 28em) {
+     (21.8em in the default face and Atkinson, 29.0em in OpenDyslexic,
+     measured with Custom, Book, Entry type, and Newest, BVJ's names of
+     2026-12-12; E320's longer names needed 27.7em and 39.1em),
+     OpenDyslexic's sooner. */
+  @container deskCollection (max-width: 22.25em) {
     .desk-collections .collection-page__order {
       flex-direction: column;
       --segments-down: 1;
     }
   }
 
-  @container deskCollection (max-width: 39.5em) {
+  @container deskCollection (max-width: 29.5em) {
     html[data-font="dyslexic"] .desk-collections .collection-page__order {
       flex-direction: column;
       --segments-down: 1;

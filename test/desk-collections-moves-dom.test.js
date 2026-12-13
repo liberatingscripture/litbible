@@ -108,7 +108,7 @@ test("⤒ and ⤓ move a row of My order to an end in one press, off where it is
   }
 });
 
-test("⤓ from Bible order starts your order from the screen with the row at its end, and says so", async () => {
+test("⤓ from Book starts Custom from the screen with the row at its end, and says so", async () => {
   const made = await keepCollection("From Bible order", "bible");
   const [john316, john11, john41] = made.members.map((m) => m.id);
   const { p, destroy } = mountPane(made.id, "pbible");
@@ -117,7 +117,7 @@ test("⤓ from Bible order starts your order from the screen with the row at its
     assert.deepEqual(rowKeys(p.el), [john11, john316, john41], "Bible order");
     press(p.el, "bottom", john11, "pbible").click();
     await until(() => document.querySelector(".desk-undo__text")?.textContent.includes("moved"), 3000, "the undo bar");
-    assert.equal(document.querySelector(".desk-undo__text").textContent, "John 1:1 moved. Your order now starts from Bible order.");
+    assert.equal(document.querySelector(".desk-undo__text").textContent, "John 1:1 moved. Now sorted by Custom, starting from Book.");
     const saved = await collection(made.id);
     assert.equal(saved.order, "mine");
     assert.equal(saved.arranged, true);

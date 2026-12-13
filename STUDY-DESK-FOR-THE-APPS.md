@@ -767,6 +767,33 @@ because nothing carried them there. This file is what carries them now.
 
 ## The list
 
+### 2026-12-12, BVJ's yes to the four names, and the website's build
+
+BVJ approved BDR's ask below (#861) on 2026-12-12: “approve PR 861, and
+approve the four names.” The website built it the same day
+(`STUDY-DESK-FIXES.md`, E323). Nothing in the format, the vectors, or the
+stored values changes: `"mine"`, `"bible"`, `"type"`, and `"newest"` stay,
+and `STUDY-DESK-FORMAT.md` keeps the names My order, Bible order, By type,
+and Recently added, with the screen's names beside them in “The four
+orders.”
+
+- **The switch is “Sort by”**, its choices Custom, Newest, Book, and
+  Entry type, in the iOS app's order (BVJ, 2026-12-12: “Match iOS”). “Newest” overtakes BVJ's 2026-12-10 call for “Recently added”
+  (the list's entry “BVJ's answer to #844”), which BVJ approved knowing it.
+- **The line under the switch** reads as the app's does: “2 headings and a
+  text show when sorted by Custom.”, with “Custom” the press that sorts by
+  it.
+- **The undo bar** says “… moved. Now sorted by Custom, starting from
+  Book.” when a move or an add from another order first arranges Custom,
+  “… moved. Now sorted by Custom.” once it is arranged, and “It shows when
+  sorted by Custom.” for a heading or text added from another order.
+- **The website's Notebook takes the same words** (BVJ, 2026-12-12:
+  “We should have the wording match on the site”): its order menu reads
+  “Sort by: Book ▾” or “Sort by: Newest ▾” (they were “Bible order ▾” and
+  “Newest first ▾”), its menu Newest, then Book, as the iOS app's is, and
+  its count “128 kept, sorted by Book.” A list still starts sorted by
+  Book. Nothing for the apps to build.
+
 ### 2026-12-12, a note's formatted copy in the format (ask 29), and BVJ's yes to “Sort My Order by…” (ask 32's note)
 
 Both answer BDR's #859 (the entry of 2026-12-11, “BDR's answers to asks
@@ -918,6 +945,9 @@ Two places follow from it:
 The pull request #859 also adds an entry at the top of this list, so
 whichever merges later places its entry above the other.
 
+**Answered 2026-12-12**: BVJ's yes, and the website's build (the list's
+entry “BVJ's yes to the four names, and the website's build”).
+
 ### 2026-12-10, a collection's `removed` lists joined as a sheet's are
 
 **Built on the website, for BDR to confirm (ask 33 above).** Full text:
@@ -1017,7 +1047,8 @@ a new member, nesting by position, and texts gathering at a section's top.
 What the website built instead:
 
 1. **A fourth order, `"newest"`, shown as “Recently added”** (BDR's
-   name, BVJ, 2026-12-10): newest first, by each member's `added`, and a
+   name, BVJ, 2026-12-10; shown as “Newest” since 2026-12-12, the list's
+   entry “BVJ's yes to the four names”): newest first, by each member's `added`, and a
    rule's record by the later of its rule's `added` and its own
    `created`; no time, last.
 2. **`added`, optional on any member**: when it came into the

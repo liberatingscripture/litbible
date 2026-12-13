@@ -874,8 +874,9 @@ export function keepCandidate(rows, key) {
  * What the line under the order says when My order holds headings or texts
  * the order on screen doesn't show (E320; BVJ, 2026-12-10: "a way to
  * indicate the headings exist … without cluttering things"): `{ before, link,
- * after }`, the link's words "Your order," or null when there are none.
- * "3 headings and a text show in Your order."
+ * after }`, the link's words "Custom" (My order's name on screen; BVJ,
+ * 2026-12-12), or null when there are none.
+ * "3 headings and a text show when sorted by Custom."
  *
  * @param {{ headings?: number, texts?: number }} hidden collectionRows' `hidden`
  */
@@ -884,7 +885,7 @@ export function hiddenWords({ headings = 0, texts = 0 } = {}) {
   const some = (n, word) => (n === 1 ? `a ${word}` : `${count(n)} ${word}s`);
   const words = [headings ? some(headings, "heading") : "", texts ? some(texts, "text") : ""].filter(Boolean).join(" and ");
   const verb = headings + texts === 1 ? "shows" : "show";
-  return { before: `${words[0].toUpperCase()}${words.slice(1)} ${verb} in `, link: "Your order", after: "." };
+  return { before: `${words[0].toUpperCase()}${words.slice(1)} ${verb} when sorted by `, link: "Custom", after: "." };
 }
 
 /**

@@ -129,9 +129,9 @@ test("over a chapter of two marks or more, a row of Kind ▾, Color ▾, Label �
   assert.equal(row(tab).getAttribute("role"), "group");
   assert.equal(row(tab).getAttribute("aria-label"), "Filter and sort");
   const shown = [...row(tab).querySelectorAll("button")].filter((b) => !b.hidden);
-  assert.deepEqual(shown.map(words), ["Kind", "Color", "Label", "Bible order"]);
+  assert.deepEqual(shown.map(words), ["Kind", "Color", "Label", "Sort by: Book"]);
   assert.ok(shown.every((b) => b.getAttribute("aria-haspopup") === "menu" && b.getAttribute("aria-expanded") === "false"), "each a menu's button");
-  assert.equal(button(tab, "sort").getAttribute("aria-label"), "Sort: Bible order");
+  assert.equal(button(tab, "sort").getAttribute("aria-label"), "Sort by: Book");
   assert.equal(button(tab, "kind").getAttribute("aria-label"), null, "a filter choosing nothing is named by its words");
   assert.equal(tab.el.querySelectorAll("input, select, textarea").length, 0, "no words field: that is the Notebook's");
   assert.ok(row(tab).compareDocumentPosition(tab.el.querySelector(".desk-mine__count")) & window.Node.DOCUMENT_POSITION_FOLLOWING, "over the count");
@@ -231,27 +231,27 @@ test("the choices hold as the chapter in view changes; one they leave empty says
   assert.equal(tab.el.querySelector(".desk-mine__how").hidden, false);
 });
 
-test("Newest first orders the rows by when they were kept, with no heading; a filter keeps it, and Bible order puts them back (Q414)", async () => {
+test("Sort by: Newest orders the rows by when they were kept, with no heading; a filter keeps it, and Book puts them back (Q414, E323)", async () => {
   const tab = await openTab({ everything: true });
   const headings = () => [...tab.el.querySelectorAll(".desk-mine__heading")].map((h) => h.textContent);
   assert.deepEqual(headings(), ["John 3", "John 4", "John 5"], "Bible order names the chapters");
   assert.deepEqual(pinIds(tab), [P1.id, P2.id]);
   const sort = button(tab, "sort");
   sort.click();
-  assert.deepEqual(choices(sort), [["Bible order", null], ["Newest first", null]]);
-  assert.equal(document.activeElement, lines(sort)[0], "focus starts on the order in force");
-  lines(sort)[1].click();
+  assert.deepEqual(choices(sort), [["Newest", null], ["Book", null]], "the iOS app's order (E323)");
+  assert.equal(document.activeElement, lines(sort)[1], "focus starts on the order in force");
+  lines(sort)[0].click();
   await settle(5);
   assert.deepEqual(ids(tab), [N3.id, B3.id, N2.id, B1.id, B2.id, H1.id, H2.id, N1.id]);
   assert.deepEqual(headings(), [], "one run of rows");
   assert.deepEqual(pinIds(tab), [P2.id, P1.id], "the pins too");
-  assert.equal(words(sort), "Newest first");
-  assert.equal(sort.getAttribute("aria-label"), "Sort: Newest first");
+  assert.equal(words(sort), "Sort by: Newest");
+  assert.equal(sort.getAttribute("aria-label"), "Sort by: Newest");
   assert.equal(document.activeElement, sort);
 
   await pick(tab, "kind", "Notes");
   assert.deepEqual(ids(tab), [N3.id, N2.id, N1.id]);
-  await pick(tab, "sort", "Bible order");
+  await pick(tab, "sort", "Book");
   assert.deepEqual(ids(tab), [N1.id, N2.id, N3.id]);
   assert.deepEqual(headings(), ["John 3", "John 4", "John 5"]);
 });
