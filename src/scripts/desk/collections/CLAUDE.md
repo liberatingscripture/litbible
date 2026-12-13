@@ -649,8 +649,10 @@ sorting arrangements (and always stay visible)”). What to keep:
   `type`, and `newest`, and these docs and the format keep the names My
   order, Bible order, By type, and Recently added. The undo bar and the
   line under the switch say “sorted by Custom” (`nowCustom`, `intoMine`,
-  `hiddenWords`). **The website's Notebook menus keep “Bible order ▾” and
-  “Newest first ▾”**: BDR's ask left them to BVJ, who hasn't been asked.
+  `hiddenWords`). **The Notebook's menus take the same words** (BVJ, 2026-12-12: “We
+  should have the wording match on the site”): “Sort by: Book ▾” or
+  “Sort by: Newest ▾,” and the count “128 kept, sorted by Book”
+  (`SORTS` in `desk-notebook.mjs`, `drawSortButton` in `list-menus.js`).
 - **`added` is stamped by `collectionStamps`** (`stampAdded`): every new
   member of a type this code knows that has none gets the write's time, so
   no way in needs to remember it; one put back by an undo keeps its own

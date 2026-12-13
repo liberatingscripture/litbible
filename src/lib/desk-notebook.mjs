@@ -79,15 +79,17 @@ const byCreated = (a, b) => String(a.created).localeCompare(String(b.created)) |
  * The two orders a list of what is kept takes (BDR's E238, BVJ 2026-12-01;
  * Q414): Bible order, under each chapter's name, or newest first by when each
  * was kept, one run of rows with no names over it, as /search's sort has its
- * books' names in Bible order only. `line` is how a count says it ("128
- * kept, newest first"). The Notebook place and a chapter's Notes both offer
- * them; neither is stored.
+ * books' names in Bible order only. Their words are a collection's orders'
+ * and the apps' (BVJ, 2026-12-12, E323: "We should have the wording match on
+ * the site"): "Sort by" Book or Newest. `line` is how a count says it ("128
+ * kept, sorted by Newest"). The Notebook place and a chapter's Notes both
+ * offer them; neither is stored.
  */
 export const BIBLE_ORDER = "bible";
 export const NEWEST_FIRST = "newest";
 export const SORTS = Object.freeze([
-  Object.freeze({ value: BIBLE_ORDER, label: "Bible order", line: "in Bible order" }),
-  Object.freeze({ value: NEWEST_FIRST, label: "Newest first", line: "newest first" }),
+  Object.freeze({ value: BIBLE_ORDER, label: "Book", line: "sorted by Book" }),
+  Object.freeze({ value: NEWEST_FIRST, label: "Newest", line: "sorted by Newest" }),
 ]);
 
 // When a record was kept, as a number, so a `created` written with an offset

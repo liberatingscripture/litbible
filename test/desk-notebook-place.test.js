@@ -3,7 +3,7 @@
 // src/lib/desk-notebook-place.mjs: the Notebook place's list (Featherboa's
 // Phase 10; SITE-FEATHERBOA.md, "The Notebook"). What these guard: the list
 // holds only the reader's notes, highlights, bookmarks, and pinned footnotes
-// (NB-01), headed "128 kept, in Bible order" (NB-06); each filter menu counts
+// (NB-01), headed "128 kept, sorted by Book" (NB-06); each filter menu counts
 // what its choice would show (NB-03), and a color or a label never leaves a
 // kind that can't hold it; a row's small line dates it in the reader's words
 // (NB-07); a row the text changed under links its release note (NB-16,
@@ -81,20 +81,20 @@ test("the rows are drawn in Bible order, pinned footnotes after the books", () =
   assert.deepEqual(drawnOrder(ROWS).map((r) => r.id), ["n3", "b2", "h2", "n1", "b1", "h1", "n2", "p1"], "a verse's rows in the order they were kept");
 });
 
-test("“128 kept, in Bible order” heads the list, and a filter says how many of them show (NB-06, NB-18)", () => {
-  assert.equal(keptLine(128, 128), "128 kept, in Bible order");
-  assert.equal(keptLine(12, 128), "12 of 128 kept, in Bible order");
-  assert.equal(keptLine(1, 1), "1 kept, in Bible order");
+test("“128 kept, sorted by Book” heads the list, and a filter says how many of them show (NB-06, NB-18)", () => {
+  assert.equal(keptLine(128, 128), "128 kept, sorted by Book");
+  assert.equal(keptLine(12, 128), "12 of 128 kept, sorted by Book");
+  assert.equal(keptLine(1, 1), "1 kept, sorted by Book");
   assert.equal(keptLine(0, 0), "Nothing kept yet.");
   assert.match(emptyWords(0), /^Nothing kept yet\. Select a verse number/);
   assert.equal(emptyWords(5), "Nothing matches. Clear the words or a filter to see more.");
 });
 
-test("the order is Bible order or newest first, and the line says which (Q414)", () => {
-  assert.deepEqual(SORTS.map((s) => [s.value, s.label]), [["bible", "Bible order"], ["newest", "Newest first"]]);
-  assert.equal(keptLine(128, 128, "newest"), "128 kept, newest first");
-  assert.equal(keptLine(12, 128, "newest"), "12 of 128 kept, newest first");
-  assert.equal(keptLine(12, 128, "bible"), "12 of 128 kept, in Bible order");
+test("the order is Book or Newest, under “Sort by,” and the line says which (Q414, E323)", () => {
+  assert.deepEqual(SORTS.map((s) => [s.value, s.label]), [["bible", "Book"], ["newest", "Newest"]]);
+  assert.equal(keptLine(128, 128, "newest"), "128 kept, sorted by Newest");
+  assert.equal(keptLine(12, 128, "newest"), "12 of 128 kept, sorted by Newest");
+  assert.equal(keptLine(12, 128, "bible"), "12 of 128 kept, sorted by Book");
   assert.equal(keptLine(0, 0, "newest"), "Nothing kept yet.");
   assert.equal(headed("bible"), true, "Bible order names its chapters");
   assert.equal(headed("newest"), false, "newest first is one run of rows");

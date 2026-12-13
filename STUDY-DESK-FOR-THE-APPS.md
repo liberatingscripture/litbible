@@ -787,13 +787,17 @@ orders.”
   Book.” when a move or an add from another order first arranges Custom,
   “… moved. Now sorted by Custom.” once it is arranged, and “It shows when
   sorted by Custom.” for a heading or text added from another order.
-- **Two things the website left as they were**, for BDR to know:
-  1. **The website's Notebook menus** keep “Bible order ▾” and “Newest
-     first ▾.” BDR's ask left them to BVJ, who hasn't been asked.
-  2. **The choices' order.** The website's switch lists Custom, Book,
-     Entry type, Newest (E320's order); the iOS app's Debug build reads
-     Custom, Newest, Book, Entry Type. BVJ approved the names, not an
-     order; whether the two should match is still to ask.
+- **The website's Notebook takes the same words** (BVJ, 2026-12-12:
+  “We should have the wording match on the site”): its order menu reads
+  “Sort by: Book ▾” or “Sort by: Newest ▾” (they were “Bible order ▾” and
+  “Newest first ▾”), and its count “128 kept, sorted by Book.” Nothing for
+  the apps to build.
+- **One thing the website left as it was**, for BDR to know: **the
+  choices' order.** The website's switch lists Custom, Book, Entry type,
+  Newest (E320's order), and its Notebook Book, then Newest; the iOS app's
+  Debug build reads Custom, Newest, Book, Entry Type, and its Notebook
+  Newest, then Book. BVJ approved the names, not an order; whether they
+  should match is still to ask.
 
 ### 2026-12-12, a note's formatted copy in the format (ask 29), and BVJ's yes to “Sort My Order by…” (ask 32's note)
 

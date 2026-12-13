@@ -5,7 +5,7 @@
 // drawn in the place's own pane (place-pane.js). What it shows and every word
 // it says are desk-notebook-place.mjs's; this only draws and listens.
 //
-// - **The pane's row**: "128 kept, in Bible order" (or "12 of 128 kept…"
+// - **The pane's row**: "128 kept, sorted by Book" (or "12 of 128 kept…"
 //   while a filter narrows it), then, while rows are chosen, "3 chosen" and
 //   the four commands, Edit, Label…, Add to collection…, and Delete…, each
 //   unavailable with its reason where it can't act; More at the end, with
@@ -15,7 +15,7 @@
 //   (ST-76, `foldRow`).
 // - **The filter row**: a field that filters by words, Kind ▾, Color ▾ (with
 //   highlights) and Label ▾ (with labels), each a menu of choices with their
-//   counts, the order, "Bible order ▾" or "Newest first ▾" (BDR's E238, Q414),
+//   counts, the order, "Sort by: Book ▾" or "Sort by: Newest ▾" (BDR's E238, Q414, E323),
 //   and Manage labels… (manage-labels.js). The menus are list-menus.js's,
 //   which a chapter's Notes shares.
 // - **"Changed since you marked it: 3 · Show"**, while publishes have touched
@@ -186,7 +186,7 @@ export function createNotebookList({ env, announce = () => {}, readLines = readC
   const colorButton = menuButton("color", "Color");
   const labelButton = menuButton("labelId", "Label");
   // The order (Q414): Bible order under each chapter's name, or newest first.
-  const sortButton = listMenuButton("sort", "Sort", (b) => openSortMenu(b));
+  const sortButton = listMenuButton("sort", "Sort by", (b) => openSortMenu(b));
   const manage = make("button", "kit-btn kit-btn--plain desk-nb__manage", "Manage labels…");
   manage.type = "button";
   manage.setAttribute("aria-haspopup", "dialog");

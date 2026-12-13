@@ -121,7 +121,7 @@ const menuOf = (button) => document.getElementById(button.getAttribute("aria-con
 
 test("it says how many are kept and lists every chapter's rows under its name, in Bible order (NB-01, NB-06, NB-07)", async () => {
   const { el } = await openList();
-  assert.equal(countText(el), "8 kept, in Bible order");
+  assert.equal(countText(el), "8 kept, sorted by Book");
   assert.deepEqual(
     [...el.querySelectorAll(".desk-nb__heading")].map((h) => h.textContent),
     ["Matthew 5", "Luke 2", "John 1", "John 3", "Romans 8", "Pinned footnotes"],
@@ -178,7 +178,7 @@ test("from the keyboard the arrows move, Space adds, Shift reaches, Enter choose
   const escape = press(rowEl(el, "p1"), "Escape");
   assert.deepEqual(chosen(el), []);
   assert.equal(escape.defaultPrevented, true, "Escape lets go of the choice and goes no further");
-  assert.equal(countText(el), "8 kept, in Bible order");
+  assert.equal(countText(el), "8 kept, sorted by Book");
   assert.equal(press(rowEl(el, "p1"), "Escape").defaultPrevented, false, "with nothing chosen, Escape is the page's");
   assert.deepEqual(rowsOf(el).filter((r) => r.tabIndex === 0).map((r) => r.dataset.id), ["p1"], "Tab comes back to the row the keyboard was on");
 });
@@ -225,7 +225,7 @@ test("Delete… asks in place with the kind's verb, takes every chosen row in on
   assert.equal(store.writes[0].put.filter((r) => r.kind === "trash").length, 2, "both wait in the Trash");
   assert.deepEqual(ids(el), ORDER.filter((id) => id !== "b1" && id !== "b2"));
   assert.equal(el.querySelector(".desk-ask"), null);
-  assert.equal(countText(el), "6 kept, in Bible order");
+  assert.equal(countText(el), "6 kept, sorted by Book");
   assert.equal(document.querySelector(".desk-undo__text")?.textContent, "2 bookmarks removed.");
   assert.equal(document.activeElement, rowEl(el, "h1"), "focus goes to the next row not chosen");
 });
@@ -302,7 +302,7 @@ test("each filter is a menu of its choices with their counts, and a pick narrows
   assert.equal(lines[0].getAttribute("aria-checked"), "true");
   assert.equal(document.activeElement, lines[0], "focus starts on the choice in force");
   click(lines[1]);
-  assert.equal(countText(el), "3 of 8 kept, in Bible order");
+  assert.equal(countText(el), "3 of 8 kept, sorted by Book");
   assert.deepEqual(ids(el), ["n3", "n1", "n2"]);
   assert.equal(kind.querySelector("span").textContent, "Notes");
   assert.equal(kind.getAttribute("aria-label"), "Kind: Notes");
@@ -313,28 +313,28 @@ test("each filter is a menu of its choices with their counts, and a pick narrows
   click(kind);
   assert.equal(menuOf(kind).querySelector('[aria-checked="true"] .desk-title__label').textContent, "Notes");
   click(menuOf(kind).querySelector('[role="menuitemradio"]'));
-  assert.equal(countText(el), "8 kept, in Bible order", "All kinds lets go of it");
+  assert.equal(countText(el), "8 kept, sorted by Book", "All kinds lets go of it");
   assert.equal(kind.getAttribute("aria-label"), null);
 });
 
-test("the order is a menu, Bible order or Newest first; newest first is one run by when each was kept, filtered as chosen, and prints so (Q414)", async () => {
+test("the order is a menu, “Sort by: Book” or Newest; Newest is one run by when each was kept, filtered as chosen, and prints so (Q414)", async () => {
   const days = { n1: "11-05", b1: "11-04", h1: "11-03", p1: "11-02", n2: "11-01", b2: "10-30", h2: "10-25", n3: "10-20" };
   const { el } = await openList(notebook().map((r) => (days[r.id] ? { ...r, created: `2026-${days[r.id]}T12:00:00.000Z` } : r)));
   const sort = el.querySelector("[data-sort]");
   const listbox = el.querySelector('[role="listbox"]');
-  assert.equal(sort.querySelector("span").textContent, "Bible order");
-  assert.equal(sort.getAttribute("aria-label"), "Sort: Bible order");
-  assert.equal(listbox.getAttribute("aria-label"), "Kept, in Bible order");
+  assert.equal(sort.querySelector("span").textContent, "Sort by: Book");
+  assert.equal(sort.getAttribute("aria-label"), "Sort by: Book");
+  assert.equal(listbox.getAttribute("aria-label"), "Kept, sorted by Book");
   click(sort);
   const lines = [...menuOf(sort).querySelectorAll('[role="menuitemradio"]')];
-  assert.deepEqual(lines.map((l) => l.querySelector(".desk-title__label").textContent), ["Bible order", "Newest first"]);
+  assert.deepEqual(lines.map((l) => l.querySelector(".desk-title__label").textContent), ["Book", "Newest"]);
   assert.equal(document.activeElement, lines[0], "focus starts on the order in force");
   click(lines[1]);
   assert.deepEqual(ids(el), ["n1", "b1", "h1", "p1", "n2", "b2", "h2", "n3"]);
   assert.equal(el.querySelectorAll(".desk-nb__heading").length, 0, "no chapter names over the rows");
-  assert.equal(countText(el), "8 kept, newest first");
-  assert.equal(sort.getAttribute("aria-label"), "Sort: Newest first");
-  assert.equal(listbox.getAttribute("aria-label"), "Kept, newest first");
+  assert.equal(countText(el), "8 kept, sorted by Newest");
+  assert.equal(sort.getAttribute("aria-label"), "Sort by: Newest");
+  assert.equal(listbox.getAttribute("aria-label"), "Kept, sorted by Newest");
   assert.equal(document.activeElement, sort);
 
   // It prints as it shows: one run, no chapter names, the order in its count.
@@ -354,7 +354,7 @@ test("the order is a menu, Bible order or Newest first; newest first is one run 
     click([...menuOf(more).querySelectorAll('[role="menuitem"]')].find((l) => l.textContent === "Print…"));
     for (let i = 0; i < 100 && !paper; i++) await settle(10);
     assert.ok(paper, "it printed");
-    assert.equal(paper.count, "8 kept, newest first");
+    assert.equal(paper.count, "8 kept, sorted by Newest");
     assert.equal(paper.headings, 0);
     assert.deepEqual(paper.rows, ["n1", "b1", "h1", "p1", "n2", "b2", "h2", "n3"]);
     window.dispatchEvent(new window.Event("afterprint"));
@@ -366,7 +366,7 @@ test("the order is a menu, Bible order or Newest first; newest first is one run 
   click(kind);
   click([...menuOf(kind).querySelectorAll('[role="menuitemradio"]')].find((l) => l.querySelector(".desk-title__label").textContent === "Notes"));
   assert.deepEqual(ids(el), ["n1", "n2", "n3"], "a filter keeps the order");
-  assert.equal(countText(el), "3 of 8 kept, newest first");
+  assert.equal(countText(el), "3 of 8 kept, sorted by Newest");
   click(sort);
   click(menuOf(sort).querySelector('[role="menuitemradio"]'));
   assert.deepEqual(ids(el), ["n3", "n1", "n2"], "Bible order puts the names back");
@@ -378,13 +378,13 @@ test("the words field filters after a pause, and the browser's own clear clears 
   const field = el.querySelector(".desk-nb__field");
   field.value = "love";
   field.dispatchEvent(new window.Event("input", { bubbles: true }));
-  assert.equal(countText(el), "8 kept, in Bible order", "not before the pause");
+  assert.equal(countText(el), "8 kept, sorted by Book", "not before the pause");
   await settle(200);
   assert.deepEqual(ids(el), ["n1"]);
-  assert.equal(countText(el), "1 of 8 kept, in Bible order");
+  assert.equal(countText(el), "1 of 8 kept, sorted by Book");
   field.value = "";
   field.dispatchEvent(new window.Event("search"));
-  assert.equal(countText(el), "8 kept, in Bible order");
+  assert.equal(countText(el), "8 kept, sorted by Book");
   field.value = "zzz";
   field.dispatchEvent(new window.Event("change"));
   assert.equal(el.querySelector('[role="listbox"]').hidden, true);
@@ -416,7 +416,7 @@ test("“Changed since you marked it” counts the rows the text changed under; 
   assert.equal(notice.querySelector(".desk-nb__dot").hidden, true);
   assert.equal(show.textContent, "Show all");
   click(show);
-  assert.equal(countText(el), "8 kept, in Bible order");
+  assert.equal(countText(el), "8 kept, sorted by Book");
 });
 
 test("an old /notebook address's anchor opens what it named, the changed rows once they are known (NB-30)", async () => {
@@ -549,7 +549,7 @@ const moreRows = (el) => el.querySelector(".desk-nb__more-rows");
 test("237 rows draw 200, Show 37 more draws the rest and keeps focus on the first new row, and a words filter starts again at the first page (LG8-2)", async () => {
   const { el } = await openList(bigNotebook(237));
   assert.equal(rowsOf(el).length, 200, "a page of 200");
-  assert.equal(countText(el), "237 kept, in Bible order", "the count covers the whole list");
+  assert.equal(countText(el), "237 kept, sorted by Book", "the count covers the whole list");
   assert.equal(moreRows(el).hidden, false);
   assert.equal(moreRows(el).textContent, "Show 37 more");
   assert.equal(moreRows(el).getAttribute("aria-label"), "Show 37 more of the 37 not yet listed");
@@ -564,7 +564,7 @@ test("237 rows draw 200, Show 37 more draws the rest and keeps focus on the firs
   field.value = "note";
   field.dispatchEvent(new window.Event("input", { bubbles: true }));
   await settle(200);
-  assert.equal(countText(el), "237 kept, in Bible order", "all 237 still match");
+  assert.equal(countText(el), "237 kept, sorted by Book", "all 237 still match");
   assert.equal(rowsOf(el).length, 200, "back to one page");
   assert.equal(moreRows(el).hidden, false);
   assert.equal(moreRows(el).textContent, "Show 37 more");
@@ -653,7 +653,7 @@ test("reads answered out of order leave what the newest read found, and words ty
   await settle();
   await settle();
   assert.deepEqual(ids(el), ["n9", "n1"], "a read overtaken by a newer one is dropped");
-  assert.equal(countText(el), "2 of 9 kept, in Bible order");
+  assert.equal(countText(el), "2 of 9 kept, sorted by Book");
 });
 
 test("changing a filter or the words redraws from what is held and reads nothing again", async () => {
@@ -662,7 +662,7 @@ test("changing a filter or the words redraws from what is held and reads nothing
   const kind = el.querySelector('[data-filter="kind"]');
   click(kind);
   click(menuOf(kind).querySelectorAll('[role="menuitemradio"]')[1]);
-  assert.equal(countText(el), "3 of 8 kept, in Bible order", "the filter narrowed the list");
+  assert.equal(countText(el), "3 of 8 kept, sorted by Book", "the filter narrowed the list");
   const field = el.querySelector(".desk-nb__field");
   field.value = "love";
   field.dispatchEvent(new window.Event("input", { bubbles: true }));

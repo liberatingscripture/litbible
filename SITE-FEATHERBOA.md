@@ -2430,6 +2430,10 @@ first," one run of rows with no chapter names over them), and the Notes
 tab, which lists a chapter ("Study and its places"), has Kind ▾, Color ▾,
 Label ▾ (the labels on its bookmarks), and the order over the chapter's
 marks and pinned footnotes, kept for the visit, with no words field.
+**Since 2026-12-12 the order takes a collection's words and the apps'**
+(BVJ: “We should have the wording match on the site”; `STUDY-DESK-FIXES.md`,
+E323): “Sort by: Book ▾” or “Sort by: Newest ▾,” and “128 kept, sorted by
+Book.”
 
 **What a record has, and what the reader can do** (BDR's E254 and E255).
 BVJ, 2026-12-01, shown a mockup of one chip for each collection in place of

@@ -117,7 +117,7 @@ for (const inPanel of [false, true]) {
     );
     assert.ok(!tab.el.querySelector('[role="search"]'));
     const menus = [...tab.el.querySelectorAll(".desk-mine__filters button")].filter((b) => !b.hidden);
-    assert.deepEqual(menus.map((b) => b.querySelector("span").textContent), ["Kind", "Color", "Label", "Bible order"]);
+    assert.deepEqual(menus.map((b) => b.querySelector("span").textContent), ["Kind", "Color", "Label", "Sort by: Book"]);
     assert.ok(menus.every((b) => b.getAttribute("aria-haspopup") === "menu"), "each a menu, whose choices are its own");
     assert.ok(!tab.el.querySelector("[data-choice]"), "no All, color, or label choice");
     assert.ok(!tab.el.querySelector("button.desk-swatch"), "a highlight's color is words, never a button");
