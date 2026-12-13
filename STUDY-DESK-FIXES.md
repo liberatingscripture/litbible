@@ -8769,6 +8769,30 @@ word for word:
   before).
   Status: built on the website; for BDR to confirm.
 
+- **E325, bug: Save's New label field takes no typing until Add is
+  pressed.** BDR, 2026-12-13, in Study on the website, saving a passage:
+  the label name field can't be typed into until Add is pressed. BDR:
+  “the convention for those kinds of fields on the web and in apps is to
+  type into them and then ‘Add’ adds them, rather than this problematic
+  behavior of ‘add’ meaning ‘you may now add, and then hit this same
+  button again for a different action.’” **Expected:** a click or tap in
+  the field puts the cursor there; type a name, then Add (or Enter) adds
+  it. Add is never pressed first.
+  **Likely cause, for BVJ's Claude to confirm** (found by reading the
+  code, not run): the selection menu `preventDefault`s every `mousedown`
+  on its panel (`chapter-tools.js`, “Pressing a button would otherwise
+  clear the selection”; the rule is in `src/scripts/CLAUDE.md`), and that
+  also stops a press from focusing a text field inside it.
+  `label-boxes.js`'s Add handler then calls `input.focus()`, which is why
+  the field takes typing only after Add. If so, the same press misses
+  Save's “New collection” field (`save-collections.js`) and a bookmark's
+  Name (`actions.js`: it starts selected, but a click can't move the
+  cursor in it), and any other field in that menu. One way: skip the
+  `preventDefault` when the press lands on an `input`, `textarea`, or
+  `select`, and keep it for buttons, so a button press still keeps the
+  selection.
+  Status: *open*.
+
 **Work sessions** (proposed by Claude, 2026-11-02; a grouping of the open
 items above, not a decision. E4 is folded into E9, E10 is done on the
 website, E3 is fixed.) `desk-page.js` is touched by E14, E15, E16, E17, E21
