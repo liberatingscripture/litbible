@@ -8641,6 +8641,71 @@ word for word:
   (“Orders and kept texts,” “Rules this step settled”), the format's “The
   four orders,” `SITE-FEATHERBOA-BUILD.md`'s Q368 (overtaken), the ledger's
   CT-04, and the apps' entry. Status: built (2026-12-12).
+- **E324, wish: a bookmark that stays put becomes a saved passage, a kind of
+  its own.** BDR's #864 (`STUDY-DESK-FOR-THE-APPS.md`, “Saved and
+  Bookmarks”), reviewed with BVJ on 2026-12-12. BDR and BVJ had agreed that
+  day to split the two bookmarks: the one that moves keeps the name
+  Bookmark, and the one that stays put becomes a saved one. #864 kept both
+  in kind 4, told apart by `follow`. In review, Claude found that a shared
+  kind still ties them (labels and a collection's rule match both, By type
+  groups them, both merge by `placedAt` and `editedAt`, and the
+  “Move as I read” switch turns one into the other). **BVJ, 2026-12-12:**
+  “In this change, they would be two completely unrelated things”; “I
+  don't think they should share bookmark as a kind. I think it needs a new
+  kind”; the stay-put ones “would be saved verses”; “The saved verses
+  should get the labels. Bookmarks (which move) should not. They can have
+  a ‘name’ instead, which would be unique to each one”; and, after Claude
+  set out that the limit protects only the menus, “No limit” (in place of
+  six; BVJ had first said 20, then 10); and on whether two saved passages
+  may share verses, “Yes, allow overlap.” **This settles a decision**: it
+  replaces #864's “Nothing stored is renamed,” the 2026-12-01 decision
+  that a bookmark has no name (E237), and the website's limit of six
+  (E9). Written into `STUDY-DESK-FORMAT.md`, “Saved passages (kind 13) and
+  bookmarks that move” (a new kind 13, `savedPassage` as a working name,
+  with how old records read), with pointers from kind 4 and “Still open”;
+  ask 34 and the entry of 2026-12-12 in the apps' file. **Claude's three
+  rules for a bookmark's name, with BVJ's yes** (2026-12-12: “Confirm
+  your three rules”), for BDR to confirm: names compared without regard
+  to case or outer spaces, two bookmarks with one name after a merge both
+  kept and never renamed by a client, and a nameless bookmark shown as
+  “Bookmark” and a number. **Claude's Unsave rule, with BVJ's yes**
+  (2026-12-12: “Confirm the Unsave rule too”), for BDR to confirm: a
+  second saved passage with exactly the same verses is refused, and the
+  selection menu offers Unsave there. **#864's ask 2, yes** (BVJ,
+  2026-12-12: “Yes, use Save”): a pinned footnote's words become “Save,”
+  “Unsave,” and “Saved footnotes” on all three, with `footnotePin`
+  stored as before (the format's kind 11). **Adding a passage to a
+  collection becomes part of Save** (BDR's ask, by text to BVJ the same
+  day: that “add passage to collection” be “absorbed into the save
+  verses/passage function”). BVJ: a saved passage goes in the Notebook
+  and from there into one or more collections, and “It should also be
+  possible to save a passage directly into both the notebook and a
+  collection or just to a collection,” and from a collection's screen.
+  **Planning the website's build the same day, BVJ took back “just to a
+  collection”:** “Maybe it should always add to notebook, so it becomes
+  not a question of ‘and/or’ but just notebook or both”; “90% of the
+  time, the user probably won't want to add it to a collection. It
+  shouldn't require picking a collection to use this”; and “Adding to a
+  collection should not require interacting with the undo bar. It should
+  be part of the menu itself. Also, there needs to be a label field
+  option. Maybe Save passage should open a dialogue with these options
+  laid out.” So a saved passage is always a kind 13 record in the
+  Notebook, held in a collection by an `item`, and no client writes a
+  new `passage` member; older ones are still read. With that the two are
+  one thing, so the name went back to
+  #864's: **BVJ, “Yes, saved passages”** (they were “saved verses” until
+  then, chosen because a collection already holds a “Passage”). Kind 13
+  gains an optional `verseCopy` and `verseCopyAsOf`, as a collection's
+  passage has. **Claude's defaults, folded in with that yes, for BDR to
+  confirm**: a collection's passage saved to the Notebook later becomes
+  an `item` in its place; saving the same verses again reuses the saved
+  passage; a collection holds a passage once, whichever shape; and
+  Unsave deletes the record, so it leaves its collections as a deleted
+  highlight does. Written into the format's “Saving a passage: always to
+  the Notebook, and to collections if chosen.” **Open**: the kind's name
+  (BDR's).
+  Status: open (decided, for BDR to confirm; not built; the vectors and
+  the website follow BDR's yes).
 
 **Work sessions** (proposed by Claude, 2026-11-02; a grouping of the open
 items above, not a decision. E4 is folded into E9, E10 is done on the
