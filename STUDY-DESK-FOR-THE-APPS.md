@@ -780,6 +780,10 @@ because nothing carried them there. This file is what carries them now.
        both kept, shown with where each rests, and never renamed by a
        client; and one with no name shown as “Bookmark” and a number.
        Yes, or BDR's own.
+    4. **Overlapping saved verses**: BVJ's yes to two saved verses sharing
+       verses, and Claude's rule that a client refuses only a second one
+       with exactly the same verses (offering Unsave there). Does it work
+       with the apps' Save and Unsave?
 
 ## The list
 
@@ -829,10 +833,12 @@ is already something a collection holds (“Luke 4:16–21 · Passage”).
   six #864 kept from the website. Each list deals with a long one;
   Today's “Where You Left Off,” which shows every Bookmark first, may want
   its own rule for how many it shows.
-- **Still open**: whether two saved verses may share verses (BVJ's to
-  answer; Claude's recommendation is in the format text), and #864's ask
-  2, the words on a pinned footnote (“Save,” “Unsave,” and “Saved
-  footnotes”). #864's suggestions for the website are taken up when the
+- **Two saved verses may share verses** (BVJ: “Yes, allow overlap”), so
+  Romans 8:38–39 and all of 8:31–39 can both be saved. A client refuses
+  only a second one with exactly the same verses, where its selection
+  menu offers Unsave instead (Claude's, for BDR to confirm, ask 34, 4).
+- **Still open**: #864's ask 2, the words on a pinned footnote (“Save,”
+  “Unsave,” and “Saved footnotes”). #864's suggestions for the website are taken up when the
   website builds this.
 
 **What an app does**: nothing yet, since neither has built reader

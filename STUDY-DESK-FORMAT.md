@@ -585,10 +585,10 @@ back to**, which stay where they were saved.
 - **No limit on how many**, as for bookmarks.
 - **It merges whole, by rule a** (“Clocks”), as most kinds do. It never
   moves as the reader reads, so it carries no `placedAt` or `editedAt`.
-- **Open, for BVJ: whether two saved verses may share verses.** Claude's
-  recommendation: they may (Romans 8:38–39, then all of 8:31–39), and a
-  client refuses only a second one with exactly the same verses, where
-  its selection menu offers Unsave instead.
+- **Two saved verses may share verses** (BVJ, 2026-12-12: “Yes, allow
+  overlap”): Romans 8:38–39, then all of 8:31–39. A client refuses only a
+  second one with exactly the same verses, where its selection menu
+  offers Unsave instead (Claude's, for BVJ and BDR to confirm).
 
 ### Reading the old shape
 
@@ -2376,8 +2376,7 @@ and accounts would live under `/sheets/`, `/notebook/`, `/account/`.
 - **Saved verses (kind 13) and bookmarks that move, for BDR to confirm**
   (BVJ, 2026-12-12, answering BDR's #864; `STUDY-DESK-FOR-THE-APPS.md`,
   ask 34; the section of that name above). Also open there: the kind's
-  name, which is BDR's, and whether two saved verses may share verses,
-  which is BVJ's. Not built.
+  name, which is BDR's. Not built.
 - **The name's clock, `namedAt`, for BDR to confirm** (BVJ's yes of
   2026-12-10 to BDR's ask 5 of 2026-12-09; `STUDY-DESK-FOR-THE-APPS.md`,
   that day's entry): the field's name, and the website's two

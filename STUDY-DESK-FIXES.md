@@ -8656,7 +8656,8 @@ word for word:
   should get the labels. Bookmarks (which move) should not. They can have
   a ‘name’ instead, which would be unique to each one”; and, after Claude
   set out that the limit protects only the menus, “No limit” (in place of
-  six; BVJ had first said 20, then 10). **This settles a decision**: it
+  six; BVJ had first said 20, then 10); and on whether two saved verses
+  may share verses, “Yes, allow overlap.” **This settles a decision**: it
   replaces #864's “Nothing stored is renamed,” the 2026-12-01 decision
   that a bookmark has no name (E237), and the website's limit of six
   (E9). Written into `STUDY-DESK-FORMAT.md`, “Saved verses (kind 13) and
@@ -8665,11 +8666,10 @@ word for word:
   ask 34 and the entry of 2026-12-12 in the apps' file. **Claude's, for
   BVJ and BDR to confirm**: names compared without regard to case or
   outer spaces, two bookmarks with one name after a merge both kept and
-  never renamed by a client, and a nameless bookmark shown as “Bookmark”
-  and a number. **Open**: the kind's name (BDR's), whether two saved
-  verses may share verses (BVJ's; Claude recommends yes, refusing only
-  the same verses twice), and #864's ask 2, the words on a pinned
-  footnote. Status: open (decided, for BDR to confirm; not built; the
+  never renamed by a client, a nameless bookmark shown as “Bookmark”
+  and a number, and a second saved verse with exactly the same verses
+  refused. **Open**: the kind's name (BDR's), and #864's ask 2, the
+  words on a pinned footnote. Status: open (decided, for BDR to confirm; not built; the
   vectors and the website follow BDR's yes).
 
 **Work sessions** (proposed by Claude, 2026-11-02; a grouping of the open
