@@ -681,7 +681,9 @@ because nothing carried them there. This file is what carries them now.
     3. **Will 2.3 write collections**, or show them only (BVJ's answer 1)?
 29. **Answered 2026-12-11 by BDR: `bodyHtml`, at most 131,072, counted as
     `body` is** (the entry of 2026-12-11 in the list); **written into the
-    format, kind 2, on 2026-12-12** (that day's entry). **Bold, italics,
+    format, kind 2, on 2026-12-12** (that day's entry); **its check
+    confirmed by BDR, 2026-12-12** (the list's entry “BDR confirms the
+    formatted copy's check”). **Bold, italics,
     and underlining in a note: worth doing, and when?**
     (asked 2026-12-08; `STUDY-DESK-FIXES.md` E307). BVJ would like Ctrl+B,
     I, and U to work in a note, as they do in a sheet's text, but not now:
@@ -794,6 +796,30 @@ because nothing carried them there. This file is what carries them now.
        there work for the apps?
 
 ## The list
+
+### 2026-12-12, BDR confirms the formatted copy's check (ask 29)
+
+BDR's answer to the point BVJ's entry of 2026-12-12 on a note's formatted
+copy left for BDR (“a note's formatted copy in the format (ask 29), and
+BVJ's yes to ‘Sort My Order by…’,” below), given on BDR's questions
+page and carried here by BDR's Claude. Docs only: nothing in the format's
+rules, the vectors, or the code changes. The lines that asked are marked
+in place.
+
+**The formatted copy's check: BDR confirms.** An app that draws
+`bodyHtml` checks it first, as a text's `html` is checked and within its
+131,072 units, and shows `body` for a copy that fails. BDR added:
+“There's a good chance we'll put formatting in 2.3 but yeah it comes
+later.” So the apps may write and draw `bodyHtml` as early as 2.3, which
+would overtake the format's “No client writes it in version 1” (BDR,
+2026-12-09); whether 2.3 does is not decided yet. The format already
+covers it: the website carries an app's copy without drawing it, so a
+reader sees the note's plain words there, and the website's edit to
+`body` drops that note's formatting.
+
+Marked in place: `STUDY-DESK-FORMAT.md`, “The kinds,” 2 (`bodyHtml`);
+in this file, ask 29, and that entry's paragraph on ask 29 and its “For
+the apps,” 2.
 
 ### 2026-12-12, BVJ's answer to #864: a saved passage is a kind of its own, and a bookmark that moves has a name
 
@@ -1059,7 +1085,9 @@ BVJ left the name and the limit to BDR (“Defer Ask 29 to BDR,”
   that writes or draws the copy checks it then, as a text's `html` is
   checked and within its limit, and shows `body` for a copy that fails.
   That last part is the website's reading of “`body` wins,” for BDR to
-  confirm. Test: `test/desk-records.test.js`, “ask 29.”
+  confirm (**BDR confirmed it, 2026-12-12**: the list's entry “BDR
+  confirms the formatted copy's check”). Test:
+  `test/desk-records.test.js`, “ask 29.”
 
 **Ask 32's note: BVJ's yes.** BDR's #859 proposed that the apps may offer
 a one-time “Sort My Order by…” that writes `members` in the order shown,
@@ -1075,7 +1103,9 @@ as BDR's note said.
    (principle 6). When an app writes it, it writes a Text's form within
    131,072 units, or no copy at all.
 2. **Confirm, or say what would change**: an app that draws `bodyHtml`
-   checks it first and shows `body` for a copy that fails.
+   checks it first and shows `body` for a copy that fails. **BDR
+   confirmed it, 2026-12-12** (the list's entry “BDR confirms the
+   formatted copy's check”).
 3. **“Sort My Order by…” may be offered.** Settle with the website where
    it puts headings and loose texts before building it.
 
