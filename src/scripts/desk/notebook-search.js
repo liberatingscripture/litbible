@@ -16,6 +16,7 @@
 // textContent), never as HTML.
 
 import { isDeskCommandQuery, listCommands, matchCommands } from "../../lib/desk-commands.mjs";
+import { MARK_SETTINGS, marksOn } from "../../lib/desk-marks.mjs";
 import {
   GREEK_NOTES_KEY,
   greekNotesOn as greekNotesStoredOn,
@@ -46,8 +47,9 @@ const ensureStyles = addSearchStyle;
 // "Hide my marks" (M1) as it stands in the saved settings. note-settings.js
 // has the same test over the attributes it stamps on <html>, but it runs only
 // where the desk's shell does, and this file also runs on /search; the saved
-// values are what the attributes mirror. The old Read View highlights
-// setting is off by default, so only "on" counts as showing.
+// values are what the attributes mirror, each absent at its default (the old
+// Read View highlights' is off). desk-marks.mjs lists them, so a kind added
+// there (saved passages, E324) counts here too.
 function notesHidden() {
   const get = (key) => {
     try {
@@ -56,12 +58,8 @@ function notesHidden() {
       return null;
     }
   };
-  return (
-    get("lit-desk-notes") === "off" &&
-    get("lit-desk-bookmarks") === "off" &&
-    get("lit-desk-highlights") === "off" &&
-    get("lit-desk-read-highlights") !== "on"
-  );
+  const values = Object.fromEntries(Object.entries(MARK_SETTINGS).map(([name, { key, fallback }]) => [name, get(key) || fallback]));
+  return !marksOn(values);
 }
 
 /**

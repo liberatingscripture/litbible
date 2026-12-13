@@ -8712,16 +8712,31 @@ word for word:
   included there and not just assuming a user knows it was already done
   … Clicking save should also close the menu”), the saved passage's Edit
   window with its labels and rules, named bookmarks, and the saved
-  footnotes' words. **Claude's calls in the build, for BVJ's look**: the
-  menu's Save offers labels without Q415's rule boxes (the Edit window
-  keeps them, so the menu stays short); no `verseCopy` is written yet; a
-  bookmark restored from the trash whose name another bookmark has taken
-  comes back anyway, both kept as a merge keeps them; a saved passage's
-  pin is drawn in the saved footnotes' green, not the mock's gold; a saved
-  passage's link no longer stops a follow (the two are unrelated); the
-  verse number's name says “saved”; saved passages hide and show with the
-  bookmarks' switch, whose words stay “Show bookmarks.” Collections in Save
-  are the next change.
+  footnotes' words. Claude put six of its calls in the build to BVJ;
+  **BVJ's answers, 2026-12-12**:
+  1. **The menu's Save offers Q415's rule boxes too**: “The “Add every
+     saved passage labeled X automatically” should be included from the
+     beginning.” Under each ticked label, each collection's box; what is
+     ticked is written with the saved passage, one Undo, and the bar says
+     what the rule did. One planner (`desk-label-rules.mjs`) and one set
+     of boxes (`label-rules.js`) serve the menu and the Edit window.
+  2. **Yes**: a bookmark restored from the trash whose name another has
+     taken comes back anyway, both kept, as a merge keeps them.
+  3. **Yes**: a saved passage's pin is in the saved footnotes' green, not
+     the mock's gold. And “make sure the glyph used for what is being used
+     as bookmarks (the red ribbon) is the one from Lucide”: it was drawn by
+     hand, and is now Lucide's `bookmark`, the menu's Bookmark button's
+     own, red and filled, an outline while it rests.
+  4. **Yes**: a saved passage's link no longer stops a follow.
+  5. **No to saved passages sharing the bookmarks' switch**: “There should
+     be no link whatsoever between saved passages and bookmarks.” They have
+     a setting of their own (`lit-desk-saved`), which “Your marks” and H
+     hide and show with the rest, and a passage saved while it is off says
+     so with “Show saved passages.”
+  6. **Yes**: building ahead of BDR's confirmation is fine.
+  Claude's other calls stand unasked: no `verseCopy` is written yet, and
+  the verse number's name says “saved.” Collections in Save are the next
+  change.
   Status: built on the website except collections in Save (next); for BDR
   to confirm.
 

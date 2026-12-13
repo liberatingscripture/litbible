@@ -136,8 +136,8 @@ function label(textBox, records, lights) {
   const counts = getSetting("notes") === "on" ? noteCounts(records) : new Map();
   const colors = lights ? highlightColors(records) : new Map();
   const marked = getSetting("bookmarks") === "on" ? bookmarkedVerses(records, { except: restingId() }) : new Set();
-  // A saved passage shows with the bookmarks (E324), so the same switch names it.
-  const saved = getSetting("bookmarks") === "on" ? savedVerses(records) : new Set();
+  // A saved passage has a setting of its own (E324), never the bookmarks'.
+  const saved = getSetting("saved") === "on" ? savedVerses(records) : new Set();
   const changed = noticeCounts(records, lights);
   for (const sup of textBox.querySelectorAll("sup.vn")) {
     // chapter-tools.js makes it a button at init; one it hasn't reached yet

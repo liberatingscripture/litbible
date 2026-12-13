@@ -1,6 +1,6 @@
 // src/scripts/desk/note-settings.js
 //
-// The reader's settings for their own notes, bookmarks, and highlights
+// The reader's settings for their own notes, bookmarks, saved passages, and highlights
 // (STUDY-DESK.md, "Decisions", 2026-10-07: the margin switch, and the margin
 // notes' look; SITE-FEATHERBOA.md, "Display": "Your marks"):
 //   - "Your marks" (DI-11), one switch in the Display tray's View, which H
@@ -10,8 +10,10 @@
 //     Notebook panel's four switches with no key of its own, so no reader lost
 //     a setting; src/lib/desk-marks.mjs is the rule.
 //   - Under it, a setting for each kind: notes in the margin (shown by
-//     default), bookmarks (their marks in the margin), and highlights
-//     (whether the page draws them). All settings had a switch for each
+//     default), bookmarks (their marks in the margin), saved passages
+//     (their pins there, a setting of their own: E324, BVJ 2026-12-12, “no
+//     link whatsoever between saved passages and bookmarks”), and
+//     highlights (whether the page draws them). All settings had a switch for each
 //     (DI-13) until BVJ took them off (2026-12-03: "I don't think the marks
 //     toggles need to be on the settings page"; Q464), so a kind turned off
 //     there alone comes back as a page starts (desk-marks.mjs,
@@ -45,6 +47,7 @@ import { forgetStart } from "../../lib/desk-start.mjs";
 const SETTINGS = {
   notes: { attr: "data-desk-notes", key: MARK_SETTINGS.notes.key, fallback: MARK_SETTINGS.notes.fallback },
   bookmarks: { attr: "data-desk-bookmarks", key: MARK_SETTINGS.bookmarks.key, fallback: MARK_SETTINGS.bookmarks.fallback },
+  saved: { attr: "data-desk-saved", key: MARK_SETTINGS.saved.key, fallback: MARK_SETTINGS.saved.fallback },
   highlights: { attr: "data-desk-highlights", key: MARK_SETTINGS.highlights.key, fallback: MARK_SETTINGS.highlights.fallback },
   readHighlights: {
     attr: "data-desk-read-highlights",
@@ -135,30 +138,33 @@ export function setHideAll(hide, { from = null } = {}) {
   // The key and the command change a page with nothing to read out, unlike a
   // switch, whose own state is announced (NB-15).
   if (from === "key") {
-    announce(hide ? "Your notes, bookmarks, and highlights are hidden." : "Your notes, bookmarks, and highlights are showing again.");
+    announce(
+      hide
+        ? "Your notes, bookmarks, saved passages, and highlights are hidden."
+        : "Your notes, bookmarks, saved passages, and highlights are showing again.",
+    );
   }
   document.dispatchEvent(new CustomEvent(HIDE_EVENT, { detail: { hidden: hide, from } }));
 }
 
 /**
- * What to tell a reader who has just saved a note or bookmark that the page
+ * What to tell a reader who has just saved a note, a bookmark, or a passage that the page
  * won't show because "Your marks" is off, or because only highlights came back
  * after it was (the most recent action wins):
  * the sentence, and a button that shows it. null when it shows. A visible
  * notice, not only a spoken one, and the setting is never switched back on for
  * them, since that could put private notes on a shared screen (NB-15).
- * @param {"notes" | "bookmarks"} name
+ * @param {"notes" | "bookmarks" | "saved"} name
  * @param {string} saved the sentence that says what was saved
  */
 export function hiddenNotice(name, saved) {
   if (getSetting(name) === "on") return null;
   const off = allHidden();
-  const reason = off
-    ? "“Your marks” is off"
-    : `your ${name === "notes" ? "notes" : "bookmarks"} are still hidden from when you hid your marks`;
+  const kind = { notes: "notes", bookmarks: "bookmarks", saved: "saved passages" }[name];
+  const reason = off ? "“Your marks” is off" : `your ${kind} are still hidden from when you hid your marks`;
   return {
     message: `${saved} It’s hidden because ${reason}.`,
-    label: name === "notes" ? "Show notes" : "Show bookmarks",
+    label: `Show ${kind}`,
     show: () => (off ? setHideAll(false, { from: "notice" }) : setSetting(name, "on")),
   };
 }

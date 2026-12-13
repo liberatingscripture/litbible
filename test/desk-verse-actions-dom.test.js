@@ -51,6 +51,9 @@ const { hideUndo } = await import("../src/scripts/desk/undo-bar.js");
 const { followBookmark, initBookmarkFollow, restingId, stopFollowing } = await import("../src/scripts/desk/bookmark-follow.js");
 const { cantStopWords, followLinkButton } = await import("../src/scripts/desk/bookmark-stop.js");
 const { createRecord: makeRecord } = await import("../src/lib/desk-records.mjs");
+const { createCollection, ruleFor } = await import("../src/lib/desk-collections.mjs");
+const { planSave } = await import("../src/lib/desk-store-core.mjs");
+const { getSetting, setSetting } = await import("../src/scripts/desk/note-settings.js");
 
 const store = await openStore({ ctx });
 createHistory({ store, ctx });
@@ -381,6 +384,72 @@ test("E324: a label made in Save's choices and the saved passage are one write, 
   document.querySelector(".desk-undo__undo").click();
   await until(async () => (await recordsOn("savedPassage", 22)).length === 0, "the undo");
   assert.equal((await store.all()).some((r) => r.kind === "label" && r.name === "Nicodemus"), false, "the label goes too");
+});
+
+// BVJ, 2026-12-12: "The “Add every saved passage labeled X automatically”
+// should be included from the beginning."
+test("E324: under a label ticked, Save's choices offer its collections' rules, written with the saved passage as one Undo", async () => {
+  const lent = await store.save(makeRecord("label", { name: "Lent" }, { now: new Date().toISOString(), ...ctx() }));
+  const readings = createCollection({ name: "Lent readings", members: [] }, { now: new Date().toISOString(), ...ctx() });
+  await store.change(async () => planSave(readings));
+  const rules = (panel) => [...panel.querySelectorAll(".lit-panel__choices .desk-labels__rules .desk-labels__for")].map((p) => p.textContent);
+  const rule = async () => ruleFor(await store.get(readings.id), { kind: "savedPassage", label: lent.id }, await store.all());
+  try {
+    const panel = await openVerse(24);
+    act(panel, "save").click();
+    await until(() => choiceButton(panel, "Save"), "Save's choices");
+    assert.deepEqual(rules(panel), [], "no label ticked, so no rules");
+    const lentBox = [...panel.querySelectorAll(".lit-panel__choices .desk-labels-boxes input[type=checkbox]")].find((b) => b.parentElement.textContent === "Lent");
+    lentBox.checked = true;
+    lentBox.dispatchEvent(new Event("change", { bubbles: true }));
+    assert.deepEqual(rules(panel), ["Add every saved passage labeled Lent automatically"]);
+    const [ruleBox] = panel.querySelectorAll(".lit-panel__choices .desk-labels__rules input[type=checkbox]");
+    assert.equal(ruleBox.parentElement.textContent, "Lent readings");
+    assert.equal(ruleBox.checked, false);
+    ruleBox.checked = true;
+    ruleBox.dispatchEvent(new Event("change", { bubbles: true }));
+    assert.equal(await rule(), null, "nothing written before Save");
+
+    choiceButton(panel, "Save").click();
+    await until(() => !panel.isConnected, "the menu to close");
+    const [made] = await recordsOn("savedPassage", 24);
+    assert.deepEqual(made.labels, [lent.id]);
+    assert.ok(await rule(), "the collection adds every saved passage labeled Lent");
+    await until(() => document.querySelector(".desk-undo__text")?.textContent.startsWith("John 3:24 saved. "), "the bar");
+    assert.equal(document.querySelector(".desk-undo__text").textContent, "John 3:24 saved. 1 saved passage labeled Lent added to Lent readings, and new ones will be.");
+    assert.ok(document.querySelector(".desk-undo__link"), "with the collection's link");
+
+    document.querySelector(".desk-undo__undo").click();
+    await until(async () => (await recordsOn("savedPassage", 24)).length === 0, "the undo");
+    assert.equal(await rule(), null, "the rule goes with it: one step back");
+  } finally {
+    await store.remove(readings.id);
+    await store.remove(lent.id);
+  }
+});
+
+// BVJ, 2026-12-12: "There should be no link whatsoever between saved passages and bookmarks."
+test("E324: saved passages hidden have a setting of their own, and a passage saved then says so with Show saved passages", async () => {
+  setSetting("saved", "off");
+  try {
+    const panel = await openVerse(26);
+    act(panel, "save").click();
+    await until(() => choiceButton(panel, "Save"), "Save's choices");
+    choiceButton(panel, "Save").click();
+    await until(() => !panel.isConnected, "the menu to close");
+    await until(() => document.querySelector(".desk-undo__text")?.textContent.startsWith("John 3:26 saved."), "the bar");
+    assert.equal(
+      document.querySelector(".desk-undo__text").textContent,
+      "John 3:26 saved. It’s hidden because your saved passages are still hidden from when you hid your marks.",
+    );
+    const show = document.querySelector(".desk-undo__undo");
+    assert.equal(show.textContent, "Show saved passages");
+    assert.equal(getSetting("bookmarks"), "on", "the bookmarks' setting is none of its business");
+    show.click();
+    assert.equal(getSetting("saved"), "on");
+  } finally {
+    setSetting("saved", "on");
+  }
 });
 
 test("BS-06: Note opens the note editor in the menu's place", async () => {

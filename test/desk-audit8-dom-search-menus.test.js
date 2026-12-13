@@ -61,6 +61,7 @@ test("GF8a-7: the open Notebook actions window draws again when a setting change
   const before = rowsOf().join("|");
   localStorage.setItem("lit-desk-notes", "off");
   localStorage.setItem("lit-desk-bookmarks", "off");
+  localStorage.setItem("lit-desk-saved", "off");
   localStorage.setItem("lit-desk-highlights", "off");
   document.dispatchEvent(new window.Event("desk:settings"));
   assert.notEqual(rowsOf().join("|"), before, "the list says what it now does");

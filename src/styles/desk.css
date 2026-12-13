@@ -1334,15 +1334,24 @@ button.desk-bookmark-mark::after {
   inset: -4px;
 }
 
-.desk-bookmark-mark__glyph {
+.desk-bookmark-mark__glyph,
+.desk-saved-mark__glyph {
   display: block;
   width: 14px;
   height: 14px;
 }
 
+/* The ribbon is Lucide's `bookmark` (glyphs.js; BVJ, 2026-12-12), its
+   stroke the current color: red, and filled red. */
+.desk-bookmark-mark__glyph,
+.desk-bookmark-glyph--moves,
+.desk-bookmark-glyph--resting {
+  color: #c62828;
+}
+
 .desk-bookmark-mark__glyph path,
 .desk-bookmark-glyph--moves path {
-  fill: #c62828;
+  fill: currentColor;
 }
 
 /* The one this tab is following only rests at its verse (BVJ, 2026-11-04),
@@ -1355,9 +1364,7 @@ button.desk-bookmark-mark::after {
 .desk-bookmark-mark--resting .desk-bookmark-mark__glyph path,
 .desk-bookmark-glyph--resting path {
   fill: none;
-  stroke: #c62828;
   stroke-width: 2;
-  stroke-linejoin: round;
 }
 
 /* A bookmark row's line ("Bookmark · Following", drawBookmarkLine) leads
@@ -1406,10 +1413,8 @@ button.desk-bookmark-mark::after {
   color: var(--color-press);
 }
 
-.desk-saved-mark .desk-bookmark-mark__glyph,
-.desk-saved-mark .desk-bookmark-mark__glyph path {
+.desk-saved-mark__glyph path {
   fill: currentColor;
-  stroke: currentColor;
 }
 
 /* A pinned footnote's line leads with the thumbtack, and a sheet's with a

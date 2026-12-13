@@ -245,14 +245,17 @@ export function createNotesMargin({ store, source, onEdit, ctx = null, showInTex
       return r.top + sy;
     };
 
-    // Bookmarks have their own switch, "My bookmarks"; "Notes in the margin"
-    // leaves them be. They are on the text, so they stay on its left, whatever
+    // Bookmarks and saved passages each have their own setting (saved
+    // passages since E324: “no link whatsoever” with bookmarks, BVJ
+    // 2026-12-12), which "Your marks" turns off and on with the rest;
+    // "Notes in the margin" leaves them be. They are on the text, so they stay on its left, whatever
     // the notes do (Q120): each in a lane MARK_GAP from the text (or just
     // clear of it, where the window leaves less), and a flag whose line a
     // bookmark (or another flag) already holds takes the next lane out. In
     // the left pane the lanes start outward from the notes' circles, where
     // they stay whether or not a chapter has notes, so nothing jumps.
-    const marks = getSetting("bookmarks") === "on" ? placed(bookmarks) : [];
+    const shows = (record) => getSetting(record.kind === "savedPassage" ? "saved" : "bookmarks") === "on";
+    const marks = placed(bookmarks.filter(shows));
     // A mark is a button that shows its bookmark's row in the Notebook
     // (`showInNotebook`), and a picture where there is no Notebook to show.
     const ribbon = (record) => {
@@ -270,9 +273,10 @@ export function createNotesMargin({ store, source, onEdit, ctx = null, showInTex
         mark.setAttribute("aria-label", look.name);
         mark.title = look.name;
       }
-      // A saved passage's pin is Lucide's, the Save button's own (E324).
+      // Both are Lucide's: a saved passage's pin, the Save button's own, and
+      // a bookmark's ribbon, the Bookmark button's (E324).
       mark.innerHTML =
-        look.glyph === "pin" ? icon("pin", { size: 14, className: "desk-bookmark-mark__glyph" }) : glyph("bookmark", "desk-bookmark-mark__glyph");
+        look.glyph === "pin" ? icon("pin", { size: 14, className: "desk-saved-mark__glyph" }) : glyph("bookmark", "desk-bookmark-mark__glyph");
       aside.append(mark);
       return mark;
     };

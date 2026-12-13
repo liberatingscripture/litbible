@@ -144,7 +144,7 @@ export function announce(message) {
 }
 
 /** What the bar says when its button has done its work and put up nothing else. */
-const DONE = { Undo: "Undone.", Redo: "Redone.", "Show notes": "Notes showing.", "Show bookmarks": "Bookmarks showing.", "Move it here": "Moved." };
+const DONE = { Undo: "Undone.", Redo: "Redone.", "Show notes": "Notes showing.", "Show bookmarks": "Bookmarks showing.", "Show saved passages": "Saved passages showing.", "Move it here": "Moved." };
 
 /** Whether the bar is up now, with a notice a newer one would replace. */
 export function barShowing() {
