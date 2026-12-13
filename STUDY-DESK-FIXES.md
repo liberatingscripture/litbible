@@ -8641,6 +8641,36 @@ word for word:
   (“Orders and kept texts,” “Rules this step settled”), the format's “The
   four orders,” `SITE-FEATHERBOA-BUILD.md`'s Q368 (overtaken), the ledger's
   CT-04, and the apps' entry. Status: built (2026-12-12).
+- **E324, wish: a bookmark that stays put becomes a saved verse, a kind of
+  its own.** BDR's #864 (`STUDY-DESK-FOR-THE-APPS.md`, “Saved and
+  Bookmarks”), reviewed with BVJ on 2026-12-12. BDR and BVJ had agreed that
+  day to split the two bookmarks: the one that moves keeps the name
+  Bookmark, and the one that stays put becomes a saved one. #864 kept both
+  in kind 4, told apart by `follow`. In review, Claude found that a shared
+  kind still ties them (labels and a collection's rule match both, By type
+  groups them, both merge by `placedAt` and `editedAt`, and the
+  “Move as I read” switch turns one into the other). **BVJ, 2026-12-12:**
+  “In this change, they would be two completely unrelated things”; “I
+  don't think they should share bookmark as a kind. I think it needs a new
+  kind”; the stay-put ones “would be saved verses”; “The saved verses
+  should get the labels. Bookmarks (which move) should not. They can have
+  a ‘name’ instead, which would be unique to each one”; and, after Claude
+  set out that the limit protects only the menus, “No limit” (in place of
+  six; BVJ had first said 20, then 10). **This settles a decision**: it
+  replaces #864's “Nothing stored is renamed,” the 2026-12-01 decision
+  that a bookmark has no name (E237), and the website's limit of six
+  (E9). Written into `STUDY-DESK-FORMAT.md`, “Saved verses (kind 13) and
+  bookmarks that move” (a new kind 13, `savedVerse` as a working name,
+  with how old records read), with pointers from kind 4 and “Still open”;
+  ask 34 and the entry of 2026-12-12 in the apps' file. **Claude's, for
+  BVJ and BDR to confirm**: names compared without regard to case or
+  outer spaces, two bookmarks with one name after a merge both kept and
+  never renamed by a client, and a nameless bookmark shown as “Bookmark”
+  and a number. **Open**: the kind's name (BDR's), whether two saved
+  verses may share verses (BVJ's; Claude recommends yes, refusing only
+  the same verses twice), and #864's ask 2, the words on a pinned
+  footnote. Status: open (decided, for BDR to confirm; not built; the
+  vectors and the website follow BDR's yes).
 
 **Work sessions** (proposed by Claude, 2026-11-02; a grouping of the open
 items above, not a decision. E4 is folded into E9, E10 is done on the

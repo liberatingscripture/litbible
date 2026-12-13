@@ -277,6 +277,12 @@ generated from `src/data/books.js` (A-F9). It's never stored.
    the Markdown file leaves it out. Merge vector
    `keep-a-hidden-record-arrives-as-it-is` (version 9).
 4. **`bookmark`** (B2; E9)
+   - **Changing: decided by BVJ 2026-12-12, for BDR to confirm, not
+     built.** A bookmark that stays put becomes a kind of its own, 13, a
+     saved verse, and this kind keeps only the bookmark that moves: one
+     verse, a unique `name`, no labels, and no limit on how many. Until it
+     is built, what follows holds as written. The new shape is under
+     “Saved verses (kind 13) and bookmarks that move,” below;
    - a verse;
    - ~~an optional `label`: the bookmark's name, up to 40 characters~~.
      **A bookmark has no name since 2026-12-01** (BVJ, on BDR's E237: “The
@@ -498,6 +504,11 @@ generated from `src/data/books.js` (A-F9). It's never stored.
     2026-12-10), and two copies merge member by member.
     An app that edits none carries it untouched (principle 6). Its shape is
     under "Collections (kind 12)" below.
+13. **`savedVerse`** (a working name; **decided by BVJ 2026-12-12, for
+    BDR to confirm, not built**). A verse or verses the reader saved to
+    come back to, which stay where they were saved: the bookmark that
+    stays put, out of kind 4. Its shape is under “Saved verses (kind 13)
+    and bookmarks that move,” below.
 
 **Reserved:** `encryptedBody`, an envelope for an end-to-end encrypted body,
 unused for now (A-F12). Under plan C, BDR's proposal (2026-10-07) makes the
@@ -506,6 +517,124 @@ deletion time in the clear, everything else encrypted (`STUDY-DESK.md`, "One
 notebook, three homes"). **That envelope is the service's row, not a field
 of a record** (2026-11-23): no record carries `encryptedBody`, and the row's
 fields are under "How each store holds the records" below.
+
+## Saved verses (kind 13) and bookmarks that move
+
+**Status: decided by BVJ 2026-12-12, for BDR to confirm before the
+December 24 freeze. Nothing is built**, and until it is, kind 4 holds as
+written: the website still writes a bookmark that stays put as a
+`bookmark` without `follow`. It answers BDR's #864
+(`STUDY-DESK-FOR-THE-APPS.md`, the entry “Saved and Bookmarks”), whose
+split of the two bookmarks BVJ and BDR agreed on 2026-12-12, and it
+replaces that entry's “Nothing stored is renamed.” The log is
+`STUDY-DESK-FIXES.md`, E324. Once it is built and confirmed, this text
+moves into “The kinds” and kind 4's old lines are struck.
+
+The bookmark that moves and the bookmark that stays put become **two
+unrelated kinds** (BVJ, 2026-12-12: “In this change, they would be two
+completely unrelated things,” and “I don't think they should share
+bookmark as a kind. I think it needs a new kind”). On screen the one that
+moves is a **Bookmark**, and the one that stays put is a **saved verse**.
+
+### Kind 4, `bookmark`: a bookmark that moves
+
+- **One verse, always**: `endVerse` equals `verse`.
+- **It always moves.** Every bookmark is written with `follow: true`, so
+  a client that still reads kind 4's old rule moves it too. No client
+  writes a bookmark without it; one that arrives without it is a saved
+  verse (“Reading the old shape,” below). Kind 4's rule for when it moves
+  is unchanged.
+- **`name`, required and unique** (BVJ: bookmarks “can have a ‘name’
+  instead, which would be unique to each one”), replacing 2026-12-01's “A
+  bookmark has no name.” Up to 40 characters, the old `label`'s limit,
+  counted in code points as every name is (“How a length is counted”).
+  Two names are the same when they match without regard to case or to
+  spaces at either end, so “Sermon prep” and “sermon prep ” are one name.
+  A client refuses a new bookmark, or an edit, whose name another live
+  bookmark already has. `name` is in the `editedAt` group, as `label` was.
+- **A merge can still bring two bookmarks with one name**, when two
+  devices each made a “Sermon prep” while apart. Both are kept, and no
+  client renames either on its own: an automatic rename is an edit, and
+  two devices could trade renames back and forth. A client shows each
+  with where it rests until the reader renames one. (Claude's, for BVJ
+  and BDR to confirm.)
+- **No labels** (BVJ, 2026-12-12: the saved verses “should get the
+  labels. Bookmarks (which move) should not”). `labels` is `[]`, as every
+  record must carry it (“Fields every record carries”), and no client
+  offers labels on a bookmark. Labels a bookmark already holds (only the
+  website's preview wrote them) are kept untouched and shown nowhere
+  (principle 6).
+- **No limit on how many** (BVJ, 2026-12-12: “No limit”), in place of the
+  website's six. Nothing in the data depends on the number, since only
+  the bookmark being read with is written as the reader reads; each
+  client's own lists deal with a long one.
+- `from`, `placedAt`, `editedAt`, and merging by group (“Clocks”) stay
+  as they are.
+
+### Kind 13, `savedVerse`: a saved verse
+
+`savedVerse` is a working name: BDR may name the kind before the freeze,
+as BDR named ask 29's field. **A verse or verses the reader saved to come
+back to**, which stay where they were saved.
+
+- **The verses**: `bookKey`, `chapter`, `verse`, and `endVerse`, within
+  one chapter, `endVerse` no less than `verse`, and neither past 200 (“A
+  record about the text also carries where”). Saving a selection keeps
+  its whole verses (BDR's #864, decision 4).
+- **`labels`**: the reader's labels, as on any record.
+- **No limit on how many**, as for bookmarks.
+- **It merges whole, by rule a** (“Clocks”), as most kinds do. It never
+  moves as the reader reads, so it carries no `placedAt` or `editedAt`.
+- **Open, for BVJ: whether two saved verses may share verses.** Claude's
+  recommendation: they may (Romans 8:38–39, then all of 8:31–39), and a
+  client refuses only a second one with exactly the same verses, where
+  its selection menu offers Unsave instead.
+
+### Reading the old shape
+
+Read old, write new, as ribbons were read as bookmarks (kind 4, “A ribbon
+is a bookmark”):
+
+- **A `bookmark` without `follow: true` reads as a `savedVerse`**: the
+  same `id`, with its verses, `labels`, `created`, `modified`, `client`,
+  `contentVersion`, and every field the client doesn't know as they were,
+  and `follow`, `from`, `placedAt`, `editedAt`, and an old `label`
+  dropped. Reading isn't an edit, so `modified` doesn't move, and the
+  record is written as a saved verse the next time anything writes it. A
+  trash record holding one reads the same way, and its `deletedKind`
+  becomes `savedVerse`.
+- **A collection's `rule` matching `{ "kind": "bookmark", "label" }` reads
+  as `{ "kind": "savedVerse", "label" }`**, since bookmarks carry no
+  labels: “Every bookmark labeled Advent” becomes “Every saved verse
+  labeled Advent.” Its `except` and `exceptAt` carry over, since the ids
+  are the same.
+- **A bookmark that moves and has no `name`** (the website's preview
+  wrote them without one from 2026-12-01) reads an old `label` it kept as
+  its `name`. With neither, a client shows it as “Bookmark” and the next
+  free number until the reader names it.
+- **The merge vectors gain `migrate` cases when it is built**: a
+  bookmark that stays put arriving as a saved verse, the two copies of
+  one record being one record, one held in the trash, and a rule's kind.
+  Only the website's preview ever wrote a bookmark of either sort
+  (neither app has built reader bookmarks; iOS plans them for 2.4, its
+  NB5), so an app holds none and may skip these cases, as it may the
+  ribbon's.
+
+### What else changes when it is built
+
+- **Kind 4**: `label`'s line, `follow`'s “absent otherwise,” the limit of
+  six, and the ribbon paragraph's “The apps build one kind, Bookmarks.”
+- **“How a length is counted”**: a bookmark's `name` (40) joins the names
+  counted in code points.
+- **Kind 12**: “Labels are for bookmarks” becomes saved verses; By type
+  gains a Saved verses group beside Bookmarks; the `rule`'s `match`
+  names `savedVerse` where it named `bookmark`.
+- **“In the export files”** and the Markdown export: “Every bookmark
+  labeled” becomes “Every saved verse labeled,” and a bookmark's `label`
+  becomes its `name`.
+- **Kind 11, `footnotePin`, is stored as before.** The words readers see
+  on it (BDR's second ask in #864: “Save,” “Unsave,” and “Saved
+  footnotes”) are not answered here.
 
 ## Sheets (kind 9)
 
@@ -2244,6 +2373,11 @@ and accounts would live under `/sheets/`, `/notebook/`, `/account/`.
 
 ## Still open in this file
 
+- **Saved verses (kind 13) and bookmarks that move, for BDR to confirm**
+  (BVJ, 2026-12-12, answering BDR's #864; `STUDY-DESK-FOR-THE-APPS.md`,
+  ask 34; the section of that name above). Also open there: the kind's
+  name, which is BDR's, and whether two saved verses may share verses,
+  which is BVJ's. Not built.
 - **The name's clock, `namedAt`, for BDR to confirm** (BVJ's yes of
   2026-12-10 to BDR's ask 5 of 2026-12-09; `STUDY-DESK-FOR-THE-APPS.md`,
   that day's entry): the field's name, and the website's two
@@ -2253,7 +2387,8 @@ and accounts would live under `/sheets/`, `/notebook/`, `/account/`.
   on 2026-12-09.
 - **Two changes of 2026-12-01, for BDR to confirm** (BVJ, on BDR's E237
   and E239; `STUDY-DESK-FOR-THE-APPS.md`, its entry of that day): a
-  bookmark's `label` left kind 4, and kind 12's `rule` matches a
+  bookmark's `label` left kind 4 (a bookmark's name comes back as a
+  unique `name` with kind 13, above, BVJ, 2026-12-12), and kind 12's `rule` matches a
   highlight's `color` and a note's `marker` as well as a label, a split's
   second piece joining `except`.
 - ~~Bookmarks vs the `bookmark` marker (kind 4)~~: **settled 2026-10-23** —

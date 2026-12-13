@@ -764,8 +764,81 @@ because nothing carried them there. This file is what carries them now.
     `STUDY-DESK-FIXES.md` E321). It changes collections' merge step 6,
     whose cases BDR confirmed with version 12. Yes, or what would have to
     change, before December 24.
+34. **A saved verse as a kind of its own, and a bookmark that moves with a
+    name: does it work for the apps?** (asked 2026-12-12, the list's entry
+    “BVJ's answer to #864”; `STUDY-DESK-FIXES.md` E324). BVJ's answer to
+    BDR's #864: the bookmark that stays put becomes kind 13, a saved verse,
+    and kind 4 keeps only the bookmark that moves. Nothing is built. Answer
+    by number here, before December 24.
+    1. **The two kinds as written** (`STUDY-DESK-FORMAT.md`, “Saved verses
+       (kind 13) and bookmarks that move”): yes, or what would have to
+       change.
+    2. **The kind's name**: `savedVerse` is a working name. BDR's to
+       choose.
+    3. **Claude's three rules for a bookmark's `name`**: compared without
+       regard to case or outer spaces; two with one name after a merge
+       both kept, shown with where each rests, and never renamed by a
+       client; and one with no name shown as “Bookmark” and a number.
+       Yes, or BDR's own.
 
 ## The list
+
+### 2026-12-12, BVJ's answer to #864: a saved verse is a kind of its own, and a bookmark that moves has a name
+
+BVJ's answer to BDR's entry “Saved and Bookmarks” (#864), made with
+Claude in review and without BDR, so **for BDR to confirm** (ask 34
+above). The full text is `STUDY-DESK-FORMAT.md`, “Saved verses (kind 13)
+and bookmarks that move”; the log is `STUDY-DESK-FIXES.md`, E324. Docs
+only: nothing in the vectors or the code changes in this pull request,
+and nothing is built. BDR's #864 is not merged yet; its entry belongs
+just below this one.
+
+**Yes to the split.** The bookmark that moves keeps the name Bookmark, and
+the one that stays put becomes a **saved verse** (BVJ: “They would be
+saved verses”). #864 called it a Saved passage; on the website a passage
+is already something a collection holds (“Luke 4:16–21 · Passage”).
+
+**What changes from #864:**
+
+- **A saved verse is a kind of its own, 13, not a `bookmark` without
+  `follow`** (BVJ: “In this change, they would be two completely
+  unrelated things,” and “I don't think they should share bookmark as a
+  kind. I think it needs a new kind”). This replaces #864's “Nothing
+  stored is renamed.” A shared kind kept them tied: a collection's rule
+  for labeled bookmarks matched both, By type grouped them, both merged by
+  `placedAt` and `editedAt`, and a switch could turn one into the other.
+  Kind 4 keeps only the bookmark that moves, always one verse. A
+  `bookmark` without `follow` reads as a saved verse, as ribbons were read
+  as bookmarks; only the website's preview wrote any, so neither app holds
+  one.
+- **#864's ask 1 is answered by it**: a saved verse covers its verses,
+  `verse` to `endVerse` within one chapter, and a bookmark stays one
+  verse, so kind 4 needs no sentence about a range. To #864's question:
+  the website assumes one verse in a bookmark's edit form and where it
+  finds the bookmarks on a verse, which stays right for bookmarks; saved
+  verses are new code.
+- **Saved verses take labels; bookmarks take a unique name instead**
+  (BVJ: “The saved verses should get the labels. Bookmarks (which move)
+  should not. They can have a ‘name’ instead, which would be unique to
+  each one”). The name 2026-12-01 took out comes back as `name`, up to 40
+  characters. It fits #864's menu, which lists the bookmarks and offers
+  renaming in Edit Bookmarks…: read “by their labels” as “by name.” A
+  collection's rule for labeled bookmarks becomes one for labeled saved
+  verses.
+- **No limit on how many bookmarks** (BVJ: “No limit”), in place of the
+  six #864 kept from the website. Each list deals with a long one;
+  Today's “Where You Left Off,” which shows every Bookmark first, may want
+  its own rule for how many it shows.
+- **Still open**: whether two saved verses may share verses (BVJ's to
+  answer; Claude's recommendation is in the format text), and #864's ask
+  2, the words on a pinned footnote (“Save,” “Unsave,” and “Saved
+  footnotes”). #864's suggestions for the website are taken up when the
+  website builds this.
+
+**What an app does**: nothing yet, since neither has built reader
+bookmarks. When the iOS app builds them (2.4, NB5), it builds the two
+kinds as written. Until then an app carries a kind 13 record untouched,
+as it does any kind it doesn't know (principle 6).
 
 ### 2026-12-12, BVJ's yes to the four names, and the website's build
 
