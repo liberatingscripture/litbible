@@ -200,7 +200,11 @@ break:
   apostrophe or hyphen counts only between letters, so a closing quote is
   never pulled in.
 - The panel's `mousedown` is `preventDefault`ed, or pressing a button clears
-  the selection first. On a phone the tap clears it anyway, so the buttons
+  the selection first, **except on a field that takes typing** (a text
+  input, a textarea, a select; `takesTyping`), which the press must focus
+  or the cursor never goes there (E325: Save's New label, a bookmark's
+  Name). Those fields show only after a button press, so `acting` keeps
+  the panel open as the field takes the selection away. On a phone the tap clears it anyway, so the buttons
   act on the share computed when the panel opened, never on the live
   selection, and `acting` keeps a pressed panel open until it finishes.
 
@@ -293,7 +297,10 @@ passages and bookmarks are `desk/CLAUDE.md`, rule 13): Highlight marks in
 the last color used and offers the four colors and Remove highlight; Save
 and Bookmark write nothing until their choices' own button (Save, under
 Collections, and on verses saved exactly "Saved" with the labels too and Unsave; Add bookmark with a Name, or a
-bookmark's Remove, Edit…, and Start following), which closes the menu; Note opens the editor in the menu's place, so
+bookmark's Remove, Edit…, and Start following), which closes the menu and
+lets go of a selection, as Highlight and Add to sheet do (`finish` in
+`desk/actions.js`; words left selected under no panel would reopen it only
+once the selection changed); Note opens the editor in the menu's place, so
 it has no choices (`aria-haspopup="dialog"`). **Focus stays on the pressed
 button** (`aria-expanded`, `aria-controls`), and the box of choices
 (`.lit-panel__choices`) moves to just after it, so Tab reaches them next

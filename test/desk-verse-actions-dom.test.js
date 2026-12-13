@@ -530,6 +530,94 @@ test("BS-09: the selection panel's Highlight marks the words, keeps the panel op
   assert.equal(panel.isConnected, true, "pressed, it stays though the selection has gone");
 });
 
+/** Press the mouse on an element, as a reader would; whether the panel held the press back. */
+function heldBack(el) {
+  const down = new window.MouseEvent("mousedown", { bubbles: true, cancelable: true });
+  el.dispatchEvent(down);
+  return down.defaultPrevented;
+}
+
+// BDR, 2026-12-13: “the convention for those kinds of fields on the web and in
+// apps is to type into them and then ‘Add’ adds them.”
+test("E325: in the selection panel a press reaches a field that takes typing, and a button's is still held back to keep the selection", async () => {
+  await saveVerse(9);
+  let panel = await menu.selectVerses(9);
+  const saved = act(panel, "save");
+  await until(() => actWord(saved) === "Saved", "Saved");
+  assert.equal(heldBack(saved), true, "a button's press is held back, so the selection stays");
+  saved.click();
+  await until(() => choiceButton(panel, "Unsave"), "Saved's choices");
+  const labelsBox = panel.querySelector(".lit-panel__choices .desk-labels-boxes:not(.desk-save-collections)");
+  const input = labelsBox.querySelector(".desk-labels__input");
+  assert.equal(heldBack(input), false, "the New label field takes the press, so a click puts the cursor there");
+  assert.equal(heldBack(labelsBox.querySelector(".desk-labels__new button")), true, "Add's press is held back");
+
+  // The field takes the selection away; the panel, pressed, stays open.
+  input.focus();
+  document.getSelection().removeAllRanges();
+  document.dispatchEvent(new window.Event("selectionchange"));
+  await settle(260);
+  assert.equal(panel.isConnected, true, "the panel stays though the field took the selection");
+  input.value = "Nicodemus";
+  labelsBox.querySelector(".desk-labels__new").dispatchEvent(new window.Event("submit", { bubbles: true, cancelable: true }));
+  const ticked = [...labelsBox.querySelectorAll(".desk-labels__list input[type=checkbox]")].filter((b) => b.checked);
+  assert.deepEqual(ticked.map((b) => b.parentElement.textContent), ["Nicodemus"], "typed, then added");
+  assert.equal(heldBack(ticked[0]), true, "a box's press is held back, as a button's is");
+  menu.closePanel({ force: true });
+
+  // A bookmark's Name, in the same panel.
+  panel = await menu.selectVerses(11);
+  act(panel, "bookmark").click();
+  await until(() => panel.querySelector(".lit-panel__choices input[type=text]"), "Bookmark's Name");
+  assert.equal(heldBack(panel.querySelector(".lit-panel__choices input[type=text]")), false, "the Name field takes the press");
+  menu.closePanel({ force: true });
+});
+
+/** Select whole verses as the keyboard or a script would, with no press, and settle; the selection panel, if it opened. */
+async function selectWithoutPress(verse) {
+  const spans = document.querySelectorAll(`[data-verse="${verse}"]`);
+  const range = document.createRange();
+  range.setStart(spans[0], 0);
+  range.setEnd(spans[spans.length - 1], spans[spans.length - 1].childNodes.length);
+  document.getSelection().removeAllRanges();
+  document.getSelection().addRange(range);
+  document.dispatchEvent(new window.Event("selectionchange"));
+  await settle(260);
+  return menu.currentPanel()?.kind === "selection" ? menu.currentPanel().el : null;
+}
+
+/** Wait for the menu to close, then let the page hear the selection change, as a browser tells it. */
+async function closedAndHeard(panel) {
+  await until(() => !panel.isConnected, "the menu to close");
+  document.dispatchEvent(new window.Event("selectionchange"));
+  await settle(260);
+}
+
+// Words left selected under no panel stayed that way, and the panel opened
+// again only once the selection changed; a press changes it, a reselection of
+// the same words without one didn't.
+test("E325: Save and Add bookmark from a selection let it go as they close the menu, so the same words selected again open the panel", async () => {
+  let panel = await selectWithoutPress(13);
+  assert.ok(panel, "the selection panel opened");
+  act(panel, "save").click();
+  await until(() => choiceButton(panel, "Save"), "Save's choices");
+  choiceButton(panel, "Save").click();
+  await closedAndHeard(panel);
+  assert.equal(document.getSelection().rangeCount, 0, "Save let the selection go");
+  assert.equal((await recordsOn("savedPassage", 13)).length, 1, "saved");
+
+  panel = await selectWithoutPress(13);
+  assert.ok(panel, "the same words selected again open the panel");
+  await until(() => actWord(act(panel, "save")) === "Saved", "Saved");
+  act(panel, "bookmark").click();
+  await until(() => choiceButton(panel, "Add bookmark"), "Bookmark's choices");
+  choiceButton(panel, "Add bookmark").click();
+  await closedAndHeard(panel);
+  assert.equal(document.getSelection().rangeCount, 0, "Add bookmark let it go too");
+  assert.equal((await recordsOn("bookmark", 13)).length, 1, "bookmarked");
+  hideUndo();
+});
+
 test("the last color used is the color of the highlight made or changed last, else the first color", () => {
   const h = (color, modified) => ({ kind: "highlight", color, modified });
   assert.equal(lastHighlightColor([]), COLORS[0]);

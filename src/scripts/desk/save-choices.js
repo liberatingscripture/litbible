@@ -78,12 +78,14 @@ export async function drawSaveState(button, store, place) {
 
 /**
  * Save's choices for `place` (`{ bookKey, chapter, verse, endVerse }`): the
- * nodes to show under the top line, and the button to focus.
+ * nodes to show under the top line, and the button to focus. `close` shuts
+ * the menu once Save or Unsave has written (the verse menu's also lets go of
+ * a selection).
  *
- * @param {{ store: object, ctx: () => object, place: object, chips?: boolean, acting?: () => void }} o
+ * @param {{ store: object, ctx: () => object, place: object, chips?: boolean, acting?: () => void, close?: () => void }} o
  * @returns {Promise<{ nodes: HTMLElement[], focus: HTMLElement }>}
  */
-export async function saveChoices({ store, ctx, place, chips = false, acting = () => {} }) {
+export async function saveChoices({ store, ctx, place, chips = false, acting = () => {}, close = closePanel }) {
   const records = await store.all();
   const current = savedHere(records, place);
   const ref = recordReference({ kind: "savedPassage", ...place });
@@ -159,7 +161,7 @@ export async function saveChoices({ store, ctx, place, chips = false, acting = (
       release();
       return;
     }
-    closePanel();
+    close();
     if (!outcome?.plan) return;
     const entry = store.lastEntry();
     const own = outcome.plan.put.some((r) => r.id === outcome.record.id);
@@ -180,7 +182,7 @@ export async function saveChoices({ store, ctx, place, chips = false, acting = (
       fail(err, unsave, release);
       return;
     }
-    closePanel();
+    close();
     const entry = plan ? store.lastEntry() : null;
     if (entry) showUndo(`${ref} unsaved.`, () => undoEntry(entry));
     else showNotice(`${ref} isn’t saved any more.`);

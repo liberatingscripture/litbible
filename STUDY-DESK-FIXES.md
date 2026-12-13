@@ -8791,7 +8791,23 @@ word for word:
   `preventDefault` when the press lands on an `input`, `textarea`, or
   `select`, and keep it for buttons, so a button press still keeps the
   selection.
-  Status: *open*.
+  **Confirmed** (BVJ's Claude, 2026-12-13): as BDR read it, and only in
+  the panel a selection opens; the menu a verse number opens never held a
+  press back, so its fields always took the cursor. **Fixed** that way
+  (`takesTyping` in `chapter-tools.js`): a press on a text field, a
+  textarea, or a select reaches it, and one on a button or a box is
+  still held back. The fields show only after a button press, which
+  keeps the panel open (`acting`) when the field takes the selection
+  away. Save's New label and New collection and a bookmark's Name all
+  take a click now (`test/desk-verse-actions-dom.test.js`).
+  **Also** (BVJ asked, 2026-12-13): Save and Bookmark from a selection
+  left the words selected once they closed the menu, unlike Highlight
+  and Add to sheet. The panel opens again only when the selection
+  changes, so those words selected again with no press (a script, as
+  the check found) opened nothing; a new drag always did. Their choices
+  now let go of the selection as they close the menu (`finish` in
+  `actions.js`).
+  Status: fixed on the website; for BDR to confirm.
 
 **Work sessions** (proposed by Claude, 2026-11-02; a grouping of the open
 items above, not a decision. E4 is folded into E9, E10 is done on the
