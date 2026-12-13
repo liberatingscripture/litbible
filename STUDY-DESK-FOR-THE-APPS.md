@@ -600,10 +600,10 @@ because nothing carried them there. This file is what carries them now.
     to 110 as written on 2026-11-30** (the entry “BVJ's four yeses”), so
     you and BVJ agree on every pick from 94 to 109. **The sentences, and
     the six vectors for 110, are written in** (2026-12-13, step SK2, the
-    first entry below; vectors version 5). Each is a pick neither BVJ nor
-    you has seen: **please confirm or change the spec's “Still open,” 111
-    to 122, by number, once BVJ has looked**, and have each app run
-    version 5.
+    first entry below; vectors version 5). Each is a pick, and **BVJ took all
+    twelve as written on 2026-12-13** (the entry “BVJ's yeses”). **Please
+    confirm or change the spec's “Still open,” 111 to 122, by number**,
+    and have each app run version 5.
 25. **What Fable's research on the legal questions asks of the apps**
     (asked 2026-11-30, the entry of that date on the legal questions;
     research, not legal advice; the full text is
@@ -851,6 +851,34 @@ Left for BVJ's Claude: marking these answered where they wait,
 `STUDY-DESK-FORMAT.md` (kind 13's “working name,” kind 11's labels, and
 “Still open”) and `STUDY-DESK-FIXES.md` (E324).
 
+### 2026-12-13, BVJ's yeses: the spec's 111 to 122, each as written
+
+**BVJ took all twelve of step SK2's picks as written**, the same day
+(`STUDY-DESK-ENCRYPTION.md`, “Still open,” 111 to 122; the entry below
+lists them). “Yes” to 111 to 114 and 116 to 122, and “As written” to 115
+after a longer walk through it. **So each now waits on BDR alone: please
+confirm or change them, by number.** Nothing in the vectors or the spec's
+rules moved for this. Docs only.
+
+**115 is the one with a cost to a reader**, so here is what BVJ weighed. A
+device whose session is open and that can't open its key signs its entry
+out, signs its reader in again, and joins as a new device. It is then new
+to the notebook for seven days, like any device that signs out and in.
+Two other ways were put to BVJ:
+
+- **The open session may ask for the key for its own device.** A stolen
+  session token would then be enough to read the notes. Not taken.
+- **The device keeps its standing**, by signing in again and showing its
+  still-open session (`was` naming a live session). By the website's
+  Claude's own reading, which no one has reviewed, it is no weaker than
+  the pick. It needs new work in the service and in both apps. Not taken
+  now; it could be added later without breaking a client. If either app
+  expects this case to be common on its platform, please say so.
+
+**Best confirmed before step SK3 starts**: 114, 116, 119, and 120, which
+the service builds, and 115, which it builds by leaving `already_open` as
+it is.
+
 ### 2026-12-13, vectors version 5: the spare key in the reference, and your sentences in the spec (step SK2)
 
 **`vectorsVersion` is 5, and no case of version 4 changed.** The reference
@@ -859,9 +887,9 @@ the service's holder, and `STUDY-DESK-ENCRYPTION.md` has the sentences and
 the six vectors both apps asked for on draft 3 (ask 24; the entry “from
 the apps” of 2026-11-29). **The service has none of it yet** (step SK3),
 so the preview is as it was and nothing you call changed. **Every reading
-below is a pick that neither BVJ nor BDR has seen**: the spec's “Still
-open,” 111 to 122. BVJ looks first; then please confirm or change them,
-by number.
+below is a pick**: the spec's “Still open,” 111 to 122. **BVJ took all
+twelve as written the same day** (the entry above), so please confirm or
+change them, by number.
 
 **To run version 5:**
 
@@ -959,7 +987,8 @@ is the spec's “Still open.”
 - **The slip iOS found is mended**: `own_entry` is in the list of draft
   3's rules under “What the service answers when it refuses.”
 
-**What we need from you**: BDR's yes or change to 111 to 122, after BVJ's;
+**What we need from you**: BDR's yes or change to 111 to 122 (BVJ's yes
+is in, the entry above);
 each app's run of version 5; and from iOS, whether its reader of times
 takes a digit that isn't `0` to `9` (122).
 

@@ -11,8 +11,8 @@ This draft is the plan’s step SK1; the service (SK3), the website (SK4), and t
 work,” 4, “The spare key”). **Wherever this draft describes what the service does with its
 holder, or what a client’s pages do, it describes what is to be built**, and says so where that
 sits beside something that is built. **What step SK2 wrote in is under “Changed in step SK2,” and
-each reading it made has a number under “Still open,” 111 to 122, with a pick, which neither BVJ
-nor BDR has seen.** What changed in draft 3 is
+each reading it made has a number under “Still open,” 111 to 122, with a pick. BVJ took all
+twelve as written on 2026-12-13, and BDR has not seen them.** What changed in draft 3 is
 listed under “Changed for the spare key,” and each choice the draft made has a number under
 “Still open,” from 94, with a pick, for BVJ and then BDR. **Two were put to BVJ on 2026-11-29,
 and BVJ took the pick for each** (“Yes, both picks”): what a stolen Apple or Google sign-in may
@@ -21,7 +21,8 @@ and both are for BDR to confirm. **BVJ took every other pick as written on 2026-
 94 to 99 and 102 to 110, with the numbers in them. One question in 95 stays open, whether a copy
 of the service’s secret is kept offline, which step SK3 asks. BDR answered the same picks on
 2026-11-29 (`STUDY-DESK-FOR-THE-APPS.md`, ask 24). The sentences and the six vectors the apps
-asked for then are written in (step SK2), each as a pick under “Still open,” 111 to 122.
+asked for then are written in (step SK2), each as a pick under “Still open,” 111 to 122, which
+BVJ took as written on 2026-12-13 and which wait on BDR.
 
 **Draft 2 (2026-11-23) is what everything built so far was built to, and it still holds for a
 reader who turns the option on**: with “End-to-end encryption” on, the keys, the holders, the
@@ -3341,7 +3342,7 @@ spare key”), each a pull request of its own, in this order, and each before ac
    it before the freeze. Answers go in `STUDY-DESK-FOR-THE-APPS.md`, by the numbers 94 to 110.
 10. **SK2, the reference and vectors version 5** (under “The test vectors”). **Built
     2026-12-13**, with what it changed here under “Changed in step SK2,” and its picks under
-    “Still open,” 111 to 122.
+    “Still open,” 111 to 122, which BVJ took as written that day.
 11. **SK3, the service**: the service key, its holder and the four checks, the hand-over, the
     record of hand-overs, and what BVJ decided for 100 and 101. BVJ types the secret for the
     preview first. Its merge redeploys the preview the apps build against.
@@ -3946,7 +3947,8 @@ and wrote in the sentences both apps asked for when they answered draft 3
 (`STUDY-DESK-FOR-THE-APPS.md`, ask 24, and the entry “from the apps” of 2026-11-29). **No case of
 version 4 changed, and nothing of the service changed**: it is still draft 2’s, and step SK3
 builds what is written here. Every reading below that draft 3 didn’t make is a pick, with a
-number under “Still open,” 111 to 122, **for BVJ and then BDR, and seen by neither yet**.
+number under “Still open,” 111 to 122. **BVJ took each as written on 2026-12-13, and they wait
+on BDR.**
 
 **In the reference and the vectors:**
 
@@ -4779,8 +4781,10 @@ and both apps answered 101, 109, and 110 with sentences and six vectors to add
 **From step SK2 (2026-12-13): the reference, vectors version 5, and the apps’ sentences.**
 Building version 5 forced a reading in 111, 112, and 122, and the apps’ answers on draft 3 asked
 for a sentence in each of 113 to 121 (`STUDY-DESK-FOR-THE-APPS.md`, ask 24). Each has a pick, and
-the spec, the reference, and the vectors are written to the picks. **Neither BVJ nor BDR has
-seen them: each is for BVJ, and then for BDR.** 111, 112, 113, and 122 are in the vectors, so
+the spec, the reference, and the vectors are written to the picks. **BVJ took all twelve as
+written on 2026-12-13** (`STUDY-DESK.md`, “Decisions,” that day): “yes” to 111 to 114 and 116
+to 122, and “As written” to 115 after a longer walk through it (under 115). **BDR has not seen
+them: each is now for BDR.** 111, 112, 113, and 122 are in the vectors, so
 changing one of them is a new version of the file. 114 to 120 are words that step SK3 builds,
 and 113, 117, 118, and 121 are words that step SK4 and both apps build, so each is best settled
 before its step starts. The numbers go on from 110:
@@ -4841,6 +4845,12 @@ before its step starts. The numbers go on from 110:
      nothing. The cost: having signed itself out, that device is new to the notebook for seven
      days (101). The other way lets an open session ask when it names its own entry, which
      saves the week and gives a stolen session token the key for as long as the session lasts.
+     **BVJ, 2026-12-13: as written**, after a second other way was put as well: the device
+     keeps its standing by signing in again and showing its still-open session (`was` naming
+     a live session). By this file’s own reading, which no one has reviewed, that is no
+     weaker than the pick; it needs new work in the service and both apps, and could be added
+     later without breaking a client. **For BDR**: say if either app expects this case to be
+     common on its platform.
 116. **Only an answered request counts as the session’s one device** (the interface, “The spare
      key,” `POST /keyring/service`). From the iOS app. **The pick**: as written, so a device
      that asks under an id that already has an entry, is told `exists`, and asks again under a
