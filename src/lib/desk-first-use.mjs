@@ -138,8 +138,8 @@ export const TOUR_PARTS = ["Marking the text", "The Notebook", "Finding and keep
  * a new tour for steps that went.
  *
  * Audit 4 (BVJ, 2026-11-07; TR4-2, TR4-3): "Open the menu" no longer explains
- * "Move as I read", which the help page and the Edit bookmark form's hint
- * cover, so the first card is five lines; and "Save a footnote" runs in the
+ * "Move as I read" (gone since E324, when every bookmark moves), which the help page
+ * covered, so the first card is five lines; and "Save footnotes" runs in the
  * Notebook part, right after "This verse", whose tab lists the footnotes it
  * pins, rather than before the Notebook has been shown. Still 10 steps.
  *
@@ -229,7 +229,7 @@ export const TOUR_STEPS = [
     views: ["study"],
     since: "1h",
     notebook: true,
-    title: "Save a footnote",
+    title: "Save footnotes",
     body: {
       default:
         "Select a footnote letter, then the pin button, “Save footnote” (it fills in once saved), to keep that footnote in the Notebook tab, under “Saved footnotes,” where it stays in reach as you read.",

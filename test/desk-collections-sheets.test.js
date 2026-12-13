@@ -107,7 +107,7 @@ const byText = (root, sel, text) => [...root.querySelectorAll(sel)].find((el) =>
 /** Luke 1:46–55, and inside it a note, a bookmark and a pinned footnote; a note on 1:56 that only touches it; a sheet. */
 async function magnificat(order) {
   const note = make("note", { bookKey: "luke", chapter: 1, verse: 47, endVerse: 47, body: "My spirit rejoices", marker: "note" });
-  const mark = make("bookmark", { bookKey: "luke", chapter: 1, verse: 50, endVerse: 50, label: "" });
+  const mark = make("savedPassage", { bookKey: "luke", chapter: 1, verse: 50, endVerse: 50 });
   const pin = make("footnotePin", { bookKey: "luke", chapter: 1, verse: 48, endVerse: 48, footnote: "Lowliness: the word is the one used of a slave." });
   const across = make("note", { bookKey: "luke", chapter: 1, verse: 55, endVerse: 56, body: "Mary stays three months", marker: "note" });
   for (const r of [note, mark, pin, across]) await save(r);
@@ -129,7 +129,7 @@ test("E192: each member is its own row, one run per kind, and the pane marks its
   assert.deepEqual(
     runs.map((r) => r.querySelectorAll(":scope > .collection-page__member").length),
     [1, 2, 1, 1],
-    "Passages, Notes (two), Highlights none, Bookmarks, Pinned footnotes",
+    "Passages, Notes (two), Highlights none, Saved passages, Saved footnotes",
   );
   assert.equal(root.querySelector("h3").dataset.collectionShown, c.id);
   page.destroy();
@@ -144,7 +144,7 @@ test("E195: the group labels are the notebook's small headings, one level under 
   assert.ok(labels.every((h) => h.tagName === "H4" && h.classList.contains("desk-np__h3")));
   assert.deepEqual(
     labels.map((h) => h.textContent),
-    ["Passages", "Notes", "Bookmarks", "Pinned footnotes"],
+    ["Passages", "Notes", "Saved passages", "Saved footnotes"],
   );
   page.destroy();
 });
@@ -157,7 +157,7 @@ test("E193: in Bible order a record wholly inside a passage nests in its row; on
   const host = root.querySelector(`[data-row-key="${passage.id}"]`);
   const nested = [...host.querySelectorAll(".collection-page__nested > [data-row-key]")];
   assert.equal(nested.length, 3, "the note, the bookmark and the pin");
-  const bookmarkRow = nested.find((li) => /Bookmark/.test(li.querySelector(".desk-item__kind")?.textContent ?? ""));
+  const bookmarkRow = nested.find((li) => /Saved passage/.test(li.querySelector(".desk-item__kind")?.textContent ?? ""));
   assert.ok(bookmarkRow, "the bookmark is among them");
   assert.equal(bookmarkRow.querySelector(".desk-sheet__words"), null, "a nested bookmark drops its words");
   const acrossRow = [...root.querySelectorAll(".collection-page__members [data-row-key]")].find(
@@ -176,7 +176,7 @@ test("E193: in Bible order a record wholly inside a passage nests in its row; on
   page.destroy();
 });
 
-test("E199: a pinned footnote is cut at three lines with a caret, as a passage's words are", async () => {
+test("E199: a saved footnote is cut at three lines with a caret, as a passage's words are", async () => {
   await clearAll();
   const { c } = await magnificat("type");
   const { root, page } = await mount(`?id=${c.id}`);
@@ -185,7 +185,7 @@ test("E199: a pinned footnote is cut at three lines with a caret, as a passage's
   assert.ok(row, "the pinned footnote's row");
   assert.ok(row.querySelector(".desk-item__pin-row .desk-item__more"), "a caret beside it");
   assert.equal(row.querySelector(".desk-np-row__pin"), null, "not the notebook's own clamp");
-  assert.match(row.querySelector(".desk-item__more").getAttribute("aria-label"), /^Show (all|less) of the pinned footnote on Luke 1:48$/);
+  assert.match(row.querySelector(".desk-item__more").getAttribute("aria-label"), /^Show (all|less) of the saved footnote on Luke 1:48$/);
   page.destroy();
 });
 
@@ -310,7 +310,7 @@ test("E201: Bring back puts a left-out bookmark back where it was, after a reloa
   await save(advent);
   const marks = [];
   for (const verse of [1, 2, 3]) {
-    const b = make("bookmark", { bookKey: "luke", chapter: 1, verse, endVerse: verse, label: "", labels: [advent.id] });
+    const b = make("savedPassage", { bookKey: "luke", chapter: 1, verse, endVerse: verse, labels: [advent.id] });
     await save(b);
     marks.push(b);
   }

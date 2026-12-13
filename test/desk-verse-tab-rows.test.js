@@ -55,7 +55,7 @@ createHistory({ store, ctx });
 
 const words16 = verseCopyFor(chapterText(), 16).split(/\s+/).slice(0, 4).join(" ");
 const label = await store.save(make("label", { name: "False teachers" }));
-const bookmark = await store.save(make("bookmark", { bookKey: "john", chapter: 3, verse: 16, labels: [label.id] }));
+const saved = await store.save(make("savedPassage", { bookKey: "john", chapter: 3, verse: 16, endVerse: 16, labels: [label.id] }));
 const highlight = await store.save(
   make("highlight", { bookKey: "john", chapter: 3, verse: 16, color: "green", quote: { exact: words16, prefix: "", suffix: "" } }),
 );
@@ -86,22 +86,21 @@ async function showVerse16() {
 
 beforeEach(() => hideUndo());
 
-test("E148: a bookmark's row has its reference, line, Edit, Remove, labels and Label…", async () => {
+test("E148: a saved passage's row has its reference, line, Edit, Unsave, labels and Label…", async () => {
   await showVerse16();
-  const li = row(bookmark.id);
-  assert.ok(li, "the bookmark is listed");
+  const li = row(saved.id);
+  assert.ok(li, "the saved passage is listed");
   const ref = li.querySelector(".desk-item__ref");
   assert.equal(ref.textContent, "John 3:16");
   assert.equal(ref.tagName, "A", "the reference goes to its place");
-  assert.equal(li.querySelector(".desk-item__bookmark-name"), null, "a bookmark has no name");
-  assert.match(li.querySelector(".desk-item__kind").textContent, /Bookmark/);
-  assert.match(li.querySelector(".desk-item__kind").textContent, /Stays put/);
+  assert.equal(li.querySelector(".desk-item__bookmark-name"), null, "a saved passage has no name");
+  assert.match(li.querySelector(".desk-item__kind").textContent, /Saved passage/);
   assert.deepEqual(texts(li, ".kit-chip"), ["False teachers"]);
   // What the reader can do is one line of words under what the record has (E255).
-  assert.deepEqual(texts(li, ".desk-item__commands button"), ["Edit", "Label…", "Add to collection…", "Remove"]);
+  assert.deepEqual(texts(li, ".desk-item__commands button"), ["Edit", "Label…", "Add to collection…", "Unsave"]);
   assert.ok(li.querySelector(".desk-chips").nextElementSibling === li.querySelector(".desk-item__commands"), "chips, then the words");
   li.querySelector(".desk-item__edit").click();
-  assert.deepEqual(edits, [bookmark.id], "Edit opens the bookmark's form");
+  assert.deepEqual(edits, [saved.id], "Edit opens the saved passage's form");
 });
 
 test("E148: a highlight's row has its reference, its colour in words, its words and Remove, and no Label…", async () => {
@@ -167,10 +166,10 @@ test("Q418: a verse with nothing kept says so under the Notebook heading, with i
   assert.ok(section.querySelector(".desk-verse__add"), "Add note on this verse stays");
 });
 
-test("E149: a record's row (a collection's, the Trash's) shows labels on a bookmark, never on a note", async () => {
+test("E149: a record's row (a collection's, the Trash's) shows labels on a saved passage, never on a note", async () => {
   const { recordRow } = await import("../src/scripts/desk/record-rows.js");
   const labels = new Map([[label.id, label]]);
-  const markRow = recordRow(bookmark, { labels });
+  const markRow = recordRow(saved, { labels });
   const noteRow = recordRow(note, { labels });
   // Plain words here, with nothing to press (the Trash, paper): the name a
   // screen reader hears says which of the two it is.

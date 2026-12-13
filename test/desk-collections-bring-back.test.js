@@ -15,7 +15,7 @@ const later = { ...ctx, now: "2026-11-20T10:00:00.000Z" };
 let counter = 0;
 const nextId = () => `00000000-0000-4000-8000-${String(++counter).padStart(12, "0")}`;
 const make = (kind, fields) => createRecord(kind, fields, { ...ctx, id: nextId() });
-const bookmark = (verse, labels = []) => make("bookmark", { bookKey: "luke", chapter: 1, verse, endVerse: verse, label: "", labels });
+const bookmark = (verse, labels = []) => make("savedPassage", { bookKey: "luke", chapter: 1, verse, endVerse: verse, labels });
 
 const advent = make("label", { name: "Advent" });
 const a = bookmark(1);

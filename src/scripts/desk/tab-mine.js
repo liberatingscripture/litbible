@@ -1143,17 +1143,17 @@ export function createMineTab({ store, storeError, scope: pageScope = null, addA
         if (revealFootnote(r)) e.preventDefault();
       });
     }
-    // The footnote's own Pin as its card shows it pinned (E67): the filled
-    // thumbtack, pressed, named as that Pin is, so the thumbtack means
-    // pinning here too. Its tooltip says what a press does, "Unpin" (BDR's
-    // word, E236); pressed, it unpins, with the undo bar.
+    // The footnote's own Pin as its card shows it saved (E67): the filled
+    // pin, pressed, named as that Pin is ("Save footnote a," E324), so the pin
+    // means saving here too. Its tooltip says what a press does, "Unsave"
+    // (E236's "Unpin" until E324); pressed, it unsaves, with the undo bar.
     const unpin = document.createElement("button");
     unpin.type = "button";
     unpin.className = "desk-pin desk-pin--glyph desk-item__unpin";
     unpin.innerHTML = ICON_PIN;
     unpin.setAttribute("aria-pressed", "true");
-    unpin.setAttribute("aria-label", `Pin footnote${letter ? ` ${letter}` : ""}${ref ? ` on ${ref}` : ""}`);
-    setTip(unpin, "Unpin");
+    unpin.setAttribute("aria-label", `Save footnote${letter ? ` ${letter}` : ""}${ref ? ` on ${ref}` : ""}`);
+    setTip(unpin, "Unsave");
     unpin.addEventListener("click", () => unpinRow(r, li));
     top.append(head, unpin);
     const words = document.createElement("p");

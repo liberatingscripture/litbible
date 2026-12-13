@@ -797,6 +797,33 @@ because nothing carried them there. This file is what carries them now.
 
 ## The list
 
+### 2026-12-12, saved passages and named bookmarks are built on the website
+
+BVJ asked for the build the same day (“Let's start building”), ahead of
+BDR's yes, so the website can be changed back if BDR's confirmation of
+ask 34 changes anything. It is on Featherboa's branch, so no reader sees
+it until that launch. `STUDY-DESK-FIXES.md`, E324, has the list.
+
+- **The format is as “BVJ's answer to #864” below says**: kind 13
+  `savedPassage`, kind 4 always `follow: true` with a `name`, and old
+  records read as “How old records read” in `STUDY-DESK-FORMAT.md` says.
+- **The merge vectors are at version 16** (`test/fixtures/merge-vectors.json`;
+  its `about` has the cases): every case written with an old bookmark is
+  rewritten in the new shapes, with new `migrate` cases for each old shape,
+  one held in the trash, and a collection's bookmark rule.
+- **Words the apps may want to match**: the menu's top line is Highlight,
+  Note, Save, and Bookmark.
+  - Save shows the line “Save John 3:16 to your Notebook.” over the
+    labels and a Save button; the bar then says “John 3:16 saved.” On
+    verses saved exactly the top line reads “Saved,” with Unsave beside
+    Save.
+  - Bookmark on a verse with none shows “A bookmark at John 3:16.” over a
+    Name filled with “Bookmark 1” and an Add bookmark button; the bar then
+    says “Bookmark “Bookmark 1” added at John 3:16.” A taken name is
+    “You already have a bookmark named “Hope.””
+- **Nothing new for the apps to build** beyond ask 34. Saving into a
+  collection from Save is the website's next change.
+
 ### 2026-12-12, BDR confirms the formatted copy's check (ask 29)
 
 BDR's answer to the point BVJ's entry of 2026-12-12 on a note's formatted

@@ -1,6 +1,6 @@
 // The live rule in Study's Collections pane (the /collections page went in
 // Featherboa's Phase 11e) and the ways a label's bookmarks get
-// in (D13, step 5): the rule's line ("Every bookmark labeled Advent · 2"), "from
+// in (D13, step 5): the rule's line ("Every saved passage labeled Advent · 2"), "from
 // Advent", "Leave it out of this collection" and bringing one back, "Stop adding
 // new ones" and "Remove"; addRuleToCollection and addRecordsToCollection; the
 // pick window's two choices (decision 23); and rules by color and by marker
@@ -49,10 +49,10 @@ async function until(fn, ms = 3000, what = "the condition") {
 
 const advent = await store.save(make("label", { name: "Advent" }));
 const lent = await store.save(make("label", { name: "Lent" }));
-const b1 = await store.save(make("bookmark", { bookKey: "luke", chapter: 1, verse: 38, label: "Here I am", labels: [advent.id] }));
-const b2 = await store.save(make("bookmark", { bookKey: "luke", chapter: 2, verse: 10, label: "Good news", labels: [advent.id] }));
-const b3 = await store.save(make("bookmark", { bookKey: "john", chapter: 1, verse: 5, label: "Light", labels: [advent.id] }));
-const plain = await store.save(make("bookmark", { bookKey: "john", chapter: 3, verse: 16, label: "Gospel" }));
+const b1 = await store.save(make("savedPassage", { bookKey: "luke", chapter: 1, verse: 38, endVerse: 38, labels: [advent.id] }));
+const b2 = await store.save(make("savedPassage", { bookKey: "luke", chapter: 2, verse: 10, endVerse: 10, labels: [advent.id] }));
+const b3 = await store.save(make("savedPassage", { bookKey: "john", chapter: 1, verse: 5, endVerse: 5, labels: [advent.id] }));
+const plain = await store.save(make("savedPassage", { bookKey: "john", chapter: 3, verse: 16, endVerse: 16 }));
 const note = await store.save(make("note", { bookKey: "john", chapter: 3, verse: 16, endVerse: 16, body: "grace", marker: "note" }));
 
 async function aCollection(name, members = []) {
@@ -90,7 +90,7 @@ test("a rule's line counts its bookmarks, and each says it is from the label", a
   const c = await aCollection("Advent series", [ruleMember(advent.id)]);
   const { root, page } = await mount(c.id);
   const line = root.querySelector(".collection-page__rule");
-  assert.ok(line.textContent.startsWith("Every bookmark labeled Advent · 3"));
+  assert.ok(line.textContent.startsWith("Every saved passage labeled Advent · 3"));
   assert.ok(byText(line, "button", "Stop adding new ones").classList.contains("desk-item__stop"));
   assert.ok(byText(line, "button", "Remove").classList.contains("desk-item__stop"));
   const kinds = [...root.querySelectorAll(".desk-item__kind")].map((k) => k.textContent);
@@ -110,7 +110,7 @@ test("Leave it out puts the bookmark in the rule's exceptions; the line counts i
   const left = (await reread(c.id)).members[0].except[0];
   assert.ok([b1.id, b2.id, b3.id].includes(left));
   await until(() => root.querySelector(".collection-page__rule").textContent.includes("1 left out"));
-  assert.ok(root.querySelector(".collection-page__rule").textContent.startsWith("Every bookmark labeled Advent · 2"));
+  assert.ok(root.querySelector(".collection-page__rule").textContent.startsWith("Every saved passage labeled Advent · 2"));
   assert.equal(leaveOuts(root).length, 2);
 
   byText(root.querySelector(".collection-page__rule"), "button", [...root.querySelectorAll(".collection-page__rule button")].find((b) => b.textContent.startsWith("Bring back")).textContent).click();
@@ -127,7 +127,7 @@ test("Stop adding new ones turns the rule into items; Remove takes the rule and 
   await until(async () => (await reread(stop.id)).members.every((m) => m.type === "item"));
   const after = await reread(stop.id);
   assert.deepEqual(after.members.map((m) => m.recordId).sort(), [b1.id, b2.id, b3.id].sort());
-  assert.equal(barText(), "The 3 bookmarks labeled Advent stay in Advent series, and new ones won’t be added.");
+  assert.equal(barText(), "The 3 saved passages labeled Advent stay in Advent series, and new ones won’t be added.");
   await until(() => !root.querySelector(".collection-page__rule"));
   assert.ok(![...root.querySelectorAll(".desk-item__kind")].some((k) => k.textContent.includes("from")));
   page.destroy();
@@ -137,7 +137,7 @@ test("Stop adding new ones turns the rule into items; Remove takes the rule and 
   byText(root, "button", "Remove").click();
   await until(async () => (await reread(rm.id)).members.length === 1);
   assert.deepEqual((await reread(rm.id)).members.map((m) => [m.type, m.recordId]), [["item", b1.id]]);
-  assert.equal(barText(), "The rule “Every bookmark labeled Advent” was removed from Both ways. Bookmarks added by hand stay.");
+  assert.equal(barText(), "The rule “Every saved passage labeled Advent” was removed from Both ways. Saved passages added by hand stay.");
   await until(() => root.querySelectorAll(".desk-item").length === 1);
   page.destroy();
 });
@@ -155,7 +155,7 @@ test("a rule whose label is gone says so and can only be removed", async () => {
 });
 
 test("addRuleToCollection adds what a rule reaches as items, or the rule, and says where they went", async () => {
-  const words = ruleWords({ kind: "bookmark", label: { name: "Advent" } });
+  const words = ruleWords({ kind: "savedPassage", label: { name: "Advent" } });
   const add = (collectionId, rule, name = "") => addRuleToCollection({ store, ctx, collectionId, match: advent.id, words, rule, name });
   const items = await aCollection("Items");
   assert.equal(await add(items.id, false), "added");
@@ -163,17 +163,17 @@ test("addRuleToCollection adds what a rule reaches as items, or the rule, and sa
   assert.match(barLink(), /^Open collection/);
   assert.deepEqual((await reread(items.id)).members.map((m) => m.type), ["item", "item", "item"]);
   assert.equal(await add(items.id, false), "again");
-  assert.equal(barText(), "Those bookmarks are in Items already.");
+  assert.equal(barText(), "Those saved passages are in Items already.");
   const some = await aCollection("Some", [itemMember(b1.id)]);
   assert.equal(await add(some.id, false), "added");
   assert.equal(barText(), "2 added to Some. 1 was there already.");
 
   const ruled = await aCollection("Ruled");
   assert.equal(await add(ruled.id, true), "added");
-  assert.equal(barText(), "3 bookmarks labeled Advent added to Ruled, and new ones will be.");
+  assert.equal(barText(), "3 saved passages labeled Advent added to Ruled, and new ones will be.");
   assert.deepEqual((await reread(ruled.id)).members.map((m) => [m.type, m.match?.label]), [["rule", advent.id]]);
   assert.equal(await add(ruled.id, true), "again");
-  assert.equal(barText(), "Ruled adds every bookmark labeled Advent already.");
+  assert.equal(barText(), "Ruled adds every saved passage labeled Advent already.");
 
   assert.equal(await add("nope", true, "Nope"), "failed");
   assert.match(barText(), /may have been deleted\. Nothing was added\.$/);

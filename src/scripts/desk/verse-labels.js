@@ -33,7 +33,7 @@
 import { verseCount } from "../../data/verse-counts.js";
 import { forChapter, MOVE_KIND, NO_CHAPTER_KINDS } from "../../lib/desk-store-core.mjs";
 import { FOLLOW_CHANGED, restingId } from "./bookmark-follow.js";
-import { bookmarkedVerses, highlightColors, noteCounts, verseLabel } from "../../lib/desk-verse.mjs";
+import { bookmarkedVerses, highlightColors, noteCounts, savedVerses, verseLabel } from "../../lib/desk-verse.mjs";
 import { noticesFor } from "./change-notice.js";
 import { SETTINGS_EVENT, getSetting } from "./note-settings.js";
 import { highlightsShownIn } from "./lit-marks.js";
@@ -136,6 +136,8 @@ function label(textBox, records, lights) {
   const counts = getSetting("notes") === "on" ? noteCounts(records) : new Map();
   const colors = lights ? highlightColors(records) : new Map();
   const marked = getSetting("bookmarks") === "on" ? bookmarkedVerses(records, { except: restingId() }) : new Set();
+  // A saved passage shows with the bookmarks (E324), so the same switch names it.
+  const saved = getSetting("bookmarks") === "on" ? savedVerses(records) : new Set();
   const changed = noticeCounts(records, lights);
   for (const sup of textBox.querySelectorAll("sup.vn")) {
     // chapter-tools.js makes it a button at init; one it hasn't reached yet
@@ -143,7 +145,7 @@ function label(textBox, records, lights) {
     if (sup.getAttribute("role") !== "button") continue;
     const verse = parseInt(sup.textContent, 10);
     if (!Number.isFinite(verse)) continue;
-    const label = verseLabel(verse, counts.get(verse) ?? 0, colors.get(verse) ?? [], changed.get(verse) ?? 0, marked.has(verse));
+    const label = verseLabel(verse, counts.get(verse) ?? 0, colors.get(verse) ?? [], changed.get(verse) ?? 0, marked.has(verse), saved.has(verse));
     if (sup.getAttribute("aria-label") !== label) sup.setAttribute("aria-label", label);
   }
 }

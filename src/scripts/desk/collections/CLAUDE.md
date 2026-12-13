@@ -14,10 +14,10 @@
 ## What a collection is
 
 A named grouping the reader makes for a purpose ("Advent series"): their own
-notes, highlights, bookmarks, pinned footnotes and sheets by id (`item`
-members), whole verses (`passage`), every bookmark with a label, highlight in
-a color, or note with a marker (`rule`; the last two since Q415, BVJ
-2026-12-01), headings that divide their own order (`heading`), and the
+notes, highlights, saved passages, bookmarks, saved footnotes and sheets by
+id (`item` members), whole verses (`passage`), every saved passage with a
+label (every bookmark with one until E324), highlight in a color, or note
+with a marker (`rule`; the last two since Q415, BVJ 2026-12-01), headings that divide their own order (`heading`), and the
 reader's own words (`text`; this file's "A text"). It is **one record of kind
 `collection`**, so it is deleted, trashed, restored and undone whole,
 and adding or removing something writes only the collection, never the record
@@ -111,23 +111,24 @@ its first home, forwards there since Phase 11d, and its code went in 11e.
   Q415, BVJ 2026-12-01: “there should be a way from highlights/notes as well
   as from collections to turn on/off the auto adding to collections”): “Add
   every yellow highlight automatically,” a note's marker's (none for the
-  plain note), and one per label for a bookmark, each a box per collection.
+  plain note), and one per label for a saved passage, each a box per collection.
   A tick adds the rule (`addRule`), an untick keeps what it holds as items
   (`ruleToItems`), each with the rule line's bar and one undo. Test:
-  `test/desk-collections-rule-boxes.test.js`. **A bookmark's window has the
-  same groups** (`bookmark-form.js`; BVJ, 2026-12-01: “the label field
-  should be there when creating or editing any bookmark, as well as the
-  ability to have it auto add to collections from that dialogue”): its
-  labels as boxes with a New label field, and under each label ticked, its
-  rule's boxes (`ruleListed`, `boxRow`, exported for it). **Nothing is
-  written until Save**, which makes the labels typed, edits the bookmark
-  (`planBookmarkEdit`'s `labels`, `chooseLabels`), and changes each
+  `test/desk-collections-rule-boxes.test.js`. **A saved passage's window has the
+  same groups** (`saved-passage-form.js`, the bookmark window's until
+  labels moved with E324; BVJ, 2026-12-01: “the label field should be there
+  when creating or editing any bookmark, as well as the ability to have it
+  auto add to collections from that dialogue”): its labels as boxes with a
+  New label field (`label-boxes.js`, which the menu's Save shares), and
+  under each label ticked, its rule's boxes (`ruleListed`, `boxRow`,
+  exported for it). **Nothing is written until Save**, which makes the
+  labels typed, edits the saved passage (`planSaveChoices`), and changes each
   collection (`planCollectionChange` over the records as the write leaves
   them) in one `store.change`, so one undo takes it all back. Only what the
   reader changed is written; a label unticked forgets its group's ticks; a
-  collection that refuses (full) refuses the save. The bar is the bookmark's
-  sentence, then the rule's own (with Open collection) or "Rules changed in
-  …". Test: `test/desk-bookmark-form-labels.test.js`.
+  collection that refuses (full) refuses the save. The bar is the saved
+  passage's sentence, then the rule's own (with Open collection) or "Rules
+  changed in …". Test: `test/desk-saved-passage-form.test.js`.
   `record-rows.js` draws no Add to collection… since NB-11 (a row of a
   collection or the Trash keeps only the buttons its list gives it). A
   collection's rows have chips (`chipsIn`, `collection-view.js`): the
@@ -144,12 +145,12 @@ its first home, forwards there since Phase 11d, and its code went in 11e.
   `{ kinds: ["collection"] }` itself. Tests:
   `test/desk-collections-rows.test.js`, `test/desk-collections-verse.test.js`.
 - **Step 5, Labels and the live rule:** `add-records.js` is the one way
-  records and a label's bookmarks go in from a list:
+  records and a label's saved passages go in from a list:
   `openAddRecords` (the Notebook's "Add to collection…" on the rows chosen,
   `notebook-list.js`; the Notebook tab's "Add these N to a collection…,"
   E176's, went with its search and label filter at Featherboa's Checkpoint B, since the
   Notebook's Ctrl+A and Add to collection… do the same) and `openAddLabel` (a label's "Add all
-  bookmarks labeled Advent…" in Manage labels…, `manage-labels.js`, shown
+  saved passages labeled Advent…" in Manage labels…, `manage-labels.js`, shown
   only for a label in use). Both are E154's pick window with its optional `action` ("New
   collection…", through `openNewCollection`'s `members`); the label's adds
   decision 23's two choices through the pick window's optional `choices` (a
@@ -160,10 +161,10 @@ its first home, forwards there since Phase 11d, and its code went in 11e.
   `addLabelToCollection`): `planAddItems`, or `addRule` through
   `planCollectionChange`, the records read in that transaction. The bar
   says "12 added to Advent series." with Open collection, or for a rule
-  "12 bookmarks labeled Advent added to Advent series, and new ones will
+  "12 saved passages labeled Advent added to Advent series, and new ones will
   be." **A collection's "Add ▾" adds four more windows**: `openAddSheet`
   (Sheet…: the reader's sheets but templates, the last changed first, one
-  held saying "In Readings already"; E177), `openAddLabels` (Bookmarks by
+  held saying "In Readings already"; E177), `openAddLabels` (Saved passages by
   label…: the labels in use, with the same two choices; E177), and since
   Q415 `openAddColors` (Highlights by color…) and `openAddMarkers` (Notes
   by marker…), the colors and markers in use but the plain note's: one
@@ -178,7 +179,7 @@ its first home, forwards there since Phase 11d, and its code went in 11e.
   collections: each is a place, in Study's sidebar (the notebook page's
   Collections section went in Phase 10). The page's
   rule line (`ruleLine` in `collection-view.js`, one per rule) reads "Every
-  bookmark labeled Advent · 12" ("Every yellow highlight," "Every note with
+  saved passage labeled Advent · 12" ("Every yellow highlight," "Every note with
   the Question marker"; `ruleWords`) with `desk-item__stop` links Stop
   adding new ones (`ruleToItems`), Remove (`removeRule`), and one "Bring
   back …" per record left out (`bringBack`, which puts it back where it
@@ -504,7 +505,7 @@ sheet," says how "Sheet…" and it choose).
   order, drawn as the Notebook's rows (the `.desk-nb__` rules in
   `desk-panes.css`), Bible order's “Sheets” and By type's groups as the
   Notebook's group headings, My order's headings as rows. A passage's words,
-  and a bookmark's or a quoteless highlight's verses, are one plain line
+  and a saved passage's or a quoteless highlight's verses, are one plain line
   (`plainWords`, no verse numbers or footnote letters), cut at three lines.
   This sheet's row shows, unavailable: the arrows reach it, and nothing
   chooses or drags it.
@@ -903,7 +904,7 @@ second draft of the mocks takes from where:
   its caret drawn small after the word (E177). The members are the
   desk's own rows (`record-rows.js`), each on a sheet (below), and group
   names are the notebook page's `.desk-np__h3` (E195).
-- **A passage's words, and a bookmark's verse** (E171; BVJ, 2026-11-19) are
+- **A passage's words, and a saved passage's or a bookmark's verses** (E171; BVJ, 2026-11-19) are
   set as a scripture page sets them: `passageWords` (`sheets/sheet-lit.js`)
   hands over the chapter's own blocks, so paragraphs, poetry lines, italics
   and verse numbers stay and footnote letters go, drawn in a sheet passage's
@@ -939,7 +940,7 @@ second draft of the mocks takes from where:
   lies in that passage's row, under its words; a smaller passage nests with
   its records beside it, one level deep; a partial overlap stands alone; of
   two passages that partly overlap, a record inside both goes under the first
-  in Bible order. A nested bookmark or passage draws no words. By type and
+  in Bible order. A nested bookmark, saved passage, or passage draws no words. By type and
   My order never nest.
 - **My order's "Add"** is the sheet editor's gap pill
   (`.desk-sheet__after`, E196): above the first row and under each, one Tab
@@ -1016,9 +1017,9 @@ second draft of the mocks takes from where:
   edge (E191 made them white, `--desk-field`, before the kit).
 - **A row's "Add to collection…"** is the Label… popover's twin (`desk-labels`,
   `showPanel`); each rule group heads its boxes with that popover's
-  `desk-labels__for` line (Q415). The bookmark window's labels and groups
-  are the same classes inside `.desk-bookmark-form__field` (its only new
-  rule hides the group until the notebook is read).
+  `desk-labels__for` line (Q415). The saved passage's window's labels and
+  groups are the same classes (`.desk-labels-boxes`, hidden until the
+  notebook is read).
 
 The name window (`name-window.js`) is a sibling of the pick window, not a
 use of it (the pick window is a list picker): it shares `placePick` and

@@ -72,14 +72,16 @@ test("a deletion holding a record over 1 MB is kept as its tombstone, not as the
   assert.equal(out.warnings.length, 1);
 });
 
-test("a label's name has a limit, and a bookmark's old label is carried whole up to the size limit (SEC3-4)", () => {
+test("a label's name and a bookmark's name have a limit, and a bookmark's old label is carried whole up to the size limit (SEC3-4)", () => {
   // A bookmark's `label` (its old name) is no longer checked: it is carried untouched.
-  assert.deepEqual(validateRecord(make("bookmark", { bookKey: "mark", chapter: 4, verse: 35, label: "n".repeat(500) })), []);
+  assert.deepEqual(validateRecord(make("bookmark", { bookKey: "mark", chapter: 4, verse: 35, follow: true, label: "n".repeat(500) })), []);
+  assert.match(validateRecord(make("bookmark", { bookKey: "mark", chapter: 4, verse: 35, follow: true, name: "n".repeat(41) })).join(";"), /name is too long/);
   assert.match(validateRecord(make("label", { name: "l".repeat(LABEL_NAME_MAX + 1) })).join(";"), /name is too long/);
   assert.deepEqual(validateRecord(make("label", { name: "l".repeat(LABEL_NAME_MAX) })), []);
-  const out = planImport([], [make("bookmark", { bookKey: "mark", chapter: 4, verse: 35, label: "n".repeat(5_000_000) }), make("label", { name: "l".repeat(5_000_000) })], { now: NOW });
-  assert.deepEqual(out.plan.put, []);
-  assert.equal(out.skipped.length, 2);
+  const out = planImport([], [make("bookmark", { bookKey: "mark", chapter: 4, verse: 35, follow: true, label: "n".repeat(5_000_000) }), make("label", { name: "l".repeat(5_000_000) })], { now: NOW });
+  // An old label is read as the bookmark's name, kept to its 40 characters; the oversized label is skipped.
+  assert.deepEqual(out.plan.put.map((r) => [r.kind, r.name.length]), [["bookmark", 40]]);
+  assert.equal(out.skipped.length, 1);
 });
 
 test("a marker that isn't one of the seven draws the plain note's glyph, never other text (SEC Q2)", () => {

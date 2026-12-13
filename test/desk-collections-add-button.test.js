@@ -1,7 +1,7 @@
 // A collection's "Add ▾" (STUDY-DESK-FIXES.md, E177; BVJ, 2026-11-19), driven
 // in a browser DOM through Study's Collections pane (the /collections page went
 // in Featherboa's Phase 11e): the menu and its keys, Passage… and its ×,
-// Sheet…, Bookmarks by label…, Highlights by color…, and Notes by marker…
+// Sheet…, Saved passages by label…, Highlights by color…, and Notes by marker…
 // (E154's pick window; the last two Q415's), and the pane's From Notes. Over
 // the real store on fake-indexeddb, with the readers faked. The
 // menu is the desk's one button menu (button-menu.js), which the sheet's gap
@@ -11,7 +11,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { settle } from "./helpers/browser-env.mjs";
 import { IDBFactory, IDBKeyRange } from "fake-indexeddb";
-import { createCollection, isBookmarkRule } from "../src/lib/desk-collections.mjs";
+import { createCollection, isLabelRule } from "../src/lib/desk-collections.mjs";
 import { createRecord } from "../src/lib/desk-records.mjs";
 import { createSheet, makeModule } from "../src/lib/desk-sheets.mjs";
 import { planSave } from "../src/lib/desk-store-core.mjs";
@@ -96,7 +96,7 @@ const lineNamed = (words) => lines().find((b) => b.querySelector(".desk-title__l
 const key = (el, k) => el.dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true }));
 const barText = () => document.querySelector(".desk-undo__text")?.textContent ?? "";
 
-test("Add ▾ is the pane's one primary button, and opens a menu of six: Passage…, Sheet…, Bookmarks by label…, Highlights by color…, Notes by marker…, From Notebook", async () => {
+test("Add ▾ is the pane's one primary button, and opens a menu of six: Passage…, Sheet…, Saved passages by label…, Highlights by color…, Notes by marker…, From Notebook", async () => {
   await clearAll();
   const c = await keepCollection("Readings");
   const root = await page(c.id, { showMine: () => null });
@@ -112,15 +112,15 @@ test("Add ▾ is the pane's one primary button, and opens a menu of six: Passage
   assert.equal(menuEl().getAttribute("aria-label"), "Add to Readings");
   assert.equal(add.getAttribute("aria-expanded"), "true");
   assert.equal(add.getAttribute("aria-controls"), menuEl().id);
-  assert.deepEqual(lineWords(), ["Passage…", "Sheet…", "Bookmarks by label…", "Highlights by color…", "Notes by marker…", "From Notebook"]);
+  assert.deepEqual(lineWords(), ["Passage…", "Sheet…", "Saved passages by label…", "Highlights by color…", "Notes by marker…", "From Notebook"]);
   assert.ok(document.activeElement === lineNamed("Passage…"), "focus on its first line");
   // Nothing to choose from: each says why, beside it and in its description.
   const sheet = lineNamed("Sheet…");
   assert.equal(sheet.getAttribute("aria-disabled"), "true");
   assert.equal(sheet.querySelector(".desk-title__hint").textContent, "no sheets yet");
-  const label = lineNamed("Bookmarks by label…");
+  const label = lineNamed("Saved passages by label…");
   assert.equal(label.getAttribute("aria-disabled"), "true");
-  assert.equal(label.querySelector(".desk-title__hint").textContent, "no labeled bookmarks yet");
+  assert.equal(label.querySelector(".desk-title__hint").textContent, "no labeled saved passages yet");
   assert.notEqual(sheet.getAttribute("aria-describedby"), label.getAttribute("aria-describedby"), "each reason has its own id");
   const colors = lineNamed("Highlights by color…");
   assert.equal(colors.getAttribute("aria-disabled"), "true");
@@ -233,22 +233,22 @@ test("Sheet… lists the reader's sheets, no templates; a pick adds the sheet, a
   document.querySelector(".desk-pick").remove();
 });
 
-test("Bookmarks by label… lists the labels on a bookmark with their counts, and decision 23's two choices; the first choice adds a rule", async () => {
+test("Saved passages by label… lists the labels on a saved passage with their counts, and decision 23's two choices; the first choice adds a rule", async () => {
   await clearAll();
   const advent = await keep(make("label", { name: "Advent" }));
   await keep(make("label", { name: "Unused" }));
-  await keep(make("bookmark", { bookKey: "luke", chapter: 1, verse: 38, label: "Here I am", labels: [advent.id] }));
-  await keep(make("bookmark", { bookKey: "luke", chapter: 2, verse: 10, label: "Good news", labels: [advent.id] }));
+  await keep(make("savedPassage", { bookKey: "luke", chapter: 1, verse: 38, endVerse: 38, labels: [advent.id] }));
+  await keep(make("savedPassage", { bookKey: "luke", chapter: 2, verse: 10, endVerse: 10, labels: [advent.id] }));
   const c = await keepCollection("Readings");
   const root = await page(c.id);
   await until(() => addButton(root), 3000, "the collection");
   addButton(root).click();
-  lineNamed("Bookmarks by label…").click();
+  lineNamed("Saved passages by label…").click();
   await until(() => document.querySelector(".desk-pick"), 3000, "the pick window");
   const win = document.querySelector(".desk-pick");
   const rows = [...win.querySelectorAll(".desk-pick__row")];
-  assert.deepEqual(rows.map((r) => r.querySelector(".desk-pick__name").textContent), ["Advent"], "only a label on a bookmark");
-  assert.equal(rows[0].querySelector(".desk-pick__detail").textContent, "2 bookmarks");
+  assert.deepEqual(rows.map((r) => r.querySelector(".desk-pick__name").textContent), ["Advent"], "only a label on a saved passage");
+  assert.equal(rows[0].querySelector(".desk-pick__detail").textContent, "2 saved passages");
   const choices = [...win.querySelectorAll("input[type=radio]")];
   assert.deepEqual(
     choices.map((r) => r.closest("label").textContent.trim()),
@@ -258,8 +258,8 @@ test("Bookmarks by label… lists the labels on a bookmark with their counts, an
   // Labels are the reader's own and may be many, so they keep the filter box (E313).
   assert.equal(document.activeElement === win.querySelector(".desk-pick__filter"), true, "focus in the filter box");
   rows[0].click();
-  await until(async () => (await collection(c.id)).members.some(isBookmarkRule), 3000, "the rule added");
-  await until(() => barText() === "2 bookmarks labeled Advent added to Readings, and new ones will be.", 3000, "the bar");
+  await until(async () => (await collection(c.id)).members.some(isLabelRule), 3000, "the rule added");
+  await until(() => barText() === "2 saved passages labeled Advent added to Readings, and new ones will be.", 3000, "the bar");
 });
 
 test("Highlights by color… lists the colors in use, in the Highlight menu's order, with counts; Only the ones now adds them as items (Q415)", async () => {
@@ -340,7 +340,7 @@ test("in Study's Collections pane the last line is From Notebook, which asks for
   const p = pane("p3", c.id, { showMine: (keepId) => asked.push(keepId) });
   await until(() => addButton(p.el), 3000, "the collection");
   addButton(p.el).click();
-  assert.deepEqual(lineWords(), ["Passage…", "Sheet…", "Bookmarks by label…", "Highlights by color…", "Notes by marker…", "From Notebook"]);
+  assert.deepEqual(lineWords(), ["Passage…", "Sheet…", "Saved passages by label…", "Highlights by color…", "Notes by marker…", "From Notebook"]);
   assert.equal(menuEl().id, "collectionAddMenu-p3", "the pane's id on the menu's");
   const mine = lineNamed("From Notebook");
   assert.equal(mine.tagName, "BUTTON");
@@ -355,7 +355,7 @@ test("a host with no way to the notebook's list has no From Notebook line", asyn
   const p = pane("p4", c.id);
   await until(() => addButton(p.el), 3000, "the collection");
   addButton(p.el).click();
-  assert.deepEqual(lineWords(), ["Passage…", "Sheet…", "Bookmarks by label…", "Highlights by color…", "Notes by marker…"]);
+  assert.deepEqual(lineWords(), ["Passage…", "Sheet…", "Saved passages by label…", "Highlights by color…", "Notes by marker…"]);
   key(document.activeElement, "Escape");
 });
 

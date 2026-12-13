@@ -227,8 +227,10 @@ export function chosenSubject(list, reference = "") {
 export function deleteWords(list, reference = "") {
   const kinds = new Set(list.map((r) => r.kind));
   const [verb, done] = kinds.size === 1 ? takeOff([...kinds][0]) : ["Delete", "deleted"];
-  // "Unsave the footnote," never "Unsave the saved footnote."
-  const subject = verb === "Unsave" ? chosenSubject(list, reference).replace("saved ", "") : chosenSubject(list, reference);
+  // "Unsave the footnote," never "Unsave the saved footnote." A saved
+  // passage keeps its word: "Unsave the 2 saved passages?"
+  const footnotes = kinds.size === 1 && kinds.has("footnotePin");
+  const subject = footnotes ? chosenSubject(list, reference).replace("saved ", "") : chosenSubject(list, reference);
   return {
     question: `${verb} the ${subject}? ${list.length === 1 ? "It waits" : "They wait"} in the Trash for ${TRASH_DAYS} days.`,
     confirm: verb,

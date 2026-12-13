@@ -30,16 +30,16 @@ const quote = (exact) => ({ exact, prefix: "", suffix: "" });
 
 const ADVENT = make("label", { name: "Advent" });
 const LENT = make("label", { name: "Lent" });
-// John 3: a note, two highlights, two bookmarks (one labeled), and a pinned footnote, kept on six days.
+// John 3: a note, two highlights, a bookmark, a saved passage (labeled), and a pinned footnote, kept on six days.
 const N1 = make("note", { bookKey: "john", chapter: 3, verse: 16, endVerse: 16, body: "God's love", marker: "note" }, "01");
 const H2 = make("highlight", { bookKey: "john", chapter: 3, verse: 20, endVerse: 20, color: "green", quote: quote("hates the light") }, "02");
 const H1 = make("highlight", { bookKey: "john", chapter: 3, verse: 5, endVerse: 5, color: "yellow", quote: quote("born of water") }, "03");
 const B2 = make("bookmark", { bookKey: "john", chapter: 3, verse: 30 }, "04");
-const B1 = make("bookmark", { bookKey: "john", chapter: 3, verse: 2, labels: [ADVENT.id] }, "05");
+const B1 = make("savedPassage", { bookKey: "john", chapter: 3, verse: 2, labels: [ADVENT.id] }, "05");
 const P1 = make("footnotePin", { bookKey: "john", chapter: 3, verse: 10, footnote: "Or from above." }, "06");
-// John 4: a note, a bookmark labeled Lent, and a pinned footnote; no highlight.
+// John 4: a note, a saved passage labeled Lent, and a pinned footnote; no highlight.
 const N2 = make("note", { bookKey: "john", chapter: 4, verse: 7, endVerse: 7, body: "Living water", marker: "note" }, "07");
-const B3 = make("bookmark", { bookKey: "john", chapter: 4, verse: 1, labels: [LENT.id] }, "08");
+const B3 = make("savedPassage", { bookKey: "john", chapter: 4, verse: 1, labels: [LENT.id] }, "08");
 const P2 = make("footnotePin", { bookKey: "john", chapter: 4, verse: 3, footnote: "Or Judea." }, "10");
 // John 5: one note.
 const N3 = make("note", { bookKey: "john", chapter: 5, verse: 1, endVerse: 1, body: "A feast", marker: "note" }, "09");
@@ -137,7 +137,7 @@ test("over a chapter of two marks or more, a row of Kind ▾, Color ▾, Label �
   assert.ok(row(tab).compareDocumentPosition(tab.el.querySelector(".desk-mine__count")) & window.Node.DOCUMENT_POSITION_FOLLOWING, "over the count");
   assert.deepEqual(ids(tab), [B1.id, H1.id, N1.id, H2.id, B2.id], "in Bible order");
   assert.deepEqual(pinIds(tab), [P1.id]);
-  assert.equal(count(tab), "1 note, 2 highlights, 2 bookmarks.");
+  assert.equal(count(tab), "1 note, 2 highlights, 1 bookmark, 1 saved passage.");
 });
 
 test("one mark and no filter: no row; a chapter with no highlight has no Color ▾ (Q414)", async () => {
@@ -149,10 +149,10 @@ test("one mark and no filter: no row; a chapter with no highlight has no Color �
   assert.equal(button(tab, "kind").hidden, false);
 });
 
-test("Label ▾ offers only the labels on this chapter's bookmarks, counting them (Q414)", async () => {
+test("Label ▾ offers only the labels on this chapter's saved passages, counting them (Q414)", async () => {
   const tab = await openTab();
   button(tab, "labelId").click();
-  assert.deepEqual(choices(button(tab, "labelId")), [["All labels", "2"], ["Advent", "1"]], "Lent is on John 4's bookmark, not here");
+  assert.deepEqual(choices(button(tab, "labelId")), [["All labels", "1"], ["Advent", "1"]], "Lent is on John 4's saved passage, not here");
   button(tab, "labelId").click();
   assert.equal(menuOf(button(tab, "labelId")), null, "a second press closes it");
   await goTo(tab, 4);
@@ -168,8 +168,9 @@ test("a kind narrows the rows, the pinned footnotes, and the count, and says wha
     ["All kinds", "6"],
     ["Notes", "1"],
     ["Highlights", "2"],
-    ["Bookmarks", "2"],
-    ["Pinned footnotes", "1"],
+    ["Bookmarks", "1"],
+    ["Saved passages", "1"],
+    ["Saved footnotes", "1"],
   ]);
   assert.equal(document.activeElement, lines(kind)[0], "focus starts on the choice in force");
   lines(kind)[2].click();
@@ -188,14 +189,14 @@ test("a kind narrows the rows, the pinned footnotes, and the count, and says wha
   assert.deepEqual(ids(tab), [H2.id], "a color keeps highlights");
   assert.equal(words(button(tab, "color")), "Green");
 
-  await pick(tab, "kind", "Pinned footnotes");
+  await pick(tab, "kind", "Saved footnotes");
   assert.deepEqual(ids(tab), [], "a pinned footnote has no color, so the color goes");
   assert.equal(button(tab, "color").querySelector("span").textContent, "Color");
   assert.deepEqual(pinIds(tab), [P1.id]);
   assert.equal(count(tab), null, "the pins' group heading counts them");
   assert.equal(tab.el.querySelector(".desk-panel__empty").hidden, true, "the pins are what is listed");
   await settle(650);
-  assert.equal(status(tab), "1 pinned footnote.");
+  assert.equal(status(tab), "1 saved footnote.");
 });
 
 test("the choices hold as the chapter in view changes; one they leave empty says so, with no “Show me how” (Q414)", async () => {
@@ -211,8 +212,8 @@ test("the choices hold as the chapter in view changes; one they leave empty says
   assert.deepEqual(choices(kind), [
     ["All kinds", "3"],
     ["Notes", "1"],
-    ["Bookmarks", "1"],
-    ["Pinned footnotes", "1"],
+    ["Saved passages", "1"],
+    ["Saved footnotes", "1"],
     ["Highlights", "0"],
   ]);
   kind.click();
@@ -266,7 +267,7 @@ test("showLabel narrows the list to one label, lets go of what else narrowed it,
   assert.equal(words(button(tab, "color")), "Color", "the color let go");
   assert.ok(document.activeElement === button(tab, "labelId"));
   await settle(700);
-  assert.equal(status(tab), "1 bookmark.", "what is left is said");
+  assert.equal(status(tab), "1 saved passage.", "what is left is said");
   // Label ▾ is the way back.
   await pick(tab, "labelId", "All labels");
   assert.deepEqual(ids(tab), [B1.id, H1.id, N1.id, H2.id, B2.id]);

@@ -13,9 +13,9 @@ import { readFileSync } from "node:fs";
 import { TRASH_DAYS } from "../src/lib/desk-records.mjs";
 import { DESK_TOUR_STEPS, REMIND_AFTER_DAYS } from "../src/lib/desk-first-use.mjs";
 import { MAX_TERMS } from "../src/lib/greek-query.mjs";
-import { MAX_FOLLOWING } from "../src/lib/desk-bookmarks.mjs";
 import { MAX_PANES } from "../src/lib/desk-study.mjs";
-import { FOLLOW_LIMIT_REACHED } from "../src/lib/desk-bookmark-change.mjs";
+import * as bookmarks from "../src/lib/desk-bookmarks.mjs";
+import * as bookmarkChange from "../src/lib/desk-bookmark-change.mjs";
 import { numberWord } from "../src/lib/desk-wording.mjs";
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
@@ -56,12 +56,6 @@ test("the Greek command line's \"Up to four words\" is MAX_TERMS", () => {
   assert.equal(m[1], WORDS[MAX_TERMS]);
 });
 
-test("copy that reads MAX_FOLLOWING does so, not a typed number", () => {
-  assert.ok(MAX_FOLLOWING >= 1);
-  assert.match(read("src/pages/study/help.astro"), /\{MAX_FOLLOWING\}/);
-  assert.match(read("src/scripts/desk/trash-list.js"), /\$\{MAX_FOLLOWING\}/);
-});
-
 test("numberWord spells 1 to 10, capitalized when asked, and writes anything else in figures", () => {
   for (const n of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]) {
     assert.match(numberWord(n), /^[a-z]+$/);
@@ -74,16 +68,22 @@ test("numberWord spells 1 to 10, capitalized when asked, and writes anything els
   assert.equal(numberWord(2.5), "2.5");
 });
 
-test("the bookmark limit's sentences are built from MAX_FOLLOWING (CP3-2, CP3-3)", () => {
-  assert.equal(
-    FOLLOW_LIMIT_REACHED,
-    `${numberWord(MAX_FOLLOWING, { capital: true })} of your bookmarks already move as you read. Turn that off on one of them first.`,
-  );
-  const form = read("src/scripts/desk/bookmark-form.js");
-  assert.match(form, /numberWord\(MAX_FOLLOWING, \{ capital: true \}\)/);
-  assert.match(form, /Up to \$\{numberWord\(MAX_FOLLOWING\)\} of your bookmarks can move\./);
-  for (const file of ["src/lib/desk-bookmark-change.mjs", "src/scripts/desk/bookmark-form.js"]) {
-    assert.doesNotMatch(read(file), /Six of your|Up to six of your/, `${file} types no number`);
+// Every bookmark moves and any number may (E324; BVJ, 2026-12-12): the six,
+// MAX_FOLLOWING, and the sentences built from it (CP3-2, CP3-3) went, so no
+// copy may name a limit.
+test("no copy names a limit on bookmarks that move (E324)", () => {
+  assert.equal(bookmarks.MAX_FOLLOWING, undefined);
+  assert.equal(bookmarks.canFollowMore, undefined);
+  assert.equal(bookmarkChange.FOLLOW_LIMIT_REACHED, undefined);
+  for (const file of [
+    "src/pages/study/help.astro",
+    "src/scripts/desk/trash-list.js",
+    "src/scripts/desk/bookmark-form.js",
+    "src/lib/desk-bookmark-change.mjs",
+    "src/lib/desk-notebook.mjs",
+  ]) {
+    const src = read(file);
+    assert.doesNotMatch(src, /MAX_FOLLOWING|of your bookmarks (?:can|already) move/, `${file} names no limit`);
   }
 });
 

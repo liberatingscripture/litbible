@@ -54,7 +54,7 @@ const asked = await store.save(make("note", { bookKey: "mark", chapter: 2, verse
 const plainNote = await store.save(make("note", { bookKey: "mark", chapter: 2, verse: 2, endVerse: 2, body: "Plain", marker: "note" }));
 const advent = await store.save(make("label", { name: "Advent" }));
 const lent = await store.save(make("label", { name: "Lent" }));
-const marked = await store.save(make("bookmark", { bookKey: "mark", chapter: 3, verse: 1, labels: [lent.id, advent.id] }));
+const marked = await store.save(make("savedPassage", { bookKey: "mark", chapter: 3, verse: 1, endVerse: 1, labels: [lent.id, advent.id] }));
 
 async function aCollection(name, members = []) {
   const made = createCollection({ name, members }, opCtx());
@@ -151,16 +151,16 @@ test("a note with a marker has its marker's group; a plain note has none", async
   assert.deepEqual(named(itemBoxes(panel)), [["Questions", false]], "its own box stays");
 });
 
-test("a bookmark with two labels has a group for each, by name", async () => {
+test("a saved passage with two labels has a group for each, by name", async () => {
   const c = await aCollection("Seasons");
   const panel = await open(marked.id);
   assert.deepEqual(
     [...panel.querySelectorAll(".desk-labels__rules .desk-labels__for")].map((p) => p.textContent),
-    ["Add every bookmark labeled Advent automatically", "Add every bookmark labeled Lent automatically"],
+    ["Add every saved passage labeled Advent automatically", "Add every saved passage labeled Lent automatically"],
   );
   tick(ruleBoxes(panel)[1], true);
   await until(async () => (await fresh(c.id)).members.some((m) => m.type === "rule"), "the rule");
-  assert.deepEqual((await fresh(c.id)).members[0].match, { kind: "bookmark", label: lent.id });
+  assert.deepEqual((await fresh(c.id)).members[0].match, { kind: "savedPassage", label: lent.id });
   await until(() => ruleBoxes(panel)[1]?.checked === true && ruleBoxes(panel)[0]?.checked === false, "only Lent's box");
 });
 

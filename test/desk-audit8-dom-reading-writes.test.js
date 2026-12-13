@@ -82,13 +82,17 @@ test("NB8-2: a bookmark that can't be saved shows the notice, keeps the menu ope
   const panel = await menu.openVerse(16);
   const bookmark = menu.act(panel, "bookmark");
   assert.equal(bookmark.hidden, false, "the menu offers Bookmark");
-  // The verse holds none, so the press adds one.
+  // The verse holds none, so the press offers a name, and Add bookmark adds it (E324).
   bookmark.click();
+  await settle(20);
+  const add = [...panel.querySelectorAll(".lit-panel__choices button")].find((b) => b.textContent.trim() === "Add bookmark");
+  assert.ok(add, "Add bookmark is offered");
+  add.click();
   await settle(20);
   assert.match(barText(), /couldn’t be saved in this browser, so nothing changed/);
   assert.ok(barShown(), "the bar is showing");
   assert.equal(panel.isConnected, true, "the menu stays open");
-  assert.equal(bookmark.hasAttribute("aria-disabled"), false, "the button can be pressed again");
+  assert.equal(add.hasAttribute("aria-disabled"), false, "the button can be pressed again");
 });
 
 test("NB8-2: a highlight that can't be saved shows the notice", async () => {
@@ -111,6 +115,6 @@ test("NB8-2: a pin that can't be saved shows the notice and frees the button", a
   assert.ok(pin, "a footnote has its Pin button");
   pin.click();
   await settle(20);
-  assert.match(barText(), /pin couldn’t be saved in this browser, so nothing changed/);
+  assert.match(barText(), /^That couldn’t be saved in this browser, so nothing changed/);
   assert.equal(pin.hasAttribute("aria-disabled"), false, "the button is free again");
 });

@@ -27,7 +27,7 @@ const nextId = () => `00000000-0000-4000-8000-${String(++counter).padStart(12, "
 
 const passage = (fields = {}) => ({ id: nextId(), type: "passage", bookKey: "luke", chapter: 1, verse: 26, endVerse: 38, ...fields });
 const item = (recordId = nextId()) => ({ id: nextId(), type: "item", recordId });
-const rule = (label = nextId(), except = []) => ({ id: nextId(), type: "rule", match: { kind: "bookmark", label }, except });
+const rule = (label = nextId(), except = []) => ({ id: nextId(), type: "rule", match: { kind: "savedPassage", label }, except });
 const heading = (text = "Week one") => ({ id: nextId(), type: "heading", text });
 
 function collection(fields = {}) {
@@ -121,7 +121,7 @@ test("a passage is checked as a sheet's verses are, and a quote on one is kept, 
   assert.deepEqual(problemsOf(collection({ members: [passage({ quote: 12 })] })), []);
 });
 
-test("a bookmark rule names a label and lists what it leaves out", () => {
+test("a saved-passage rule names a label and lists what it leaves out", () => {
   assert.ok(problemsOf(collection({ members: [{ id: nextId(), type: "rule" }] })).some((p) => /match/.test(p)));
   assert.ok(problemsOf(collection({ members: [rule("")] })).some((p) => /match\.label/.test(p)));
   assert.ok(problemsOf(collection({ members: [{ ...rule(), except: "x" }] })).some((p) => /except/.test(p)));
@@ -144,7 +144,7 @@ test("a highlight rule names a color and a note rule a marker (Q415), and each l
   assert.deepEqual(problemsOf(collection({ members: newer })), []);
 });
 
-test("a bookmark rule's exceptAt, where a left-out item stood, is a map of places (E201)", () => {
+test("a saved-passage rule's exceptAt, where a left-out item stood, is a map of places (E201)", () => {
   const place = { memberId: nextId(), after: nextId(), before: null };
   assert.deepEqual(problemsOf(collection({ members: [{ ...rule(), exceptAt: { [nextId()]: place } }] })), []);
   assert.deepEqual(problemsOf(collection({ members: [{ ...rule(), exceptAt: { [nextId()]: {} } }] })), [], "every id may be absent");

@@ -76,11 +76,11 @@ test("an unreadable chapter or a missing quote keeps the flat words; one word is
   assert.equal(c.querySelectorAll("br").length, 0);
 });
 
-test("a pinned footnote and a sheet lead their kind line with a hidden glyph; the words are unchanged", () => {
+test("a saved footnote and a sheet lead their kind line with a hidden glyph; the words are unchanged", () => {
   const pin = rowOf({ id: "p1", kind: "footnotePin", bookKey: "luke", chapter: 1, verse: 5, footnote: "A note." });
   const kind = pin.querySelector(".desk-item__kind");
   assert.ok(kind.firstElementChild.matches("svg[aria-hidden='true']"));
-  assert.equal(kind.textContent.trim(), "Pinned footnote");
+  assert.equal(kind.textContent.trim(), "Saved footnote");
   const sheet = rowOf({ id: "s1", kind: "sheet", title: "Lent", modules: [] });
   const k2 = sheet.querySelector(".desk-item__kind");
   assert.ok(k2.firstElementChild.matches("svg.desk-kind-glyph--sheet[aria-hidden='true']"));

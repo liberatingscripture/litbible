@@ -524,10 +524,13 @@ fields are under "How each store holds the records" below.
 
 ## Saved passages (kind 13) and bookmarks that move
 
-**Status: decided by BVJ 2026-12-12, for BDR to confirm before the
-December 24 freeze. Nothing is built**, and until it is, kind 4 holds as
-written: the website still writes a bookmark that stays put as a
-`bookmark` without `follow`. It answers BDR's #864
+**Status: decided by BVJ 2026-12-12, built on the website, for BDR to
+confirm before the December 24 freeze.** The website's Study (behind
+Featherboa until its launch) writes kind 13 and the named kind 4 below,
+and reads the old shapes as “How old records read” says; the merge
+vectors are at version 16. Saving into a collection from Save is the next
+change; until then the website reads a collection's `passage` members as
+before. It answers BDR's #864
 (`STUDY-DESK-FOR-THE-APPS.md`, the entry “Saved and Bookmarks”), whose
 split of the two bookmarks BVJ and BDR agreed on 2026-12-12, and BDR's
 ask by text the same day that adding a passage to a collection become

@@ -184,128 +184,127 @@ test("BS-03: Highlight's choices are the four colors, named in words, the one us
   await until(async () => (await recordsOn("highlight", 20)).length === 0, "the highlight to be taken off");
 });
 
-test("BS-04: Bookmark adds one to a verse with none and opens its form; on a verse with one, the press shows its choices beneath", async () => {
-  let panel = await openVerse(5);
-  act(panel, "bookmark").click();
-  await until(() => menu.currentPanel()?.kind === "bookmark-form", "the bookmark's form");
-  const [made] = await recordsOn("bookmark", 5);
-  assert.ok(made, "one press added a bookmark");
-  assert.equal(made.follow === true, false, "one that stays put");
-  menu.closePanel({ force: true });
+/** Bookmark's Name field, under its line on a verse with none (E324). */
+const nameField = (panel) => panel.querySelector(".lit-panel__choices .desk-save-choices__input");
 
-  panel = await openVerse(5);
+test("BS-04, E324: Bookmark on a verse with none offers a name, and Add bookmark adds it and closes the menu", async () => {
+  let panel = await openVerse(5);
   const bookmark = act(panel, "bookmark");
   bookmark.click();
-  await until(() => choiceWords(panel).length > 0, "Bookmark's choices");
+  await until(() => nameField(panel), "Bookmark's choices");
   assert.equal(bookmark.getAttribute("aria-expanded"), "true");
-  // A line for each kind, the one it holds and the one it lacks, which says which Add bookmark adds.
-  assert.deepEqual(bookmarkLines(panel), [
-    ["Stays put (stays)", "Remove", "Edit…"],
-    ["Moves (absent)", "Add bookmark"],
-  ]);
-  assert.deepEqual(choiceNames(panel), ["Remove bookmark that stays put", "Edit bookmark that stays put…", "Add bookmark that moves"]);
-  assert.equal(panel.querySelector(".desk-bookmark-kind").getAttribute("aria-hidden"), "true", "each button names its kind");
-  assert.equal((await recordsOn("bookmark", 5)).length, 1, "the press added nothing");
-  // Add bookmark adds the kind the verse lacks, one that moves, and opens its form.
+  assert.equal(panel.querySelector(".desk-save-choices__lead").textContent, "A bookmark at John 3:5.");
+  const name = nameField(panel);
+  assert.equal(name.value, "Bookmark 1", "the next free name, ready to type over");
+  assert.equal(document.activeElement === name, true, "focus in the name");
+  assert.equal(document.getElementById(name.id) !== null && panel.querySelector(`label[for="${name.id}"]`).textContent, "Name");
+  assert.deepEqual(choiceWords(panel).filter((w) => w === "Add bookmark"), ["Add bookmark"]);
+  assert.equal((await recordsOn("bookmark", 5)).length, 0, "the press added nothing");
+
   choiceButton(panel, "Add bookmark").click();
-  await until(() => menu.currentPanel()?.kind === "bookmark-form", "the new one's form");
-  assert.deepEqual((await recordsOn("bookmark", 5)).map((b) => b.follow === true).sort(), [false, true]);
+  await until(() => !panel.isConnected, "the menu to close");
+  const [made] = await recordsOn("bookmark", 5);
+  assert.ok(made, "Add bookmark added one");
+  assert.equal(made.follow, true, "every bookmark moves");
+  assert.equal(made.name, "Bookmark 1");
+  await until(() => document.querySelector(".desk-undo__text")?.textContent === "Bookmark “Bookmark 1” added at John 3:5.", "the bar");
+
+  // On a verse with one, the press shows its line: its name, Remove, Edit…, Start following.
+  panel = await openVerse(5);
+  act(panel, "bookmark").click();
+  await until(() => choiceWords(panel).length > 0, "Bookmark's choices");
+  assert.equal(nameField(panel), null, "no second bookmark on a verse");
+  assert.deepEqual(bookmarkLines(panel), [["Bookmark 1 (moves)", "Remove", "Edit…", "Start following"]]);
+  assert.deepEqual(choiceNames(panel), [
+    "Remove bookmark “Bookmark 1”",
+    "Edit bookmark “Bookmark 1”…",
+    "Start following bookmark “Bookmark 1”",
+  ]);
+  assert.equal(panel.querySelector(".desk-bookmark-kind").getAttribute("aria-hidden"), "true", "each button names its bookmark");
   menu.closePanel({ force: true });
 });
 
-test("Q484: on a verse holding a bookmark that moves, Bookmark shows its lines, Start following among them", async () => {
+test("E324: a name taken, ignoring case, is said under the field and nothing is written; Enter adds one that's free", async () => {
+  const panel = await openVerse(7);
+  act(panel, "bookmark").click();
+  await until(() => nameField(panel), "Bookmark's choices");
+  const name = nameField(panel);
+  assert.equal(name.value, "Bookmark 2", "numbered past the one John 3:5 has");
+  name.value = "  bookmark 1 ";
+  const add = choiceButton(panel, "Add bookmark");
+  add.click();
+  const error = panel.querySelector(".lit-panel__choices .desk-editor__error");
+  await until(() => error && !error.hidden, "the reason");
+  assert.equal(error.textContent, "You already have a bookmark named “bookmark 1.”");
+  assert.equal(panel.isConnected, true, "the menu stays open");
+  assert.equal(add.getAttribute("aria-disabled"), null, "the button is ready again");
+  assert.equal((await recordsOn("bookmark", 7)).length, 0, "nothing written");
+
+  name.value = "Sermon prep";
+  name.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+  await until(() => !panel.isConnected, "the menu to close");
+  assert.deepEqual((await recordsOn("bookmark", 7)).map((b) => b.name), ["Sermon prep"]);
+});
+
+test("Q484: Start following on a verse's bookmark follows it and closes the menu", async () => {
   // BVJ, 2026-12-05: "when a verse is full of bookmarks, the bookmark button
   // doesn't work but it doesn't tell you why." Start following's name read a
-  // variable Q413 took away, so any verse with a bookmark that moves, where
-  // this page follows the reader, threw before the lines were drawn.
-  let panel = await openVerse(8);
-  act(panel, "bookmark").click();
-  await until(() => menu.currentPanel()?.kind === "bookmark-form", "the bookmark's form");
-  menu.closePanel({ force: true });
-  panel = await openVerse(8);
+  // variable Q413 took away, so a verse with a bookmark, where this page
+  // follows the reader, threw before its line was drawn.
+  const panel = await openVerse(7);
   act(panel, "bookmark").click();
   await until(() => choiceWords(panel).length > 0, "Bookmark's choices");
-  choiceButton(panel, "Add bookmark").click();
-  await until(() => menu.currentPanel()?.kind === "bookmark-form", "the moving one's form");
-  menu.closePanel({ force: true });
-
-  panel = await openVerse(8);
-  act(panel, "bookmark").click();
-  await until(() => choiceWords(panel).length > 0, "Bookmark's choices on a full verse");
-  // One line a kind, what stays put first (BVJ, 2026-12-07: the menu "needs work"
-  // when a verse holds more than one), Edit beside Remove (BVJ, 2026-11-04).
-  assert.deepEqual(bookmarkLines(panel), [
-    ["Stays put (stays)", "Remove", "Edit…"],
-    ["Moves (moves)", "Remove", "Edit…", "Start following"],
-  ]);
-  assert.deepEqual(choiceNames(panel), [
-    "Remove bookmark that stays put",
-    "Edit bookmark that stays put…",
-    "Remove bookmark that moves",
-    "Edit bookmark that moves…",
-    "Start following bookmark that moves",
-  ]);
-  menu.closePanel({ force: true });
+  assert.deepEqual(bookmarkLines(panel), [["Sermon prep (moves)", "Remove", "Edit…", "Start following"]]);
+  const [held] = await recordsOn("bookmark", 7);
+  choiceButton(panel, "Start following").click();
+  await until(() => !panel.isConnected, "the menu to close");
+  assert.equal(restingId(), held.id, "this tab follows it now");
+  stopFollowing();
 });
 
 /** A bookmark written straight to the notebook on John 3:`verse`, as a sync or a follow leaves one. */
-async function putBookmark(verse, follow) {
-  const record = makeRecord("bookmark", { bookKey: "john", chapter: 3, verse, endVerse: verse, ...(follow ? { follow: true } : {}) }, { now: new Date().toISOString(), ...ctx() });
+async function putBookmark(verse, name) {
+  const record = makeRecord("bookmark", { bookKey: "john", chapter: 3, verse, endVerse: verse, follow: true, name }, { now: new Date().toISOString(), ...ctx() });
   await store.change(() => ({ put: [record], remove: [] }));
   return record;
 }
 
-test("Q485: the bookmark this tab follows counts as its verse's one that moves", async () => {
-  // BVJ, 2026-12-05: with one that stays put and the followed one resting on a
-  // verse, "Add bookmark" made a second that moves. "Yes it should count."
-  await putBookmark(12, false);
-  const followed = await putBookmark(12, true);
+test("Q485: the bookmark this tab follows counts as its verse's bookmark", async () => {
+  // BVJ, 2026-12-05: with the followed one resting on a verse, "Add bookmark"
+  // made a second there. "Yes it should count."
+  const followed = await putBookmark(12, "Followed");
   followBookmark(followed);
   assert.equal(restingId(), followed.id);
   const panel = await openVerse(12);
   act(panel, "bookmark").click();
   await until(() => choiceWords(panel).length > 0, "Bookmark's choices");
-  assert.deepEqual(bookmarkLines(panel), [
-    ["Stays put (stays)", "Remove", "Edit…"],
-    ["Following (resting)", "Leave it here", "Edit…"],
-  ], "no Add bookmark: the verse holds one of each");
-  assert.deepEqual(choiceNames(panel).slice(2), ["Leave it here", "Edit bookmark you’re following…"]);
+  assert.equal(nameField(panel), null, "no Add bookmark: the verse holds one");
+  assert.deepEqual(bookmarkLines(panel), [["Followed (resting)", "Leave it here", "Edit…"]]);
+  assert.deepEqual(choiceNames(panel), ["Leave it here", "Edit bookmark “Followed” you’re following…"]);
   const leaveHere = choiceButton(panel, "Leave it here");
-  assert.equal(leaveHere.getAttribute("aria-disabled"), null, "nothing else moves here, so it may be left");
+  assert.equal(leaveHere.getAttribute("aria-disabled"), null, "nothing else is here, so it may be left");
   assert.equal(document.getElementById(leaveHere.getAttribute("aria-describedby"))?.textContent, "It’s resting here while it follows you.");
-  menu.closePanel({ force: true });
-
-  // Resting alone, it leaves room for one that stays put, its switch fixed.
-  await putBookmark(13, true).then((r) => followBookmark(r));
-  const alone = await openVerse(13);
-  act(alone, "bookmark").click();
-  await until(() => choiceWords(alone).length > 0, "Bookmark's choices");
-  assert.deepEqual(bookmarkLines(alone), [
-    ["Stays put (absent)", "Add bookmark"],
-    ["Following (resting)", "Leave it here", "Edit…"],
-  ]);
-  assert.equal(choiceNames(alone)[0], "Add bookmark that stays put");
-  choiceButton(alone, "Add bookmark").click();
-  await until(() => menu.currentPanel()?.kind === "bookmark-form", "the new one's form");
-  assert.deepEqual((await recordsOn("bookmark", 13)).map((b) => b.follow === true).sort(), [false, true]);
   menu.closePanel({ force: true });
   stopFollowing();
 });
 
-test("Q485: the followed bookmark can't be left on a verse that already has one that moves, in the menu or the Notebook", async () => {
+test("Q485: the followed bookmark can't be left on a verse that already has one, in the menu or the Notebook", async () => {
   // BVJ, 2026-12-05: "it can't be made to stop following if there is already
   // a moving mark there." It lands there as the reader reads, and goes on.
-  await putBookmark(14, false);
-  await putBookmark(14, true);
-  const followed = await putBookmark(14, true);
+  await putBookmark(14, "Already here");
+  const followed = await putBookmark(14, "Following me");
   followBookmark(followed);
   const panel = await openVerse(14);
   act(panel, "bookmark").click();
   await until(() => choiceWords(panel).length > 0, "Bookmark's choices");
+  assert.deepEqual(bookmarkLines(panel), [
+    ["Already here (moves)", "Remove", "Edit…", "Start following"],
+    ["Following me (resting)", "Leave it here", "Edit…"],
+  ]);
   const leave = choiceButton(panel, "Leave it here");
   assert.equal(leave.getAttribute("aria-disabled"), "true");
   const why = document.getElementById(leave.getAttribute("aria-describedby"));
-  assert.match(why.textContent, /This verse already has a bookmark that moves, so it can’t be left here\.$/);
+  assert.match(why.textContent, /This verse already has a bookmark, so it can’t be left here\.$/);
   leave.click();
   assert.equal(restingId(), followed.id, "the press stops nothing");
   menu.closePanel({ force: true });
@@ -317,9 +316,71 @@ test("Q485: the followed bookmark can't be left on a verse that already has one 
   link.click();
   await until(() => document.querySelector(".desk-undo__text")?.textContent === cantStopWords(followed), "the bar's reason");
   assert.equal(restingId(), followed.id);
-  assert.equal(cantStopWords(followed), "John 3:14 already has a bookmark that moves, so this one can’t stop following there. Read on to another verse first.");
+  assert.equal(cantStopWords(followed), "John 3:14 already has a bookmark, so this one can’t stop following there. Read on to another verse first.");
   link.remove();
   stopFollowing();
+});
+
+/* ── Save (E324; BVJ's "Way B," with its own Save button) ─────────────── */
+
+const actWord = (button) => [...button.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join("").trim();
+
+test("E324: Save shows its choices and writes nothing; its Save button saves with nothing picked and closes the menu", async () => {
+  let panel = await openVerse(20);
+  const save = act(panel, "save");
+  await until(() => actWord(save) === "Save", "Save's word");
+  save.click();
+  await until(() => choiceButton(panel, "Save"), "Save's choices");
+  assert.equal(save.getAttribute("aria-expanded"), "true");
+  assert.equal(panel.querySelector(".desk-save-choices__lead").textContent, "Save John 3:20 to your Notebook.");
+  assert.ok(panel.querySelector(".lit-panel__choices .desk-labels__input"), "New label, under the label boxes");
+  const button = choiceButton(panel, "Save");
+  assert.equal(document.activeElement === button, true, "focus on Save, so Enter saves");
+  assert.equal(button.getAttribute("aria-label"), "Save John 3:20 to your Notebook");
+  assert.equal(choiceButton(panel, "Unsave"), undefined, "nothing to unsave yet");
+  assert.equal((await recordsOn("savedPassage", 20)).length, 0, "the press saved nothing");
+
+  button.click();
+  await until(() => !panel.isConnected, "the menu to close");
+  const [made] = await recordsOn("savedPassage", 20);
+  assert.ok(made, "saved");
+  assert.deepEqual([made.verse, made.endVerse, made.labels], [20, 20, []]);
+  await until(() => document.querySelector(".desk-undo__text")?.textContent === "John 3:20 saved.", "the bar");
+
+  // On verses saved exactly, the top line reads "Saved," and Unsave sits beside Save.
+  panel = await openVerse(20);
+  const again = act(panel, "save");
+  await until(() => actWord(again) === "Saved", "Saved");
+  again.click();
+  await until(() => choiceButton(panel, "Unsave"), "Saved's choices");
+  assert.equal(panel.querySelector(".desk-save-choices__lead"), null, "no lead: it is saved already");
+  assert.deepEqual(choiceNames(panel).slice(-2), ["Unsave John 3:20", "Save changes to John 3:20"]);
+  choiceButton(panel, "Unsave").click();
+  await until(() => !panel.isConnected, "the menu to close");
+  assert.equal((await recordsOn("savedPassage", 20)).length, 0, "in the trash");
+  await until(() => document.querySelector(".desk-undo__text")?.textContent === "John 3:20 unsaved.", "the bar");
+});
+
+test("E324: a label made in Save's choices and the saved passage are one write, and one Undo takes back both", async () => {
+  const panel = await openVerse(22);
+  act(panel, "save").click();
+  await until(() => choiceButton(panel, "Save"), "Save's choices");
+  panel.querySelector(".lit-panel__choices .desk-labels__input").value = "Nicodemus";
+  panel.querySelector(".lit-panel__choices .desk-labels__new").dispatchEvent(new window.Event("submit", { bubbles: true, cancelable: true }));
+  const ticked = [...panel.querySelectorAll(".lit-panel__choices .desk-labels__list input[type=checkbox]")].filter((b) => b.checked);
+  assert.deepEqual(ticked.map((b) => b.parentElement.textContent), ["Nicodemus"], "made at Save, ticked now");
+  assert.equal((await store.all()).some((r) => r.kind === "label" && r.name === "Nicodemus"), false, "not made yet");
+
+  choiceButton(panel, "Save").click();
+  await until(() => !panel.isConnected, "the menu to close");
+  const label = (await store.all()).find((r) => r.kind === "label" && r.name === "Nicodemus");
+  assert.ok(label, "the label is made");
+  const [made] = await recordsOn("savedPassage", 22);
+  assert.deepEqual(made.labels, [label.id]);
+  await until(() => document.querySelector(".desk-undo__text")?.textContent === "John 3:22 saved.", "the bar");
+  document.querySelector(".desk-undo__undo").click();
+  await until(async () => (await recordsOn("savedPassage", 22)).length === 0, "the undo");
+  assert.equal((await store.all()).some((r) => r.kind === "label" && r.name === "Nicodemus"), false, "the label goes too");
 });
 
 test("BS-06: Note opens the note editor in the menu's place", async () => {

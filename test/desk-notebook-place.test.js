@@ -50,7 +50,8 @@ const at = "2026-08-01T12:00:00.000Z";
 const rec = (id, kind, fields = {}) => ({ id, kind, schema: 1, created: at, modified: at, client: "web/2026.08", labels: [], ...fields });
 const note = (id, book, chapter, verse, body = "words", extra = {}) => rec(id, "note", { bookKey: book, chapter, verse, body, marker: "note", ...extra });
 const hl = (id, book, chapter, verse, color = "yellow") => rec(id, "highlight", { bookKey: book, chapter, verse, color, quote: { exact: "so loved" } });
-const bm = (id, book, chapter, verse, extra = {}) => rec(id, "bookmark", { bookKey: book, chapter, verse, ...extra });
+const bm = (id, book, chapter, verse, extra = {}) => rec(id, "bookmark", { bookKey: book, chapter, verse, follow: true, ...extra });
+const sp = (id, book, chapter, verse, extra = {}) => rec(id, "savedPassage", { bookKey: book, chapter, verse, ...extra });
 const label = (id, name) => rec(id, "label", { name });
 
 const ADVENT = label("L1", "Advent");
@@ -61,8 +62,8 @@ const ALL = [
   note("n3", "matthew", 5, 3),
   hl("h1", "john", 3, 17, "yellow"),
   hl("h2", "john", 1, 5, "green"),
-  bm("b1", "john", 3, 16, { labels: ["L1"], label: "Nicodemus" }),
-  bm("b2", "luke", 2, 7, { labels: ["L1", "L2"], follow: true }),
+  sp("b1", "john", 3, 16, { labels: ["L1"] }),
+  sp("b2", "luke", 2, 7, { labels: ["L1", "L2"] }),
   rec("p1", "footnotePin", { bookKey: "john", chapter: 3, verse: 5, footnote: "Or born from above." }),
   rec("s1", "sheet", { title: "Advent 2" }),
   rec("c1", "collection", { name: "Wilderness" }),
@@ -73,11 +74,11 @@ const ALL = [
 const ROWS = notebookRecords(ALL);
 const LABELS = labelMap(ALL);
 
-test("the Notebook lists notes, highlights, bookmarks, and pinned footnotes: no sheet, collection, label, or trash (NB-01)", () => {
+test("the Notebook lists notes, highlights, bookmarks, saved passages, and saved footnotes: no sheet, collection, label, or trash (NB-01)", () => {
   assert.deepEqual(ROWS.map((r) => r.id).sort(), ["b1", "b2", "h1", "h2", "n1", "n2", "n3", "p1"]);
 });
 
-test("the rows are drawn in Bible order, pinned footnotes after the books", () => {
+test("the rows are drawn in Bible order, saved footnotes after the books", () => {
   assert.deepEqual(drawnOrder(ROWS).map((r) => r.id), ["n3", "b2", "h2", "n1", "b1", "h1", "n2", "p1"], "a verse's rows in the order they were kept");
 });
 
@@ -138,23 +139,23 @@ test("a menu keeps the choice in force where the list holds none of it, so it is
     ["highlight", "Highlights", 0],
   ]);
   assert.equal(menuWords("Kind", kinds, "highlight"), "Highlights");
-  assert.deepEqual(kindChoices(notes, { ...NO_FILTERS, kind: "bookmark:moves" }, LABELS).at(-1), { value: "bookmark:moves", label: "Bookmarks that move", count: 0 });
+  assert.deepEqual(kindChoices(notes, { ...NO_FILTERS, kind: "savedPassage" }, LABELS).at(-1), { value: "savedPassage", label: "Saved passages", count: 0 });
   assert.deepEqual(colorChoices(notes, { ...NO_FILTERS, color: "pink" }, LABELS).map((c) => [c.value, c.label, c.count]), [
     [null, "All colors", 0],
     ["pink", "Pink", 0],
   ]);
-  assert.deepEqual(kindChoices(ROWS, { ...NO_FILTERS, kind: "note" }, LABELS).map((c) => c.value), [null, "note", "highlight", "bookmark", "bookmark:moves", "bookmark:stays", "footnotePin"], "a kind held stays in its place");
+  assert.deepEqual(kindChoices(ROWS, { ...NO_FILTERS, kind: "note" }, LABELS).map((c) => c.value), [null, "note", "highlight", "savedPassage", "footnotePin"], "a kind held stays in its place");
 });
 
-test("a chapter's Label ▾ offers the labels its bookmarks carry, each by its group's id (Q414)", () => {
+test("a chapter's Label ▾ offers the labels its saved passages carry, each by its group's id (Q414)", () => {
   const john3 = ROWS.filter((r) => r.bookKey === "john" && r.chapter === 3);
   assert.deepEqual([...labelsHere(john3, LABELS)], ["L1"]);
   assert.deepEqual([...labelsHere(ROWS, LABELS)].sort(), ["L1", "L2"]);
-  assert.equal(labelsHere(john3.filter((r) => r.kind !== "bookmark"), LABELS).size, 0, "a note's stored labels are not a bookmark's");
+  assert.equal(labelsHere(john3.filter((r) => r.kind !== "savedPassage"), LABELS).size, 0, "a note's stored labels are not a saved passage's");
   const twin = { ...label("L9", "advent"), created: "2026-09-01T12:00:00.000Z" };
   const joined = labelMap([...ALL, twin]);
-  assert.deepEqual([...labelsHere([bm("b9", "john", 3, 1, { labels: ["L9"] })], joined)], ["L1"], "two label records of one name are one label");
-  assert.equal(labelsHere([bm("b8", "john", 3, 1, { labels: ["gone"] })], LABELS).size, 0, "a label no record names is not one");
+  assert.deepEqual([...labelsHere([sp("b9", "john", 3, 1, { labels: ["L9"] })], joined)], ["L1"], "two label records of one name are one label");
+  assert.equal(labelsHere([sp("b8", "john", 3, 1, { labels: ["gone"] })], LABELS).size, 0, "a label no record names is not one");
 });
 
 test("filtering is on for any filter, and off with none", () => {
@@ -173,10 +174,8 @@ test("Kind ▾ counts what each choice would show, under the other filters (NB-0
       [null, "All kinds", 8],
       ["note", "Notes", 3],
       ["highlight", "Highlights", 2],
-      ["bookmark", "Bookmarks", 2],
-      ["bookmark:moves", "Bookmarks that move", 1],
-      ["bookmark:stays", "Bookmarks that stay put", 1],
-      ["footnotePin", "Pinned footnotes", 1],
+      ["savedPassage", "Saved passages", 2],
+      ["footnotePin", "Saved footnotes", 1],
     ],
   );
   const inJohn = kindChoices(ROWS, { ...NO_FILTERS, query: "john 3" }, LABELS);
@@ -195,7 +194,7 @@ test("Color ▾ offers the colors in use, counting highlights alone", () => {
   );
 });
 
-test("Label ▾ names each label and counts the bookmarks that carry it (E149, NB-22)", () => {
+test("Label ▾ names each label and counts the saved passages that carry it (E149, NB-22)", () => {
   assert.deepEqual(
     labelChoices(ALL, ROWS, NO_FILTERS, LABELS).map((c) => [c.value, c.label, c.count]),
     [
@@ -213,12 +212,12 @@ test("a color leaves a kind that can't hold it, and a label the same; another ki
   assert.equal(f.color, "yellow");
   f = chooseFilter(f, "kind", "highlight");
   assert.equal(f.color, "yellow", "highlights keep their color");
-  f = chooseFilter(f, "kind", "bookmark");
-  assert.equal(f.color, null, "bookmarks have no color");
+  f = chooseFilter(f, "kind", "savedPassage");
+  assert.equal(f.color, null, "saved passages have no color");
   f = chooseFilter(f, "labelId", "L1");
-  assert.equal(f.kind, "bookmark", "a label keeps bookmarks");
-  f = chooseFilter(f, "kind", "bookmark:moves");
-  assert.equal(f.labelId, "L1", "either kind of bookmark keeps its label");
+  assert.equal(f.kind, "savedPassage", "a label keeps saved passages");
+  f = chooseFilter(f, "kind", "bookmark");
+  assert.equal(f.labelId, null, "a bookmark takes no label, so choosing Bookmarks lets go of it");
   f = chooseFilter(f, "kind", "note");
   assert.equal(f.labelId, null, "notes take no label");
   f = chooseFilter({ ...NO_FILTERS, kind: "highlight" }, "labelId", "L2");
@@ -247,7 +246,8 @@ test("a row's kind in words", () => {
   assert.equal(kindWords(hl("x", "john", 1, 1, "pink")), "Pink highlight");
   assert.equal(kindWords(hl("x", "john", 1, 1, "mauve")), "Highlight", "a color the format doesn't know is plain");
   assert.equal(kindWords(bm("x", "john", 1, 1)), "Bookmark");
-  assert.equal(kindWords({ kind: "footnotePin" }), "Pinned footnote");
+  assert.equal(kindWords({ kind: "footnotePin" }), "Saved footnote");
+  assert.equal(kindWords(sp("x", "john", 1, 1)), "Saved passage");
   assert.equal(kindWords({ kind: "future" }), "Item");
 });
 
@@ -291,14 +291,14 @@ test("each command says what it can do with what is chosen, and why not (NB-09, 
   const one = byKey([ROWS.find((r) => r.id === "n1")]);
   assert.equal(one.edit.ok, true);
   assert.equal(one.label.ok, false);
-  assert.equal(one.label.reason, "Labels are for bookmarks.");
+  assert.equal(one.label.reason, "Labels are for saved passages.");
   assert.equal(one.collect.ok, true);
   assert.equal(one.delete.ok, true);
   const two = byKey(["n1", "b1"].map((id) => ROWS.find((r) => r.id === id)));
   assert.equal(two.edit.reason, "Edit works on one at a time.");
-  assert.equal(two.label.reason, "Labels are for bookmarks. Choose only bookmarks.");
+  assert.equal(two.label.reason, "Labels are for saved passages. Choose only saved passages.");
   const marks = byKey(["b1", "b2"].map((id) => ROWS.find((r) => r.id === id)));
-  assert.equal(marks.label.ok, true, "Label… acts on bookmarks");
+  assert.equal(marks.label.ok, true, "Label… acts on saved passages");
   assert.equal(byKey([ROWS.find((r) => r.id === "h1")]).edit.reason, "A highlight has no words of yours to edit.");
   assert.equal(byKey([ROWS.find((r) => r.id === "p1")]).edit.ok, false);
   assert.equal(byKey([{ ...ROWS.find((r) => r.id === "n1"), schema: 99 }]).edit.reason, "Saved by a newer version, so it can’t be changed here.");
@@ -307,7 +307,7 @@ test("each command says what it can do with what is chosen, and why not (NB-09, 
 
 test("the chosen rows' name for a window", () => {
   assert.equal(chosenSubject([ROWS.find((r) => r.id === "n1")], "John 3:16"), "note on John 3:16");
-  assert.equal(chosenSubject(["b1", "b2"].map((id) => ROWS.find((r) => r.id === id))), "2 bookmarks");
+  assert.equal(chosenSubject(["b1", "b2"].map((id) => ROWS.find((r) => r.id === id))), "2 saved passages");
   assert.equal(chosenSubject(["n1", "b1", "h1"].map((id) => ROWS.find((r) => r.id === id))), "3 items");
 });
 
@@ -320,12 +320,12 @@ test("Delete… asks with the kind's own verb, and says the rows wait in the Tra
     confirm: "Remove",
     done: "Yellow highlight on John 3:17 removed.",
   });
-  assert.deepEqual(deleteWords(pick("b1", "b2")), { question: `Remove the 2 bookmarks? ${wait(2)}`, confirm: "Remove", done: "2 bookmarks removed." });
-  assert.deepEqual(deleteWords(pick("p1"), "John 3:5"), { question: `Unpin the footnote on John 3:5? ${wait(1)}`, confirm: "Unpin", done: "Footnote on John 3:5 unpinned." });
+  assert.deepEqual(deleteWords(pick("b1", "b2")), { question: `Unsave the 2 saved passages? ${wait(2)}`, confirm: "Unsave", done: "2 saved passages unsaved." });
+  assert.deepEqual(deleteWords(pick("p1"), "John 3:5"), { question: `Unsave the footnote on John 3:5? ${wait(1)}`, confirm: "Unsave", done: "Footnote on John 3:5 unsaved." });
   assert.deepEqual(deleteWords(pick("n1", "b1", "h1")), { question: `Delete the 3 items? ${wait(3)}`, confirm: "Delete", done: "3 items deleted." }, "a mix is deleted");
 });
 
-test("the list's sections are its chapters in Bible order, under their names, then pinned footnotes; none is empty", () => {
+test("the list's sections are its chapters in Bible order, under their names, then saved footnotes; none is empty", () => {
   assert.deepEqual(
     notebookSections(ROWS).map((s) => [s.title, s.records.map((r) => r.id)]),
     [
@@ -334,7 +334,7 @@ test("the list's sections are its chapters in Bible order, under their names, th
       ["John 1", ["h2"]],
       ["John 3", ["n1", "b1", "h1"]],
       ["Romans 8", ["n2"]],
-      ["Pinned footnotes", ["p1"]],
+      ["Saved footnotes", ["p1"]],
     ],
   );
   assert.deepEqual(notebookSections([]), []);

@@ -93,7 +93,7 @@ export async function saveChoices({ store, ctx, place, chips = false, acting = (
   const foot = document.createElement("div");
   foot.className = "desk-save-choices__foot";
   const save = kitButton("Save", { level: "filled" });
-  save.setAttribute("aria-label", current ? `Save the passage ${ref}` : `Save ${ref} to your Notebook`);
+  save.setAttribute("aria-label", current ? `Save changes to ${ref}` : `Save ${ref} to your Notebook`);
   let unsave = null;
   if (current) {
     unsave = kitButton("Unsave", { level: chips ? "tinted" : "plain" });

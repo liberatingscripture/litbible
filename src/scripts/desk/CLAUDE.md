@@ -45,7 +45,7 @@ file as it ships; a bug or preference BVJ raises in daily use goes in
 | Route | File | Purpose |
 |-------|------|---------|
 | `/notebook` | `notebook.astro` | The notebook page's old address: since Phase 10 it forwards at once to `/study/?notebook`, keeping its query and anchor (rule 13). No Layout; noindex, out of the sitemap (a `notebook/` prefix rule in `astro.config.mjs`) and Pagefind |
-| `/study/help` | `study/help.astro` (`desk-help.css`) | **One help page for the whole desk** (the Notebook, Study, sheets, the Greek; BVJ, 2026-11-07). `/notebook/help/` redirects to it (`redirects` in `astro.config.mjs`; the static redirect page drops a `#fragment`, so link `HELP_HREF`/`WAYS_HREF`, never the old address). A static page that reads without the desk, on any device: indexed and in the sitemap since Study's beta opened (queue Q386), and out of Pagefind. **A feature that adds a pane, a menu item, or a sheet tool gets its sentence there**; counts come from `MAX_PANES`, `MAX_FOLLOWING`, `TRASH_DAYS`, never typed. Eight parts of topics with a contents list (`parts` in its frontmatter; E125): a new topic gets a row there, an old `id` stays on its topic's heading, and nothing is folded away (`test/desk-help-page.test.js`) |
+| `/study/help` | `study/help.astro` (`desk-help.css`) | **One help page for the whole desk** (the Notebook, Study, sheets, the Greek; BVJ, 2026-11-07). `/notebook/help/` redirects to it (`redirects` in `astro.config.mjs`; the static redirect page drops a `#fragment`, so link `HELP_HREF`/`WAYS_HREF`, never the old address). A static page that reads without the desk, on any device: indexed and in the sitemap since Study's beta opened (queue Q386), and out of Pagefind. **A feature that adds a pane, a menu item, or a sheet tool gets its sentence there**; counts come from `MAX_PANES` and `TRASH_DAYS`, never typed. Eight parts of topics with a contents list (`parts` in its frontmatter; E125): a new topic gets a row there, an old `id` stays on its topic's heading, and nothing is folded away (`test/desk-help-page.test.js`) |
 | `/study` | `study.astro` | Study, the Study Desk as a page of its own (D9): its title row, its sidebar, and one to three panes of tabs. noindex, out of the sitemap and Pagefind. Where Study isn't (a phone, a tablet, no JavaScript) it is Study's sentence and the two stores (`SMALL_SCREEN_LINE`; `test/featherboa-small-screens.test.js`), as on a computer where Study couldn't start (rule 1). `?desk-tour` starts its tour; `?notebook`, `?sheet=`, `?collection=`, `?trash`, `?shared` (a sheet someone shared), and the lists `?sheets` and `?collections` are its places (rule 18, with `&new` and `&present`), and `?sheet-tour` starts the Sheets tour in the list's place. **`/desk` and `/desk/help`, its old addresses, don't forward** (ST-12): they are the 404 page, which guesses nothing for them. See "The rules", rule 18 |
 | `/sheets` | `sheets.astro` | A sheet's old address (3i), which **since Phase 11d forwards to Study** (its head script): a sheet, the list, `?sheet-tour`, or a shared sheet (`#share1.<data>`, to `?shared` by its history entry) to its place there. It stays for what only it hosts: the presenter view's window (`&view=presenter`) and a shared sheet where Study isn't; its own list and editor went in Phase 13 (SH-40). Same treatment as `/study`. Routes in full: `sheets/CLAUDE.md`, "The ways in" and rules 19 to 21 |
 | `/collections` | `collections.astro` | The collections page's old address (D13), which **since Phase 11d forwards to Study** as `/notebook` does: `?id=` to the collection's place, anything else to the list, with a meta refresh to the list without scripts and no Layout. noindex, out of the sitemap (a `collections` rule in `astro.config.mjs`). Its rules: `collections/CLAUDE.md` |
@@ -358,9 +358,9 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
      popover lies over the left pane, else over the Notebook
      (`panePopover`). **Where the Notebook floats and shows, the margin
      draws no notes** (BS-15; `notesInMargin` in `notes-margin.js`);
-     bookmarks and highlights stay, and folding it brings the notes back. Bookmarks show in the same `<aside>` as a red mark
-     (gold if they stay put; see "Bookmarks, and Continue reading"), with their
-     own switch (`data-desk-bookmarks`). **A bookmark's mark shows its row
+     bookmarks and highlights stay, and folding it brings the notes back. Bookmarks show in the same `<aside>` as a red mark,
+     and saved passages as a pin (see "Bookmarks, and Continue reading"),
+     under one switch (`data-desk-bookmarks`). **A bookmark's mark shows its row
      in the Notebook tab** (BVJ, 2026-12-05, Q482): a press opens or
      expands the panel on that tab at the mark's own chapter (one read on
      into, until the reader's chapter changes; `showRecord` in `panel.js`
@@ -381,13 +381,13 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
      margin", "Bookmarks" and both views' highlights (`note-settings.js`). Going to a note
      from the panel still marks its words and focuses their first verse
      number (BA19).
-     **A verse holds one bookmark** (per kind, below): Bookmark and Remove
-     bookmark plan over the notebook in the write's own transaction
-     (`planBookmark`, `planUnbookmark` in `desk-store-core.mjs`), so a second
-     press adds nothing and removing takes any a copy brought (BA16).
+     **A verse holds one bookmark** (below): Add bookmark and Remove plan
+     over the notebook in the write's own transaction (`planNewBookmark`,
+     `planUnbookmark`), so a second adds nothing and removing takes any a
+     copy brought (BA16).
      While the desk is on, each verse number's accessible name
      names the reader's bookmark and highlights and counts their notes on it
-     ("Verse 18, bookmarked, highlighted yellow, 1 note of mine";
+     ("Verse 18, bookmarked, saved, highlighted yellow, 1 note of mine";
      `desk/verse-labels.js`, each kind only while its switch is on).
      **Making a mark is announced** (BA18; `src/lib/desk-announce.mjs`):
      a note saved and a bookmark added speak through `announce` in
@@ -421,7 +421,7 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
      both Notebook lists show them, and the editor still opens them.
      Version 2 turns the switch back on and restores the three steps' "prose"
      view and its test in `desk-first-use.test.js` (N11 in `STUDY-DESK.md`).
-  9. **Pinned footnotes** (`desk/pins.js`, rules in
+  9. **Saved footnotes** (`footnotePin` records, pinned footnotes until E324; `desk/pins.js`, rules in
      `src/lib/desk-footnotes.mjs`) reach the footnote a letter opens the same
      way as rule 6: `margin-footnote.js` dispatches `lit:footnote-actions`
      with it, in the margin or as the popover, before placing it, and only
@@ -646,17 +646,18 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        over the record and its trash record): it writes what
        `restoreFromTrash` says and adds no field or kind, so the format and
        `merge-vectors.json` are untouched. It is **refused, and left in the
-       trash**, for a bookmark onto a verse that already has one of its kind
-       (BA16) and a label whose name is kept; a bookmark that moved comes back
-       plain when six already move. A dead label id on a restored note is left (not drawn).
+       trash**, for a bookmark onto a verse that already has one (BA16), a saved
+       passage onto exactly the same verses, and a label whose name is kept; a
+       bookmark whose name is taken comes back anyway, both kept as a merge keeps them. A dead label id on a restored note is left (not drawn).
        **`makeEntry` allots no `undoTrash` for a record the change took out of the
        trash**, or undoing a restore would leave two trash records for one
        deletion. **Deleting in bulk is each place's own** (BVJ, 2026-12-10,
        Q491; All settings' "Delete in bulk" until then): a list's Choose all
        (Ctrl+A), then Delete…, one undoable step, and the Trash's "Empty
        trash…," which isn't. Labels go one at a time in Manage labels….
-     - **Labels** (`desk-labels.mjs`): M8's tags, on bookmarks only (E149,
-       `takesLabels`; others' stored labels stay), names unique ignoring case
+     - **Labels** (`desk-labels.mjs`): M8's tags, on saved passages only
+       (E324; bookmarks' from E149 until then; `takesLabels`; others' stored
+       labels stay), names unique ignoring case
        and accents. **Two label
        records with one name are one label** (BVJ, 2026-11-10, Audit 8
        decision 3): nothing is rewritten when they meet. Every read joins them
@@ -665,43 +666,57 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        it (`labelIds`). Anything new
        that reads labels goes through `liveLabels`, `labelMap`, `labelsOf` or
        `shownLabels`, never the raw records, or the label shows twice.
+     - **Saved passages** (format kind 13, `savedPassage`;
+       `desk-saved-passages.mjs`, `desk/save-choices.js`,
+       `desk/saved-passage-form.js`, `desk/label-boxes.js`; E324, BVJ
+       2026-12-12): what a bookmark that stayed put was, now unrelated to
+       bookmarks; whole verses of one chapter, with labels. `migrateRecord`
+       reads a `bookmark` without `follow: true` as one, keeping its id (rule 5).
+       **Save always saves to the Notebook and asks for nothing first**: the
+       menu's Save (top line, between Note and Bookmark) shows "Save X to your
+       Notebook.", the label boxes with New label, and a filled Save button
+       with focus (BVJ: “the Save button being included there”), which saves
+       and closes the menu. **Saved passages may overlap, but exactly the
+       same verses are saved once** (`savedOn`): there the top line reads
+       "Saved" and Unsave sits beside Save. Labels made and the record are one
+       `store.change` (`planSaveChoices`), one undo. A row's Edit… opens
+       "Edit saved passage" (Verses, Labels, and their collections' rules,
+       Q415). Its mark is a pin at its first verse in the saved footnotes'
+       tint, under the bookmarks' switch, so Reading keeps four marks.
      - **Bookmarks, and Continue reading** (`desk-bookmarks.mjs`,
-       `desk-bookmark-change.mjs`, `desk/bookmark-follow.js`,
-       `desk/bookmark-form.js`; STUDY-DESK-FIXES.md
-       E9, whose section "Bookmarks: the long account" has more).
-       **There is one feature, Bookmarks, and no Places** (BVJ, 2026-10-22). A `bookmark` record is
-       a verse and an optional `follow: true` ("Move as I read"; its name, a
-       `label`, left the format, BVJ, 2026-12-01, and one still on a record
-       is kept and shown nowhere), **with two stamps beside
-       `modified`, `placedAt` for its place and `editedAt` for everything else**
-       (`BOOKMARK_PLACE_FIELDS`; the merge takes each group from the copy whose
-       stamp is newer, DI3-3), so a bookmark is written through `editRecord`,
-       never a spread, and the follower writes the place group alone. **A
-       bookmark stays on its verse unless that switch is on** (BVJ,
-       2026-11-02). The website never writes a
-       `place` (`migrateRecord` reads an old ribbon, rule 5). A bookmark is a row in both Notebook lists,
-       its state line one short word so it never wraps (`bookmarkState`;
-       BVJ, 2026-11-04), with **Edit**
-       (`bookmark-form.js`). **The form moves a bookmark to another verse**
-       (E46; `bookmarkPlace`), sent only when the reader changed it, so a move
-       the follower made meanwhile is kept. It is one undoable `store.change`
-       (`planBookmarkEdit`), refused when the verse holds one of its kind
-       (`roomAt`, `kindTakenAt`), and writes `verse`, `endVerse` and
-       `contentVersion` as a new bookmark gets them. **It sets the labels
-       and their collections' rules too**, at Save in that change (Q415;
-       `collections/CLAUDE.md`). **"Start following now?"** (E47) shows while the switch is
-       checked and only when this tab could start it; checked at Save, the
-       bookmark is saved and then followed (`followBookmark`). The verse menu
-       has "Edit…" right after "Remove", and **pressing
-       "Bookmark" opens that form at once** (BVJ, 2026-11-04). **A moving
+       `desk-bookmark-change.mjs`, `desk-bookmark-names.mjs`,
+       `desk/bookmark-follow.js`, `desk/bookmark-form.js`; STUDY-DESK-FIXES.md
+       E9, whose section "Bookmarks: the long account" has more, and E324).
+       **There is one feature, Bookmarks, and no Places** (BVJ, 2026-10-22).
+       **Every bookmark moves** (E324, BVJ 2026-12-12): a `bookmark` is one
+       verse, `follow: true`, and a `name` unique among the reader's bookmarks
+       (40 code points; the same ignoring case and outer spaces; a nameless one
+       shows as "Bookmark N"; two a merge brings with one name are both kept,
+       neither renamed), with no labels and no limit (the six went). **Two
+       stamps beside `modified`, `placedAt` for its place and `editedAt` for
+       everything else** (`BOOKMARK_PLACE_FIELDS`; the merge takes each group
+       from the copy whose stamp is newer, DI3-3), so a bookmark is written
+       through `editRecord`, never a spread, and the follower writes the place
+       group alone. The website never writes a `place` (`migrateRecord` reads
+       an old ribbon, and an old `label` as the name). A bookmark is a row in
+       both Notebook lists, its name the row's words and its state line one
+       short word so it never wraps (`bookmarkState`; BVJ, 2026-11-04), with
+       **Edit** (`bookmark-form.js`: Name, Verse, "Start following now?",
+       E47). **The form moves a bookmark to another verse** (E46;
+       `bookmarkPlace`), sent only when the reader changed it, so a move the
+       follower made meanwhile is kept. It is one undoable `store.change`
+       (`planBookmarkEdit`), refused when the name is empty or taken (read
+       again in the write) or the verse holds a bookmark (`roomAt`,
+       `kindTakenAt`), and writes `verse`, `endVerse` and `contentVersion`
+       as a new bookmark gets them. 
+**A moving
        bookmark's margin mark jumps rather than glides**: its writes are quiet
        (QUIET_KINDS) and the marks redraw once 1.5 seconds after the last move
        (`redrawAfterMove`); the follower writes at most every second
        (`MOVE_EVERY_MS`; E45, E267) and the settle must stay longer than that
        gap (`test/desk-bookmarks.test.js`). A move is a record write that
-       syncs, so tell BDR if the gap changes.
-       **At most six bookmarks move at once**, checked in the same
-       `store.change` as the write (BA102). **"Continue reading" is the one
+       syncs, so tell BDR if the gap changes. A move is read and written in
+       one `store.change` (BA102). **"Continue reading" is the one
        place that isn't a bookmark**: `lit_last_read` (last-read.js), never a
        record, and the passage picker's first row (NX-12). **The C25 rule**: following a moving
        bookmark's link sets `sessionStorage['lit-desk-follow']`, and while the
@@ -709,10 +724,10 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        entry, as `bookmarkMove`); a page outside the book clears it.
        **A bookmark moves only to where this page says the reader is**:
        `pageLastRead()` and the `lit:last-read` event, never `lit_last_read` in
-       storage, which every tab shares (BA99, BA100). **Following a bookmark
-       that stays put stops the moving one** (BVJ, 2026-11-04): a plain click on
-       any bookmark's link either takes over (`followBookmark`) or clears the
-       flag (`stopFollowing`), and every line redraws (`syncBookmarkLines`).
+       storage, which every tab shares (BA99, BA100). A plain click on a
+       bookmark's link either takes over (`followBookmark`) or clears the
+       flag (`stopFollowing`), and every line redraws (`syncBookmarkLines`); a
+       saved passage's link leaves any follow be (E324).
        **A follow pauses rather than ends** (BVJ, 2026-11-04). The flag is
        `{ id, bookKey, tab, paused?, since?, told? }`; each report goes through
        `followStep`: within a chapter of the bookmark (or of the last place the
@@ -726,14 +741,12 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        (`desk-gate.js`); a pause ends after 12 hours (`PAUSE_EXPIRES_MS`).
        **A following or paused bookmark rests at its verse** (`restingId`):
        the verse menu leaves it out of Remove and offers "Leave it here" and
-       Edit, a verse holds **one bookmark that stays put and one that moves**
-       (`followChoices`, `planBookmark`), and it counts as that verse's one
-       that moves (Q485), never resting where another moves: it waits on the
+       Edit…, and it counts as that verse's one bookmark (Q485), never resting
+       where another is: it waits on the
        nearest verse before (`restingPlace`; Q486), so a follow that ends by
        a closed tab, which runs no code, leaves no verse with two, and
        `anotherMovesOn` keeps one a merge brought there from stopping. Marks: red
-       outline for a followed one, solid red for a mover not followed, gold for
-       one that stays put (`bookmark-mark.js`); **the rows carry the same
+       outline for a followed one, solid red otherwise (`bookmark-mark.js`); **the rows carry the same
        colors** (E28; BVJ, 2026-11-06: `drawBookmarkLine`, `bookmarkLook`).
        **On /study the LIT tab last moved in is the reader, whichever leads**
        (E28): `desk-lead.js` runs the follower
@@ -742,19 +755,19 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        tab only pauses it, with the bar, and never moves
        or resumes it; the opening place, a restore and the tour report
        nothing. "Move it here" takes that tab and its place.
-       **The menus' Bookmark acts in one press** (BS-04): on
-       a verse with none it adds one that stays put and opens its form; on one
-       with any it shows a line a kind, stays put then moves (E265), led by
-       its mark and its row's word (`kindLine`): Remove, Edit…, and Start
-       following for one that moves (E44); Add bookmark for a kind the verse
-       lacks (the form's switch locked to it); for the resting one "Leave it
-       here," Edit…, and a sentence. Short words, each button's name saying
-       which bookmark. A finger's chips show the same.
+       **The menus' Bookmark** (BS-04, E324): on a verse with none it
+       shows "A bookmark at X.", Name (the next free "Bookmark N," selected),
+       "Start following now," and a filled Add bookmark, which adds it
+       (`planNewBookmark`; a taken name is said under the field) and closes
+       the menu; on one with any, a line each led by its mark and name
+       (`kindLine`): Remove, Edit…, and Start following (E44); for the
+       resting one "Leave it here," Edit…, and a sentence. Each button's name
+       says which bookmark. A finger's chips show the same.
        **"Stop following" and "Start following" are one quiet link**
        (`bookmark-stop.js`, `drawFollowLink`; E44) under
-       the state line of every bookmark with "Move as I read" on, its label
-       swapping with this tab's flag; not an On/Off switch, since a follow is
-       the tab's and the switch is the record's. Stopping clears the flag only.
+       the state line of every bookmark, its words swapping with this tab's
+       flag; not an On/Off switch, since a follow is the tab's. Stopping
+       clears the flag only.
        Starting is `followBookmark` with no link: the next report decides. It
        is offered only where the page follows the reader (`followsHere`); on
        /study a moving bookmark's row moves
@@ -1402,13 +1415,13 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
      verse. Don't bring the feature back piecemeal.
      Three things to know:
      - **Pin shows its state, not the press to come** (E67): one thumbtack
-       (Lucide's `pin`, Q474), outlined, then filled and tinted green while pinned, always named "Pin
-       footnote a" with `aria-pressed`; its tooltip says what a press does
-       ("Unpin footnote a"; Q438, BVJ 2026-12-02). The thumbtack means pinning
-       and nothing else. **Glyph controls carry the shared tooltip**
+       (Lucide's `pin`, Q474), outlined, then filled and tinted green while saved, always named "Save
+       footnote a" (E324) with `aria-pressed`; its tooltip says what a press does
+       ("Unsave footnote a"; Q438, BVJ 2026-12-02). The pin means saving (a
+       footnote, or on the text a saved passage) and nothing else. **Glyph controls carry the shared tooltip**
        (`setTip`, `src/scripts/tip.js`, E72; shown on hover and keyboard
        focus, never on touch, `aria-hidden` since the name says it), never
-       `title`; the word "Pin" shows beside the glyph in the lists (the
+       `title`; the word "Save" shows beside the glyph in the lists (the
        Footnotes list, the Footnotes tab, This verse), not the popover, as
        "Note" does on This verse's "Add note on this verse"
        (`tab-verse.js`). Pin
