@@ -1,7 +1,7 @@
 // The "Manage labels…" window (src/scripts/desk/manage-labels.js), driven in
 // happy-dom over the real store on fake-indexeddb: make, rename (a duplicate is
 // refused), delete (with the question when a collection's rule uses the
-// label), "Add all bookmarks labeled X…", Escape, focus back to the trigger,
+// label), "Add all saved passages labeled X…", Escape, focus back to the trigger,
 // and one window at a time. Ported from the Labels section of /notebook.
 
 import { test } from "node:test";
@@ -55,7 +55,7 @@ async function openWindow({ withRule = true, seeded = true, at = null } = {}) {
   handle?.close();
   globalThis.indexedDB = new IDBFactory();
   const label = make("label", { name: "Advent" });
-  const marks = [1, 2, 3].map((v) => make("bookmark", { bookKey: "luke", chapter: 2, verse: v, label: `Mark ${v}`, labels: [label.id] }));
+  const marks = [1, 2, 3].map((v) => make("savedPassage", { bookKey: "luke", chapter: 2, verse: v, endVerse: v, labels: [label.id] }));
   const collection = createCollection({ name: "Advent series", members: withRule ? [ruleMember(label.id)] : [] }, opCtx());
   const { openStore } = await import(`../src/scripts/desk/store.js?seed=${++n}`);
   store = await openStore({ ctx });
@@ -96,7 +96,7 @@ test("it opens as a Notebook window named Manage labels, with the new words, the
   assert.equal(win.querySelector(".lit-panel__heading").textContent, "Notebook");
   assert.equal(win.querySelector(".lit-window__title").textContent, "Manage labels");
   assert.equal(q(".desk-manage-labels__lede").textContent, MANAGE_LABELS_LEDE);
-  assert.match(MANAGE_LABELS_LEDE, /Choose bookmarks in the list, then Label… to put one on them\. The Label filter shows the bookmarks that carry one\.$/);
+  assert.match(MANAGE_LABELS_LEDE, /Choose saved passages in the list, then Label… to put one on them\. The Label filter shows the saved passages that carry one\.$/);
   assert.deepEqual(names(), ["Advent"]);
   assert.equal(rowOf("Advent").querySelector(".desk-manage-labels__used").textContent, "On 3 items");
 });
@@ -117,7 +117,7 @@ test("with no labels it says so; making one adds it, clears the field, and annou
   assert.equal(q("#deskManageLabelsNew").value, "");
   assert.equal(q(".desk-manage-labels__empty").hidden, true);
   assert.equal(rowOf("Hope").querySelector(".desk-manage-labels__used").textContent, "Not used yet");
-  assert.ok(!btn(rowOf("Hope"), "Add all bookmarks labeled Hope…"), "no bookmarks, no Add all");
+  assert.ok(!btn(rowOf("Hope"), "Add all saved passages labeled Hope…"), "no saved passages, no Add all");
   assert.deepEqual(said, ["Label “Hope” added."]);
   assert.ok((await store.all()).some((r) => r.kind === "label" && r.name === "Hope"));
 });
@@ -200,9 +200,9 @@ test("Escape in the rename field cancels the rename only; one that ends a compos
   assert.equal(document.activeElement === btn(rowOf("Advent"), "Rename"), true);
 });
 
-test("Add all bookmarks labeled Advent… opens the pick window with the two choices", async () => {
+test("Add all saved passages labeled Advent… opens the pick window with the two choices", async () => {
   await openWindow({ withRule: false });
-  const button = btn(rowOf("Advent"), "Add all bookmarks labeled Advent…");
+  const button = btn(rowOf("Advent"), "Add all saved passages labeled Advent…");
   assert.ok(button);
   click(button);
   const pick = await until(() => document.querySelector(".desk-pick"));
@@ -227,11 +227,11 @@ test("a label no rule uses is deleted at once, with the undo bar", async () => {
   await until(() => names().includes("Advent"));
 });
 
-test("deleting a label a rule uses asks first; Yes keeps its bookmarks as items and one undo restores both", async () => {
+test("deleting a label a rule uses asks first; Yes keeps its saved passages as items and one undo restores both", async () => {
   const { label, marks, collection } = await openWindow();
   click(btn(rowOf("Advent"), "Delete"));
   const ask = await until(() => q(".desk-manage-labels__ask"));
-  assert.equal(ask.querySelector(".desk-manage-labels__ask-text").textContent, "Advent is used by Advent series. Keep its 3 bookmarks there?");
+  assert.equal(ask.querySelector(".desk-manage-labels__ask-text").textContent, "Advent is used by Advent series. Keep its 3 saved passages there?");
   assert.equal((await reread(collection.id)).members[0].type, "rule", "asking writes nothing");
   assert.equal(document.activeElement === btn(ask, "Cancel"), true);
   click(btn(ask, "Yes, keep them"));
@@ -239,7 +239,7 @@ test("deleting a label a rule uses asks first; Yes keeps its bookmarks as items 
   assert.deepEqual((await reread(collection.id)).members.map((m) => m.recordId).sort(), marks.map((m) => m.id).sort());
   await until(() => barText());
   assert.match(barText(), /^Label “Advent” deleted\./);
-  assert.match(barText(), /Its bookmarks stay in the collections that used it\./);
+  assert.match(barText(), /Its saved passages stay in the collections that used it\./);
   click(document.querySelector(".desk-undo__undo"));
   await until(async () => (await reread(collection.id)).members[0]?.type === "rule");
   await until(async () => (await reread(label.id))?.kind === "label");

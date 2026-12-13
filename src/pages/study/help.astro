@@ -25,7 +25,6 @@
 //   same test fails for a row with no heading, and a heading with no row.
 // - Nothing is folded away: no <details>, no script. Find-in-page and an
 //   anchor must reach every word.
-import { MAX_FOLLOWING } from "../../lib/desk-bookmarks.mjs";
 import { DESK_STAGE, FEEDBACK_HREF, FEEDBACK_LABEL } from "../../lib/desk-first-use.mjs";
 import { MAX_PANES } from "../../lib/desk-study.mjs";
 import { TRASH_DAYS } from "../../lib/desk-records.mjs";
@@ -47,10 +46,11 @@ const parts = [
     id: "marking",
     title: "Marking what you read",
     topics: [
-      { id: "making-marks", title: "Notes, highlights, and bookmarks" },
+      { id: "making-marks", title: "Notes, highlights, saved passages, and bookmarks" },
+      { id: "saved-passages", title: "Saved passages" },
       { id: "bookmarks", title: "Bookmarks that keep your place" },
       { id: "labels", title: "Labels" },
-      { id: "footnote-pins", title: "Pinned footnotes" },
+      { id: "footnote-pins", title: "Saved footnotes" },
       { id: "panel", title: "The Notebook panel" },
       { id: "print-part", title: "Printing with your notes" },
     ],
@@ -178,7 +178,8 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
               <p>Study has five parts:</p>
               <ul>
                 <li><strong>The Notebook</strong>, which holds your notes,
-                  highlights, bookmarks, and pinned footnotes, and stays with
+                  highlights, saved passages, bookmarks, and saved footnotes,
+                  and stays with
                   you as you read.</li>
                 <li><strong>Study’s own page</strong>, where panes of tabs sit
                   side by side: the text, your notes, the footnotes, the Greek,
@@ -206,7 +207,7 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
                 <li><strong>On a chapter’s page</strong>,
                   <a href="#panel">the Notebook</a> sits beside the text, and
                   the verse menu and the selection panel have “Highlight,”
-                  “Note,” and “Bookmark” across their tops.</li>
+                  “Note,” “Save,” and “Bookmark” across their tops.</li>
                 <li><strong>“Study John 3”</strong> (named for the chapter you’re
                   reading), at the end of the line under a chapter’s header,
                   opens <a href="#desk-page">Study</a> at that chapter.</li>
@@ -270,16 +271,17 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
             <h2 id="marking">Marking what you read</h2>
 
             <section class="nbhelp__topic" aria-labelledby="making-marks">
-              <h3 id="making-marks">Notes, highlights, and bookmarks</h3>
+              <h3 id="making-marks">Notes, highlights, saved passages, and bookmarks</h3>
               <p>
                 <strong>To mark a verse</strong>, select its number on a
                 chapter’s page, or in a LIT tab in Study. At the top of the
                 menu that opens are
-                “Highlight,” “Note,” and “Bookmark,” and under them “Copy” and
-                “Share.” “Highlight” marks the verse in the color you used last
-                and then offers the others; “Copy” and “Share” show their
-                choices beneath them (“Share” holds “Print…”). Below them are
-                “Add to sheet…,” “Add to collection…,” and “Show in Notebook.”
+                “Highlight,” “Note,” “Save,” and “Bookmark,” and under them
+                “Copy” and “Share.” “Highlight” marks the verse in the color
+                you used last and then offers the others; “Save,” “Bookmark,”
+                “Copy,” and “Share” show their choices beneath them (“Share”
+                holds “Print…”). Below them are “Add to sheet…,” “Add to
+                collection…,” and “Show in Notebook.”
               </p>
               <p>
                 <strong>To mark only some words</strong>, select them instead.
@@ -294,18 +296,22 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
                   Notebook to sit beside the text, notes appear in the margin
                   on the right.)</li>
                 <li>A <strong>highlight</strong> tints them.</li>
-                <li>A <strong>bookmark</strong> shows beside the verse, in gold
-                  if it stays put and in red if it moves as you read (see
-                  <a href="#bookmarks">Bookmarks that keep your place</a>).
-                  Click it to find it in the Notebook tab.</li>
+                <li>A <strong>saved passage</strong> shows a green pin beside
+                  its first verse (see <a href="#saved-passages">Saved
+                  passages</a>).</li>
+                <li>A <strong>bookmark</strong> shows a red ribbon beside its
+                  verse, and moves as you read (see
+                  <a href="#bookmarks">Bookmarks that keep your place</a>).</li>
               </ul>
               <p>
-                Notes go on a verse or on words you select, not on a footnote.
+                Click a pin or a ribbon to find it in the Notebook tab. Notes
+                go on a verse or on words you select, not on a footnote.
               </p>
               <p>
                 <strong>To take one away</strong>, find it in the Notebook
                 tab, which lists what you have kept, and press “Delete” on a
-                note or “Remove” on a highlight or a bookmark. That can be
+                note, “Remove” on a highlight or a bookmark, or “Unsave” on a
+                saved passage. That can be
                 undone with Ctrl+Z (⌘Z on a Mac), or with the Undo button that
                 appears for a few seconds. Ctrl+Y (⇧⌘Z on a Mac) does it again.
                 What you take away waits in
@@ -313,27 +319,47 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
               </p>
             </section>
 
+            <section class="nbhelp__topic" aria-labelledby="saved-passages">
+              <h3 id="saved-passages">Saved passages</h3>
+              <p>
+                “Save” in a verse’s menu keeps that verse in your Notebook, or
+                the whole verses of the words you selected. Beneath it are your
+                labels: tick any you want, or type a new one and press “Add.”
+                Then press “Save,” which saves the passage and closes the menu.
+              </p>
+              <p>
+                A saved passage stays where you saved it. Saved passages can
+                overlap, so John 3:16 and John 3:16–18 can both be saved, but
+                the same verses can’t be saved twice: on verses saved already,
+                the menu’s “Save” reads “Saved,” and its choices change the
+                labels or “Unsave” the passage. To change its verses later,
+                press “Edit” on its row in the Notebook tab.
+              </p>
+            </section>
+
             <section class="nbhelp__topic" aria-labelledby="bookmarks">
               <h3 id="bookmarks">Bookmarks that keep your place</h3>
               <p>
-                A bookmark shows beside a verse: a spot you want to return to.
-                There are two kinds, and a verse can hold one of each.
+                A bookmark keeps your place as you read. Each has a name of its
+                own, such as “Bookmark 1” or “Sermon prep,” and shows as a red
+                ribbon beside its verse. You can have as many as you like, one
+                to a verse.
               </p>
-              <ul>
-                <li><strong>One that stays put</strong> is gold. It stays on its
-                  verse until you remove it.</li>
-                <li><strong>One that moves as you read</strong> is red. In the
-                  Notebook, “Edit” can turn on “Move as I read.” Open it from
-                  your list and read on, and it follows you, so it always shows
-                  where you left off. Up to {MAX_FOLLOWING} bookmarks can
-                  move this way.</li>
-              </ul>
               <p>
-                While a bookmark follows you, its mark is an outline, because
+                “Bookmark” in a verse’s menu offers a name, which you can
+                change, and “Start following now”; “Add bookmark” adds it and
+                closes the menu. On a verse that has one, “Bookmark” shows it
+                instead, with “Remove,” “Edit…,” and “Start following.” Open a
+                bookmark from your list and read on, and it follows you, so it
+                always shows where you left off. Its “Edit” window renames it
+                or moves it to another verse.
+              </p>
+              <p>
+                While a bookmark follows you, its ribbon is an outline, because
                 it is only resting where you are. It counts as that verse’s
-                bookmark that moves, so it never rests on a verse that already
-                has one: it waits a verse back instead (a verse on, at a
-                chapter’s start). Reading on to the next
+                bookmark, so it never rests on a verse that already has one: it
+                waits a verse back instead (a verse on, at a chapter’s start).
+                Reading on to the next
                 chapter carries it along. Looking something up, such as a note
                 in another chapter, pauses it where you left off, and a bar
                 offers to move it to where you are. In Study it follows the LIT
@@ -350,63 +376,66 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
             <section class="nbhelp__topic" aria-labelledby="labels">
               <h3 id="labels">Labels</h3>
               <p>
-                Labels are your own words for sorting your bookmarks. A
-                bookmark’s “Edit” window, which opens when you add one, lists
-                your labels: tick the ones it has, or type a new one and press
-                “Add.” Under each label ticked, it offers to add every bookmark
-                with that label to a collection automatically. Nothing changes
-                until you press “Save.” You can also give a bookmark a label
-                with “Label…” in its row in the Notebook tab, or choose bookmarks in
+                Labels are your own words for sorting your saved passages.
+                Under a verse’s “Save,” and in a saved passage’s “Edit” window,
+                are your labels: tick the ones it has, or type a new one and
+                press “Add.” In the “Edit” window, under each label ticked, it
+                offers to add every saved passage with that label to a
+                collection automatically. Nothing changes until you press
+                “Save.” You can also give a saved passage a label with
+                “Label…” in its row in the Notebook tab, or choose saved
+                passages in
                 <a href="#notebook-place">the Notebook in Study</a> and press
                 “Label…” there. The Notebook filters by a label, and its
                 “Manage labels…” renames and deletes them. They belong to you;
                 they are not the topics the site uses for its own chapters.
               </p>
               <p>
-                A bookmark’s labels stand under it, each a small button with a
-                tag. Press one for its menu: “Remove this label” takes it off
-                the bookmark, and in the Notebook tab and the Notebook in
-                Study, “Show only Advent” lists only the bookmarks with that
-                label, and “Show all again” then brings the rest back. In This
-                verse and in a collection, “Show only Advent” opens the
-                Notebook tab at the bookmark’s chapter, listing only the ones
-                there with that label.
+                A saved passage’s labels stand under it, each a small button
+                with a tag. Press one for its menu: “Remove this label” takes
+                it off the saved passage, and in the Notebook tab and the
+                Notebook in Study, “Show only Advent” lists only the saved
+                passages with that label, and “Show all again” then brings the
+                rest back. In This verse and in a collection, “Show only
+                Advent” opens the Notebook tab at the saved passage’s chapter,
+                listing only the ones there with that label.
               </p>
             </section>
 
             <section class="nbhelp__topic" aria-labelledby="footnote-pins">
-              <h3 id="footnote-pins">Pinned footnotes</h3>
+              <h3 id="footnote-pins">Saved footnotes</h3>
               <p>
-                Beside each footnote is a small thumbtack to pin it (“Pin
-                footnote 3”). It is filled and tinted green while the footnote
-                is pinned, and pressing it again unpins it.
+                Beside each footnote is a small pin to save it (“Save footnote
+                3”). It is filled and tinted green while the footnote is saved,
+                and pressing it again unsaves it.
               </p>
               <p>
-                A pinned footnote is kept under “Pinned footnotes” in the
+                A saved footnote is kept under “Saved footnotes” in the
                 Notebook tab, a short form of its card: its letter, its
                 reference, its
-                thumbtack (filled, and pressing it unpins the footnote), and
-                the footnote as it read when you pinned it. If the LIT later
-                revises that footnote, the pin says so.
+                pin (filled, and pressing it unsaves the footnote), and the
+                footnote as it read when you saved it. If the LIT later
+                revises that footnote, it says so.
               </p>
-              <p>Where the thumbtack is:</p>
+              <p>Where the pin is:</p>
               <ul>
                 <li><strong>In a chapter’s Footnotes list</strong>, it sits in
                   the left margin beside the footnote when there is room, and
                   stays out of sight until you point at a footnote or reach it
-                  with Tab. A pinned footnote’s thumbtack always shows. When
+                  with Tab. A saved footnote’s pin always shows. When
                   there isn’t room, it sits on the footnote’s own line.</li>
                 <li><strong>In that list, the Notebook’s Footnotes and “This
                   verse” tabs, and Study’s Footnotes tab</strong>, it carries
-                  the word “Pin” too.</li>
+                  the word “Save” too.</li>
                 <li><strong>In the footnote a letter opens</strong> (beside
                   its line, over the margin on the left or over the Notebook,
                   or over the text where there is no room beside it), it is
                   the icon alone, at the right of its header beside the ×.
                   Pointing at it, or reaching it with Tab, shows what pressing
-                  it does: “Pin footnote 3” or “Unpin footnote 3.”</li>
-                <li><strong>In the Notebook tab</strong>, on each pinned footnote, it is
-                  filled, and pressing it unpins that footnote.</li>
+                  it does: “Save footnote 3” or “Unsave footnote 3.”</li>
+                <li><strong>In the Notebook tab</strong>, on each saved
+                  footnote, it is filled, and pressing it unsaves that
+                  footnote.</li>
               </ul>
             </section>
 
@@ -415,7 +444,8 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
               <p>
                 On a chapter’s page the Notebook sits beside the text, the
                 right one of three panes: the margin on the left, which holds
-                your notes’ markers and your bookmarks, the text in the
+                your notes’ markers, your saved passages, and your bookmarks,
+                the text in the
                 middle, and the Notebook, which scrolls on its own. The margin
                 and the text move together. (A book’s introduction, an
                 article, and the glossary have no Notebook.) It has three
@@ -430,9 +460,9 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
                   <a href="#notebook-place">the Notebook</a> in Study, which
                   holds everything. Over two or more things kept, Kind ▾,
                   Color ▾, and Label ▾ narrow the list to one kind, one
-                  highlight color, or one of the labels on its bookmarks, and
+                  highlight color, or one of the labels on its saved passages, and
                   “Sort by: Book ▾” can list the newest first; what you choose
-                  holds as you read on. A long note or pinned footnote opens with its
+                  holds as you read on. A long note or saved footnote opens with its
                   caret, one at a time. A chapter where you have kept nothing
                   says how to begin, with “Show me how,” which takes the tour.
                   Your notes are listed here, and their markers show in the
@@ -499,7 +529,8 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
 
               <h4>Your marks</h4>
               <p>
-                Your marks are your notes, highlights, and bookmarks. Turning
+                Your marks are your notes, highlights, saved passages, and
+                bookmarks. Turning
                 off “Your marks” in Display (the “Aa” button), or pressing H,
                 hides them from the page, so you can read it clean, and turning
                 it on, or H again, puts them back. Nothing is deleted.
@@ -658,11 +689,12 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
               <h3 id="notebook-place">The Notebook in Study</h3>
               <p>
                 <strong>The Notebook</strong> lists everything you have kept
-                (notes, highlights, and bookmarks) in Bible order, under each
-                chapter’s name, and your pinned footnotes last, with the count
+                (notes, highlights, saved passages, and bookmarks) in Bible
+                order, under each chapter’s name, and your saved footnotes
+                last, with the count
                 at the top: “128 kept, sorted by Book.” Each row shows your words (a highlight’s are the words
                 it marks), and under them the reference, the kind, and the day
-                you kept it, then a bookmark’s labels and the collections it
+                you kept it, then a saved passage’s labels and the collections it
                 is in.
               </p>
               <p>
@@ -680,12 +712,13 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
               </p>
               <p>
                 <strong>What to do with them.</strong> While rows are chosen,
-                “Edit,” “Label…” (for bookmarks), “Add to collection…,” and
+                “Edit,” “Label…” (for saved passages), “Add to collection…,” and
                 “Delete…” sit at the top of the list, and one that can’t act on
                 what is chosen says why. The Delete key (Backspace too) does
                 what “Delete…” does, on the row you’re on if none is chosen.
                 Delete asks first, just above the first row chosen (“Remove”
-                for highlights and bookmarks), is one step to undo, and puts
+                for highlights and bookmarks, “Unsave” for saved passages and
+                saved footnotes), is one step to undo, and puts
                 what was chosen in the trash. “More” holds “Choose all” and
                 “Print…,” which prints the list as it is filtered.
               </p>
@@ -1032,11 +1065,11 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
               </p>
               <p>
                 <strong>“From my notes…”</strong> lists your notes,
-                highlights, and pinned footnotes on the sheet’s passages
+                highlights, and saved footnotes on the sheet’s passages
                 (everything, until it has a passage) to bring on as parts. A
                 question note becomes a Question part; any other note becomes
                 a Text part that opens “From my notes” and its reference
-                (“From my notes · Luke 3:8”); a pinned footnote becomes a Text
+                (“From my notes · Luke 3:8”); a saved footnote becomes a Text
                 part; and a highlight becomes a passage. One the sheet holds
                 already says so (“on the sheet already”); check it and it goes
                 on again, and the bar at the bottom says how many were there.
@@ -1319,7 +1352,8 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
               <p>
                 A collection gathers things you have kept for one purpose, such
                 as a class, a sermon series, or a season: notes, highlights,
-                bookmarks, sheets, and passages. Nothing is copied. A
+                saved passages, bookmarks, sheets, and passages. Nothing is
+                copied. A
                 collection holds a pointer to each thing, so a note you edit
                 changes in every collection that shows it, and a thing you
                 delete leaves its collections.
@@ -1332,8 +1366,8 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
                 of Study’s sidebar. Open it to add to it,
                 rename it or change its description, and print it. Its “Add”
                 button lists what you can add: “Passage…” takes a reference,
-                “Sheet…” one of your sheets, “Bookmarks by label…” every
-                bookmark with one label, “Highlights by color…” every
+                “Sheet…” one of your sheets, “Saved passages by label…” every
+                saved passage with one label, “Highlights by color…” every
                 highlight in one color, and “Notes by marker…” every note with
                 one marker. For those last three, choose only the ones there
                 are now, or those and any you make from now on. Its last line,
@@ -1342,7 +1376,7 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
                 a new kind starts after a small gap. A passage shows its words as a chapter’s page does, with its
                 verse numbers and without footnote letters, and a highlight
                 keeps the lines of a poem. Past three lines a passage or a
-                pinned footnote is cut, and its arrow shows the rest; a
+                saved footnote is cut, and its arrow shows the rest; a
                 printed collection always shows them whole. Each thing ends
                 its top line with an ×, “Remove from this collection,”
                 which takes it out of the collection and leaves it in your
@@ -1417,7 +1451,8 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
                 press Alt+↑ or Alt+↓ anywhere in a row. “Newest” puts
                 the last things you added first. “Book” puts your
                 sheets first, then everything else by where it falls in the
-                Bible; a note, highlight, bookmark, or smaller passage that
+                Bible; a note, highlight, saved passage, bookmark, or smaller
+                passage that
                 lies wholly inside a passage in the collection sits on that
                 passage’s sheet, under its words, and one that runs past it
                 stands on its own, and “Entry type” groups the collection by
@@ -1468,8 +1503,9 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
                 they touch.
               </p>
               <p>
-                <strong>From your Notebook:</strong> a note, highlight, bookmark,
-                or pinned footnote has “Add to collection…” in its row, in
+                <strong>From your Notebook:</strong> a note, highlight, saved
+                passage, bookmark, or saved footnote has “Add to collection…”
+                in its row, in
                 the Notebook tab and in This verse. Tick the collections it belongs
                 in, untick one to take it out, or type a name to start a new collection
                 with it. The collections it is in stand under its words, each
@@ -1477,10 +1513,10 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
                 it, or to take the item out of it. “Add to collection…” also
                 offers, under your collections, to add every highlight in the
                 same color automatically, every note with the same marker, or
-                every bookmark with one of the same labels. Tick a collection
+                every saved passage with one of the same labels. Tick a collection
                 there and every one goes in, now and
                 from now on; untick it and those already in stay, but new ones
-                aren’t added. A bookmark’s “Edit” window offers the same boxes
+                aren’t added. A saved passage’s “Edit” window offers the same boxes
                 under each of its labels (see <a href="#labels">Labels</a>).
                 In the Notebook in Study, or the list of sheets, choose
                 rows and press “Add to collection…” to add them all. In This
@@ -1491,7 +1527,7 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
               <p>
                 <strong>From a label:</strong> filter the Notebook by a
                 label, then Ctrl+A (⌘A on a Mac) chooses every row the filters
-                leave, and “Add to collection…” adds them. A label’s “Add all bookmarks labeled Advent…,” in
+                leave, and “Add to collection…” adds them. A label’s “Add all saved passages labeled Advent…,” in
                 “Manage labels…,” asks which you mean: “Only the 12 labeled Advent now,” or “These 12, and any you
                 label Advent from now on.” The second makes a rule.
               </p>
@@ -1503,7 +1539,7 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
               </p>
               <p>
                 A rule shows as a line at the top of the collection, such as
-                “Every bookmark labeled Advent,” “Every yellow highlight,” or
+                “Every saved passage labeled Advent,” “Every yellow highlight,” or
                 “Every note with the Question marker,” with the number it
                 brings in, and each thing it brings in says how: “from
                 Advent,” “by its color,” or “by its Question marker.” “Leave it
@@ -1513,7 +1549,7 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
                 ones” keeps what the rule holds now and ends the rule.
                 “Remove” ends the rule and keeps only what you added by hand.
                 Deleting a label that a rule uses asks first whether to keep its
-                bookmarks in the collection.
+                saved passages in the collection.
               </p>
               <p>
                 <strong>Onto a sheet:</strong> “Add to sheet…” in a
@@ -1521,7 +1557,7 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
                 adds the
                 collection to the one you pick. “New sheet,” at the top of
                 the list, turns the whole collection into a new sheet named
-                after it. Each passage becomes a passage part, a bookmark or highlight
+                after it. Each passage becomes a passage part, a saved passage, bookmark, or highlight
                 adds a line under its passage, a note becomes a Text or
                 Question part, and a heading becomes a heading. Anything the
                 sheet already holds goes on again, and the bar at the bottom
@@ -1942,8 +1978,9 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
             <section class="nbhelp__topic" aria-labelledby="delete-everything">
               <h3 id="delete-everything">The trash, and deleting everything</h3>
               <p>
-                <strong>The trash.</strong> Deleting a note, or removing a
-                bookmark or highlight, moves it to the trash, where it waits
+                <strong>The trash.</strong> Deleting a note, removing a
+                bookmark or highlight, or unsaving a saved passage, moves it to
+                the trash, where it waits
                 for {TRASH_DAYS} days.
               </p>
               <ul>
@@ -1962,7 +1999,8 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
               </p>
               <ul>
                 <li><strong>The Notebook</strong>: every note, highlight,
-                  bookmark, and pinned footnote. Clear its filters and search
+                  saved passage, bookmark, and saved footnote. Clear its
+                  filters and search
                   first, since they leave rows out. “Choose all,” in “More,”
                   does the same as Ctrl+A.</li>
                 <li><strong>Labels</strong>: “Manage labels…” deletes them one

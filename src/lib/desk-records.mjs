@@ -3,8 +3,9 @@
 // The Study Desk's records, as STUDY-DESK-FORMAT.md defines them: the ten
 // kinds (draft 1's ten less `legend`, dropped 2026-10-07, and `hidden`,
 // dropped from the website and both apps on the 2026-11-23 call, plus draft
-// 2's `footnotePin`, BDR's request of 2026-10-09, and `collection`, D13,
-// BVJ's 2026-11-18, for BDR to review), the
+// 2's `footnotePin`, BDR's request of 2026-10-09, `collection`, D13,
+// BVJ's 2026-11-18, for BDR to review, and `savedPassage`, kind 13, BVJ's
+// answer to #864 of 2026-12-12, for BDR to confirm), the
 // fields every record carries, and the few rules every client keeps when it
 // makes or changes one. Pure: no storage, no DOM, no
 // clock or randomness of its own unless the caller leaves them out.
@@ -44,6 +45,7 @@ import { BOOKS } from "../data/books.js";
 import { makeAnchor, rangeOf, resolveAnchor } from "./anchor-core.mjs";
 import { COLLECTION_FORMAT, collectionStamps, validateCollection } from "./desk-collection-format.mjs";
 import { MAX_VERSE, SHEET_FORMAT, cleanSheetText, sheetStamps, validateSheet } from "./desk-sheet-format.mjs";
+import { BOOKMARK_NAME_MAX, cleanBookmarkName } from "./desk-bookmark-names.mjs";
 
 /** The format version this code writes. */
 export const SCHEMA_VERSION = 1;
@@ -59,6 +61,7 @@ export const KINDS = Object.freeze([
   "trash",
   "footnotePin",
   "collection",
+  "savedPassage",
 ]);
 
 export const COLORS = Object.freeze(["yellow", "green", "blue", "pink"]);
@@ -95,7 +98,7 @@ export function currentMarker(marker) {
 }
 
 /** Kinds that sit on the text, and so carry `bookKey`, `chapter` and verses. */
-const ON_THE_TEXT = new Set(["highlight", "note", "bookmark", "place", "footnotePin"]);
+const ON_THE_TEXT = new Set(["highlight", "note", "bookmark", "place", "footnotePin", "savedPassage"]);
 
 /**
  * A note's targets other than verses (STUDY-DESK.md N11; BVJ, 2026-10-06),
@@ -123,8 +126,8 @@ const FIXED = new Set(["id", "kind", "schema", "created"]);
  * A bookmark's place: the fields its `placedAt` stamps (audit 3 DI3-3; BVJ's
  * decision 2, 2026-11-07). A bookmark that moves as the reader reads is
  * written as often as every second, so under rule a (the whole record, newer
- * `modified` wins) a rename, a label or "Move as I read" turned off on
- * another device always lost to the reading device's next move. So a
+ * `modified` wins) a rename on another device always lost to the reading
+ * device's next move. So a
  * bookmark carries two stamps beside `modified`: `placedAt` for these
  * fields and `editedAt` for everything else, and the merge takes each group
  * from the copy whose stamp is newer (desk-merge.mjs). The only field-level
@@ -398,22 +401,40 @@ export function emptyTrashRecord(trash, now = new Date().toISOString()) {
  *   A trash record holding one takes the same shape, and its `deletedKind`
  *   follows. A `place` with no `ribbon` (a reading place another client kept)
  *   is not changed. Nothing stored is rewritten for a read: the next write of
- *   the bookmark carries the new kind, on the same id.
- * Returns the record itself when nothing needed changing.
+ *   the bookmark carries the new kind, on the same id;
+ * - since BVJ's answer to #864 (2026-12-12; STUDY-DESK-FORMAT.md, "Reading
+ *   the old shape"), every bookmark moves, and the one that stayed put is a
+ *   saved passage, kind 13. So a `bookmark` without `follow: true` reads as a
+ *   `savedPassage` on the same id, with `follow`, `from`, `placedAt`,
+ *   `editedAt` and an old `label` dropped and everything else as it was; a
+ *   bookmark that moves with no `name` reads an old `label` as its name
+ *   (and a ribbon's name is read the same way); and a collection's rule for
+ *   `{ kind: "bookmark", label }` reads as one for `savedPassage`, its
+ *   `except` and `exceptAt` kept, since the ids are the same. Each reaches a
+ *   record a trash record holds too, and `deletedKind` follows the kind.
+ * Reading isn't an edit, so `modified` never moves here. Returns the record
+ * itself when nothing needed changing, so a second read changes nothing.
  */
 export function migrateRecord(record) {
   let r = record;
   if (r?.kind === "trash" && r.record) {
-    const held = renameMarker(ribbonToBookmark(r.record));
+    const before = r.record.kind;
+    const held = readNew(r.record);
     if (held !== r.record) {
       r = { ...r, record: held };
-      if (held.kind === "bookmark" && r.deletedKind === "place") r = { ...r, deletedKind: "bookmark" };
+      // The deletion names the kind the held record reads as now.
+      if (held.kind !== before && r.deletedKind === before) r = { ...r, deletedKind: held.kind };
     }
   }
   if (r?.kind === "trash" && r.deletedKind == null && typeof r.record?.kind === "string") {
     r = { ...r, deletedKind: r.record.kind };
   }
-  return renameMarker(ribbonToBookmark(r));
+  return readNew(r);
+}
+
+/** One record in the shape this code writes, by every change above but the trash record's own. */
+function readNew(r) {
+  return bookmarkRulesToSaved(bookmarkName(stayPutToSaved(renameMarker(ribbonToBookmark(r)))));
 }
 
 function renameMarker(r) {
@@ -425,8 +446,38 @@ function renameMarker(r) {
 function ribbonToBookmark(r) {
   if (r?.kind !== "place" || r.ribbon !== true || !canEdit(r)) return r;
   const { name, ribbon: _ribbon, ...rest } = r;
-  return { ...rest, kind: "bookmark", follow: true, ...(typeof name === "string" && name ? { label: name } : {}) };
+  const kept = cleanBookmarkName(name);
+  return { ...rest, kind: "bookmark", follow: true, ...(kept ? { name: kept } : {}) };
 }
+
+/** A bookmark that stays put, as the saved passage it is now (E324). */
+function stayPutToSaved(r) {
+  if (r?.kind !== "bookmark" || r.follow === true || !canEdit(r)) return r;
+  const { follow: _f, from: _from, placedAt: _p, editedAt: _e, label: _l, ...rest } = r;
+  return { ...rest, kind: "savedPassage" };
+}
+
+/** A bookmark that moves with no name of its own takes its old `label` as its name (E324). */
+function bookmarkName(r) {
+  if (r?.kind !== "bookmark" || !canEdit(r) || !("label" in r) || cleanBookmarkName(r.name)) return r;
+  const name = cleanBookmarkName(r.label);
+  if (!name) return r;
+  const { label: _l, ...rest } = r;
+  return { ...rest, name };
+}
+
+/** A collection's rules for labeled bookmarks, as rules for labeled saved passages (E324). */
+function bookmarkRulesToSaved(r) {
+  if (r?.kind !== "collection" || !canEdit(r) || !Array.isArray(r.members)) return r;
+  if (!r.members.some(isBookmarkRule)) return r;
+  return {
+    ...r,
+    members: r.members.map((m) => (isBookmarkRule(m) ? { ...m, match: { ...m.match, kind: "savedPassage" } } : m)),
+  };
+}
+
+const isBookmarkRule = (m) =>
+  m?.type === "rule" && m.match != null && typeof m.match === "object" && m.match.kind === "bookmark";
 
 /** The longest a note's words may be (SEC-6): far past a margin note, short of slowing every draw of it. */
 export const MAX_NOTE_BODY = 65_536;
@@ -523,11 +574,22 @@ export function validateRecord(r) {
   }
   if (k === "place") need(typeof r.name === "string", "name is not text");
   if (k === "bookmark") {
-    // A bookmark's `label` (its old name) is not checked: a record that still
-    // carries one keeps it untouched (format, principle 6).
+    // A bookmark's `label` (its old name, read as `name` by migrateRecord) is
+    // not checked: a record that still carries one keeps it untouched
+    // (format, principle 6). Its `name` is optional here though the format
+    // asks for one, since a bookmark from before 2026-12-12 has none and
+    // shows as "Bookmark" and a number (desk-bookmark-names.mjs).
     need(r.follow == null || typeof r.follow === "boolean", "follow is not true or false");
     need(r.placedAt == null || ISO.test(r.placedAt), "placedAt is not an ISO 8601 UTC time");
     need(r.editedAt == null || ISO.test(r.editedAt), "editedAt is not an ISO 8601 UTC time");
+    need(r.name == null || typeof r.name === "string", "name is not text");
+    need(typeof r.name !== "string" || chars(r.name) <= BOOKMARK_NAME_MAX, `name is too long (over ${BOOKMARK_NAME_MAX} characters)`);
+  }
+  if (k === "savedPassage") {
+    // Whole verses, as a collection's passage is (format, kind 13), with the
+    // same optional copy of their words.
+    need(r.verseCopy == null || typeof r.verseCopy === "string", "verseCopy is not text");
+    need(r.verseCopyAsOf == null || typeof r.verseCopyAsOf === "string", "verseCopyAsOf is not text");
   }
   if (k === "footnotePin") {
     need(typeof r.footnote === "string" && r.footnote.length > 0, "footnote is empty");

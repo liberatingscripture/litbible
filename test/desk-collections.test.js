@@ -35,7 +35,7 @@ import {
   holding,
   holdsPassage,
   isKnownRule,
-  labelBookmarks,
+  labelRecords,
   leaveOut,
   moveRow,
   moveTarget,
@@ -78,7 +78,7 @@ const make = (kind, fields, now = T0) => createRecord(kind, fields, { ...ctx, no
 
 const label = (name) => make("label", { name });
 const bookmark = (bookKey, chapter, verse, labels = [], now = T0) =>
-  make("bookmark", { bookKey, chapter, verse, endVerse: verse, label: "", labels }, now);
+  make("savedPassage", { bookKey, chapter, verse, endVerse: verse, labels }, now);
 const note = (bookKey, chapter, verse, now = T0, marker = "note") =>
   make("note", { bookKey, chapter, verse, endVerse: verse, body: "A note", marker }, now);
 const highlight = (bookKey, chapter, verse, now = T0, color = "yellow") => make("highlight", { bookKey, chapter, verse, endVerse: verse, color }, now);
@@ -186,7 +186,7 @@ test("addRule adds one rule per label, whichever of its ids is named", () => {
   const records = [advent, twin];
   const c = createCollection({ name: "Advent" }, ctx);
   const one = addRule(c, advent.id, records, at(T1));
-  assert.deepEqual(one.members[0].match, { kind: "bookmark", label: advent.id });
+  assert.deepEqual(one.members[0].match, { kind: "savedPassage", label: advent.id });
   assert.deepEqual(one.members[0].except, []);
   assert.equal(addRule(one, twin.id, records, at(T2)), one);
   assert.deepEqual(validateRecord(one), []);
@@ -218,19 +218,19 @@ test("leaving a bookmark out, and bringing it back", () => {
   let c = createCollection({ name: "Advent" }, ctx);
   c = addRule(c, advent.id, records, at(T1));
   c = addItems(c, [b1.id], at(T1));
-  assert.deepEqual(shown(c, records, "bible"), ["bookmark luke 1:26 (rule)", "bookmark luke 2:7 (rule)"]);
+  assert.deepEqual(shown(c, records, "bible"), ["savedPassage luke 1:26 (rule)", "savedPassage luke 2:7 (rule)"]);
 
   const out = leaveOut(c, b1.id, records, at(T2));
   assert.deepEqual(out.members.find((m) => m.type === "rule").except, [b1.id]);
   assert.equal(out.members.some((m) => m.recordId === b1.id), false, "its item goes too");
-  assert.deepEqual(shown(out, records, "bible"), ["bookmark luke 2:7 (rule)"]);
+  assert.deepEqual(shown(out, records, "bible"), ["savedPassage luke 2:7 (rule)"]);
   const info = collectionRows(out, records).rules[0];
   assert.deepEqual(info.leftOut.map((r) => r.id), [b1.id]);
   assert.equal(leaveOut(out, b1.id, records, at(T2)), out, "already out");
 
   const back = bringBack(out, b1.id, at(T2));
   assert.deepEqual(back.members.find((m) => m.type === "rule").except, []);
-  assert.deepEqual(shown(back, records, "bible"), ["bookmark luke 1:26 (rule)", "bookmark luke 2:7 (rule)"]);
+  assert.deepEqual(shown(back, records, "bible"), ["savedPassage luke 1:26 (rule)", "savedPassage luke 2:7 (rule)"]);
   assert.equal(bringBack(back, b1.id, at(T2)), back);
 });
 
@@ -262,7 +262,7 @@ test("deleting a label a rule uses: the rules that use it, turned into items in 
   two = addRule(addRule(two, lent.id, [lent], at(T0)), advent.id, [advent], at(T0));
   const records = [advent, lent, b, one, two];
   assert.deepEqual(rulesUsing(records, advent.id).map((u) => u.collection.name), ["Advent series", "Seasons"]);
-  assert.deepEqual(labelBookmarks(records, advent.id).map((r) => r.id), [b.id]);
+  assert.deepEqual(labelRecords(records, advent.id).map((r) => r.id), [b.id]);
   const plan = planLabelRulesToItems(records, advent.id, at(T1));
   assert.deepEqual(plan.refused, []);
   assert.equal(plan.put.length, 2);
@@ -280,7 +280,7 @@ test("a rule for a color or a marker: ruleMember keeps the one field its kind na
   const byColor = ruleMember({ kind: "highlight", color: "yellow" });
   assert.deepEqual([byColor.type, byColor.match, byColor.except], ["rule", { kind: "highlight", color: "yellow" }, []]);
   assert.deepEqual(ruleMember({ kind: "note", marker: "question", label: "x" }).match, { kind: "note", marker: "question" });
-  assert.deepEqual(ruleMember("a-label-id").match, { kind: "bookmark", label: "a-label-id" }, "a label's id is a bookmark rule");
+  assert.deepEqual(ruleMember("a-label-id").match, { kind: "savedPassage", label: "a-label-id" }, "a label's id is a bookmark rule");
   assert.throws(() => ruleMember({ kind: "highlight", color: "" }), /needs a label, a color, or a marker/);
   assert.throws(() => ruleMember({ kind: "note" }), /needs a label, a color, or a marker/);
   assert.throws(() => ruleMember({ kind: "topic", topic: "hope" }), /needs a label, a color, or a marker/);
@@ -389,8 +389,8 @@ test("rulesFor: a bookmark's labels' rules by name, a highlight's color's, a not
   assert.deepEqual(
     rulesFor(b, records).map((r) => [r.match, r.words.rule]),
     [
-      [{ kind: "bookmark", label: advent.id }, "Every bookmark labeled Advent"],
-      [{ kind: "bookmark", label: lent.id }, "Every bookmark labeled Lent"],
+      [{ kind: "savedPassage", label: advent.id }, "Every saved passage labeled Advent"],
+      [{ kind: "savedPassage", label: lent.id }, "Every saved passage labeled Lent"],
     ],
   );
   assert.deepEqual(rulesFor(highlight("luke", 1, 46, T0, "green"), records).map((r) => [r.match, r.words.rule]), [
@@ -404,13 +404,13 @@ test("rulesFor: a bookmark's labels' rules by name, a highlight's color's, a not
 });
 
 test("a rule in words: its line, the undo bar's counts, and what a row it brought in adds to its kind line", () => {
-  const byLabel = ruleWords({ kind: "bookmark", label: { name: "Advent" } });
+  const byLabel = ruleWords({ kind: "savedPassage", label: { name: "Advent" } });
   assert.deepEqual(byLabel, {
-    one: "bookmark labeled Advent",
-    many: "bookmarks labeled Advent",
-    rule: "Every bookmark labeled Advent",
-    every: "every bookmark labeled Advent",
-    kinds: "Bookmarks",
+    one: "saved passage labeled Advent",
+    many: "saved passages labeled Advent",
+    rule: "Every saved passage labeled Advent",
+    every: "every saved passage labeled Advent",
+    kinds: "Saved passages",
     from: "from Advent",
   });
   const byColor = ruleWords({ kind: "highlight", color: "yellow" });
@@ -431,7 +431,7 @@ test("a rule in words: its line, the undo bar's counts, and what a row it brough
     kinds: "Notes",
     from: "by its Question marker",
   });
-  assert.equal(ruleWords({ kind: "bookmark", label: null }), null, "a label gone");
+  assert.equal(ruleWords({ kind: "savedPassage", label: null }), null, "a label gone");
   assert.equal(ruleWords({ kind: "highlight", color: "violet" }), null);
   assert.equal(ruleWords({ kind: "topic" }), null);
   assert.equal(ruleWords(), null);
@@ -441,7 +441,7 @@ test("a rule in words: its line, the undo bar's counts, and what a row it brough
   assert.equal(ruleAddedWords(1234, byColor, "Marks"), "1,234 yellow highlights added to Marks, and new ones will be.");
   assert.equal(ruleStoppedWords(0, byMarker, "Marks"), "New notes with the Question marker won’t be added to Marks.");
   assert.equal(ruleStoppedWords(1, byMarker, "Marks"), "The note with the Question marker stays in Marks, and new ones won’t be added.");
-  assert.equal(ruleStoppedWords(3, byLabel, "Marks"), "The 3 bookmarks labeled Advent stay in Marks, and new ones won’t be added.");
+  assert.equal(ruleStoppedWords(3, byLabel, "Marks"), "The 3 saved passages labeled Advent stay in Marks, and new ones won’t be added.");
 });
 
 test("headings: added at the end or before a row, edited, and each switches to My order", () => {
@@ -614,11 +614,11 @@ test("Bible order: sheets first, then the verses in Bible order (a passage first
     "[Sheets]",
     "sheet Week one",
     "sheet Week two",
-    "bookmark matthew 1:18 (rule)",
+    "savedPassage matthew 1:18 (rule)",
     "P luke 1:26-38",
     "note luke 1:26", // two records on one verse: made first, then the smaller id
     "highlight luke 1:26",
-    "bookmark luke 2:7 (rule)",
+    "savedPassage luke 2:7 (rule)",
     "footnotePin john 1:1",
     "note",
   ]);
@@ -637,10 +637,10 @@ test("By type: Sheets, Passages, Notes, Highlights, Bookmarks, Pinned footnotes,
     "note",
     "[Highlights]",
     "highlight luke 1:26",
-    "[Bookmarks]",
-    "bookmark matthew 1:18 (rule)",
-    "bookmark luke 2:7 (rule)",
-    "[Pinned footnotes]",
+    "[Saved passages]",
+    "savedPassage matthew 1:18 (rule)",
+    "savedPassage luke 2:7 (rule)",
+    "[Saved footnotes]",
     "footnotePin john 1:1",
   ]);
   const { records: r2 } = everything();
@@ -658,8 +658,8 @@ test("My order: the members as they stand, then the rule's bookmarks not held, i
     "note luke 1:26",
     "sheet Week two",
     "footnotePin john 1:1",
-    "bookmark luke 2:7 (rule)",
-    "bookmark matthew 1:18 (rule)",
+    "savedPassage luke 2:7 (rule)",
+    "savedPassage matthew 1:18 (rule)",
   ]);
 });
 
@@ -687,19 +687,19 @@ test("left out of the view but kept: the trash, kinds a collection can't hold, u
 
 test("a rule's bookmarks: tagged in every order, and a deleted label matches nothing and says so", () => {
   const { c, records, advent, lukeB, m1 } = everything();
-  const rows = collectionRows(c, records, { order: "bible" }).rows.filter((r) => r.type === "record" && r.record.kind === "bookmark");
+  const rows = collectionRows(c, records, { order: "bible" }).rows.filter((r) => r.type === "record" && r.record.kind === "savedPassage");
   assert.deepEqual(rows.map((r) => [r.record.id, Boolean(r.member), r.rule?.type]), [
     [m1.id, false, "rule"],
     [lukeB.id, true, "rule"],
   ]);
   const [info] = collectionRows(c, records).rules;
-  assert.deepEqual([info.known, info.kind, info.gone, info.label.name, info.records.length], [true, "bookmark", false, "Advent", 2]);
+  assert.deepEqual([info.known, info.kind, info.gone, info.label.name, info.records.length], [true, "savedPassage", false, "Advent", 2]);
 
   const noLabel = records.filter((r) => r.id !== advent.id);
   const [goneInfo] = collectionRows(c, noLabel).rules;
   assert.deepEqual([goneInfo.known, goneInfo.gone, goneInfo.label, goneInfo.records.length], [true, true, null, 0]);
-  assert.equal(shown(c, noLabel, "bible").includes("bookmark matthew 1:18 (rule)"), false);
-  assert.ok(shown(c, noLabel, "bible").includes("bookmark luke 2:7"), "a bookmark held as an item stays");
+  assert.equal(shown(c, noLabel, "bible").includes("savedPassage matthew 1:18 (rule)"), false);
+  assert.ok(shown(c, noLabel, "bible").includes("savedPassage luke 2:7"), "a bookmark held as an item stays");
 
   const unknown = { ...c, members: [...c.members, { id: nextId(), type: "rule", match: { kind: "topic", topic: "hope" } }] };
   const infos = collectionRows(unknown, records).rules;
@@ -737,7 +737,7 @@ test("moving a rule's bookmark makes it an item at that spot; the rest stay at t
   // To the bottom: past the other rule bookmark, at the very end.
   const rows2 = collectionRows(c, records, { order: "mine" }).rows;
   const toEnd = moveRow(c, rows2[0].key, null, records, at(T2));
-  assert.deepEqual(shown(toEnd, records, "mine").slice(-3), ["bookmark luke 2:7 (rule)", "bookmark matthew 1:18 (rule)", "sheet Week one"]);
+  assert.deepEqual(shown(toEnd, records, "mine").slice(-3), ["savedPassage luke 2:7 (rule)", "savedPassage matthew 1:18 (rule)", "sheet Week one"]);
   assert.equal(toEnd.members.filter((m) => m.type === "item" && m.recordId === m1.id).length, 1, "what it passed became an item where it stands");
 });
 

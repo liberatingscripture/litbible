@@ -8704,8 +8704,26 @@ word for word:
   highlight does. Written into the format's “Saving a passage: always to
   the Notebook, and to collections if chosen.” **Open**: the kind's name
   (BDR's).
-  Status: open (decided, for BDR to confirm; not built; the vectors and
-  the website follow BDR's yes).
+  **Built on the website, 2026-12-12** (BVJ: “Let's start building,”
+  ahead of BDR's yes; on `claude/featherboa-build`, so out of sight until
+  Featherboa launches). The two kinds, the read of old records, the merge
+  at vectors version 16, the menu's Save and Bookmark in the form BVJ chose
+  from a mock (“Way B,” with its own Save button: “the Save button being
+  included there and not just assuming a user knows it was already done
+  … Clicking save should also close the menu”), the saved passage's Edit
+  window with its labels and rules, named bookmarks, and the saved
+  footnotes' words. **Claude's calls in the build, for BVJ's look**: the
+  menu's Save offers labels without Q415's rule boxes (the Edit window
+  keeps them, so the menu stays short); no `verseCopy` is written yet; a
+  bookmark restored from the trash whose name another bookmark has taken
+  comes back anyway, both kept as a merge keeps them; a saved passage's
+  pin is drawn in the saved footnotes' green, not the mock's gold; a saved
+  passage's link no longer stops a follow (the two are unrelated); the
+  verse number's name says “saved”; saved passages hide and show with the
+  bookmarks' switch, whose words stay “Show bookmarks.” Collections in Save
+  are the next change.
+  Status: built on the website except collections in Save (next); for BDR
+  to confirm.
 
 **Work sessions** (proposed by Claude, 2026-11-02; a grouping of the open
 items above, not a decision. E4 is folded into E9, E10 is done on the

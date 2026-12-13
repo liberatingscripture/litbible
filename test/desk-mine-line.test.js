@@ -40,11 +40,11 @@ const ctx = () => ({ client: "web/test", contentVersion: "v1" });
 const opCtx = () => ({ now: new Date().toISOString(), ...ctx() });
 const make = (kind, fields) => createRecord(kind, fields, { ...opCtx(), id: `00000000-0000-4000-8000-${String(++n).padStart(12, "0")}` });
 
-/** Notes over a notebook with a label on three bookmarks, a highlight, a note, and one empty collection. */
+/** Notes over a notebook with a label on three saved passages, a highlight, a note, and one empty collection. */
 async function openTab(options = {}) {
   globalThis.indexedDB = new IDBFactory();
   const label = make("label", { name: "Advent" });
-  const marks = [1, 2, 3].map((v) => make("bookmark", { bookKey: "luke", chapter: 2, verse: v, label: `Mark ${v}`, labels: [label.id] }));
+  const marks = [1, 2, 3].map((v) => make("savedPassage", { bookKey: "luke", chapter: 2, verse: v, labels: [label.id] }));
   const note = make("note", { bookKey: "john", chapter: 3, verse: 16, endVerse: 16, body: "grace", marker: "note" });
   const highlight = make("highlight", { bookKey: "john", chapter: 3, verse: 17, endVerse: 17, color: "yellow", quote: { exact: "not to condemn", prefix: "", suffix: "" } });
   const collection = createCollection({ name: "Advent series", members: [] }, opCtx());
@@ -108,7 +108,7 @@ test("in Study a plain press opens the Notebook's place here, and a modified one
 for (const inPanel of [false, true]) {
   test(`only its menus narrow the list${inPanel ? " in the panel" : ""}: no words field, no swatch or label button, no Add these N (Q414)`, async () => {
     const { tab } = await openTab({ inPanel });
-    // Every row is listed: three bookmarks, the note, and the highlight.
+    // Every row is listed: three saved passages, the note, and the highlight.
     assert.equal(tab.el.querySelectorAll(".desk-item").length, 5);
     assert.deepEqual(
       [...tab.el.querySelectorAll("input, select, textarea")].map((f) => f.type || f.tagName),
@@ -132,19 +132,19 @@ for (const inPanel of [false, true]) {
   });
 }
 
-test("a bookmark's row says Label… and Add to collection…, as the Notebook's commands do", async () => {
+test("a saved passage's row says Label… and Add to collection…, as the Notebook's commands do", async () => {
   const { tab, marks } = await openTab();
   const row = tab.el.querySelector(`.desk-item[data-id="${marks[0].id}"]`);
   assert.ok(row);
   const labels = row.querySelector(".desk-item__labels");
   assert.equal(labels.textContent, "Label…");
-  assert.equal(labels.getAttribute("aria-label"), "Label: bookmark on Luke 2:1");
+  assert.equal(labels.getAttribute("aria-label"), "Label: saved passage on Luke 2:1");
   const collections = await until(() => {
     const b = row.querySelector(".desk-item__collections");
     return b?.getAttribute("aria-label") ? b : null;
   });
   assert.equal(collections.textContent, "Add to collection…");
-  assert.equal(collections.getAttribute("aria-label"), "Add to collection: bookmark on Luke 2:1");
+  assert.equal(collections.getAttribute("aria-label"), "Add to collection: saved passage on Luke 2:1");
   assert.ok(!buttonTexts(tab).includes("Labels…") && !buttonTexts(tab).includes("Collections…"), "the old names are gone");
   tab.destroy();
 });

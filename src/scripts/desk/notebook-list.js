@@ -78,7 +78,8 @@ import { setTip } from "../tip.js";
 import { openAskInPlace, placeAsk } from "./ask-in-place.js";
 import { openBackup } from "./backup-window.js";
 import { drawBookmarkLine } from "./bookmark-follow.js";
-import { openBookmarkForm } from "./bookmark-form.js";
+import { openRecordForm } from "./record-form.js";
+import { shownName } from "../../lib/desk-bookmark-names.mjs";
 import { openButtonMenu } from "./button-menu.js";
 import { openAddRecords } from "./collections/add-records.js";
 import { make } from "./dom.js";
@@ -87,7 +88,6 @@ import { undoEntry } from "./history.js";
 import { openLabelsPopover } from "./labels-ui.js";
 import { drawFilterButton, drawSortButton, listMenuButton, openListMenu, sortChoices } from "./list-menus.js";
 import { openManageLabels } from "./manage-labels.js";
-import { openNoteEditor } from "./note-editor.js";
 import { fillNoteWords } from "./note-words.js";
 import { printLook } from "./print-look.js";
 import { colorOf, highlightedWords, keepLines, readChapterLines } from "./record-words.js";
@@ -452,8 +452,9 @@ export function createNotebookList({ env, announce = () => {}, readLines = readC
       return p;
     }
     if (r.kind === "footnotePin") return make("p", "desk-nb__words desk-nb__words--pin", r.footnote ?? "");
-    if (r.kind === "bookmark") return null;
-    const text = r.name ?? r.body ?? r.title ?? r.quote?.exact;
+    // A bookmark's words are its name, as the lists show it (E324).
+    if (r.kind === "bookmark") return make("p", "desk-nb__words", shownName(r, records));
+    const text = r.body ?? r.title ?? r.quote?.exact;
     return typeof text === "string" && text ? make("p", "desk-nb__words", text) : null;
   }
 
@@ -639,8 +640,7 @@ export function createNotebookList({ env, announce = () => {}, readLines = readC
     const ref = chosen.length === 1 ? recordReference(chosen[0]) : "";
     if (key === "edit") {
       const record = chosen[0];
-      if (record.kind === "bookmark") openBookmarkForm({ trigger, store, ctx, record, restoreFocus: trigger });
-      else openNoteEditor({ trigger, store, ctx, ref, record, restoreFocus: trigger });
+      openRecordForm({ trigger, store, ctx, ref, record, restoreFocus: trigger });
     } else if (key === "label") {
       openLabelsPopover({ trigger, store, ctx, recordIds: chosen.map((r) => r.id), name: chosenSubject(chosen, ref) });
     } else if (key === "collect") {

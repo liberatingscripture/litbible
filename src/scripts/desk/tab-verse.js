@@ -82,7 +82,7 @@ import { readOnPrefix } from "../../lib/read-on.mjs";
 import { verseAtReadingLine } from "../last-read.js";
 import { drawBookmarkLine, followBookmark, followsHere, stopFollowing } from "./bookmark-follow.js";
 import { flagButton, noticesFor, openNotice } from "./change-notice.js";
-import { chevronIcons, glyph } from "./glyphs.js";
+import { addKindGlyph, chevronIcons, glyph } from "./glyphs.js";
 import { fillNoteWords } from "./note-words.js";
 import { loadChapterGreek } from "./greek-data.js";
 import { routeFootnoteLinks } from "./footnote-links.js";
@@ -433,7 +433,7 @@ export function createVerseTab({
     // A note on a footnote shows under its footnote above, not on the verse.
     // A gap shows no marks: its My Notes is hidden (E157).
     const on = gap ? [] : recordsOnVerse(records, v).filter(
-      (r) => r.kind === "note" || r.kind === "bookmark" || r.kind === "highlight",
+      (r) => r.kind === "note" || r.kind === "bookmark" || r.kind === "savedPassage" || r.kind === "highlight",
     );
     notices = store && ctx ? noticesFor(on) : new Map();
     const labelsById = labelMap(every);
@@ -742,8 +742,7 @@ export function createVerseTab({
     }
     main.append(head);
     if (r.kind === "bookmark") {
-      // As in My Notes: following a moving bookmark's link starts it moving,
-      // and any other bookmark's stops whatever was moving.
+      // As in My Notes: following a bookmark's link starts it moving.
       if (href) {
         head.addEventListener("click", (e) => {
           if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button !== 0) return;
@@ -751,15 +750,22 @@ export function createVerseTab({
           else stopFollowing();
         });
       }
-      // Its mark and line as My Notes' row has them (E28): red moves, gold stays
-      // put, an outline while it follows, and the words say which.
+      // Its mark and line as My Notes' row has them (E28): red, an outline
+      // while it follows, and the words say which; its name under them (E324).
       // syncBookmarkLines redraws the line, the follow link and Move it here as
       // this tab's follow changes.
       const line = make("span", "desk-item__kind");
       drawBookmarkLine(line, r, nameOf(r));
       main.append(line);
       if (isFollowing(r)) main.append(followLinkButton(r, where), moveItHereButton(r, where));
+      if (r.name) main.append(make("p", "desk-verse__words", r.name));
       if (onEdit && canEdit(r)) edit = editButton(r, `Edit bookmark on ${where}`);
+    } else if (r.kind === "savedPassage") {
+      // A saved passage's line leads with its pin (E324), as a saved footnote's does.
+      const line = make("span", "desk-item__kind", nameOf(r));
+      addKindGlyph(line, r.kind);
+      main.append(line);
+      if (onEdit && canEdit(r)) edit = editButton(r, `Edit saved passage on ${where}`);
     } else if (r.kind === "highlight") {
       main.append(make("span", "desk-item__kind", nameOf(r)));
       highlightItem(main, r);
@@ -822,7 +828,7 @@ export function createVerseTab({
     return edit;
   }
 
-  /** Label…, a bookmark's only (E149); null for anything else. */
+  /** Label…, a saved passage's only (E149, E324); null for anything else. */
   function labelTag(r, where) {
     if (!store || !ctx || !takesLabels(r) || !canEdit(r)) return null;
     const tag = make("button", "desk-item__tag desk-item__labels", "Label…");

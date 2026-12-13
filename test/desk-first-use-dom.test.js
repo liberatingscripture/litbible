@@ -651,15 +651,32 @@ test("Highlight's one press in the verse menu is a first mark: its own line gets
   assert.equal(panel.isConnected, true, "the menu stays open on Highlight's choices");
 });
 
-test("Bookmark's one press in the verse menu is a first mark: a line saying so, with the reply", async () => {
+/** Press the choice under a verse menu's line that has these words. */
+const pressChoice = async (menu, panel, words) => {
+  await menu.until(() => [...panel.querySelectorAll(".lit-panel__choices button")].some((b) => b.textContent.trim() === words), words);
+  [...panel.querySelectorAll(".lit-panel__choices button")].find((b) => b.textContent.trim() === words).click();
+};
+
+test("Bookmark's Add bookmark in the verse menu is a first mark: its own line gets the reply (E324)", async () => {
   const { menu, store } = await menuRig();
   replyAtFirstUse({ store });
   const panel = await menu.openVerse(16);
   menu.act(panel, "bookmark").click();
+  await pressChoice(menu, panel, "Add bookmark");
   await menu.until(() => barShowing() && barLinks().includes(NEW_HERE), "the reply");
-  assert.equal(barText(), "Bookmark added.");
-  assert.equal(menu.currentPanel()?.kind, "bookmark-form", "the bookmark's form opened in the menu's place");
-  menu.closePanel({ force: true });
+  assert.match(barText(), /^Bookmark “Bookmark [0-9]+” added at John 3:16[.]$/);
+  assert.equal(panel.isConnected, false, "Add bookmark closed the menu");
+});
+
+test("Save's Save in the verse menu is a first mark too (E324)", async () => {
+  const { menu, store } = await menuRig();
+  replyAtFirstUse({ store });
+  const panel = await menu.openVerse(16);
+  menu.act(panel, "save").click();
+  await pressChoice(menu, panel, "Save");
+  await menu.until(() => barShowing() && barLinks().includes(NEW_HERE), "the reply");
+  assert.equal(barText(), "John 3:16 saved.");
+  assert.equal(panel.isConnected, false, "Save closed the menu");
 });
 
 test("from the selection panel, Bookmark's press is a first mark too", async () => {
@@ -668,7 +685,7 @@ test("from the selection panel, Bookmark's press is a first mark too", async () 
   const panel = await menu.selectVerses(16);
   assert.ok(panel, "the selection panel opened");
   menu.act(panel, "bookmark").click();
+  await pressChoice(menu, panel, "Add bookmark");
   await menu.until(() => barShowing() && barLinks().includes(NEW_HERE), "the reply");
-  assert.equal(barText(), "Bookmark added.");
-  menu.closePanel({ force: true });
+  assert.match(barText(), /^Bookmark “Bookmark [0-9]+” added at John 3:16[.]$/);
 });

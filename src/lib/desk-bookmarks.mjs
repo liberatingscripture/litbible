@@ -1,16 +1,15 @@
 // src/lib/desk-bookmarks.mjs
 //
 // Bookmarks that move as the reader reads (STUDY-DESK.md E9, which took up
-// B1's places and ribbons, and audit C25): the rules behind a bookmark's
-// "Move as I read" switch. Pure: no storage, no DOM, no clock of its
-// own.
+// B1's places and ribbons, and audit C25; E324): the rules behind following.
+// Pure: no storage, no DOM, no clock of its own.
 //
-// There is one feature, Bookmarks. A bookmark (format kind 4) is a verse, an
-// optional name (`label`) and an optional `follow: true`, "Move as I read".
-// A bookmark stays on its verse unless that switch is on (BVJ, 2026-11-02).
-// The notebook used to keep a second kind for the same idea, a `place` with
-// `ribbon: true`; migrateRecord (desk-records.mjs) reads one of those as a
-// bookmark that follows, so nothing here knows the old shape.
+// A bookmark (format kind 4) is a verse, a name, and `follow: true`: every
+// bookmark moves as the reader reads (E324, BVJ 2026-12-12), and there is no
+// limit on how many. A passage the reader keeps where it is is a saved
+// passage (kind 13, desk-saved-passages.mjs), not a bookmark. Older shapes
+// (a ribbon, a bookmark that stayed put, a bookmark's `label`) are read in
+// the new one by migrateRecord (desk-records.mjs), so nothing here knows them.
 //
 // "Continue reading" is the one place that is not a bookmark: it is where the
 // reader stopped, not something they marked. It is `lit_last_read`
@@ -36,13 +35,6 @@ import { BOOKS } from "../data/books.js";
 export const FOLLOW_FLAG_KEY = "lit-desk-follow";
 
 /**
- * "A few per reader" (B1). Past this, "Move as I read" asks the reader to turn
- * it off on another bookmark first. Only bookmarks that move count: a plain
- * bookmark is as many as the reader likes.
- */
-export const MAX_FOLLOWING = 6;
-
-/**
  * A followed bookmark is written at most this often, and only when the verse
  * changed. It was 4 seconds until E45 (BVJ, 2026-11-05: the mark lagged too far
  * behind) and 2 until E267 (BVJ, 2026-12-07: “a little shorter”); each move is
@@ -54,7 +46,7 @@ export const MOVE_EVERY_MS = 1000;
 
 /* ── Following ───────────────────────────────────────────────────────── */
 
-/** A bookmark with "Move as I read" on. */
+/** A bookmark that moves as the reader reads: every bookmark, since E324. */
 export function isFollowing(r) {
   return r?.kind === "bookmark" && r.follow === true;
 }
@@ -62,14 +54,6 @@ export function isFollowing(r) {
 /** The bookmarks among `records` that move as the reader reads. */
 export function followingOf(records) {
   return records.filter(isFollowing);
-}
-
-/**
- * Whether another bookmark may be set to move (a reader at the limit turns one
- * off first). `exceptId` is the bookmark being changed, which may stay on.
- */
-export function canFollowMore(records, exceptId = null) {
-  return followingOf(records).filter((r) => r.id !== exceptId).length < MAX_FOLLOWING;
 }
 
 /* ── Pages ───────────────────────────────────────────────────────────── */

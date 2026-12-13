@@ -425,7 +425,7 @@ export function createCollectionBeside({ store, ctx, paneId = "c", getCollection
       return p;
     }
     if (r.kind === "footnotePin") return make("p", "desk-nb__words desk-nb__words--pin", r.footnote ?? "");
-    if (r.kind === "bookmark") return Number.isInteger(r.verse) ? versesOf(host, r, r.quote?.exact ?? null) : null;
+    if (r.kind === "bookmark" || r.kind === "savedPassage") return Number.isInteger(r.verse) ? versesOf(host, r, r.quote?.exact ?? null) : null;
     return null;
   }
 

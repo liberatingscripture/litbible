@@ -10,13 +10,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
-import { createRecord } from "../src/lib/desk-records.mjs";
+import { createRecord, migrateRecord } from "../src/lib/desk-records.mjs";
+import * as bookmarks from "../src/lib/desk-bookmarks.mjs";
 import {
   DESK_PAGE,
-  MAX_FOLLOWING,
   MOVE_EVERY_MS,
   PAUSE_EXPIRES_MS,
-  canFollowMore,
   followFlagFor,
   followMoveChanges,
   followStep,
@@ -39,21 +38,20 @@ let n = 0;
 const bookmark = (bookKey, chapter, verse, extra = {}) =>
   createRecord("bookmark", { bookKey, chapter, verse, endVerse: verse, ...extra }, { ...ctx, id: `b${++n}` });
 
-test("only a bookmark with follow: true moves", () => {
-  const plain = bookmark("john", 3, 16);
+test("only a bookmark with follow: true moves; an old one without it reads as a saved passage (E324)", () => {
   const moving = bookmark("john", 3, 17, { follow: true });
-  const off = bookmark("john", 3, 18, { follow: false });
+  const off = migrateRecord(bookmark("john", 3, 18, { follow: false }));
   const note = createRecord("note", { body: "x", marker: "note", bookKey: "john", chapter: 3, verse: 1 }, ctx);
-  assert.deepEqual([plain, moving, off, note].map(isFollowing), [false, true, false, false]);
-  assert.deepEqual(followingOf([plain, moving, off, note]), [moving]);
+  assert.equal(off.kind, "savedPassage");
+  assert.deepEqual([moving, off, note].map(isFollowing), [true, false, false]);
+  assert.deepEqual(followingOf([moving, off, note]).map((r) => r.id), [moving.id]);
 });
 
-test("a few bookmarks may move; plain ones are not counted", () => {
-  const six = Array.from({ length: MAX_FOLLOWING }, (_, i) => bookmark("john", 1, i + 1, { follow: true }));
-  const plain = Array.from({ length: 20 }, (_, i) => bookmark("john", 2, i + 1));
-  assert.equal(canFollowMore([...six.slice(1), ...plain]), true);
-  assert.equal(canFollowMore([...six, ...plain]), false);
-  assert.equal(canFollowMore([...six, ...plain], six[0].id), true, "one that already moves may stay on");
+test("any number of bookmarks may move: the six went with E324", () => {
+  assert.equal(bookmarks.MAX_FOLLOWING, undefined);
+  assert.equal(bookmarks.canFollowMore, undefined);
+  const many = Array.from({ length: 20 }, (_, i) => bookmark("john", 1, i + 1, { follow: true }));
+  assert.equal(followingOf(many).length, 20);
 });
 
 test("pageBookOf reads a book from a chapter, an intro or a Read View path", () => {

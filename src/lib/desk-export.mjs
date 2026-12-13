@@ -29,7 +29,8 @@
 // Motivations in the Web Annotation file (decided here, for BVJ to confirm):
 //   highlight    highlighting
 //   note         commenting, or questioning when its marker is `question`
-//   bookmark     bookmarking
+//   bookmark     bookmarking, its name a describing body (E324)
+//   savedPassage bookmarking, its labels tagging bodies as any record's
 //   footnotePin  bookmarking, with a TextQuoteSelector of the footnote's text
 // Places, labels, sheets, mark rules, the reader's collections (kind 12),
 // unknown kinds (a `hidden` record among them, since kind 3 left the format
@@ -75,7 +76,7 @@ const isoNow = () => new Date().toISOString();
 const dateOf = (iso) => String(iso ?? "").slice(0, 10);
 
 /** Marks on the text that become annotations. */
-const ANNOTATED = new Set(["highlight", "note", "bookmark", "footnotePin"]);
+const ANNOTATED = new Set(["highlight", "note", "bookmark", "savedPassage", "footnotePin"]);
 
 /* ── Where a record is ───────────────────────────────────────────────── */
 
@@ -128,6 +129,7 @@ function motivationOf(r) {
     case "note":
       return r.marker === "question" ? "questioning" : "commenting";
     case "bookmark":
+    case "savedPassage":
     case "footnotePin":
       return "bookmarking";
     default:
@@ -162,6 +164,7 @@ function targetOf(r) {
 export function toAnnotation(r, labels = new Map()) {
   const body = [];
   if (typeof r.body === "string" && r.body && r.kind !== "bookmark") body.push(textual(r.body, motivationOf(r)));
+  if (r.kind === "bookmark" && typeof r.name === "string" && r.name.trim()) body.push(textual(r.name.trim(), "describing"));
   for (const l of labelsOf(r, labels)) body.push(textual(l.name, "tagging"));
   const osis = r.bookKey ? osisRef(r.bookKey, r.chapter, r.verse, r.endVerse) : "";
   return {
@@ -245,6 +248,11 @@ function kindLine(r) {
       // By its current name, so a note still carrying `ribbon` is a plain "Note".
       const marker = currentMarker(r.marker);
       return marker && marker !== "note" ? `Note (${marker})` : "Note";
+    }
+    case "bookmark": {
+      // Its name (E324), as a note's marker is written.
+      const name = typeof r.name === "string" ? r.name.replace(/\s+/g, " ").trim() : "";
+      return name ? `Bookmark (${name})` : "Bookmark";
     }
     default:
       return kindName(r.kind);
@@ -340,7 +348,7 @@ const oneLine = (text) => escapeBody(String(text ?? "").replace(/\s+/g, " ").tri
  * description, then its members in My order, a passage or a record as its
  * reference, a sheet by its title, a heading as a `####` line, a text as its
  * paragraphs (`textMarkdown`), and a rule as
- * its line ("Every bookmark labeled Advent," "Every yellow highlight"). Written
+ * its line ("Every saved passage labeled Advent," "Every yellow highlight"). Written
  * for people, never read back.
  */
 function collectionMarkdown(c, records) {
@@ -353,7 +361,7 @@ function collectionMarkdown(c, records) {
     else if (m.type === "passage") members.push(`- ${recordReference(m.member)}`);
     else if (m.type === "rule") {
       const words = m.gone ? null : ruleWords(m);
-      members.push(`- ${words ? oneLine(words.rule) : "Every bookmark labeled (label deleted)"}`);
+      members.push(`- ${words ? oneLine(words.rule) : "Every saved passage labeled (label deleted)"}`);
     }
     else if (m.record.kind === "sheet") members.push(`- Sheet “${oneLine(sheetName(m.record))}”`);
     else {
@@ -407,9 +415,11 @@ export function parseReference(text) {
 /* ── Reading a file ──────────────────────────────────────────────────── */
 
 // "Note on a footnote" is what a copy saved before 2026-11-10 (E79) wrote for
-// a note on a footnote. It is still read, so such an entry is refused as a kind
-// Markdown can't add, rather than taken for a note on its verse.
-const KIND_WORD = /^(Highlight|Note on a footnote|Note|Bookmark|Pinned footnote)\b(?:\s*\(([^)]*)\))?/;
+// a note on a footnote, and "Pinned footnote" what one saved before E324
+// (2026-12-12) wrote for a saved footnote. Both are still read, so such an
+// entry is refused as a kind Markdown can't add, rather than taken for a note
+// on its verse.
+const KIND_WORD = /^(Highlight|Note on a footnote|Note|Bookmark|Saved passage|Saved footnote|Pinned footnote)\b(?:\s*\(([^)]*)\))?/;
 
 /** The `##` sections toMarkdown writes for people and never reads back. */
 const LISTS = new Set(["Places", "Labels", "Collections"]);

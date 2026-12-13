@@ -33,7 +33,8 @@ const ctx = () => ({ now: "2026-11-29T12:00:00.000Z", client: "web/test", conten
 const rec = (id, kind, fields = {}) => ({ id, kind, schema: 1, created: at, modified: at, client: "web/2026.08", labels: [], ...fields });
 const note = (id, book, chapter, verse, body) => rec(id, "note", { bookKey: book, chapter, verse, body, marker: "note" });
 const hl = (id, book, chapter, verse, color, exact) => rec(id, "highlight", { bookKey: book, chapter, verse, color, quote: { exact } });
-const bm = (id, book, chapter, verse, extra = {}) => rec(id, "bookmark", { bookKey: book, chapter, verse, ...extra });
+const bm = (id, book, chapter, verse, extra = {}) => rec(id, "bookmark", { bookKey: book, chapter, verse, follow: true, ...extra });
+const sp = (id, book, chapter, verse, extra = {}) => rec(id, "savedPassage", { bookKey: book, chapter, verse, ...extra });
 
 const notebook = () => [
   note("n1", "john", 3, 16, "God's love"),
@@ -41,8 +42,8 @@ const notebook = () => [
   note("n3", "matthew", 5, 3, "Blessed are the poor"),
   hl("h1", "john", 3, 17, "yellow", "not to condemn"),
   hl("h2", "john", 1, 5, "green", "the light shines"),
-  bm("b1", "john", 3, 16, { labels: ["L1"], label: "Nicodemus" }),
-  bm("b2", "luke", 2, 7, { labels: ["L1"], follow: true }),
+  sp("b1", "john", 3, 16, { labels: ["L1"] }),
+  bm("b2", "luke", 2, 7, { name: "Evening" }),
   rec("p1", "footnotePin", { bookKey: "john", chapter: 3, verse: 5, footnote: "Or born from above." }),
   rec("s1", "sheet", { title: "Advent 2" }),
   rec("L1", "label", { name: "Advent" }),
@@ -124,7 +125,7 @@ test("it says how many are kept and lists every chapter's rows under its name, i
   assert.equal(countText(el), "8 kept, sorted by Book");
   assert.deepEqual(
     [...el.querySelectorAll(".desk-nb__heading")].map((h) => h.textContent),
-    ["Matthew 5", "Luke 2", "John 1", "John 3", "Romans 8", "Pinned footnotes"],
+    ["Matthew 5", "Luke 2", "John 1", "John 3", "Romans 8", "Saved footnotes"],
   );
   assert.deepEqual(ids(el), ORDER, "no sheet or label is a row");
   assert.equal(el.querySelector('[role="listbox"]').getAttribute("aria-multiselectable"), "true");
@@ -136,7 +137,7 @@ test("it says how many are kept and lists every chapter's rows under its name, i
   assert.match(rowEl(el, "n1").querySelector(".desk-nb__words").textContent, /God's love/);
   assert.match(rowEl(el, "n1").querySelector(".desk-nb__line").textContent, /^John 3:16 · Note · Aug 1/);
   assert.match(rowEl(el, "h2").querySelector(".desk-nb__line").textContent, /^John 1:5 · Green highlight · Aug 1/);
-  assert.deepEqual([...rowEl(el, "b1").querySelectorAll(".kit-chip")].map((c) => c.textContent), ["Advent"], "a bookmark's labels are chips");
+  assert.deepEqual([...rowEl(el, "b1").querySelectorAll(".kit-chip")].map((c) => c.textContent), ["Advent"], "a saved passage's labels are chips");
 });
 
 test("a click chooses a row alone and takes the LIT tab beside to its verse; Ctrl adds and Shift reaches, moving nothing (NB-08, NB-13)", async () => {
@@ -191,15 +192,16 @@ test("a command that can't act with what is chosen is unavailable, with its reas
   assert.equal(command(el, "edit").getAttribute("aria-disabled"), "true");
   assert.equal(reason(command(el, "edit")), "Edit works on one at a time.");
   assert.equal(command(el, "label").getAttribute("aria-disabled"), "true");
-  assert.equal(reason(command(el, "label")), "Labels are for bookmarks.");
+  assert.equal(reason(command(el, "label")), "Labels are for saved passages.");
   assert.equal(command(el, "collect").getAttribute("aria-disabled"), null);
   assert.equal(command(el, "delete").getAttribute("aria-disabled"), null);
   click(command(el, "edit"));
   assert.deepEqual(said, ["Edit works on one at a time."], "pressing it says why");
   click(rowEl(el, "b1"));
-  click(rowEl(el, "b2"), { ctrlKey: true });
-  assert.equal(command(el, "label").getAttribute("aria-disabled"), null, "Label… acts on bookmarks");
+  assert.equal(command(el, "label").getAttribute("aria-disabled"), null, "Label… acts on saved passages");
   assert.equal(command(el, "label").getAttribute("aria-describedby"), null);
+  click(rowEl(el, "b2"), { ctrlKey: true });
+  assert.equal(command(el, "label").getAttribute("aria-disabled"), "true", "a bookmark takes no labels, so a choice holding one can't");
 });
 
 test("Delete… asks in place with the kind's verb, takes every chosen row in one change, and offers Undo (NB-28)", async () => {
@@ -208,7 +210,7 @@ test("Delete… asks in place with the kind's verb, takes every chosen row in on
   click(rowEl(el, "b1"), { ctrlKey: true });
   click(command(el, "delete"));
   let ask = el.querySelector(".desk-ask");
-  assert.equal(ask.querySelector(".desk-ask__text").textContent, `Remove the 2 bookmarks? They wait in the Trash for ${TRASH_DAYS} days.`);
+  assert.equal(ask.querySelector(".desk-ask__text").textContent, `Delete the 2 items? They wait in the Trash for ${TRASH_DAYS} days.`);
   assert.equal(document.activeElement.textContent, "Cancel", "Cancel takes focus");
   click(document.activeElement);
   assert.equal(el.querySelector(".desk-ask"), null, "Cancel puts the question away");
@@ -217,7 +219,7 @@ test("Delete… asks in place with the kind's verb, takes every chosen row in on
 
   click(command(el, "delete"));
   ask = el.querySelector(".desk-ask");
-  click([...ask.querySelectorAll("button")].find((b) => b.textContent === "Remove"));
+  click([...ask.querySelectorAll("button")].find((b) => b.textContent === "Delete"));
   await settle();
   await settle();
   assert.equal(store.writes.length, 1, "one change, so one Undo");
@@ -226,7 +228,7 @@ test("Delete… asks in place with the kind's verb, takes every chosen row in on
   assert.deepEqual(ids(el), ORDER.filter((id) => id !== "b1" && id !== "b2"));
   assert.equal(el.querySelector(".desk-ask"), null);
   assert.equal(countText(el), "6 kept, sorted by Book");
-  assert.equal(document.querySelector(".desk-undo__text")?.textContent, "2 bookmarks removed.");
+  assert.equal(document.querySelector(".desk-undo__text")?.textContent, "2 items deleted.");
   assert.equal(document.activeElement, rowEl(el, "h1"), "focus goes to the next row not chosen");
 });
 
@@ -267,8 +269,8 @@ test("the Delete key, or Backspace, asks Delete… of what is chosen; a row alon
   press(rowEl(el, "n3"), "Backspace");
   assert.deepEqual(chosen(el), ["b2", "b1"]);
   ask = el.querySelector(".desk-ask");
-  assert.match(ask.querySelector(".desk-ask__text").textContent, /^Remove the 2 bookmarks\?/);
-  click([...ask.querySelectorAll("button")].find((b) => b.textContent === "Remove"));
+  assert.match(ask.querySelector(".desk-ask__text").textContent, /^Delete the 2 items\?/);
+  click([...ask.querySelectorAll("button")].find((b) => b.textContent === "Delete"));
   await settle();
   await settle();
   assert.equal(store.writes.length, 1);
@@ -293,10 +295,9 @@ test("each filter is a menu of its choices with their counts, and a pick narrows
       ["All kinds", "8"],
       ["Notes", "3"],
       ["Highlights", "2"],
-      ["Bookmarks", "2"],
-      ["Bookmarks that move", "1"],
-      ["Bookmarks that stay put", "1"],
-      ["Pinned footnotes", "1"],
+      ["Bookmarks", "1"],
+      ["Saved passages", "1"],
+      ["Saved footnotes", "1"],
     ],
   );
   assert.equal(lines[0].getAttribute("aria-checked"), "true");

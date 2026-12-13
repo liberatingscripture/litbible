@@ -36,7 +36,7 @@ const label = (name) => createRecord("label", { name }, { ...ctx, now: "2026-10-
 const note = (extra = {}) =>
   createRecord("note", { bookKey: "romans", chapter: 8, verse: 3, body: "x", marker: "note", ...extra }, { ...ctx, now: "2026-10-01T00:00:00.000Z", id: nextId() });
 const bookmark = (verse, extra = {}) =>
-  createRecord("bookmark", { bookKey: "romans", chapter: 8, verse, ...extra }, { ...ctx, now: "2026-10-01T00:00:00.000Z", id: nextId() });
+  createRecord("savedPassage", { bookKey: "romans", chapter: 8, verse, endVerse: verse, ...extra }, { ...ctx, now: "2026-10-01T00:00:00.000Z", id: nextId() });
 
 test("names are trimmed, collapsed, and compared without case or accents", () => {
   assert.equal(normalizeLabelName("  Morning   prayer \n"), "Morning prayer");
@@ -139,7 +139,7 @@ test("labels with no label record are ignored for display and never stripped", (
   assert.equal(planSetLabel(r, l.id, false, ctx).record.labels.join(), "gone");
 });
 
-test("labelCounts counts live bookmarks only", () => {
+test("labelCounts counts live saved passages only", () => {
   const l = label("Prayer");
   const a = bookmark(3, { labels: [l.id] });
   const b = bookmark(4, { labels: [l.id] });
@@ -150,13 +150,14 @@ test("labelCounts counts live bookmarks only", () => {
   assert.equal(labelCounts([l, a, b, trash, old]).get(l.id), 2);
 });
 
-test("only bookmarks take labels, and only theirs are shown (E149)", () => {
+test("only saved passages take labels, and only theirs are shown (E149)", () => {
   const l = label("Prayer");
   const labels = new Map([[l.id, l]]);
   const mark = bookmark(3, { labels: [l.id] });
   const old = note({ labels: [l.id] });
   assert.equal(takesLabels(mark), true);
   assert.equal(takesLabels(old), false);
+  assert.equal(takesLabels({ kind: "bookmark", name: "Hope", follow: true }), false, "a bookmark that moves takes none");
   assert.equal(takesLabels(null), false);
   assert.deepEqual(shownLabels(mark, labels).map((x) => x.name), ["Prayer"]);
   assert.deepEqual(shownLabels(old, labels), []);
@@ -207,7 +208,7 @@ test("planNewLabelOnAll makes the label once and puts it on every chosen record,
   assert.equal(first.label.name, "Advent");
   assert.equal(first.plan.put.filter((r) => r.kind === "label").length, 1);
   assert.deepEqual(
-    first.plan.put.filter((r) => r.kind === "bookmark").map((r) => r.labels),
+    first.plan.put.filter((r) => r.kind === "savedPassage").map((r) => r.labels),
     [[first.label.id], [first.label.id]],
   );
   const existing = label("advent");

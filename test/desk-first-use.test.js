@@ -515,7 +515,7 @@ test("the notebook tour was cut from 14 steps to 10 (BVJ, 2026-11-02), and retir
   // The menu step names what the cut steps taught; "Move as I read" is left
   // to the help page and the Edit bookmark form (Audit 4, TR4-2; BVJ, 2026-11-07).
   // Featherboa (BS-01): the four actions across the menu's top, by their names.
-  assert.match(stepBody(TOUR_STEPS[0], "study"), /“Highlight,” “Note,” “Bookmark,” and “Copy”/);
+  assert.match(stepBody(TOUR_STEPS[0], "study"), /“Highlight,” “Note,” “Save,” “Bookmark,” and “Copy”/);
   assert.doesNotMatch(stepBody(TOUR_STEPS[0], "study"), /My Notebook|Add a note/);
   assert.match(stepBody(TOUR_STEPS.find((s) => s.id === "note"), "study"), /^“Note” opens this\./);
   assert.doesNotMatch(stepBody(TOUR_STEPS[0], "study"), /Move as I read/);

@@ -2,7 +2,7 @@
 //
 // What the notebook's lists share, apart from any page: how the records are
 // grouped (Bible order, under a book and chapter; then notes on glossary
-// entries and on articles; pinned footnotes as their own list; places have a
+// entries and on articles; saved footnotes as their own list; places have a
 // section of their own), how a filter narrows them, how the counts read in
 // words, a long list's pages, and the Trash's rows. Notes (tab-mine.js), the
 // Notebook's place (notebook-list.js, with desk-notebook-place.mjs), and the
@@ -25,8 +25,7 @@
 
 import { BOOK_ORDER, bookKeyToLabel } from "../data/books.js";
 import { TRASH_DAYS, restoreFromTrash, trashRecord } from "./desk-records.mjs";
-import { bookmarksOn, kindName, recordReference } from "./desk-store-core.mjs";
-import { canFollowMore, isFollowing } from "./desk-bookmarks.mjs";
+import { bookmarksOn, kindName, recordReference, savedOn } from "./desk-store-core.mjs";
 import { findLabel, shownLabels, takesLabels } from "./desk-labels.mjs";
 
 /* ── Text matching ───────────────────────────────────────────────────── */
@@ -117,7 +116,8 @@ export const KIND_CHOICES = Object.freeze([
   { value: "note", plural: "Notes", one: "note", many: "notes" },
   { value: "highlight", plural: "Highlights", one: "highlight", many: "highlights" },
   { value: "bookmark", plural: "Bookmarks", one: "bookmark", many: "bookmarks" },
-  { value: "footnotePin", plural: "Pinned footnotes", one: "pinned footnote", many: "pinned footnotes" },
+  { value: "savedPassage", plural: "Saved passages", one: "saved passage", many: "saved passages" },
+  { value: "footnotePin", plural: "Saved footnotes", one: "saved footnote", many: "saved footnotes" },
 ]);
 
 /** Kinds the page never lists as rows: each has a section of its own, or is bookkeeping. */
@@ -143,29 +143,19 @@ export function withoutSheets(records) {
   return records.filter((r) => r?.kind !== "sheet" && r?.kind !== "collection");
 }
 
-// Bookmarks split two more ways in the Show menu once a list holds both (BVJ,
-// 2026-11-04): the ones that move as the reader reads and the ones that stay put.
-export const BOOKMARK_MOVES = "bookmark:moves";
-export const BOOKMARK_STAYS = "bookmark:stays";
-const BOOKMARK_SPLITS = Object.freeze([
-  { value: BOOKMARK_MOVES, plural: "Bookmarks that move" },
-  { value: BOOKMARK_STAYS, plural: "Bookmarks that stay put" },
-]);
-
-/** A Kind ▾ choice's words ("Notes," "Bookmarks that move"), or null for a kind it never offers. */
+/** A Kind ▾ choice's words ("Notes," "Saved passages"), or null for a kind it never offers. */
 export function kindPlural(value) {
-  return (KIND_CHOICES.find((k) => k.value === value) ?? BOOKMARK_SPLITS.find((k) => k.value === value))?.plural ?? null;
+  return KIND_CHOICES.find((k) => k.value === value)?.plural ?? null;
 }
 
-/** Which of the filter's kinds have at least one record. */
+/**
+ * Which of the filter's kinds have at least one record. Bookmarks no longer
+ * split two ways (BVJ, 2026-11-04, until E324): a bookmark that stayed put is
+ * a saved passage, a kind of its own.
+ */
 export function kindsPresent(records) {
   const present = new Set(records.map((r) => r.kind));
-  const kinds = KIND_CHOICES.filter((k) => present.has(k.value));
-  const moving = records.filter((r) => r.kind === "bookmark" && r.follow === true).length;
-  const staying = records.filter((r) => r.kind === "bookmark").length - moving;
-  if (!moving || !staying) return kinds;
-  const at = kinds.findIndex((k) => k.value === "bookmark") + 1;
-  return [...kinds.slice(0, at), ...BOOKMARK_SPLITS, ...kinds.slice(at)];
+  return KIND_CHOICES.filter((k) => present.has(k.value));
 }
 
 /**
@@ -176,11 +166,7 @@ export function kindsPresent(records) {
 export function filterRecords(records, { query = "", kind = null, color = null, labelId = null } = {}, labels = new Map()) {
   const words = fold(query).split(" ").filter(Boolean);
   return records.filter((r) => {
-    if (kind === BOOKMARK_MOVES) {
-      if (!(r.kind === "bookmark" && r.follow === true)) return false;
-    } else if (kind === BOOKMARK_STAYS) {
-      if (!(r.kind === "bookmark" && r.follow !== true)) return false;
-    } else if (kind && r.kind !== kind) return false;
+    if (kind && r.kind !== kind) return false;
     if (color && !(r.kind === "highlight" && r.color === color)) return false;
     if (labelId && !(takesLabels(r) && (r.labels ?? []).some((id) => id === labelId || labels.get(id)?.id === labelId))) return false;
     if (!words.length) return true;
@@ -192,11 +178,11 @@ export function filterRecords(records, { query = "", kind = null, color = null, 
 /**
  * The page's groups for a (filtered) list of records:
  *   books      [{ bookKey, label, chapters: [{ chapter, label, records }] }]
- *              in Bible order: notes, highlights, bookmarks and anything else
+ *              in Bible order: notes, highlights, bookmarks, saved passages, and anything else
  *              on the text that has no list of its own below
  *   glossary   notes on glossary entries, by entry
  *   articles   notes on articles, by article
- *   pins       pinned footnotes, in Bible order
+ *   pins       saved footnotes, in Bible order
  *   other      records of a kind this code doesn't list in the groups above
  *              (a mark rule, a sheet, a kind from a newer version, and a
  *              `hidden` record, kind 3, which left the format on 2026-11-23:
@@ -212,7 +198,7 @@ export function groupRecords(records) {
     if (r.kind === "footnotePin") pins.push(r);
     else if (r.kind === "note" && typeof r.glossaryEntry === "string") glossary.push(r);
     else if (r.kind === "note" && typeof r.article === "string") articles.push(r);
-    else if (["note", "highlight", "bookmark"].includes(r.kind) && r.bookKey && r.chapter) {
+    else if (["note", "highlight", "bookmark", "savedPassage"].includes(r.kind) && r.bookKey && r.chapter) {
       if (!books.has(r.bookKey)) books.set(r.bookKey, new Map());
       const chapters = books.get(r.bookKey);
       if (!chapters.has(r.chapter)) chapters.set(r.chapter, []);
@@ -344,16 +330,16 @@ export function daysLeft(trash, now = new Date().toISOString()) {
  * (`records`, read in the same transaction as the write): the record, under
  * its own id with a fresh `modified` (restoreFromTrash), and its trash record
  * gone. Nothing else is edited: a label id on it that no longer names a label
- * is left, and is not drawn (labelsOf). Two cases are settled here, on BVJ's
- * calls of 2026-11-02:
- *   - a bookmark onto a verse that already holds one of its kind is refused
- *     (`bookmark`), so a restore never makes the second the rule forbids (a
- *     verse takes one that stays put and one that moves); a label whose name
- *     is kept already is refused too (`label`);
- *   - a bookmark that moved as the reader reads comes back still, unless
- *     six already move, and then comes back plain (`movesNoMore: true`).
+ * is left, and is not drawn (labelsOf). Refused, and left in the trash (BVJ's
+ * calls of 2026-11-02, as E324 left them):
+ *   - a bookmark onto a verse that already holds one (`bookmark`), so a
+ *     restore never makes the second the rule forbids;
+ *   - a saved passage onto exactly the verses a live one holds (`saved`);
+ *   - a label whose name is kept already (`label`).
+ * A bookmark whose name another live bookmark has taken meanwhile comes back
+ * with it, as a merge would bring it, until the reader renames one.
  *
- * @returns {{ ok: true, plan: { put: object[], remove: string[] }, record: object, movesNoMore: boolean }
+ * @returns {{ ok: true, plan: { put: object[], remove: string[] }, record: object }
  *   | { ok: false, reason: string }}
  */
 export function planRestore(records, trashId, ctx) {
@@ -363,25 +349,18 @@ export function planRestore(records, trashId, ctx) {
   const live = records.filter((r) => r && r.kind !== "trash");
   const held = trash.record;
   if (live.some((r) => r.id === held.id)) return { ok: false, reason: "exists" };
-  // A verse takes one bookmark of each kind, one that stays put and one that moves.
-  if (held.kind === "bookmark" && bookmarksOn(live, held).some((r) => isFollowing(r) === isFollowing(held))) {
-    return { ok: false, reason: "bookmark" };
-  }
+  // A verse takes one bookmark, and exactly the same verses one saved passage.
+  if (held.kind === "bookmark" && bookmarksOn(live, held).length) return { ok: false, reason: "bookmark" };
+  if (held.kind === "savedPassage" && savedOn(live, held).length) return { ok: false, reason: "saved" };
   if (held.kind === "label" && findLabel(live, held.name)) return { ok: false, reason: "label" };
-  let record = restoreFromTrash(trash, ctx);
-  let movesNoMore = false;
-  if (isFollowing(record) && !canFollowMore(live)) {
-    const { follow: _follow, ...plain } = record;
-    record = plain;
-    movesNoMore = true;
-  }
-  return { ok: true, plan: { put: [record], remove: [trash.id] }, record, movesNoMore };
+  const record = restoreFromTrash(trash, ctx);
+  return { ok: true, plan: { put: [record], remove: [trash.id] }, record };
 }
 
 /**
  * Every record in the trash that can come back, in one plan, each judged over
- * what the ones before it brought (two bookmarks on one verse bring one;
- * the seventh to move comes back plain). The latest deletion goes first, so it
+ * what the ones before it brought (two bookmarks on one verse bring one).
+ * The latest deletion goes first, so it
  * is the one that stays. `skipped` lists the trash records left in the trash
  * and why.
  */
@@ -389,7 +368,6 @@ export function planRestoreAll(records, ctx) {
   const put = [];
   const remove = [];
   const skipped = [];
-  let movesNoMore = 0;
   let held = records;
   for (const trash of trashItems(records)) {
     const done = planRestore(held, trash.id, ctx);
@@ -399,10 +377,9 @@ export function planRestoreAll(records, ctx) {
     }
     put.push(...done.plan.put);
     remove.push(...done.plan.remove);
-    if (done.movesNoMore) movesNoMore++;
     held = [...held.filter((r) => r.id !== trash.id), ...done.plan.put];
   }
-  return { plan: { put, remove }, restored: put.length, skipped, movesNoMore };
+  return { plan: { put, remove }, restored: put.length, skipped };
 }
 
 /* ── Paging a long list (Audit 8, LG8-2) ─────────────────────────────── */

@@ -308,16 +308,16 @@ export async function openPassageForm(host, form, target = null, { focus = true 
   let records = [];
   try {
     records = (await host.store.all())
-      .filter((r) => ["note", "highlight", "bookmark"].includes(r.kind) && r.bookKey && Number.isInteger(r.verse))
+      .filter((r) => ["note", "highlight", "bookmark", "savedPassage"].includes(r.kind) && r.bookKey && Number.isInteger(r.verse))
       .sort((a, b) => String(b.modified ?? "").localeCompare(String(a.modified ?? "")))
       .slice(0, 40);
   } catch (_) {}
   if (!records.length) {
-    fromBook.append(make("p", "desk-sheet__empty", "Notes, highlights, and bookmarks you make will be listed here."));
+    fromBook.append(make("p", "desk-sheet__empty", "Notes, highlights, bookmarks, and saved passages you make will be listed here."));
     return;
   }
   const ul = make("ul", "desk-sheet__from-list");
-  const KIND = { note: "Note", highlight: "Highlight", bookmark: "Bookmark" };
+  const KIND = { note: "Note", highlight: "Highlight", bookmark: "Bookmark", savedPassage: "Saved passage" };
   for (const r of records) {
     const li = make("li");
     const b = button("", "desk-sheet__from-item");

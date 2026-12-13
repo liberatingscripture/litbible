@@ -1,8 +1,8 @@
 // src/scripts/desk/manage-labels.js
 //
-// "Manage labels…": make, rename, and delete a label, and add all the bookmarks
+// "Manage labels…": make, rename, and delete a label, and add all the saved passages
 // that carry one to a collection (D13, step 5). It is the Notebook place's
-// filter row's window (SD-50, NB-22; labels stay on bookmarks only, E149) and
+// filter row's window (SD-50, NB-22; labels stay on saved passages only, E149, E324) and
 // the former /notebook page's Labels section, moved here with its behavior:
 // every write goes through the store, so Ctrl+Z undoes it, and a deletion
 // offers the undo bar. A reader's words are put on the page as text, never as
@@ -21,7 +21,7 @@ import {
   planDeleteLabel,
   planRenameLabel,
 } from "../../lib/desk-labels.mjs";
-import { collectionName, labelBookmarks, planLabelRulesToItems, rulesUsing } from "../../lib/desk-collections.mjs";
+import { collectionName, labelRecords, planLabelRulesToItems, rulesUsing } from "../../lib/desk-collections.mjs";
 import { planWrite, QUIET_KINDS } from "../../lib/desk-store-core.mjs";
 import { openAddLabel } from "./collections/add-records.js";
 import { undoEntry } from "./history.js";
@@ -34,7 +34,7 @@ import { plural } from "./desk-text.js";
 const WRITE_FAILED = "That couldn’t be saved in this browser, so nothing changed. Try again.";
 
 export const MANAGE_LABELS_LEDE =
-  "Labels are your own tags for bookmarks. Choose bookmarks in the list, then Label… to put one on them. The Label filter shows the bookmarks that carry one.";
+  "Labels are your own tags for saved passages. Choose saved passages in the list, then Label… to put one on them. The Label filter shows the saved passages that carry one.";
 
 const labelMessages = {
   empty: "Type a name first.",
@@ -164,9 +164,9 @@ export async function openManageLabels({ store, ctx, trigger = null, announce = 
     del.type = "button";
     del.dataset.act = "delete";
     del.setAttribute("aria-label", `Delete label ${label.name}`);
-    // "Add all bookmarks labeled Advent…" (D13, step 5): the pick window with decision 23's two choices.
-    const bookmarks = labelBookmarks(latestRecords, label.id).length;
-    const addAll = bookmarks ? el("button", "kit-btn kit-btn--plain", `Add all bookmarks labeled ${label.name}…`) : null;
+    // "Add all saved passages labeled Advent…" (D13, step 5): the pick window with decision 23's two choices.
+    const passages = labelRecords(latestRecords, label.id).length;
+    const addAll = passages ? el("button", "kit-btn kit-btn--plain", `Add all saved passages labeled ${label.name}…`) : null;
     if (addAll) {
       addAll.type = "button";
       addAll.dataset.act = "add-all";
@@ -177,7 +177,7 @@ export async function openManageLabels({ store, ctx, trigger = null, announce = 
           store,
           ctx,
           label: { id: label.id, name: label.name },
-          count: bookmarks,
+          count: passages,
           near: { left: at.left, top: at.bottom + GAP },
           back: () => addAll,
         });
@@ -228,7 +228,7 @@ export async function openManageLabels({ store, ctx, trigger = null, announce = 
       });
     });
 
-    /** Delete the label; `keep` turns the rules that use it into the bookmarks they hold, in the same write (one Ctrl+Z). */
+    /** Delete the label; `keep` turns the rules that use it into the saved passages they hold, in the same write (one Ctrl+Z). */
     async function deleteLabel(keep) {
       sayLabel(null);
       const index = Array.from(labelList.children).indexOf(li);
@@ -254,7 +254,7 @@ export async function openManageLabels({ store, ctx, trigger = null, announce = 
       const full = refused.length
         ? ` ${plural(refused.length, "collection was", "collections were")} full, so ${refused.length === 1 ? "its" : "their"} rule stays and says the label is gone.`
         : "";
-      const stays = keep && kept ? " Its bookmarks stay in the collections that used it." : "";
+      const stays = keep && kept ? " Its saved passages stay in the collections that used it." : "";
       showUndo(`Label “${label.name}” deleted.${was}${stays}${full}`, async () => {
         await undoEntry(entry);
         await render();
@@ -267,10 +267,10 @@ export async function openManageLabels({ store, ctx, trigger = null, announce = 
       const where = names.length < 3 ? names.join(" and ") : `${names.slice(0, -1).join(", ")}, and ${names[names.length - 1]}`;
       const group = el("div", "desk-manage-labels__ask");
       group.setAttribute("role", "group");
-      const text = el("p", "desk-manage-labels__ask-text", `${label.name} is used by ${where}. Keep its ${bookmarks === 1 ? "bookmark" : `${bookmarks} bookmarks`} there?`);
+      const text = el("p", "desk-manage-labels__ask-text", `${label.name} is used by ${where}. Keep its ${passages === 1 ? "saved passage" : `${passages} saved passages`} there?`);
       text.id = `deskManageLabelsKeep-${label.id}`;
       group.setAttribute("aria-labelledby", text.id);
-      const yes = el("button", "kit-btn kit-btn--tinted", bookmarks === 1 ? "Yes, keep it" : "Yes, keep them");
+      const yes = el("button", "kit-btn kit-btn--tinted", passages === 1 ? "Yes, keep it" : "Yes, keep them");
       yes.type = "button";
       const no = el("button", "kit-btn kit-btn--plain", "No, just delete the label");
       no.type = "button";

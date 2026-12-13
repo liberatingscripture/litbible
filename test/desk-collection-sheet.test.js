@@ -22,6 +22,7 @@ import { keyTermsPlacement, readingPart, templateModules } from "../src/lib/desk
 import { createSheet, makeModule } from "../src/lib/desk-sheets.mjs";
 import {
   bookmarkWords,
+  savedWords,
   chapterKey,
   collectionChapters,
   collectionSheetParts,
@@ -45,7 +46,7 @@ const make = (kind, fields) => {
 
 const label = (name) => make("label", { name });
 const bookmark = (bookKey, chapter, verse, { endVerse = verse, labels = [] } = {}) =>
-  make("bookmark", { bookKey, chapter, verse, endVerse, labels });
+  make("savedPassage", { bookKey, chapter, verse, endVerse, labels });
 const highlight = (bookKey, chapter, verse, { endVerse = verse, color = "yellow", exact = "loved" } = {}) =>
   make("highlight", { bookKey, chapter, verse, endVerse, color, quote: { exact, prefix: "", suffix: "" } });
 const note = (bookKey, chapter, verse, body = "A thought.", marker = "note") => make("note", { bookKey, chapter, verse, endVerse: verse, body, marker });
@@ -118,7 +119,7 @@ test("a bookmark and a highlight on the same verses share one passage, each line
   const c = collectionOf([item(b), passage("john", 3, 16), item(h)]);
   const records = [advent, h, b, c];
   const got = convert(c, records);
-  assert.deepEqual(show(got.parts), ["P john 3:16", "T Highlighted yellow", "T Bookmark labeled Advent"]);
+  assert.deepEqual(show(got.parts), ["P john 3:16", "T Highlighted yellow", "T Saved passage labeled Advent"]);
   assert.deepEqual([got.added, got.again, got.leftOut, got.skippedSheets, got.limit], [3, 0, 0, [], null]);
   assertValid(got.parts);
 });
@@ -136,7 +137,7 @@ test("a line is never put under a passage of other verses", () => {
     "P john 3:16-18",
     // Its passage is further up, so the line stays in its place and names its verses.
     "T John 3:16 Highlighted yellow",
-    "T John 3:16–18 Bookmark labeled Advent",
+    "T John 3:16–18 Saved passage labeled Advent",
     "P john 3:17",
     "T Highlighted green",
   ]);
@@ -155,10 +156,10 @@ test("two passages are never made for one verse range, in any order", () => {
   const records = [advent, h, b, c];
   // By type: Passages, then Highlights, then Bookmarks; the group names make no part, so the three are neighbors.
   const byType = convert({ ...c, order: "type" }, records);
-  assert.deepEqual(show(byType.parts), ["P john 3:16", "T Highlighted yellow", "T Bookmark labeled Advent"]);
+  assert.deepEqual(show(byType.parts), ["P john 3:16", "T Highlighted yellow", "T Saved passage labeled Advent"]);
   // My order with a heading between: the bookmark keeps its place under the heading, and names its verses.
   const mine = convert(collectionOf([item(h), heading("Week 2"), item(b), passage("john", 3, 16)], "mine"), records);
-  assert.deepEqual(show(mine.parts), ["P john 3:16", "T Highlighted yellow", "# Week 2", "T John 3:16 Bookmark labeled Advent"]);
+  assert.deepEqual(show(mine.parts), ["P john 3:16", "T Highlighted yellow", "# Week 2", "T John 3:16 Saved passage labeled Advent"]);
   assert.equal(mine.added, 3, "the passage member rides on the passage the highlight made");
   for (const got of [byType, mine]) {
     assert.equal(got.parts.filter((m) => m.type === "passage").length, 1);
@@ -176,17 +177,19 @@ test("a line a group has already is said once", () => {
   assert.equal(got.added, 3);
 });
 
-test("the lines' words: a bookmark's labels, when it has any, and a highlight's color", () => {
+test("the lines' words: a saved passage's labels, when it has any, a bookmark's name, and a highlight's color", () => {
   const [a, l, e] = [label("Advent"), label("Lent"), label("Easter")];
   const labels = [a, l, e];
-  const words = (ids, extra = {}) => bookmarkWords({ kind: "bookmark", labels: ids, ...extra }, labels);
-  assert.equal(words([a.id]), "Bookmark labeled Advent");
-  assert.equal(words([a.id, l.id]), "Bookmark labeled Advent and Lent");
-  assert.equal(words([a.id, l.id, e.id]), "Bookmark labeled Advent, Lent, and Easter");
-  assert.equal(words([]), "", "a bookmark with no labels adds no line");
+  const words = (ids, extra = {}) => savedWords({ kind: "savedPassage", labels: ids, ...extra }, labels);
+  assert.equal(words([a.id]), "Saved passage labeled Advent");
+  assert.equal(words([a.id, l.id]), "Saved passage labeled Advent and Lent");
+  assert.equal(words([a.id, l.id, e.id]), "Saved passage labeled Advent, Lent, and Easter");
+  assert.equal(words([]), "", "a saved passage with no labels adds no line");
   assert.equal(words(["gone"]), "", "a label id with no label is not named");
-  assert.equal(words([a.id], { label: "Hope" }), "Bookmark labeled Advent", "an old name is carried, never shown");
+  assert.equal(words([a.id], { label: "Hope" }), "Saved passage labeled Advent", "an old name is carried, never shown");
   assert.equal(words([], { label: "Hope" }), "");
+  assert.equal(bookmarkWords({ kind: "bookmark", name: "Hope" }), "Bookmark “Hope”");
+  assert.equal(bookmarkWords({ kind: "bookmark" }), "", "a bookmark with no name adds no line");
   assert.equal(highlightWords({ color: "pink" }), "Highlighted pink");
   assert.equal(highlightWords({ color: "mauve" }), "Highlighted");
   // Escaped, never read as markup.
@@ -194,7 +197,7 @@ test("the lines' words: a bookmark's labels, when it has any, and a highlight's 
   const b = bookmark("john", 3, 16, { labels: [odd.id] });
   const c = collectionOf([item(b)]);
   const got = convert(c, [odd, b, c]);
-  assert.equal(got.parts[1].html, "<p>Bookmark labeled &lt;b&gt;bold&lt;/b&gt; &amp; co</p>");
+  assert.equal(got.parts[1].html, "<p>Saved passage labeled &lt;b&gt;bold&lt;/b&gt; &amp; co</p>");
 });
 
 /* ── Notes and pinned footnotes ──────────────────────────────────────── */
@@ -271,7 +274,7 @@ test("the parts follow the page's order: Bible order, By type, and My order", ()
     "P john 3:18",
     "T Highlighted blue",
     "P romans 8:1",
-    "T Bookmark labeled Freedom",
+    "T Saved passage labeled Freedom",
   ]);
   assert.deepEqual(show(convert({ ...c, order: "type" }, records).parts), [
     "L Also in this collection: the sheet “Advent week 1.”",
@@ -280,12 +283,12 @@ test("the parts follow the page's order: Bible order, By type, and My order", ()
     "P john 3:18",
     "T Highlighted blue",
     "P romans 8:1",
-    "T Bookmark labeled Freedom",
+    "T Saved passage labeled Freedom",
   ]);
   const mine = convert({ ...c, order: "mine" }, records);
   assert.deepEqual(show(mine.parts), [
     "P romans 8:1",
-    "T Bookmark labeled Freedom",
+    "T Saved passage labeled Freedom",
     "# First",
     "P john 3:16",
     "Q John 3:14 Who is lifted up?",
@@ -311,10 +314,10 @@ test("a rule's bookmarks come as the page shows them, its left-out ones not at a
   const c = collectionOf([passage("john", 3, 14), r]);
   const records = [advent, lent, b1, b2, out, other, c];
   const bible = convert(c, records);
-  assert.deepEqual(show(bible.parts), ["P john 3:14", "P john 3:16", "T Bookmark labeled Advent and Lent", "P romans 8:1", "T Bookmark labeled Advent"]);
+  assert.deepEqual(show(bible.parts), ["P john 3:14", "P john 3:16", "T Saved passage labeled Advent and Lent", "P romans 8:1", "T Saved passage labeled Advent"]);
   // In My order a rule's bookmarks come after every member, in Bible order.
   const mine = convert(collectionOf([r, heading("Week 1"), passage("romans", 8, 2)], "mine"), records);
-  assert.deepEqual(show(mine.parts), ["# Week 1", "P romans 8:2", "P john 3:16", "T Bookmark labeled Advent and Lent", "P romans 8:1", "T Bookmark labeled Advent"]);
+  assert.deepEqual(show(mine.parts), ["# Week 1", "P romans 8:2", "P john 3:16", "T Saved passage labeled Advent and Lent", "P romans 8:1", "T Saved passage labeled Advent"]);
   assert.equal(bible.added, 3);
   assertValid(bible.parts);
 });
@@ -374,7 +377,7 @@ test("what the sheet holds goes on again, each repeated part counted (E302)", ()
     "T Highlighted yellow",
     "P john 3:17",
     "P john 3:18",
-    "T Bookmark labeled Trust",
+    "T Saved passage labeled Trust",
   ]);
   // The note, John 3:16, and John 3:18 were there; the lines under them weren't.
   assert.deepEqual([got.added, got.again, got.leftOut], [5, 3, 0]);
@@ -396,11 +399,11 @@ test("adding the same collection to the same sheet twice adds it all again, and 
     "# Week 1",
     "P john 3:16",
     "T Highlighted yellow",
-    "T Bookmark labeled Advent",
+    "T Saved passage labeled Advent",
     "L Also in this collection: the sheet “Advent week 1.”",
     "# Week 2",
     "T From my notes · John 3:14 A thought.",
-    "T John 3:16 Bookmark labeled Lent",
+    "T John 3:16 Saved passage labeled Lent",
     "P romans 8:1",
   ]);
   const sheet = assertValid(first.parts);

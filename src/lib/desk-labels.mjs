@@ -112,12 +112,14 @@ export function labelMap(records) {
 
 /**
  * The kinds the website offers labels on (BVJ, 2026-11-17, E149: "Labels are
- * for bookmarks"). M8 put them on every kind; the record format still allows
+ * for bookmarks"; since E324, 2026-12-12, for saved passages, which are what
+ * a bookmark that stayed put became: “The saved passages should get the labels.
+ * Bookmarks (which move) should not”). M8 put them on every kind; the record format still allows
  * `labels` on any record, so a label already on a note, a highlight, a pin or
- * a sheet is kept as it is (carried, merged, backed up), and only not shown,
+ * a sheet, or a bookmark, is kept as it is (carried, merged, backed up), and only not shown,
  * offered, counted, searched or filtered on.
  */
-export const LABELED_KINDS = Object.freeze(["bookmark"]);
+export const LABELED_KINDS = Object.freeze(["savedPassage"]);
 
 /** Whether the website offers labels on this record. */
 export function takesLabels(record) {
@@ -214,7 +216,7 @@ export function planSetLabel(record, labelId, on, ctx, ids = [labelId]) {
 
 /**
  * A record's labels with a window's choices applied over the labels it holds
- * now (the bookmark window; Q415, BVJ 2026-12-01): every id of each label in
+ * now (the bookmark window, Q415, BVJ 2026-12-01; the Save choices since E324): every id of each label in
  * `off` taken off, and each label in `on` put on unless some id of it is there
  * already, so a label another tab put on or took off meanwhile stays as that
  * tab left it. Ids naming no label are kept, and `on` may name a label made in
@@ -260,7 +262,7 @@ export function planNewLabelOn(records, record, name, ctx) {
 
 /**
  * A label put on several records at once, or taken off them all (Label… on the
- * Notebook's chosen bookmarks, Featherboa's Phase 10): one plan, so one Ctrl+Z
+ * Notebook's chosen saved passages, Featherboa's Phase 10): one plan, so one Ctrl+Z
  * takes it back. A record already as asked writes nothing, and one this code
  * can't edit stays as it is, counted in `refused`. "missing" when none of
  * `recordIds` is in the notebook, "readonly" when none can take it.

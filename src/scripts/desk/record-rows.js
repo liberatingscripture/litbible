@@ -83,17 +83,17 @@ export function recordRow(record, { labels, chips = null, goHere = null, trash =
   if (r.kind === "bookmark") drawBookmarkLine(kind, r, nameOf(r));
   else {
     kind.textContent = nameOf(r);
-    // A pinned footnote's thumbtack and a sheet's page lead the line, as a
-    // bookmark's mark does; the words are the same.
+    // A saved footnote's or a saved passage's pin and a sheet's page lead
+    // the line, as a bookmark's mark does; the words are the same.
     addKindGlyph(kind, r.kind);
   }
   li.append(head, kind);
   // A bookmark in the Trash is not in the notebook: nothing there starts, stops
   // or moves a follow (NB8-13).
   if (r.kind === "bookmark" && isFollowing(r) && !trash) kind.after(followLinkButton(r, ref), moveItHereButton(r, ref));
-  // A bookmark that moves as the reader reads starts doing so from this link
-  // (a modified click opens elsewhere and doesn't; E9); one that stays put
-  // stops whatever was moving, since the reader has gone to it instead.
+  // A bookmark starts following the reader from this link (a modified click
+  // opens elsewhere and doesn't; E9). A saved passage's link leaves any
+  // follow be: the two are unrelated (E324).
   if (href && r.kind === "bookmark" && !trash) {
     head.addEventListener("click", (e) => {
       if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button !== 0) return;
@@ -103,7 +103,7 @@ export function recordRow(record, { labels, chips = null, goHere = null, trash =
       else stopFollowing();
     });
   }
-  // The reader's words. Always text.
+  // The reader's words, or a bookmark's name (E324). Always text.
   if (r.kind === "note") {
     const words = document.createElement("p");
     words.className = "desk-item__words desk-np-row__note";

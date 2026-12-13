@@ -104,7 +104,7 @@ const layout = async (panel) => ({
   share: await shareWords(panel),
 });
 
-test("BS-01, BS-07, BS-08, Q149: the verse menu is the list: Study's three, then Copy and Share, each an icon and a word, then a line and the three rows, Show in Notebook last", async () => {
+test("BS-01, BS-07, BS-08, Q149: the verse menu is the list: Study's four (Save since E324), then Copy and Share, each an icon and a word, then a line and the three rows, Show in Notebook last", async () => {
   const panel = await openVerse(16);
   assert.ok(panel, "the menu opened");
   assert.equal(panel.querySelector(".lit-panel__heading").textContent, "John 3:16 (LIT)");
@@ -113,11 +113,11 @@ test("BS-01, BS-07, BS-08, Q149: the verse menu is the list: Study's three, then
 
   assert.deepEqual(topKeys(panel), TOP);
   assert.deepEqual(topLines(panel), LINES);
-  assert.deepEqual(LINES, [["highlight", "note", "bookmark"], ["copy", "share"]]);
+  assert.deepEqual(LINES, [["highlight", "note", "save", "bookmark"], ["copy", "share"]]);
   assert.deepEqual(topWords(panel), TOP_ACTIONS.map((a) => a.label));
   for (const key of TOP) assert.ok(act(panel, key).querySelector("svg"), `${key} has its icon`);
   // A press shows choices beneath its line, all but Note, which opens the editor.
-  for (const key of ["highlight", "bookmark", "copy", "share"]) assert.equal(act(panel, key).getAttribute("aria-expanded"), "false", key);
+  for (const key of ["highlight", "save", "bookmark", "copy", "share"]) assert.equal(act(panel, key).getAttribute("aria-expanded"), "false", key);
   assert.equal(act(panel, "note").getAttribute("aria-haspopup"), "dialog");
   assert.equal(act(panel, "note").hasAttribute("aria-expanded"), false);
   assert.equal(panel.querySelector(".lit-panel__acts").classList.contains("lit-panel__acts--rows"), true, "a line over the rows");

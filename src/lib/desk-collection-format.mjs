@@ -23,11 +23,13 @@ import { passageVerseProblems, sanitizeSheetHtml } from "./desk-sheet-format.mjs
 
 /**
  * What a rule may match, and the field naming which (D13; STUDY-DESK-FORMAT.md,
- * kind 12): every bookmark carrying a label, and since BVJ's answer to Q415
- * (2026-12-01) every highlight of a color and every note with a marker. A
- * kind or a value this code doesn't know is kept and matches nothing.
+ * kind 12): every saved passage carrying a label (every bookmark until E324,
+ * 2026-12-12; an old bookmark rule reads as a saved passage's, migrateRecord),
+ * and since BVJ's answer to Q415 (2026-12-01) every highlight of a color and
+ * every note with a marker. A kind or a value this code doesn't know is kept
+ * and matches nothing.
  */
-export const RULE_MATCHES = Object.freeze({ bookmark: "label", highlight: "color", note: "marker" });
+export const RULE_MATCHES = Object.freeze({ savedPassage: "label", highlight: "color", note: "marker" });
 
 /**
  * The version of the collection section of the format this code writes. 2
@@ -102,7 +104,7 @@ export function collectionTextWords(html) {
 /**
  * How the reader has chosen to see a collection: Bible order (what an absent
  * `order` means), by type (grouped as Sheets, Passages, Notes, Highlights,
- * Bookmarks and Pinned footnotes, each in Bible order), the reader's own
+ * Bookmarks, Saved passages, and Saved footnotes, each in Bible order), the reader's own
  * order (what a new collection starts in since E320), or newest first, by
  * when each thing was added (`added`; E320, BDR's ask of 2026-12-10). Only
  * "mine" shows the members as `members` lists them, headings and texts with

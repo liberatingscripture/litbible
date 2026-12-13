@@ -20,7 +20,7 @@
 //
 //   - The order is the collection page's (`collectionRows`, the same call
 //     collection-view.js makes): Bible order, By type or My order, as the
-//     collection is set, a rule's bookmarks where the page shows them.
+//     collection is set, a rule's saved passages where the page shows them.
 //     Headings are only in My order, as on the page, and texts too, but one
 //     kept with a passage or an item (E320), which goes with it in every
 //     order, into its unit (after its passage and the lines under it), so
@@ -29,14 +29,16 @@
 //     page draws, not members, so they make no part.
 //   - Each member becomes (decision 8 and "Collections and sheets"):
 //       a passage   a passage part of whole verses;
-//       a bookmark  a passage, then a text part naming its name and its
-//                   labels, whichever it has ("Bookmark “Hope,” labeled
-//                   Advent"); one with neither is the passage alone, since a
+//       a bookmark  a passage, then a text part naming it ("Bookmark
+//                   “Hope”"); one with no name is the passage alone, since a
 //                   line saying only "Bookmark" would tell a reader nothing;
+//       a saved passage  a passage, then a text part naming its labels
+//                   ("Saved passage labeled Advent"); one with none is the
+//                   passage alone (E324);
 //       a highlight a passage, then a text part naming its color
 //                   ("Highlighted yellow");
 //       a note      a question part when marked a question, else a text part,
-//                   and a pinned footnote a text part, made by
+//                   and a saved footnote a text part, made by
 //                   desk-sheet-from-notes.mjs's own `partsFor` (its reference
 //                   in bold, then the words), so the two ways in never drift.
 //                   A note on a glossary entry or an article has no verse but
@@ -113,6 +115,7 @@
 import { COLORS } from "./desk-records.mjs";
 import { collectionRows, flatKept } from "./desk-collections.mjs";
 import { labelMap, shownLabels } from "./desk-labels.mjs";
+import { ownName } from "./desk-bookmark-names.mjs";
 import { SHEET_LIMITS, sanitizeSheetHtml } from "./desk-sheet-format.mjs";
 import { partsFor, textOnSheet } from "./desk-sheet-from-notes.mjs";
 import { passageFromRecord, passageFromVerses, passageReference } from "./desk-sheet-passages.mjs";
@@ -134,8 +137,8 @@ const rangeKey = (p) => `${p.bookKey} ${p.chapter} ${p.verse} ${isInt(p.endVerse
 
 /**
  * The chapters a collection's parts need read first, each once, in Bible
- * order: those of its passages, bookmarks and highlights (rule bookmarks
- * included). A note's part doesn't need its chapter. `only` is
+ * order: those of its passages, bookmarks, saved passages, and highlights
+ * (a rule's records included). A note's part doesn't need its chapter. `only` is
  * `collectionSheetParts`'s: the rows chosen, by key.
  *
  * @param {object} collection a record of kind "collection"
@@ -149,7 +152,7 @@ export function collectionChapters(collection, records, { only = null } = {}) {
   const keep = only ? new Set(only) : null;
   for (const row of collectionRows(collection, records ?? [], { order: "bible" }).rows) {
     if (keep && !keep.has(row.key)) continue;
-    const x = row.type === "passage" ? row.member : row.type === "record" && (row.record.kind === "bookmark" || row.record.kind === "highlight") ? row.record : null;
+    const x = row.type === "passage" ? row.member : row.type === "record" && ON_A_PASSAGE.has(row.record.kind) ? row.record : null;
     if (!onVerse(x)) continue;
     const key = chapterKey(x.bookKey, x.chapter);
     if (seen.has(key)) continue;
@@ -165,19 +168,33 @@ function listOf(words) {
   return `${words.slice(0, -1).join(", ")}, and ${words[words.length - 1]}`;
 }
 
+/** The kinds a sheet makes a passage of, with a line under it. */
+const ON_A_PASSAGE = new Set(["bookmark", "savedPassage", "highlight"]);
+
 /**
- * The line a bookmark's text part holds (decision 8): its labels, when it has
- * any. "Bookmark labeled Advent and Lent", or "" when it has none. `labels` is
- * labelMap's Map, or the records to make one from.
+ * The line a bookmark's text part holds (decision 8; E324): its name.
+ * "Bookmark “Hope”", or "" for one with no name.
  *
  * @param {object} bookmark
+ * @returns {string}
+ */
+export function bookmarkWords(bookmark) {
+  const name = oneLine(ownName(bookmark));
+  return name ? `Bookmark “${name}”` : "";
+}
+
+/**
+ * The line a saved passage's text part holds (decision 8; E324): its labels,
+ * when it has any. "Saved passage labeled Advent and Lent", or "" when it has
+ * none. `labels` is labelMap's Map, or the records to make one from.
+ *
+ * @param {object} saved
  * @param {Map<string, object> | object[]} labels
  * @returns {string}
  */
-export function bookmarkWords(bookmark, labels) {
-  const names = shownLabels(bookmark, labels ?? []).map((l) => oneLine(l.name)).filter(Boolean);
-  const labeled = names.length ? `labeled ${listOf(names)}` : "";
-  return labeled ? `Bookmark ${labeled}` : "";
+export function savedWords(saved, labels) {
+  const names = shownLabels(saved, labels ?? []).map((l) => oneLine(l.name)).filter(Boolean);
+  return names.length ? `Saved passage labeled ${listOf(names)}` : "";
 }
 
 /** The line a highlight's text part holds (decision 8): "Highlighted yellow", or "Highlighted" for a color the format doesn't know. */
@@ -417,12 +434,12 @@ export function collectionSheetParts(
       continue;
     }
 
-    // A bookmark or a highlight: a passage, and its line under it.
+    // A bookmark, a saved passage, or a highlight: a passage, and its line under it.
     if (!onVerse(r)) continue;
     const fields = wholeVerses(r, true);
     if (!fields) continue;
     const key = rangeKey(fields);
-    const words = r.kind === "bookmark" ? bookmarkWords(r, labels) : highlightWords(r);
+    const words = r.kind === "bookmark" ? bookmarkWords(r) : r.kind === "savedPassage" ? savedWords(r, labels) : highlightWords(r);
     if (open?.key === key) {
       addLine(open, words && lineHtml(words));
       land(row, open.unit);

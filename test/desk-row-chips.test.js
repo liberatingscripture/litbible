@@ -100,11 +100,11 @@ const focused = (el) => document.activeElement === el;
 async function labeled() {
   const advent = await keep(make("label", { name: "Advent" }));
   const teachers = await keep(make("label", { name: "False teachers" }));
-  const mark = await keep(make("bookmark", { bookKey: "john", chapter: 1, verse: 14, labels: [advent.id, teachers.id] }));
+  const mark = await keep(make("savedPassage", { bookKey: "john", chapter: 1, verse: 14, endVerse: 14, labels: [advent.id, teachers.id] }));
   return { advent, teachers, mark };
 }
 
-test("labels first, as the bookmark has them, then collections by name, each with its glyph and which of the two it is", async () => {
+test("labels first, as the saved passage has them, then collections by name, each with its glyph and which of the two it is", async () => {
   const { mark } = await labeled();
   const lent = await keepCollection("Lent", [itemMember(mark.id)]);
   await keepCollection("Advent small group", [itemMember(mark.id)]);
@@ -165,7 +165,7 @@ test("a collection's chip opens a menu: Open by name, a real link, and Take out,
   line("Take out of this collection").click();
   await until(async () => (await fresh(one.id)).members.length === 0, "the write");
   await until(() => !chip(row(mark.id), "Advent small group"), "the chip going");
-  assert.match(barText(), /^Bookmark on John 1:14 removed from Advent small group\./);
+  assert.match(barText(), /^Saved passage on John 1:14 removed from Advent small group\./);
   await until(() => focused(chip(row(mark.id), "Lent")), "focus on the chip that took its place");
   document.querySelector(".desk-undo__undo").click();
   await until(() => chip(row(mark.id), "Advent small group"), "undo puts it back");
@@ -174,7 +174,7 @@ test("a collection's chip opens a menu: Open by name, a real link, and Take out,
 
 test("a rule leaves the record out rather than losing its rule", async () => {
   const { advent, mark } = await labeled();
-  const c = await keepCollection("Every Advent mark", [ruleMember({ kind: "bookmark", label: advent.id })]);
+  const c = await keepCollection("Every Advent mark", [ruleMember({ kind: "savedPassage", label: advent.id })]);
   const { row } = await listOf([mark]);
   chip(row(mark.id), "Every Advent mark").click();
   line("Take out of this collection").click();
@@ -216,14 +216,14 @@ test("Open shows the collection's place in this tab where Study is the page, and
 
 test("a label's menu removes it in one change; with no chip left, focus goes to the row's first command", async () => {
   const advent = await keep(make("label", { name: "Advent" }));
-  const mark = await keep(make("bookmark", { bookKey: "john", chapter: 1, verse: 14, labels: [advent.id] }));
+  const mark = await keep(make("savedPassage", { bookKey: "john", chapter: 1, verse: 14, endVerse: 14, labels: [advent.id] }));
   const { row } = await listOf([mark]);
   chip(row(mark.id), "Advent").click();
   assert.equal(menu().getAttribute("aria-label"), "Label: Advent");
   assert.deepEqual(words(), ["Remove this label"], "no Show only where the list has no label filter");
   line("Remove this label").click();
   await until(async () => (await fresh(mark.id)).labels.length === 0, "the write");
-  assert.match(barText(), /^Label “Advent” removed from the bookmark on John 1:14\./);
+  assert.match(barText(), /^Label “Advent” removed from the saved passage on John 1:14\./);
   await until(() => focused(row(mark.id).querySelector(".desk-item__commands button")), "focus on Edit");
   assert.ok(await fresh(advent.id), "the label itself stays");
   document.querySelector(".desk-undo__undo").click();
@@ -330,7 +330,7 @@ test("in a collection's rows its own chip is left out, and another is named wher
 
 test("a record a newer version made is shown and not changed: Open, and nothing to take out or remove", async () => {
   const advent = await keep(make("label", { name: "Advent" }));
-  const mark = { ...make("bookmark", { bookKey: "john", chapter: 1, verse: 14, labels: [advent.id] }), schema: 99 };
+  const mark = { ...make("savedPassage", { bookKey: "john", chapter: 1, verse: 14, endVerse: 14, labels: [advent.id] }), schema: 99 };
   await store.change(async () => planSave(mark));
   await keepCollection("Lent", [itemMember(mark.id)]);
   const { row } = await listOf([mark], { showOnly: { chosen: () => null, choose: () => {} } });

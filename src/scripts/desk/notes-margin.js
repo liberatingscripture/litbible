@@ -54,6 +54,8 @@
 import { recordReference, MOVE_KIND, NO_CHAPTER_KINDS } from "../../lib/desk-store-core.mjs";
 import { FOLLOW_CHANGED } from "./bookmark-follow.js";
 import { markLook } from "./bookmark-mark.js";
+import { ownName } from "../../lib/desk-bookmark-names.mjs";
+import { icon } from "../../lib/icons.mjs";
 import { redrawAfterMove } from "./move-redraw.js";
 import {
   CIRCLE,
@@ -254,7 +256,7 @@ export function createNotesMargin({ store, source, onEdit, ctx = null, showInTex
     // A mark is a button that shows its bookmark's row in the Notebook
     // (`showInNotebook`), and a picture where there is no Notebook to show.
     const ribbon = (record) => {
-      const look = markLook(record, refOf(record));
+      const look = markLook(record, refOf(record), ownName(record));
       const mark = document.createElement(showInNotebook ? "button" : "span");
       mark.className = look.className;
       if (showInNotebook) {
@@ -268,7 +270,9 @@ export function createNotesMargin({ store, source, onEdit, ctx = null, showInTex
         mark.setAttribute("aria-label", look.name);
         mark.title = look.name;
       }
-      mark.innerHTML = glyph("bookmark", "desk-bookmark-mark__glyph");
+      // A saved passage's pin is Lucide's, the Save button's own (E324).
+      mark.innerHTML =
+        look.glyph === "pin" ? icon("pin", { size: 14, className: "desk-bookmark-mark__glyph" }) : glyph("bookmark", "desk-bookmark-mark__glyph");
       aside.append(mark);
       return mark;
     };
@@ -281,8 +285,8 @@ export function createNotesMargin({ store, source, onEdit, ctx = null, showInTex
       for (const { record, range } of marks) {
         const mark = ribbon(record);
         const top = lineTop(range) + (lineHeight - BOOKMARK_MARK) / 2;
-        // Two bookmarks on one line (one that stays put and one that moves, or the
-        // one resting there) sit side by side, the second a lane out.
+        // Two marks on one line (a bookmark and a saved passage, or the
+        // bookmark resting there) sit side by side, the second a lane out.
         let lane = 0;
         while (spots.some((s) => s.lane === lane && Math.abs(s.top - top) < BOOKMARK_MARK)) lane++;
         spots.push({ top, lane });

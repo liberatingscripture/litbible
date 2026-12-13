@@ -9,10 +9,10 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { COPY_CHOICES, ROW_ACTIONS, SHARE_ITEMS, TOP_ACTIONS, actionOf, labelOf, panelShift } from "../src/lib/verse-actions.mjs";
 
-test("the list (Q149): Study's three on one line, Copy and Share on the next, then three rows, Study's marked, one name per action", () => {
-  assert.deepEqual(TOP_ACTIONS.map((a) => a.label), ["Highlight", "Note", "Bookmark", "Copy", "Share"]);
-  assert.deepEqual(TOP_ACTIONS.map((a) => a.line), [1, 1, 1, 2, 2]);
-  assert.deepEqual(TOP_ACTIONS.filter((a) => a.study).map((a) => a.line), [1, 1, 1], "Study's line is its own");
+test("the list (Q149, E324): Study's four on one line, Copy and Share on the next, then three rows, Study's marked, one name per action", () => {
+  assert.deepEqual(TOP_ACTIONS.map((a) => a.label), ["Highlight", "Note", "Save", "Bookmark", "Copy", "Share"]);
+  assert.deepEqual(TOP_ACTIONS.map((a) => a.line), [1, 1, 1, 1, 2, 2]);
+  assert.deepEqual(TOP_ACTIONS.filter((a) => a.study).map((a) => a.line), [1, 1, 1, 1], "Study's line is its own");
   assert.deepEqual(TOP_ACTIONS.filter((a) => !a.study).map((a) => a.key), ["copy", "share"], "without Study the line is Copy and Share");
   assert.deepEqual(ROW_ACTIONS.map((a) => a.label), ["Add to sheet…", "Add to collection…", "Show in Notebook"]);
   assert.equal(ROW_ACTIONS.every((a) => a.study), true, "every row is Study's");

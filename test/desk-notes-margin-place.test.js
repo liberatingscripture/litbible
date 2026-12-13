@@ -39,7 +39,7 @@ const root = document.documentElement;
 const ctx = () => ({ now: "2026-11-28T12:00:00.000Z", client: "web/test", contentVersion: "v1" });
 const note = (fields) =>
   createRecord("note", { bookKey: "john", chapter: 3, verse: 16, endVerse: 16, body: "loved", marker: "note", ...fields }, ctx());
-const bookmark = (fields) => createRecord("bookmark", { bookKey: "john", chapter: 3, verse: 16, endVerse: 16, ...fields }, ctx());
+const bookmark = (fields) => createRecord("bookmark", { bookKey: "john", chapter: 3, verse: 16, endVerse: 16, follow: true, ...fields }, ctx());
 
 /**
  * The margin beside a text from `left` to `right`. Each record's words are on
@@ -178,8 +178,8 @@ test("a bookmark's mark is a button that shows its row in the Notebook, its glyp
     assert.equal(mark.tagName, "BUTTON");
     assert.equal(mark.type, "button");
     assert.equal(mark.dataset.id, kept.id);
-    assert.equal(mark.getAttribute("aria-label"), "Bookmark that stays put, John 3:16. Show in Notebook");
-    assert.equal(mark.dataset.tip, "Bookmark that stays put, John 3:16. Show in Notebook", "the shared tooltip, not the browser's");
+    assert.equal(mark.getAttribute("aria-label"), "Bookmark, John 3:16. Show in Notebook");
+    assert.equal(mark.dataset.tip, "Bookmark, John 3:16. Show in Notebook", "the shared tooltip, not the browser's");
     // The kit's 1px edge is round the glyph, so the button sits 1px up and left.
     assert.equal(px(mark, "left"), 200 - MARK_GAP - BOOKMARK_MARK - 1);
     assert.equal(px(mark, "top"), 100 + (30 - BOOKMARK_MARK) / 2 - 1);
@@ -191,7 +191,7 @@ test("a bookmark's mark is a button that shows its row in the Notebook, its glyp
     const picture = document.querySelector(".desk-notes .desk-bookmark-mark");
     assert.equal(picture.tagName, "SPAN");
     assert.equal(picture.getAttribute("role"), "img");
-    assert.equal(picture.getAttribute("aria-label"), "Bookmark that stays put, John 3:16");
+    assert.equal(picture.getAttribute("aria-label"), "Bookmark, John 3:16");
     assert.equal(px(picture, "left"), 200 - MARK_GAP - BOOKMARK_MARK);
   } finally {
     notebook("closed");

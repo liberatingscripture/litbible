@@ -94,7 +94,7 @@ export function followLinkButton(bookmark, where = "") {
   b.addEventListener("click", async (e) => {
     e.stopPropagation();
     if (!isFollowedHere(bookmark.id)) return startFollowingNow(bookmark, where);
-    // Not on a verse that already has a bookmark that moves (Q485): the bar
+    // Not on a verse that already has a bookmark (Q485): the bar
     // says why, and it follows on. A read that fails lets it stop.
     const held = await stopRefused().catch(() => null);
     if (held) showNotice(cantStopWords(held));
@@ -105,5 +105,5 @@ export function followLinkButton(bookmark, where = "") {
 
 /** Why the bookmark this tab follows can't stop where it rests (Q485). */
 export function cantStopWords({ bookKey, chapter, verse }) {
-  return `${bookKeyToLabel(bookKey)} ${chapter}:${verse} already has a bookmark that moves, so this one can’t stop following there. Read on to another verse first.`;
+  return `${bookKeyToLabel(bookKey)} ${chapter}:${verse} already has a bookmark, so this one can’t stop following there. Read on to another verse first.`;
 }

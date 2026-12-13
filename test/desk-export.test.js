@@ -49,7 +49,7 @@ const romans = make(
 );
 const asked = make("note", { bookKey: "john", chapter: 3, verse: 16, endVerse: 16, body: "Why “world”?", marker: "question" });
 const yellow = make("highlight", { bookKey: "romans", chapter: 4, verse: 7, endVerse: 7, color: "yellow", quote: quote("Gratified") });
-const mark = make("bookmark", { bookKey: "mark", chapter: 4, verse: 35, label: "Evening reading" });
+const mark = make("bookmark", { bookKey: "mark", chapter: 4, verse: 35, follow: true, name: "Evening reading" });
 const pin = make("footnotePin", { bookKey: "luke", chapter: 17, verse: 35, footnote: "Verse 36 is left out here." });
 const glossary = make("note", { glossaryEntry: "flesh-body", targetTitle: "Flesh", body: "Compare sarx.", marker: "note" });
 const article = make("note", { article: "some-article", targetTitle: "Some article", body: "Good point.", marker: "emphasis" });
@@ -78,7 +78,7 @@ const collection = make("collection", {
     { id: nextId(), type: "item", recordId: sheet.id },
     { id: nextId(), type: "item", recordId: yellow.id },
     { id: nextId(), type: "item", recordId: "not-here" },
-    { id: nextId(), type: "rule", match: { kind: "bookmark", label: label.id }, except: [] },
+    { id: nextId(), type: "rule", match: { kind: "savedPassage", label: label.id }, except: [] },
   ],
 });
 
@@ -147,8 +147,8 @@ test("the Web Annotation collection follows the W3C shape", () => {
   assert.equal(byId(yellow).motivation, "highlighting");
   assert.equal(byId(yellow).body, undefined);
   assert.equal(byId(mark).motivation, "bookmarking");
-  assert.equal(byId(mark).body, undefined, "a bookmark has no name to say; an old label is carried in lit.record only");
-  assert.equal(byId(mark).lit.record.label, "Evening reading");
+  assert.deepEqual(byId(mark).body, [{ type: "TextualBody", value: "Evening reading", format: "text/plain", purpose: "describing" }], "a bookmark's name is a describing body (E324)");
+  assert.equal(byId(mark).lit.record.name, "Evening reading");
   assert.equal(byId(hidden), undefined, "kind 3 left the format (4d): a hidden record is no annotation");
 
   const p = byId(pin);
@@ -240,12 +240,12 @@ test("Markdown lists each collection under Collections, its members in My order,
       "",
       "- Sheet “Study sheet”",
       "- Romans 4:7 · Highlight (yellow)",
-      "- Every bookmark labeled Prayer",
+      "- Every saved passage labeled Prayer",
     ].join("\n"),
   );
   // A label deleted since: the rule says so.
   const noLabel = toMarkdown(everything.filter((r) => r !== label), opts);
-  assert.match(noLabel, /^- Every bookmark labeled \(label deleted\)$/m);
+  assert.match(noLabel, /^- Every saved passage labeled \(label deleted\)$/m);
   // A rule by color or by marker (Q415) is its line; one this code doesn't know is left out.
   const marks = {
     ...collection,

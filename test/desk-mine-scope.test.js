@@ -249,7 +249,7 @@ test("E236: over a notebook holding only what Notes shows, the head says “Note
   // its Pin is named without one.
   const row = one.tab.el.querySelector(".desk-mine__pin-list .desk-item--pin");
   assert.deepEqual([...row.querySelector(".desk-item__pin-head").children].map((n) => n.className.split(" ")[0]), ["desk-item__ref", "desk-pin"]);
-  assert.equal(row.querySelector(".desk-item__unpin").getAttribute("aria-label"), "Pin footnote on John 3:2");
+  assert.equal(row.querySelector(".desk-item__unpin").getAttribute("aria-label"), "Save footnote on John 3:2");
   one.tab.destroy();
   one.tab.el.remove();
   const more = await head([pin("john", 3, "A note."), note("john", 3, "light"), note("romans", 8, "elsewhere")]);

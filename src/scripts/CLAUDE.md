@@ -241,8 +241,9 @@ screen-reader route to the same copy.
 The verse menu and the selection panel offer **the same actions under the
 same names, in the same order** (owner, 2026-09-29; Featherboa's BS-09),
 **built from one list, `src/lib/verse-actions.mjs`** (`SITE-FEATHERBOA.md`,
-"Beside scripture"): **Highlight, Note, and Bookmark on the first line,
-Copy and Share on the second** (BVJ, Checkpoint A, Q149), an icon and a
+"Beside scripture"): **Highlight, Note, Save, and Bookmark on the first
+line, Copy and Share on the second** (BVJ, Checkpoint A, Q149; Save since
+E324), an icon and a
 word each, then a hairline and the rows **Add to sheet…, Add to
 collection…, and Show in Notebook**. The list is pure (keys, words, icons,
 lines, and which are Study's), so shared code imports it, and
@@ -271,9 +272,10 @@ below). **Without Study the panel is Copy and Share on one line**, with no
 rows; this file never imports desk code.
 
 **Each top action acts in one press, then shows its choices beneath it**
-(BS-02), one action's at a time, **except Copy and Share, which only open
-theirs** (BVJ, Q170, 2026-11-28: Copy never copies by itself; Share the
-same since Q149). Pressing **Copy** always opens its choices (a
+(BS-02), one action's at a time, **except Copy, Share, Save, and Bookmark,
+which only open theirs** (BVJ, Q170, 2026-11-28: Copy never copies by
+itself; Share the same since Q149; Save and Bookmark since E324, BVJ: “the
+Save button being included there”). Pressing **Copy** always opens its choices (a
 disclosure: `aria-expanded` and `aria-controls`, no `aria-haspopup`, since they are no menu), focus
 going to the first: **Copy text** (the words, the
 reference and the verse link, in both clipboard flavors; "Copy verse"
@@ -284,11 +286,13 @@ returns focus to Copy (`escapeBack`, `verseActions`), the menu staying
 open. The choice that copied turns to "Copied" with a check, or says
 "Couldn’t copy. Try selecting the text." on itself (`copyButton`), and the
 panel closes a beat after a copy: that panel only (`closeAfterCopy`), so the
-next verse's menu, opened within the beat, stays open. **Highlight, Note, and Bookmark
-are Study's** (`desk/actions.js`; bookmarks are `desk/CLAUDE.md`, rule 13):
-Highlight marks in the last color used and offers the four colors and Remove
-highlight; Bookmark adds one to a verse with none and opens its form, or
-shows that bookmark's choices; Note opens the editor in the menu's place, so
+next verse's menu, opened within the beat, stays open. **Highlight, Note, Save, and
+Bookmark are Study's** (`desk/actions.js`, `desk/save-choices.js`; saved
+passages and bookmarks are `desk/CLAUDE.md`, rule 13): Highlight marks in
+the last color used and offers the four colors and Remove highlight; Save
+and Bookmark write nothing until their choices' own button (Save, "Saved"
+on verses saved exactly, with Unsave; Add bookmark with a Name, or a
+bookmark's Remove, Edit…, and Start following), which closes the menu; Note opens the editor in the menu's place, so
 it has no choices (`aria-haspopup="dialog"`). **Focus stays on the pressed
 button** (`aria-expanded`, `aria-controls`), and the box of choices
 (`.lit-panel__choices`) moves to just after it, so Tab reaches them next

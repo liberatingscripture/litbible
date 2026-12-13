@@ -25,7 +25,7 @@ import { whatsNewForYou } from "./desk-whats-new.mjs";
 
 /**
  * The records the Notebook lists: the reader's notes, highlights, bookmarks,
- * and pinned footnotes (NB-01). Sheets and collections are places of their
+ * saved passages, and saved footnotes (NB-01; E324). Sheets and collections are places of their
  * own, and labels, places, and the trash are bookkeeping.
  */
 export function notebookRecords(records) {
@@ -35,7 +35,7 @@ export function notebookRecords(records) {
 /**
  * The list's sections, in the order they are drawn, each `{ title, records }`:
  * every chapter in Bible order under its name ("John 3"), then notes on
- * glossary entries and on articles, pinned footnotes, and anything else
+ * glossary entries and on articles, saved footnotes, and anything else
  * (desk-notebook.mjs's `groupRecords`). desk-notebook.mjs's `pagedEntries`
  * pages them, and the list and its print draw them. Newest first (`sort`,
  * Q414) is one section, every row by when it was kept, drawn with no name
@@ -48,7 +48,7 @@ export function notebookSections(records, sort = BIBLE_ORDER) {
     ...g.books.flatMap((b) => b.chapters.map((c) => ({ title: c.label, records: c.records }))),
     { title: "Notes on glossary entries", records: g.glossary },
     { title: "Notes on articles", records: g.articles },
-    { title: "Pinned footnotes", records: g.pins },
+    { title: "Saved footnotes", records: g.pins },
     { title: "Other items", records: g.other },
   ].filter((s) => s.records.length);
 }
@@ -109,7 +109,7 @@ export function keptDay(record) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
-/** A row's kind in words, for its small line: "Note," "Yellow highlight," "Bookmark," "Pinned footnote." */
+/** A row's kind in words, for its small line: "Note," "Yellow highlight," "Bookmark," "Saved passage," "Saved footnote." */
 export function kindWords(record) {
   if (record?.kind === "highlight" && COLORS.includes(record.color)) return `${record.color[0].toUpperCase()}${record.color.slice(1)} highlight`;
   return KIND_CHOICES.find((k) => k.value === record?.kind)?.one.replace(/^./, (c) => c.toUpperCase()) ?? "Item";
@@ -177,7 +177,8 @@ const NEWER = "Saved by a newer version, so it can’t be changed here.";
 /**
  * What each command can do with the chosen rows (NB-10): `{ key, label, ok,
  * reason }`, a command that can't act dimmed with its reason ("The kit").
- * Edit acts on one note or bookmark; Label… on bookmarks only (E149); Add to
+ * Edit acts on one note, bookmark, or saved passage; Label… on saved passages
+ * only (E149, E324); Add to
  * collection… on anything a collection holds; Delete… on anything.
  */
 export function commandsFor(chosen) {
@@ -189,16 +190,16 @@ export function commandsFor(chosen) {
       : one.kind === "highlight"
         ? "A highlight has no words of yours to edit."
         : one.kind === "footnotePin"
-          ? "A pinned footnote is the translation’s words."
-          : !["note", "bookmark"].includes(one.kind)
+          ? "A saved footnote is the translation’s words."
+          : !["note", "bookmark", "savedPassage"].includes(one.kind)
             ? "This can’t be edited here."
             : !canEdit(one)
               ? NEWER
               : null,
     label: !list.every(takesLabels)
       ? list.some(takesLabels)
-        ? "Labels are for bookmarks. Choose only bookmarks."
-        : "Labels are for bookmarks."
+        ? "Labels are for saved passages. Choose only saved passages."
+        : "Labels are for saved passages."
       : !list.every(canEdit)
         ? NEWER
         : null,
@@ -219,14 +220,17 @@ export function chosenSubject(list, reference = "") {
 /**
  * Delete…'s words (NB-28): the question it asks in place, its button, and what
  * the undo bar says after. One kind takes that kind's own verb ("Remove" a
- * highlight or a bookmark, "Unpin" a footnote: `takeOff`); a mix is deleted.
+ * highlight or a bookmark, "Unsave" a saved passage or footnote: `takeOff`); a
+ * mix is deleted.
  * Every kind waits in the Trash.
  */
 export function deleteWords(list, reference = "") {
   const kinds = new Set(list.map((r) => r.kind));
   const [verb, done] = kinds.size === 1 ? takeOff([...kinds][0]) : ["Delete", "deleted"];
-  // "Unpin the footnote," never "Unpin the pinned footnote."
-  const subject = verb === "Unpin" ? chosenSubject(list, reference).replace("pinned ", "") : chosenSubject(list, reference);
+  // "Unsave the footnote," never "Unsave the saved footnote." A saved
+  // passage keeps its word: "Unsave the 2 saved passages?"
+  const footnotes = kinds.size === 1 && kinds.has("footnotePin");
+  const subject = footnotes ? chosenSubject(list, reference).replace("saved ", "") : chosenSubject(list, reference);
   return {
     question: `${verb} the ${subject}? ${list.length === 1 ? "It waits" : "They wait"} in the Trash for ${TRASH_DAYS} days.`,
     confirm: verb,

@@ -51,6 +51,23 @@ import {
   verseNumber,
 } from "./page.js";
 
+/**
+ * What the margin's lanes hold for a chapter: its bookmarks, and its saved
+ * passages (E324), one pin for each verse a saved passage starts on however
+ * many start there, so overlapping ones never stack.
+ */
+function laneMarks(records) {
+  const starts = new Set();
+  return records.filter((r) => {
+    if (r.kind === "bookmark") return true;
+    if (r.kind !== "savedPassage") return false;
+    const key = `${r.bookKey} ${r.chapter} ${r.verse}`;
+    if (starts.has(key)) return false;
+    starts.add(key);
+    return true;
+  });
+}
+
 // prosePage lives in page-kind.js, which the first stage carries
 // (note-settings.js reads it), and PROSE_NOTES in desk-frame.js, which
 // page-kind.js passes on; the rest of the desk imports them here.
@@ -97,7 +114,7 @@ export function readingSource() {
       const mine = lists.flat();
       return {
         notes: mine.filter((r) => r.kind === "note"),
-        bookmarks: mine.filter((r) => r.kind === "bookmark"),
+        bookmarks: laneMarks(mine),
         highlights: mine.filter((r) => r.kind === "highlight"),
       };
     },
@@ -141,7 +158,7 @@ export function studySource() {
       const mine = forChapter(await store.byChapter(here.bookKey, here.chapter), here.bookKey, here.chapter);
       return {
         notes: mine.filter((r) => r.kind === "note"),
-        bookmarks: mine.filter((r) => r.kind === "bookmark"),
+        bookmarks: laneMarks(mine),
         highlights: mine.filter((r) => r.kind === "highlight"),
       };
     },

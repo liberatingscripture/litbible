@@ -96,10 +96,10 @@ test("collectionEdited: a member put anywhere but the end is an arrangement; at 
 
 test("leaving out a held record lists its item's id; the record comes back under a new one", () => {
   const label = createRecord("label", { name: "Advent" }, { ...at(T0), id: nextId() });
-  const bm = createRecord("bookmark", { bookKey: "luke", chapter: 1, verse: 2, endVerse: 2, labels: [label.id] }, { ...at(T0), id: nextId() });
+  const bm = createRecord("savedPassage", { bookKey: "luke", chapter: 1, verse: 2, endVerse: 2, labels: [label.id] }, { ...at(T0), id: nextId() });
   const records = [label, bm];
   let c = addItems(createCollection({ name: "Advent" }, at(T0)), [bm.id], at(T0));
-  c = addRule(c, { kind: "bookmark", label: label.id }, records, at(T0));
+  c = addRule(c, { kind: "savedPassage", label: label.id }, records, at(T0));
   const item = c.members[0].id;
   const out = leaveOut(c, bm.id, records, at(T1));
   assert.deepEqual(out.removed, [item]);

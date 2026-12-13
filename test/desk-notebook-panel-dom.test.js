@@ -241,7 +241,7 @@ test("a footnote's card takes Study's Pin at its header's right, just before the
     const pinAt = parts.findIndex((n) => n.matches("button[data-desk-pin]"));
     assert.ok(pinAt > 0, "in the header, after the letter and the names");
     assert.equal(parts.findIndex((n) => n.classList.contains("lit-panel__close")), pinAt + 1, "just before the ×");
-    assert.equal(parts[pinAt].getAttribute("aria-label"), "Pin footnote a");
+    assert.equal(parts[pinAt].getAttribute("aria-label"), "Save footnote a");
     assert.equal(card.querySelectorAll("button[data-desk-pin]").length, 1, "and nowhere else in the card");
   } finally {
     card.remove();
@@ -265,14 +265,14 @@ test("a pinned footnote's row is its card cut short, and its Pin, pressed, unpin
   assert.equal(head.querySelector(".desk-item__ref").textContent, "John 3:16");
   const button = head.querySelector(".desk-item__unpin");
   assert.equal(button.getAttribute("aria-pressed"), "true", "the thumbtack filled, as a pinned footnote's Pin is");
-  assert.equal(button.getAttribute("aria-label"), "Pin footnote a on John 3:16");
-  assert.equal(button.dataset.tip, "Unpin", "its tooltip says what a press does");
-  // Nothing says it again: no kind line, no "Unpin" in words, and the count
+  assert.equal(button.getAttribute("aria-label"), "Save footnote a on John 3:16");
+  assert.equal(button.dataset.tip, "Unsave", "its tooltip says what a press does");
+  // Nothing says it again: no kind line, no "Unsave" in words, and the count
   // line above the list leaves it to its group's heading.
   assert.equal(row.querySelector(".desk-item__kind"), null);
-  assert.equal(/Unpin|Pinned footnote/.test(row.textContent), false);
+  assert.equal(/Unsave|Unpin|Pinned footnote|Saved footnote/.test(row.textContent), false);
   assert.equal($("#deskTabpanel-mine .desk-mine__count").hidden, true);
-  assert.equal($(".desk-mine__pins-title").textContent, "Pinned footnotes");
+  assert.equal($(".desk-mine__pins-title").textContent, "Saved footnotes");
   assert.match(row.querySelector(".desk-item__pin-text").textContent, /The world, here the whole of it\./);
 
   button.click();
@@ -369,8 +369,8 @@ test("Go deeper's This chapter opens This verse at the chapter's rows, with focu
 test("a label's Show only in This verse opens the Notebook tab, narrowed to it by the tab's own Label ▾ (E255)", async () => {
   const advent = await store.save(make("label", { name: "Advent" }));
   const lent = await store.save(make("label", { name: "Lent" }));
-  const mark = await store.save(make("bookmark", { bookKey: "john", chapter: 3, verse: 16, labels: [advent.id] }));
-  const other = await store.save(make("bookmark", { bookKey: "john", chapter: 3, verse: 17, labels: [lent.id] }));
+  const mark = await store.save(make("savedPassage", { bookKey: "john", chapter: 3, verse: 16, labels: [advent.id] }));
+  const other = await store.save(make("savedPassage", { bookKey: "john", chapter: 3, verse: 17, labels: [lent.id] }));
   panel.showVerse(16);
   const chip = await until(() => $("#deskTabpanel-verse .kit-chip"), "the label's chip", 300);
   chip.click();
@@ -389,7 +389,7 @@ test("a label's Show only in This verse opens the Notebook tab, narrowed to it b
   label.click();
   const all = [...document.querySelectorAll('[role="menuitemradio"]')].find((l) => l.textContent.startsWith("All labels"));
   all.click();
-  await until(() => ids().length === 2, "both bookmarks again");
+  await until(() => ids().length === 2, "both saved passages again");
   for (const r of [mark, other, advent, lent]) await store.remove(r.id);
   await settle(30);
 });

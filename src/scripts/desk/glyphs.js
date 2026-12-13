@@ -65,7 +65,7 @@ export function kindGlyph(name) {
 
 /** Put a kind's glyph before the words already in a kind line, when the kind has one. */
 export function addKindGlyph(el, kind) {
-  const name = kind === "footnotePin" ? "thumbtack" : kind === "sheet" ? "sheet" : null;
+  const name = kind === "footnotePin" || kind === "savedPassage" ? "thumbtack" : kind === "sheet" ? "sheet" : null;
   if (name) el.prepend(kindGlyph(name));
 }
 
