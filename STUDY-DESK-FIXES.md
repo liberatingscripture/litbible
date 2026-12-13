@@ -8702,8 +8702,8 @@ word for word:
   passage; a collection holds a passage once, whichever shape; and
   Unsave deletes the record, so it leaves its collections as a deleted
   highlight does. Written into the format's “Saving a passage: always to
-  the Notebook, and to collections if chosen.” **Open**: the kind's name
-  (BDR's).
+  the Notebook, and to collections if chosen.” The kind's name was
+  BDR's to give; BDR kept `savedPassage` (2026-12-13, below).
   **Built on the website, 2026-12-12** (BVJ: “Let's start building,”
   ahead of BDR's yes; on `claude/featherboa-build`, so out of sight until
   Featherboa launches). The two kinds, the read of old records, the merge
@@ -8767,7 +8767,18 @@ word for word:
   take labels and collections” (kind 13's section) has the record side;
   the merge vectors are unchanged (a saved footnote merges whole, as
   before).
-  Status: built on the website; for BDR to confirm.
+  **BDR's answers, 2026-12-13** (ask 34; `STUDY-DESK-FOR-THE-APPS.md`,
+  that day's entry “BDR's answers to ask 34,” #874): yes to all five. The
+  two kinds as written; the name `savedPassage`; Claude's three rules for
+  a bookmark's `name`; overlapping saved passages and the Unsave rule; and
+  saving always to the Notebook, to collections only if chosen, with
+  Claude's four defaults (the apps stop writing new `passage` members).
+  Yes too to part C, saved footnotes' labels and collections. How the iOS
+  app's Save reaches collections and its “Where You Left Off” are the
+  apps' own, recorded in that entry. The format's marks “for BDR to
+  confirm” on all of it are taken off; folding kind 13's section into
+  “The kinds” is still to do.
+  Status: built on the website; confirmed by BDR 2026-12-13.
 
 - **E325, bug: Save's New label field takes no typing until Add is
   pressed.** BDR, 2026-12-13, in Study on the website, saving a passage:
