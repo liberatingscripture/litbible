@@ -253,7 +253,9 @@ test("a pinned footnote's row is its card cut short, and its Pin, pressed, unpin
   tabButton("footnotes").click();
   const pinIt = await until(() => $('#deskTabpanel-footnotes li[data-fn="fn-a"] button[data-desk-pin]'), "footnote a's Pin");
   const pinned = async () => (await store.all()).some((r) => r.kind === "footnotePin");
+  // Its Save opens the Save window, whose Save saves it (E324's part C).
   pinIt.click();
+  (await until(() => document.querySelector(".desk-saved-form .desk-editor__save"), "the footnote's Save window")).click();
   for (let i = 0; i < 100 && !(await pinned()); i++) await settle(10);
   assert.equal(await pinned(), true, "the pin kept");
   tabButton("mine").click();

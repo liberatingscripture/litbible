@@ -336,7 +336,9 @@ test("E324: Save shows its choices and writes nothing; its Save button saves wit
   await until(() => choiceButton(panel, "Save"), "Save's choices");
   assert.equal(save.getAttribute("aria-expanded"), "true");
   assert.equal(panel.querySelector(".desk-save-choices__lead").textContent, "Save John 3:20 to your Notebook.");
-  assert.ok(panel.querySelector(".lit-panel__choices .desk-labels__input"), "New label, under the label boxes");
+  // BVJ, 2026-12-13: “labels should only display on footnotes that have been saved,” then “same with passages.”
+  assert.equal(panel.querySelector(".lit-panel__choices .desk-labels-boxes:not(.desk-save-collections)"), null, "no labels on verses not saved yet");
+  assert.ok(panel.querySelector(".lit-panel__choices .desk-save-collections"), "Collections still");
   const button = choiceButton(panel, "Save");
   assert.equal(document.activeElement === button, true, "focus on Save, so Enter saves");
   assert.equal(button.getAttribute("aria-label"), "Save John 3:20 to your Notebook");
@@ -357,6 +359,7 @@ test("E324: Save shows its choices and writes nothing; its Save button saves wit
   again.click();
   await until(() => choiceButton(panel, "Unsave"), "Saved's choices");
   assert.equal(panel.querySelector(".desk-save-choices__lead"), null, "no lead: it is saved already");
+  assert.ok(panel.querySelector(".lit-panel__choices .desk-labels-boxes:not(.desk-save-collections) .desk-labels__input"), "saved, it shows its labels, with New label");
   assert.deepEqual(choiceNames(panel).slice(-2), ["Unsave John 3:20", "Save changes to John 3:20"]);
   choiceButton(panel, "Unsave").click();
   await until(() => !panel.isConnected, "the menu to close");
@@ -364,13 +367,32 @@ test("E324: Save shows its choices and writes nothing; its Save button saves wit
   await until(() => document.querySelector(".desk-undo__text")?.textContent === "John 3:20 unsaved.", "the bar");
 });
 
-test("E324: a label made in Save's choices and the saved passage are one write, and one Undo takes back both", async () => {
-  const panel = await openVerse(22);
+/** Save a verse plainly through the menu, as a reader would. */
+async function saveVerse(verse) {
+  const panel = await openVerse(verse);
   act(panel, "save").click();
   await until(() => choiceButton(panel, "Save"), "Save's choices");
-  panel.querySelector(".lit-panel__choices .desk-labels__input").value = "Nicodemus";
-  panel.querySelector(".lit-panel__choices .desk-labels__new").dispatchEvent(new window.Event("submit", { bubbles: true, cancelable: true }));
-  const ticked = [...panel.querySelectorAll(".lit-panel__choices .desk-labels__list input[type=checkbox]")].filter((b) => b.checked);
+  choiceButton(panel, "Save").click();
+  await until(() => !panel.isConnected, "the menu to close");
+}
+
+/** The menu on a verse saved exactly, its Saved pressed: where labels show (BVJ, 2026-12-13). */
+async function openSaved(verse) {
+  const panel = await openVerse(verse);
+  const saved = act(panel, "save");
+  await until(() => actWord(saved) === "Saved", "Saved");
+  saved.click();
+  await until(() => choiceButton(panel, "Unsave"), "Saved's choices");
+  return panel;
+}
+
+test("E324: a label made in Saved's choices and the label on the saved passage are one write, and one Undo takes back both", async () => {
+  await saveVerse(22);
+  const panel = await openSaved(22);
+  const labelsBox = panel.querySelector(".lit-panel__choices .desk-labels-boxes:not(.desk-save-collections)");
+  labelsBox.querySelector(".desk-labels__input").value = "Nicodemus";
+  labelsBox.querySelector(".desk-labels__new").dispatchEvent(new window.Event("submit", { bubbles: true, cancelable: true }));
+  const ticked = [...labelsBox.querySelectorAll(".desk-labels__list input[type=checkbox]")].filter((b) => b.checked);
   assert.deepEqual(ticked.map((b) => b.parentElement.textContent), ["Nicodemus"], "made at Save, ticked now");
   assert.equal((await store.all()).some((r) => r.kind === "label" && r.name === "Nicodemus"), false, "not made yet");
 
@@ -380,24 +402,24 @@ test("E324: a label made in Save's choices and the saved passage are one write, 
   assert.ok(label, "the label is made");
   const [made] = await recordsOn("savedPassage", 22);
   assert.deepEqual(made.labels, [label.id]);
-  await until(() => document.querySelector(".desk-undo__text")?.textContent === "John 3:22 saved.", "the bar");
+  await until(() => document.querySelector(".desk-undo__text")?.textContent === "Saved passage on John 3:22 updated.", "the bar");
   document.querySelector(".desk-undo__undo").click();
-  await until(async () => (await recordsOn("savedPassage", 22)).length === 0, "the undo");
+  await until(async () => (await recordsOn("savedPassage", 22))[0]?.labels.length === 0, "the undo");
   assert.equal((await store.all()).some((r) => r.kind === "label" && r.name === "Nicodemus"), false, "the label goes too");
+  assert.equal((await recordsOn("savedPassage", 22)).length, 1, "the passage stays saved");
 });
 
 // BVJ, 2026-12-12: "The “Add every saved passage labeled X automatically”
 // should be included from the beginning."
-test("E324: under a label ticked, Save's choices offer its collections' rules, written with the saved passage as one Undo", async () => {
+test("E324: under a label ticked, Saved's choices offer its collections' rules, written with the label as one Undo", async () => {
   const lent = await store.save(makeRecord("label", { name: "Lent" }, { now: new Date().toISOString(), ...ctx() }));
   const readings = createCollection({ name: "Lent readings", members: [] }, { now: new Date().toISOString(), ...ctx() });
   await store.change(async () => planSave(readings));
   const rules = (panel) => [...panel.querySelectorAll(".lit-panel__choices .desk-labels__rules .desk-labels__for")].map((p) => p.textContent);
   const rule = async () => ruleFor(await store.get(readings.id), { kind: "savedPassage", label: lent.id }, await store.all());
   try {
-    const panel = await openVerse(24);
-    act(panel, "save").click();
-    await until(() => choiceButton(panel, "Save"), "Save's choices");
+    await saveVerse(24);
+    const panel = await openSaved(24);
     assert.deepEqual(rules(panel), [], "no label ticked, so no rules");
     const lentBox = [...panel.querySelectorAll(".lit-panel__choices .desk-labels-boxes input[type=checkbox]")].find((b) => b.parentElement.textContent === "Lent");
     lentBox.checked = true;
@@ -415,12 +437,12 @@ test("E324: under a label ticked, Save's choices offer its collections' rules, w
     const [made] = await recordsOn("savedPassage", 24);
     assert.deepEqual(made.labels, [lent.id]);
     assert.ok(await rule(), "the collection adds every saved passage labeled Lent");
-    await until(() => document.querySelector(".desk-undo__text")?.textContent.startsWith("John 3:24 saved. "), "the bar");
-    assert.equal(document.querySelector(".desk-undo__text").textContent, "John 3:24 saved. 1 saved passage labeled Lent added to Lent readings, and new ones will be.");
+    await until(() => document.querySelector(".desk-undo__text")?.textContent.startsWith("Saved passage on John 3:24 updated. "), "the bar");
+    assert.equal(document.querySelector(".desk-undo__text").textContent, "Saved passage on John 3:24 updated. 1 saved passage labeled Lent added to Lent readings, and new ones will be.");
     assert.ok(document.querySelector(".desk-undo__link"), "with the collection's link");
 
     document.querySelector(".desk-undo__undo").click();
-    await until(async () => (await recordsOn("savedPassage", 24)).length === 0, "the undo");
+    await until(async () => (await recordsOn("savedPassage", 24))[0]?.labels.length === 0, "the undo");
     assert.equal(await rule(), null, "the rule goes with it: one step back");
   } finally {
     await store.remove(readings.id);

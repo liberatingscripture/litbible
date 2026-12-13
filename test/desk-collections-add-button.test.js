@@ -1,8 +1,9 @@
 // A collection's "Add ▾" (STUDY-DESK-FIXES.md, E177; BVJ, 2026-11-19), driven
 // in a browser DOM through Study's Collections pane (the /collections page went
 // in Featherboa's Phase 11e): the menu and its keys, Passage… and its ×,
-// Sheet…, Saved passages by label…, Highlights by color…, and Notes by marker…
-// (E154's pick window; the last two Q415's), and the pane's From Notes. Over
+// Sheet…, Saved passages by label…, Saved footnotes by label… (E324's part
+// C), Highlights by color…, and Notes by marker… (E154's pick window; the last
+// two Q415's), and the pane's From Notes. Over
 // the real store on fake-indexeddb, with the readers faked. The
 // menu is the desk's one button menu (button-menu.js), which the sheet's gap
 // pill uses too.
@@ -96,7 +97,7 @@ const lineNamed = (words) => lines().find((b) => b.querySelector(".desk-title__l
 const key = (el, k) => el.dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true }));
 const barText = () => document.querySelector(".desk-undo__text")?.textContent ?? "";
 
-test("Add ▾ is the pane's one primary button, and opens a menu of six: Passage…, Sheet…, Saved passages by label…, Highlights by color…, Notes by marker…, From Notebook", async () => {
+test("Add ▾ is the pane's one primary button, and opens a menu of seven: Passage…, Sheet…, Saved passages by label…, Saved footnotes by label…, Highlights by color…, Notes by marker…, From Notebook", async () => {
   await clearAll();
   const c = await keepCollection("Readings");
   const root = await page(c.id, { showMine: () => null });
@@ -112,7 +113,7 @@ test("Add ▾ is the pane's one primary button, and opens a menu of six: Passage
   assert.equal(menuEl().getAttribute("aria-label"), "Add to Readings");
   assert.equal(add.getAttribute("aria-expanded"), "true");
   assert.equal(add.getAttribute("aria-controls"), menuEl().id);
-  assert.deepEqual(lineWords(), ["Passage…", "Sheet…", "Saved passages by label…", "Highlights by color…", "Notes by marker…", "From Notebook"]);
+  assert.deepEqual(lineWords(), ["Passage…", "Sheet…", "Saved passages by label…", "Saved footnotes by label…", "Highlights by color…", "Notes by marker…", "From Notebook"]);
   assert.ok(document.activeElement === lineNamed("Passage…"), "focus on its first line");
   // Nothing to choose from: each says why, beside it and in its description.
   const sheet = lineNamed("Sheet…");
@@ -122,6 +123,9 @@ test("Add ▾ is the pane's one primary button, and opens a menu of six: Passage
   assert.equal(label.getAttribute("aria-disabled"), "true");
   assert.equal(label.querySelector(".desk-title__hint").textContent, "no labeled saved passages yet");
   assert.notEqual(sheet.getAttribute("aria-describedby"), label.getAttribute("aria-describedby"), "each reason has its own id");
+  const footnotes = lineNamed("Saved footnotes by label…");
+  assert.equal(footnotes.getAttribute("aria-disabled"), "true");
+  assert.equal(footnotes.querySelector(".desk-title__hint").textContent, "no labeled saved footnotes yet");
   const colors = lineNamed("Highlights by color…");
   assert.equal(colors.getAttribute("aria-disabled"), "true");
   assert.equal(colors.querySelector(".desk-title__hint").textContent, "no highlights yet");
@@ -263,6 +267,31 @@ test("Saved passages by label… lists the labels on a saved passage with their 
   await until(() => barText() === "2 saved passages labeled Advent added to Readings, and new ones will be.", 3000, "the bar");
 });
 
+test("Saved footnotes by label… lists the labels on a saved footnote, and its rule is saved footnotes' own (E324's part C)", async () => {
+  await clearAll();
+  const advent = await keep(make("label", { name: "Advent" }));
+  const lent = await keep(make("label", { name: "Lent" }));
+  await keep(make("footnotePin", { bookKey: "luke", chapter: 1, verse: 35, footnote: "Or “the holy one born.”", labels: [advent.id] }));
+  await keep(make("savedPassage", { bookKey: "luke", chapter: 2, verse: 10, endVerse: 10, labels: [lent.id] }));
+  const c = await keepCollection("Readings");
+  const root = await page(c.id);
+  await until(() => addButton(root), 3000, "the collection");
+  addButton(root).click();
+  const line = lineNamed("Saved footnotes by label…");
+  assert.equal(line.getAttribute("aria-disabled"), null, "a saved footnote carries a label");
+  line.click();
+  await until(() => document.querySelector(".desk-pick"), 3000, "the pick window");
+  const win = document.querySelector(".desk-pick");
+  const rows = [...win.querySelectorAll(".desk-pick__row")];
+  assert.deepEqual(rows.map((r) => r.querySelector(".desk-pick__name").textContent), ["Advent"], "only a label on a saved footnote");
+  assert.equal(rows[0].querySelector(".desk-pick__detail").textContent, "1 saved footnote");
+  assert.equal(win.querySelector(".desk-pick__lead").textContent, "Choose the label whose saved footnotes go in Readings.");
+  rows[0].click();
+  const ruled = (m) => m.type === "rule" && m.match.kind === "footnotePin" && m.match.label === advent.id;
+  await until(async () => (await collection(c.id)).members.some(ruled), 3000, "saved footnotes' rule added");
+  await until(() => barText() === "1 saved footnote labeled Advent added to Readings, and new ones will be.", 3000, "the bar");
+});
+
 test("Highlights by color… lists the colors in use, in the Highlight menu's order, with counts; Only the ones now adds them as items (Q415)", async () => {
   await clearAll();
   const y1 = await keep(make("highlight", { bookKey: "luke", chapter: 1, verse: 46, endVerse: 46, color: "yellow", quote: { exact: "words", prefix: "", suffix: "" } }));
@@ -341,7 +370,7 @@ test("in Study's Collections pane the last line is From Notebook, which asks for
   const p = pane("p3", c.id, { showMine: (keepId) => asked.push(keepId) });
   await until(() => addButton(p.el), 3000, "the collection");
   addButton(p.el).click();
-  assert.deepEqual(lineWords(), ["Passage…", "Sheet…", "Saved passages by label…", "Highlights by color…", "Notes by marker…", "From Notebook"]);
+  assert.deepEqual(lineWords(), ["Passage…", "Sheet…", "Saved passages by label…", "Saved footnotes by label…", "Highlights by color…", "Notes by marker…", "From Notebook"]);
   assert.equal(menuEl().id, "collectionAddMenu-p3", "the pane's id on the menu's");
   const mine = lineNamed("From Notebook");
   assert.equal(mine.tagName, "BUTTON");
@@ -356,7 +385,7 @@ test("a host with no way to the notebook's list has no From Notebook line", asyn
   const p = pane("p4", c.id);
   await until(() => addButton(p.el), 3000, "the collection");
   addButton(p.el).click();
-  assert.deepEqual(lineWords(), ["Passage…", "Sheet…", "Saved passages by label…", "Highlights by color…", "Notes by marker…"]);
+  assert.deepEqual(lineWords(), ["Passage…", "Sheet…", "Saved passages by label…", "Saved footnotes by label…", "Highlights by color…", "Notes by marker…"]);
   key(document.activeElement, "Escape");
 });
 

@@ -106,15 +106,27 @@ test("NB8-2: a highlight that can't be saved shows the notice", async () => {
   assert.equal(panel.isConnected, true, "the menu stays open, so it can be pressed again");
 });
 
-test("NB8-2: a pin that can't be saved shows the notice and frees the button", async () => {
+test("NB8-2: a footnote that can't be saved says so in its Save window and frees both buttons (E324's part C)", async () => {
   fresh();
   const { initPins } = await import("../src/scripts/desk/pins.js");
   assert.ok(initPins({ store: failingStore(), ctx }));
   await settle(20);
   const pin = document.querySelector("button[data-desk-pin]");
-  assert.ok(pin, "a footnote has its Pin button");
+  assert.ok(pin, "a footnote has its Save button");
   pin.click();
   await settle(20);
-  assert.match(barText(), /^That couldn’t be saved in this browser, so nothing changed/);
-  assert.equal(pin.hasAttribute("aria-disabled"), false, "the button is free again");
+  assert.equal(pin.hasAttribute("aria-disabled"), false, "the footnote's button is free again");
+  const form = document.querySelector(".desk-saved-form");
+  assert.ok(form, "the press opens the footnote's Save window");
+  const save = form.querySelector(".desk-editor__save");
+  save.click();
+  await settle(20);
+  assert.match(form.querySelector(".desk-editor__error").textContent, /^That couldn’t be saved in this browser, so nothing changed/);
+  assert.equal(save.hasAttribute("aria-disabled"), false, "Save is free again");
+  form.querySelector(".desk-editor__cancel").click();
+  // Cancel gives focus back to the footnote's button, whose tooltip shows on
+  // focus and checks every 400ms that its control is still there; blurring it
+  // hides the tip and ends that check, so the file can exit.
+  assert.equal(document.activeElement === pin, true, "focus goes back to the footnote's button");
+  pin.blur();
 });

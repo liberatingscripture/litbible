@@ -292,7 +292,7 @@ Bookmark are Study's** (`desk/actions.js`, `desk/save-choices.js`; saved
 passages and bookmarks are `desk/CLAUDE.md`, rule 13): Highlight marks in
 the last color used and offers the four colors and Remove highlight; Save
 and Bookmark write nothing until their choices' own button (Save, under
-the labels and Collections, "Saved" on verses saved exactly, with Unsave; Add bookmark with a Name, or a
+Collections, and on verses saved exactly "Saved" with the labels too and Unsave; Add bookmark with a Name, or a
 bookmark's Remove, Edit…, and Start following), which closes the menu; Note opens the editor in the menu's place, so
 it has no choices (`aria-haspopup="dialog"`). **Focus stays on the pressed
 button** (`aria-expanded`, `aria-controls`), and the box of choices

@@ -324,15 +324,17 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
               <p>
                 “Save” in a verse’s menu keeps that verse in your Notebook, or
                 the whole verses of the words you selected. Beneath it are your
-                labels: tick any you want, or type a new one and press “Add.”
-                Then press “Save,” which saves the passage and closes the menu.
+                collections, in case you want it in one too (see
+                <a href="#collections">How collections work</a>). Then
+                press “Save,” which saves the passage and closes the menu.
               </p>
               <p>
                 A saved passage stays where you saved it. Saved passages can
                 overlap, so John 3:16 and John 3:16–18 can both be saved, but
                 the same verses can’t be saved twice: on verses saved already,
-                the menu’s “Save” reads “Saved,” and its choices change the
-                labels or “Unsave” the passage. To change its verses later,
+                the menu’s “Save” reads “Saved,” and its choices give the
+                passage labels (see <a href="#labels">Labels</a>) or “Unsave”
+                it. To change its verses later,
                 press “Edit” on its row in the Notebook tab.
               </p>
             </section>
@@ -376,29 +378,30 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
             <section class="nbhelp__topic" aria-labelledby="labels">
               <h3 id="labels">Labels</h3>
               <p>
-                Labels are your own words for sorting your saved passages.
-                Under a verse’s “Save,” and in a saved passage’s “Edit” window,
-                are your labels: tick the ones it has, or type a new one and
-                press “Add.” In the “Edit” window, under each label ticked, it
-                offers to add every saved passage with that label to a
+                Labels are your own words for sorting your saved passages and
+                saved footnotes. Once one is saved, its Save window shows your
+                labels (a verse’s “Saved,” a saved passage’s “Edit,” or a saved
+                footnote’s pin): tick the ones it has, or type a new one and
+                press “Add.” Under each label ticked, it offers to add every
+                saved passage (or saved footnote) with that label to a
                 collection automatically. Nothing changes until you press
-                “Save.” You can also give a saved passage a label with
-                “Label…” in its row in the Notebook tab, or choose saved
-                passages in
+                “Save.” You can also give one a label with “Label…” in its row
+                in the Notebook tab, or choose saved passages and saved
+                footnotes in
                 <a href="#notebook-place">the Notebook in Study</a> and press
                 “Label…” there. The Notebook filters by a label, and its
                 “Manage labels…” renames and deletes them. They belong to you;
                 they are not the topics the site uses for its own chapters.
               </p>
               <p>
-                A saved passage’s labels stand under it, each a small button
-                with a tag. Press one for its menu: “Remove this label” takes
-                it off the saved passage, and in the Notebook tab and the
-                Notebook in Study, “Show only Advent” lists only the saved
-                passages with that label, and “Show all again” then brings the
-                rest back. In This verse and in a collection, “Show only
-                Advent” opens the Notebook tab at the saved passage’s chapter,
-                listing only the ones there with that label.
+                A saved passage’s or saved footnote’s labels stand under it,
+                each a small button with a tag. Press one for its menu: “Remove
+                this label” takes it off, and in the Notebook tab and the
+                Notebook in Study, “Show only Advent” lists only what has that
+                label, and “Show all again” then brings the rest back. In This
+                verse and in a collection, “Show only Advent” opens the
+                Notebook tab at its chapter, listing only the ones there with
+                that label.
               </p>
             </section>
 
@@ -406,16 +409,21 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
               <h3 id="footnote-pins">Saved footnotes</h3>
               <p>
                 Beside each footnote is a small pin to save it (“Save footnote
-                3”). It is filled and tinted green while the footnote is saved,
-                and pressing it again unsaves it.
+                3”). Pressing it opens a small Save window: press “Save” to keep
+                the footnote in your Notebook, and tick any collections it
+                should go in too. The pin is filled and tinted green while the
+                footnote is saved, and pressing it then opens the same window
+                with its labels (see <a href="#labels">Labels</a>) and
+                “Unsave.”
               </p>
               <p>
                 A saved footnote is kept under “Saved footnotes” in the
                 Notebook tab, a short form of its card: its letter, its
                 reference, its
                 pin (filled, and pressing it unsaves the footnote), and the
-                footnote as it read when you saved it. If the LIT later
-                revises that footnote, it says so.
+                footnote as it read when you saved it, with its labels and
+                collections under it. If the LIT later revises that footnote,
+                it says so.
               </p>
               <p>Where the pin is:</p>
               <ul>
@@ -432,7 +440,7 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
                   or over the text where there is no room beside it), it is
                   the icon alone, at the right of its header beside the ×.
                   Pointing at it, or reaching it with Tab, shows what pressing
-                  it does: “Save footnote 3” or “Unsave footnote 3.”</li>
+                  it does (“Save footnote 3…” or “Edit saved footnote 3…”).</li>
                 <li><strong>In the Notebook tab</strong>, on each saved
                   footnote, it is filled, and pressing it unsaves that
                   footnote.</li>
@@ -460,7 +468,8 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
                   <a href="#notebook-place">the Notebook</a> in Study, which
                   holds everything. Over two or more things kept, Kind ▾,
                   Color ▾, and Label ▾ narrow the list to one kind, one
-                  highlight color, or one of the labels on its saved passages, and
+                  highlight color, or one of the labels on its saved passages
+                  and saved footnotes, and
                   “Sort by: Book ▾” can list the newest first; what you choose
                   holds as you read on. A long note or saved footnote opens with its
                   caret, one at a time. A chapter where you have kept nothing
@@ -694,8 +703,8 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
                 last, with the count
                 at the top: “128 kept, sorted by Book.” Each row shows your words (a highlight’s are the words
                 it marks), and under them the reference, the kind, and the day
-                you kept it, then a saved passage’s labels and the collections it
-                is in.
+                you kept it, then a saved passage’s or saved footnote’s labels
+                and the collections it is in.
               </p>
               <p>
                 <strong>Choosing rows.</strong> Press a row to choose it alone,
@@ -1369,9 +1378,10 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
                 window with this collection ticked, so the passage is saved
                 to your Notebook and goes in here,
                 “Sheet…” one of your sheets, “Saved passages by label…” every
-                saved passage with one label, “Highlights by color…” every
+                saved passage with one label, “Saved footnotes by label…” every
+                saved footnote with one, “Highlights by color…” every
                 highlight in one color, and “Notes by marker…” every note with
-                one marker. For those last three, choose only the ones there
+                one marker. For those last four, choose only the ones there
                 are now, or those and any you make from now on. Its last line,
                 “From Notebook,” shows the Notebook tab beside it. Each thing lies on a sheet of its
                 own, as the parts of a sheet do: things of one kind touch, and
@@ -1436,7 +1446,7 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
                 collection by being saved, so it is always in your Notebook
                 too. “Save” in the verse menu, or beside a selection, on a
                 chapter’s page or in a LIT tab, and “Save…” in This verse,
-                show “Collections” under the labels: a box for each
+                show “Collections”: a box for each
                 collection that holds the passage and for the five you
                 changed last, “All 12 collections” for the rest, and a “New
                 collection” field. Tick any you like, or none, and press
@@ -1520,11 +1530,13 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
                 it, or to take the item out of it. “Add to collection…” also
                 offers, under your collections, to add every highlight in the
                 same color automatically, every note with the same marker, or
-                every saved passage with one of the same labels. Tick a collection
+                every saved passage or saved footnote with one of the same
+                labels. Tick a collection
                 there and every one goes in, now and
                 from now on; untick it and those already in stay, but new ones
-                aren’t added. A saved passage’s “Edit” window offers the same boxes
-                under each of its labels (see <a href="#labels">Labels</a>).
+                aren’t added. A saved passage’s or saved footnote’s Save window
+                offers the same boxes under each of its labels (see
+                <a href="#labels">Labels</a>).
                 In the Notebook in Study, or the list of sheets, choose
                 rows and press “Add to collection…” to add them all. In This
                 verse, “Collections” names the collections that hold the verse,
@@ -1536,7 +1548,9 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
                 label, then Ctrl+A (⌘A on a Mac) chooses every row the filters
                 leave, and “Add to collection…” adds them. A label’s “Add all saved passages labeled Advent…,” in
                 “Manage labels…,” asks which you mean: “Only the 12 labeled Advent now,” or “These 12, and any you
-                label Advent from now on.” The second makes a rule.
+                label Advent from now on.” The second makes a rule. A label on
+                saved footnotes has “Add all saved footnotes labeled Advent…”
+                too, with its own rule.
               </p>
               <p>
                 <strong>Finding things:</strong> a collection’s place in Study

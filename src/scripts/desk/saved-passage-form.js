@@ -12,9 +12,12 @@
 //     kept (BVJ, 2026-12-12: a passage put in a collection is always saved
 //     to the Notebook too). Verses saved already are that saved passage.
 //
-// Both hold what Save in the verse menu holds: Labels (label-boxes.js), under
-// each label ticked the collections that add every saved passage with it
-// (label-rules.js; Q415), and Collections (save-collections.js). Nothing is
+// Both hold what Save in the verse menu holds: Collections
+// (save-collections.js), and on a saved passage its Labels (label-boxes.js),
+// under each label ticked the collections that add every saved passage with
+// it (label-rules.js; Q415). Labels show only once it is saved (BVJ,
+// 2026-12-13: “labels should only display on footnotes that have been
+// saved,” then “same with passages”). Nothing is
 // written until Save, which writes the labels made, the saved passage, the
 // rules, and the collections in one change (planSaveAll): one step back for
 // Ctrl+Z and the undo bar.
@@ -86,12 +89,13 @@ export function openSavedPassageForm({ trigger, store, ctx, record = null, place
 
   // Under the labels, the collections that add every saved passage with a
   // label ticked, then the collections themselves, as the menu's Save draws them.
-  const rules = labelRules();
-  const labels = labelBoxes({ onChange: () => rules.draw(labels.list()) });
+  // Labels and their rules only on a saved passage (BVJ, 2026-12-13).
+  const rules = editing ? labelRules() : null;
+  const labels = editing ? labelBoxes({ onChange: () => rules.draw(labels.list()) }) : null;
   const collections = collectionBoxes();
   const lead = panel.querySelector(".desk-save-choices__lead");
-  (lead ?? panel.querySelector(".desk-bookmark-form__field")).after(labels.el, rules.el, collections.el);
-  labels.el.hidden = true;
+  (lead ?? panel.querySelector(".desk-bookmark-form__field")).after(...(labels ? [labels.el, rules.el] : []), collections.el);
+  if (labels) labels.el.hidden = true;
   collections.el.hidden = true;
 
   // Save waits for this read, so a box ticked to start (a collection's
@@ -99,11 +103,13 @@ export function openSavedPassageForm({ trigger, store, ctx, record = null, place
   const ready = (store?.all?.() ?? Promise.resolve(null))
     .then((records) => {
       if (!records) return;
-      rules.open(records);
       const own = editing ? (records.find((r) => r?.id === record.id && r.kind === "savedPassage") ?? record) : null;
-      labels.open(records, own);
+      if (labels) {
+        rules.open(records);
+        labels.open(records, own);
+        labels.el.hidden = false;
+      }
       collections.open(records, { record: own, place, tick });
-      labels.el.hidden = false;
       collections.el.hidden = false;
     })
     .catch(() => {});
@@ -151,8 +157,8 @@ export function openSavedPassageForm({ trigger, store, ctx, record = null, place
     await ready;
     const { client, contentVersion } = ctx();
     const stamp = { now: new Date().toISOString(), client, contentVersion };
-    const ask = { id: editing ? record.id : null, place: where, labels: labels.boxes() };
-    const also = { rules: rules.changes(), picks: collections.picks(), fresh: collections.fresh() };
+    const ask = { id: editing ? record.id : null, place: where, labels: labels?.boxes() ?? [] };
+    const also = { rules: rules?.changes() ?? [], picks: collections.picks(), fresh: collections.fresh() };
     let outcome = null;
     try {
       await store.change(async (reads) => {

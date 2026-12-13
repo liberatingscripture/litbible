@@ -17,13 +17,15 @@
 //                   the 12 labeled Advent now" (items) and "These 12, and any
 //                   you label Advent from now on" (a rule member).
 //
-// And four that start from the collection, its "Add ▾" (E177; collection-view.js):
+// And five that start from the collection, its "Add ▾" (E177; collection-view.js):
 //
 //   openAddSheet    "Sheet…": the reader's sheets (no templates). A pick adds
 //                   the sheet as an item.
 //   openAddLabels   "Saved passages by label…": the labels on a saved passage, with
 //                   decision 23's two choices above the list, in words that
 //                   name no label, since none is chosen yet.
+//   openAddFootnoteLabels  "Saved footnotes by label…": the same over saved
+//                   footnotes' labels (E324's part C), saved footnotes' own rule.
 //   openAddColors   "Highlights by color…" and "Notes by marker…" (Q415; BVJ,
 //   openAddMarkers  2026-12-01): the same, over the colors in use and the
 //                   markers in use (not the plain note's, which marks
@@ -236,16 +238,29 @@ export async function openAddRecords({ store, ctx, recordIds, near = null, back 
   });
 }
 
+/** What a label's rule gathers, by kind, one and many (E324's part C: saved footnotes take labels too). */
+const LABEL_NOUNS = Object.freeze({
+  savedPassage: ["saved passage", "saved passages"],
+  footnotePin: ["saved footnote", "saved footnotes"],
+});
+
+/** A label's rule match: the saved passages' shorthand, its id, or the kind's own. */
+const labelMatch = (kind, id) => (kind === "savedPassage" ? id : { kind, label: id });
+
 /**
- * A label's "Add all saved passages labeled Advent…": the pick window with decision
- * 23's two choices above the list.
+ * A label's "Add all saved passages labeled Advent…" (or "saved footnotes,"
+ * `kind` "footnotePin"): the pick window with decision 23's two choices above
+ * the list.
  *
  * @param {{ store: object, ctx: () => object, label: { id: string, name: string }, count: number,
+ *   kind?: "savedPassage" | "footnotePin",
  *   near?: { left: number, top: number } | null, back?: HTMLElement | (() => HTMLElement | null) | null }} options
  */
-export async function openAddLabel({ store, ctx, label, count, near = null, back = null }) {
+export async function openAddLabel({ store, ctx, label, count, kind = "savedPassage", near = null, back = null }) {
   const list = await readCollections(store);
-  const words = ruleWords({ kind: "savedPassage", label });
+  const words = ruleWords({ kind, label });
+  const match = labelMatch(kind, label.id);
+  const [one, many] = LABEL_NOUNS[kind];
   return openPickWindow({
     heading: "Labels",
     title: "Add to collection",
@@ -254,7 +269,7 @@ export async function openAddLabel({ store, ctx, label, count, near = null, back
     near,
     back,
     choices: {
-      label: "Which saved passages",
+      label: `Which ${many}`,
       value: "rule",
       options: [
         { value: "now", label: `Only the ${count === 1 ? "one" : count} labeled ${label.name} now` },
@@ -262,13 +277,13 @@ export async function openAddLabel({ store, ctx, label, count, near = null, back
       ],
     },
     onPick: (pick, choice) =>
-      addRuleToCollection({ store, ctx, collectionId: pick.id, match: label.id, words, rule: choice === "rule", name: pick.name }),
+      addRuleToCollection({ store, ctx, collectionId: pick.id, match, words, rule: choice === "rule", name: pick.name }),
     action: {
       label: "New collection…",
       onPress: async (choice) => {
         const rule = choice === "rule";
         const records = await store.all();
-        const members = rule ? [ruleMember(label.id)] : labelRecords(records, label.id).map((b) => itemMember(b.id));
+        const members = rule ? [ruleMember(match)] : labelRecords(records, label.id, kind).map((b) => itemMember(b.id));
         openNewCollection({
           store,
           ctx,
@@ -276,8 +291,8 @@ export async function openAddLabel({ store, ctx, label, count, near = null, back
           members,
           // Decision 23's words: BVJ found "now and later" ambiguous.
           lead: rule
-            ? `It will hold every saved passage labeled ${label.name}, and any you label ${label.name} from now on.`
-            : `It will start with the ${plural(members.length, "saved passage", "saved passages")} labeled ${label.name}.`,
+            ? `It will hold ${words.every}, and any you label ${label.name} from now on.`
+            : `It will start with the ${plural(members.length, one, many)} labeled ${label.name}.`,
           back,
           onCreated: async (collection, entry) => {
             const only = !rule && members.length === 1 ? (await store.all()).find((r) => r?.id === members[0].recordId) : null;
@@ -304,15 +319,17 @@ export async function openAddLabel({ store, ctx, label, count, near = null, back
 export const sheetsToAdd = (records) => sortSheets((records ?? []).filter((r) => r?.kind === "sheet" && !isOwnTemplate(r)));
 
 /**
- * The labels "Saved passages by label…" offers: each label on at least one
- * saved passage, by name, with how many it is on.
+ * The labels "Saved passages by label…" offers (or "Saved footnotes by
+ * label…," `kind` "footnotePin"): each label on at least one record of the
+ * kind, by name, with how many it is on.
  *
  * @param {object[]} records the notebook
+ * @param {"savedPassage" | "footnotePin"} [kind]
  * @returns {{ label: { id: string, name: string }, count: number }[]}
  */
-export function labelsToAdd(records) {
+export function labelsToAdd(records, kind = "savedPassage") {
   return liveLabels(records ?? [])
-    .map((label) => ({ label, count: labelRecords(records, label.id).length }))
+    .map((label) => ({ label, count: labelRecords(records, label.id, kind).length }))
     .filter((x) => x.count > 0);
 }
 
@@ -399,25 +416,31 @@ export async function openAddSheet({ store, ctx, collection, near = null, back =
  * What a collection's three rule windows say, and what each offers: a label's
  * saved passages, a color's highlights, a marker's notes.
  */
-const BY = {
-  label: {
+const byLabel = (kind) => {
+  const [one, many] = LABEL_NOUNS[kind];
+  return {
     read: "labels",
     title: "Choose label",
-    lead: (name) => `Choose the label whose saved passages go in ${name}.`,
+    lead: (name) => `Choose the label whose ${many} go in ${name}.`,
     noun: ["label", "labels"],
-    which: "Which saved passages",
+    which: `Which ${many}`,
     now: "Only the ones with that label now",
     later: "Those, and any you give that label from now on",
-    count: ["saved passage", "saved passages"],
+    count: [one, many],
     offered: (records) =>
-      labelsToAdd(records).map(({ label, count }) => ({
+      labelsToAdd(records, kind).map(({ label, count }) => ({
         id: label.id,
         name: label.name,
         count,
-        match: label.id,
-        words: ruleWords({ kind: "savedPassage", label }),
+        match: labelMatch(kind, label.id),
+        words: ruleWords({ kind, label }),
       })),
-  },
+  };
+};
+const BY = {
+  label: byLabel("savedPassage"),
+  // Saved footnotes' own rule (E324's part C; BVJ: “One rule per kind”).
+  footnoteLabel: byLabel("footnotePin"),
   color: {
     read: "highlights",
     title: "Choose color",
@@ -503,6 +526,9 @@ async function openAddBy(by, { store, ctx, collection, near = null, back = null 
  *   near?: { left: number, top: number } | null, back?: HTMLElement | (() => HTMLElement | null) | null }} options
  */
 export const openAddLabels = (options) => openAddBy("label", options);
+
+/** A collection's "Add ▾ › Saved footnotes by label…" (E324's part C), with openAddLabels' options. */
+export const openAddFootnoteLabels = (options) => openAddBy("footnoteLabel", options);
 
 /** A collection's "Add ▾ › Highlights by color…" (Q415), with openAddLabels' options. */
 export const openAddColors = (options) => openAddBy("color", options);

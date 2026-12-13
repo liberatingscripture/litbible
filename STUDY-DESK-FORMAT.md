@@ -652,6 +652,36 @@ passages”), **for BDR to confirm**:
   with it from the trash (kind 12's `item`: a client shows nothing for an
   id it can't find, and keeps the member).
 
+### Saved footnotes take labels and collections, as saved passages do
+
+**BVJ, 2026-12-12** (E324's part C): “Since saving passages and saving
+footnotes functions the same way, footnotes should be able to be added to
+collections and have labels, just like passages.” **Built on the website,
+for BDR to confirm.** Kind 11 keeps its name and its fields; nothing old
+needs reading anew.
+
+- **Kind 11's `labels`**: a saved footnote's `labels` (every record's
+  field, “Fields every record has”) now holds label ids, as a saved
+  passage's does, joined as kind 8 joins them. Until now only saved
+  passages (and bookmarks before them) took labels, and a client kept any
+  other kind's untouched; one that hasn't followed still keeps them.
+- **A rule of its own** (BVJ: “One rule per kind”): kind 12's `rule` may
+  match `{ "kind": "footnotePin", "label": "<label id>" }`, every live
+  saved footnote whose `labels` holds any id of that label, as
+  `{ "kind": "savedPassage", "label": … }` matches saved passages. Neither
+  gathers the other's kind. A client that doesn't know it keeps the member
+  and matches nothing by it, as kind 12 says of any `match`, so
+  `collectionFormat` stays where it is. The Markdown export says “Every
+  saved footnote labeled Advent.”
+- **Putting one in a collection** is an `item` member for it, as it always
+  could be (kind 12's `recordId` names a `footnotePin`).
+- **On the website**, a footnote's Save (its pin) opens the Save window a
+  passage's does: Collections, and on a footnote saved already its labels,
+  each with its rule's boxes, and Unsave. **Labels show only on what is
+  saved already**, a saved passage's too (BVJ, 2026-12-13: “labels should
+  only display on footnotes that have been saved,” then “same with
+  passages”). The apps may lay it out as they like.
+
 ### Reading the old shape
 
 Read old, write new, as ribbons were read as bookmarks (kind 4, “A ribbon
@@ -696,10 +726,13 @@ is a bookmark”):
 - **“In the export files”** and the Markdown export: “Every bookmark
   labeled” becomes “Every saved passage labeled,” and a bookmark's `label`
   becomes its `name`.
-- **Kind 11, `footnotePin`, is stored as before.** Only the words readers
+- **Kind 11, `footnotePin`, is stored as before.** The words readers
   see on it change, to “Save,” “Unsave,” and “Saved footnotes” (BDR's
   second ask in #864; BVJ, 2026-12-12: “Yes, use Save”), as kind 11 now
-  says.
+  says, and it takes labels (“Saved footnotes take labels and
+  collections,” above).
+- **Kind 12's `rule`**: `match` gains `footnotePin` with a label, and
+  “Labels are for bookmarks” names saved passages and saved footnotes.
 
 ## Sheets (kind 9)
 

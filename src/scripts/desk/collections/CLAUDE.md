@@ -15,8 +15,9 @@
 
 A named grouping the reader makes for a purpose ("Advent series"): their own
 notes, highlights, saved passages, bookmarks, saved footnotes and sheets by
-id (`item` members), whole verses (`passage`), every saved passage with a
-label (every bookmark with one until E324), highlight in a color, or note
+id (`item` members), whole verses (`passage`), every saved passage or
+saved footnote with a label (each kind its own rule, saved footnotes' since
+E324's part C; every bookmark with one until E324), highlight in a color, or note
 with a marker (`rule`; the last two since Q415, BVJ 2026-12-01), headings that divide their own order (`heading`), and the
 reader's own words (`text`; this file's "A text"). It is **one record of kind
 `collection`**, so it is deleted, trashed, restored and undone whole,
@@ -102,7 +103,9 @@ its first home, forwards there since Phase 11d, and its code went in 11e.
   Q415, BVJ 2026-12-01: “there should be a way from highlights/notes as well
   as from collections to turn on/off the auto adding to collections”): “Add
   every yellow highlight automatically,” a note's marker's (none for the
-  plain note), and one per label for a saved passage, each a box per collection.
+  plain note), and one per label for a saved passage or a saved footnote
+  (that kind's own rule, `{ kind: "footnotePin", label }` for a footnote;
+  BVJ, 2026-12-12: “One rule per kind”), each a box per collection.
   A tick adds the rule (`addRule`), an untick keeps what it holds as items
   (`ruleToItems`), each with the rule line's bar and one undo. Test:
   `test/desk-collections-rule-boxes.test.js`. **A saved passage's window and
@@ -113,7 +116,16 @@ its first home, forwards there since Phase 11d, and its code went in 11e.
   the menu's since BVJ, 2026-12-12: “should be included from the
   beginning”): its labels as boxes with a New label field
   (`label-boxes.js`), and under each label ticked, its rule's boxes
-  (`label-rules.js`, over `ruleListed` and `boxRow`). **Nothing is written
+  (`label-rules.js`, over `ruleListed` and `boxRow`). **A saved footnote's
+  Save window has them too** (`../saved-footnote-form.js`; E324's part C,
+  BVJ: “footnotes should be able to be added to collections and have
+  labels, just like passages”), with `labelRules({ kind: "footnotePin" })`
+  and `planFootnoteSave` (`desk-saved-footnotes.mjs`) in place of
+  `planSaveChoices`. **The labels and their groups show only on what is
+  saved already** (BVJ, 2026-12-13: “labels should only display on
+  footnotes that have been saved,” then “same with passages”): "Saved" in
+  the verse menu and an Edit… or a saved pin's window, never a first
+  Save. **Nothing is written
   until Save**, which makes the labels typed, saves or edits the saved
   passage (`planSaveChoices`), and changes each collection
   (`planLabelRules` in `desk-label-rules.mjs`: `planCollectionChange`
@@ -145,7 +157,9 @@ its first home, forwards there since Phase 11d, and its code went in 11e.
   E176's, went with its search and label filter at Featherboa's Checkpoint B, since the
   Notebook's Ctrl+A and Add to collection… do the same) and `openAddLabel` (a label's "Add all
   saved passages labeled Advent…" in Manage labels…, `manage-labels.js`, shown
-  only for a label in use). Both are E154's pick window with its optional `action` ("New
+  only for a label in use, and beside it, for a label on a saved footnote,
+  "Add all saved footnotes labeled Advent…," the same window with `kind`
+  "footnotePin"). Both are E154's pick window with its optional `action` ("New
   collection…", through `openNewCollection`'s `members`); the label's adds
   decision 23's two choices through the pick window's optional `choices` (a
   radio group in `desk-setting` classes; the choice is `onPick`'s second
@@ -156,10 +170,12 @@ its first home, forwards there since Phase 11d, and its code went in 11e.
   `planCollectionChange`, the records read in that transaction. The bar
   says "12 added to Advent series." with Open collection, or for a rule
   "12 saved passages labeled Advent added to Advent series, and new ones will
-  be." **A collection's "Add ▾" adds four more windows**: `openAddSheet`
+  be." **A collection's "Add ▾" adds five more windows**: `openAddSheet`
   (Sheet…: the reader's sheets but templates, the last changed first, one
   held saying "In Readings already"; E177), `openAddLabels` (Saved passages by
-  label…: the labels in use, with the same two choices; E177), and since
+  label…: the labels in use, with the same two choices; E177),
+  `openAddFootnoteLabels` (Saved footnotes by label…, the same over saved
+  footnotes' labels; E324's part C), and since
   Q415 `openAddColors` (Highlights by color…) and `openAddMarkers` (Notes
   by marker…), the colors and markers in use but the plain note's: one
   window, `openAddBy`, over an entry of `BY` each, whose rows count what
@@ -248,10 +264,10 @@ not a question of 'and/or' but just notebook or both.”), and goes in as an
 What to keep:
 
 - **Save's Collections** (`../save-collections.js`, `collectionBoxes`),
-  under the labels in the verse menu's Save and the Save window
-  (`../saved-passage-form.js`): a box for each collection showing the
-  passage (`passageHeld`: as an item, by a label's rule, or as an older
-  passage), and for the five changed last (`ADD_MENU_COLLECTIONS`), "All 12
+  in the verse menu's Save, the Save window
+  (`../saved-passage-form.js`), and a footnote's (`holding` there): a box
+  for each collection showing the passage (`passageHeld`: as an item, by a
+  label's rule, or as an older passage), and for the five changed last (`ADD_MENU_COLLECTIONS`), "All 12
   collections" for the rest, and a "New collection" field whose Add ticks
   one made at Save. None starts ticked (BVJ: “90% of the time, the user
   probably won't want to add it to a collection”), and nothing is written
