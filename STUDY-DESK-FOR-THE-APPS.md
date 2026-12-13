@@ -770,7 +770,10 @@ because nothing carried them there. This file is what carries them now.
     `STUDY-DESK-FIXES.md` E321). It changes collections' merge step 6,
     whose cases BDR confirmed with version 12. Yes, or what would have to
     change, before December 24.
-34. **A saved passage as a kind of its own, and a bookmark that moves with a
+34. **Answered 2026-12-13 by BDR: yes to all five, the name `savedPassage`,
+    and yes to saved footnotes' labels and collections** (the entry of
+    2026-12-13, “BDR's answers to ask 34,” in the list). **A saved passage
+    as a kind of its own, and a bookmark that moves with a
     name: does it work for the apps?** (asked 2026-12-12, the list's entry
     “BVJ's answer to #864”; `STUDY-DESK-FIXES.md` E324). BVJ's answer to
     BDR's #864: the bookmark that stays put becomes kind 13, a saved passage,
@@ -800,6 +803,53 @@ because nothing carried them there. This file is what carries them now.
        there work for the apps?
 
 ## The list
+
+### 2026-12-13, BDR's answers to ask 34: saved passages, named bookmarks, and saved footnotes
+
+BDR's answers to ask 34 above, and to the format change of the same day
+(the list's entry “saved footnotes take labels and collections, as saved
+passages do”), carried here by BDR's Claude. Docs only: nothing in the
+format, the vectors, or the code changes in this pull request.
+
+**Ask 34: yes to all five, with the name as written.**
+
+1. **The two kinds as written: yes.** A saved passage is kind 13, and
+   kind 4 keeps only the bookmark that moves.
+2. **The kind's name: `savedPassage`**, as BVJ wrote it. It matches what
+   a reader calls one, and it has `footnotePin`'s two-word shape. `saved`
+   alone would be unclear, since the apps' Saved list holds saved
+   footnotes too.
+3. **Claude's three rules for a bookmark's `name`: yes to all three.**
+4. **Overlapping saved passages, and the Unsave rule: yes, as written.**
+   Unsave shows only when the selection is exactly a saved passage's
+   verses, which works with the apps' Save and Unsave.
+5. **Saving always to the Notebook, and to collections if chosen: yes,
+   that is what BDR meant.** The apps stop writing new `passage` members.
+   **Yes to Claude's four defaults**, Unsave leaving every collection
+   included.
+
+**Saved footnotes take labels and collections: yes, as written.** One
+rule per kind, and no merge change. The iOS app may keep its one-tap pin
+and reach a saved footnote's labels and collections from the Saved list.
+
+**Two things that are the apps' own, for the record** (BVJ left both to
+the apps):
+
+- **How the iOS app's Save reaches collections.** Save saves with one
+  tap, and its notice gains an “Add to Collection…” button that opens a
+  sheet of collections. Once the app has labels, the button becomes one
+  like “Add to…”, whose sheet offers labels or collections. The selection
+  menu's own Add to Collection goes, on highlighted words too: a
+  highlight goes into a collection from the Notebook. The button is white
+  on the full accent, as in the lectionary sheets. It writes the same
+  records as the website's Save window.
+- **Today's “Where You Left Off.”** With no limit on bookmarks, it shows
+  up to three, the ones used most recently, then the last four books,
+  with a “See All” row that opens the full list when there are more.
+
+Left for BVJ's Claude: marking these answered where they wait,
+`STUDY-DESK-FORMAT.md` (kind 13's “working name,” kind 11's labels, and
+“Still open”) and `STUDY-DESK-FIXES.md` (E324).
 
 ### 2026-12-13, vectors version 5: the spare key in the reference, and your sentences in the spec (step SK2)
 
