@@ -767,6 +767,110 @@ because nothing carried them there. This file is what carries them now.
 
 ## The list
 
+### 2026-12-12, Saved and Bookmarks: a bookmark that stays put becomes a Saved passage
+
+BDR and BVJ agreed on 2026-12-12 to split the two bookmarks. One that
+moves as the reader reads keeps the name **Bookmark** and the ribbon. One
+that stays put becomes a **Saved** passage, with a glyph of its own. BDR's
+reason: the two colors were “one visual idiom in two colors to signal two
+different features.” The bookmarks that move are the ones true to the
+metaphor, so they “get to keep the name and the imagery,” while the ones
+that stay put have always worked as “a lowkey ‘remember this spot’
+feature more than an ‘oh where was I’ feature.”
+
+Below are BDR's decisions for the apps (drawn for iOS; Android follows),
+carried here by BDR's Claude, for BVJ to build on the website in his own
+way. Docs only: nothing in the format, the vectors, or the code changes in
+this pull request. Neither app has built reader bookmarks yet (the iOS
+roadmap's NB5, for 2.4).
+
+**Nothing stored is renamed.** The kind stays `"bookmark"`: one with
+`follow: true` is a Bookmark, and one without `follow` is Saved. `follow`,
+`placedAt`, `editedAt`, `labels`, a collection rule's `"kind": "bookmark"`,
+and a deleted record's `deletedKind` all stay as they are, as does
+`footnotePin`. Only the words on screen change. The apps offer no switch
+between the two, so a record whose `follow` changes on the website moves
+from one list to the other.
+
+**Two asks for the format, before the December 24 freeze:**
+
+1. **A Saved passage can span verses.** Save works on a text selection, so
+   it keeps the selection's whole verses, `verse` to `endVerse`, within one
+   chapter. Kind 4 says a bookmark is “a verse,” and the website writes
+   `endVerse` equal to `verse`. Please say that a bookmark without `follow`
+   may carry an `endVerse` past its `verse`, and that one with
+   `follow: true` stays one verse. Does anything on the website (the
+   validator, a merge, the Notebook's rows, a collection) assume one verse
+   today?
+2. **The words in kinds 4 and 11.** Kind 11's “Readers see ‘Pin’, ‘Unpin’
+   and ‘Pinned footnotes’ on all three” becomes “Save,” “Unsave,” and
+   “Saved footnotes” (decision 2 below). Kind 4's “The apps build one kind,
+   Bookmarks” becomes two: Bookmarks, and Saved passages.
+
+**BDR's decisions for the apps:**
+
+1. **Saved's glyph is the pin**, the one pinned footnotes already use, so
+   passages and footnotes share one idea. It takes the accent color, as
+   pinned footnotes do, in menus, toolbars, and the margin. On iOS the
+   accent follows the church year (blue in Advent, red at Christmas and
+   Pentecost), and the shapes keep the pin apart from the ribbon. In the
+   apps this replaces the gold of 2026-12-10 for bookmarks that stay put.
+2. **Pinned footnotes become saved footnotes**: “Save” and “Unsave” in the
+   footnote's drawer, “Saved footnotes” in lists, and one Saved filter in
+   My Notes holding passages and footnotes together.
+3. **The Read tab marks a saved passage** with a quiet pin in the margin,
+   smaller and fainter than a note's marker, hidden with notes and
+   highlights by Format's “Notes & Highlights” switch.
+4. **Save keeps the selection's whole verses** (ask 1). Choosing Save
+   dismisses the selection, as the menu's other actions do, without
+   jumping to whole verses; the margin's pin and a short “Saved Romans
+   8:38–39” show what was kept.
+5. **The selection menu says Save, then Unsave**, as Pin and Unpin did.
+6. **A Bookmark lives in the Read tab's toolbar, never in the text.**
+   - **A bookmark button to the left of Format** opens a menu, as every
+     item on that toolbar does; it isn't a switch. It's an outline in the
+     toolbar's own color, and filled in the accent color only while a
+     bookmark follows the reader. No red in the Read tab.
+   - **The bar never shows a bookmark's name or place**, and nothing marks
+     where one rests while the menus are closed, in Scroll View or Book
+     View.
+   - **The menu** lists the bookmarks by their labels (“Sermon prep,”
+     “Alpha Course,” “RCIA,” “NT 302 prep”), with a check on the one
+     following the reader, as the book and chapter menus check theirs. That
+     one reads “With you”; each other one shows where it rests. Tapping a
+     name goes there, and that bookmark follows the reader from then on.
+     Below the list: **Set Down** (`bookmark.slash`), which leaves the one
+     following where the reader is and stops it; **Move Here**
+     (`arrow.down.to.line`), a submenu that brings one to where the reader
+     is and has it follow them; **New Bookmark** (`plus`); and **Edit
+     Bookmarks…** (`list.bullet`) for renaming, labels, and deleting.
+   - **When a bookmark follows**: the reader got there through it (its
+     menu, or Today), and it's set down where they were the moment they go
+     anywhere another way. That is the website's rule carried to the apps,
+     as kind 4 allows (“Other clients may choose their own rule for when
+     to move it”). Which bookmark is following is the device's own state,
+     never stored. The apps keep the website's limit of six.
+   - **Today's “Where You Left Off”** shows the Bookmarks first, then the
+     last four books opened, each where the reader left it.
+
+**For the website, in BVJ's own way.** The same split in names is the ask;
+how it looks there is BVJ's. Some suggestions, not asks:
+
+- With every Bookmark moving and every Saved passage staying, the “Move as
+  I read” switch could go, and with it “Moves” and “Stays put.”
+  “Following” and “Paused,” which say what a moving one is doing, stay.
+- Saved could take the pin, in the color the website's pinned footnotes
+  use, and Bookmarks keep their red.
+- What the rename touches, found on this branch: the verse menu's bookmark
+  items and the edit form; the Notebook's Type filter, row lines, empty
+  states, “Labels are for bookmarks,” and “Show bookmarks”; the lane mark
+  and the verse's “bookmarked”; Collections' “By type” group, rule words,
+  and “Add all bookmarks labeled…”; the help page (46 mentions); the
+  first-use tips; and the account's “notes, highlights, and bookmarks.”
+  Search could still answer to “bookmark” for a while.
+- The long records (`STUDY-DESK.md`, `STUDY-DESK-FIXES.md`) stay as
+  written; they're history.
+
 ### 2026-12-12, BVJ's yes to the four names, and the website's build
 
 BVJ approved BDR's ask below (#861) on 2026-12-12: “approve PR 861, and
