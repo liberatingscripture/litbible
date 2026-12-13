@@ -782,9 +782,10 @@ because nothing carried them there. This file is what carries them now.
        client; and one with no name shown as “Bookmark” and a number.
        Yes, or BDR's own.
     4. **Overlapping saved verses**: BVJ's yes to two saved verses sharing
-       verses, and Claude's rule that a client refuses only a second one
-       with exactly the same verses (offering Unsave there). Does it work
-       with the apps' Save and Unsave?
+       verses, and to Claude's rule that a client refuses only a second
+       one with exactly the same verses, offering Unsave there (2026-12-12:
+       “Confirm the Unsave rule too”). Does it work with the apps' Save
+       and Unsave?
 
 ## The list
 
@@ -837,7 +838,8 @@ is already something a collection holds (“Luke 4:16–21 · Passage”).
 - **Two saved verses may share verses** (BVJ: “Yes, allow overlap”), so
   Romans 8:38–39 and all of 8:31–39 can both be saved. A client refuses
   only a second one with exactly the same verses, where its selection
-  menu offers Unsave instead (Claude's, for BDR to confirm, ask 34, 4).
+  menu offers Unsave instead (Claude's rule, with BVJ's yes; for BDR to
+  confirm, ask 34, 4).
 - **Still open**: #864's ask 2, the words on a pinned footnote (“Save,”
   “Unsave,” and “Saved footnotes”). #864's suggestions for the website are taken up when the
   website builds this.

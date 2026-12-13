@@ -8668,9 +8668,10 @@ word for word:
   your three rules”), for BDR to confirm: names compared without regard
   to case or outer spaces, two bookmarks with one name after a merge both
   kept and never renamed by a client, and a nameless bookmark shown as
-  “Bookmark” and a number. **Claude's, for BVJ and BDR to confirm**: a
-  second saved verse with exactly the same verses
-  refused. **Open**: the kind's name (BDR's), and #864's ask 2, the
+  “Bookmark” and a number. **Claude's Unsave rule, with BVJ's yes**
+  (2026-12-12: “Confirm the Unsave rule too”), for BDR to confirm: a
+  second saved verse with exactly the same verses is refused, and the
+  selection menu offers Unsave there. **Open**: the kind's name (BDR's), and #864's ask 2, the
   words on a pinned footnote. Status: open (decided, for BDR to confirm; not built; the
   vectors and the website follow BDR's yes).
 

@@ -590,7 +590,8 @@ back to**, which stay where they were saved.
 - **Two saved verses may share verses** (BVJ, 2026-12-12: “Yes, allow
   overlap”): Romans 8:38–39, then all of 8:31–39. A client refuses only a
   second one with exactly the same verses, where its selection menu
-  offers Unsave instead (Claude's, for BVJ and BDR to confirm).
+  offers Unsave instead (Claude's, with BVJ's yes of 2026-12-12: “Confirm
+  the Unsave rule too.” For BDR to confirm).
 
 ### Reading the old shape
 
