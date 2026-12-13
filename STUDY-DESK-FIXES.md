@@ -8641,7 +8641,7 @@ word for word:
   (“Orders and kept texts,” “Rules this step settled”), the format's “The
   four orders,” `SITE-FEATHERBOA-BUILD.md`'s Q368 (overtaken), the ledger's
   CT-04, and the apps' entry. Status: built (2026-12-12).
-- **E324, wish: a bookmark that stays put becomes a saved verse, a kind of
+- **E324, wish: a bookmark that stays put becomes a saved passage, a kind of
   its own.** BDR's #864 (`STUDY-DESK-FOR-THE-APPS.md`, “Saved and
   Bookmarks”), reviewed with BVJ on 2026-12-12. BDR and BVJ had agreed that
   day to split the two bookmarks: the one that moves keeps the name
@@ -8656,12 +8656,12 @@ word for word:
   should get the labels. Bookmarks (which move) should not. They can have
   a ‘name’ instead, which would be unique to each one”; and, after Claude
   set out that the limit protects only the menus, “No limit” (in place of
-  six; BVJ had first said 20, then 10); and on whether two saved verses
+  six; BVJ had first said 20, then 10); and on whether two saved passages
   may share verses, “Yes, allow overlap.” **This settles a decision**: it
   replaces #864's “Nothing stored is renamed,” the 2026-12-01 decision
   that a bookmark has no name (E237), and the website's limit of six
-  (E9). Written into `STUDY-DESK-FORMAT.md`, “Saved verses (kind 13) and
-  bookmarks that move” (a new kind 13, `savedVerse` as a working name,
+  (E9). Written into `STUDY-DESK-FORMAT.md`, “Saved passages (kind 13) and
+  bookmarks that move” (a new kind 13, `savedPassage` as a working name,
   with how old records read), with pointers from kind 4 and “Still open”;
   ask 34 and the entry of 2026-12-12 in the apps' file. **Claude's three
   rules for a bookmark's name, with BVJ's yes** (2026-12-12: “Confirm
@@ -8670,13 +8670,32 @@ word for word:
   kept and never renamed by a client, and a nameless bookmark shown as
   “Bookmark” and a number. **Claude's Unsave rule, with BVJ's yes**
   (2026-12-12: “Confirm the Unsave rule too”), for BDR to confirm: a
-  second saved verse with exactly the same verses is refused, and the
+  second saved passage with exactly the same verses is refused, and the
   selection menu offers Unsave there. **#864's ask 2, yes** (BVJ,
   2026-12-12: “Yes, use Save”): a pinned footnote's words become “Save,”
   “Unsave,” and “Saved footnotes” on all three, with `footnotePin`
-  stored as before (the format's kind 11). **Open**: the kind's name
-  (BDR's). Status: open (decided, for BDR to confirm; not built; the
-  vectors and the website follow BDR's yes).
+  stored as before (the format's kind 11). **Adding a passage to a
+  collection becomes part of Save** (BDR's ask, by text to BVJ the same
+  day: that “add passage to collection” be “absorbed into the save
+  verses/passage function”). BVJ: a saved passage goes in the Notebook
+  and from there into one or more collections, and “It should also be
+  possible to save a passage directly into both the notebook and a
+  collection or just to a collection,” and from a collection's screen. A
+  passage saved to the Notebook is a kind 13 record, held in a collection
+  by an `item`; one saved only to a collection is today's `passage`
+  member. With that the two are one thing, so the name went back to
+  #864's: **BVJ, “Yes, saved passages”** (they were “saved verses” until
+  then, chosen because a collection already holds a “Passage”). Kind 13
+  gains an optional `verseCopy` and `verseCopyAsOf`, as a collection's
+  passage has. **Claude's defaults, folded in with that yes, for BDR to
+  confirm**: a collection's passage saved to the Notebook later becomes
+  an `item` in its place; saving the same verses again reuses the saved
+  passage; a collection holds a passage once, whichever shape; and
+  Unsave deletes the record, so it leaves its collections as a deleted
+  highlight does. Written into the format's “Saving a passage to the
+  Notebook, a collection, or both.” **Open**: the kind's name (BDR's).
+  Status: open (decided, for BDR to confirm; not built; the vectors and
+  the website follow BDR's yes).
 
 **Work sessions** (proposed by Claude, 2026-11-02; a grouping of the open
 items above, not a decision. E4 is folded into E9, E10 is done on the

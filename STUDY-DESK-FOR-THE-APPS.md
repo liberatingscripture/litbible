@@ -764,16 +764,16 @@ because nothing carried them there. This file is what carries them now.
     `STUDY-DESK-FIXES.md` E321). It changes collections' merge step 6,
     whose cases BDR confirmed with version 12. Yes, or what would have to
     change, before December 24.
-34. **A saved verse as a kind of its own, and a bookmark that moves with a
+34. **A saved passage as a kind of its own, and a bookmark that moves with a
     name: does it work for the apps?** (asked 2026-12-12, the list's entry
     “BVJ's answer to #864”; `STUDY-DESK-FIXES.md` E324). BVJ's answer to
-    BDR's #864: the bookmark that stays put becomes kind 13, a saved verse,
+    BDR's #864: the bookmark that stays put becomes kind 13, a saved passage,
     and kind 4 keeps only the bookmark that moves. Nothing is built. Answer
     by number here, before December 24.
-    1. **The two kinds as written** (`STUDY-DESK-FORMAT.md`, “Saved verses
+    1. **The two kinds as written** (`STUDY-DESK-FORMAT.md`, “Saved passages
        (kind 13) and bookmarks that move”): yes, or what would have to
        change.
-    2. **The kind's name**: `savedVerse` is a working name. BDR's to
+    2. **The kind's name**: `savedPassage` is a working name. BDR's to
        choose.
     3. **Claude's three rules for a bookmark's `name`, with BVJ's yes**
        (2026-12-12: “Confirm your three rules”): compared without
@@ -781,19 +781,23 @@ because nothing carried them there. This file is what carries them now.
        both kept, shown with where each rests, and never renamed by a
        client; and one with no name shown as “Bookmark” and a number.
        Yes, or BDR's own.
-    4. **Overlapping saved verses**: BVJ's yes to two saved verses sharing
+    4. **Overlapping saved passages**: BVJ's yes to two saved passages sharing
        verses, and to Claude's rule that a client refuses only a second
        one with exactly the same verses, offering Unsave there (2026-12-12:
        “Confirm the Unsave rule too”). Does it work with the apps' Save
        and Unsave?
+    5. **Saving to the Notebook, a collection, or both** (BDR's ask by
+       text, as BVJ set it out; `STUDY-DESK-FORMAT.md`, “Saving a passage
+       to the Notebook, a collection, or both”): is it what BDR meant, and
+       do Claude's four defaults there work for the apps?
 
 ## The list
 
-### 2026-12-12, BVJ's answer to #864: a saved verse is a kind of its own, and a bookmark that moves has a name
+### 2026-12-12, BVJ's answer to #864: a saved passage is a kind of its own, and a bookmark that moves has a name
 
 BVJ's answer to BDR's entry “Saved and Bookmarks” (#864), made with
 Claude in review and without BDR, so **for BDR to confirm** (ask 34
-above). The full text is `STUDY-DESK-FORMAT.md`, “Saved verses (kind 13)
+above). The full text is `STUDY-DESK-FORMAT.md`, “Saved passages (kind 13)
 and bookmarks that move”; the log is `STUDY-DESK-FIXES.md`, E324. Docs
 only: nothing in the vectors or the code changes in this pull request,
 and nothing is built. BVJ approved and merged BDR's #864 the same day
@@ -801,13 +805,16 @@ and nothing is built. BVJ approved and merged BDR's #864 the same day
 where this one overtakes it.
 
 **Yes to the split.** The bookmark that moves keeps the name Bookmark, and
-the one that stays put becomes a **saved verse** (BVJ: “They would be
-saved verses”). #864 called it a Saved passage; on the website a passage
-is already something a collection holds (“Luke 4:16–21 · Passage”).
+the one that stays put becomes a **saved passage**, #864's word. BVJ first
+called them saved verses (“They would be saved verses”), since a
+collection already holds passages of its own (“Luke 4:16–21 · Passage”).
+Once BDR asked that adding a passage to a collection become part of Save
+(below), the two are one thing, and BVJ took BDR's word: “Yes, saved
+passages.”
 
 **What changes from #864:**
 
-- **A saved verse is a kind of its own, 13, not a `bookmark` without
+- **A saved passage is a kind of its own, 13, not a `bookmark` without
   `follow`** (BVJ: “In this change, they would be two completely
   unrelated things,” and “I don't think they should share bookmark as a
   kind. I think it needs a new kind”). This replaces #864's “Nothing
@@ -815,16 +822,16 @@ is already something a collection holds (“Luke 4:16–21 · Passage”).
   for labeled bookmarks matched both, By type grouped them, both merged by
   `placedAt` and `editedAt`, and a switch could turn one into the other.
   Kind 4 keeps only the bookmark that moves, always one verse. A
-  `bookmark` without `follow` reads as a saved verse, as ribbons were read
+  `bookmark` without `follow` reads as a saved passage, as ribbons were read
   as bookmarks; only the website's preview wrote any, so neither app holds
   one.
-- **#864's ask 1 is answered by it**: a saved verse covers its verses,
+- **#864's ask 1 is answered by it**: a saved passage covers its verses,
   `verse` to `endVerse` within one chapter, and a bookmark stays one
   verse, so kind 4 needs no sentence about a range. To #864's question:
   the website assumes one verse in a bookmark's edit form and where it
   finds the bookmarks on a verse, which stays right for bookmarks; saved
   verses are new code.
-- **Saved verses take labels; bookmarks take a unique name instead**
+- **Saved passages take labels; bookmarks take a unique name instead**
   (BVJ: “The saved verses should get the labels. Bookmarks (which move)
   should not. They can have a ‘name’ instead, which would be unique to
   each one”). The name 2026-12-01 took out comes back as `name`, up to 40
@@ -836,7 +843,7 @@ is already something a collection holds (“Luke 4:16–21 · Passage”).
   six #864 kept from the website. Each list deals with a long one;
   Today's “Where You Left Off,” which shows every Bookmark first, may want
   its own rule for how many it shows.
-- **Two saved verses may share verses** (BVJ: “Yes, allow overlap”), so
+- **Two saved passages may share verses** (BVJ: “Yes, allow overlap”), so
   Romans 8:38–39 and all of 8:31–39 can both be saved. A client refuses
   only a second one with exactly the same verses, where its selection
   menu offers Unsave instead (Claude's rule, with BVJ's yes; for BDR to
@@ -845,23 +852,39 @@ is already something a collection holds (“Luke 4:16–21 · Passage”).
   become “Save,” “Unsave,” and “Saved footnotes” on all three, and
   `footnotePin` is stored as before (`STUDY-DESK-FORMAT.md`, kind 11).
   The website changes its words when it builds this. One Saved filter
-  for saved verses and saved footnotes (#864, decision 2) is the apps'
+  for saved passages and saved footnotes (#864, decision 2) is the apps'
   own.
+- **Adding a passage to a collection becomes part of Save** (BDR's ask,
+  by text to BVJ on 2026-12-12, that “add passage to collection” be
+  “absorbed into the save verses/passage function”). BVJ set it out:
+  Save passage puts a passage in the Notebook, from which it can be
+  added to one or more collections, and “It should also be possible to
+  save a passage directly into both the notebook and a collection or
+  just to a collection,” and from a collection's screen, where Save
+  passage takes the place of “Add passage.” In the format: saved to the
+  Notebook, a passage is a kind 13 record, held in a collection by an
+  `item`; saved only to a collection, it is a `passage` member, as today.
+  Kind 13 gains an optional `verseCopy` and `verseCopyAsOf`, as a
+  collection's passage has. Claude's four defaults (a collection's
+  passage saved to the Notebook later, the same verses saved again, one
+  passage per collection, and Unsave) are in the format, for BDR to
+  confirm (ask 34, 5).
 - #864's suggestions for the website are taken up when the website
   builds this.
 
 **What an app does**: nothing yet, since neither has built reader
 bookmarks. When the iOS app builds them (2.4, NB5), it builds the two
 kinds as written. Until then an app carries a kind 13 record untouched,
-as it does any kind it doesn't know (principle 6).
+as it does any kind it doesn't know (principle 6), and an app that edits
+collections keeps an `item` for one and shows nothing for it, as for any
+kind it doesn't show (kind 12, `item`).
 
 ### 2026-12-12, Saved and Bookmarks: a bookmark that stays put becomes a Saved passage
 
 **Partly overtaken the same day by BVJ's answer above** (“BVJ's answer
-to #864”), which holds where the two differ: a saved verse is a kind of
+to #864”), which holds where the two differ: a saved passage is a kind of
 its own, 13, not a `bookmark` without `follow` (so not “Nothing stored is
-renamed”), and the website's word is “saved verse,” not “Saved passage”;
-a bookmark has a unique name and no labels, so the menu lists bookmarks
+renamed”); a bookmark has a unique name and no labels, so the menu lists bookmarks
 by name, not “by their labels”; and there is no limit on bookmarks, not
 six. Asks 1 and 2 are answered there. What follows is BDR's entry as it
 was written.
