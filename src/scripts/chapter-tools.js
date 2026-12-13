@@ -1281,6 +1281,14 @@ function selectionHandout(share, scope, ref, url) {
   return assembleHandout(joinPieces(pieces, { rich: true }), cited, root, ref, url);
 }
 
+const NOT_TYPED = new Set(["checkbox", "radio", "button", "submit", "reset", "image", "file", "range", "color"]);
+
+/** Whether a press lands in a field the reader types in or picks from, which the press itself must focus (E325). */
+function takesTyping(target) {
+  const field = target instanceof Element ? target.closest("input, textarea, select") : null;
+  return Boolean(field) && !(field.localName === "input" && NOT_TYPED.has(field.type));
+}
+
 function openSelectionPanel(view, share, { touch }) {
   const ref = view.ref(share.chapter, share.start, share.end);
   const url = view.url(share.chapter, share.start, share.end);
@@ -1294,8 +1302,13 @@ function openSelectionPanel(view, share, { touch }) {
   panel.classList.add("lit-panel--menu", "lit-panel--selection");
   if (touch) panel.classList.add("lit-panel--chips");
   // Pressing a button would otherwise clear the selection (and move focus)
-  // before the click lands.
-  panel.addEventListener("mousedown", (e) => e.preventDefault());
+  // before the click lands. A press on a field that takes typing is let
+  // through, or it could never put the cursor there (E325): such a field shows
+  // only once a button was pressed, so `acting` keeps the panel open when the
+  // field takes the selection away.
+  panel.addEventListener("mousedown", (e) => {
+    if (!takesTyping(e.target)) e.preventDefault();
+  });
 
   // The header is the handle: the panel can be dragged aside by it, as the
   // verse menu is. It has no ×, since the panel closes with the selection, on

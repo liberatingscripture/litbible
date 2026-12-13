@@ -200,7 +200,11 @@ break:
   apostrophe or hyphen counts only between letters, so a closing quote is
   never pulled in.
 - The panel's `mousedown` is `preventDefault`ed, or pressing a button clears
-  the selection first. On a phone the tap clears it anyway, so the buttons
+  the selection first, **except on a field that takes typing** (a text
+  input, a textarea, a select; `takesTyping`), which the press must focus
+  or the cursor never goes there (E325: Save's New label, a bookmark's
+  Name). Those fields show only after a button press, so `acting` keeps
+  the panel open as the field takes the selection away. On a phone the tap clears it anyway, so the buttons
   act on the share computed when the panel opened, never on the live
   selection, and `acting` keeps a pressed panel open until it finishes.
 
