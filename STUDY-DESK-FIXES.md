@@ -7990,7 +7990,8 @@ Featherboa)
   29. Nothing is to be built from it yet, and it may wait for a later
   version. **BDR, 2026-12-09** (on BDR's questions page): later, not
   version 1: “I don't think it'll be a ton of trouble. But sure we can aim
-  for later.” Status: open, for a later version.
+  for later.” Status: open, for a later version; the stored shape,
+  `bodyHtml`, is in the format since 2026-12-12 (E322).
 - **E308, wish: a place to write in a collection.** BVJ, 2026-12-08:
   “What if one of the things that can be added is a space type thoughts,
   whether how to use items or organize things mentally or whatever a user
@@ -8564,6 +8565,35 @@ word for word:
   `joinRemoved` moved above it. Docs: “Collections (kind 12),” merge step
   6, and “Clocks”; the apps' entry and ask 33. Status: built
   (2026-12-10), for BDR to confirm.
+- **E322, wish: a note's formatted copy goes in the format before the
+  freeze, and “Sort My Order by…” may be offered in the apps.** Two answers to
+  BDR's #859 (`STUDY-DESK-FOR-THE-APPS.md`, the entry of 2026-12-12).
+  **Ask 29** (E307): BVJ left the formatted copy's name and limit to BDR
+  (“Defer Ask 29 to BDR,” 2026-12-10), and BDR named them in #859:
+  `bodyHtml`, optional, on a note, in a collection Text's form, at most
+  131,072 UTF-16 code units, counted as `body` is (twice
+  `MAX_NOTE_BODY`). `body` stays the plain words and wins, a copy that
+  would pass the limit isn't written, and no client writes one in
+  version 1. Written into `STUDY-DESK-FORMAT.md`, “The kinds,” 2, and
+  “How a length is counted,” which says outright that `bodyHtml` counts
+  UTF-16 units, not code points as a text's `html` does. **The validator
+  carries it untouched** (the website's choice): `validateRecord` checks
+  nothing in `bodyHtml`, as with a note's old `footnote` and `n`, since
+  no client writes or draws it, `body` holds the words either way, and a
+  check would refuse the whole note, and on the website the reader's own
+  edit to it (`planWrite` checks every save). A client that writes or
+  draws the copy checks it then, as a text's `html` is, and shows `body`
+  for a copy that fails (for BDR to confirm). Code: a comment in
+  `validateRecord`'s note block. Test: `desk-records`, “ask 29” (a copy
+  past the limit, out of the form, or not text passes; the 1 MB ceiling
+  still holds; an edit to `body` keeps the copy, whose words then lose to
+  `body`). **Ask 32's note**: BDR proposed that the apps may offer a
+  one-time “Sort My Order by…” that writes `members` in the order shown,
+  sets `arranged`, and moves `editedAt`, with no new field. **BVJ,
+  2026-12-12: “859, ask 32 is fine.”** Where it puts headings and loose
+  texts is still to be settled with the website before either builds it
+  (BDR's words). Status: written (2026-12-12); the copy's check on
+  drawing, for BDR to confirm.
 
 **Work sessions** (proposed by Claude, 2026-11-02; a grouping of the open
 items above, not a decision. E4 is folded into E9, E10 is done on the

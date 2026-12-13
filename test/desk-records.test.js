@@ -13,6 +13,8 @@ import {
   COLORS,
   KINDS,
   MARKERS,
+  MAX_NOTE_BODY,
+  MAX_RECORD_BYTES,
   PROSE_TARGETS,
   RENAMED_MARKERS,
   SCHEMA_VERSION,
@@ -33,6 +35,7 @@ import {
   validateRecord,
   verseCopyFor,
 } from "../src/lib/desk-records.mjs";
+import { collectionTextHtml, collectionTextWords } from "../src/lib/desk-collection-format.mjs";
 
 const ctx = {
   now: "2026-10-05T12:00:00.000Z",
@@ -448,6 +451,32 @@ test("a note left on a footnote (M11, withdrawn by E79) is still valid, and an e
   assert.deepEqual(validateRecord(edited), []);
   const { verse: _v, ...noVerse } = left;
   assert.ok(validateRecord(noVerse).some((p) => p.startsWith("verse")), "it still needs its verse, as any note on verses does");
+});
+
+test("ask 29: a note's bodyHtml is carried, never checked, and an edit to its body leaves the copy to lose to it", () => {
+  // `bodyHtml` (BDR, 2026-12-11; format, kind 2) is written by no client in
+  // version 1, and `body` wins, so the website refuses no note for its copy.
+  const note = createRecord("note", { bookKey: "john", chapter: 3, verse: 16, body: "God so loved", marker: "note" }, ctx);
+  const copy = "<p><strong>God</strong> so loved</p>";
+  assert.equal(collectionTextHtml(copy), copy, "the copy is in a collection Text's form");
+  assert.deepEqual(validateRecord({ ...note, bodyHtml: copy }), []);
+  assert.deepEqual(validateRecord({ ...note, bodyHtml: "x".repeat(2 * MAX_NOTE_BODY + 1) }), [], "past its 131,072 units");
+  assert.deepEqual(validateRecord({ ...note, bodyHtml: '<p onclick="x">God so loved</p>' }), [], "out of the form");
+  assert.deepEqual(validateRecord({ ...note, bodyHtml: 42 }), [], "not even text");
+  assert.ok(
+    validateRecord({ ...note, bodyHtml: "x".repeat(MAX_RECORD_BYTES) }).some((p) => /MB/.test(p)),
+    "the 1 MB ceiling still holds for every record",
+  );
+
+  // The website writes no copy, so its edit to `body` carries the old one
+  // untouched (principle 6); its words are no longer `body`'s, so a client
+  // that draws copies shows `body`, and the note's formatting is dropped.
+  const formatted = { ...note, bodyHtml: copy };
+  assert.equal(collectionTextWords(formatted.bodyHtml), formatted.body, "the copy's words are body's, so it may show");
+  const edited = editRecord(formatted, { body: "God so loved the world" }, { now: "2026-12-12T12:00:00.000Z", client: "web" });
+  assert.equal(edited.bodyHtml, copy);
+  assert.notEqual(collectionTextWords(edited.bodyHtml), edited.body, "after the edit the copy loses to body");
+  assert.deepEqual(validateRecord(edited), []);
 });
 
 /* ── E9: a ribbon reads as a bookmark that moves as the reader reads ─── */

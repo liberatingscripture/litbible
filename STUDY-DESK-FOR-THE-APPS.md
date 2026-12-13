@@ -680,8 +680,9 @@ because nothing carried them there. This file is what carries them now.
        collection with no `editedAt` writes the `modified` it had there.
     3. **Will 2.3 write collections**, or show them only (BVJ's answer 1)?
 29. **Answered 2026-12-11 by BDR: `bodyHtml`, at most 131,072, counted as
-    `body` is** (the entry of 2026-12-11 in the list). **Bold, italics, and
-    underlining in a note: worth doing, and when?**
+    `body` is** (the entry of 2026-12-11 in the list); **written into the
+    format, kind 2, on 2026-12-12** (that day's entry). **Bold, italics,
+    and underlining in a note: worth doing, and when?**
     (asked 2026-12-08; `STUDY-DESK-FIXES.md` E307). BVJ would like Ctrl+B,
     I, and U to work in a note, as they do in a sheet's text, but not now:
     “We can add it to Study Desk Phase 5 as a question, and add a note for
@@ -743,7 +744,8 @@ because nothing carried them there. This file is what carries them now.
        from the proposal when it was built): yes, or what would have to
        change.
 32. **Answered 2026-12-11 by BDR: yes to both, with one note** (the entry
-    of 2026-12-11 in the list). **`added`, a kept text's `with`, and
+    of 2026-12-11 in the list); **BVJ's yes to the note, 2026-12-12**
+    (that day's entry). **`added`, a kept text's `with`, and
     Recently added: do they work for the
     apps?** (asked 2026-12-10, the list's entry “BVJ's answer to #844”;
     `STUDY-DESK-FIXES.md` E320). BVJ's answer to BDR's #844, built on the
@@ -764,6 +766,56 @@ because nothing carried them there. This file is what carries them now.
     change, before December 24.
 
 ## The list
+
+### 2026-12-12, a note's formatted copy in the format (ask 29), and BVJ's yes to “Sort My Order by…” (ask 32's note)
+
+Both answer BDR's #859 (the entry of 2026-12-11, “BDR's answers to asks
+29, 31, 32, and 33”). The log is `STUDY-DESK-FIXES.md`, E322.
+
+**Ask 29: `bodyHtml` is in the format, as BDR named it.** Full text:
+`STUDY-DESK-FORMAT.md`, “The kinds,” 2, and “How a length is counted.”
+BVJ left the name and the limit to BDR (“Defer Ask 29 to BDR,”
+2026-12-10), so what BDR chose is what is written:
+
+- **`bodyHtml`, optional, on a note**: a formatted copy of `body`, in a
+  collection Text's form, kept to bold, italics, and underlining. `body`
+  stays the plain words and wins, by BDR's rule of 2026-12-10: a client
+  shows the copy only while its plain words (`collectionTextWords`) are
+  the same as `body`. An app that doesn't know `bodyHtml` shows the note
+  as now.
+- **At most 131,072 UTF-16 code units, counted as `body` is** (twice
+  `MAX_NOTE_BODY`), not in code points as a text's `html` is, though both
+  hold HTML. A note whose copy would pass it is written without the copy,
+  so its words are never cut.
+- **No client writes it in version 1** (BDR, 2026-12-09: later). The
+  shape is in the format before the December 24 freeze.
+- **The website's `validateRecord` carries it untouched and checks
+  nothing in it**, as it does a note's old `footnote` and `n`. `body`
+  holds the words either way, so refusing a note for its copy would lose
+  words a client can show, and on the website, where every save passes
+  the check, it would refuse the reader's own edit to that note. A client
+  that writes or draws the copy checks it then, as a text's `html` is
+  checked and within its limit, and shows `body` for a copy that fails.
+  That last part is the website's reading of “`body` wins,” for BDR to
+  confirm. Test: `test/desk-records.test.js`, “ask 29.”
+
+**Ask 32's note: BVJ's yes.** BDR's #859 proposed that the apps may offer
+a one-time “Sort My Order by…” that writes `members` in the order shown,
+sets `arranged`, and moves `editedAt`, as any move does, with no new
+field (“If BVJ sees a problem with it, the apps won't offer it”). **BVJ,
+2026-12-12: “859, ask 32 is fine.”** Where it puts headings and loose
+texts is still to be settled with the website before either builds it,
+as BDR's note said.
+
+**For the apps:**
+
+1. **Nothing to build for `bodyHtml` in version 1.** Carry it untouched
+   (principle 6). When an app writes it, it writes a Text's form within
+   131,072 units, or no copy at all.
+2. **Confirm, or say what would change**: an app that draws `bodyHtml`
+   checks it first and shows `body` for a copy that fails.
+3. **“Sort My Order by…” may be offered.** Settle with the website where
+   it puts headings and loose texts before building it.
 
 ### 2026-12-11, BDR's answers to asks 29, 31, 32, and 33
 
