@@ -603,24 +603,33 @@ back to**, which stay where they were saved.
   offers Unsave instead (Claude's, with BVJ's yes of 2026-12-12: “Confirm
   the Unsave rule too.” For BDR to confirm).
 
-### Saving a passage to the Notebook, a collection, or both
+### Saving a passage: always to the Notebook, and to collections if chosen
 
 **BDR's ask, by text to BVJ on 2026-12-12**, as BVJ relayed it: that
 “add passage to collection” be “absorbed into the save verses/passage
-function.” BVJ, the same day: saving a passage puts it in the Notebook,
-and from there it can be added to one or more collections; “It should
-also be possible to save a passage directly into both the notebook and a
-collection or just to a collection,” and to save one from a collection's
-screen.
+function.” BVJ, the same day, first: saving a passage puts it in the
+Notebook, and from there it can be added to one or more collections; “It
+should also be possible to save a passage directly into both the notebook
+and a collection or just to a collection,” and to save one from a
+collection's screen. **Then, planning the website's build, BVJ took back
+“just to a collection”:** “Maybe it should always add to notebook, so it
+becomes not a question of ‘and/or’ but just notebook or both.”
 
-- **One action, Save passage**, with its places to save to: the
-  Notebook, one or more collections, or both. On a collection's screen it
-  takes the place of “Add passage,” and offers the Notebook too.
-- **Saved to the Notebook**, a passage is a `savedPassage` record. Added
-  to a collection, then or later, it is an `item` member whose
-  `recordId` is the record's `id` (kind 12, “Members”), as any record is.
-- **Saved only to a collection**, it is a `passage` member, as today: it
-  makes no record and isn't in the Notebook.
+- **One action, Save passage, which always saves to the Notebook.** A
+  saved passage is a `savedPassage` record. Put in a collection, then or
+  later, it is an `item` member whose `recordId` is the record's `id`
+  (kind 12, “Members”), as any record is.
+- **Saving never asks for a collection** (BVJ: “90% of the time, the user
+  probably won't want to add it to a collection. It shouldn't require
+  picking a collection to use this”). On the website, Save opens a short
+  window with the verses, labels, and collections laid out, and saves at
+  once with nothing picked (BVJ: “Maybe Save passage should open a
+  dialogue with these options laid out”). On a collection's screen it
+  takes the place of “Add passage,” with that collection already chosen.
+- **No client writes a new `passage` member.** One already in a
+  collection (the website wrote them until this is built, and an app may
+  until it follows) is still read and shown as kind 12 says, and a client
+  may offer to save it to the Notebook (below).
 
 **Claude's defaults, folded in with BVJ's yes** (2026-12-12: “Yes, saved
 passages”), **for BDR to confirm**:
@@ -679,8 +688,8 @@ is a bookmark”):
 - **Kind 12**: “Labels are for bookmarks” becomes saved passages; By type
   gains a Saved passages group beside Bookmarks; the `rule`'s `match`
   names `savedPassage` where it named `bookmark`; `item`'s `recordId` may
-  name a saved passage; and `passage` stays, for a passage saved only to
-  a collection.
+  name a saved passage; and `passage` stays readable, though no client
+  writes a new one.
 - **“In the export files”** and the Markdown export: “Every bookmark
   labeled” becomes “Every saved passage labeled,” and a bookmark's `label`
   becomes its `name`.

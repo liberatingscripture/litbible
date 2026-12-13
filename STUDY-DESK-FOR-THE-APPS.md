@@ -786,10 +786,12 @@ because nothing carried them there. This file is what carries them now.
        one with exactly the same verses, offering Unsave there (2026-12-12:
        “Confirm the Unsave rule too”). Does it work with the apps' Save
        and Unsave?
-    5. **Saving to the Notebook, a collection, or both** (BDR's ask by
-       text, as BVJ set it out; `STUDY-DESK-FORMAT.md`, “Saving a passage
-       to the Notebook, a collection, or both”): is it what BDR meant, and
-       do Claude's four defaults there work for the apps?
+    5. **Saving always to the Notebook, and to collections if chosen**
+       (BDR's ask by text, as BVJ set it out and then narrowed:
+       `STUDY-DESK-FORMAT.md`, “Saving a passage: always to the Notebook,
+       and to collections if chosen”): is it what BDR meant, can the apps
+       stop writing new `passage` members, and do Claude's four defaults
+       there work for the apps?
 
 ## The list
 
@@ -861,9 +863,18 @@ passages.”
   added to one or more collections, and “It should also be possible to
   save a passage directly into both the notebook and a collection or
   just to a collection,” and from a collection's screen, where Save
-  passage takes the place of “Add passage.” In the format: saved to the
-  Notebook, a passage is a kind 13 record, held in a collection by an
-  `item`; saved only to a collection, it is a `passage` member, as today.
+  passage takes the place of “Add passage.” **Planning the website's
+  build the same day, BVJ took back “just to a collection”:** “Maybe it
+  should always add to notebook, so it becomes not a question of
+  ‘and/or’ but just notebook or both,” and saving must never require a
+  collection (“90% of the time, the user probably won't want to add it
+  to a collection”). In the format: a saved passage is always a kind 13
+  record, held in a collection by an `item`, and no client writes a new
+  `passage` member; one already in a collection is still read and shown,
+  and may be saved to the Notebook. On the website, Save opens a short
+  window with the verses, labels, and collections laid out, and saves at
+  once with nothing picked (BVJ: “Maybe Save passage should open a
+  dialogue with these options laid out”); an app lays out its own.
   Kind 13 gains an optional `verseCopy` and `verseCopyAsOf`, as a
   collection's passage has. Claude's four defaults (a collection's
   passage saved to the Notebook later, the same verses saved again, one

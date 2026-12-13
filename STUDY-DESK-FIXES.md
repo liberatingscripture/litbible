@@ -8680,10 +8680,19 @@ word for word:
   verses/passage function”). BVJ: a saved passage goes in the Notebook
   and from there into one or more collections, and “It should also be
   possible to save a passage directly into both the notebook and a
-  collection or just to a collection,” and from a collection's screen. A
-  passage saved to the Notebook is a kind 13 record, held in a collection
-  by an `item`; one saved only to a collection is today's `passage`
-  member. With that the two are one thing, so the name went back to
+  collection or just to a collection,” and from a collection's screen.
+  **Planning the website's build the same day, BVJ took back “just to a
+  collection”:** “Maybe it should always add to notebook, so it becomes
+  not a question of ‘and/or’ but just notebook or both”; “90% of the
+  time, the user probably won't want to add it to a collection. It
+  shouldn't require picking a collection to use this”; and “Adding to a
+  collection should not require interacting with the undo bar. It should
+  be part of the menu itself. Also, there needs to be a label field
+  option. Maybe Save passage should open a dialogue with these options
+  laid out.” So a saved passage is always a kind 13 record in the
+  Notebook, held in a collection by an `item`, and no client writes a
+  new `passage` member; older ones are still read. With that the two are
+  one thing, so the name went back to
   #864's: **BVJ, “Yes, saved passages”** (they were “saved verses” until
   then, chosen because a collection already holds a “Passage”). Kind 13
   gains an optional `verseCopy` and `verseCopyAsOf`, as a collection's
@@ -8692,8 +8701,9 @@ word for word:
   an `item` in its place; saving the same verses again reuses the saved
   passage; a collection holds a passage once, whichever shape; and
   Unsave deletes the record, so it leaves its collections as a deleted
-  highlight does. Written into the format's “Saving a passage to the
-  Notebook, a collection, or both.” **Open**: the kind's name (BDR's).
+  highlight does. Written into the format's “Saving a passage: always to
+  the Notebook, and to collections if chosen.” **Open**: the kind's name
+  (BDR's).
   Status: open (decided, for BDR to confirm; not built; the vectors and
   the website follow BDR's yes).
 
