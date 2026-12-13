@@ -775,7 +775,8 @@ because nothing carried them there. This file is what carries them now.
        change.
     2. **The kind's name**: `savedVerse` is a working name. BDR's to
        choose.
-    3. **Claude's three rules for a bookmark's `name`**: compared without
+    3. **Claude's three rules for a bookmark's `name`, with BVJ's yes**
+       (2026-12-12: “Confirm your three rules”): compared without
        regard to case or outer spaces; two with one name after a merge
        both kept, shown with where each rests, and never renamed by a
        client; and one with no name shown as “Bookmark” and a number.

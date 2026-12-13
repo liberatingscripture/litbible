@@ -556,8 +556,10 @@ moves is a **Bookmark**, and the one that stays put is a **saved verse**.
   devices each made a “Sermon prep” while apart. Both are kept, and no
   client renames either on its own: an automatic rename is an edit, and
   two devices could trade renames back and forth. A client shows each
-  with where it rests until the reader renames one. (Claude's, for BVJ
-  and BDR to confirm.)
+  with where it rests until the reader renames one. (This rule, the one
+  above for comparing names, and the one for a bookmark with no name,
+  under “Reading the old shape,” are Claude's, with BVJ's yes of
+  2026-12-12: “Confirm your three rules.” For BDR to confirm.)
 - **No labels** (BVJ, 2026-12-12: the saved verses “should get the
   labels. Bookmarks (which move) should not”). `labels` is `[]`, as every
   record must carry it (“Fields every record carries”), and no client

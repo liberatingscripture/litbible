@@ -8663,11 +8663,13 @@ word for word:
   (E9). Written into `STUDY-DESK-FORMAT.md`, “Saved verses (kind 13) and
   bookmarks that move” (a new kind 13, `savedVerse` as a working name,
   with how old records read), with pointers from kind 4 and “Still open”;
-  ask 34 and the entry of 2026-12-12 in the apps' file. **Claude's, for
-  BVJ and BDR to confirm**: names compared without regard to case or
-  outer spaces, two bookmarks with one name after a merge both kept and
-  never renamed by a client, a nameless bookmark shown as “Bookmark”
-  and a number, and a second saved verse with exactly the same verses
+  ask 34 and the entry of 2026-12-12 in the apps' file. **Claude's three
+  rules for a bookmark's name, with BVJ's yes** (2026-12-12: “Confirm
+  your three rules”), for BDR to confirm: names compared without regard
+  to case or outer spaces, two bookmarks with one name after a merge both
+  kept and never renamed by a client, and a nameless bookmark shown as
+  “Bookmark” and a number. **Claude's, for BVJ and BDR to confirm**: a
+  second saved verse with exactly the same verses
   refused. **Open**: the kind's name (BDR's), and #864's ask 2, the
   words on a pinned footnote. Status: open (decided, for BDR to confirm; not built; the
   vectors and the website follow BDR's yes).
