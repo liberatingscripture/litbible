@@ -11,7 +11,7 @@
 
 import { icon } from "../../lib/icons.mjs";
 import { menuWords } from "../../lib/desk-list-filters.mjs";
-import { SORTS } from "../../lib/desk-notebook.mjs";
+import { SORTS, sortOf } from "../../lib/desk-notebook.mjs";
 import { openButtonMenu } from "./button-menu.js";
 import { make } from "./dom.js";
 
@@ -54,7 +54,7 @@ export function drawFilterButton(b, choices, value) {
  * filter by book. It is named the same.
  */
 export function drawSortButton(b, sort) {
-  const words = `${b.dataset.name}: ${(SORTS.find((s) => s.value === sort) ?? SORTS[0]).label}`;
+  const words = `${b.dataset.name}: ${sortOf(sort).label}`;
   wordsOn(b, words);
   b.setAttribute("aria-label", words);
 }

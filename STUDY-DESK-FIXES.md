@@ -8603,7 +8603,9 @@ word for word:
   E320's rename flagged, “Yes, build it.” **What was built:**
   1. **The switch is “Sort by”** (its group's name) and its choices are
      **Custom** (My order), **Book** (Bible order), **Entry type** (By
-     type), and **Newest** (Recently added), in E320's order.
+     type), and **Newest** (Recently added). Their order is the iOS
+     app's, Custom, Newest, Book, Entry type (BVJ, 2026-12-12: “Match
+     iOS”; E320's put Newest last).
   2. **The line under it** reads “3 headings and a text show when sorted by
      Custom.”, its “Custom” a press named “Sort by Custom.”
   3. **The undo bar**, after a move or an add from another order: “… moved.
@@ -8627,10 +8629,10 @@ word for word:
   since “Book ▾” beside Kind ▾ and Label ▾ would read as a filter by book;
   the menu's choices are the bare names, as the apps' are. Code: `SORTS`
   in `desk-notebook.mjs`, `drawSortButton` in `list-menus.js`; the help
-  page's three sentences follow. **Not changed**: the choices' order, where
-  the iOS app's Debug build reads Custom, Newest, Book, Entry Type (and its
-  Notebook Newest, then Book); BVJ approved the names, not an order. The
-  collection's names now need 21.8em on one line (29.0em in
+  page's three sentences follow. **Its menu is Newest, then Book**, the iOS
+  app's order (“Match iOS,” as for the switch), though a list still starts
+  sorted by Book (`sortOf`, which an order it doesn't know falls back to).
+  The collection's names now need 21.8em on one line (29.0em in
   OpenDyslexic; measured in the browser, the method checked against E320's
   27.7em and 39.1em), so they go one under another below 22.25em and 29.5em
   (`desk.css`; 28em and 39.5em before). Code: `ORDER_NAMES`, `nowCustom`,

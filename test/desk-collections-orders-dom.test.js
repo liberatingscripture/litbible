@@ -86,12 +86,12 @@ const choose = async (root, order) => {
   input.dispatchEvent(new Event("change", { bubbles: true }));
 };
 
-test("the switch, Sort by, has Custom first, then Book, Entry type, and Newest, and a new collection starts in Custom", async () => {
+test("the switch, Sort by, has the iOS app's order, Custom, Newest, Book, and Entry type, and a new collection starts in Custom", async () => {
   const c = createCollection({ name: "Advent", members: [john(16)] }, opCtx());
   await save(c);
   const { root } = await mount(c.id);
   const names = [...root.querySelectorAll(".collection-page__order .kit-tab")].map((l) => l.textContent.trim());
-  assert.deepEqual(names, ["Custom", "Book", "Entry type", "Newest"]);
+  assert.deepEqual(names, ["Custom", "Newest", "Book", "Entry type"]);
   assert.equal(root.querySelector(".collection-page__order").getAttribute("aria-label"), "Sort by");
   assert.equal(root.querySelector(".desk-seg__input:checked").value, "mine");
   await choose(root, "newest");

@@ -90,8 +90,10 @@ test("“128 kept, sorted by Book” heads the list, and a filter says how many 
   assert.equal(emptyWords(5), "Nothing matches. Clear the words or a filter to see more.");
 });
 
-test("the order is Book or Newest, under “Sort by,” and the line says which (Q414, E323)", () => {
-  assert.deepEqual(SORTS.map((s) => [s.value, s.label]), [["bible", "Book"], ["newest", "Newest"]]);
+test("the order is Newest or Book, under “Sort by,” and the line says which (Q414, E323)", () => {
+  assert.deepEqual(SORTS.map((s) => [s.value, s.label]), [["newest", "Newest"], ["bible", "Book"]], "the iOS app's order");
+  assert.equal(keptLine(128, 128), "128 kept, sorted by Book", "a list starts in Book");
+  assert.equal(keptLine(128, 128, "unknown"), "128 kept, sorted by Book", "an order it doesn't know is Book");
   assert.equal(keptLine(128, 128, "newest"), "128 kept, sorted by Newest");
   assert.equal(keptLine(12, 128, "newest"), "12 of 128 kept, sorted by Newest");
   assert.equal(keptLine(12, 128, "bible"), "12 of 128 kept, sorted by Book");

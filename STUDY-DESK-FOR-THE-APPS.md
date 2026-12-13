@@ -777,8 +777,8 @@ and `STUDY-DESK-FORMAT.md` keeps the names My order, Bible order, By type,
 and Recently added, with the screen's names beside them in “The four
 orders.”
 
-- **The switch is “Sort by”**, its choices Custom, Book, Entry type, and
-  Newest. “Newest” overtakes BVJ's 2026-12-10 call for “Recently added”
+- **The switch is “Sort by”**, its choices Custom, Newest, Book, and
+  Entry type, in the iOS app's order (BVJ, 2026-12-12: “Match iOS”). “Newest” overtakes BVJ's 2026-12-10 call for “Recently added”
   (the list's entry “BVJ's answer to #844”), which BVJ approved knowing it.
 - **The line under the switch** reads as the app's does: “2 headings and a
   text show when sorted by Custom.”, with “Custom” the press that sorts by
@@ -790,14 +790,9 @@ orders.”
 - **The website's Notebook takes the same words** (BVJ, 2026-12-12:
   “We should have the wording match on the site”): its order menu reads
   “Sort by: Book ▾” or “Sort by: Newest ▾” (they were “Bible order ▾” and
-  “Newest first ▾”), and its count “128 kept, sorted by Book.” Nothing for
-  the apps to build.
-- **One thing the website left as it was**, for BDR to know: **the
-  choices' order.** The website's switch lists Custom, Book, Entry type,
-  Newest (E320's order), and its Notebook Book, then Newest; the iOS app's
-  Debug build reads Custom, Newest, Book, Entry Type, and its Notebook
-  Newest, then Book. BVJ approved the names, not an order; whether they
-  should match is still to ask.
+  “Newest first ▾”), its menu Newest, then Book, as the iOS app's is, and
+  its count “128 kept, sorted by Book.” A list still starts sorted by
+  Book. Nothing for the apps to build.
 
 ### 2026-12-12, a note's formatted copy in the format (ask 29), and BVJ's yes to “Sort My Order by…” (ask 32's note)
 

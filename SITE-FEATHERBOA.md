@@ -2432,7 +2432,8 @@ Label ▾ (the labels on its bookmarks), and the order over the chapter's
 marks and pinned footnotes, kept for the visit, with no words field.
 **Since 2026-12-12 the order takes a collection's words and the apps'**
 (BVJ: “We should have the wording match on the site”; `STUDY-DESK-FIXES.md`,
-E323): “Sort by: Book ▾” or “Sort by: Newest ▾,” and “128 kept, sorted by
+E323): “Sort by: Book ▾” or “Sort by: Newest ▾,” the menu Newest, then
+Book, as the iOS app's is (BVJ: “Match iOS”), and “128 kept, sorted by
 Book.”
 
 **What a record has, and what the reader can do** (BDR's E254 and E255).

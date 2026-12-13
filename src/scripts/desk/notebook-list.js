@@ -45,7 +45,7 @@
 import { icon } from "../../lib/icons.mjs";
 import { NOTHING, addsMoreWords, chooseAll, chooseRow, chosenWords, focusAfter, isDeleteKey, keepChosen } from "../../lib/desk-choose.mjs";
 import { labelMap, liveLabels } from "../../lib/desk-labels.mjs";
-import { BIBLE_ORDER, LIST_PAGE_SIZE, SORTS, moreRowsText, pageRows, pagedEntries } from "../../lib/desk-notebook.mjs";
+import { BIBLE_ORDER, LIST_PAGE_SIZE, moreRowsText, pageRows, pagedEntries, sortOf } from "../../lib/desk-notebook.mjs";
 import {
   COMMANDS,
   NO_FILTERS,
@@ -312,7 +312,7 @@ export function createNotebookList({ env, announce = () => {}, readLines = readC
     if (filters.labelId && !labelsById.has(filters.labelId)) filters = { ...filters, labelId: null };
     shown = narrow(all, filters, labelsById, changed);
     const sections = notebookSections(shown, sort);
-    list.setAttribute("aria-label", `Kept, ${(SORTS.find((s) => s.value === sort) ?? SORTS[0]).line}`);
+    list.setAttribute("aria-label", `Kept, ${sortOf(sort).line}`);
     order = sections.flatMap((s) => s.records.map((r) => r.id));
     choice = keepChosen(choice, order);
     drawFilters();

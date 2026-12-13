@@ -238,9 +238,9 @@ test("Sort by: Newest orders the rows by when they were kept, with no heading; a
   assert.deepEqual(pinIds(tab), [P1.id, P2.id]);
   const sort = button(tab, "sort");
   sort.click();
-  assert.deepEqual(choices(sort), [["Book", null], ["Newest", null]]);
-  assert.equal(document.activeElement, lines(sort)[0], "focus starts on the order in force");
-  lines(sort)[1].click();
+  assert.deepEqual(choices(sort), [["Newest", null], ["Book", null]], "the iOS app's order (E323)");
+  assert.equal(document.activeElement, lines(sort)[1], "focus starts on the order in force");
+  lines(sort)[0].click();
   await settle(5);
   assert.deepEqual(ids(tab), [N3.id, B3.id, N2.id, B1.id, B2.id, H1.id, H2.id, N1.id]);
   assert.deepEqual(headings(), [], "one run of rows");

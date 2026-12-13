@@ -16,7 +16,7 @@
 
 import { ITEM_KINDS } from "./desk-collections.mjs";
 import { takesLabels } from "./desk-labels.mjs";
-import { BIBLE_ORDER, KIND_CHOICES, NEWEST_FIRST, SORTS, groupRecords, listable, newestFirst, withoutSheets } from "./desk-notebook.mjs";
+import { BIBLE_ORDER, KIND_CHOICES, NEWEST_FIRST, groupRecords, listable, newestFirst, sortOf, withoutSheets } from "./desk-notebook.mjs";
 import { COLORS, TRASH_DAYS, canEdit } from "./desk-records.mjs";
 import { takeOff } from "./desk-store-core.mjs";
 import { whatsNewForYou } from "./desk-whats-new.mjs";
@@ -71,7 +71,7 @@ export const headed = (sort) => sort !== NEWEST_FIRST;
  */
 export function keptLine(shown, total, sort = BIBLE_ORDER) {
   if (!total) return "Nothing kept yet.";
-  const how = (SORTS.find((s) => s.value === sort) ?? SORTS[0]).line;
+  const how = sortOf(sort).line;
   return shown === total ? `${total} kept, ${how}` : `${shown} of ${total} kept, ${how}`;
 }
 

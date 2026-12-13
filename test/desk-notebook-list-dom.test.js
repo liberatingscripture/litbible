@@ -327,9 +327,9 @@ test("the order is a menu, “Sort by: Book” or Newest; Newest is one run by w
   assert.equal(listbox.getAttribute("aria-label"), "Kept, sorted by Book");
   click(sort);
   const lines = [...menuOf(sort).querySelectorAll('[role="menuitemradio"]')];
-  assert.deepEqual(lines.map((l) => l.querySelector(".desk-title__label").textContent), ["Book", "Newest"]);
-  assert.equal(document.activeElement, lines[0], "focus starts on the order in force");
-  click(lines[1]);
+  assert.deepEqual(lines.map((l) => l.querySelector(".desk-title__label").textContent), ["Newest", "Book"], "the iOS app's order (E323)");
+  assert.equal(document.activeElement, lines[1], "focus starts on the order in force");
+  click(lines[0]);
   assert.deepEqual(ids(el), ["n1", "b1", "h1", "p1", "n2", "b2", "h2", "n3"]);
   assert.equal(el.querySelectorAll(".desk-nb__heading").length, 0, "no chapter names over the rows");
   assert.equal(countText(el), "8 kept, sorted by Newest");
@@ -368,8 +368,8 @@ test("the order is a menu, “Sort by: Book” or Newest; Newest is one run by w
   assert.deepEqual(ids(el), ["n1", "n2", "n3"], "a filter keeps the order");
   assert.equal(countText(el), "3 of 8 kept, sorted by Newest");
   click(sort);
-  click(menuOf(sort).querySelector('[role="menuitemradio"]'));
-  assert.deepEqual(ids(el), ["n3", "n1", "n2"], "Bible order puts the names back");
+  click([...menuOf(sort).querySelectorAll('[role="menuitemradio"]')].find((l) => l.querySelector(".desk-title__label").textContent === "Book"));
+  assert.deepEqual(ids(el), ["n3", "n1", "n2"], "Book puts the names back");
   assert.deepEqual([...el.querySelectorAll(".desk-nb__heading")].map((h) => h.textContent), ["Matthew 5", "John 3", "Romans 8"]);
 });
 

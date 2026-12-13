@@ -145,8 +145,9 @@ const button = buttons("desk-sheet__btn");
 // under the switch's name "Sort by." The record keeps "mine," "bible,"
 // "type," and "newest."
 const ORDER_NAMES = { bible: "Book", type: "Entry type", mine: "Custom", newest: "Newest" };
-// The switch's order (E320): Custom first, where a new collection starts.
-const ORDER_SHOWN = ["mine", "bible", "type", "newest"].filter((o) => COLLECTION_ORDERS.includes(o));
+// The switch's order is the iOS app's (BVJ, 2026-12-12, E323): Custom, where a
+// new collection starts, then Newest, Book, and Entry type.
+const ORDER_SHOWN = ["mine", "newest", "bible", "type"].filter((o) => COLLECTION_ORDERS.includes(o));
 
 /** "Now sorted by Custom, starting from Book.": a move's or an add's words once it takes the view to Custom (E212, E320). */
 const nowCustom = (from) => ` Now sorted by ${ORDER_NAMES.mine}${from ? `, starting from ${ORDER_NAMES[from] ?? ORDER_NAMES.bible}` : ""}.`;

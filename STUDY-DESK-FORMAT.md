@@ -1201,10 +1201,10 @@ makes a collection larger, since every member is longer than its id on
 the list.
 
 **The four orders**, as the website shows them (its switch, "Sort by,"
-lists My order first, as "Custom," then Bible order as "Book," By type as
-"Entry type," and Recently added as "Newest": the names the apps' Notebook
-gives its sorts, which BVJ approved on 2026-12-12; this document
-keeps the names below, and the stored values are unchanged):
+lists My order first, as "Custom," then Recently added as "Newest," Bible
+order as "Book," and By type as "Entry type": the names the apps' Notebook
+gives its sorts, in the iOS app's order, which BVJ approved on 2026-12-12;
+this document keeps the names below, and the stored values are unchanged):
 
 - **Bible order**: the collection's sheets first, under "Sheets," in their
   order in `members`; then everything on a verse, in Bible order (book,

@@ -635,9 +635,10 @@ sorting arrangements (and always stay visible)”). What to keep:
   record by the later of its rule's `added` and its own `created`, so a
   rule's record made an item (`ruleItem`, in `arrange` and
   `ruleToItems`) keeps the time it showed at and never jumps.
-- **On screen the switch is “Sort by,” and the orders are Custom, Book,
-  Entry type, and Newest** (`ORDER_NAMES`; BVJ, 2026-12-12, approving
-  BDR's #861: “approve the four names”), as the apps' Notebook names its
+- **On screen the switch is “Sort by,” and the orders are Custom, Newest,
+  Book, and Entry type, in that order** (`ORDER_NAMES`, `ORDER_SHOWN`; BVJ,
+  2026-12-12, approving BDR's #861: “approve the four names,” then “Match
+  iOS” for the order, which the Notebook's menu keeps too: Newest, then Book), as the apps' Notebook names its
   sorts, so a reader going between an app and Study meets one set of
   words. They replaced Your order, Bible order, By type, and Recently
   added. **“Newest” reverses BVJ's call of 2026-12-10** for BDR's earlier
