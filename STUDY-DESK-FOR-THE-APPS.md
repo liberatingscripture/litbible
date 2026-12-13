@@ -598,8 +598,12 @@ because nothing carried them there. This file is what carries them now.
     for 101. **Both apps answered 101, 109, and 110** (the entry after it),
     and ask for some sentences and six vectors. **BVJ took 94 to 99 and 102
     to 110 as written on 2026-11-30** (the entry “BVJ's four yeses”), so
-    you and BVJ agree on every pick from 94 to 109. The sentences, and the
-    six vectors for 110, are still to be written in.
+    you and BVJ agree on every pick from 94 to 109. **The sentences, and
+    the six vectors for 110, are written in** (2026-12-13, step SK2, the
+    first entry below; vectors version 5). Each is a pick neither BVJ nor
+    you has seen: **please confirm or change the spec's “Still open,” 111
+    to 122, by number, once BVJ has looked**, and have each app run
+    version 5.
 25. **What Fable's research on the legal questions asks of the apps**
     (asked 2026-11-30, the entry of that date on the legal questions;
     research, not legal advice; the full text is
@@ -796,6 +800,127 @@ because nothing carried them there. This file is what carries them now.
        there work for the apps?
 
 ## The list
+
+### 2026-12-13, vectors version 5: the spare key in the reference, and your sentences in the spec (step SK2)
+
+**`vectorsVersion` is 5, and no case of version 4 changed.** The reference
+(`src/lib/desk-crypto.mjs`) and `notebook-crypto-vectors.json` now know
+the service's holder, and `STUDY-DESK-ENCRYPTION.md` has the sentences and
+the six vectors both apps asked for on draft 3 (ask 24; the entry “from
+the apps” of 2026-11-29). **The service has none of it yet** (step SK3),
+so the preview is as it was and nothing you call changed. **Every reading
+below is a pick that neither BVJ nor BDR has seen**: the spec's “Still
+open,” 111 to 122. BVJ looks first; then please confirm or change them,
+by number.
+
+**To run version 5:**
+
+- **Four values of version 4 moved, and none is a case**: `vectorsVersion`,
+  `specDraft` (now 3), the sentence beside `record` under `refusals`, and
+  `holderCard`'s `about`. Every new case comes after the old ones in its
+  list, so a runner that numbers cases sees no old case move.
+- **Two new words in `refusals`: `currentKid` and `proof`** (111).
+  Android asked which word a hand-over takes when `current` isn't the
+  answer's `kid`. It is `currentKid`, not `grantKid`, which keeps its
+  meaning for a grant. `proof` is the service's fourth check.
+- **`labels` has `service`**: `lit-notebook/1 service`, as draft 3 named
+  it.
+- **`serviceHolder`** (new): the service's four checks, 30 cases, each
+  refusal with the number of the check that stops it. These are the
+  service's to pass. **A client only seals this record**, so check your
+  seal by opening it with the vector's private half, in your tests alone.
+  Its `write` (11 cases) is what a client must refuse to make (Android's
+  fourth): a `credential`, no `sk`, an `sk` that is 0, negative, not a
+  whole number, or text, an `sk` on another kind, a service key that isn't a point (`point`), and a
+  record sealed to another key than its `sk` names. Its `move` is the
+  service's alone.
+- **`handOver`** (new): 15 cases of the keyring a device is handed, with
+  the order of the checks and three cases that fail two at once
+  (Android's third).
+- **`holderList`** (new): 13 cases that hand the client a whole holder
+  list, as iOS asked, since nothing in version 4 tests which key a client
+  opens a card under. Expected: which cards open under the current key,
+  each one's kind from its card, whether “End-to-end encryption” is on,
+  whether a dead service's holder is to be replaced, and which holders
+  the next keyring is sealed to. iOS's case is the first: a removed
+  service's holder put back with its card under an older key the device
+  still holds, then the same marked dead.
+- **`holderCard`**: one new case (a card of kind `service`); `write` (4
+  cases, among them a `service` card with a `credential`); and `reseal`,
+  a card of a kind no version knows with a field no version knows, sealed
+  again with both still there, and the new keyring sealed to its `public`
+  (both apps asked).
+- **`openRefused`**: one new case, Android's fifth: a row's `modified`
+  with U+0668 for a digit, against a record's with the same and a `0`
+  after it. Refused as `fields`.
+- **`walkthrough` has `spareKey`**: a second notebook, under the default,
+  in seven steps: setup, a push, a second device handed the keyring, the
+  first device removed with the service's holder kept, the option turned
+  on with a recovery code made, the option turned off again, and the
+  service key replaced. Step 4 is the case both apps asked for: the card
+  sealed again, the new keyring sealed to the holder, its record
+  untouched, and the four checks passing with an anchor older than
+  `current`. `walkthrough.steps` and `walkthrough.devices` are untouched.
+
+**Your sentences, as the spec now has them.** Each is a pick; the number
+is the spec's “Still open.”
+
+- **A card is opened only when its entry names the current `kid`, and
+  then under the current key** (113; iOS's fault, of which the website
+  had half, mended on 2026-11-30). An entry that names another `kid` is
+  not opened, even if its card would open under the current key. The card's
+  own `kind` says what a holder is, and the `kind` beside it in an answer
+  decides nothing. Device cards too.
+- **A dead holder** (113 and 114; iOS, on 95). A device makes a new
+  service's holder in a dead one's place only if the dead one's card
+  opens under the current key with the kind `service`. A change of key
+  keeps a dead holder like any other: its card sealed again, the keyring
+  sealed to its `public`. The service stores it unchecked. Replacing it
+  is `POST /holders`, a step of its own.
+- **`already_open`** (115; iOS, on 97). Yes: a device whose session is
+  open and that can't open its key signs its entry out
+  (`DELETE /devices/<id>`), signs its reader in again, and joins as a new
+  device. It is then new to the notebook for seven days.
+- **`one_device`** (116; iOS, on 97). Only an answered request counts. A
+  device told `exists` makes a new id and asks again, and is answered.
+- **One notice, not two** (117; iOS, on 98), in all three clients, for a
+  hand-over and the device that joined from it.
+- **A device that has just joined** (118; Android, on 98) lists the
+  earlier hand-overs and announces only those later than its own entry's
+  `added`.
+- **A session that is new can't add a holder inside a change of key
+  either** (119; iOS, on 101). The list was right and the table was
+  short: `POST /notebook/key` with anything in `newHolders` is refused
+  `new_session`. So don't offer “Make a new recovery code” to a session
+  that is new.
+- **`was`** (120; Android, on 101), both changes as Android wrote them:
+  it is the token of the last session **that had opened the notebook**,
+  and the service forgets a remembered session only **once the session
+  that named it has opened the notebook**.
+- **A kind of holder the app doesn't know** (121; Android, on 109). The
+  app doesn't turn the option on, and doesn't switch to “This device
+  only,” until it is updated. “Keeps” means it never removes one by
+  itself; a reader may still choose to.
+- **A time's digits are `0` to `9`** (122; Android). A client checks for
+  them itself where its platform's reader of times takes any Unicode
+  digit.
+- **Moving a record to a new service key writes its `sk` again** (112).
+  Nothing for an app to build.
+- **The slip iOS found is mended**: `own_entry` is in the list of draft
+  3's rules under “What the service answers when it refuses.”
+
+**What we need from you**: BDR's yes or change to 111 to 122, after BVJ's;
+each app's run of version 5; and from iOS, whether its reader of times
+takes a digit that isn't `0` to `9` (122).
+
+**Not in version 5**: the service's own rules and their order
+(`service_key`, `fresh_sign_in`, `one_device`, `new_session`, `own_entry`,
+and `was`), which step SK3 tests with the service, and the merge vectors'
+tie rule, which this step left alone. None of the six vectors turned out
+to be the service's.
+
+Full text: `STUDY-DESK-ENCRYPTION.md`, “Changed in step SK2,” and “The
+test vectors,” “Version 5.”
 
 ### 2026-12-13, saved footnotes take labels and collections, as saved passages do
 

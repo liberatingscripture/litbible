@@ -6398,8 +6398,9 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
    - **The spare key, built** (a Fable session; SK1 to SK5, below), with
      its secret typed by BVJ for each environment and two-step sign-in
      required of every member of the Cloudflare account (BVJ). **SK1 is
-     written** (2026-11-29, the spec's draft 3); SK2 to SK5 are not
-     started, and nothing of it is built.
+     written** (2026-11-29, the spec's draft 3) **and SK2 is built**
+     (2026-12-13, the reference and vectors version 5); SK3 to SK5 are
+     not started, so no reader can meet any of it.
    - **Someone can act if BVJ can't** (BVJ, 2026-11-30, under “Decisions”;
      `DISASTER-RECOVERY.md`, “If the owner can't act”). Three things:
      sealed instructions in the hands of the person BVJ named to act for
@@ -6496,6 +6497,52 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
      builder, the vectors, and their tests together, so it is a pull
      request of its own. The spec's “The test vectors” says what version 5
      adds, and none of it waits on 100 or 101.
+     **Built 2026-12-13**, with the sentences and the six vectors both
+     apps asked for on draft 3 (`STUDY-DESK-FOR-THE-APPS.md`, ask 24).
+     None of the six turned out to be SK3's. What to know from it:
+     - **What was built.** The reference knows the third kind of holder:
+       a client's one new seal (`sealServiceHolderRecord`), the service's
+       four checks (`openServiceHolder`), the service key replaced
+       (`moveServiceHolderRecord`), a device's checks of the keyring it is
+       handed (`acceptHandOver`), and the setting read from the holder
+       cards (`readHolderList`). Vectors version 5 has three new groups
+       (`serviceHolder`, `handOver`, `holderList`), additions to
+       `holderCard` and `openRefused`, and a second walkthrough, of a
+       notebook under the default. **No case of version 4 changed**: four
+       values that describe the file moved and everything else was added,
+       checked value by value against the version 4 file.
+     - **Nothing calls the new functions yet** but the builder and the
+       test. SK3 builds the service's side to the same vectors, and SK4 is
+       the website's first user.
+     - **What was verified.** `npm test` and `npm run check` pass, and the
+       notebook service's own suite passes unchanged, since it replays
+       only the first walkthrough. The builder checks each new value
+       against `node:crypto` as it makes it, and the test opens the
+       service's holder's seal with `node:crypto`, from HPKE's key and
+       nonce. With generated keys, what the reference seals to a service
+       key it opens, and a private key that can't be read out works as
+       the service's.
+     - **What wasn't.** No published vector covers the new groups: they
+       are the HPKE that version 1 already tested, under one new label.
+       Nothing was run against the service, a page in a browser, or
+       either app. The service's own rules (the ten minutes, `one_device`,
+       `new_session`, `own_entry`, `was`) are words in the spec until SK3
+       tests them.
+     - **The spec changed where the code or the apps needed more than it
+       said**: its “Changed in step SK2” lists 14 places, and each reading
+       draft 3 didn't make is a pick under its “Still open,” 111 to 122,
+       **which neither BVJ nor BDR has seen**. Four are in the vectors
+       (111, 112, 113, and 122), so changing one is a new version of the
+       file. The rest are sentences the apps asked for, which SK3 and SK4
+       build to, so they are best settled before SK3 starts. The ones a
+       reader could meet: a device that loses its key while signed in
+       signs out, signs in, and is new to the notebook for a week (115);
+       a session that is new can't make a recovery code inside a change
+       of key either (119); and an app that meets a kind of holder it
+       doesn't know asks for an update before it turns the option on
+       (121).
+     - **Left alone on purpose**: the merge vectors' tie rule (step 4d's
+       note), which isn't SK2's.
    - **SK3. The service** (`workers/notebook-service/`): the holder kind, a
      migration if a table needs one, the request, its limits, and tests.
      **The secret comes first**: BVJ types it at Wrangler's prompt for the

@@ -1,14 +1,18 @@
 # Encryption for the synced notebook (draft 3)
 
 **Status: draft 3, 2026-11-29, checked by BVJ (2026-11-29 and 11-30) and answered by BDR
-(2026-11-29), with the apps’ sentences and vectors still to write in. It adds the service’s holder:
-the spare key BVJ chose on 2026-11-26 (BDR’s level 2), with “End-to-end encryption” as each
-reader’s option. Nothing of the spare key is built.** The reference and the vectors are still
-version 4 and the service is still draft 2’s, so each knows two kinds of holder and not the third.
-This draft is the plan’s step SK1; the reference and vectors version 5 (SK2), the service (SK3),
-the website (SK4), and the pages’ words (SK5) follow in that order (`STUDY-DESK.md`, “Order of
-work,” 4, “The spare key”). **Wherever this draft describes the service’s holder it describes
-what is to be built**, and says so where that sits beside something that is built. What changed is
+(2026-11-29), with the apps’ sentences and vectors written in on 2026-12-13 (step SK2). It adds
+the service’s holder: the spare key BVJ chose on 2026-11-26 (BDR’s level 2), with “End-to-end
+encryption” as each reader’s option. Of the spare key, the reference and the vectors are built
+(version 5, step SK2, 2026-12-13); the service, the website, and the pages’ words are not.** The
+service is still draft 2’s, so it knows two kinds of holder and not the third.
+This draft is the plan’s step SK1; the service (SK3), the website (SK4), and the pages’ words
+(SK5) follow SK2 in that order (`STUDY-DESK.md`, “Order of
+work,” 4, “The spare key”). **Wherever this draft describes what the service does with its
+holder, or what a client’s pages do, it describes what is to be built**, and says so where that
+sits beside something that is built. **What step SK2 wrote in is under “Changed in step SK2,” and
+each reading it made has a number under “Still open,” 111 to 122, with a pick, which neither BVJ
+nor BDR has seen.** What changed in draft 3 is
 listed under “Changed for the spare key,” and each choice the draft made has a number under
 “Still open,” from 94, with a pick, for BVJ and then BDR. **Two were put to BVJ on 2026-11-29,
 and BVJ took the pick for each** (“Yes, both picks”): what a stolen Apple or Google sign-in may
@@ -16,8 +20,8 @@ read under the default (100), and what it may change (101). Both are in the deci
 and both are for BDR to confirm. **BVJ took every other pick as written on 2026-11-30** (“yes”):
 94 to 99 and 102 to 110, with the numbers in them. One question in 95 stays open, whether a copy
 of the service’s secret is kept offline, which step SK3 asks. BDR answered the same picks on
-2026-11-29 (`STUDY-DESK-FOR-THE-APPS.md`, ask 24), and the sentences and vectors the apps asked
-for then are not written in yet.
+2026-11-29 (`STUDY-DESK-FOR-THE-APPS.md`, ask 24). The sentences and the six vectors the apps
+asked for then are written in (step SK2), each as a pick under “Still open,” 111 to 122.
 
 **Draft 2 (2026-11-23) is what everything built so far was built to, and it still holds for a
 reader who turns the option on**: with “End-to-end encryption” on, the keys, the holders, the
@@ -649,8 +653,8 @@ know. So:
 random, whose private half the service keeps sealed. There are three kinds. Two are sealed under a
 secret that only the reader has: **the recovery code’s** (at most one) and **a passkey’s** (one
 for each passkey that opens the notebook). **The third is the service’s** (at most one; draft 3,
-not built): the spare key, sealed to a key of the service’s own, with a subsection of its own
-below. What this section says of a holder’s secret, of its record, and of the four checks is
+in the reference from vectors version 5 and not yet in the service): the spare key, sealed to a
+key of the service’s own, with a subsection of its own below. What this section says of a holder’s secret, of its record, and of the four checks is
 about the first two, and “The service’s holder” says what differs. A holder is treated as a device
 is: every keyring is also sealed to each holder’s public key, so the secret opens the private key
 and the private key opens the keyring.
@@ -844,8 +848,11 @@ places before the day it matters.
 
 #### The service’s holder
 
-**New in draft 3 and not built; BVJ took its picks on 2026-11-30, and BDR said “OK as written”
-on 2026-11-29** (“Still open,” 94 to 96).
+**New in draft 3; BVJ took its picks on 2026-11-30, and BDR said “OK as written”
+on 2026-11-29** (“Still open,” 94 to 96). **The reference seals it, opens it, and makes its
+checks from vectors version 5** (step SK2: `sealServiceHolderRecord`, `openServiceHolder`, and
+`moveServiceHolderRecord` in `src/lib/desk-crypto.mjs`; the vectors’ `serviceHolder`). The
+service doesn’t have it yet (step SK3).
 It is the spare key of BVJ’s decision of 2026-11-26: a holder whose record the service can open,
 with a secret of its own, so that the service can hand the keyring to a device whose reader has
 signed in. A notebook has at most one. A notebook that has one is at the default, and one that has
@@ -893,6 +900,13 @@ holder record = HPKE(base mode, to the public half of service key sk,
 - **The seal is single-shot, with an empty AAD**, as every HPKE seal here is, and its own `info`
   label, so a keyring’s seal never opens as a record’s. What ties the record to its holder is
   inside it: `kind`, `id`, `notebook`, and `sk`, each of which the service checks (below).
+- **`sk` is a whole number of 1 or more, and only this kind of record has one** (vectors version
+  5; the apps’ answers on draft 3). A client refuses to write a service’s holder’s record with no
+  `sk`, with an `sk` that isn’t a whole number of 1 or more, or with a `credential`, and refuses
+  to write an `sk` into a record of another kind: each is `record`. It refuses to seal to a
+  service key that isn’t a point (`point`), and to seal a record to any service key but the one
+  its `sk` names (`record`). A card of kind `service` with a `credential` is likewise a card a
+  client won’t write (`card`).
 - **The card is a holder card**, with `kind` `service` and no `credential`. Its `name` starts as
   “Spare key.” Its `public` is the holder’s own public key, never the service key’s, so every
   device seals a new keyring to it exactly as it does to any holder, and replacing the service
@@ -937,7 +951,26 @@ that fails:
    a change of key, or the one the service holds.
 
 A holder that fails is refused whole, with the number of the check, and nothing of the request is
-stored. **So under the default the service knows, each time the key changes, that its spare key
+stored.
+
+**The four checks, as exactly as the vectors need them** (vectors version 5, `serviceHolder`;
+“Still open,” 111). Inside each check the parts run in this order, and where more than one fails
+the vectors name the first:
+
+1. The record opens: `seal`, or `point` for an `enc` that isn’t a point.
+2. `lit`, `v`, `kind`, and `id` (`record`); then `notebook` (`notebook`); then `sk` (`record`);
+   then the shapes of `d`, `public`, and the anchor, and that `public` is `d`’s own (`record`).
+   **Nothing outside the record names its holder**, since HPKE’s AAD is empty, so this check is
+   what ties a record to the id it was sent under: a recovery or passkey holder’s record sent
+   under another id fails at check 1, and this one fails here.
+3. The keyring opens with `d` (`seal`) and passes the keyring’s own checks; then it names the
+   record’s notebook (`notebook`); then its `current` is the `kid` the request is sealed under
+   (**`currentKid`, a word new in version 5**).
+4. The keyring holds the anchor’s key (`anchor`); then the proof made from its current key
+   hashes to the proof’s hash (**`proof`, also new**; a hash that isn’t 32 bytes is one the key
+   doesn’t make, so it is `proof` too).
+
+**So under the default the service knows, each time the key changes, that its spare key
 opens the notebook as it now stands.** It also means the service’s code sees the notebook’s key,
 in memory, when a holder is written, at each change of key, and at each hand-over. It keeps the
 key nowhere and logs none of it.
@@ -948,13 +981,25 @@ session signed in to that account. It never opens a record or a card. The servic
 `workers/CLAUDE.md` say so for whoever changes its code (step SK3).
 
 **Replacing the service key** (the pick for “Still open,” 95). The key has an id so that the
-secret can be replaced: on a schedule BVJ chooses, or because someone who shouldn’t have may have
-seen it. BVJ sets the next secret and its public half; `GET /account` then names the new `sk`;
+secret can be replaced: for a reason and never on a schedule (BVJ, 2026-11-30), such as that
+someone who shouldn’t have may have seen it. BVJ sets the next secret and its public half; `GET /account` then names the new `sk`;
 and the service seals each stored record again, from the old key to the new, by itself, since it
 can open every one. No device does anything, no notebook’s key changes, and no card or keyring is
 touched. While that runs the service holds both secrets and opens each record under the key it
 names. When no record names the old key, BVJ removes the old secret. A device that seals a holder
 to a key that has just been replaced is refused, reads `GET /account`, and seals again.
+
+**Moving a record writes its `sk` again** (vectors version 5, `serviceHolder`’s `move`; “Still
+open,” 112). A record names the service key it is sealed to, and check 2 holds it to the key
+that opened it. So the service can’t seal the same bytes again: it opens the record under the
+old key, checks it as at check 2, writes the new key’s id where the old one stands **in the
+record’s own text, and changes no other byte**, and seals that to the new key with a fresh
+sender key. It doesn’t read the record as JSON and write it again, which would be the
+service’s spelling of another client’s record: JavaScript would move a member named by a number
+to the front, round a number past 2^53, and write `1.0` as `1`. Only the value of the outermost
+object’s own `sk` changes, so the order of the members, the spelling of each value, the white
+space, and every member this version doesn’t know stay as the device wrote them. This is the
+one time a record’s bytes are changed by anything but the device that made it.
 
 **If a secret is lost** before its records are moved, the holders sealed to it are **dead**: the
 service lists each as dead, hands nothing over from it, and counts the notebook as having no
@@ -964,9 +1009,24 @@ one, sealed to the current service key, at its next chance, and the new one take
 place with no change of key. A reader who loses every device before that happens can’t get the
 synced notes back, which is what `DISASTER-RECOVERY.md` says the secret is worth.
 
+**Two rules for a dead holder** (the iOS app’s answer on draft 3; “Still open,” 113 and 114):
+
+- **A device makes a new service’s holder in a dead one’s place only if the dead one’s card
+  opens under the current key, with the kind `service`.** `dead` is the service’s word. Without
+  this rule the service could list a dead entry for a notebook that has the option on, and a
+  device would turn the option off by replacing it. A dead entry whose card doesn’t open is
+  unknown, like any entry whose card doesn’t open, and nothing is made because of it. Where
+  `GET /account` names no service key, no new holder can be made, and the dead one stays.
+- **A change of key keeps a dead holder as it keeps any holder**: its card is sealed again, and
+  the new keyring is sealed to its `public`. The service can’t make its checks of a record it
+  can’t open, so it stores what it is sent for a dead holder, unchecked, and the holder stays
+  dead. Replacing it is the step above, on its own (`POST /holders`), before or after. If the
+  lost secret is ever set again, a holder kept this way opens the notebook as it then stands.
+
 ## The spare key, and “End-to-end encryption”
 
-**New in draft 3, and not built.** BVJ decided the default, the option, its name, and how it
+**New in draft 3.** How a device reads the setting is in the reference from vectors version 5
+(`readHolderList`); nothing else of it is built. BVJ decided the default, the option, its name, and how it
 behaves on 2026-11-26, and BDR agreed to the four points put to BDR on 2026-11-27 (the decided
 list at the top). How each is done is this draft’s, with a number under “Still open” for each
 choice (102 to 107).
@@ -986,6 +1046,37 @@ kind `service` means the default, and none means “End-to-end encryption” is 
   migrated.
 - **Inside the option, the reader’s other choice is unchanged**: “follows my account” is whether
   the notebook has a passkey holder (under “Where the key lives”).
+
+**How a device reads the holder list**, when it reads the setting and when it changes the key
+(vectors version 5, `holderList`; the reference’s `readHolderList`; from both apps’ answers on
+draft 3; “Still open,” 113 and 121):
+
+1. **A card is opened only when its entry names the current `kid`, and then under the current
+   key**, whatever older keys the device holds. An entry that names any other `kid` is not
+   opened at all, even if its card would open under the current key. Every change of key seals
+   each kept card again, so a
+   card under an older key belongs to an entry that a change of key removed and that the service
+   kept or put back. A device that opened it under the older key would read a removed service’s
+   holder as present, and seal the next keyring to it, which would undo “End-to-end encryption”
+   at the reader’s next change of key. The same holds for a device’s card.
+2. **The card’s own `kind` says what a holder is.** The `kind` beside it in an answer is the
+   service’s word, and decides nothing once the device has the key.
+3. **An entry whose card doesn’t open is unknown**: it is shown as unknown, gets no keyring, and
+   is left out at the next change of key, which removes it.
+4. **A holder whose card opens is kept, whatever its kind**: at a change of key its card is
+   sealed again with its bytes untouched, and the new keyring is sealed to its `public`. “Kept”
+   means a client never removes one by itself. A reader may still choose to remove any holder.
+5. **A client that meets a kind it doesn’t know doesn’t turn the option on, and doesn’t switch
+   to “this device only.”** Both promise that nothing but the reader’s own devices and secrets
+   opens the notebook, and a client can’t promise that of a holder it doesn’t understand. It says
+   that the app needs an update first. With the three kinds of this version it can’t come up; it
+   can once a later version adds a fourth.
+6. **`dead` is the service’s word**, and a device acts on it only for a holder whose card opens
+   with the kind `service` (under “The service’s holder,” “Two rules for a dead holder”).
+7. **If more than one card opens with the kind `service`**, which the service doesn’t allow
+   (`one_service`) and so is a fault: the notebook is at the default; the spare key is the
+   first that isn’t marked dead; each is kept like any holder; and a new one is made only when
+   every one of them is dead.
 
 ### Under the default
 
@@ -1074,7 +1165,11 @@ device, changes the key for that, renames itself, signs out, and cancels a reque
 
 1. **Turn “End-to-end encryption” on.** Removing the service’s holder locks out every device that
    isn’t kept, for good.
-2. **Add a holder**: a recovery code, or a passkey that opens the notebook.
+2. **Add a holder**: a recovery code, or a passkey that opens the notebook. **By either road**
+   (the iOS app’s answer on draft 3; “Still open,” 119): alone, or inside a change of key. So a
+   notebook at the default that still has a recovery code from a time the option was on gets no
+   new code from a session that is new, and a client doesn’t offer “Make a new recovery code”
+   there until the seven days are up.
 3. **Add or remove a way to sign in.**
 4. **Approve another device**, since a device that comes in by approval is not new.
 5. **Delete the account at once.** Its request waits seven days, as a request from a session
@@ -1107,14 +1202,24 @@ reader making their Apple or Google account their own again.
   session, and when the device signs in again its new session takes the old one’s place and is
   not new.
 
-**How a device shows it is the same device: its last session’s token.** A device keeps the token
-of the session it last had until it has opened the notebook again, or until its reader signs it
+**How a device shows it is the same device: the token of its last session that had opened the
+notebook.** A device keeps the token of the last session it had **that had opened the notebook**,
+until a later session of its own has opened the notebook, or until its reader signs it
 out, and sends it as `was` when it next asks for the keyring or proves the key. The service
 remembers a session for 90 days after it ends, with the entry it was attached to and its
 standing, in two cases: the session ran out, or a session that is new removed its device while
 it wasn’t new itself. A session that names a remembered one in `was` takes over its entry and
-its standing, and the remembered one is then forgotten. So a device whose session ran out while
-it was put away isn’t new when it comes back. **A session ended any other way is forgotten at
+its standing **when it opens the notebook itself, by joining or by proving the key, and only
+then is the remembered one forgotten**. So a device whose session ran out while
+it was put away isn’t new when it comes back.
+
+**Why “that had opened the notebook,” and why “only then”** (the Android app’s answer on
+draft 3; “Still open,” 120). A device’s session A runs out. Its reader signs in (session B),
+takes more than ten minutes, is told `fresh_sign_in`, and signs in again (C). The session the
+device last had is B, and the one with the standing is A. If B had named A and A were forgotten
+at once, C could name neither, and the device would be new for a week because its reader was
+slow. So a session that never opened the notebook is never the one a device keeps, and naming a
+remembered session changes nothing until the session that named it is open. **A session ended any other way is forgotten at
 once**: by its reader signing out, or by a device that isn’t new removing its entry, which also
 forgets every remembered session of that entry. That is how a reader takes a lost device’s
 standing away.
@@ -1138,6 +1243,15 @@ nothing. So the service keeps its own record of each hand-over, which no session
   instead of a name: “A device that is no longer on your list opened your notebook on [date],
   signed in with Google.” Each says where to remove a device and turn the option on. The device
   that was handed the key doesn’t announce its own.
+- **One notice, not two** (the iOS app’s answer on draft 3; “Still open,” 117). A device that
+  was handed the key and then joined is both a hand-over and a new device on the list. Every
+  client tells its reader of it once: where a hand-over’s device is on the list, added by
+  `service`, the one notice names the device and how its reader signed in.
+- **A device announces only the hand-overs later than its own joining** (the Android app’s
+  answer on draft 3; “Still open,” 118). A device that has just joined has told its reader of
+  none, and would otherwise announce up to 20 old ones at once. It lists the earlier ones where
+  it lists the devices, with the same facts, and announces those whose `when` is later than its
+  own entry’s `added`.
 
 ## Where the key lives: the reader’s choice
 
@@ -1357,7 +1471,12 @@ are in the format’s form (`YYYY-MM-DDTHH:MM:SS`, an optional fraction of any l
 are alike through the seconds, and their fractions are alike once trailing zeros are dropped. So
 `…09.5Z` and `…09.500Z` are the same instant, and `…09Z` and `…09.0Z`. Fractions are compared in
 full, so no client’s clock decides it, and a time that isn’t in the format’s form is the same only
-as itself. The seal already holds the row’s times to the byte (they are in the AAD), so this rule
+as itself. **The digits of that form are `0` to `9` and no others** (vectors version 5; the
+Android app’s answer on draft 3; “Still open,” 122): a time with any other digit, an
+Arabic-Indic one (U+0660 to U+0669) or a fullwidth one, is not in the format’s form. A client
+whose reader of times takes any Unicode digit (Java’s `Character.isDigit`, a regular
+expression’s `\d` in Unicode mode) would drop a trailing zero after such a digit and call two
+different strings one instant, so it checks for the ten ASCII digits itself. The seal already holds the row’s times to the byte (they are in the AAD), so this rule
 only ever decides a row whose sealing client wrote one time two ways, once inside the record and
 once in the row.
 
@@ -1458,7 +1577,9 @@ announces it: “[name] was added to your notebook on [date]” and how (“by s
 
 ### By the spare key
 
-**New in draft 3, and not built** (“Still open,” 97 and 99).
+**New in draft 3** (“Still open,” 97 and 99). The request is not built (step SK3). The device’s
+checks at step 3 are in the reference from vectors version 5 (`acceptHandOver`; the vectors’
+`handOver`).
 
 1. **The device finds the service’s holder** in the holder list (`GET /holders`): a holder of
    kind `service` that isn’t dead. If there is none, the option is on, and it goes on to the
@@ -1472,7 +1593,13 @@ announces it: “[name] was added to your notebook on [date]” and how (“by s
 3. **The device opens the keyring** with its device key and checks it: the keyring’s own checks;
    that its `notebook` is the account’s notebook; and that its `current` is the `kid` the answer
    names. A device that already holds a keyring for this notebook (one that was removed, say, and
-   is coming back) also makes the three checks under “The keyring.”
+   is coming back) also makes the three checks under “The keyring.” **In that order, and the
+   vectors name the first that fails** (version 5; “Still open,” 111): the seal (`seal`) and the
+   keyring’s own checks; the account’s notebook (`notebook`); the answer’s `kid` (`currentKid`,
+   the word the service’s check 3 uses); then the three checks in their own order (`notebook`,
+   `backward`, `keyChanged`). One notebook’s keyring is never checked against another’s: a
+   device that holds a keyring for another notebook than the account’s refuses at the first of
+   the three.
 4. **It joins**, as a device that came in through any holder does: it writes its own card, seals
    the keyring to its own device key, and sends both with the key proof, naming the service’s
    holder. The service lists it as added by `service`.
@@ -1484,6 +1611,14 @@ is on, and never treats an answer to this request as a reason to drop a keyring 
 
 If the service refuses because the sign-in is more than ten minutes old, the device signs its
 reader in again and asks once more. If the holder is gone or dead, it offers the other ways.
+
+**A device whose session is still open, and that can no longer open its key** (the iOS app’s
+answer on draft 3; “Still open,” 115). The service refuses an open session the spare key
+(`already_open`), since a session that could ask at any time would make the ten minutes mean
+nothing. Such a device is joining again (under “Where each client keeps its keys”): it signs
+its own entry out (`DELETE /devices/<id>`, which ends its sessions), signs its reader in again,
+and joins as a new device, with a new id. Having signed itself out, it is new to the notebook
+for seven days, like any device that signs out and in.
 
 ### By passkey
 
@@ -2451,7 +2586,7 @@ holder” before it stores anything:
 |---|---|
 | `POST /notebook` | `holders` may hold one of kind `service`, which by itself is “at least one holder.” More than one is refused by the rule `one_service`. The four checks are made against the request’s `proofHash`, with `kid` 1 |
 | `POST /holders` | Kind `service` is how the option is turned off. It is refused `exists` with `what: "service"` if the notebook has a service’s holder that isn’t dead; a dead one is replaced by the new one in the same step. The four checks are made against the stored hash and the current `kid` |
-| `POST /notebook/key` | **A kept service’s holder’s new keyring is checked** (checks 3 and 4, against the request’s `proofHash` and the next `kid`), so a change of key that would leave the spare key unable to open the new key is refused whole. **Naming the service’s holder in `removeHolders` is how the option is turned on.** `newHolders` may hold one of kind `service`, checked as at setup. At most one service’s holder remains |
+| `POST /notebook/key` | **A kept service’s holder’s new keyring is checked** (checks 3 and 4, against the request’s `proofHash` and the next `kid`), so a change of key that would leave the spare key unable to open the new key is refused whole. **A kept holder that is dead is stored unchecked**, since the service can’t open its record (“Still open,” 114). **Naming the service’s holder in `removeHolders` is how the option is turned on.** `newHolders` may hold one of kind `service`, checked as at setup. At most one service’s holder remains |
 | `GET /holders` | A service’s holder is answered as `{ "id", "kind": "service", "sk": 1, "dead": false }`, with no record and no keyring: no device can open either |
 | `GET /devices` | A service’s holder is answered as `{ "id", "kind": "service", "sk", "dead", "card", "added", "by" }`. A device’s `how` may be `service`. The answer gains `handed` (below) |
 | `POST /devices` | Naming the service’s holder as `holder` lists the device as added by `service`. Nothing else is checked: the proof shows the key, as it does for a device that came in through any holder |
@@ -2483,17 +2618,25 @@ POST /keyring/service   { "device": "<uuid>", "public": "<65 bytes>", "platform"
   account with no notebook is `no_notebook`. A sign-in more than ten minutes old is refused by the
   rule `fresh_sign_in`: the device signs its reader in again. No live service’s holder is `gone`
   with `what: "holder"`. A device id that has an entry is `exists` with `what: "device"`. A
-  second device id from one session is refused by the rule `one_device`.
+  second device id from one session is refused by the rule `one_device`. **Only an answered
+  request counts as the session’s one device** (the iOS app’s answer on draft 3; “Still open,”
+  116): a device that kept its id and lost its keyring asks under that id, is told `exists`,
+  makes a new id, and asks again, and the second request is answered. An open session that is
+  refused `already_open` signs its entry out and signs in again (under “By the spare key”).
 - **Ten minutes, counted from the sign-in that made the session.** A session that is signed in
   and no more lasts 30 days, and a token kept that long (by a phone that signed in on the website
   only to cancel a request, say) should not be able to fetch a key weeks later. A device asks
   within seconds of signing in.
 - **`platform`** is 1 to 16 characters with no control character, the device’s own word, as in an
   approval. It is kept with the record of the hand-over.
-- **`was`** may be left out. It is the 43 characters of the token of the session this device
-  last had (under “A session new to the notebook”). If it names a session the service remembers
-  for this account, the asking session takes that one’s standing, and the remembered one is
-  forgotten. One that names nothing is ignored and the request goes on, so a guess learns
+- **`was`** may be left out. It is the 43 characters of the token of the last session this
+  device had that had opened the notebook (under “A session new to the notebook”). If it names a
+  session the service remembers for this account, the service notes that beside the asking
+  session, and **when the asking session opens the notebook (`POST /devices`), it takes the
+  remembered one’s standing, and only then is the remembered one forgotten** (the Android app’s
+  answer on draft 3; “Still open,” 120). A session that asks and never joins changes nothing, so
+  a later session of the same device can name the same remembered one. One that names nothing
+  is ignored and the request goes on, so a guess learns
   nothing. It is never a way in: the session that sends it has already signed in.
 - **Asking again is answered again**, for the same device id and public key, since the first
   answer may never have arrived. It writes nothing new.
@@ -2529,7 +2672,7 @@ with `until` (the time it stops being new), when it sends:
 
 | Request | From a session that is new |
 |---|---|
-| `POST /notebook/key` that names the service’s holder in `removeHolders` | refused. Any other change of key is allowed |
+| `POST /notebook/key` that names the service’s holder in `removeHolders`, or that carries any holder in `newHolders` | refused: the first turns the option on, and the second adds a holder (the iOS app’s answer on draft 3; “Still open,” 119). Any other change of key is allowed |
 | `POST /holders` | refused |
 | `POST /ways/passkey/options`, `POST /ways/passkey`, `POST /ways/apple`, `POST /ways/google`, `DELETE /ways/<id>` | refused |
 | `POST /approvals/<id>/grant` | refused |
@@ -2551,11 +2694,13 @@ open on this notebook, is accepted only for one of three device ids: the one the
 already attached to; the one it was handed the keyring for; or the one that a remembered session
 it names was attached to. Any other is refused by the rule `own_entry`, after the proof is
 checked. A device so refused makes a new device id and joins through the spare key.
-`POST /session/proof` takes `was` for this, with the same meaning as in `POST /keyring/service`:
+`POST /session/proof` takes `was` for this, with the same meaning as in `POST /keyring/service`.
+Here the session opens the notebook in the same request, so an accepted proof is the moment it
+takes the remembered session’s entry and standing, and the remembered one is forgotten:
 
 ```text
 POST /session/proof   { "device": "<uuid>", "kid": 2, "proof": "<32 bytes>",
-                        "was": "<the token of the session this device last had>" }
+                        "was": "<the token of the last session this device had that opened the notebook>" }
 ```
 
 **What a change of key does to the sessions it removes** depends on who makes it. From a session
@@ -2573,7 +2718,11 @@ open session. `exists` may carry `what: "service"`. A holder’s `kind` and a de
 know” reads the new members already; **a client that meets a holder `kind` or a device `how` it
 doesn’t know shows it as unknown and changes nothing because of it**, which every client should
 do from now on. At a change of key it keeps such a holder if its card opens, and seals the new
-keyring to the card’s `public`, as for a holder it knows.
+keyring to the card’s `public`, as for a holder it knows. **It doesn’t turn the option on or
+switch to “this device only” while such a holder is on the list, and “keeps” means it never
+removes one by itself** (the Android app’s answer on draft 3; under “The spare key, and
+‘End-to-end encryption,’” “How a device reads the holder list”; “Still open,” 121). The vectors
+hold both halves: `holderCard`’s `reseal`, and `holderList`.
 
 ### How often a client may ask
 
@@ -2961,7 +3110,8 @@ refused, or, from Audit 9, one made on a host that isn’t the deployment’s ow
 from the widget and ask again).
 
 **From draft 3, not built** (under “The spare key”): `not_allowed` gains the rules `service_key`,
-`service_holder`, `one_service`, `fresh_sign_in`, `one_device`, and `new_session`, and `exists`
+`service_holder`, `one_service`, `fresh_sign_in`, `one_device`, `new_session`, and `own_entry`
+(left out of this list until step SK2; the iOS app found the slip), and `exists`
 may carry `what: "service"`.
 
 **“Conflict” is not a refusal**: it is one row’s answer inside a `POST /rows` that was answered
@@ -3060,19 +3210,22 @@ that by opening it again. Each group says what it tests:
 | `base64url` | byte strings of several lengths; text with padding, `+`, `/`, a space, an impossible length, leftover bits | the text; refused |
 | `seal` | a record’s serialized text, a notebook key, `kid`, nonce | the row, the AAD (as text and as bytes), the padded length, the ciphertext, exactly. Records of several kinds, a trash record, text beyond ASCII, a record that takes no padding, one record written with its keys in another order; refused: a record whose `id` holds a line feed, and one with a lone surrogate |
 | `open` | the rows `seal` made, and rows a client must also accept (times written two ways for one instant, a `null` `deletedAt`, an older `kid` the device still holds, bytes that begin with a byte order mark, an emoji written as two `\u` escapes, two member names that are canonically equivalent) | the record |
-| `openRefused` | a row with one byte or one plain field changed, the wrong key, a wrong length, bytes that aren’t JSON, a lone surrogate (high, low, a pair reversed, in a member’s name), a record whose `id`, `modified`, or `deletedAt` disagrees with the plain fields (an `id` canonically equivalent but not the same included), an unknown `v`, a `kid` not held | a refusal, which, and whether it means “aside” |
+| `openRefused` | a row with one byte or one plain field changed, the wrong key, a wrong length, bytes that aren’t JSON, a lone surrogate (high, low, a pair reversed, in a member’s name), a record whose `id`, `modified`, or `deletedAt` disagrees with the plain fields (an `id` canonically equivalent but not the same included), a time with a digit that isn’t `0` to `9`, an unknown `v`, a `kid` not held | a refusal, which, and whether it means “aside” |
 | `padding` | lengths around each multiple of 256, and at both ends | the padded length and the ciphertext’s; refused: 0, and one byte past the ceiling |
 | `keyring` | valid and invalid keyrings (a `kid` missing from 1 to `current`, one repeated, a short key, an unknown `lit` or `v`, a lone surrogate); for a device holding given keys, keyrings from the service that drop a key, change a key’s bytes, name another notebook, or go backward | accepted, or the refusal and why |
 | `hpkeOpen` | a private key and its public key, `enc`, a ciphertext; the same with a byte changed, the wrong recipient, an `enc` off the curve | the keyring, with the shared secret, key, and nonce along the way; refused |
 | `card` | a notebook key, a card with `public` and `sign`, its AAD fields; a card with a field this version doesn’t know, sealed again under a new key; cards a client won’t write | the sealed card; refused under another device’s id, another notebook, another `kid`, as a holder’s card, and with a lone surrogate in its name; the unknown field still there |
-| `holderCard` | a notebook key, a holder card of each kind, its AAD fields | the sealed card; refused under another holder’s id, and as a device card |
+| `holderCard` | a notebook key, a holder card of each of the three kinds, its AAD fields; cards a client won’t write; a card of a kind this version doesn’t know, with a field it doesn’t know, at a change of key | the sealed card; refused under another holder’s id, and as a device card; refused to write: a `service` card with a `credential`, a passkey’s card without one, a kind the client doesn’t know, a `public` that isn’t a point; the unknown kind’s card sealed again with every field still there, and the new keyring sealed to its `public` |
 | `prf` | the fixed input | its bytes, its base64url (as Android’s request JSON carries it), and the hashed form the standard sends to the passkey; a passkey response with `prf.results`, and the same response as it may be sent to the service |
 | `passkeyHolder` | a PRF output, a nonce, a holder record, the keyring sealed to it | the passkey key; the sealed record and its opening; the keyring accepted. Refused, with the check that stops it: the wrong PRF output; a record of the other kind or another id; a `credential` that isn’t the passkey that answered; a `public` that isn’t `d`’s (another pair’s, and `d`’s with `y` negated); a lone surrogate; a keyring that lacks the anchor’s key, holds other bytes for it, or names another notebook |
 | `recoveryHolder` | a code, a nonce, a holder record, the keyring sealed to it | the same, from the code key |
+| `serviceHolder` | the service’s two test key pairs, each with its `sk`; a holder record of kind `service`, the sender key of its seal, the keyring sealed to the holder, the `kid` the request is sealed under, and a proof’s hash; records and seals a client won’t write; records to move to the next service key | **the service’s four checks**: the sealed record (`enc` and its ciphertext), its opening with the service key’s private half, with the shared secret, key, and nonce along the way, and the keyring accepted, also after a change of key that keeps the holder. Refused, with the check that stops it: the wrong service key, a changed byte, an `enc` off the curve, a keyring’s label, an AAD; a record of another kind, id, notebook, `v`, or `sk`, with no `sk`, with a `public` that isn’t `d`’s, or with a lone surrogate; a keyring changed, sealed to another key, naming another notebook, or whose `current` isn’t the `kid` given; a keyring that lacks the anchor’s key or holds other bytes for it; a current key whose proof doesn’t hash to the hash given; and three cases that fail two parts at once. Refused to write: a `credential`, no `sk`, an `sk` that is 0, negative, not a whole number, or text, an `sk` on another kind, a service key that isn’t a point, a record sealed to another key than its `sk` names. Two records moved, one of them with white space and members this version doesn’t know: each with only the digits of its `sk` changed, opened under the new key, and refused under the old |
+| `handOver` | a device’s key pair, the account’s notebook, a keyring sealed to the device with the `kid` the answer names; for a device that holds keys, its keyring | accepted by a device that holds nothing, and by one that holds older keys or the same ones. Refused: another notebook, a `current` that isn’t the answer’s `kid`, a changed byte, another device’s seal; for a device that holds keys, each of the three checks under “The keyring”; and three cases that fail two checks at once, to fix which is named |
+| `holderList` | the keys a device holds, and a holder list as the service answers it: each entry’s id, the service’s word for its kind, `dead`, and its sealed card with the card’s `kid` | for each entry, whether its card opens under the current key, and the card’s own kind; whether “End-to-end encryption” is on; the service’s holder’s id; whether a dead one is to be replaced; whether a kind is unknown; and which holders the next keyring is sealed to. Among them: a removed service’s holder put back with its card under an older key the device still holds (unknown, the option on, no keyring), the same marked dead (no new holder), a dead holder whose card opens, a kind no version knows, the service’s word for a kind contradicted by the card, a card under the current key whose entry names an older `kid` (unknown), a dead entry whose card opens with another kind (nothing made), and two cards of kind `service` |
 | `approval` | a code, a request with both public keys, a grant | the approval id and both MACs, with each MAC’s input as text; the grant accepted. Refused: a key, the model, the device id, or the MAC of the request changed; `enc`, the ciphertext, the `kid`, or the MAC of the grant changed; a grant whose `kid` isn’t its keyring’s; a card for another device, or one naming another device key or another signing key |
 | `signingKey` | a P-256 signing key pair; a message and its signature as `r ‖ s`; the same signature in DER | the public key as `sign` carries it; the signature verified; a changed byte refused; each form converted to the other; DER that isn’t strict refused |
 | `point` | public keys on and off the curve, compressed, too short, with a coordinate past the field’s size | accepted, or refused |
-| `walkthrough` | a first device under “follows my account,” a second joined by passkey, a third approved, the first removed, a switch to “this device only” with a recovery code made, a recovery by code, forged keyrings | every value along the way, and each forgery refused |
+| `walkthrough` | a first device under “follows my account,” a second joined by passkey, a third approved, the first removed, a switch to “this device only” with a recovery code made, a recovery by code, forged keyrings; and, under `spareKey`, a second notebook at the default: a first device, a second handed the keyring, the first removed with the service’s holder kept, the option turned on with a recovery code made, the option turned off again, and the service key replaced | every value along the way, each forgery refused, and what the service has at each of its checks |
 
 HPKE makes a fresh key pair each time it seals, ECDSA a fresh number each time it signs, and
 CryptoKit can be handed neither, so the HPKE cases run in the opening direction and the signing
@@ -3092,35 +3245,41 @@ signs, it verifies.
 - **Randomness.** The file fixes every random input. That a client’s own nonces, keys, and codes
   come from the platform’s random source is for its own review.
 
-**Version 5, for the spare key (step SK2; not built).** The reference, the file, and the table
-above are version 4, which knows two kinds of holder: the reference refuses a holder record of
-any other kind. Version 5 adds the third and changes no value of version 4. As planned:
+**Version 5, for the spare key (step SK2, built 2026-12-13).** The reference, the file, and the
+table above are version 5, which knows the third kind of holder. **No case of version 4
+changed**: every value version 4 had is in version 5 byte for byte, but for four that describe
+the file (`vectorsVersion`, `specDraft`, the sentence beside the word `record` under
+`refusals`, and `holderCard`’s `about`). A client that passes version 4 passes those cases
+still. What version 5 adds:
 
-- **A group `serviceHolder`**: a service key pair with its `sk`, a holder record of kind
-  `service`, the sender key of its seal, the keyring sealed to the holder, and a proof’s hash.
-  Expected: the sealed record (`enc` and `ct`), its opening with the service key’s private half,
-  and the keyring accepted. Refused, with the number of the check that stops it: the wrong
-  service key, and a changed byte; a record of another kind, another id, another notebook, or
-  another `sk`; a `public` that isn’t `d`’s; a keyring whose `current` isn’t the `kid` given, that
-  names another notebook, that lacks the anchor’s key, or that holds other bytes for it; and a
-  current key whose proof doesn’t hash to the hash given. These are the service’s four checks,
-  and the service’s own tests run them. A client only ever seals this record, so each client
-  checks its seal by opening it with the vector’s private half, in its tests alone.
-- **A holder card of kind `service`** in `holderCard`, and the label `lit-notebook/1 service` in
-  the file’s list of labels.
-- **A group `handOver`**: a keyring as the service seals it to a device’s public key, with the
-  `kid` the answer names. Expected: accepted by a device that holds nothing, and by one that
-  holds older keys. Refused: another notebook, a `current` that isn’t the answer’s `kid`, and,
-  for a device that holds keys, each of the three checks under “The keyring.”
-- **More of `walkthrough`**: a first device under the default, a second handed the keyring, the
-  option turned on (a new key, the service’s holder removed, a recovery code made), the option
-  turned off again (a service’s holder added, the key unchanged), and a service key replaced (a
-  record sealed again, from key 1 to key 2).
-- **No new word in `refusals`** is expected: a service’s holder that fails is refused by the
-  number of its check, as any holder is.
+- **The group `serviceHolder`**, as planned: the service’s four checks, for the service’s own
+  tests, with its two test key pairs. **A client only ever seals this record**, so each client
+  checks its seal by opening it with the vector’s private half, in its tests alone, and runs
+  `write`, the records and seals it must refuse to make (from the Android app’s answer). Its
+  `move` is the service sealing a record again for a new service key.
+- **The group `handOver`**, as planned, with the word for a `current` that isn’t the answer’s
+  `kid` and the cases that fail two checks at once (from the Android app’s answer).
+- **The group `holderList`**, which the plan didn’t have (from the iOS app’s answer): a whole
+  holder list handed to the client, since nothing else tests *which* key a client opens a card
+  under.
+- **In `holderCard`**: a card of kind `service`; `write`; and `reseal`, a card of a kind no
+  version knows with a field no version knows, kept at a change of key (from both apps’ answers).
+- **In `openRefused`**: a time with a digit that isn’t `0` to `9` (from the Android app’s
+  answer). It isn’t about the spare key.
+- **In `walkthrough`**: `spareKey`, a second notebook under the default, which has the case both
+  apps asked for (a device removed under the default, the service’s holder kept, the checks
+  passing with an anchor older than the current key).
+- **The label `lit-notebook/1 service`** in the file’s list of labels.
+- **Two new words in `refusals`**, where the plan expected none: `currentKid` (a keyring whose
+  `current` isn’t the `kid` it came with: a hand-over’s answer, or the request a service’s holder
+  was sent in) and `proof` (a service’s holder whose keyring’s current key doesn’t make the proof
+  whose hash was given). The Android app asked which word a hand-over’s case takes, and guessed
+  `grantKid`, whose meaning in the file is a grant’s. Each of the two is a check no version 4
+  word names (“Still open,” 111).
 
-The table’s rows are held to the file by `test/desk-crypto.test.js`, so they change with the file,
-in SK2, and not before.
+**What version 5 still can’t reach**, beyond the list above: the service’s own requests and
+their order (`service_key`, `fresh_sign_in`, `one_device`, `new_session`, `own_entry`, and
+`was`), which are tested with the service in step SK3; and what a client says to its reader.
 
 ## Departures from earlier documents
 
@@ -3180,7 +3339,9 @@ spare key”), each a pull request of its own, in this order, and each before ac
 
 9. **SK1, draft 3 of this file** (2026-11-29): words only. BVJ checks it, and BDR’s Claude reviews
    it before the freeze. Answers go in `STUDY-DESK-FOR-THE-APPS.md`, by the numbers 94 to 110.
-10. **SK2, the reference and vectors version 5** (under “The test vectors”).
+10. **SK2, the reference and vectors version 5** (under “The test vectors”). **Built
+    2026-12-13**, with what it changed here under “Changed in step SK2,” and its picks under
+    “Still open,” 111 to 122.
 11. **SK3, the service**: the service key, its holder and the four checks, the hand-over, the
     record of hand-overs, and what BVJ decided for 100 and 101. BVJ types the secret for the
     preview first. Its merge redeploys the preview the apps build against.
@@ -3708,8 +3869,9 @@ changed.**
 
 Draft 3 (2026-11-29; the plan’s step SK1) writes in BVJ’s decision of 2026-11-26: a spare key by
 default, and “End-to-end encryption” as each reader’s option (`STUDY-DESK.md`, “Decisions,” that
-day). **It is words only.** The reference and the vectors are still version 4, the service and the
-website are as they were, and nothing here is built until steps SK2 to SK5. **Nothing of draft 2
+day). **It was words only.** The reference and the vectors were still version 4, the service and the
+website were as they were, and nothing here was built until steps SK2 to SK5. (Step SK2 has
+since built the reference and vectors version 5: “Changed in step SK2.”) **Nothing of draft 2
 is taken away**: with the option on, every key, holder, check, and request is draft 2’s. What BVJ
 decided is in the list at the top. Each choice this draft made to carry it out is marked **(a
 choice)** and has a number under “Still open,” 94 to 110, with a pick, for BVJ to check and then
@@ -3768,7 +3930,7 @@ copy, which is step SK3’s.
     changed, so it is still what the service does today. **(a choice)**: the words (109), and
     the order of sign-in as the service answers it (108).
 13. **“The test vectors”** says what version 5 will add (110). Its table is version 4’s, since the
-    root’s tests hold the table to the file.
+    root’s tests hold the table to the file. (Both are version 5’s since step SK2.)
 14. **The decided list, “Order of work,” “Later,” and “Where this came from”** are brought up to
     date, and “Still open,” 1 to 3, 7, 11, 15, and 85 each say what the spare key changes for
     them.
@@ -3776,6 +3938,72 @@ copy, which is step SK3’s.
 **What did not change**: the record format; how a record, a card, a keyring, or a recovery or
 passkey holder is sealed; an approval; the recovery code and the passkey; every request the
 service has today, in its path, body, answer, and words; and every vector.
+
+## Changed in step SK2
+
+Step SK2 (2026-12-13) built the spare key’s half of the reference and the vectors, version 5,
+and wrote in the sentences both apps asked for when they answered draft 3
+(`STUDY-DESK-FOR-THE-APPS.md`, ask 24, and the entry “from the apps” of 2026-11-29). **No case of
+version 4 changed, and nothing of the service changed**: it is still draft 2’s, and step SK3
+builds what is written here. Every reading below that draft 3 didn’t make is a pick, with a
+number under “Still open,” 111 to 122, **for BVJ and then BDR, and seen by neither yet**.
+
+**In the reference and the vectors:**
+
+1. **The reference knows the third kind of holder** (“Holders,” “The service’s holder”):
+   `holderRecord` and `readHolderRecord` take `sk`, `holderCard` takes the kind `service`, and
+   five functions are new: `sealServiceHolderRecord` (a client’s one new seal),
+   `openServiceHolder` (the service’s four checks), `moveServiceHolderRecord` (the service key
+   replaced), `acceptHandOver` (a device’s checks of the keyring it is handed), and
+   `readHolderList` (the setting, read from the cards). The website’s pages don’t call them yet
+   (step SK4), and the service doesn’t either (step SK3).
+2. **Two words are new in `refusals`**: `currentKid` and `proof`. The word `record` now also
+   covers a service’s holder’s `sk` (“The test vectors”; 111).
+3. **The order inside the service’s four checks, and of a device’s checks at a hand-over**, is
+   written out, since the vectors name the first check that fails (“The service’s holder”; “By
+   the spare key”; 111).
+4. **What a client refuses to write** for the service’s holder: a `credential`, a missing or bad
+   `sk`, a service key that isn’t a point, a seal to another key than the record’s `sk` names
+   (“The service’s holder”; the Android app’s fourth vector).
+5. **Moving a record to a new service key writes its `sk` again**, in the record’s own text,
+   and changes no other byte (“The service’s holder”; 112).
+6. **A device reads the holder list from the cards whose entries name the current `kid` and
+   that open under the current key, and from no other** (“The spare key, and ‘End-to-end encryption,’” “How a device reads the holder
+   list”; 113). Draft 3 said “the holder cards that open under the current key.” The iOS app
+   found that its own code, and the website’s, opened a card under whichever key its entry
+   named. The website’s was mended on 2026-11-30 (`readLists` in `src/lib/desk-account.mjs`),
+   and the vectors’ `holderList` now holds every client to it.
+7. **A time’s digits are `0` to `9`** (“Opening,” check 7; 122), from the Android app’s fifth
+   vector. It isn’t about the spare key.
+
+**In the words, for steps SK3 and SK4 to build:**
+
+8. **Two rules for a dead holder** (“The service’s holder”; 113 and 114): a device replaces one
+   only if its card opens under the current key with the kind `service`, and a change of key
+   keeps one, which the service stores unchecked.
+9. **`already_open`, for a device with an open session that can’t open its key** (“By the spare
+   key”; 115), **and what counts toward `one_device`** (“The service’s interface,” “The spare
+   key”; 116).
+10. **One notice for a hand-over and the device that joined from it, and a device that has just
+    joined announces only later hand-overs** (“The record of hand-overs”; 117 and 118).
+11. **A session that is new can’t add a holder inside a change of key either** (“A session new
+    to the notebook,” both the list and the interface’s table; 119).
+12. **`was` is the token of the last session that had opened the notebook, and a remembered
+    session is forgotten only once the session that named it has opened the notebook** (“A
+    session new to the notebook”; the interface’s `POST /keyring/service` and
+    `POST /session/proof`; 120).
+13. **A client that meets a holder kind it doesn’t know doesn’t turn the option on or switch to
+    “this device only,” and “keeps” means it never removes one by itself** (“How a device reads
+    the holder list”; the interface’s “The new words”; 121).
+14. **Two slips mended.** `own_entry` is in the list of draft 3’s rules under “What the service
+    answers when it refuses” (the iOS app found it missing). And “Replacing the service key” no
+    longer says “on a schedule BVJ chooses,” which BVJ’s word of 2026-11-30 had already
+    replaced (95: only for a reason, never on a schedule).
+
+**What did not change**: every case of version 4 (four values that describe the file moved,
+named under “The test vectors”); the record format; how a record, a card, a keyring, a recovery
+or passkey holder, or an approval is sealed; the label, which draft 3 already named; every
+request the service has today; and the merge vectors.
 
 ## Still open
 
@@ -4405,7 +4633,8 @@ only. **Two were put to BVJ on 2026-11-29, and BVJ took the pick for each** (100
 ten minutes (97), the 20 and the 90 days (98), and the words (107). Only 95’s question of an
 offline copy is left, for step SK3. **BDR answered 94 to 109 on 2026-11-29**, “OK as written,”
 and both apps answered 101, 109, and 110 with sentences and six vectors to add
-(`STUDY-DESK-FOR-THE-APPS.md`, ask 24); those aren’t written in yet. The numbers go on from 93:
+(`STUDY-DESK-FOR-THE-APPS.md`, ask 24); step SK2 wrote those in, as picks of its own (111 to
+122, after 110). The numbers go on from 93:
 
 94. **The service’s holder is a holder with a key pair of its own, its record sealed with HPKE to
     the service key** under the label `lit-notebook/1 service` (“The service’s holder”). The two
@@ -4543,4 +4772,123 @@ and both apps answered 101, 109, and 110 with sentences and six vectors to add
      unknown, changes nothing because of it, and keeps such a holder at a change of key. An app
      that removed a holder it didn’t know would turn the option on without being asked.
 110. **Vectors version 5** (“The test vectors”), step SK2, and what it adds. **For BDR**: say if
-     an app needs a case that isn’t listed there, before SK2 is built.
+     an app needs a case that isn’t listed there, before SK2 is built. **Both apps did**
+     (2026-11-29): six cases between them. **Built 2026-12-13**, with all six; what building it
+     decided is 111.
+
+**From step SK2 (2026-12-13): the reference, vectors version 5, and the apps’ sentences.**
+Building version 5 forced a reading in 111, 112, and 122, and the apps’ answers on draft 3 asked
+for a sentence in each of 113 to 121 (`STUDY-DESK-FOR-THE-APPS.md`, ask 24). Each has a pick, and
+the spec, the reference, and the vectors are written to the picks. **Neither BVJ nor BDR has
+seen them: each is for BVJ, and then for BDR.** 111, 112, 113, and 122 are in the vectors, so
+changing one of them is a new version of the file. 114 to 120 are words that step SK3 builds,
+and 113, 117, 118, and 121 are words that step SK4 and both apps build, so each is best settled
+before its step starts. The numbers go on from 110:
+
+111. **Vectors version 5 as built** (“The test vectors”; “The service’s holder”; “By the spare
+     key”). Three readings. **(a) Two new words in `refusals`, where 110 expected none**:
+     `currentKid`, for a keyring whose `current` isn’t the `kid` it came with (a hand-over’s
+     answer, and the request a service’s holder was sent in), and `proof`, for a service’s
+     holder whose current key doesn’t make the proof whose hash was given. The other way reuses
+     a version 4 word: `grantKid` for the first, as the Android app guessed, and `anchor` or
+     `keyring` for the second. Each of those already means something else in the file, and a
+     client that tells its reader why a join failed would say the wrong thing. **(b) The order
+     inside the service’s four checks, and of a device’s checks at a hand-over**, written under
+     those two headings, since a case that fails twice has to name one. **(c) The word `record`
+     also covers `sk`**: a missing or bad one, one on another kind of record, and a record
+     sealed to another service key than its `sk` names. **The pick**: as built. **For BDR**:
+     each app adds the two words, runs version 5 (its own six cases are there: `holderList`,
+     `holderCard`’s `reseal` and `write`, `serviceHolder`’s `write`, `handOver`,
+     `walkthrough`’s `spareKey`, and one in `openRefused`), and says if a case is still
+     missing.
+112. **Moving a record to a new service key writes its `sk` again** (“The service’s holder,”
+     “Replacing the service key”). Draft 3 put `sk` inside the record and has the service check
+     it, and also has the service seal each record again for a new key. Both can’t hold of the
+     same bytes. **The pick**: the service writes the new id where the old one stands in the
+     record’s own text, changes no other byte, and seals that. It doesn’t read the record and
+     write it again as JSON, which would respell a later client’s record (the vectors’ second
+     `move` case). The other way takes `sk` out of the record, so that a record is
+     held to its key by the seal alone and a move changes no byte of the plaintext: simpler,
+     and it would change draft 3’s record, which both apps and BVJ have already read. **For
+     BDR**: nothing for an app to build. The move is the service’s.
+113. **A device opens a card only when its entry names the current `kid`, and then under the
+     current key, and replaces a dead service’s holder only if its card opens there with the
+     kind `service`** (“How a device reads the
+     holder list”; “Two rules for a dead holder”). From the iOS app, which found the fault in
+     its own code and half of it in the website’s (mended on 2026-11-30). **The pick**: as
+     written, and the vectors’ `holderList` holds every client to it, with the case iOS asked
+     for. Without the first half, a service that put a removed holder’s old entry back could
+     undo “End-to-end encryption” at the reader’s next change of key. Without the second, a
+     service could list a dead entry and have a device turn the option off. Two smaller
+     readings go with it, each with a case: an entry that names another `kid` is not opened
+     even if its card would open under the current key (the website already reads it so), and
+     if two cards open with the kind `service`, the spare key is the first that isn’t dead and
+     a new one is made only when all are dead. **For BDR**: both
+     apps open cards this way, device cards included.
+114. **A change of key keeps a dead holder like any other, the service stores it unchecked, and
+     replacing it is a step of its own** (“Two rules for a dead holder”; the interface’s row
+     for `POST /notebook/key`). From the iOS app’s question. **The pick**: as written, since a
+     device can’t tell a dead holder from a live one but by the service’s word, and treating it
+     as any holder needs no rule of its own. If the lost secret is set again, the holder works
+     again. The other way has a change of key drop a dead holder: then a device acts on
+     `dead` at a change of key, which is the service’s word deciding what is sealed, and a
+     secret found again brings nothing back. **For step SK3**: the service skips checks 3 and 4
+     for a kept holder it can’t open.
+115. **A device whose session is open and that can’t open its key signs its entry out, signs in
+     again, and joins as a new device** (“By the spare key”). From the iOS app, which asked if
+     that is what the spec wants. **The pick**: yes. `already_open` stays as it is, since an
+     open session that could ask for the keyring at any time would make the ten minutes mean
+     nothing. The cost: having signed itself out, that device is new to the notebook for seven
+     days (101). The other way lets an open session ask when it names its own entry, which
+     saves the week and gives a stolen session token the key for as long as the session lasts.
+116. **Only an answered request counts as the session’s one device** (the interface, “The spare
+     key,” `POST /keyring/service`). From the iOS app. **The pick**: as written, so a device
+     that asks under an id that already has an entry, is told `exists`, and asks again under a
+     new id is answered. A refused request hands nothing over, so counting it protects
+     nothing. **For step SK3**: the service notes the device id when it answers, not when it
+     is asked.
+117. **One notice for a hand-over and the device that joined from it** (“The record of
+     hand-overs”). From the iOS app, which will say it once and asked if all three clients
+     should. **The pick**: yes, all three, with the device and how its reader signed in. A
+     hand-over whose device never joined, or has since left, is still announced, from the
+     record alone.
+118. **A device that has just joined announces only the hand-overs later than its own joining,
+     and lists the earlier ones** (“The record of hand-overs”). From the Android app. **The
+     pick**: as Android suggested: it announces those whose `when` is later than its own
+     entry’s `added`. The other way announces all of them once, in one notice (“5 devices were
+     given your notes in the last 90 days”), which tells the reader of a new device more and
+     costs every reader a notice at each sign-in. Under either, a reader’s older devices
+     announce each hand-over as it happens, which is the warning 100 rests on.
+119. **A session that is new can’t add a holder inside a change of key either** (“A session new
+     to the notebook”). From the iOS app, which found that the list said a new session can’t
+     add a holder while the table refused only `POST /holders`, so a change of key with a
+     recovery code in `newHolders` went through. **The pick**: the list is right, and the table
+     now refuses `POST /notebook/key` with anything in `newHolders`. BVJ’s five things (101)
+     include adding a holder, and a newcomer that could add a recovery code of its own would
+     keep a way back after the reader removed it. So no client offers “Make a new recovery
+     code” to a session that is new. A change of key that only removes a device is still
+     allowed. **For step SK3**: one more line in that check.
+120. **`was` names the last session that had opened the notebook, and a remembered session is
+     forgotten only once the session that named it has opened the notebook** (“A session new to
+     the notebook”; the interface’s `POST /keyring/service` and `POST /session/proof`). Both
+     changes are the Android app’s, with the case that needs them: a reader who is slow at the
+     ten minutes signs in twice, and as draft 3 stood the second sign-in could name no session
+     with a standing. **The pick**: both, as Android wrote them. **For step SK3**: the service
+     notes a named session beside the asking one and acts on it at `POST /devices`. **For
+     BDR**: each app keeps the token of the last session that opened the notebook, not of the
+     last session.
+121. **A client that meets a holder kind it doesn’t know doesn’t turn the option on, and doesn’t
+     switch to “this device only,” until it is updated; and “keeps” means it never removes
+     such a holder by itself** (“How a device reads the holder list”; the interface’s “The new
+     words”). From the Android app. **The pick**: as Android suggested, for every client. It
+     can’t come up with this version’s three kinds. The other way lets the reader go on after a
+     warning, which asks a reader to judge a holder the app itself can’t describe. A reader may
+     still remove any holder by choosing to, an unknown one included. **For BDR**: both apps,
+     and what each says (the website’s words are step SK5’s; the sense is “Update the app to
+     change this”).
+122. **A time’s digits are `0` to `9` and no others** (“Opening,” check 7), with the Android
+     app’s vector in `openRefused`. It isn’t about the spare key: the format’s form of a time
+     was always these digits, and the spec now says that a client checks for them itself.
+     **The pick**: as written. The website already refuses such a time, since JavaScript’s
+     `\d` is the ten ASCII digits alone. **For BDR**: Android’s fix is its own (its pull request 742); iOS says whether
+     its reader of times takes another digit.

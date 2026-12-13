@@ -43,8 +43,10 @@ level 2; `STUDY-DESK.md`, "Order of work," 4, step SK4): the default setup
 with no recovery code, and "End-to-end encryption" on and off on the home.
 Not built; a Fable session builds it, to the spec's draft 3 (2026-11-29;
 its "The spare key, and 'End-to-end encryption'" and "Still open," 94 to
-110). Its sign-in page is built (Featherboa's Phase 13, AC-06): Apple and
-Google first, "Sign in with a passkey" a quieter third (rule 18).
+122), on what the reference has for it since step SK2
+(`sealServiceHolderRecord`, `acceptHandOver`, `readHolderList`). Its
+sign-in page is built (Featherboa's Phase 13, AC-06): Apple and Google
+first, "Sign in with a passkey" a quieter third (rule 18).
 
 ## Routes
 
