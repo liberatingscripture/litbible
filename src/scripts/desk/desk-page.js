@@ -279,7 +279,7 @@ async function start() {
   }
   if (store) createHistory({ store, ctx });
   // The LIT tab's verse menu and selection panel get Study's actions (3f, 3g):
-  // Highlight, Note, Bookmark, Add to sheet…, and Add to collection….
+  // Highlight, Note, Save, Bookmark, and Add to sheet….
   if (store) initActions({ store, ctx });
   // Pin on the LIT tab's footnotes, This verse, and the Footnotes tab (3g).
   initPins({ store, ctx, desk: true });

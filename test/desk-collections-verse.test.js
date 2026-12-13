@@ -1,8 +1,8 @@
 // This verse's Collections section (D13, step 4, decision 11) over the real
 // store on fake-indexeddb: the sentence naming the collections that hold the
-// verse (one, two, three), its links, "Add to collection…" adding the verse
-// whole through E154's pick window with the "New collection…" row above the
-// list, a repeat refused, and the section hearing a collection's write (which
+// verse (one, two, three), its links, "Save…" opening the Save window (E324:
+// a verse put in a collection is saved to the Notebook too, and goes in as
+// its saved passage), and the section hearing a collection's write (which
 // wakes no view of marks). Also the pick window's action row on its own.
 
 import { test, beforeEach } from "node:test";
@@ -11,7 +11,7 @@ import { readFileSync } from "node:fs";
 import { settle } from "./helpers/browser-env.mjs";
 import { IDBFactory, IDBKeyRange } from "fake-indexeddb";
 import { prepareStudyParagraph } from "../src/lib/chapter-html.ts";
-import { createRecord, verseCopyFor } from "../src/lib/desk-records.mjs";
+import { createRecord } from "../src/lib/desk-records.mjs";
 import { createCollection, itemMember, passageMember } from "../src/lib/desk-collections.mjs";
 import { passageFromVerses } from "../src/lib/desk-sheet-passages.mjs";
 import { planSave } from "../src/lib/desk-store-core.mjs";
@@ -49,7 +49,6 @@ chapterPage();
 const { openStore } = await import("../src/scripts/desk/store.js");
 const { createHistory } = await import("../src/scripts/desk/history.js");
 const { hideUndo } = await import("../src/scripts/desk/undo-bar.js");
-const { chapterText } = await import("../src/scripts/desk/page.js");
 const { createVerseTab } = await import("../src/scripts/desk/tab-verse.js");
 const { openPickWindow, closePickWindow } = await import("../src/scripts/desk/pick-window.js");
 const { collectionHref } = await import("../src/scripts/desk/collections/add-passage.js");
@@ -111,7 +110,7 @@ test("with no collection the section shows its line and its button, so the reade
   assert.equal(section().hidden, false);
   assert.equal(section().querySelector(".desk-verse__subhead").textContent, "Collections");
   assert.equal(line().textContent, "Not in any collection yet.");
-  assert.equal(addButton().textContent, "Add to collection…");
+  assert.equal(addButton().textContent, "Save…");
   assert.ok(addButton().classList.contains("desk-item__tag"));
 });
 
@@ -144,63 +143,68 @@ test("the section hears a collection written, though a collection wakes no view 
   await until(() => line().textContent === "In Lent.", 3000, "the line redrawn");
 });
 
-test("Add to collection… opens the pick window with its lead, the collections, and New collection… on top", async () => {
+// E324 (BVJ, 2026-12-12: a passage put in a collection is always saved to the
+// Notebook too): Save… opens the Save window, whose Collections boxes the
+// verse's saved passage goes into.
+const saveWindow = () => document.querySelector(".desk-saved-form");
+const windowBoxes = () => [...saveWindow().querySelectorAll(".desk-save-collections .desk-labels__list input[type=checkbox]")];
+const savedOn16 = async () => (await store.all()).filter((r) => r.kind === "savedPassage" && r.chapter === 3 && r.verse === 16);
+async function openSave() {
+  addButton().click();
+  await until(() => saveWindow() && !saveWindow().querySelector(".desk-save-collections").hidden, 3000, "the Save window");
+  return saveWindow();
+}
+
+test("Save… opens the Save window for the verse, its Collections listed, none ticked", async () => {
   await aCollection("Lent");
   await aCollection("Easter");
   await showVerse(16);
-  addButton().click();
-  await until(() => pick(), 3000, "the pick window");
-  const win = pick();
-  assert.match(win.textContent, /Add to collection/);
-  assert.match(win.textContent, /All collections/);
-  assert.equal(win.querySelector(".desk-pick__lead").textContent, "John 3:16 goes into the collection you pick.");
-  const rows = [...win.querySelectorAll(".desk-pick__row")];
-  assert.equal(rows[0].dataset.pickAction !== undefined, true, "New collection… is first");
-  assert.equal(rows[0].textContent, "New collection…");
-  assert.deepEqual(rows.slice(1).map((b) => b.querySelector(".desk-pick__name").textContent).sort(), ["Easter", "Lent"]);
-  assert.ok(rows.slice(1).every((b) => /^Changed /.test(b.querySelector(".desk-pick__detail").textContent)));
+  const win = await openSave();
+  assert.equal(win.querySelector(".lit-panel__heading").textContent, "Save passage");
+  assert.equal(win.querySelector(".desk-bookmark-form__verse").value, "John 3:16");
+  assert.deepEqual(windowBoxes().map((b) => [b.parentElement.textContent, b.checked]).sort(), [["Easter", false], ["Lent", false]]);
+  win.querySelector(".desk-editor__cancel").click();
+  assert.equal((await savedOn16()).length, 0, "Cancel saves nothing");
 });
 
-test("a pick adds the verse whole as a passage with its words, says so, and a repeat is refused", async () => {
+test("a collection ticked in the Save window saves the verse to the Notebook and puts its saved passage in; opened again, it is that saved passage", async () => {
   const c = await aCollection("Advent series");
   await showVerse(16);
-  addButton().click();
-  await until(() => pick(), 3000, "the pick window");
-  pick().querySelector("[data-pick]").click();
-  await until(async () => (await collections())[0].members.length === 1, 3000, "the passage added");
+  let win = await openSave();
+  const [box] = windowBoxes();
+  box.checked = true;
+  box.dispatchEvent(new Event("change", { bubbles: true }));
+  win.querySelector(".desk-editor__save").click();
+  await until(async () => (await savedOn16()).length === 1, 3000, "the saved passage");
+  const [saved] = await savedOn16();
+  await until(async () => (await collections())[0].members.length === 1, 3000, "the item");
   const held = (await collections())[0].members[0];
-  assert.deepEqual([held.type, held.bookKey, held.chapter, held.verse, held.endVerse], ["passage", "john", 3, 16, 16]);
-  assert.equal(held.verseCopy, verseCopyFor(chapterText(), 16), "it keeps the verse's words");
-  assert.equal(barText(), "John 3:16 added to Advent series.");
+  assert.deepEqual([held.type, held.recordId], ["item", saved.id], "its saved passage, not a passage of the collection's own");
+  await until(() => barText() === "John 3:16 saved to your Notebook and “Advent series.”", 3000, "the bar");
   assert.equal(document.querySelector(".desk-undo__link").getAttribute("href"), collectionHref(c.id));
   await until(() => line().textContent === "In Advent series.", 3000, "the sentence");
 
-  addButton().click();
-  await until(() => pick(), 3000, "the pick window again");
-  pick().querySelector("[data-pick]").click();
-  await until(() => /already in Advent series/.test(barText()), 3000, "the repeat said");
-  assert.equal((await collections())[0].members.length, 1);
+  win = await openSave();
+  assert.equal(win.querySelector(".lit-panel__heading").textContent, "Edit saved passage");
+  assert.deepEqual(windowBoxes().map((b) => [b.parentElement.textContent, b.checked]), [["Advent series", true]]);
+  win.querySelector(".desk-editor__cancel").click();
+  await store.remove(saved.id);
 });
 
-test("New collection… makes one with the verse as its first passage, with an undo bar and a link", async () => {
+test("New collection in the Save window makes one holding the verse's saved passage", async () => {
   await showVerse(16);
-  addButton().click();
-  await until(() => pick(), 3000, "the pick window");
-  pick().querySelector("[data-pick-action]").click();
-  await until(() => pick()?.querySelector("form"), 3000, "the name window");
-  const win = pick();
-  assert.match(win.textContent, /John 3:16 will be its first passage\./);
-  assert.match(win.textContent, /Add to collection/, "the heading stays at its default");
-  win.querySelector("input").value = "Advent series";
-  win.querySelector("form").requestSubmit();
+  const win = await openSave();
+  win.querySelector(".desk-save-collections .desk-labels__input").value = "Advent series";
+  win.querySelector(".desk-save-collections .desk-labels__new").dispatchEvent(new window.Event("submit", { bubbles: true, cancelable: true }));
+  win.querySelector(".desk-editor__save").click();
   await until(async () => (await collections()).length === 1, 3000, "the collection");
+  const [saved] = await savedOn16();
   const made = (await collections())[0];
   assert.equal(made.name, "Advent series");
-  assert.deepEqual(made.members.map((m) => [m.type, m.chapter, m.verse, m.endVerse]), [["passage", 3, 16, 16]]);
-  assert.equal(made.members[0].verseCopy, verseCopyFor(chapterText(), 16));
-  assert.equal(barText(), "John 3:16 added to Advent series.");
-  assert.equal(document.querySelector(".desk-undo__link").getAttribute("href"), collectionHref(made.id));
+  assert.deepEqual(made.members.map((m) => [m.type, m.recordId]), [["item", saved.id]]);
+  await until(() => barText() === "John 3:16 saved to your Notebook and “Advent series.”", 3000, "the bar");
   await until(() => line().textContent === "In Advent series.", 3000, "the sentence");
+  await store.remove(saved.id);
 });
 
 test("the pick window's action row is never filtered away, and isn't counted or picked", async () => {

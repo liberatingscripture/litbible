@@ -1,8 +1,8 @@
 // src/scripts/panel-flyout.js
 //
 // The one flyout the reader tools' panels share (STUDY-DESK-FIXES.md, E39):
-// Study's Add to sheet… and Add to collection… in the verse menu and the
-// selection panel (desk/sheets/sheet-add.js, desk/collections/collection-add.js).
+// Study's Add to sheet… in the verse menu and the selection panel
+// (desk/sheets/sheet-add.js; Add to collection… went with E324).
 // It was the desk's own until the Share… row needed it for every reader, so it
 // lives here and desk code imports it; shared code never imports desk code.
 // Share left it at Checkpoint A, its choices opening beneath it as Copy's do

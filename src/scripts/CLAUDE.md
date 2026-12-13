@@ -244,8 +244,9 @@ same names, in the same order** (owner, 2026-09-29; Featherboa's BS-09),
 "Beside scripture"): **Highlight, Note, Save, and Bookmark on the first
 line, Copy and Share on the second** (BVJ, Checkpoint A, Q149; Save since
 E324), an icon and a
-word each, then a hairline and the rows **Add to sheet…, Add to
-collection…, and Show in Notebook**. The list is pure (keys, words, icons,
+word each, then a hairline and the rows **Add to sheet… and Show in
+Notebook** (Add to collection… went with E324, Save's Collections
+taking its place). The list is pure (keys, words, icons,
 lines, and which are Study's), so shared code imports it, and
 `test/desk-verse-menu-order.test.js` holds both panels to it. An action's
 name, order or icon changes there and nowhere else; `labelOf(key)` names one
@@ -261,8 +262,8 @@ every action hidden (a line with none showing is hidden too), and an empty
 place for each row. `chapter-tools.js` takes Copy and Share itself
 (`panelActions`) and offers the panel through
 `lit:panel-actions` with two functions, by which Study takes the rest by key
-(`desk/actions.js`, `desk/sheets/sheet-add.js`,
-`desk/collections/collection-add.js`): `action(key, onPress, { choices,
+(`desk/actions.js`, `desk/save-choices.js`, `desk/sheets/sheet-add.js`):
+`action(key, onPress, { choices,
 reset })` shows a top action and runs `onPress({ button, show, hide })` on
 each press, and `place(key, node)` fills a row (`"print"` joins Share's
 choices). A place is fixed, so the order holds whenever Study answers
@@ -290,8 +291,8 @@ next verse's menu, opened within the beat, stays open. **Highlight, Note, Save, 
 Bookmark are Study's** (`desk/actions.js`, `desk/save-choices.js`; saved
 passages and bookmarks are `desk/CLAUDE.md`, rule 13): Highlight marks in
 the last color used and offers the four colors and Remove highlight; Save
-and Bookmark write nothing until their choices' own button (Save, "Saved"
-on verses saved exactly, with Unsave; Add bookmark with a Name, or a
+and Bookmark write nothing until their choices' own button (Save, under
+the labels and Collections, "Saved" on verses saved exactly, with Unsave; Add bookmark with a Name, or a
 bookmark's Remove, Edit…, and Start following), which closes the menu; Note opens the editor in the menu's place, so
 it has no choices (`aria-haspopup="dialog"`). **Focus stays on the pressed
 button** (`aria-expanded`, `aria-controls`), and the box of choices
@@ -314,8 +315,7 @@ Square or Story) take its place on a line of their own, and Print…'s three
 choices take Print…'s the same way; starting one step puts the other back,
 putting Share's choices away puts both back (its `reset`), and Escape in
 them returns focus to Share. With no share sheet and no Print, Share holds
-Share image… alone. **Add to sheet… and Add to collection… are flyouts**
-(Study's; SE-30). **Show in Notebook**, the last row, opens the Notebook's
+Share image… alone. **Add to sheet… is a flyout** (Study's; SE-30). **Show in Notebook**, the last row, opens the Notebook's
 This verse at the menu's first verse, on every chapter the page holds (BS-08, BS-20,
 WB-14). Study's LIT tab has neither it nor Print (its More has Print…).
 
@@ -393,8 +393,7 @@ Share text… and Share image… in one row (`panelRow`); once pressed,
 Share image…'s questions take the row over from Share text…, so the panel keeps its
 height, and a missing Share text… (no share sheet) leaves Share image… the
 whole row. Study's Print puts its three there flat, under a small heading,
-"Print," as Add to sheet… and Add to collection… put their lines under
-theirs. The owner's rule is that **every row with two buttons is split the
+"Print," as Add to sheet… puts its lines under its own. The owner's rule is that **every row with two buttons is split the
 same way**, in either panel: exact halves. Three share their row evenly
 without going narrower than a label. A label never breaks: a button too
 wide for its share wraps to a line of its own, which is a one-button line,

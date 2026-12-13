@@ -528,9 +528,9 @@ fields are under "How each store holds the records" below.
 confirm before the December 24 freeze.** The website's Study (behind
 Featherboa until its launch) writes kind 13 and the named kind 4 below,
 and reads the old shapes as “How old records read” says; the merge
-vectors are at version 16. Saving into a collection from Save is the next
-change; until then the website reads a collection's `passage` members as
-before. It answers BDR's #864
+vectors are at version 16. Saving into a collection from Save is built
+too (2026-12-12): the website writes no new `passage` member, and an
+older one's row offers “Save to Notebook.” It answers BDR's #864
 (`STUDY-DESK-FOR-THE-APPS.md`, the entry “Saved and Bookmarks”), whose
 split of the two bookmarks BVJ and BDR agreed on 2026-12-12, and BDR's
 ask by text the same day that adding a passage to a collection become

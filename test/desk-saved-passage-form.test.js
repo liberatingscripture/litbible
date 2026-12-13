@@ -87,7 +87,7 @@ afterEach(async () => {
   for (const l of liveLabels(await store.all())) if (l.id !== advent.id && l.id !== lent.id) await store.remove(l.id);
 });
 
-const labelBoxes = (panel) => [...panel.querySelectorAll(".desk-labels-boxes .desk-labels__list input[type=checkbox]")];
+const labelBoxes = (panel) => [...panel.querySelectorAll(".desk-labels-boxes:not(.desk-save-collections) .desk-labels__list input[type=checkbox]")];
 const ruleBoxes = (panel) => [...panel.querySelectorAll(".desk-labels__rules input[type=checkbox]")];
 const heads = (panel) => [...panel.querySelectorAll(".desk-labels__rules .desk-labels__for")].map((p) => p.textContent);
 const named = (boxes) => boxes.map((b) => [b.parentElement.textContent, b.checked]);

@@ -33,6 +33,8 @@ import { BOOKS, bookKeyToLabel } from "../data/books.js";
 import { verseCount } from "../data/verse-counts.js";
 import { canEdit, createRecord, editRecord } from "./desk-records.mjs";
 import { chooseLabels, findLabel, labelMap, planCreateLabel } from "./desk-labels.mjs";
+import { planSaveTo } from "./desk-collections.mjs";
+import { planLabelRules, rulesSaid } from "./desk-label-rules.mjs";
 import { planDelete, planWrite, recordReference, savedOn } from "./desk-store-core.mjs";
 
 /** Said when the saved passage being changed is no longer in the notebook. */
@@ -191,4 +193,90 @@ export function planUnsave(records, id, ctx) {
     remove: plans.flatMap((p) => p.remove),
     trash: plans.map((p) => p.trash),
   };
+}
+
+/** `list` with each of `puts` in the place of the record of its id. */
+const swapIn = (list, puts) => {
+  const ids = new Set(puts.map((r) => r.id));
+  return [...list.filter((r) => !ids.has(r?.id)), ...puts];
+};
+
+/**
+ * Save's whole write (E324): the saved passage and its labels
+ * (`planSaveChoices`), the labels' collection rules (`planLabelRules`, each
+ * of `rules` a box changed under a label), and the collections ticked and
+ * unticked (`planSaveTo`, each of `picks` `{ collectionId, on, before? }`,
+ * and `fresh`, new collections by name), each planned over the notebook as
+ * the one before leaves it, so one `store.change` writes it all and one undo
+ * takes it all back. The menu's Save and the Save window both write through
+ * it. Resolves to planSaveChoices's result with `plan` the whole write,
+ * `rules` and `collections` the collections changed (for `saveWords`), or a
+ * `problem` when anything refused, and then nothing is written.
+ */
+export async function planSaveAll({ get, all }, ask, stamp, { rules = [], picks = [], fresh = [] } = {}) {
+  let read = null;
+  const reads = { get, all: async () => (read ??= await all()) };
+  const outcome = await planSaveChoices(reads, ask, stamp);
+  const quiet = { rules: [], collections: [] };
+  if (outcome.problem || (!rules.length && !picks.length && !fresh.length)) return { ...outcome, ...quiet };
+  let after = swapIn(await reads.all(), [outcome.record, ...outcome.labelsMade]);
+  const ruled = rules.length ? planLabelRules(after, rules, outcome.labelIds, stamp) : { put: [], changed: [], refused: null };
+  if (ruled.refused) return { ...refused(ruled.refused), ...quiet };
+  after = swapIn(after, ruled.put);
+  const into = planSaveTo(after, outcome.record.id, picks, stamp, { fresh });
+  if (into.refused) return { ...refused(into.refused), ...quiet };
+  // A collection both write is into's, which was planned over the rules' change.
+  const put = new Map();
+  for (const r of [...(outcome.plan?.put ?? []), ...ruled.put, ...into.put]) put.set(r.id, r);
+  return {
+    ...outcome,
+    plan: put.size ? planWrite({ put: [...put.values()], remove: [] }) : null,
+    rules: ruled.changed,
+    collections: into.changed,
+  };
+}
+
+/** Names in curly quotes, joined with the Oxford comma, a comma inside its quote: “Advent,” “Lent,” and “Easter”. */
+export function quotedList(names) {
+  const q = names.map((n) => `“${n}”`);
+  if (q.length < 3) return q.join(" and ");
+  return `${q.slice(0, -1).map((n) => n.replace(/”$/, ",”")).join(" ")} and ${q.at(-1)}`;
+}
+
+/** A sentence ended, its period inside a closing quote. */
+const ended = (s) => (s.endsWith("”") ? `${s.slice(0, -1)}.”` : `${s}.`);
+
+/**
+ * What the undo bar says after Save (E324): `ref` is the saved passage's
+ * reference as saved, `made` whether the save made it, `updated` whether it
+ * changed (its verses `moved` or its labels), and `collections` and `rules`
+ * the collections changed (planSaveAll's). A new one put in collections is
+ * "John 3:16 saved to your Notebook and “Advent.”" (BVJ: “just notebook or
+ * both”); the rest add "Added to “Advent” and taken out of “Lent.”" (or,
+ * with nothing else said, "John 3:16 added to “Advent.”") and the rules' own
+ * sentence. `link` is the one collection a link may open, else null.
+ *
+ * @returns {{ words: string, link: string | null }}
+ */
+export function saveWords({ ref, made = false, updated = false, moved = false, collections = [], rules = [] }) {
+  const into = collections.filter((c) => c.on).map((c) => c.where);
+  const out = collections.filter((c) => !c.on).map((c) => c.where);
+  const said = [];
+  if (made) said.push(into.length ? ended(`${ref} saved to your Notebook and ${quotedList(into)}`) : `${ref} saved.`);
+  else if (updated) said.push(moved ? `Saved passage moved to ${ref}.` : `Saved passage on ${ref} updated.`);
+  const moves = [];
+  if (into.length && !made) moves.push(`added to ${quotedList(into)}`);
+  if (out.length) moves.push(`taken out of ${quotedList(out)}`);
+  if (moves.length) {
+    const s = moves.join(" and ");
+    // After a sentence about the passage, "Added to…"; alone, it names the passage.
+    said.push(ended(said.length ? `${s[0].toUpperCase()}${s.slice(1)}` : `${ref} ${s}`));
+  }
+  // Into one collection holding a passage around it, that passage (E194).
+  const around = collections.filter((c) => c.on && c.inside);
+  if (into.length === 1 && around.length === 1) said.push(`It’s also inside ${around[0].inside}.`);
+  const ruled = rulesSaid(rules);
+  if (ruled.words) said.push(ruled.words);
+  const ids = new Set([...collections.map((c) => c.id), ...rules.map((r) => r.id)]);
+  return { words: said.join(" "), link: ids.size === 1 ? [...ids][0] : null };
 }

@@ -428,6 +428,41 @@ test("E324: under a label ticked, Save's choices offer its collections' rules, w
   }
 });
 
+// BVJ, 2026-12-12: "Adding to a collection should not require interacting
+// with the undo bar. It should be part of the menu itself." and "just
+// notebook or both": Save's Collections boxes, written with the saved passage.
+test("E324: Save's choices end with Collections; one ticked takes the new saved passage, as one Undo", async () => {
+  const advent = createCollection({ name: "Advent", members: [] }, { now: new Date().toISOString(), ...ctx() });
+  await store.change(async () => planSave(advent));
+  try {
+    const panel = await openVerse(28);
+    act(panel, "save").click();
+    await until(() => choiceButton(panel, "Save"), "Save's choices");
+    const group = panel.querySelector(".lit-panel__choices .desk-save-collections");
+    assert.equal(group.querySelector(".desk-labels-boxes__head").textContent, "Collections");
+    const [box] = group.querySelectorAll(".desk-labels__list input[type=checkbox]");
+    assert.equal(box.parentElement.textContent, "Advent");
+    assert.equal(box.checked, false, "a collection is never asked for");
+    box.checked = true;
+    box.dispatchEvent(new Event("change", { bubbles: true }));
+
+    choiceButton(panel, "Save").click();
+    await until(() => !panel.isConnected, "the menu to close");
+    const [made] = await recordsOn("savedPassage", 28);
+    assert.ok(made, "saved to the Notebook");
+    const members = (await store.get(advent.id)).members;
+    assert.deepEqual(members.map((m) => [m.type, m.recordId]), [["item", made.id]]);
+    await until(() => document.querySelector(".desk-undo__text")?.textContent === "John 3:28 saved to your Notebook and “Advent.”", "the bar");
+    assert.ok(document.querySelector(".desk-undo__link"), "with the collection's link");
+
+    document.querySelector(".desk-undo__undo").click();
+    await until(async () => (await recordsOn("savedPassage", 28)).length === 0, "the undo");
+    assert.deepEqual((await store.get(advent.id)).members, [], "both, one step back");
+  } finally {
+    await store.remove(advent.id);
+  }
+});
+
 // BVJ, 2026-12-12: "There should be no link whatsoever between saved passages and bookmarks."
 test("E324: saved passages hidden have a setting of their own, and a passage saved then says so with Show saved passages", async () => {
   setSetting("saved", "off");

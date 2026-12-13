@@ -2840,6 +2840,12 @@ ol.footnotes[data-desk-fn-pills] {
   gap: var(--space-1);
 }
 
+/* Save's Collections (save-collections.js), drawn as the Labels are, with
+   "All 12 collections" a quiet link under the boxes. */
+.desk-save-collections__more {
+  margin: 0;
+}
+
 /* On verses saved exactly, the top line's Save reads "Saved," its pin
    filled in the saved footnotes' green, as their pressed Pin is (E67). */
 .desk-act--saved > svg {

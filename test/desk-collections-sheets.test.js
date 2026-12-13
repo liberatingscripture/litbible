@@ -240,44 +240,35 @@ test("E196, E200, E306: My order puts an Add pill (with the New icon) in every g
   page.destroy();
 });
 
-test("E306: a seam's Passage… puts each passage at the seam, the next after the last, and Escape gives the pill back", async () => {
+test("E306: a seam's Passage… opens the Save window with this collection ticked; its saved passage lands at the seam, focus back on the pill (E324)", async () => {
   await clearAll();
   const { c, note, mark } = await magnificat("mine");
   const { root, page } = await mount(`?id=${c.id}`);
   await until(() => root.querySelectorAll(".collection-page__member").length === 5, 3000, "five members");
   // The seam under the note on 1:47 (the third pill: the top, the passage, then the note).
-  const pill = () => root.querySelector(`[data-gap="${c.members.find((m) => m.recordId === note.id).id}"]`);
+  const noteRow = c.members.find((m) => m.recordId === note.id).id;
+  const pill = () => root.querySelector(`[data-gap="${noteRow}"]`);
   pill().click();
   await until(() => document.querySelector("[role=menu]"), 3000, "the seam's menu");
   byText(document, "[role=menuitem]", "Passage…").click();
-  await until(() => root.querySelector('[data-focus-key^="gap-input--"]'), 3000, "the seam's passage field");
+  const win = () => document.querySelector(".desk-saved-form");
+  await until(() => win(), 3000, "the Save window");
+  assert.equal(root.querySelector(".collection-page__gap-form"), null, "no field opens in the list");
+  const verses = win().querySelector(".desk-bookmark-form__verse");
+  assert.equal(verses.value, "");
+  verses.value = "Luke 2:1";
+  win().querySelector(".desk-editor__save").click();
+  await until(() => root.querySelectorAll(".collection-page__member").length === 6, 3000, "Luke 2:1 drawn");
 
-  assert.match(root.querySelector(".collection-page__gap-form .desk-sheet__insert-title").textContent, /^Add passage after /);
-  const add = async (ref, count) => {
-    const input = root.querySelector('[data-focus-key^="gap-input--"]');
-    input.value = ref;
-    input.dispatchEvent(new Event("input", { bubbles: true }));
-    input.closest("form").requestSubmit();
-    await until(() => root.querySelectorAll(".collection-page__member").length === count, 3000, `${ref} drawn`);
-  };
-  await add("Luke 2:1", 6);
-  await add("Luke 2:2", 7);
-
+  const made = (await store.all()).find((r) => r.kind === "savedPassage" && r.chapter === 2 && r.verse === 1);
+  assert.ok(made, "saved to the Notebook");
   const saved = (await collections())[0];
-  const ids = saved.members.map((m) => (m.type === "passage" ? `${m.chapter}:${m.verse}` : m.recordId));
+  const ids = saved.members.map((m) => m.recordId ?? m.type);
   const after = ids.indexOf(note.id);
-  assert.deepEqual(ids.slice(after, after + 4), [note.id, "2:1", "2:2", mark.id], "at the seam, in the order added, before the bookmark that followed");
+  assert.deepEqual(ids.slice(after, after + 3), [note.id, made.id, mark.id], "at the seam, as an item, before the saved passage that followed");
   assert.equal(saved.arranged, true);
-  // The field stays open under the last passage added, focus in it.
-  await until(() => document.activeElement?.dataset.focusKey?.startsWith("gap-input--"), 3000, "focus in the field");
-  const last = saved.members.find((m) => m.type === "passage" && m.chapter === 2 && m.verse === 2);
-  const form = root.querySelector(".collection-page__gap-form");
-  // The run of rows before it ends with Luke 2:2.
-  assert.equal(form.previousElementSibling?.lastElementChild?.dataset.rowKey, last.id, "under Luke 2:2");
-  // Escape closes it and gives focus to the seam's pill.
-  form.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
-  await until(() => !root.querySelector(".collection-page__gap-form"), 3000, "the field closed");
-  await until(() => document.activeElement?.dataset.gap === last.id, 3000, "focus on the pill under Luke 2:2");
+  assert.equal(document.querySelector(".desk-undo__text").textContent, "Luke 2:1 saved to your Notebook and “Advent small group.”");
+  await until(() => document.activeElement?.dataset.gap === noteRow, 3000, "focus on the seam's pill");
   // The pill's tooltip watches it while it has keyboard focus (tip.js), which keeps Node running.
   document.activeElement.blur();
   page.destroy();
@@ -559,19 +550,27 @@ test("E313: a page that closes with a heading's words unsaved writes them, over 
   page.destroy();
 });
 
-test("E194: a passage added inside one already there says so", async () => {
+test("E194: a passage saved inside one the collection holds says so, an older passage or a saved passage (E324)", async () => {
   await clearAll();
   const passage = passageMember({ bookKey: "luke", chapter: 1, verse: 46, endVerse: 55 });
-  const c = createCollection({ name: "Magnificat", members: [passage] }, opCtx());
+  const around = make("savedPassage", { bookKey: "luke", chapter: 1, verse: 51, endVerse: 53 });
+  await save(around);
+  let c = createCollection({ name: "Magnificat", members: [passage] }, opCtx());
+  c = addItems(c, [around.id], opCtx());
   await save(c);
   const { root, page } = await mount(`?id=${c.id}`);
-  await until(() => byText(root, "button", "Add"), 3000, "Add ▾");
-  byText(root, "button", "Add").click();
-  byText(document, "[role=menuitem]", "Passage…").click();
-  const input = root.querySelector('[data-focus-key^="add-input--"]');
-  input.value = "Luke 1:54";
-  input.closest("form").requestSubmit();
-  await until(() => document.querySelector(".desk-undo")?.textContent.includes("Luke 1:54 added"), 3000, "the undo bar");
-  assert.match(document.querySelector(".desk-undo").textContent, /Luke 1:54 added to Magnificat\. It’s also inside Luke 1:46–55\./);
+  const add = async (ref) => {
+    await until(() => byText(root, "button", "Add"), 3000, "Add ▾");
+    byText(root, "button", "Add").click();
+    byText(document, "[role=menuitem]", "Passage…").click();
+    const win = document.querySelector(".desk-saved-form");
+    win.querySelector(".desk-bookmark-form__verse").value = ref;
+    win.querySelector(".desk-editor__save").click();
+    await until(() => document.querySelector(".desk-undo__text")?.textContent.startsWith(ref), 3000, `the bar for ${ref}`);
+    return document.querySelector(".desk-undo__text").textContent;
+  };
+  assert.equal(await add("Luke 1:54"), "Luke 1:54 saved to your Notebook and “Magnificat.” It’s also inside Luke 1:46–55.");
+  // The narrowest around it wins: the saved passage on 51 to 53, held as an item.
+  assert.equal(await add("Luke 1:52"), "Luke 1:52 saved to your Notebook and “Magnificat.” It’s also inside Luke 1:51–53.");
   page.destroy();
 });

@@ -9,8 +9,9 @@
 // "Open sheet". The rules are src/lib/desk-sheet-add.mjs; this reads the
 // notebook and the page.
 //
-// It is Add to collection's twin (../collections/collection-add.js; E172, BVJ
-// 2026-11-19: "It should match what we did with collections"). Nothing is
+// It was built as Add to collection's twin (E172, BVJ 2026-11-19: "It should
+// match what we did with collections"), a row that went with E324, Save taking
+// a passage into a collection. Nothing is
 // remembered and no add is one press: the row never becomes "Add to “X”", not
 // even while a Sheets pane shows a sheet, since one press could put a passage
 // on the wrong sheet unseen (D13's decision 17). "New sheet…" opens the name

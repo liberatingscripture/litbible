@@ -11,7 +11,6 @@ import { createCollection } from "../src/lib/desk-collections.mjs";
 import { createRecord } from "../src/lib/desk-records.mjs";
 import { planSave } from "../src/lib/desk-store-core.mjs";
 import { createSheet } from "../src/lib/desk-sheets.mjs";
-import { passageFromVerses } from "../src/lib/desk-sheet-passages.mjs";
 
 globalThis.indexedDB = new IDBFactory();
 globalThis.IDBKeyRange = IDBKeyRange;
@@ -23,7 +22,7 @@ globalThis.BroadcastChannel = class extends RealChannel {
   }
 };
 
-const { addPassageToCollection, collectionLink, collectionHref } = await import("../src/scripts/desk/collections/add-passage.js");
+const { collectionLink, collectionHref } = await import("../src/scripts/desk/collections/add-passage.js");
 const { addRecordsToCollection } = await import("../src/scripts/desk/collections/add-records.js");
 const { openStore } = await import("../src/scripts/desk/store.js");
 
@@ -72,10 +71,11 @@ test("N.1: the link is there normally and left out while the collection's view i
 
 test("N.1: an add made while the collection is on screen says so with no link", async () => {
   const c = await aCollection("Lent group");
+  const note = await aNote(10);
   const shown = stamp(c.id);
   try {
-    assert.equal(await addPassageToCollection({ store, ctx, collectionId: c.id, fields: passageFromVerses(null, { bookKey: "luke", chapter: 2 }, 10) }), "added");
-    assert.equal(barText(), "Luke 2:10 added to Lent group.");
+    assert.equal(await addRecordsToCollection({ store, ctx, collectionId: c.id, recordIds: [note.id] }), "added");
+    assert.equal(barText(), "Note on John 3:10 added to Lent group.");
     assert.equal(barLink(), null);
   } finally {
     shown.remove();

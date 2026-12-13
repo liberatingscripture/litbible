@@ -10,7 +10,12 @@
 //     label and "New label" with Add (label-boxes.js), under each label
 //     ticked "Add every saved passage labeled Advent automatically" with a
 //     box for each collection (label-rules.js; BVJ, 2026-12-12: “should be
-//     included from the beginning”), then the Save button.
+//     included from the beginning”), then Collections: a box for each, the
+//     five changed last and "All 12 collections," and "New collection" with
+//     Add (save-collections.js; BVJ: “It should be part of the menu
+//     itself”), then the Save button. A collection is never asked for:
+//     what goes in one is saved to the Notebook too (BVJ: “just notebook or
+//     both”).
 //     Nothing is saved until Save is pressed: BVJ, "the Save button being
 //     included there and not just assuming a user knows it was already done."
 //   - Save has focus, so Enter saves with nothing picked, and "Clicking save
@@ -22,17 +27,13 @@
 //   - A saved passage made while saved passages are hidden says so, with
 //     "Show saved passages" (their own setting, never the bookmarks').
 //
-// Collections join the choices with Collections' own build (PR B). The
-// write is one `store.change` (planSaveChoices, desk-saved-passages.mjs, and
-// planLabelRules, desk-label-rules.mjs), so the labels made, the saved
-// passage, and the collections' rules are one step back for Ctrl+Z and the
-// bar's Undo.
+// The write is one `store.change` (planSaveAll, desk-saved-passages.mjs), so
+// the labels made, the saved passage, the collections' rules, and the
+// collections are one step back for Ctrl+Z and the bar's Undo.
 
-import { planWrite, savedOn, recordReference } from "../../lib/desk-store-core.mjs";
+import { savedOn, recordReference } from "../../lib/desk-store-core.mjs";
 import { canEdit } from "../../lib/desk-records.mjs";
-import { planLabelRules, rulesSaid } from "../../lib/desk-label-rules.mjs";
-import { planSaveChoices, planUnsave } from "../../lib/desk-saved-passages.mjs";
-import { savedMessage } from "../../lib/desk-announce.mjs";
+import { planSaveAll, planUnsave, saveWords } from "../../lib/desk-saved-passages.mjs";
 import { closePanel } from "../lit-panel.js";
 import { kitButton } from "../panel-pieces.js";
 import { collectionLink } from "./collections/add-passage.js";
@@ -41,6 +42,7 @@ import { undoEntry } from "./history.js";
 import { labelBoxes } from "./label-boxes.js";
 import { labelRules } from "./label-rules.js";
 import { hiddenNotice } from "./note-settings.js";
+import { collectionBoxes } from "./save-collections.js";
 import { showNotice, showUndo } from "./undo-bar.js";
 
 /** The saved passage on exactly these verses that this page may change, else null. */
@@ -92,9 +94,11 @@ export async function saveChoices({ store, ctx, place, chips = false, acting = (
   }
   const rules = labelRules();
   const labels = labelBoxes({ onChange: () => rules.draw(labels.list()) });
+  const collections = collectionBoxes();
   rules.open(records);
   labels.open(records, current);
-  box.append(labels.el, rules.el);
+  collections.open(records, { record: current, place });
+  box.append(labels.el, rules.el, collections.el);
 
   const error = document.createElement("p");
   error.className = "desk-editor__error";
@@ -129,53 +133,32 @@ export async function saveChoices({ store, ctx, place, chips = false, acting = (
     error.hidden = true;
     const { client, contentVersion } = ctx();
     const stamp = { now: new Date().toISOString(), client, contentVersion };
-    const boxes = labels.boxes();
-    const asks = rules.changes();
+    const ask = { id: current?.id ?? null, place: current ? null : place, labels: labels.boxes() };
+    const also = { rules: rules.changes(), picks: collections.picks(), fresh: collections.fresh() };
     let outcome = null;
-    let refusedBy = null;
-    let changed = [];
     try {
-      await store.change(async ({ get, all }) => {
-        refusedBy = null;
-        changed = [];
-        let read = null;
-        const reads = { get, all: async () => (read ??= await all()) };
-        outcome = await planSaveChoices(reads, { id: current?.id ?? null, place: current ? null : place, labels: boxes }, stamp);
-        if (outcome.problem) return null;
-        if (!asks.length) return outcome.plan;
-        // The collections read with the saved passage and the labels as this write leaves them.
-        const after = [...(await reads.all()).filter((r) => r?.id !== outcome.record.id), outcome.record, ...outcome.labelsMade];
-        const ruled = planLabelRules(after, asks, outcome.labelIds, stamp);
-        if (ruled.refused) {
-          refusedBy = ruled.refused;
-          return null;
-        }
-        changed = ruled.changed;
-        const put = [...(outcome.plan?.put ?? []), ...ruled.put];
-        return put.length ? planWrite({ put, remove: [] }) : null;
+      await store.change(async (reads) => {
+        outcome = await planSaveAll(reads, ask, stamp, also);
+        return outcome.problem ? null : outcome.plan;
       });
     } catch (err) {
       fail(err, save, release);
       return;
     }
-    const problem = outcome?.problem ?? refusedBy;
-    if (problem) {
+    if (outcome?.problem) {
       error.hidden = false;
-      error.textContent = problem;
+      error.textContent = outcome.problem;
       release();
       return;
     }
     closePanel();
-    if (!outcome?.plan && !changed.length) return;
+    if (!outcome?.plan) return;
     const entry = store.lastEntry();
-    const parts = [];
-    if (outcome.plan) parts.push(outcome.made ? savedMessage(ref) : `Saved passage on ${ref} updated.`);
-    const ruled = rulesSaid(changed);
-    if (ruled.words) parts.push(ruled.words);
-    const said = parts.join(" ");
-    const hidden = outcome.made ? hiddenNotice("saved", said) : null;
+    const own = outcome.plan.put.some((r) => r.id === outcome.record.id);
+    const { words, link } = saveWords({ ref, made: outcome.made, updated: own, collections: outcome.collections, rules: outcome.rules });
+    const hidden = outcome.made ? hiddenNotice("saved", words) : null;
     if (hidden) showUndo(hidden.message, hidden.show, { label: hidden.label });
-    else showUndo(said, () => undoEntry(entry), { link: ruled.link ? collectionLink(ruled.link) : null });
+    else showUndo(words, () => undoEntry(entry), { link: link ? collectionLink(link) : null });
   });
 
   unsave?.addEventListener("click", async () => {

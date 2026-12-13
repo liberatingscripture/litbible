@@ -162,9 +162,9 @@ export function createDeskTour(api) {
       return row ? { el: row, marks: [row] } : null;
     },
 
-    // The LIT tab's verse menu, opened as a reader opens it, with its "Add to
-    // collection" row marked. Nothing in it is pressed, so nothing is added,
-    // and undoing the step closes it.
+    // The LIT tab's verse menu, opened as a reader opens it, with its Save
+    // marked, whose choices end with Collections (E324). Nothing in it is
+    // pressed, so nothing is saved, and undoing the step closes it.
     async collect({ live = () => true } = {}) {
       const lead = leadLit(scripture());
       const body = lead ? api.tabBody(lead.id) : null;
@@ -174,17 +174,15 @@ export function createDeskTour(api) {
       closePanel();
       number.click();
       runner.later(() => closePanel());
-      // Study fills in its actions as the menu opens (Highlight, Note,
+      // Study fills in its actions as the menu opens (Highlight, Note, Save,
       // Bookmark, and its rows; desk/actions.js), and the menu moves up to
       // keep them in the window (lit-panel.js), so the card is placed once it
       // has settled.
       const menu = await settled(() => currentPanel()?.el ?? null);
       if (!live()) return null;
       if (!menu) return { el: number, marks: [number] };
-      const row = Array.from(menu.querySelectorAll(".lit-flyout__trigger")).find((b) =>
-        b.textContent.trim().startsWith("Add to collection"),
-      );
-      // In a window too short for the whole menu, it scrolls to show the row.
+      const row = menu.querySelector('[data-action="save"]:not([hidden])');
+      // In a window too short for the whole menu, it scrolls to show it.
       row?.scrollIntoView({ block: "nearest", behavior: "instant" });
       return { el: menu, side: "right", marks: row ? [row] : [] };
     },

@@ -120,7 +120,8 @@ test("a bookmark and a highlight on the same verses share one passage, each line
   const records = [advent, h, b, c];
   const got = convert(c, records);
   assert.deepEqual(show(got.parts), ["P john 3:16", "T Highlighted yellow", "T Saved passage labeled Advent"]);
-  assert.deepEqual([got.added, got.again, got.leftOut, got.skippedSheets, got.limit], [3, 0, 0, [], null]);
+  // The passage member on the saved passage's verses is hidden behind it (E324: one passage a collection).
+  assert.deepEqual([got.added, got.again, got.leftOut, got.skippedSheets, got.limit], [2, 0, 0, [], null]);
   assertValid(got.parts);
 });
 
@@ -132,18 +133,19 @@ test("a line is never put under a passage of other verses", () => {
   // Bible order: the two passages starting at 16 come before the records on 16.
   const c = collectionOf([item(b1618), item(h17), item(h16), passage("john", 3, 16, 18), passage("john", 3, 16)]);
   const got = convert(c, [advent, h16, h17, b1618, c]);
+  // The passage member on 16 to 18 is hidden behind the saved passage on those verses (E324), so each
+  // line is right under its own passage and names no verses.
   assert.deepEqual(show(got.parts), [
     "P john 3:16",
+    "T Highlighted yellow",
     "P john 3:16-18",
-    // Its passage is further up, so the line stays in its place and names its verses.
-    "T John 3:16 Highlighted yellow",
-    "T John 3:16–18 Saved passage labeled Advent",
+    "T Saved passage labeled Advent",
     "P john 3:17",
     "T Highlighted green",
   ]);
   assert.equal(got.parts.filter((m) => m.type === "passage").length, 3);
-  assert.equal(got.parts[2].html, "<p><strong>John 3:16</strong> Highlighted yellow</p>");
-  assert.equal(got.added, 5);
+  assert.equal(got.parts[1].html, "<p>Highlighted yellow</p>");
+  assert.equal(got.added, 4);
   assertValid(got.parts);
 });
 
@@ -160,7 +162,7 @@ test("two passages are never made for one verse range, in any order", () => {
   // My order with a heading between: the bookmark keeps its place under the heading, and names its verses.
   const mine = convert(collectionOf([item(h), heading("Week 2"), item(b), passage("john", 3, 16)], "mine"), records);
   assert.deepEqual(show(mine.parts), ["P john 3:16", "T Highlighted yellow", "# Week 2", "T John 3:16 Saved passage labeled Advent"]);
-  assert.equal(mine.added, 3, "the passage member rides on the passage the highlight made");
+  assert.equal(mine.added, 2, "the passage member is hidden behind the saved passage on its verses (E324)");
   for (const got of [byType, mine]) {
     assert.equal(got.parts.filter((m) => m.type === "passage").length, 1);
     assertValid(got.parts);

@@ -95,7 +95,7 @@ import {
 import { COLORS, MARKERS, canEdit, createRecord, currentMarker, editRecord, newId, validateRecord } from "./desk-records.mjs";
 import { labelGroups, labelIds, readsAsNothing } from "./desk-labels.mjs";
 import { markerName } from "./desk-notes.mjs";
-import { planSave } from "./desk-store-core.mjs";
+import { planSave, recordReference, savedOn } from "./desk-store-core.mjs";
 import { nestRows } from "./desk-collection-nest.mjs";
 
 export { collectionOrder, collectionTooBig };
@@ -104,9 +104,10 @@ export { collectionOrder, collectionTooBig };
 export const ITEM_KINDS = Object.freeze(["note", "highlight", "bookmark", "savedPassage", "footnotePin", "sheet"]);
 
 /**
- * How many collections "Add to collection ▸" lists, the five changed last (a
- * flyout like Add to sheet's, D13 decisions 9 and 10). Past that it ends in
- * "All collections…".
+ * How many collections Save's Collections lists beside those holding the
+ * passage, the five changed last (D13 decisions 9 and 10, made for the verse
+ * menu's Add to collection ▸, which went with E324). Past that it ends in
+ * "All 12 collections".
  */
 export const ADD_MENU_COLLECTIONS = 5;
 
@@ -316,9 +317,57 @@ export function holdsItem(collection, recordId) {
   return Array.isArray(collection?.members) && collection.members.some((m) => isItem(m) && m.recordId === recordId);
 }
 
-/** Whether the collection holds a passage on these verses. */
-export function holdsPassage(collection, fields) {
-  return Array.isArray(collection?.members) && collection.members.some((m) => m?.type === "passage" && sameVerses(m, fields));
+/**
+ * Whether the collection holds a passage on these verses: an older `passage`
+ * member, or, given the notebook, a saved passage on exactly them that it
+ * shows as an item or by a rule (E324: a passage put in a collection is a
+ * saved passage now, so one passage per collection counts both).
+ */
+export function holdsPassage(collection, fields, records = null) {
+  if (!Array.isArray(collection?.members)) return false;
+  if (collection.members.some((m) => m?.type === "passage" && sameVerses(m, fields))) return true;
+  const cache = {};
+  return (records ?? []).some((r) => r?.kind === "savedPassage" && sameVerses(r, fields) && holding(collection, r, records, cache).held);
+}
+
+/**
+ * How the collection shows the passage on `place`'s verses, for Save's box
+ * (E324): `holding`'s answer for the saved passage `record` (null when it
+ * isn't saved yet), and `passage`, the id of an older `passage` member on the
+ * same verses, else null. `held` is whether it shows either way.
+ *
+ * @returns {{ item: boolean, rule: object | null, out: boolean, passage: string | null, held: boolean }}
+ */
+export function passageHeld(collection, place, record, records, cache = {}) {
+  const passage = (collection?.members ?? []).find((m) => m?.type === "passage" && sameVerses(m, place))?.id ?? null;
+  const how = record ? holding(collection, record, records, cache) : { item: false, rule: null, out: false, held: false };
+  return { ...how, passage, held: how.held || Boolean(passage) };
+}
+
+/**
+ * The narrowest passage the collection already holds around `place`'s verses
+ * (E194), as its reference, or "": an older `passage` member, or a saved
+ * passage held as an item or by a rule (E324), never the record `exceptId`
+ * itself nor one on exactly those verses. The first in Bible order of the
+ * narrowest wins.
+ */
+export function passageInside(collection, place, records, exceptId = null, cache = {}) {
+  const end = place?.endVerse ?? place?.verse;
+  const around = (p) =>
+    p?.bookKey === place?.bookKey &&
+    p.chapter === place.chapter &&
+    p.verse <= place.verse &&
+    (p.endVerse ?? p.verse) >= end &&
+    !sameVerses(p, place);
+  const holders = (collection?.members ?? []).filter((m) => m?.type === "passage" && around(m));
+  for (const r of records ?? []) {
+    if (r?.kind !== "savedPassage" || r.deleted || r.id === exceptId || !around(r)) continue;
+    if (holding(collection, r, records, cache).held) holders.push(r);
+  }
+  if (!holders.length) return "";
+  const span = (p) => (p.endVerse ?? p.verse) - p.verse;
+  holders.sort((a, b) => span(a) - span(b) || a.verse - b.verse);
+  return recordReference(holders[0]);
 }
 
 /**
@@ -446,10 +495,15 @@ export function addItems(c, recordIds, ctx) {
   return withMembers(c, [...c.members, ...fresh.map((id) => itemMember(id))], ctx);
 }
 
-/** A passage added at the end of My order; the collection itself when it holds those verses already. */
-export function addPassage(c, fields, ctx) {
+/**
+ * A passage added at the end of My order; the collection itself when it holds
+ * those verses already (`holdsPassage`, a saved passage on them too where
+ * `records` is given). The website writes none since E324 (a passage goes in
+ * as its saved passage, `planSaveTo`); kept for what reads and tests them.
+ */
+export function addPassage(c, fields, ctx, records = null) {
   mustEdit(c);
-  if (holdsPassage(c, fields)) return c;
+  if (holdsPassage(c, fields, records)) return c;
   roomFor(c, 1);
   return withMembers(c, [...c.members, passageMember(fields)], ctx);
 }
@@ -904,7 +958,7 @@ export function newFromDrop(c, { recordIds = [], passages = [] } = {}, records =
   const ids = notHeld(c, recordIds).filter((id) => byId.has(id) && !holding(c, byId.get(id), records, cache).held);
   const kept = [];
   for (const p of passages ?? []) {
-    if (!isObject(p) || holdsPassage(c, p) || kept.some((k) => sameVerses(k, p))) continue;
+    if (!isObject(p) || holdsPassage(c, p, records) || kept.some((k) => sameVerses(k, p))) continue;
     kept.push(p);
   }
   return { recordIds: ids, passages: kept };
@@ -941,15 +995,16 @@ export function addDropped(c, dropped, before, records, ctx) {
  * the line a drag shows (E302). `ctx` only stamps the copy it is worked out on.
  */
 export function dropLanding(c, dropped, records, order, ctx) {
+  const { all, asItems } = dropAsItems(c, dropped, records, ctx);
   let next;
   try {
-    next = addDropped(c, dropped, null, records, ctx);
+    next = addDropped(c, asItems, null, all, ctx);
   } catch (_) {
     return undefined;
   }
   if (next === c) return undefined;
-  const now = new Set(shownRows(c, records, order).map((r) => r.key));
-  const after = shownRows(next, records, order);
+  const now = new Set(shownRows(c, all, order).map((r) => r.key));
+  const after = shownRows(next, all, order);
   const first = after.findIndex((r) => !now.has(r.key));
   if (first < 0) return null;
   return after.slice(first + 1).find((r) => now.has(r.key))?.key ?? null;
@@ -1080,8 +1135,8 @@ export function planAddPassage(records, id, fields, ctx, { before = null } = {})
   let again = false;
   let memberId = null;
   const plan = planCollectionChange(records, id, (c) => {
-    again = holdsPassage(c, fields);
-    const next = addPassage(c, fields, ctx);
+    again = holdsPassage(c, fields, records);
+    const next = addPassage(c, fields, ctx, records);
     if (next !== c) memberId = next.members[next.members.length - 1].id;
     return placeAdded(c, next, before, records, ctx);
   });
@@ -1089,23 +1144,190 @@ export function planAddPassage(records, id, fields, ctx, { before = null } = {})
 }
 
 /**
+ * A drop's passages as saved passages (E324; BVJ, 2026-12-12: a passage put
+ * in a collection is always saved to the Notebook too): each on verses the
+ * collection doesn't show yet (`holdsPassage`), once, becomes the saved
+ * passage on exactly them, or a new one (`savedPassageFor`). `asItems` is the
+ * drop with those saved passages' ids after its records and no passages,
+ * `all` the notebook with the new ones in it, `made` the new ones, and
+ * `fromPassage` each saved passage's id to the passage dropped.
+ */
+function dropAsItems(c, dropped, records, stamp) {
+  const made = [];
+  const fromPassage = new Map();
+  for (const p of dropped?.passages ?? []) {
+    if (!isObject(p) || !onVerse(p) || holdsPassage(c, p, records)) continue;
+    if ([...fromPassage.values()].some((q) => sameVerses(q, p))) continue;
+    const { record, made: isNew } = savedPassageFor([...(records ?? []), ...made], p, stamp);
+    if (isNew) made.push(record);
+    fromPassage.set(record.id, p);
+  }
+  const all = made.length ? [...(records ?? []), ...made] : records;
+  return { all, made, fromPassage, asItems: { recordIds: [...(dropped?.recordIds ?? []), ...fromPassage.keys()], passages: [] } };
+}
+
+/**
  * A drop (E302): planCollectionChange's result over `addDropped`, plus
- * `added`, what went in (`newFromDrop`'s shape), `newIds`, the new members'
- * ids in the collection's order, and `asked`, how many things the drop held,
- * so the bar can say how many were there already.
+ * `added`, what went in (`newFromDrop`'s shape: a passage dropped is listed
+ * among `passages` though it went in as its saved passage, E324), `newIds`,
+ * the new members' ids in the collection's order, `saved`, the saved
+ * passages the drop made (written in the same plan), and `asked`, how many
+ * things the drop held, so the bar can say how many were there already.
  */
 export function planDrop(records, id, dropped, before, ctx) {
+  const target = (records ?? []).find((r) => r?.id === id && r.kind === "collection") ?? null;
+  const saving = Array.isArray(target?.members) ? dropAsItems(target, dropped, records, ctx) : null;
+  const all = saving?.all ?? records;
+  const asItems = saving?.asItems ?? { recordIds: dropped?.recordIds ?? [], passages: [] };
   let added = { recordIds: [], passages: [] };
   let newIds = [];
-  const plan = planCollectionChange(records, id, (c) => {
-    added = newFromDrop(c, dropped, records);
-    const next = addDropped(c, dropped, before, records, ctx);
+  const plan = planCollectionChange(all, id, (c) => {
+    const fresh = newFromDrop(c, asItems, all);
+    const passage = (rid) => saving?.fromPassage.get(rid);
+    added = { recordIds: fresh.recordIds.filter((rid) => !passage(rid)), passages: fresh.recordIds.filter(passage).map(passage) };
+    const next = addDropped(c, asItems, before, all, ctx);
     const had = new Set(c.members.map((m) => m?.id));
     newIds = next.members.filter((m) => isObject(m) && !had.has(m.id)).map((m) => m.id);
     return next;
   });
   const asked = new Set(dropped?.recordIds ?? []).size + (dropped?.passages?.length ?? 0);
-  return plan.changed ? { ...plan, added, newIds, asked } : { ...plan, added: { recordIds: [], passages: [] }, newIds: [], asked };
+  if (!plan.changed) return { ...plan, added: { recordIds: [], passages: [] }, newIds: [], saved: [], asked };
+  const held = new Set(plan.collection.members.filter(isItem).map((m) => m.recordId));
+  const saved = (saving?.made ?? []).filter((r) => held.has(r.id));
+  return { ...plan, put: [...saved, ...plan.put], added, newIds, saved, asked };
+}
+
+/* ── Saving a passage into collections (E324) ────────────────────────── */
+
+/**
+ * The saved passage on exactly `place`'s verses that this code may change, or
+ * a new one made from it, its comparison copy kept and no labels: `{ record,
+ * made }`. A passage put in a collection is always saved to the Notebook too
+ * (BVJ, 2026-12-12: “Maybe it should always add to notebook, so it becomes
+ * not a question of 'and/or' but just notebook or both.”).
+ */
+export function savedPassageFor(records, place, stamp) {
+  const there = savedOn(records, place).find(canEdit);
+  if (there) return { record: there, made: false };
+  const { id, ...ctx } = stamp ?? {};
+  const { bookKey, chapter, verse } = place;
+  const copy = typeof place.verseCopy === "string" ? { verseCopy: place.verseCopy } : {};
+  if (copy.verseCopy != null && typeof place.verseCopyAsOf === "string") copy.verseCopyAsOf = place.verseCopyAsOf;
+  const fields = { bookKey, chapter, verse, endVerse: place.endVerse ?? verse, ...copy, labels: [] };
+  return { record: createRecord("savedPassage", fields, { ...ctx, ...(id ? { id } : {}) }), made: true };
+}
+
+/** Every older `passage` member on these verses taken out; the collection itself when there is none. */
+function removePassagesOn(c, fields, ctx) {
+  const members = c.members.filter((m) => !(m?.type === "passage" && sameVerses(m, fields)));
+  return members.length === c.members.length ? c : withMembers(c, members, ctx);
+}
+
+/** What a save says when a collection refuses it (full, or past changing here). */
+function saveRefused(records, id, refused) {
+  const name = collectionName((records ?? []).find((r) => r?.id === id));
+  return collectionTooBig(refused) ? `${name} is full, so nothing was saved.` : `${name} couldn’t be changed, so nothing was saved.`;
+}
+
+/**
+ * Save's Collections (E324; BVJ, 2026-12-12: “Adding to a collection should
+ * not require interacting with the undo bar. It should be part of the menu
+ * itself.”): the saved passage `recordId` put in the collections ticked and
+ * taken out of those unticked, over `records` as the save leaves them (the
+ * saved passage and any label as written), in the save's own write, so one
+ * undo takes back all of it.
+ *
+ * Each of `picks` is `{ collectionId, on, before? }`. On puts it in as an item
+ * at the end of My order, or before the row `before` (a seam's, E306), or
+ * brings it back where a rule leaves it out. Off takes it out: its item, any
+ * older `passage` member on its verses, and, where a rule brings it in, out of
+ * the rule (`leaveOut`). A collection already as asked changes nothing; one
+ * deleted meanwhile is passed over. Each of `fresh` (`{ name }`) is a new
+ * collection holding it. One collection refusing (full) refuses the save. A
+ * collection it went into that holds a passage around it says which
+ * (`inside`, E194).
+ *
+ * @returns {{ put: object[], changed: { id: string, where: string, on: boolean, made?: boolean, inside?: string }[],
+ *   made: object[], refused: string | null }}
+ */
+export function planSaveTo(records, recordId, picks, stamp, { fresh = [] } = {}) {
+  const none = { put: [], changed: [], made: [], refused: null };
+  const record = (records ?? []).find((r) => r?.id === recordId && r.kind === "savedPassage") ?? null;
+  if (!record) return none;
+  const put = [];
+  const changed = [];
+  const cache = {};
+  for (const pick of picks ?? []) {
+    let plan;
+    let inside = "";
+    try {
+      plan = planCollectionChange(records, pick.collectionId, (c) => {
+        const how = passageHeld(c, record, record, records, cache);
+        if (pick.on) {
+          if (how.held) return c;
+          inside = passageInside(c, record, records, recordId, cache);
+          const next = how.out ? bringBack(c, recordId, stamp) : addItems(c, [recordId], stamp);
+          return placeAdded(c, next, pick.before ?? null, records, stamp);
+        }
+        if (!how.held) return c;
+        const next = removePassagesOn(c, record, stamp);
+        return how.rule ? leaveOut(next, recordId, records, stamp) : removeItem(next, recordId, stamp);
+      });
+    } catch (err) {
+      plan = { refused: err };
+    }
+    if (plan.refused) return { ...none, refused: saveRefused(records, pick.collectionId, plan.refused) };
+    if (!plan.changed) continue;
+    put.push(...plan.put);
+    changed.push({ id: pick.collectionId, where: collectionName(plan.collection), on: Boolean(pick.on), ...(inside ? { inside } : {}) });
+  }
+  const made = (fresh ?? []).map((f) => createCollection({ name: f.name, members: [itemMember(recordId)] }, stamp));
+  for (const c of made) {
+    put.push(...planSave(c).put);
+    changed.push({ id: c.id, where: collectionName(c), on: true, made: true });
+  }
+  return { put, changed, made, refused: null };
+}
+
+/**
+ * "Save to Notebook" on an older `passage` member (E324): the member gives its
+ * place to an item for the saved passage `recordId` on the same verses, under
+ * a new id, its old id going on `removed` without moving `editedAt`, as the
+ * highlight carry's replacements do (`replaced`, BDR 2026-12-09), so another
+ * copy's arrangement still leads. The item keeps the member's `added`, and a
+ * text kept with it keeps with the item. Where the collection holds that
+ * saved passage as an item already (a merge brought both), the passage member
+ * just goes, its kept text going with the item. The collection itself when the
+ * member is gone.
+ */
+export function passageToSaved(c, memberId, recordId, ctx) {
+  mustEdit(c);
+  const at = c.members.findIndex((m) => m?.id === memberId && m.type === "passage");
+  if (at < 0) return c;
+  const keeper = c.members.find((m) => isItem(m) && m.recordId === recordId) ?? null;
+  const item = keeper ?? itemMember(recordId, { added: c.members[at].added });
+  const repoint = (m) => (m?.type === "text" && m.with === memberId ? { ...m, with: item.id } : m);
+  if (keeper) return withMembers(c, c.members.filter((_, i) => i !== at).map(repoint), ctx);
+  const members = c.members.map((m, i) => (i === at ? item : repoint(m)));
+  return editRecord(c, { members }, { ...ctx, replaced: new Map([[item.id, memberId]]) });
+}
+
+/**
+ * "Save to Notebook" (`passageToSaved`) as one write: the saved passage on
+ * the member's verses (made from the member when there is none, its words'
+ * copy kept) and the collection, so one undo takes back both.
+ * planCollectionChange's result, plus `record`, the saved passage, and
+ * `made`, whether the write makes it.
+ */
+export function planPassageToSaved(records, collectionId, memberId, stamp) {
+  const c = (records ?? []).find((r) => r?.id === collectionId && r.kind === "collection") ?? null;
+  const member = Array.isArray(c?.members) ? c.members.find((m) => m?.id === memberId && m.type === "passage") : null;
+  if (!member) return c ? { collection: c, changed: false, record: null, made: false } : { gone: true };
+  const { record, made } = savedPassageFor(records, member, stamp);
+  const all = made ? [...records, record] : records;
+  const plan = planCollectionChange(all, collectionId, (cur) => passageToSaved(cur, memberId, record.id, stamp));
+  if (!plan.changed) return { ...plan, record, made: false };
+  return { ...plan, put: made ? [record, ...plan.put] : plan.put, record, made };
 }
 
 /**
@@ -1495,13 +1717,18 @@ export function collectionRows(collection, records, { order } = {}) {
   const ruleOf = new Map();
   for (const info of rules) for (const r of info.records) if (!ruleOf.has(r.id)) ruleOf.set(r.id, info.member);
 
+  // One passage per collection (E324): an older passage member gives way to an
+  // item holding the saved passage on the same verses, which a merge can bring.
+  const savedItems = members.filter(isItem).map((m) => live.get(m.recordId)).filter((r) => r?.kind === "savedPassage");
   const seen = new Set();
   const own = [];
   for (const m of members) {
     if (!isObject(m) || typeof m.id !== "string") continue;
     if (m.type === "heading" && typeof m.text === "string") own.push({ type: "heading", key: m.id, member: m, text: m.text });
     else if (m.type === "text" && typeof m.html === "string") own.push({ type: "text", key: m.id, member: m, html: m.html });
-    else if (m.type === "passage" && onVerse(m)) own.push({ type: "passage", key: m.id, member: m });
+    else if (m.type === "passage" && onVerse(m)) {
+      if (!savedItems.some((r) => sameVerses(r, m))) own.push({ type: "passage", key: m.id, member: m });
+    }
     else if (isItem(m)) {
       const r = live.get(m.recordId);
       if (!r || !ITEM_KINDS.includes(r.kind) || seen.has(r.id)) continue;

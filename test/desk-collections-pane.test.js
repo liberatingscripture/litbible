@@ -413,7 +413,7 @@ test("a change to the notebook draws the pane again: a passage added elsewhere a
   const p = pane("p2", { shows: c.id });
   await until(() => title(p) === "Grows");
   assert.equal(p.el.querySelector(".desk-item__ref"), null);
-  // As the LIT pane's "Add to collection ▸" adds one (add-passage.js).
+  // As another tab, or an app's copy synced, adds one.
   await store.change(async ({ all }) => planAddPassage(await all(), c.id, { bookKey: "john", chapter: 1, verse: 1, endVerse: 1 }, opCtx()));
   await until(() => byText(p.el, ".desk-item__ref", "John 1:1"), 3000, "the added passage");
 });

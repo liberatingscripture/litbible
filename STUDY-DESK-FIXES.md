@@ -8734,11 +8734,23 @@ word for word:
      hide and show with the rest, and a passage saved while it is off says
      so with “Show saved passages.”
   6. **Yes**: building ahead of BDR's confirmation is fine.
-  Claude's other calls stand unasked: no `verseCopy` is written yet, and
-  the verse number's name says “saved.” Collections in Save are the next
-  change.
-  Status: built on the website except collections in Save (next); for BDR
-  to confirm.
+  Claude's other calls stand unasked: a passage saved from the menu
+  writes no `verseCopy` yet, and the verse number's name says “saved.”
+  **Collections in Save, built 2026-12-12** (BVJ: “Yes, start PR B”):
+  under the labels in the menu's Save and the Save window, a box for each
+  collection that shows the passage and for the five changed last, “All
+  12 collections,” and a “New collection” field; none starts ticked, and
+  the Save writes the saved passage and each collection's `item` in one
+  change, one Undo. The menu's “Add to collection…” row is gone; This
+  verse's button is “Save…”, and a collection's Passage… (Add ▾, or a
+  seam) opens the Save window with that collection ticked. A drop into a
+  collection saves too. A collection holds a passage once, whichever
+  shape. An older `passage` member's row has “Save to Notebook,” which
+  saves it (carrying its words' copy as `verseCopy`) and puts the item in
+  its place, one Undo; no client is asked to rewrite older members.
+  Next: BVJ's ask to give saved footnotes labels and collections, as
+  saved passages have.
+  Status: built on the website; for BDR to confirm.
 
 **Work sessions** (proposed by Claude, 2026-11-02; a grouping of the open
 items above, not a decision. E4 is folded into E9, E10 is done on the

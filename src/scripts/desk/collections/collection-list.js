@@ -191,7 +191,7 @@ export async function collectionList(host) {
       make(
         "p",
         "desk-np__intro",
-        "A collection gathers your notes, highlights, bookmarks, sheets, and passages for one purpose, such as a class, a sermon series, or a season. Start one here with “New collection…,” or with “Add to collection…” in any verse’s menu.",
+        "A collection gathers your notes, highlights, bookmarks, sheets, and passages for one purpose, such as a class, a sermon series, or a season. Start one here with “New collection…,” or under “Collections” in any verse’s “Save.”",
       ),
     );
     const help = make("p");

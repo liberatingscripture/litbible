@@ -180,31 +180,32 @@ test("a mouse's second press on a menu's button closes the menu and is only that
   assert.equal(menuEl(), null, "a press anywhere else closes it");
 });
 
-test("Passage… shows the field with focus in it; its × and Escape close it and hand focus back to Add", async () => {
+test("Passage… opens the Save window, its Verses empty with focus and this collection ticked; Cancel and Escape hand focus back to Add (E324)", async () => {
   await clearAll();
   const c = await keepCollection("Readings");
   const root = await page(c.id);
   await until(() => addButton(root), 3000, "the collection");
-  const form = () => root.querySelector(".collection-page__form");
-  assert.ok(form().hidden, "closed to start");
+  const win = () => document.querySelector(".desk-saved-form");
   addButton(root).click();
   lineNamed("Passage…").click();
   assert.equal(menuEl(), null, "the menu closes first");
-  assert.ok(!form().hidden);
-  const input = root.querySelector('[data-focus-key^="add-input"]');
-  assert.ok(document.activeElement === input, "focus");
-  assert.equal(root.querySelector(".desk-sheet__insert-title").textContent, "Add passage");
-  const shut = form().querySelector('.desk-sheet__icon[aria-label="Close"]');
-  assert.ok(shut, "a × named Close");
-  shut.click();
-  assert.ok(form().hidden);
+  assert.ok(win(), "the Save window");
+  assert.equal(win().querySelector(".lit-panel__heading").textContent, "Save passage");
+  const verses = win().querySelector(".desk-bookmark-form__verse");
+  assert.equal(verses.value, "", "nothing typed yet");
+  assert.ok(document.activeElement === verses, "focus");
+  await until(() => !win().querySelector(".desk-save-collections").hidden, 3000, "the Collections group");
+  const box = [...win().querySelectorAll(".desk-save-collections input[type=checkbox]")].find((b) => b.closest("label")?.textContent.trim() === "Readings");
+  assert.ok(box?.checked, "this collection ticked to start");
+  byText(win(), "button", "Cancel").click();
+  assert.equal(win(), null);
   assert.ok(document.activeElement === addButton(root), "focus");
   addButton(root).click();
   lineNamed("Passage…").click();
-  assert.ok(!form().hidden);
-  key(input, "Escape");
-  assert.ok(form().hidden);
+  key(win().querySelector(".desk-bookmark-form__verse"), "Escape");
+  assert.equal(win(), null);
   assert.ok(document.activeElement === addButton(root), "focus");
+  assert.equal((await collection(c.id)).members.length, 0, "nothing written");
 });
 
 test("Sheet… lists the reader's sheets, no templates; a pick adds the sheet, and the bar says so", async () => {

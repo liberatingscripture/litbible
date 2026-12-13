@@ -71,7 +71,7 @@
 import { notesCiting } from "../../lib/desk-chains.mjs";
 import { shortQuote } from "../../lib/desk-notes.mjs";
 import { COLORS, canEdit, verseCopyFor } from "../../lib/desk-records.mjs";
-import { forChapter, recordHref, recordReference, takeOff } from "../../lib/desk-store-core.mjs";
+import { forChapter, recordHref, recordReference, savedOn, takeOff } from "../../lib/desk-store-core.mjs";
 import { isFollowing } from "../../lib/desk-bookmarks.mjs";
 import { labelMap, takesLabels } from "../../lib/desk-labels.mjs";
 import { adjacentVerse, gapNote, recordsOnVerse } from "../../lib/desk-verse.mjs";
@@ -99,12 +99,9 @@ import { followLinkButton, moveItHereButton } from "./bookmark-stop.js";
 import { labelsSubject, openLabelsPopover } from "./labels-ui.js";
 import { collectionsTag } from "./collections/collections-popover.js";
 import { commandLine, holdRowFocus, rowChips } from "./row-chips.js";
-import { collectionHref, collectionLink, addPassageToCollection, openCollectionHere } from "./collections/add-passage.js";
-import { openNewCollection } from "./collections/new-collection.js";
-import { openPickWindow } from "./pick-window.js";
-import { dateWords } from "./desk-text.js";
-import { addableCollections, collectionName, collectionsHolding, passageMember } from "../../lib/desk-collections.mjs";
-import { passageFromVerses, passageReference } from "../../lib/desk-sheet-passages.mjs";
+import { collectionHref, openCollectionHere } from "./collections/add-passage.js";
+import { openSavedPassageForm } from "./saved-passage-form.js";
+import { collectionsHolding } from "../../lib/desk-collections.mjs";
 import { nameOf } from "./record-words.js";
 
 // A highlight's words are shown in part, as in My Notes: about this many.
@@ -262,7 +259,7 @@ export function createVerseTab({
     <section class="desk-verse__section desk-verse__collections" aria-labelledby="deskVerseCollectionsTitle${idSuffix}" hidden>
       <h4 class="desk-verse__subhead" id="deskVerseCollectionsTitle${idSuffix}">Collections</h4>
       <p class="desk-verse__collections-line"></p>
-      <button type="button" class="desk-item__tag desk-verse__collections-add">Add to collection…</button>
+      <button type="button" class="desk-item__tag desk-verse__collections-add">Save…</button>
     </section>
     <section class="desk-verse__section desk-verse__chains" aria-labelledby="deskVerseChainsTitle${idSuffix}" hidden>
       <h4 class="desk-verse__subhead" id="deskVerseChainsTitle${idSuffix}">Notes that cite this verse</h4>
@@ -464,8 +461,8 @@ export function createVerseTab({
   /**
    * The Collections section (D13, decision 11): "In Advent series and
    * Christmas Eve service." with each name a link to the collection's page,
-   * and Add to collection… (it only adds; the checkboxes a row's
-   * opens also take out). The section is there whenever a verse can be
+   * and Save…, the Save window, whose Collections boxes put the verse's saved
+   * passage in or take it out (E324). The section is there whenever a verse can be
    * added to a collection, with "Not in any collection yet." when none holds
    * it, as the Notebook section keeps its button beside "Nothing kept" (the
    * button is the only way to start). A gap has none, as it has no notes.
@@ -507,58 +504,19 @@ export function createVerseTab({
     { kinds: ["collection"] },
   );
 
-  /** "Add to collection…": this verse, whole, as a passage, in the collection the reader picks. */
-  async function openAddToCollection() {
+  /**
+   * "Save…" (E324; BVJ, 2026-12-12: a passage in a collection is always saved
+   * to the Notebook too): the Save window for this verse, its Labels and
+   * Collections, as the verse menu's Save; on a verse saved exactly, that
+   * saved passage's window, with Unsave.
+   */
+  async function openSave() {
     if (verse == null || !store || !ctx) return;
-    const c = at;
-    const v = verse;
-    const where = { bookKey: c.bookKey, chapter: c.chapter };
-    let fields;
-    try {
-      fields = passageFromVerses(c.readText(), where, v, v, ctx().contentVersion);
-    } catch (err) {
-      console.error("Study: couldn’t read the verse for the collection", err);
-      fields = passageFromVerses(null, where, v, v);
-    }
-    const reference = passageReference(fields);
-    const box = collectionsAdd.getBoundingClientRect();
-    const near = { left: box.left, top: box.top };
-    const items = (records) =>
-      addableCollections(records).map((c) => ({
-        id: c.id,
-        name: c.name,
-        detail: c.modified && dateWords(c.modified) ? `Changed ${dateWords(c.modified)}` : "",
-      }));
-    const records = await store.all();
-    const picker = openPickWindow({
-      heading: "Add to collection",
-      title: "All collections",
-      lead: `${reference} goes into the collection you pick.`,
-      noun: ["collection", "collections"],
-      items: items(records),
-      near,
-      back: collectionsAdd,
-      action: {
-        label: "New collection…",
-        onPress: () =>
-          openNewCollection({
-            store,
-            ctx,
-            near,
-            firstMember: passageMember(fields),
-            lead: `${reference} will be its first passage.`,
-            back: collectionsAdd,
-            onCreated: (collection, entry) =>
-              showUndo(`${reference} added to ${collectionName(collection)}.`, () => undoEntry(entry), {
-                link: collectionLink(collection.id),
-              }),
-          }),
-      },
-      onPick: (item) => addPassageToCollection({ store, ctx, collectionId: item.id, fields, name: item.name }),
-    });
-    return picker;
+    const place = { bookKey: at.bookKey, chapter: at.chapter, verse, endVerse: verse };
+    const record = savedOn(await store.all(), place).find(canEdit) ?? null;
+    return openSavedPassageForm({ trigger: collectionsAdd, store, ctx, record, place: record ? null : place, restoreFocus: collectionsAdd });
   }
-  collectionsAdd.addEventListener("click", () => openAddToCollection());
+  collectionsAdd.addEventListener("click", () => openSave());
 
   /**
    * One note that cites the verse: where it is, linked (to its place in the
