@@ -270,8 +270,9 @@ What to keep:
   `collectionRows` hides an older passage member where an item for a saved
   passage on its verses is present, since a merge can bring both.
 - **An older `passage` member stays readable** (and the apps' copies, until
-  they follow), and its row has "Save to Notebook" (`saveToNotebookButton`,
-  `planPassageToSaved`): one write saves it (its words' copy kept, or reuses
+  they follow), and its row has "Save to Notebook" on the line under its
+  words, always shown, not among the moves that wait for the pointer
+  (`saveToNotebookButton`, `planPassageToSaved`): one write saves it (its words' copy kept, or reuses
   a saved passage on its verses) and puts an item in its place under a new
   id (the old on `removed`), its `added` kept and a kept text's `with`
   moved to it; focus goes to the new row's Remove.

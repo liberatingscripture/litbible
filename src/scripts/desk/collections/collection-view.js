@@ -1533,7 +1533,12 @@ function memberRow(host, c, row, { labels, records, order, rows, rules, nested =
     if (href && host.goHere?.can(row.member)) head.addEventListener("click", (e) => follow(e, () => host.goHere.go(row.member)));
     li.append(head, make("span", "desk-item__kind", "Passage"));
     if (!nested) li.append(wordsOf(host, row.member, row.key, ref, row.member.verseCopy));
-    li.append(make("div", "desk-np-row__buttons"));
+    // An older passage member can become a saved passage in its place (E324):
+    // a command on the line under its words, always shown, not among the
+    // moves that wait for the pointer (E314).
+    const commands = make("div", "desk-item__commands");
+    commands.append(saveToNotebookButton(host, c, row));
+    li.append(commands, make("div", "desk-np-row__buttons"));
   } else if (row.type === "text") {
     // One kept with a row (E320) lies under it, says so, and has no grip or moves: it goes with its row.
     li = make("li", `desk-item desk-np-row collection-page__text-row${keptWith ? " collection-page__kept" : ""}`);
@@ -1579,8 +1584,6 @@ function memberRow(host, c, row, { labels, records, order, rows, rules, nested =
   li.prepend(head);
   const [moves] = keptWith ? [make("span", "desk-sheet__card-moves")] : moveButtons(host, c, row, rows, order);
   tools.append(moves);
-  // An older passage member can become a saved passage in its place (E324).
-  if (row.type === "passage") tools.prepend(saveToNotebookButton(host, c, row));
   // A text kept with the row above it, or one Custom could keep so (E320).
   if (row.type === "text") {
     const to = keptWith ?? (order === "mine" ? keepCandidate(rows, row.key) : null);

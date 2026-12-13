@@ -9,12 +9,12 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { COPY_CHOICES, ROW_ACTIONS, SHARE_ITEMS, TOP_ACTIONS, actionOf, labelOf, panelShift } from "../src/lib/verse-actions.mjs";
 
-test("the list (Q149, E324): Study's four on one line, Copy and Share on the next, then three rows, Study's marked, one name per action", () => {
+test("the list (Q149, E324): Study's four on one line, Copy and Share on the next, then two rows, Study's marked, one name per action", () => {
   assert.deepEqual(TOP_ACTIONS.map((a) => a.label), ["Highlight", "Note", "Save", "Bookmark", "Copy", "Share"]);
   assert.deepEqual(TOP_ACTIONS.map((a) => a.line), [1, 1, 1, 1, 2, 2]);
   assert.deepEqual(TOP_ACTIONS.filter((a) => a.study).map((a) => a.line), [1, 1, 1, 1], "Study's line is its own");
   assert.deepEqual(TOP_ACTIONS.filter((a) => !a.study).map((a) => a.key), ["copy", "share"], "without Study the line is Copy and Share");
-  assert.deepEqual(ROW_ACTIONS.map((a) => a.label), ["Add to sheet…", "Add to collection…", "Show in Notebook"]);
+  assert.deepEqual(ROW_ACTIONS.map((a) => a.label), ["Add to sheet…", "Show in Notebook"], "Add to collection… went with E324: Save's Collections took it over");
   assert.equal(ROW_ACTIONS.every((a) => a.study), true, "every row is Study's");
   assert.deepEqual(COPY_CHOICES.map((a) => a.label), ["Copy text", "Copy link", "Copy with footnotes"], "Copy only opens these, in this order (Q170)");
   assert.deepEqual(SHARE_ITEMS.map((a) => a.label), ["Share text…", "Share image…", "Print…"]);
@@ -26,7 +26,8 @@ test("the list (Q149, E324): Study's four on one line, Copy and Share on the nex
 
 test("labelOf names any action by key and throws on a key none has; actionOf finds a top action or a row", () => {
   assert.equal(labelOf("note"), "Note");
-  assert.equal(labelOf("collection"), "Add to collection…");
+  assert.equal(labelOf("sheet"), "Add to sheet…");
+  assert.throws(() => labelOf("collection"), /no verse action "collection"/, "the row went with E324");
   assert.equal(labelOf("text"), "Share text…");
   assert.equal(labelOf("copytext"), "Copy text");
   assert.equal(labelOf("copy"), "Copy");
