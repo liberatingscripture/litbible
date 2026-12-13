@@ -952,7 +952,7 @@ export function addLines(host, records) {
   const lines = [
     { label: "Passage…", type: "passage" },
     line("Sheet…", "sheet", sheetsToAdd(records).length, "no sheets yet"),
-    line("Bookmarks by label…", "label", labelsToAdd(records).length, "no labeled bookmarks yet"),
+    line("Saved passages by label…", "label", labelsToAdd(records).length, "no labeled saved passages yet"),
     line("Highlights by color…", "color", colorsToAdd(records).length, "no highlights yet"),
     line("Notes by marker…", "marker", markersToAdd(records).length, "no notes with a marker yet"),
   ];
@@ -1623,9 +1623,9 @@ function memberRow(host, c, row, { labels, records, order, rows, rules, nested =
   } else {
     // A collection's rows have their moves and Remove alone: the record itself is changed in the Notebook.
     li = recordRow(row.record, { labels, chips: chipsIn(host, c, row, records, () => li), goHere: host.goHere ?? null });
-    if (row.record.kind === "bookmark" && Number.isInteger(row.record.verse) && !nested) {
+    if ((row.record.kind === "bookmark" || row.record.kind === "savedPassage") && Number.isInteger(row.record.verse) && !nested) {
       const words = wordsOf(host, row.record, row.key, recordReference(row.record), row.record.quote?.exact);
-      // What a bookmark has stands under its verse's words, as under any row's.
+      // What a bookmark or a saved passage has stands under its verses' words, as under any row's.
       const chips = li.querySelector(":scope > .desk-chips");
       if (chips) chips.before(words);
       else li.append(words);
@@ -1635,7 +1635,7 @@ function memberRow(host, c, row, { labels, records, order, rows, rules, nested =
     if (pin) {
       const ref = recordReference(row.record);
       pin.classList.remove("desk-np-row__pin");
-      cutRow(host, pin, `pin:${row.key}`, `the pinned footnote${ref ? ` on ${ref}` : ""}`).measure();
+      cutRow(host, pin, `pin:${row.key}`, `the saved footnote${ref ? ` on ${ref}` : ""}`).measure();
     }
   }
   li.dataset.rowKey = row.key;

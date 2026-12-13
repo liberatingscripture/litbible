@@ -1026,7 +1026,7 @@ html:has(.desk-undo__bar:not([hidden])) {
   margin-top: 0.2em;
 }
 
-/* The bookmark's color is the margin's (.desk-bookmark-glyph--moves, --stays,
+/* The bookmark's color is the margin's (.desk-bookmark-glyph--moves and
    --resting, beside .desk-bookmark-mark below; E28). */
 
 .desk-verse__words {
@@ -1345,19 +1345,12 @@ button.desk-bookmark-mark::after {
   fill: #c62828;
 }
 
-/* Which is which at a glance (BVJ, 2026-11-04): red moves, gold stays put, and
-   the one this tab is following only rests at its verse, so it is an outline
-   until the follow ends. A row's mark (`.desk-bookmark-glyph--…`, from
-   bookmarkLook: Notes, the Notebook and This verse) takes the same
-   colors, so a bookmark looks alike wherever it shows (E28). They hold in both
-   themes, as the note markers' do. */
-.desk-bookmark-mark--stays .desk-bookmark-mark__glyph path,
-.desk-bookmark-glyph--stays path {
-  fill: #e0a100;
-  stroke: #8a6100;
-  stroke-width: 1;
-  stroke-linejoin: round;
-}
+/* The one this tab is following only rests at its verse (BVJ, 2026-11-04),
+   so it is an outline until the follow ends. A row's mark
+   (`.desk-bookmark-glyph--…`, from bookmarkLook: Notes, the Notebook and This
+   verse) takes the same colors, so a bookmark looks alike wherever it shows
+   (E28). They hold in both themes, as the note markers' do. The gold of a
+   bookmark that stayed put went with E324: that is a saved passage now. */
 
 .desk-bookmark-mark--resting .desk-bookmark-mark__glyph path,
 .desk-bookmark-glyph--resting path {
@@ -1367,8 +1360,8 @@ button.desk-bookmark-mark::after {
   stroke-linejoin: round;
 }
 
-/* A bookmark row's line ("Bookmark · Moves", drawBookmarkLine) leads with its
-   mark, the height of a capital. */
+/* A bookmark row's line ("Bookmark · Following", drawBookmarkLine) leads
+   with its mark, the height of a capital. */
 [data-bookmark] > .desk-bookmark-glyph {
   display: inline-block;
   width: 0.9em;
@@ -1378,9 +1371,8 @@ button.desk-bookmark-mark::after {
 }
 
 /* The verse menu's Bookmark lines (actions.js, `kindLine`; BVJ, 2026-12-07):
-   each starts with its kind, the mark and the word a Notebook row says, in
-   room for the longest word, so the two lines' buttons start together. A
-   kind the verse lacks is an outline and words in the third ink. */
+   each starts with the bookmark's mark and its name (E324), so a copy a sync
+   brought, on a line of its own, starts its buttons with the first's. */
 .desk-bookmark-kind {
   display: inline-flex;
   align-items: center;
@@ -1398,15 +1390,26 @@ button.desk-bookmark-mark::after {
   height: 1.15em;
 }
 
-.desk-bookmark-kind--absent {
-  color: rgba(var(--ink-rgb), var(--text-3-alpha));
+/* A name runs to 40 characters: past its room it ends in an ellipsis, and
+   each button's own name says it whole. */
+.desk-bookmark-kind__name {
+  max-inline-size: 12em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.desk-bookmark-glyph--absent path {
-  fill: none;
+/* A saved passage's mark in the margin's lanes (E324; notes-margin.js): the
+   pin, filled in the saved footnotes' green, as their pressed Pin is (E67;
+   BVJ, 2026-12-12: "The pin, in the footnotes' color"). */
+.desk-saved-mark {
+  color: var(--color-press);
+}
+
+.desk-saved-mark .desk-bookmark-mark__glyph,
+.desk-saved-mark .desk-bookmark-mark__glyph path {
+  fill: currentColor;
   stroke: currentColor;
-  stroke-width: 2;
-  stroke-linejoin: round;
 }
 
 /* A pinned footnote's line leads with the thumbtack, and a sheet's with a
@@ -2728,7 +2731,8 @@ ol.footnotes[data-desk-fn-pills] {
 /* ── Editing a bookmark (E9) ── */
 
 /* src/scripts/desk/bookmark-form.js: "Edit bookmark", the form in the
-   floating panel. */
+   floating panel, and saved-passage-form.js's "Edit saved passage" (E324),
+   which wears its classes. */
 .desk-bookmark-form__field {
   display: flex;
   flex-direction: column;
@@ -2736,6 +2740,7 @@ ol.footnotes[data-desk-fn-pills] {
   margin: 0 0 var(--space-2);
 }
 
+.desk-bookmark-form__name,
 .desk-bookmark-form__verse {
   box-sizing: border-box;
   min-width: 0;
@@ -2761,29 +2766,80 @@ ol.footnotes[data-desk-fn-pills] {
   outline-offset: 2px;
 }
 
-.desk-bookmark-form__hint {
-  margin: 0 0 var(--space-2) var(--space-5);
-  color: rgba(var(--ink-rgb), var(--text-2-alpha));
-  font-size: calc(var(--size-small-label) * var(--desk-ui, 1));
-}
-
-/* "Start following now?" (E47): under the switch it belongs to, and gone
-   (not just empty) while it isn't offered, since the label is a flex row.
-   The Labels group (Q415) is hidden the same way until the notebook is
-   read; its boxes and field are Label…'s and "Add to collection…"'s. */
-.desk-bookmark-form__start {
-  margin-left: var(--space-5);
-}
-
+/* "Start following now?" (E47): gone (not just empty) while it isn't
+   offered, since the label is a flex row. A saved passage's Labels group is
+   hidden the same way until the notebook is read. */
 .desk-bookmark-form__start[hidden],
-.desk-bookmark-form__labels[hidden] {
+.desk-saved-form .desk-labels-boxes[hidden] {
   display: none;
 }
 
 .desk-bookmark-form__start-note {
-  margin: 0 0 var(--space-2) var(--space-5);
+  margin: 0 0 var(--space-2);
   color: rgba(var(--ink-rgb), var(--text-2-alpha));
   font-size: calc(var(--size-small-label) * var(--desk-ui, 1));
+}
+
+/* ── Save, and a new bookmark, in the verse menu (E324) ── */
+
+/* save-choices.js and actions.js's `newBookmarkChoices`: what Save and
+   Bookmark show under the top line (BVJ, 2026-12-12, "Way B"): a lead line
+   saying what the press will make, the fields, and the button that makes it
+   at the foot's right, filled, so the reader never has to guess it was done. */
+.desk-save-choices {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  inline-size: 100%;
+}
+
+.desk-save-choices__lead,
+.desk-labels-boxes__head {
+  margin: 0;
+}
+
+.desk-labels-boxes__head,
+.desk-save-choices__label {
+  font-weight: 600;
+}
+
+.desk-save-choices__input {
+  box-sizing: border-box;
+  min-width: 0;
+  padding: var(--space-1) var(--space-2);
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.desk-save-choices__check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  cursor: pointer;
+}
+
+.desk-save-choices__check input:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.desk-save-choices__foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+.desk-labels-boxes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+/* On verses saved exactly, the top line's Save reads "Saved," its pin
+   filled in the saved footnotes' green, as their pressed Pin is (E67). */
+.desk-act--saved > svg {
+  color: var(--color-press);
+  fill: currentColor;
 }
 
 /* ── 1d: first use (Start here, the foot line, the tours) ── */

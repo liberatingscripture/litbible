@@ -40,7 +40,7 @@ function shuffled(items, seed) {
 }
 
 test("the vectors are well formed", () => {
-  assert.equal(vectors.version, 15);
+  assert.equal(vectors.version, 16);
   assert.ok(vectors.cases.length >= 15);
   const names = vectors.cases.map((c) => c.name);
   assert.equal(new Set(names).size, names.length, "case names are unique");
@@ -448,31 +448,50 @@ test("three devices that create, edit, delete, restore and swap copies end with 
 /* ── A bookmark's place and its other fields merge apart (audit 3 DI3-3; vectors version 5) ─ */
 
 const a2bookmark = (id, now, extra = {}) =>
-  createForAudit2("bookmark", { bookKey: "john", chapter: 3, verse: 16, endVerse: 16, label: "Advent", follow: true, ...extra }, { ...A2, now, id });
+  createForAudit2("bookmark", { bookKey: "john", chapter: 3, verse: 16, endVerse: 16, name: "Advent", follow: true, ...extra }, { ...A2, now, id });
 
-test("DI3-3: a rename, a label and 'Move as I read' turned off on the phone survive the desktop's later move, through the real writes", () => {
+test("DI3-3: a rename on the phone survives the desktop's later move, through the real writes", () => {
   const b = a2bookmark("00000000-0000-4000-8000-0000000000c1", "2026-11-04T11:00:00.000Z");
-  const phone = editForAudit2(b, { label: "Advent, week 2", labels: ["l1"] }, { now: "2026-11-04T12:00:00.000Z", client: "ios/2.1" });
+  const phone = editForAudit2(b, { name: "Advent, week 2" }, { now: "2026-11-04T12:00:00.000Z", client: "ios/2.1" });
   const desktop = editForAudit2(b, { verse: 14, endVerse: 14 }, { now: "2026-11-04T12:00:02.000Z" });
   for (const [x, y] of [[phone, desktop], [desktop, phone]]) {
     const [m] = mergeSets([x], [y], { now: A2_NOW });
-    assert.equal(m.label, "Advent, week 2");
-    assert.deepEqual(m.labels, ["l1"]);
+    assert.equal(m.name, "Advent, week 2");
+    assert.equal(m.follow, true);
     assert.equal(m.verse, 14);
     assert.equal(m.modified, desktop.modified);
     assert.equal(m.editedAt, phone.editedAt);
     assert.equal(m.placedAt, desktop.placedAt);
     assert.equal(m.client, desktop.client);
+    // Merged again, nothing changes.
+    assert.deepEqual(mergeRecords([m], [phone, desktop], { now: A2_NOW }), { put: [], remove: [], skipped: [], ahead: [] });
   }
-  const { follow: _f, ...off } = editForAudit2(b, { follow: undefined }, { now: "2026-11-04T12:00:00.000Z", client: "ios/2.1" });
-  const [m] = mergeSets([off], [desktop], { now: A2_NOW });
-  assert.equal("follow" in m, false, "turned off stays off");
-  assert.equal(m.verse, 14);
-  // Merged again, nothing changes.
-  assert.deepEqual(mergeRecords([m], [desktop, off], { now: A2_NOW }), { put: [], remove: [], skipped: [], ahead: [] });
 });
 
-test("DI3-3: three devices that rename, move, stop, delete and restore bookmarks and swap copies end with one notebook (property)", () => {
+/* ── A bookmark that stayed put is a saved passage on both sides (E324; vectors version 16) ─ */
+
+test("E324: a bookmark that stayed put, stored here in its old shape, meets the saved passage another device read it as", () => {
+  const old = a2bookmark("00000000-0000-4000-8000-0000000000c2", "2026-12-01T09:00:00.000Z", { follow: undefined, label: "Comfort", labels: ["l1"] });
+  delete old.follow;
+  const { follow: _f, from: _from, placedAt: _p, editedAt: _e, label: _l, ...rest } = old;
+  const theirs = { ...rest, kind: "savedPassage", labels: ["l1", "l2"], modified: "2026-12-05T09:00:00.000Z", client: "ios/2.3" };
+  const plan = mergeRecords([old], [theirs], { now: "2026-12-12T12:00:00.000Z" });
+  assert.deepEqual(plan.skipped, [], "one id, one kind: nothing is skipped");
+  assert.deepEqual(plan.put, [theirs]);
+  // The other way round: the old shape arriving loses to the newer saved passage here, and nothing is written.
+  assert.deepEqual(mergeRecords([theirs], [old], { now: "2026-12-12T12:00:00.000Z" }), { put: [], remove: [], skipped: [], ahead: [] });
+});
+
+test("E324: a record merged in today's shape alone is not written back for it (rule 5)", () => {
+  const old = a2bookmark("00000000-0000-4000-8000-0000000000c3", "2026-12-01T09:00:00.000Z", { label: "Sermon prep" });
+  delete old.name;
+  const note = createForAudit2("note", { bookKey: "john", chapter: 3, verse: 16, body: "x", marker: "note" }, { ...A2, now: "2026-12-02T09:00:00.000Z", id: "00000000-0000-4000-8000-0000000000c4" });
+  const plan = mergeRecords([old], [note], { now: "2026-12-12T12:00:00.000Z" });
+  assert.deepEqual(plan.put, [note], "the old bookmark is read with its name, and not written for that");
+  assert.equal(mergeSets([old], [note], { now: "2026-12-12T12:00:00.000Z" }).find((r) => r.id === old.id).name, "Sermon prep");
+});
+
+test("DI3-3: three devices that rename, move, delete and restore bookmarks and swap copies end with one notebook (property)", () => {
   let seed = 20261107;
   const rnd = (n) => {
     seed = (seed * 1664525 + 1013904223) >>> 0;
@@ -504,16 +523,15 @@ test("DI3-3: three devices that rename, move, stop, delete and restore bookmarks
         mine.push(made);
       } else if (op === 1 && live.length) {
         const r = live[rnd(live.length)];
-        mine.splice(mine.indexOf(r), 1, editForAudit2(r, { label: `name ${tick}` }, { now: iso(tick) }));
+        mine.splice(mine.indexOf(r), 1, editForAudit2(r, { name: `name ${tick}` }, { now: iso(tick) }));
       } else if (op === 2 && live.length) {
         const r = live[rnd(live.length)];
         const verse = 1 + rnd(30);
         mine.splice(mine.indexOf(r), 1, editForAudit2(r, { verse, endVerse: verse }, { now: iso(tick) }));
       } else if (op === 3 && live.length) {
         const r = live[rnd(live.length)];
-        const next = editForAudit2(r, { follow: r.follow ? undefined : true }, { now: iso(tick) });
-        if (next.follow === undefined) delete next.follow;
-        mine.splice(mine.indexOf(r), 1, next);
+        // Since E324 every bookmark moves: a second rename, as a reader names one after placing it.
+        mine.splice(mine.indexOf(r), 1, editForAudit2(r, { name: `Bookmark ${tick}` }, { now: iso(tick) }));
       } else if (op === 4 && live.length) {
         const r = live[rnd(live.length)];
         mine.splice(mine.indexOf(r), 1, trashForAudit2(r, { ...A2, now: iso(tick), id: `00000000-0000-4000-8000-b${String(++ids).padStart(11, "0")}` }));

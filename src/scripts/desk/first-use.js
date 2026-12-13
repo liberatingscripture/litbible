@@ -18,7 +18,8 @@
 //     seven days) when the last was made, and in a browser that syncs the
 //     sync's own status line in the same place. It changes its words, never
 //     its place;
-//   - `replyAtFirstUse`: the first highlight, note, or bookmark adds "New
+//   - `replyAtFirstUse`: the first highlight, note, bookmark, or saved
+//     passage adds "New
 //     here? Take the tour" to the line the action brings (NX-21).
 // They replace the card that asked where the notebook is kept (D6), the
 // reminder's checkbox, bar and dots (E113), E74's mark on the tab, and the
@@ -282,11 +283,11 @@ export function createFootLine({ store, now = () => new Date() }) {
 
 /* ── A reply at the first use ─────────────────────────────────────── */
 
-const MARK_KINDS = ["note", "highlight", "bookmark"];
-const SAID = { note: "Note saved.", highlight: "Highlighted.", bookmark: "Bookmark added." };
+const MARK_KINDS = ["note", "highlight", "bookmark", "savedPassage"];
+const SAID = { note: "Note saved.", highlight: "Highlighted.", bookmark: "Bookmark added.", savedPassage: "Passage saved." };
 
 /**
- * The first highlight, note, or bookmark a reader makes (the notebook held no
+ * The first highlight, note, bookmark, or saved passage a reader makes (the notebook held no
  * other) adds "New here? Take the tour" to the line the action brings
  * ("Highlighted · Undo"), while "Start here" still stands: the tour not taken
  * and not declined. A note saved and a bookmark added bring no line of their

@@ -231,7 +231,7 @@ export function createMineTab({ store, storeError, scope: pageScope = null, addA
     ${openNotebook ? `<p class="desk-mine__onward" hidden><a class="kit-go" href="/study/?notebook"></a></p>` : ""}
     ${emptyAction ? `<button type="button" class="kit-btn kit-btn--tinted desk-mine__how" hidden></button>` : ""}
     <section class="desk-mine__pins" aria-labelledby="deskMinePinsTitle${n}" hidden>
-      <h3 class="desk-mine__pins-title" id="deskMinePinsTitle${n}">Pinned footnotes</h3>
+      <h3 class="desk-mine__pins-title" id="deskMinePinsTitle${n}">Saved footnotes</h3>
       <ul class="desk-list desk-mine__pin-list"></ul>
     </section>`;
   if (pageScope && !inPanel) el.querySelector(".desk-seg__text").textContent = pageScope.label;
@@ -896,14 +896,14 @@ export function createMineTab({ store, storeError, scope: pageScope = null, addA
   /** Add to collection…, after Label… where a row has one (D13, decision 24). */
   const collectionTag = (r, on) => collectionsTag({ store, ctx, record: r, reference: on, track: (id) => (collectionsRow = id) });
 
-  /** Edit, a note's and a bookmark's (its verse, and whether it moves as the reader reads, E9). */
+  /** Edit, a note's, a bookmark's (its name and verse, E9), and a saved passage's (its verses and labels, E324). */
   function editTag(r, on) {
-    if (!onEdit || !(r.kind === "note" || (r.kind === "bookmark" && canEdit(r)))) return null;
+    if (!onEdit || !(r.kind === "note" || ((r.kind === "bookmark" || r.kind === "savedPassage") && canEdit(r)))) return null;
     const edit = document.createElement("button");
     edit.type = "button";
     edit.className = "desk-item__edit";
     edit.textContent = "Edit";
-    edit.setAttribute("aria-label", `Edit ${r.kind}${on ? ` on ${on}` : ""}`);
+    edit.setAttribute("aria-label", `Edit ${nameOf(r).toLowerCase()}${on ? ` on ${on}` : ""}`);
     edit.addEventListener("click", (e) => {
       e.stopPropagation();
       onEdit(r, edit);
@@ -1008,9 +1008,9 @@ export function createMineTab({ store, storeError, scope: pageScope = null, addA
     }
     li.append(head, kind);
     if (r.kind === "bookmark" && isFollowing(r)) kind.after(followLinkButton(r, ref), moveItHereButton(r, ref));
-    // A bookmark that moves as the reader reads starts doing so from this link
-    // (a modified click opens elsewhere and doesn't); one that stays put stops
-    // whatever was moving, since the reader has gone to it instead.
+    // A bookmark starts following the reader from this link (a modified
+    // click opens elsewhere and doesn't). A saved passage's leaves any follow
+    // be: the two are unrelated (E324).
     if (href && r.kind === "bookmark") {
       head.addEventListener("click", (e) => {
         if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button !== 0) return;

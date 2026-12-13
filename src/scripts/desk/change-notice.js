@@ -178,7 +178,7 @@ export function drawnNotices(records) {
 
 /** "Yellow highlight" or "Note", as the lists name a record. */
 export function markName(record) {
-  if (record?.kind === "footnotePin") return "Pinned footnote";
+  if (record?.kind === "footnotePin") return "Saved footnote";
   if (record?.kind === "highlight") {
     const c = typeof record.color === "string" ? record.color : "";
     return c ? `${c[0].toUpperCase()}${c.slice(1)} highlight` : "Highlight";
@@ -294,7 +294,7 @@ export function openNotice(trigger, record, { store, ctx, showInText = null, res
   const ref = recordReference(record);
   const words = noticeWords(notice, record, ref);
   const isPin = record.kind === "footnotePin";
-  const noun = isPin ? "pinned footnote" : record.kind === "highlight" ? "highlight" : "note";
+  const noun = isPin ? "saved footnote" : record.kind === "highlight" ? "highlight" : "note";
 
   const panel = el("div", "lit-panel--menu desk-notice");
   panel.setAttribute("role", "dialog");
@@ -316,7 +316,7 @@ export function openNotice(trigger, record, { store, ctx, showInText = null, res
   // and the first two lines of its words.
   const mark = el("p", "desk-notice__mark");
   if (isPin) {
-    mark.append(el("span", "desk-notice__kind", "Pinned footnote"));
+    mark.append(el("span", "desk-notice__kind", "Saved footnote"));
   } else if (record.kind === "highlight") {
     const chip = el("span", "desk-notice__chip");
     if (typeof record.color === "string") chip.dataset.color = record.color;
@@ -361,7 +361,7 @@ export function openNotice(trigger, record, { store, ctx, showInText = null, res
   // The words the reader marked, which are no longer there. For a pin, the
   // footnote as it read when pinned, when the diff above isn't showing it.
   if (isPin && !diff) {
-    panel.append(el("p", "desk-notice__marked", `You pinned: “${shortQuote(record.footnote, 40)}”`));
+    panel.append(el("p", "desk-notice__marked", `You saved: “${shortQuote(record.footnote, 40)}”`));
   } else if (notice.kind !== "reworded" && record.quote?.exact) {
     const marked = el("p", "desk-notice__marked");
     marked.append(`You marked: “${shortQuote(record.quote.exact, 24)}”`);
@@ -470,12 +470,12 @@ export function openNotice(trigger, record, { store, ctx, showInText = null, res
       const entry = trash ? store.lastEntry() : null;
       leave();
       if (entry) {
-        showUndo(isPin ? `Footnote on ${ref} unpinned.` : `${markName(record)} on ${ref} ${takeOff(record.kind)[1]}.`, () => undoEntry(entry));
+        showUndo(isPin ? `Footnote on ${ref} unsaved.` : `${markName(record)} on ${ref} ${takeOff(record.kind)[1]}.`, () => undoEntry(entry));
       }
       onDone?.("delete", record);
     } catch (err) {
       console.error("Study: the mark wasn't deleted", err);
-      fail(`${isPin ? "The footnote couldn’t be unpinned" : `The ${noun} couldn’t be ${takeOff(record.kind)[1]}`}, so it is still in your Notebook. Try again.`);
+      fail(`${isPin ? "The footnote couldn’t be unsaved" : `The ${noun} couldn’t be ${takeOff(record.kind)[1]}`}, so it is still in your Notebook. Try again.`);
     }
   }
 

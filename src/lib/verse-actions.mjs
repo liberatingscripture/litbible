@@ -5,8 +5,8 @@
 // `verseActions` in panel-pieces.js) and Study fills by key (desk/actions.js
 // answers `lit:panel-actions` with `action(key, …)` and `place(key, …)`).
 // Featherboa's "Beside scripture" (SITE-FEATHERBOA.md; BS-01 to BS-09), as BVJ
-// laid it out at Checkpoint A (Q149): Highlight, Note, and Bookmark on the
-// first line, Copy and Share on the second, each doing its usual thing in one
+// laid it out at Checkpoint A (Q149): Highlight, Note, Save, and Bookmark on
+// the first line (Save since E324, BVJ 2026-12-12), Copy and Share on the second, each doing its usual thing in one
 // press and then showing its choices beneath its line (Copy and Share only
 // open theirs: Copy text, Copy link, Copy with footnotes, Q170; Share text…,
 // Share image…, Print…); then a line, and the rows, Show in Notebook last. The
@@ -19,13 +19,15 @@
 
 /**
  * The actions over the rows, icon and word, on two lines (`line`; BVJ,
- * Checkpoint A, Q149): Highlight, Note, and Bookmark, then Copy and Share. A
+ * Checkpoint A, Q149): Highlight, Note, Save (E324), and Bookmark, then Copy
+ * and Share. A
  * `study` action is Study's and shows only once Study answers the panel, so
  * without Study the first line is empty and the second is Copy and Share.
  */
 export const TOP_ACTIONS = Object.freeze([
   Object.freeze({ key: "highlight", label: "Highlight", icon: "highlight", study: true, line: 1 }),
   Object.freeze({ key: "note", label: "Note", icon: "note", study: true, line: 1 }),
+  Object.freeze({ key: "save", label: "Save", icon: "pin", study: true, line: 1 }),
   Object.freeze({ key: "bookmark", label: "Bookmark", icon: "bookmark", study: true, line: 1 }),
   Object.freeze({ key: "copy", label: "Copy", icon: "copy", study: false, line: 2 }),
   Object.freeze({ key: "share", label: "Share", icon: "share", study: false, line: 2 }),

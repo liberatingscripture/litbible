@@ -10,7 +10,7 @@
 // footnotes, the records that sit on a verse. Which changes count: a
 // change to a verse's wording (text_updated) and a change to a footnote on
 // it (footnote_added, footnote_updated). A chapter's metadata and an intro,
-// glossary or article change are not "your verses". A pinned footnote sits
+// glossary or article change are not "your verses". A saved footnote sits
 // on a footnote, not on its verse's words, so only the footnote changes touch
 // it (BA90).
 //
@@ -28,7 +28,7 @@ import { entryIds } from "./release-notes-view.mjs";
 /** The change types that touch a verse a reader may have marked. */
 export const VERSE_CHANGE_TYPES = Object.freeze(["text_updated", "footnote_added", "footnote_updated"]);
 
-const ON_A_VERSE = new Set(["note", "highlight", "bookmark", "footnotePin", "place"]);
+const ON_A_VERSE = new Set(["note", "highlight", "bookmark", "savedPassage", "footnotePin", "place"]);
 
 /** The change types that touch a mark on a footnote rather than on the words. */
 const FOOTNOTE_CHANGE_TYPES = new Set(["footnote_added", "footnote_updated"]);

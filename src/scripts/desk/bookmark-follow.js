@@ -111,20 +111,20 @@ function writeFlag(next) {
 }
 
 /**
- * What a bookmark's row says about whether it moves (BVJ, 2026-11-04): one
+ * What a bookmark's row says about this tab's follow (BVJ, 2026-11-04): one
  * short word so the line never wraps in the Notebook's narrow list ("Bookmark ·
  * Following" is the longest), and the fuller sentence as the line's hover text.
- * "Following" is while this tab is moving it, "Moves" is a bookmark with the
- * switch on, "Stays put" one without. The words are an Opus agent's, who advised
- * against "Smart" and "Static". A row says it as drawn; the next redraw updates it.
+ * "Following" is while this tab is moving it and "Paused" while it waits;
+ * otherwise no word, since every bookmark moves (E324: "Moves" and "Stays
+ * put" went with the switch). A row says it as drawn; the next redraw
+ * updates it.
  *
  * @param {{ id: string }} bookmark
  * @returns {{ word: string, title: string }}
  */
 export function bookmarkState(bookmark) {
-  if (!isFollowing(bookmark)) return { word: "Stays put", title: "Stays on its verse" };
   const mine = readFlag();
-  if (mine?.id !== bookmark.id) return { word: "Moves", title: "Moves as I read, once it’s following me" };
+  if (mine?.id !== bookmark.id) return { word: "", title: "Moves as I read, once it’s following me" };
   return mine.paused
     ? { word: "Paused", title: "Waiting where I left off. It moves again when I read on from there, or I can move it here." }
     : { word: "Following", title: "Following me now: it moves as I read in this tab" };
@@ -147,35 +147,36 @@ export function isPausedHere(id) {
 
 /**
  * How a bookmark's mark looks (BVJ, 2026-11-04): "resting" for the one this tab
- * is following or has paused (an outline), "moves" (red) or "stays" (gold).
- * bookmark-mark.js names the margin's marks from it, and a row's line draws its
- * glyph from it, so the colors are the same wherever a bookmark shows (E28).
+ * is following or has paused (an outline), else "moves" (red). The gold of one
+ * that stayed put went with E324: that is a saved passage now, marked with
+ * the pin. bookmark-mark.js names the margin's marks from it, and a row's
+ * line draws its glyph from it, so the colors are the same wherever a
+ * bookmark shows (E28).
  *
- * @param {{ id: string, follow?: boolean }} bookmark
- * @returns {"resting" | "moves" | "stays"}
+ * @param {{ id: string }} bookmark
+ * @returns {"resting" | "moves"}
  */
 export function bookmarkLook(bookmark) {
-  if (restingId() === bookmark.id) return "resting";
-  return bookmark.follow === true ? "moves" : "stays";
+  return restingId() === bookmark.id ? "resting" : "moves";
 }
 
 /**
  * Write a bookmark row's "Bookmark · …" line into `el`, led by the bookmark's
  * mark in its color (E28; the words say the same, so the color is never the
  * only cue), and remember what it needs to be written again
- * (`syncBookmarkLines`).
+ * (`syncBookmarkLines`). With no follow in this tab the line is the kind
+ * alone ("Bookmark"); the bookmark's name is the row's words (E324).
  *
  * @param {HTMLElement} el the row's kind line
- * @param {{ id: string, follow?: boolean }} bookmark
+ * @param {{ id: string }} bookmark
  * @param {string} name what the row calls the kind ("Bookmark")
  */
 export function drawBookmarkLine(el, bookmark, name = "Bookmark") {
   el.dataset.bookmark = bookmark.id;
-  el.dataset.moves = bookmark.follow === true ? "1" : "0";
   el.dataset.kindName = name;
-  const { word, title } = bookmarkState({ id: bookmark.id, kind: "bookmark", follow: bookmark.follow });
+  const { word, title } = bookmarkState({ id: bookmark.id, kind: "bookmark" });
   el.innerHTML = glyph("bookmark", `desk-glyph desk-bookmark-glyph desk-bookmark-glyph--${bookmarkLook(bookmark)}`);
-  el.append(`${name} · ${word}`);
+  el.append(word ? `${name} · ${word}` : name);
   el.title = title;
 }
 
@@ -212,7 +213,7 @@ export function syncBookmarkLines(root = document) {
   }
   // A page with no list drawn (and a test's stand-in document) has no lines to redraw.
   for (const el of root?.querySelectorAll?.("[data-bookmark]") ?? []) {
-    drawBookmarkLine(el, { id: el.dataset.bookmark, follow: el.dataset.moves === "1" }, el.dataset.kindName);
+    drawBookmarkLine(el, { id: el.dataset.bookmark }, el.dataset.kindName);
   }
 }
 

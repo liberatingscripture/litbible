@@ -68,9 +68,10 @@ function highlight(extra = {}) {
 
 test("the constants are the format's lists", () => {
   assert.equal(SCHEMA_VERSION, 1);
-  assert.equal(KINDS.length, 10);
+  assert.equal(KINDS.length, 11);
   assert.ok(KINDS.includes("footnotePin"), "draft 2's tenth kind (BDR, 2026-10-09)");
   assert.ok(KINDS.includes("collection"), "kind 12, collections (D13, 2026-11-18)");
+  assert.ok(KINDS.includes("savedPassage"), "kind 13, saved passages (E324, 2026-12-12)");
   assert.ok(!KINDS.includes("legend"), "colour meanings were dropped 2026-10-07");
   assert.ok(!KINDS.includes("hidden"), "kind 3, the hidden passage, was dropped from all three on 2026-11-23");
   assert.deepEqual(COLORS, ["yellow", "green", "blue", "pink"]);
@@ -488,17 +489,17 @@ const oldRibbon = (extra = {}) =>
     { ...ctx, id: "rib-1" },
   );
 
-test("E9: a ribbon reads as a bookmark with its name as `label` and `follow: true`, on the same id", () => {
+test("E9, E324: a ribbon reads as a bookmark with its name as `name` and `follow: true`, on the same id", () => {
   const ribbon = oldRibbon({ labels: ["l1"], novel: { a: 1 } });
   const read = migrateRecord(ribbon);
   assert.equal(read.kind, "bookmark");
   assert.equal(read.id, "rib-1");
-  assert.equal(read.label, "Thursday group");
+  assert.equal(read.name, "Thursday group");
   assert.equal(read.follow, true);
-  assert.equal("name" in read, false);
+  assert.equal("label" in read, false);
   assert.equal("ribbon" in read, false);
   // Everything else survives, unknown fields included, and nothing is touched in `modified`.
-  assert.deepEqual({ ...read, kind: "place", name: "Thursday group", ribbon: true, label: undefined, follow: undefined }, { ...ribbon, label: undefined, follow: undefined });
+  assert.deepEqual({ ...read, kind: "place", ribbon: true, follow: undefined }, { ...ribbon, follow: undefined });
   assert.equal(read.modified, ribbon.modified);
   assert.deepEqual(validateRecord(read), []);
 });
@@ -508,6 +509,7 @@ test("E9: a ribbon with no name reads as an unnamed bookmark that moves", () => 
   assert.equal(read.kind, "bookmark");
   assert.equal(read.follow, true);
   assert.equal("label" in read, false);
+  assert.equal("name" in read, false);
 });
 
 test("E9: a place that is not a ribbon, and one from a newer schema, are carried as they arrived", () => {
@@ -523,7 +525,7 @@ test("E9: a deleted ribbon in the trash comes back as a bookmark that moves, and
   const read = migrateRecord(trash);
   assert.equal(read.deletedKind, "bookmark");
   assert.equal(read.record.kind, "bookmark");
-  assert.equal(read.record.label, "Thursday group");
+  assert.equal(read.record.name, "Thursday group");
   const back = restoreFromTrash(read, trashCtx);
   assert.equal(back.kind, "bookmark");
   assert.equal(back.follow, true);
@@ -541,6 +543,92 @@ test("E9: a bookmark's follow is checked and optional, and an old label is carri
   assert.deepEqual(validateRecord({ ...plain, label: "Sunday", follow: true }), []);
   assert.deepEqual(validateRecord({ ...plain, label: 7 }), [], "a name left from before is not read");
   assert.ok(validateRecord({ ...plain, follow: "yes" }).includes("follow is not true or false"));
+});
+
+/* ── E324: a bookmark that stayed put is a saved passage, and a bookmark has a name ── */
+
+const stayPut = (extra = {}) =>
+  createRecord(
+    "bookmark",
+    { bookKey: "romans", chapter: 8, verse: 38, endVerse: 38, label: "Comfort", labels: ["l1"], from: { kind: "search" }, novel: 1, ...extra },
+    { ...ctx, id: "bm-1" },
+  );
+
+test("E324: a bookmark without follow: true reads as a saved passage on the same id, its bookmark fields dropped", () => {
+  for (const follow of [undefined, false]) {
+    const old = stayPut(follow === false ? { follow } : {});
+    const read = migrateRecord(old);
+    assert.equal(read.kind, "savedPassage");
+    assert.equal(read.id, "bm-1");
+    for (const gone of ["follow", "from", "placedAt", "editedAt", "label"]) assert.equal(gone in read, false, gone);
+    // Its verses, labels, times, and fields this code doesn't know stay as they were.
+    assert.deepEqual(read.labels, ["l1"]);
+    assert.equal(read.novel, 1);
+    assert.equal(read.modified, old.modified);
+    assert.equal(read.verse, 38);
+    assert.deepEqual(validateRecord(read), []);
+    assert.equal(migrateRecord(read), read, "a second read changes nothing");
+  }
+});
+
+test("E324: a deleted bookmark that stayed put comes back from the trash as a saved passage, and deletedKind follows", () => {
+  const trash = trashRecord(stayPut(), trashCtx);
+  assert.equal(trash.deletedKind, "bookmark");
+  const read = migrateRecord(trash);
+  assert.equal(read.deletedKind, "savedPassage");
+  assert.equal(read.record.kind, "savedPassage");
+  assert.equal(migrateRecord(read), read);
+  const back = restoreFromTrash(read, trashCtx);
+  assert.equal(back.kind, "savedPassage");
+  assert.equal("placedAt" in back, false, "a saved passage carries no bookmark stamps");
+});
+
+test("E324: a bookmark that moves takes its old label as its name, cut to 40 code points; its own name wins", () => {
+  const moving = createRecord("bookmark", { bookKey: "john", chapter: 3, verse: 16, follow: true, label: "Sermon prep" }, ctx);
+  const read = migrateRecord(moving);
+  assert.equal(read.name, "Sermon prep");
+  assert.equal("label" in read, false);
+  assert.equal(read.modified, moving.modified);
+  assert.equal(migrateRecord(read), read);
+  const named = { ...moving, name: "Mine" };
+  assert.equal(migrateRecord(named), named, "a bookmark with a name keeps any old label untouched");
+  const long = migrateRecord({ ...moving, label: `${"🕊".repeat(45)}` });
+  assert.equal(Array.from(long.name).length, 40);
+  const blank = { ...moving, label: "   " };
+  assert.equal(migrateRecord(blank), blank, "a blank label isn't a name");
+});
+
+test("E324: a bookmark's name is checked when it has one", () => {
+  const b = createRecord("bookmark", { bookKey: "john", chapter: 3, verse: 16, follow: true }, ctx);
+  assert.deepEqual(validateRecord(b), [], "one from before 2026-12-12 has none");
+  assert.deepEqual(validateRecord({ ...b, name: "x".repeat(40) }), []);
+  assert.ok(validateRecord({ ...b, name: "x".repeat(41) }).some((p) => p.startsWith("name is too long")));
+  assert.ok(validateRecord({ ...b, name: 7 }).includes("name is not text"));
+});
+
+test("E324: a saved passage is whole verses with an optional copy of their words", () => {
+  const p = createRecord("savedPassage", { bookKey: "romans", chapter: 8, verse: 38, endVerse: 39, verseCopy: "You see…", verseCopyAsOf: "v20261201.1a2b3c4d" }, ctx);
+  assert.equal("placedAt" in p, false);
+  assert.deepEqual(validateRecord(p), []);
+  assert.ok(validateRecord({ ...p, endVerse: 37 }).includes("endVerse comes before verse"));
+  assert.ok(validateRecord({ ...p, verseCopy: 1 }).includes("verseCopy is not text"));
+  assert.ok(validateRecord({ ...p, bookKey: "enoch" }).some((x) => x.includes("is not a book")));
+});
+
+test("E324: a collection's rule for labeled bookmarks reads as one for labeled saved passages, live or in the trash", () => {
+  const rule = { id: "m1", type: "rule", match: { kind: "bookmark", label: "l1" }, except: ["x"], exceptAt: { x: 0 } };
+  const other = { id: "m2", type: "rule", match: { kind: "highlight", color: "yellow" }, except: [] };
+  const c = { id: "c1", kind: "collection", schema: 1, created: ctx.now, modified: ctx.now, client: "web", contentVersion: "v", labels: [], name: "Advent", members: [rule, other] };
+  const read = migrateRecord(c);
+  assert.deepEqual(read.members[0], { ...rule, match: { kind: "savedPassage", label: "l1" } });
+  assert.equal(read.members[1], other);
+  assert.equal(read.modified, c.modified);
+  assert.equal(migrateRecord(read), read);
+  const held = migrateRecord(trashRecord(c, trashCtx));
+  assert.equal(held.record.members[0].match.kind, "savedPassage");
+  assert.equal(held.deletedKind, "collection");
+  const newer = { ...c, collectionFormat: 99 };
+  assert.equal(migrateRecord(newer), newer, "a newer collection format is carried as it arrived");
 });
 
 /* ── A bookmark's two stamps (audit 3 DI3-3; merge vectors version 5) ──── */

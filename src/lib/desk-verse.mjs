@@ -82,7 +82,7 @@ export function gapNote(candidates, chapter, verse) {
 
 /**
  * How many of the reader's notes cover each verse: a Map from verse number to
- * count. Only notes count (a bookmark marks a place and says nothing), and a
+ * count. Only notes count (a bookmark or a saved passage marks a place and says nothing), and a
  * note on verses 3 to 5 counts once on each of 3, 4 and 5. A verse no note
  * covers is not in the map.
  */

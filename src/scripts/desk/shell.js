@@ -16,7 +16,7 @@ import { createHistory } from "./history.js";
 import { initNoteSettings } from "./note-settings.js";
 import { initActions } from "./actions.js";
 import { createNotesMargin } from "./notes-margin.js";
-import { openBookmarkForm } from "./bookmark-form.js";
+import { openRecordForm } from "./record-form.js";
 import { openNoteEditor } from "./note-editor.js";
 import { createVerseLabels } from "./verse-labels.js";
 import { createHighlights } from "./highlights.js";
@@ -126,11 +126,8 @@ async function start({ handOver }) {
   // back, so it starts before anything can write.
   if (store) createHistory({ store, ctx });
   // A note opens in the editor from the margin or the panel's list, and a
-  // bookmark in its own small form ("Move as I read"; E9).
-  const edit = (record, trigger, restoreFocus = trigger) =>
-    record.kind === "bookmark"
-      ? openBookmarkForm({ trigger, store, ctx, record, restoreFocus })
-      : openNoteEditor({ trigger, store, ctx, ref: recordReference(record), record, restoreFocus });
+  // bookmark or a saved passage in its own small form (E9, E324).
+  const edit = (record, trigger, restoreFocus = trigger) => openRecordForm({ trigger, store, ctx, record, restoreFocus });
   // `body` is a note's opening words: the Greek, for a note from the Greek tab
   // (4k), whose selection menu also says where focus goes back to. A note on
   // verses keeps a copy of them from its own chapter, which on a page that

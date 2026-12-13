@@ -139,7 +139,7 @@ export const TOUR_PARTS = ["Marking the text", "The Notebook", "Finding and keep
  *
  * Audit 4 (BVJ, 2026-11-07; TR4-2, TR4-3): "Open the menu" no longer explains
  * "Move as I read", which the help page and the Edit bookmark form's hint
- * cover, so the first card is five lines; and "Pin a footnote" runs in the
+ * cover, so the first card is five lines; and "Save a footnote" runs in the
  * Notebook part, right after "This verse", whose tab lists the footnotes it
  * pins, rather than before the Notebook has been shown. Still 10 steps.
  *
@@ -169,7 +169,7 @@ export const TOUR_STEPS = [
     title: "The verse menu",
     body: {
       study:
-        "Select a verse number to open its menu. “Highlight,” “Note,” “Bookmark,” and “Copy” act in one press, then show their choices beneath. Select any words instead, and they work on just those words. “Add to sheet…” puts the verse on one of your sheets, and “Add to collection…” in one of your collections.",
+        "Select a verse number to open its menu. “Highlight,” “Note,” “Save,” “Bookmark,” and “Copy” show their choices beneath. Select any words instead, and they work on just those words. “Add to sheet…” puts the verse on one of your sheets, and “Add to collection…” in one of your collections.",
       prose: "Select any words. The panel that opens has a “Notebook” row with “Add a note.”",
     },
   },
@@ -229,10 +229,10 @@ export const TOUR_STEPS = [
     views: ["study"],
     since: "1h",
     notebook: true,
-    title: "Pin a footnote",
+    title: "Save a footnote",
     body: {
       default:
-        "Select a footnote letter, then the thumbtack button, “Pin footnote” (it fills in once pinned), to keep that footnote in the Notebook tab, under “Pinned footnotes,” where it stays in reach as you read.",
+        "Select a footnote letter, then the pin button, “Save footnote” (it fills in once saved), to keep that footnote in the Notebook tab, under “Saved footnotes,” where it stays in reach as you read.",
     },
   },
   {
@@ -258,7 +258,7 @@ export const TOUR_STEPS = [
     title: "Undo, and Your marks",
     body: {
       default:
-        "Ctrl+Z undoes your last change to the Notebook, and Ctrl+Y redoes it (⌘Z and ⇧⌘Z on a Mac). Turning off “Your marks” in Display (the “Aa” button), or pressing H, clears your notes, highlights, and bookmarks from the page; turning it on brings them back.",
+        "Ctrl+Z undoes your last change to the Notebook, and Ctrl+Y redoes it (⌘Z and ⇧⌘Z on a Mac). Turning off “Your marks” in Display (the “Aa” button), or pressing H, clears your notes, highlights, bookmarks, and saved passages from the page; turning it on brings them back.",
     },
   },
   {
@@ -488,7 +488,7 @@ export const DESK_TOUR_STEPS = [
     title: "Notebook",
     body: {
       default:
-        "What you’ve kept in the chapter you’re reading: notes, highlights, bookmarks, and pinned footnotes, with a link to the whole Notebook. A bookmark can “Move as I read,” so it keeps your place through a book.",
+        "What you’ve kept in the chapter you’re reading: notes, highlights, bookmarks, saved passages, and saved footnotes, with a link to the whole Notebook. A bookmark moves as you read, so it keeps your place through a book.",
     },
     more: "See how to make them: the Notebook tour",
   },
@@ -528,7 +528,7 @@ export const DESK_TOUR_STEPS = [
     title: "Collections",
     body: {
       default:
-        "A collection gathers notes, highlights, bookmarks, sheets, and passages for one purpose, such as a class or a sermon series. Nothing is copied: change a note, and the collection shows the change. Collections, in the sidebar, lists your newest, and “New…” at its foot starts one.",
+        "A collection gathers notes, highlights, saved passages, sheets, and passages for one purpose, such as a class or a sermon series. Nothing is copied: change a note, and the collection shows the change. Collections, in the sidebar, lists your newest, and “New…” at its foot starts one.",
     },
     more: "More on the help page: How collections work",
   },
@@ -540,7 +540,7 @@ export const DESK_TOUR_STEPS = [
     title: "Adding to a collection",
     body: {
       default:
-        "Select a verse number in the LIT to open its menu: “Add to collection…” puts the verse in one of your collections, or a new one. In the Notebook tab, a row’s “Add to collection…” does the same for what you’ve kept, and a collection’s own “Add” brings in a sheet or a label’s bookmarks. Nothing is added here.",
+        "Select a verse number in the LIT to open its menu: “Add to collection…” puts the verse in one of your collections, or a new one. In the Notebook tab, a row’s “Add to collection…” does the same for what you’ve kept, and a collection’s own “Add” brings in a sheet or a label’s saved passages. Nothing is added here.",
     },
   },
   // The commands moved out of the title menu into a row under the header
@@ -626,7 +626,7 @@ export const SHEET_TOUR_STEPS = [
     title: "Add passages",
     body: {
       default:
-        "Type a reference in the form under “Reading,” or choose one of your notes, highlights, or bookmarks listed beneath it. In a LIT tab and on the Read page, “Add to sheet…” in a verse’s menu lists your sheets, and selected words add just those words.",
+        "Type a reference in the form under “Reading,” or choose one of your notes, highlights, bookmarks, or saved passages listed beneath it. In a LIT tab and on the Read page, “Add to sheet…” in a verse’s menu lists your sheets, and selected words add just those words.",
     },
   },
   {
@@ -648,7 +648,7 @@ export const SHEET_TOUR_STEPS = [
     title: "Your own words, and more",
     body: {
       default:
-        "The row under the page adds the rest: your text, a question with lines to write on (and an answer on the leader’s copy), space, a page break, and a key terms box filled in from the passages. “From my notes…” brings your notes, highlights, and pinned footnotes on these passages onto the sheet, or a whole collection at once. Point between two parts, and an “Add” pill puts one right there.",
+        "The row under the page adds the rest: your text, a question with lines to write on (and an answer on the leader’s copy), space, a page break, and a key terms box filled in from the passages. “From my notes…” brings your notes, highlights, and saved footnotes on these passages onto the sheet, or a whole collection at once. Point between two parts, and an “Add” pill puts one right there.",
     },
   },
   {

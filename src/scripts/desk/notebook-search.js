@@ -23,7 +23,7 @@ import {
 } from "../../lib/desk-greek-notes.mjs";
 import { matchNouns, NOTEBOOK_GROUP_TITLE, notebookSearchHref, searchNotebook } from "../../lib/desk-search.mjs";
 import { readingSurface } from "../desk-frame.js";
-import { followBookmark, stopFollowing } from "./bookmark-follow.js";
+import { followBookmark } from "./bookmark-follow.js";
 import { openCommandsWindow } from "./commands-window.js";
 import { greekChapter, pageChapter } from "./page.js";
 import { readRecords } from "./readonly-notebook.js";
@@ -223,16 +223,14 @@ function groupShell(title) {
 
 /**
  * A bookmark's result opens it as its row in the Notebook's list does
- * (BVJ, 2026-11-04): one that moves starts following the reader, and one that
- * stays put stops whatever was moving. A modified click opens elsewhere and
- * changes nothing.
+ * (BVJ, 2026-11-04): it starts following the reader. Every bookmark moves
+ * (E324). A modified click opens elsewhere and changes nothing.
  */
 function openAsBookmark(el, hit) {
   if (hit.kind !== "bookmark" || !hit.href) return;
   el.addEventListener("click", (e) => {
     if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button !== 0) return;
-    if (hit.follow) followBookmark({ id: hit.id, bookKey: hit.bookKey }, el.href);
-    else stopFollowing();
+    followBookmark({ id: hit.id, bookKey: hit.bookKey }, el.href);
   });
 }
 

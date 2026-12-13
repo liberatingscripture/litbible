@@ -123,7 +123,10 @@
 //      change to an arriving record is migrateRecord, which returns it as it
 //      was unless something needed filling in or a note's marker has an old
 //      name (`ribbon` and `bookmark` read as `note`, `star` as `emphasis`;
-//      vectors version 9). A `hidden` record (kind 3, dropped 2026-11-23) is
+//      vectors version 9), or it is in a bookmark's old shape (a bookmark
+//      that stays put reads as a saved passage, an old `label` as a moving
+//      bookmark's `name`, a collection's rule for labeled bookmarks as one for
+//      labeled saved passages; vectors version 16). A `hidden` record (kind 3, dropped 2026-11-23) is
 //      an unknown kind like any other, and is carried as it arrived.
 //   8. Highlights are NOT re-run through the overlap rule (desk-highlights.mjs).
 //      Each client applies that only when the reader makes or removes a
@@ -136,7 +139,10 @@
 //      record, so a trash record never replaces the note it shares an id
 //      with (audit BA11). The
 //      local side is trusted to be what the store holds: its records are only
-//      read, leniently (a local time that won't parse loses to anything).
+//      read, leniently (a local time that won't parse loses to anything), and
+//      through migrateRecord, as every side is (E324: a bookmark that stayed
+//      put is a saved passage on both sides, not a bookmark here and a saved
+//      passage arriving).
 //      Several records with one id inside one input are merged among
 //      themselves first, by the same rules (an exact tie there takes the
 //      smaller JSON text, so the order of the input never matters).
@@ -764,8 +770,12 @@ function combine(local, incoming, { now, exported, tiebreak } = {}) {
     arriving.push(r);
   }
 
+  // This side is read the way it is shown (migrateRecord, rule 5), so a
+  // bookmark that stayed put, still stored in its old shape here, meets the
+  // saved passage another device read it as (E324) as one record of one kind.
+  // mergeRecords doesn't count that reading as a change to write.
   const mine = dedupe(
-    (local ?? []).filter((r) => typeof r?.id === "string" && r.id),
+    (local ?? []).filter((r) => typeof r?.id === "string" && r.id).map(migrateRecord),
     pickWithin,
   );
 
@@ -885,7 +895,9 @@ export function mergeRecords(local, incoming, opts) {
   const { records, skipped, ahead } = combine(local, incoming, opts);
   const before = new Map();
   for (const r of local ?? []) if (typeof r?.id === "string" && r.id) before.set(r.id, r);
-  const put = records.filter((r) => !before.has(r.id) || !sameRecord(before.get(r.id), r));
+  // A record the merge only read in today's shape is not written for that (rule 5).
+  const unchanged = (was, r) => sameRecord(was, r) || sameRecord(migrateRecord(was), r);
+  const put = records.filter((r) => !before.has(r.id) || !unchanged(before.get(r.id), r));
   const kept = new Set(records.map((r) => r.id));
   const remove = [...before.keys()].filter((id) => !kept.has(id)).sort();
   return { put, remove, skipped, ahead };

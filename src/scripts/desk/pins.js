@@ -155,7 +155,7 @@ export async function unpinRecord(store, record, { afterUndo = null } = {}) {
   // back exactly this one (history.js).
   const entry = store.lastEntry();
   const ref = recordReference(record);
-  const said = `Footnote${ref ? ` on ${ref}` : ""} unpinned.`;
+  const said = `Footnote${ref ? ` on ${ref}` : ""} unsaved.`;
   if (entry) {
     showUndo(said, async () => {
       await undoEntry(entry);
@@ -182,7 +182,7 @@ async function toggle(id, label, where) {
     { now: new Date().toISOString(), ...env.ctx() },
   );
   await env.store.save(record);
-  announce(`Footnote ${label} pinned.`);
+  announce(`Footnote ${label} saved.`);
 }
 
 /* ── The button ──────────────────────────────────────────────────── */
@@ -197,12 +197,12 @@ export const ICON_PIN = icon("pin", { size: 14 });
 /** Set a button's state and tooltip from whether its footnote is pinned. */
 function paint(button) {
   const pinned = Boolean(current.get(keyOf(whereOf(button)))?.has(button.dataset.deskPin));
-  const name = `Pin footnote ${button.dataset.deskPinLabel}`;
+  const name = `Save footnote ${button.dataset.deskPinLabel}`;
   button.setAttribute("aria-pressed", String(pinned));
   // No visible words, so the label is the name; the letter says which footnote.
   // The name stays put (aria-pressed is the state); the tooltip says what a press does.
   button.setAttribute("aria-label", name);
-  setTip(button, pinned ? `Unpin footnote ${button.dataset.deskPinLabel}` : name);
+  setTip(button, pinned ? `Unsave footnote ${button.dataset.deskPinLabel}` : name);
 }
 
 /**
@@ -230,8 +230,9 @@ export function pinButton(id, label, where = pageChapter()) {
   button.dataset.deskPinChapter = String(at.chapter);
   // The word shows where a list has room for it (E72: the Footnotes list, the
   // Footnotes pane, This verse); the popover keeps the glyph alone. It never
-  // names the button, which is "Pin footnote 3" (aria-label).
-  button.innerHTML = `${ICON_PIN}<span class="desk-pin__word" aria-hidden="true">Pin</span>`;
+  // names the button, which is "Save footnote 3" (aria-label). A pinned
+  // footnote is a "saved footnote" on screen (E324); the record keeps its kind.
+  button.innerHTML = `${ICON_PIN}<span class="desk-pin__word" aria-hidden="true">Save</span>`;
   paint(button);
   // A chapter nothing has read yet (a pane's, on /desk) doesn't know its pins.
   if (!current.has(keyOf(at))) load(at).then(() => paint(button));
@@ -243,7 +244,7 @@ export function pinButton(id, label, where = pageChapter()) {
       await toggle(id, label, at);
     } catch (err) {
       console.error("Study: the footnote couldn't be pinned or unpinned", err);
-      showNotice("The pin couldn’t be saved in this browser, so nothing changed. Try again.");
+      showNotice("That couldn’t be saved in this browser, so nothing changed. Try again.");
     } finally {
       done();
       paint(button);

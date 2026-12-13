@@ -13,7 +13,7 @@
 // Pure: records and labels in; lists and words out.
 
 import { liveLabels, takesLabels } from "./desk-labels.mjs";
-import { BOOKMARK_MOVES, BOOKMARK_STAYS, filterRecords, kindPlural, kindsPresent } from "./desk-notebook.mjs";
+import { filterRecords, kindPlural, kindsPresent } from "./desk-notebook.mjs";
 import { COLORS } from "./desk-records.mjs";
 
 /**
@@ -53,25 +53,24 @@ export function narrow(records, filters = NO_FILTERS, labels = new Map(), change
 
 /**
  * The filters after one menu's choice (`key` "kind", "color", or "labelId";
- * `value` null for All). A color means highlights and a label bookmarks, so
+ * `value` null for All). A color means highlights and a label saved passages, so
  * choosing one leaves a kind that can't hold it, and choosing another kind
  * leaves the color and the label behind, as the old page did.
  */
 export function chooseFilter(filters, key, value) {
   const next = { ...filters, [key]: value ?? null };
-  const bookmarkish = (k) => k === "bookmark" || k === BOOKMARK_MOVES || k === BOOKMARK_STAYS;
+  const labeled = (k) => k === "savedPassage";
   if (key === "kind" && value) {
     if (value !== "highlight") next.color = null;
-    if (!bookmarkish(value)) next.labelId = null;
+    if (!labeled(value)) next.labelId = null;
   }
   if (key === "color" && value && next.kind && next.kind !== "highlight") next.kind = null;
-  if (key === "labelId" && value && next.kind && !bookmarkish(next.kind)) next.kind = null;
+  if (key === "labelId" && value && next.kind && !labeled(next.kind)) next.kind = null;
   return next;
 }
 
 /**
- * Kind ▾'s choices (NB-03): All, then each kind the Notebook holds, with the
- * two kinds of bookmark once it holds both, as the old Show menu offered.
+ * Kind ▾'s choices (NB-03): All, then each kind the Notebook holds.
  * Each count is of the rows the other filters leave, so it says what the
  * choice would show. The kind in force stays offered where the list holds
  * none of it (a chapter's Notes keeps its filters as the reader reads on,

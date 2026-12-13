@@ -102,7 +102,6 @@
 //   with the reading only while it shows. A tab's id is its place's own, so
 //   every body goes when another place opens.
 
-import { recordReference } from "../../lib/desk-store-core.mjs";
 import { collectionName, holdsItem } from "../../lib/desk-collections.mjs";
 import { sheetName } from "../../lib/desk-sheet-passages.mjs";
 import {
@@ -188,8 +187,7 @@ import { mountPane } from "./desk-panes.js";
 import { createHistory } from "./history.js";
 import { SETTINGS_EVENT, initNoteSettings } from "./note-settings.js";
 import { undoOldReading } from "./lit-marks.js";
-import { openBookmarkForm } from "./bookmark-form.js";
-import { openNoteEditor } from "./note-editor.js";
+import { openRecordForm } from "./record-form.js";
 import { initPins } from "./pins.js";
 import { openStore } from "./store.js";
 import { initUndo, showNotice } from "./undo-bar.js";
@@ -290,12 +288,7 @@ async function start() {
     createHighlights({ store });
     createVerseLabels({ store });
   }
-  const onEdit = store
-    ? (record, trigger) =>
-        record.kind === "bookmark"
-          ? openBookmarkForm({ trigger, store, ctx, record, restoreFocus: trigger })
-          : openNoteEditor({ trigger, store, ctx, ref: recordReference(record), record, restoreFocus: trigger })
-    : null;
+  const onEdit = store ? (record, trigger) => openRecordForm({ trigger, store, ctx, record, restoreFocus: trigger }) : null;
   // The draft chapters of each book, written at build (desk.astro), so the
   // LIT tab shows a run of them as one stub without fetching each.
   let drafts = {};
