@@ -25,14 +25,18 @@ const PATHS = {
   lightbulb: `<path d="M12 2a7 7 0 0 0-4.2 12.6c.8.6 1.2 1.4 1.2 2.4h6c0-1 .4-1.8 1.2-2.4A7 7 0 0 0 12 2z" fill="#7B3FD1"/><rect x="9" y="18.4" width="6" height="2" rx="1" fill="#7B3FD1"/><rect x="10" y="21.2" width="4" height="1.8" rx=".9" fill="#7B3FD1"/>`,
   flame: `<path d="M12 1.8c.6 3.4 5.7 6 5.7 11.4A5.7 5.7 0 0 1 6.3 13.2c0-2.6 1.3-4.3 2.6-5.6.2 1.9 1 3 2.2 3.4-.3-3.5.2-6.4.9-9.2z" fill="#E8590C"/><path d="M12 22.2a3 3 0 0 1-3-3c0-1.8 1.6-2.8 2.2-4.6 1.6 1.3 3.8 2.6 3.8 4.6a3 3 0 0 1-3 3z" fill="#FFD08A"/>`,
 };
-// A bookmark's mark (the kind, drawn red by desk.css's .desk-bookmark-mark__glyph).
-// Not a note marker: the marker that once had this shape (named `bookmark`,
-// then `ribbon`, redrawn in E42) left the format on 2026-11-23, and
-// migrateRecord reads either name as `note` before a note is drawn.
-PATHS.bookmark = `<path d="M6 2.5h12a1 1 0 0 1 1 1v18l-7-4.6-7 4.6v-18a1 1 0 0 1 1-1z" fill="#1E7A46"/>`;
-
-/** A marker's glyph as SVG markup; an unknown marker gets the plain note's. */
+/**
+ * A marker's glyph as SVG markup; an unknown marker gets the plain note's.
+ * "bookmark" is a bookmark's mark, not a marker: Lucide's `bookmark`, the
+ * menu's Bookmark icon (BVJ, 2026-12-12: “the glyph used for … bookmarks
+ * (the red ribbon) is the one from Lucide”), drawn red by desk.css
+ * (.desk-bookmark-mark__glyph, .desk-bookmark-glyph--…). The note marker
+ * that once had a ribbon's shape (named `bookmark`, then `ribbon`) left the
+ * format on 2026-11-23, and migrateRecord reads either name as `note` before
+ * a note is drawn.
+ */
 export function glyph(marker, cls = "desk-glyph") {
+  if (marker === "bookmark") return icon("bookmark", { size: 14, className: cls });
   // An own, string-named entry only: a record from a newer schema may carry any
   // value here, and `PATHS["constructor"]` is a function, not a drawing (SEC Q2).
   const inner = typeof marker === "string" && Object.hasOwn(PATHS, marker) ? PATHS[marker] : PATHS.note;

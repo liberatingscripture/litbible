@@ -57,7 +57,7 @@ export const COMMANDS = Object.freeze([
   {
     id: "hide-notes",
     name: (ctx) => (ctx.hidden ? "Show your marks" : "Hide your marks"),
-    keywords: ["hide", "show", "notes", "highlights", "bookmarks", "private", "screen"],
+    keywords: ["hide", "show", "notes", "highlights", "bookmarks", "saved", "private", "screen"],
     needs: "surface",
     hint: "On this page",
   },

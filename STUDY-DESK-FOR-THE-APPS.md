@@ -821,6 +821,14 @@ it until that launch. `STUDY-DESK-FIXES.md`, E324, has the list.
     Name filled with “Bookmark 1” and an Add bookmark button; the bar then
     says “Bookmark “Bookmark 1” added at John 3:16.” A taken name is
     “You already have a bookmark named “Hope.””
+- **BVJ's answers to the build's calls, the same day** (E324 has all
+  six): “There should be no link whatsoever between saved passages and
+  bookmarks,” so on the website they hide and show by settings of their
+  own, and a saved passage's link never stops a bookmark's follow. The
+  menu's Save also offers each ticked label's collection rules (“Add every
+  saved passage labeled Lent automatically”), written with the saved
+  passage as one step. A saved passage's pin is in the saved footnotes'
+  green; a bookmark's ribbon is Lucide's `bookmark`, red.
 - **Nothing new for the apps to build** beyond ask 34. Saving into a
   collection from Save is the website's next change.
 

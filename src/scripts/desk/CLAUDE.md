@@ -358,9 +358,9 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
      popover lies over the left pane, else over the Notebook
      (`panePopover`). **Where the Notebook floats and shows, the margin
      draws no notes** (BS-15; `notesInMargin` in `notes-margin.js`);
-     bookmarks and highlights stay, and folding it brings the notes back. Bookmarks show in the same `<aside>` as a red mark,
-     and saved passages as a pin (see "Bookmarks, and Continue reading"),
-     under one switch (`data-desk-bookmarks`). **A bookmark's mark shows its row
+     bookmarks and highlights stay, and folding it brings the notes back. Bookmarks show in the same `<aside>` as Lucide's
+     red ribbon and saved passages as its pin (rule 13), each under its own
+     setting (`data-desk-bookmarks`, `data-desk-saved`). **A bookmark's mark shows its row
      in the Notebook tab** (BVJ, 2026-12-05, Q482): a press opens or
      expands the panel on that tab at the mark's own chapter (one read on
      into, until the reader's chapter changes; `showRecord` in `panel.js`
@@ -377,8 +377,8 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
      open at a time** (E156): opening one folds the last, and a click outside
      it folds it.
      The notes' setting (`data-desk-notes`) has no pre-paint script. Turning "Your marks" off (M1, key H; the
-     tray, `desk-marks.mjs`) saves, turns off and puts back "Notes in the
-     margin", "Bookmarks" and both views' highlights (`note-settings.js`). Going to a note
+     tray, `desk-marks.mjs`) saves, turns off and puts back notes, bookmarks,
+     saved passages, and both views' highlights (`note-settings.js`). Going to a note
      from the panel still marks its words and focuses their first verse
      number (BA19).
      **A verse holds one bookmark** (below): Add bookmark and Remove plan
@@ -504,9 +504,8 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
      names the leader's alone (SH-22); "Dictionary forms" for lemmas. "Marker" is
      only a note's icon ("Marker: Question," "the Question marker"); a
      trashed item's leftover is "a record that it was deleted," never a
-     marker or a note. "Marks" is the umbrella for notes, highlights, and
-     bookmarks, defined in the help page's paragraph "Your marks," so a bookmark "shows in red," not "is a
-     red mark."
+     marker or a note. "Marks" is the umbrella for notes, highlights, saved
+     passages, and bookmarks (the help page's "Your marks").
   11. **Ctrl+Z (⌘Z) and redo undo this tab's changes to the notebook**, one
      history per page visit, 50 deep. The store records an entry for every
      write the reader makes (`apply` in `desk/store.js`, which reads the
@@ -678,11 +677,13 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        with focus (BVJ: “the Save button being included there”), which saves
        and closes the menu. **Saved passages may overlap, but exactly the
        same verses are saved once** (`savedOn`): there the top line reads
-       "Saved" and Unsave sits beside Save. Labels made and the record are one
-       `store.change` (`planSaveChoices`), one undo. A row's Edit… opens
-       "Edit saved passage" (Verses, Labels, and their collections' rules,
-       Q415). Its mark is a pin at its first verse in the saved footnotes'
-       tint, under the bookmarks' switch, so Reading keeps four marks.
+       "Saved" and Unsave sits beside Save. Under a ticked label, it and a
+       row's Edit… ("Edit saved passage": Verses, Labels) offer its
+       collections' rules (Q415; BVJ: “from the beginning”), one planner
+       (`desk-label-rules.mjs`) and one set of boxes (`label-rules.js`).
+       Labels made, rules and the record are one `store.change`, one undo.
+       Its mark is a pin at its first verse in the saved footnotes' tint,
+       under a setting of its own (BVJ: “no link whatsoever” with bookmarks).
      - **Bookmarks, and Continue reading** (`desk-bookmarks.mjs`,
        `desk-bookmark-change.mjs`, `desk-bookmark-names.mjs`,
        `desk/bookmark-follow.js`, `desk/bookmark-form.js`; STUDY-DESK-FIXES.md

@@ -138,8 +138,10 @@
                      #   notebook search and commands
                      #   (desk-search, desk-commands) and first use
                      #   (desk-first-use); "Your marks," the one switch
-                     #   over the notes', bookmarks', and highlights'
-                     #   settings (desk-marks); the Greek tab's helpers
+                     #   over the notes', bookmarks', saved passages',
+                     #   and highlights' settings (desk-marks); a
+                     #   label's collection rules, written with a saved
+                     #   passage (desk-label-rules); the Greek tab's helpers
                      #   (desk-greek) and a note started from its words
                      #   (desk-note-from-greek); Study's places, panes,
                      #   and tabs (desk-study: the model, the saved state

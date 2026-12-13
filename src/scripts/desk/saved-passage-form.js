@@ -14,50 +14,19 @@
 // beside it puts the saved passage in the trash, as the menu's does.
 
 import { icon } from "../../lib/icons.mjs";
-import { collectionTooBig } from "../../lib/desk-collection-format.mjs";
-import {
-  addRule,
-  collectionName,
-  collectionRows,
-  planCollectionChange,
-  ruleAddedWords,
-  ruleFor,
-  ruleRecords,
-  ruleStoppedWords,
-  ruleToItems,
-  ruleWords,
-} from "../../lib/desk-collections.mjs";
+import { planLabelRules, rulesSaid } from "../../lib/desk-label-rules.mjs";
 import { planSaveChoices, planUnsave } from "../../lib/desk-saved-passages.mjs";
-import { numberWord } from "../../lib/desk-wording.mjs";
 import { planWrite, recordReference } from "../../lib/desk-store-core.mjs";
 import { parseReference } from "../search-core.js";
 import { closePanel, showPanel } from "../lit-panel.js";
 import { collectionLink } from "./collections/add-passage.js";
-import { boxRow, ruleListed } from "./collections/collections-popover.js";
 import { busy as holdButton, isBusy } from "./focus-keep.js";
 import { undoEntry } from "./history.js";
 import { labelBoxes } from "./label-boxes.js";
+import { labelRules } from "./label-rules.js";
 import { showNotice, showUndo } from "./undo-bar.js";
 
 let seq = 0;
-
-/**
- * What the undo bar adds for the collections a save changed (`rules`, each
- * `{ id, where, on, count, words }`): the rule's own sentence when there is
- * one, with the collection's link; else how many collections changed.
- *
- * @returns {{ words: string, link: string | null }}
- */
-function collectionsSaid(rules) {
-  if (!rules.length) return { words: "", link: null };
-  if (rules.length === 1) {
-    const [r] = rules;
-    return { words: r.on ? ruleAddedWords(r.count, r.words, r.where) : ruleStoppedWords(r.count, r.words, r.where), link: r.id };
-  }
-  const ids = [...new Set(rules.map((r) => r.id))];
-  if (ids.length === 1) return { words: `Rules changed in ${rules[0].where}.`, link: ids[0] };
-  return { words: `Rules changed in ${numberWord(ids.length)} collections.`, link: null };
-}
 
 /**
  * @param {object} options
@@ -88,7 +57,6 @@ export function openSavedPassageForm({ trigger, store, ctx, record, restoreFocus
       <input type="text" class="desk-bookmark-form__verse" id="deskSavedVerses${n}" autocomplete="off"
         spellcheck="false" placeholder="John 3:16–18" />
     </div>
-    <div class="desk-labels__rules"></div>
     <p class="desk-editor__error" role="alert" hidden></p>
     <div class="desk-editor__actions">
       <button type="button" class="desk-editor__delete">Unsave</button>
@@ -100,60 +68,18 @@ export function openSavedPassageForm({ trigger, store, ctx, record, restoreFocus
   const shownVerses = ref;
   const versesInput = panel.querySelector(".desk-bookmark-form__verse");
   versesInput.value = shownVerses;
-  const rulesBox = panel.querySelector(".desk-labels__rules");
 
-  /** Each rule box drawn, by `${label key}|${collection id}`: whether the collection had the rule, and whether it is ticked. */
-  const rules = new Map();
-  let opened = [];
-  let heads = 0;
-  const labels = labelBoxes({ onChange: drawRules });
-  panel.querySelector(".desk-bookmark-form__field").after(labels.el);
+  // Under the labels, the collections that add every saved passage with a
+  // label ticked (label-rules.js, as the menu's Save draws them).
+  const rules = labelRules();
+  const labels = labelBoxes({ onChange: () => rules.draw(labels.list()) });
+  panel.querySelector(".desk-bookmark-form__field").after(labels.el, rules.el);
   labels.el.hidden = true;
-
-  // Under the labels, a group for each label ticked, while there is a
-  // collection to have its rule: "Add every saved passage labeled Lent
-  // automatically," a box for each collection, as "Add to collection…" has it.
-  // A label unticked hides its group, and Save forgets what was changed there.
-  function drawRules() {
-    const groups = [];
-    for (const l of labels.list()) {
-      if (!l.on) continue;
-      const match = { kind: "savedPassage", label: l.key };
-      const shown = ruleListed(opened, match);
-      if (!shown.length) continue;
-      const words = ruleWords({ kind: "savedPassage", label: { name: l.name } });
-      const group = document.createElement("div");
-      group.setAttribute("role", "group");
-      const head = document.createElement("p");
-      head.className = "desk-labels__for";
-      head.id = `deskSavedRule${n}-${++heads}`;
-      head.textContent = `Add ${words.every} automatically`;
-      group.setAttribute("aria-labelledby", head.id);
-      const ul = document.createElement("ul");
-      ul.className = "desk-labels__list";
-      ul.append(
-        ...shown.map((c) => {
-          const key = `${l.key}|${c.id}`;
-          if (!rules.has(key)) {
-            const was = Boolean(ruleFor(c, match, opened));
-            rules.set(key, { label: l, collectionId: c.id, was, on: was });
-          }
-          const rule = rules.get(key);
-          return boxRow(collectionName(c), rule.on, `rule:${key}`, (box) => {
-            rule.on = box.checked;
-          });
-        }),
-      );
-      group.append(head, ul);
-      groups.push(group);
-    }
-    rulesBox.replaceChildren(...groups);
-  }
 
   store
     ?.all?.()
     .then((records) => {
-      opened = records;
+      rules.open(records);
       const own = records.find((r) => r?.id === record.id && r.kind === "savedPassage") ?? record;
       labels.open(records, own);
       labels.el.hidden = false;
@@ -185,7 +111,7 @@ export function openSavedPassageForm({ trigger, store, ctx, record, restoreFocus
     const { client, contentVersion } = ctx();
     const stamp = { now: new Date().toISOString(), client, contentVersion };
     const boxes = labels.boxes();
-    const toRules = [...rules.values()].filter((r) => r.label.on && r.on !== r.was);
+    const asks = rules.changes();
     try {
       await store.change(async ({ get, all }) => {
         refusedBy = null;
@@ -195,48 +121,16 @@ export function openSavedPassageForm({ trigger, store, ctx, record, restoreFocus
         outcome = await planSaveChoices(reads, { id: record.id, place, labels: boxes }, stamp);
         if (outcome.problem) return null;
         const put = [...(outcome.plan?.put ?? [])];
-        if (toRules.length) {
+        if (asks.length) {
           // The collections read with the saved passage and the labels as this write leaves them.
-          const after = [...(await reads.all()).filter((r) => r?.id !== record.id), outcome.record, ...outcome.labelsMade];
-          const byCollection = new Map();
-          for (const r of toRules) {
-            const label = outcome.labelIds.get(r.label.key);
-            if (!label) continue;
-            if (!byCollection.has(r.collectionId)) byCollection.set(r.collectionId, []);
-            const words = ruleWords({ kind: "savedPassage", label: { name: r.label.name } });
-            byCollection.get(r.collectionId).push({ match: { kind: "savedPassage", label }, on: r.on, words });
+          const after = [...(await reads.all()).filter((r) => r?.id !== outcome.record.id), outcome.record, ...outcome.labelsMade];
+          const ruled = planLabelRules(after, asks, outcome.labelIds, stamp);
+          if (ruled.refused) {
+            refusedBy = ruled.refused;
+            return null;
           }
-          for (const [id, asks] of byCollection) {
-            const said = [];
-            const plan = planCollectionChange(after, id, (c) => {
-              let next = c;
-              for (const ask of asks) {
-                if (ask.on) {
-                  const before = next;
-                  next = addRule(next, ask.match, after, stamp);
-                  if (next !== before) said.push({ ...ask, count: ruleRecords(after, ask.match).length });
-                  continue;
-                }
-                const rule = ruleFor(next, ask.match, after);
-                if (!rule) continue;
-                const count = collectionRows(next, after).rules.find((info) => info.member.id === rule.id)?.records.length ?? 0;
-                next = ruleToItems(next, rule.id, after, stamp);
-                said.push({ ...ask, count });
-              }
-              return next;
-            });
-            // A collection deleted meanwhile has nothing to change; one that refuses refuses the save.
-            if (plan.refused) {
-              const name = collectionName(after.find((r) => r?.id === id));
-              refusedBy = collectionTooBig(plan.refused)
-                ? `${name} is full, so nothing was saved.`
-                : `${name} couldn’t be changed, so nothing was saved.`;
-              return null;
-            }
-            if (!plan.changed) continue;
-            put.push(...plan.put);
-            for (const s of said) changed.push({ ...s, id, where: collectionName(plan.collection) });
-          }
+          put.push(...ruled.put);
+          changed = ruled.changed;
         }
         if (!put.length) return null;
         return planWrite({ put, remove: [] });
@@ -259,7 +153,7 @@ export function openSavedPassageForm({ trigger, store, ctx, record, restoreFocus
     const moved = recordReference(saved) !== ref;
     const said = [];
     if (outcome.plan) said.push(moved ? `Saved passage moved to ${recordReference(saved)}.` : `Saved passage on ${ref} updated.`);
-    const collections = collectionsSaid(changed);
+    const collections = rulesSaid(changed);
     if (collections.words) said.push(collections.words);
     showUndo(said.join(" "), () => undoEntry(entry), { link: collections.link ? collectionLink(collections.link) : null });
   }

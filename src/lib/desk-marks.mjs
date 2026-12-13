@@ -10,7 +10,10 @@
 // key of its own, so no reader lost a setting:
 //   - the finer choices are the settings they were, each "on" or "off" under
 //     its own key: notes in the margin (lit-desk-notes), bookmarks
-//     (lit-desk-bookmarks), and highlights (lit-desk-highlights), with Read
+//     (lit-desk-bookmarks), saved passages (lit-desk-saved; E324, BVJ
+//     2026-12-12: “There should be no link whatsoever between saved
+//     passages and bookmarks,” so not the bookmarks' setting), and
+//     highlights (lit-desk-highlights), with Read
 //     View's own highlights (lit-desk-read-highlights, off by default), which
 //     no page offers since Read View retired but which the hide still keeps
 //     and puts back with the rest (queue Q88);
@@ -31,6 +34,7 @@
 export const MARK_SETTINGS = Object.freeze({
   notes: Object.freeze({ key: "lit-desk-notes", fallback: "on" }),
   bookmarks: Object.freeze({ key: "lit-desk-bookmarks", fallback: "on" }),
+  saved: Object.freeze({ key: "lit-desk-saved", fallback: "on" }),
   highlights: Object.freeze({ key: "lit-desk-highlights", fallback: "on" }),
   readHighlights: Object.freeze({ key: "lit-desk-read-highlights", fallback: "off" }),
 });
@@ -38,8 +42,11 @@ export const MARK_SETTINGS = Object.freeze({
 /** Where turning the switch off keeps what showed, as JSON ({ notes: "on", … }). */
 export const HIDE_KEY = "lit-desk-hide";
 
-/** The three kinds a page draws, which All settings offered one by one until 2026-12-03 (DI-13; Q464). */
-export const FINER_MARKS = Object.freeze(["notes", "bookmarks", "highlights"]);
+/**
+ * The kinds a page draws: the three All settings offered one by one until
+ * 2026-12-03 (DI-13; Q464), and saved passages since E324.
+ */
+export const FINER_MARKS = Object.freeze(["notes", "bookmarks", "saved", "highlights"]);
 
 const NAMES = Object.freeze(Object.keys(MARK_SETTINGS));
 

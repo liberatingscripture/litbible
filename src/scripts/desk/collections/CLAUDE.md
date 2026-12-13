@@ -114,21 +114,25 @@ its first home, forwards there since Phase 11d, and its code went in 11e.
   plain note), and one per label for a saved passage, each a box per collection.
   A tick adds the rule (`addRule`), an untick keeps what it holds as items
   (`ruleToItems`), each with the rule line's bar and one undo. Test:
-  `test/desk-collections-rule-boxes.test.js`. **A saved passage's window has the
-  same groups** (`saved-passage-form.js`, the bookmark window's until
-  labels moved with E324; BVJ, 2026-12-01: “the label field should be there
-  when creating or editing any bookmark, as well as the ability to have it
-  auto add to collections from that dialogue”): its labels as boxes with a
-  New label field (`label-boxes.js`, which the menu's Save shares), and
-  under each label ticked, its rule's boxes (`ruleListed`, `boxRow`,
-  exported for it). **Nothing is written until Save**, which makes the
-  labels typed, edits the saved passage (`planSaveChoices`), and changes each
-  collection (`planCollectionChange` over the records as the write leaves
-  them) in one `store.change`, so one undo takes it all back. Only what the
-  reader changed is written; a label unticked forgets its group's ticks; a
-  collection that refuses (full) refuses the save. The bar is the saved
-  passage's sentence, then the rule's own (with Open collection) or "Rules
-  changed in …". Test: `test/desk-saved-passage-form.test.js`.
+  `test/desk-collections-rule-boxes.test.js`. **A saved passage's window and
+  the verse menu's Save have the same groups** (`saved-passage-form.js`, the
+  bookmark window's until labels moved with E324; BVJ, 2026-12-01: “the
+  label field should be there when creating or editing any bookmark, as well
+  as the ability to have it auto add to collections from that dialogue”;
+  the menu's since BVJ, 2026-12-12: “should be included from the
+  beginning”): its labels as boxes with a New label field
+  (`label-boxes.js`), and under each label ticked, its rule's boxes
+  (`label-rules.js`, over `ruleListed` and `boxRow`). **Nothing is written
+  until Save**, which makes the labels typed, saves or edits the saved
+  passage (`planSaveChoices`), and changes each collection
+  (`planLabelRules` in `desk-label-rules.mjs`: `planCollectionChange`
+  over the records as the write leaves them) in one `store.change`, so one
+  undo takes it all back. Only what the reader changed is written; a label
+  unticked forgets its group's ticks; a collection that refuses (full)
+  refuses the save. The bar is the saved passage's sentence, then the
+  rule's own (with Open collection) or "Rules changed in …" (`rulesSaid`).
+  Tests: `test/desk-saved-passage-form.test.js`, `desk-label-rules.test.js`,
+  and `desk-verse-actions-dom.test.js`.
   `record-rows.js` draws no Add to collection… since NB-11 (a row of a
   collection or the Trash keeps only the buttons its list gives it). A
   collection's rows have chips (`chipsIn`, `collection-view.js`): the
