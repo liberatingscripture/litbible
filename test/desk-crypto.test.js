@@ -148,7 +148,7 @@ test("published: HPKE base mode, the CFRG's vectors for the notebook's suite and
 
 const SPEC_GROUPS = [
   "hkdf", "keyProof", "recoveryCode", "approvalCode", "base64url", "seal", "open", "openRefused", "padding", "keyring", "hpkeOpen",
-  "card", "holderCard", "prf", "passkeyHolder", "recoveryHolder", "approval", "signingKey", "point", "walkthrough",
+  "card", "holderCard", "prf", "passkeyHolder", "recoveryHolder", "serviceHolder", "handOver", "holderList", "approval", "signingKey", "point", "walkthrough",
 ];
 
 test("the vectors file is for this version of the reference", () => {
@@ -536,6 +536,269 @@ for (const [group, kind] of [["passkeyHolder", "passkey"], ["recoveryHolder", "r
   });
 }
 
+test("holderCard: what a client won't write, the service's card, and a card of a kind no version knows kept at a change of key", async () => {
+  for (const k of vectors.holderCard.write) {
+    const fields = { ...k.given, public: h(k.given.public), ...(k.given.credential ? { credential: h(k.given.credential) } : {}) };
+    await mustRefuse(() => c.holderCard(fields), k.expected, k.why);
+  }
+  assert.deepEqual([...new Set(vectors.holderCard.write.map((k) => k.expected.refused))].sort(), ["card", "point"]);
+  // The service's holder's card is a holder card like the others, with no credential.
+  const service = vectors.holderCard.cases.find((k) => k.expected.card?.kind === "service");
+  assert.ok(service, "a card of kind `service` among the cases");
+  assert.equal("credential" in service.expected.card, false);
+  const { name, added } = service.expected.card;
+  assert.equal(JSON.stringify(c.holderCard({ public: h(service.expected.public), kind: "service", name, added })), service.given.plaintext);
+  assert.deepEqual(vectors.holderCard.cases.map((k) => k.expected.card?.kind).filter(Boolean), ["passkey", "recovery", "service"]);
+
+  const k = vectors.holderCard.reseal;
+  const { from, to, notebook, holderId } = k.given;
+  const again = await c.resealHolderCard({
+    from: { notebookKey: h(from.notebookKey), kid: from.kid }, to: { notebookKey: h(to.notebookKey), kid: to.kid },
+    notebook, holderId, nonce: h(from.nonce), ct: h(from.ciphertext), newNonce: h(to.nonce),
+  });
+  assert.equal(x(again.ct), k.expected.ciphertext, k.why);
+  const opened = await c.openHolderCard({ notebookKey: h(to.notebookKey), kid: to.kid, notebook, holderId, nonce: again.nonce, ct: again.ct });
+  assert.equal(opened.text, k.expected.plaintext);
+  assert.deepEqual(opened.card, k.expected.card);
+  assert.equal(x(opened.public), k.expected.public);
+  assert.equal(c.HOLDER_KINDS.includes(opened.card.kind), false, "a kind this version doesn't know");
+  assert.ok(opened.card.later, "the field this version doesn't know is still there");
+  // The new keyring is sealed to the card's own public key, as for a holder this version knows.
+  const keyring = keyringFrom(k.given.keyring);
+  assert.equal(keyring.current, to.kid);
+  const sealed = await c.sealKeyring({ keyring, recipientPublic: opened.public, ephemeral: pair(k.given.ephemeral) });
+  assert.equal(x(sealed.enc), k.expected.keyringFor.enc);
+  assert.equal(x(sealed.ct), k.expected.keyringFor.ciphertext);
+  assert.equal(k.expected.holderKey.public, k.expected.public);
+  assert.equal(c.keyringText(await c.openKeyring({ recipient: pair(k.expected.holderKey), ...sealed })), c.keyringText(keyring));
+  // A client keeps such a card and never writes one.
+  assert.equal((await refusalOf(() => c.holderCard({ ...opened.card, public: opened.public })))?.why, "card");
+});
+
+/** A service key from the file: its id beside its key pair. */
+const serviceKeyOf = (k) => ({ sk: k.sk, ...pair(k) });
+const servicePublic = (k) => ({ sk: k.sk, public: h(k.public) });
+const sealedPair = (s) => ({ enc: h(s.enc), ct: h(s.ciphertext) });
+
+/** The service's four checks, from a case's `given`: { serviceKey, notebook, kid, proofHash, holder }. */
+const openService = (g) =>
+  c.openServiceHolder({
+    serviceKey: serviceKeyOf(g.serviceKey),
+    id: g.holder.id,
+    notebook: g.notebook,
+    kid: g.kid,
+    proofHash: h(g.proofHash),
+    sealed: sealedPair(g.holder.record),
+    keyring: sealedPair(g.holder.keyring),
+  });
+
+test("serviceHolder", async () => {
+  const group = vectors.serviceHolder;
+  assert.deepEqual(group.serviceKeys.map((k) => k.sk), [1, 2]);
+  const refusedAt = new Map();
+  let accepted = 0;
+  for (const k of group.cases) {
+    const g = k.given;
+    assert.equal(g.holder.sk, g.serviceKey.sk, `${k.why}: the service opens with the key the entry names`);
+    if (k.expected.refused) {
+      await mustRefuse(() => openService(g), k.expected, k.why);
+      assert.ok(k.expected.check >= 1 && k.expected.check <= 4, `${k.why}: which check`);
+      refusedAt.set(k.expected.check, (refusedAt.get(k.expected.check) ?? new Set()).add(k.expected.refused));
+      continue;
+    }
+    const result = await openService(g);
+    assert.deepEqual(keyringOut(result.keyring), k.expected.keyring, k.why);
+    assert.equal(result.keyring.current, g.kid, k.why);
+    assert.equal(x(await c.keyProofHash(await c.keyProof(c.keyOf(result.keyring, g.kid)))), g.proofHash, k.why);
+    accepted++;
+    if (!k.expected.plaintext) continue;
+    // The first case carries every value along the way.
+    assert.equal(result.text, k.expected.plaintext);
+    assert.deepEqual(result.record, k.expected.record);
+    assert.deepEqual(JSON.parse(k.expected.plaintext), k.expected.record);
+    assert.deepEqual({ d: x(result.key.d), public: x(result.key.public) }, k.expected.holderKey);
+    assert.equal(c.keyringText(result.keyring), k.expected.keyringText);
+    assert.equal(x(await c.keyProof(c.keyOf(result.keyring, g.kid))), k.expected.keyProof);
+    // The record's own fields, as the spec's JSON has them: `sk` where a passkey holder's has `credential`.
+    assert.deepEqual(Object.keys(result.record), ["lit", "v", "notebook", "kind", "id", "sk", "d", "public", "anchor"]);
+    assert.equal(result.record.kind, "service");
+    assert.equal(result.record.sk, g.serviceKey.sk);
+    // HPKE's values along the way, under the record's own label.
+    const ctx = await c.hpkeRecipientContext({ recipient: serviceKeyOf(g.serviceKey), enc: h(g.holder.record.enc), info: c.utf8("lit-notebook/1 service") });
+    assert.equal(x(ctx.sharedSecret), k.expected.sharedSecret);
+    assert.equal(x(ctx.key), k.expected.key);
+    assert.equal(x(ctx.baseNonce), k.expected.baseNonce);
+    // A client's side: the same seal again from the sender's fixed key, to the public half alone.
+    const sender = k.sender.recordSealedWith.ephemeral;
+    const sealed = await c.sealServiceHolderRecord({ serviceKey: servicePublic(g.serviceKey), text: k.expected.plaintext, ephemeral: pair(sender) });
+    assert.equal(x(sealed.enc), g.holder.record.enc);
+    assert.equal(x(sealed.ct), g.holder.record.ciphertext);
+    assert.equal(sender.public, g.holder.record.enc, "enc is the sender's public key");
+    const sealedKeyring = await c.sealKeyring({ keyring: result.keyring, recipientPublic: result.key.public, ephemeral: pair(k.sender.keyringSealedWith.ephemeral) });
+    assert.equal(x(sealedKeyring.ct), g.holder.keyring.ciphertext);
+    // The reference writes the same record from its parts.
+    const rebuilt = c.holderRecord({
+      notebook: g.notebook, kind: "service", id: g.holder.id, sk: g.holder.sk,
+      d: result.key.d, public: result.key.public, anchor: { kid: result.record.anchor.kid, key: c.fromBase64url(result.record.anchor.key) },
+    });
+    assert.equal(JSON.stringify(rebuilt), k.expected.plaintext);
+    // node:crypto, a second implementation: the key agreement from both sides, and the seal under HPKE's key and base nonce.
+    const mine = createECDH("prime256v1");
+    mine.setPrivateKey(h(g.serviceKey.d));
+    const theirs = createECDH("prime256v1");
+    theirs.setPrivateKey(h(sender.d));
+    assert.equal(x(mine.computeSecret(h(g.holder.record.enc))), x(theirs.computeSecret(h(g.serviceKey.public))));
+    const ct = h(g.holder.record.ciphertext);
+    const node = createDecipheriv("aes-256-gcm", h(k.expected.key), h(k.expected.baseNonce));
+    node.setAuthTag(ct.subarray(ct.length - 16));
+    assert.equal(Buffer.concat([node.update(ct.subarray(0, ct.length - 16)), node.final()]).toString("utf8"), k.expected.plaintext, "the AAD is empty, and the nonce is the base nonce");
+  }
+  assert.equal(accepted, 2);
+  // A refusal at each of the four checks, by each word the check can give.
+  assert.deepEqual([...refusedAt.keys()].sort(), [1, 2, 3, 4]);
+  assert.deepEqual([...refusedAt.get(1)].sort(), ["point", "seal"]);
+  assert.deepEqual([...refusedAt.get(2)].sort(), ["json", "notebook", "record"]);
+  assert.deepEqual([...refusedAt.get(3)].sort(), ["currentKid", "notebook", "seal"]);
+  assert.deepEqual([...refusedAt.get(4)].sort(), ["anchor", "proof"]);
+
+  // What a client won't write: a record, or a seal.
+  for (const k of group.write) {
+    if (k.given.record) {
+      const f = k.given.record;
+      const fields = { ...f, d: h(f.d), public: h(f.public), anchor: { kid: f.anchor.kid, key: h(f.anchor.key) }, ...(f.credential ? { credential: h(f.credential) } : {}) };
+      await mustRefuse(() => c.holderRecord(fields), k.expected, k.why);
+    } else {
+      await mustRefuse(() => c.sealServiceHolderRecord({ serviceKey: servicePublic(k.given.serviceKey), text: k.given.plaintext }), k.expected, k.why);
+    }
+  }
+  assert.deepEqual([...new Set(group.write.map((k) => k.expected.refused))].sort(), ["point", "record"]);
+  assert.ok(group.write.some((k) => k.given.record) && group.write.some((k) => k.given.plaintext));
+
+  // Where two parts fail at once, the order is the spec's: one case in each of checks 2, 3, and 4.
+  const twice = group.cases.filter((k) => k.why.startsWith("two at once")).map((k) => k.expected);
+  assert.deepEqual(twice, [{ refused: "notebook", check: 2 }, { refused: "notebook", check: 3 }, { refused: "anchor", check: 4 }]);
+
+  // Replacing the service key: the record sealed again, with the digits of its `sk` written again and no other byte changed.
+  assert.equal(group.move.cases.length, 2);
+  for (const m of group.move.cases) {
+    const moved = await c.moveServiceHolderRecord({
+      from: serviceKeyOf(m.given.from), to: servicePublic(m.given.to), id: m.given.id, notebook: m.given.notebook,
+      sealed: sealedPair(m.given.record), ephemeral: pair(m.given.ephemeral),
+    });
+    assert.equal(moved.text, m.expected.plaintext, m.why);
+    assert.equal(moved.sk, m.expected.sk);
+    assert.deepEqual({ enc: x(moved.enc), ciphertext: x(moved.ct) }, m.expected.record, m.why);
+    // The record given is the text given, sealed to the old key.
+    const before = c.fromUtf8(await c.hpkeOpen({ recipient: serviceKeyOf(m.given.from), ...sealedPair(m.given.record), info: c.LABELS.service }));
+    assert.equal(before, m.given.plaintext);
+    // Only the digits of the top-level `sk` moved: the texts differ in one character, and they parse alike but for `sk`.
+    assert.equal(moved.text.length, before.length);
+    const differ = [...moved.text].flatMap((ch, i) => (ch === before[i] ? [] : [`${before[i]}>${ch}`]));
+    assert.deepEqual(differ, [`${m.given.from.sk}>${m.given.to.sk}`], m.why);
+    assert.deepEqual(JSON.parse(moved.text), { ...JSON.parse(before), sk: m.given.to.sk });
+    assert.deepEqual(m.expected.then.given.holder.record, m.expected.record);
+    assert.deepEqual(m.expected.then.given.holder.keyring, group.cases[0].given.holder.keyring, "the keyring is untouched");
+    assert.deepEqual(keyringOut((await openService(m.expected.then.given)).keyring), m.expected.then.keyring);
+    await mustRefuse(() => openService({ ...m.expected.then.given, serviceKey: m.given.from }), { refused: "seal", check: 1 }, "the old service key no longer opens the moved record");
+  }
+  const [plain, later] = group.move.cases;
+  assert.equal(plain.given.plaintext, group.cases[0].expected.plaintext, "the first record moved is the first case's");
+  assert.deepEqual(plain.given.record, group.cases[0].given.holder.record);
+  assert.deepEqual(plain.expected.underTheOldKey, { refused: "seal", check: 1 });
+  // The second is a record that reading as JSON and writing again would change: JSON.stringify moves a member named
+  // by a number to the front, rounds a number past 2^53, writes 1.0 as 1, and drops an escape and the white space.
+  assert.notEqual(JSON.stringify({ ...JSON.parse(later.given.plaintext), sk: 2 }), later.expected.plaintext);
+  for (const kept of ['"9":true', '"big":12345678901234567890', '"f":1.0', `"e":"caf${String.fromCharCode(92)}u00e9"`, '"inner":{"sk":7,', '"sk" : 2 ,']) {
+    assert.ok(later.expected.plaintext.includes(kept), kept);
+  }
+});
+
+test("handOver", async () => {
+  const outcomes = new Set();
+  for (const k of vectors.handOver.cases) {
+    const g = k.given;
+    const run = () =>
+      c.acceptHandOver({
+        deviceKey: pair(g.device),
+        notebook: g.notebook,
+        answer: { kid: g.answer.kid, ...sealedPair(g.answer) },
+        ...(g.held ? { held: keyringFrom(g.held), highest: g.held.highest } : {}),
+      });
+    if (k.expected.refused) {
+      await mustRefuse(run, k.expected, k.why);
+      outcomes.add(k.expected.refused);
+      continue;
+    }
+    const keyring = await run();
+    assert.deepEqual(keyringOut(keyring), k.expected.keyring, k.why);
+    assert.equal(keyring.current, g.answer.kid, k.why);
+    assert.equal(keyring.notebook, g.notebook, k.why);
+    // The service's side: the same seal again, from the sender's fixed key, as any keyring is sealed.
+    const again = await c.sealKeyring({ keyring, recipientPublic: h(g.device.public), ephemeral: pair(k.sender.ephemeral) });
+    assert.equal(x(again.enc), g.answer.enc, k.why);
+    assert.equal(x(again.ct), g.answer.ciphertext, k.why);
+    outcomes.add(g.held ? "accepted, holding keys" : "accepted, holding nothing");
+  }
+  assert.deepEqual([...outcomes].sort(), ["accepted, holding keys", "accepted, holding nothing", "backward", "currentKid", "keyChanged", "notebook", "seal"]);
+  // Where two checks fail at once, the order is the spec's: the notebook, the answer's kid, then the keyring held.
+  const both = vectors.handOver.cases.filter((k) => k.why.startsWith("two at once")).map((k) => k.expected.refused);
+  assert.deepEqual(both, ["notebook", "currentKid", "backward"]);
+});
+
+test("holderList", async () => {
+  const cases = vectors.holderList.cases;
+  const settings = new Set();
+  for (const k of cases) {
+    const g = k.given;
+    const read = await c.readHolderList({
+      keyring: keyringFrom(g),
+      holders: g.holders.map((e) => (e.card ? { ...e, card: { kid: e.card.kid, nonce: h(e.card.nonce), ct: h(e.card.ciphertext) } } : e)),
+    });
+    const listed = read.holders.map((e) => (e.opens ? { id: e.id, opens: true, kind: e.kind, dead: e.dead, public: x(e.public) } : { id: e.id, opens: false }));
+    assert.deepEqual(listed, k.expected.holders, k.why);
+    for (const name of ["spareKey", "endToEnd", "replaceSpareKey", "unknownKinds"]) assert.equal(read[name], k.expected[name], `${k.why} (${name})`);
+    assert.deepEqual(read.holders.filter((e) => e.opens).map((e) => e.id), k.expected.sealTo, `${k.why} (sealTo)`);
+    // The setting is the cards': a spare key is a card that opens with the kind `service`, and nothing else.
+    assert.equal(k.expected.endToEnd, !k.expected.holders.some((e) => e.opens && e.kind === "service"), k.why);
+    assert.equal(k.expected.spareKey === null, k.expected.endToEnd, k.why);
+    if (k.expected.replaceSpareKey) assert.ok(k.expected.holders.some((e) => e.opens && e.kind === "service" && e.dead), k.why);
+    settings.add(`${k.expected.endToEnd ? "on" : "off"}${k.expected.replaceSpareKey ? ", replace" : ""}${k.expected.unknownKinds ? ", unknown kind" : ""}`);
+  }
+  assert.deepEqual([...settings].sort(), ["off", "off, replace", "off, unknown kind", "on"]);
+
+  // iOS's case: the old card does open under the old key the device still holds, so only the rule keeps it out.
+  const old = cases.find((k) => k.why.startsWith("an old entry put back"));
+  const entry = old.given.holders.find((e) => e.kind === "service");
+  assert.equal(entry.card.kid, 1);
+  const key1 = h(old.given.keys.find((key) => key.kid === 1).key);
+  const underOld = await c.openHolderCard({ notebookKey: key1, kid: 1, notebook: old.given.notebook, holderId: entry.id, nonce: h(entry.card.nonce), ct: h(entry.card.ciphertext) });
+  assert.equal(underOld.card.kind, "service");
+  assert.deepEqual([old.expected.endToEnd, old.expected.spareKey, old.expected.sealTo.includes(entry.id)], [true, null, false]);
+  // The same entry marked dead makes no new holder, and the service's word for a kind is never read.
+  const dead = cases.find((k) => k.why.startsWith("the same old entry, marked dead"));
+  assert.equal(dead.given.holders.find((e) => e.kind === "service").dead, true);
+  assert.equal(dead.expected.replaceSpareKey, false);
+  const mislabeled = cases.find((k) => k.why.startsWith("the card says what a holder is"));
+  assert.equal(mislabeled.given.holders.some((e) => e.kind === "service"), false);
+  assert.equal(mislabeled.expected.endToEnd, false);
+  // The other direction: a card that would open under the current key, whose entry names an older `kid`, is not opened.
+  const misnumbered = cases.find((k) => k.why.includes("its entry names kid 1"));
+  const spare = misnumbered.given.holders.find((e) => e.kind === "service");
+  assert.equal(spare.card.kid, 1);
+  const key2 = h(misnumbered.given.keys.find((key) => key.kid === 2).key);
+  const underCurrent = await c.openHolderCard({ notebookKey: key2, kid: 2, notebook: misnumbered.given.notebook, holderId: spare.id, nonce: h(spare.card.nonce), ct: h(spare.card.ciphertext) });
+  assert.equal(underCurrent.card.kind, "service", "the card itself does open under the current key");
+  assert.deepEqual([misnumbered.expected.endToEnd, misnumbered.expected.sealTo.includes(spare.id)], [true, false]);
+  // `dead` counts only for a card that opens with the kind `service`.
+  const deadRecovery = cases.find((k) => k.why.startsWith("`dead` is the service's word"));
+  assert.deepEqual(deadRecovery.expected.holders.map((e) => [e.kind, e.dead]), [["recovery", true]]);
+  assert.deepEqual([deadRecovery.expected.endToEnd, deadRecovery.expected.replaceSpareKey], [true, false]);
+  // Two cards of the kind `service`: the live one is the spare key, and none is made beside it.
+  const two = cases.find((k) => k.why.startsWith("two cards open with the kind `service`"));
+  assert.deepEqual(two.expected.holders.map((e) => [e.kind, e.dead]), [["service", true], ["service", false]]);
+  assert.deepEqual([two.expected.spareKey, two.expected.replaceSpareKey, two.expected.endToEnd], [two.expected.holders[1].id, false, false]);
+});
+
 test("approval", async () => {
   const { given: g, expected: e } = vectors.approval.case;
   const code = h(g.code);
@@ -664,41 +927,42 @@ test("point", () => {
 
 /* ── The walkthrough, followed from the file alone ───────────────────── */
 
+/* The walkthroughs' helpers: each makes a value again from a step's fixed inputs. */
+const sealedKeyring = (s) => ({ enc: h(s.enc), ct: h(s.ciphertext) });
+const sameSeal = async (keyring, recipientPublic, expected, what) => {
+  const made = await c.sealKeyring({ keyring, recipientPublic: h(recipientPublic), ephemeral: pair(expected.ephemeral) });
+  assert.equal(x(made.enc), expected.enc, what);
+  assert.equal(x(made.ct), expected.ciphertext, what);
+};
+const deviceOf = (d) => ({ id: d.id, key: pair(d.key), sign: h(d.sign.public) });
+const proofIs = async (key, e) => {
+  assert.equal(x(await c.keyProof(key)), e.keyProof);
+  if (e.keyProofHash) assert.equal(x(await c.keyProofHash(h(e.keyProof))), e.keyProofHash);
+};
+/** A device's own card: written by the reference from its parts, sealed, and opened. */
+const ownCard = async (device, added, key, kid, notebook, e, what) => {
+  const card = c.deviceCard({ public: h(device.key.public), sign: h(device.sign.public), name: device.name, platform: device.platform, added });
+  assert.equal(JSON.stringify(card), e.plaintext, what);
+  const made = await c.sealDeviceCard({ notebookKey: key, kid, notebook, deviceId: device.id, card, nonce: h(e.nonce) });
+  assert.equal(x(made.ct), e.ciphertext, what);
+  assert.equal(e.aad, ["lit-device/1", notebook, String(kid), device.id].join("\n"), what);
+  assert.equal((await c.openDeviceCard({ notebookKey: key, kid, notebook, deviceId: device.id, nonce: h(e.nonce), ct: h(e.ciphertext) })).text, e.plaintext, what);
+};
+const resealed = async (deviceId, notebook, before, from, to, e, what) => {
+  const made = await c.resealDeviceCard({ from, to, notebook, deviceId, nonce: h(before.nonce), ct: h(before.ciphertext), newNonce: h(e.nonce) });
+  assert.equal(x(made.ct), e.ciphertext, what);
+  assert.equal(e.plaintext, before.plaintext, `${what}: the card's bytes are kept`);
+};
+const rowsAre = async (records, key, kid, nonces, rows, what) => {
+  for (const [i, plaintext] of records.entries()) {
+    assert.deepEqual(fileRow(await c.sealRecord({ text: plaintext, notebookKey: key, kid, nonce: h(nonces[i]) })), rows[i], `${what}, row ${i}`);
+  }
+};
+
 test("walkthrough", async () => {
   const steps = vectors.walkthrough.steps;
   assert.deepEqual(steps.map((s) => s.step), [1, 2, 3, 4, 5, 6, 7, 8]);
   const [s1, s2, s3, s4, s5, s6, s7, s8] = steps;
-  const sealedKeyring = (s) => ({ enc: h(s.enc), ct: h(s.ciphertext) });
-  const sameSeal = async (keyring, recipientPublic, expected, what) => {
-    const made = await c.sealKeyring({ keyring, recipientPublic: h(recipientPublic), ephemeral: pair(expected.ephemeral) });
-    assert.equal(x(made.enc), expected.enc, what);
-    assert.equal(x(made.ct), expected.ciphertext, what);
-  };
-  const deviceOf = (d) => ({ id: d.id, key: pair(d.key), sign: h(d.sign.public) });
-  const proofIs = async (key, e) => {
-    assert.equal(x(await c.keyProof(key)), e.keyProof);
-    if (e.keyProofHash) assert.equal(x(await c.keyProofHash(h(e.keyProof))), e.keyProofHash);
-  };
-  /** A device's own card: written by the reference from its parts, sealed, and opened. */
-  const ownCard = async (device, added, key, kid, notebook, e, what) => {
-    const card = c.deviceCard({ public: h(device.key.public), sign: h(device.sign.public), name: device.name, platform: device.platform, added });
-    assert.equal(JSON.stringify(card), e.plaintext, what);
-    const made = await c.sealDeviceCard({ notebookKey: key, kid, notebook, deviceId: device.id, card, nonce: h(e.nonce) });
-    assert.equal(x(made.ct), e.ciphertext, what);
-    assert.equal(e.aad, ["lit-device/1", notebook, String(kid), device.id].join("\n"), what);
-    assert.equal((await c.openDeviceCard({ notebookKey: key, kid, notebook, deviceId: device.id, nonce: h(e.nonce), ct: h(e.ciphertext) })).text, e.plaintext, what);
-  };
-  const resealed = async (deviceId, notebook, before, from, to, e, what) => {
-    const made = await c.resealDeviceCard({ from, to, notebook, deviceId, nonce: h(before.nonce), ct: h(before.ciphertext), newNonce: h(e.nonce) });
-    assert.equal(x(made.ct), e.ciphertext, what);
-    assert.equal(e.plaintext, before.plaintext, `${what}: the card's bytes are kept`);
-  };
-  const rowsAre = async (records, key, kid, nonces, rows, what) => {
-    for (const [i, plaintext] of records.entries()) {
-      assert.deepEqual(fileRow(await c.sealRecord({ text: plaintext, notebookKey: key, kid, nonce: h(nonces[i]) })), rows[i], `${what}, row ${i}`);
-    }
-  };
-
   // 1. The first device sets up.
   const notebook = s1.given.notebook;
   const K1 = h(s1.given.notebookKey);
@@ -865,7 +1129,241 @@ test("walkthrough", async () => {
   assert.deepEqual(s8.expected.toRecoveryHolder, { refused: "anchor", check: 4 });
 });
 
+test("walkthrough: a notebook under the default, with the spare key", async () => {
+  const w = vectors.walkthrough.spareKey;
+  assert.deepEqual(w.steps.map((s) => s.step), [1, 2, 3, 4, 5, 6, 7]);
+  const [s1, s2, s3, s4, s5, s6, s7] = w.steps;
+  const [sk1, sk2] = w.serviceKeys;
+  assert.deepEqual(w.serviceKeys, vectors.serviceHolder.serviceKeys, "one pair of test service keys for the whole file");
+  const holderCardAad = (notebook, kid, id) => ["lit-holder-card/1", notebook, String(kid), id].join("\n");
+  const cardEntry = (id, kid, e) => ({ id, card: { kid, nonce: h(e.nonce), ct: h(e.ciphertext) } });
+
+  // 1. The first device sets up under the default: the service's holder, and no other.
+  const notebook = s1.given.notebook;
+  const K1 = h(s1.given.notebookKey);
+  const ring1 = c.firstKeyring(notebook, K1);
+  assert.equal(c.keyringText(ring1), s1.expected.keyringText);
+  await proofIs(K1, s1.expected);
+  const E = s1.given.device;
+  await ownCard(E, s1.given.added, K1, 1, notebook, s1.expected.card, "step 1: E's card");
+  assert.deepEqual(s1.given.serviceKey, { sk: 1, public: sk1.public }, "a device is given the service key's public half and its id");
+  const spare = s1.given.holder;
+  const record = c.holderRecord({ notebook, kind: "service", id: spare.id, sk: s1.given.serviceKey.sk, d: h(spare.key.d), public: h(spare.key.public), anchor: { kid: 1, key: K1 } });
+  assert.equal(JSON.stringify(record), s1.expected.holderRecord.plaintext);
+  const sealedRecord = await c.sealServiceHolderRecord({ serviceKey: servicePublic(s1.given.serviceKey), record, ephemeral: pair(s1.given.ephemerals.holderRecord) });
+  assert.deepEqual({ enc: x(sealedRecord.enc), ciphertext: x(sealedRecord.ct) }, { enc: s1.expected.holderRecord.enc, ciphertext: s1.expected.holderRecord.ciphertext });
+  const spareCard = c.holderCard({ public: h(spare.key.public), kind: "service", name: "Spare key", added: s1.given.added });
+  assert.equal(JSON.stringify(spareCard), s1.expected.holderCard.plaintext);
+  assert.equal(x((await c.sealHolderCard({ notebookKey: K1, kid: 1, notebook, holderId: spare.id, card: spareCard, nonce: h(s1.given.nonces.holderCard) })).ct), s1.expected.holderCard.ciphertext);
+  assert.equal(s1.expected.holderCard.aad, holderCardAad(notebook, 1, spare.id));
+  await sameSeal(ring1, E.key.public, s1.expected.keyringForDevice, "step 1: the keyring for E");
+  await sameSeal(ring1, spare.key.public, s1.expected.keyringForHolder, "step 1: the keyring for the service's holder");
+  // The service's four checks, on what the device sent.
+  const sent1 = s1.expected.onTheService;
+  const keyringSent = (e) => ({ enc: e.enc, ciphertext: e.ciphertext });
+  assert.deepEqual(sent1.holder, { id: spare.id, sk: 1, record: keyringSent(s1.expected.holderRecord), keyring: keyringSent(s1.expected.keyringForHolder) });
+  assert.deepEqual([sent1.serviceKey, sent1.kid, sent1.proofHash], [sk1, 1, s1.expected.keyProofHash]);
+  assert.deepEqual(keyringOut((await openService({ ...sent1, notebook })).keyring), sent1.keyring);
+  // No device opens the record: it was sealed to the service key, and E's own key doesn't open it.
+  assert.equal((await refusalOf(() => c.hpkeOpen({ recipient: pair(E.key), ...sealedRecord, info: c.LABELS.service })))?.why, "seal");
+
+  // 2. It pushes its notebook.
+  const records = s2.given.records.map((r) => r.plaintext);
+  await rowsAre(records, K1, 1, s2.given.records.map((r) => r.nonce), s2.expected.rows, "step 2");
+
+  // 3. A second device is handed the keyring.
+  const F = s3.given.device;
+  assert.deepEqual(s3.given.ask, { device: F.id, public: F.key.public, platform: F.platform });
+  assert.deepEqual(s3.given.onTheService, { serviceKey: sent1.serviceKey, kid: sent1.kid, proofHash: sent1.proofHash, holder: sent1.holder }, "the service holds what step 1 sent");
+  const handed = await openService({ ...s3.given.onTheService, notebook });
+  const answer = s3.expected.answer;
+  assert.deepEqual([answer.holder, answer.keyring.kid], [spare.id, 1]);
+  await sameSeal(handed.keyring, s3.given.ask.public, { ephemeral: s3.given.ephemerals.handOver, ...keyringSent(answer.keyring) }, "step 3: the keyring the service hands to F");
+  const acceptedF = await c.acceptHandOver({ deviceKey: pair(F.key), notebook, answer: { kid: answer.keyring.kid, ...sealedPair(answer.keyring) } });
+  assert.deepEqual(keyringOut(acceptedF), s3.expected.keyring);
+  await ownCard(F, s3.given.added, K1, 1, notebook, s3.expected.card, "step 3: F's card");
+  await sameSeal(acceptedF, F.key.public, s3.expected.keyringForDevice, "step 3: the keyring for F");
+  await proofIs(c.keyOf(acceptedF, 1), s3.expected);
+  assert.deepEqual(s3.given.fromService.rows, s2.expected.rows);
+  for (const [i, row] of s3.given.fromService.rows.entries()) {
+    assert.deepEqual((await c.openRow({ row: wireRow(row), keyring: acceptedF })).record, s3.expected.records[i], `step 3, row ${i}`);
+  }
+
+  // 4. The first device is removed under the default: a new key, and the service's holder is kept.
+  const K2 = h(s4.given.notebookKey);
+  const ring2 = c.nextKeyring(acceptedF, K2);
+  assert.equal(c.keyringText(ring2), s4.expected.keyringText);
+  await proofIs(K2, s4.expected);
+  await sameSeal(ring2, F.key.public, s4.expected.keyringForF, "step 4: the keyring for F");
+  await sameSeal(ring2, spare.key.public, s4.expected.keyringForHolder, "step 4: the keyring for the service's holder");
+  const k1 = { notebookKey: K1, kid: 1 };
+  const k2 = { notebookKey: K2, kid: 2 };
+  await resealed(F.id, notebook, s3.expected.card, k1, k2, s4.expected.cardF, "step 4: F's card");
+  const spareCard2 = await c.resealHolderCard({ from: k1, to: k2, notebook, holderId: spare.id, nonce: h(s1.expected.holderCard.nonce), ct: h(s1.expected.holderCard.ciphertext), newNonce: h(s4.given.nonces.holderCard) });
+  assert.equal(x(spareCard2.ct), s4.expected.holderCard.ciphertext);
+  assert.equal(s4.expected.holderCard.plaintext, s1.expected.holderCard.plaintext, "the card's bytes are kept");
+  assert.equal(s4.expected.holderCard.aad, holderCardAad(notebook, 2, spare.id));
+  await rowsAre(records, K2, 2, s4.given.nonces.rows, s4.expected.rows, "step 4");
+  const sent4 = s4.expected.onTheService;
+  assert.deepEqual(sent4.holder.record, sent1.holder.record, "the holder's record is untouched by a change of key");
+  assert.deepEqual(sent4.holder.keyring, keyringSent(s4.expected.keyringForHolder));
+  assert.deepEqual([sent4.kid, sent4.proofHash], [2, s4.expected.keyProofHash]);
+  const checked4 = await openService({ ...sent4, notebook });
+  assert.deepEqual(keyringOut(checked4.keyring), sent4.keyring);
+  assert.ok(checked4.record.anchor.kid < checked4.keyring.current, "the checks pass with an anchor older than the current key");
+  // A change of key that left the holder its old keyring would be refused whole, at check 3.
+  await mustRefuse(() => openService({ ...sent4, notebook, holder: sent1.holder }), { refused: "currentKid", check: 3 }, "the old keyring at the new kid");
+  await mustRefuse(() => c.openRow({ row: wireRow(s4.expected.onE.row), keyring: keyringFrom(s4.expected.onE.held) }), s4.expected.onE, "E can't open a row under the new key");
+  assert.deepEqual([s4.expected.onE.refused, s4.given.removed], ["missingKey", E.id]);
+  for (const s of [s4.expected.keyringForF, s4.expected.keyringForHolder]) {
+    assert.equal((await refusalOf(() => c.openKeyring({ recipient: pair(E.key), ...sealedKeyring(s) })))?.why, "seal", "nothing in step 4 is sealed to E");
+  }
+
+  // 5. "End-to-end encryption" is turned on: a third key, no service's holder, a recovery code.
+  const K3 = h(s5.given.notebookKey);
+  const ring3 = c.nextKeyring(ring2, K3);
+  assert.equal(c.keyringText(ring3), s5.expected.keyringText);
+  await proofIs(K3, s5.expected);
+  const code = h(s5.given.recoveryCode);
+  assert.equal(c.formatRecoveryCode(code), s5.expected.codeText);
+  const codeKey = await c.codeKey(code);
+  assert.equal(x(codeKey), s5.expected.codeKey);
+  const recovery = s5.given.holder;
+  const recoveryRecord = c.holderRecord({ notebook, kind: "recovery", id: recovery.id, d: h(recovery.key.d), public: h(recovery.key.public), anchor: { kid: 3, key: K3 } });
+  assert.equal(JSON.stringify(recoveryRecord), s5.expected.holderRecord.plaintext);
+  assert.equal(x((await c.sealHolderRecord({ secretKey: codeKey, record: recoveryRecord, nonce: h(s5.given.nonces.holderRecord) })).ct), s5.expected.holderRecord.ciphertext);
+  const recoveryCard = c.holderCard({ public: h(recovery.key.public), kind: "recovery", name: "Recovery code", added: s5.given.added });
+  assert.equal(JSON.stringify(recoveryCard), s5.expected.holderCard.plaintext);
+  assert.equal(x((await c.sealHolderCard({ notebookKey: K3, kid: 3, notebook, holderId: recovery.id, card: recoveryCard, nonce: h(s5.given.nonces.holderCard) })).ct), s5.expected.holderCard.ciphertext);
+  await sameSeal(ring3, F.key.public, s5.expected.keyringForF, "step 5: the keyring for F");
+  await sameSeal(ring3, recovery.key.public, s5.expected.keyringForHolder, "step 5: the keyring for the recovery holder");
+  const k3 = { notebookKey: K3, kid: 3 };
+  await resealed(F.id, notebook, s4.expected.cardF, k2, k3, s5.expected.cardF, "step 5: F's card");
+  await rowsAre(records, K3, 3, s5.given.nonces.rows, s5.expected.rows, "step 5");
+  assert.equal(s5.given.removedHolder, spare.id);
+  for (const s of [s5.expected.keyringForF, s5.expected.keyringForHolder]) {
+    assert.equal((await refusalOf(() => c.openKeyring({ recipient: pair(spare.key), ...sealedKeyring(s) })))?.why, "seal", "the service's holder is sealed nothing in step 5");
+  }
+  // What the service can still open: the keyring its holder was last given, which opens nothing sealed from now on.
+  const left = await openService({ ...sent4, notebook });
+  assert.deepEqual(keyringOut(left.keyring), s5.expected.withTheSpareKey.keyring);
+  assert.equal(c.keyOf(left.keyring, 3), null);
+  await mustRefuse(() => c.openRow({ row: wireRow(s5.expected.withTheSpareKey.row), keyring: left.keyring }), s5.expected.withTheSpareKey, "the service can't open a row under key 3");
+  assert.equal(s5.expected.withTheSpareKey.refused, "missingKey");
+  // The recovery code made in the same step opens the notebook.
+  const byCode = await c.openHolder({ secretKey: codeKey, kind: "recovery", id: recovery.id, notebook, sealed: { nonce: h(s5.expected.holderRecord.nonce), ct: h(s5.expected.holderRecord.ciphertext) }, keyring: sealedKeyring(s5.expected.keyringForHolder) });
+  assert.equal(c.keyringText(byCode.keyring), s5.expected.keyringText);
+  // Every device now reads the option as on, the removed holder's old entry put back or not.
+  const on = await c.readHolderList({ keyring: ring3, holders: [cardEntry(recovery.id, 3, s5.expected.holderCard), cardEntry(spare.id, 2, s4.expected.holderCard)] });
+  assert.deepEqual([on.endToEnd, on.spareKey, on.holders.map((e) => e.opens)], [true, null, [true, false]]);
+
+  // 6. The option is turned off again: a new service's holder, and the key doesn't change.
+  const spare2 = s6.given.holder;
+  assert.notEqual(spare2.id, spare.id);
+  assert.deepEqual(s6.given.serviceKey, { sk: 1, public: sk1.public });
+  const record2 = c.holderRecord({ notebook, kind: "service", id: spare2.id, sk: 1, d: h(spare2.key.d), public: h(spare2.key.public), anchor: { kid: 3, key: K3 } });
+  assert.equal(JSON.stringify(record2), s6.expected.holderRecord.plaintext);
+  const sealedRecord2 = await c.sealServiceHolderRecord({ serviceKey: servicePublic(s6.given.serviceKey), record: record2, ephemeral: pair(s6.given.ephemerals.holderRecord) });
+  assert.deepEqual({ enc: x(sealedRecord2.enc), ciphertext: x(sealedRecord2.ct) }, keyringSent(s6.expected.holderRecord));
+  const spare2Card = c.holderCard({ public: h(spare2.key.public), kind: "service", name: "Spare key", added: s6.given.added });
+  assert.equal(JSON.stringify(spare2Card), s6.expected.holderCard.plaintext);
+  assert.equal(x((await c.sealHolderCard({ notebookKey: K3, kid: 3, notebook, holderId: spare2.id, card: spare2Card, nonce: h(s6.given.nonces.holderCard) })).ct), s6.expected.holderCard.ciphertext);
+  assert.equal(s6.expected.holderCard.aad, holderCardAad(notebook, 3, spare2.id));
+  await sameSeal(ring3, spare2.key.public, s6.expected.keyringForHolder, "step 6: the keyring for the new service's holder");
+  const sent6 = s6.expected.onTheService;
+  assert.deepEqual([s6.expected.kid, sent6.kid, sent6.proofHash], [3, 3, s5.expected.keyProofHash], "the key didn't change: the service checks against the hash it holds");
+  assert.deepEqual(sent6.holder, { id: spare2.id, sk: 1, record: keyringSent(s6.expected.holderRecord), keyring: keyringSent(s6.expected.keyringForHolder) });
+  assert.deepEqual(keyringOut((await openService({ ...sent6, notebook })).keyring), sent6.keyring);
+  const off = await c.readHolderList({ keyring: ring3, holders: [cardEntry(recovery.id, 3, s5.expected.holderCard), cardEntry(spare2.id, 3, s6.expected.holderCard)] });
+  assert.deepEqual([off.endToEnd, off.spareKey, off.holders.map((e) => e.kind)], [false, spare2.id, ["recovery", "service"]]);
+
+  // 7. The service key is replaced: the record sealed again, from key 1 to key 2.
+  assert.deepEqual([s7.given.from, s7.given.to], [sk1, sk2]);
+  assert.deepEqual(s7.given.holder, { id: spare2.id, sk: 1, record: sent6.holder.record });
+  const moved = await c.moveServiceHolderRecord({
+    from: serviceKeyOf(s7.given.from), to: servicePublic(s7.given.to), id: spare2.id, notebook,
+    sealed: sealedPair(s7.given.holder.record), ephemeral: pair(s7.given.ephemerals.holderRecord),
+  });
+  assert.equal(moved.text, s7.expected.holderRecord.plaintext);
+  assert.deepEqual({ enc: x(moved.enc), ciphertext: x(moved.ct) }, keyringSent(s7.expected.holderRecord));
+  assert.deepEqual(JSON.parse(moved.text), { ...JSON.parse(s6.expected.holderRecord.plaintext), sk: 2 }, "only `sk` changed");
+  assert.deepEqual(s7.expected.serviceKey, { sk: 2, public: sk2.public });
+  const sent7 = s7.expected.onTheService;
+  assert.deepEqual(sent7.holder, { id: spare2.id, sk: 2, record: keyringSent(s7.expected.holderRecord), keyring: sent6.holder.keyring }, "the card and the keyring are untouched");
+  const checked7 = await openService({ ...sent7, notebook });
+  assert.deepEqual(keyringOut(checked7.keyring), sent7.keyring);
+  await mustRefuse(() => openService({ ...sent7, notebook, serviceKey: s7.given.from }), s7.expected.underTheOldKey, "key 1 no longer opens the record");
+  // A hand-over after the move still gives a new device the keyring.
+  const G = await c.generateDeviceKey();
+  const forG = await c.sealKeyring({ keyring: checked7.keyring, recipientPublic: G.public });
+  assert.equal(c.keyringText(await c.acceptHandOver({ deviceKey: G, notebook, answer: { kid: 3, ...forG } })), s5.expected.keyringText);
+});
+
 /* ── 5. With real randomness: what the reference seals, it opens ─────── */
+
+test("round trip: a notebook under the default, with generated keys and a service key that can't be read out", async () => {
+  const notebook = c.newId();
+  const K1 = c.randomBytes(32);
+  const ring1 = c.firstKeyring(notebook, K1);
+  const hashOf = async (key) => c.keyProofHash(await c.keyProof(key));
+  // The service key: its private half as bytes, and again as a CryptoKey that can't be read out.
+  const generated = await c.generateKeyPair();
+  const service = { sk: 1, ...generated };
+  const locked = { sk: 1, public: generated.public, privateKey: (await c.generateDeviceKey()).privateKey };
+  const holderKey = await c.generateKeyPair();
+  const id = c.newId();
+  const record = c.holderRecord({ notebook, kind: "service", id, sk: 1, d: holderKey.d, public: holderKey.public, anchor: { kid: 1, key: K1 } });
+  const one = await c.sealServiceHolderRecord({ serviceKey: { sk: 1, public: service.public }, record });
+  const two = await c.sealServiceHolderRecord({ serviceKey: { sk: 1, public: service.public }, record });
+  assert.notEqual(x(one.enc), x(two.enc), "a fresh sender key each time");
+  assert.notEqual(x(one.ct), x(two.ct));
+  const forHolder = await c.sealKeyring({ keyring: ring1, recipientPublic: holderKey.public });
+  const args = { id, notebook, kid: 1, proofHash: await hashOf(K1), keyring: forHolder };
+  for (const sealed of [one, two]) {
+    const opened = await c.openServiceHolder({ serviceKey: service, ...args, sealed });
+    assert.equal(c.keyringText(opened.keyring), c.keyringText(ring1));
+    assert.deepEqual(opened.record, record);
+  }
+  // A private key beside another key's public half opens nothing.
+  const wrong = await refusalOf(() => c.openServiceHolder({ serviceKey: locked, ...args, sealed: one }));
+  assert.ok(["privateKey", "seal"].includes(wrong?.why) && wrong.check === 1, wrong?.why);
+  // A hand-over, to a device key that can't be read out.
+  const device = await c.generateDeviceKey();
+  const opened = await c.openServiceHolder({ serviceKey: service, ...args, sealed: one });
+  const answer = { kid: 1, ...(await c.sealKeyring({ keyring: opened.keyring, recipientPublic: device.public })) };
+  const mine = await c.acceptHandOver({ deviceKey: device, notebook, answer });
+  assert.equal(c.keyringText(mine), c.keyringText(ring1));
+  assert.equal((await refusalOf(() => c.acceptHandOver({ deviceKey: device, notebook: c.newId(), answer })))?.why, "notebook");
+  assert.equal((await refusalOf(() => c.acceptHandOver({ deviceKey: device, notebook, answer: { ...answer, kid: 2 } })))?.why, "currentKid");
+  // A change of key that keeps the holder: the same record, a new keyring, and the new proof.
+  const K2 = c.randomBytes(32);
+  const ring2 = c.nextKeyring(mine, K2);
+  const forHolder2 = await c.sealKeyring({ keyring: ring2, recipientPublic: holderKey.public });
+  const next = { ...args, kid: 2, proofHash: await hashOf(K2), keyring: forHolder2 };
+  assert.equal(c.keyringText((await c.openServiceHolder({ serviceKey: service, ...next, sealed: one })).keyring), c.keyringText(ring2));
+  const stale = await refusalOf(() => c.openServiceHolder({ serviceKey: service, ...next, keyring: forHolder, sealed: one }));
+  assert.deepEqual([stale?.why, stale?.check], ["currentKid", 3]);
+  const unproved = await refusalOf(() => c.openServiceHolder({ serviceKey: service, ...next, proofHash: args.proofHash, sealed: one }));
+  assert.deepEqual([unproved?.why, unproved?.check], ["proof", 4]);
+  // A hash of the wrong length, or none, is a hash the key doesn't make; and a request with a part missing is refused, not thrown.
+  for (const proofHash of [next.proofHash.subarray(0, 31), undefined, "text"]) {
+    const short = await refusalOf(() => c.openServiceHolder({ serviceKey: service, ...next, proofHash, sealed: one }));
+    assert.deepEqual([short?.why, short?.check], ["proof", 4]);
+  }
+  assert.equal((await refusalOf(() => c.openServiceHolder({ serviceKey: service, ...next })))?.check, 1);
+  assert.equal((await refusalOf(() => c.openServiceHolder({ serviceKey: service, ...next, keyring: undefined, sealed: one })))?.check, 3);
+  assert.ok(await refusalOf(() => c.moveServiceHolderRecord({ from: service, to: { sk: 2, public: service.public }, id, notebook })));
+  assert.ok(await refusalOf(() => c.acceptHandOver({ deviceKey: device, notebook })));
+  // The service key replaced: the record moves, and only the new key opens it.
+  const key2 = { sk: 2, ...(await c.generateKeyPair()) };
+  const moved = await c.moveServiceHolderRecord({ from: service, to: { sk: 2, public: key2.public }, id, notebook, sealed: one });
+  assert.deepEqual(JSON.parse(moved.text), { ...record, sk: 2 });
+  assert.equal(c.keyringText((await c.openServiceHolder({ serviceKey: key2, ...next, sealed: moved })).keyring), c.keyringText(ring2));
+  assert.equal((await refusalOf(() => c.openServiceHolder({ serviceKey: service, ...next, sealed: moved })))?.why, "seal");
+  // The record carries its key's id: one sealed for key 1 is refused under a key that calls itself 2.
+  const misnamed = await refusalOf(() => c.openServiceHolder({ serviceKey: { ...service, sk: 2 }, ...next, sealed: one }));
+  assert.deepEqual([misnamed?.why, misnamed?.check], ["record", 2]);
+});
 
 test("round trip: a record sealed with a random nonce opens, and no two seals are alike", async () => {
   const notebookKey = c.randomBytes(32);

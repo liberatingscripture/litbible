@@ -539,6 +539,11 @@ async function recordGroups() {
     await refuseRow(`${why}: no client can hold it`, await craftedRow({ ...base, plaintext: JSON.stringify({ ...NOTE, body }), iv: nonce(label) }));
   }
   await refuseRow("a lone surrogate in a member's name, written \\ud800", await craftedRow({ ...base, plaintext: JSON.stringify({ ...NOTE, "\ud800": 1 }), iv: nonce("refused lone name") }));
+  // Android's answer on draft 3 (vectors version 5): a time's digits are 0 to 9, and no other digit.
+  await refuseRow(
+    "the row's modified is \u202609.97\u0668Z and the record's \u202609.97\u06680Z, where the last digit of the first, and the one before the zero in the second, is U+0668 (Arabic-Indic eight). A time with a digit that isn't 0 to 9 is not in the format's form, so it is the same only as itself; a reader of times that takes any Unicode digit would drop the zero and call these one instant",
+    await craftedRow({ ...base, modified: "2026-11-23T18:35:09.97\u0668Z", plaintext: JSON.stringify({ ...NOTE, modified: "2026-11-23T18:35:09.97\u06680Z" }), iv: nonce("refused other digit") }),
+  );
 
   return {
     seal: {
@@ -798,10 +803,7 @@ async function cardGroups() {
   const credential = fixed("card passkey credential id", 20);
   const holderCases = [];
   const sealedHolder = {};
-  for (const [kind, name, fields] of [
-    ["passkey", "iCloud Keychain", { credential }],
-    ["recovery", "Recovery code", {}],
-  ]) {
+  const holderCardCase = async (kind, name, fields, why) => {
     const hCard = c.holderCard({ public: holderKey.public, kind, ...fields, name, added: DEVICE_ADDED });
     const hText = JSON.stringify(hCard);
     const hNonce = nonce(`holder card ${kind}`);
@@ -811,11 +813,13 @@ async function cardGroups() {
     const hOpened = await c.openHolderCard({ notebookKey: K1, kid: 1, notebook, holderId, ...hSealed });
     sealedHolder[kind] = { nonce: hNonce, ct: hSealed.ct };
     holderCases.push({
-      why: kind === "passkey" ? "a passkey holder's card, which carries the passkey's credential id" : "the recovery holder's card, which has no credential",
+      why,
       given: { notebookKey: K1, kid: 1, notebook, holderId, nonce: hNonce, plaintext: hText },
       expected: { cardKey: await c.cardKey(K1), aad: text(hAad), aadHex: hAad, ciphertext: hSealed.ct, card: hOpened.card, public: hOpened.public },
     });
-  }
+  };
+  await holderCardCase("passkey", "iCloud Keychain", { credential }, "a passkey holder's card, which carries the passkey's credential id");
+  await holderCardCase("recovery", "Recovery code", {}, "the recovery holder's card, which has no credential");
   const p = sealedHolder.passkey;
   for (const [why, given, open] of [
     ["opened under another holder's id", { notebookKey: K1, kid: 1, notebook, holderId: uuid("card other holder"), nonce: p.nonce, ciphertext: p.ct }, c.openHolderCard],
@@ -824,6 +828,57 @@ async function cardGroups() {
   ]) {
     holderCases.push({ why, given, expected: await refused(() => open({ ...given, ct: given.ciphertext })) });
   }
+  // The service's holder's card (vectors version 5), after the cases version 4 had.
+  await holderCardCase("service", "Spare key", {}, "the service's holder's card: the kind `service`, no credential, and `public` the holder's own key, never the service key's");
+
+  const holderWrite = [];
+  for (const [why, fields] of [
+    ["a client refuses to write a service's holder's card with a `credential`: only a passkey holder's card has one", { public: holderKey.public, kind: "service", credential, name: "Spare key", added: DEVICE_ADDED }],
+    ["a client refuses to write a passkey holder's card with no `credential`", { public: holderKey.public, kind: "passkey", name: "iCloud Keychain", added: DEVICE_ADDED }],
+    ["a client refuses to write a card of a kind it doesn't know: it keeps such a holder, and makes none", { public: holderKey.public, kind: "other", name: "A later kind of holder", added: DEVICE_ADDED }],
+    ["a client refuses to write a holder's card whose `public` is not a point", { public: flip(holderKey.public, 40), kind: "service", name: "Spare key", added: DEVICE_ADDED }],
+  ]) {
+    holderWrite.push({ why, given: fields, expected: await refused(() => c.holderCard(fields)) });
+  }
+
+  // A holder of a kind no version knows, kept at a change of key (the apps' answers on draft 3).
+  const strangeId = uuid("card holder of a later kind");
+  const strangeKey = keyPair("card holder of a later kind key");
+  const strange = JSON.stringify({
+    public: c.toBase64url(strangeKey.public),
+    kind: "other",
+    name: "A later kind of holder",
+    added: DEVICE_ADDED,
+    later: { since: 2, note: "a field version 1 doesn't know" },
+  });
+  const strangeNonce = nonce("holder card of a later kind");
+  const strangeSealed = await c.sealHolderCard({ notebookKey: K1, kid: 1, notebook, holderId: strangeId, text: strange, nonce: strangeNonce });
+  const strangeNewNonce = nonce("holder card of a later kind sealed again");
+  const strangeAgain = await c.resealHolderCard({ from: { notebookKey: K1, kid: 1 }, to: { notebookKey: K2, kid: 2 }, notebook, holderId: strangeId, ...strangeSealed, newNonce: strangeNewNonce });
+  const strangeOpened = await c.openHolderCard({ notebookKey: K2, kid: 2, notebook, holderId: strangeId, ...strangeAgain });
+  if (strangeOpened.text !== strange) throw new Error("build: a holder's card sealed again lost something");
+  const nextRing = c.nextKeyring(c.firstKeyring(notebook, K1), K2);
+  const strangeRing = await sealKeyringTo(nextRing, strangeKey, "keyring to a holder of a later kind");
+  const holderReseal = {
+    why: "a holder's card of a kind no version knows (`other`), with a field no version knows, at a change of key: it opens, it is sealed again under the new key with both still there, and the new keyring is sealed to its `public`. A client keeps such a holder, and removes none by itself",
+    given: {
+      from: { notebookKey: K1, kid: 1, nonce: strangeNonce, ciphertext: strangeSealed.ct },
+      to: { notebookKey: K2, kid: 2, nonce: strangeNewNonce },
+      notebook,
+      holderId: strangeId,
+      keyring: { notebook, current: nextRing.current, keys: fileKeys(nextRing) },
+      ephemeral: strangeRing.ephemeral,
+    },
+    expected: {
+      plaintext: strange,
+      card: strangeOpened.card,
+      public: strangeOpened.public,
+      ciphertext: strangeAgain.ct,
+      keyringFor: { enc: strangeRing.enc, ciphertext: strangeRing.ct },
+      holderKey: strangeKey,
+      note: "`ciphertext` is the card's own bytes sealed again, untouched, as for a device's card under `card`. `keyringFor` is the new keyring sealed to the card's `public` with the sender key given; `holderKey` is that holder's key pair, here only so a test can open what was sealed to it.",
+    },
+  };
 
   return {
     card: {
@@ -835,8 +890,10 @@ async function cardGroups() {
     },
     holderCard: {
       about:
-        "A holder's card: sealed like a device's card, under the same card key, with the AAD lines lit-holder-card/1, the notebook's id, the kid, and the holder's id.",
+        "A holder's card: sealed like a device's card, under the same card key, with the AAD lines lit-holder-card/1, the notebook's id, the kid, and the holder's id. The kinds are `passkey`, `recovery`, and `service` (the spare key), and only a passkey holder's card has a `credential`. `write` is what a client refuses to write. `reseal` is a card of a kind this version doesn't know at a change of key: a client keeps every holder whose card opens, whatever its kind.",
       cases: holderCases,
+      write: holderWrite,
+      reseal: holderReseal,
     },
   };
 }
@@ -1273,24 +1330,421 @@ async function base64urlGroup() {
   };
 }
 
+/* ── The service's holder: the spare key (vectors version 5) ─────────── */
+
+/** A service key in the vectors: its id beside its key pair. A test value, as every key here is. */
+const serviceKey = (sk) => ({ sk, ...keyPair(`service key ${sk}`) });
+/** What a device is given of a service key (`GET /account`): its id and its public half. */
+const publicHalf = ({ sk, public: pub }) => ({ sk, public: pub });
+const proofHashOf = async (key) => c.keyProofHash(await c.keyProof(key));
+const ringOut = (k) => ({ notebook: k.notebook, current: k.current, keys: fileKeys(k) });
+
+/** Seals a service's holder's record to a service key with a fixed sender key, and opens it again. */
+async function sealRecordToService(to, plaintext, label) {
+  const ephemeral = keyPair(`${label} sender`);
+  await ecdh(ephemeral, to.public);
+  const { enc, ct } = await c.sealServiceHolderRecord({ serviceKey: publicHalf(to), text: plaintext, ephemeral });
+  same(await c.hpkeOpen({ recipient: to, enc, info: c.LABELS.service, ct }), c.utf8(plaintext), "a service's holder's record, opened again");
+  return { ephemeral, enc, ct };
+}
+
+async function serviceHolderGroup() {
+  const tag = "service holder";
+  const notebook = uuid(`${tag} notebook`);
+  const K = [1, 2, 3].map((n) => fixed(`${tag} notebook key ${n}`, 32));
+  const one = c.firstKeyring(notebook, K[0]);
+  const two = c.nextKeyring(one, K[1]);
+  const three = c.nextKeyring(two, K[2]);
+  const id = uuid(tag);
+  const key = keyPair(`${tag} key`);
+  const sk1 = serviceKey(1);
+  const sk2 = serviceKey(2);
+
+  // The holder was made while kid 2 was current, so its anchor is key 2.
+  const record = c.holderRecord({ notebook, kind: "service", id, sk: 1, d: key.d, public: key.public, anchor: { kid: 2, key: K[1] } });
+  const plaintext = JSON.stringify(record);
+  const sealed = await sealRecordToService(sk1, plaintext, `${tag} record`);
+  const sealedKeyring = await sealKeyringTo(two, key, `${tag} keyring`);
+  const context = await c.hpkeRecipientContext({ recipient: sk1, enc: sealed.enc, info: c.utf8(c.LABELS.service) });
+
+  const holder = { id, sk: 1, record: { enc: sealed.enc, ciphertext: sealed.ct }, keyring: { enc: sealedKeyring.enc, ciphertext: sealedKeyring.ct } };
+  const given = { serviceKey: sk1, notebook, kid: 2, proofHash: await proofHashOf(K[1]), holder };
+  const open = (g) =>
+    c.openServiceHolder({
+      serviceKey: g.serviceKey,
+      id: g.holder.id,
+      notebook: g.notebook,
+      kid: g.kid,
+      proofHash: g.proofHash,
+      sealed: { enc: g.holder.record.enc, ct: g.holder.record.ciphertext },
+      keyring: { enc: g.holder.keyring.enc, ct: g.holder.keyring.ciphertext },
+    });
+  const result = await open(given);
+
+  const cases = [
+    {
+      why: "a device sends a service's holder while kid 2 is current: the record opens under service key 1, it is what it should be, the keyring sealed to the holder opens with the record's private key and is the current one, and it holds the anchor's key and makes the proof whose hash was given",
+      given,
+      expected: {
+        sharedSecret: context.sharedSecret,
+        key: context.key,
+        baseNonce: context.baseNonce,
+        plaintext,
+        record: result.record,
+        holderKey: result.key,
+        keyringText: c.keyringText(result.keyring),
+        keyring: ringOut(result.keyring),
+        keyProof: await c.keyProof(K[1]),
+      },
+      sender: { recordSealedWith: { ephemeral: sealed.ephemeral }, keyringSealedWith: { ephemeral: sealedKeyring.ephemeral } },
+    },
+  ];
+  const later = await sealKeyringTo(three, key, `${tag} later keyring`);
+  {
+    // A device removed under the default: the key changes, and the service's holder is kept.
+    const g = { ...given, kid: 3, proofHash: await proofHashOf(K[2]), holder: { ...holder, keyring: { enc: later.enc, ciphertext: later.ct } } };
+    const r = await open(g);
+    cases.push({
+      why: "a change of key that keeps the service's holder (a device removed under the default): the record is untouched, the new keyring is sealed to the holder, and the checks pass with an anchor (kid 2) older than the new current (kid 3)",
+      given: g,
+      expected: { keyring: ringOut(r.keyring) },
+      sender: { keyringSealedWith: { ephemeral: later.ephemeral } },
+    });
+  }
+
+  const refuse = async (why, over) => {
+    const g = { ...given, ...over };
+    cases.push({ why, given: g, expected: await refused(() => open(g)) });
+  };
+  /** A record sealed by hand to a service key, as a faulty client might: the reference refuses to write some of these. */
+  const sealedByHand = async (text, label, { to = sk1, info = c.LABELS.service, aad } = {}) => {
+    const s = await c.hpkeSeal({ recipientPublic: to.public, info, aad, plaintext: c.utf8(text), ephemeral: keyPair(`${tag} ${label} sender`) });
+    return { ...holder, record: { enc: s.enc, ciphertext: s.ct } };
+  };
+  const withFields = (fields, label) => sealedByHand(JSON.stringify({ ...record, ...fields }), label);
+  const keyringFor = async (k, label) => {
+    const sealedTo = await sealKeyringTo(k, key, `${tag} ${label}`);
+    return { ...holder, keyring: { enc: sealedTo.enc, ciphertext: sealedTo.ct } };
+  };
+  const forged = { notebook, current: 2, keys: [{ kid: 2, key: fixed(`${tag} forged key 2`, 32) }, { kid: 1, key: K[0] }] };
+  const elsewhere = { ...two, notebook: uuid(`${tag} keyring other notebook`) };
+
+  // Check 1: the record opens under the service key its `sk` names.
+  await refuse("the entry names service key 2, and the record was sealed to key 1: it doesn't open under the key its `sk` names", { serviceKey: sk2, holder: { ...holder, sk: 2 } });
+  await refuse("one byte of the sealed record changed", { holder: { ...holder, record: { enc: sealed.enc, ciphertext: flip(sealed.ct, 30) } } });
+  await refuse("the record's `enc` with one byte changed, which takes it off the curve", { holder: { ...holder, record: { enc: flip(sealed.enc, 40), ciphertext: sealed.ct } } });
+  await refuse("the record was sealed with a keyring's label (lit-notebook/1 keyring): a keyring's seal never opens as a record's", { holder: await sealedByHand(plaintext, "record keyring label", { info: c.LABELS.keyring }) });
+  await refuse("the record was sealed with the AAD a recovery or passkey holder's record has (lines lit-holder/1, the kind, the id), where this seal's AAD is empty", {
+    holder: await sealedByHand(plaintext, "record with an aad", { aad: c.lines(c.LABELS.holder, "service", id) }),
+  });
+  // Check 2: the record is what it should be.
+  await refuse("the record opens, and says it is a recovery holder's", { holder: await withFields({ kind: "recovery" }, "record other kind") });
+  await refuse("the record opens, and carries another id than the one it was sent under: nothing outside the record names its holder, so this check is what ties the two", { holder: await withFields({ id: uuid(`${tag} inner`) }, "record other id") });
+  await refuse("the record opens, with a `v` this version doesn't know", { holder: await withFields({ v: 2 }, "record v2") });
+  await refuse("the record opens, and is for another notebook than the account's", { holder: await withFields({ notebook: uuid(`${tag} other notebook`) }, "record other notebook") });
+  await refuse("the record opens under key 1, and says `sk` 2: its `sk` isn't the key that opened it", { holder: await withFields({ sk: 2 }, "record other sk") });
+  {
+    const { sk: _sk, ...noSk } = record;
+    await refuse("the record opens, and has no `sk`", { holder: await sealedByHand(JSON.stringify(noSk), "record no sk") });
+  }
+  await refuse("the record opens, and its `sk` is the text \"1\" where a whole number belongs", { holder: await withFields({ sk: "1" }, "record text sk") });
+  await refuse("two at once, a record for another notebook that says `sk` 2 under key 1: the notebook is checked first", {
+    holder: await withFields({ notebook: uuid(`${tag} other notebook`), sk: 2 }, "record other notebook and sk"),
+  });
+  await refuse("the record opens, and its private key is 31 bytes", { holder: await withFields({ d: c.toBase64url(key.d.subarray(0, 31)) }, "record short d") });
+  await refuse("the record opens, and its `public` is another key's: a valid point, but not the public half of its `d`", {
+    holder: await withFields({ public: c.toBase64url(keyPair(`${tag} another public key`).public) }, "record other public"),
+  });
+  {
+    const y = BigInt(`0x${c.toHex(key.public.subarray(33))}`);
+    const flipped = Uint8Array.from([...key.public.subarray(0, 33), ...toBytes(P - y)]);
+    if (!c.isP256Point(flipped)) throw new Error("build: the flipped point is off the curve");
+    await refuse("the record opens, and its `public` has its `d`'s x with the other y (the point's negative)", { holder: await withFields({ public: c.toBase64url(flipped) }, "record flipped public") });
+  }
+  await refuse("the record opens, and holds a lone surrogate (written \\ud800) in a field this version doesn't know", { holder: await withFields({ note: "\ud800" }, "record lone surrogate") });
+  // Check 3: the keyring sealed to the holder opens, is this notebook's, and is the current one.
+  await refuse("the keyring sealed to the holder has one byte changed", { holder: { ...holder, keyring: { enc: sealedKeyring.enc, ciphertext: flip(sealedKeyring.ct, 12) } } });
+  {
+    const stranger = keyPair(`${tag} stranger`);
+    const sealedTo = await sealKeyringTo(two, stranger, `${tag} stranger keyring`);
+    await refuse("the keyring was sealed to another key than the holder's", { holder: { ...holder, keyring: { enc: sealedTo.enc, ciphertext: sealedTo.ct } } });
+  }
+  await refuse("the keyring names another notebook than the record's", { holder: await keyringFor(elsewhere, "other notebook keyring") });
+  await refuse("a change of key to kid 3 that sends the holder the old keyring: its `current` (2) isn't the kid the request is sealed under, so the spare key would not open the notebook as it now stands", {
+    kid: 3,
+    proofHash: await proofHashOf(K[2]),
+  });
+  await refuse("the keyring is ahead of the request: its `current` is 3 where the request says kid 2", { holder: { ...holder, keyring: { enc: later.enc, ciphertext: later.ct } } });
+  await refuse("two at once, a keyring that names another notebook and whose `current` (2) isn't the request's kid (3): the notebook is checked first", {
+    kid: 3,
+    proofHash: await proofHashOf(K[2]),
+    holder: await keyringFor(elsewhere, "other notebook keyring, again"),
+  });
+  // Check 4: the keyring holds the anchor's key, and its current key makes the proof.
+  await refuse("the keyring lacks the anchor's key: the keyring from before the holder was made, sent with its own kid and proof", { kid: 1, proofHash: await proofHashOf(K[0]), holder: await keyringFor(one, "older keyring") });
+  await refuse("the keyring holds other bytes for the anchor's kid, sent with the proof those bytes make", { proofHash: await proofHashOf(forged.keys[0].key), holder: await keyringFor(forged, "forged keyring") });
+  await refuse("the proof's hash is another key's: the keyring's current key doesn't make the proof whose hash the request carries", { proofHash: await proofHashOf(K[0]) });
+  await refuse("the request carries the proof itself where its hash belongs", { proofHash: await c.keyProof(K[1]) });
+  await refuse("two at once, other bytes for the anchor's kid and a proof's hash they don't make: the anchor is checked first", { holder: await keyringFor(forged, "forged keyring, again") });
+
+  // What a client won't write.
+  const fields = { notebook, kind: "service", id, sk: 1, d: key.d, public: key.public, anchor: { kid: 2, key: K[1] } };
+  const { sk: _sk, ...fieldsNoSk } = fields;
+  const write = [];
+  for (const [why, f] of [
+    ["a client refuses to write a service's holder's record with a `credential`: only a passkey holder's record has one", { ...fields, credential: fixed(`${tag} credential id`, 20) }],
+    ["a client refuses to write a service's holder's record with no `sk`", fieldsNoSk],
+    ["a client refuses to write a service's holder's record with an `sk` of 0: the first service key is 1", { ...fields, sk: 0 }],
+    ["a client refuses to write a service's holder's record whose `sk` isn't a whole number", { ...fields, sk: 1.5 }],
+    ["a client refuses to write a service's holder's record with a negative `sk`", { ...fields, sk: -1 }],
+    ["a client refuses to write a service's holder's record whose `sk` is the text \"1\" where a whole number belongs", { ...fields, sk: "1" }],
+    ["a client refuses to write a recovery holder's record with an `sk`: only a service's holder's record has one", { ...fields, kind: "recovery" }],
+  ]) {
+    write.push({ why, given: { record: f }, expected: await refused(() => c.holderRecord(f)) });
+  }
+  for (const [why, to, t] of [
+    ["a client refuses to seal to a service key that isn't a point on the curve", { sk: 1, public: flip(sk1.public, 40) }, plaintext],
+    ["a client refuses to seal to a service key in compressed form (33 bytes)", { sk: 1, public: Uint8Array.from([2 + (sk1.public[64] & 1), ...sk1.public.subarray(1, 33)]) }, plaintext],
+    ["a client refuses to seal a record to another service key than the one its `sk` names: the record says 1, and the key is 2", publicHalf(sk2), plaintext],
+    [
+      "a client refuses to seal a recovery holder's record to the service key",
+      publicHalf(sk1),
+      JSON.stringify(c.holderRecord({ notebook, kind: "recovery", id, d: key.d, public: key.public, anchor: { kid: 2, key: K[1] } })),
+    ],
+  ]) {
+    write.push({ why, given: { serviceKey: to, plaintext: t }, expected: await refused(() => c.sealServiceHolderRecord({ serviceKey: to, text: t, ephemeral: keyPair(`${tag} unused sender`) })) });
+  }
+
+  // Replacing the service key: the record sealed again, from key 1 to key 2.
+  const moveSender = keyPair(`${tag} moved record sender`);
+  await ecdh(moveSender, sk2.public);
+  const moved = await c.moveServiceHolderRecord({ from: sk1, to: publicHalf(sk2), id, notebook, sealed: { enc: sealed.enc, ct: sealed.ct }, ephemeral: moveSender });
+  const afterMove = { ...given, serviceKey: sk2, holder: { ...holder, sk: 2, record: { enc: moved.enc, ciphertext: moved.ct } } };
+  const reopened = await open(afterMove);
+  if (JSON.stringify({ ...reopened.record, sk: 1 }) !== plaintext) throw new Error("build: a moved record changed more than its sk");
+  const plainMove = {
+    why: "the service key is replaced: the service opens the record under key 1, writes its `sk` as 2 in the record's own text and changes no other byte, and seals that to key 2. No device does anything, and the card and the keyring are untouched",
+    given: { from: sk1, to: sk2, id, notebook, plaintext, record: holder.record, ephemeral: moveSender },
+    expected: {
+      plaintext: moved.text,
+      sk: moved.sk,
+      record: { enc: moved.enc, ciphertext: moved.ct },
+      then: { given: afterMove, keyring: ringOut(reopened.keyring) },
+      underTheOldKey: await refused(() => open({ ...afterMove, serviceKey: sk1 })),
+    },
+  };
+  // A record as a later version of a client might write it: white space, members this version doesn't know (one
+  // named by a number, a number past 2^53, 1.0, an escape), an `sk` deeper in, and the characters "sk":1 in a string.
+  const q = (v) => JSON.stringify(v);
+  const backslash = String.fromCharCode(92); // so the record holds an escape (a backslash, then u00e9), not the letter
+  const laterText = [
+    `{"lit":"holder","v":1,"notebook":${q(notebook)},"kind":"service","id":${q(id)}, "9":true,"big":12345678901234567890,"f":1.0,`,
+    `"e":"caf${backslash}u00e9",`,
+    String.raw`"inner":{"sk":7,"note":"\"sk\":1"},"sk" : 1 ,`,
+    `"d":${q(record.d)},"public":${q(record.public)},"anchor":{"kid":2,"key":${q(record.anchor.key)}}}`,
+  ].join("");
+  const laterHolder = await sealedByHand(laterText, "later record");
+  await open({ ...given, holder: laterHolder });
+  const laterSender = keyPair(`${tag} moved later record sender`);
+  await ecdh(laterSender, sk2.public);
+  const movedLater = await c.moveServiceHolderRecord({
+    from: sk1, to: publicHalf(sk2), id, notebook, sealed: { enc: laterHolder.record.enc, ct: laterHolder.record.ciphertext }, ephemeral: laterSender,
+  });
+  if (movedLater.text !== laterText.replace('"sk" : 1 ,', '"sk" : 2 ,') || movedLater.text.length !== laterText.length) {
+    throw new Error("build: a moved record changed more than the digits of its sk");
+  }
+  const afterLater = { ...given, serviceKey: sk2, holder: { ...holder, sk: 2, record: { enc: movedLater.enc, ciphertext: movedLater.ct } } };
+  const reopenedLater = await open(afterLater);
+  const move = {
+    about:
+      "Replacing the service key: the service seals each record again, from the old key to the new. A record names the key it is sealed to, so the move writes the digits of its top-level `sk` again, in the record's own text, and changes no other byte: not the order of its members, the spelling of a number or a string, its white space, or a member this version doesn't know. `given.plaintext` is the record as its device wrote it, `given.record` that text sealed to `from`, and `given.ephemeral` the sender key of the new seal. `expected.then.given` is what the service then holds, which passes the four checks under the new key. Only the service does this.",
+    cases: [
+      plainMove,
+      {
+        why: "a record as a later version of a client might write it, with white space and with members this version doesn't know: one named by a number, a number past 2^53, 1.0, an escape, an `sk` deeper in, and the characters \"sk\":1 inside a string. Only the digits of the top-level `sk` change, so reading the record and writing it again as JSON would not do",
+        given: { from: sk1, to: sk2, id, notebook, plaintext: laterText, record: laterHolder.record, ephemeral: laterSender },
+        expected: {
+          plaintext: movedLater.text,
+          sk: movedLater.sk,
+          record: { enc: movedLater.enc, ciphertext: movedLater.ct },
+          then: { given: afterLater, keyring: ringOut(reopenedLater.keyring) },
+        },
+      },
+    ],
+  };
+
+  return {
+    about:
+      "The service's holder (the spare key): a holder whose record is sealed with HPKE to a key of the service's own, single-shot, with the `info` lit-notebook/1 service and an empty AAD, so a sealed record is `enc` and a ciphertext with its tag. `serviceKeys` are the service's two test key pairs, each with its id, `sk`. A device only ever seals this record, to the public half it reads from `GET /account`; the service opens it. So `cases` are the service's four checks, for the service's own tests, and a client checks its own seal by opening it with the private half given here, in its tests alone. In each case `serviceKey` is the service's key for the `sk` the holder's entry names, `notebook` the account's notebook, `kid` the kid the request is sealed under, and `proofHash` the hash of the key proof that the request carries or the service holds. The checks run in order and stop at the first failure; a refusal's `check` says which: 1, the record opens under that service key; 2, the record is what it should be (its kind, the id it was sent under, its `sk` the key that opened it, its `public` the public half of its `d`), for the account's notebook; 3, the keyring sealed to the holder opens with the record's private key, passes the keyring's own checks, names the record's notebook, and has `kid` as its `current`; 4, the keyring holds the anchor's key with the same bytes, and the proof made from its current key hashes to `proofHash`. `plaintext` is the record's JSON, with its byte strings in base64url; `sharedSecret`, `key`, and `baseNonce` are the values along the way of the record's seal, as under `hpkeOpen`. `write` is what a client refuses to write: a record (`given.record`, its fields) or a seal (`given.serviceKey` and the `plaintext`). `move` is the service sealing a record again for a new service key.",
+    serviceKeys: [sk1, sk2],
+    cases,
+    write,
+    move,
+  };
+}
+
+async function handOverGroup() {
+  const tag = "hand-over";
+  const notebook = uuid(`${tag} notebook`);
+  const K = [1, 2, 3].map((n) => fixed(`${tag} notebook key ${n}`, 32));
+  const one = c.firstKeyring(notebook, K[0]);
+  const two = c.nextKeyring(one, K[1]);
+  const three = c.nextKeyring(two, K[2]);
+  const device = keyPair(`${tag} device key`);
+  const heldOut = (k, highest = k.current) => ({ notebook: k.notebook, highest, keys: fileKeys(k) });
+  const run = (g) =>
+    c.acceptHandOver({
+      deviceKey: g.device,
+      notebook: g.notebook,
+      answer: { kid: g.answer.kid, enc: g.answer.enc, ct: g.answer.ciphertext },
+      ...(g.held ? { held: { notebook: g.held.notebook, current: Math.max(...g.held.keys.map((k) => k.kid)), keys: g.held.keys }, highest: g.held.highest } : {}),
+    });
+  const cases = [];
+  const add = async (why, { keyring, kid = keyring.current, held, to = device, by = device, label, change }) => {
+    const sealed = await sealKeyringTo(keyring, to, `${tag} ${label}`);
+    const answer = { kid, enc: sealed.enc, ciphertext: change ? change(sealed.ct) : sealed.ct };
+    const g = { device: by, notebook, answer, ...(held ? { held } : {}) };
+    let expected;
+    try {
+      expected = { keyring: ringOut(await run(g)) };
+    } catch (e) {
+      if (!(e instanceof c.Refusal)) throw e;
+      expected = { refused: e.why };
+    }
+    cases.push({ why, given: g, expected, sender: { ephemeral: sealed.ephemeral } });
+  };
+  const elsewhere = { ...two, notebook: uuid(`${tag} other notebook`) };
+  const forged = { notebook, current: 2, keys: [{ kid: 2, key: K[1] }, { kid: 1, key: fixed(`${tag} forged key 1`, 32) }] };
+
+  await add("a device that holds nothing is handed the keyring: it opens, it names the account's notebook, and its `current` is the kid the answer names", { keyring: two, label: "to a new device" });
+  await add("a device that holds an older keyring for this notebook (one that was removed, and is coming back): the new keyring holds every key it has", { keyring: two, held: heldOut(one), label: "to a device with key 1" });
+  await add("a device that holds the same keyring already", { keyring: two, held: heldOut(two), label: "to a device with keys 1 and 2" });
+  await add("a device two changes of key behind", { keyring: three, held: heldOut(one), label: "to a device two behind" });
+  await add("the keyring names another notebook than the account's", { keyring: elsewhere, label: "other notebook" });
+  await add("the keyring's `current` (2) is lower than the kid the answer names (3)", { keyring: two, kid: 3, label: "kid too high" });
+  await add("the keyring's `current` (2) is higher than the kid the answer names (1)", { keyring: two, kid: 1, label: "kid too low" });
+  await add("two at once, another notebook and a `current` that isn't the answer's kid: the notebook is checked first", { keyring: elsewhere, kid: 3, label: "other notebook and kid" });
+  await add("one byte of the ciphertext changed", { keyring: two, label: "changed byte", change: (ct) => flip(ct, 10) });
+  await add("the keyring was sealed to another device's key", { keyring: two, to: keyPair(`${tag} another device key`), label: "to another device" });
+  await add("on a device that holds keys 1 to 3, a keyring that goes backward (its `current` is 2)", { keyring: two, held: heldOut(three), label: "backward" });
+  await add("on a device that holds key 1, a keyring with other bytes for kid 1", { keyring: forged, held: heldOut(one), label: "changed key" });
+  await add("on a device that holds a keyring for another notebook: it is the first of the three checks, and one notebook's keyring is never checked against another's", {
+    keyring: two,
+    held: heldOut(c.firstKeyring(elsewhere.notebook, K[0])),
+    label: "held for another notebook",
+  });
+  await add("two at once on a device that holds keys 1 to 3, a keyring that goes backward and whose `current` (2) isn't the answer's kid (3): the answer's kid is checked first", {
+    keyring: two,
+    kid: 3,
+    held: heldOut(three),
+    label: "kid and backward",
+  });
+  await add("two at once on a device that holds keys 1 to 3, a keyring that goes backward and lacks a key held: it is reported as going backward", { keyring: one, held: heldOut(three), label: "backward and changed" });
+
+  return {
+    about:
+      "A keyring as the service hands it to a device whose reader has signed in (`POST /keyring/service`, under the default): sealed to the device's own key as any keyring is (HPKE, `info` lit-notebook/1 keyring, an empty AAD), with the `kid` it was current at beside it. `device` is the device's key pair, `notebook` the account's notebook, and `answer` the service's answer; `held` is there for a device that already holds a keyring for this notebook: its notebook, the highest `current` it has accepted, and its keys. The checks run in this order and stop at the first failure: the keyring opens (`seal`) and passes the keyring's own checks; it names the account's notebook (`notebook`); its `current` is the answer's `kid` (`currentKid`); and, where the device holds a keyring, the three checks of the `keyring` group's `accept`, in their order there (`notebook`, `backward`, `keyChanged`). A device that holds nothing takes the keyring on the service's word, which is what the default means. `sender.ephemeral` is the one-use key the seal was made with.",
+    cases,
+  };
+}
+
+async function holderListGroup() {
+  const tag = "holder list";
+  const notebook = uuid(`${tag} notebook`);
+  const K = [1, 2].map((n) => fixed(`${tag} notebook key ${n}`, 32));
+  const one = c.firstKeyring(notebook, K[0]);
+  const two = c.nextKeyring(one, K[1]);
+  const credential = fixed(`${tag} credential id`, 20);
+  const made = {};
+  /** A holder with its card sealed under the key `kid`: what `GET /devices` lists, and what the next keyring would be sealed to. */
+  const holderOf = async (name, kid, cardFields) => {
+    const key = keyPair(`${tag} ${name} key`);
+    const id = (made[name] ??= uuid(`${tag} ${name}`));
+    const cardText = JSON.stringify({ public: c.toBase64url(key.public), ...cardFields, added: DEVICE_ADDED });
+    const iv = nonce(`${tag} ${name} card under ${kid}`);
+    const sealed = await c.sealHolderCard({ notebookKey: K[kid - 1], kid, notebook, holderId: id, text: cardText, nonce: iv });
+    return { id, public: key.public, card: { kid, nonce: iv, ciphertext: sealed.ct } };
+  };
+  const entry = (h, kind, more = {}) => ({ id: h.id, kind, ...more, card: h.card });
+  const spare1 = await holderOf("spare key", 1, { kind: "service", name: "Spare key" });
+  const spare2 = await holderOf("spare key", 2, { kind: "service", name: "Spare key" });
+  const recovery2 = await holderOf("recovery", 2, { kind: "recovery", name: "Recovery code" });
+  const passkey2 = await holderOf("passkey", 2, { kind: "passkey", credential: c.toBase64url(credential), name: "iCloud Keychain" });
+  const other2 = await holderOf("a later kind", 2, { kind: "other", name: "A later kind of holder", later: { since: 2 } });
+  const secondSpare2 = await holderOf("second spare key", 2, { kind: "service", name: "Spare key" });
+
+  const cases = [];
+  const add = async (why, keyring, holders) => {
+    const read = await c.readHolderList({
+      keyring,
+      holders: holders.map((h) => (h.card ? { ...h, card: { kid: h.card.kid, nonce: h.card.nonce, ct: h.card.ciphertext } } : h)),
+    });
+    cases.push({
+      why,
+      given: { notebook, keys: fileKeys(keyring), holders },
+      expected: {
+        holders: read.holders.map((h) => (h.opens ? { id: h.id, opens: true, kind: h.kind, dead: h.dead, public: h.public } : { id: h.id, opens: false })),
+        spareKey: read.spareKey,
+        endToEnd: read.endToEnd,
+        replaceSpareKey: read.replaceSpareKey,
+        unknownKinds: read.unknownKinds,
+        sealTo: read.holders.filter((h) => h.opens).map((h) => h.id),
+      },
+    });
+  };
+  const sk = { sk: 1, dead: false };
+
+  await add("the default: the service's holder, its card under the current key (kid 1)", one, [entry(spare1, "service", sk)]);
+  await add("the default after a change of key, with a recovery code left from a time the option was on: both cards open under kid 2", two, [entry(spare2, "service", sk), entry(recovery2, "recovery")]);
+  await add(
+    "an old entry put back. The option was turned on at kid 2, which removed the service's holder; the list holds it again, its card still under kid 1, and the device still holds key 1. A card is opened under the current key alone: the entry is unknown, the option reads as on, and no keyring is sealed to it",
+    two,
+    [entry(recovery2, "recovery"), entry(spare1, "service", sk)],
+  );
+  await add("the same old entry, marked dead: it is still unknown, and no new service's holder is made because of it", two, [entry(recovery2, "recovery"), entry(spare1, "service", { sk: 1, dead: true })]);
+  await add(
+    "the same old entry with its card's `kid` written as 2: the card was sealed under kid 1, so it doesn't open under the current key",
+    two,
+    [entry(recovery2, "recovery"), { ...entry(spare1, "service", sk), card: { ...spare1.card, kid: 2 } }],
+  );
+  await add("the default, and the service's holder is marked dead (the service lost the secret its record is sealed to). Its card opens under the current key, so the notebook is at the default and a new service's holder takes its place; until then it is kept like any holder", two, [
+    entry(spare2, "service", { sk: 1, dead: true }),
+  ]);
+  await add(
+    "a holder of a kind this version doesn't know, whose card opens: it is kept, the next keyring is sealed to it, and a client that meets one doesn't turn the option on or switch to “this device only” until it is updated",
+    two,
+    [entry(spare2, "service", sk), entry(other2, "other")],
+  );
+  await add("the card says what a holder is. The service lists the service's holder as a recovery holder's: its card opens with the kind `service`, so the notebook is at the default", two, [entry(spare2, "recovery"), entry(passkey2, "passkey", { credential })]);
+  await add("the service leaves the service's holder out of the list: the option reads as on, which gains the service nothing", two, [entry(passkey2, "passkey", { credential }), entry(recovery2, "recovery")]);
+  await add(
+    "the service's holder's card is sealed under the current key (kid 2), and its entry names kid 1: a card is opened only when its entry names the current `kid`, so it is unknown",
+    two,
+    [entry(recovery2, "recovery"), { ...entry(spare2, "service", sk), card: { ...spare2.card, kid: 1 } }],
+  );
+  await add(
+    "`dead` is the service's word, and counts only for a holder whose card opens with the kind `service`. The service lists a recovery holder as a dead service's holder: its card says recovery, so the option reads as on and no new service's holder is made",
+    two,
+    [entry(recovery2, "service", { sk: 1, dead: true })],
+  );
+  await add(
+    "two cards open with the kind `service`, which the service doesn't allow: the first marked dead, the second not. The notebook is at the default, the spare key is the one that isn't dead, and no new one is made beside it",
+    two,
+    [entry(spare2, "service", { sk: 1, dead: true }), entry(secondSpare2, "service", sk)],
+  );
+  await add("an entry with no card at all is unknown", two, [entry(recovery2, "recovery"), { id: uuid(`${tag} bare entry`), kind: "service", sk: 1, dead: false }]);
+
+  return {
+    about:
+      "What a device makes of the holder list (`GET /devices`' `holders`) when it reads the setting or changes the key. `keys` are the keys the device holds, the highest kid current. Each holder is as the service lists it: its id, the service's word for its kind (with `sk` and `dead` for a service's holder, `credential` for a passkey's), and its sealed card with the card's `kid`. A card is opened under the current key and no other, whatever `kid` the entry names and whatever older keys the device holds (the AAD lines lit-holder-card/1, the notebook's id, the current kid, the holder's id). Expected, for each entry in order: `opens: false` (unknown), or `opens: true` with the card's own `kind`, whether the entry is marked dead, and the card's `public` in hex. `spareKey` is the id of the holder whose card opens with the kind `service`, or null; `endToEnd` is true when there is none (“End-to-end encryption” is on); `replaceSpareKey` is true when that holder is marked dead, which is the only time a device makes a new service's holder in a dead one's place; `unknownKinds` is true when a card opens with a kind this version doesn't know; and `sealTo` lists the holders the next keyring is sealed to at a change of key that removes none: every holder whose card opens, each to its card's `public`. The service's word for a kind is never read.",
+    cases,
+  };
+}
+
 /* ── The walkthrough ─────────────────────────────────────────────────── */
 
-async function walkthroughGroup() {
-  const W = "walkthrough";
-  const notebook = uuid(`${W} notebook`);
-  const K = [1, 2, 3].map((n) => fixed(`${W} notebook key ${n}`, 32));
-  const mk = (label, name, platform) => ({ id: uuid(`${W} ${label}`), key: keyPair(`${W} ${label} key`), sign: keyPair(`${W} ${label} signing key`), name, platform });
-  const A = mk("device A", "iPhone", "ios");
-  const Bd = mk("device B", "Safari on Mac", "web");
-  const C = mk("device C", "Pixel 8", "android");
-  const D = mk("device D", "Firefox on Windows", "web");
-  const keyringOut = (k) => ({ notebook: k.notebook, current: k.current, keys: fileKeys(k) });
-  const proofOf = async (key) => {
-    const proof = await c.keyProof(key);
-    return { proof, hash: await c.keyProofHash(proof) };
-  };
-  const sealedOut = (s) => ({ ephemeral: s.ephemeral, enc: s.enc, ciphertext: s.ct });
-
+/** What both of the walkthrough's notebooks seal with: a device's card, a card sealed again, and rows. */
+function walkthroughTools(W, notebook, K) {
   /** A device's own card, sealed under the key `kid`. */
   const cardFor = async (device, kid, added, label) => {
     const card = c.deviceCard({ public: device.key.public, sign: device.sign.public, name: device.name, platform: device.platform, added });
@@ -1314,6 +1768,26 @@ async function walkthroughGroup() {
     }
     return rows;
   };
+  return { cardFor, resealCard, rowsUnder };
+}
+
+async function walkthroughGroup() {
+  const W = "walkthrough";
+  const notebook = uuid(`${W} notebook`);
+  const K = [1, 2, 3].map((n) => fixed(`${W} notebook key ${n}`, 32));
+  const mk = (label, name, platform) => ({ id: uuid(`${W} ${label}`), key: keyPair(`${W} ${label} key`), sign: keyPair(`${W} ${label} signing key`), name, platform });
+  const A = mk("device A", "iPhone", "ios");
+  const Bd = mk("device B", "Safari on Mac", "web");
+  const C = mk("device C", "Pixel 8", "android");
+  const D = mk("device D", "Firefox on Windows", "web");
+  const keyringOut = (k) => ({ notebook: k.notebook, current: k.current, keys: fileKeys(k) });
+  const proofOf = async (key) => {
+    const proof = await c.keyProof(key);
+    return { proof, hash: await c.keyProofHash(proof) };
+  };
+  const sealedOut = (s) => ({ ephemeral: s.ephemeral, enc: s.enc, ciphertext: s.ct });
+
+  const { cardFor, resealCard, rowsUnder } = walkthroughTools(W, notebook, K);
 
   const records = [NOTE, HIGHLIGHT, BOOKMARK];
   const steps = [];
@@ -1601,6 +2075,256 @@ async function walkthroughGroup() {
       "One notebook from its first device to a recovery, every value along the way. Each step's `given` holds what the step starts from and every fixed random input it uses (nonces, and the sender key of each HPKE seal as `ephemerals`); `expected` holds what a client following the spec arrives at. A sealed card or holder record is given as its `plaintext` (the JSON as text), its `aad` (as text), its `nonce`, and its `ciphertext`; a sealed keyring as its `enc` and `ciphertext`, with the sender's key for a client that can fix it. A client that can't fix a sender key or reproduce another client's JSON byte for byte follows the walkthrough in the opening direction: every `ciphertext` here must open to the plaintext beside it.",
     devices: { A: A.id, B: Bd.id, C: C.id, D: D.id },
     steps,
+    spareKey: await spareKeyWalkthrough(),
+  };
+}
+
+/** The walkthrough's second notebook (vectors version 5): one under the default, from its first device to a replaced service key. */
+async function spareKeyWalkthrough() {
+  const W = "spare key walkthrough";
+  const notebook = uuid(`${W} notebook`);
+  const K = [1, 2, 3].map((n) => fixed(`${W} notebook key ${n}`, 32));
+  const mk = (label, name, platform) => ({ id: uuid(`${W} ${label}`), key: keyPair(`${W} ${label} key`), sign: keyPair(`${W} ${label} signing key`), name, platform });
+  const E = mk("device E", "iPhone", "ios");
+  const F = mk("device F", "Chrome on Windows", "web");
+  const sk1 = serviceKey(1);
+  const sk2 = serviceKey(2);
+  const { cardFor, resealCard, rowsUnder } = walkthroughTools(W, notebook, K);
+  const sealedOut = (s) => ({ ephemeral: s.ephemeral, enc: s.enc, ciphertext: s.ct });
+  const proofOf = async (key) => {
+    const proof = await c.keyProof(key);
+    return { proof, hash: await c.keyProofHash(proof) };
+  };
+  /** The service's four checks of a holder, as it stands on the service. */
+  const onService = (key, holderId, record, ring, kid, proofHash) =>
+    c.openServiceHolder({ serviceKey: key, id: holderId, notebook, kid, proofHash, sealed: { enc: record.enc, ct: record.ct }, keyring: { enc: ring.enc, ct: ring.ct } });
+  const stored = (holderId, sk, record, ring) => ({ id: holderId, sk, record: { enc: record.enc, ciphertext: record.ct }, keyring: { enc: ring.enc, ciphertext: ring.ct } });
+  const holderCardAad = (kid, holderId) => text(c.lines(c.LABELS.holderCard, notebook, String(kid), holderId));
+
+  const records = [NOTE, HIGHLIGHT, BOOKMARK];
+  const steps = [];
+
+  // 1. The first device sets up, under the default.
+  const SETUP = "2026-12-02T09:00:00.000Z";
+  const ring1 = c.firstKeyring(notebook, K[0]);
+  const spare = { id: uuid(`${W} service holder`), key: keyPair(`${W} service holder key`) };
+  const spareRecordText = JSON.stringify(c.holderRecord({ notebook, kind: "service", id: spare.id, sk: 1, d: spare.key.d, public: spare.key.public, anchor: { kid: 1, key: K[0] } }));
+  const spareRecord = await sealRecordToService(sk1, spareRecordText, `${W} service holder record`);
+  const spareCardText = JSON.stringify(c.holderCard({ public: spare.key.public, kind: "service", name: "Spare key", added: SETUP }));
+  const spareCardNonce1 = nonce(`${W} service holder card`);
+  const spareCard1 = await c.sealHolderCard({ notebookKey: K[0], kid: 1, notebook, holderId: spare.id, text: spareCardText, nonce: spareCardNonce1 });
+  const cardE1 = await cardFor(E, 1, SETUP, "card E");
+  const ring1toE = await sealKeyringTo(ring1, E.key, `${W} keyring 1 to E`);
+  const ring1toSpare = await sealKeyringTo(ring1, spare.key, `${W} keyring 1 to service holder`);
+  const proof1 = await proofOf(K[0]);
+  const checked1 = await onService(sk1, spare.id, spareRecord, ring1toSpare, 1, proof1.hash);
+  steps.push({
+    step: 1,
+    what: "The first device (E) sets up under the default, asking its reader nothing: it makes the notebook's id and first key, its own keys and card, and the service's holder, whose record it seals to the service key that `GET /account` names (sk 1). It sends the proof's hash, its card, the holder (its record, its card, and the keyring sealed to it), and a keyring sealed to itself. It makes no passkey holder and no recovery code. The service makes its four checks of the holder against that hash and kid 1 before it stores anything.",
+    given: {
+      notebook,
+      notebookKey: K[0],
+      device: E,
+      added: SETUP,
+      serviceKey: publicHalf(sk1),
+      holder: spare,
+      nonces: { card: cardE1.nonce, holderCard: spareCardNonce1 },
+      ephemerals: { toDevice: ring1toE.ephemeral, toHolder: ring1toSpare.ephemeral, holderRecord: spareRecord.ephemeral },
+    },
+    expected: {
+      keyringText: c.keyringText(ring1),
+      keyProof: proof1.proof,
+      keyProofHash: proof1.hash,
+      card: cardE1,
+      holderRecord: { plaintext: spareRecordText, enc: spareRecord.enc, ciphertext: spareRecord.ct },
+      holderCard: { plaintext: spareCardText, aad: holderCardAad(1, spare.id), nonce: spareCardNonce1, ciphertext: spareCard1.ct },
+      keyringForDevice: sealedOut(ring1toE),
+      keyringForHolder: sealedOut(ring1toSpare),
+      onTheService: { serviceKey: sk1, kid: 1, proofHash: proof1.hash, holder: stored(spare.id, 1, spareRecord, ring1toSpare), keyring: ringOut(checked1.keyring) },
+    },
+  });
+
+  // 2. It pushes its notebook.
+  const rows1 = await rowsUnder(records, 1, "first push");
+  steps.push({
+    step: 2,
+    what: "E pushes its notebook, each record sealed under the record key of kid 1.",
+    given: { notebookKey: K[0], kid: 1, records: records.map((r, i) => ({ plaintext: JSON.stringify(r), nonce: rows1[i].nonce })) },
+    expected: { rows: rows1 },
+  });
+
+  // 3. A second device signs in and is handed the keyring.
+  const JOINED = "2026-12-03T10:30:00.000Z";
+  const handed = await onService(sk1, spare.id, spareRecord, ring1toSpare, 1, proof1.hash);
+  const handOver = await sealKeyringTo(handed.keyring, F.key, `${W} keyring 1 handed to F`);
+  const acceptedF = await c.acceptHandOver({ deviceKey: F.key, notebook, answer: { kid: 1, enc: handOver.enc, ct: handOver.ct } });
+  const cardF1 = await cardFor(F, 1, JOINED, "card F");
+  const ring1toF = await sealKeyringTo(acceptedF, F.key, `${W} keyring 1 to F`);
+  const openedByF = [];
+  for (const row of rows1) openedByF.push((await c.openRow({ row: wireRow(row), keyring: acceptedF })).record);
+  steps.push({
+    step: 3,
+    what: "A second device (F) signs in and asks the service for the keyring (`POST /keyring/service`), giving its id, its device key's public half, and its platform. The service opens its holder (the four checks, against the hash it holds and the current kid), seals the keyring to F's key, and answers with the holder's id and the kid. F opens the keyring and checks it: it names the account's notebook, and its `current` is the answer's kid. F holds nothing to check it against, and takes it on the service's word. It then joins as through any holder: it writes its own card, seals the keyring to its own key, proves the key, naming the service's holder, and opens the rows.",
+    given: {
+      device: F,
+      added: JOINED,
+      ask: { device: F.id, public: F.key.public, platform: F.platform },
+      onTheService: { serviceKey: sk1, kid: 1, proofHash: proof1.hash, holder: stored(spare.id, 1, spareRecord, ring1toSpare) },
+      fromService: { rows: rows1 },
+      nonces: { card: cardF1.nonce },
+      ephemerals: { handOver: handOver.ephemeral, toDevice: ring1toF.ephemeral },
+    },
+    expected: {
+      answer: { holder: spare.id, keyring: { kid: 1, enc: handOver.enc, ciphertext: handOver.ct } },
+      keyring: ringOut(acceptedF),
+      card: cardF1,
+      keyringForDevice: sealedOut(ring1toF),
+      keyProof: proof1.proof,
+      records: openedByF,
+    },
+  });
+
+  // 4. The first device is removed, by the second: a new key, and the service's holder is kept.
+  const ring2 = c.nextKeyring(acceptedF, K[1]);
+  const ring2toF = await sealKeyringTo(ring2, F.key, `${W} keyring 2 to F`);
+  const ring2toSpare = await sealKeyringTo(ring2, spare.key, `${W} keyring 2 to service holder`);
+  const cardF2 = await resealCard(F, cardF1, 1, 2, "card F under key 2");
+  const spareCardNonce2 = nonce(`${W} service holder card under key 2`);
+  const spareCard2 = await c.resealHolderCard({ from: { notebookKey: K[0], kid: 1 }, to: { notebookKey: K[1], kid: 2 }, notebook, holderId: spare.id, nonce: spareCardNonce1, ct: spareCard1.ct, newNonce: spareCardNonce2 });
+  const proof2 = await proofOf(K[1]);
+  const rows2 = await rowsUnder(records, 2, "resealed under key 2");
+  const checked2 = await onService(sk1, spare.id, spareRecord, ring2toSpare, 2, proof2.hash);
+  steps.push({
+    step: 4,
+    what: "The first device (E) is removed, from F, under the default. F makes the next notebook key and a keyring with it as current, seals that keyring to itself and to the service's holder (never to E), seals its own card and the holder's card again under the new key, sends the new proof's hash, and seals every record again. The holder's record is not touched: it is still sealed to service key 1, and its anchor is still key 1. Before it accepts the change, the service checks that its holder opens the new keyring: the four checks, against the request's hash and kid 2, with an anchor older than the new current. E, which still has the old keyring, can't open the new rows; signing in again would hand it the new one.",
+    given: {
+      removed: E.id,
+      notebookKey: K[1],
+      nonces: { cardF: cardF2.nonce, holderCard: spareCardNonce2, rows: rows2.map((r) => r.nonce) },
+      ephemerals: { toF: ring2toF.ephemeral, toHolder: ring2toSpare.ephemeral },
+    },
+    expected: {
+      keyringText: c.keyringText(ring2),
+      keyProof: proof2.proof,
+      keyProofHash: proof2.hash,
+      keyringForF: sealedOut(ring2toF),
+      keyringForHolder: sealedOut(ring2toSpare),
+      cardF: cardF2,
+      holderCard: { plaintext: spareCardText, aad: holderCardAad(2, spare.id), nonce: spareCardNonce2, ciphertext: spareCard2.ct },
+      rows: rows2,
+      onTheService: { serviceKey: sk1, kid: 2, proofHash: proof2.hash, holder: stored(spare.id, 1, spareRecord, ring2toSpare), keyring: ringOut(checked2.keyring) },
+      onE: { held: ringOut(ring1), row: rows2[0], ...(await refused(() => c.openRow({ row: wireRow(rows2[0]), keyring: ring1 }))), aside: true },
+    },
+  });
+
+  // 5. "End-to-end encryption" is turned on, under "this device only".
+  const TURNED_ON = "2026-12-10T08:00:00.000Z";
+  const ring3 = c.nextKeyring(ring2, K[2]);
+  const recoveryCode = fixed(`${W} recovery code`, c.RECOVERY_CODE_BYTES);
+  const codeKey = await c.codeKey(recoveryCode);
+  const recoveryHolder = { id: uuid(`${W} recovery holder`), key: keyPair(`${W} recovery holder key`) };
+  const recoveryRecordText = JSON.stringify(c.holderRecord({ notebook, kind: "recovery", id: recoveryHolder.id, d: recoveryHolder.key.d, public: recoveryHolder.key.public, anchor: { kid: 3, key: K[2] } }));
+  const recoveryRecordNonce = nonce(`${W} recovery holder record`);
+  const recoveryRecordSealed = await c.sealHolderRecord({ secretKey: codeKey, text: recoveryRecordText, nonce: recoveryRecordNonce });
+  const recoveryCardText = JSON.stringify(c.holderCard({ public: recoveryHolder.key.public, kind: "recovery", name: "Recovery code", added: TURNED_ON }));
+  const recoveryCardNonce = nonce(`${W} recovery holder card`);
+  const recoveryCardSealed = await c.sealHolderCard({ notebookKey: K[2], kid: 3, notebook, holderId: recoveryHolder.id, text: recoveryCardText, nonce: recoveryCardNonce });
+  const ring3toF = await sealKeyringTo(ring3, F.key, `${W} keyring 3 to F`);
+  const ring3toRecovery = await sealKeyringTo(ring3, recoveryHolder.key, `${W} keyring 3 to recovery holder`);
+  const cardF3 = await resealCard(F, cardF2, 2, 3, "card F under key 3");
+  const proof3 = await proofOf(K[2]);
+  const rows3 = await rowsUnder(records, 3, "resealed under key 3");
+  const leftWithService = await onService(sk1, spare.id, spareRecord, ring2toSpare, 2, proof2.hash);
+  steps.push({
+    step: 5,
+    what: "The reader turns “End-to-end encryption” on, from F, and chooses “this device only.” It is one change of key: the notebook gets a third key, the service's holder is removed and gets no keyring, and a recovery code is made in the same step, as it always is when the option is turned on: a recovery holder, anchored to the new key. The service never gets key 3. What it can still open is the keyring its holder was last given, which holds keys 1 and 2 and opens nothing sealed from now on.",
+    given: {
+      removedHolder: spare.id,
+      notebookKey: K[2],
+      recoveryCode,
+      holder: recoveryHolder,
+      added: TURNED_ON,
+      nonces: { holderRecord: recoveryRecordNonce, holderCard: recoveryCardNonce, cardF: cardF3.nonce, rows: rows3.map((r) => r.nonce) },
+      ephemerals: { toF: ring3toF.ephemeral, toHolder: ring3toRecovery.ephemeral },
+    },
+    expected: {
+      keyringText: c.keyringText(ring3),
+      keyProof: proof3.proof,
+      keyProofHash: proof3.hash,
+      codeText: c.formatRecoveryCode(recoveryCode),
+      codeKey,
+      holderRecord: { plaintext: recoveryRecordText, aad: text(c.lines(c.LABELS.holder, "recovery", recoveryHolder.id)), nonce: recoveryRecordNonce, ciphertext: recoveryRecordSealed.ct },
+      holderCard: { plaintext: recoveryCardText, aad: holderCardAad(3, recoveryHolder.id), nonce: recoveryCardNonce, ciphertext: recoveryCardSealed.ct },
+      keyringForF: sealedOut(ring3toF),
+      keyringForHolder: sealedOut(ring3toRecovery),
+      cardF: cardF3,
+      rows: rows3,
+      withTheSpareKey: {
+        keyring: ringOut(leftWithService.keyring),
+        row: rows3[0],
+        ...(await refused(() => c.openRow({ row: wireRow(rows3[0]), keyring: leftWithService.keyring }))),
+        aside: true,
+      },
+    },
+  });
+
+  // 6. The option is turned off again: a new service's holder, and the key doesn't change.
+  const TURNED_OFF = "2026-12-12T08:00:00.000Z";
+  const spare2 = { id: uuid(`${W} second service holder`), key: keyPair(`${W} second service holder key`) };
+  const spare2RecordText = JSON.stringify(c.holderRecord({ notebook, kind: "service", id: spare2.id, sk: 1, d: spare2.key.d, public: spare2.key.public, anchor: { kid: 3, key: K[2] } }));
+  const spare2Record = await sealRecordToService(sk1, spare2RecordText, `${W} second service holder record`);
+  const spare2CardText = JSON.stringify(c.holderCard({ public: spare2.key.public, kind: "service", name: "Spare key", added: TURNED_OFF }));
+  const spare2CardNonce = nonce(`${W} second service holder card`);
+  const spare2Card = await c.sealHolderCard({ notebookKey: K[2], kid: 3, notebook, holderId: spare2.id, text: spare2CardText, nonce: spare2CardNonce });
+  const ring3toSpare2 = await sealKeyringTo(ring3, spare2.key, `${W} keyring 3 to second service holder`);
+  const checked6 = await onService(sk1, spare2.id, spare2Record, ring3toSpare2, 3, proof3.hash);
+  steps.push({
+    step: 6,
+    what: "The reader turns “End-to-end encryption” off again, from F. The key doesn't change and nothing is removed: F makes a new service's holder, with a new id and a new key pair, anchored to the current key (kid 3), seals its record to the service key, and adds it (`POST /holders`). The service makes its four checks against the hash it holds and kid 3. The recovery code still opens the notebook.",
+    given: {
+      serviceKey: publicHalf(sk1),
+      holder: spare2,
+      added: TURNED_OFF,
+      nonces: { holderCard: spare2CardNonce },
+      ephemerals: { toHolder: ring3toSpare2.ephemeral, holderRecord: spare2Record.ephemeral },
+    },
+    expected: {
+      kid: 3,
+      holderRecord: { plaintext: spare2RecordText, enc: spare2Record.enc, ciphertext: spare2Record.ct },
+      holderCard: { plaintext: spare2CardText, aad: holderCardAad(3, spare2.id), nonce: spare2CardNonce, ciphertext: spare2Card.ct },
+      keyringForHolder: sealedOut(ring3toSpare2),
+      onTheService: { serviceKey: sk1, kid: 3, proofHash: proof3.hash, holder: stored(spare2.id, 1, spare2Record, ring3toSpare2), keyring: ringOut(checked6.keyring) },
+    },
+  });
+
+  // 7. The service key is replaced.
+  const moveSender = keyPair(`${W} moved record sender`);
+  await ecdh(moveSender, sk2.public);
+  const moved = await c.moveServiceHolderRecord({ from: sk1, to: publicHalf(sk2), id: spare2.id, notebook, sealed: { enc: spare2Record.enc, ct: spare2Record.ct }, ephemeral: moveSender });
+  const checked7 = await onService(sk2, spare2.id, moved, ring3toSpare2, 3, proof3.hash);
+  steps.push({
+    step: 7,
+    what: "The service key is replaced: `GET /account` now names sk 2, and the service seals its holder's record again, from key 1 to key 2, by itself. It opens the record under key 1, writes its `sk` as 2 and every other member as it was, and seals that to key 2. No device does anything, the notebook's key doesn't change, and the card and the keyring are untouched. The four checks then pass under key 2, and key 1 no longer opens the record.",
+    given: {
+      from: sk1,
+      to: sk2,
+      holder: { id: spare2.id, sk: 1, record: { enc: spare2Record.enc, ciphertext: spare2Record.ct } },
+      ephemerals: { holderRecord: moveSender },
+    },
+    expected: {
+      serviceKey: publicHalf(sk2),
+      holderRecord: { plaintext: moved.text, enc: moved.enc, ciphertext: moved.ct },
+      onTheService: { serviceKey: sk2, kid: 3, proofHash: proof3.hash, holder: stored(spare2.id, 2, moved, ring3toSpare2), keyring: ringOut(checked7.keyring) },
+      underTheOldKey: await refused(() => onService(sk1, spare2.id, moved, ring3toSpare2, 3, proof3.hash)),
+    },
+  });
+
+  return {
+    about:
+      "A second notebook, under the default, where the service keeps a spare key: from its first device to a replaced service key, written as the first walkthrough is. `serviceKeys` are the service's test key pairs. A sealed service's holder's record is given as its `plaintext`, its `enc`, and its `ciphertext`, with the sender's key under `ephemerals.holderRecord`. `onTheService` is what the service has when it makes its four checks at that step (as under `serviceHolder`): its key, the kid and the proof's hash it checks against, and its holder's sealed record and keyring; `keyring` there is what the checks arrive at. A device never opens that record: it has no service key.",
+    serviceKeys: [sk1, sk2],
+    devices: { E: E.id, F: F.id },
+    steps,
   };
 }
 
@@ -1614,7 +2338,7 @@ export async function buildVectors() {
     about:
       "Test vectors for the synced notebook's end-to-end encryption (STUDY-DESK-ENCRYPTION.md), made by the code the website ships (src/lib/desk-crypto.mjs). The website and both apps run this file in their own tests. Every case says what it tests in `why`, what the client starts from in `given`, and what it must arrive at in `expected`: values, or `refused` with the reason. Every random input is fixed and written here, and every private key comes with its public key (`d` beside `public`). These are test values, made from labels by SHA-256; none is a real key.",
     spec: "STUDY-DESK-ENCRYPTION.md",
-    specDraft: 2,
+    specDraft: 3,
     version: c.CRYPTO_VERSION,
     vectorsVersion: c.CRYPTO_VECTORS_VERSION,
     generatedBy: "npm run build:notebook-crypto-vectors (scripts/build-notebook-crypto-vectors.mjs)",
@@ -1648,6 +2372,9 @@ export async function buildVectors() {
     prf: await prfGroup(),
     passkeyHolder: await holderGroup("passkey"),
     recoveryHolder: await holderGroup("recovery"),
+    serviceHolder: await serviceHolderGroup(),
+    handOver: await handOverGroup(),
+    holderList: await holderListGroup(),
     approval: await approvalGroup(),
     signingKey: await signingKeyGroup(),
     point: pointGroup(),

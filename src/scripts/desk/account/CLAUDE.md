@@ -44,7 +44,9 @@ with no recovery code, "End-to-end encryption" on and off on the home, and
 Apple and Google first on the sign-in page with "Sign in with a passkey"
 kept as a quieter third. Not built; a Fable session builds it, to the
 spec's draft 3 (2026-11-29; its "The spare key, and 'End-to-end
-encryption'" and "Still open," 94 to 110).
+encryption'" and "Still open," 94 to 122), on what the reference has
+for it since step SK2 (`sealServiceHolderRecord`, `acceptHandOver`,
+`readHolderList`).
 
 ## Routes
 

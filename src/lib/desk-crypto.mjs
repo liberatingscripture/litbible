@@ -17,7 +17,7 @@
 //   vectors name the same words, so "refused, and why" means the same thing
 //   in all three clients.
 // - The spec is the contract. Where this code had to read the spec one way,
-//   the spec says so too ("Changed in step 4b"); change
+//   the spec says so too ("Changed in step 4b," "Changed in step SK2"); change
 //   the two together, regenerate the vectors, bump CRYPTO_VECTORS_VERSION,
 //   and tell the apps (STUDY-DESK-FOR-THE-APPS.md).
 // - Study Desk code: nothing a page loads without data-desk="on" imports it.
@@ -26,7 +26,7 @@
 export const CRYPTO_VERSION = 1;
 
 /** The committed vectors' own version: it moves whenever a value in the file does. */
-export const CRYPTO_VECTORS_VERSION = 4;
+export const CRYPTO_VECTORS_VERSION = 5;
 
 export const KEY_BYTES = 32;
 export const NONCE_BYTES = 12;
@@ -51,6 +51,7 @@ export const LABELS = Object.freeze({
   approveId: "lit-notebook/1 approve-id",
   approveMac: "lit-notebook/1 approve-mac",
   keyring: "lit-notebook/1 keyring",
+  service: "lit-notebook/1 service",
   row: "lit-row/1",
   deviceCard: "lit-device/1",
   holder: "lit-holder/1",
@@ -89,11 +90,13 @@ export const REFUSALS = Object.freeze({
   backward: "a keyring whose current is lower than the highest this device has accepted",
   keyChanged: "a keyring that lacks a key this device holds, or holds other bytes for it",
   card: "a card a client won't write (a field missing or of the wrong kind), or a grant's card that doesn't open for this device or doesn't name its keys",
-  record: "a holder record that isn't what it should be: lit, v, kind, id, the shape of its keys, or a public key that isn't its private key's",
+  record: "a holder record that isn't what it should be: lit, v, kind, id, a service's holder's sk, the shape of its keys, or a public key that isn't its private key's",
   credential: "a passkey holder's record that names another passkey than the one that answered",
   anchor: "a holder's keyring that lacks the anchor's key, or holds other bytes for it",
+  proof: "a service's holder whose keyring's current key doesn't make the proof whose hash was given",
   mac: "an approval MAC that doesn't verify",
   grantKid: "a grant whose kid isn't its keyring's current",
+  currentKid: "a keyring whose current isn't the kid it came with: a hand-over's answer, or the request a service's holder was sent in",
   der: "a signature that isn't the strict DER form of two 32-byte numbers",
 });
 
@@ -1046,9 +1049,17 @@ export function deviceCard({ public: pub, sign, name, platform, added, ...more }
   return card;
 }
 
-/** A holder's card as a client writes it. `credential` (the passkey's credential id) is there for a passkey holder only. */
+/** The kinds of holder this version writes. A client keeps a holder of any other kind whose card opens, and writes none. */
+export const HOLDER_KINDS = Object.freeze(["recovery", "passkey", "service"]);
+
+/**
+ * A holder's card as a client writes it. `credential` (the passkey's
+ * credential id) is there for a passkey holder only; the service's holder's
+ * card has none, and its `public` is the holder's own key, never the
+ * service key's.
+ */
 export function holderCard({ public: pub, kind, credential, name, added, ...more }) {
-  if (kind !== "recovery" && kind !== "passkey") refuse("card", "kind");
+  if (!HOLDER_KINDS.includes(kind)) refuse("card", "kind");
   if ((kind === "passkey") !== (credential !== undefined)) refuse("card", "credential");
   const card = {
     public: toBase64url(needPoint(pub, "a card's public key")),
@@ -1124,7 +1135,7 @@ export async function resealHolderCard({ from, to, notebook, holderId, nonce, ct
   return sealHolderCard({ ...to, notebook, holderId, text, nonce: newNonce });
 }
 
-/* ── Holders: the recovery code's and a passkey's ────────────────────── */
+/* ── Holders: the recovery code's, a passkey's, and the service's ────── */
 
 /** What a passkey's PRF is evaluated at: the 18 ASCII bytes of this, as the extension's first value. Never taken from the service. */
 export const PRF_INPUT = LABELS.prf;
@@ -1159,11 +1170,15 @@ export function stripPrfResults(response) {
 /**
  * A holder's record as a client writes it: the holder's private key, its
  * public key, and the anchor (the notebook key current when the holder was
- * made). `credential` is a passkey holder's passkey; a recovery holder has none.
+ * made). `credential` is a passkey holder's passkey, and `sk` the id of the
+ * service key a service's holder's record is sealed to; no other kind has
+ * either, and a client refuses to write one that does.
  */
-export function holderRecord({ notebook, kind, id, credential, d, public: pub, anchor }) {
-  if (kind !== "recovery" && kind !== "passkey") refuse("record", "kind");
+export function holderRecord({ notebook, kind, id, credential, sk, d, public: pub, anchor }) {
+  if (!HOLDER_KINDS.includes(kind)) refuse("record", "kind");
   if ((kind === "passkey") !== (credential !== undefined)) refuse("record", "credential");
+  if ((kind === "service") !== (sk !== undefined)) refuse("record", "sk");
+  if (kind === "service" && !isServiceKeyId(sk)) refuse("record", "sk");
   if (!isP256Scalar(d)) refuse("privateKey");
   return {
     lit: "holder",
@@ -1172,17 +1187,22 @@ export function holderRecord({ notebook, kind, id, credential, d, public: pub, a
     kind,
     id: needUuid(id, "a holder's id"),
     ...(kind === "passkey" ? { credential: toBase64url(credential) } : {}),
+    ...(kind === "service" ? { sk } : {}),
     d: toBase64url(d),
     public: toBase64url(needPoint(pub, "a holder's public key")),
     anchor: { kid: Number(kidText(anchor?.kid)), key: toBase64url(notebookKeyBytes(anchor.key)) },
   };
 }
 
+/** A service key's id: a whole number, the first 1. */
+const isServiceKeyId = (sk) => Number.isSafeInteger(sk) && sk >= 1;
+
 const holderAad = (kind, id) => lines(LABELS.holder, kind, id);
 
 /**
  * Seals a holder's record under the code key or the passkey key: { nonce,
- * ct }. The AAD is made from the record's own kind and id.
+ * ct }. The AAD is made from the record's own kind and id. A service's
+ * holder's record is sealed another way (sealServiceHolderRecord).
  */
 export async function sealHolderRecord({ secretKey, record, text, nonce = randomBytes(NONCE_BYTES) }) {
   const json = text ?? JSON.stringify(record);
@@ -1212,10 +1232,12 @@ async function isPairOf(d, pub) {
   }
 }
 
-async function readHolderRecord(text, { kind, id, notebook, credential }) {
+async function readHolderRecord(text, { kind, id, notebook, credential, sk }) {
   const record = parseObject(text);
   if (record.lit !== "holder" || record.v !== 1 || record.kind !== kind || record.id !== id) refuse("record");
   if (record.notebook !== notebook) refuse("notebook");
+  // A service's holder's record names the service key it is sealed to, which is the key that just opened it.
+  if (kind === "service" && (!isServiceKeyId(sk) || record.sk !== sk)) refuse("record", "sk");
   if (kind === "passkey") {
     let theirs;
     try {
@@ -1276,6 +1298,232 @@ export async function openHolder({ secretKey, kind, id, notebook, credential, se
     if (!theirs || !bytesEqual(theirs, holder.anchor.key)) refuse("anchor");
   });
   return { record: holder.record, key: holder.key, keyring: opened };
+}
+
+/* ── The service's holder: the spare key ─────────────────────────────── */
+
+/**
+ * Seals a service's holder's record to the service key: HPKE, `info`
+ * "lit-notebook/1 service", an empty AAD: { enc, ct }. `serviceKey` is
+ * { sk, public }, read from `GET /account` each time and never kept. A
+ * client refuses a service key that isn't a point (`point`), and a record
+ * that isn't a service's holder's or names another `sk` (`record`). This is
+ * the one thing a device does with a service key: it never opens the seal.
+ */
+export async function sealServiceHolderRecord({ serviceKey, record, text, ephemeral }) {
+  const pub = needPoint(serviceKey?.public, "the service key");
+  if (!isServiceKeyId(serviceKey.sk)) refuse("record", "the service key's sk");
+  const json = text ?? JSON.stringify(record);
+  if (typeof json !== "string") refuse("json", "a holder record's text");
+  const parsed = parseObject(json);
+  if (parsed.lit !== "holder" || parsed.kind !== "service" || parsed.sk !== serviceKey.sk) refuse("record", "not a service's holder's record for this service key");
+  return hpkeSeal({ recipientPublic: pub, info: LABELS.service, plaintext: utf8(json), ephemeral });
+}
+
+/**
+ * The service's four checks of its own holder, in order, stopping at the
+ * first that fails (the Refusal's `check` says which). The service makes
+ * them whenever a service's holder is written, at each change of key that
+ * keeps one, and before each hand-over. No device can: it has no service key.
+ *
+ * 1. The record opens under the service key its `sk` names (`seal`; `point`
+ *    for an `enc` off the curve).
+ * 2. The record is what it should be (`record`: lit, v, kind, the id it was
+ *    sent under, an `sk` that is the key that opened it, the shape of its
+ *    keys, and a `public` that is its `d`'s own), for the account's notebook
+ *    (`notebook`).
+ * 3. The keyring sealed to the holder opens with the record's private key
+ *    and passes the keyring's own checks; it names the record's notebook
+ *    (`notebook`); and its `current` is `kid` (`currentKid`).
+ * 4. The keyring holds the anchor's key, the same kid with the same bytes
+ *    (`anchor`), and the proof made from its current key hashes to
+ *    `proofHash` (`proof`).
+ *
+ * `serviceKey` is { sk, d, public } (or { sk, privateKey, public }): the
+ * key the holder's entry names. `id` is the id the holder was sent or is
+ * stored under; `notebook` the account's; `kid` the kid the request is
+ * sealed under (the next one, at a change of key); `proofHash` the hash the
+ * request carries or the service holds. `sealed` is the record's { enc, ct }
+ * and `keyring` the { enc, ct } sealed to the holder. Returns { record,
+ * text, key, keyring }. The keyring is the notebook's key: the caller hands
+ * it on sealed, or drops it, and keeps and logs none of it.
+ */
+export async function openServiceHolder({ serviceKey, id, notebook, kid, proofHash, sealed, keyring: sealedKeyring }) {
+  const text = await atCheck(1, async () => fromUtf8(await hpkeOpen({ recipient: serviceKey, enc: sealed?.enc, info: LABELS.service, ct: sealed?.ct })));
+  const holder = await atCheck(2, () => readHolderRecord(text, { kind: "service", id, notebook, sk: serviceKey.sk }));
+  const opened = await atCheck(3, async () => {
+    const incoming = await openKeyring({ recipient: holder.key, enc: sealedKeyring?.enc, ct: sealedKeyring?.ct });
+    if (incoming.notebook !== holder.record.notebook) refuse("notebook");
+    if (incoming.current !== kid) refuse("currentKid");
+    return incoming;
+  });
+  await atCheck(4, async () => {
+    const theirs = keyOf(opened, holder.anchor.kid);
+    if (!theirs || !bytesEqual(theirs, holder.anchor.key)) refuse("anchor");
+    const hash = await keyProofHash(await keyProof(keyOf(opened, opened.current)));
+    // A hash of another length, or one that isn't bytes, is a hash this key doesn't make.
+    let made = false;
+    try {
+      made = bytesEqual(hash, proofHash);
+    } catch (e) {
+      if (!(e instanceof Refusal)) throw e;
+    }
+    if (!made) refuse("proof");
+  });
+  return { record: holder.record, text, key: holder.key, keyring: opened };
+}
+
+const JSON_SPACE = " \t\n\r";
+
+/**
+ * The text of a JSON object with the value of each top-level member named
+ * `name` written as `value` (JSON text), and no other character changed:
+ * not the order of its members, the spelling of a number or a string, or
+ * its white space. `text` has already parsed as a JSON object, so its
+ * grammar is known to be good, and only the outermost object's own members
+ * are read: a member of the same name deeper in, or those characters inside
+ * a string, are left alone.
+ */
+function withTopLevelMember(text, name, value) {
+  const n = text.length;
+  const space = (i) => {
+    while (i < n && JSON_SPACE.includes(text[i])) i++;
+    return i;
+  };
+  // text[i] opens a string; the answer is the index after its closing quote.
+  const stringEnd = (i) => {
+    for (i++; i < n && text[i] !== '"'; i++) if (text[i] === "\\") i++;
+    return i + 1;
+  };
+  // text[i] begins a value; the answer is the index after it.
+  const valueEnd = (i) => {
+    if (text[i] === '"') return stringEnd(i);
+    if (text[i] !== "{" && text[i] !== "[") {
+      while (i < n && !",}]".includes(text[i]) && !JSON_SPACE.includes(text[i])) i++;
+      return i;
+    }
+    for (let depth = 0; i < n; i++) {
+      const ch = text[i];
+      if (ch === '"') i = stringEnd(i) - 1;
+      else if (ch === "{" || ch === "[") depth++;
+      else if ((ch === "}" || ch === "]") && --depth === 0) return i + 1;
+    }
+    return n;
+  };
+  let out = "";
+  let kept = 0;
+  let i = space(space(0) + 1);
+  while (i < n && text[i] !== "}") {
+    const keyEnd = stringEnd(i);
+    const key = JSON.parse(text.slice(i, keyEnd));
+    i = space(space(keyEnd) + 1);
+    const end = valueEnd(i);
+    if (key === name) {
+      out += text.slice(kept, i) + value;
+      kept = end;
+    }
+    i = space(end);
+    if (text[i] === ",") i = space(i + 1);
+  }
+  return out + text.slice(kept);
+}
+
+/**
+ * The service moving a holder's record from one service key to the next
+ * ("Replacing the service key"): { sk, text, enc, ct }. The record names
+ * the key it is sealed to, so moving it writes that one member again: the
+ * record is opened under `from` ({ sk, d, public }) and checked as at check
+ * 2, the digits of its `sk` become `to.sk` in the record's own text, no
+ * other byte of it changes (so a member this version doesn't know is kept
+ * exactly as it was written), and the result is sealed to `to` ({ sk,
+ * public }). No card and no keyring is touched.
+ */
+export async function moveServiceHolderRecord({ from, to, id, notebook, sealed, ephemeral }) {
+  const text = fromUtf8(await hpkeOpen({ recipient: from, enc: sealed?.enc, info: LABELS.service, ct: sealed?.ct }));
+  await readHolderRecord(text, { kind: "service", id, notebook, sk: from.sk });
+  needPoint(to?.public, "the service key");
+  if (!isServiceKeyId(to.sk)) refuse("record", "the service key's sk");
+  const moved = withTopLevelMember(text, "sk", String(to.sk));
+  return { sk: to.sk, text: moved, ...(await sealServiceHolderRecord({ serviceKey: to, text: moved, ephemeral })) };
+}
+
+/**
+ * A device's checks of a keyring the service handed it (`POST
+ * /keyring/service`), in order: it opens with the device key and passes the
+ * keyring's own checks; it names the account's notebook (`notebook`); its
+ * `current` is the kid the answer names (`currentKid`); and, on a device
+ * that already holds a keyring for this notebook (`held`, with the highest
+ * `current` it has accepted), the three checks of checkKeyring. `deviceKey`
+ * is { privateKey, public } or { d, public }; `answer` is { kid, enc, ct }.
+ * A device that holds nothing takes this keyring on the service's word,
+ * which is what the default means. Returns the keyring.
+ */
+export async function acceptHandOver({ deviceKey, notebook, answer, held, highest }) {
+  const incoming = await openKeyring({ recipient: deviceKey, enc: answer?.enc, ct: answer?.ct });
+  if (incoming.notebook !== notebook) refuse("notebook");
+  if (incoming.current !== answer.kid) refuse("currentKid");
+  if (held) checkKeyring({ held, highest, incoming });
+  return incoming;
+}
+
+/**
+ * What a device makes of the holder list (`GET /devices`' `holders`, an
+ * array), from the cards alone. An entry's card is opened only when the
+ * entry names the current `kid`, and then under the current key, whatever
+ * older keys the device holds: every change of key seals each kept card
+ * again, so a card under an older key is an entry that a change of key
+ * removed and the service kept or put back. Each entry is { id, card: {
+ * kid, nonce, ct }, dead }, the byte strings as bytes; the `kind` beside it
+ * in an answer is the service's word and is not read.
+ *
+ * Returns:
+ * - `holders`: for each entry, { id, opens: false } (unknown: it gets no
+ *   keyring, and is left out at the next change of key), or { id, opens:
+ *   true, kind, dead, public, card, text }, where `kind` is the card's own.
+ *   The next keyring is sealed to each `public` that opens, a kind this
+ *   version doesn't know included.
+ * - `spareKey`: the id of the holder whose card opens with the kind
+ *   `service`, or null. The service allows one; if more than one opens, it
+ *   is the first that isn't marked dead, else the first.
+ * - `endToEnd`: true when there is none: "End-to-end encryption" is on.
+ * - `replaceSpareKey`: true when a card opens with the kind `service` and
+ *   every such holder is marked dead. A device makes a new service's holder
+ *   in a dead one's place only then: never for a dead entry whose card
+ *   doesn't open or opens with another kind, and never beside a live one.
+ * - `unknownKinds`: true when a card opens with a kind this version doesn't
+ *   know. Such a client keeps that holder, and doesn't turn "End-to-end
+ *   encryption" on or switch to "this device only" until it is updated.
+ */
+export async function readHolderList({ keyring: held, holders }) {
+  const kid = held.current;
+  const notebookKey = keyOf(held, kid);
+  if (!notebookKey) refuse("missingKey");
+  const out = [];
+  for (const entry of holders) {
+    let opened = null;
+    if (isObject(entry) && isObject(entry.card) && entry.card.kid === kid) {
+      try {
+        opened = await openHolderCard({ notebookKey, kid, notebook: held.notebook, holderId: entry.id, nonce: entry.card.nonce, ct: entry.card.ct });
+      } catch (e) {
+        if (!(e instanceof Refusal)) throw e;
+      }
+    }
+    out.push(
+      opened
+        ? { id: entry.id, opens: true, kind: opened.card.kind, dead: entry.dead === true, public: opened.public, card: opened.card, text: opened.text }
+        : { id: entry?.id, opens: false },
+    );
+  }
+  const spares = out.filter((holder) => holder.opens && holder.kind === "service");
+  const live = spares.find((holder) => !holder.dead) ?? null;
+  const spare = live ?? spares[0] ?? null;
+  return {
+    holders: out,
+    spareKey: spare ? spare.id : null,
+    endToEnd: !spare,
+    replaceSpareKey: spares.length > 0 && !live,
+    unknownKinds: out.some((holder) => holder.opens && !HOLDER_KINDS.includes(holder.kind)),
+  };
 }
 
 /* ── Adding a device by approval ─────────────────────────────────────── */
