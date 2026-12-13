@@ -513,6 +513,13 @@ export function validateRecord(r) {
     // footnote were withdrawn (BVJ, 2026-11-10; E79). They are not checked:
     // one left from before reads as a note on its verse, the fields carried
     // untouched (format, principle 6).
+    // A note's `bodyHtml`, its formatted copy (ask 29; BDR, 2026-12-11), is
+    // not checked either. No client writes or draws it in version 1, and
+    // `body` holds the words and wins, so refusing a note for its copy would
+    // lose words a client can show, and would refuse the reader's own edit
+    // (planWrite checks every save). A client that writes or draws it checks
+    // it then: collectionTextHtml(copy) === copy, within 131,072 UTF-16
+    // units (twice MAX_NOTE_BODY). The 1 MB ceiling above still holds.
   }
   if (k === "place") need(typeof r.name === "string", "name is not text");
   if (k === "bookmark") {
