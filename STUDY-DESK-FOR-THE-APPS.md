@@ -840,9 +840,14 @@ is already something a collection holds (“Luke 4:16–21 · Passage”).
   only a second one with exactly the same verses, where its selection
   menu offers Unsave instead (Claude's rule, with BVJ's yes; for BDR to
   confirm, ask 34, 4).
-- **Still open**: #864's ask 2, the words on a pinned footnote (“Save,”
-  “Unsave,” and “Saved footnotes”). #864's suggestions for the website are taken up when the
-  website builds this.
+- **#864's ask 2: yes** (BVJ: “Yes, use Save”). A pinned footnote's words
+  become “Save,” “Unsave,” and “Saved footnotes” on all three, and
+  `footnotePin` is stored as before (`STUDY-DESK-FORMAT.md`, kind 11).
+  The website changes its words when it builds this. One Saved filter
+  for saved verses and saved footnotes (#864, decision 2) is the apps'
+  own.
+- #864's suggestions for the website are taken up when the website
+  builds this.
 
 **What an app does**: nothing yet, since neither has built reader
 bookmarks. When the iOS app builds them (2.4, NB5), it builds the two

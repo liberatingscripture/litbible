@@ -8671,8 +8671,11 @@ word for word:
   “Bookmark” and a number. **Claude's Unsave rule, with BVJ's yes**
   (2026-12-12: “Confirm the Unsave rule too”), for BDR to confirm: a
   second saved verse with exactly the same verses is refused, and the
-  selection menu offers Unsave there. **Open**: the kind's name (BDR's), and #864's ask 2, the
-  words on a pinned footnote. Status: open (decided, for BDR to confirm; not built; the
+  selection menu offers Unsave there. **#864's ask 2, yes** (BVJ,
+  2026-12-12: “Yes, use Save”): a pinned footnote's words become “Save,”
+  “Unsave,” and “Saved footnotes” on all three, with `footnotePin`
+  stored as before (the format's kind 11). **Open**: the kind's name
+  (BDR's). Status: open (decided, for BDR to confirm; not built; the
   vectors and the website follow BDR's yes).
 
 **Work sessions** (proposed by Claude, 2026-11-02; a grouping of the open

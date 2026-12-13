@@ -476,7 +476,11 @@ generated from `src/data/books.js` (A-F9). It's never stored.
 11. **`footnotePin`** (draft 2; BDR, 2026-10-09; numbered 11 because
     `legend` keeps its number, as `hidden` now does). A footnote the reader
     pinned to come back to. Readers see "Pin", "Unpin" and "Pinned
-    footnotes" on all three.
+    footnotes" on all three. **Changing, not built** (BVJ, 2026-12-12,
+    yes to BDR's ask 2 in #864: “Yes, use Save”): readers will see
+    “Save,” “Unsave,” and “Saved footnotes” on all three, as saved
+    verses (kind 13) take “Save” and “Unsave.” The kind and its fields
+    keep their names.
     - a verse: the verse whose text holds the footnote's letter (a letter
       ahead of a chapter's first verse marker, as in Colossians 4, counts
       as the first verse);
@@ -635,9 +639,10 @@ is a bookmark”):
 - **“In the export files”** and the Markdown export: “Every bookmark
   labeled” becomes “Every saved verse labeled,” and a bookmark's `label`
   becomes its `name`.
-- **Kind 11, `footnotePin`, is stored as before.** The words readers see
-  on it (BDR's second ask in #864: “Save,” “Unsave,” and “Saved
-  footnotes”) are not answered here.
+- **Kind 11, `footnotePin`, is stored as before.** Only the words readers
+  see on it change, to “Save,” “Unsave,” and “Saved footnotes” (BDR's
+  second ask in #864; BVJ, 2026-12-12: “Yes, use Save”), as kind 11 now
+  says.
 
 ## Sheets (kind 9)
 
