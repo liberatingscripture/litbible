@@ -268,6 +268,20 @@ test("No deletes the label and leaves the rule; Cancel changes nothing and Escap
   assert.equal((await reread(collection.id)).members[0].type, "rule");
 });
 
+test("a label on a saved footnote has its own Add all, and the delete question counts saved footnotes too (E324's part C)", async () => {
+  const { label, collection } = await openWindow();
+  const fn = make("footnotePin", { bookKey: "luke", chapter: 1, verse: 35, footnote: "Or “the holy one born.”", labels: [label.id] });
+  const withFootnotes = { ...collection, members: [...collection.members, ruleMember({ kind: "footnotePin", label: label.id })] };
+  await store.commit({ put: [fn, withFootnotes], remove: [] }, { record: false });
+  await until(() => btn(rowOf("Advent"), "Add all saved footnotes labeled Advent…"));
+  assert.ok(btn(rowOf("Advent"), "Add all saved passages labeled Advent…"), "the saved passages' button stays beside it");
+  click(btn(rowOf("Advent"), "Delete"));
+  const ask = await until(() => q(".desk-manage-labels__ask"));
+  assert.equal(ask.querySelector(".desk-manage-labels__ask-text").textContent, "Advent is used by Advent series. Keep its 3 saved passages and 1 saved footnote there?");
+  click(btn(ask, "Cancel"));
+  await until(() => !q(".desk-manage-labels__ask"));
+});
+
 test("it redraws when the notebook changes elsewhere", async () => {
   await openWindow({ seeded: false });
   assert.deepEqual(names(), []);

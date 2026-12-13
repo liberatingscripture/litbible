@@ -178,7 +178,7 @@ const NEWER = "Saved by a newer version, so it can’t be changed here.";
  * What each command can do with the chosen rows (NB-10): `{ key, label, ok,
  * reason }`, a command that can't act dimmed with its reason ("The kit").
  * Edit acts on one note, bookmark, or saved passage; Label… on saved passages
- * only (E149, E324); Add to
+ * and saved footnotes only (E149, E324); Add to
  * collection… on anything a collection holds; Delete… on anything.
  */
 export function commandsFor(chosen) {
@@ -198,8 +198,8 @@ export function commandsFor(chosen) {
               : null,
     label: !list.every(takesLabels)
       ? list.some(takesLabels)
-        ? "Labels are for saved passages. Choose only saved passages."
-        : "Labels are for saved passages."
+        ? "Labels are for saved passages and footnotes. Choose only those."
+        : "Labels are for saved passages and footnotes."
       : !list.every(canEdit)
         ? NEWER
         : null,

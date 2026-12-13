@@ -20,9 +20,13 @@
 //     included there and not just assuming a user knows it was already done."
 //   - Save has focus, so Enter saves with nothing picked, and "Clicking save
 //     should also close the menu." The undo bar says "Romans 8:38–39 saved."
+//   - Labels show only once the verses are saved (BVJ, 2026-12-13: “labels
+//     should only display on footnotes that have been saved,” then “same
+//     with passages”), so Save on verses not saved yet is the line,
+//     Collections, and Save.
 //   - On verses saved exactly, the top line reads "Saved" (its pin filled),
-//     and its press shows the same choices as they are, with Unsave beside
-//     Save; either closes the menu. Saved passages may overlap, so only the
+//     and its press shows the same choices as they are, the labels with
+//     them, with Unsave beside Save; either closes the menu. Saved passages may overlap, so only the
 //     same verses count (`savedOn`).
 //   - A saved passage made while saved passages are hidden says so, with
 //     "Show saved passages" (their own setting, never the bookmarks').
@@ -92,13 +96,17 @@ export async function saveChoices({ store, ctx, place, chips = false, acting = (
     lead.textContent = `Save ${ref} to your Notebook.`;
     box.append(lead);
   }
-  const rules = labelRules();
-  const labels = labelBoxes({ onChange: () => rules.draw(labels.list()) });
+  // Labels, and the rules under them, only on what is saved (BVJ, 2026-12-13).
+  const rules = current ? labelRules() : null;
+  const labels = current ? labelBoxes({ onChange: () => rules.draw(labels.list()) }) : null;
   const collections = collectionBoxes();
-  rules.open(records);
-  labels.open(records, current);
+  if (labels) {
+    rules.open(records);
+    labels.open(records, current);
+    box.append(labels.el, rules.el);
+  }
   collections.open(records, { record: current, place });
-  box.append(labels.el, rules.el, collections.el);
+  box.append(collections.el);
 
   const error = document.createElement("p");
   error.className = "desk-editor__error";
@@ -133,8 +141,8 @@ export async function saveChoices({ store, ctx, place, chips = false, acting = (
     error.hidden = true;
     const { client, contentVersion } = ctx();
     const stamp = { now: new Date().toISOString(), client, contentVersion };
-    const ask = { id: current?.id ?? null, place: current ? null : place, labels: labels.boxes() };
-    const also = { rules: rules.changes(), picks: collections.picks(), fresh: collections.fresh() };
+    const ask = { id: current?.id ?? null, place: current ? null : place, labels: labels?.boxes() ?? [] };
+    const also = { rules: rules?.changes() ?? [], picks: collections.picks(), fresh: collections.fresh() };
     let outcome = null;
     try {
       await store.change(async (reads) => {

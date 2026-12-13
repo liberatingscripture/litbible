@@ -12,11 +12,13 @@
 // It lists the collections showing the passage and the five changed last,
 // and "All 12 collections" brings in the rest, by name, as the verse menu's
 // Add to collection did (D13, decisions 9 and 10). The verse menu's Save and
-// the Save window (saved-passage-form.js) both draw it. Nothing is written
+// the Save window (saved-passage-form.js) both draw it, and a footnote's
+// Save (saved-footnote-form.js) for a saved footnote, judged by its item and
+// its labels' rules alone (`holding`; E324's part C). Nothing is written
 // here: the caller hands `picks()` and `fresh()` to desk-saved-passages.mjs's
 // `planSaveAll` inside the save's own transaction.
 
-import { ADD_MENU_COLLECTIONS, addableCollections, collectionName, passageHeld } from "../../lib/desk-collections.mjs";
+import { ADD_MENU_COLLECTIONS, addableCollections, collectionName, holding, passageHeld } from "../../lib/desk-collections.mjs";
 import { canEdit } from "../../lib/desk-records.mjs";
 import { boxRow } from "./collections/collections-popover.js";
 
@@ -111,7 +113,9 @@ export function collectionBoxes() {
       const all = records ?? [];
       const where = record ?? place;
       const cache = {};
-      const isHeld = (c) => Boolean(where) && passageHeld(c, where, record, all, cache).held;
+      // A saved footnote has no verses of its own to hold: its item, or a label's rule.
+      const footnote = record?.kind === "footnotePin";
+      const isHeld = (c) => (footnote ? holding(c, record, all, cache).held : Boolean(where) && passageHeld(c, where, record, all, cache).held);
       const addable = addableCollections(all).map((a) => a.id);
       const recent = new Set(addable.slice(0, ADD_MENU_COLLECTIONS));
       const order = new Map(addable.map((id, i) => [id, i]));

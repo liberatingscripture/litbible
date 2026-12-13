@@ -192,7 +192,7 @@ test("a command that can't act with what is chosen is unavailable, with its reas
   assert.equal(command(el, "edit").getAttribute("aria-disabled"), "true");
   assert.equal(reason(command(el, "edit")), "Edit works on one at a time.");
   assert.equal(command(el, "label").getAttribute("aria-disabled"), "true");
-  assert.equal(reason(command(el, "label")), "Labels are for saved passages.");
+  assert.equal(reason(command(el, "label")), "Labels are for saved passages and footnotes.");
   assert.equal(command(el, "collect").getAttribute("aria-disabled"), null);
   assert.equal(command(el, "delete").getAttribute("aria-disabled"), null);
   click(command(el, "edit"));

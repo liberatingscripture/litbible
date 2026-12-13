@@ -31,7 +31,8 @@
 //   note         commenting, or questioning when its marker is `question`
 //   bookmark     bookmarking, its name a describing body (E324)
 //   savedPassage bookmarking, its labels tagging bodies as any record's
-//   footnotePin  bookmarking, with a TextQuoteSelector of the footnote's text
+//   footnotePin  bookmarking, with a TextQuoteSelector of the footnote's text,
+//                its labels tagging bodies as a saved passage's (E324's part C)
 // Places, labels, sheets, mark rules, the reader's collections (kind 12),
 // unknown kinds (a `hidden` record among them, since kind 3 left the format
 // on 2026-11-23) and trash records are not marks on the text, so they travel in
@@ -361,7 +362,8 @@ function collectionMarkdown(c, records) {
     else if (m.type === "passage") members.push(`- ${recordReference(m.member)}`);
     else if (m.type === "rule") {
       const words = m.gone ? null : ruleWords(m);
-      members.push(`- ${words ? oneLine(words.rule) : "Every saved passage labeled (label deleted)"}`);
+      const kinds = m.kind === "footnotePin" ? "saved footnote" : "saved passage";
+      members.push(`- ${words ? oneLine(words.rule) : `Every ${kinds} labeled (label deleted)`}`);
     }
     else if (m.record.kind === "sheet") members.push(`- Sheet “${oneLine(sheetName(m.record))}”`);
     else {

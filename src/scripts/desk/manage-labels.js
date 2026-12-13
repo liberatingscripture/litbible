@@ -164,12 +164,19 @@ export async function openManageLabels({ store, ctx, trigger = null, announce = 
     del.type = "button";
     del.dataset.act = "delete";
     del.setAttribute("aria-label", `Delete label ${label.name}`);
-    // "Add all saved passages labeled Advent…" (D13, step 5): the pick window with decision 23's two choices.
-    const passages = labelRecords(latestRecords, label.id).length;
-    const addAll = passages ? el("button", "kit-btn kit-btn--plain", `Add all saved passages labeled ${label.name}…`) : null;
-    if (addAll) {
+    // "Add all saved passages labeled Advent…" (D13, step 5), and saved
+    // footnotes' (E324's part C), each shown where the label is on one: the
+    // pick window with decision 23's two choices.
+    const ADD_ALL = [
+      ["savedPassage", "saved passages", "add-all"],
+      ["footnotePin", "saved footnotes", "add-all-footnotes"],
+    ];
+    const addAlls = ADD_ALL.flatMap(([kind, many, act]) => {
+      const count = labelRecords(latestRecords, label.id, kind).length;
+      if (!count) return [];
+      const addAll = el("button", "kit-btn kit-btn--plain", `Add all ${many} labeled ${label.name}…`);
       addAll.type = "button";
-      addAll.dataset.act = "add-all";
+      addAll.dataset.act = act;
       addAll.setAttribute("aria-haspopup", "dialog");
       addAll.addEventListener("click", () => {
         const at = addAll.getBoundingClientRect();
@@ -177,13 +184,15 @@ export async function openManageLabels({ store, ctx, trigger = null, announce = 
           store,
           ctx,
           label: { id: label.id, name: label.name },
-          count: passages,
+          count,
+          kind,
           near: { left: at.left, top: at.bottom + GAP },
           back: () => addAll,
         });
       });
-    }
-    li.append(name, used, rename, ...(addAll ? [addAll] : []), del);
+      return [addAll];
+    });
+    li.append(name, used, rename, ...addAlls, del);
 
     const focusAct = (act) => labelList.querySelector(`[data-id="${CSS.escape(label.id)}"] [data-act="${act}"]`)?.focus();
 
@@ -228,8 +237,30 @@ export async function openManageLabels({ store, ctx, trigger = null, announce = 
       });
     });
 
-    /** Delete the label; `keep` turns the rules that use it into the saved passages they hold, in the same write (one Ctrl+Z). */
+    /**
+     * What the rules using the label hold, by kind (a saved passage's rule, a
+     * saved footnote's; E324's part C): "3 saved passages and 1 saved
+     * footnote" (`counted`), "saved passages" (`kinds`), and the total.
+     */
+    function heldBy(using) {
+      const NOUNS = { savedPassage: ["saved passage", "saved passages"], footnotePin: ["saved footnote", "saved footnotes"] };
+      const kinds = Object.keys(NOUNS).filter((k) => using.some(({ rule }) => rule.match.kind === k));
+      const counts = kinds.map((k) => [k, labelRecords(latestRecords, label.id, k).length]);
+      const total = counts.reduce((sum, [, c]) => sum + c, 0);
+      const shown = counts.filter(([, c]) => c > 0);
+      const listed = shown.length ? shown : counts;
+      // One alone reads "its saved passage"; beside another kind each takes its number.
+      const word = ([k, c]) => (c === 1 ? (listed.length > 1 ? `1 ${NOUNS[k][0]}` : NOUNS[k][0]) : `${c} ${NOUNS[k][1]}`);
+      return {
+        total,
+        counted: listed.map(word).join(" and "),
+        kinds: kinds.map((k) => NOUNS[k][1]).join(" and "),
+      };
+    }
+
+    /** Delete the label; `keep` turns the rules that use it into the records they hold, in the same write (one Ctrl+Z). */
     async function deleteLabel(keep) {
+      const held = heldBy(rulesUsing(latestRecords, label.id));
       sayLabel(null);
       const index = Array.from(labelList.children).indexOf(li);
       let refused = [];
@@ -254,7 +285,7 @@ export async function openManageLabels({ store, ctx, trigger = null, announce = 
       const full = refused.length
         ? ` ${plural(refused.length, "collection was", "collections were")} full, so ${refused.length === 1 ? "its" : "their"} rule stays and says the label is gone.`
         : "";
-      const stays = keep && kept ? " Its saved passages stay in the collections that used it." : "";
+      const stays = keep && kept ? ` Its ${held.kinds || "saved passages"} stay in the collections that used it.` : "";
       showUndo(`Label “${label.name}” deleted.${was}${stays}${full}`, async () => {
         await undoEntry(entry);
         await render();
@@ -267,10 +298,11 @@ export async function openManageLabels({ store, ctx, trigger = null, announce = 
       const where = names.length < 3 ? names.join(" and ") : `${names.slice(0, -1).join(", ")}, and ${names[names.length - 1]}`;
       const group = el("div", "desk-manage-labels__ask");
       group.setAttribute("role", "group");
-      const text = el("p", "desk-manage-labels__ask-text", `${label.name} is used by ${where}. Keep its ${passages === 1 ? "saved passage" : `${passages} saved passages`} there?`);
+      const held = heldBy(using);
+      const text = el("p", "desk-manage-labels__ask-text", `${label.name} is used by ${where}. Keep its ${held.counted} there?`);
       text.id = `deskManageLabelsKeep-${label.id}`;
       group.setAttribute("aria-labelledby", text.id);
-      const yes = el("button", "kit-btn kit-btn--tinted", passages === 1 ? "Yes, keep it" : "Yes, keep them");
+      const yes = el("button", "kit-btn kit-btn--tinted", held.total === 1 ? "Yes, keep it" : "Yes, keep them");
       yes.type = "button";
       const no = el("button", "kit-btn kit-btn--plain", "No, just delete the label");
       no.type = "button";

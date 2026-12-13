@@ -8748,8 +8748,25 @@ word for word:
   shape. An older `passage` member's row has “Save to Notebook,” which
   saves it (carrying its words' copy as `verseCopy`) and puts the item in
   its place, one Undo; no client is asked to rewrite older members.
-  Next: BVJ's ask to give saved footnotes labels and collections, as
-  saved passages have.
+  **Saved footnotes take labels and collections, built 2026-12-13** (part
+  C; BVJ, 2026-12-12: “Since saving passages and saving footnotes
+  functions the same way, footnotes should be able to be added to
+  collections and have labels, just like passages”). BVJ chose a footnote's
+  pin opening the Save window (Collections; on a saved one its labels,
+  their rule boxes, and Unsave) over a one-press save, and a rule per kind
+  (“Add every saved footnote labeled Advent automatically,” `{ kind:
+  "footnotePin", label }`) over one rule gathering both. A collection's
+  Add ▾ has “Saved footnotes by label…”, and Manage labels… “Add all saved
+  footnotes labeled Advent…” for a label on one. A saved footnote's row in
+  the Notebook has Label… and its label chips; its own pin there still
+  unsaves in one press. **Labels only once saved** (BVJ, 2026-12-13, as
+  this was built: “labels should only display on footnotes that have been
+  saved,” then “same with passages”): a first Save, of a passage or a
+  footnote, shows Collections alone; “Saved,” Edit…, and a saved pin's
+  window show the labels and their rules too. The format's “Saved footnotes
+  take labels and collections” (kind 13's section) has the record side;
+  the merge vectors are unchanged (a saved footnote merges whole, as
+  before).
   Status: built on the website; for BDR to confirm.
 
 **Work sessions** (proposed by Claude, 2026-11-02; a grouping of the open

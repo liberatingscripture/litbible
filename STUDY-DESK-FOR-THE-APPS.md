@@ -797,6 +797,34 @@ because nothing carried them there. This file is what carries them now.
 
 ## The list
 
+### 2026-12-13, saved footnotes take labels and collections, as saved passages do
+
+BVJ's ask (2026-12-12: “Since saving passages and saving footnotes
+functions the same way, footnotes should be able to be added to
+collections and have labels, just like passages”), built on Featherboa's
+branch. **A format change, for BDR to confirm with ask 34**:
+`STUDY-DESK-FORMAT.md`, “Saved footnotes take labels and collections, as
+saved passages do” (in kind 13's section); `STUDY-DESK-FIXES.md`, E324,
+part C.
+
+- **Kind 11's `labels`**: a saved footnote's `labels` holds label ids, as
+  a saved passage's does. Kind and fields keep their names, and nothing
+  old reads anew.
+- **A rule of saved footnotes' own** (BVJ: “One rule per kind”): kind
+  12's `rule` may match `{ "kind": "footnotePin", "label": "<label id>" }`,
+  every live saved footnote with that label. It never gathers saved
+  passages, and their rule never gathers saved footnotes. An app that doesn't know it keeps
+  the member and matches nothing by it, so `collectionFormat` stays.
+- **No new merge rule**: a saved footnote merges whole, as before, and the
+  merge vectors are unchanged.
+- **Words the apps may want to match**: “Saved footnotes by label…”, “Add
+  all saved footnotes labeled Advent…”, “Add every saved footnote labeled
+  Advent automatically,” and “Every saved footnote labeled Advent.” On the
+  website a footnote's pin opens the Save window (Collections; once saved,
+  its labels and Unsave too), and **labels show only on what is saved
+  already**, a saved passage's too (BVJ, 2026-12-13). The apps may lay it
+  out as they like.
+
 ### 2026-12-12, saving into a collection is part of Save on the website
 
 The change the entry below names as next, built the same day on

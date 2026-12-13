@@ -149,13 +149,21 @@ test("a chapter that comes as the page reads on gets its Pins once", async () =>
   }
 });
 
+/** A footnote's Save opens its Save window (E324's part C); press the window's `which` button. */
+async function pressInWindow(pin, which) {
+  pin.click();
+  const button = await until(() => document.querySelector(`.desk-saved-form .desk-editor__${which}`), `the Save window's ${which}`);
+  button.click();
+}
+
 test("pinning there keeps the pin in that chapter, Notes lists it, and unpinning and a reload show the right state", async () => {
   const pin = pinOf("john-5-fn-b");
   await until(() => pin.getAttribute("aria-pressed") === "false", "the button's state");
-  assert.equal(pin.dataset.tip, "Save footnote b");
-  pin.click();
+  assert.equal(pin.dataset.tip, "Save footnote b…");
+  assert.equal(pin.getAttribute("aria-haspopup"), "dialog", "a press opens the Save window");
+  await pressInWindow(pin, "save");
   await until(() => pin.getAttribute("aria-pressed") === "true", "pinned");
-  assert.equal(pin.dataset.tip, "Unsave footnote b", "its tooltip says what a press does (Q438)");
+  assert.equal(pin.dataset.tip, "Edit saved footnote b…", "its tooltip says what a press does (Q438)");
   assert.equal(pin.getAttribute("aria-label"), "Save footnote b", "its name stays, since aria-pressed is its state");
   const [record, ...more] = await pinsIn(5);
   assert.equal(more.length, 0);
@@ -172,15 +180,15 @@ test("pinning there keeps the pin in that chapter, Notes lists it, and unpinning
   assert.match(row.textContent, /Another note in John 5\./);
   assert.match(row.textContent, /John 5:2/);
 
-  pin.click();
+  await pressInWindow(pin, "delete");
   await until(() => pin.getAttribute("aria-pressed") === "false", "unpinned");
-  assert.equal(pin.dataset.tip, "Save footnote b");
+  assert.equal(pin.dataset.tip, "Save footnote b…");
   assert.equal((await pinsIn(5)).length, 0);
   await until(() => $$("#deskTabpanel-mine .desk-item--pin").length === 0, "Notes lets it go");
 
   // Pinned again, then the page reloaded: the chapter comes afresh and its
   // buttons read the notebook.
-  pin.click();
+  await pressInWindow(pin, "save");
   await until(() => pin.getAttribute("aria-pressed") === "true", "pinned again");
   document.querySelector('.read-on__chapter[data-chapter="5"]').remove();
   await pins.refreshPins();

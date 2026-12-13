@@ -186,10 +186,21 @@ export function passageMember(fields, { id } = {}) {
 }
 
 /**
+ * The kinds a label's rule may gather (RULE_MATCHES's "label"): saved
+ * passages, and since E324's part C saved footnotes, each kind its own rule
+ * (BVJ, 2026-12-12: “One rule per kind”).
+ */
+export const LABEL_RULE_KINDS = Object.freeze(Object.keys(RULE_MATCHES).filter((k) => RULE_MATCHES[k] === "label"));
+
+/** Whether a rule of this kind gathers by label. */
+const byLabel = (kind) => LABEL_RULE_KINDS.includes(kind);
+
+/**
  * A `rule` member: every record `match` reaches, now and later. `match` is a
  * label's id (every saved passage carrying that label, any id of it), or what
- * RULE_MATCHES names: `{ kind: "savedPassage", label }`, `{ kind: "highlight",
- * color }`, or `{ kind: "note", marker }` (Q415).
+ * RULE_MATCHES names: `{ kind: "savedPassage", label }`, `{ kind:
+ * "footnotePin", label }`, `{ kind: "highlight", color }`, or `{ kind:
+ * "note", marker }` (Q415).
  */
 export function ruleMember(match, { id } = {}) {
   const m = typeof match === "string" ? { kind: "savedPassage", label: match } : match;
@@ -212,9 +223,9 @@ export function textMember(html = "", { id } = {}) {
   return { id: id ?? newId(), type: "text", html: cleanText(html) };
 }
 
-/** Whether a member is a rule for a label: every saved passage carrying it. */
+/** Whether a member is a rule for a label: every saved passage, or every saved footnote, carrying it. */
 export const isLabelRule = (m) =>
-  m?.type === "rule" && isObject(m.match) && m.match.kind === "savedPassage" && typeof m.match.label === "string" && m.match.label !== "";
+  m?.type === "rule" && isObject(m.match) && byLabel(m.match.kind) && typeof m.match.label === "string" && m.match.label !== "";
 
 /**
  * Whether a member is a rule this code knows (Q415): every saved passage with a
@@ -225,6 +236,7 @@ export function isKnownRule(m) {
   if (m?.type !== "rule" || !isObject(m.match)) return false;
   switch (m.match.kind) {
     case "savedPassage":
+    case "footnotePin":
       return isLabelRule(m);
     case "highlight":
       return COLORS.includes(m.match.color);
@@ -242,10 +254,10 @@ export function isKnownRule(m) {
  */
 export function ruleFor(c, match, records) {
   const want = ruleMember(match, { id: "probe" }).match;
-  const ids = want.kind === "savedPassage" ? new Set(labelIds(records ?? [], want.label)) : null;
+  const ids = byLabel(want.kind) ? new Set(labelIds(records ?? [], want.label)) : null;
   const same = (m) => {
     if (!isKnownRule(m) || m.match.kind !== want.kind) return false;
-    if (want.kind === "savedPassage") return ids.has(m.match.label);
+    if (ids) return ids.has(m.match.label);
     return want.kind === "highlight" ? m.match.color === want.color : m.match.marker === want.marker;
   };
   return (Array.isArray(c?.members) ? c.members : []).find(same) ?? null;
@@ -266,6 +278,10 @@ export function ruleWords({ kind, label = null, color = null, marker = null } = 
   if (kind === "savedPassage" && typeof label?.name === "string") {
     const l = label.name;
     return said(`saved passage labeled ${l}`, `saved passages labeled ${l}`, `saved passage labeled ${l}`, "Saved passages", `from ${l}`);
+  }
+  if (kind === "footnotePin" && typeof label?.name === "string") {
+    const l = label.name;
+    return said(`saved footnote labeled ${l}`, `saved footnotes labeled ${l}`, `saved footnote labeled ${l}`, "Saved footnotes", `from ${l}`);
   }
   if (kind === "highlight" && COLORS.includes(color)) {
     return said(`${color} highlight`, `${color} highlights`, `${color} highlight`, "Highlights", "by its color");
@@ -388,7 +404,7 @@ export function holding(collection, record, records, cache = {}) {
   let leftOut = false;
   for (const m of members) {
     if (!isKnownRule(m) || m.match.kind !== record?.kind) continue;
-    if (m.match.kind === "savedPassage") cache.labels ??= labelIndex(records);
+    if (byLabel(m.match.kind)) cache.labels ??= labelIndex(records);
     if (!matches(m, record, cache.labels)) continue;
     if (Array.isArray(m.except) && m.except.includes(id)) leftOut = true;
     else rule ??= m;
@@ -1247,13 +1263,18 @@ function saveRefused(records, id, refused) {
  * collection it went into that holds a passage around it says which
  * (`inside`, E194).
  *
+ * `recordId` may name a saved footnote instead (E324's part C; BVJ, 2026-12-12:
+ * “just like passages”): the same picks, by its item and its labels' rules,
+ * with no passage on its verses to count.
+ *
  * @returns {{ put: object[], changed: { id: string, where: string, on: boolean, made?: boolean, inside?: string }[],
  *   made: object[], refused: string | null }}
  */
 export function planSaveTo(records, recordId, picks, stamp, { fresh = [] } = {}) {
   const none = { put: [], changed: [], made: [], refused: null };
-  const record = (records ?? []).find((r) => r?.id === recordId && r.kind === "savedPassage") ?? null;
+  const record = (records ?? []).find((r) => r?.id === recordId && (r.kind === "savedPassage" || r.kind === "footnotePin")) ?? null;
   if (!record) return none;
+  const passage = record.kind === "savedPassage";
   const put = [];
   const changed = [];
   const cache = {};
@@ -1262,15 +1283,15 @@ export function planSaveTo(records, recordId, picks, stamp, { fresh = [] } = {})
     let inside = "";
     try {
       plan = planCollectionChange(records, pick.collectionId, (c) => {
-        const how = passageHeld(c, record, record, records, cache);
+        const how = passage ? passageHeld(c, record, record, records, cache) : holding(c, record, records, cache);
         if (pick.on) {
           if (how.held) return c;
-          inside = passageInside(c, record, records, recordId, cache);
+          if (passage) inside = passageInside(c, record, records, recordId, cache);
           const next = how.out ? bringBack(c, recordId, stamp) : addItems(c, [recordId], stamp);
           return placeAdded(c, next, pick.before ?? null, records, stamp);
         }
         if (!how.held) return c;
-        const next = removePassagesOn(c, record, stamp);
+        const next = passage ? removePassagesOn(c, record, stamp) : c;
         return how.rule ? leaveOut(next, recordId, records, stamp) : removeItem(next, recordId, stamp);
       });
     } catch (err) {
@@ -1494,15 +1515,17 @@ function labelIndex(records) {
 }
 
 /**
- * Whether a rule this code knows reaches a record: a saved passage carrying any id
- * of its label, a highlight of its color, or a note with its marker (an old
- * marker name read as the one it became, `currentMarker`).
+ * Whether a rule this code knows reaches a record: a saved passage (or, for
+ * a saved footnotes' rule, a saved footnote) carrying any id of its label, a
+ * highlight of its color, or a note with its marker (an old marker name read
+ * as the one it became, `currentMarker`).
  */
 function matches(rule, record, labels) {
   switch (rule.match.kind) {
-    case "savedPassage": {
+    case "savedPassage":
+    case "footnotePin": {
       const group = labels.get(rule.match.label);
-      if (!group || record?.kind !== "savedPassage" || !Array.isArray(record.labels)) return false;
+      if (!group || record?.kind !== rule.match.kind || !Array.isArray(record.labels)) return false;
       return record.labels.some((id) => group.ids.includes(id));
     }
     case "highlight":
@@ -1601,7 +1624,7 @@ function ruleInfo(member, live, labels) {
   const { kind } = member.match;
   const what = { kind, color: kind === "highlight" ? member.match.color : null, marker: kind === "note" ? member.match.marker : null };
   let label = null;
-  if (kind === "savedPassage") {
+  if (byLabel(kind)) {
     const group = labels.get(member.match.label);
     if (!group) return { ...none, ...what, known: true, gone: true };
     label = group.label;
@@ -1630,12 +1653,16 @@ export function ruleRecords(records, match) {
   return sorted([...liveById(records).values()].filter((r) => matches(rule, r, labels)));
 }
 
-/** Every live saved passage carrying the label `labelId` (any id of it), in Bible order. */
-export const labelRecords = (records, labelId) => ruleRecords(records, labelId);
+/**
+ * Every live saved passage carrying the label `labelId` (any id of it), in
+ * Bible order; or, with `kind` "footnotePin", every saved footnote.
+ */
+export const labelRecords = (records, labelId, kind = "savedPassage") => ruleRecords(records, { kind, label: labelId });
 
 /**
- * The rules a record may come in by (Q415): its labels' rules for a saved passage
- * (one per label it carries, by name), its color's for a highlight, its
+ * The rules a record may come in by (Q415): its labels' rules for a saved
+ * passage or a saved footnote (one per label it carries, by name, of its own
+ * kind), its color's for a highlight, its
  * marker's for a note with one (not a plain note's, which marks nothing),
  * each as ruleMember's argument with its words (`ruleWords`). None for
  * anything else.
@@ -1643,15 +1670,16 @@ export const labelRecords = (records, labelId) => ruleRecords(records, labelId);
  * @returns {{ match: object, words: object }[]}
  */
 export function rulesFor(record, records) {
-  if (record?.kind === "savedPassage") {
+  if (byLabel(record?.kind)) {
     const byId = labelIndex(records);
     const seen = new Set();
     const out = [];
+    const { kind } = record;
     for (const id of Array.isArray(record.labels) ? record.labels : []) {
       const group = byId.get(id);
       if (!group || seen.has(group)) continue;
       seen.add(group);
-      out.push({ match: { kind: "savedPassage", label: group.label.id }, words: ruleWords({ kind: "savedPassage", label: group.label }) });
+      out.push({ match: { kind, label: group.label.id }, words: ruleWords({ kind, label: group.label }) });
     }
     return out.sort((a, b) => a.words.rule.localeCompare(b.words.rule));
   }

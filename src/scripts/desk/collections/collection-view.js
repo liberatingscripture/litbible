@@ -121,6 +121,7 @@ import {
   labelsToAdd,
   markersToAdd,
   openAddColors,
+  openAddFootnoteLabels,
   openAddLabels,
   openAddMarkers,
   openAddSheet,
@@ -394,7 +395,7 @@ export async function collectionView(host, id) {
         const at = add.getBoundingClientRect();
         const near = { left: at.left, top: at.bottom + 8 };
         const back = () => keyed(host, "add");
-        const opens = { sheet: openAddSheet, label: openAddLabels, color: openAddColors, marker: openAddMarkers }[type];
+        const opens = { sheet: openAddSheet, label: openAddLabels, footnoteLabel: openAddFootnoteLabels, color: openAddColors, marker: openAddMarkers }[type];
         if (opens) opens({ store: host.store, ctx: host.ctx, collection: c, near, back });
         else if (type === "notes") host.openNotes?.();
       },
@@ -908,8 +909,9 @@ function ruleLine(host, c, info) {
 
 /**
  * The lines of a collection's "Add ▾" (E177), from the notebook as the view
- * was drawn (it is drawn again on every change): Passage…, Sheet…, Bookmarks
- * by label…, Highlights by color…, and Notes by marker… (Q415; each disabled,
+ * was drawn (it is drawn again on every change): Passage…, Sheet…, Saved
+ * passages by label…, Saved footnotes by label… (E324's part C), Highlights by
+ * color…, and Notes by marker… (Q415; each disabled,
  * with its reason, where there is nothing to choose), then "From Notebook"
  * where the host can open a Notebook tab beside it (`openNotes`).
  */
@@ -919,6 +921,7 @@ export function addLines(host, records) {
     { label: "Passage…", type: "passage" },
     line("Sheet…", "sheet", sheetsToAdd(records).length, "no sheets yet"),
     line("Saved passages by label…", "label", labelsToAdd(records).length, "no labeled saved passages yet"),
+    line("Saved footnotes by label…", "footnoteLabel", labelsToAdd(records, "footnotePin").length, "no labeled saved footnotes yet"),
     line("Highlights by color…", "color", colorsToAdd(records).length, "no highlights yet"),
     line("Notes by marker…", "marker", markersToAdd(records).length, "no notes with a marker yet"),
   ];

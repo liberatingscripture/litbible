@@ -869,7 +869,7 @@ export function createMineTab({ store, storeError, scope: pageScope = null, addA
     });
   }
 
-  /** Label…, a bookmark's only (E149); null for anything else. */
+  /** Label…, a saved passage's and a saved footnote's (E149, E324); null for anything else. */
   function labelTag(r, on) {
     if (!store || !ctx || !takesLabels(r) || !canEdit(r)) return null;
     const tag = document.createElement("button");
@@ -1186,7 +1186,8 @@ export function createMineTab({ store, storeError, scope: pageScope = null, addA
     if (notice) li.append(flagButton(r, notice, (trigger) => openPinCard(trigger, r, li)));
     const chips = chipsFor(r, ref, labelsById);
     if (chips) li.append(chips);
-    const commands = commandLine(collectionTag(r, ref));
+    // Labels, as a saved passage has them (E324's part C), then its collections.
+    const commands = commandLine(labelTag(r, ref), collectionTag(r, ref));
     if (commands) li.append(commands);
     return li;
   }

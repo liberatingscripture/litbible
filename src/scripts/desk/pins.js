@@ -4,13 +4,16 @@
 // wherever a footnote is read on a Chapter View chapter, in the popover a
 // footnote letter opens and on each note in the Footnotes list at the foot of
 // the page, and in the Notebook's "This verse" tab. "Pinned footnotes" in the
-// panel (tab-mine.js) lists them. The button is a glyph (E18) that shows its
-// state, not the press to come (E67; BDR via BVJ, 2026-11-10, reversing E18's
-// struck-through "unpin" glyph): one thumbtack, outlined while the footnote is
-// not pinned and filled and tinted once it is, always named "Pin footnote 3"
-// with `aria-pressed` carrying the state, as the pane lock does. Its tooltip
-// says what a press does, "Unpin footnote 3" on a pinned one (Q438; BVJ,
-// 2026-12-02), since the glyph already shows the state. The thumbtack means
+// panel (tab-mine.js) lists them. A press opens the footnote's Save window
+// (saved-footnote-form.js; E324's part C, BVJ 2026-12-12: “just like
+// passages”): its collections, its labels once saved (BVJ, 2026-12-13), then
+// Save, and on a saved one Unsave beside it. The button is a glyph (E18) that
+// shows its state, not the press to come (E67; BDR via BVJ, 2026-11-10,
+// reversing E18's struck-through "unpin" glyph): one thumbtack, outlined while
+// the footnote is not saved and filled and tinted once it is, always named
+// "Save footnote 3" with `aria-pressed` carrying the state, as the pane lock
+// does. Its tooltip says what a press does, "Edit saved footnote 3…" on a
+// saved one (Q438; BVJ, 2026-12-02), since the glyph already shows the state. The thumbtack means
 // pinning a footnote and nothing else on the desk (a pane's "Stay here" is a
 // lock). The panel's list is headed "Pinned footnotes", as in the two apps;
 // each row is the footnote's card cut short, its letter (pinLetters) and
@@ -41,10 +44,11 @@
 // off that list. The footnotes of a chapter the page doesn't hold come from
 // its fetched Study View page (chapter-page.js). Intros, drafts, the glossary and articles have none to pin.
 
-import { createRecord } from "../../lib/desk-records.mjs";
 import { findPin, pinFields, placePins } from "../../lib/desk-footnotes.mjs";
 import { readOnPrefix } from "../../lib/read-on.mjs";
 import { recordReference, MOVE_KIND, NO_CHAPTER_KINDS } from "../../lib/desk-store-core.mjs";
+import { currentPanel } from "../lit-panel.js";
+import { openSavedFootnoteForm } from "./saved-footnote-form.js";
 import { flagButton, noticesFor, openNotice } from "./change-notice.js";
 import { busy, isBusy } from "./focus-keep.js";
 import { icon } from "../../lib/icons.mjs";
@@ -167,22 +171,31 @@ export async function unpinRecord(store, record, { afterUndo = null } = {}) {
   return true;
 }
 
-/** Pin the footnote with this id in this chapter, or unpin it if it is pinned. */
-async function toggle(id, label, where) {
+/**
+ * Open the Save window for the footnote with this id in this chapter
+ * (saved-footnote-form.js): filled in, with Unsave, where it is saved. A
+ * button inside the footnote's own popover or margin note is gone once the
+ * window takes the panel's place, so the window opens where it was and gives
+ * focus back to what the footnote's panel would have (its letter).
+ */
+async function openSave(button, id, label, where) {
   const found = await placedPins(where);
   if (!found || !found.list.some((f) => f.id === id)) return;
-  const existing = found.placed.find((p) => p.found.id === id);
-  if (existing) {
-    await unpinRecord(env.store, existing.record);
-    return;
-  }
-  const record = createRecord(
-    "footnotePin",
-    { bookKey: where.bookKey, chapter: where.chapter, ...pinFields(found.list, id) },
-    { now: new Date().toISOString(), ...env.ctx() },
-  );
-  await env.store.save(record);
-  announce(`Footnote ${label} saved.`);
+  const record = found.placed.find((p) => p.found.id === id)?.record ?? null;
+  const fields = { bookKey: where.bookKey, chapter: where.chapter, ...pinFields(found.list, id) };
+  const open = currentPanel();
+  const inPanel = Boolean(open?.el?.contains(button));
+  const rect = button.getBoundingClientRect();
+  openSavedFootnoteForm({
+    trigger: inPanel ? { getBoundingClientRect: () => rect } : button,
+    store: env.store,
+    ctx: env.ctx,
+    record,
+    fields,
+    letter: label,
+    unsave: (r) => unpinRecord(env.store, r),
+    restoreFocus: inPanel ? (open.restoreFocus ?? null) : button,
+  });
 }
 
 /* ── The button ──────────────────────────────────────────────────── */
@@ -200,9 +213,10 @@ function paint(button) {
   const name = `Save footnote ${button.dataset.deskPinLabel}`;
   button.setAttribute("aria-pressed", String(pinned));
   // No visible words, so the label is the name; the letter says which footnote.
-  // The name stays put (aria-pressed is the state); the tooltip says what a press does.
+  // The name stays put (aria-pressed is the state); the tooltip says what a
+  // press does, which is open the Save window (E324's part C).
   button.setAttribute("aria-label", name);
-  setTip(button, pinned ? `Unsave footnote ${button.dataset.deskPinLabel}` : name);
+  setTip(button, pinned ? `Edit saved footnote ${button.dataset.deskPinLabel}…` : `${name}…`);
 }
 
 /**
@@ -224,6 +238,7 @@ export function pinButton(id, label, where = pageChapter()) {
   const button = document.createElement("button");
   button.type = "button";
   button.className = "desk-pin desk-pin--glyph";
+  button.setAttribute("aria-haspopup", "dialog");
   button.dataset.deskPin = id;
   button.dataset.deskPinLabel = label;
   button.dataset.deskPinBook = at.bookKey;
@@ -241,10 +256,10 @@ export function pinButton(id, label, where = pageChapter()) {
     if (isBusy(button)) return;
     const done = busy(button);
     try {
-      await toggle(id, label, at);
+      await openSave(button, id, label, at);
     } catch (err) {
-      console.error("Study: the footnote couldn't be pinned or unpinned", err);
-      showNotice("That couldn’t be saved in this browser, so nothing changed. Try again.");
+      console.error("Study: the footnote's Save window couldn't open", err);
+      showNotice("That footnote couldn’t be read in this browser, so nothing changed. Try again.");
     } finally {
       done();
       paint(button);

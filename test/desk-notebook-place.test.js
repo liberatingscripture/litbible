@@ -194,11 +194,11 @@ test("Color ▾ offers the colors in use, counting highlights alone", () => {
   );
 });
 
-test("Label ▾ names each label and counts the saved passages that carry it (E149, NB-22)", () => {
+test("Label ▾ names each label and counts the saved passages and saved footnotes that carry it (E149, NB-22, E324)", () => {
   assert.deepEqual(
     labelChoices(ALL, ROWS, NO_FILTERS, LABELS).map((c) => [c.value, c.label, c.count]),
     [
-      [null, "All labels", 2],
+      [null, "All labels", 3],
       ["L1", "Advent", 2],
       ["L2", "Sermon ideas", 1],
     ],
@@ -291,12 +291,12 @@ test("each command says what it can do with what is chosen, and why not (NB-09, 
   const one = byKey([ROWS.find((r) => r.id === "n1")]);
   assert.equal(one.edit.ok, true);
   assert.equal(one.label.ok, false);
-  assert.equal(one.label.reason, "Labels are for saved passages.");
+  assert.equal(one.label.reason, "Labels are for saved passages and footnotes.");
   assert.equal(one.collect.ok, true);
   assert.equal(one.delete.ok, true);
   const two = byKey(["n1", "b1"].map((id) => ROWS.find((r) => r.id === id)));
   assert.equal(two.edit.reason, "Edit works on one at a time.");
-  assert.equal(two.label.reason, "Labels are for saved passages. Choose only saved passages.");
+  assert.equal(two.label.reason, "Labels are for saved passages and footnotes. Choose only those.");
   const marks = byKey(["b1", "b2"].map((id) => ROWS.find((r) => r.id === id)));
   assert.equal(marks.label.ok, true, "Label… acts on saved passages");
   assert.equal(byKey([ROWS.find((r) => r.id === "h1")]).edit.reason, "A highlight has no words of yours to edit.");

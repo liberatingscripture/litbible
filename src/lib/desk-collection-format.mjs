@@ -25,11 +25,12 @@ import { passageVerseProblems, sanitizeSheetHtml } from "./desk-sheet-format.mjs
  * What a rule may match, and the field naming which (D13; STUDY-DESK-FORMAT.md,
  * kind 12): every saved passage carrying a label (every bookmark until E324,
  * 2026-12-12; an old bookmark rule reads as a saved passage's, migrateRecord),
- * and since BVJ's answer to Q415 (2026-12-01) every highlight of a color and
- * every note with a marker. A kind or a value this code doesn't know is kept
- * and matches nothing.
+ * since BVJ's answer to Q415 (2026-12-01) every highlight of a color and
+ * every note with a marker, and since E324's part C (BVJ, 2026-12-12: “One
+ * rule per kind”) every saved footnote carrying a label. A kind or a value
+ * this code doesn't know is kept and matches nothing.
  */
-export const RULE_MATCHES = Object.freeze({ savedPassage: "label", highlight: "color", note: "marker" });
+export const RULE_MATCHES = Object.freeze({ savedPassage: "label", footnotePin: "label", highlight: "color", note: "marker" });
 
 /**
  * The version of the collection section of the format this code writes. 2

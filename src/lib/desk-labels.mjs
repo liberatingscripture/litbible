@@ -114,12 +114,15 @@ export function labelMap(records) {
  * The kinds the website offers labels on (BVJ, 2026-11-17, E149: "Labels are
  * for bookmarks"; since E324, 2026-12-12, for saved passages, which are what
  * a bookmark that stayed put became: “The saved passages should get the labels.
- * Bookmarks (which move) should not”). M8 put them on every kind; the record format still allows
+ * Bookmarks (which move) should not”), and saved footnotes (BVJ, 2026-12-12:
+ * “Since saving passages and saving footnotes functions the same way,
+ * footnotes should be able to be added to collections and have labels, just
+ * like passages”). M8 put them on every kind; the record format still allows
  * `labels` on any record, so a label already on a note, a highlight, a pin or
  * a sheet, or a bookmark, is kept as it is (carried, merged, backed up), and only not shown,
  * offered, counted, searched or filtered on.
  */
-export const LABELED_KINDS = Object.freeze(["savedPassage"]);
+export const LABELED_KINDS = Object.freeze(["savedPassage", "footnotePin"]);
 
 /** Whether the website offers labels on this record. */
 export function takesLabels(record) {

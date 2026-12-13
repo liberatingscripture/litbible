@@ -350,8 +350,7 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
      at the Settled speed. Bookmarks' marks and highlights' flags stay in
      lanes on the text's left (Q120). Their face is the
      reader's Display face at the Margin size (`--font-text`, which
-     `html[data-font]` overrides)
-     (`lit-desk-note-font` is gone, DI-17). **On the panes
+     `html[data-font]` overrides). **On the panes
      each note is its circle in the left pane** (BVJ, 2026-11-29; `paneIcons`,
      `desk-notes.mjs`), nearest the text, one under another, the lanes
      outward of the circles whether or not the chapter has notes; a circle's
@@ -404,8 +403,7 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
      `desk.css`). The overlap rule is `src/lib/desk-highlights.mjs`
      (pure, unit-tested), applied only when this reader makes or removes a
      highlight, never to records from elsewhere, and committed in one
-     transaction (`store.commit`). Only "Your marks" switches it (All
-     settings' switches went, Q464, and the page with Q492); Read View's own (`lit-desk-read-highlights`) is still
+     transaction (`store.commit`). Only "Your marks" switches it; Read View's own (`lit-desk-read-highlights`) is still
      put back by the hide, though no page offers it (queue Q88). On /study
      each LIT tab has its own (rule 18, E108).
   8. **Notes on a glossary entry or an article** (N11) are **out of
@@ -500,7 +498,7 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
      (notes, labels, sheets) and "Remove" for marks on the text (bookmarks,
      highlights), both from `takeOff(kind)` in `desk-store-core.mjs`; a
      sheet's two copies are "Leader's copy" and "Participant's copy"
-     everywhere on screen (SH-21, undoing E95's "versions"), and its paper
+     everywhere on screen (SH-21), and its paper
      names the leader's alone (SH-22); "Dictionary forms" for lemmas. "Marker" is
      only a note's icon ("Marker: Question," "the Question marker"); a
      trashed item's leftover is "a record that it was deleted," never a
@@ -651,12 +649,12 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        **`makeEntry` allots no `undoTrash` for a record the change took out of the
        trash**, or undoing a restore would leave two trash records for one
        deletion. **Deleting in bulk is each place's own** (BVJ, 2026-12-10,
-       Q491; All settings' "Delete in bulk" until then): a list's Choose all
+       Q491): a list's Choose all
        (Ctrl+A), then Delete…, one undoable step, and the Trash's "Empty
        trash…," which isn't. Labels go one at a time in Manage labels….
-     - **Labels** (`desk-labels.mjs`): M8's tags, on saved passages only
-       (E324; bookmarks' from E149 until then; `takesLabels`; others' stored
-       labels stay), names unique ignoring case
+     - **Labels** (`desk-labels.mjs`): M8's tags, on saved passages and saved
+       footnotes (E324; bookmarks' from E149 until then; `LABELED_KINDS`;
+       others' stored labels stay), names unique ignoring case
        and accents. **Two label
        records with one name are one label** (BVJ, 2026-11-10, Audit 8
        decision 3): nothing is rewritten when they meet. Every read joins them
@@ -668,14 +666,15 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
      - **Saved passages** (format kind 13, `savedPassage`;
        `desk-saved-passages.mjs`, `desk/save-choices.js`,
        `desk/saved-passage-form.js`, `desk/label-boxes.js`; E324, BVJ
-       2026-12-12): what a bookmark that stayed put was, now unrelated to
+       2026-12-12): once a bookmark that stayed put, now unrelated to
        bookmarks; whole verses of one chapter, with labels. `migrateRecord`
        reads a `bookmark` without `follow: true` as one, keeping its id (rule 5).
        **Save always saves to the Notebook and asks for nothing first**: the
        menu's Save (top line, between Note and Bookmark) shows "Save X to your
-       Notebook.", the label boxes with New label, and a filled Save button
-       with focus (BVJ: “the Save button being included there”), which saves
-       and closes the menu. **Saved passages may overlap, but exactly the
+       Notebook.", Collections, and a filled Save button with focus (BVJ:
+       “the Save button being included there”), which saves and closes the
+       menu; **labels show only once saved** (BVJ, 2026-12-13), in "Saved"
+       and Edit…. **Saved passages may overlap, but exactly the
        same verses are saved once** (`savedOn`): there the top line reads
        "Saved" and Unsave sits beside Save. Under a ticked label, it and a
        row's Edit… offer its collections' rules (Q415; BVJ: “from the
@@ -875,7 +874,7 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        before focus returns) and its `more` link. Keep the three in step when
        the card changes.
        **The notebook tour is 10 steps** (BVJ, 2026-11-02): the notebook page and where it's kept are one step (`kept`). The
-       retired ids in a stored list are ignored (tested). Its order and
+       retired ids in a stored list are ignored. Its order and
        wording follow Audit 4 (TR4-2, TR4-3; BVJ, 2026-11-07). It acts on
        the verse and footnote in view in whichever chapter the page has read
        on to (`inChapters`, WB-14; `test/desk-tour-read-on.test.js`).
@@ -897,9 +896,8 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        Study tour; the list of sheets' "Take the Sheets tour," `?sheet-tour`
        (/sheets forwards it), the help page, and the Study tour's Sheets card
        start the Sheets tour.
-     - **N8, the hidden passage, is dropped** (2026-11-23), and kind 3 left
-       the format and the code (4d): a `hidden` record is an unknown kind,
-       carried and never edited. Keep it out of `KINDS`.
+     - **N8, the hidden passage, is dropped** (2026-11-23): a `hidden`
+       record (kind 3) is an unknown kind, carried and never edited. Keep it out of `KINDS`.
   14. **Phase 1f, the Greek tab, and its data (`public/greek/`)**: in `public/greek/CLAUDE.md`.
   15. **Phase 1h, searching the Greek**: in `public/greek/CLAUDE.md`.
   16. **Phase 2a's small pieces read, never write** (STUDY-DESK.md,
@@ -1233,7 +1231,7 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        when empty), and the Notebook's foot line with the sync's slot.
        Folded is kept in the state (`setFolded`); where a pane beside it
        would be under 280px it starts folded, unkept (`fitSidebar`; Q448).
-       Styles: `desk-frame.css`. No Settings window (BVJ, 2026-11-02).
+       Styles: `desk-frame.css`.
      - **The Display tray's text size and line spacing reach every pane,
        and the Notebook panel beside a chapter** (E109; BVJ, 2026-11-12). On /study
        that is each pane's words, its row and menus, the Print window and
@@ -1417,8 +1415,11 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
      Three things to know:
      - **Pin shows its state, not the press to come** (E67): one thumbtack
        (Lucide's `pin`, Q474), outlined, then filled and tinted green while saved, always named "Save
-       footnote a" (E324) with `aria-pressed`; its tooltip says what a press does
-       ("Unsave footnote a"; Q438, BVJ 2026-12-02). The pin means saving (a
+       footnote a" (E324) with `aria-pressed`; a press opens its Save window
+       (`saved-footnote-form.js`; E324's part C, BVJ: “just
+       like passages”): Collections, then once saved its labels, their rules,
+       and Unsave. Its tooltip says what a press does ("Edit saved footnote
+       a…"; Q438). The pin means saving (a
        footnote, or on the text a saved passage) and nothing else. **Glyph controls carry the shared tooltip**
        (`setTip`, `src/scripts/tip.js`, E72; shown on hover and keyboard
        focus, never on touch, `aria-hidden` since the name says it), never

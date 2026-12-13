@@ -786,7 +786,7 @@ export function createVerseTab({
     return edit;
   }
 
-  /** Label…, a saved passage's only (E149, E324); null for anything else. */
+  /** Label…, a saved passage's and a saved footnote's only (E149, E324); null for anything else. */
   function labelTag(r, where) {
     if (!store || !ctx || !takesLabels(r) || !canEdit(r)) return null;
     const tag = make("button", "desk-item__tag desk-item__labels", "Label…");

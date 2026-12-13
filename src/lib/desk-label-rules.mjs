@@ -1,6 +1,7 @@
 // src/lib/desk-label-rules.mjs
 //
-// "Add every saved passage labeled Lent automatically" (Q415, which BVJ asked
+// "Add every saved passage labeled Lent automatically," and since E324's part
+// C "every saved footnote labeled Lent" in a footnote's Save (Q415, which BVJ asked
 // of the bookmark window, 2026-12-01: "as well as the ability to have it auto
 // add to collections from that dialogue"; labels and their rules moved to
 // saved passages with E324). Under each label ticked, a box for each
@@ -32,8 +33,9 @@ import { numberWord } from "./desk-wording.mjs";
  *
  * @param {object[]} after the notebook as the save leaves it: the saved
  *   passage as written and any label it made, in place of what was there
- * @param {{ label: { key: string, name: string }, collectionId: string, on: boolean }[]} asks
- *   the boxes changed, each under a label still ticked
+ * @param {{ label: { key: string, name: string }, collectionId: string, on: boolean, kind?: string }[]} asks
+ *   the boxes changed, each under a label still ticked, `kind` the rule's
+ *   ("savedPassage", the default, or "footnotePin": E324's part C)
  * @param {Map<string, string>} labelIds each label key's id once the save is
  *   written (planSaveChoices's `labelIds`), so a label made at this Save works
  * @param {{ now: string, client: string, contentVersion: string }} stamp
@@ -49,8 +51,9 @@ export function planLabelRules(after, asks, labelIds, stamp) {
     const label = labelIds?.get(ask.label.key);
     if (!label) continue;
     if (!byCollection.has(ask.collectionId)) byCollection.set(ask.collectionId, []);
-    const words = ruleWords({ kind: "savedPassage", label: { name: ask.label.name } });
-    byCollection.get(ask.collectionId).push({ match: { kind: "savedPassage", label }, on: ask.on, words });
+    const kind = ask.kind ?? "savedPassage";
+    const words = ruleWords({ kind, label: { name: ask.label.name } });
+    byCollection.get(ask.collectionId).push({ match: { kind, label }, on: ask.on, words });
   }
   for (const [id, wanted] of byCollection) {
     const said = [];

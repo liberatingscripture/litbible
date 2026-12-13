@@ -12,7 +12,7 @@
 //
 // Pure: records and labels in; lists and words out.
 
-import { liveLabels, takesLabels } from "./desk-labels.mjs";
+import { LABELED_KINDS, liveLabels, takesLabels } from "./desk-labels.mjs";
 import { filterRecords, kindPlural, kindsPresent } from "./desk-notebook.mjs";
 import { COLORS } from "./desk-records.mjs";
 
@@ -53,13 +53,14 @@ export function narrow(records, filters = NO_FILTERS, labels = new Map(), change
 
 /**
  * The filters after one menu's choice (`key` "kind", "color", or "labelId";
- * `value` null for All). A color means highlights and a label saved passages, so
- * choosing one leaves a kind that can't hold it, and choosing another kind
- * leaves the color and the label behind, as the old page did.
+ * `value` null for All). A color means highlights and a label saved passages
+ * and saved footnotes (E324), so choosing one leaves a kind that can't hold it,
+ * and choosing another kind leaves the color and the label behind, as the old
+ * page did.
  */
 export function chooseFilter(filters, key, value) {
   const next = { ...filters, [key]: value ?? null };
-  const labeled = (k) => k === "savedPassage";
+  const labeled = (k) => LABELED_KINDS.includes(k);
   if (key === "kind" && value) {
     if (value !== "highlight") next.color = null;
     if (!labeled(value)) next.labelId = null;
@@ -100,7 +101,8 @@ export function colorChoices(records, filters = NO_FILTERS, labels = new Map(), 
 
 /**
  * Label ▾'s choices: All, then each of the reader's labels by name, counting
- * the bookmarks that carry it (labels are for bookmarks, E149; NB-22).
+ * the saved passages and saved footnotes that carry it (`takesLabels`; E149,
+ * E324; NB-22).
  * `all` is the whole notebook, where the labels are; `records` the rows.
  */
 export function labelChoices(all, records, filters = NO_FILTERS, labels = new Map(), changed = null) {
@@ -116,7 +118,7 @@ export function labelChoices(all, records, filters = NO_FILTERS, labels = new Ma
 }
 
 /**
- * The labels the bookmarks in `records` carry, each by the id its group goes
+ * The labels the records in `records` that take labels carry, each by the id its group goes
  * by (`labels` is `labelMap`'s): what a chapter's Label ▾ offers, so it
  * lists no label with nothing here (Q414). A label no record names is not one.
  */

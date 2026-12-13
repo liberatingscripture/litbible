@@ -149,15 +149,15 @@ test("one mark and no filter: no row; a chapter with no highlight has no Color �
   assert.equal(button(tab, "kind").hidden, false);
 });
 
-test("Label ▾ offers only the labels on this chapter's saved passages, counting them (Q414)", async () => {
+test("Label ▾ offers only the labels on this chapter's saved passages and saved footnotes, counting them (Q414, E324)", async () => {
   const tab = await openTab();
   button(tab, "labelId").click();
-  assert.deepEqual(choices(button(tab, "labelId")), [["All labels", "1"], ["Advent", "1"]], "Lent is on John 4's saved passage, not here");
+  assert.deepEqual(choices(button(tab, "labelId")), [["All labels", "2"], ["Advent", "1"]], "Lent is on John 4's saved passage, not here; the saved footnote counts among what takes labels");
   button(tab, "labelId").click();
   assert.equal(menuOf(button(tab, "labelId")), null, "a second press closes it");
   await goTo(tab, 4);
   button(tab, "labelId").click();
-  assert.deepEqual(choices(button(tab, "labelId")), [["All labels", "1"], ["Lent", "1"]]);
+  assert.deepEqual(choices(button(tab, "labelId")), [["All labels", "2"], ["Lent", "1"]]);
 });
 
 test("a kind narrows the rows, the pinned footnotes, and the count, and says what is left (Q414)", async () => {

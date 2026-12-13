@@ -213,10 +213,21 @@ const swapIn = (list, puts) => {
  * `rules` and `collections` the collections changed (for `saveWords`), or a
  * `problem` when anything refused, and then nothing is written.
  */
-export async function planSaveAll({ get, all }, ask, stamp, { rules = [], picks = [], fresh = [] } = {}) {
+export async function planSaveAll({ get, all }, ask, stamp, also = {}) {
   let read = null;
   const reads = { get, all: async () => (read ??= await all()) };
   const outcome = await planSaveChoices(reads, ask, stamp);
+  return planSaveAlso(reads, outcome, stamp, also);
+}
+
+/**
+ * What Save writes beside the saved record (`outcome`, planSaveChoices's or a
+ * saved footnote's, desk-saved-footnotes.mjs): its labels' rules
+ * (`planLabelRules`) and the collections ticked and unticked (`planSaveTo`),
+ * planned over the notebook as `outcome` leaves it. `reads.all` must give the
+ * same read every time (planSaveAll's).
+ */
+export async function planSaveAlso(reads, outcome, stamp, { rules = [], picks = [], fresh = [] } = {}) {
   const quiet = { rules: [], collections: [] };
   if (outcome.problem || (!rules.length && !picks.length && !fresh.length)) return { ...outcome, ...quiet };
   let after = swapIn(await reads.all(), [outcome.record, ...outcome.labelsMade]);
@@ -255,15 +266,18 @@ const ended = (s) => (s.endsWith("”") ? `${s.slice(0, -1)}.”` : `${s}.`);
  * both”); the rest add "Added to “Advent” and taken out of “Lent.”" (or,
  * with nothing else said, "John 3:16 added to “Advent.”") and the rules' own
  * sentence. `link` is the one collection a link may open, else null.
+ * `updatedAs` is what a saved footnote says for a change to its labels
+ * ("Saved footnote a on John 3:16 updated."), `ref` being its "Footnote a on
+ * John 3:16".
  *
  * @returns {{ words: string, link: string | null }}
  */
-export function saveWords({ ref, made = false, updated = false, moved = false, collections = [], rules = [] }) {
+export function saveWords({ ref, made = false, updated = false, moved = false, collections = [], rules = [], updatedAs = null }) {
   const into = collections.filter((c) => c.on).map((c) => c.where);
   const out = collections.filter((c) => !c.on).map((c) => c.where);
   const said = [];
   if (made) said.push(into.length ? ended(`${ref} saved to your Notebook and ${quotedList(into)}`) : `${ref} saved.`);
-  else if (updated) said.push(moved ? `Saved passage moved to ${ref}.` : `Saved passage on ${ref} updated.`);
+  else if (updated) said.push(updatedAs ?? (moved ? `Saved passage moved to ${ref}.` : `Saved passage on ${ref} updated.`));
   const moves = [];
   if (into.length && !made) moves.push(`added to ${quotedList(into)}`);
   if (out.length) moves.push(`taken out of ${quotedList(out)}`);
