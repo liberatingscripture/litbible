@@ -297,7 +297,10 @@ passages and bookmarks are `desk/CLAUDE.md`, rule 13): Highlight marks in
 the last color used and offers the four colors and Remove highlight; Save
 and Bookmark write nothing until their choices' own button (Save, under
 Collections, and on verses saved exactly "Saved" with the labels too and Unsave; Add bookmark with a Name, or a
-bookmark's Remove, Edit…, and Start following), which closes the menu; Note opens the editor in the menu's place, so
+bookmark's Remove, Edit…, and Start following), which closes the menu and
+lets go of a selection, as Highlight and Add to sheet do (`finish` in
+`desk/actions.js`; words left selected under no panel would reopen it only
+once the selection changed); Note opens the editor in the menu's place, so
 it has no choices (`aria-haspopup="dialog"`). **Focus stays on the pressed
 button** (`aria-expanded`, `aria-controls`), and the box of choices
 (`.lit-panel__choices`) moves to just after it, so Tab reaches them next

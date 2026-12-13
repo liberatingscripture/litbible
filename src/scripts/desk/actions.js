@@ -92,6 +92,17 @@ export function lastHighlightColor(notebook) {
   return last ? last.color : COLORS[0];
 }
 
+/**
+ * Close the menu once a choice has written, and let go of the selection it
+ * acted on, as Highlight and Add to sheet do. Words left selected under no
+ * panel would stay that way, and the panel opens again only once the
+ * selection changes.
+ */
+function finish(d) {
+  closePanel();
+  if (d.kind === "selection") window.getSelection()?.removeAllRanges();
+}
+
 /** A line of choices beneath a top action: its buttons side by side. */
 function line(...nodes) {
   const l = document.createElement("div");
@@ -198,7 +209,7 @@ export function initActions({ store, ctx, showVerse = null, printPart = null, pa
       if (busy) return;
       let made;
       try {
-        made = await saveChoices({ store, ctx, place: span, chips, acting: () => d.acting?.() });
+        made = await saveChoices({ store, ctx, place: span, chips, acting: () => d.acting?.(), close: () => finish(d) });
       } catch (err) {
         console.error("Study: the verse menu couldn't read the Notebook", err);
         showNotice("That couldn’t be read in this browser, so nothing changed. Try again.");
@@ -219,7 +230,7 @@ export function initActions({ store, ctx, showVerse = null, printPart = null, pa
       // back exactly this one (history.js).
       const entry = plan ? store.lastEntry() : null;
       btn.replaceChildren(iconNode("check"), "Removed");
-      setTimeout(closePanel, 700);
+      setTimeout(() => finish(d), 700);
       if (entry) showUndo(`Bookmark “${name}” on ${ref} removed.`, () => undoEntry(entry));
     };
 
@@ -292,7 +303,7 @@ export function initActions({ store, ctx, showVerse = null, printPart = null, pa
           const entry = store.lastEntry();
           const made = out.record;
           const following = Boolean(start?.checked);
-          closePanel();
+          finish(d);
           if (following) startFollowingNow(made, ref);
           const said = bookmarkedMessage(ref, made.name);
           const hidden = hiddenNotice("bookmarks", said);
@@ -340,7 +351,7 @@ export function initActions({ store, ctx, showVerse = null, printPart = null, pa
           go.addEventListener("click", () => {
             d.acting?.();
             startFollowingNow(b, ref);
-            closePanel();
+            finish(d);
           });
           items.push(go);
         }
@@ -375,7 +386,7 @@ export function initActions({ store, ctx, showVerse = null, printPart = null, pa
         if (taken) return;
         d.acting?.();
         stopFollowingNow(ref);
-        closePanel();
+        finish(d);
       });
       const edit = kitButton("Edit…", { level: plain });
       edit.setAttribute("aria-label", `Edit bookmark “${name}” you’re following…`);

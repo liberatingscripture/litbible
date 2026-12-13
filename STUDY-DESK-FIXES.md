@@ -8800,6 +8800,13 @@ word for word:
   keeps the panel open (`acting`) when the field takes the selection
   away. Save's New label and New collection and a bookmark's Name all
   take a click now (`test/desk-verse-actions-dom.test.js`).
+  **Also** (BVJ asked, 2026-12-13): Save and Bookmark from a selection
+  left the words selected once they closed the menu, unlike Highlight
+  and Add to sheet. The panel opens again only when the selection
+  changes, so those words selected again with no press (a script, as
+  the check found) opened nothing; a new drag always did. Their choices
+  now let go of the selection as they close the menu (`finish` in
+  `actions.js`).
   Status: fixed on the website; for BDR to confirm.
 
 **Work sessions** (proposed by Claude, 2026-11-02; a grouping of the open

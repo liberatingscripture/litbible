@@ -573,6 +573,51 @@ test("E325: in the selection panel a press reaches a field that takes typing, an
   menu.closePanel({ force: true });
 });
 
+/** Select whole verses as the keyboard or a script would, with no press, and settle; the selection panel, if it opened. */
+async function selectWithoutPress(verse) {
+  const spans = document.querySelectorAll(`[data-verse="${verse}"]`);
+  const range = document.createRange();
+  range.setStart(spans[0], 0);
+  range.setEnd(spans[spans.length - 1], spans[spans.length - 1].childNodes.length);
+  document.getSelection().removeAllRanges();
+  document.getSelection().addRange(range);
+  document.dispatchEvent(new window.Event("selectionchange"));
+  await settle(260);
+  return menu.currentPanel()?.kind === "selection" ? menu.currentPanel().el : null;
+}
+
+/** Wait for the menu to close, then let the page hear the selection change, as a browser tells it. */
+async function closedAndHeard(panel) {
+  await until(() => !panel.isConnected, "the menu to close");
+  document.dispatchEvent(new window.Event("selectionchange"));
+  await settle(260);
+}
+
+// Words left selected under no panel stayed that way, and the panel opened
+// again only once the selection changed; a press changes it, a reselection of
+// the same words without one didn't.
+test("E325: Save and Add bookmark from a selection let it go as they close the menu, so the same words selected again open the panel", async () => {
+  let panel = await selectWithoutPress(13);
+  assert.ok(panel, "the selection panel opened");
+  act(panel, "save").click();
+  await until(() => choiceButton(panel, "Save"), "Save's choices");
+  choiceButton(panel, "Save").click();
+  await closedAndHeard(panel);
+  assert.equal(document.getSelection().rangeCount, 0, "Save let the selection go");
+  assert.equal((await recordsOn("savedPassage", 13)).length, 1, "saved");
+
+  panel = await selectWithoutPress(13);
+  assert.ok(panel, "the same words selected again open the panel");
+  await until(() => actWord(act(panel, "save")) === "Saved", "Saved");
+  act(panel, "bookmark").click();
+  await until(() => choiceButton(panel, "Add bookmark"), "Bookmark's choices");
+  choiceButton(panel, "Add bookmark").click();
+  await closedAndHeard(panel);
+  assert.equal(document.getSelection().rangeCount, 0, "Add bookmark let it go too");
+  assert.equal((await recordsOn("bookmark", 13)).length, 1, "bookmarked");
+  hideUndo();
+});
+
 test("the last color used is the color of the highlight made or changed last, else the first color", () => {
   const h = (color, modified) => ({ kind: "highlight", color, modified });
   assert.equal(lastHighlightColor([]), COLORS[0]);
