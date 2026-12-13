@@ -196,7 +196,7 @@ generated from `src/data/books.js` (A-F9). It's never stored.
      client that writes or draws it checks it then, as a text's `html` is
      checked (`collectionTextHtml(copy) === copy`) and within its limit,
      and shows `body` for a copy that fails (the website's reading of
-     “`body` wins,” **for BDR to confirm**);
+     “`body` wins,” **confirmed by BDR, 2026-12-12**);
    - `marker`: `note`, `emphasis`, `question`, `heart`, `lightbulb` or
      `flame`. N6's question is the `question` marker.
      **The `ribbon` marker left the format on 2026-11-23** (the call's
