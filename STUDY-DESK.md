@@ -6637,8 +6637,9 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
      third (Apple and Google off until BDR's ids arrive, the spec's “Still
      open,” 90); the notices and the sign-out sentence follow; notebooks
      already set up on the preview count as having the option on.
-     **Built 2026-12-14**, in a pull request (#885) stacked on SK3's (#878),
-     which merges first. What to know from it:
+     **Built 2026-12-14**, in a pull request (#885) that was stacked on
+     SK3's (#878). That one merged first, the same day, and `main` was then
+     merged into this one. What to know from it:
      - **What was built.** Setup that asks nothing: one button, the
        service's holder alone, no recovery code, and one quiet line that
        leads to setting up with the option on. A browser that signs in
@@ -6688,9 +6689,12 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
        prompt, a passkey holder), turned off, and the passkey left
        carrying the key stopped with no recovery code made. The local
        service's process tree was ended afterward and its port checked.
-     - **What wasn't.** **Nothing has run against the deployed preview**,
-       which has no spare key until #878 merges; a run there waits on
-       that merge and on BVJ's go-ahead. Apple's and Google's buttons
+     - **What wasn't.** **Nothing has run against the deployed preview**:
+       it had no spare key while this was built and checked (#878 merged
+       later the same day), and it takes the website's calls from
+       `litbible.net` and a dev server alone, so these pages meet it once
+       they are on `main`, or from a dev server of this branch. Apple's
+       and Google's buttons
        have never been drawn against the real providers (the website's
        ids are still unset): their order is tested with stand-ins. No
        real passkey, password manager, Safari, or Firefox. Tests alone,
@@ -9244,7 +9248,7 @@ and the new sentences as written?”, BVJ answered: “Take as written.”
   and the sign-in screen draws its buttons only once the service has
   said which ways it offers.
 - **For BDR**: all eight now wait on BDR alone
-  (`STUDY-DESK-FOR-THE-APPS.md`, ask 29).
+  (`STUDY-DESK-FOR-THE-APPS.md`, ask 36).
 
 ### 2026-12-13 (the spare key, step SK3: eight picks, one changed)
 

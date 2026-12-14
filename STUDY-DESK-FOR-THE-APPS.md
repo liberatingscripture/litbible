@@ -713,7 +713,7 @@ needs the preview held (the entries of that date, “BDR's answers: 111 to
     list. Please give the words for that case in both apps, and say
     whether either app keeps a device's id and keys once its notebook is
     replaced.
-29. **Step SK4's readings: what a client does with the spare key's
+36. **Step SK4's readings: what a client does with the spare key's
     answers** (asked 2026-12-14, the first entry below). The website now
     sets up, joins, and turns “End-to-end encryption” on and off as the
     spec describes. Building it forced eight readings the spec didn't
@@ -729,14 +729,14 @@ needs the preview held (the entries of that date, “BDR's answers: 111 to
 
 **Nothing changes on the preview or in any request.** Step SK4 is the
 website's own half: its connector and account pages now do what the spec
-says a client does with the spare key. **It is a pull request (#885)
-stacked on step SK3's (#878) and merges after it**; until then this entry and the
+says a client does with the spare key. **It is pull request #885, which
+follows step SK3's (#878, merged 2026-12-14)**; until it merges, this entry and the
 spec's new text are in that pull request, not on `main`. Accounts on the
 website stay closed, and its Apple and Google buttons stay off until
 BDR's ids for the website are set (ask 12).
 
 **Eight readings the code forced, each a pick** (the spec's “Still open,”
-131 to 138; ask 29). **BVJ took them as written on 2026-12-14; each is
+131 to 138; ask 36). **BVJ took them as written on 2026-12-14; each is
 for BDR to confirm.** Each is something your app will meet:
 
 - **131. A proof refused `own_entry`.** The session is new and the
@@ -784,9 +784,9 @@ for BDR to confirm.** Each is something your app will meet:
   notice that first tells of the device. A hand-over you haven't told
   of, to a device you told of on an earlier read, is told by itself. The
   service refuses a hand-over to an id that has an entry, so this is an
-  id that was removed and handed the key again: a stolen sign-in could
-  choose one that another device still remembers, and that device would
-  otherwise say nothing.
+  id that was removed and handed the key again: a removed device that
+  kept its keys and signed in again, or a stolen sign-in that chose its
+  id. A device that still remembers the id would otherwise say nothing.
 
 **Built as you asked, with nothing to decide**: 111, 115, 117, 118, 121,
 and 125's `through` of `null`.
@@ -812,7 +812,7 @@ each as written on 2026-12-14, and the final words are step SK5's:
   to your account on a new device opens your notebook there.” and “On.
   Only you can open your notes, not even LIT.”
 
-**What we need from you**: ask 29.
+**What we need from you**: ask 36.
 
 Full text: `STUDY-DESK-ENCRYPTION.md`, “Changed in step SK4,” and “Still
 open,” 131 to 138; `STUDY-DESK.md`, “Order of work,” 4, step SK4, for what

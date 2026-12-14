@@ -1320,8 +1320,9 @@ nothing. So the service keeps its own record of each hand-over, which no session
   `service`, the one notice names the device and how its reader signed in. **The one notice is
   the one that first tells of the device** (step SK4; “Still open,” 138): a hand-over a client
   hasn’t told its reader of, to a device it told them of on an earlier read, is told by
-  itself, with the device’s name. A client that makes a new id each time it joins never
-  causes one, so it is an id that left the list and was handed the key again.
+  itself, with the device’s name. A device keeps its id for as long as it keeps its keys, so
+  that is a device that was removed and has signed in again under the id it had, or a sign-in
+  that took a removed device’s id.
 - **A device announces only the hand-overs later than its own joining** (the Android app’s
   answer on draft 3; “Still open,” 118). A device that has just joined has told its reader of
   none, and would otherwise announce up to 20 old ones at once. It lists the earlier ones where
@@ -5447,11 +5448,14 @@ same questions. The numbers go on from 130:
      record of hand-overs”). 117 makes a hand-over and the join that follows it one notice,
      and nothing said what a client does with a hand-over it hasn’t told of whose device it
      told of on an earlier read. The service refuses a hand-over to a device id that has an
-     entry, so that is an id that was removed and then handed the key and joined again, which
-     no client of ours does (each makes a new id when it joins), and a stolen sign-in could:
-     it would pick the id of a removed device that some other device still remembers telling
-     of, and that device would say nothing. **The pick**: 117’s one notice is the notice that
+     entry, so that is an id that was removed and then handed the key and joined again: a
+     removed device that kept its keys and signed in again (a device keeps its id for as long
+     as it keeps its keys; the website makes a new device each time it joins, and an app may
+     not), or a stolen sign-in that chose a removed device’s id. A device that still
+     remembered telling of that id would say nothing of either. **The pick**: 117’s one notice is the notice that
      first tells of the device; any other hand-over a client hasn’t told of is told, with the
      device’s name where it is on the list. Found by a review of step SK4’s code, before
-     anything was released. **For BDR**: each app keeps what it has told by hand-over (device
-     id and time), never by device id alone.
+     anything was released. (The reason was reworded on 2026-12-14, after the correction to
+     step SK3’s words on `handed`: it first said no client of ours comes back under an id it
+     had. The pick is as BVJ took it.) **For BDR**: each app keeps what it has told by
+     hand-over (device id and time), never by device id alone.
