@@ -90,10 +90,14 @@ test("signed out on a computer: two buttons, and that no account is needed is sa
     [...page.root.querySelectorAll(".account__aside a")].map((a) => a.getAttribute("href")),
     ["/desk/help/#ways-to-keep", "/desk/help/#copies"],
   );
-  // Under "Create an account," the Terms of Use, as a link (step 4j).
-  const hint = page.root.querySelector(".account__hint");
-  assert.ok(hint.textContent.includes(`${WORDS.createTermsBefore} ${WORDS.createTermsLink} ${WORDS.createTermsAfter}`), hint.textContent);
-  assert.equal(hint.querySelector("a")?.getAttribute("href"), "/terms/");
+  // Directly above the buttons, one sentence with the Terms of Use and the Privacy Policy as links (step SK4).
+  const agree = page.root.querySelector(".account__agree");
+  assert.equal(agree.textContent, `${WORDS.agreeBefore} ${WORDS.agreeTerms} ${WORDS.agreeMiddle} ${WORDS.agreePrivacy} ${WORDS.agreeAfter}`);
+  assert.equal(agree.textContent, "By signing in or creating an account, you agree to our Terms of Use and confirm that you are old enough to have an account. Our Privacy Policy says what we keep.");
+  assert.deepEqual([...agree.querySelectorAll("a")].map((a) => a.getAttribute("href")), ["/terms/", "/privacy/"]);
+  assert.ok(agree.compareDocumentPosition(page.button(WORDS.signInPasskey)) & Node.DOCUMENT_POSITION_FOLLOWING, "the sentence comes before the buttons");
+  assert.equal(agree.nextElementSibling, page.button(WORDS.signInPasskey).parentElement, "and directly above them");
+  assert.equal(page.root.querySelector(".account__hint").textContent, WORDS.createNote);
   assert.equal(document.documentElement.getAttribute("data-account"), "open");
   assert.notEqual(document.activeElement, page.root.querySelector("h2"), "the first screen doesn't take focus as the page loads");
   page.b.creds.next = { syncs: true, prf: false };
@@ -832,7 +836,7 @@ test("the home fills from the top down: what lies under the lists shows with the
   const { opening } = await openHeld(b, lists);
   const { section, rest } = home();
   assert.equal(section(WORDS.syncTitle).hidden, false, "the status is there from the start");
-  for (const title of [WORDS.keyTitle, WORDS.devicesTitle, WORDS.recoveryTitle]) assert.equal(section(title).hidden, true, `“${title}” waits for the lists`);
+  for (const title of [WORDS.e2eTitle, WORDS.devicesTitle, WORDS.recoveryTitle]) assert.equal(section(title).hidden, true, `“${title}” waits for the lists`);
   assert.equal(rest.hidden, true, "and what is under them is held back, so nothing shown moves when they come");
   assert.ok(rest.contains(section(WORDS.waysTitle)) && rest.contains(section(WORDS.endTitle)), "the ways to sign in and the end of the page");
   assert.equal(rest.querySelectorAll("[data-account-signout]").length, 1, "which are drawn and ready, only not shown");
@@ -845,7 +849,7 @@ test("the home fills from the top down: what lies under the lists shows with the
   await opening;
   await until(() => !rest.hidden, "the rest of the home");
   watch.disconnect();
-  for (const title of [WORDS.keyTitle, WORDS.devicesTitle, WORDS.recoveryTitle]) assert.equal(section(title).hidden, false);
+  for (const title of [WORDS.e2eTitle, WORDS.devicesTitle, WORDS.recoveryTitle]) assert.equal(section(title).hidden, false);
   assert.equal(seen.some((at) => !at.rest && at.devices), false, "the rest was never showing while the devices were still to come");
   assert.deepEqual(b.timers.waiting().filter((ms) => ms === REST_WAIT_MS), [], "and the limit on the wait is put away");
 });

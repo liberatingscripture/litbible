@@ -161,11 +161,28 @@ export const removeWay = (call, id) => must(call, "DELETE", `/ways/${encodeURICo
 /* ── Deleting, and the seven days ───────────────────────────────────────── */
 
 /**
- * Whether deleting the account from this session happens at once: only for
- * a session that has proved the key, or on an account with no notebook.
- * Otherwise the request waits seven days.
+ * The time until which this session is new to the notebook, or null (the
+ * spec's "A session new to the notebook"): under the default, for seven
+ * days after a session first opens the notebook, it can't turn "End-to-end
+ * encryption" on, add a holder, add or remove a way to sign in, approve a
+ * device, or delete the account at once. `account` is `GET /account`'s
+ * answer, whose `session.new` the service sets; `nowMs` is the clock to
+ * hold it against. A time that has passed is null: the service would no
+ * longer refuse.
  */
-export const deletesAtOnce = (account) => !account.notebook || account.session?.open === true;
+export function newUntil(account, nowMs = Date.now()) {
+  const until = account?.session?.new;
+  if (typeof until !== "string") return null;
+  const at = Date.parse(until);
+  return Number.isFinite(at) && at > nowMs ? until : null;
+}
+
+/**
+ * Whether deleting the account from this session happens at once: only for
+ * a session that has proved the key and isn't new to the notebook, or on an
+ * account with no notebook. Otherwise the request waits seven days.
+ */
+export const deletesAtOnce = (account, nowMs = Date.now()) => !account.notebook || (account.session?.open === true && newUntil(account, nowMs) === null);
 
 /**
  * Deletes the account, or asks to. Returns { deleted: true }, or

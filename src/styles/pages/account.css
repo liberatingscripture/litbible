@@ -73,6 +73,20 @@ html:not([data-account="open"]) [data-account-opened] {
   line-height: 1.5;
 }
 
+/* The sentence right above the sign-in buttons: the page's own size and color, its two links the site's. */
+.account__agree {
+  margin: 1rem 0 0;
+}
+
+/* An offer inside a question (turning on end-to-end encryption, beside removing a device). */
+.account__offer {
+  margin: 0.6rem 0 0;
+}
+
+.account__handed {
+  margin-top: 1.25rem;
+}
+
 /* What a step answered: a result, and a failure. Both are sentences. */
 .account__status,
 .account__alert,
@@ -125,6 +139,18 @@ html:not([data-account="open"]) [data-account-opened] {
 
 .account__button--danger {
   border-width: 2px;
+}
+
+/* Words alone, the quietest kind: the passkey's buttons once Apple and Google lead the sign-in
+   page, and an offer inside a question. No list in restyle.css names it, so it looks the same
+   with the restyle on. */
+.account__button--plain {
+  padding-inline: 0.25rem;
+  border-color: transparent;
+  color: var(--link);
+  font-weight: 400;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
 }
 
 .account__button:hover {

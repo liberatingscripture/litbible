@@ -129,7 +129,11 @@ test("Sign in with Google: the page leaves with the service's challenge, and com
     const b = browser(w);
     let page = await openPage(b, { env });
     await until(() => page.button(WORDS.signInGoogle), "the providers' buttons");
-    assert.deepEqual(page.labels(), [WORDS.signInPasskey, WORDS.create, WORDS.signInApple, WORDS.signInGoogle]);
+    // Apple and Google lead, and the passkey's two buttons are the quieter ones after them (step SK4).
+    assert.deepEqual(page.labels(), [WORDS.signInApple, WORDS.signInGoogle, WORDS.signInPasskey, WORDS.create]);
+    assert.equal(page.button(WORDS.signInPasskey).className, "account__button account__button--plain");
+    assert.equal(page.button(WORDS.create).className, "account__button account__button--plain");
+    assert.ok(page.root.querySelector(".account__agree"), "the sentence above the buttons is there with them");
 
     await page.press(WORDS.signInGoogle);
     assert.equal(went.length, 1);
@@ -241,7 +245,7 @@ test("a token the service refuses says so, and nothing is signed in", async () =
     await until(() => page.alert() !== "", "the refusal to be said");
     assert.equal(page.alert(), "That sign-in wasn’t accepted, so nothing was changed. Try again.");
     assert.equal(page.ctx.S.session, null);
-    assert.ok(page.button(WORDS.signInPasskey));
+    await until(() => page.button(WORDS.signInPasskey), "the sign-in screen's buttons");
   } finally {
     idp.restore();
   }
@@ -252,6 +256,7 @@ test("a signed-in reader adds Google as another way in from the account's home",
   try {
     const b = browser(w);
     let page = await openPage(b, { env });
+    await until(() => page.button(WORDS.create), "the sign-in screen's buttons");
     await page.press(WORDS.create);
     await page.shows(WORDS.setupTitle);
     page.root.querySelector("#account-key-device").checked = true;

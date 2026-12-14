@@ -12,8 +12,10 @@
 //      the dot in every place a stop's goes, and the notebook's notice bar
 //      with the status line's own sentence and "Review," once, and again a
 //      day later for as long as the request waits.
-//   2. WHAT IS NEW. A device that joined, or a new way to open the notebook
-//      (a recovery code, a passkey that carries the key). A device that joins
+//   2. WHAT IS NEW. A device that joined, a sign-in that was handed the
+//      notebook's key (the default; step SK4), a new way to open the notebook
+//      (a recovery code, a passkey that carries the key), or "End-to-end
+//      encryption" turned on or off. A device that joins
 //      can read the whole notebook at once, with no wait, so hearing of it
 //      soon is the only defense. A dot on the header's account button, and
 //      the bar once, with "Review" and "OK." "OK" marks it seen, exactly as
@@ -37,6 +39,12 @@
 // found earlier and never said. The names are read with the notebook's key
 // and kept in memory only: what is stored is ids and times (./sync-db.js,
 // "asked" and "news").
+//
+// THAT READ IS ALSO THIS BROWSER'S CHANCE TO REPLACE A DEAD SPARE KEY (the
+// spec's "The service's holder": a device that holds the key and finds the
+// notebook's spare key dead makes a new one "at its next chance"). The
+// account's model does it (`mendSpareKey`), only where the dead holder's
+// card opens as the service's and the service names a key to seal to.
 //
 // The account's model and its words are imported when a read is due, never
 // with the page: src/lib/desk-account.mjs is every key flow the account has.
@@ -64,7 +72,16 @@ const EXPECTED = new Set(["AccountRefusal", "AccountStop", "Offline"]);
 
 async function loadAccount() {
   const [model, words] = await Promise.all([import("../../../lib/desk-account.mjs"), import("../../../lib/desk-account-words.mjs")]);
-  return { readLists: model.readLists, news: model.news, seenIn: model.seenIn, newsWords: words.newsWords, ok: words.WORDS.ok };
+  return {
+    readLists: model.readLists,
+    mendSpareKey: model.mendSpareKey,
+    news: model.news,
+    seenIn: model.seenIn,
+    newsWords: words.newsWords,
+    isSignInNews: words.isSignInNews,
+    signInWhere: words.WORDS.handedWhereAway,
+    ok: words.WORDS.ok,
+  };
 }
 
 /**
@@ -190,13 +207,21 @@ export function mountAccountNotice(connector, env) {
     if (!held || !device) return null;
     try {
       parts ??= await getAccount();
-      const lists = await parts.readLists({ call: connector.call, held });
+      let lists = await parts.readLists({ call: connector.call, held });
+      lists = (await parts.mendSpareKey?.({ call: connector.call, held, lists })) ?? lists;
       // Before this browser has a list of what its reader knows, everything there is known (the home's own rule).
       if (!Array.isArray(seen)) {
         await db.set({ seen: parts.seenIn(lists) });
         return { items: [], lists, own: device.id };
       }
-      return { items: newsOutside(parts.news({ lists, seen, own: device.id }), device.id), lists, own: device.id };
+      const all = parts.news({ lists, seen, own: device.id });
+      // Nothing to tell, here or on the account's home: whatever is unseen is this browser's own doing,
+      // and is taken as seen (the home's own rule), so a later change made elsewhere is told against it.
+      if (!all.length) {
+        const now = parts.seenIn(lists);
+        if (now.length !== seen.length || now.some((token) => !seen.includes(token))) await db.set({ seen: now });
+      }
+      return { items: newsOutside(all, device.id), lists, own: device.id };
     } catch (err) {
       if (!EXPECTED.has(err?.name)) log("who can open the notebook couldn’t be read, to say what is new", err);
       return null;
@@ -234,8 +259,10 @@ export function mountAccountNotice(connector, env) {
     if (!items.length) return;
     if (!(await barNow())) return;
     const { lists, own } = fresh;
+    // A sign-in that opened the notebook is followed by where to act on it.
+    const where = parts.signInWhere && items.some((item) => parts.isSignInNews?.(item)) ? ` ${parts.signInWhere}` : "";
     const number = ui.showChoices(
-      items.map((item) => parts.newsWords(item, locale, { own, day })).join(" "),
+      `${items.map((item) => parts.newsWords(item, locale, { own, day })).join(" ")}${where}`,
       [
         { label: REVIEW_WORDS, primary: true, onPress: () => go(ACCOUNT_PAGE) },
         {
