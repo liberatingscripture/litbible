@@ -6530,8 +6530,9 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
        tests them.
      - **The spec changed where the code or the apps needed more than it
        said**: its “Changed in step SK2” lists 14 places, and each reading
-       draft 3 didn't make is a pick under its “Still open,” 111 to 122,
-       **which neither BVJ nor BDR has seen**. Four are in the vectors
+       draft 3 didn't make is a pick under its “Still open,” 111 to 122.
+       **BVJ took all twelve as written on 2026-12-13** (under “Decisions,”
+       that day), and they wait on BDR. Four are in the vectors
        (111, 112, 113, and 122), so changing one is a new version of the
        file. The rest are sentences the apps asked for, which SK3 and SK4
        build to, so they are best settled before SK3 starts. The ones a
@@ -9226,6 +9227,58 @@ split itself is still a proposal BVJ worked within but hasn't confirmed.
   values, so themes, print and contrast decide how they look, and a
   reader's accessibility font still wins on screen. Left out: images and
   tables. The set can grow later but never shrink.
+
+### 2026-12-13 (the spare key, step SK2: twelve picks, each as written)
+
+**Step SK2 made twelve picks that neither BVJ nor BDR had seen**
+(`STUDY-DESK-ENCRYPTION.md`, “Still open,” 111 to 122): three readings the
+code forced, and the sentences both apps asked for on draft 3. BVJ was
+walked through each on the day SK2 merged (PR #873), and took all twelve
+as written: “yes” to 111 to 114 and 116 to 122, and “As written” to 115
+after a longer walk through it.
+
+- **In the vectors** (111, 112, 113, and 122): two new refusal words
+  (`currentKid` and `proof`) and the order of the checks; a record moved
+  to a new service key has only the digits of its `sk` changed; a card is
+  opened only when its entry names the current `kid`, and then under the
+  current key; and a time's digits are `0` to `9`.
+- **What the service builds in SK3** (114, 116, 119, and 120): a change of
+  key keeps a dead holder, stored unchecked; only an answered request
+  counts as a session's one device; a session that is new can't add a
+  holder inside a change of key either, so no client offers it “Make a new
+  recovery code”; and `was` names the last session that had opened the
+  notebook.
+- **What a reader could meet** (115, 117, 118, and 121): the device in 115,
+  below; one notice for a hand-over and the device that joined from it; a
+  device that has just joined announces only later hand-overs and lists
+  the earlier ones; and an app that meets a kind of holder it doesn't know
+  asks for an update before it turns “End-to-end encryption” on or
+  switches to “This device only.”
+
+**115, as it was put to BVJ.** A device that loses its key while its
+session is still open signs itself out, signs in again, and joins as a new
+device. It is then new to the notebook for seven days, as any device is
+that signs out and in (101): from that device, for that week, the reader
+can't turn the option on, add a holder, add or remove a way to sign in,
+approve a device, or delete the account at once. Reading, writing, and
+syncing go on. Two other ways were put:
+
+- **The open session may ask for the key for its own device.** It saves
+  the sign-in and the week, and makes a stolen session token enough to
+  read the notes for as long as the session lasts. Claude recommended
+  against it.
+- **The device keeps its standing**, by signing in again and showing its
+  still-open session. By Claude's own reading, which no one has reviewed,
+  it is no weaker than the pick. It needs new work in the service and in
+  both apps.
+
+BVJ took the pick. Claude's note, not a decision: the second way could be
+added later without breaking a client, if the week turns out to hurt
+readers in the beta.
+
+Nothing is built by these beyond what SK2 built. All twelve now wait on
+BDR alone, who is told in `STUDY-DESK-FOR-THE-APPS.md` (the entry of this
+date, “BVJ's yeses”). 114 to 120 are best confirmed before SK3 starts.
 
 ### 2026-11-30 (the new site and the desk launch together when Featherboa merges)
 
