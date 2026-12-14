@@ -573,7 +573,9 @@ because nothing carried them there. This file is what carries them now.
     is counted”), as the website counts it, **for BDR to confirm**. For
     each app, please say what it counts today for a bookmark's label, a
     label's name, and a note's body (code points, UTF-16 units, graphemes,
-    or bytes), and whether it can count as the format says.
+    or bytes), and whether it can count as the format says. (A bookmark's
+    label is its `name` since 2026-12-12, at the same 40 code points:
+    kind 4.)
     **Android answered** (2026-11-29, the entry of that date in the list):
     it counts nothing today and can count as the format says.
 23. **Answered 2026-11-27: BDR agreed to all four** (the entry of
@@ -803,6 +805,26 @@ because nothing carried them there. This file is what carries them now.
        there work for the apps?
 
 ## The list
+
+### 2026-12-13, saved passages and named bookmarks folded into the format's “The kinds”
+
+**Docs only: nothing for the apps to build or change.** With BDR's yes to
+ask 34 (the next entry), `STUDY-DESK-FORMAT.md` now holds the two shapes
+in “The kinds”: **kind 4** is the bookmark that moves (one verse,
+`follow: true`, a unique `name`, no labels, no limit), and **kind 13**,
+`savedPassage`, the saved passage. Kind 4's old lines are gone, and the
+section “Saved passages (kind 13) and bookmarks that move” keeps why the
+two parted, saving a passage, saved footnotes' labels and collections,
+and how old records read. The rest of the format now says what the
+website already does: kind 8 (only saved passages and saved footnotes
+take labels), kind 11 (its words are “Save,” “Unsave,” and “Saved
+footnotes”), kind 12 (By type's groups, a rule's four kinds, an `item`'s
+kinds, no new `passage` member), “How a length is counted” (a bookmark's
+`name`, 40 code points), and the export files (“Every saved passage
+labeled”; a Markdown entry's kind line, and only a note's words read back
+from it). In “Still open,” the change of 2026-12-01 that took a
+bookmark's `label` out is marked overtaken by the `name` BDR confirmed.
+The vectors are unchanged (version 16). `STUDY-DESK-FIXES.md`, E324.
 
 ### 2026-12-13, BDR's answers to ask 34: saved passages, named bookmarks, and saved footnotes
 

@@ -8776,8 +8776,18 @@ word for word:
   Yes too to part C, saved footnotes' labels and collections. How the iOS
   app's Save reaches collections and its “Where You Left Off” are the
   apps' own, recorded in that entry. The format's marks “for BDR to
-  confirm” on all of it are taken off; folding kind 13's section into
-  “The kinds” is still to do.
+  confirm” on all of it are taken off (#876). **Folded into the format's
+  “The kinds” the same day**: kinds 4 and 13 hold the two shapes, kind
+  4's old lines (the struck `label`, `follow`'s “absent otherwise,” the
+  limit of six) are gone, kind 8 says which kinds take labels, kind 11
+  its new words, and kind 12, “How a length is counted,” and the export
+  files say what the website does (By type's groups, a rule's four kinds,
+  an `item`'s kinds, no new `passage`, a bookmark's `name` at 40 code
+  points, “Every saved passage labeled”). The kind's own section keeps
+  why the two parted, saving a passage, saved footnotes' labels and
+  collections, and how old records read. The Markdown file's “a
+  bookmark's label too” comes back as an edit was wrong since 2026-12-01
+  (only a note's words are read back) and is corrected.
   Status: built on the website; confirmed by BDR 2026-12-13.
 
 - **E325, bug: Save's New label field takes no typing until Add is
