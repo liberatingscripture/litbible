@@ -1,19 +1,27 @@
 // The LIT notebook service: a Cloudflare Worker with D1 that holds each
-// signed-in reader's Study Desk notebook, sealed so that the service can't
-// read it. The website and both apps sync through it.
+// signed-in reader's Study Desk notebook, sealed. The website and both apps
+// sync through it.
+//
+// WHAT IT CAN OPEN. With "End-to-end encryption" on, nothing. Under the
+// default (step SK3) a notebook has a spare key, which the service's code
+// can open, in two places and no other: to check it as it is written, and to
+// hand the keyring to a session signed in to that account (src/spare.js).
+// No person uses one, and no request returns a reader's key except, sealed,
+// to that account's own session.
 //
 // Its specification is STUDY-DESK-ENCRYPTION.md, "The service's interface":
 // every request here, and every check it makes, is a row of that section's
 // tables. This file routes; each group of requests has a file of its own.
 //
 // WHAT NEVER REACHES A LOG: a request's body, a key proof, a session token,
-// an id, or an account. One line is logged for each request: the route as it
-// is written below (never the address that was asked for), the status, the
-// refusal's word, and how long it took.
+// an id, an account, or anything a spare key opened. One line is logged for
+// each request: the route as it is written below (never the address that was
+// asked for), the status, the refusal's word, and how long it took.
 
 import { Refusal, answer, now, refusalAnswer } from "./http.js";
 import { getAccount, postNotebook, postProof } from "./account.js";
 import { deleteDevice, getDevices, getHolders, getKeyring, postDevices, postHolders, putDevice } from "./devices.js";
+import { postKeyringService } from "./handover.js";
 import { postNotebookKey } from "./key.js";
 import { getRows, postRows } from "./rows.js";
 import { getApproval, postAccept, postApprovals, postGrant } from "./approvals.js";
@@ -54,6 +62,7 @@ const ROUTES = [
   ["GET", "/holders", getHolders],
   ["POST", "/holders", postHolders],
   ["GET", "/keyring", getKeyring],
+  ["POST", "/keyring/service", postKeyringService],
   ["GET", "/devices", getDevices],
   ["POST", "/devices", postDevices],
   ["PUT", "/devices/:id", putDevice],

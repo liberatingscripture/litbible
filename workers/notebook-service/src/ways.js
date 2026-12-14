@@ -8,6 +8,13 @@
 // or take the reader's away. Before there is a notebook there is nothing to
 // protect, and a signed-in session may.
 //
+// AND, UNDER THE DEFAULT, NOT A SESSION THAT IS NEW TO THE NOTEBOOK (step
+// SK3; "A session new to the notebook"). With a spare key a stolen sign-in
+// can open the notebook, so "open" alone no longer keeps it from adding a way
+// in of its own. For seven days after it first opens a notebook that has the
+// service's holder, a session can neither add nor remove a way in
+// (`new_session`), whatever it sent.
+//
 // Every change to an account's ways in moves the lists' version, in the same
 // batch, guarded on what was read (src/db.js). That is what keeps the
 // requests that read an account's passkeys (setting up, adding a holder,
@@ -17,7 +24,7 @@
 import { answer, notAllowed, now, readJson, refuse } from "./http.js";
 import { LIMITS, toBase64url } from "./check.js";
 import { commit, guard, transact } from "./db.js";
-import { authenticate, needOpen } from "./session.js";
+import { authenticate, needNotNew, needOpen } from "./session.js";
 import { moveLists } from "./lists.js";
 import { ProviderDown } from "./jwt.js";
 import { appleExchange, appleOn, appleRevoke } from "./providers.js";
@@ -33,8 +40,8 @@ import {
   wayOut,
 } from "./signin.js";
 
-/** Open, once the account has a notebook; signed in, before it has one. */
-const needKeyOnceThereIsOne = (auth) => (auth.kid > 0 ? needOpen(auth) : auth);
+/** Open and not new to the notebook, once the account has one; signed in, before it has one. */
+const needKeyOnceThereIsOne = (auth) => (auth.kid > 0 ? needNotNew(needOpen(auth)) : auth);
 
 const session = async (request, env) => needKeyOnceThereIsOne(await authenticate(request, env));
 

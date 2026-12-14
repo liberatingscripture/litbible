@@ -3,3 +3,14 @@
 # preview's secret for `npm run dev` on this machine and nothing else: never
 # reuse the deployed preview's secret here, and never commit .dev.vars.
 PREVIEW_SECRET=
+
+# The service key, for `npm run dev` on this machine (README, "The service
+# key"). Leave these two lines as they are. They are the test vectors' key 1,
+# which is published in test/fixtures/notebook-crypto-vectors.json and
+# protects nothing: a local run needs some pair, and with this one
+# `npm run walkthrough` replays the vectors' own sealed values. The second
+# line replaces the preview's real public half from wrangler.jsonc, for the
+# local run only. Never set either on a deployment: a deployment's pair is
+# made by scripts/make-service-key.mjs, which shows its private half to no one.
+SERVICE_KEY_1=HVVr7GhtQIr6cq0oqduFn9qsprfkoZJWUpGJ74i80Uw
+SERVICE_KEY_PUBLIC_1=BLRhtMXAXogqJI3D0g8rNU0Q9vb-cIiP59wOEbN28AtHukUmu41Mx2l3afPpWC0cH5Q49DSEhF36yGnSpLDBwdM

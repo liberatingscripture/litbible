@@ -97,7 +97,23 @@
         // application"). Android's joins when it exists. Google needs no
         // secret. The website offers no Google button until its own
         // PROVIDER_CLIENTS names its client.
-        "GOOGLE_CLIENT_IDS": "1077802480171-dmm6co1mbb3ilil8nbr37hv42911avnv.apps.googleusercontent.com,1077802480171-od1iajkj8auoqvh4h1k2a1ge2j8g7jm3.apps.googleusercontent.com"
+        "GOOGLE_CLIENT_IDS": "1077802480171-dmm6co1mbb3ilil8nbr37hv42911avnv.apps.googleusercontent.com,1077802480171-od1iajkj8auoqvh4h1k2a1ge2j8g7jm3.apps.googleusercontent.com",
+
+        // The service key (step SK3; src/spare.js; README, "The service
+        // key"). Under the default a notebook has a spare key: a holder
+        // whose record a device seals to this key's public half, so that
+        // the service's code can hand the keyring to a new device signed in
+        // to that account. SERVICE_KEY_CURRENT is the id (`sk`) of the key
+        // devices seal to today, and SERVICE_KEY_PUBLIC_<sk> is that key's
+        // public half, which GET /account hands to every device: a P-256
+        // point, 65 bytes, base64url. Public by design. The private half is
+        // the Wrangler secret SERVICE_KEY_<sk>, never written here; BVJ made
+        // this pair on 2026-12-13 with scripts/make-service-key.mjs, which
+        // hands the private half to Wrangler and shows it to no one. No copy
+        // of the preview's is kept (BVJ, that day): it protects test data.
+        // Replacing it is RUNBOOK.md, "The service key."
+        "SERVICE_KEY_CURRENT": "1",
+        "SERVICE_KEY_PUBLIC_1": "BBSdxbuhXbFgTwvLlsgPxgyahcm_bevLu_cdDhRPVREtlrj2zQ6AfgCw4kE6MXY2u8yXT2skaJnjh0p8uFrD2eY"
       },
       "d1_databases": [
         {
@@ -127,7 +143,8 @@
         { "name": "PUSH_LIMIT", "namespace_id": "4103", "simple": { "limit": 120, "period": 60 } }
       ],
       // `wrangler deploy` refuses to deploy the preview until these secrets are set.
-      "secrets": { "required": ["PREVIEW_SECRET", "TURNSTILE_SECRET", "APPLE_PRIVATE_KEY"] }
+      // SERVICE_KEY_1 is the private half of the service key named above.
+      "secrets": { "required": ["PREVIEW_SECRET", "TURNSTILE_SECRET", "APPLE_PRIVATE_KEY", "SERVICE_KEY_1"] }
     },
 
     // Deploys as the Worker "litbible-notebook-production". NOT DEPLOYED, and
@@ -148,6 +165,10 @@
         // Apple and Google are off. Apple is on in the preview only;
         // production takes the same key, its id and the secret set again
         // there (README, "Apple and Google").
+        // No service key yet either, and never the preview's: production
+        // gets a pair of its own when it is first deployed, with an offline
+        // copy in BVJ's sealed instructions (README, "Production"). Until
+        // then no notebook here can be at the default.
       },
       "d1_databases": [
         {

@@ -11,7 +11,7 @@
 import { after, answer, bad, notAllowed, now, refuse } from "./http.js";
 import { LIMITS, isApprovalId, needBytes, needCard, needCount, needKeyring, needText, needUuid } from "./check.js";
 import { commit, guard } from "./db.js";
-import { authenticate, changing, needCurrentKid, needNotebook, needOpen, needProof, openSession } from "./session.js";
+import { authenticate, changing, needCurrentKid, needNotNew, needNotebook, needOpen, needProof, openSession } from "./session.js";
 import { insertDevice, moveLists, needRoomForDevice } from "./lists.js";
 
 export const APPROVAL_MINUTES = 10;
@@ -130,6 +130,8 @@ export async function getApproval({ request, env, params }) {
 /**
  * POST /approvals/<id>/grant, from an open session: { kid, card, keyring, mac }.
  * Refused when `kid` isn't current, so no approval crosses a change of key.
+ * A session that is new to the notebook approves no one (`new_session`),
+ * whatever it sent: a device that comes in by approval is never new.
  */
 export function postGrant({ request, env, params }) {
   return changing(
@@ -159,7 +161,7 @@ export function postGrant({ request, env, params }) {
       if (granted.meta.changes !== 1) refuse(409, "exists", { what: "grant" });
       return answer({ id: approval.id });
     },
-    needOpen,
+    (auth) => needNotNew(needOpen(auth)),
   );
 }
 
@@ -195,12 +197,14 @@ export function postAccept({ request, env, params }) {
         card: { nonce: approval.grant_card_nonce, ct: approval.grant_card_ct },
         keyring: { enc: approval.grant_enc, ct: approval.grant_ct },
       };
+      const time = now();
       await commit(env.DB, [
         guard(env.DB, auth.account, { kid, lists: auth.lists }),
-        insertDevice(env.DB, auth.account, device, { kid, how: "approval", by: approval.granted_by, time: now() }),
+        insertDevice(env.DB, auth.account, device, { kid, how: "approval", by: approval.granted_by, time }),
         env.DB.prepare("DELETE FROM approvals WHERE account = ? AND id = ?").bind(auth.account, approval.id),
         moveLists(env.DB, auth.account),
-        openSession(env, auth, device.id, kid),
+        // A session that came in by approval is never new: one that wasn't new granted it, and the two devices shared a code.
+        ...openSession(env, auth, device.id, kid, { time, neverNew: true }),
       ]);
       return answer({ kid, lists: auth.lists + 1, session: { open: true, device: device.id } });
     },

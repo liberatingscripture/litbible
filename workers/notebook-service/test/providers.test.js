@@ -188,13 +188,13 @@ describe("providers, where they are not configured", () => {
     }
   });
 
-  it("lists the ways as { time, ways } in the order passkey, apple, google", async () => {
+  it("lists the ways as { time, ways } in the order apple, google, passkey (BVJ, 2026-11-26)", async () => {
     const res = await call("GET", "/sign-in", { env: on });
     expect(res.status).toBe(200);
     expect(Object.keys(res.body)).toEqual(["time", "ways"]);
     expect(res.body.ways).toContain("apple");
     expect(res.body.ways).toContain("google");
-    expect(res.body.ways).toEqual(["passkey", "apple", "google"].filter((way) => res.body.ways.includes(way)));
+    expect(res.body.ways).toEqual(["apple", "google", "passkey"].filter((way) => res.body.ways.includes(way)));
   });
 
   it("lists apple only when all four of its variables are there", async () => {

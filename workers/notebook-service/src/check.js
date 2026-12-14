@@ -25,6 +25,8 @@ export const LIMITS = Object.freeze({
   platformChars: 16,
   devices: 100,
   holders: 20,
+  handovers: 20, // the record of hand-overs: the newest for one account
+  tokenChars: 43, // a session token: 32 bytes of base64url
   approvals: 3, // in progress at once, for one account
   rowsPerRequest: 500,
   pageRows: 500,
@@ -170,19 +172,38 @@ export function needDeviceEntry(value, field) {
 /** A kept holder in a change of key: { id, card, keyring }. */
 export const needKeptHolder = needDeviceEntry;
 
-/** A holder in full: { id, kind, credential?, record, card, keyring }. */
+/** A service's holder's sealed record: HPKE's { enc, ct }, where another holder's is { nonce, ct }. */
+export function needServiceRecord(value, field) {
+  const record = needObject(value, field);
+  return {
+    enc: needBytes(record.enc, `${field}.enc`, LIMITS.pointBytes),
+    ct: needBytesWithin(record.ct, `${field}.ct`, LIMITS.tagBytes + 1, LIMITS.holderRecordBytes),
+  };
+}
+
+const HOLDER_KINDS = ["recovery", "passkey", "service"];
+
+/**
+ * A holder in full: { id, kind, credential?, sk?, record, card, keyring }.
+ * `credential` is a passkey holder's only, and `sk` a service's holder's
+ * only (the id of the service key its record is sealed to); either on
+ * another kind is refused. On every kind but `service` they come back null.
+ */
 export function needHolder(value, field) {
   const holder = needObject(value, field);
-  const kind = holder.kind === "recovery" || holder.kind === "passkey" ? holder.kind : bad(`${field}.kind`);
+  const kind = HOLDER_KINDS.includes(holder.kind) ? holder.kind : bad(`${field}.kind`);
   const passkey = kind === "passkey";
+  const service = kind === "service";
   if (!passkey && holder.credential !== undefined && holder.credential !== null) bad(`${field}.credential`);
+  if (!service && holder.sk !== undefined && holder.sk !== null) bad(`${field}.sk`);
   return {
     id: needUuid(holder.id, `${field}.id`),
     kind,
     credential: passkey
       ? needBytesWithin(holder.credential, `${field}.credential`, 1, LIMITS.credentialBytes)
       : null,
-    record: needHolderRecord(holder.record, `${field}.record`),
+    sk: service ? needCount(holder.sk, `${field}.sk`, 1) : null,
+    record: service ? needServiceRecord(holder.record, `${field}.record`) : needHolderRecord(holder.record, `${field}.record`),
     card: needCard(holder.card, `${field}.card`),
     keyring: needKeyring(holder.keyring, `${field}.keyring`),
   };

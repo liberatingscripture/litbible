@@ -15,11 +15,11 @@ describe("GET /account", () => {
     const session = await must("POST", "/preview/session", { body: { secret: SECRET, account: freshAccount() } });
     const res = await call("GET", "/account", { token: session.token });
     expect(res.status).toBe(200);
-    expect(Object.keys(res.body)).toEqual(["time", "notebook", "kid", "lists", "session", "ways", "waiting", "replaced"]);
+    expect(Object.keys(res.body)).toEqual(["time", "notebook", "kid", "lists", "session", "ways", "waiting", "replaced", "serviceKey"]);
     expect(res.body.notebook).toBeNull();
     expect(res.body.kid).toBe(0);
     expect(res.body.lists).toBe(0);
-    expect(res.body.session).toEqual({ open: false, device: null, expires: session.expires });
+    expect(res.body.session).toEqual({ open: false, device: null, expires: session.expires, new: null });
     expect(res.body.waiting).toBeNull();
     expect(res.body.replaced).toBeNull();
     expect(res.body.ways).toEqual([{ id: expect.stringMatching(UUID), kind: "preview", added: expect.stringMatching(TIME) }]);
@@ -32,7 +32,8 @@ describe("GET /account", () => {
     expect(res.body.notebook).toBe(held.notebook);
     expect(res.body.kid).toBe(1);
     expect(res.body.lists).toBe(1);
-    expect(res.body.session).toEqual({ open: true, device: device.id, expires: expect.stringMatching(TIME) });
+    // Not new to the notebook: this session set it up (test/new-session.test.js has the rest).
+    expect(res.body.session).toEqual({ open: true, device: device.id, expires: expect.stringMatching(TIME), new: null });
     expect(res.body.waiting).toBeNull();
   });
 
