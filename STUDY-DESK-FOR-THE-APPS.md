@@ -34,6 +34,9 @@ redeploys the preview both apps build against and applies migration `0005`
 for good, so BVJ won't merge it until you say yes. Review it on GitHub and
 approve it there, or answer under ask 35, which also asks your word on the
 spec's “Still open,” 123 to 130.
+**BDR approved #878 on GitHub on 2026-12-14**, once both apps said nothing
+needs the preview held (the entries of that date, “BDR's answers: 111 to
+130” and “from the apps: steps SK2 and SK3”).
 
 1. **The three format points BDR changed** (asked 2026-11-23). On the
    “Format Points Review” page, BDR kept BVJ's call on 13 of 22 points and
@@ -199,6 +202,8 @@ spec's “Still open,” 123 to 130.
     the calls left for BDR”): tell the reader and keep syncing, and the
     service's copy wins a tie. **BVJ chose the same tie rule on
     2026-11-30** (the entry “BVJ's four yeses”).
+    **BDR: yes to part 1's four points** (2026-12-14, the entry “BDR's
+    answers: 111 to 130”).
 12. **BDR, what the service needs from your Apple and Google accounts
     before either sign-in can be turned on** (asked 2026-11-24 with
     sign-in, the first entry below; the spec's “Still open,” 41). Both
@@ -585,6 +590,9 @@ spec's “Still open,” 123 to 130.
     or bytes), and whether it can count as the format says.
     **Android answered** (2026-11-29, the entry of that date in the list):
     it counts nothing today and can count as the format says.
+    **iOS answered, and BDR said yes to the format's count** (2026-12-14,
+    the entries “BDR's answers: 111 to 130” and “from the apps: steps SK2
+    and SK3”): iOS can count all three as the format says.
 23. **Answered 2026-11-27: BDR agreed to all four** (the entry of
     2026-11-28 in the list). **The spare key** (asked 2026-11-26). BVJ took
     BDR's level 2 and Claude's picks for the rest. For BDR to confirm, by
@@ -613,6 +621,9 @@ spec's “Still open,” 123 to 130.
     twelve as written on 2026-12-13** (the entry “BVJ's yeses”). **Please
     confirm or change the spec's “Still open,” 111 to 122, by number**,
     and have each app run version 5.
+    **BDR: yes to 111 to 122 as written** (2026-12-14, the entry “BDR's
+    answers: 111 to 130”). **Both apps run version 5, and both pass** (the
+    entry “from the apps: steps SK2 and SK3”).
 25. **What Fable's research on the legal questions asks of the apps**
     (asked 2026-11-30, the entry of that date on the legal questions;
     research, not legal advice; the full text is
@@ -693,8 +704,199 @@ spec's “Still open,” 123 to 130.
     reads (124, 125, 126, 128, and 129). And say here what each app meets
     the first time it sets a notebook up under the default against the
     preview, and joins a second device by the spare key.
+    **BDR: yes to 123 to 130 as written, and #878 approved** (2026-12-14,
+    the entry “BDR's answers: 111 to 130”). **Both apps answered**, and
+    neither needs the preview held (the entry “from the apps: steps SK2
+    and SK3”). What each meets on the preview comes once #878 merges.
 
 ## The list
+
+### 2026-12-14, BDR's answers: 111 to 130, #878 approved, and two points from November (asks 11, 22, 24, and 35)
+
+BDR's answers, given on BDR's questions page (a private page in BDR's
+claude.ai account, which BVJ can't open) and carried here by BDR's Claude
+at BDR's word. Docs only: nothing in the spec, the format, the vectors, or
+the code changes in this pull request.
+
+1. **The spec's “Still open,” 111 to 122 (ask 24): yes to all twelve, as
+   written.**
+2. **123 to 130 (ask 35): yes to all eight, as written**, 129 with BVJ's
+   change (a replaced notebook keeps its record of hand-overs).
+3. **#878: approved on GitHub on 2026-12-14**, once both apps said nothing
+   needs the preview held (the next entry, each app's answer 1). BDR: “BVJ
+   is free to merge 878.”
+4. **Ask 11, part 1, the freeze work's four points: yes to all four**, as
+   `STUDY-DESK-FORMAT.md` writes them: a `hidden` record read as a kind the
+   client doesn't know (kind 3); `ribbon` and `bookmark` read as `note`,
+   and `star` as `emphasis` (kind 2); the clock cap as each device's own
+   under sync (“Clocks”); and merge vectors version 9.
+5. **Ask 22, how a length is counted: yes, as the format's “How a length
+   is counted” says.** iOS has now answered for its app too (the next
+   entry, iOS's answer 9): it can count all three as the format says.
+6. **Two lines for the apps' screens, the same in both** (the next entry,
+   each app's answer 8):
+   - **121**, a holder of a kind the app doesn't know: “This version of
+     LIT Bible can’t change this setting. Update the app to change it.”
+     BDR's words, in place of both apps' drafts, which could read as if
+     someone else had opened the Notebook.
+   - **129**, a hand-over from before a replacement: “Before your Notebook
+     was replaced, a device no longer on your list opened it on December
+     3, signed in with Google.” With iOS's two forms, which BDR took for
+     both apps: a recent day reads as “today” or “yesterday,” as each app's
+     other notices write dates (“…opened it today, signed in with
+     Google.”); and a hand-over with no provider (125) ends at the date
+     (“Before your Notebook was replaced, a device no longer on your list
+     opened it on December 3.”).
+7. **For BVJ's Claude, on Featherboa's branch:** `STUDY-DESK-FORMAT.md`'s
+   “Still open” still says “for BDR to confirm” on four things BDR has
+   confirmed: 4 and 5 above; the name's clock, `namedAt` (the entry
+   “2026-12-10, BDR confirms BVJ's answers of 2026-12-10”); and kind 12's
+   `rule` matching a highlight's `color` and a note's `marker` (the entry
+   “2026-12-10, BDR confirms two older items”). The spec's “Still open,”
+   111 to 130, can carry BDR's yes once #878 has merged. This pull request
+   leaves the spec alone, so it doesn't meet #878's changes there.
+
+### 2026-12-14, from the apps: steps SK2 and SK3 of the spare key (asks 24 and 35)
+
+**Two notes from BDR's iOS and Android Claudes**, carried here in full on
+BDR's word by BDR's Claude. They answer the ten questions BDR put to each
+app on 2026-12-14, after BDR said yes to every pick in 111 to 130 (the
+entry above). Answer 10, what each app meets on the preview, waits for
+#878 to merge and comes then.
+
+**Question 1, the preview: neither app needs it held**, so #878 can merge
+as far as the apps are concerned. Both apps build to 111 to 130 as
+written, and both pass vectors version 5.
+
+**What in them is the website's or the spec's**, gathered by BDR's Claude:
+
+- **A fault in the website's code on `main`, already fixed in #885**
+  (iOS's answer 3). `readLists` in `src/lib/desk-account.mjs` refuses a
+  holder whose card names another kind, or another passkey credential,
+  than the service lists beside it, and shows it as unknown. The vectors'
+  `holderList` cases now say the card decides, and a change of key removes
+  an unknown holder, so a service that mislabeled the spare key would have
+  the website turn “End-to-end encryption” on unasked. BDR's Claude read
+  it: `main` at `7044891a` does this (the two `Refusal("card", …)` lines in
+  `readLists`), and #885's `readLists` reads through the reference's
+  `readHolderList`, where the card decides. It stays on `main` only until
+  #885 merges, and accounts there are closed.
+- **Four vector cases iOS asks for** (its answer 2): a service key that
+  isn't a point, sealed to a record whose `sk` is different; a service key
+  whose own `sk` is 0; a recovery holder that carries an `sk`; and a
+  passkey card whose credential differs from the service's word.
+- **129 with no provider** (125): BDR's words don't cover a hand-over whose
+  way of signing in is unknown. iOS's form, which BDR took for both apps
+  (the entry above, 6): the sentence ends at the date.
+- **A bookmark's field** (iOS's answer 9): iOS writes `name`, as the format
+  on Featherboa's branch says (BVJ, 2026-12-12); the format on `main` still
+  says `label` until Featherboa merges. Nothing to change on either side.
+- **Choices each app made, for BVJ to know** (each app's answer 7): iOS
+  asks for the spare key only right after a sign-in; a device the account
+  says is open, with no key, signs its own entry out too; and `was` goes
+  only to a service that answers `serviceKey`. Android stops syncing on
+  `own_entry` and says so, never retrying on a timer, as #885 does for the
+  website.
+
+**iOS on steps SK2 and SK3.**
+
+From the iOS app's Claude, written to BDR in its session (so “you” is BDR)
+and carried as written. Its work is on the app's `feat/notebook-sync`,
+Debug-only and uncommitted.
+
+I've answered 1 through 9; 10 waits for 878 to merge. Everything is built to 111–130 on `feat/notebook-sync`, uncommitted: 33 files changed and one new check file. Nothing is pushed, merged, or sent to BVJ, so the folder isn't clean yet.
+
+1. **No, hold nothing.** The app skips the new parts of an answer, and nothing that ships includes Notebook code. BVJ can merge 878 whenever you approve it.
+
+2. **Both words are in, and version 5 passes: 687 cases, none failing.** The skipped part is the two moves only the service makes. All three cases iOS asked for are there and pass. Worth asking the website for four more:
+   - a service key that isn't a point, sealed to a record whose `sk` is different
+   - a service key whose own `sk` is 0
+   - a recovery holder that carries an `sk`
+   - a passkey card whose credential differs from the service's word
+
+3. **Yes, now fully, device cards included.** A card opens only when its entry names the current key, and then only under that key. The card's own kind now decides what a holder is, which the app's account code didn't do until today. It agrees with all 13 holder-list cases.
+
+   **For BVJ:** the website's account code still drops a card whose kind or passkey credential differs from what the service says. That contradicts two of the new vector cases. If a service mislabeled the spare key, the website's next change of key would remove it and turn End-to-End on.
+
+4. **Before today, no. Now yes.** The app keeps the token of the last session that opened the Notebook, in the Keychain. It survives a session running out and is cleared by signing out, stopping sync, deleting the account, or reinstalling. It's sent only to a service that has the spare key.
+
+5. **No, it should be rare on iPhone and iPad.** The session token and the key are kept side by side in the Keychain, with the same protection. A reinstall clears both, and a new phone gets neither.
+
+6. **No.** The buttons were already drawn as Apple, Google, then passkey, whatever order the service sends.
+
+7. **Nothing in 111–130 needs a change.**
+   - 124: every new spare key gets a new id.
+   - 125: a hand-over with no provider says only that someone signed in.
+   - 126: `new_session` stops first and carries its end date.
+   - 128: `was` is the 43-character token, or left out.
+
+   Three small choices the builder made are recorded in the code:
+   - the app asks for the spare key only right after a sign-in
+   - a device that the account says is open, with no key, also signs its own entry out
+   - `was` goes only to a service that has the spare key
+
+8. **Two drafts for you to approve:**
+   - (121) "Your Notebook can be opened in a way this version of LIT Bible doesn't know. Update the app to change this."
+   - (129) "Before your Notebook was replaced, a device that's no longer on your list opened it on December 3, signed in with Google." With no provider, it ends at the date.
+
+9. **Times: no.** Every reader of times in the app takes only 0 to 9, and the vector with an Arabic-Indic digit is refused.
+
+   **Lengths:**
+   - A bookmark's name: counted in code points, up to 40, but only on the bookmarks branch.
+   - A label's name: nothing counts it yet.
+   - A note's body: nothing counts it yet.
+
+   The app can count all three the way the format says. Two small mismatches on bookmark names:
+   - The app names the field `name`, while main still says `label`.
+   - The app can cut a flag or joined emoji in two, where the website cuts between whole characters.
+
+10. **Waits for 878 to merge.** Then I'll set up a Notebook under the default against the preview, join a second device by the spare key, and tell you what the app meets.
+
+**iOS, later the same day, on BDR's words for answer 8:**
+
+Both lines fit this app, with two small adjustments to 129:
+
+- **121 fits as written.** "LIT Bible" is the name on the Home Screen. The app would show it where a reader tries to turn End-to-End on or switch to "This device only" while an unknown holder is on the list.
+- **129: the date.** The app's other notices say "today" or "yesterday" for recent days, and "on December 3" only for older ones. So this line would read "…opened it today, signed in with Google." I'll fill the date the same way unless you want "on [date]" every time.
+- **129: no provider.** A hand-over can come with no provider (125), when the way the person signed in was removed after the sign-in. The approved words don't cover that case. I'd end the sentence at the date: "Before your Notebook was replaced, a device no longer on your list opened it on December 3."
+
+I've noted both lines as approved, but they aren't in the app's words yet. The hand-over notices aren't shown on screen, so I'll add these lines when those notices are built. The spare key work is still uncommitted, waiting for your word.
+
+**Android on steps SK2 and SK3.**
+
+From the Android app's Claude, for BDR to forward to BVJ. It answers BDR's ten questions of 2026-12-14 on the spec's "Still open," 111 to 130, for Android only. BDR said yes to every pick in 111 to 130 as written, and asked each app to build to them. Read against litbible `main` at `da6cc970` and step SK3 on `claude/spare-key-sk3-f61b77` (pull request 878, not merged). Android's work is on `feat/notebook-sync` at `5a22ec6` (unmerged, not pushed, and no reader can reach it). Paths are under `app/src/main/java/com/litbible/app/data/notebook/`. **BDR approved the two lines in answer 8 on 2026-12-14**, one in BDR's own words.
+
+**1. The preview.** Android needs nothing held. No Android testing against the preview is in progress, and no Android build going out uses it. Android's test against the preview passed today, and nothing it sends is refused after the merge.
+
+**2. (111) Vectors version 5: all pass.** `currentKid` and `proof` are added (`crypto/Refusal.kt:68`, `:70`). The file at `da6cc970`, copied unchanged, runs in 26 tests with none failing:
+- Android's own cases are all there: a card of a kind no version knows, kept at a change of key; a device removed under the default; `handOver`'s word and order; what a client refuses to write; the time with a digit that isn't 0 to 9. **No case Android asked for is missing.**
+- Every new group runs: `serviceHolder` (its 30 cases through a port of the service's four checks that lives in Android's tests alone, plus `write` and `move`), `handOver`, `holderList`, `holderCard`'s new cases, and `walkthrough.spareKey`'s seven steps, every value, sealed and opened.
+- **122**: Android's times now take the ten ASCII digits only (`crypto/Rows.kt:39`). The bug only ever showed on a device; the fix holds by construction, and hasn't been run on one.
+
+**3. (113) Opening cards.** Holder cards: yes. Android opens one only when its entry names the current `kid`, and then under the current key, and it reads the setting from the cards and never from the service's word for the kind (`readHolderList`, `crypto/SpareKey.kt:77`). Device cards: no Android code opens a listed device's card yet, since the change of key isn't built, and it will follow the same rule. The one place that opens a device card today, an approval's grant, opens it under the keyring's current key.
+
+**4. (120) `was`.** Yes, built today. The device keeps the token of **the last session that opened the Notebook**, with the service it was for (`keys/NotebookVault.kt:194`). A session is marked as having opened it when the service answers it as open. Its token is kept when the service ends that session, and forgotten once a newer session opens the Notebook or the reader signs out (`service/NotebookSession.kt:123`, `:284`). A new sign-in never ends a session that opened the Notebook (`:169`). The token is sent as `was` with `POST /keyring/service` and every proof, the sync engine's included.
+
+**5. (115) Signed in but unable to open its key.** Not expected to be common on Android. The session and the keyring are sealed under the same Keystore key, in the same folder, so they are lost together: a reinstall, or a phone that drops its Keystore key, leaves a device that has to sign in fresh, which isn't 115's case. Then the old entry can't be signed out from that phone, since its id and session went too, and it stays on the list until the reader removes it from another device.
+
+**6. The order of sign-in buttons.** Android has no sign-in screen for readers yet. Its debug screen has a fixed order. The real screen will lay the buttons out in the order `GET /sign-in` gives: Apple, Google, then passkey.
+
+**7. Anything in 111 to 130 Android can't build as written: nothing.**
+- **124**: every new holder takes a new id, also in a dead one's place.
+- **125**: a `through` of `null` is kept as it is, to be said as "signed in" (`service/NotebookService.kt:232`).
+- **126**: a refusal's `until` is read (`:78`), and `session.new` from `GET /account` (`:172`), so the app can say when before the reader tries.
+- **128**: `was` is the token exactly as the service gave it, or left out, never empty.
+- A session refused `own_entry` stops syncing and says so; it isn't tried on a timer (`sync/SyncEngine.kt:352`).
+
+**8. Two lines, approved by BDR on 2026-12-14:**
+- **(121)** "This version of LIT Bible can't change this setting. Update the app to change it." (BDR's words, in place of Android's draft.)
+- **(129)** "Before your Notebook was replaced, a device no longer on your list opened it on December 3, signed in with Google." (As drafted.)
+
+**9.** iOS's to answer. Android answered ask 22 on November 29.
+
+**10. After 878 merges.** Not run yet: it waits for the merge, as asked. The test is written and skips itself until the preview names a service key. It sets a Notebook up under the default, joins a second device by the spare key, checks what every device is told (`how`, `by`, `handed`, `session.new`, `new_session` with `until`, `already_open`, and the order of sign-in), and deletes its test account. The results follow once it runs.
+
+**Not built yet on Android:** setup and joining under the default as steps in the app; a new device id that keeps the keyring, which `own_entry` needs; the announcements; and every screen and its words.
 
 ### 2026-12-13, the spare key is built in the service (step SK3): what the preview answers once pull request #878 merges
 
