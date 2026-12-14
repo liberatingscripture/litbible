@@ -415,12 +415,32 @@ describe("the record of hand-overs: the reader's warning that someone signed in 
     expect(await db.prepare("SELECT COUNT(*) AS n FROM handovers WHERE account = ?").bind(id).first()).toEqual({ n: 1 });
 
     // The account sets up again, with the option on this time: its first device reads the old
-    // hand-over with its list, for a device id that is on no list now, dated before the replacement.
+    // hand-over with its list, dated before the replacement. Here it is for a device id that is on
+    // no list now, since that phone never came back. The next test's phone does.
     const { device: next } = await setUp({ account });
     const { replaced } = await must("GET", "/account", { token: next.token });
     const { handed, devices } = await must("GET", "/devices", { token: next.token });
     expect(handed).toEqual([{ device: phone.id, when: expect.stringMatching(TIME), through: "preview", platform: phone.platform }]);
     expect(devices.map((d) => d.id)).toEqual([next.id]);
+    expect(Date.parse(handed[0].when)).toBeLessThan(Date.parse(replaced.when));
+  });
+
+  it("can be for a device on the next notebook's list: one that kept its id through the replacement", async () => {
+    // A device keeps its id for as long as it keeps its keys, and the record has no tie to the list.
+    // So a line from before a replacement is not, by its date alone, for a device that has left: a
+    // client picks its words by whether the line's device is on the list (corrected 2026-12-14).
+    const { account } = await setUp({ spare: true });
+    const phone = await handedTo(account);
+    const closed = await signIn(account);
+    const { waiting } = await must("POST", "/notebook/replace", { token: closed, body: { platform: "web" } });
+    await runScheduled(env, waiting.due);
+
+    // The same phone, under the id and keys it kept, sets the next notebook up.
+    await setUp({ account, device: phone });
+    const { replaced } = await must("GET", "/account", { token: phone.token });
+    const { handed, devices } = await must("GET", "/devices", { token: phone.token });
+    expect(devices.map((d) => d.id)).toEqual([phone.id]);
+    expect(handed.map((h) => h.device)).toEqual([phone.id]);
     expect(Date.parse(handed[0].when)).toBeLessThan(Date.parse(replaced.when));
   });
 

@@ -117,8 +117,8 @@ iOS app to test (2026-11-27), and Sign in with Google too (2026-11-28).
 **The account work is built (step 4f,
 2026-11-24)**: deleting an account, the requests that wait seven days, an
 hourly run, and limits by address. **The spare key is built (step SK3,
-2026-12-13)**: the service's holder, `POST /keyring/service`, and the
-session that is new to the notebook. The preview's secret `SERVICE_KEY_1`
+2026-12-13) and live on the preview (2026-12-14)**: the service's holder,
+`POST /keyring/service`, and the session that is new to the notebook. The preview's secret `SERVICE_KEY_1`
 is set (BVJ, that day, with no offline copy); production has no service
 key. Its README is the working reference (run,
 test, deploy, roll back, wipe, "Passkeys," "Apple and Google," "The spare
