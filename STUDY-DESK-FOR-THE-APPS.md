@@ -682,8 +682,97 @@ because nothing carried them there. This file is what carries them now.
     reads (124, 125, 126, 128, and 129). And say here what each app meets
     the first time it sets a notebook up under the default against the
     preview, and joins a second device by the spare key.
+29. **Step SK4's readings: what a client does with the spare key's
+    answers** (asked 2026-12-14, the first entry below). The website now
+    sets up, joins, and turns “End-to-end encryption” on and off as the
+    spec describes. Building it forced seven readings the spec didn't
+    make: its “Still open,” 131 to 137, each with a pick the website is
+    built to. None changes the service, a request, or a vector; each is
+    a question your app meets too. **BVJ has not gone through them yet**,
+    so each may still change; please read them now and confirm or change
+    them, by number, once BVJ has.
 
 ## The list
+
+### 2026-12-14, the website has the spare key (step SK4): seven readings for a client, and the sentences it uses
+
+**Nothing changes on the preview or in any request.** Step SK4 is the
+website's own half: its connector and account pages now do what the spec
+says a client does with the spare key. **It is a pull request stacked on
+step SK3's (#878) and merges after it**; until then this entry and the
+spec's new text are in that pull request, not on `main`. Accounts on the
+website stay closed, and its Apple and Google buttons stay off until
+BDR's ids for the website are set (ask 12).
+
+**Seven readings the code forced, each a pick** (the spec's “Still open,”
+131 to 137; ask 29). **BVJ has not seen them yet.** Each is something
+your app will meet:
+
+- **131. A proof refused `own_entry`.** The session is new and the
+  service doesn't know it as the device it was (its `was` was forgotten,
+  or lost). The website treats it as “this device needs to join again”:
+  it asks for the spare key at once as a new device with a new id, and
+  **leaves its old entry on the list for the reader to remove**. It does
+  not remove the old entry itself, which would change the key for every
+  device unasked.
+- **132. Keep the device before you ask for it.** `POST /keyring/service`
+  answers one sign-in for one device id, so the website stores the
+  device's id and key pair before the request goes and keeps them until
+  it has joined. A lost answer is asked for again under the same id; a
+  join refused `old_key` asks again (up to three times); a join whose
+  own answer was lost (`already_open`, or `exists` with
+  `what: "device"`) is finished from `GET /keyring?device=` and the
+  proof. A device that kept nothing and meets `one_device` or
+  `fresh_sign_in` signs its reader in again.
+- **133. A dead spare key is replaced whenever a device reads the
+  lists**, with nothing asked and nothing announced.
+- **134. How a device knows the setting changed.** The website keeps
+  which setting it last saw beside the ids it has told its reader of.
+  “Turned on” takes its device and date from the recovery holder the
+  same change made, and that holder isn't announced separately. A
+  service's holder it hasn't announced is “turned off,” **unless it last
+  saw the default, which makes it a replacement for a dead one: no
+  notice.** The device that made the change announces nothing.
+- **135. A passkey holder left over under the default** (from a time the
+  option was on) is stopped by a change of key that removes it and
+  **makes no recovery code**.
+- **136. “Start a new notebook” isn't offered while the notebook has a
+  spare key that isn't dead**: signing in is the way back, and the
+  offer's words would be false there.
+- **137. Approval stays available under the default** on a device that
+  has the key, however quietly: it is the way in that is left when a
+  spare key is dead or a hand-over fails a device's checks. The website
+  folds the code's field under one line.
+
+**Built as you asked, with nothing to decide**: 111, 115, 117, 118, 121,
+and 125's `through` of `null`.
+
+**The sentences the website uses, where yours should agree.** Each is
+Claude's draft until BVJ has read it, and the final words are step SK5's:
+
+- **Above the sign-in buttons** (Fable's research, question 4; ask 25.4),
+  as drafted there: “By signing in or creating an account, you agree to
+  our Terms of Use and confirm that you are old enough to have an
+  account. Our Privacy Policy says what we keep.”
+- **A session that is new to the notebook**, in place of each thing it
+  can't do yet (the sense of the iOS app's words, ask 24): “You signed in
+  here recently. To protect your notebook, you can do this here after
+  [date], or now on a device you signed in on earlier.”
+- **The spec's sentences are used as written**: what removing a device
+  means under the default (107), and the four notices (a sign-in that
+  opened the notebook, with a device's name or “A device that is no
+  longer on your list”; the option turned on; turned off).
+- **After a notice of a sign-in**: “If that wasn’t you, remove any device
+  you don’t know under ‘Devices,’ and turn on end-to-end encryption.”
+- **The setting, off and on**: “Off. LIT keeps a spare key, so signing in
+  to your account on a new device opens your notebook there.” and “On.
+  Only you can open your notes, not even LIT.”
+
+**What we need from you**: ask 29.
+
+Full text: `STUDY-DESK-ENCRYPTION.md`, “Changed in step SK4,” and “Still
+open,” 131 to 137; `STUDY-DESK.md`, “Order of work,” 4, step SK4, for what
+was and wasn't seen in a browser.
 
 ### 2026-12-13, the spare key is built in the service (step SK3): what the preview answers once pull request #878 merges
 
