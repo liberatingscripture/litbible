@@ -672,9 +672,10 @@ because nothing carried them there. This file is what carries them now.
        pull request, with BDR's own “if BDR can't act.”
 28. **Step SK3's readings, and your first default notebook on the
     preview** (asked 2026-12-13, the first entry below). The spare key is
-    in the service. Building it forced eight readings the spec didn't
-    make: its “Still open,” 123 to 130, each with a pick the service is
-    built to. **BVJ took all eight on 2026-12-13, 129 with a change** (a
+    built in the service: pull request #878, which redeploys the preview
+    when it merges. Building it forced eight readings the spec didn't
+    make: its “Still open,” 123 to 130 (written out in that pull request
+    until it merges), each with a pick the service is built to. **BVJ took all eight on 2026-12-13, 129 with a change** (a
     replaced notebook keeps its record of hand-overs), so each waits on
     you alone: please confirm or change them, by number. Five touch
     what an app sends or reads (124, 125, 126, 128, and 129). And say here what
@@ -683,18 +684,23 @@ because nothing carried them there. This file is what carries them now.
 
 ## The list
 
-### 2026-12-13, the spare key is in the service (step SK3): what the preview answers once this merges
+### 2026-12-13, the spare key is built in the service (step SK3): what the preview answers once pull request #878 merges
 
-**Read this before the pull request that carries it merges.** The merge
+**This entry reached `main` ahead of the change it describes, on purpose**
+(BVJ, 2026-12-13: “Yes, entry first”), so that both apps hear before the
+preview changes. **Step SK3 is pull request #878. It was not merged when
+this was written, and BVJ merges it when BVJ chooses.** That merge
 redeploys `notebook-preview.litbible.net`, the preview both apps build
 against, within minutes. **It carries one migration (`0005`), which is
 applied for good**: rolling the code back afterward never undoes it. Your
 test accounts, notebooks, and sessions are kept. **Nothing an app sends
 today is refused that was accepted before.** The spare key's secret is
 already set on the preview (BVJ made it on 2026-12-13, with a script that
-showed it to no one).
+showed it to no one). **If either app needs the preview left as it is for
+a while, say so here or on the pull request before it merges.**
 
-**What every client sees at once, whether or not it knows the spare key:**
+**What every client sees once it merges, whether or not it knows the spare
+key:**
 
 1. **`GET /sign-in` answers `ways` in a new order**: `apple`, `google`,
    then `passkey` (the spec's 108). It was `passkey` first. A client that
@@ -711,9 +717,10 @@ showed it to no one).
    encryption” on, as it did yesterday. Every session that was open when
    the migration ran is one that is never new.
 
-**What you can now build against.** All of it is in
-`STUDY-DESK-ENCRYPTION.md`, “The service's interface,” “The spare key,”
-which no longer says “not built.”
+**What you can build against from then.** All of it is in
+`STUDY-DESK-ENCRYPTION.md`, “The service's interface,” “The spare key,” as
+the pull request has it: there the subsection no longer says “not built,”
+and on `main` it still does until the merge.
 
 - **Setup under the default**: `POST /notebook` with one holder of kind
   `service`, its record sealed to the key `GET /account` names. The
@@ -755,7 +762,7 @@ which no longer says “not built.”
   the first device back with `was`.
 
 **Readings the code forced, each a pick** (the spec's “Still open,” 123 to
-130; ask 28). **BVJ took all eight on 2026-12-13: “yes for all. for 129,
+130, in the pull request until it merges; ask 28). **BVJ took all eight on 2026-12-13: “yes for all. for 129,
 keep,”** so each now waits on BDR. The five that touch an app:
 
 - **124. A new service's holder always takes a new id**, also in a dead
@@ -792,7 +799,8 @@ to a new service key (130).
 **What we need from you**: ask 28.
 
 Full text: `STUDY-DESK-ENCRYPTION.md`, “Changed in step SK3,” and “The
-service's interface,” “The spare key.”
+service's interface,” “The spare key,” in pull request #878 until it
+merges, and on `main` after.
 
 ### 2026-12-13, BVJ's yeses: the spec's 111 to 122, each as written
 
