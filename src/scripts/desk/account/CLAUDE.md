@@ -316,7 +316,8 @@ without the switch. The announcement popover stays off all three
     “Create an account” are plain links beneath** (BVJ, 2026-11-26; the
     spec's 108); with none, the passkey is the primary button, as before.
     The screen draws its buttons only once the service has said which
-    ways it offers, so nothing moves under a reader's pointer.
+    ways it offers, so nothing moves under a reader's pointer (BVJ kept
+    it, 2026-12-14).
 20. **“I can’t do any of these” is the one way to a new notebook.** It is
     folded under the ways to open a notebook, asks nothing more (the
     request waits seven days, and a device with the key can cancel it),
@@ -375,7 +376,9 @@ without the switch. The announcement popover stays off all three
     whatever the service names beside it. **By default setup asks
     nothing** (`setUp` with `spare`: the service's holder alone, no
     passkey holder, no code), and where `GET /account` names no service
-    key the page shows the two-choice setup instead. **Turning the option
+    key the page shows the two-choice setup instead. **Under the default
+    the home shows no Recovery code section**, unless a code is left from
+    when the option was on (BVJ kept it, 2026-12-14). **Turning the option
     on is one `changeKey`** (`turnOnEndToEnd`) that removes the spare key
     and any old recovery holder and always makes a new code; turning it
     off (`turnOffEndToEnd`) adds a holder and changes no key. With a kind

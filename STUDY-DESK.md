@@ -9235,10 +9235,11 @@ and the new sentences as written?”, BVJ answered: “Take as written.”
   that turns the option off; and the sign-out box's sentence about the
   first seven days. **`/privacy`'s effective date stays where it is**
   until step SK5 moves it. The pages' final words are still SK5's.
-- **Not part of the question, so still Claude's choices in the pull
-  request**: the Recovery code section is hidden under the default unless
-  a code is left from when the option was on, and the sign-in screen
-  draws its buttons only once the service has said which ways it offers.
+- **Two design choices that were not part of that question, asked next
+  and kept** (BVJ: “Keep both”): the Recovery code section is hidden
+  under the default unless a code is left from when the option was on,
+  and the sign-in screen draws its buttons only once the service has
+  said which ways it offers.
 - **For BDR**: all eight now wait on BDR alone
   (`STUDY-DESK-FOR-THE-APPS.md`, ask 29).
 
