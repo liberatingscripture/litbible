@@ -1,11 +1,11 @@
 // src/lib/desk-bookmark-names.mjs
 //
-// A bookmark's name (STUDY-DESK-FORMAT.md, "Saved passages (kind 13) and
-// bookmarks that move"; STUDY-DESK-FIXES.md E324). Since BVJ's answer to #864
+// A bookmark's name (STUDY-DESK-FORMAT.md, "The kinds," kind 4;
+// STUDY-DESK-FIXES.md E324). Since BVJ's answer to #864
 // (2026-12-12) every bookmark moves, and each carries a `name` of its own,
 // unique among the reader's bookmarks: “They can have a ‘name’ instead, which
 // would be unique to each one.” Claude's three rules, with BVJ's yes
-// (“Confirm your three rules”), for BDR to confirm:
+// (“Confirm your three rules”), confirmed by BDR 2026-12-13:
 //   1. Two names are the same when they match without regard to case or to
 //      spaces at either end (sameName).
 //   2. A merge can still bring two bookmarks with one name. Both are kept, and

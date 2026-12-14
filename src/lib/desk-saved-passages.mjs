@@ -1,8 +1,8 @@
 // src/lib/desk-saved-passages.mjs
 //
 // Saved passages (format kind 13, `savedPassage`; STUDY-DESK-FORMAT.md,
-// "Saved passages (kind 13) and bookmarks that move"; STUDY-DESK-FIXES.md
-// E324). A saved passage is a verse or verses of one chapter the reader saved
+// "The kinds," kind 13, and "Saved passages (kind 13) and bookmarks that
+// move"; STUDY-DESK-FIXES.md E324). A saved passage is a verse or verses of one chapter the reader saved
 // to come back to, which stays where it was saved, with the reader's labels.
 // It is what a bookmark that stayed put was until BVJ split the two
 // (2026-12-12): “In this change, they would be two completely unrelated
