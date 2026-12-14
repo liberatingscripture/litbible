@@ -558,52 +558,80 @@ async function joinWithSpareKey(ctx, J) {
     ctx.showSignedOut(WORDS.signInAgain);
     return { done: true };
   };
+  // Joining again, this browser already holds a keyring for the notebook: whichever keyring it is given
+  // (handed over, or its own entry's) is checked against that one, and is never a reason to drop it.
+  let held = null;
+  let highest;
+  // What a refusal leads to. Null, or anything thrown from here, is said with “Try again.”
+  const refused = async (error) => {
+    if (!(error instanceof AccountRefusal)) return null;
+    const open = error.is("not_allowed", "already_open");
+    const listed = error.is("exists", "device");
+    // A join that was accepted and whose answer never came: the device has its entry, and the service
+    // holds its keyring. It is opened and checked as one handed over is, and the session proves the key.
+    if (again && (open || listed)) {
+      const kept = await ownKeyring({ call, device: J.device, notebook: J.notebook, held, highest });
+      const proved = kept
+        ? await prove({ call, device: J.device, held: kept }).then(
+            () => true,
+            (failed) => {
+              if (failed instanceof AccountRefusal && failed.is("not_allowed", "own_entry")) return false;
+              throw failed;
+            },
+          )
+        : false;
+      if (proved) return linked(kept);
+      // The entry was joined under another sign-in (the reader signed out and in again between), and the
+      // service attaches a sign-in that is new to its own entry alone. This one joins as a new device,
+      // once, and the entry it can't take stays on the list for the reader to remove.
+      if (listed && !J.fresh) {
+        await dropJoin(ctx);
+        J.device = await newDevice({ name: deviceName(userAgent(ctx)) });
+        J.fresh = true;
+        return joinWithSpareKey(ctx, J);
+      }
+    }
+    // An open session has no spare key to ask for. A device whose session is open and that can't open
+    // its key signs its own entry out, signs its reader in again, and joins as a new device.
+    if (open) {
+      const id = S.session ? S.account?.session?.device : S.connector?.device()?.id;
+      try {
+        await signOutDevice({ call, device: id ? { id } : null });
+      } catch (failed) {
+        if (!(failed instanceof AccountRefusal)) throw failed;
+      }
+      await dropJoin(ctx);
+      if (S.session) await ctx.forget();
+      return signInAgain();
+    }
+    // The sign-in is more than ten minutes old, or it was answered for another device: sign in again.
+    if (error.is("not_allowed", "fresh_sign_in") || error.is("not_allowed", "one_device")) {
+      if (error.is("not_allowed", "one_device")) await dropJoin(ctx);
+      await endPageSignIn(ctx);
+      return signInAgain();
+    }
+    // No spare key after all (the option was turned on a moment ago), or a dead one: the other ways.
+    if (error.is("gone", "holder")) {
+      await dropJoin(ctx);
+      J.holders = await readHolders(call);
+      J.ways = { ...waysToOpen(J.holders), spare: false };
+      return { done: false };
+    }
+    return null;
+  };
   try {
-    // Joining again, this browser already holds a keyring for the notebook: the one handed over is
-    // checked against it, and is never a reason to drop it.
     const mine = S.connector?.link?.notebook === J.notebook ? S.connector : null;
-    const held = mine ? await mine.keyring() : null;
-    const highest = held ? (await db.get("meta"))?.highest : undefined;
+    held = mine ? await mine.keyring() : null;
+    highest = held ? (await db.get("meta"))?.highest : undefined;
     const joined = await joinBySpareKey({ call, device: J.device, notebook: J.notebook, was: await db.get("was"), held, highest });
     return await linked(joined.held);
-  } catch (error) {
-    if (error instanceof AccountRefusal) {
-      const open = error.is("not_allowed", "already_open");
-      // A join that was accepted and whose answer never came: the device has its entry, and the service
-      // holds its keyring. It is opened and checked as one handed over is, and the session proves the key.
-      if (again && (open || error.is("exists", "device"))) {
-        const kept = await ownKeyring({ call, device: J.device, notebook: J.notebook });
-        if (kept) {
-          await prove({ call, device: J.device, held: kept });
-          return linked(kept);
-        }
-      }
-      // An open session has no spare key to ask for. A device whose session is open and that can't open
-      // its key signs its own entry out, signs its reader in again, and joins as a new device.
-      if (open) {
-        const id = S.session ? S.account?.session?.device : S.connector?.device()?.id;
-        try {
-          await signOutDevice({ call, device: id ? { id } : null });
-        } catch (failed) {
-          if (!(failed instanceof AccountRefusal)) throw failed;
-        }
-        await dropJoin(ctx);
-        if (S.session) await ctx.forget();
-        return signInAgain();
-      }
-      // The sign-in is more than ten minutes old, or it was answered for another device: sign in again.
-      if (error.is("not_allowed", "fresh_sign_in") || error.is("not_allowed", "one_device")) {
-        if (error.is("not_allowed", "one_device")) await dropJoin(ctx);
-        await endPageSignIn(ctx);
-        return signInAgain();
-      }
-      // No spare key after all (the option was turned on a moment ago), or a dead one: the other ways.
-      if (error.is("gone", "holder")) {
-        await dropJoin(ctx);
-        J.holders = await readHolders(call);
-        J.ways = { ...waysToOpen(J.holders), spare: false };
-        return { done: false };
-      }
+  } catch (first) {
+    let error = first;
+    try {
+      const ended = await refused(first);
+      if (ended) return ended;
+    } catch (later) {
+      error = later;
     }
     // What was handed over didn't pass this browser's checks: nothing was kept, and the other ways are offered.
     if (error instanceof AccountStop && error.why === "handOverBroken") return { done: false, note: failureWords(error) };
@@ -1403,7 +1431,21 @@ export async function showHome(ctx, note) {
       settle(); // nothing that needs the key is offered while a stop stands, so nothing more is coming
     } else {
       stop.replaceChildren();
-      if (state === "upToDate" || state === "syncing") await loadLists();
+      if (state === "upToDate" || state === "syncing") {
+        // The account as it was read before this sign-in opened the notebook says nothing of whether it is
+        // new to it (a sign-in that ran out, signed in again here). It is read again before the sections
+        // that need to know are drawn, or they would offer what the service refuses.
+        if (!H.lists && S.account && S.account.session?.open !== true) {
+          try {
+            await ctx.refresh();
+          } catch {
+            /* offline: the parts that need the account stay as they are */
+          }
+          if (!alive()) return off();
+          drawAccount();
+        }
+        await loadLists();
+      }
       // Offline, slowed, or a pass that failed: the lists wait on a pass that isn't running.
       else if (state !== "starting") settle();
     }

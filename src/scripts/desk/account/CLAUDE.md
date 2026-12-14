@@ -387,18 +387,24 @@ without the switch. The announcement popover stays off all three
     so `keepJoin` stores the device (inside `account`, or in memory for
     the sync's own sign-in) before `POST /keyring/service` goes, and
     every retry asks for the same one. A join whose answer was lost is
-    finished from the device's own sealed keyring (`ownKeyring`), and a
-    sign-in the service will no longer answer (`fresh_sign_in`,
-    `one_device`) is ended and asked for again. **The keyring handed over
-    is checked before anything is kept** (`acceptHandOver`); a failed
-    check is `handOverBroken`, which offers the other ways and joins
-    nothing.
+    finished from the device's own sealed keyring (`ownKeyring`); under
+    another sign-in the service refuses that (`exists`, then `own_entry`),
+    and the browser joins as a new device, once (`J.fresh`). A sign-in the
+    service will no longer answer (`fresh_sign_in`, `one_device`) is ended
+    and asked for again. **Every keyring the service gives is checked
+    before anything is kept** (`acceptHandOver`, against the keyring the
+    browser already holds where it holds one; `ownKeyring` takes `held`
+    and `highest` as `joinBySpareKey` does); a failed check is
+    `handOverBroken`, which offers the other ways and joins nothing.
 26. **A session new to the notebook is told so in place of the control**
     (the spec's “A session new to the notebook”): `newUntil(S.account)`
     is the day, and `newSessionWords` stands where turning the option on,
     a new recovery code, adding or removing a way to sign in, and
     approving a device would be; deleting says its request waits. Never
-    draw one of those five for a reader to press and be refused. What
+    draw one of those five for a reader to press and be refused: the
+    service says whether a session is new only once it is open, so the
+    home reads the account again before it draws them where its first
+    read was of a session not yet open (`onStatus`). What
     still works from such a session: removing a device, renaming, signing
     out, canceling a request, and stopping a leftover passkey holder.
 27. **Under the default, no sentence says “only you” or “we can't read
@@ -408,9 +414,12 @@ without the switch. The announcement popover stays off all three
     “encrypted” say who holds a key. The spec's own sentences are used as
     written (removing a device, each notice).
 28. **What is news, and what a browser already knows** (`news`, `seenIn`,
-    `settingSeen`; the spec's 117, 118, and 134). `seen` holds device and
+    `settingSeen`; the spec's 117, 118, 134, and 138). `seen` holds device and
     holder ids, a token for each hand-over, and which setting the browser
-    last saw. One notice for a device that was handed the key and joined;
+    last saw. One notice for a device that was handed the key and joined,
+    which covers its hand-overs only in the read that first tells of it
+    (a hand-over not yet told, to a device told of before, is news: the
+    spec's 138);
     none for a hand-over earlier than this browser's own joining, for a
     spare key made in a dead one's place, or for this browser's own act,
     which it writes to `seen` in the same step. **`seen` is written again

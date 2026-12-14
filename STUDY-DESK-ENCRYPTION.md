@@ -13,7 +13,7 @@ This draft is the plan’s step SK1; the pages’ words (SK5) follow SK4 (`STUDY
 work,” 4, “The spare key”). **Wherever this draft describes what a client’s pages do with the
 spare key, the website does it since step SK4 and the apps are still to build it**, and the
 draft says so where that sits beside something that isn’t built. **What step SK4 built is under
-“Changed in step SK4,” and each reading it made has a number under “Still open,” 131 to 137,
+“Changed in step SK4,” and each reading it made has a number under “Still open,” 131 to 138,
 with a pick. Neither BVJ nor BDR has seen them.** **What step SK3 built is under “Changed in step SK3,” and
 each reading it made has a number under “Still open,” 123 to 130, with a pick. BVJ took all
 eight on 2026-12-13, one with a change (129: the record of hand-overs outlasts a replaced
@@ -1198,6 +1198,12 @@ last saw:
   the same step.
 - **A device that has never kept the setting takes the one it finds as known.** So a notebook
   from before the spare key announces nothing until it changes.
+- **Two changes between two of a device’s reads are told by where they ended.** On and then
+  off again, a device that last saw the default finds it still: it says a recovery code was
+  made, from which device and when (every turning-on makes one), and nothing of the spare key
+  that left and came back. Off and then on, one that last saw the option on says the same of
+  the new code, and each hand-over made in between is told from the record. What can now open
+  the notebook is always told; the setting’s path between two reads is not.
 
 ### A session new to the notebook
 
@@ -1311,7 +1317,11 @@ nothing. So the service keeps its own record of each hand-over, which no session
 - **One notice, not two** (the iOS app’s answer on draft 3; “Still open,” 117). A device that
   was handed the key and then joined is both a hand-over and a new device on the list. Every
   client tells its reader of it once: where a hand-over’s device is on the list, added by
-  `service`, the one notice names the device and how its reader signed in.
+  `service`, the one notice names the device and how its reader signed in. **The one notice is
+  the one that first tells of the device** (step SK4; “Still open,” 138): a hand-over a client
+  hasn’t told its reader of, to a device it told them of on an earlier read, is told by
+  itself, with the device’s name. A client that makes a new id each time it joins never
+  causes one, so it is an id that left the list and was handed the key again.
 - **A device announces only the hand-overs later than its own joining** (the Android app’s
   answer on draft 3; “Still open,” 118). A device that has just joined has told its reader of
   none, and would otherwise announce up to 20 old ones at once. It lists the earlier ones where
@@ -1711,9 +1721,15 @@ with a new id would be refused until its reader signed in again. With the device
 - **A join refused `old_key`**, since the key changed between the hand-over and the join, asks
   for the keyring again the same way, up to three times.
 - **A join whose own answer was lost** leaves the session open: the next ask is refused
-  `already_open`, or the join again `exists` with `what: "device"`. The device then fetches its
-  own sealed keyring (`GET /keyring`), checks it as it checks one handed over, and proves the
-  key. Nothing is asked of the reader, and the record of hand-overs has one line.
+  `already_open`. The device then fetches its own sealed keyring (`GET /keyring`), checks it
+  as it checks one handed over (against a keyring it already holds for the notebook, where it
+  holds one), and proves the key. Nothing is asked of the reader, and the record of
+  hand-overs has one line.
+- **The same under another sign-in** (the reader signed out and in again before the next try)
+  is refused `exists` with `what: "device"`, and the proof `own_entry`: the entry was joined
+  by the first sign-in, and a session that is new attaches to its own entry alone. The device
+  then drops the one it kept and joins as a new device with a new id, once; the entry it
+  can’t take stays on the list for the reader to remove, as in 131.
 - **A device that kept nothing** and is refused `one_device` or `fresh_sign_in` signs its reader
   in again.
 
@@ -3528,7 +3544,7 @@ spare key”), each a pull request of its own, in this order, and each before ac
 12. **SK4, the website**: setup under the default, joining by the spare key, the option on and
     off, the announcements, and Apple and Google first on the sign-in page. **Built
     2026-12-14**, with what it changed here under “Changed in step SK4,” and its picks under
-    “Still open,” 131 to 137.
+    “Still open,” 131 to 138.
 13. **SK5, the words**: `/privacy`, the Terms, the help page, and each page’s own lines, true at
     each setting, after Fable’s research on the lawyer questions.
 
@@ -4263,7 +4279,7 @@ code with the vectors’ service key, and it was run in a browser against a loca
 service. **Accounts stay closed** (behind the account pages’ switch), **and Apple and Google
 stay off on the website** until BDR’s ids arrive (41), so what a reader of the preview meets
 is the passkey alone, drawn as the only way in. Every reading below that the words didn’t make
-is a pick, with a number under “Still open,” 131 to 137. **Neither BVJ nor BDR has seen them.**
+is a pick, with a number under “Still open,” 131 to 138. **Neither BVJ nor BDR has seen them.**
 
 **What the website does that it didn’t**, each as the sections above already said a client
 would:
@@ -4303,7 +4319,8 @@ would:
 
 10. **What a device does when its proof is refused `own_entry`** (“By the spare key”; 131).
 11. **A device keeps the device it asks for before it asks, and finishes a join whose answer was
-    lost** (“By the spare key”; 132).
+    lost**, as the same device under the same sign-in and as a new one under another (“By the
+    spare key”; 132).
 12. **When a dead spare key is replaced** (“The service’s holder”; 133).
 13. **How a device knows the setting changed, and what it doesn’t announce** (“Turning it off”;
     134).
@@ -4312,6 +4329,8 @@ would:
 15. **“Start a new notebook” isn’t offered while a spare key is live** (“When a reader loses
     every device”; 136).
 16. **Approval stays within reach under the default** (“Adding a device”; 137).
+17. **A hand-over to a device a client already told its reader of is told by itself** (“The
+    record of hand-overs”; 138).
 
 **Built as written, with nothing to decide**: 111 (the order of a device’s checks at a
 hand-over, which the reference makes), 115 (a device with an open session that can’t open its
@@ -5363,9 +5382,11 @@ same questions. The numbers go on from 130:
      repeat it. **The pick**: the device id and key pair are stored before
      `POST /keyring/service` goes, and kept until the device has joined. Then **(a)** a lost
      answer is asked for again; **(b)** a join refused `old_key` asks again, up to three times;
-     **(c)** a join whose own answer was lost (`already_open`, or `exists` with
-     `what: "device"`) is finished from the device’s own sealed keyring (`GET /keyring`),
-     checked as one handed over is, and the proof; **(d)** a device that kept nothing and
+     **(c)** a join whose own answer was lost (`already_open`) is finished from the device’s
+     own sealed keyring (`GET /keyring`), checked as one handed over is, and the proof; under
+     another sign-in the same try is refused `exists` with `what: "device"` and the proof
+     `own_entry`, and the device then joins as a new one, once, leaving the entry it can’t
+     take (131); **(d)** a device that kept nothing and
      meets `one_device` or `fresh_sign_in` signs its reader in again. The website keeps the
      device with the sign-in it belongs to, in the sync’s storage, its private keys not
      extractable. The other way makes a new device at each try, which `one_device` refuses, so
@@ -5388,7 +5409,10 @@ same questions. The numbers go on from 130:
      **(b)** “Turned off” is told for a service’s holder it hasn’t announced, unless it last
      saw the default, which makes that holder a replacement for a dead one: no notice. **(c)**
      The device that made the change announces nothing. **(d)** A device that never kept the
-     setting takes the present one as known. The other way for (b) announces every new
+     setting takes the present one as known. **(e)** Two changes between two reads are told by
+     where they ended: the recovery code the turning-on made is told, with its device and
+     date, and the spare key that left and came back (or came and left) is not. Only a
+     session that isn’t new can make either change. The other way for (b) announces every new
      service’s holder, which would tell every reader “End-to-end encryption was turned off”
      each time LIT replaced a lost secret, of a notebook where it was never on. **For BDR**:
      each app keeps the same one fact, or says how it tells a replacement from a change.
@@ -5416,3 +5440,15 @@ same questions. The numbers go on from 130:
      approval away under the default, and then a device whose hand-over failed, or whose
      notebook’s spare key is dead, could be let in by no one. **For BDR**: each app keeps
      approval available on a device with the key, however quietly.
+138. **A hand-over to a device a client already told its reader of is told by itself** (“The
+     record of hand-overs”). 117 makes a hand-over and the join that follows it one notice,
+     and nothing said what a client does with a hand-over it hasn’t told of whose device it
+     told of on an earlier read. The service refuses a hand-over to a device id that has an
+     entry, so that is an id that was removed and then handed the key and joined again, which
+     no client of ours does (each makes a new id when it joins), and a stolen sign-in could:
+     it would pick the id of a removed device that some other device still remembers telling
+     of, and that device would say nothing. **The pick**: 117’s one notice is the notice that
+     first tells of the device; any other hand-over a client hasn’t told of is told, with the
+     device’s name where it is on the list. Found by a review of step SK4’s code, before
+     anything was released. **For BDR**: each app keeps what it has told by hand-over (device
+     id and time), never by device id alone.

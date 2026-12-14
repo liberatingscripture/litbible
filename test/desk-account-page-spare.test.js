@@ -354,6 +354,41 @@ test("a join whose answer never came is finished on the next try, as the same de
   assert.equal(page1.root.querySelectorAll(".account__notice li").length, 1);
 });
 
+test("a join whose answer never came, taken up under another sign-in, joins as a new device and leaves the entry it can't take", async () => {
+  const w = world(VECTOR_KEY);
+  const first = await setUpDefault(w);
+  const b = browser(w, { creds: first.b.creds, userAgent: SAFARI_MAC });
+  const page = await openPage(b);
+
+  // The join is accepted, and its answer is lost.
+  w.net.after = ({ method, path }) => {
+    if (method !== "POST" || path !== "/devices") return;
+    w.net.after = null;
+    throw new TypeError("the connection dropped");
+  };
+  await page.press(WORDS.signInPasskey);
+  await page.shows(WORDS.tryAgain);
+  const lost = sentTo(w, "POST", "/keyring/service")[0].body.device;
+
+  // The reader signs out there and signs in again, in the same visit: the entry is the first sign-in's,
+  // and the service attaches a sign-in that is new to its own entry alone.
+  await page.press(WORDS.signOut);
+  await page.shows(WORDS.signInTitle);
+  await page.press(WORDS.signInPasskey);
+  await page.shows(WORDS.joined);
+  await synced(page);
+  await filled(page);
+  const asks = sentTo(w, "POST", "/keyring/service").map((sent) => sent.body.device);
+  assert.equal(asks.length, 3);
+  assert.deepEqual(asks.slice(0, 2), [lost, lost], "the device it kept is asked for first");
+  assert.notEqual(asks[2], lost, "and then a new one");
+  assert.equal(page.ctx.S.connector.device().id, asks[2]);
+  assert.equal((await kept(b, "account"))?.join, undefined, "nothing of the join is kept once it has joined");
+  // The entry it couldn't take is still on the list, for the reader to remove.
+  const names = [...home().section(WORDS.devicesTitle).querySelector(".account__list").querySelectorAll(".account__item-name")].map((el) => el.textContent);
+  assert.deepEqual(names.sort(), ["Chrome on Windows", "Safari on Mac", "Safari on Mac"]);
+});
+
 test("a sign-in more than ten minutes old is asked for again, and then opens the notebook", async () => {
   const w = world(VECTOR_KEY);
   const first = await setUpDefault(w);
@@ -514,6 +549,26 @@ test("a browser whose sign-in ran out signs in again as the same device: it name
   assert.equal(newUntil(page.ctx.S.account), null, "it is the device it was, so nothing waits seven days again");
   assert.ok(page.button(WORDS.e2eTurnOn));
   assert.equal(sentTo(w, "POST", "/keyring/service").length, 1, "no spare key was asked for: it had the key");
+});
+
+test("a browser that was still new when its sign-in ran out is still new once it has signed in again, and its home says so", async () => {
+  const w = world(VECTOR_KEY);
+  const first = await setUpDefault(w);
+  const second = await joinBySigningIn(w, first);
+  await setSession(w, await kept(second.b, "token"), "expires", ago(MINUTE));
+
+  const page = await openPage(second.b);
+  await synced(page, "signedOut");
+  await page.press(WORDS.stopSignIn);
+  await synced(page);
+  await filled(page);
+  // The account was first read before the new sign-in had opened the notebook, when the service says nothing of this.
+  const until7 = newUntil(page.ctx.S.account);
+  assert.ok(until7, "it takes the standing of the session it was, which is still new");
+  const e2e = home().section(WORDS.e2eTitle);
+  assert.equal(page.button(WORDS.e2eTurnOn), null);
+  assert.ok(e2e.textContent.includes(newSessionWords(until7, "en-US")));
+  assert.equal(home().section(WORDS.waysTitle).querySelector("button"), null);
 });
 
 test("a browser the service doesn't know as the device it was can't open its old entry: “Join again” joins it as a new device", async () => {

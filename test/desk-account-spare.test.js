@@ -253,6 +253,9 @@ test("the service answers a sign-in for ten minutes and for one device, and the 
   assert.deepEqual(kept.keys.map((entry) => ref.toBase64url(entry.key)), first.held.keys.map((entry) => ref.toBase64url(entry.key)));
   const proved = await account.prove({ call: fresh.call, device, held: kept });
   assert.deepEqual([proved.open, proved.device, proved.kid], [true, device.id, kept.current]);
+  // That keyring is checked against one the browser already holds, as a handed-over one is.
+  const forged = { ...first.held, keys: first.held.keys.map((entry) => ({ ...entry, key: ref.randomBytes(32) })) };
+  await stops(() => account.ownKeyring({ call: fresh.call, device, notebook, held: forged, highest: forged.current }), "handOverBroken");
   // A device the service holds no keyring for has none to open.
   assert.equal(await account.ownKeyring({ call: fresh.call, device: await account.newDevice({ name: "Another" }), notebook }), null);
 });
@@ -503,6 +506,18 @@ test("a hand-over whose device never joined, or has left, is told as a device no
   const early = { ...base, handed: [{ device: "left", when: "2026-11-20T12:00:00.000Z", through: "apple", platform: "ios" }, { device: "me", when, through: "passkey", platform: "web" }] };
   assert.deepEqual(account.news({ lists: early, seen, own: "me" }), []);
   assert.equal(account.handOvers(early).length, 2);
+
+  // A device this one told of, whose id was handed the key again since (it left and came back under the
+  // same id, which only a client that keeps its ids would do): the new hand-over is told, by its name.
+  const back = { id: "back", opens: true, name: "Safari on Mac", added: when, how: "service" };
+  const earlier = "2026-12-05T12:00:00.000Z";
+  const twice = { ...base, devices: [mine, back], handed: [{ device: "back", when: earlier, through: "passkey", platform: "web" }, { device: "back", when, through: "google", platform: "web" }] };
+  const again = account.news({ lists: twice, seen: [...seen, "back", `handed:back:${earlier}`], own: "me" });
+  assert.deepEqual(again.map((entry) => [entry.what, entry.name, entry.through]), [["handed", "Safari on Mac", "google"]]);
+  assert.equal(newsWords(again[0], "en-US"), `“Safari on Mac” opened your notebook on ${day}, signed in with Google.`);
+  // One it hasn't told of is one notice, whatever lines the record holds for it.
+  assert.deepEqual(account.news({ lists: twice, seen, own: "me" }).map((entry) => [entry.what, entry.through]), [["device", "google"]]);
+  assert.deepEqual(account.news({ lists: twice, seen: account.seenIn(twice), own: "me" }), []);
 
   // How the reader signed in may be unknown: the sentence says so without naming a provider.
   const unknown = { ...base, handed: [{ device: "left", when, through: null, platform: "web" }] };

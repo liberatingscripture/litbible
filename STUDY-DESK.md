@@ -6662,7 +6662,7 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
        research, question 4), on `/delete-account/`'s box too. A dead
        spare key is replaced wherever the lists are read. `/privacy`'s
        storage paragraph names what a syncing browser newly keeps.
-     - **What was verified.** `npm test` (5,238, 31 of them new in three
+     - **What was verified.** `npm test` (5,240, 33 of them new in three
        files that run the model, the pages, and a reading page against
        the service's own code with the vectors' service key), `npm run
        check`, the build, and `npm run check:links`. **In a browser**:
@@ -6699,7 +6699,7 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
        and no inline style). A phone's page was not looked at.
      - **The spec changed where the code needed more than it said**: its
        “Changed in step SK4,” and each reading is a pick under its “Still
-       open,” 131 to 137, for BVJ and then BDR. The ones a reader could
+       open,” 131 to 138, for BVJ and then BDR. The ones a reader could
        meet: a browser the service no longer knows as the device it was
        joins again as a new device, and its old entry stays on the list
        until the reader removes it (131); a dropped connection while
@@ -6709,8 +6709,20 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
        off” (134); stopping a passkey that still carries the key makes no
        recovery code under the default (135); “Start a new notebook”
        isn't offered while signing in still opens the notebook (136);
-       and approving a device stays within reach under the default, one
-       fold down (137).
+       approving a device stays within reach under the default, one
+       fold down (137); and a sign-in that takes the id of a device the
+       reader removed is still told of (138).
+     - **A second reader of the code found four faults before the push**
+       (an Opus review of the diff against the service's code), each
+       shown by a failing test first and then fixed: a hand-over to a
+       device id that left the list and came back went untold on a device
+       that remembered the id (138); a join whose answer was lost, taken
+       up under another sign-in, asked the same thing forever (132); the
+       keyring fetched to finish such a join skipped the check against
+       one the browser already holds; and a browser that signed in again
+       while still new drew the buttons the service would refuse. A fifth
+       is a limit, written into 134: two changes of the setting between
+       two reads are told by where they ended.
      - **Every new sentence is Claude's, for BVJ**, listed in the pull
        request with a pick where there is a choice. They follow the three
        rules in `desk-account-words.mjs`'s header: the option's name and

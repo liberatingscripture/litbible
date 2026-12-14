@@ -685,8 +685,8 @@ because nothing carried them there. This file is what carries them now.
 29. **Step SK4's readings: what a client does with the spare key's
     answers** (asked 2026-12-14, the first entry below). The website now
     sets up, joins, and turns “End-to-end encryption” on and off as the
-    spec describes. Building it forced seven readings the spec didn't
-    make: its “Still open,” 131 to 137, each with a pick the website is
+    spec describes. Building it forced eight readings the spec didn't
+    make: its “Still open,” 131 to 138, each with a pick the website is
     built to. None changes the service, a request, or a vector; each is
     a question your app meets too. **BVJ has not gone through them yet**,
     so each may still change; please read them now and confirm or change
@@ -694,7 +694,7 @@ because nothing carried them there. This file is what carries them now.
 
 ## The list
 
-### 2026-12-14, the website has the spare key (step SK4): seven readings for a client, and the sentences it uses
+### 2026-12-14, the website has the spare key (step SK4): eight readings for a client, and the sentences it uses
 
 **Nothing changes on the preview or in any request.** Step SK4 is the
 website's own half: its connector and account pages now do what the spec
@@ -704,8 +704,8 @@ spec's new text are in that pull request, not on `main`. Accounts on the
 website stay closed, and its Apple and Google buttons stay off until
 BDR's ids for the website are set (ask 12).
 
-**Seven readings the code forced, each a pick** (the spec's “Still open,”
-131 to 137; ask 29). **BVJ has not seen them yet.** Each is something
+**Eight readings the code forced, each a pick** (the spec's “Still open,”
+131 to 138; ask 29). **BVJ has not seen them yet.** Each is something
 your app will meet:
 
 - **131. A proof refused `own_entry`.** The session is new and the
@@ -720,9 +720,11 @@ your app will meet:
   device's id and key pair before the request goes and keeps them until
   it has joined. A lost answer is asked for again under the same id; a
   join refused `old_key` asks again (up to three times); a join whose
-  own answer was lost (`already_open`, or `exists` with
-  `what: "device"`) is finished from `GET /keyring?device=` and the
-  proof. A device that kept nothing and meets `one_device` or
+  own answer was lost (`already_open`) is finished from
+  `GET /keyring?device=` and the proof. **Under another sign-in the same
+  try is refused `exists` with `what: "device"`, and the proof
+  `own_entry`**: the device then drops the one it kept and joins as a
+  new device, once. A device that kept nothing and meets `one_device` or
   `fresh_sign_in` signs its reader in again.
 - **133. A dead spare key is replaced whenever a device reads the
   lists**, with nothing asked and nothing announced.
@@ -732,7 +734,10 @@ your app will meet:
   same change made, and that holder isn't announced separately. A
   service's holder it hasn't announced is “turned off,” **unless it last
   saw the default, which makes it a replacement for a dead one: no
-  notice.** The device that made the change announces nothing.
+  notice.** The device that made the change announces nothing. Two
+  changes between two reads are told by where they ended: the recovery
+  code a turning-on made is told, and a spare key that left and came
+  back is not.
 - **135. A passkey holder left over under the default** (from a time the
   option was on) is stopped by a change of key that removes it and
   **makes no recovery code**.
@@ -743,6 +748,14 @@ your app will meet:
   has the key, however quietly: it is the way in that is left when a
   spare key is dead or a hand-over fails a device's checks. The website
   folds the code's field under one line.
+- **138. Keep what you have told by hand-over, never by device id
+  alone.** 117's one notice (a hand-over and the join after it) is the
+  notice that first tells of the device. A hand-over you haven't told
+  of, to a device you told of on an earlier read, is told by itself. The
+  service refuses a hand-over to an id that has an entry, so this is an
+  id that was removed and handed the key again: a stolen sign-in could
+  choose one that another device still remembers, and that device would
+  otherwise say nothing.
 
 **Built as you asked, with nothing to decide**: 111, 115, 117, 118, 121,
 and 125's `through` of `null`.
@@ -771,7 +784,7 @@ Claude's draft until BVJ has read it, and the final words are step SK5's:
 **What we need from you**: ask 29.
 
 Full text: `STUDY-DESK-ENCRYPTION.md`, “Changed in step SK4,” and “Still
-open,” 131 to 137; `STUDY-DESK.md`, “Order of work,” 4, step SK4, for what
+open,” 131 to 138; `STUDY-DESK.md`, “Order of work,” 4, step SK4, for what
 was and wasn't seen in a browser.
 
 ### 2026-12-13, the spare key is built in the service (step SK3): what the preview answers once pull request #878 merges

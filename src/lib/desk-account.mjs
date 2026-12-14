@@ -394,10 +394,12 @@ export async function joinBySpareKey({ call, device, notebook, was = null, held 
  * This device's own sealed keyring, as the service holds it, opened and
  * checked as one handed over is: for a device whose join was accepted and
  * whose answer never arrived, so it has an entry and holds nothing. Under
- * the default the keyring is taken on the service's word either way.
+ * the default the keyring is taken on the service's word either way; a
+ * browser that already holds one for the notebook (`held`, `highest`)
+ * checks this one against it, as `joinBySpareKey` does.
  * Returns the keyring, or null where the service holds none for the device.
  */
-export async function ownKeyring({ call, device, notebook }) {
+export async function ownKeyring({ call, device, notebook, held = null, highest }) {
   let sealed;
   try {
     sealed = (await must(call, "GET", `/keyring?device=${device.id}`)).keyring;
@@ -406,7 +408,7 @@ export async function ownKeyring({ call, device, notebook }) {
     throw error;
   }
   try {
-    return await acceptHandOver({ deviceKey: device.key, notebook, answer: { kid: sealed?.kid, enc: un(sealed?.enc), ct: un(sealed?.ct) } });
+    return await acceptHandOver({ deviceKey: device.key, notebook, answer: { kid: sealed?.kid, enc: un(sealed?.enc), ct: un(sealed?.ct) }, held, highest });
   } catch (error) {
     if (!(error instanceof Refusal) && !(error instanceof TypeError)) throw error;
     throw new AccountStop("handOverBroken", error);
@@ -721,7 +723,8 @@ const handedId = (line) => `handed:${line.device}:${line.when}`;
  *       longer has the line: one notice for the hand-over and the join.
  *   { what: "handed", id, device, name, platform, through, added }
  *       A hand-over with no new device to tell of beside it: its device
- *       never joined or has left (`name` null), or was told of before.
+ *       never joined or has left (`name` null), or was told of before
+ *       (an id that left the list and was handed the key again).
  *   { what: "holder", id, kind, name, by, byName, added }
  *       A new way to open the notebook. Kind "service" is "End-to-end
  *       encryption" turned off.
@@ -741,8 +744,10 @@ export function news({ lists, seen, own }) {
   const handed = lists.handed ?? [];
   const joined = lists.devices.find((device) => device.id === own)?.added ?? null;
   const out = [];
+  const told = new Set();
   for (const device of lists.devices) {
     if (device.id === own || known.has(device.id)) continue;
+    told.add(device.id);
     const line = device.how === "service" ? handed.findLast((entry) => entry.device === device.id) : null;
     out.push({
       what: "device",
@@ -760,8 +765,9 @@ export function news({ lists, seen, own }) {
     // Earlier than this device's own entry: listed with the devices, never announced.
     if (joined === null || !(Date.parse(line.when) > Date.parse(joined))) continue;
     const device = lists.devices.find((entry) => entry.id === line.device) ?? null;
-    // On the list, by the spare key: its join is the one notice, above or already given.
-    if (device?.how === "service") continue;
+    // On the list, by the spare key, and told of just above: that is the one notice. A device told
+    // of on an earlier day is not: a hand-over it hasn't told of is news, whatever id it was for.
+    if (device?.how === "service" && told.has(device.id)) continue;
     out.push({ what: "handed", id: handedId(line), device: line.device, name: device?.opens ? device.name : null, platform: line.platform, through: line.through, added: line.when });
   }
   // "End-to-end encryption" turned on: the spare key this device last saw is gone.
