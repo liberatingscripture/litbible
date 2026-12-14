@@ -14,7 +14,7 @@ work,” 4, “The spare key”). **Wherever this draft describes what a client�
 spare key, the website does it since step SK4 and the apps are still to build it**, and the
 draft says so where that sits beside something that isn’t built. **What step SK4 built is under
 “Changed in step SK4,” and each reading it made has a number under “Still open,” 131 to 138,
-with a pick. Neither BVJ nor BDR has seen them.** **What step SK3 built is under “Changed in step SK3,” and
+with a pick. BVJ took all eight as written on 2026-12-14, and BDR has not seen them.** **What step SK3 built is under “Changed in step SK3,” and
 each reading it made has a number under “Still open,” 123 to 130, with a pick. BVJ took all
 eight on 2026-12-13, one with a change (129: the record of hand-overs outlasts a replaced
 notebook), and BDR has not seen them.** **What step SK2 wrote in is under “Changed in step SK2,” and
@@ -3544,7 +3544,7 @@ spare key”), each a pull request of its own, in this order, and each before ac
 12. **SK4, the website**: setup under the default, joining by the spare key, the option on and
     off, the announcements, and Apple and Google first on the sign-in page. **Built
     2026-12-14**, with what it changed here under “Changed in step SK4,” and its picks under
-    “Still open,” 131 to 138.
+    “Still open,” 131 to 138, which BVJ took as written that day.
 13. **SK5, the words**: `/privacy`, the Terms, the help page, and each page’s own lines, true at
     each setting, after Fable’s research on the lawyer questions.
 
@@ -4279,7 +4279,8 @@ code with the vectors’ service key, and it was run in a browser against a loca
 service. **Accounts stay closed** (behind the account pages’ switch), **and Apple and Google
 stay off on the website** until BDR’s ids arrive (41), so what a reader of the preview meets
 is the passkey alone, drawn as the only way in. Every reading below that the words didn’t make
-is a pick, with a number under “Still open,” 131 to 138. **Neither BVJ nor BDR has seen them.**
+is a pick, with a number under “Still open,” 131 to 138. **BVJ took all eight as written on
+2026-12-14, and BDR has not seen them.**
 
 **What the website does that it didn’t**, each as the sections above already said a client
 would:
@@ -5360,8 +5361,10 @@ on from 122:
 
 **From step SK4 (2026-12-14): the website.** Building the spare key in the connector and the
 account pages forced a reading in each of these. Each has a pick, the website is built to it,
-its tests hold it, and the words above say it where it belongs, marked “(step SK4).” **Neither
-BVJ nor BDR has seen them: each is for BVJ, and then for BDR.** None changes the service, a
+its tests hold it, and the words above say it where it belongs, marked “(step SK4).” **BVJ took
+all eight as written on 2026-12-14** (`STUDY-DESK.md`, “Decisions,” that day), from a line on
+each in the step’s report and their full text here. **BDR has not seen them: each is now for
+BDR.** None changes the service, a
 request, or a vector; each is what a client does with what it is answered, so the apps meet the
 same questions. The numbers go on from 130:
 

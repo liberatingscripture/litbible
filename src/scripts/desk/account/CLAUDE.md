@@ -46,8 +46,9 @@ on and off on the home, and Apple and Google first on the sign-in page
 with "Sign in with a passkey" a quieter third (rules 24 to 29). It is
 built to the spec's draft 3 ("The spare key, and 'End-to-end
 encryption'"), and the readings it made are the spec's "Still open," 131
-to 137. **The pages' final words are step SK5's**: every sentence about
-the spare key here is Claude's, put to BVJ with the step.
+to 138, which BVJ took as written (2026-12-14) and BDR has yet to see.
+**The pages' final words are step SK5's**: every sentence about the
+spare key here is Claude's, and BVJ took them as written the same day.
 
 ## Routes
 

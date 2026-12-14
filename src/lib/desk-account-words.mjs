@@ -14,8 +14,8 @@
 // passkey can do under it, and "Create an account" names the Terms of Use. A
 // new sentence here is a new thing to show BVJ.
 //
-// THE SPARE KEY'S WORDS ARE CLAUDE'S TOO (step SK4, 2026-12-13), put to BVJ
-// with the step, and the pages' final words are step SK5's. Three things
+// THE SPARE KEY'S WORDS ARE CLAUDE'S TOO (step SK4). BVJ took them as written
+// on 2026-12-14, and the pages' final words are step SK5's. Three things
 // hold them: the option is "End-to-end encryption," described as "Only you
 // can open your notes, not even LIT" (BVJ, 2026-11-26); a sentence about who
 // can open a notebook names its setting or is true at both (Fable's research,

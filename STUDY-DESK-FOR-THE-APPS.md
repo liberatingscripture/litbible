@@ -688,9 +688,9 @@ because nothing carried them there. This file is what carries them now.
     spec describes. Building it forced eight readings the spec didn't
     make: its “Still open,” 131 to 138, each with a pick the website is
     built to. None changes the service, a request, or a vector; each is
-    a question your app meets too. **BVJ has not gone through them yet**,
-    so each may still change; please read them now and confirm or change
-    them, by number, once BVJ has.
+    a question your app meets too. **BVJ took all eight as written on
+    2026-12-14**, so each now waits on you alone: please confirm or
+    change them, by number.
 
 ## The list
 
@@ -698,15 +698,15 @@ because nothing carried them there. This file is what carries them now.
 
 **Nothing changes on the preview or in any request.** Step SK4 is the
 website's own half: its connector and account pages now do what the spec
-says a client does with the spare key. **It is a pull request stacked on
-step SK3's (#878) and merges after it**; until then this entry and the
+says a client does with the spare key. **It is a pull request (#885)
+stacked on step SK3's (#878) and merges after it**; until then this entry and the
 spec's new text are in that pull request, not on `main`. Accounts on the
 website stay closed, and its Apple and Google buttons stay off until
 BDR's ids for the website are set (ask 12).
 
 **Eight readings the code forced, each a pick** (the spec's “Still open,”
-131 to 138; ask 29). **BVJ has not seen them yet.** Each is something
-your app will meet:
+131 to 138; ask 29). **BVJ took them as written on 2026-12-14; each is
+for BDR to confirm.** Each is something your app will meet:
 
 - **131. A proof refused `own_entry`.** The session is new and the
   service doesn't know it as the device it was (its `was` was forgotten,
@@ -760,8 +760,8 @@ your app will meet:
 **Built as you asked, with nothing to decide**: 111, 115, 117, 118, 121,
 and 125's `through` of `null`.
 
-**The sentences the website uses, where yours should agree.** Each is
-Claude's draft until BVJ has read it, and the final words are step SK5's:
+**The sentences the website uses, where yours should agree.** BVJ took
+each as written on 2026-12-14, and the final words are step SK5's:
 
 - **Above the sign-in buttons** (Fable's research, question 4; ask 25.4),
   as drafted there: “By signing in or creating an account, you agree to

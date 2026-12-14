@@ -6634,7 +6634,7 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
      third (Apple and Google off until BDR's ids arrive, the spec's “Still
      open,” 90); the notices and the sign-out sentence follow; notebooks
      already set up on the preview count as having the option on.
-     **Built 2026-12-14**, in a pull request stacked on SK3's (#878),
+     **Built 2026-12-14**, in a pull request (#885) stacked on SK3's (#878),
      which merges first. What to know from it:
      - **What was built.** Setup that asks nothing: one button, the
        service's holder alone, no recovery code, and one quiet line that
@@ -6699,7 +6699,8 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
        and no inline style). A phone's page was not looked at.
      - **The spec changed where the code needed more than it said**: its
        “Changed in step SK4,” and each reading is a pick under its “Still
-       open,” 131 to 138, for BVJ and then BDR. The ones a reader could
+       open,” 131 to 138. **BVJ took all eight as written** (2026-12-14;
+       “Decisions,” that day), and they now wait on BDR. The ones a reader could
        meet: a browser the service no longer knows as the device it was
        joins again as a new device, and its old entry stays on the list
        until the reader removes it (131); a dropped connection while
@@ -6723,14 +6724,15 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
        while still new drew the buttons the service would refuse. A fifth
        is a limit, written into 134: two changes of the setting between
        two reads are told by where they ended.
-     - **Every new sentence is Claude's, for BVJ**, listed in the pull
-       request with a pick where there is a choice. They follow the three
+     - **Every new sentence is Claude's, and BVJ took them as written**
+       (2026-12-14), each listed in the pull request with a pick where
+       there was a choice. They follow the three
        rules in `desk-account-words.mjs`'s header: the option's name and
        its one description; nothing under the default that says “only
        you” or “we can't read it”; and the spec's own sentences as
        written. SK5 owns the final words.
-     - **Two picks on `/privacy`** (`src/pages/CLAUDE.md`, rules 1, 4,
-       and 5): the storage paragraph gained three clauses (the sign-in a
+     - **Two picks on `/privacy`**, taken with the sentences
+       (`src/pages/CLAUDE.md`, rules 1, 4, and 5): the storage paragraph gained three clauses (the sign-in a
        browser last opened the notebook with; the sign-ins it has told
        its reader of; how the encryption was set when it last looked),
        and **the effective date was not moved**, since accounts are
@@ -9203,6 +9205,42 @@ split itself is still a proposal BVJ worked within but hasn't confirmed.
   values, so themes, print and contrast decide how they look, and a
   reader's accessibility font still wins on screen. Left out: images and
   tables. The set can grow later but never shrink.
+
+### 2026-12-14 (the spare key, step SK4: eight picks and the new sentences, each as written)
+
+**Step SK4 made eight picks that neither BVJ nor BDR had seen**
+(`STUDY-DESK-ENCRYPTION.md`, “Still open,” 131 to 138), and wrote every
+sentence a reader meets about the spare key. Its report gave BVJ a line on
+each pick, and its pull request (#885) each sentence, with Claude's
+choice where there was one. Asked “Take the picks on readings 131 to 138
+and the new sentences as written?”, BVJ answered: “Take as written.”
+
+- **The eight picks** (131 to 138): a browser the service no longer knows
+  as the device it was joins again as a new device, and its old entry
+  stays for the reader to remove (131); a browser keeps the device it
+  asks for before it asks, so a dropped connection costs no second
+  sign-in (132); a spare key LIT lost is replaced the next time a device
+  looks, with nothing said (133); how a browser knows the setting
+  changed, with the limit that two changes between two looks are told by
+  where they ended (134); stopping a leftover passkey makes no recovery
+  code under the default (135); “Start a new notebook” isn't offered
+  while signing in still opens the notebook (136); approving a device
+  stays within reach under the default (137); and a sign-in that takes
+  the id of a removed device is still told of (138).
+- **The sentences**, among them the four the report named as real
+  choices: the sign-in page's opening sentence, changed because the old
+  one (“a key we never have”) is false under the default; the agreement
+  sentence above the sign-in buttons, as Fable's research drafted it;
+  “That means our service can open your notebook,” kept in the question
+  that turns the option off; and the sign-out box's sentence about the
+  first seven days. **`/privacy`'s effective date stays where it is**
+  until step SK5 moves it. The pages' final words are still SK5's.
+- **Not part of the question, so still Claude's choices in the pull
+  request**: the Recovery code section is hidden under the default unless
+  a code is left from when the option was on, and the sign-in screen
+  draws its buttons only once the service has said which ways it offers.
+- **For BDR**: all eight now wait on BDR alone
+  (`STUDY-DESK-FOR-THE-APPS.md`, ask 29).
 
 ### 2026-12-13 (the spare key, step SK3: eight picks, one changed)
 
