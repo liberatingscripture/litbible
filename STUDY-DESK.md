@@ -6613,12 +6613,15 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
        that is never new; and nothing changes for a notebook with no spare
        key, which is every notebook there until a client makes one.
      - **BDR was told first, through the repository.** The apps' entry
-       and ask 28 went to `main` ahead of the step, in a docs-only pull
+       and its ask went to `main` ahead of the step, in a docs-only pull
        request of their own (#879; BVJ, 2026-12-13: “Yes, entry first”),
        since an entry inside the step's own pull request would have
        reached `main` only with the merge that changes the preview. The
-       entry asks either app to say so if it needs the preview left as it
-       is for a while.
+       ask is 35 (it went out as 28 and was renumbered on 2026-12-14,
+       since 28 to 34 are on Featherboa's branch). **The step's pull
+       request (#878) waits on BDR's review and approval before it
+       merges** (BVJ, 2026-12-13; `STUDY-DESK-FOR-THE-APPS.md`, the head
+       of “Waiting to hear from the apps”).
      - **Left alone on purpose**: the website's pages and connector (SK4),
        every word a reader sees (SK5), and production, which has no
        service key.
@@ -9111,7 +9114,7 @@ keep.”
   stands as built: signing a device out forgets its saved standing, and a
   replacement forgets every session's standing.
 - **For BDR**: all eight now wait on BDR alone
-  (`STUDY-DESK-FOR-THE-APPS.md`, ask 28).
+  (`STUDY-DESK-FOR-THE-APPS.md`, ask 35, which went out as 28).
 
 ### 2026-12-13 (the spare key, step SK3: no offline copy of the preview's key)
 
