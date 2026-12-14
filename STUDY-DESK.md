@@ -6622,6 +6622,17 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
        request (#878) waits on BDR's review and approval before it
        merges** (BVJ, 2026-12-13; `STUDY-DESK-FOR-THE-APPS.md`, the head
        of “Waiting to hear from the apps”).
+     - **BDR approved #878 and said yes to 111 to 130 as written on
+       2026-12-14** (129 with BVJ's change; #887, reviewed and merged
+       that day at BVJ's word). Neither app needs the preview held.
+     - **One correction came out of that review** (2026-12-14, at BVJ's
+       word). The spec and the apps' entry said every hand-over from
+       before a replacement is for a device on no list. One can be for a
+       device that is on the list, since a device keeps its id while it
+       keeps its keys. The service was right as built; the spec's
+       sentence is corrected, a test holds the case, and both apps are
+       asked to pick their words by whether the device is on the list
+       (ask 35, added to).
      - **Left alone on purpose**: the website's pages and connector (SK4),
        every word a reader sees (SK5), and production, which has no
        service key.

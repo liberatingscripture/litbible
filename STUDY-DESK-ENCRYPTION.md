@@ -14,9 +14,10 @@ spare key, it describes what is to be built**, and says so where that
 sits beside something that is built. **What step SK3 built is under “Changed in step SK3,” and
 each reading it made has a number under “Still open,” 123 to 130, with a pick. BVJ took all
 eight on 2026-12-13, one with a change (129: the record of hand-overs outlasts a replaced
-notebook), and BDR has not seen them.** **What step SK2 wrote in is under “Changed in step SK2,” and
+notebook), and BDR said yes to all eight as written on 2026-12-14.** **What step SK2 wrote in is under “Changed in step SK2,” and
 each reading it made has a number under “Still open,” 111 to 122, with a pick. BVJ took all
-twelve as written on 2026-12-13, and BDR has not seen them.** What changed in draft 3 is
+twelve as written on 2026-12-13, and BDR said yes to all twelve on 2026-12-14
+(`STUDY-DESK-FOR-THE-APPS.md`, the entry of that date, “BDR’s answers”).** What changed in draft 3 is
 listed under “Changed for the spare key,” and each choice the draft made has a number under
 “Still open,” from 94, with a pick, for BVJ and then BDR. **Two were put to BVJ on 2026-11-29,
 and BVJ took the pick for each** (“Yes, both picks”): what a stolen Apple or Google sign-in may
@@ -27,7 +28,7 @@ of the service’s secret is kept offline, was asked in step SK3: **BVJ, 2026-12
 the preview’s, and one is made for production’s** (95). BDR answered the same picks on
 2026-11-29 (`STUDY-DESK-FOR-THE-APPS.md`, ask 24). The sentences and the six vectors the apps
 asked for then are written in (step SK2), each as a pick under “Still open,” 111 to 122, which
-BVJ took as written on 2026-12-13 and which wait on BDR.
+BVJ took as written on 2026-12-13 and BDR confirmed on 2026-12-14.
 
 **Draft 2 (2026-11-23) is what everything built so far was built to, and it still holds for a
 reader who turns the option on**: with “End-to-end encryption” on, the keys, the holders, the
@@ -2587,7 +2588,7 @@ to 110, whose picks BVJ took on 2026-11-29 and 2026-11-30, and BDR answered on 2
 step SK2’s sentences (111 to 122), and the service does all of it. **Where building it had to
 decide something these words didn’t, the sentence is marked “(step SK3)” and has a number under
 “Still open,” 123 to 130, with a pick. BVJ took all eight on 2026-12-13, 129 with a change, and
-they wait on BDR.** **Every change the spare
+BDR said yes to all eight on 2026-12-14.** **Every change the spare
 key makes to a request written elsewhere in this section is said here and nowhere else.** It is
 one request, one kind of
 holder, and the members and words listed at its end.
@@ -2732,10 +2733,15 @@ recorded in the same step as the answer, so there is none without an answer and 
 without one. **Replacing the notebook keeps the record** (BVJ, 2026-12-13; 129). A reader who
 keeps the default never needs to replace a notebook, since signing in gets the key back, so a
 replacement there is likely someone else’s doing, which is when the warning matters most. The
-next notebook’s devices read the old lines with their list: each is for a device id that is on
-no list now, and its `when` is earlier than the account’s `replaced.when`. By the rule above
-(118) such a device lists them and doesn’t announce them, since each is earlier than its own
-entry. Only deleting the account removes the record.
+next notebook’s devices read the old lines with their list, each with a `when` earlier than the
+account’s `replaced.when`. **Such a line is usually for a device id that is on no list now, and
+not always** (corrected 2026-12-14; this paragraph first said “each”). A device keeps its id for
+as long as it keeps its keys (“Device keys and device cards”), so one that was handed the
+keyring, kept its keys through the replacement, and then sets up or joins the next notebook is
+on the list under the same id, with its old line still in `handed`. **A client chooses its
+words for a line by whether its `device` is on the device list, never by the line’s date
+alone.** By the rule above (118) a device of the next notebook lists these lines and doesn’t
+announce them, since each is earlier than its own entry. Only deleting the account removes the record.
 
 **A session new to the notebook** (BVJ, 2026-11-29; “Still open,” 101). The service
 keeps, for each session, when it first became open on the account’s notebook, and whether it is
@@ -4137,7 +4143,8 @@ changed, and the reference didn’t change.** Every reading below that the words
 pick, with a number under “Still open,” 123 to 130. **BVJ was walked through all eight that day:
 “yes for all. for 129, keep.”** So 123 to 128 and 130 stand as written, 129 changed in one part
 (a replaced notebook keeps its record of hand-overs, where the step first deleted it), and the
-service was changed to match before the step merged. **Each now waits on BDR.**
+service was changed to match before the step merged. **BDR said yes to all eight as written on
+2026-12-14** (`STUDY-DESK-FOR-THE-APPS.md`, the entry of that date, “BDR’s answers”).
 
 **What a client meets on the preview that it didn’t before**, each written under “The spare
 key”:
@@ -4178,6 +4185,13 @@ key”:
     “checks 3 and 4.” “The service’s holder” says all four, the stored record under the key it
     names, and that is what the reference’s `openServiceHolder` and the service do. The row now
     says so.
+
+**Corrected after the step (2026-12-14).** The words on `handed` said that every hand-over from
+before a replacement is for a device id on no list. One can be for a device that is on the list:
+a device that kept its id and keys through the replacement (the interface, on `handed`; 129).
+Found while reviewing BDR’s answers. The service was right as built and didn’t change; a test
+was added for the case, and both apps were told (`STUDY-DESK-FOR-THE-APPS.md`, the entry of
+2026-12-14, “a correction to step SK3’s entry”).
 
 **Built as written, with nothing to decide**: 114 (a kept dead holder is stored unchecked), 116
 (only an answered request counts toward `one_device`), 119 (a session that is new can’t bring a
@@ -4967,8 +4981,9 @@ Building version 5 forced a reading in 111, 112, and 122, and the apps’ answer
 for a sentence in each of 113 to 121 (`STUDY-DESK-FOR-THE-APPS.md`, ask 24). Each has a pick, and
 the spec, the reference, and the vectors are written to the picks. **BVJ took all twelve as
 written on 2026-12-13** (`STUDY-DESK.md`, “Decisions,” that day): “yes” to 111 to 114 and 116
-to 122, and “As written” to 115 after a longer walk through it (under 115). **BDR has not seen
-them: each is now for BDR.** 111, 112, 113, and 122 are in the vectors, so
+to 122, and “As written” to 115 after a longer walk through it (under 115). **BDR said yes to
+all twelve as written on 2026-12-14** (`STUDY-DESK-FOR-THE-APPS.md`, the entry of that date,
+“BDR’s answers”), and both apps pass version 5. 111, 112, 113, and 122 are in the vectors, so
 changing one of them is a new version of the file. 114 to 120 are words that step SK3 builds,
 and 113, 117, 118, and 121 are words that step SK4 and both apps build, so each is best settled
 before its step starts. The numbers go on from 110:
@@ -5092,7 +5107,9 @@ reading in each of these. Each has a pick, the service is built to it, its tests
 the words above say it where it belongs, marked “(step SK3).” **BVJ was walked through all
 eight on 2026-12-13 and said “yes for all. for 129, keep”** (`STUDY-DESK.md`, “Decisions,” that
 day): 123 to 128 and 130 as written, and 129 with one part changed, which the service was
-changed to match the same day. **BDR has not seen them: each is now for BDR.** 124, 125, 126,
+changed to match the same day. **BDR said yes to all eight as written on 2026-12-14**, 129 with
+BVJ’s change, and approved the step’s pull request (`STUDY-DESK-FOR-THE-APPS.md`, the entry of
+that date, “BDR’s answers”). 124, 125, 126,
 128, and 129 touch what an app sends or reads; the rest are the service’s own. Changing one
 before a client builds to it changes the service and its tests, and no vector. The numbers go
 on from 122:
@@ -5188,8 +5205,15 @@ on from 122:
      session’s standing are still forgotten, as built. **(c) A session that never opened the
      notebook is never remembered.** **The pick**: (a) and (c) as built, (b) as BVJ changed
      it. **For BDR**: after a replacement, `handed` may hold lines whose `when` is earlier
-     than `replaced.when`, for device ids on no list. By 118 a device of the next notebook
-     lists them and doesn’t announce them. What each app says of such a line is its own.
+     than `replaced.when`. By 118 a device of the next notebook lists them and doesn’t
+     announce them. What each app says of such a line is its own. **Corrected 2026-12-14**:
+     this item first said those lines are “for device ids on no list.” One can be for a
+     device that is on the list, one that kept its id and keys through the replacement and
+     set up or joined the next notebook (the interface, on `handed`; the service’s
+     `handover.test.js` holds the case). So an app picks its words by whether the line’s
+     `device` is on the list. BDR’s line for 129 fits a device that isn’t, and the other case
+     is added to ask 35 (`STUDY-DESK-FOR-THE-APPS.md`, the entry of 2026-12-14, “a correction
+     to step SK3’s entry”).
 130. **How records move to a new service key** (“The service’s holder,” “How the move runs”). 95
      says the service moves them by itself and not how. **The pick**: the hourly run, **three
      records a run** on Workers Free, each write carrying its own condition, **with the lists’
