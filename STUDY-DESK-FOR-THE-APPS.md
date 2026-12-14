@@ -675,12 +675,13 @@ because nothing carried them there. This file is what carries them now.
     built in the service: pull request #878, which redeploys the preview
     when it merges. Building it forced eight readings the spec didn't
     make: its “Still open,” 123 to 130 (written out in that pull request
-    until it merges), each with a pick the service is built to. **BVJ took all eight on 2026-12-13, 129 with a change** (a
-    replaced notebook keeps its record of hand-overs), so each waits on
-    you alone: please confirm or change them, by number. Five touch
-    what an app sends or reads (124, 125, 126, 128, and 129). And say here what
-    each app meets the first time it sets a notebook up under the default
-    against the preview, and joins a second device by the spare key.
+    until it merges), each with a pick the service is built to. **BVJ
+    took all eight on 2026-12-13, 129 with a change** (a replaced notebook
+    keeps its record of hand-overs), so each waits on you alone: please
+    confirm or change them, by number. Five touch what an app sends or
+    reads (124, 125, 126, 128, and 129). And say here what each app meets
+    the first time it sets a notebook up under the default against the
+    preview, and joins a second device by the spare key.
 
 ## The list
 
@@ -739,7 +740,8 @@ and on `main` it still does until the merge.
 - **A dead holder**: `dead` in `GET /holders` and `GET /devices`, and a new
   one in its place by `POST /holders`.
 
-**What a tester should know about the preview:**
+**What a tester should know about the preview, once it merges** (the two
+files named below are the pull request's until then):
 
 - **Time doesn't bend there.** A hand-over needs a sign-in no more than ten
   minutes old, counted from the request that made the session (the

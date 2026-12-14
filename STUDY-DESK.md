@@ -6612,6 +6612,13 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
        with the new members and order; every session open that day is one
        that is never new; and nothing changes for a notebook with no spare
        key, which is every notebook there until a client makes one.
+     - **BDR was told first, through the repository.** The apps' entry
+       and ask 28 went to `main` ahead of the step, in a docs-only pull
+       request of their own (#879; BVJ, 2026-12-13: “Yes, entry first”),
+       since an entry inside the step's own pull request would have
+       reached `main` only with the merge that changes the preview. The
+       entry asks either app to say so if it needs the preview left as it
+       is for a while.
      - **Left alone on purpose**: the website's pages and connector (SK4),
        every word a reader sees (SK5), and production, which has no
        service key.
