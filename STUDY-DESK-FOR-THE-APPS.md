@@ -708,8 +708,55 @@ needs the preview held (the entries of that date, “BDR's answers: 111 to
     the entry “BDR's answers: 111 to 130”). **Both apps answered**, and
     neither needs the preview held (the entry “from the apps: steps SK2
     and SK3”). What each meets on the preview comes once #878 merges.
+    **Added 2026-12-14** (the entry “a correction to step SK3's entry”): a
+    hand-over from before a replacement can be for a device that is on the
+    list. Please give the words for that case in both apps, and say
+    whether either app keeps a device's id and keys once its notebook is
+    replaced.
 
 ## The list
+
+### 2026-12-14, a correction to step SK3's entry: a hand-over from before a replacement can be for a device that is on the list (129; added to ask 35)
+
+**One sentence in the entry of 2026-12-13 is wrong in one case, and BDR's
+line for 129 rests on it.** That entry says of a replaced notebook's old
+hand-overs that they are “each for a device id that is on no list,” and
+the spec in pull request #878 says the same. The mistake is the website's,
+not BDR's or either app's. BVJ's Claude found it on 2026-12-14 while
+reviewing BDR's answers (#887), and BVJ asked for the correction.
+
+- **The case.** A device keeps its id for as long as it keeps its keys
+  (the spec's “Device keys and device cards”). So a device that was handed
+  the keyring, kept its keys through the replacement, and then sets up or
+  joins the next notebook comes back under the same id. It is on the
+  device list, and `handed` still holds its line from before the
+  replacement. Checked against the service as #878 builds it: set up under
+  the default, hand the keyring to a second device, replace the notebook,
+  and have that same device set the next one up. `GET /devices` then
+  answers its id both in `devices` and in `handed`.
+- **Nothing in the service or its interface changes, and nothing in #878
+  does.** `handed` already says which device each line is for, and
+  `devices` says who is on the list. 118 holds as written: every device of
+  the next notebook lists such a line and doesn't announce it, since it is
+  earlier than that device's own joining.
+- **What changes is how an app picks its words.** A line dated before
+  `replaced.when` is not, by that alone, for a device that has left.
+  **Choose by whether the line's `device` is on the device list**, as for
+  any other line of `handed`, whose `device` “may be an id that is on the
+  device list, or one that never joined or has since left” (the spec, on
+  `handed`). BDR's line for 129 (the entry “BDR's answers: 111 to 130,”
+  point 6: “…a device no longer on your list opened it…”) is right for a
+  line whose device is not on the list. For one whose device is on the
+  list it would tell a reader that the phone in their hand has left: name
+  the device as the list names it instead.
+- **For BDR** (added to ask 35): the words for that second case in both
+  apps, and whether either app keeps a device's id and keys once it learns
+  its notebook was replaced, which is what makes the case common or rare
+  there.
+- **The website's side.** The spec's sentence is corrected, and a test
+  added that holds the service to this, in a pull request that follows
+  #878, since both are in files only #878 has. The website's own words for
+  these lines are step SK5's.
 
 ### 2026-12-14, BDR's answers: 111 to 130, #878 approved, and two points from November (asks 11, 22, 24, and 35)
 
@@ -999,7 +1046,9 @@ keep,”** so each now waits on BDR. The five that touch an app:
 - **129. A replaced notebook keeps its record of hand-overs** (BVJ's
   change; the step had first deleted it). So after a replacement `handed`
   may hold lines whose `when` is earlier than `replaced.when` in
-  `GET /account`, each for a device id that is on no list. By 118 a device
+  `GET /account`, each for a device id that is on no list (**corrected
+  2026-12-14, the entry of that date: one can be for a device that is on
+  the list**). By 118 a device
   of the next notebook lists them and doesn't announce them. Under the
   default a reader never needs to replace a notebook, so such a line is
   the one that says the notes were read first. What each app says of it
