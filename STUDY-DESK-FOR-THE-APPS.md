@@ -18,7 +18,9 @@ because nothing carried them there. This file is what carries them now.
   2026-12-02): on `main` for syncing, and on `claude/featherboa-build`
   for everything else about the Study Desk. Answer in the same place, with
   the pull request opened against that branch (`BDR-ONBOARDING.md`, “Main
-  or Featherboa”).
+  or Featherboa”). **The two copies share one count of asks**: a new ask
+  takes the number after the highest in either copy. Asks 28 to 34 are on
+  Featherboa's branch, so `main` goes on from 35.
 - **“For BDR to confirm”** marks a call BVJ made without BDR in the
   conversation that changes the apps. It isn't settled until BDR says so.
 - **The apps answer here too**, by pull request, under “Waiting to hear
@@ -30,7 +32,7 @@ because nothing carried them there. This file is what carries them now.
 your review and approval before it merges** (BVJ, 2026-12-13). Its merge
 redeploys the preview both apps build against and applies migration `0005`
 for good, so BVJ won't merge it until you say yes. Review it on GitHub and
-approve it there, or answer under ask 28, which also asks your word on the
+approve it there, or answer under ask 35, which also asks your word on the
 spec's “Still open,” 123 to 130.
 
 1. **The three format points BDR changed** (asked 2026-11-23). On the
@@ -677,8 +679,10 @@ spec's “Still open,” 123 to 130.
        would see.
     4. **All of it written down where the next person will look**, by
        pull request, with BDR's own “if BDR can't act.”
-28. **Step SK3's readings, and your first default notebook on the
-    preview** (asked 2026-12-13, the first entry below). The spare key is
+35. **Step SK3's readings, and your first default notebook on the
+    preview** (asked 2026-12-13 as ask 28, the first entry below;
+    renumbered 2026-12-14, since 28 to 34 are on Featherboa's branch).
+    The spare key is
     built in the service: pull request #878, which redeploys the preview
     when it merges. Building it forced eight readings the spec didn't
     make: its “Still open,” 123 to 130 (written out in that pull request
@@ -755,7 +759,7 @@ files named below are the pull request's until then):
   preview's own way in included). A session that joins by the spare key is
   new for seven days. To test what a session that isn't new may do, use
   the device that set the notebook up, or one that came in by approval.
-  If either app needs more than that to test, say so under ask 28.
+  If either app needs more than that to test, say so under ask 35.
 - **Read the service key from `GET /account` each time.** The preview's is
   `sk` 1 today. If it is ever replaced there, an entry here will say so.
 - **`through` in `handed` is `preview`** for a session made by the
@@ -771,7 +775,7 @@ files named below are the pull request's until then):
   the first device back with `was`.
 
 **Readings the code forced, each a pick** (the spec's “Still open,” 123 to
-130, in the pull request until it merges; ask 28). **BVJ took all eight on 2026-12-13: “yes for all. for 129,
+130, in the pull request until it merges; ask 35). **BVJ took all eight on 2026-12-13: “yes for all. for 129,
 keep,”** so each now waits on BDR. The five that touch an app:
 
 - **124. A new service's holder always takes a new id**, also in a dead
@@ -805,7 +809,7 @@ to a new service key (130).
 
 **Built as you asked, with nothing to decide**: 114, 116, 119, and 120.
 
-**What we need from you**: ask 28.
+**What we need from you**: ask 35.
 
 Full text: `STUDY-DESK-ENCRYPTION.md`, “Changed in step SK3,” and “The
 service's interface,” “The spare key,” in pull request #878 until it
