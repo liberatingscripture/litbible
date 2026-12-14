@@ -37,6 +37,8 @@ spec's “Still open,” 123 to 130.
 **BDR approved #878 on GitHub on 2026-12-14**, once both apps said nothing
 needs the preview held (the entries of that date, “BDR's answers: 111 to
 130” and “from the apps: steps SK2 and SK3”).
+**#878 merged that day, and the preview has the spare key** (the entry
+“#878 is merged”).
 
 1. **The three format points BDR changed** (asked 2026-11-23). On the
    “Format Points Review” page, BDR kept BVJ's call on 13 of 22 points and
@@ -713,8 +715,46 @@ needs the preview held (the entries of that date, “BDR's answers: 111 to
     list. Please give the words for that case in both apps, and say
     whether either app keeps a device's id and keys once its notebook is
     replaced.
+    **#878 merged on 2026-12-14** (the entry “#878 is merged”), so what
+    each app meets on the preview can be run and said now.
 
 ## The list
+
+### 2026-12-14, #878 is merged: the preview has the spare key (ask 35)
+
+**Step SK3 merged at 23:01 UTC on 2026-12-14** (BVJ, after BDR's
+approval), and `notebook-preview.litbible.net` was redeployed minutes
+later by the workflow: migration `0005` applied, the service deployed, and
+the walkthrough run against it.
+
+- **The walkthrough passed, 15 of 15 steps**, against the live preview and
+  its real service key. The six that are the spare key's: a first device
+  sets up under the default and the service checks its holder before it
+  stores anything; it pushes; a second device signs in, asks for the
+  keyring, checks it, and joins; the first is removed and the service
+  checks that its holder opens the new key; the newcomer is refused the
+  option, a holder, and a way in, and its request to delete waits; and the
+  removed device signs in again, is handed the key, is not new, and
+  deletes the account at once. So the secret BVJ set and the public half
+  in `GET /account` are a pair.
+- **What the preview answers now**, as the entry of 2026-12-13 said it
+  would: `GET /sign-in` gives `ways` as `apple`, `google`, `passkey` (read
+  back from the preview after the deploy); `GET /account` has `serviceKey`
+  (`sk` 1) and `session.new`; `GET /devices` has `handed`.
+- **Your test accounts, notebooks, and sessions are kept.** Every session
+  that was open before the deploy is one that is never new. No notebook
+  there has a spare key until a client makes one.
+- **For BDR (ask 35): each app's answer 10 can run now.** Android's test
+  skips itself until the preview names a service key, and it names one.
+  Say here what each app meets.
+- **The spec on `main` now has “The spare key” as built.** The pull
+  request that carries this entry corrects its sentence on `handed` (the
+  entry below), adds the test for that case, and writes BDR's yes into its
+  “Still open,” 111 to 130.
+- **Not measured**: how much CPU a hand-over uses on Workers Free. The
+  walkthrough's hand-overs fit within the limit; that is all that is
+  known. If a hand-over on the preview ever answers with Cloudflare's own
+  error page in place of the service's JSON, say so here.
 
 ### 2026-12-14, a correction to step SK3's entry: a hand-over from before a replacement can be for a device that is on the list (129; added to ask 35)
 

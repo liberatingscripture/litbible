@@ -14,7 +14,8 @@ spare key, it describes what is to be built**, and says so where that
 sits beside something that is built. **What step SK3 built is under “Changed in step SK3,” and
 each reading it made has a number under “Still open,” 123 to 130, with a pick. BVJ took all
 eight on 2026-12-13, one with a change (129: the record of hand-overs outlasts a replaced
-notebook), and BDR said yes to all eight as written on 2026-12-14.** **What step SK2 wrote in is under “Changed in step SK2,” and
+notebook), and BDR said yes to all eight as written on 2026-12-14. The step merged that day and
+is live on the preview.** **What step SK2 wrote in is under “Changed in step SK2,” and
 each reading it made has a number under “Still open,” 111 to 122, with a pick. BVJ took all
 twelve as written on 2026-12-13, and BDR said yes to all twelve on 2026-12-14
 (`STUDY-DESK-FOR-THE-APPS.md`, the entry of that date, “BDR’s answers”).** What changed in draft 3 is

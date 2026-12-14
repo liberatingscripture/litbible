@@ -1310,15 +1310,18 @@ Nothing below changes a request that exists; each adds beside it.
 - **No client makes a spare key or asks for one.** The website's is step
   SK4, and the apps' is BDR's. Until then every notebook on the preview has
   "End-to-end encryption" on, in effect, and the new rules meet no one.
-- **Nothing of it has run on Cloudflare** until the merge that carries it:
-  the deploy's walkthrough is the first run against the real key, and the
-  first measure of a hand-over's CPU there ("The tests" above).
+- **It has run on Cloudflare since 2026-12-14**, the deploy of the merge
+  that carried it: the walkthrough passed 15 of 15 against the preview's
+  real key, the six spare-key steps among them. How much CPU a hand-over
+  uses there is still not measured, only that those runs fit ("The tests"
+  above).
 - **Production has no service key** ("Production," step 2a).
 - **Replacing a key has never been done for real** (`RUNBOOK.md`, 11). The
   move is tested with the vectors' two keys.
 - **The spec's "Still open," 123 to 130**, are this step's readings. BVJ
   took all eight on 2026-12-13, 129 with a change (the record of
-  hand-overs outlasts a replaced notebook), and they wait on BDR.
+  hand-overs outlasts a replaced notebook), and BDR said yes to all
+  eight on 2026-12-14.
 
 ## Changing things
 
