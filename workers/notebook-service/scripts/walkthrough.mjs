@@ -1,7 +1,16 @@
-// Runs the test vectors' walkthrough against a running service, over HTTP:
-// the check to make after a deploy, and the quickest proof that a local
+// Runs the test vectors' two walkthroughs against a running service, over
+// HTTP: the check to make after a deploy, and the quickest proof that a local
 // `npm run dev` works. The steps are the ones the test suite runs in workerd
-// (test/walkthrough.js); only the way a request is sent differs.
+// (test/walkthrough.js, and test/walkthrough-spare.js for a notebook at the
+// default, with the spare key); only the way a request is sent differs.
+//
+// The second walkthrough needs the service to hold a service key (README,
+// "The service key"). It checks, against the real key, that a first device
+// sets up at the default, that a second is handed the keyring by signing in,
+// that the service refuses a session in its first week the five things it
+// must, and that a device a newcomer removed comes back as it was. It can't
+// let seven days pass, so the vectors' last steps (the option turned on and
+// off again) run in the test suite alone.
 //
 //   npm run walkthrough                           the local `npm run dev`
 //   npm run walkthrough -- https://<the address>  a deployed preview
@@ -12,15 +21,16 @@
 // from this package's own .dev.vars, and for any other address by asking at
 // the terminal, where it is drawn as asterisks as it is typed or pasted.
 //
-// Each run makes its own test account (walkthrough-<time>-<random>), so runs
-// never meet, and its last step deletes that account, so a run that passes
-// leaves nothing behind. One that fails partway leaves its test account in
-// the preview database.
+// Each run makes its own two test accounts (walkthrough-<time>-<random>, and
+// the same with -spare), so runs never meet, and each walkthrough's last step
+// deletes its account, so a run that passes leaves nothing behind. One that
+// fails partway leaves its test account in the preview database.
 // It needs the preview's way in, so it cannot run against production.
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import * as ref from "../../../src/lib/desk-crypto.mjs";
 import { walkthroughSteps } from "../test/walkthrough.js";
+import { spareKeySteps } from "../test/walkthrough-spare.js";
 import { askHidden } from "./ask-hidden.mjs";
 
 const base = (process.argv[2] ?? process.env.NOTEBOOK_URL ?? "http://localhost:8787").replace(/\/+$/, "");
@@ -85,7 +95,11 @@ async function main() {
   console.log(`${base}  interface ${hello.body.interface}  service time ${hello.body.time}`);
 
   const account = `walkthrough-${Date.now().toString(36)}-${ref.toBase64url(ref.randomBytes(6))}`;
-  const steps = walkthroughSteps({ call, ref, vectors, secret, account });
+  const steps = [
+    ...walkthroughSteps({ call, ref, vectors, secret, account }),
+    // A second notebook, at the default, under an account of its own.
+    ...spareKeySteps({ call, ref, vectors, secret, account: `${account}-spare` }),
+  ];
   let passed = 0;
   for (const { name, run } of steps) {
     try {
@@ -98,6 +112,6 @@ async function main() {
       break;
     }
   }
-  console.log(`${passed} of ${steps.length} steps passed (test account ${account}).`);
+  console.log(`${passed} of ${steps.length} steps passed (test accounts ${account} and ${account}-spare).`);
   return passed === steps.length ? 0 : 1;
 }

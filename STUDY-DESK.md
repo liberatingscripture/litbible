@@ -6388,16 +6388,21 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
    - **The spare key, built** (a Fable session; SK1 to SK5, below), with
      its secret typed by BVJ for each environment and two-step sign-in
      required of every member of the Cloudflare account (BVJ). **SK1 is
-     written** (2026-11-29, the spec's draft 3) **and SK2 is built**
-     (2026-12-13, the reference and vectors version 5); SK3 to SK5 are
-     not started, so no reader can meet any of it.
+     written** (2026-11-29, the spec's draft 3), **SK2 is built**
+     (2026-12-13, the reference and vectors version 5), **and SK3 is
+     built** (2026-12-13, the service, with the preview's secret set by
+     BVJ); SK4 and SK5 are not started, so no reader can meet any of it.
+     **Production's service key is not made**: it is made with one offline
+     copy (BVJ, 2026-12-13; Phase 6, “Before launch”).
    - **Someone can act if BVJ can't** (BVJ, 2026-11-30, under “Decisions”;
      `DISASTER-RECOVERY.md`, “If the owner can't act”). Three things:
      sealed instructions in the hands of the person BVJ named to act for
      them; a successor named on the GitHub account; and one dry run, in
      which that person and BDR follow the instructions without BVJ's help,
-     up to the sign-in. An offline copy of the service's secret, if step
-     SK3 keeps one, goes in the instructions and nowhere else. Not started.
+     up to the sign-in. The offline copy of production's service key goes
+     in the instructions and nowhere else (BVJ, 2026-12-13, step SK3: no
+     copy of the preview's, and one for the live version; Phase 6, “Before
+     launch”). Not started.
    - **Fable's research on the lawyer questions**, its recommendations in
      the pages (BVJ, 2026-11-26; “The lawyer questions, for Fable,” below).
      **Researched** (2026-11-30, `STUDY-DESK-LEGAL-RESEARCH.md`): every
@@ -6547,6 +6552,79 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
      key except to that account's own session. **Its merge redeploys the
      preview BDR's apps build against, and a migration can't be rolled
      back**: say so in the pull request, and tell BDR first.
+     **Built 2026-12-13.** What to know from it:
+     - **What was built.** The third kind of holder, with the service's
+       own writing of the four checks (`src/spare.js`), made wherever a
+       request brings a service's holder or a change of key keeps one,
+       before anything is stored. `POST /keyring/service`
+       (`src/handover.js`): the keyring handed to a session that signed in
+       within ten minutes, isn't open, and has asked for no other device,
+       sealed to the key that device sent. The record of hand-overs (the
+       20 newest, 90 days, in `GET /devices`). The session that is new to
+       the notebook: seven days, the five things it can't do, `own_entry`,
+       `was`, and a device that keeps its standing when a newcomer removes
+       it. The hourly run moves spare keys to a new service key, three a
+       run. `GET /sign-in` answers Apple and Google first. One migration,
+       `0005`. A script that makes a service key and hands its private
+       half to Wrangler unseen (`scripts/make-service-key.mjs`).
+     - **The preview's secret is set, and no one saw it.** BVJ ran the
+       script on 2026-12-13: `SERVICE_KEY_1`, checked by name. Its public
+       half is in `wrangler.jsonc`, and the secret is in the preview's
+       `secrets.required`. **BVJ, the same day, on 95's question of an
+       offline copy: “No copy, but make sure it's noted in Phase 6 to
+       create one for the live version.”** So the preview's key has no
+       copy, and production's gets one when it is made (Phase 6, “Before
+       launch”; under “Decisions,” that day).
+     - **What was verified.** The service's own suite passes in workerd on
+       a local D1 (2,687 tests, 225 of them in six new files): each check of each
+       request in its order, the vectors' `serviceHolder` and `move`
+       cases word for word, and the vectors' second walkthrough with its
+       exact bytes. Each new guard was weakened in turn and a test failed
+       each time. Both walkthroughs pass over HTTP against a local
+       `wrangler dev` (15 of 15 steps), with the service's holder sealed
+       by the website's reference. The root `npm test` and `npm run check`
+       pass; the root suite runs this service's code in Node with the new
+       migration.
+     - **What wasn't.** Nothing has run on Cloudflare: the deploy that
+       follows the merge is the first, and its walkthrough is the first
+       proof that the secret BVJ set and the public half in the repository
+       are a pair (they came from one run of the script, and the public
+       half was copied from its output). How much CPU a hand-over costs
+       there is not measured: its cryptography took 2.5 to 6 ms across
+       runs in workerd on a laptop, against the 10 ms Workers Free allows
+       a request, so the first hand-over on the preview is worth watching. No client has met any of it: the
+       website's is SK4, and the apps' is BDR's. The ten minutes and the
+       seven days were tested by moving dates in the database, never by
+       waiting. Replacing a service key has never been done for real.
+     - **The spec changed where the code needed more than it said**: its
+       “Changed in step SK3,” and each reading is a pick under its “Still
+       open,” 123 to 130. **BVJ took all eight on 2026-12-13, 129 with a
+       change** (under “Decisions,” that day), and they wait on BDR. The
+       ones a reader could meet: a broken service key answers “the
+       service is having trouble,” never a fault of the reader's (123); a
+       replaced notebook keeps its record of who was handed its key (129,
+       where the step first deleted it and BVJ said to keep it); and a
+       service key that is replaced moves three notebooks an hour on the
+       free plan, so the old secret lingers about two weeks for each
+       thousand default notebooks (130).
+     - **What the merge does to the preview**: migration `0005` is applied
+       for good; `GET /account`, `GET /devices`, and `GET /sign-in` answer
+       with the new members and order; every session open that day is one
+       that is never new; and nothing changes for a notebook with no spare
+       key, which is every notebook there until a client makes one.
+     - **BDR was told first, through the repository.** The apps' entry
+       and its ask went to `main` ahead of the step, in a docs-only pull
+       request of their own (#879; BVJ, 2026-12-13: “Yes, entry first”),
+       since an entry inside the step's own pull request would have
+       reached `main` only with the merge that changes the preview. The
+       ask is 35 (it went out as 28 and was renumbered on 2026-12-14,
+       since 28 to 34 are on Featherboa's branch). **The step's pull
+       request (#878) waits on BDR's review and approval before it
+       merges** (BVJ, 2026-12-13; `STUDY-DESK-FOR-THE-APPS.md`, the head
+       of “Waiting to hear from the apps”).
+     - **Left alone on purpose**: the website's pages and connector (SK4),
+       every word a reader sees (SK5), and production, which has no
+       service key.
    - **SK4. The website** (`src/scripts/desk/account/`, `sync/`): the
      connector takes the key from the service's holder after sign-in;
      setup makes the default, with one quiet line about the option; the
@@ -6760,6 +6838,17 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
      `origin` (both were still there on 2026-11-24). No `hidden` record
      was ever written (the feature was never switched on), so there is
      nothing to migrate or keep.
+   - **An offline copy of the live service key** (BVJ, 2026-12-13, step
+     SK3: “No copy, but make sure it's noted in Phase 6 to create one for
+     the live version”). The spare key's secret on the preview has no copy
+     outside Cloudflare. Production's is a new key of its own, **made with
+     one offline copy, as it is made** (a Worker secret can't be read back
+     afterward): `workers/notebook-service/README.md`, “Production,” step
+     2a, has the command. The copy goes in the sealed instructions and
+     nowhere else (`DISASTER-RECOVERY.md`, “If the owner can't act”), and
+     no assistant is shown it. It comes before any reader's account, so it
+     is also a line of Phase 4's “Before accounts open” (“The spare key,
+     built”).
    - **The announcement.** M12 decided on a line in the release notes and
      the newsletter at launch (the newsletter is written in Brevo). Decide
      whether the site's one announcement popover, now the apps' launch,
@@ -8998,6 +9087,52 @@ split itself is still a proposal BVJ worked within but hasn't confirmed.
   values, so themes, print and contrast decide how they look, and a
   reader's accessibility font still wins on screen. Left out: images and
   tables. The set can grow later but never shrink.
+
+### 2026-12-13 (the spare key, step SK3: eight picks, one changed)
+
+**Step SK3 made eight picks that BVJ hadn't seen**
+(`STUDY-DESK-ENCRYPTION.md`, “Still open,” 123 to 130): readings the code
+forced where the spec was silent. BVJ was walked through each before the
+step's pull request (#878) merged, and answered: “yes for all. for 129,
+keep.”
+
+- **As written** (123 to 128, and 130): the service key's settings, and
+  that a broken key answers “the service is having trouble” and never
+  blames the reader (123); a spare key's form, and that a dead one still
+  counts as a holder (124); the hand-over's details (125); where a new
+  session's refusal falls in a change of key (126); who is marked as
+  never new, a lost secret ending the seven days among it (127); `was`
+  and `own_entry` (128); and that a replaced service key moves three
+  notebooks an hour on the free plan (130).
+- **Changed: 129, a replaced notebook keeps its record of hand-overs.**
+  The step had built it the other way, deleting the record with the
+  notebook. The walk-through put both sides, and the lean it gave was to
+  keep: a reader who keeps the default never needs to replace a notebook,
+  so a replacement there is likely someone else's doing, and that is when
+  the line “a device was given your notes” matters most. The service and
+  its tests were changed the same day, before the merge. The rest of 129
+  stands as built: signing a device out forgets its saved standing, and a
+  replacement forgets every session's standing.
+- **For BDR**: all eight now wait on BDR alone
+  (`STUDY-DESK-FOR-THE-APPS.md`, ask 35, which went out as 28).
+
+### 2026-12-13 (the spare key, step SK3: no offline copy of the preview's key)
+
+**Step SK3 asked 95's last question**, whether a copy of the service's
+secret is kept offline (`STUDY-DESK-ENCRYPTION.md`, “Still open,” 95).
+BVJ: “No copy, but make sure it's noted in Phase 6 to create one for the
+live version.”
+
+- **The preview's service key has no copy anywhere but Cloudflare.** BVJ
+  made it that day with a script that handed its private half to Wrangler
+  unseen (`SERVICE_KEY_1`). If it is ever lost, a new one is made; the
+  preview holds test data.
+- **Production's gets one offline copy, made as the key is made.** It is
+  in Phase 6's “Before launch” list, in “Before accounts open,” and in the
+  service's README (“Production,” step 2a). Where it goes was decided on
+  2026-11-30: the sealed instructions and nowhere else.
+- **The step's own readings** (the spec's “Still open,” 123 to 130) were
+  put to BVJ later that day: the entry above.
 
 ### 2026-12-13 (the spare key, step SK2: twelve picks, each as written)
 

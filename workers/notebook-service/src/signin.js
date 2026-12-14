@@ -43,9 +43,14 @@ import {
   rpIdFor,
 } from "./passkey-form.js";
 
-/** Which ways to sign in this deployment offers, in the order a client might show them. */
+/**
+ * Which ways to sign in this deployment offers, in the order a reader sees
+ * them: Apple and Google first, then the passkey (BVJ, 2026-11-26; the
+ * spec's "Still open," 108). Under the default a passkey signs the reader in
+ * and holds nothing, so it is the quieter third.
+ */
 export function signInWays(env) {
-  return [...(passkeysOn(env) ? ["passkey"] : []), ...(appleOn(env) ? ["apple"] : []), ...(googleOn(env) ? ["google"] : [])];
+  return [...(appleOn(env) ? ["apple"] : []), ...(googleOn(env) ? ["google"] : []), ...(passkeysOn(env) ? ["passkey"] : [])];
 }
 
 /** GET /sign-in, from anyone: which ways to sign in are on here, and Turnstile's site key where it is on (src/turnstile.js). */

@@ -4,13 +4,17 @@
 (2026-11-29), with the apps’ sentences and vectors written in on 2026-12-13 (step SK2). It adds
 the service’s holder: the spare key BVJ chose on 2026-11-26 (BDR’s level 2), with “End-to-end
 encryption” as each reader’s option. Of the spare key, the reference and the vectors are built
-(version 5, step SK2, 2026-12-13); the service, the website, and the pages’ words are not.** The
-service is still draft 2’s, so it knows two kinds of holder and not the third.
-This draft is the plan’s step SK1; the service (SK3), the website (SK4), and the pages’ words
-(SK5) follow SK2 in that order (`STUDY-DESK.md`, “Order of
-work,” 4, “The spare key”). **Wherever this draft describes what the service does with its
-holder, or what a client’s pages do, it describes what is to be built**, and says so where that
-sits beside something that is built. **What step SK2 wrote in is under “Changed in step SK2,” and
+(version 5, step SK2, 2026-12-13), and so is the service (step SK3, 2026-12-13: the third kind of
+holder, the hand-over, and the session that is new; the preview takes it when its pull request
+merges); the website and the pages’ words are not.**
+This draft is the plan’s step SK1; the website (SK4) and the pages’ words
+(SK5) follow SK3 in that order (`STUDY-DESK.md`, “Order of
+work,” 4, “The spare key”). **Wherever this draft describes what a client’s pages do with the
+spare key, it describes what is to be built**, and says so where that
+sits beside something that is built. **What step SK3 built is under “Changed in step SK3,” and
+each reading it made has a number under “Still open,” 123 to 130, with a pick. BVJ took all
+eight on 2026-12-13, one with a change (129: the record of hand-overs outlasts a replaced
+notebook), and BDR has not seen them.** **What step SK2 wrote in is under “Changed in step SK2,” and
 each reading it made has a number under “Still open,” 111 to 122, with a pick. BVJ took all
 twelve as written on 2026-12-13, and BDR has not seen them.** What changed in draft 3 is
 listed under “Changed for the spare key,” and each choice the draft made has a number under
@@ -18,8 +22,9 @@ listed under “Changed for the spare key,” and each choice the draft made has
 and BVJ took the pick for each** (“Yes, both picks”): what a stolen Apple or Google sign-in may
 read under the default (100), and what it may change (101). Both are in the decided lists below,
 and both are for BDR to confirm. **BVJ took every other pick as written on 2026-11-30** (“yes”):
-94 to 99 and 102 to 110, with the numbers in them. One question in 95 stays open, whether a copy
-of the service’s secret is kept offline, which step SK3 asks. BDR answered the same picks on
+94 to 99 and 102 to 110, with the numbers in them. 95’s one open question, whether a copy
+of the service’s secret is kept offline, was asked in step SK3: **BVJ, 2026-12-13: no copy of
+the preview’s, and one is made for production’s** (95). BDR answered the same picks on
 2026-11-29 (`STUDY-DESK-FOR-THE-APPS.md`, ask 24). The sentences and the six vectors the apps
 asked for then are written in (step SK2), each as a pick under “Still open,” 111 to 122, which
 BVJ took as written on 2026-12-13 and which wait on BDR.
@@ -509,7 +514,7 @@ checks this instead:
   hash. Someone who had both a proof and a stolen sign-in could open a session: they could then pull
   sealed rows they can’t read and make the changes the proof gates, which is where draft 1 stood
   for any stolen sign-in. They still read nothing.
-- **With the spare key** (draft 3; not built). Under the default the service’s own code can open
+- **With the spare key** (draft 3; in the service since step SK3). Under the default the service’s own code can open
   the keyring, so the service could make the proof itself, and a proof no longer shows it that a
   session got the key from the reader. The proof still does two things there: it shows that a
   session holds the *current* key, so a device that has fallen behind is told so, and it keeps a
@@ -852,8 +857,9 @@ places before the day it matters.
 **New in draft 3; BVJ took its picks on 2026-11-30, and BDR said “OK as written”
 on 2026-11-29** (“Still open,” 94 to 96). **The reference seals it, opens it, and makes its
 checks from vectors version 5** (step SK2: `sealServiceHolderRecord`, `openServiceHolder`, and
-`moveServiceHolderRecord` in `src/lib/desk-crypto.mjs`; the vectors’ `serviceHolder`). The
-service doesn’t have it yet (step SK3).
+`moveServiceHolderRecord` in `src/lib/desk-crypto.mjs`; the vectors’ `serviceHolder`). **The
+service has it since step SK3** (2026-12-13; `src/spare.js` in `workers/notebook-service/`, its
+own writing of the same checks, held to the same vectors and to the reference).
 It is the spare key of BVJ’s decision of 2026-11-26: a holder whose record the service can open,
 with a secret of its own, so that the service can hand the keyring to a device whose reader has
 signed in. A notebook has at most one. A notebook that has one is at the default, and one that has
@@ -868,6 +874,20 @@ replaces it takes the next. The secret that holds key `sk` is named `SERVICE_KEY
 `DISASTER-RECOVERY.md` names it. A client reads the current key and its `sk` from `GET /account`
 each time it needs one (under “The service’s interface,” “The spare key”), checks that the public
 half is a point, and never uses one kept from an earlier visit.
+
+**In a deployment’s configuration** (step SK3; “Still open,” 123). Three names, and the first
+two are plain variables: `SERVICE_KEY_CURRENT` is the `sk` of the current key, as digits;
+`SERVICE_KEY_PUBLIC_<sk>` is that key’s public half, the 65 bytes in base64url; and
+`SERVICE_KEY_<sk>` is the secret. A key that has been replaced keeps its own two names until
+its records are moved. **A deployment has a service key when all three are there for the
+current `sk` and the public half is a point**; otherwise `GET /account` answers `serviceKey:
+null`, and no notebook there can be at the default. **A secret that isn’t a private key, or
+that isn’t its public half’s own, is the deployment’s fault and is answered as one**: every
+request that would open or check a spare key with it is refused `error` (500), and nothing is
+stored. It is never answered as a fault in what the device sent. BVJ makes the pair
+with a script that hands the private half to Wrangler and prints only the public half
+(`scripts/make-service-key.mjs` in the service’s folder), so the two are a pair unless someone
+edits one.
 
 **The holder is a holder like the others.** A device makes it: a P-256 key pair at random, an id,
 a record, a card, and the keyring sealed to the holder’s public key. Only the record’s seal
@@ -979,7 +999,8 @@ key nowhere and logs none of it.
 **The service’s code opens a spare key in those two places and no other** (BVJ, 2026-11-26: no
 person uses one): to check a holder as it is written or kept, and to hand the keyring to a
 session signed in to that account. It never opens a record or a card. The service’s README and
-`workers/CLAUDE.md` say so for whoever changes its code (step SK3).
+`workers/CLAUDE.md` say so for whoever changes its code (since step SK3), and the header of
+`src/spare.js` says it where the code is.
 
 **Replacing the service key** (the pick for “Still open,” 95). The key has an id so that the
 secret can be replaced: for a reason and never on a schedule (BVJ, 2026-11-30), such as that
@@ -989,6 +1010,17 @@ can open every one. No device does anything, no notebook’s key changes, and no
 touched. While that runs the service holds both secrets and opens each record under the key it
 names. When no record names the old key, BVJ removes the old secret. A device that seals a holder
 to a key that has just been replaced is refused, reads `GET /account`, and seals again.
+
+**How the move runs** (step SK3; “Still open,” 130). The service’s hourly run does it: each run
+moves a few records (three, on Workers Free, where a run has 10 ms of CPU) from any older key
+the deployment still holds to the current one, and its one log line counts what it moved, what
+still waits, and what is dead. Each write carries its own condition, that the record is still
+the one that was read, so a holder removed or replaced a moment ago is left alone. **A move
+changes the record and its `sk` and nothing else**: not the lists’ version, so no device
+fetches anything because of it, and a device that reads the holder list sees the new `sk` the
+next time it looks. While an old key waits, both of its halves stay in the configuration.
+“Current” is the only direction: if an older key is made current again, the records move back
+to it the same way.
 
 **Moving a record writes its `sk` again** (vectors version 5, `serviceHolder`’s `move`; “Still
 open,” 112). A record names the service key it is sealed to, and check 2 holds it to the key
@@ -1236,7 +1268,9 @@ nothing. So the service keeps its own record of each hand-over, which no session
 - **What is kept**: the id of the device the keyring was sealed for, the kind of device in its
   own word (`platform`), the kind of way in the session came through (which the service knows
   for itself), and when. Nothing else, and no address.
-- **How long**: the 20 newest for an account, each for at most 90 days.
+- **How long**: the 20 newest for an account, each for at most 90 days. **Replacing the notebook
+  doesn’t shorten it** (BVJ, 2026-12-13; “Still open,” 129): the record stays with the account,
+  and the next notebook’s devices read it. Only deleting the account removes it.
 - **Who is told**: every open session of the account, with the device list (`GET /devices`).
 - **What a device does with it**: it tells its reader of each hand-over it hasn’t told them of
   before, as it tells them of a new device: “[name] opened your notebook on [date], signed in
@@ -1361,7 +1395,7 @@ not rely on.**
 | An approval in progress, for at most ten minutes | MACs and HPKE | The new device’s model and platform, nothing else |
 | A request to replace the notebook or delete the account, while it waits (under “Deleting the account”): which of the two, when it was made and falls due, the kind of device in the device’s own word, the kind of way in it came through, and the hash of the session that asked | plain | Yes |
 | When the account’s notebook was last replaced, and the same two words about the request that asked | plain | Yes |
-| **From draft 3, not built.** The service key: a P-256 key pair for each `sk` in use | the private half a Worker secret, outside the database and its backups; the public half plain, in the deployment’s configuration | The service’s code can use it. No person may (BVJ, 2026-11-26), and a Worker secret can’t be read back |
+| **From draft 3.** The service key: a P-256 key pair for each `sk` in use | the private half a Worker secret, outside the database and its backups; the public half plain, in the deployment’s configuration | The service’s code can use it. No person may (BVJ, 2026-11-26), and a Worker secret can’t be read back |
 | **From draft 3.** The service’s holder, for a notebook at the default: its id, its `sk`, its record, its card, and the keyring sealed to it | the record sealed to the service key (HPKE), the card under the card key, the keyring sealed to the holder (HPKE) | **The service’s code can open the record, and with it the keyring: this is the spare key.** A notebook with “End-to-end encryption” on has none |
 | **From draft 3.** The record of hand-overs: for each of the newest 20, for up to 90 days, the device id the keyring was sealed for, the kind of device in its own word, the kind of way in, and when | plain | Yes. No address |
 | **From draft 3.** For each session: when it first became open on the notebook, whether it is one that is never new, and the one device id it has asked the spare key for. For 90 days after some sessions end (under “A session new to the notebook”): the hash of its token, the entry it was attached to, and its standing | plain | Yes. The hash opens nothing |
@@ -1578,7 +1612,8 @@ announces it: “[name] was added to your notebook on [date]” and how (“by s
 
 ### By the spare key
 
-**New in draft 3** (“Still open,” 97 and 99). The request is not built (step SK3). The device’s
+**New in draft 3** (“Still open,” 97 and 99). The request is in the service since step SK3
+(2026-12-13). The device’s
 checks at step 3 are in the reference from vectors version 5 (`acceptHandOver`; the vectors’
 `handOver`).
 
@@ -2097,12 +2132,12 @@ counts exactly where the real one says it is approximate. **Production is prepar
 deployed.** What moved is under “Changed in step 4f,” and every choice is under “Still open,” 59
 to 73. **For BDR to confirm.**
 
-**The spare key is not built (draft 3, 2026-11-29; step SK3).** Everything it adds to this
-interface is in one subsection, “The spare key,” which says so at its head: one request, one kind
-of holder, and a few members and words. **Nothing else in this section was changed for it**, so
-outside that subsection every table, shape, and word is still what the service does today, and
+**The spare key is built (draft 3, 2026-11-29; step SK3, 2026-12-13).** Everything it adds to
+this interface is in one subsection, “The spare key”: one request, one kind
+of holder, and a few members and words. **Nothing else in this section was rewritten for it**, so
+a request’s own table still reads as it did, and
 where a table here says “open” or “at least one holder,” the subsection says what the spare key
-adds.
+adds or changes (the order of `GET /sign-in`’s `ways` among them).
 
 ### How a request is carried
 
@@ -2547,11 +2582,14 @@ DELETE /waiting
 
 ### The spare key
 
-**Not built: step SK3.** Everything in this subsection is draft 3’s (“Still open,” 94 to 110,
-whose picks BVJ took on 2026-11-29 and 2026-11-30, and BDR answered on 2026-11-29), and the
-service does none of it yet. **Every change the spare
-key makes to a request written elsewhere in this section is said here and nowhere else**, so the
-rest of the section is still exactly what the service does today. It is one request, one kind of
+**Built in step SK3 (2026-12-13).** Everything in this subsection is draft 3’s (“Still open,” 94
+to 110, whose picks BVJ took on 2026-11-29 and 2026-11-30, and BDR answered on 2026-11-29) with
+step SK2’s sentences (111 to 122), and the service does all of it. **Where building it had to
+decide something these words didn’t, the sentence is marked “(step SK3)” and has a number under
+“Still open,” 123 to 130, with a pick. BVJ took all eight on 2026-12-13, 129 with a change, and
+they wait on BDR.** **Every change the spare
+key makes to a request written elsewhere in this section is said here and nowhere else.** It is
+one request, one kind of
 holder, and the members and words listed at its end.
 
 **The service key, and whether a session is new, in `GET /account`:**
@@ -2567,7 +2605,11 @@ GET /account
 - **`serviceKey`** is the service’s current key (under “The service’s holder”): the one a device
   seals a service’s holder’s record to, today. It is `null` where the deployment holds none;
   there a notebook can’t be at the default, and a service’s holder in any request is refused by
-  the rule `service_key`.
+  the rule `service_key`. Every deployment answers the member, `null` or not. (Step SK3; 123.)
+  “Holds none” is exact: it names no current `sk`, or has no secret for it, or has no public
+  half for it that is a point. A deployment whose secret is not a private key, or not its
+  public half’s own, still names the key here, and answers `error` (500) to each request that
+  would use it: the fault is the deployment’s, and no device can mend it.
 - **`session.new`** is `null`, or the time until which this session is new to the notebook (under
   “A session new to the notebook”). It is `null` for a session that isn’t open.
 
@@ -2580,14 +2622,20 @@ GET /account
 ```
 
 It has no `credential`, and its `record` is an HPKE seal, where a recovery or passkey holder’s is
-`{ "nonce", "ct" }`. Each request that takes one makes the four checks under “The service’s
+`{ "nonce", "ct" }`. (Step SK3; 124.) `sk` is this kind’s alone: a holder of another kind that
+carries one is `bad_request`, as a `credential` on any kind but `passkey` is, and so is a
+service’s holder with none, or with one that isn’t a whole number of 1 or more. **A new
+service’s holder always has a new id**, also when it takes a dead one’s place: in
+`POST /holders` an id the notebook already has is `exists` with `what: "holder"`, which is
+checked before anything about the kind, and a change of key refuses a repeated id as it always
+has. Each request that takes one makes the four checks under “The service’s
 holder” before it stores anything:
 
 | Request | What changes |
 |---|---|
 | `POST /notebook` | `holders` may hold one of kind `service`, which by itself is “at least one holder.” More than one is refused by the rule `one_service`. The four checks are made against the request’s `proofHash`, with `kid` 1 |
 | `POST /holders` | Kind `service` is how the option is turned off. It is refused `exists` with `what: "service"` if the notebook has a service’s holder that isn’t dead; a dead one is replaced by the new one in the same step. The four checks are made against the stored hash and the current `kid` |
-| `POST /notebook/key` | **A kept service’s holder’s new keyring is checked** (checks 3 and 4, against the request’s `proofHash` and the next `kid`), so a change of key that would leave the spare key unable to open the new key is refused whole. **A kept holder that is dead is stored unchecked**, since the service can’t open its record (“Still open,” 114). **Naming the service’s holder in `removeHolders` is how the option is turned on.** `newHolders` may hold one of kind `service`, checked as at setup. At most one service’s holder remains |
+| `POST /notebook/key` | **A kept service’s holder’s new keyring is checked** (all four checks: the stored record under the key it names, then the new keyring against the request’s `proofHash` and the next `kid`), so a change of key that would leave the spare key unable to open the new key is refused whole. **A kept holder that is dead is stored unchecked**, since the service can’t open its record (“Still open,” 114). **Naming the service’s holder in `removeHolders` is how the option is turned on.** `newHolders` may hold one of kind `service`, checked as at setup (against the request’s `proofHash` and the next `kid`). At most one service’s holder remains, **and a dead one counts as one here** (step SK3; 124): a change of key that brings a new one names the dead one in `removeHolders`, or is refused `one_service` |
 | `GET /holders` | A service’s holder is answered as `{ "id", "kind": "service", "sk": 1, "dead": false }`, with no record and no keyring: no device can open either |
 | `GET /devices` | A service’s holder is answered as `{ "id", "kind": "service", "sk", "dead", "card", "added", "by" }`. A device’s `how` may be `service`. The answer gains `handed` (below) |
 | `POST /devices` | Naming the service’s holder as `holder` lists the device as added by `service`. Nothing else is checked: the proof shows the key, as it does for a device that came in through any holder |
@@ -2596,6 +2644,10 @@ holder” before it stores anything:
 - **`dead`** is true when the deployment holds no secret for the `sk` a holder’s record is sealed
   to (under “The service’s holder,” “If a secret is lost”). A dead holder hands nothing over, and
   wherever a rule asks whether the notebook has the service’s holder, a dead one counts as none.
+  (Step SK3; 124.) **It is still a holder on the list**: it counts toward the list’s room, toward
+  “at most one service’s holder” at a change of key, and toward `holder_needed`, so a notebook
+  whose only holder is dead is not refused a change of key for having none. It can’t be the
+  only holder at setup, where a holder whose `sk` isn’t the current key is refused.
 - **A refused holder** is `not_allowed`: by the rule `service_key` when its `sk` isn’t the current
   one (the body carries `serviceKey`, so the device can seal again without another request), and
   by the rule `service_holder` when a check fails, with `check`, its number from 1 to 4. Either
@@ -2605,7 +2657,7 @@ holder” before it stores anything:
 
 | Request | From | The service checks | Then |
 |---|---|---|---|
-| `POST /keyring/service` with the device’s id, its device key’s public half, its platform, and perhaps the token of the session the device last had | signed in, not open | the account has a notebook; the session signed in no more than ten minutes ago; the notebook has a service’s holder that isn’t dead; the device id has no entry; the session has asked for no other device id | The service opens its holder, seals the keyring to that public key, records the hand-over, and answers. The session is not open until it joins |
+| `POST /keyring/service` with the device’s id, its device key’s public half, its platform, and perhaps the token of the session the device last had | signed in, not open | the account has a notebook; the session signed in no more than ten minutes ago; the body’s form, and that `public` is a point; the notebook has a service’s holder that isn’t dead; the device id has no entry; the session has asked for no other device id | The service opens its holder, seals the keyring to that public key, records the hand-over, and answers. The session is not open until it joins |
 
 ```text
 POST /keyring/service   { "device": "<uuid>", "public": "<65 bytes>", "platform": "web",
@@ -2624,6 +2676,15 @@ POST /keyring/service   { "device": "<uuid>", "public": "<65 bytes>", "platform"
   116): a device that kept its id and lost its keyring asks under that id, is told `exists`,
   makes a new id, and asks again, and the second request is answered. An open session that is
   refused `already_open` signs its entry out and signs in again (under “By the spare key”).
+- **As built** (step SK3; 125). The three checks of the session come before the body is read, so
+  a session that is open, has no notebook, or signed in too long ago is told so whatever it
+  sent. **`public` must be a point on the curve**, like every public key a client is given: one
+  that isn’t is `bad_request` with `field: "public"`. **The service makes all four checks of
+  its own stored holder** before it seals anything, against the hash and the `kid` it holds. A
+  stored holder passed them when it was written and at every change of key since, so one that
+  fails now is the service’s fault: the answer is `error` (500), nothing is handed over, and
+  nothing is recorded. The request is counted under the general limit by address (“How often a
+  client may ask”) and has no limit of its own.
 - **Ten minutes, counted from the sign-in that made the session.** A session that is signed in
   and no more lasts 30 days, and a token kept that long (by a phone that signed in on the website
   only to cancel a request, say) should not be able to fetch a key weeks later. A device asks
@@ -2640,7 +2701,10 @@ POST /keyring/service   { "device": "<uuid>", "public": "<65 bytes>", "platform"
   is ignored and the request goes on, so a guess learns
   nothing. It is never a way in: the session that sends it has already signed in.
 - **Asking again is answered again**, for the same device id and public key, since the first
-  answer may never have arrived. It writes nothing new.
+  answer may never have arrived. It writes nothing new. (Step SK3; 125.) **The service keeps the
+  device id it answered and not the public key**, so what it holds a session to is the id: a
+  repeat under the same id is answered again whatever `public` it carries, sealed to the key
+  that request sends. It adds no line to the record of hand-overs, and its `was` is not read.
 - **The keyring is sealed for this answer** with HPKE to `public`, as any sealed keyring is, and
   carries the `kid` it was current at. If the key changes between the hand-over and the join,
   `POST /devices` answers `old_key`, and the device asks again.
@@ -2661,7 +2725,17 @@ The 20 newest for the account, oldest first, each kept for at most 90 days (unde
 hand-overs”). `through` is the kind of the way in the session came through (`apple`, `google`,
 `passkey`; on the preview, also `preview`), as the service saw it. `device` may be an id that is
 on the device list, or one that never joined or has since left. The hourly run deletes what is
-older than 90 days.
+older than 90 days. (Step SK3; 125, 129.) **Every deployment answers `handed`**, an empty list
+where there is none. **`through` may be `null`**: the way in was removed between the sign-in and
+the request, which is rare, and a client says “signed in” with no provider. A hand-over is
+recorded in the same step as the answer, so there is none without an answer and no answer
+without one. **Replacing the notebook keeps the record** (BVJ, 2026-12-13; 129). A reader who
+keeps the default never needs to replace a notebook, since signing in gets the key back, so a
+replacement there is likely someone else’s doing, which is when the warning matters most. The
+next notebook’s devices read the old lines with their list: each is for a device id that is on
+no list now, and its `when` is earlier than the account’s `replaced.when`. By the rule above
+(118) such a device lists them and doesn’t announce them, since each is earlier than its own
+entry. Only deleting the account removes the record.
 
 **A session new to the notebook** (BVJ, 2026-11-29; “Still open,” 101). The service
 keeps, for each session, when it first became open on the account’s notebook, and whether it is
@@ -2683,11 +2757,26 @@ Everything else an open session may send, a new one may: `GET /rows`, `POST /row
 `GET /devices`, `PUT` and `DELETE /devices/<id>` for its own device, a change of key that
 removes a device, and `DELETE /waiting`. The session is checked before the body, so
 `new_session` comes before any fault in what was sent, but for `POST /notebook/key`, whose body
-says whether the rule applies.
+says whether the rule applies. (Step SK3; 126.) **There it comes after the body’s form,
+`old_key`, and `lists_changed`, and before every other rule** (`every_device`, `every_holder`,
+`keep_own_device`, `holder_needed`, and the rest), so a session that is new learns that it
+must wait before it is told what else was wrong with a request it may not make.
 **A session is marked as never new** when it sets the notebook up, when it accepts an approval,
 when it becomes open on a notebook that has no live service’s holder, and, with every other
 session then open, when a service’s holder is added. A replaced notebook forgets all of it, as
 it forgets every proof.
+
+**As built** (step SK3; 127). **“No live service’s holder” means what `dead` means**: a session
+that opens the notebook while its service’s holder is dead is marked as never new, and stays so
+if the lost secret is set again; and while a holder is dead no session is new, since
+`session.new` is asked only while there is a live one. **At a change of key**, the session
+that makes it is marked as never new when the change leaves no live service’s holder, or when
+it brings one in `newHolders`; every other session proves the new key afterward and is marked,
+or not, by what the notebook has at that moment. **`session.new` is `null` whenever no rule
+would refuse the session**: it isn’t open, or the notebook has no live service’s holder, or
+its seven days are up, or it is one that is never new. **A session that was open before the
+service knew the rule** (every session on the preview on the day step SK3 was deployed) is one
+that is never new, since no notebook had a service’s holder then.
 
 **A session that is new attaches only to its own entry.** While the notebook has a live
 service’s holder, `POST /session/proof` from a session that is new, or that has not yet been
@@ -2697,7 +2786,14 @@ it names was attached to. Any other is refused by the rule `own_entry`, after th
 checked. A device so refused makes a new device id and joins through the spare key.
 `POST /session/proof` takes `was` for this, with the same meaning as in `POST /keyring/service`.
 Here the session opens the notebook in the same request, so an accepted proof is the moment it
-takes the remembered session’s entry and standing, and the remembered one is forgotten:
+takes the remembered session’s entry and standing, and the remembered one is forgotten.
+(Step SK3; 128.) **`own_entry` is checked after the proof and before `gone`**, so a session
+that may attach only to its own entry learns nothing about which other device ids have
+entries. **A session that named a remembered one when it asked for the keyring need not name
+it again**: a proof with no `was` uses the one noted then, and a `was` in the proof takes its
+place. **A `was` that isn’t 43 characters of base64url is `bad_request`** in both requests; one
+that is well formed and names nothing is ignored, as above. **`POST /devices` takes no `was`**:
+it acts on the one the session named when it asked.
 
 ```text
 POST /session/proof   { "device": "<uuid>", "kid": 2, "proof": "<32 bytes>",
@@ -2709,6 +2805,17 @@ that isn’t new, each removed device’s sessions are deleted, as today, and so
 session of that entry. From a session that is new, a removed session that isn’t new is ended and
 remembered, and one that is new is deleted. `DELETE /devices/<id>` and `DELETE /session` forget
 the sessions they end.
+
+**What is remembered, and when it is forgotten, as built** (step SK3; 129). A session that runs
+out is remembered only if it had opened the notebook and was attached to an entry; one that
+signed in and never opened it leaves nothing. It is remembered from the moment it ran out, by
+the hourly run or by the next request that looks for it, whichever comes first, so a device is
+never new only because the run hadn’t come round. **`DELETE /devices/<id>` forgets every
+remembered session of that entry, whoever sends it**: a device may only remove its own entry
+this way, so it is a reader signing a device out. **Replacing the notebook forgets every
+remembered session of the account**, and every session’s standing and what it asked for. **It
+does not forget the record of hand-overs** (BVJ, 2026-12-13; above). A remembered session gives
+its standing once: of two sessions that name it, the first to open the notebook takes it.
 
 **The new words.** `not_allowed` gains the rules `service_key` (with `serviceKey`),
 `service_holder` (with `check`), `one_service`, `fresh_sign_in`, `one_device`, `new_session`
@@ -3110,10 +3217,14 @@ carried no Turnstile token, one that isn’t text of 1 to 2,048 characters, one 
 refused, or, from Audit 9, one made on a host that isn’t the deployment’s own: get a new token
 from the widget and ask again).
 
-**From draft 3, not built** (under “The spare key”): `not_allowed` gains the rules `service_key`,
+**From draft 3, in the service since step SK3** (under “The spare key”): `not_allowed` gains the
+rules `service_key`,
 `service_holder`, `one_service`, `fresh_sign_in`, `one_device`, `new_session`, and `own_entry`
 (left out of this list until step SK2; the iOS app found the slip), and `exists`
-may carry `what: "service"`.
+may carry `what: "service"`. `gone` with `what: "holder"` also answers `POST /keyring/service`
+where the notebook has no live service’s holder. `error` (500) is also what a deployment
+answers when its own service key is broken, or a stored service’s holder no longer passes its
+checks: sending the request again changes nothing until the deployment is mended.
 
 **“Conflict” is not a refusal**: it is one row’s answer inside a `POST /rows` that was answered
 200 (above). **“Waiting” is not a refusal either**: a request that must wait is answered 200 with
@@ -3280,7 +3391,8 @@ still. What version 5 adds:
 
 **What version 5 still can’t reach**, beyond the list above: the service’s own requests and
 their order (`service_key`, `fresh_sign_in`, `one_device`, `new_session`, `own_entry`, and
-`was`), which are tested with the service in step SK3; and what a client says to its reader.
+`was`), which the service’s own suite tests (step SK3: `workers/notebook-service/test/`); and
+what a client says to its reader.
 
 ## Departures from earlier documents
 
@@ -3345,7 +3457,10 @@ spare key”), each a pull request of its own, in this order, and each before ac
     “Still open,” 111 to 122, which BVJ took as written that day.
 11. **SK3, the service**: the service key, its holder and the four checks, the hand-over, the
     record of hand-overs, and what BVJ decided for 100 and 101. BVJ types the secret for the
-    preview first. Its merge redeploys the preview the apps build against.
+    preview first. Its merge redeploys the preview the apps build against. **Built 2026-12-13**,
+    with what it changed here under “Changed in step SK3,” and its picks under “Still open,”
+    123 to 130. BVJ made the preview’s key that day, and took the eight picks, 129 with a
+    change.
 12. **SK4, the website**: setup under the default, joining by the spare key, the option on and
     off, the announcements, and Apple and Google first on the sign-in page.
 13. **SK5, the words**: `/privacy`, the Terms, the help page, and each page’s own lines, true at
@@ -4007,6 +4122,71 @@ named under “The test vectors”); the record format; how a record, a card, a 
 or passkey holder, or an approval is sealed; the label, which draft 3 already named; every
 request the service has today; and the merge vectors.
 
+## Changed in step SK3
+
+Step SK3 (2026-12-13) built the spare key in the service (`workers/notebook-service/`): the third
+kind of holder and its four checks, `POST /keyring/service`, the record of hand-overs, the
+session that is new, and the hourly run’s move of records to a new service key. **“The service’s
+interface,” “The spare key,” is now what the service does**, and no longer says “not built.”
+**The preview takes it when the step’s pull request merges**, with one migration (`0005`) that
+is applied for good. **BVJ made the preview’s service key that day**: a script made the pair,
+handed the private half to Wrangler, and printed only the public half, so the secret
+`SERVICE_KEY_1` was seen by no one and written nowhere. BVJ also answered 95’s last question:
+no offline copy of the preview’s key, and one for production’s. **No case of the vectors
+changed, and the reference didn’t change.** Every reading below that the words didn’t make is a
+pick, with a number under “Still open,” 123 to 130. **BVJ was walked through all eight that day:
+“yes for all. for 129, keep.”** So 123 to 128 and 130 stand as written, 129 changed in one part
+(a replaced notebook keeps its record of hand-overs, where the step first deleted it), and the
+service was changed to match before the step merged. **Each now waits on BDR.**
+
+**What a client meets on the preview that it didn’t before**, each written under “The spare
+key”:
+
+1. **`GET /account` carries `serviceKey` and `session.new`.** On the preview `serviceKey` is
+   `{ "sk": 1, "public": … }`, so a notebook can be set up at the default there.
+2. **`GET /sign-in` answers `ways` with Apple and Google first, then the passkey** (108). It was
+   the passkey first. A client that reads the list as a set sees no change.
+3. **`GET /devices` carries `handed`**, an empty list for every notebook until a keyring is
+   handed over, and a device’s `how` may be `service`.
+4. **`GET /holders` and `GET /devices` may list a holder of kind `service`**, with `sk` and
+   `dead`. No notebook on the preview has one until a client makes one.
+5. **`POST /session/proof` takes `was`**, and may answer `not_allowed` with the rule
+   `own_entry`. Neither can meet a client whose notebook has no service’s holder.
+6. **Nothing changed for a notebook with no service’s holder**, which is every notebook made by
+   a client that doesn’t know the spare key: no session there is ever new, no request is
+   refused that was accepted before, and every answer carries what it carried, plus members to
+   ignore.
+
+**What the words now say that they didn’t**, each marked “(step SK3)” where it stands:
+
+7. **The names in a deployment’s configuration, when a deployment has a service key, and what a
+   broken one answers** (“The service’s holder,” “In a deployment’s configuration”; 123).
+8. **A service’s holder’s form and id, and what a dead one still counts toward** (124).
+9. **The hand-over as built**: `public` must be a point; all four checks of the stored holder,
+   and `error` if one fails; the general limit; a repeat is held to the device id alone;
+   `handed` on every deployment; `through` may be `null` (125).
+10. **Where `new_session` falls in a change of key’s checks** (126).
+11. **Who is marked as never new, exactly**, with a dead holder, at a change of key, and for the
+    sessions that were open before the rule existed (127).
+12. **`own_entry` comes before `gone`; a proof may use the `was` named with the keyring; a
+    malformed `was` is `bad_request`** (128).
+13. **What is remembered and when it is forgotten**, and that a replaced notebook keeps its
+    record of hand-overs (129, as BVJ changed it).
+14. **How records move to a new service key**: the hourly run, three a run, the lists’ version
+    untouched (“The service’s holder,” “How the move runs”; 130).
+15. **One table row mended.** `POST /notebook/key`’s row said a kept service’s holder gets
+    “checks 3 and 4.” “The service’s holder” says all four, the stored record under the key it
+    names, and that is what the reference’s `openServiceHolder` and the service do. The row now
+    says so.
+
+**Built as written, with nothing to decide**: 114 (a kept dead holder is stored unchecked), 116
+(only an answered request counts toward `one_device`), 119 (a session that is new can’t bring a
+holder in a change of key), and 120 (`was`, and a remembered session forgotten only once the
+session that named it has opened the notebook).
+
+**What did not change**: the vectors, the reference, the record format, every seal, and every
+request as a client without the spare key sends it.
+
 ## Still open
 
 **For BDR to confirm**, since each changes what the apps build. The first six are BVJ’s calls of
@@ -4632,8 +4812,9 @@ decided list at the top and are not open. Writing them in forced a choice in eac
 has a pick, the draft is written to it, and none is built, so changing one now changes words
 only. **Two were put to BVJ on 2026-11-29, and BVJ took the pick for each** (100 and 101).
 **BVJ took every other pick as written on 2026-11-30** (“yes”), with the numbers in them: the
-ten minutes (97), the 20 and the 90 days (98), and the words (107). Only 95’s question of an
-offline copy is left, for step SK3. **BDR answered 94 to 109 on 2026-11-29**, “OK as written,”
+ten minutes (97), the 20 and the 90 days (98), and the words (107). 95’s question of an
+offline copy was asked in step SK3, and BVJ answered it on 2026-12-13 (under 95). **BDR answered
+94 to 109 on 2026-11-29**, “OK as written,”
 and both apps answered 101, 109, and 110 with sentences and six vectors to add
 (`STUDY-DESK-FOR-THE-APPS.md`, ask 24); step SK2 wrote those in, as picks of its own (111 to
 122, after 110). The numbers go on from 93:
@@ -4651,8 +4832,11 @@ and both apps answered 101, 109, and 110 with sentences and six vectors to add
     Worker secret, typed at Wrangler’s prompt and named in `DISASTER-RECOVERY.md`; the id, the
     name, and the two procedures are this draft’s. **The pick**: as written. **BVJ, 2026-11-30**:
     the secret is replaced only for a reason, never on a schedule, since each replacement is a
-    time when two secrets exist. **Still BVJ’s, for step SK3**: whether a copy is kept offline. If one
-    is kept, it goes in the sealed instructions and nowhere else (BVJ, 2026-11-30;
+    time when two secrets exist. **Whether a copy is kept offline was step SK3’s question. BVJ,
+    2026-12-13: “No copy, but make sure it’s noted in Phase 6 to create one for the live
+    version.”** So the preview’s key has no copy anywhere but Cloudflare, and production’s gets
+    one when it is made (`STUDY-DESK.md`, Phase 6). A copy
+    that is kept goes in the sealed instructions and nowhere else (BVJ, 2026-11-30;
     `DISASTER-RECOVERY.md`, “If the owner can’t act”).
     **For BDR**: an app that finds its notebook’s service’s holder `dead`
     makes a new one.
@@ -4902,3 +5086,118 @@ before its step starts. The numbers go on from 110:
      **The pick**: as written. The website already refuses such a time, since JavaScript’s
      `\d` is the ten ASCII digits alone. **For BDR**: Android’s fix is its own (its pull request 742); iOS says whether
      its reader of times takes another digit.
+
+**From step SK3 (2026-12-13): the service.** Building the spare key in the service forced a
+reading in each of these. Each has a pick, the service is built to it, its tests hold it, and
+the words above say it where it belongs, marked “(step SK3).” **BVJ was walked through all
+eight on 2026-12-13 and said “yes for all. for 129, keep”** (`STUDY-DESK.md`, “Decisions,” that
+day): 123 to 128 and 130 as written, and 129 with one part changed, which the service was
+changed to match the same day. **BDR has not seen them: each is now for BDR.** 124, 125, 126,
+128, and 129 touch what an app sends or reads; the rest are the service’s own. Changing one
+before a client builds to it changes the service and its tests, and no vector. The numbers go
+on from 122:
+
+123. **The service key in a deployment’s configuration, and what a broken one answers** (“The
+     service’s holder,” “In a deployment’s configuration”; the interface’s `serviceKey`). 95
+     named the secret, `SERVICE_KEY_<sk>`. **(a) The two other names**: the variable
+     `SERVICE_KEY_CURRENT` (the current `sk`) and the variable `SERVICE_KEY_PUBLIC_<sk>` (its
+     public half). **(b) `serviceKey` is `null` exactly where** the deployment names no current
+     `sk`, has no secret for it, or has no public half for it that is a point. **(c) A secret
+     that isn’t a private key, or isn’t its public half’s own, is answered `error` (500)** by
+     each request that would use it, and `GET /account` still names the key. The other way
+     answers `serviceKey: null` there too, which the service can only know by importing the
+     secret on every `GET /account`, and which would turn a broken deployment into one that
+     quietly makes every new notebook “End-to-end encryption” with no recovery code. **(d) A
+     local run and the tests use the vectors’ own key pair** (`.dev.vars.example`), published
+     values that protect nothing; no real key is ever in a file. **The pick**: as built. **For
+     BDR**: nothing to build. An app that meets `error` at setup or at a hand-over says the
+     service is having trouble, as for any `error`.
+124. **A service’s holder’s form and id, and what a dead one still counts toward** (the
+     interface, “The spare key”). **(a) `sk` on a holder of another kind is `bad_request`**, as
+     a `credential` on a kind other than `passkey` already was. **(b) A new service’s holder
+     always takes a new id**, also in a dead one’s place: in `POST /holders` an id the notebook
+     has is `exists` with `what: "holder"`, before the service looks at the kind, so
+     `what: "service"` is only ever about a live one. **(c) A dead holder is still a holder**: it counts toward the
+     list’s room and toward `holder_needed`, and at a change of key toward “at most one,” so a
+     change of key that brings a new service’s holder must name the dead one in
+     `removeHolders` or is refused `one_service`. `POST /holders` is the plain way to replace
+     one, and does both in one step. **The pick**: as built. The other way for (c) has a dead
+     holder count as none everywhere, as it does for the rules about a session; then a
+     notebook whose only holder is dead could not change its key (`holder_needed`), and its
+     reader could not remove a lost device until the holder was replaced. **For BDR**: each
+     app makes a new id for a holder that replaces a dead one.
+125. **The hand-over as built** (the interface, `POST /keyring/service`, and `handed`). **(a)
+     `public` that isn’t a point is `bad_request`**, with `field: "public"`. **(b) The service
+     makes all four checks of its stored holder before it seals**, and one that fails is
+     `error` (500) with nothing handed over or recorded: a stored holder was checked when it
+     was written, so a failure now is damage on the service’s side, and handing over a keyring
+     the service can’t vouch for is worse than handing over none. **(c) A repeat is held to
+     the device id alone**: the service keeps the id it answered, not the public key, and
+     answers the same id again whatever `public` the request carries. Keeping the key too would
+     refuse a device that lost its first device key between two tries, and protects nothing,
+     since the session that asks is the same session either way. **(d) `through` may be
+     `null`**, where the way in was removed between the sign-in and the request. **(e) Every
+     deployment answers `handed`**, empty or not. **(f) No limit of its own**: the request
+     counts under the general limit by address (1,200 a minute), and what bounds it is what 97
+     names. **The pick**: as built. **For BDR**: each app reads a `through` of `null` as “signed
+     in” with no provider named.
+126. **Where `new_session` falls in `POST /notebook/key`** (the interface, “A session new to the
+     notebook”). The words said the body decides whether the rule applies, and not where among
+     the other checks it stands. **The pick**: after the body’s form, `old_key`, and
+     `lists_changed`, and before every other rule. It needs the stored holder list (to know
+     that the holder named in `removeHolders` is the live service’s), which is read once the
+     `kid` and the lists’ version are known to be current. **For BDR**: an app that shows a
+     reader why a change was refused shows `new_session` with its `until` first.
+127. **Who is marked as never new, exactly** (the interface, “A session new to the notebook,”
+     “As built”). **(a) A dead holder counts as none here too**, as 95 and the interface’s
+     `dead` say: a session that opens the notebook while its service’s holder is dead is marked
+     as never new and stays so, and while it is dead no session is refused as new. So losing a
+     secret ends the seven days for every session of the notebooks sealed to it; the same loss
+     means no one new is handed those notebooks’ keys. **(b) At a change of key the one session
+     that makes it is marked**, when the change leaves no live service’s holder or brings one.
+     `POST /holders` marks every session open at that moment (101); a change of key can’t,
+     since every other session stops being open when the key changes, and each is marked or
+     not when it proves the new key. The one case the two differ in: a session that was new,
+     whose holder then died, and that didn’t open the notebook again before a change of key
+     brought a new holder, is new again for what is left of its seven days. **(c) Every session
+     attached to a device when migration `0005` ran is never new**, and a session opened by
+     the earlier code afterward (a deploy in progress, or a rollback) is taken up at its next
+     request as if it had opened then. **The pick**: as built. **For BDR**: nothing to build.
+128. **`own_entry`, and `was`, as built** (the interface, `POST /session/proof`). **(a)
+     `own_entry` is checked after the proof and before `gone`**, so a session held to its own
+     entry can’t use the request to learn which device ids exist. **(b) A proof with no `was`
+     uses the one the session named when it asked for the keyring**, and a `was` in the proof
+     takes its place. **(c) A `was` that isn’t 43 characters of base64url is `bad_request`**;
+     the words said only that one naming nothing is ignored. A malformed one is a fault in the
+     client, and tells a guesser nothing about any session. **(d) `POST /devices` takes no
+     `was`.** **The pick**: as built. **For BDR**: each app sends `was` as the token’s own 43
+     characters or leaves it out.
+129. **What is remembered and what is forgotten, as built** (the interface, “What is
+     remembered”; `handed`). **(a) `DELETE /devices/<id>` forgets every remembered session of
+     that entry**, as a change of key from a session that isn’t new does: the words named the
+     sessions it ends and not the remembered ones. **(b) Replacing the notebook keeps the
+     record of hand-overs. BVJ, 2026-12-13: “for 129, keep.”** The step first built the other
+     way: the record was deleted with the notebook it was about, along with the remembered
+     sessions and every session’s standing, on the reasoning that a replacement isn’t one
+     session’s act (it waits seven days where every device can cancel it) and that the old
+     lines are about a key that no longer opens anything. Put to BVJ, the case for keeping
+     was stronger. 98 says no session can remove a hand-over, and under the default a reader
+     never needs to replace a notebook, since signing in gets the key back; so a replacement
+     there is likely the doing of whoever was handed the key, and deleting the record then
+     removes the one line that says the notes were read. The remembered sessions and each
+     session’s standing are still forgotten, as built. **(c) A session that never opened the
+     notebook is never remembered.** **The pick**: (a) and (c) as built, (b) as BVJ changed
+     it. **For BDR**: after a replacement, `handed` may hold lines whose `when` is earlier
+     than `replaced.when`, for device ids on no list. By 118 a device of the next notebook
+     lists them and doesn’t announce them. What each app says of such a line is its own.
+130. **How records move to a new service key** (“The service’s holder,” “How the move runs”). 95
+     says the service moves them by itself and not how. **The pick**: the hourly run, **three
+     records a run** on Workers Free, each write carrying its own condition, **with the lists’
+     version left alone** so that no device fetches anything for it. Three is from measuring:
+     one move took about 1.5 to 2 ms of CPU in the service’s own runtime on a laptop, a run
+     has 10 ms, and it has the rest of its work to do. At three a run a thousand notebooks
+     take two weeks, through which both secrets exist; on a paid plan the number can be raised
+     a hundredfold, and the service’s README says where. The other way moves every record in
+     one run started by hand, which needs a request or a tool that only BVJ may use, and this
+     service has none on purpose. **For BDR**: nothing to build. A holder’s `sk` in
+     `GET /holders` may change between two reads with no change to `lists`.

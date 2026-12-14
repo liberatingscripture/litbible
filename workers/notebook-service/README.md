@@ -3,8 +3,11 @@
 A Cloudflare Worker with a D1 database that holds each signed-in reader's
 Study Desk notebook so that the website, the iOS app, and the Android app can
 sync it. Everything it holds is sealed on the reader's own devices: the
-service stores sealed rows and sealed keys, checks what can be checked without
-a key, and can open nothing.
+service stores sealed rows and sealed keys, and checks what can be checked
+without a key. **It can open one thing, by code and for no person: the spare
+key of a notebook whose reader keeps the default** (step SK3; "The spare key"
+below), which is how a new device gets the key by signing in. For a reader
+who turns on "End-to-end encryption" it can open nothing.
 
 **Its specification is `STUDY-DESK-ENCRYPTION.md` at the repo root, "The
 service's interface."** Every request here, the shape of its body and its
@@ -12,8 +15,8 @@ answer, every size, and the word of every refusal is a row of that section,
 and each check has a test. Read that section before changing anything in
 `src/`; change the two together.
 
-This is steps 4c, 4e, and 4f of the plan in `STUDY-DESK.md` ("Order of work,"
-4). **What it is today: the whole interface, under test, and deployed as a
+This is steps 4c, 4e, 4f, and SK3 of the plan in `STUDY-DESK.md` ("Order of
+work," 4). **What it is today: the whole interface, under test, and deployed as a
 preview at `https://notebook-preview.litbible.net` (since 2026-11-23, test
 data only).** A passkey signs in (step 4e, 2026-11-24). Sign in with Apple
 is on in the preview since 2026-11-27, for the iOS app to test, and Sign in
@@ -22,7 +25,10 @@ seven days, the hourly run, and the limits are built (step 4f, 2026-11-24;
 "The account work" below). **Production is prepared and not deployed**
 ("Production" below): no reader's notebook is on any service yet. The
 website's connector (step 4g) and account pages (step 4h) call it, and the
-check before a new account (Turnstile) is on here since 2026-11-25.
+check before a new account (Turnstile) is on here since 2026-11-25. **The
+spare key is built (step SK3, 2026-12-13)**: the service's holder, the
+request that hands a signed-in session the key, and the session that is new
+to the notebook. No client makes a spare key yet (the website's is step SK4).
 
 **When it breaks, read `RUNBOOK.md`**, one page, in this directory.
 
@@ -33,7 +39,10 @@ src/index.js       routes, CORS, and the one log line a request leaves
 src/http.js        answers, refusals and their words, reading a body
 src/check.js       the form and size of every value, and the limits (LIMITS)
 src/db.js          "checked and written as one step" on D1 (guard, commit, transact)
-src/session.js     the three kinds of session, how long one lasts, the key proof, createSession()
+src/session.js     the three kinds of session, how long one lasts, the key proof, createSession(),
+                   and which session is new to the notebook
+src/spare.js       THE SPARE KEY: the service key, the four checks, and the one code that opens anything
+src/handover.js    POST /keyring/service, which hands a signed-in session the keyring, and the record of it
 src/signin.js      signing in: challenges, a passkey, Apple, Google
 src/ways.js        several ways in to one account: adding one, removing one
 src/passkey-form.js  a passkey's options and response as JSON, the accepted origins, the PRF rule
@@ -48,13 +57,15 @@ src/key.js         POST /notebook/key, the change of key
 src/rows.js        GET /rows, POST /rows
 src/approvals.js   the four approval requests
 src/waiting.js     DELETE /account, POST /notebook/replace, DELETE /waiting, and what is done when one falls due
-src/scheduled.js   the hourly run: what is due is carried out, what ran out is swept
+src/scheduled.js   the hourly run: what is due is carried out, what ran out is swept,
+                   and spare keys are moved to a new service key
 src/limits.js      how often an address may ask
 src/lists.js       what the list requests share
 src/preview.js     the preview's way in (never in production)
 migrations/        the D1 schema, one numbered file a change
 test/              the suite: it runs the Worker in workerd on a real local D1
 scripts/walkthrough.mjs        the check to run against a deployed preview
+scripts/make-service-key.mjs   makes a service key and hands its private half to Wrangler unseen (BVJ runs it)
 scripts/check-production.mjs   the check to run against a deployed production (no secret, writes nothing)
 RUNBOOK.md         what to do when the service breaks, on one page
 ```
@@ -92,6 +103,9 @@ what each must and must not have.
 | `APPLE_PRIVATE_KEY` | Wrangler secret, **set in the preview** (2026-11-27) and required there, not in production | That key, the text of the `.p8` file. Sign in with Apple is off until all four of Apple's are set. **Replaced 2026-11-30 by BDR's second key** ("Apple and Google" below) |
 | `TURNSTILE_SITE_KEY` | variable, **set in the preview** (2026-11-25), not in production | The site key of the notebook service's Turnstile widget. Public by design: `GET /sign-in` hands it to the website, which shows the widget with it ("Turnstile before a new account" below) |
 | `TURNSTILE_SECRET` | Wrangler secret, **set in the preview** (2026-11-25) and required there, not in production | That widget's secret key. The check is off until both this and the site key are set |
+| `SERVICE_KEY_CURRENT` | variable, **set in the preview** (2026-12-13), not in production | The id (`sk`) of the service's current key, as digits: `1`. A notebook can be at the default only where this, the next, and the secret are all set ("The service key" below) |
+| `SERVICE_KEY_PUBLIC_<sk>` | variable, **`SERVICE_KEY_PUBLIC_1` set in the preview** (2026-12-13), not in production | That key's public half: the 65 bytes of a P-256 point, in base64url. Public by design: `GET /account` hands it to every client, which seals a spare key to it |
+| `SERVICE_KEY_<sk>` | Wrangler secret, **`SERVICE_KEY_1` set in the preview** (2026-12-13) and required there, not in production | That key's private half, 32 bytes in base64url. **The one secret here that can open a reader's notes** (those of a reader who keeps the default). No person uses it, it was never shown to anyone, and no copy of the preview's exists outside Cloudflare (BVJ, 2026-12-13) |
 
 No value of a secret is written in this repository, in a pull request, or in a
 conversation with an assistant. `DISASTER-RECOVERY.md` records names only.
@@ -121,8 +135,15 @@ npm run dev                       # http://localhost:8787
 Then, in another shell:
 
 ```bash
-npm run walkthrough      # nine steps, against http://localhost:8787
+npm run walkthrough      # fifteen steps, against http://localhost:8787
 ```
+
+**A local run has a service key of its own, and it is not a secret**: the
+example file carries the test vectors' key pair (`SERVICE_KEY_1` and
+`SERVICE_KEY_PUBLIC_1`), published values that protect nothing, and
+`.dev.vars` puts them in place of the preview's public half. So a local run
+can make and hand over spare keys with no real key on the machine.
+`test/config.test.js` holds the two lines to the vectors.
 
 To start the hourly run by hand, run the server with
 `npx wrangler dev --env preview --test-scheduled` and open
@@ -144,7 +165,34 @@ against a local D1 made from the real migrations.
   device, a second by passkey, a third by approval, a removal with a change of
   key, the switch to "this device only," a recovery by code), with the exact
   sealed values the vectors give, each opened again with the website's
-  reference.
+  reference. **And the vectors' second walkthrough, of a notebook under the
+  default** (`walkthrough.spareKey`, with `test/walkthrough-spare.js`): its
+  exact bytes against the vectors' own service key, then the same steps as
+  `scripts/walkthrough.mjs` runs them over HTTP, against a key the vectors
+  don't know.
+- `spare.test.js`: the service's own writing of the spare key's cryptography
+  (`src/spare.js`) against the vectors' `serviceHolder` cases, word for word
+  and check for check, and against the website's reference with keys made at
+  random; a record moved to a new service key; and a deployment's key
+  configuration, whole, missing, and broken.
+- `spare-holder.test.js`: a service's holder in every request that carries
+  or keeps one (setup, `POST /holders`, a change of key, the two lists), a
+  dead one, and each refusal.
+- `handover.test.js`: `POST /keyring/service`, one test for each check in
+  its order, the join that follows, asking again, and the record of
+  hand-overs with its 20 and its 90 days.
+- `new-session.test.js`: the session that is new to the notebook. Each of
+  the five things it can't do, what it still can, the three kinds that are
+  never new, `own_entry`, `was`, and a device that keeps its standing when a
+  newcomer removes it. **Time passes by moving a session's dates back in the
+  database** (`age`, in `test/spare-kit.js`), never by waiting.
+- `spare-races.test.js`: the spare key where two requests meet (two
+  hand-overs from one session, a hand-over and a change of key, one
+  remembered session named twice). Each guard was weakened in turn, and a
+  test here failed each time.
+- `spare-moves.test.js`: the hourly run moving records to a new service key:
+  the count a run takes, a holder that changed under it, a lost secret, and
+  a move back.
 - `notebook.test.js`: the same life with freshly made keys, and the flows the
   vectors don't reach (a rename, signing out, a conflict, paging).
 - `sessions`, `account`, `setup`, `devices`, `key`, `rows`, `approvals`: one
@@ -208,7 +256,16 @@ against a local D1 made from the real migrations.
 **What the tests can't show**: anything about the real D1 over a network. That
 is what the walkthrough is for, after a deploy. Its eighth step pushes a row
 of the largest size the format allows and reads it back, and its ninth
-deletes the account, each of which only a deployed database can prove. **Nor
+deletes the account, each of which only a deployed database can prove. **Its
+last six steps are the spare key's** (step SK3): a notebook set up under the
+default against the deployment's real service key, two hand-overs, and a
+newcomer refused. They are the only proof that the deployed secret and the
+public half in `wrangler.jsonc` are a pair. **Nor
+how much CPU a hand-over costs on Cloudflare**: its cryptography measured
+2.5 to 6 ms across runs in workerd on a laptop, and Workers Free allows a
+request 10. If the deploy's walkthrough fails at a hand-over with
+Cloudflare's "exceeded CPU" error, that is why ("Production," step 1, on
+the plan). **Nor
 Cloudflare's own clock starting the hourly run, nor its real limiter's
 counting**: "What to check on the preview after step 4f" below. **Nor anything about a real passkey, a real Apple or
 Google token, or Apple's real answers**: see "Passkeys" and "Apple and
@@ -227,7 +284,9 @@ real notebook belongs there, and nothing there is backed up on purpose.
 It was first deployed on 2026-11-23, and the walkthrough (step 6 below) run
 against it over HTTPS passed 8 of 8 steps that day. Since step 4f the
 walkthrough has nine steps, and its last deletes the test account it made,
-so a run that passes leaves nothing behind. A run that fails partway leaves
+so a run that passes leaves nothing behind. **Since step SK3 it has fifteen**:
+six more, on a second account named `walkthrough-…-spare`, which its last
+step also deletes. A run that fails partway leaves
 its account, named `walkthrough-…`; "Wipe" clears those, and the ones left
 by runs before step 4f.
 
@@ -691,7 +750,8 @@ One line for each request: the time, the route as `src/index.js` writes it
 (`PUT /devices/:id`, never the address that was asked for), the status, the
 refusal's word, and how long it took. And one line for each hourly run:
 how many requests it carried out, held, or failed on, how many rows it
-swept, and how many accounts never set up it deleted or held, as counts. **No body, key proof, session token, id, account, or
+swept, how many accounts never set up it deleted or held, and how many spare
+keys it moved to a new service key or left, as counts. **No body, key proof, session token, id, account, key, keyring, or
 address a request came from reaches a log**, and no name or email address is stored
 anywhere: a way to sign in is kept as the provider's own account id, and the
 preview's as a made-up label. `test/http.test.js` checks the lines.
@@ -706,6 +766,157 @@ request's method, **full URL, and path**, which for `/devices/:id`,
 `/ways/:id`, `/approvals/:id`, and `GET /devices?device=` carry an id. It held
 no IP address and no header. `/privacy` says the lines aren't stored; turning
 stored logs back on is a change to that page first.
+
+## The spare key (step SK3)
+
+Built 2026-12-13. The words are in `STUDY-DESK-ENCRYPTION.md`: "The service's
+holder," "A session new to the notebook," "The record of hand-overs," and
+"The service's interface," "The spare key." This is what is particular to
+running it.
+
+**What it is.** A reader who keeps the default has a spare key: a holder
+whose record their device sealed to this service's own key pair, the
+*service key*. With that key's private half, a Worker secret, the service's
+code can open the holder, and with it the notebook's key. A new device signs
+in, asks, and is handed the key. A reader who turns on "End-to-end
+encryption" has no such holder, and the service can open nothing of theirs.
+
+**Who may use it: no person** (BVJ, 2026-11-26). The code opens a spare key
+in two places and no other (the header of `src/spare.js`):
+
+1. **To check a service's holder** as a device writes it, and at each change
+   of key that keeps one, before anything is stored (`needSpareKey`). A
+   spare key that would not open the notebook is refused on the day it is
+   made, not found out on the day it is needed.
+2. **To hand the keyring to a session signed in to that same account**,
+   sealed to the key that device sent (`POST /keyring/service`,
+   `src/handover.js`).
+
+**No request, script, or tool returns a reader's key, or a reader's notes, to
+anyone but that account's own session.** There is no support path, no
+administrator's request, and no debugging switch, and none is to be added: a
+third place is a change to what `/privacy` tells readers, and BVJ's to
+decide. What the code opens is held in memory for the length of one request,
+stored nowhere, and logged nowhere (`test/http.test.js`).
+
+**Who could use it anyway**, since a rule is not a wall
+(`STUDY-DESK-ENCRYPTION.md`, "What this protects, and what it doesn't"):
+anyone who can deploy code to this Worker, since deployed code can use the
+secret. That is a member of the Cloudflare account, anyone whose change to
+this package is merged into `main` (a merge deploys the preview), the deploy
+token, and Cloudflare. So a pull request that touches `src/spare.js`,
+`src/handover.js`, or anything that reads `env.SERVICE_KEY_…` is read with
+that in mind, and two-step sign-in is required of every member of the
+Cloudflare account before accounts open (`STUDY-DESK.md`, "Before accounts
+open").
+
+What else the step added:
+
+- **A session new to the notebook** (`src/session.js`). Under the default
+  any sign-in can have the key, so for seven days after a session first
+  opens a notebook that has a live spare key, it can read and write but
+  can't do the five things signing in again can't undo: turn "End-to-end
+  encryption" on, add a holder, add or remove a way in, approve a device,
+  or delete the account at once. Seven days is `NEW_DAYS` in `src/spare.js`,
+  BVJ's number (2026-11-29). **Each request that changes who can get in
+  asks `needNotNew`**; a new request of that kind that leaves it out is a
+  hole, whatever its tests say.
+- **The record of hand-overs** (`src/handover.js`): the 20 newest for an
+  account, each for 90 days, answered to every open session with the device
+  list. It is a reader's warning that someone signed in and was given the
+  key, so **no request removes one, and a replaced notebook keeps its
+  record** (BVJ, 2026-12-13: under the default a reader never needs to
+  replace, so a replacement is when the warning matters most). Only
+  deleting the account removes it. Don't add anything else that does.
+- **Ten minutes** (`FRESH_MINUTES`, `src/session.js`): a session is handed
+  the key only that soon after its sign-in. **There is no count by account**,
+  on purpose: a count would let anyone with a stolen sign-in use it up and
+  keep the reader's own new device out.
+- **What is stored for it** (migration `0005`): a service's holder's `sk` and
+  HPKE `enc`; for each session, when it first opened the notebook, whether
+  it is one that is never new, and the one device id it asked the spare key
+  for; `remembered`, the hash of a token, an entry, and a standing, for 90
+  days after some sessions end; and `handovers`. No address and no name.
+- **The hourly run** also deletes hand-overs and remembered sessions older
+  than 90 days, and moves spare keys to a new service key ("Replacing it"
+  below).
+- **A notebook made before this step has no spare key**, and nothing here
+  gives it one: its reader's own device makes one, if its reader ever
+  chooses the default (the website's part is step SK4). Every session that
+  was open when migration `0005` ran is one that is never new.
+- **Rolling the code back past this step** leaves the migration in place and
+  is safe: the earlier code hands no key to anyone, since it has no such
+  request. It would answer a service's holder in `GET /holders` as it
+  answers any holder (with a record no device can open), would keep one
+  through a change of key without checking it, and would hold no session to
+  "new." A session it opens is taken up when the newer code returns
+  (`authenticate`, `src/session.js`). No client makes a spare key yet, so on
+  the preview today a rollback changes nothing a client can see but the
+  answers' new members and the order of `GET /sign-in`'s `ways`.
+
+### The service key
+
+A P-256 key pair. Each has an id, `sk`: the first is 1. Three names hold it
+("Configuration, by name" above): the secret `SERVICE_KEY_<sk>`, and the
+variables `SERVICE_KEY_PUBLIC_<sk>` and `SERVICE_KEY_CURRENT`.
+
+**Making one is BVJ's, at a terminal, and an assistant never runs it or
+sees its private half:**
+
+```bash
+node scripts/make-service-key.mjs --env preview --sk 1
+```
+
+The script checks that no secret of that name exists (a key is never
+written over: every spare key sealed to it would be dead), makes the pair
+with Node's own generator, hands the private half to `wrangler secret put`
+on its standard input, checks by name that it is set, and prints **only the
+key's id and its public half**, with the two lines for `wrangler.jsonc`.
+The private half is never an argument, never in the environment, and never
+printed. `--dry-run` makes a pair, prints its public half, and sends
+nothing. `--offline-copy <a full path outside the repository>` writes the
+one offline copy first, for the sealed instructions
+(`DISASTER-RECOVERY.md`, "If the owner can't act").
+
+- **The preview's key 1 was made this way on 2026-12-13**, with no offline
+  copy (BVJ, that day: none for the preview, and one for the live version).
+  Its public half is in `env.preview.vars`, and `SERVICE_KEY_1` is in the
+  preview's `secrets.required`, so a deploy fails if the secret is ever
+  missing.
+- **Production gets its own key, never the preview's** ("Production"
+  below).
+- **Checking it, by name only**: `npx wrangler secret list --env preview`.
+  A Worker secret can't be read back, by anyone.
+- **A deployment whose secret and public half are not a pair answers
+  `error` (500)** to every request that would use the key, and logs
+  `"failure":"SpareKeyFault"`. The walkthrough's "Spare key 1" step is what
+  shows a pair is good after a deploy.
+
+**Replacing it** is for a reason and never on a schedule (BVJ, 2026-11-30):
+someone who shouldn't have may have seen it. `RUNBOOK.md`, 11, has the
+steps. In short: BVJ makes key `sk + 1` with the script, a pull request
+adds its public half and names it current, and the hourly run then moves
+each stored spare key from the old key to the new, by itself. No device
+does anything and no notebook's key changes. **Both halves of the old key
+stay in place until the hourly line's `spare.waiting` is 0.**
+
+**How fast it moves: `MOVES_PER_RUN` in `src/scheduled.js`, three a run.**
+One move measured about 1.5 to 2 ms of CPU in workerd on a laptop, and
+Workers Free gives a run 10 ms for everything it does. Three a run is 72 a
+day, so the old secret lingers about two weeks for each thousand default
+notebooks. **On Workers Paid, raise it**: a run there has seconds of CPU
+where Free has milliseconds, and 1,000 queries where Free has 50. Read the
+plan's limits on Cloudflare's own page first, since each move is one query
+and a few milliseconds, and make the change when the plan is recorded in
+`DISASTER-RECOVERY.md`. If a run starts failing with the Worker's CPU limit
+after a key is replaced, lower it.
+
+**If a secret is lost** (removed before its spare keys were moved), each
+spare key sealed to it is *dead*: listed as dead, handing nothing over, and
+counted as no spare key for every rule about a session. Every device that
+had joined keeps its key and syncs as before. A device that has the key
+makes a new spare key in the dead one's place (`POST /holders`); until one
+does, that reader can't add a device by signing in. `RUNBOOK.md`, 11.
 
 ## The account work (step 4f)
 
@@ -937,7 +1148,9 @@ everything else that must be true before readers can make an account.
   `notebook.litbible.net`, `ENVIRONMENT` `production`, the website as the
   one allowed origin, the passkey settings, the cron trigger, both limiters,
   and a D1 binding whose id is a **placeholder of zeros**. It has no
-  `PREVIEW_` anything, no dev-server origin, and no required secret.
+  `PREVIEW_` anything, no dev-server origin, and no required secret. **It
+  has no service key** (step SK3), so as it stands a notebook there could
+  not be at the default: `GET /account` would answer `serviceKey: null`.
 - `npm run migrate:production`, `npm run deploy:production`, and
   `npm run check:production -- https://notebook.litbible.net`.
 - Two jobs in `.github/workflows/notebook-service-deploy.yml`,
@@ -953,7 +1166,8 @@ everything else that must be true before readers can make an account.
 the preview's way in. A passkey signs in. Apple and Google stay off until
 their identifiers are configured here. Apple's are the preview's, with the
 replacement key's id and its own `APPLE_PRIVATE_KEY` secret, required as on
-the preview.
+the preview. **The spare key needs production's own service key** (step 2a
+below), made before the first deploy that names it.
 
 **BVJ's steps, in order, when the day comes.** Each creates or changes
 something on Cloudflare or GitHub.
@@ -985,6 +1199,28 @@ something on Cloudflare or GitHub.
    the `database_id` it prints into `env.production.d1_databases` in
    `wrangler.jsonc`, in place of the zeros, through a pull request. An id is
    not a secret.
+2a. **Make production's service key, with its offline copy** (BVJ,
+   2026-12-13: "No copy [of the preview's], but make sure it's noted in
+   Phase 6 to create one for the live version"). It is a new key of
+   production's own, never the preview's, made by the same script, at a
+   terminal, with no assistant watching the screen:
+
+   ```bash
+   node scripts/make-service-key.mjs --env production --yes-production --sk 1 --offline-copy "E:\service-key-1.txt"
+   ```
+
+   The path is a place outside the repository, such as a USB drive. The
+   script writes the copy before it sets the secret, and prints the public
+   half. **Print the copy or move it into the sealed instructions, and
+   delete the file** (`DISASTER-RECOVERY.md`, "If the owner can't act"); it
+   goes nowhere else, and no assistant is shown it. Then, by pull request:
+   `SERVICE_KEY_CURRENT` and `SERVICE_KEY_PUBLIC_1` into
+   `env.production.vars`, and `SERVICE_KEY_1` into its `secrets.required`
+   (`test/config.test.js` holds production to having none today: change
+   it in the same pull request). **Not known**: whether Wrangler will set a
+   secret, from this script, on a Worker that doesn't exist yet. If it
+   refuses, make the first deploy (step 4) without the three lines, then
+   make the key, then add them.
 3. **Confirm the address.** `notebook.litbible.net` is written into
    `env.production.routes`. The first deploy makes it, as a Custom Domain
    with its DNS record and certificate. Add the record to the DNS inventory
@@ -1033,8 +1269,8 @@ Policy naming this origin in `connect-src`; the privacy page and terms (4j);
 and BDR's confirmation of the spec's open items.
 
 **A migration applied to production is applied for good**, and a rollback
-never undoes one. `migrations/0001` to `0003` are what the preview runs;
-`0004` (Audit 9's ceiling) goes there with the merge that carries it.
+never undoes one. `migrations/0001` to `0004` are what the preview runs;
+`0005` (the spare key, step SK3) goes there with the merge that carries it.
 
 ## What is left, and where it plugs in
 
@@ -1069,6 +1305,20 @@ Nothing below changes a request that exists; each adds beside it.
 
 **Step 4g, the website's connector**: adds this origin to `connect-src` in
 `public/_headers`, and reads `waiting` and `replaced` from `GET /account`.
+
+**Step SK3, the spare key, is built** (2026-12-13). What it left:
+- **No client makes a spare key or asks for one.** The website's is step
+  SK4, and the apps' is BDR's. Until then every notebook on the preview has
+  "End-to-end encryption" on, in effect, and the new rules meet no one.
+- **Nothing of it has run on Cloudflare** until the merge that carries it:
+  the deploy's walkthrough is the first run against the real key, and the
+  first measure of a hand-over's CPU there ("The tests" above).
+- **Production has no service key** ("Production," step 2a).
+- **Replacing a key has never been done for real** (`RUNBOOK.md`, 11). The
+  move is tested with the vectors' two keys.
+- **The spec's "Still open," 123 to 130**, are this step's readings. BVJ
+  took all eight on 2026-12-13, 129 with a change (the record of
+  hand-overs outlasts a replaced notebook), and they wait on BDR.
 
 ## Changing things
 

@@ -89,8 +89,10 @@ imports any.
 ## The notebook service (`workers/notebook-service/`)
 
 The Study Desk's sync service: a Worker with a D1 database that holds each
-signed-in reader's notebook sealed, so the service can open nothing (the
-plan's step 4c in `STUDY-DESK.md`, "Order of work," 4).
+signed-in reader's notebook sealed (the plan's step 4c in `STUDY-DESK.md`,
+"Order of work," 4). **It can open nothing but the spare key of a reader who
+keeps the default** (step SK3, 2026-12-13; the rules are in "The spare key's
+rules" in this section).
 **It is a preview only**, live at `https://notebook-preview.litbible.net`
 since 2026-11-23 and holding test data alone. **Production is prepared and
 not deployed** (step 4f, 2026-11-24: `env.production` in `wrangler.jsonc`
@@ -105,14 +107,22 @@ needs adding to that helper's stand-in, and a change to either can fail
 the root's CI job. **The root suite's stand-in for this service**
 (`test/helpers/fake-notebook-service.mjs`) repeats the checks, words, and
 order of `src/rows.js`, `src/session.js`, and `src/check.js` by hand: a
-change to any of them needs the same change there.
+change to any of them needs the same change there. **`test/notebook.js` and
+`test/authenticator.js` must load in Node**, since the root suite imports
+them: what only workerd has (the bindings, the database, a `?raw` import)
+goes in `test/spare-kit.js` or another file they don't import.
 **Sign-in is built (step 4e, 2026-11-24)**: a passkey with `litbible.net` as
 the relying party works; Sign in with Apple is on in the preview for the
 iOS app to test (2026-11-27), and Sign in with Google too (2026-11-28).
 **The account work is built (step 4f,
 2026-11-24)**: deleting an account, the requests that wait seven days, an
-hourly run, and limits by address. Its README is the working reference (run,
-test, deploy, roll back, wipe, "Passkeys," "Apple and Google," "The account
+hourly run, and limits by address. **The spare key is built (step SK3,
+2026-12-13)**: the service's holder, `POST /keyring/service`, and the
+session that is new to the notebook. The preview's secret `SERVICE_KEY_1`
+is set (BVJ, that day, with no offline copy); production has no service
+key. Its README is the working reference (run,
+test, deploy, roll back, wipe, "Passkeys," "Apple and Google," "The spare
+key," "The account
 work," "Production," and what each later step plugs in and where), and
 `RUNBOOK.md` beside it is the page for when it breaks.
 
@@ -198,6 +208,49 @@ work," "Production," and what each later step plugs in and where), and
     `test/link-files.test.js` fails when they differ. Those two link
     files are live and read by the released apps: change them only by
     inserting, and say so at the top of the pull request.
+- **The spare key's rules** (`src/spare.js`, `src/handover.js`, and the
+  session's standing in `src/session.js`; the README's "The spare key" and
+  `RUNBOOK.md`, 11). These are the ones a wrong edit makes a breach:
+  - **No person uses the service key** (BVJ, 2026-11-26), **and no request,
+    script, or tool returns a reader's key or notes to anyone but that
+    account's own session**, sealed to the key the device sent. The code
+    opens a spare key in two places: to check a service's holder before it
+    is stored (`needSpareKey`), and to hand the keyring over
+    (`POST /keyring/service`). **Don't add a third**, for support, for
+    debugging, or for a test: that is a change to what `/privacy` says,
+    and BVJ's alone.
+  - **`SERVICE_KEY_<sk>` never passes through a session.** Not its value,
+    not in a file, a log, a commit, a tool's output, or a message. BVJ
+    makes one with `scripts/make-service-key.mjs`, which hands it to
+    Wrangler on standard input and prints the public half only; a session
+    never runs that script without `--dry-run`, and checks a secret by name
+    (`wrangler secret list`). The tests and a local run use the vectors'
+    published key (`.dev.vars.example`), never a real one.
+  - **What the code opens goes nowhere**: held for one request, stored
+    nowhere, logged nowhere. Don't log, return, or keep a keyring, a
+    record's plaintext, or anything derived from one.
+  - **The four checks run before anything is stored**, wherever a request
+    brings a service's holder or a change of key keeps a live one. A
+    stored holder that fails them later is the service's fault (`error`),
+    never the reader's.
+  - **A hand-over needs a sign-in no more than ten minutes old, from a
+    session that isn't open, for one device id**, and is recorded in the
+    same batch as it is answered. **No request removes a hand-over's
+    record, and a replaced notebook keeps it** (BVJ, 2026-12-13; only
+    deleting the account removes it), and there is no count by account,
+    on purpose.
+  - **Every request that changes who can get in asks `needNotNew`**
+    (turning the option on, adding a holder, a way in added or removed,
+    granting an approval), and `DELETE /account` from a session that is new
+    waits. A new request of that kind that leaves the check out lets a
+    stolen sign-in lock a reader out.
+  - **A key that exists is never written over, and an old key's two names
+    stay until `spare.waiting` is 0.** Removing a secret early kills every
+    spare key sealed to it.
+  - **A change to any of this is read as a change to who can read a
+    reader's notes**: anyone whose change to this package merges can
+    deploy code that uses the key (the spec's "What this protects, and
+    what it doesn't").
 - **The account work's rules** (`src/waiting.js`, `src/scheduled.js`,
   `src/limits.js`):
   - **Seven days is BVJ's number** (`WAIT_DAYS`), and only a session that

@@ -14,6 +14,11 @@
 //                     way for a day.
 //   no notebook yet   DELETE /account deletes at once: there is nothing to
 //                     protect, and no device that could cancel.
+//   open, and new to  DELETE /account WAITS, as from a session that is signed
+//   the notebook      in and no more (step SK3; "A session new to the
+//                     notebook"). Under the default a stolen sign-in can
+//                     prove the key, so proving it no longer shows that the
+//                     reader is the one asking.
 //
 // A request that falls due is carried out by the scheduled handler
 // (src/scheduled.js), which runs every hour. Until it has run, the request
@@ -119,7 +124,8 @@ async function record(env, auth, what, platform) {
  *
  * Signed in and no more, on an account with a notebook: the request is
  * recorded with `?platform=` (the kind of device, 1 to 16 characters) and
- * waits seven days. Answers { deleted: false, waiting }.
+ * waits seven days. Answers { deleted: false, waiting }. The same from an
+ * open session that is new to the notebook.
  */
 export async function deleteAccount({ request, env, url }) {
   let auth = await authenticate(request, env);
@@ -131,7 +137,8 @@ export async function deleteAccount({ request, env, url }) {
     // of key a moment ago), is told so. Its request to delete at once is never quietly turned into
     // one that waits.
     if (wasOpen && !auth.open) refuse(403, "not_open", { kid: auth.kid });
-    if (!auth.open && auth.kid > 0) {
+    // A session that can't open the notebook waits, and so does one that is new to it.
+    if (auth.kid > 0 && (!auth.open || auth.newUntil !== null)) {
       const platform = needText(url.searchParams.get("platform"), "platform", LIMITS.platformChars);
       return answer({ deleted: false, waiting: await record(env, auth, "delete", platform) });
     }
@@ -224,7 +231,16 @@ export async function carryOutDelete(env, account, time) {
  *
  * Every session's proof is forgotten with the key it was for. The next
  * notebook's first key is kid 1 again, and a session that proved the old
- * kid 1 must not be open on the new one.
+ * kid 1 must not be open on the new one. Each session's standing in the old
+ * notebook is forgotten the same way, with every remembered session.
+ *
+ * THE RECORD OF HAND-OVERS STAYS (BVJ, 2026-12-13; the spec's "Still open,"
+ * 129). It is the reader's warning that someone signed in and was given the
+ * key. A reader who keeps the default never needs to replace a notebook,
+ * since signing in gets the key back, so a replacement there is likely
+ * someone else's doing, which is when the warning matters most. The next
+ * notebook's devices read it with their list, each line with its date,
+ * until it is 90 days old. Only deleting the account removes it.
  */
 export async function carryOutReplace(env, account, time) {
   const db = env.DB;
@@ -239,7 +255,14 @@ export async function carryOutReplace(env, account, time) {
       db.prepare("DELETE FROM devices WHERE account = ?").bind(account),
       db.prepare("DELETE FROM holders WHERE account = ?").bind(account),
       db.prepare("DELETE FROM approvals WHERE account = ?").bind(account),
-      db.prepare("UPDATE sessions SET device = NULL, open_kid = 0, proof_failures = 0 WHERE account = ?").bind(account),
+      // Each session's standing was in the old notebook, and the next one starts with none of
+      // it. The record of hand-overs is NOT deleted here, on purpose (above).
+      db.prepare("DELETE FROM remembered WHERE account = ?").bind(account),
+      db.prepare(
+        `UPDATE sessions SET device = NULL, open_kid = 0, proof_failures = 0,
+                             opened = NULL, never_new = 0, asked = NULL, was = NULL
+          WHERE account = ?`,
+      ).bind(account),
       db.prepare(
         `UPDATE accounts
             SET notebook = NULL, kid = 0, proof_hash = NULL, lists = lists + 1, replaced = ?,

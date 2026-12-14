@@ -29,9 +29,10 @@
 // It is made from no key and stands in for none, and only its SHA-256 is
 // stored, so a copy of the database holds no usable session.
 
-import { after, answer, now, readJson, refuse } from "./http.js";
+import { after, answer, notAllowed, now, readJson, refuse } from "./http.js";
 import { fromBase64url, toBase64url } from "./check.js";
 import { transact } from "./db.js";
+import { NEW_DAYS, holdsServiceKey } from "./spare.js";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 export const SESSION_DAYS = 30;
@@ -43,6 +44,13 @@ export const MAX_WRONG_PROOFS = 5;
 const SEEN_EVERY_MS = 60 * 60 * 1000;
 /** An open session's end is moved at most this often. */
 const EXTEND_EVERY_MS = DAY_MS;
+/** How long a session is new to the notebook after it first opens it ("A session new to the notebook"). */
+const NEW_MS = NEW_DAYS * DAY_MS;
+/** How long the service remembers a session after it ends, where it remembers one at all. */
+export const REMEMBER_DAYS = 90;
+const REMEMBER_MS = REMEMBER_DAYS * DAY_MS;
+/** A session is handed the spare key only this long after the sign-in that made it. BVJ, 2026-11-30. */
+export const FRESH_MINUTES = 10;
 
 // The scheme's name is matched in any case, as HTTP says it is (RFC 9110, 11.1).
 const BEARER = /^Bearer ([A-Za-z0-9_-]{43})$/i;
@@ -71,14 +79,17 @@ export async function createSession(env, { account, way }) {
   const token = toBase64url(crypto.getRandomValues(new Uint8Array(32)));
   const created = now();
   const expires = after(created, SESSION_DAYS * DAY_MS);
-  const [, made] = await env.DB.batch([
-    // The account's sessions that ran out are swept here, where the next one is made.
-    env.DB.prepare("DELETE FROM sessions WHERE account = ? AND expires <= ?").bind(account, created),
-    env.DB.prepare(
-      `INSERT INTO sessions (token_hash, account, way, created, expires)
-       SELECT ?, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM ways WHERE id = ? AND account = ?)`,
-    ).bind(await hashText(token), account, way, created, expires, way, account),
-  ]);
+  const made = (
+    await env.DB.batch([
+      // The account's sessions that ran out are swept here, where the next one is made, and the
+      // ones that had opened the notebook are remembered first (rememberExpired, below).
+      ...rememberExpired(env.DB, created, account),
+      env.DB.prepare(
+        `INSERT INTO sessions (token_hash, account, way, created, expires)
+         SELECT ?, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM ways WHERE id = ? AND account = ?)`,
+      ).bind(await hashText(token), account, way, created, expires, way, account),
+    ])
+  ).at(-1);
   if (made.meta.changes !== 1) refuse(503, "busy");
   return { token, expires };
 }
@@ -93,12 +104,14 @@ export async function authenticate(request, env) {
   if (!match) refuse(401, "sign_in");
   const tokenHash = await hashText(match[1]);
   const row = await env.DB.prepare(
-    `SELECT s.account, s.way, s.device, s.open_kid, s.created, s.expires,
+    `SELECT s.account, s.way, s.device, s.open_kid, s.created, s.expires, s.opened, s.never_new, s.asked, s.was,
             a.notebook, a.kid, a.proof_hash, a.lists, a.rev, a.row_count, a.row_bytes,
-            d.id AS entry, d.seen
+            d.id AS entry, d.seen,
+            h.id AS spare, h.sk AS spare_sk
        FROM sessions s
        JOIN accounts a ON a.id = s.account
        LEFT JOIN devices d ON d.account = s.account AND d.id = s.device
+       LEFT JOIN holders h ON h.account = s.account AND h.kind = 'service'
       WHERE s.token_hash = ?`,
   )
     .bind(tokenHash)
@@ -124,10 +137,28 @@ export async function authenticate(request, env) {
       expires = wanted;
     }
   }
+  // The spare key ("A session new to the notebook"). The notebook's service's holder counts only
+  // while the deployment holds the secret for the key it is sealed to: a dead one counts as none.
+  const spare = row.spare !== null && holdsServiceKey(env, row.spare_sk) ? { id: row.spare, sk: row.spare_sk } : null;
+  let opened = row.opened;
+  let neverNew = row.never_new === 1;
+  if (open && opened === null) {
+    // Open, and never marked as having opened: the code before step SK3 opened it (a deploy in
+    // progress, or a rollback). It is taken up here as if it had opened now.
+    opened = time;
+    neverNew = spare === null;
+    await env.DB.prepare("UPDATE sessions SET opened = ?, never_new = ? WHERE token_hash = ? AND opened IS NULL")
+      .bind(opened, neverNew ? 1 : 0, tokenHash)
+      .run();
+  }
+  // New to the notebook: seven days from when it first opened it, unless it is one that never is.
+  const newUntil = !neverNew && opened !== null && after(opened, NEW_MS) > time ? after(opened, NEW_MS) : null;
   return {
     tokenHash,
     account: row.account,
     way: row.way,
+    /** When the sign-in that made it happened. */
+    created: row.created,
     expires,
     /** The device this session is attached to, or null. Null too once that device's entry is gone. */
     device: attached ? row.device : null,
@@ -142,7 +173,43 @@ export async function authenticate(request, env) {
     /** What the account holds, as read with `rev` (src/rows.js keeps both, in the batch that moves it). */
     rowCount: row.row_count,
     rowBytes: row.row_bytes,
+    /** The notebook's service's holder, { id, sk }, if it has one that isn't dead; else null. */
+    spare,
+    /** True when the notebook has a service's holder at all, dead or not. */
+    hasSpare: row.spare !== null,
+    /** When the session first became open on the notebook, or null. */
+    opened,
+    /** True for a session that is never new. */
+    neverNew,
+    /**
+     * The time until which this session is NEW TO THE NOTEBOOK, or null: it is open, the notebook
+     * has a service's holder that isn't dead, and its seven days aren't up. What a session that is
+     * new may not do is needNotNew's, below.
+     */
+    newUntil: open && spare ? newUntil : null,
+    /**
+     * True when the session may attach only to its own entry (POST /session/proof's rule
+     * `own_entry`): the notebook has a live service's holder, and the session is new or has not
+     * yet been open on this notebook.
+     */
+    ownEntryOnly: spare !== null && !neverNew && (opened === null || newUntil !== null),
+    /** The one device id it has asked the spare key for and been answered, or null. */
+    asked: row.asked,
+    /** The token hash of a remembered session it named when it asked, or null. */
+    was: row.was,
   };
+}
+
+/**
+ * Refuses a session that is new to the notebook (the rule `new_session`,
+ * with `until`, the time it stops being new). For the five things signing in
+ * again can't undo: turning "End-to-end encryption" on, adding a holder,
+ * adding or removing a way in, and approving a device. (The fifth, deleting
+ * the account, isn't refused: it waits. src/waiting.js.)
+ */
+export function needNotNew(auth) {
+  if (auth.newUntil !== null) notAllowed("new_session", { until: auth.newUntil });
+  return auth;
 }
 
 /** Refuses a session that is signed in and no more. */
@@ -193,13 +260,95 @@ export async function needProof(env, auth, proof) {
   refuse(403, "wrong_proof", { left: MAX_WRONG_PROOFS - failures });
 }
 
-/** The statement that opens a session for `kid`, attached to `device`. Goes in the same batch as what earned it. */
-export function openSession(env, auth, device, kid) {
-  return env.DB.prepare("UPDATE sessions SET device = ?, open_kid = ?, proof_failures = 0 WHERE token_hash = ?").bind(
-    device,
-    kid,
-    auth.tokenHash,
-  );
+/**
+ * The statements that open a session for `kid`, attached to `device`. They
+ * go in the same batch as what earned it.
+ *
+ * Opening is also where a session gets its standing ("A session new to the
+ * notebook"). `time` is when; it becomes the session's `opened` if it had
+ * none. `neverNew` is true where this opening makes the session one that is
+ * never new: it set the notebook up, it came in by approval, or the notebook
+ * has no service's holder that isn't dead as it opens. Where it is false the
+ * session keeps whatever standing it had.
+ *
+ * `taking` is a remembered session it named (`was`; findRemembered, below),
+ * or null. The session takes that one's standing, and the remembered one is
+ * forgotten in the same batch. The batch fails (and the request is run
+ * again) if the remembered one was taken a moment ago, so one remembered
+ * session gives its standing once.
+ */
+export function openSession(env, auth, device, kid, { time, neverNew = false, taking = null }) {
+  const db = env.DB;
+  const open = db
+    .prepare(
+      `UPDATE sessions
+          SET device = ?, open_kid = ?, proof_failures = 0, was = NULL,
+              opened = MIN(COALESCE(opened, ?), ?), never_new = MAX(never_new, ?)
+        WHERE token_hash = ?`,
+    )
+    .bind(device, kid, time, taking?.opened ?? time, neverNew || taking?.never_new === 1 ? 1 : 0, auth.tokenHash);
+  if (!taking) return [open];
+  return [
+    db
+      .prepare("INSERT INTO guard (ok) SELECT 0 WHERE NOT EXISTS (SELECT 1 FROM remembered WHERE token_hash = ? AND account = ?)")
+      .bind(taking.token_hash, auth.account),
+    db.prepare("DELETE FROM remembered WHERE token_hash = ? AND account = ?").bind(taking.token_hash, auth.account),
+    open,
+  ];
+}
+
+/* ── Remembered sessions ("A session new to the notebook") ──────────────── */
+
+const TOKEN = /^[A-Za-z0-9_-]{43}$/;
+
+/** `was` in a request: left out (null), or the 43 characters of a session token. Anything else is malformed. */
+export function needWas(value) {
+  if (value === undefined || value === null) return null;
+  return typeof value === "string" && TOKEN.test(value) ? value : refuse(400, "bad_request", { field: "was" });
+}
+
+/**
+ * The statements that remember, and then delete, the sessions that ran out
+ * by `time`: of one account, or of every account. A session is remembered
+ * only if it had opened the notebook and was attached to a device; it is
+ * kept with that entry and its standing, from the moment it ran out.
+ */
+export function rememberExpired(db, time, account = null) {
+  const whose = account === null ? "" : " AND account = ?";
+  const binds = account === null ? [time] : [time, account];
+  return [
+    db
+      .prepare(
+        `INSERT OR IGNORE INTO remembered (token_hash, account, device, opened, never_new, ended)
+         SELECT token_hash, account, device, opened, never_new, expires FROM sessions
+          WHERE expires <= ? AND device IS NOT NULL AND opened IS NOT NULL${whose}`,
+      )
+      .bind(...binds),
+    db.prepare(`DELETE FROM sessions WHERE expires <= ?${whose}`).bind(...binds),
+  ];
+}
+
+/**
+ * The session this account's device names with `was`, if the service
+ * remembers it: { token_hash, device, opened, never_new }, or null. Given the
+ * token itself (a request's `was`) or its hash (one noted beside a session).
+ * A session of the account that ran out and has not been swept yet is
+ * remembered first, so a device is never new only because the hourly run
+ * hasn't come round. One that names nothing is null, like one left out: a
+ * guess learns nothing.
+ */
+export async function findRemembered(env, account, { token = null, tokenHash = null }, time) {
+  const hash = tokenHash ?? (token ? await hashText(token) : null);
+  if (!hash) return null;
+  const answers = await env.DB.batch([
+    ...rememberExpired(env.DB, time, account),
+    env.DB.prepare("SELECT token_hash, device, opened, never_new FROM remembered WHERE token_hash = ? AND account = ? AND ended > ?").bind(
+      hash,
+      account,
+      after(time, -REMEMBER_MS),
+    ),
+  ]);
+  return answers.at(-1).results[0] ?? null;
 }
 
 /**

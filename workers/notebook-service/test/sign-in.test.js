@@ -144,7 +144,8 @@ describe("the options the service gives", () => {
   it("says which ways to sign in are on, to anyone", async () => {
     expect((await must("GET", "/sign-in")).ways).toEqual(["passkey"]);
     const { env: on } = await providersOn();
-    expect((await must("GET", "/sign-in", { env: on })).ways).toEqual(["passkey", "apple", "google"]);
+    // Apple and Google first, then the passkey: the order a reader sees them (BVJ, 2026-11-26).
+    expect((await must("GET", "/sign-in", { env: on })).ways).toEqual(["apple", "google", "passkey"]);
     expect((await must("GET", "/sign-in", { env: { PASSKEY_RP_ID: undefined } })).ways).toEqual([]);
   });
 });

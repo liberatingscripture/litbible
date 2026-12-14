@@ -62,8 +62,8 @@ export function refuse(status, code, extra) {
 /** A malformed request: `field` names the member, in the request's own spelling. */
 export const bad = (field) => refuse(400, "bad_request", { field });
 
-/** A well-formed request that breaks a rule of the interface: `rule` names it. */
-export const notAllowed = (rule) => refuse(422, "not_allowed", { rule });
+/** A well-formed request that breaks a rule of the interface: `rule` names it, and `extra` is what helps a client act. */
+export const notAllowed = (rule, extra = {}) => refuse(422, "not_allowed", { rule, ...extra });
 
 /** An answer: the service's time, then `body`. */
 export function answer(body = {}, status = 200) {
