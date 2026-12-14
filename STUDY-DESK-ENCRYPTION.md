@@ -12,8 +12,9 @@ This draft is the plan’s step SK1; the website (SK4) and the pages’ words
 work,” 4, “The spare key”). **Wherever this draft describes what a client’s pages do with the
 spare key, it describes what is to be built**, and says so where that
 sits beside something that is built. **What step SK3 built is under “Changed in step SK3,” and
-each reading it made has a number under “Still open,” 123 to 130, with a pick, for BVJ and then
-BDR.** **What step SK2 wrote in is under “Changed in step SK2,” and
+each reading it made has a number under “Still open,” 123 to 130, with a pick. BVJ took all
+eight on 2026-12-13, one with a change (129: the record of hand-overs outlasts a replaced
+notebook), and BDR has not seen them.** **What step SK2 wrote in is under “Changed in step SK2,” and
 each reading it made has a number under “Still open,” 111 to 122, with a pick. BVJ took all
 twelve as written on 2026-12-13, and BDR has not seen them.** What changed in draft 3 is
 listed under “Changed for the spare key,” and each choice the draft made has a number under
@@ -1267,7 +1268,9 @@ nothing. So the service keeps its own record of each hand-over, which no session
 - **What is kept**: the id of the device the keyring was sealed for, the kind of device in its
   own word (`platform`), the kind of way in the session came through (which the service knows
   for itself), and when. Nothing else, and no address.
-- **How long**: the 20 newest for an account, each for at most 90 days.
+- **How long**: the 20 newest for an account, each for at most 90 days. **Replacing the notebook
+  doesn’t shorten it** (BVJ, 2026-12-13; “Still open,” 129): the record stays with the account,
+  and the next notebook’s devices read it. Only deleting the account removes it.
 - **Who is told**: every open session of the account, with the device list (`GET /devices`).
 - **What a device does with it**: it tells its reader of each hand-over it hasn’t told them of
   before, as it tells them of a new device: “[name] opened your notebook on [date], signed in
@@ -2583,7 +2586,8 @@ DELETE /waiting
 to 110, whose picks BVJ took on 2026-11-29 and 2026-11-30, and BDR answered on 2026-11-29) with
 step SK2’s sentences (111 to 122), and the service does all of it. **Where building it had to
 decide something these words didn’t, the sentence is marked “(step SK3)” and has a number under
-“Still open,” 123 to 130, with a pick, for BVJ and then BDR.** **Every change the spare
+“Still open,” 123 to 130, with a pick. BVJ took all eight on 2026-12-13, 129 with a change, and
+they wait on BDR.** **Every change the spare
 key makes to a request written elsewhere in this section is said here and nowhere else.** It is
 one request, one kind of
 holder, and the members and words listed at its end.
@@ -2725,8 +2729,13 @@ older than 90 days. (Step SK3; 125, 129.) **Every deployment answers `handed`**,
 where there is none. **`through` may be `null`**: the way in was removed between the sign-in and
 the request, which is rare, and a client says “signed in” with no provider. A hand-over is
 recorded in the same step as the answer, so there is none without an answer and no answer
-without one. **Replacing the notebook deletes its record**, with every row of the notebook it
-was about; deleting the account deletes it with the account.
+without one. **Replacing the notebook keeps the record** (BVJ, 2026-12-13; 129). A reader who
+keeps the default never needs to replace a notebook, since signing in gets the key back, so a
+replacement there is likely someone else’s doing, which is when the warning matters most. The
+next notebook’s devices read the old lines with their list: each is for a device id that is on
+no list now, and its `when` is earlier than the account’s `replaced.when`. By the rule above
+(118) such a device lists them and doesn’t announce them, since each is earlier than its own
+entry. Only deleting the account removes the record.
 
 **A session new to the notebook** (BVJ, 2026-11-29; “Still open,” 101). The service
 keeps, for each session, when it first became open on the account’s notebook, and whether it is
@@ -2804,9 +2813,9 @@ the hourly run or by the next request that looks for it, whichever comes first, 
 never new only because the run hadn’t come round. **`DELETE /devices/<id>` forgets every
 remembered session of that entry, whoever sends it**: a device may only remove its own entry
 this way, so it is a reader signing a device out. **Replacing the notebook forgets every
-remembered session of the account**, and every session’s standing and what it asked for, with
-the record of hand-overs. A remembered session gives its standing once: of two sessions that
-name it, the first to open the notebook takes it.
+remembered session of the account**, and every session’s standing and what it asked for. **It
+does not forget the record of hand-overs** (BVJ, 2026-12-13; above). A remembered session gives
+its standing once: of two sessions that name it, the first to open the notebook takes it.
 
 **The new words.** `not_allowed` gains the rules `service_key` (with `serviceKey`),
 `service_holder` (with `check`), `one_service`, `fresh_sign_in`, `one_device`, `new_session`
@@ -3450,7 +3459,8 @@ spare key”), each a pull request of its own, in this order, and each before ac
     record of hand-overs, and what BVJ decided for 100 and 101. BVJ types the secret for the
     preview first. Its merge redeploys the preview the apps build against. **Built 2026-12-13**,
     with what it changed here under “Changed in step SK3,” and its picks under “Still open,”
-    123 to 130. BVJ made the preview’s key that day.
+    123 to 130. BVJ made the preview’s key that day, and took the eight picks, 129 with a
+    change.
 12. **SK4, the website**: setup under the default, joining by the spare key, the option on and
     off, the announcements, and Apple and Google first on the sign-in page.
 13. **SK5, the words**: `/privacy`, the Terms, the help page, and each page’s own lines, true at
@@ -4124,7 +4134,10 @@ handed the private half to Wrangler, and printed only the public half, so the se
 `SERVICE_KEY_1` was seen by no one and written nowhere. BVJ also answered 95’s last question:
 no offline copy of the preview’s key, and one for production’s. **No case of the vectors
 changed, and the reference didn’t change.** Every reading below that the words didn’t make is a
-pick, with a number under “Still open,” 123 to 130, **for BVJ and then BDR**.
+pick, with a number under “Still open,” 123 to 130. **BVJ was walked through all eight that day:
+“yes for all. for 129, keep.”** So 123 to 128 and 130 stand as written, 129 changed in one part
+(a replaced notebook keeps its record of hand-overs, where the step first deleted it), and the
+service was changed to match before the step merged. **Each now waits on BDR.**
 
 **What a client meets on the preview that it didn’t before**, each written under “The spare
 key”:
@@ -4157,8 +4170,8 @@ key”:
     sessions that were open before the rule existed (127).
 12. **`own_entry` comes before `gone`; a proof may use the `was` named with the keyring; a
     malformed `was` is `bad_request`** (128).
-13. **What is remembered and when it is forgotten**, and that a replaced notebook loses its
-    record of hand-overs (129).
+13. **What is remembered and when it is forgotten**, and that a replaced notebook keeps its
+    record of hand-overs (129, as BVJ changed it).
 14. **How records move to a new service key**: the hourly run, three a run, the lists’ version
     untouched (“The service’s holder,” “How the move runs”; 130).
 15. **One table row mended.** `POST /notebook/key`’s row said a kept service’s holder gets
@@ -5076,10 +5089,13 @@ before its step starts. The numbers go on from 110:
 
 **From step SK3 (2026-12-13): the service.** Building the spare key in the service forced a
 reading in each of these. Each has a pick, the service is built to it, its tests hold it, and
-the words above say it where it belongs, marked “(step SK3).” **None has been put to BVJ, and
-BDR has not seen them: each is for BVJ and then BDR.** Only 124, 125, 126, and 128 touch what
-an app sends or reads; the rest are the service’s own. Changing one before a client builds to
-it changes the service and its tests, and no vector. The numbers go on from 122:
+the words above say it where it belongs, marked “(step SK3).” **BVJ was walked through all
+eight on 2026-12-13 and said “yes for all. for 129, keep”** (`STUDY-DESK.md`, “Decisions,” that
+day): 123 to 128 and 130 as written, and 129 with one part changed, which the service was
+changed to match the same day. **BDR has not seen them: each is now for BDR.** 124, 125, 126,
+128, and 129 touch what an app sends or reads; the rest are the service’s own. Changing one
+before a client builds to it changes the service and its tests, and no vector. The numbers go
+on from 122:
 
 123. **The service key in a deployment’s configuration, and what a broken one answers** (“The
      service’s holder,” “In a deployment’s configuration”; the interface’s `serviceKey`). 95
@@ -5159,15 +5175,21 @@ it changes the service and its tests, and no vector. The numbers go on from 122:
 129. **What is remembered and what is forgotten, as built** (the interface, “What is
      remembered”; `handed`). **(a) `DELETE /devices/<id>` forgets every remembered session of
      that entry**, as a change of key from a session that isn’t new does: the words named the
-     sessions it ends and not the remembered ones. **(b) Replacing the notebook deletes the
-     record of hand-overs**, with the remembered sessions and every session’s standing. 98
-     says no session can remove a hand-over. A replacement isn’t one session’s act: a session
-     without the key must wait seven days for it, where every device sees the request and can
-     cancel it, and a session with the key that isn’t new could delete the account outright.
-     The record was about a notebook whose every row is gone. The other way keeps the record
-     across a replacement, which would show the next notebook’s devices hand-overs of a key
-     that no longer opens anything. **(c) A session that never opened the notebook is never
-     remembered.** **The pick**: as built. **For BDR**: nothing to build.
+     sessions it ends and not the remembered ones. **(b) Replacing the notebook keeps the
+     record of hand-overs. BVJ, 2026-12-13: “for 129, keep.”** The step first built the other
+     way: the record was deleted with the notebook it was about, along with the remembered
+     sessions and every session’s standing, on the reasoning that a replacement isn’t one
+     session’s act (it waits seven days where every device can cancel it) and that the old
+     lines are about a key that no longer opens anything. Put to BVJ, the case for keeping
+     was stronger. 98 says no session can remove a hand-over, and under the default a reader
+     never needs to replace a notebook, since signing in gets the key back; so a replacement
+     there is likely the doing of whoever was handed the key, and deleting the record then
+     removes the one line that says the notes were read. The remembered sessions and each
+     session’s standing are still forgotten, as built. **(c) A session that never opened the
+     notebook is never remembered.** **The pick**: (a) and (c) as built, (b) as BVJ changed
+     it. **For BDR**: after a replacement, `handed` may hold lines whose `when` is earlier
+     than `replaced.when`, for device ids on no list. By 118 a device of the next notebook
+     lists them and doesn’t announce them. What each app says of such a line is its own.
 130. **How records move to a new service key** (“The service’s holder,” “How the move runs”). 95
      says the service moves them by itself and not how. **The pick**: the hourly run, **three
      records a run** on Workers Free, each write carrying its own condition, **with the lists’

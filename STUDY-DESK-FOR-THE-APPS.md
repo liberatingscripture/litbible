@@ -674,9 +674,10 @@ because nothing carried them there. This file is what carries them now.
     preview** (asked 2026-12-13, the first entry below). The spare key is
     in the service. Building it forced eight readings the spec didn't
     make: its “Still open,” 123 to 130, each with a pick the service is
-    built to. **None has been put to BVJ yet**; once BVJ has taken or
-    changed each, please confirm or change them, by number. Four touch
-    what an app sends or reads (124, 125, 126, and 128). And say here what
+    built to. **BVJ took all eight on 2026-12-13, 129 with a change** (a
+    replaced notebook keeps its record of hand-overs), so each waits on
+    you alone: please confirm or change them, by number. Five touch
+    what an app sends or reads (124, 125, 126, 128, and 129). And say here what
     each app meets the first time it sets a notebook up under the default
     against the preview, and joins a second device by the spare key.
 
@@ -754,8 +755,8 @@ which no longer says “not built.”
   the first device back with `was`.
 
 **Readings the code forced, each a pick** (the spec's “Still open,” 123 to
-130; ask 28). **None has been put to BVJ yet.** The four that touch an
-app:
+130; ask 28). **BVJ took all eight on 2026-12-13: “yes for all. for 129,
+keep,”** so each now waits on BDR. The five that touch an app:
 
 - **124. A new service's holder always takes a new id**, also in a dead
   one's place: an id the notebook has is `exists` with `what: "holder"`.
@@ -773,11 +774,18 @@ app:
   else is `bad_request`. A proof with no `was` uses the one the session
   named when it asked for the keyring. `own_entry` is checked after the
   proof and before `gone`. `POST /devices` takes no `was`.
+- **129. A replaced notebook keeps its record of hand-overs** (BVJ's
+  change; the step had first deleted it). So after a replacement `handed`
+  may hold lines whose `when` is earlier than `replaced.when` in
+  `GET /account`, each for a device id that is on no list. By 118 a device
+  of the next notebook lists them and doesn't announce them. Under the
+  default a reader never needs to replace a notebook, so such a line is
+  the one that says the notes were read first. What each app says of it
+  is its own.
 
-The other four are the service's own: its configuration and what a broken
-key answers (123), who is marked as never new (127), what is remembered
-and that a replaced notebook loses its record of hand-overs (129), and how
-records move to a new service key (130).
+The other three are the service's own: its configuration and what a broken
+key answers (123), who is marked as never new (127), and how records move
+to a new service key (130).
 
 **Built as you asked, with nothing to decide**: 114, 116, 119, and 120.
 

@@ -404,15 +404,33 @@ describe("the record of hand-overs: the reader's warning that someone signed in 
     expect(Object.keys(row).sort()).toEqual(["account", "at", "device", "platform", "through"]);
   });
 
-  it("is forgotten with the notebook it was about, when the notebook is replaced", async () => {
-    const { account, device: first } = await setUp({ spare: true });
-    await handedTo(account);
+  it("outlasts the notebook it was about: a replaced notebook's next devices still read it (BVJ, 2026-12-13)", async () => {
+    // Under the default a reader never needs to replace, so a replacement is when the warning matters most.
+    const { account } = await setUp({ spare: true });
+    const phone = await handedTo(account);
     const closed = await signIn(account);
     const { waiting } = await must("POST", "/notebook/replace", { token: closed, body: { platform: "web" } });
     await runScheduled(env, waiting.due);
     const id = (await db.prepare("SELECT account FROM sessions WHERE token_hash = ?").bind(await tokenHash({ token: closed })).first()).account;
+    expect(await db.prepare("SELECT COUNT(*) AS n FROM handovers WHERE account = ?").bind(id).first()).toEqual({ n: 1 });
+
+    // The account sets up again, with the option on this time: its first device reads the old
+    // hand-over with its list, for a device id that is on no list now, dated before the replacement.
+    const { device: next } = await setUp({ account });
+    const { replaced } = await must("GET", "/account", { token: next.token });
+    const { handed, devices } = await must("GET", "/devices", { token: next.token });
+    expect(handed).toEqual([{ device: phone.id, when: expect.stringMatching(TIME), through: "preview", platform: phone.platform }]);
+    expect(devices.map((d) => d.id)).toEqual([next.id]);
+    expect(Date.parse(handed[0].when)).toBeLessThan(Date.parse(replaced.when));
+  });
+
+  it("is removed with the account, and by nothing less", async () => {
+    const { account, device: first } = await setUp({ spare: true });
+    await handedTo(account);
+    const id = (await db.prepare("SELECT account FROM sessions WHERE token_hash = ?").bind(await tokenHash(first)).first()).account;
+    expect(await db.prepare("SELECT COUNT(*) AS n FROM handovers WHERE account = ?").bind(id).first()).toEqual({ n: 1 });
+    await must("DELETE", "/account", { token: first.token });
     expect(await db.prepare("SELECT COUNT(*) AS n FROM handovers WHERE account = ?").bind(id).first()).toEqual({ n: 0 });
-    expect(first.id).toBeTruthy();
   });
 });
 

@@ -735,7 +735,7 @@ describe("turning the option on and off, and who is new afterward", () => {
     expect(await newOf(laptop)).toBeNull();
   });
 
-  it("forgets every session's standing with the notebook, when the notebook is replaced", async () => {
+  it("forgets every session's standing with the notebook, when the notebook is replaced (the record of hand-overs stays: handover.test.js)", async () => {
     const { account, first, newcomer } = await withNewcomer();
     await expire(newcomer);
     const closed = await signIn(account);

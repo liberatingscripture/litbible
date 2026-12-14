@@ -6576,7 +6576,7 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
        copy, and production's gets one when it is made (Phase 6, “Before
        launch”; under “Decisions,” that day).
      - **What was verified.** The service's own suite passes in workerd on
-       a local D1 (2,686 tests, 224 of them in six new files): each check of each
+       a local D1 (2,687 tests, 225 of them in six new files): each check of each
        request in its order, the vectors' `serviceHolder` and `move`
        cases word for word, and the vectors' second walkthrough with its
        exact bytes. Each new guard was weakened in turn and a test failed
@@ -6598,13 +6598,15 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
        waiting. Replacing a service key has never been done for real.
      - **The spec changed where the code needed more than it said**: its
        “Changed in step SK3,” and each reading is a pick under its “Still
-       open,” 123 to 130, **for BVJ and then BDR**. The ones a reader
-       could meet: a broken service key answers “the service is having
-       trouble,” never a fault of the reader's (123); a replaced notebook
-       loses its record of who was handed its key (129); and a service key
-       that is replaced moves three notebooks an hour on the free plan, so
-       the old secret lingers about two weeks for each thousand default
-       notebooks (130).
+       open,” 123 to 130. **BVJ took all eight on 2026-12-13, 129 with a
+       change** (under “Decisions,” that day), and they wait on BDR. The
+       ones a reader could meet: a broken service key answers “the
+       service is having trouble,” never a fault of the reader's (123); a
+       replaced notebook keeps its record of who was handed its key (129,
+       where the step first deleted it and BVJ said to keep it); and a
+       service key that is replaced moves three notebooks an hour on the
+       free plan, so the old secret lingers about two weeks for each
+       thousand default notebooks (130).
      - **What the merge does to the preview**: migration `0005` is applied
        for good; `GET /account`, `GET /devices`, and `GET /sign-in` answer
        with the new members and order; every session open that day is one
@@ -9076,6 +9078,34 @@ split itself is still a proposal BVJ worked within but hasn't confirmed.
   reader's accessibility font still wins on screen. Left out: images and
   tables. The set can grow later but never shrink.
 
+### 2026-12-13 (the spare key, step SK3: eight picks, one changed)
+
+**Step SK3 made eight picks that BVJ hadn't seen**
+(`STUDY-DESK-ENCRYPTION.md`, “Still open,” 123 to 130): readings the code
+forced where the spec was silent. BVJ was walked through each before the
+step's pull request (#878) merged, and answered: “yes for all. for 129,
+keep.”
+
+- **As written** (123 to 128, and 130): the service key's settings, and
+  that a broken key answers “the service is having trouble” and never
+  blames the reader (123); a spare key's form, and that a dead one still
+  counts as a holder (124); the hand-over's details (125); where a new
+  session's refusal falls in a change of key (126); who is marked as
+  never new, a lost secret ending the seven days among it (127); `was`
+  and `own_entry` (128); and that a replaced service key moves three
+  notebooks an hour on the free plan (130).
+- **Changed: 129, a replaced notebook keeps its record of hand-overs.**
+  The step had built it the other way, deleting the record with the
+  notebook. The walk-through put both sides, and the lean it gave was to
+  keep: a reader who keeps the default never needs to replace a notebook,
+  so a replacement there is likely someone else's doing, and that is when
+  the line “a device was given your notes” matters most. The service and
+  its tests were changed the same day, before the merge. The rest of 129
+  stands as built: signing a device out forgets its saved standing, and a
+  replacement forgets every session's standing.
+- **For BDR**: all eight now wait on BDR alone
+  (`STUDY-DESK-FOR-THE-APPS.md`, ask 28).
+
 ### 2026-12-13 (the spare key, step SK3: no offline copy of the preview's key)
 
 **Step SK3 asked 95's last question**, whether a copy of the service's
@@ -9091,9 +9121,8 @@ live version.”
   in Phase 6's “Before launch” list, in “Before accounts open,” and in the
   service's README (“Production,” step 2a). Where it goes was decided on
   2026-11-30: the sealed instructions and nowhere else.
-- **Not asked, and still open**: step SK3's own readings, the spec's
-  “Still open,” 123 to 130. Each has a pick and is built to it; none has
-  been put to BVJ.
+- **The step's own readings** (the spec's “Still open,” 123 to 130) were
+  put to BVJ later that day: the entry above.
 
 ### 2026-12-13 (the spare key, step SK2: twelve picks, each as written)
 

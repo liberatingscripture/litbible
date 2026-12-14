@@ -232,8 +232,15 @@ export async function carryOutDelete(env, account, time) {
  * Every session's proof is forgotten with the key it was for. The next
  * notebook's first key is kid 1 again, and a session that proved the old
  * kid 1 must not be open on the new one. Each session's standing in the old
- * notebook is forgotten the same way, with every remembered session and the
- * record of hand-overs.
+ * notebook is forgotten the same way, with every remembered session.
+ *
+ * THE RECORD OF HAND-OVERS STAYS (BVJ, 2026-12-13; the spec's "Still open,"
+ * 129). It is the reader's warning that someone signed in and was given the
+ * key. A reader who keeps the default never needs to replace a notebook,
+ * since signing in gets the key back, so a replacement there is likely
+ * someone else's doing, which is when the warning matters most. The next
+ * notebook's devices read it with their list, each line with its date,
+ * until it is 90 days old. Only deleting the account removes it.
  */
 export async function carryOutReplace(env, account, time) {
   const db = env.DB;
@@ -248,9 +255,8 @@ export async function carryOutReplace(env, account, time) {
       db.prepare("DELETE FROM devices WHERE account = ?").bind(account),
       db.prepare("DELETE FROM holders WHERE account = ?").bind(account),
       db.prepare("DELETE FROM approvals WHERE account = ?").bind(account),
-      // The spare key's records are the old notebook's too: who was handed its key, and each
-      // session's standing in it. The next notebook starts with none of it.
-      db.prepare("DELETE FROM handovers WHERE account = ?").bind(account),
+      // Each session's standing was in the old notebook, and the next one starts with none of
+      // it. The record of hand-overs is NOT deleted here, on purpose (above).
       db.prepare("DELETE FROM remembered WHERE account = ?").bind(account),
       db.prepare(
         `UPDATE sessions SET device = NULL, open_kid = 0, proof_failures = 0,

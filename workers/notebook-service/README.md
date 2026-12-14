@@ -824,7 +824,10 @@ What else the step added:
 - **The record of hand-overs** (`src/handover.js`): the 20 newest for an
   account, each for 90 days, answered to every open session with the device
   list. It is a reader's warning that someone signed in and was given the
-  key, so **no request removes one**. Don't add one that does.
+  key, so **no request removes one, and a replaced notebook keeps its
+  record** (BVJ, 2026-12-13: under the default a reader never needs to
+  replace, so a replacement is when the warning matters most). Only
+  deleting the account removes it. Don't add anything else that does.
 - **Ten minutes** (`FRESH_MINUTES`, `src/session.js`): a session is handed
   the key only that soon after its sign-in. **There is no count by account**,
   on purpose: a count would let anyone with a stolen sign-in use it up and
@@ -1313,8 +1316,9 @@ Nothing below changes a request that exists; each adds beside it.
 - **Production has no service key** ("Production," step 2a).
 - **Replacing a key has never been done for real** (`RUNBOOK.md`, 11). The
   move is tested with the vectors' two keys.
-- **The spec's "Still open," 123 to 130**, are this step's readings, for
-  BVJ and then BDR.
+- **The spec's "Still open," 123 to 130**, are this step's readings. BVJ
+  took all eight on 2026-12-13, 129 with a change (the record of
+  hand-overs outlasts a replaced notebook), and they wait on BDR.
 
 ## Changing things
 

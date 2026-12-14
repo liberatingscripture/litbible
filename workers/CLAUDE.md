@@ -236,7 +236,9 @@ work," "Production," and what each later step plugs in and where), and
   - **A hand-over needs a sign-in no more than ten minutes old, from a
     session that isn't open, for one device id**, and is recorded in the
     same batch as it is answered. **No request removes a hand-over's
-    record**, and there is no count by account, on purpose.
+    record, and a replaced notebook keeps it** (BVJ, 2026-12-13; only
+    deleting the account removes it), and there is no count by account,
+    on purpose.
   - **Every request that changes who can get in asks `needNotNew`**
     (turning the option on, adding a holder, a way in added or removed,
     granting an approval), and `DELETE /account` from a session that is new
