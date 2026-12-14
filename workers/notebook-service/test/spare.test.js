@@ -23,7 +23,8 @@ import {
 } from "../src/spare.js";
 import { Refusal } from "../src/http.js";
 import vectorsText from "../../../test/fixtures/notebook-crypto-vectors.json?raw";
-import { SERVICE_KEYS, ref } from "./notebook.js";
+import { ref } from "./notebook.js";
+import { SERVICE_KEYS } from "./spare-kit.js";
 
 const vectors = JSON.parse(vectorsText);
 const hex = ref.fromHex;

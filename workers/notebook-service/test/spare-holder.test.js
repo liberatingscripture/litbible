@@ -10,25 +10,27 @@
 import { describe, expect, it } from "vitest";
 import { call } from "./call.js";
 import {
-  KEY1_LOST,
-  KEY2_ON,
-  NO_SERVICE_KEY,
-  SERVICE_KEYS,
   changeKey,
-  db,
   handedTo,
   joinBySpare,
   keyChangeRequest,
   keyringFor,
   makeHolder,
   makeSpare,
-  moveAll,
   must,
   proofHashOf,
   ref,
   setUp,
   setupRequest,
 } from "./notebook.js";
+import {
+  KEY1_LOST,
+  KEY2_ON,
+  NO_SERVICE_KEY,
+  SERVICE_KEYS,
+  db,
+  moveAll,
+} from "./spare-kit.js";
 
 const b64 = ref.toBase64url;
 const [KEY1, KEY2] = SERVICE_KEYS;

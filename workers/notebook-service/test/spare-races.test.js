@@ -7,10 +7,8 @@ import { describe, expect, it } from "vitest";
 import { runScheduled } from "../src/scheduled.js";
 import { call } from "./call.js";
 import {
-  KEY2_ON,
   approve,
   changeKey,
-  db,
   handedTo,
   joinBySpare,
   joinRequest,
@@ -23,6 +21,7 @@ import {
   signIn,
   tokenHash,
 } from "./notebook.js";
+import { KEY2_ON, db } from "./spare-kit.js";
 
 const b64 = ref.toBase64url;
 

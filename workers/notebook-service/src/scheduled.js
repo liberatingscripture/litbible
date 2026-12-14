@@ -124,12 +124,15 @@ export async function sweepUnused(env, time) {
 }
 
 /**
- * How many records one run moves to the current service key. Each is two
- * HPKE operations and a write, and a run has the same few milliseconds of
- * CPU as a request on Workers Free, so the number is small; the rest wait
- * for the next run. README, "The spare key," says when to raise it.
+ * How many records one run moves to the current service key. It is small on
+ * purpose. Moving one is an HPKE open, the record's own checks, and an HPKE
+ * seal: about 1.5 to 2 ms of CPU, measured in workerd on a laptop
+ * (2026-12-13; not measured on Cloudflare). Workers Free gives a run 10 ms,
+ * and the run has its other work to do first. Three a run is 72 a day; the
+ * rest wait, and the old secret stays until none does. README, "The spare
+ * key," says when to raise it (on a paid plan, by a great deal).
  */
-export const MOVES_PER_RUN = 20;
+export const MOVES_PER_RUN = 3;
 
 /**
  * Moves stored service's holders' records from an older service key to the

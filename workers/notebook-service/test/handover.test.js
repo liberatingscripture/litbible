@@ -16,12 +16,8 @@ import { runScheduled } from "../src/scheduled.js";
 import { FRESH_MINUTES } from "../src/session.js";
 import { call, freshAccount } from "./call.js";
 import {
-  KEY1_LOST,
-  NO_SERVICE_KEY,
-  age,
   approve,
   changeKey,
-  db,
   handedTo,
   joinBySpare,
   joinRequest,
@@ -35,6 +31,7 @@ import {
   signIn,
   tokenHash,
 } from "./notebook.js";
+import { KEY1_LOST, NO_SERVICE_KEY, age, db } from "./spare-kit.js";
 
 const b64 = ref.toBase64url;
 const TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;

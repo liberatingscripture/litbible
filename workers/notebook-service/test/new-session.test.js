@@ -16,15 +16,11 @@ import { REMEMBER_DAYS } from "../src/session.js";
 import { NEW_DAYS } from "../src/spare.js";
 import { call } from "./call.js";
 import {
-  KEY1_LOST,
-  KEY2_ON,
-  age,
   approvalRequest,
   approve,
   cardFor,
   catchUp,
   changeKey,
-  db,
   grantRequest,
   handedTo,
   joinBySpare,
@@ -33,7 +29,6 @@ import {
   keyChangeRequest,
   makeHolder,
   makeSpare,
-  moveAll,
   must,
   proofOf,
   pull,
@@ -44,6 +39,13 @@ import {
   signIn,
   tokenHash,
 } from "./notebook.js";
+import {
+  KEY1_LOST,
+  KEY2_ON,
+  age,
+  db,
+  moveAll,
+} from "./spare-kit.js";
 
 const b64 = ref.toBase64url;
 const TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;

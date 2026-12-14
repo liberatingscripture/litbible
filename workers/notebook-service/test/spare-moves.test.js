@@ -15,19 +15,21 @@ import worker from "../src/index.js";
 import { MOVES_PER_RUN, moveSpareKeys, runScheduled } from "../src/scheduled.js";
 import { call } from "./call.js";
 import {
-  KEY1_LOST,
-  KEY2_ON,
-  SERVICE_KEYS,
   changeKey,
-  db,
   handedTo,
   joinBySpare,
   makeSpare,
-  moveAll,
   must,
   ref,
   setUp,
 } from "./notebook.js";
+import {
+  KEY1_LOST,
+  KEY2_ON,
+  SERVICE_KEYS,
+  db,
+  moveAll,
+} from "./spare-kit.js";
 
 const [KEY1, KEY2] = SERVICE_KEYS;
 /** Step 1 of replacing the key: the new key's secret and public half are set, and the old one is still current. */
