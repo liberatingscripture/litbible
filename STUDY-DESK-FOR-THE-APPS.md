@@ -803,8 +803,141 @@ because nothing carried them there. This file is what carries them now.
        and to collections if chosen”): is it what BDR meant, can the apps
        stop writing new `passage` members, and do Claude's four defaults
        there work for the apps?
+35. **Step SK3's readings, and your first default notebook on the
+    preview** (asked 2026-12-13, the first entry below; ask 28 on `main`,
+    which numbers its asks apart from this branch until Featherboa
+    launches). The spare key is
+    built in the service: pull request #878, which redeploys the preview
+    when it merges. Building it forced eight readings the spec didn't
+    make: its “Still open,” 123 to 130 (written out in that pull request
+    until it merges), each with a pick the service is built to. **BVJ
+    took all eight on 2026-12-13, 129 with a change** (a replaced notebook
+    keeps its record of hand-overs), so each waits on you alone: please
+    confirm or change them, by number. Five touch what an app sends or
+    reads (124, 125, 126, 128, and 129). And say here what each app meets
+    the first time it sets a notebook up under the default against the
+    preview, and joins a second device by the spare key.
 
 ## The list
+
+### 2026-12-13, the spare key is built in the service (step SK3): what the preview answers once pull request #878 merges
+
+**This entry reached `main` ahead of the change it describes, on purpose**
+(BVJ, 2026-12-13: “Yes, entry first”), so that both apps hear before the
+preview changes. **Step SK3 is pull request #878. It was not merged when
+this was written, and BVJ merges it when BVJ chooses.** That merge
+redeploys `notebook-preview.litbible.net`, the preview both apps build
+against, within minutes. **It carries one migration (`0005`), which is
+applied for good**: rolling the code back afterward never undoes it. Your
+test accounts, notebooks, and sessions are kept. **Nothing an app sends
+today is refused that was accepted before.** The spare key's secret is
+already set on the preview (BVJ made it on 2026-12-13, with a script that
+showed it to no one). **If either app needs the preview left as it is for
+a while, say so here or on the pull request before it merges.**
+
+**What every client sees once it merges, whether or not it knows the spare
+key:**
+
+1. **`GET /sign-in` answers `ways` in a new order**: `apple`, `google`,
+   then `passkey` (the spec's 108). It was `passkey` first. A client that
+   lays its buttons out by this list changes its order.
+2. **`GET /account` has two new members**: `serviceKey`, which on the
+   preview is `{ "sk": 1, "public": "<65 bytes>" }`, and `session.new`,
+   which is `null` for every session of a notebook with no spare key.
+3. **`GET /devices` has `handed`**, an empty list until a keyring is
+   handed over.
+4. **`POST /session/proof` takes `was`**, and can leave it out.
+5. **No notebook on the preview has a spare key**, since no client has
+   made one. So no session there is new, `own_entry` and `new_session`
+   refuse nothing, and every notebook behaves as one with “End-to-end
+   encryption” on, as it did yesterday. Every session that was open when
+   the migration ran is one that is never new.
+
+**What you can build against from then.** All of it is in
+`STUDY-DESK-ENCRYPTION.md`, “The service's interface,” “The spare key,” as
+the pull request has it: there the subsection no longer says “not built,”
+and on `main` it still does until the merge.
+
+- **Setup under the default**: `POST /notebook` with one holder of kind
+  `service`, its record sealed to the key `GET /account` names. The
+  service opens it and makes the four checks before it stores anything. A
+  failed check is `not_allowed` with the rule `service_holder` and
+  `check`, 1 to 4; a holder sealed to another `sk` than the current one is
+  the rule `service_key`, with `serviceKey` in the body to seal to.
+- **Joining by the spare key**: `POST /keyring/service`, then the device's
+  own checks (the vectors' `handOver`), then `POST /devices` naming the
+  service's holder. The device is listed with `how: "service"`.
+- **The record of hand-overs**: `handed`, in `GET /devices`.
+- **A session that is new**: `session.new` in `GET /account`; the rule
+  `new_session` with `until`; the rule `own_entry`; and `was`.
+- **The option, on and off**: on is `POST /notebook/key` with the service's
+  holder in `removeHolders`; off is `POST /holders` with a new one.
+- **A dead holder**: `dead` in `GET /holders` and `GET /devices`, and a new
+  one in its place by `POST /holders`.
+
+**What a tester should know about the preview, once it merges** (the two
+files named below are the pull request's until then):
+
+- **Time doesn't bend there.** A hand-over needs a sign-in no more than ten
+  minutes old, counted from the request that made the session (the
+  preview's own way in included). A session that joins by the spare key is
+  new for seven days. To test what a session that isn't new may do, use
+  the device that set the notebook up, or one that came in by approval.
+  If either app needs more than that to test, say so under ask 35.
+- **Read the service key from `GET /account` each time.** The preview's is
+  `sk` 1 today. If it is ever replaced there, an entry here will say so.
+- **`through` in `handed` is `preview`** for a session made by the
+  preview's own way in.
+- **A local run has a key of its own**: `npm run dev` in
+  `workers/notebook-service/` uses the vectors' first service key
+  (`.dev.vars.example`), so the vectors' sealed holders are accepted there
+  byte for byte. They are not on the deployed preview, whose key is its
+  own.
+- **`scripts/walkthrough.mjs` is a whole client in one file**: its last
+  six steps set a notebook up under the default, hand the key to a second
+  device, remove the first, meet each refusal a newcomer meets, and bring
+  the first device back with `was`.
+
+**Readings the code forced, each a pick** (the spec's “Still open,” 123 to
+130, in the pull request until it merges; ask 35). **BVJ took all eight on 2026-12-13: “yes for all. for 129,
+keep,”** so each now waits on BDR. The five that touch an app:
+
+- **124. A new service's holder always takes a new id**, also in a dead
+  one's place: an id the notebook has is `exists` with `what: "holder"`.
+  `sk` on a holder of another kind is `bad_request`. At a change of key a
+  dead holder still counts as the one service's holder, so a change that
+  brings a new one names the dead one in `removeHolders`.
+- **125. The hand-over.** `public` must be a point on the curve, or it is
+  `bad_request` with `field: "public"`. Asking again under the same device
+  id is answered again, whatever public key it carries. `through` in
+  `handed` may be `null`: say “signed in,” with no provider. A broken
+  service answers `error` (500), which is never a fault in what you sent.
+- **126. `new_session` in a change of key** comes after the body's form,
+  `old_key`, and `lists_changed`, and before every other rule.
+- **128. `was`** is the token's own 43 characters or left out; anything
+  else is `bad_request`. A proof with no `was` uses the one the session
+  named when it asked for the keyring. `own_entry` is checked after the
+  proof and before `gone`. `POST /devices` takes no `was`.
+- **129. A replaced notebook keeps its record of hand-overs** (BVJ's
+  change; the step had first deleted it). So after a replacement `handed`
+  may hold lines whose `when` is earlier than `replaced.when` in
+  `GET /account`, each for a device id that is on no list. By 118 a device
+  of the next notebook lists them and doesn't announce them. Under the
+  default a reader never needs to replace a notebook, so such a line is
+  the one that says the notes were read first. What each app says of it
+  is its own.
+
+The other three are the service's own: its configuration and what a broken
+key answers (123), who is marked as never new (127), and how records move
+to a new service key (130).
+
+**Built as you asked, with nothing to decide**: 114, 116, 119, and 120.
+
+**What we need from you**: ask 35 (ask 28 on `main`).
+
+Full text: `STUDY-DESK-ENCRYPTION.md`, “Changed in step SK3,” and “The
+service's interface,” “The spare key,” in pull request #878 until it
+merges, and on `main` after.
 
 ### 2026-12-13, saved passages and named bookmarks folded into the format's “The kinds”
 
