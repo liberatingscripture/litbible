@@ -26,6 +26,13 @@ because nothing carried them there. This file is what carries them now.
 
 ## Waiting to hear from the apps
 
+**BDR, pull request #878 (step SK3, the spare key in the service) waits on
+your review and approval before it merges** (BVJ, 2026-12-13). Its merge
+redeploys the preview both apps build against and applies migration `0005`
+for good, so BVJ won't merge it until you say yes. Review it on GitHub and
+approve it there, or answer under ask 35 (ask 28 on `main`), which also
+asks your word on the spec's “Still open,” 123 to 130.
+
 1. **The three format points BDR changed** (asked 2026-11-23). On the
    “Format Points Review” page, BDR kept BVJ's call on 13 of 22 points and
    changed 3: **the verse limit, collections after a highlight merge, and
