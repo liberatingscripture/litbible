@@ -18,7 +18,9 @@ because nothing carried them there. This file is what carries them now.
   2026-12-02): on `main` for syncing, and on `claude/featherboa-build`
   for everything else about the Study Desk. Answer in the same place, with
   the pull request opened against that branch (`BDR-ONBOARDING.md`, “Main
-  or Featherboa”).
+  or Featherboa”). **The two copies share one count of asks**: a new ask
+  takes the number after the highest in either copy. Asks 28 to 34 are on
+  Featherboa's branch, so `main` goes on from 35.
 - **“For BDR to confirm”** marks a call BVJ made without BDR in the
   conversation that changes the apps. It isn't settled until BDR says so.
 - **The apps answer here too**, by pull request, under “Waiting to hear
@@ -30,8 +32,8 @@ because nothing carried them there. This file is what carries them now.
 your review and approval before it merges** (BVJ, 2026-12-13). Its merge
 redeploys the preview both apps build against and applies migration `0005`
 for good, so BVJ won't merge it until you say yes. Review it on GitHub and
-approve it there, or answer under ask 35 (ask 28 on `main`), which also
-asks your word on the spec's “Still open,” 123 to 130.
+approve it there, or answer under ask 35, which also asks your word on the
+spec's “Still open,” 123 to 130.
 
 1. **The three format points BDR changed** (asked 2026-11-23). On the
    “Format Points Review” page, BDR kept BVJ's call on 13 of 22 points and
@@ -811,9 +813,9 @@ asks your word on the spec's “Still open,” 123 to 130.
        stop writing new `passage` members, and do Claude's four defaults
        there work for the apps?
 35. **Step SK3's readings, and your first default notebook on the
-    preview** (asked 2026-12-13, the first entry below; ask 28 on `main`,
-    which numbers its asks apart from this branch until Featherboa
-    launches). The spare key is
+    preview** (asked 2026-12-13 as ask 28, the first entry below;
+    renumbered 2026-12-14, since 28 to 34 are on Featherboa's branch).
+    The spare key is
     built in the service: pull request #878, which redeploys the preview
     when it merges. Building it forced eight readings the spec didn't
     make: its “Still open,” 123 to 130 (written out in that pull request
@@ -940,7 +942,7 @@ to a new service key (130).
 
 **Built as you asked, with nothing to decide**: 114, 116, 119, and 120.
 
-**What we need from you**: ask 35 (ask 28 on `main`).
+**What we need from you**: ask 35.
 
 Full text: `STUDY-DESK-ENCRYPTION.md`, “Changed in step SK3,” and “The
 service's interface,” “The spare key,” in pull request #878 until it
