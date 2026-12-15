@@ -15,6 +15,14 @@
 // whose notebook syncs never sees the card (step 4j, BVJ 2026-11-25). Its
 // words are CARD_WORDS, in two forms: while accounts are closed, and where
 // they are open.
+//
+// No sentence here says who can open a synced notebook without naming the
+// setting (step SK5 of the spare key; Fable's research, question 16 in
+// STUDY-DESK-LEGAL-RESEARCH.md): by default LIT's service keeps a spare key,
+// and "only you can open your notes" is true only with "End-to-end
+// encryption" on. This module can't know which a linked browser has (the
+// setting is read from the holder cards, by code no reading page loads), so
+// a sentence for a linked browser is true at both and names the account page.
 
 import { MAX_PANES } from "./desk-layout.mjs";
 import { numberWord } from "./desk-wording.mjs";
@@ -60,7 +68,8 @@ export const CARD_WORDS = Object.freeze({
     title: "Where should your notebook be kept?",
     keepLead: "It stays in this browser, and nothing is sent anywhere. If the browser’s data for this site is cleared, it is gone unless you have backed it up.",
     keep: "Keep it in this browser",
-    accountLead: "Your notebook stays in this browser and syncs across your devices, locked with a key we never have.",
+    accountLead:
+      "Your notebook stays in this browser and syncs across your devices. By default LIT keeps a spare key to it, so that signing in opens it on a new device. With end-to-end encryption, only you can open your notes, not even LIT.",
     account: "Set up an account",
     more: "You don’t need an account, and you can stop using one at any time.",
   }),
@@ -310,9 +319,11 @@ export const TOUR_STEPS = [
       default:
         "“My Notebook,” in the Settings tab, shows everything you’ve kept in one place, where you can sort it with labels, gather it into collections, and back up your notebook or merge a backup into it. Your notebook is kept in this browser, and nothing is sent anywhere. The Settings tab says when you last backed it up.",
       // In a browser that syncs, "nothing is sent anywhere" is false (step
-      // 4g's list; these words are step 4j's, BVJ 2026-11-25).
+      // 4g's list; step 4j's words, BVJ 2026-11-25). Who can open the synced
+      // copy depends on a setting this step can't read, so it names the page
+      // that shows it (step SK5).
       linked:
-        "“My Notebook,” in the Settings tab, shows everything you’ve kept in one place, where you can sort it with labels, gather it into collections, and back up your notebook or merge a backup into it. Your notebook is kept in this browser and synced with your account, locked with a key we never have. The Settings tab says whether it is in sync, and when you last backed it up to a file.",
+        "“My Notebook,” in the Settings tab, shows everything you’ve kept in one place, where you can sort it with labels, gather it into collections, and back up your notebook or merge a backup into it. Your notebook is kept in this browser and synced with your account. Your account page says whether end-to-end encryption is on. The Settings tab says whether it is in sync, and when you last backed it up to a file.",
     },
   },
 ];

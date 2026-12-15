@@ -74,7 +74,7 @@ test("the Settings tab's lines name the file once the notebook also syncs", () =
 test("My Notebook's first line and its backup lead are true in both states", () => {
   assert.match(notebookIntro(false), /never leaves this browser unless you back it up\.$/);
   assert.doesNotMatch(notebookIntro(true), /never leaves/);
-  assert.match(notebookIntro(true), /syncs with your account, locked with a key we never have\.$/);
+  assert.match(notebookIntro(true), /syncs with your account, and your account page says whether end-to-end encryption is on\.$/);
   assert.match(backupLede(false), /Your notebook stays in this browser, and a browser can lose it/);
   assert.match(backupLede(true), /Your account keeps a synced copy too/);
   assert.match(backupLede(true), /back up your notebook now and then\.$/);
@@ -85,7 +85,7 @@ test("the tour's “kept” step says nothing is sent only where nothing is", ()
   for (const view of kept.views) {
     assert.match(stepBody(kept, view), /nothing is sent anywhere/);
     assert.doesNotMatch(stepBody(kept, view, { linked: true }), /nothing is sent/);
-    assert.match(stepBody(kept, view, { linked: true }), /synced with your account, locked with a key we never have/);
+    assert.match(stepBody(kept, view, { linked: true }), /synced with your account\. Your account page says whether end-to-end encryption is on\./);
   }
   // A step without words for a linked browser keeps its own.
   const other = TOUR_STEPS.find((s) => s.id !== "kept");

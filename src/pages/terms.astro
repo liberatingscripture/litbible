@@ -14,6 +14,15 @@
 // approved "The law that applies" as drafted from the research, with the
 // courts "in Oregon" and no county.
 //
+// STEP SK5 OF THE SPARE KEY (STUDY-DESK.md, "Order of work," 4) rewrote what
+// the page says we can read and recover, by setting, and added what Fable's
+// research on the lawyer questions recommends (STUDY-DESK-LEGAL-RESEARCH.md,
+// questions 2, 3, 7, 8, 9, and 15; research, not legal advice): who licenses
+// the LIT, who the limit on liability covers and what it doesn't reach,
+// courts that are plainly exclusive, a second look at a closed account, and
+// a successor. A sentence about who can open a notebook names its setting or
+// is true at both (question 16).
+//
 // AT LAUNCH, "Accounts are not open yet" comes out of "Accounts" and the
 // effective date moves (src/scripts/desk/account/CLAUDE.md, rule 11's list).
 // The license at /read#license-terms, not this page, governs copying the
@@ -24,6 +33,10 @@
 import Layout from "../layouts/Layout.astro";
 import "../styles/pages/privacy.css";
 import "../styles/v2/privacy.css";
+
+// The effective date: the day a material change reaches the site
+// (src/pages/CLAUDE.md, "The privacy page and the Terms of Use," rule 4).
+const EFFECTIVE = { iso: "2026-12-15", words: "December 15, 2026" };
 ---
 
 <Layout
@@ -37,7 +50,7 @@ import "../styles/v2/privacy.css";
       "@type": "WebPage",
       "name": "LIT Bible Terms of Use",
       "url": "https://litbible.net/terms/",
-      "dateModified": "2026-11-25",
+      "dateModified": EFFECTIVE.iso,
       "description": "The LIT Bible terms of use: the agreement for the website, the apps, and the optional account that syncs your notebook.",
       "isPartOf": {
         "@type": "WebSite",
@@ -58,7 +71,21 @@ import "../styles/v2/privacy.css";
       <div class="privacy-header__inner">
         <h1 id="terms-title" class="privacy-title">Terms of Use</h1>
         <p class="privacy-effective">
-          Effective date: <time datetime="2026-11-25">November 25, 2026</time>
+          Effective date: <time datetime={EFFECTIVE.iso}>{EFFECTIVE.words}</time>
+        </p>
+        {/* The "what changed" line this page promises under "Changes to
+            these terms"; it comes off 30 days after EFFECTIVE. */}
+        <p class="privacy-effective privacy-changed">
+          <strong>What changed</strong> on
+          <time datetime={EFFECTIVE.iso}>{EFFECTIVE.words}</time>: by default
+          an account now keeps a spare key, so that signing in opens your
+          notebook on a new device, with end-to-end encryption as your
+          option; the terms about what we can read and recover say so, by
+          setting. We also said who licenses the LIT and who these terms
+          cover, what our limit on liability doesn’t reach, that disputes
+          go to Oregon’s courts and no others, and what happens if we close
+          an account, if a court makes us act, or if the LIT Bible passes to
+          another organization. Accounts are still not open.
         </p>
         <p class="privacy-lede">
           These terms are the agreement between you and the Liberating
@@ -109,8 +136,11 @@ import "../styles/v2/privacy.css";
           <a href="/read#license-terms">License and reuse</a>. Those terms,
           not these, say how you may copy, print, and share the translation;
           the book introductions, glossary, and articles are under the same
-          license. Material by others, such as the Greek text and its
-          lexicons, is used under its own terms, named where it appears.
+          license. The LIT is © Brandon C. Vélez Johnson, who licenses it to
+          you under those terms. The Liberating Scripture Collective
+          publishes it and runs the website, the apps, and the account.
+          Material by others, such as the Greek text and its lexicons, is
+          used under its own terms, named where it appears.
         </p>
       </section>
 
@@ -121,9 +151,17 @@ import "../styles/v2/privacy.css";
           bookmarks, sheets, and collections) belongs to you, and we claim no
           rights to it. Without an account it stays on your device. With an
           account, we keep a locked copy only so that your devices can sync
-          it; we can’t read it, and we don’t use it for anything else. A sheet
-          you share travels in the link itself, not through us, so what you
-          share and with whom is up to you.
+          it, and we don’t use it for anything else. By default our service
+          keeps a spare key to that copy, so that signing in on a new device
+          opens your notebook there; that means our service can open it,
+          though no one at LIT does. If you turn on end-to-end encryption,
+          only you can open your notes, not even LIT. Our
+          <a href="/privacy/#privacy-accounts">Privacy Policy</a> says what
+          each setting means, and its
+          <a href="/privacy/#privacy-legal">Legal demands</a> section says
+          what it takes for a court or a government to get anything from us.
+          A sheet you share travels in the link itself, not through us, so
+          what you share and with whom is up to you.
         </p>
       </section>
 
@@ -141,24 +179,31 @@ import "../styles/v2/privacy.css";
             online service without a parent’s permission.
           </li>
           <li>
-            <strong>An account is for one person.</strong> Keep your passkey,
-            your devices, and your recovery code safe: anyone who has them can
-            open your notebook.
+            <strong>An account is for one person.</strong> Keep safe what
+            signs you in (your Apple account, your Google account, or your
+            passkey), your devices, and your recovery code if you have one:
+            whoever has them may be able to open your notebook.
           </li>
           <li>
-            <strong>We can’t open your notebook, so we can’t recover
-            it.</strong> If you lose every device and have neither a passkey
-            that opens it nor your recovery code, no one can get the synced
-            copy back, including us. A backup file, or a notebook still on one
-            of your devices, is not affected.
+            <strong>Getting your notebook back depends on your
+            setting.</strong> By default, signing in on a new device brings
+            your synced notebook back, so it rests on your keeping the Apple
+            account, Google account, or passkey you sign in with. With
+            end-to-end encryption on, we can’t open your notebook, so we
+            can’t recover it: if you lose every device and have neither a
+            passkey that opens it nor your recovery code, no one can get the
+            synced copy back, including us. Either way, a backup file, or a
+            notebook still on one of your devices, is not affected.
           </li>
           <li>
-            <strong>You can stop at any time:</strong> stop syncing on a
-            computer, sign out, or delete your account (see
+            <strong>You can stop at any time:</strong> stop syncing in a
+            browser, sign out, or delete your account (see
             <a href="/delete-account/">Delete your account</a>). A request to
-            delete made from a sign-in that hasn’t opened your notebook waits
-            seven days, during which any of your devices can cancel it.
-            Deleting can’t be undone.
+            delete waits seven days, during which any of your devices can
+            cancel it, when it is made from a sign-in that hasn’t opened
+            your notebook or, by default, from a device that joined your
+            notebook by signing in less than seven days ago. Deleting can’t
+            be undone.
           </li>
         </ul>
       </section>
@@ -172,8 +217,10 @@ import "../styles/v2/privacy.css";
           account service to store anything but a notebook kept by the LIT
           Bible apps or website. The service limits how often a device may
           ask, and slows one that asks too often. We may suspend or close an
-          account used in these ways. Since we can’t read notebooks, we would
-          decide only from how the service is being used.
+          account used in these ways. We never open a notebook to decide; we
+          decide only from how the service is being used. If you think we
+          got it wrong, write to us and we will look again. Your notebook
+          stays on each of your devices.
         </p>
       </section>
 
@@ -183,8 +230,9 @@ import "../styles/v2/privacy.css";
           We may change the website, the apps, and the account service, and
           add or remove features. If we decide to end the account service, we
           will say so on the website and in the apps at least 90 days before
-          it ends, unless a security problem or a law requires us to act
-          sooner. Your notebook stays on each of your devices, where you can
+          it ends, unless a security problem, a court, or the law requires us
+          to act sooner, and then we will say so as soon as we can. Your
+          notebook stays on each of your devices, where you can
           keep using it and save it to a file. Since we keep no email address,
           the website and the apps are where we can tell you.
         </p>
@@ -198,11 +246,15 @@ import "../styles/v2/privacy.css";
           promise that the website, the apps, or the account will always be
           available or free of errors, or that nothing will ever be lost. Keep
           a backup of anything you wouldn’t want to lose. To the fullest
-          extent the law allows, the Liberating Scripture Collective and its
-          volunteers and contributors are not liable for lost data or for any
-          indirect or consequential damages from your use of the website, the
-          apps, or the account. Some places don’t allow these limits, so they
-          may not all apply to you.
+          extent the law allows, the Liberating Scripture Collective, its
+          directors, officers, and volunteers, and anyone who builds or runs
+          the website, the apps, or the account on its behalf are not liable
+          for lost data or for any indirect or consequential damages from
+          your use of the website, the apps, or the account. This doesn’t
+          limit liability for gross negligence, recklessness, or intentional
+          wrongdoing, or any liability the law doesn’t let an agreement
+          limit. Some places don’t allow these limits, so they may not all
+          apply to you.
         </p>
       </section>
 
@@ -223,9 +275,10 @@ import "../styles/v2/privacy.css";
           The Liberating Scripture Collective is based in Oregon. These terms
           are governed by the laws of the State of Oregon and of the United
           States, without regard to rules that would apply another place’s
-          law. A dispute about them is for the state or federal courts in
-          Oregon, unless the law where you live lets you bring it there.
-          Nothing in these terms takes away a right that the law where you
+          law. A dispute about them must be brought in the state or federal
+          courts in Oregon, and not elsewhere, unless the law where you live
+          gives you the right to bring it where you live. Nothing in these
+          terms takes away a right that the law where you
           live gives you and doesn’t let an agreement change.
         </p>
       </section>
@@ -236,9 +289,22 @@ import "../styles/v2/privacy.css";
           If we change these terms in a way that matters, we will update the
           effective date, say what changed at the top of this page for at
           least 30 days, and note it in the apps when the change affects them.
-          Using the account after a
-          change takes effect means you accept the new terms; if you don’t, you can delete your account
-          at any time.
+          Once accounts are open, we will post a change that matters here,
+          with the date it takes effect, 30 days before that date, and every
+          signed-in reader will see it once, on the website’s account page
+          and in each app. A change that only adds protection, or that a law
+          or a security problem forces, can take effect at once. If you keep
+          using your
+          account after a change takes effect, having been shown it, you
+          accept the new terms; if you don’t, you can delete your account at
+          any time.
+        </p>
+        <p>
+          If a court finds that part of these terms can’t be enforced, the
+          rest still applies. If the LIT Bible passes to another organization
+          that carries it on, these terms and the promises in our
+          <a href="/privacy/">Privacy Policy</a> go with it, and we will say
+          so here as we would any change.
         </p>
       </section>
 

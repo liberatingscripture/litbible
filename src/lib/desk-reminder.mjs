@@ -77,12 +77,14 @@ export function savedLine(lastExport, now, { linked = false } = {}) {
 /**
  * The first line of My Notebook (notebook-page.js). Unlinked it says the
  * notebook never leaves the computer; in a browser that syncs, that would be
- * false (step 4g's list; the words are step 4j's, BVJ 2026-11-25).
+ * false (step 4g's list; the words are step 4j's, BVJ 2026-11-25). The linked
+ * line is true whether or not "End-to-end encryption" is on, and says where
+ * that is shown (step SK5).
  * @param {boolean} linked
  */
 export function notebookIntro(linked) {
   return linked
-    ? "Everything the notebook keeps in this browser, in Bible order. It syncs with your account, locked with a key we never have."
+    ? "Everything the notebook keeps in this browser, in Bible order. It syncs with your account, and your account page says whether end-to-end encryption is on."
     : "Everything the notebook keeps in this browser, in Bible order. It never leaves this browser unless you back it up.";
 }
 
