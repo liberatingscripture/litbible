@@ -6437,10 +6437,10 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
      built)”), starting from the apps' shape, a list of notices in
      `GET /account` and a request that says “shown”
      (`STUDY-DESK-FOR-THE-APPS.md`, the entry of 2026-11-30, “BDR confirms
-     the legal research's points,” point 7). Its nine picks are the
-     spec's “Still open,” 139 to 147, put to BVJ that day and not
-     answered yet. **What is left**, each a session and a pull request of
-     its own, in order:
+     the legal research's points,” point 7). **BVJ took its nine picks
+     as written that day** (the spec's “Still open,” 139 to 147; under
+     “Decisions”), each for BDR to confirm. **What is left**, each a
+     session and a pull request of its own, in order:
      1. BDR's word on the picks (`STUDY-DESK-FOR-THE-APPS.md`, ask 38).
         The interface freezes with the record format, tentatively on
         2026-12-24, so the words are wanted settled by then.
@@ -6461,10 +6461,11 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
    - **A changed policy, shown once to every signed-in reader** (BVJ,
      2026-11-30, C; both pages have promised it “once accounts are open”
      since step SK5). On the website's account page: not built. In the
-     apps: ask 25.5. **The design of the service's notice has it ride
-     that notice** (the spec's “Still open,” 146, put to BVJ on
-     2026-12-14 and not answered yet), where step SK5 wrote it as each
-     client's own.
+     apps: ask 25.5. **It rides the service's notice** (BVJ, 2026-12-14,
+     the spec's “Still open,” 146; for BDR to confirm), where step SK5
+     wrote it as each client's own. So what is left for it is the line
+     above: the notice in the service, the website's account page
+     showing it, and each app's sheet.
    - **Production's database is made in North America** (step SK5's
      decision 5; the service's README, “Production”). `/privacy` says the
      account's data is kept “on servers in North America,” which the
@@ -9347,6 +9348,77 @@ split itself is still a proposal BVJ worked within but hasn't confirmed.
   values, so themes, print and contrast decide how they look, and a
   reader's accessibility font still wins on screen. Left out: images and
   tables. The set can grow later but never shrink.
+
+### 2026-12-14 (the service's notice: its design, nine picks, each as written)
+
+**The way for the service to tell a reader something on their devices is
+designed**, as a draft section of the spec that isn't built
+(`STUDY-DESK-ENCRYPTION.md`, “A notice from the service (a draft, not
+built)”). It is the step BVJ set before accounts open earlier the same day
+(step SK5's decision 4, in the entry below), and it rests on Fable's
+research on the lawyer questions (`STUDY-DESK-LEGAL-RESEARCH.md`,
+questions 8, 9, 15, and 18; research, not legal advice). Its nine picks
+(the spec's “Still open,” 139 to 147) were put to BVJ in plain words, each
+with the other ways, beside the sentence a reader would see for each kind
+of notice. Asked “Take picks 139 to 147, and the draft sentences, as
+written?”, BVJ answered: “Yes, all nine.”
+
+- **The nine picks**, each as written and each **for BDR to confirm**:
+  1. **What a notice is** (139): a few plain fields in the service's
+     database, with finished words of up to 1,000 characters and one link
+     that can only be a page on `litbible.net`; written to one account or
+     to every account; nothing personal in it. One to a single account is
+     kept until 90 days after it is shown, one to every account until BVJ
+     removes it, and the mark that an account was shown one until the
+     account is deleted.
+  2. **Who is answered the list** (140): every signed-in session, in
+     `GET /account`; a notice of a legal demand, only a session that has
+     opened the notebook.
+  3. **What “shown” means** (141): a person pressing the notice's button.
+     The mark is the account's, so a notice is put in front of a reader
+     once across their devices, and only a session that is open and isn't
+     new to the notebook may send it.
+  4. **Who writes one** (142): no request does. BVJ runs a script at their
+     own terminal, which reads and writes notices, an account's id and
+     suspension, and the ways to sign in, and never a key or a note. An
+     account is named by an id the service keeps; a reader names a notice
+     back by the reference shown under it.
+  5. **A suspended account** (143): a mark and a notice; every request
+     refused `suspended` but five (reading the account, saying a notice
+     was shown, signing out, deleting the account, canceling a request
+     that waits); signing in still works; nothing is deleted. **An account
+     is closed only after it has been suspended for 30 days**, sooner only
+     where a court or the law requires it. That is a new promise for
+     `/terms/`, written when the notice is built.
+  6. **A legal demand's notice** (144): written before anything is handed
+     over where the demand leaves time, and afterward where it doesn't;
+     never while a court or the law forbids it; none, by rule, for a
+     request to preserve alone. **“A court or the law” widens the
+     research's sentence 15.4**, which says “a court” (18 U.S.C. 2709(c)
+     forbids telling on the FBI's certification, with no court).
+  7. **A break-in's notice** (145): the page first, within days, and the
+     notice when the service is safe to run. **This promises less for the
+     notice than the research's sentence did**, since the runbook's first
+     step switches the service off.
+  8. **A changed policy rides the same notice** (146). **This changes
+     what step SK5 wrote**, that each client shows it by itself; both apps
+     asked on 2026-11-30 for the service to carry it.
+  9. **The pages change when it is built, and not before** (147): three
+     sentences strengthened, what is newly kept on `/privacy` and
+     `/delete-account/`, and two runbook steps.
+- **The sentences**, as written in the spec's “The words of each”: a legal
+  demand's, before and afterward; a suspended account's; a break-in's; a
+  changed policy's; and the words around a notice (“A notice from LIT
+  Bible,” “OK,” and the link's label for each kind).
+- **Not settled by that yes**: the pages' own sentences, which are quoted
+  as drafts in the spec's “What the pages say once it is built” and are
+  approved in the step that changes the pages; and whether a reader is
+  told of a request to preserve records alone, which the research didn't
+  ask (until it does, BVJ decides each one).
+- **What is left** is listed in “Order of work,” 4, “Before accounts
+  open”: BDR's word (`STUDY-DESK-FOR-THE-APPS.md`, ask 38, with the
+  interface's freeze, tentatively 2026-12-24, in view), then the service,
+  the website, the words, and each app's sheet.
 
 ### 2026-12-14 (the spare key, step SK5: the words at each setting, nine picks, and three names)
 

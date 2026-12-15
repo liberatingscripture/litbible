@@ -36,9 +36,10 @@ BVJ took as written on 2026-12-13 and BDR confirmed on 2026-12-14.
 
 **A notice the service can put on a reader’s devices is designed and not built** (2026-12-14;
 “A notice from the service,” after “The service’s interface”). It is a draft for the step BVJ
-set before accounts open, with nine picks under “Still open,” 139 to 147, **put to BVJ that day
-and not answered yet**. Nothing of it is in the service, the reference, the vectors, or any
-client, and no page promises it.
+set before accounts open, with nine picks under “Still open,” 139 to 147. **BVJ took all nine
+as written that day, with the draft’s sentences (“Yes, all nine”), and BDR has not seen them.**
+Nothing of it is in the service, the reference, the vectors, or any client, and no page
+promises it.
 
 **Draft 2 (2026-11-23) is what everything built so far was built to, and it still holds for a
 reader who turns the option on**: with “End-to-end encryption” on, the keys, the holders, the
@@ -3329,14 +3330,16 @@ preview’s way in adds one word of its own, `preview_secret` (401).
 ## A notice from the service (a draft, not built)
 
 **Status: a design, written on 2026-12-14 and put to BVJ as nine picks (“Still open,” 139 to
-147). Nothing in this section is built.** The service answers no `notices`, knows no
-`suspended`, and has no table for either; no client reads them; and no page promises them. It is
-a step of its own, before accounts open (BVJ, 2026-12-14, step SK5’s decision 4; `STUDY-DESK.md`,
-“Order of work,” 4, “Before accounts open”). It rests on Fable’s research on the lawyer questions
-(`STUDY-DESK-LEGAL-RESEARCH.md`, questions 8, 9, 15, and 18; research, not legal advice). **Until
-it is built, “The service’s interface” above is the whole of what the service does.** When it is
-built, these words move into that section, as the spare key’s did, and “What the service holds”
-gains the lines named below.
+147). BVJ took all nine as written that day, with the sentences under “The words of each”
+(`STUDY-DESK.md`, “Decisions,” that date); each is for BDR to confirm. Nothing in this section
+is built.** The service answers no `notices`, knows no `suspended`, and has no table for either;
+no client reads them; and no page promises them. It is a step of its own, before accounts open
+(BVJ, 2026-12-14, step SK5’s decision 4; `STUDY-DESK.md`, “Order of work,” 4, “Before accounts
+open”). It rests on Fable’s research on the lawyer questions (`STUDY-DESK-LEGAL-RESEARCH.md`,
+questions 8, 9, 15, and 18; research, not legal advice). **Until it is built, “The service’s
+interface” above is the whole of what the service does.** When it is built, these words move
+into that section, as the spare key’s did, and “What the service holds” gains the lines named
+below.
 
 **Why.** An account keeps no name and no email address, so LIT Bible has no way to tell one
 reader anything. Four messages need one:
@@ -3568,13 +3571,15 @@ the lesser thing (143): **an account can be marked suspended, with a notice that
 
 ### The words of each
 
-**Each is a draft, and every word a reader sees is BVJ’s once approved** (144 to 146). For a
-`demand` and a `suspended` notice the script fills the bracketed parts and writes nothing else,
-so that no one composes these under a deadline. A client’s own words around a notice are the
-sheet’s title, “A notice from LIT Bible”; its button, “OK”; and the link’s label, by kind: “Read
-the change” (`policy`), “How we handle a demand” (`demand`), “Write to us” (`suspended`), “Read
-what we know” (`breach`), and “Read more” (a kind it doesn’t know). A notice to one account shows
-its reference beneath the words, as “Reference: 3F9A-27C1.”
+**BVJ took each of these as written on 2026-12-14** (144 to 146, and the words around a notice),
+so they are the words the script and each client use until BVJ changes them; the words an app
+shows are for BDR to confirm. For a `demand` and a `suspended` notice the script fills the
+bracketed parts and writes nothing else, so that no one composes these under a deadline. A
+client’s own words around a notice are the sheet’s title, “A notice from LIT Bible”; its button,
+“OK”; and the link’s label, by kind: “Read the change” (`policy`), “How we handle a demand”
+(`demand`), “Write to us” (`suspended`), “Read what we know” (`breach`), and “Read more” (a kind
+it doesn’t know). A notice to one account shows its reference beneath the words, as “Reference:
+3F9A-27C1.”
 
 **A legal demand** (`demand`; to one account; `link` is `/privacy/#privacy-legal`) (144).
 
@@ -5885,8 +5890,12 @@ same questions. The numbers go on from 130:
 for the service to tell a reader something on their devices (BVJ, 2026-12-14, step SK5’s decision
 4: built before accounts open, as its own step). They rest on Fable’s research on the lawyer
 questions (questions 8, 9, 15, and 18; research, not legal advice), and start from the shape both
-apps gave on 2026-11-30. **Put to BVJ on 2026-12-14, and not answered yet.** Each changes what
-the apps build, so each is for BDR to confirm (`STUDY-DESK-FOR-THE-APPS.md`, ask 38).
+apps gave on 2026-11-30. **BVJ took all nine as written on 2026-12-14**, with the draft’s
+sentences: asked “Take picks 139 to 147, and the draft sentences, as written?”, BVJ answered
+“Yes, all nine.” Each changes what the apps build, so each now waits on BDR alone
+(`STUDY-DESK-FOR-THE-APPS.md`, ask 38). **Two things that yes did not settle**: the pages’ own
+sentences, which are approved in the step that changes them (147), and whether a reader is told
+of a request to preserve alone, which the research hasn’t asked (144).
 
 139. **What a notice is, and how long it is kept** (“What a notice is”). **The pick**: a few
      plain fields in the service’s database: an id, a kind, finished words of up to 1,000

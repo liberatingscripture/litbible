@@ -759,8 +759,9 @@ needs the preview held (the entries of that date, “BDR's answers: 111 to
     not built: `STUDY-DESK-ENCRYPTION.md`, “A notice from the service,”
     with nine picks under “Still open,” 139 to 147. It starts from the
     shape both apps gave on 2026-11-30 and goes past it in the eight
-    places the entry lists. **The picks were put to BVJ on 2026-12-14 and
-    aren't answered yet.** Three things, by number:
+    places the entry lists. **BVJ took all nine as written on
+    2026-12-14**, with the draft's sentences, so each waits on you
+    alone. Three things, by number:
     1. **Confirm or change 139 to 147**, by number.
     2. **What each app does** with a `demand`, a `suspended`, and a
        `breach` notice; with the refusal `suspended`; with a kind it
@@ -785,9 +786,10 @@ built),” after “The service's interface.” BVJ decided on 2026-12-14 (step
 SK5) that it is built before accounts open, as its own step. It rests on
 Fable's research on the legal questions (`STUDY-DESK-LEGAL-RESEARCH.md`,
 questions 8, 9, 15, and 18; research, not legal advice). **Its nine picks
-are the spec's “Still open,” 139 to 147, put to BVJ on 2026-12-14 and not
-answered yet; each is for BDR to confirm.** Until its pull request
-merges, this entry is in that pull request, not on `main`.
+are the spec's “Still open,” 139 to 147. BVJ took all nine as written on
+2026-12-14 (“Yes, all nine”), with the draft's sentences; each is for BDR
+to confirm.** Until its pull request merges, this entry is in that pull
+request, not on `main`.
 
 **What it carries.** Four kinds of notice, since an account has no email
 address: `policy` (the Terms or the privacy policy change on a date, to
@@ -862,7 +864,7 @@ change:
    their own terminal; there is no administrator's request and no secret
    for one.
 
-**The words around a notice** (the draft's; BVJ's once approved, and
+**The words around a notice** (BVJ took them as written, 2026-12-14;
 yours to match or to answer with your own): the sheet's title, “A notice
 from LIT Bible”; its button, “OK”; and the link's label, by kind: “Read
 the change” (`policy`), “How we handle a demand” (`demand`), “Write to
