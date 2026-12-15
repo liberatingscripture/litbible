@@ -786,9 +786,8 @@ SK5) that it is built before accounts open, as its own step. It rests on
 Fable's research on the legal questions (`STUDY-DESK-LEGAL-RESEARCH.md`,
 questions 8, 9, 15, and 18; research, not legal advice). **Its nine picks
 are the spec's “Still open,” 139 to 147, put to BVJ on 2026-12-14 and not
-answered yet; each is for BDR to confirm.** Until SK5's pull request
-(#890) and this one merge, this entry is in a pull request, not on
-`main`.
+answered yet; each is for BDR to confirm.** Until its pull request
+merges, this entry is in that pull request, not on `main`.
 
 **What it carries.** Four kinds of notice, since an account has no email
 address: `policy` (the Terms or the privacy policy change on a date, to
