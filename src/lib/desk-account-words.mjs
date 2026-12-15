@@ -15,9 +15,17 @@
 // new sentence here is a new thing to show BVJ.
 //
 // THE SPARE KEY'S WORDS ARE CLAUDE'S TOO (step SK4). BVJ took them as written
-// on 2026-12-14, and the pages' final words are step SK5's. Three things
-// hold them: the option is "End-to-end encryption," described as "Only you
-// can open your notes, not even LIT" (BVJ, 2026-11-26); a sentence about who
+// on 2026-12-14. Step SK5 wrote the pages' words (/privacy, /terms/, the help
+// page) and changed one sentence here, setup's (setupSpare): pressing the
+// button after reading it is the reader's consent to a notebook the service
+// can open, so it says so in those words, and that no person does (Fable's
+// research, question 10). Three names (BVJ, 2026-12-14): the people are "at
+// the Liberating Scripture Collective," the organization; what keeps a spare
+// key, and what can't open a notebook, is "LIT Bible," the site; and "LIT"
+// alone is the translation. Three things hold the words: the option is
+// "End-to-end encryption," described as "Only you can open your notes, not
+// even LIT Bible" (BVJ, 2026-11-26, and "LIT Bible" on 2026-12-14); a
+// sentence about who
 // can open a notebook names its setting or is true at both (Fable's research,
 // STUDY-DESK-LEGAL-RESEARCH.md, 16: under the default, never "we can't read
 // it" or "only you," and never "encrypted" or "locked" without who holds a
@@ -136,7 +144,7 @@ export const WORDS = Object.freeze({
   /* Signed out */
   signInTitle: "Sign in",
   signInLede:
-    "An account keeps your notebook in step across your devices. It is locked on your devices before it is sent, and LIT keeps a spare key so that your notes are there when you sign in on a new device. Turn on end-to-end encryption, and only you can open your notes, not even LIT.",
+    "An account keeps your notebook in step across your devices. It is locked on your devices before it is sent, and LIT Bible keeps a spare key so that your notes are there when you sign in on a new device. Turn on end-to-end encryption, and only you can open your notes, not even LIT Bible.",
   /* One sentence directly above the sign-in buttons, wherever they show, with both pages as links
      (Fable's research, question 4: STUDY-DESK-LEGAL-RESEARCH.md; the same sentence in both apps). */
   agreeBefore: "By signing in or creating an account, you agree to our",
@@ -198,14 +206,14 @@ export const WORDS = Object.freeze({
   /* Setup. By default the reader is asked nothing: one button, and one quiet line about the option. */
   setupTitle: "Set up your synced notebook",
   setupSpare:
-    "Your notebook is locked with a key before it leaves this browser. LIT keeps a spare key, so that signing in to your account on a new device opens your notebook there.",
+    "Your notebook is locked with a key before it leaves this browser. LIT Bible keeps a spare key, so that signing in to your account on a new device opens your notebook there. That means our service can open your notebook. No person at the Liberating Scripture Collective opens or reads it, and no tool lets anyone.",
   setupGo: "Set up my notebook",
-  setupOption: "With end-to-end encryption, only you can open your notes, not even LIT. You can turn it on at any time on this page, or set up with it now.",
+  setupOption: "With end-to-end encryption, only you can open your notes, not even LIT Bible. You can turn it on at any time on this page, or set up with it now.",
   setupOptionGo: "Set up with end-to-end encryption",
   setupOptionBack: "Back",
   setupDone: "Your synced notebook is set up.",
   /* Setup with the option on: draft 2's screen, as step 4j worded it. */
-  setupOn: "With end-to-end encryption, only you can open your notes, not even LIT.",
+  setupOn: "With end-to-end encryption, only you can open your notes, not even LIT Bible.",
   setupLede: "Your notebook is locked with a key before it leaves this browser. Choose where that key lives.",
   followTitle: "Follows my account",
   followBody:
@@ -272,18 +280,18 @@ export const WORDS = Object.freeze({
   syncTitle: "Sync",
   /* "End-to-end encryption," on and off, with where the key lives inside it */
   e2eTitle: "End-to-end encryption",
-  e2eOff: "Off. LIT keeps a spare key, so signing in to your account on a new device opens your notebook there.",
-  e2eOn: "On. Only you can open your notes, not even LIT.",
+  e2eOff: "Off. LIT Bible keeps a spare key, so signing in to your account on a new device opens your notebook there.",
+  e2eOn: "On. Only you can open your notes, not even LIT Bible.",
   e2eTurnOn: "Turn on end-to-end encryption…",
   e2eOnAsk:
-    "With end-to-end encryption, only you can open your notes, not even LIT. LIT’s spare key is removed, and your notebook’s key is changed. You’ll see a recovery code once, and type two of its groups back: if you lose it and every device that has your notebook, no one can open your synced notes. Choose where the key lives.",
+    "With end-to-end encryption, only you can open your notes, not even LIT Bible. LIT Bible’s spare key is removed, and your notebook’s key is changed. You’ll see a recovery code once, and type two of its groups back: if you lose it and every device that has your notebook, no one can open your synced notes. Choose where the key lives.",
   e2eOnYes: "Turn on end-to-end encryption",
   e2eNowOn: "End-to-end encryption is on, and your recovery code is saved.",
   e2eTurnOff: "Turn off end-to-end encryption…",
   e2eOffAsk:
-    "LIT will keep a spare key to your notebook, so that signing in to your account on a new device opens it there. That means our service can open your notebook. Your notebook’s key doesn’t change, and whatever opens it now still does.",
+    "LIT Bible will keep a spare key to your notebook, so that signing in to your account on a new device opens it there. That means our service can open your notebook. Your notebook’s key doesn’t change, and whatever opens it now still does.",
   e2eOffYes: "Turn off end-to-end encryption",
-  e2eNowOff: "Done. End-to-end encryption is off, and LIT keeps a spare key.",
+  e2eNowOff: "Done. End-to-end encryption is off, and LIT Bible keeps a spare key.",
   e2eUpdate: "This page needs an update before it can do that. Reload it, and try again.",
   /* A passkey left carrying the key from a time the option was on */
   leftPasskey: "A passkey still carries your notebook’s key, from when end-to-end encryption was on.",
@@ -472,7 +480,7 @@ export function newsWords(item, locale, { own = null, day: write = null } = {}) 
   // "End-to-end encryption" turned on, or off (a spare key added): the spec's two sentences.
   const from = item.byName ? ` from “${item.byName}”` : "";
   if (item.what === "setting") return `End-to-end encryption was turned on for your notebook${from}${when}.`;
-  if (item.kind === "service") return `End-to-end encryption was turned off for your notebook${from}${when}. LIT now keeps a spare key.`;
+  if (item.kind === "service") return `End-to-end encryption was turned off for your notebook${from}${when}. LIT Bible now keeps a spare key.`;
   const kind = item.kind === "recovery" ? "A new recovery code" : "A passkey that carries the key";
   const by = item.byName ? ` from “${item.byName}.”` : ".";
   return `${kind} was added to your notebook${when}${by}`;
@@ -525,7 +533,7 @@ export function failureWords(error) {
         return "What the service sent to open your notebook didn’t pass this browser’s checks, so nothing was kept. Try again, or use one of the other ways.";
       case "serviceKey":
       case "noSpareKey":
-        return "LIT can’t keep a spare key for your notebook just now, so nothing was changed. Try again later.";
+        return "LIT Bible can’t keep a spare key for your notebook just now, so nothing was changed. Try again later.";
       case "unknownKind":
         return WORDS.e2eUpdate;
       default:

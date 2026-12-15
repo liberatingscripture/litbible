@@ -19,6 +19,28 @@ for this, it says so.
   sentence here is a draft: the pages' words are BVJ's once approved. What
   the apps must act on is in `STUDY-DESK-FOR-THE-APPS.md` (the entry of
   2026-11-30, ask 25).
+- **Step SK5 wrote the pages on 2026-12-14**, and BVJ answered its nine
+  decisions the same day (`STUDY-DESK.md`, “Decisions,” that date, step
+  SK5). **Where the pages differ from a sentence drafted here, the pages
+  are what BVJ approved**:
+  - **15.1** says “a search warrant or court order.” The page keeps that
+    for what is in a notebook, and for details about an account adds “or
+    … a subpoena the law makes us answer,” since this file's own reading
+    of 18 U.S.C. 2703(c)(2) is that a subpoena reaches a short list of
+    records.
+  - **12.4** says “kept in the United States.” The page says “on servers
+    in North America”: the database's location hint names a region, not
+    a country, and production's database isn't made.
+  - **9.1, 15.4, and 18** need a notice the service can put on a reader's
+    devices, which isn't built. The page uses each one's fallback, and
+    BVJ decided the notice is built before accounts open, when the three
+    sentences are strengthened.
+  - **16** writes “no person does” and “LIT.” The pages say “No person at
+    the Liberating Scripture Collective opens or reads it,” and name the
+    site “LIT Bible” (BVJ, 2026-12-14).
+  - **The spare key is opened at three moments, not two**: the software
+    also opens it to lock it again if the service's secret is replaced
+    (the spec's “Moving a record”), and `/privacy` says all three.
 - **Each question has**: what the pages say now, what the sources say, one
   recommendation, what it asks of SK5 or of the apps, and how sure it is
   (High, Medium, or Low).

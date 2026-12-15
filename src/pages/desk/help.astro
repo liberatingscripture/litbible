@@ -1351,8 +1351,11 @@ const parts = [
                   one copy that needs no browser, account, or key. See
                   <a href="#copies">Backing up your notebook</a>.</li>
                 <li><strong>In your account</strong> (being tested, and not open
-                  to everyone yet), which keeps it in step across your devices,
-                  locked with a key we never have. See
+                  to everyone yet), which keeps it in step across your devices.
+                  It is locked before it leaves this browser. By default LIT Bible
+                  keeps a spare key, so that signing in on a new device opens
+                  it there; with end-to-end encryption on, only you can open
+                  your notes, not even LIT Bible. See
                   <a href="#account">An account</a>, below.</li>
               </ul>
               <p>
@@ -1429,38 +1432,65 @@ const parts = [
                   your browser or password manager keeps. There is no password,
                   and we don’t ask your name or email address. Signing in with
                   Apple or Google is coming.</li>
-                <li><strong>Where the key lives.</strong> Your notebook is
-                  locked with a key before it leaves your browser, and you
-                  choose where that key can be opened. <em>Follows my
-                  account:</em> your passkey carries it, so signing in with the
-                  passkey on a new device opens your notebook there; anyone who
-                  can use your passkey can open it too. <em>This device
-                  only:</em> the key stays on the devices you add, and your
-                  passkey only signs you in. You can switch either way later on
-                  the account page.</li>
-                <li><strong>The recovery code.</strong> Setting up shows a
-                  recovery code once, and asks you to type two of its groups
-                  back. It opens your notebook if you lose your devices or your
-                  passkey. Keep it somewhere safe and private: we never see it,
-                  so we can’t send it to you.</li>
-                <li><strong>Another browser.</strong> Sign in there, then open
-                  your notebook with your passkey (under “Follows my account”),
-                  by approving it from a device that already has your notebook
+                <li><strong>Setting up.</strong> “Set up my notebook” asks
+                  nothing more. Your notebook is locked with a key before it
+                  leaves your browser, and LIT Bible keeps a spare key, so that
+                  signing in to your account on a new device opens your
+                  notebook there. That means our service can open your
+                  notebook. No person at the Liberating Scripture Collective
+                  opens or reads it, and no tool lets anyone.</li>
+                <li><strong>End-to-end encryption.</strong> With end-to-end
+                  encryption on, only you can open your notes, not even LIT Bible.
+                  You can turn it on when you set up, or later on the account
+                  page: the spare key is removed, your notebook’s key is
+                  changed, and you choose where the new key lives. <em>Follows my account:</em> your
+                  passkey carries it, so signing in with the passkey on a new
+                  device opens your notebook there; anyone who can use your
+                  passkey can open it too. <em>This device only:</em> the key
+                  stays on the devices you add, and your passkey only signs
+                  you in. You can switch either way, and turn end-to-end
+                  encryption off again.</li>
+                <li><strong>The recovery code.</strong> Turning on end-to-end
+                  encryption shows a recovery code once, and asks you to type
+                  two of its groups back. It opens your notebook if you lose
+                  your devices or your passkey. Keep it somewhere safe and
+                  private: we never see it, so we can’t send it to you. Under
+                  the default there is no code, and you need none: signing in
+                  is the way back.</li>
+                <li><strong>Another browser.</strong> Sign in there. Under the
+                  default, your notebook opens. With end-to-end encryption on,
+                  open it with your passkey (under “Follows my account”), by
+                  approving it from a device that already has your notebook
                   (a 16-character code or a QR code, good for 10 minutes), or
                   with your recovery code. If none of those is left, you can ask
                   to start a new notebook; the request waits seven days.</li>
+                <li><strong>A new sign-in’s first seven days.</strong> Under the
+                  default, a browser that just joined by signing in syncs
+                  like any other, but for seven days it can’t turn on
+                  end-to-end encryption, change your ways to sign in, approve
+                  another device, or delete the account at once. A device
+                  you signed in on earlier can. This keeps someone who gets
+                  into your Apple or Google account from taking your notebook
+                  over.</li>
                 <li><strong>Phones and tablets.</strong> Your notebook syncs
                   with the LIT Bible apps as they add accounts. A phone’s or
                   tablet’s browser can sign in, see or cancel a request, delete
                   the account, and sign out, but never holds your notebook.</li>
                 <li><strong>What the account page shows:</strong> whether your
-                  notebook is in sync, where the key lives, your devices
-                  (rename or remove one; removing changes the key), your
-                  recovery code (make a new one), and your ways to sign in.</li>
-                <li><strong>What you’re told.</strong> A device that joins, a
-                  new way to open your notebook, and a request waiting on your
-                  account are each said on the page you’re reading, with a
-                  button to review it.</li>
+                  notebook is in sync; “End-to-end encryption,” on or off, and
+                  where the key lives; your devices (rename or remove one);
+                  the recent sign-ins that opened your notebook;
+                  your recovery code, if you have one (make a new one); and
+                  your ways to sign in. Removing a device signs it out and
+                  changes the key. Under the default, it can open your
+                  notebook again if someone signs in to your account on it,
+                  so for a device you no longer trust, turn on end-to-end
+                  encryption too.</li>
+                <li><strong>What you’re told.</strong> A device that joins or
+                  signs in and opens your notebook, end-to-end encryption
+                  turned on or off, a new way to open your notebook, and a
+                  request waiting on your account are each said on the page
+                  you’re reading, with a button to review it.</li>
               </ul>
             </section>
 
@@ -1469,15 +1499,21 @@ const parts = [
               <ul>
                 <li><strong>Sign out:</strong> syncing stops here and this
                   browser leaves your notebook’s devices. The notebook stays
-                  in this browser.</li>
+                  in this browser. To sync here again under the default, sign
+                  in; with end-to-end encryption on, it takes your passkey
+                  (under “Follows my account”), approval from another device,
+                  or your recovery code.</li>
                 <li><strong>Stop syncing in this browser:</strong> offered when
                   this browser can no longer sync (signed out, removed, or on
                   another notebook). The notebook stays in this browser.</li>
                 <li><strong>Delete your account:</strong> from a browser that
-                  holds your notebook’s key, at once; from a sign-in that hasn’t
-                  opened it, after seven days, during which every device that
-                  holds your notebook shows the request and can cancel it. The
-                  notebook stays on each of your devices.
+                  holds your notebook’s key, at once. A request waits seven
+                  days instead when it comes from a sign-in that hasn’t
+                  opened your notebook or, under the default, from a browser
+                  that joined by signing in less than seven days ago; while
+                  it waits, every device that holds your notebook shows the
+                  request and can cancel it. The notebook stays on each of
+                  your devices.
                   <a href="/delete-account/">Delete your account</a> says what
                   is deleted and what stays.</li>
               </ul>
