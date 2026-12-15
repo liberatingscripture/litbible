@@ -721,7 +721,10 @@ needs the preview held (the entries of that date, “BDR's answers: 111 to
     (2026-12-15, the entries “BDR's answers: line 129's second case” and
     “from the apps: line 129's second case”): the device is named, in
     curly quotes, and both apps keep a device's id and keys, so the case
-    is the usual one in both.
+    is the usual one in both. **Still open**: what each app meets the
+    first time it sets a notebook up under the default against the
+    preview, and joins a second device by the spare key. Neither note of
+    2026-12-15 says.
 36. **Step SK4's readings: what a client does with the spare key's
     answers** (asked 2026-12-14, the first entry below). The website now
     sets up, joins, and turns “End-to-end encryption” on and off as the
@@ -767,7 +770,15 @@ needs the preview held (the entries of that date, “BDR's answers: 111 to
     “from the apps: line 129's second case”): one Google Play entry
     before the accounts release; iOS's App Store sentence rewritten, and
     approved; yes to the three names; and two corrections from iOS to
-    the pages.
+    the pages. **Both corrections are made** (2026-12-15, at BVJ's word):
+    `/privacy`'s “Your reading position is not synced” now ends “except
+    where a bookmark you’ve set to follow your reading carries it,” and
+    `/delete-account/`'s iPhone and iPad step reads “Delete Account.”
+    Neither moves the effective date: a bookmark was already among what
+    an account syncs, and no reader has an account. **Still open**: the
+    words for what a notebook holds (the page's “notes, highlights,
+    bookmarks, and sheets,” iOS's “notes, highlights, and pins”), for BVJ
+    and BDR to settle.
 38. **The service's notice: a design to confirm, and what each app does
     with it** (asked 2026-12-14, the first entry below). The way for the
     service to tell a reader something on their devices is designed and
