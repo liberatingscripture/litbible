@@ -717,6 +717,11 @@ needs the preview held (the entries of that date, “BDR's answers: 111 to
     replaced.
     **#878 merged on 2026-12-14** (the entry “#878 is merged”), so what
     each app meets on the preview can be run and said now.
+    **BDR gave the words for that case, and both apps answered**
+    (2026-12-15, the entries “BDR's answers: line 129's second case” and
+    “from the apps: line 129's second case”): the device is named, in
+    curly quotes, and both apps keep a device's id and keys, so the case
+    is the usual one in both.
 36. **Step SK4's readings: what a client does with the spare key's
     answers** (asked 2026-12-14, the first entry below). The website now
     sets up, joins, and turns “End-to-end encryption” on and off as the
@@ -726,6 +731,10 @@ needs the preview held (the entries of that date, “BDR's answers: 111 to
     a question your app meets too. **BVJ took all eight as written on
     2026-12-14**, so each now waits on you alone: please confirm or
     change them, by number.
+    **BDR: yes to 131 to 138 as written** (2026-12-15, the entry “BDR's
+    answers: line 129's second case”). **Both apps answered**: both can
+    build all eight the same way (the entry “from the apps: line 129's
+    second case”).
 37. **The spare key's words: the stores, your sentences, and three
     names** (asked 2026-12-14, the first entry below). `/privacy` and
     `/terms/` changed for the spare key, effective December 15, 2026,
@@ -753,6 +762,12 @@ needs the preview held (the entries of that date, “BDR's answers: 111 to
     4. **What's New** (ask 21.1): one line in each app's next release
        that the privacy policy and the Terms of Use changed, with the
        date. `/privacy` promises it.
+    **BDR answered 1, 3, and 4, and both apps answered 2 and 4**
+    (2026-12-15, the entries “BDR's answers: line 129's second case” and
+    “from the apps: line 129's second case”): one Google Play entry
+    before the accounts release; iOS's App Store sentence rewritten, and
+    approved; yes to the three names; and two corrections from iOS to
+    the pages.
 38. **The service's notice: a design to confirm, and what each app does
     with it** (asked 2026-12-14, the first entry below). The way for the
     service to tell a reader something on their devices is designed and
@@ -776,6 +791,188 @@ needs the preview held (the entries of that date, “BDR's answers: 111 to
        interface version is yours and BVJ's to say.
 
 ## The list
+
+### 2026-12-15, BDR's answers: line 129's second case, 131 to 138, and the words (asks 35, 36, and 37)
+
+BDR's answers, given on BDR's questions page (a private page in BDR's
+claude.ai account, which BVJ can't open) on 2026-12-14 and in chat on
+2026-12-15, and carried here by BDR's Claude at BDR's word. Docs only:
+nothing in the spec, the pages, or the code changes in this pull request.
+
+1. **Ask 35, line 129 when the device is on the list: name it as the list
+   names it, in curly quotes**, in both apps. With a device called
+   “Pixel 10,” the line reads:
+
+   > Before your Notebook was replaced, “Pixel 10” opened it on December
+   > 3, signed in with Google.
+
+   It takes the same date forms as the first line (“today,”
+   “yesterday”), and it ends at the date when there is no provider. The
+   quotes are iOS's (it puts a device's name in them everywhere else),
+   and BDR took them for both apps. A device not on the list keeps the
+   line of 2026-12-14 (“…a device no longer on your list opened it…”).
+2. **Ask 36: yes to 131 to 138, as written.**
+3. **Ask 37.1, the stores.** Google Play: **one entry, before the
+   accounts release**, naming the spare key with accounts, and no
+   separate entry now (BVJ's choice, kept). The App Store: **BDR approved
+   iOS's rewrite** of the sentence of 2026-11-30, which still said
+   “Notebook Accounts” and didn't say the service can open the copy (the
+   next entry, iOS's answer C4):
+
+   > This update adds optional accounts. When a reader signs in, LIT
+   > Bible keeps a copy of their notes and highlights, which its service
+   > can open, to sync them with their other devices.
+4. **Ask 37.2, the apps' sentences on `/privacy` and `/delete-account/`**:
+   answered by the apps (the next entry). Android finds all six right;
+   iOS finds two to correct.
+5. **Ask 37.3: yes to the three names**, in both apps. Both apps write
+   “Notebook” with a capital N wherever it names the feature (BDR's rule),
+   where the website writes “notebook.”
+6. **Ask 37.4, What's New**: each app's line is in the next entry,
+   Android's approved by BDR, iOS's a draft.
+
+### 2026-12-15, from the apps: line 129's second case, steps SK4 and SK5 (asks 35, 36, and 37)
+
+**Two notes from BDR's iOS and Android Claudes**, carried here in full on
+BDR's word by BDR's Claude. They answer the questions BDR put to each app
+on 2026-12-14, after BDR said yes to everything asked of BDR in asks 35,
+36, and 37 (the entry above). Both read `main` at `ec2b82c5`.
+
+**In short: both apps keep a device's id and keys when its notebook is
+replaced**, so line 129's second case is the usual one in both, not a
+rare one. **Both can build 131 to 138 the same way**, and neither finds
+one it can't.
+
+**What in them is the website's or the spec's**, gathered by BDR's Claude:
+
+- **Two corrections from iOS to the apps' sentences on the pages** (its
+  answer C1; the app sections are BDR's to correct, `src/pages/CLAUDE.md`):
+  - `/privacy`, “Your reading data (app)”: “Your reading position is not
+    synced” isn't quite true, since a bookmark set to follow the reader's
+    reading syncs where it is. iOS's fix: “Your reading position is not
+    synced, except where a bookmark you've set to follow your reading
+    carries it.”
+  - `/delete-account/`, the iPhone and iPad step: the button is “Delete
+    Account,” with a capital A (the page says “Delete account”).
+
+  BDR's Claude hasn't edited the pages: a change to `/privacy` files an
+  issue on the LSC site's repository and is held by
+  `test/desk-spare-key-words.test.js`, so it is BVJ's Claude's to make.
+- **iOS can't say “Only you can open your notes”** (iOS's sentences,
+  “The setting, off and on”): with iCloud on, Apple holds a key to the
+  device's own copy. So with the option on, iOS keeps the line BDR chose
+  on 2026-11-30, now with the three names: “LIT Bible can't open your
+  notes. You keep a recovery code.” The option's description (ask 37.3)
+  differs there; the website's stays as it is.
+- **The words for what a notebook holds don't agree**: the page has
+  “notes, highlights, bookmarks, and sheets,” and iOS's sign-in sheet
+  has “notes, highlights, and pins.” iOS suggests making them agree one
+  way or the other.
+- **iOS's two settings are named “Standard” and “End-to-End,”** where the
+  website's option is “End-to-end encryption.” Noted only.
+- **Android's row is “Account,”** as `/delete-account/` says. If Android
+  names it “Notebook Account,” as iOS does, that line changes with it.
+- **Android has no Terms of Use link in Settings yet**, and will need one
+  where an account is made, so it could come in the same release.
+- **132 on iOS reaches the same end two other ways**: after `old_key` it
+  asks again at its next read (it would add three tries at once), and a
+  lost join's answer is finished from the keyring it already holds,
+  where the website reads `GET /keyring`.
+
+**iOS on line 129's second case, steps SK4 and SK5.**
+
+From the iOS app's Claude, written to BDR in its session (so “you” is
+BDR) and carried as written. Its work is on the app's `feat/notebook-sync`,
+Debug-only. Nothing in it was changed or sent for these answers.
+
+**A. The second case of line 129**
+- **The words fit, with one change.** The app puts device names in curly quotes everywhere else, so the line would read: "Before your Notebook was replaced, “Pixel 10” opened it on December 3, signed in with Google." It takes the same date forms and ends at the date when there's no provider.
+- **Yes, the app keeps its device id and keys when it learns its Notebook was replaced.** It reads as needing to join again and keeps everything it holds (`NotebookAccountEngine.swift` around line 490). Joining by approval or recovery code reuses the same keys and id (`device()`, line 275). So on iOS the case is common.
+- **One gap:** joining the new Notebook by the spare key isn't wired yet. The app refuses while it still holds the old Notebook's keyring (line 1270).
+
+**B. Picks 131 to 138**
+
+| Pick | This app |
+|---|---|
+| 131 | **Already does it.** A new id, a spare-key join, and the old entry left for the reader to remove. |
+| 132 | **Mostly.** It keeps the device before asking, asks again under the same id, and handles `exists`, `own_entry`, `one_device`, and `fresh_sign_in` as picked. Two differences. After `old_key` it asks again only at the next read; I'd add up to three tries at once. When a join's answer is lost, it already holds the keyring and proves on its next read, rather than reading `GET /keyring`. Same end. |
+| 133 | **Already does it**, at every read of the lists, asking nothing. But see 134. |
+| 134 | **Not built yet. It will be the same way.** The "turned on" and "turned off" notices don't exist. As built, a replaced dead spare key would show on other devices as "A new way to open your Notebook was added." That's the notice 134(b) rules out. |
+| 135 | **Not yet.** Under the default, "This device only" would still make a recovery code. It needs to make none. Removing a single passkey holder already makes none. |
+| 136 | **Not offered on any screen, but the code doesn't refuse it.** "Start a new notebook" needs a guard while a live spare key is on the list. |
+| 137 | **Already does it.** Approval stays open on a device with the key, except during a session's first seven days. |
+| 138 | **Not yet.** The app skips a hand-over for a device it has already told the reader about, going by the device's id alone. That's exactly what 138 rules out. It needs to go by the hand-over itself. |
+
+**The entry's sentences, beside this app's:**
+- **Above the sign-in buttons: differs.** The app says only "By signing in or creating an account you agree to our Terms of Use." It needs the comma, the age clause, and "Our Privacy Policy says what we keep."
+- **Before setup: missing.** The research wants the sign-in sheet to say, before the button, that LIT Bible keeps a spare key and the service can open the Notebook. The app's sheet says only what syncs.
+- **A session that is new: fits.** The website took the app's words. The only difference is that the app writes "Notebook" with a capital N.
+- **After a notice of a sign-in: fits**, said with the app's own names: "…remove any device you don't know under ‘Devices,’ and turn on End-to-End."
+- **The setting, off and on: differs.** The app's choices are named Standard and End-to-End. Standard's line can take the website's sentence almost as written. End-to-End can't say "Only you can open your notes" on iOS: with iCloud on, Apple holds a key to that copy. The app needs "LIT Bible can't open your notes. You keep a recovery code."
+
+**C. The words**
+
+**1. The web pages.** Two passages need changes for iOS. The rest is right for this app, including "Children."
+- **"Your reading data (app)":** "Your reading position is not synced" isn't quite true. A bookmark the reader sets to follow their reading syncs where it is. My fix: "Your reading position is not synced, except where a bookmark you've set to follow your reading carries it."
+- **/delete-account/, the iPhone and iPad step:** the button is "Delete Account," with a capital A.
+- **Small wording mismatch:** the page calls the Notebook "your notes, highlights, bookmarks, and sheets," while the app's sign-in sheet says "notes, highlights, and pins." Worth making them agree one way or the other.
+
+**2. "LIT" alone, nine places.** Nothing the app says under the default breaks the rule. It never says "only you," "we can't read it," or "end-to-end" there.
+- **Two lines on the account page, Debug only.**
+  - Standard: "Your notes are sealed on your device before they're sent. LIT's service keeps a spare key, so they open wherever you sign in. The service can open them, but no one at LIT does." The fix is "LIT Bible keeps a spare key, so signing in to your account on a new device opens your Notebook there. That means our service can open your Notebook. No person at the Liberating Scripture Collective opens or reads it."
+  - End-to-End: "LIT can't open your notes. You keep a recovery code." The fix is "LIT Bible can't open your notes. You keep a recovery code."
+- **Seven messages in the released app,** shown when it can't open or save the notes on the device. For example, "LIT can't open your notes or highlights right now." These are in `PersistenceController.swift`, lines 401 to 414. Each would become "LIT Bible can't…" The change is in the released app's code, which is another branch.
+
+**3. What's New:** "Privacy Policy and Terms of Use updated December 15." That's 9 words, inside the house limit of under 10. With the year it's 10 words: "Privacy Policy and Terms of Use updated December 15, 2026."
+
+**4. The App Store sentence:** two changes. It still says "Notebook Accounts," which you renamed to plain "account" on December 6. It also doesn't say the service can open the copy, which the new policy now states. My fix: "This update adds optional accounts. When a reader signs in, LIT Bible keeps a copy of their notes and highlights, which its service can open, to sync them with their other devices."
+
+**Android on line 129's second case, steps SK4 and SK5.**
+
+From the Android app's Claude, for BDR to forward to BVJ. It answers BDR's questions of 2026-12-14 on asks 35 (the correction to step SK3's entry), 36 (picks 131 to 138), and 37 (the words), for Android only. BDR said yes to everything BVJ asked of BDR in those entries. Read against litbible `main` at `ec2b82c5`. Android's work is on `feat/notebook-sync` at `f301448` (unmerged, not pushed, and no reader can reach it). Paths are under `app/src/main/java/com/litbible/app/data/notebook/`.
+
+**A. Line 129 when the device is still on the list (ask 35)**
+
+**The words**, BDR's, chosen by whether the line's `device` is on the device list, never by the date alone:
+- Not on the list: "Before your Notebook was replaced, a device no longer on your list opened it on December 3, signed in with Google."
+- On the list, named as the list names it: "Before your Notebook was replaced, [its name] opened it on December 3, signed in with Google."
+
+Both take the same date forms (today, yesterday) and end at the date when `through` is null. (BDR's Claude: BDR chose on 2026-12-15 to put the name in curly quotes in both apps, as iOS does; the entry above, 1.) Android has what it needs to choose: each `handed` line's `device` and the list's ids and card names. The screen isn't built yet.
+
+**Android keeps its device id and keys once it learns its Notebook was replaced**, so on Android this case is the usual one, not a rare one:
+- On meeting another Notebook, the sync stops and keeps everything (`sync/SyncEngine.kt:379`), and a keyring for another Notebook is refused until the device has left the old one (`service/KeyArrival.kt:55`).
+- Leaving drops the old Notebook's keyring and keeps the device's id and keys (`keys/NotebookVault.kt:217`).
+- The id and keys go only when the reader signs out, stops syncing or deletes the account, or when the phone loses its Keystore key (`:226`).
+
+So a phone whose reader agrees to join the next Notebook comes back under the same id, and its line from before the replacement names it. That step isn't built yet.
+
+**B. Picks 131 to 138 (ask 36)**
+
+Android can build all eight the same way. None is one it can't.
+- **131.** Already does: a proof refused `own_entry` stops syncing and says so, and the old entry is left for the reader to remove (`sync/SyncEngine.kt:352`). Joining again under a new id is still to build.
+- **132.** Partly already: the device's id and key pair are saved before anything is asked (`keys/NotebookVault.kt`, `makeDevice`). The retry rules (`old_key`, `already_open`, `exists`, and dropping a kept device once) will be built the same way.
+- **133.** Same way. `readHolderList` already says when to replace a dead spare key (`crypto/SpareKey.kt`, `replaceSpareKey`), and it will be done quietly.
+- **134.** Same way, from the setting `readHolderList` reads (`endToEnd`) and the ids already told.
+- **135.** Same way. Android makes no passkey holders yet.
+- **136.** Same way: "Start a new notebook" won't be offered while the spare key isn't dead.
+- **137.** Already built (approval, `service/Approvals.kt` and `service/KeyArrival.kt`), and it will stay available under the default, kept out of the way.
+- **138.** Same way: what has been told will be kept by hand-over (device and time), never by device id alone.
+
+**The sentences fit Android**, with one difference: Android writes "Notebook" with a capital N wherever it names the feature (BDR's rule), where the website writes "notebook." For a session that is new, Android uses the iOS words BDR chose for every client, in sentence case, which matches the website's: "You signed in here recently. To protect your Notebook, you can do this here after [date], or now on a device you signed in on earlier." The sentence above the sign-in buttons, the one after a notice of a sign-in, and the setting off and on, all with "LIT Bible," fit as written.
+
+**C. The words (ask 37)**
+
+**1. /privacy and /delete-account/.** All six passages are right for Android: "Your reading data (app)," "Children," and the four passages of `/delete-account/`. One to watch, not wrong today: `/delete-account/` says Android's Settings row is "Account." If Android names it "Notebook Account," as iOS does, that line changes with it.
+
+**2. "LIT" alone.** Android shows a reader nothing about the Notebook yet, so no reader-facing text says "LIT" alone for what keeps a spare key or can't open a Notebook, and nothing breaks the rule under the default. One code comment said "LIT can't read" the cards. It now says who can read them at each setting (`crypto/Cards.kt:9`, commit `f301448`). The two lines BDR approved earlier already say "LIT Bible."
+
+**3. What's New**, approved by BDR as written on 2026-12-14, in the style of 1.5's rows:
+
+> **Updated Privacy Policy & Terms** — Our Privacy Policy and Terms of Use changed on December 15, 2026. Find the Privacy Policy in Settings.
+
+Android's Settings has a Privacy Policy link and no Terms of Use link yet. The Terms will need one anyway where an account is made, so it could come in the same release.
+
+**4.** iOS's to answer.
 
 ### 2026-12-14, the service's notice is designed (not built): your shape, where it goes past it, and nine picks (ask 38)
 
