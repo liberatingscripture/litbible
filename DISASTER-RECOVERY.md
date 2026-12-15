@@ -435,6 +435,67 @@ distribution certificate, which releasing needs (section 4, step 1).
 **Not done yet** (2026-12-04): the GitHub question is open. When it is
 done, say so here with its date.
 
+## When a legal demand arrives, or someone gets into the notebook service
+
+`/privacy` makes promises about both ("Legal demands," and "If someone gets
+in" under "Accounts and sync"), and they are kept by a person following
+these steps. They come from Fable's research on the lawyer questions
+(`STUDY-DESK-LEGAL-RESEARCH.md`, questions 15 and 18; research, not legal
+advice), written in with step SK5 of the spare key (2026-12-14). Change the
+page and this section together.
+
+**A legal demand**: a warrant, a court order, a subpoena, or a request to
+preserve records, about a reader's account or notebook.
+
+1. **BVJ reads it**, or whoever is acting for BVJ ("If the owner can't
+   act"). No one answers by phone or by email on the spot. Ask for it in
+   writing, and note its deadline.
+2. **Check that it is valid**: who issued it and under what power, that it
+   names the Liberating Scripture Collective, that it is signed and dated,
+   and exactly what it asks for. A request, a phone call, or a letter from
+   another country's authorities alone requires nothing.
+3. **Get legal help before answering.** A lawyer if there is one; the
+   Electronic Frontier Foundation and the ACLU of Oregon take questions
+   like this.
+4. **Give only what it requires, and refuse or narrow the rest.** A demand
+   has to name an account by an id the service keeps (the account's, a
+   passkey's, or Apple's or Google's for the reader): a name or an email
+   address finds nothing. A subpoena in a lawsuit between other people
+   never gets what is in a notebook (18 U.S.C. 2702). A subpoena from the
+   government reaches a short list of plain records at most.
+5. **What exists to give.** At either setting, the plain fields in the
+   spec's "What the service holds." Under the default, a court can order a
+   notebook opened: no tool does that (BVJ, 2026-11-26), so it would take
+   new code, written for that order alone, and removed afterward. With
+   "End-to-end encryption" on there is nothing that opens the records.
+6. **A request to preserve** (18 U.S.C. 2703(f)) asks that records be kept
+   for 90 days while an order is sought. The service has no hold of its
+   own, and a reader's own deletion would remove the rows, so preserving
+   means taking a copy of that account's rows and keeping it privately.
+7. **Write down** what arrived, what was given, and when, in LSC's private
+   papers, never in this repository.
+8. **Tell the reader, unless a court forbids it.** Today there is no way
+   to: an account has no address, and the service can't yet put a notice on
+   a reader's devices (`STUDY-DESK.md`, "Before accounts open"). `/privacy`
+   says so, and changes when that is built.
+9. **Count it.** Each January, `/privacy`'s "A yearly count" is given the
+   number received the year before, zero included.
+
+**Someone got into the service** in a way that could have exposed a
+notebook or an account:
+
+1. **Stop it** (the notebook service's README, "Switch the service off").
+2. **Replace the service key** (the encryption spec's "Replacing the
+   service key"), so every default notebook's spare key moves to a new
+   secret, and remove the old secret once nothing names it.
+3. **Say so at the top of `/privacy` within days**, with what is known,
+   what may have been exposed, and what a reader should do. The page
+   promises that whatever the law requires.
+4. **Check what the law adds.** Oregon's breach law (ORS 646A.604) asks
+   for notice to the people affected within 45 days of discovery, and to
+   the Attorney General when more than 250 are, for the kinds of data it
+   lists.
+
 ## Cloudflare (the load-bearing account)
 
 Losing this account is the worst case — it holds five distinct things:

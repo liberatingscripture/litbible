@@ -14,6 +14,14 @@
 // notebook is kept (D6), the reminder's checkbox and bar (E113), and the tour's
 // floating offer. Where the notebook is kept is the foot line's first state,
 // and the tour waits behind "Start here" and the empty state's "Show me how."
+//
+// No sentence here says who can open a synced notebook without naming the
+// setting (step SK5 of the spare key; Fable's research, question 16 in
+// STUDY-DESK-LEGAL-RESEARCH.md): by default LIT Bible's service keeps a spare
+// key, and "only you can open your notes" is true only with "End-to-end
+// encryption" on. This module can't know which a linked browser has (the
+// setting is read from the holder cards, by code no reading page loads), so
+// a sentence for a linked browser is true at both and names the account page.
 
 import { MAX_PANES } from "./desk-study.mjs";
 import { numberWord } from "./desk-wording.mjs";
@@ -287,9 +295,11 @@ export const TOUR_STEPS = [
       default:
         "“Whole Notebook,” in the menu under the Notebook’s title, shows everything you’ve kept in one place, where you can sort it with labels, gather it into collections, and back up your Notebook or merge a backup into it. Your Notebook is kept in this browser, and nothing is sent anywhere. The line at the Notebook’s foot says so, and says when a backup is due.",
       // In a browser that syncs, "nothing is sent anywhere" is false (step
-      // 4g's list; these words are step 4j's, BVJ 2026-11-25).
+      // 4g's list; step 4j's words, BVJ 2026-11-25). Who can open the synced
+      // copy depends on a setting this step can't read, so it names the page
+      // that shows it (step SK5).
       linked:
-        "“Whole Notebook,” in the menu under the Notebook’s title, shows everything you’ve kept in one place, where you can sort it with labels, gather it into collections, and back up your Notebook or merge a backup into it. Your Notebook is kept in this browser and synced with your account, locked with a key we never have. The line at the Notebook’s foot says whether it is in sync.",
+        "“Whole Notebook,” in the menu under the Notebook’s title, shows everything you’ve kept in one place, where you can sort it with labels, gather it into collections, and back up your Notebook or merge a backup into it. Your Notebook is kept in this browser and synced with your account. Your account page says whether end-to-end encryption is on. The line at the Notebook’s foot says whether it is in sync.",
     },
   },
 ];

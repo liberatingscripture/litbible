@@ -859,8 +859,135 @@ needs the preview held (the entries of that date, “BDR's answers: 111 to
     a question your app meets too. **BVJ took all eight as written on
     2026-12-14**, so each now waits on you alone: please confirm or
     change them, by number.
+37. **The spare key's words: the stores, your sentences, and three
+    names** (asked 2026-12-14, the first entry below). `/privacy` and
+    `/terms/` changed for the spare key, effective December 15, 2026,
+    while accounts are closed and no app offers one. Four things, by
+    number:
+    1. **Google Play's significant-change entry** (ask 25.2, “again
+       before the privacy policy changes for the spare key if that lands
+       apart”). It landed apart. **BVJ chose not to hold it for the
+       entry** (2026-12-14), since no reader's data is kept differently
+       until an app offers accounts; Claude's confidence in that reading
+       of Texas's “before making” was medium. Please name the spare key
+       together with accounts in the entry that goes in before the
+       accounts release, or say if you think a separate entry is owed
+       now. On iOS, please check the sentence approved on 2026-11-30
+       still reads right beside the new policy.
+    2. **Your sentences on `/privacy` and `/delete-account/`**: the
+       reading-data sentence, the age-range sentence under “Children,”
+       and four passages of `/delete-account/` (each quoted in the
+       entry). Correct any that is wrong for an app, by pull request.
+    3. **Three names, in each app** (BVJ, 2026-12-14; **for BDR to
+       confirm**): what keeps a spare key, or can't open a notebook, is
+       “LIT Bible,” never “LIT”; the people are “the Liberating Scripture
+       Collective.” The option's description and the two sentences shown
+       with a recovery code change with it.
+    4. **What's New** (ask 21.1): one line in each app's next release
+       that the privacy policy and the Terms of Use changed, with the
+       date. `/privacy` promises it.
 
 ## The list
+
+### 2026-12-14, the words at each setting (step SK5): what the pages now say, three names, and what is yours to review
+
+**Nothing changes on the preview, in any request, or in a vector.** Step
+SK5 rewrote what the website's pages say about who can open a synced
+notebook, so that each is true at each setting: the default, where the
+service keeps a spare key, and “End-to-end encryption” on. It follows
+Fable's research on the legal questions (`STUDY-DESK-LEGAL-RESEARCH.md`;
+research, not legal advice) and BVJ's answers of 2026-12-14. Until its
+pull request merges, this entry is in that pull request, not on `main`.
+Accounts stay closed.
+
+**The rule, which each app's own words should keep** (the research's
+question 16): a sentence about who can open a notebook names its setting
+or is true at both. Under the default, never “only you,” “we can't read
+it,” “end-to-end,” or “a key we never have,” and never “encrypted” or
+“locked” without who holds a key. The pattern the pages use, the default
+first:
+
+> By default our service keeps a spare key, so that signing in on a new
+> device opens your notebook there. That means our service’s software can
+> open it. No person at the Liberating Scripture Collective opens or
+> reads it. If you turn on end-to-end encryption, only you can open your
+> notes, not even LIT Bible.
+
+**Three names** (BVJ, 2026-12-14; **for BDR to confirm**; ask 37.3). The
+organization is the Liberating Scripture Collective, written in full
+where a promise is made. What keeps a spare key, or can't open a
+notebook, is “LIT Bible.” “LIT” alone is the translation. So these
+sentences, which your apps show too, changed:
+
+- **The option's description**: “Only you can open your notes, not even
+  LIT Bible.” (It was “not even LIT,” 2026-11-26.)
+- **The setting, off and on** (the entry below gave the old words): “Off.
+  LIT Bible keeps a spare key, so signing in to your account on a new
+  device opens your notebook there.” and “On. Only you can open your
+  notes, not even LIT Bible.”
+- **The two sentences shown with a recovery code** (the spec, “The
+  sentence shown with a recovery code”): “… every device you use with
+  LIT Bible, no one can open your synced notes, not even LIT Bible.”
+- **The notice that the option was turned off**: “… LIT Bible now keeps a
+  spare key.”
+
+**Setup says the service can open the notebook, before the button** (the
+research's question 10: pressing it is the reader's agreement). The
+website's words, where yours should agree, with “this device” for “this
+browser”: “Your notebook is locked with a key before it leaves this
+browser. LIT Bible keeps a spare key, so that signing in to your account
+on a new device opens your notebook there. That means our service can
+open your notebook. No person at the Liberating Scripture Collective
+opens or reads it, and no tool lets anyone.”
+
+**The stores' forms are answered for the default** (ask 25.3 stands, and
+the policy now agrees with it): the notebook is declared as collected,
+and no end-to-end exemption is used.
+
+**Your sentences, to correct if either app differs** (ask 37.2):
+
+- **`/privacy`, “Your reading data (app)”**: “With an account, your
+  notes, highlights, and bookmarks are synced as Accounts and sync
+  describes: locked before they leave your device, with a spare key kept
+  by our service unless you turn on end-to-end encryption. Your reading
+  position is not synced.”
+- **`/privacy`, “Children”** (BVJ's B of 2026-11-30, in the future tense
+  since no app offers an account): “When the apps offer accounts: where
+  the law has the App Store or Google Play tell an app a reader’s age
+  range, a device marked under 13 won’t be offered an account, and the
+  app will keep nothing of what it is told.” It says nothing on the two
+  points that still wait on BVJ (a reader of 13 to 17 whose parent must
+  approve, and no signal).
+- **`/delete-account/`**, four passages: what an account is (the spare
+  key, then the option); a request from a device that joined by signing
+  in less than seven days ago also waits seven days, unless the option is
+  on; what is deleted now names the spare key and the record of sign-ins
+  that opened the notebook; and the backup history's sentence says that
+  under the default the spare key is in that history too, so the
+  service's secret could open that copy until it ages out.
+
+**New on `/privacy`, for you to know**: a section, “Legal demands” (what
+it takes, what a demand could reach at each setting, a count each
+January); what the service keeps since draft 3 (the record of sign-ins
+that were given the key, and the rest of “What the service holds”); that
+the account's data is kept “by Cloudflare, a United States company, on
+servers in North America”; and, once accounts are open, a change posted
+30 days ahead that “every signed-in reader will see … once, on the
+website’s account page and in each app” (ask 25.5).
+
+**One of the seven points that waited on BVJ is answered** (the entry of
+2026-11-30, “BDR confirms the legal research's points,” point 7): **the
+service's notice is to be built before accounts open**, as its own step
+(BVJ, 2026-12-14). Its design isn't written, and yours (a list of notices
+in `GET /account`, and a request that says “shown”) is where it starts.
+Until it is built, the pages promise nothing that needs it. Points 1 to 6
+still wait on BVJ.
+
+**What we need from you**: ask 37.
+
+Full text: `STUDY-DESK.md`, “Order of work,” 4, step SK5, and
+“Decisions,” 2026-12-14 (step SK5); the pages themselves; and
+`test/desk-spare-key-words.test.js`, which holds them to the rule.
 
 ### 2026-12-14, the website has the spare key (step SK4): eight readings for a client, and the sentences it uses
 
@@ -947,7 +1074,8 @@ each as written on 2026-12-14, and the final words are step SK5's:
   you don’t know under ‘Devices,’ and turn on end-to-end encryption.”
 - **The setting, off and on**: “Off. LIT keeps a spare key, so signing in
   to your account on a new device opens your notebook there.” and “On.
-  Only you can open your notes, not even LIT.”
+  Only you can open your notes, not even LIT.” **Overtaken the same day**
+  (the entry above, step SK5): each now says “LIT Bible.”
 
 **What we need from you**: ask 36.
 

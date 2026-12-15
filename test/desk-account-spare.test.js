@@ -153,7 +153,7 @@ test("a deployment that names no service key sets up as before, and a spare key 
   const read = await account.readLists({ call: first.call, held: made.held });
   assert.equal(read.endToEnd, true);
   await stops(() => account.turnOffEndToEnd({ call: first.call, held: made.held, lists: read, serviceKey: null }), "noSpareKey");
-  assert.equal(failureWords(new AccountStop("noSpareKey")), "LIT can’t keep a spare key for your Notebook just now, so nothing was changed. Try again later.");
+  assert.equal(failureWords(new AccountStop("noSpareKey")), "LIT Bible can’t keep a spare key for your Notebook just now, so nothing was changed. Try again later.");
 });
 
 test("a service key that was replaced a moment ago: the refusal names the current one, and the holder is made again for it", async () => {
@@ -406,7 +406,7 @@ test("turning the option off is told on the other device, and a passkey left car
   const items = account.news({ lists: read, seen: oldSeen, own: second.device.id });
   assert.deepEqual(items.map(({ what, kind, byName }) => ({ what, kind, byName })), [{ what: "holder", kind: "service", byName: "Chrome on Windows" }]);
   const day = new Intl.DateTimeFormat("en-US", { year: "numeric", month: "long", day: "numeric" }).format(new Date(items[0].added));
-  assert.equal(newsWords(items[0], "en-US"), `End-to-end encryption was turned off for your Notebook from “Chrome on Windows” on ${day}. LIT now keeps a spare key.`);
+  assert.equal(newsWords(items[0], "en-US"), `End-to-end encryption was turned off for your Notebook from “Chrome on Windows” on ${day}. LIT Bible now keeps a spare key.`);
 
   // The passkey still carries the key. Stopping it under the default changes the key and makes no code.
   assert.equal(account.whereKeyLives(read), "account");

@@ -428,7 +428,7 @@ test("turning the option on: the question, where the key lives, the recovery cod
   await page1.press(WORDS.ok); // the second computer's sign-in
   page1.root.querySelector("[data-account-e2e-on]").click();
   await page1.shows(WORDS.e2eOnAsk);
-  assert.match(document.activeElement?.textContent ?? "", /^With end-to-end encryption, only you can open your notes, not even LIT\./, "focus is on the question");
+  assert.match(document.activeElement?.textContent ?? "", /^With end-to-end encryption, only you can open your notes, not even LIT Bible\./, "focus is on the question");
   const box = page1.root.querySelector(".account__confirm");
   assert.equal(box.querySelectorAll("input[type=radio]").length, 2, "the choice is inside the question");
   assert.deepEqual([...box.querySelectorAll("label .account__choice-title")].map((el) => el.textContent), [WORDS.followTitle, WORDS.deviceTitle]);
@@ -482,7 +482,7 @@ test("turning the option on: the question, where the key lives, the recovery cod
   page2 = await reopen(second.b);
   assert.deepEqual(
     [...page2.root.querySelectorAll(".account__notice li")].map((li) => li.textContent),
-    [`End-to-end encryption was turned off for your Notebook from “Chrome on Windows” on ${dayOf(new Date().toISOString())}. LIT now keeps a spare key.`],
+    [`End-to-end encryption was turned off for your Notebook from “Chrome on Windows” on ${dayOf(new Date().toISOString())}. LIT Bible now keeps a spare key.`],
   );
 });
 

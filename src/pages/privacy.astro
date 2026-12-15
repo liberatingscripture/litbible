@@ -1,11 +1,20 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import "../styles/pages/privacy.css";
+// The effective date: the day a material change reaches the site
+// (src/pages/CLAUDE.md, "The privacy page and the Terms of Use," rule 4).
+// Step SK5 of the spare key moved it (STUDY-DESK.md, "Order of work," 4).
+const EFFECTIVE = { iso: "2026-12-15", words: "December 15, 2026" };
+// Every sentence here about who can open a synced notebook names its setting
+// (the default, where our service keeps a spare key, or "End-to-end
+// encryption") or is true at both: STUDY-DESK-LEGAL-RESEARCH.md, question 16.
+const DESCRIPTION =
+  "The LIT Bible privacy policy. Your reading life is your own. Reading needs no account, and the site and apps keep what you create on your device. An optional account syncs your notebook: by default our service keeps a spare key, and with end-to-end encryption only you can open your notes.";
 ---
 
 <Layout
   title="Privacy Policy | Liberation and Inclusion Translation"
-  description="The LIT Bible privacy policy. Your reading life is your own. Reading needs no account, the site and apps keep what you create on your device, and an optional account syncs your notebook locked with a key we never have."
+  description={DESCRIPTION}
   canonical="https://litbible.net/privacy/"
 >
   <Fragment slot="head">
@@ -14,8 +23,8 @@ import "../styles/pages/privacy.css";
       "@type": "WebPage",
       "name": "LIT Bible Privacy Policy",
       "url": "https://litbible.net/privacy/",
-      "dateModified": "2026-11-26",
-      "description": "The LIT Bible privacy policy. Your reading life is your own. Reading needs no account, the site and apps keep what you create on your device, and an optional account syncs your notebook locked with a key we never have.",
+      "dateModified": EFFECTIVE.iso,
+      "description": DESCRIPTION,
       "isPartOf": {
         "@type": "WebSite",
         "name": "LIT Bible",
@@ -35,17 +44,34 @@ import "../styles/pages/privacy.css";
       <div class="privacy-header__inner">
         <h1 id="privacy-title" class="privacy-title">Privacy Policy</h1>
         <p class="privacy-effective">
-          Effective date: <time datetime="2026-11-26">November 26, 2026</time>
+          Effective date: <time datetime={EFFECTIVE.iso}>{EFFECTIVE.words}</time>
         </p>
-        {/* The "what changed" line src/pages/CLAUDE.md rule 4 promises; it
-            comes off after 2026-12-26, 30 days from the later date. */}
+        {/* The "what changed" lines src/pages/CLAUDE.md rule 4 promises, each
+            for 30 days. The first (step SK5, the spare key) comes off 30
+            days after EFFECTIVE; the second after 2026-12-26. */}
         <p class="privacy-effective privacy-changed">
           <strong>What changed</strong> on
+          <time datetime={EFFECTIVE.iso}>{EFFECTIVE.words}</time>: an
+          account’s notebook is now synced with a spare key kept by our
+          service, unless you turn on end-to-end encryption. So by default
+          our service can open a synced notebook, where before this policy
+          said we never could. Accounts are still not open, and a notebook
+          set up before this change keeps end-to-end encryption on. This
+          policy also now says what we do when a court or a government
+          demands information, where your data is kept and how soon we
+          answer a request about it, what we would tell you after a
+          break-in, and what the apps will do with an age range that a store
+          gives them. Our <a href="/terms/">Terms of Use</a> changed the
+          same day.
+        </p>
+        <p class="privacy-effective privacy-changed">
+          <strong>Earlier,</strong> on
           <time datetime="2026-11-25">November 25, 2026</time>: this policy
-          now describes the optional LIT Bible account (not open yet) and what
-          it keeps, the security reports your browser may send, how to ask
-          what we hold wherever you live, and a minimum age for an account.
-          Our <a href="/terms/">Terms of Use</a> are new the same day. On
+          first described the optional LIT Bible account (not open yet) and
+          what it keeps, the security reports your browser may send, how to
+          ask what we hold wherever you live, and a minimum age for an
+          account. Our <a href="/terms/">Terms of Use</a> were new the same
+          day. On
           <time datetime="2026-11-26">November 26, 2026</time>: we named the
           other companies’ players and giving form on two of our pages, made
           four account details exact, and said when an account with no
@@ -74,9 +100,15 @@ import "../styles/pages/privacy.css";
             subscribe, write to us, or create an account.
           </li>
           <li>
-            An account syncs your notebook locked with a key we never have, so
-            we can’t read it. It keeps no name, no email address, and no
-            record of where you connect from.
+            An account syncs your notebook between your devices. Your
+            notebook is locked on your device before it is sent. By default
+            our service keeps a spare key, so that signing in on a new
+            device opens your notebook there. That means our service’s
+            software can open it. No person at the Liberating Scripture
+            Collective opens or reads it. If you turn on end-to-end
+            encryption, only you can open your notes, not even LIT Bible. Either
+            way, an account keeps no name, no email address, and no record
+            of where you connect from.
           </li>
           <li>
             There are no ads, we don’t track you across sites, and nothing is
@@ -313,11 +345,85 @@ import "../styles/pages/privacy.css";
         </p>
         <p>
           <strong>Locked before it leaves your device.</strong> Before any part
-          of your notebook is sent, your device locks it with a key that only
-          your devices have. We never have that key, so we can’t read your
-          notebook, and neither can Cloudflare or anyone who gets into our
-          systems. Your devices’ names are locked the same way once a device
-          has joined.
+          of your notebook is sent, your device locks it (encrypts it) with
+          your notebook’s key, and our service stores it locked. Your
+          devices’ names are locked the same way once a device has joined.
+          Who else holds a key depends on one setting, “End-to-end
+          encryption,” which is off unless you turn it on.
+        </p>
+        <p>
+          <strong>By default, our service keeps a spare key.</strong> It is a
+          copy of your notebook’s key that our service’s own software can
+          open, with a secret that is kept apart from the database and its
+          backups. It is there so that signing in to your account on a new
+          device opens your notebook, and so that losing every device
+          doesn’t lose your synced notes. It means our service can open your
+          notebook. What that comes to:
+        </p>
+        <ul>
+          <li>
+            No person at the Liberating Scripture Collective opens or reads
+            a notebook, and no tool lets anyone. The
+            service’s software opens a spare key only to check it when one
+            of your devices makes it or changes your notebook’s key, to hand
+            the key to a device that has signed in to your account, and to
+            lock it again if the service’s own secret is ever replaced. It
+            never opens your notes.
+          </li>
+          <li>
+            The few people who can change the software the service runs, and
+            Cloudflare, which runs it, could in principle open a notebook
+            kept this way.
+          </li>
+          <li>
+            A court could order us to open it
+            (<a href="#privacy-legal">Legal demands</a>, below).
+          </li>
+          <li>
+            Anyone who can sign in as you gets your notebook: someone who
+            gets into your Apple or Google account, or who can use your
+            passkey. Your devices tell you each time a device signs in and
+            opens your notebook. For its first seven days, a device that
+            joined by signing in can’t turn on end-to-end encryption, change
+            how you sign in or what else opens your notebook, approve
+            another device, or delete your account at once.
+          </li>
+          <li>
+            A copy of our database, or of its backups, opens nothing: the
+            secret that opens a spare key is not in them.
+          </li>
+        </ul>
+        <p>
+          <strong>With end-to-end encryption on, only you can open your
+          notes, not even LIT Bible.</strong> Turning it on gives your notebook a
+          new key that our service never receives, and removes the spare
+          key. With end-to-end encryption on, we can’t read your notebook,
+          and neither can Cloudflare or anyone who gets into our systems.
+          You are given a recovery code, which we never
+          see, and you choose where else the key can be opened: “Follows my
+          account,” where your passkey can open your notebook on a new
+          device, or “This device only,” where only your devices and your
+          recovery code can. Under “Follows my account,” anyone who can use
+          your passkey can open your notebook, so it is as safe as the place
+          your passkey is kept. You can turn end-to-end encryption on when
+          you set up or at any time afterward, and turn it off again. Two
+          limits: what you synced before you turned it on can remain where
+          our service could open it for up to 30 days, until our database’s
+          backup history ages out; and, as with any encrypted service, it
+          rests on the apps and the website running the software they say
+          they run.
+        </p>
+        <p>
+          <strong>What your notebook may reveal.</strong> A notebook kept
+          beside a Bible translation can show what you believe, and
+          sometimes whom you love, your health, or what has happened to you.
+          We treat it as sensitive wherever you live. Under the default, our
+          service keeps it in a form its software can open because you chose
+          that when you set up, where the screen says so before the button.
+          You can take that choice back at any time, by turning on
+          end-to-end encryption or by deleting your account. At either
+          setting we use what you write for one thing, syncing it between
+          your devices: we never read it, analyze it, or count its words.
         </p>
         <p><strong>Signing in:</strong></p>
         <ul>
@@ -338,13 +444,9 @@ import "../styles/pages/privacy.css";
           </li>
         </ul>
         <p>
-          <strong>Where your notebook’s key can be opened.</strong> When you
-          set up, you choose “Follows my account,” where your passkey can open
-          your notebook on a new device, or “This device only,” where only
-          your devices and your recovery code can. Under “Follows my account,”
-          anyone who can use your passkey can open your notebook, so it is as
-          safe as the place your passkey is kept. Either way, a recovery code
-          is made for you. We never see it.
+          Under the default, signing in is what opens your notebook on a new
+          device, so your notebook is as safe as the account or passkey you
+          sign in with.
         </p>
         <p>
           <strong>What the service keeps, and can read.</strong> These are
@@ -357,8 +459,9 @@ import "../styles/pages/privacy.css";
             count it reports, or the account id Apple or Google gives us;
           </li>
           <li>
-            each signed-in session: how it signed in, when, and when it ends
-            (we keep only a fingerprint of its token);
+            each signed-in session: how it signed in, when, when it ends,
+            when it first opened your notebook, and which device it asked
+            the spare key for (we keep only a fingerprint of its token);
           </li>
           <li>
             your devices: when each was added and how, and when each last
@@ -370,8 +473,26 @@ import "../styles/pages/privacy.css";
             256 bytes;
           </li>
           <li>
-            whether a recovery code or a passkey can open your notebook, and
-            which device added it;
+            whether end-to-end encryption is on (that is, whether our
+            service keeps a spare key), whether a recovery code or a passkey
+            can open your notebook, and which device added each;
+          </li>
+          <li>
+            each time a device signed in and was given your notebook’s key:
+            the device’s id, its kind (iPhone or iPad, Android, or website),
+            how it signed in, and when, so that your other devices can tell
+            you. The service keeps the newest 20, each for up to 90 days;
+          </li>
+          <li>
+            for 90 days after some sessions end (one whose sign-in ran out,
+            or whose device was removed by a device that had just signed
+            in): a fingerprint of its token and which device it was, so that
+            the same device isn’t treated as new when it comes back;
+          </li>
+          <li>
+            when your account’s notebook was last replaced with a new one,
+            if it ever was, from what kind of device, and how that device
+            signed in;
           </li>
           <li>
             while a new device waits to be approved, for up to ten minutes:
@@ -386,17 +507,24 @@ import "../styles/pages/privacy.css";
           </li>
         </ul>
         <p>
-          <strong>What the service keeps, locked so that we can’t read
-          it:</strong> every note, highlight, bookmark, sheet, label, and
-          anything else in your notebook; your devices’ names; and the copies
-          of your notebook’s key that your devices, your passkey, and your
-          recovery code open.
+          <strong>What the service keeps locked:</strong> every note,
+          highlight, bookmark, sheet, label, and anything else in your
+          notebook; your devices’ names; and the copies of your notebook’s
+          key that your devices, your passkey, and your recovery code open.
+          With end-to-end encryption on, we have nothing that opens any of
+          it. Under the default, the service also keeps the spare key,
+          locked to its own secret, and its software can open that key as
+          described above.
         </p>
         <p>
-          <strong>What we never have:</strong> your notebook’s key, your
+          <strong>What we never have, at either setting:</strong> your
           recovery code, anything that would let us use your passkey, your
           name, your email address, a password, your reading history, or your
-          settings. The service doesn’t keep or log the address your requests
+          settings. With end-to-end encryption on, we never have your
+          notebook’s key either. Under the default, the service’s software
+          opens the spare key only in memory, for the moment each of those
+          steps takes, and keeps the opened key nowhere. The
+          service doesn’t keep or log the address your requests
           come from: Cloudflare counts requests by address for one minute, to
           slow down floods, and that count is all. The service’s own line for
           each request says when, which kind of request, whether it worked,
@@ -409,7 +537,8 @@ import "../styles/pages/privacy.css";
           Cloudflare sees the address and time of each request as it passes.
           From what the service keeps, we could tell how many records a
           notebook holds and roughly how large each is, when they change, how
-          many devices are signed in, and how you sign in.
+          many devices are signed in, how you sign in, and whether
+          end-to-end encryption is on.
         </p>
         <p><strong>How long each thing is kept:</strong></p>
         <ul>
@@ -442,12 +571,23 @@ import "../styles/pages/privacy.css";
             days, then it is carried out, unless it is canceled;
           </li>
           <li>
+            the record of sign-ins that were given your notebook’s key: the
+            newest 20, each for up to 90 days, or until you delete your
+            account;
+          </li>
+          <li>
+            the note of an ended session that keeps its device from being
+            treated as new: 90 days;
+          </li>
+          <li>
             request counts by address: one minute;
           </li>
           <li>
             our database’s backup history: up to 30 days, which can hold a
-            deleted account until it ages out; the notebook in it stays
-            locked.
+            deleted account until it ages out. The notebook in it stays
+            locked. Under the default its spare key is in that history too,
+            so until it ages out the service’s secret could still open that
+            copy; with end-to-end encryption on, nothing we have opens it.
           </li>
         </ul>
         <p>
@@ -455,28 +595,91 @@ import "../styles/pages/privacy.css";
           device signed in to it, in the apps or on the website, including on
           our <a href="/delete-account/">Delete your account</a> page with no
           app installed. From a device that holds your notebook’s key, it is
-          deleted at once. From a sign-in that hasn’t opened your notebook,
-          the request waits seven days, and every device that holds your
-          notebook shows it and can cancel it, so that someone who gets into
-          your Apple or Google account can’t take your notebook while you look
-          away. Deleting removes everything the service holds for the account,
-          and if you signed in with Apple, we tell Apple to end the
-          connection. Your notebook stays on each of your devices until you
-          erase it there. Because we keep no name or email address, we can’t
-          find or delete an account for you from a message: only someone
-          signed in to it can.
+          deleted at once. Two kinds of request wait seven days instead: one
+          from a sign-in that hasn’t opened your notebook, and, under the
+          default, one from a device that joined your notebook by signing in
+          less than seven days ago. While a request waits, every device that
+          holds your notebook shows it and can cancel it, so that someone who
+          gets into your Apple or Google account can’t take your notebook
+          while you look away. Deleting removes everything the service holds
+          for the account, unless a court order or a lawful request to
+          preserve it makes us keep something for a time, and if you signed
+          in with Apple, we tell Apple to end the connection. Your notebook
+          stays on each of your devices until you erase it there. Because we
+          keep no name or email address, we can’t find or delete an account
+          for you from a message: only someone signed in to it can.
         </p>
         <p>
-          <strong>Stopping on one computer.</strong> Signing out, or “Stop
-          syncing on this computer,” stops syncing there and keeps the
+          <strong>Stopping in one browser.</strong> Signing out, or “Stop
+          syncing in this browser,” stops syncing there and keeps the
           notebook in that browser.
         </p>
         <p>
-          <strong>Getting your notebook back.</strong> We can’t open your
-          notebook, so we can’t recover it for you. Your devices, your
-          recovery code, and, under “Follows my account,” your passkey are the
-          ways back.
+          <strong>Getting your notebook back.</strong> Under the default,
+          sign in on a new device and your notebook is there; that rests on
+          your keeping the Apple account, Google account, or passkey you
+          sign in with. With end-to-end encryption on, we can’t open your
+          notebook, so we can’t recover it for you: your devices, your
+          recovery code, and, under “Follows my account,” your passkey are
+          the ways back.
         </p>
+        <p>
+          <strong>If someone gets in.</strong> If we learn that anyone got
+          into the service in a way that could have exposed your notebook or
+          your account, we will say so at the top of this page, and say what
+          we know, within days and not weeks.
+        </p>
+      </section>
+
+      <section aria-labelledby="privacy-legal">
+        <h2 id="privacy-legal">Legal demands</h2>
+        <p>
+          We have never received a demand for information about a reader.
+          If one comes:
+        </p>
+        <ul>
+          <li>
+            <strong>What it takes.</strong> We give what is in a notebook
+            only to a search warrant or a court order that binds us. We give
+            details about an account only to one of those, or to a subpoena
+            the law makes us answer. In each case we give only what it
+            requires. We ask for every demand in writing and check that it
+            is valid. We give nothing in answer to a request, a phone call,
+            or a letter from another country’s authorities alone, and we
+            make no voluntary disclosures, emergencies included.
+          </li>
+          <li>
+            <strong>Lawsuits between other people.</strong> A subpoena in a
+            lawsuit between other people can’t make us hand over what is in
+            your notebook. United States law forbids it.
+          </li>
+          <li>
+            <strong>What a demand could reach.</strong> At either setting,
+            the account details listed above under “What the service keeps,
+            and can read.” Under the default, a court could also make us
+            open your notebook, since our service keeps a spare key. With
+            end-to-end encryption on, we hold only locked records and
+            nothing that opens them. A demand has to name an account by an
+            id we keep (the account’s own, a passkey’s, or the one Apple or
+            Google gives us for you, which those companies could connect to
+            you); a name or an email address finds nothing here.
+          </li>
+          <li>
+            <strong>If a demand goes too far.</strong> We refuse or narrow a
+            demand that isn’t valid or that asks for too much, and when that
+            takes a court we will look for legal help to make the fight.
+          </li>
+          <li>
+            <strong>Telling you.</strong> We keep no email address for an
+            account, and the service has no way yet to put a message on
+            your devices, so we can’t promise to tell you about a demand
+            for your account. If that changes, this page will say so.
+          </li>
+          <li>
+            <strong>A yearly count.</strong> Each January we will say here
+            how many demands we received the year before.
+          </li>
+        </ul>
       </section>
 
       <section aria-labelledby="privacy-reading-data">
@@ -485,10 +688,11 @@ import "../styles/pages/privacy.css";
           <strong>On both platforms:</strong> Everything you create in the app
           (highlights, notes, and your reading position) is stored privately on
           your device. Without an account, the LIT Bible team cannot access
-          it. With an account, a locked copy of your notes, highlights, and
-          bookmarks is synced as <a href="#privacy-accounts">Accounts and
-          sync</a> describes, which we can’t read; your reading position is
-          not synced.
+          it. With an account, your notes, highlights, and bookmarks are
+          synced as <a href="#privacy-accounts">Accounts and sync</a>
+          describes: locked before they leave your device, with a spare key
+          kept by our service unless you turn on end-to-end encryption. Your
+          reading position is not synced.
         </p>
         <p>
           <strong>On iOS:</strong> If you have iCloud enabled for LIT Bible,
@@ -618,18 +822,50 @@ import "../styles/pages/privacy.css";
         <p>
           Wherever you live, you can ask what we hold about you, and ask us to
           correct or delete it, by writing to us through the
-          <a href="/contact/">contact page</a>. We can find what the mailing
-          list and your messages hold from your email address, and you can
-          leave the mailing list with the link in any of its emails. An
-          account keeps no name or email address, so we can’t find it from a
-          message: what it holds is shown, and deleted, on any device signed
-          in to it.
+          <a href="/contact/">contact page</a>. We answer within 30 days. The
+          Liberating Scripture Collective is responsible for what this policy
+          describes.
         </p>
+        <ul>
+          <li>
+            <strong>The mailing list and your messages.</strong> We can find
+            what they hold from your email address, and you can leave the
+            mailing list with the link in any of its emails.
+          </li>
+          <li>
+            <strong>An account.</strong> It keeps no name or email address,
+            so we can’t find it from a message: what it holds is shown, and
+            deleted, on any device signed in to it. A request about an
+            account is made from a device signed in to it, which is also
+            what keeps it from anyone else.
+          </li>
+          <li>
+            <strong>Why we keep each thing.</strong> Your account and what
+            syncing needs, to give you the syncing you asked for. What is in
+            a notebook that our service can open (the default), because you
+            chose that when you set up, and you can take the choice back.
+            The mailing list, because you subscribed. A message, to answer
+            it. Security reports and request counts, to keep the site
+            working and safe.
+          </li>
+          <li>
+            <strong>Where it is kept.</strong> The account’s data is kept by
+            Cloudflare, a United States company, on servers in North
+            America. The mailing list is kept by Brevo, a company in France.
+          </li>
+          <li>
+            <strong>If you think we got it wrong,</strong> write to us and
+            we will look again. You can also complain to the privacy
+            regulator where you live.
+          </li>
+        </ul>
         <p>
           We don’t sell personal information, use it for advertising, or use
           it to build a profile of you. We share it only with the services
-          named on this page that do work for us (Cloudflare and Brevo), and
-          with Apple or Google if you choose to sign in with them.
+          named on this page that do work for us (Cloudflare and Brevo), with
+          Apple or Google if you choose to sign in with them, and when the
+          law makes us, as <a href="#privacy-legal">Legal demands</a>
+          describes.
         </p>
         <p>
           <strong>Do Not Track:</strong> we don’t track you across other sites
@@ -645,8 +881,8 @@ import "../styles/pages/privacy.css";
         <p>
           Anyone can read the LIT, use the apps, and keep a notebook on their
           own device; none of that needs an account or asks your age. An
-          account is for people 13 and older, or older where the law of your
-          country sets a higher age for using an online service without a
+          account is for people 13 and older, or older if the law where you
+          live sets a higher age for using an online service without a
           parent’s permission (our <a href="/terms/">Terms of Use</a> say
           so). The website and the apps have no advertising and no social
           features, and they don’t knowingly collect personal information from
@@ -656,7 +892,10 @@ import "../styles/pages/privacy.css";
           email address, or age, so we can’t tell a child’s account from
           anyone else’s, or find one from a message. If a child under 13 has
           made an account, a parent can delete it from any device signed in
-          to it.
+          to it. When the apps offer accounts: where the law has the App
+          Store or Google Play tell an app a reader’s age range, a device
+          marked under 13 won’t be offered an account, and the app will keep
+          nothing of what it is told.
         </p>
       </section>
 
@@ -667,7 +906,21 @@ import "../styles/pages/privacy.css";
           update the effective date above, say what changed at the top of this
           page for at least 30 days, and note it in the apps’ What’s New. We
           can’t email you about it, since we keep no email address unless you
-          subscribe to the mailing list.
+          subscribe to the mailing list. A change that would let us do more
+          with what you have already synced will never apply to it without
+          your own action.
+        </p>
+        <p>
+          Once accounts are open, we will post a change that matters here,
+          with the date it takes effect, 30 days before that date, and
+          every signed-in reader will see it once, on the website’s account
+          page and in each app. A change that only adds protection, or that
+          a law or a security problem forces, can take effect at once.
+        </p>
+        <p>
+          If the LIT Bible passes to another organization that carries it
+          on, the promises in this policy go with it, and we will say so
+          here as we would any change.
         </p>
       </section>
 

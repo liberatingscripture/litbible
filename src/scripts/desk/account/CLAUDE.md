@@ -48,8 +48,14 @@ button (rules 18 and 24 to 29; Featherboa's Phase 13, AC-06). It is
 built to the spec's draft 3 ("The spare key, and 'End-to-end
 encryption'"), and the readings it made are the spec's "Still open," 131
 to 138, which BVJ took as written (2026-12-14) and BDR has yet to see.
-**The pages' final words are step SK5's**: every sentence about the
-spare key here is Claude's, and BVJ took them as written the same day.
+Every sentence about the spare key here is Claude's, and BVJ took them
+as written the same day. **Step SK5 wrote the pages' words** (2026-12-14;
+`src/pages/CLAUDE.md`, "The privacy page and the Terms of Use," rule 7)
+and changed two things here on BVJ's answers: setup's sentence says the
+service can open the notebook and that no person at the Liberating
+Scripture Collective opens or reads it, and every sentence that named
+the site says "LIT Bible," the option's description among them ("Only
+you can open your notes, not even LIT Bible").
 
 ## Routes
 
@@ -191,7 +197,10 @@ without the switch. The announcement popover stays off all three
     `/terms/`' “Accounts are not open yet;” in “Accounts,” the help page's
     “(being tested, and not open to everyone yet)” in three places and
     “Accounts are being tested…” opening “An account,” and both pages'
-    effective dates. **Study's empty state reads the same stamp** (its
+    effective dates. **Step SK5's words go with it too** (2026-12-14): both
+    pages' “Once accounts are open, …” paragraphs lose that opening, and
+    `/privacy`'s “When the apps offer accounts:” under “Children” stays
+    until an app does. **Study's empty state reads the same stamp** (its
     foot to /account/, AC-04: `accountsOpen()` in `first-use.js`), as does
     the Back up window's account line (`export-import.js`), so whatever
     replaces the switch must still stamp `data-account="open"` for every

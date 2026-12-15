@@ -123,7 +123,8 @@ so those are settled:
   hands it to the reader’s devices after they sign in, so the notes appear on a new device with
   no code and no approval.
 - **“End-to-end encryption” is each reader’s option**, described as “Only you can open your notes,
-  not even LIT.” Every reader sees one quiet line about it at setup. Inside it the reader still
+  not even LIT Bible” (“LIT” until 2026-12-14, when BVJ named the site: LIT is the translation).
+  Every reader sees one quiet line about it at setup. Inside it the reader still
   chooses “Follows my account” or “This device only,” and a recovery code is required. A reader
   who keeps the default gets no recovery code at setup, since the spare key is their way back.
   The option can be turned off again, from a device that has the key.
@@ -1624,7 +1625,7 @@ option on.** That is draft 2’s setup, unchanged. The device:
 code is shown:
 
 > Save this code somewhere safe, like a password manager or a note kept at home. If you lose it and
-> every device you use with LIT, no one can open your synced notes, not even LIT.
+> every device you use with LIT Bible, no one can open your synced notes, not even LIT Bible.
 
 It says “synced notes” because a device’s own notebook and the reader’s exported file aren’t lost
 with the code (under “When a reader loses every device”).
@@ -1635,7 +1636,7 @@ this is for a notebook with the option on that was set up before then, wherever 
 what can open it. A reader at the default is shown neither sentence:
 
 > Your passkey opens your notebook on a new device. If you lose your passkey and every device you
-> use with LIT, no one can open your synced notes, not even LIT.
+> use with LIT Bible, no one can open your synced notes, not even LIT Bible.
 
 ## Adding a device
 

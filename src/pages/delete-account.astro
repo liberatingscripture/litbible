@@ -77,9 +77,11 @@ import "../styles/pages/account.css";
         <p>
           A LIT Bible account keeps your Notebook (your notes, highlights,
           bookmarks, and sheets) in step across your devices. The copy we
-          hold is locked on your devices before it is sent, with a key we
-          never have, so we can’t read it. We don’t keep your name or your
-          email address with it.
+          hold is locked on your devices before it is sent. By default our
+          service keeps a spare key, so that signing in on a new device
+          opens your Notebook there, which means our service can open it;
+          with end-to-end encryption on, only you can open it, not even LIT Bible.
+          We don’t keep your name or your email address with it.
         </p>
       </section>
 
@@ -123,7 +125,9 @@ import "../styles/pages/account.css";
           </li>
           <li>
             <strong>From a device that is signed in but has not opened your
-            Notebook,</strong> the request waits seven days. During that
+            Notebook,</strong> the request waits seven days. So does one
+            from a device that joined your Notebook by signing in less than
+            seven days ago, unless end-to-end encryption is on. During that
             time every device that holds your Notebook shows the request,
             and any of them can cancel it. This is so that someone who gets
             into your Apple or Google account can’t delete your Notebook
@@ -137,14 +141,18 @@ import "../styles/pages/account.css";
         <p>Everything we hold for the account:</p>
         <ul>
           <li>the synced copy of your Notebook, with every note, highlight, bookmark, and sheet in it;</li>
-          <li>the locked copies of your Notebook’s key, your recovery code’s included;</li>
-          <li>the list of your devices;</li>
+          <li>the locked copies of your Notebook’s key: the spare key our service keeps by default, and your recovery code’s and your passkey’s, if you have them;</li>
+          <li>the list of your devices, and the record of sign-ins that opened your Notebook;</li>
           <li>your ways to sign in (the link to your Apple or Google account, and your passkey’s public half);</li>
           <li>every signed-in session, on every device.</li>
         </ul>
         <p>
           If you signed in with Apple, we also tell Apple to end the
-          connection between your Apple Account and LIT Bible.
+          connection between your Apple Account and LIT Bible. The one
+          exception to “everything” is a court order or a lawful request to
+          preserve something, which can make us keep it for a time (our
+          privacy policy’s <a href="/privacy/#privacy-legal">Legal
+          demands</a>).
         </p>
       </section>
 
@@ -166,7 +174,10 @@ import "../styles/pages/account.css";
             runs our database keeps a history of it for up to 30 days, so
             that we can recover from a failure. Your deleted account can
             remain in that history until it ages out. Your Notebook in it is
-            still locked with a key we never have.
+            still locked. With end-to-end encryption on, nothing we have
+            opens it. Under the default, the spare key is in that history
+            too, so until it ages out our service’s secret could still open
+            that copy.
           </li>
         </ul>
       </section>
