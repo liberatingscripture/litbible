@@ -17,6 +17,7 @@ export const after = (from, ms) => new Date(Date.parse(from) + ms).toISOString()
 const MESSAGES = {
   sign_in: "Sign in again.",
   not_open: "This session has not proved the notebook's current key. Fetch the keyring, check it, and prove.",
+  suspended: "This account is suspended. The notice in this answer says why.",
   wrong_proof: "That key proof is not the current key's.",
   old_key: "The notebook's key has changed. Fetch the keyring, check it, and prove.",
   lists_changed: "The device and holder lists have changed. Fetch them and start the step again.",

@@ -15,7 +15,10 @@ describe("GET /account", () => {
     const session = await must("POST", "/preview/session", { body: { secret: SECRET, account: freshAccount() } });
     const res = await call("GET", "/account", { token: session.token });
     expect(res.status).toBe(200);
-    expect(Object.keys(res.body)).toEqual(["time", "notebook", "kid", "lists", "session", "ways", "waiting", "replaced", "serviceKey"]);
+    expect(Object.keys(res.body)).toEqual(["time", "notebook", "kid", "lists", "session", "ways", "waiting", "replaced", "serviceKey", "notices", "suspended"]);
+    // Nothing to tell this reader, and the account isn't suspended (test/notices.test.js).
+    expect(res.body.notices).toEqual([]);
+    expect(res.body.suspended).toBeNull();
     expect(res.body.notebook).toBeNull();
     expect(res.body.kid).toBe(0);
     expect(res.body.lists).toBe(0);

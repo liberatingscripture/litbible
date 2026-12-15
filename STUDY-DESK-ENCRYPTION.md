@@ -34,12 +34,16 @@ the preview’s, and one is made for production’s** (95). BDR answered the sam
 asked for then are written in (step SK2), each as a pick under “Still open,” 111 to 122, which
 BVJ took as written on 2026-12-13 and BDR confirmed on 2026-12-14.
 
-**A notice the service can put on a reader’s devices is designed and not built** (2026-12-14;
-“A notice from the service,” after “The service’s interface”). It is a draft for the step BVJ
-set before accounts open, with nine picks under “Still open,” 139 to 147. **BVJ took all nine
-as written that day, with the draft’s sentences (“Yes, all nine”), and BDR has not seen them.**
-Nothing of it is in the service, the reference, the vectors, or any client, and no page
-promises it.
+**A notice the service can put on a reader’s devices is built in the service** (2026-12-15;
+“The service’s interface,” “A notice from the service”; the preview takes it when its pull
+request merges, with migration `0006`). It is the step BVJ set before accounts open, designed on
+2026-12-14 with nine picks under “Still open,” 139 to 147. **BVJ took all nine as written that
+day, with the design’s sentences (“Yes, all nine”), and BDR has not answered them**, so the
+service is built to them as BVJ took them. **What building it added is under “Changed for the
+service’s notice,” and each reading it made has a number under “Still open,” 148 to 155, with a
+pick. BVJ took all eight as written on 2026-12-15 (“Yes, all eight”), each for BDR to
+confirm.** No client reads a notice yet, no page promises one, and
+nothing of it is in the reference or the vectors: it changes no key, no seal, and no record.
 
 **Draft 2 (2026-11-23) is what everything built so far was built to, and it still holds for a
 reader who turns the option on**: with “End-to-end encryption” on, the keys, the holders, the
@@ -1459,6 +1463,9 @@ not rely on.**
 | **From draft 3.** The service’s holder, for a notebook at the default: its id, its `sk`, its record, its card, and the keyring sealed to it | the record sealed to the service key (HPKE), the card under the card key, the keyring sealed to the holder (HPKE) | **The service’s code can open the record, and with it the keyring: this is the spare key.** A notebook with “End-to-end encryption” on has none |
 | **From draft 3.** The record of hand-overs: for each of the newest 20, for up to 90 days, the device id the keyring was sealed for, the kind of device in its own word, the kind of way in, and when | plain | Yes. No address |
 | **From draft 3.** For each session: when it first became open on the notebook, whether it is one that is never new, and the one device id it has asked the spare key for. For 90 days after some sessions end (under “A session new to the notebook”): the hash of its token, the entry it was attached to, and its standing | plain | Yes. The hash opens nothing |
+| **From the notice (2026-12-15).** A notice, if LIT Bible has written one (under “A notice from the service”): whether it is to one account or to every account, its kind, its words, its link, when it was written, a changed policy’s day and whether the change is significant, and, for a notice to every account, the time before which an account must have been made to be offered it. For a notice to one account: when a device of that account first said it was shown, and the notice itself until 90 days after that (a suspension’s, until it is lifted) | plain | Yes. LIT Bible wrote it. It names no person |
+| **From the notice.** For each notice to every account that the account has been shown: when a device of it first said so, until the account is deleted or the notice is removed | plain | Yes |
+| **From the notice.** Whether the account is suspended, and since when | plain | Yes |
 
 **It never holds** a note, highlight, bookmark, or any other record unsealed, a recovery code, a
 passkey’s secret, a device’s private key, a password, an email address, reading history, display
@@ -2126,13 +2133,17 @@ signed-in device:
   the end of its last session**. The run asks all three again in the statement that deletes, so
   an account set up, signed in to, or replaced a moment before stays. Apple first, as for every
   deletion: an account holding a refresh token from Apple stays, whole, while Apple can’t be told.
-  Signing in again afterward starts a new, empty account.
+  Signing in again afterward starts a new, empty account. **A suspended account is left alone by
+  this sweep** (under “A notice from the service,” “A suspended account”; 149), and the run asks
+  that again too in the statement that deletes.
 - **The seven days are exact, and the deleting follows within about an hour.** A request falls due
   seven days to the millisecond after it was made. The service carries out what is due once an
   hour, and until it has, the request can still be canceled (under “Waiting seven days”).
 - **The service deletes everything it holds for the account**: every record, every sealed keyring,
   every holder, the device list, sessions, approvals, and sign-in methods, after revoking Apple’s
-  refresh token (`appleid.apple.com/auth/revoke`). D1’s point-in-time history (Time Travel) keeps
+  refresh token (`appleid.apple.com/auth/revoke`). **Every notice to the account goes with it,
+  and every mark that it was shown a notice to every account** (under “A notice from the
+  service”). D1’s point-in-time history (Time Travel) keeps
   the account’s rows, plain and sealed alike, until they age out (30 days on the plan production
   is to run on). **Under the default** (draft 3) those rows include the service’s holder, so until
   they age out the service’s secret could still open that copy. With the option on, nothing LIT
@@ -2238,6 +2249,16 @@ of holder, and a few members and words. **Nothing else in this section was rewri
 a request’s own table still reads as it did, and
 where a table here says “open” or “at least one holder,” the subsection says what the spare key
 adds or changes (the order of `GET /sign-in`’s `ways` among them).
+
+**The notice is built in the service (2026-12-15)**, under “A notice from the service” below, to
+the same standard: each check has a test that sends a real request, each race was forced at an
+exact point, and each condition was taken out in turn to see a test fail. Everything it adds to
+this interface is in that one subsection: two members in `GET /account`, one request, and one
+refusal, `suspended`, which a suspended account meets on every request but five. Two things
+about it are *not* proved, and are said where they matter: **the script that writes a notice
+has never written to a deployed database**, only to the tests’ own, through a stand-in for
+Wrangler; **and no client shows a notice yet**. What moved is under “Changed for the service’s
+notice,” and every choice is under “Still open,” 148 to 155. **For BVJ, then BDR.**
 
 ### How a request is carried
 
@@ -2377,6 +2398,10 @@ DELETE /session
   when it was carried out, and the `platform` and `through` of the request that asked. It is what
   a device that held the old notebook tells its reader (under “When a reader loses every device”).
   It stays until the notebook is replaced again.
+- **Four more members follow those**, each said in its own subsection and nowhere else:
+  `session.new` and `serviceKey` (under “The spare key”), and `notices` and `suspended` (under
+  “A notice from the service”). **A suspended account is still answered `GET /account` and
+  `DELETE /session`**, and is refused nearly everything else (under “A suspended account”).
 - **The proof’s checks run in the table’s order.** A `kid` that isn’t current is `old_key` whatever
   the proof, and is not counted. The comparison is of SHA-256 digests in constant time. A wrong
   proof is `wrong_proof` with `left`, the tries the session has left; the fifth in a row ends the
@@ -2937,6 +2962,486 @@ removes one by itself** (the Android app’s answer on draft 3; under “The spa
 ‘End-to-end encryption,’” “How a device reads the holder list”; “Still open,” 121). The vectors
 hold both halves: `holderCard`’s `reseal`, and `holderList`.
 
+### A notice from the service
+
+**Built in the service on 2026-12-15** (the second step under “What is left,” at this
+subsection’s end; migration `0006`). It is the design BVJ took on 2026-12-14 as nine picks
+(“Still open,” 139 to 147), with the sentences under “The words of each”; each is for BDR to
+confirm (`STUDY-DESK-FOR-THE-APPS.md`, ask 38), and BDR had answered none when it was built, so
+it is built to the picks as BVJ took them. **Where building it had to decide something the
+design didn’t, the sentence is marked “(as built)” and has a number under “Still open,” 148 to
+155, with a pick. BVJ took all eight as written on 2026-12-15, and each is for BDR to confirm
+(ask 39).** It rests on Fable’s research on the lawyer
+questions (`STUDY-DESK-LEGAL-RESEARCH.md`, questions 8, 9, 15, and 18; research, not legal
+advice). **Every change the notice makes to a request written elsewhere in this section is said
+here and nowhere else**: two members in `GET /account`, one request, one refusal, and one more
+thing the hourly run sweeps.
+
+**What is built, and what isn’t.** The service answers `notices` and `suspended`, takes
+`POST /notices/shown`, refuses a suspended account, and sweeps; and the script that writes a
+notice exists. **No client reads a notice yet, and no page promises one.** The website’s step,
+the pages’ words, and each app’s sheet follow (“What is left”). No notice has been written
+anywhere but in a test.
+
+**Why.** An account keeps no name and no email address, so LIT Bible has no way to tell one
+reader anything. Four messages need one:
+
+| `kind` | What it tells a reader | Written to | The research |
+|---|---|---|---|
+| `policy` | The Terms of Use or the privacy policy change on a date | every account | 8 (BVJ’s C, 2026-11-30) |
+| `demand` | A court or a government has demanded this account’s information | one account | 15 |
+| `suspended` | This account is suspended, and why | one account | 9 |
+| `breach` | Someone got into the service | every account, or the ones it reached | 18 |
+
+The shape starts from the apps’ (BDR, 2026-11-30, for both apps: a list of notices in
+`GET /account`, and a request that says one was shown; `STUDY-DESK-FOR-THE-APPS.md`, the entry
+“BDR confirms the legal research’s points,” point 7, and each app’s note under it, “4. The
+notice”). Where this goes past what the apps wrote, it says so, and each such place is a pick
+(139 to 147).
+
+#### What a notice is
+
+A notice is a few plain fields, which the service keeps and LIT Bible can read (139).
+
+| Member | What it is |
+|---|---|
+| `id` | A UUID, made when the notice is written and never used again |
+| `kind` | `policy`, `demand`, `suspended`, or `breach` |
+| `text` | The finished words: 1 to 1,000 characters of plain text. A line feed begins a new paragraph; there is no other control character and no markup |
+| `link` | `null`, or a path on `litbible.net`: 1 to 200 characters, the first a `/`, of ASCII letters, digits, and `/`, `-`, `_`, `.`, and `#` |
+| `posted` | When it was written, a time: the database’s own clock at the moment the script wrote it (as built; 150) |
+| `effective` | A `policy` notice’s alone: the day the change takes effect, as `YYYY-MM-DD`. `null` on every other kind |
+| `significant` | A `policy` notice’s alone: `true` where the change is one that an app store’s law calls significant (ask 25.2), so that an app can do what its store asks without a release of its own (the iOS app’s ask). `false` on every other kind |
+| `ref` | A notice to one account’s alone: a reference its reader can quote when they write to us, as `3F9A-27C1` (the first eight hexadecimal digits of `id`, in capitals). `null` on a notice to every account |
+| `shown` | `null`, or the time one of the account’s devices first said it was shown (under “Saying it was shown”) |
+
+A notice is answered with its members in the table’s order. Beside those the service keeps two
+things that no client is answered: **which account the notice is for, or that it is for every
+account**; and, for a notice to every account, **the time before which an account must have
+been made to be offered it**. A `policy` notice’s is the start of its `effective` day, since an
+account made later agreed to the terms as changed (the Android app’s ask: “none that was already
+in effect when the account was made”). Any other’s is `posted`. **The start of the day is 00:00
+UTC, and the time is never earlier than `posted`** (as built; 150): a policy written on or after
+its day, as one that changes at once is, is offered to the accounts made before it was written.
+**“Made before” means earlier**: an account made at that very millisecond isn’t offered it.
+
+- **The words are finished when they are written**, so that no notice waits for an app’s release
+  (both apps’ ask). A client shows `text` as text. It never reads it as HTML or as Markdown, and
+  it makes nothing inside it a link.
+- **A notice opens one address at most, and only on `litbible.net`.** `link` is a path, so no
+  other site can be named at all, where the apps’ shape had a whole address that a client would
+  refuse. A client opens `https://litbible.net` followed by it. **A link never holds two
+  slashes together** (as built; 153), so a client that resolved one as a browser resolves an
+  address would still stay on `litbible.net`.
+- **A notice asks a reader for nothing.** A client shows a notice’s words, its link, and one
+  button, and never a field, a code, or a sign-in beside them. These three limits exist because a
+  notice is words from the service shown inside the product, and whoever could write to the
+  service’s database could write one (under “Who writes one”).
+- **Nothing personal is in one.** The service holds no name, no email address, and no address a
+  request came from, and none is written into a notice. A `demand` notice names the demand (its
+  kind, who issued it, its date, and its number) and never a person.
+- **A kind that a client doesn’t know is shown as a plain notice**: its words, its link, and one
+  button. So a later kind needs no release either.
+- **Characters are counted as everywhere in the interface** (UTF-16 code units; “How values are
+  spelled”).
+
+**How long each thing is kept.**
+
+- **A notice to one account**: until 90 days after it is marked shown, when the hourly run
+  deletes it (90 days to the millisecond, at the next run). One that is never shown stays for as
+  long as the account does. A `suspended` notice stays for as long as the account is suspended,
+  shown or not, and goes when the suspension is lifted. Ninety days is the number the record of
+  hand-overs already uses.
+- **A notice to every account**: until BVJ removes it. It names no one, and its words are on a
+  public page as well.
+- **That an account was shown a notice to every account, and when**: until the account is
+  deleted, or the notice is removed. For a `policy` notice this is the record that a reader was
+  shown a change before it bound them, which the research’s questions 4 and 8 say is ours to
+  show.
+- **Deleting an account deletes every notice to it and every mark of its**, with everything else
+  (“Deleting the account”), however the account goes: at once, when a request to delete falls
+  due, or by the sweep of accounts never set up. A replaced notebook keeps them: the account
+  stays, and so does what it was told. The database’s backup history holds them for up to 30
+  days, as it holds the rest.
+
+**“What the service holds” has the three lines this adds**: a notice, the mark that an account
+was shown a notice to every account, and whether an account is suspended. `/privacy` has to say
+them before accounts open (under “What the pages will say”).
+
+#### How a client gets it
+
+`GET /account` gains two members, after `serviceKey` (140):
+
+```text
+GET /account
+  → { …,
+      "notices": [ { "id": "<uuid>", "kind": "policy", "text": "…", "link": "/privacy/",
+                     "posted": "<time>", "effective": "2027-03-12", "significant": false,
+                     "ref": null, "shown": null } ],
+      "suspended": null or "<the time the account was suspended>" }
+```
+
+- **`notices` is always an array**, oldest first, and empty where there is nothing to list. It
+  holds each notice to this account, and each notice to every account that this account is old
+  enough to be offered, **that hasn’t been marked shown, or was marked less than 90 days ago**.
+  A `suspended` notice is listed for as long as the account is suspended. Two notices written at
+  the same moment are listed in the order of their ids, so the order never differs between two
+  answers.
+- **Every signed-in session of the account is answered it**, open or not, as each is answered
+  `waiting`. **A `demand` notice is the exception: it is listed only for an open session.** A
+  session that is signed in and no more may be a stolen sign-in, and with “End-to-end
+  encryption” on such a session reads nothing else of the reader’s. On an account with no
+  notebook no session can be open, so there every signed-in session is listed it. A session
+  that is open and new to the notebook is listed it too: it is open, and under the default it
+  already reads the notebook. A session that falls behind a change of key is not listed it until
+  it has caught up.
+- **After a notebook is replaced, the account has none**, so every signed-in session of it is
+  then listed a `demand` notice, and may mark it (as built; 155). This is the rule above and
+  nothing added to it: replacing a notebook waits seven days in front of every device, and
+  afterward the reader’s own devices are signed in and no more, like any other.
+- **Nothing new is asked for.** A client reads `notices` wherever it already reads the account,
+  and asks no more often for them.
+- **A notice whose `shown` is `null` is put in front of the reader once**, the first time the
+  client is open and signed in after reading it: in each app as a sheet (BDR, 2026-11-30), and on
+  the website on the account page, with a line wherever a reading page already tells of a new
+  device (the website’s own step says exactly where). **A notice whose `shown` is set is only
+  listed**, where the client shows the account, until the service stops listing it. So a reader
+  who put a notice away can read it again for 90 days.
+- **`suspended`** is `null`, or the time the account was suspended: the `posted` of its
+  `suspended` notice (under “A suspended account”).
+
+#### Saying it was shown
+
+One request (141):
+
+```text
+POST /notices/shown   { "ids": [ "<uuid>", … ] }
+  → { "notices": [ … as GET /account lists them now … ] }
+```
+
+| Request | From | The service checks | Then |
+|---|---|---|---|
+| `POST /notices/shown` with 1 to 20 ids | open and not new to the notebook; or signed in, on an account with no notebook | each id’s form | Each id that is a notice listed for this session, and not marked yet, is marked shown at that moment. Any other id is passed over. Answers the list as it then stands |
+
+- **“Shown” means a person saw it and put it away**: the device put the notice’s words in front
+  of its reader, and the reader pressed its one button. Reading the list is not showing a notice,
+  and neither is listing it on the account’s screen.
+- **The mark is the account’s, not the device’s.** Once one device has sent it, no other device
+  puts that notice in front of the reader again, so a reader sees a notice once across the
+  website and both apps (both apps’ pick). “Once” is exact on a device and close across devices:
+  a device that read the list before another device marked it may still show it.
+- **The first mark stands.** Marking again changes nothing, and nothing unmarks.
+- **The ids travel in the body**, where `DELETE /devices/<id>` carries one in the address. A
+  notice to one account names that account, and an address is what Cloudflare sees as a request
+  passes and what a stored log would keep (the service’s README, “What is logged”). No request’s
+  address carries a notice’s id.
+- **An id that isn’t a notice listed for this session is passed over, never refused**, so the
+  request tells no one which ids exist: an id that names nothing, another account’s notice, a
+  notice to every account that this account is too new to be offered, and a notice the service
+  no longer lists are all answered alike, 200 with the list.
+- **A session that is new to the notebook can’t send it, and neither can one that is signed in
+  and no more on an account that has a notebook.** The first is refused `not_allowed` by the rule
+  `new_session` with `until`, and the second `not_open`. **Such a session still shows the
+  notice.** It keeps for itself that it did, puts it in front of its reader no more on that
+  device, and sends the mark once it may: when its seven days are up, or when it has opened the
+  notebook. This is the rule of the record of hand-overs over again. Under the default a stolen
+  sign-in opens the notebook at once, so what warns the reader has to be something a newcomer
+  can’t put away, and a newcomer who could mark a `demand` notice shown might be the only person
+  who ever read it.
+- **The order of its checks** (as built; 151). The session first (`sign_in`); then who may send
+  it, `not_open` before `new_session`, whatever the body holds; then the body. `ids` that is
+  missing, not a list, empty, or longer than 20 is `bad_request` with `field: "ids"`. An id that
+  isn’t a UUID as the interface spells one (lowercase) is `bad_request` with `field: "ids[1]"`,
+  naming the first at fault. Any other member of the body is ignored. **An id sent twice is
+  marked once**, and is no fault.
+- **Who may send it is checked and the mark written as one step** (as built; 151), on the
+  account’s `kid` and lists’ version, as every write that rests on a session’s standing is. A
+  session closed a moment before its mark was written (a change of key, its device’s removal, a
+  notebook set up on an account that had none) marks nothing, and is answered as it would have
+  been had it asked a moment later: `not_open`, or `sign_in`.
+- **It is counted** under “Everything else” (“How often a client may ask”).
+
+#### Who writes one
+
+**No request writes, changes, or removes a notice, and none suspends an account** (142). The
+interface has no request for an administrator, no secret for one, and no page for one, and this
+adds none. A request that could write to any account would be a new way in to every account, and
+a leaked secret for it would let a stranger speak to every reader as LIT Bible.
+
+**A notice is written by a script that BVJ runs at their own terminal**, as the service key is
+made (`scripts/make-service-key.mjs`): `workers/notebook-service/scripts/notice.mjs`, whose
+checks, sentences, and statements are in `scripts/notice-lib.mjs` beside it. It checks the
+notice’s form by the table above, makes its id, and writes it to that deployment’s database
+through Wrangler. It is the only writer, so a notice the service holds has always passed those
+checks. Whoever acts for BVJ can run it too (`DISASTER-RECOVERY.md`, “If the owner can’t act”).
+**A session never runs it but with `--dry-run`**, which shows the notice and every statement
+that would run, asks nothing of any database, and calls nothing (`workers/CLAUDE.md`, “Deploys
+are the owner’s”). The service’s README, “A notice from the service,” and `RUNBOOK.md`, 12, are
+how it is used.
+
+- **What it reads and writes**: notices and their marks; an account’s id, and whether it is
+  suspended; and, to find an account, the ways to sign in. **Nothing else**: no record, device,
+  holder, keyring, or session. The rule that no request, script, or tool returns a reader’s key
+  or notes to a person is untouched: this one returns an account’s id and a notice’s own fields.
+  The service’s tests hold every statement the script can make to those four tables.
+- **How it writes** (as built; 152). Each statement is one call to Wrangler and one line of
+  printable ASCII: a notice’s words go as the hexadecimal of their UTF-8 bytes, so no terminal
+  or shell can change a character of them. A write that needs two statements is made in the
+  order that is safe if it stops between them, and everything written is read back and held to
+  what was meant. A use that writes shows the notice and asks for “yes” first.
+- **It fills each kind’s sentence from its parts, and takes no finished words** (as built; 153),
+  for every kind, where the design said so of a demand’s and a suspension’s. The parts are the
+  bracketed ones under “The words of each”: a date, a choice among the words given there, or a
+  sentence of the writer’s own where the frame has one. A date is written as “December 14,
+  2026.” Words outside the frames can’t be written without changing the script, by pull request.
+- **Its checks are the table’s, and a little tighter** (as built; 153): the words hold no `<` or
+  `>`, no empty paragraph, and no space at a paragraph’s edge; a link holds no two slashes
+  together; and a notice to one account gets an id whose reference no other such notice shows.
+- **How a person names the one account.** An account has no name and no email address, so it is
+  named by an id the service keeps:
+  - **for a legal demand**, the demand has to carry one, as `/privacy`’s “Legal demands” already
+    says: the account’s own id, the account id Apple or Google gives LIT Bible for the reader, or
+    a passkey’s credential id. The script takes any of the three and finds the account among the
+    ways to sign in. A name or an email address finds nothing, and the demand is answered so;
+  - **for a suspension**, the account was found by what it does (the service’s `RUNBOOK.md`,
+    “Switch the service off,” step 3: by its counts), which gives its id;
+  - **for a break-in that reached some accounts and not others**, their ids come from whatever
+    showed which.
+- **From a reader back to us: the reference.** A reader who writes about a notice can’t say who
+  they are in a way we could check, and shouldn’t have to. A notice to one account shows `ref`,
+  and the script finds the notice, and with it the account, from that. **A reference shows only
+  that its writer saw the notice.** What is answered to it is the decision asked about, and never
+  more about a demand than the notice itself said.
+- **Removing a notice, and lifting a suspension, are the same script.**
+- **Each use is written down** in LSC’s private papers with the notice’s id, as the runbook
+  already asks for a demand, and never in this repository.
+
+**Who else could write one.** Anyone who can write to the database: a member of the Cloudflare
+account, or a holder of the deploy token, who could as well deploy code that uses the spare key
+(“What this protects, and what it doesn’t”). The limits under “What a notice is” bound what such
+a notice could do: words, and a page on `litbible.net`.
+
+#### A suspended account
+
+Before this the service had no code that suspended an account, and the runbook could delete one.
+This is the lesser thing (143): **an account can be marked suspended, with a notice that says
+why.**
+
+- **The mark** is on the account: when it was suspended, or nothing. The script writes the
+  `suspended` notice and sets the mark, and clears both, each as one use of the script. **Each
+  use is two writes, in the order that is safe if it stops between them** (as built; 152): to
+  suspend, the notice and then the mark, which takes the notice’s `posted` as its time; to lift,
+  the mark and then the notice. A stop between the two leaves an account that is not suspended,
+  with a notice no device is listed and none can mark. Lifting clears what is left, and the
+  script refuses to suspend an account that is suspended already or has such a notice left. An
+  account has one `suspended` notice at most, which the database itself holds to.
+- **While it is set, every request from a session of the account is refused `suspended`** (status
+  403), with the notice in the body, so that a client can say why without a second request:
+
+  ```text
+  → 403 { "time": "…", "error": "suspended", "message": "…",
+          "notice": { … the account’s `suspended` notice, as GET /account lists it … } }
+  ```
+
+  **Five requests are not refused**: `GET /account`, `POST /notices/shown`, `DELETE /session`,
+  `DELETE /account`, and `DELETE /waiting`. So a reader whose account is suspended can still read
+  why, sign out, and delete the account, at once or after seven days by the rules that already
+  stand. Each of the five is answered by its own rules: `POST /notices/shown` from a session
+  that isn’t open is still `not_open`. **Signing in is not refused either**: a refusal there
+  would leave a reader on a new device with no words and no way to delete. A device that signs
+  in to a suspended account gets a session, reads why, and can go no further into the notebook:
+  the keyring, the proof, and the spare key are refused like the rest.
+- **`suspended` is checked after the session and before everything else.** A request with no
+  session is `sign_in` as always; a suspended account’s request is `suspended` whatever it sent
+  and whatever the session’s standing, where it would otherwise have been `not_open`,
+  `not_allowed`, `bad_request`, `gone`, or `too_large`. A path the service doesn’t have is
+  `not_found`, and an address over its limit is `slow_down`, as for anyone.
+- **A refused request changes nothing** (as built; 148): it doesn’t make the session longer and
+  doesn’t move the device’s “last seen,” as an answered request from an open session does. The
+  five are answered as always, so a client that reads its account keeps its session.
+- **`notice` is `null`** in the refusal where a suspended account has no `suspended` notice
+  (as built; 152). The script never leaves one so; it is what the service answers if a database
+  were edited by hand.
+- **Nothing is deleted because of it, and nothing in the notebook changes.** Records, lists,
+  keys, and sessions stay as they were, and a device syncs again, with no new proof, once the
+  suspension is lifted. The hourly run goes on as for any account: it still carries out a
+  request to delete or to replace that falls due (one made before the suspension, or a deletion
+  asked for during it), and still sweeps what has run out. **One thing it stops doing: the sweep
+  of accounts never set up leaves a suspended account alone** (as built; 149), so that an
+  account is never closed by the service itself a day after it was suspended.
+- **What a client does**: it stops syncing, keeps the notebook on the device, and shows the
+  notice’s words wherever it says how syncing stands, with the notice’s link and its own way to
+  delete the account. It doesn’t sign its reader out. A device that is signing out and is refused
+  sends `DELETE /session` instead, as it does for `own_device`.
+- **Closing an account is deleting it** (the runbook’s step, Apple first). **An account is
+  closed only after it has been suspended for 30 days**, so that each of its devices has had the
+  chance to say why and its reader to ask for a second look or to delete it themselves; sooner
+  only where a court or the law requires it. A closed account leaves nothing behind (“What the
+  service holds”), so nothing can tell a device that comes back later what happened: it is asked
+  to sign in, and finds a new, empty account.
+- **Decided from use, never from reading** (the research’s 9.4, on `/terms/` since step SK5): the
+  reason in the notice is about how the service was used.
+
+#### The words of each
+
+**BVJ took each of these as written on 2026-12-14** (144 to 146, and the words around a notice),
+so they are the words the script and each client use until BVJ changes them; the words an app
+shows are for BDR to confirm. The script fills the bracketed parts and writes nothing else, so
+that no one composes these under a deadline (153). A client’s own words around a notice are the
+sheet’s title, “A notice from LIT Bible”; its button, “OK”; and the link’s label, by kind: “Read
+the change” (`policy`), “How we handle a demand” (`demand`), “Write to us” (`suspended`), “Read
+what we know” (`breach`), and “Read more” (a kind it doesn’t know). A notice to one account shows
+its reference beneath the words, as “Reference: 3F9A-27C1.”
+
+**A legal demand** (`demand`; to one account; `link` is `/privacy/#privacy-legal`) (144).
+
+- *Before anything is handed over*: “On [date], we received [a search warrant, a court order, or
+  a subpoena] from [the court or agency that issued it], number [number], that requires us to
+  give [what]. We have to answer by [date], and we have given nothing yet. If you want to oppose
+  it, you may want a lawyer’s help before that date. If you write to us about this, include the
+  reference below.”
+- *Afterward, where we couldn’t tell first*: “On [date], [a search warrant, a court order, or a
+  subpoena] from [the court or agency that issued it], number [number], required us to give
+  [what]. We gave it on [date]. We could not tell you first because [a court forbade it until
+  [date], or it had to be answered at once]. If you write to us about this, include the
+  reference below.”
+- *[what]* is one of three: “details about your account,” “what is in your notebook,” or, with
+  “End-to-end encryption” on, “your notebook’s locked records, which we cannot open while
+  end-to-end encryption is on.”
+- **The “afterward” sentence has two reasons, and the script builds those two alone** (as built;
+  154). Neither fits a silence the law set with no court, which is the case 144 widened the
+  page’s promise for (“a court or the law”). A notice for that case needs a third reason, in
+  words BVJ approves, before the script can write it.
+
+**When one is written, and when it isn’t.** The runbook’s step 8 (`DISASTER-RECOVERY.md`, “When
+a legal demand arrives”) becomes these, in the step that changes the pages:
+
+1. **Before anything is handed over, wherever the demand leaves time**: once it has been read
+   and found valid, and nothing forbids telling.
+2. **Afterward, where it couldn’t be first**: the demand had to be answered at once, or telling
+   was forbidden for a time. The notice is written the day that time ends.
+3. **Not while a court or the law forbids it.** A court can command a provider “not to notify
+   any other person of the existence of the warrant, subpoena, or court order,” for as long as
+   the court sets (18 U.S.C. 2705(b)). One kind of request forbids it with no court: the FBI’s
+   for subscriber records in a national security case, on its own certification (18 U.S.C.
+   2709(c); it is written for “a wire or electronic communication service provider,” and whether
+   that reaches a service like this one wasn’t settled here). So the page’s promise reads “a
+   court or the law,” where the research’s sentence 15.4 says “a court” (*both sections read on
+   2026-12-14 from Cornell’s mirror, in part*).
+4. **A request to preserve alone gets no notice by rule.** It hands nothing over (18 U.S.C.
+   2703(f), which says nothing about telling the subscriber), and the page’s promise is about
+   handing over. Whether to tell a reader of one anyway is a question the research didn’t ask;
+   until it is asked, BVJ decides each one.
+5. **Every demand is counted** for January’s line, told or not.
+
+**A suspended account** (`suspended`; to one account; `link` is `/contact/`) (143): “We have
+suspended this account because [the reason, in a few words]. Syncing has stopped. Your notebook
+is still on each of your devices, and you can still delete your account. If you think we got it
+wrong, write to us and include the reference below, and we will look again.” Where the account is
+to be closed, it ends: “If it is still suspended on [date], we will close it and delete what our
+service holds for it.”
+
+**A break-in** (`breach`; to every account, or to each account it reached; `link` is `/privacy/`)
+(145): “On [date], we learned that someone got into the LIT Bible account service without
+permission. [What may have been exposed, and whose.] [What we have done.] [What you should do, if
+anything.] The top of our privacy policy says what we know, and we will add to it as we learn
+more.”
+
+- **The page comes first, and the notice when the service is safe to run.** The runbook’s first
+  step after a break-in switches the service off, and a service that is off answers no one. So
+  `/privacy` is where word comes within days, and the notice reaches a reader’s devices once the
+  service answers again.
+- **A notice says nothing the page doesn’t.** Someone who had taken the service over could write
+  a notice or remove one, so a `breach` notice always points at the page, which the service
+  doesn’t serve.
+
+**A changed policy** (`policy`; to every account; `link` is `/privacy/` or `/terms/`) (146):
+“Our [Privacy Policy changes, Terms of Use change, or Privacy Policy and Terms of Use change] on
+[date]. [What changes, in a sentence.] You can read the change now.” For a change that takes
+effect at once, because it only adds protection or a law or a security problem forces it: “Our
+[Privacy Policy, Terms of Use, or Privacy Policy and Terms of Use] changed on [date]. [What
+changed, in a sentence.] You can read it now.”
+
+- **It rides this notice, and is no client’s own.** Step SK5 wrote that each client shows a
+  changed policy by itself, and nothing said how a client would learn of one. Both apps asked on
+  2026-11-30 for the service to carry it, so that it needs no release, and that is this notice.
+- **It is written the day the change is posted**, 30 days before `effective` (BVJ’s C), and
+  stays offered past that day to a reader who hasn’t been shown it (both apps’ ask). The Terms’
+  “having been shown it” then has a record behind it: the mark.
+- **Where both pages change, the writer says which of the two the notice opens**: a notice has
+  one link.
+- **What a signed-out reader sees doesn’t change**: the top of each page for 30 days, and the
+  apps’ What’s New.
+
+#### What the pages will say
+
+**The pages aren’t changed by the design, or by the service’s step** (147). The step that changes
+them strengthens three sentences that step SK5 wrote to be true without the notice, and adds
+what is newly kept. Each is BVJ’s to approve then, and each is a change that moves both pages’
+effective dates. **It comes before accounts open**: until then the service keeps a notice, a
+mark, and a suspension that `/privacy` doesn’t name, for no account but a tester’s.
+
+1. **`/privacy`, “Legal demands,” “Telling you.”** Now: “We keep no email address for an
+   account, and the service has no way yet to put a message on your devices, so we can’t promise
+   to tell you about a demand for your account. If that changes, this page will say so.” Then:
+   “Unless a court or the law forbids it, we will tell you about a demand for your account by a
+   notice on your devices, before we hand anything over if we can and afterward if we can’t.
+   Your devices show it the next time you open LIT Bible while signed in. We keep no email
+   address for an account, so that notice is the one way we can reach you.”
+2. **`/privacy`, “If someone gets in.”** Now: “If we learn that anyone got into the service in a
+   way that could have exposed your notebook or your account, we will say so at the top of this
+   page, and say what we know, within days and not weeks.” Then: “If we learn that anyone got
+   into the service in a way that could have exposed your notebook or your account, we will say
+   so at the top of this page, and say what we know, within days and not weeks. We will also put
+   a notice on your devices as soon as the service is safe to run.”
+3. **`/terms/`, “Using the service fairly.”** Now: “We may suspend or close an account used in
+   these ways. We never open a notebook to decide; we decide only from how the service is being
+   used. If you think we got it wrong, write to us and we will look again. Your notebook stays on
+   each of your devices.” Then: “We may suspend or close an account used in these ways. We never
+   open a notebook to decide; we decide only from how the service is being used. If we suspend an
+   account, your devices will say so the next time they try to sync, with the reason in a few
+   words and how to write to us. If you think we got it wrong, write to us and we will look
+   again. We close an account only after it has been suspended for 30 days, unless a court or
+   the law requires it sooner. Your notebook stays on each of your devices.”
+4. **`/privacy`, “What the service keeps, and can read,”** gains: “a notice we have put on your
+   account, if we ever have (that a court or a government demanded information about your
+   account, or that your account is suspended): its words and when we wrote it; and for each
+   notice your devices have shown you, the ones we send to every reader included, when a device
+   first showed it;”. **“How long each thing is kept”** gains: “a notice put on your account
+   alone: until 90 days after one of your devices shows it, or for a suspension until it ends;”
+   and “the note of when you were shown a notice that went to every reader: until you delete
+   your account;”.
+5. **`/delete-account/`, “What is deleted,”** gains the notices to the account and the note of
+   which it was shown.
+6. **`DISASTER-RECOVERY.md`**, “When a legal demand arrives,” step 8, and “Someone got into the
+   service,” step 3, change with the page, as that section says they must.
+
+**Not changed by it**: the sentences on a changed policy (“every signed-in reader will see it
+once, on the website’s account page and in each app”), which already promise what this carries
+once accounts are open; and the Terms’ sentence on the service ending (“we will say so on the
+website and in the apps at least 90 days before it ends”), which the research didn’t ask to
+change and which a notice of a later kind could carry.
+
+#### What is left
+
+In order, each a session and a pull request of its own, as the spare key’s steps were:
+
+1. **BDR’s word** on 139 to 147 (`STUDY-DESK-FOR-THE-APPS.md`, ask 38), since each app shows
+   these notices and meets `suspended`; and on 148 to 155 (ask 39). **Still open.**
+2. **The service. Built, 2026-12-15**: migration `0006` for the notices, their marks, and the
+   account’s mark; `notices` and `suspended` in `GET /account`; `POST /notices/shown`; the
+   refusal; the hourly run’s sweep; the script; and the service’s own runbook. Merging it
+   redeploys the preview and applies the migration. **The interface freezes with the record
+   format, tentatively on 2026-12-24**: these members, this request, and this refusal are in
+   what freezes if 139 to 155 are settled by then. If they aren’t, a change to them is the
+   interface’s first after the freeze, and whether that makes a new interface version is BVJ’s
+   and BDR’s to say.
+3. **The website**: the connector reads `notices`, the account page shows them, and syncing
+   stops on `suspended` with the notice’s words. Featherboa’s copies take the same. The root
+   suite’s two stand-ins for the service already answer all of it.
+4. **The words**: the six changes above, with both pages’ effective dates.
+5. **Each app’s sheet** (BDR; ask 25.5 for a changed policy, and the same sheet for the rest).
+
 ### How often a client may ask
 
 The service counts requests **by the address they come from**, in three counts:
@@ -3290,6 +3795,7 @@ there to save the client a request.
 | `error` | Status | Also carries | What it means, and what a client does |
 |---|---|---|---|
 | `sign_in` | 401 | `reason: "wrong_proofs"` after a fifth wrong proof | No session, or one that ran out or was ended. **Sign in again** |
+| `suspended` | 403 | `notice`, the account’s `suspended` notice (or `null`) | **The account is suspended** (under “A notice from the service,” “A suspended account”). Checked after the session and before everything else, on every request but five. **Stop syncing, keep the notebook, and show the notice’s words**; don’t sign the reader out. Syncing starts again once `GET /account` answers `suspended: null` |
 | `not_open` | 403 | `kid`, the current one | The session hasn’t proved the current key. **Fetch the keyring, check it, prove** |
 | `old_key` | 409 | `kid`, the current one | The request named or was sealed under a key that is no longer current. **The same** |
 | `wrong_proof` | 403 | `left`, the tries left | The proof isn’t the current key’s. The device’s keyring is wrong or behind |
@@ -3331,403 +3837,15 @@ where the notebook has no live service’s holder. `error` (500) is also what a 
 answers when its own service key is broken, or a stored service’s holder no longer passes its
 checks: sending the request again changes nothing until the deployment is mended.
 
+**From the notice, in the service since 2026-12-15** (under “A notice from the service”): the
+word `suspended`, in the table. Only `not_found` (a path the service doesn’t have), `slow_down`,
+and `sign_in` come before it. `POST /notices/shown` answers `not_open`; `not_allowed` by the
+rule `new_session`, with `until`; and `bad_request` with `field` `ids` or `ids[1]`.
+
 **“Conflict” is not a refusal**: it is one row’s answer inside a `POST /rows` that was answered
 200 (above). **“Waiting” is not a refusal either**: a request that must wait is answered 200 with
 `waiting`, and every session reads it in `GET /account`. The
 preview’s way in adds one word of its own, `preview_secret` (401).
-
-## A notice from the service (a draft, not built)
-
-**Status: a design, written on 2026-12-14 and put to BVJ as nine picks (“Still open,” 139 to
-147). BVJ took all nine as written that day, with the sentences under “The words of each”
-(`STUDY-DESK.md`, “Decisions,” that date); each is for BDR to confirm. Nothing in this section
-is built.** The service answers no `notices`, knows no `suspended`, and has no table for either;
-no client reads them; and no page promises them. It is a step of its own, before accounts open
-(BVJ, 2026-12-14, step SK5’s decision 4; `STUDY-DESK.md`, “Order of work,” 4, “Before accounts
-open”). It rests on Fable’s research on the lawyer questions (`STUDY-DESK-LEGAL-RESEARCH.md`,
-questions 8, 9, 15, and 18; research, not legal advice). **Until it is built, “The service’s
-interface” above is the whole of what the service does.** When it is built, these words move
-into that section, as the spare key’s did, and “What the service holds” gains the lines named
-below.
-
-**Why.** An account keeps no name and no email address, so LIT Bible has no way to tell one
-reader anything. Four messages need one:
-
-| `kind` | What it tells a reader | Written to | The research |
-|---|---|---|---|
-| `policy` | The Terms of Use or the privacy policy change on a date | every account | 8 (BVJ’s C, 2026-11-30) |
-| `demand` | A court or a government has demanded this account’s information | one account | 15 |
-| `suspended` | This account is suspended, and why | one account | 9 |
-| `breach` | Someone got into the service | every account, or the ones it reached | 18 |
-
-The shape starts from the apps’ (BDR, 2026-11-30, for both apps: a list of notices in
-`GET /account`, and a request that says one was shown; `STUDY-DESK-FOR-THE-APPS.md`, the entry
-“BDR confirms the legal research’s points,” point 7, and each app’s note under it, “4. The
-notice”). Where this draft goes past what the apps wrote, it says so, and each such place is a
-pick.
-
-### What a notice is
-
-A notice is a few plain fields, which the service keeps and LIT Bible can read (139).
-
-| Member | What it is |
-|---|---|
-| `id` | A UUID, made when the notice is written and never used again |
-| `kind` | `policy`, `demand`, `suspended`, or `breach` |
-| `text` | The finished words: 1 to 1,000 characters of plain text. A line feed begins a new paragraph; there is no other control character and no markup |
-| `link` | `null`, or a path on `litbible.net`: 1 to 200 characters, the first a `/`, of ASCII letters, digits, and `/`, `-`, `_`, `.`, and `#` |
-| `posted` | When it was written, a time |
-| `effective` | A `policy` notice’s alone: the day the change takes effect, as `YYYY-MM-DD`. `null` on every other kind |
-| `significant` | A `policy` notice’s alone: `true` where the change is one that an app store’s law calls significant (ask 25.2), so that an app can do what its store asks without a release of its own (the iOS app’s ask). `false` on every other kind |
-| `ref` | A notice to one account’s alone: a reference its reader can quote when they write to us, as `3F9A-27C1` (the first eight hexadecimal digits of `id`, in capitals). `null` on a notice to every account |
-| `shown` | `null`, or the time one of the account’s devices first said it was shown (under “Saying it was shown”) |
-
-Beside those the service keeps two things that no client is answered: **which account the notice
-is for, or that it is for every account**; and, for a notice to every account, **the time before
-which an account must have been made to be offered it**. A `policy` notice’s is the start of its
-`effective` day, since an account made later agreed to the terms as changed (the Android app’s
-ask: “none that was already in effect when the account was made”). Any other’s is `posted`.
-
-- **The words are finished when they are written**, so that no notice waits for an app’s release
-  (both apps’ ask). A client shows `text` as text. It never reads it as HTML or as Markdown, and
-  it makes nothing inside it a link.
-- **A notice opens one address at most, and only on `litbible.net`.** `link` is a path, so no
-  other site can be named at all, where the apps’ shape had a whole address that a client would
-  refuse. A client opens `https://litbible.net` followed by it.
-- **A notice asks a reader for nothing.** A client shows a notice’s words, its link, and one
-  button, and never a field, a code, or a sign-in beside them. These three limits exist because a
-  notice is words from the service shown inside the product, and whoever could write to the
-  service’s database could write one (under “Who writes one”).
-- **Nothing personal is in one.** The service holds no name, no email address, and no address a
-  request came from, and none is written into a notice. A `demand` notice names the demand (its
-  kind, who issued it, its date, and its number) and never a person.
-- **A kind that a client doesn’t know is shown as a plain notice**: its words, its link, and one
-  button. So a later kind needs no release either.
-- **Characters are counted as everywhere in the interface** (UTF-16 code units; “How values are
-  spelled”).
-
-**How long each thing is kept.**
-
-- **A notice to one account**: until 90 days after it is marked shown, when the hourly run
-  deletes it. One that is never shown stays for as long as the account does. A `suspended` notice
-  stays for as long as the account is suspended, shown or not, and goes when the suspension is
-  lifted. Ninety days is the number the record of hand-overs already uses.
-- **A notice to every account**: until BVJ removes it. It names no one, and its words are on a
-  public page as well.
-- **That an account was shown a notice to every account, and when**: until the account is
-  deleted, or the notice is removed. For a `policy` notice this is the record that a reader was
-  shown a change before it bound them, which the research’s questions 4 and 8 say is ours to
-  show.
-- **Deleting an account deletes every notice to it and every mark of its**, with everything else
-  (“Deleting the account”). The database’s backup history holds them for up to 30 days, as it
-  holds the rest.
-
-**What “What the service holds” gains when this is built**: one row, “A notice to the account,
-if LIT Bible has written one: its kind, its words, its link, and when it was written; and for
-each notice the account has been shown, when,” kept plain and readable by LIT Bible; and, on the
-account’s own row, whether it is suspended and since when. `/privacy` has to say both (under
-“What the pages say once it is built”).
-
-### How a client gets it
-
-`GET /account` gains two members (140):
-
-```text
-GET /account
-  → { …,
-      "notices": [ { "id": "<uuid>", "kind": "policy", "text": "…", "link": "/privacy/",
-                     "posted": "<time>", "effective": "2027-03-12", "significant": false,
-                     "ref": null, "shown": null } ],
-      "suspended": null or "<the time the account was suspended>" }
-```
-
-- **`notices` is always an array**, oldest first, and empty where there is nothing to list. It
-  holds each notice to this account, and each notice to every account that this account is old
-  enough to be offered, **that hasn’t been marked shown, or was marked less than 90 days ago**.
-  A `suspended` notice is listed for as long as the account is suspended.
-- **Every signed-in session of the account is answered it**, open or not, as each is answered
-  `waiting`. **A `demand` notice is the exception: it is listed only for an open session.** A
-  session that is signed in and no more may be a stolen sign-in, and with “End-to-end
-  encryption” on such a session reads nothing else of the reader’s. On an account with no
-  notebook no session can be open, so there every signed-in session is listed it.
-- **Nothing new is asked for.** A client reads `notices` wherever it already reads the account,
-  and asks no more often for them.
-- **A notice whose `shown` is `null` is put in front of the reader once**, the first time the
-  client is open and signed in after reading it: in each app as a sheet (BDR, 2026-11-30), and on
-  the website on the account page, with a line wherever a reading page already tells of a new
-  device (the website’s own step says exactly where). **A notice whose `shown` is set is only
-  listed**, where the client shows the account, until the service stops listing it. So a reader
-  who put a notice away can read it again for 90 days.
-
-### Saying it was shown
-
-One request (141):
-
-```text
-POST /notices/shown   { "ids": [ "<uuid>", … ] }
-  → { "notices": [ … as GET /account lists them now … ] }
-```
-
-| Request | From | The service checks | Then |
-|---|---|---|---|
-| `POST /notices/shown` with 1 to 20 ids | open and not new to the notebook; or signed in, on an account with no notebook | each id’s form | Each id that is a notice listed for this session, and not marked yet, is marked shown at that moment. Any other id is passed over. Answers the list as it then stands |
-
-- **“Shown” means a person saw it and put it away**: the device put the notice’s words in front
-  of its reader, and the reader pressed its one button. Reading the list is not showing a notice,
-  and neither is listing it on the account’s screen.
-- **The mark is the account’s, not the device’s.** Once one device has sent it, no other device
-  puts that notice in front of the reader again, so a reader sees a notice once across the
-  website and both apps (both apps’ pick). “Once” is exact on a device and close across devices:
-  a device that read the list before another device marked it may still show it.
-- **The first mark stands.** Marking again changes nothing, and nothing unmarks.
-- **The ids travel in the body**, where `DELETE /devices/<id>` carries one in the address. A
-  notice to one account names that account, and an address is what Cloudflare sees as a request
-  passes and what a stored log would keep (the service’s README, “What is logged”).
-- **An id that isn’t a notice listed for this session is passed over, never refused**, so the
-  request tells no one which ids exist.
-- **A session that is new to the notebook can’t send it, and neither can one that is signed in
-  and no more on an account that has a notebook.** The first is refused `not_allowed` by the rule
-  `new_session` with `until`, and the second `not_open`. **Such a session still shows the
-  notice.** It keeps for itself that it did, puts it in front of its reader no more on that
-  device, and sends the mark once it may: when its seven days are up, or when it has opened the
-  notebook. This is the rule of the record of hand-overs over again. Under the default a stolen
-  sign-in opens the notebook at once, so what warns the reader has to be something a newcomer
-  can’t put away, and a newcomer who could mark a `demand` notice shown might be the only person
-  who ever read it.
-- **It is counted** under “Everything else” (“How often a client may ask”).
-
-### Who writes one
-
-**No request writes, changes, or removes a notice, and none suspends an account** (142). The
-interface has no request for an administrator, no secret for one, and no page for one, and this
-adds none. A request that could write to any account would be a new way in to every account, and
-a leaked secret for it would let a stranger speak to every reader as LIT Bible.
-
-**A notice is written by a script that BVJ runs at their own terminal**, as the service key is
-made (`scripts/make-service-key.mjs`): `workers/notebook-service/scripts/notice.mjs`, to be
-written with the service’s step. It checks the notice’s form by the table above, makes its id,
-and writes it to that deployment’s database through Wrangler. It is the only writer, so a notice
-the service holds has always passed those checks. Whoever acts for BVJ can run it too
-(`DISASTER-RECOVERY.md`, “If the owner can’t act”). **A session never runs it but with
-`--dry-run`**, which prints what would be written and touches nothing (`workers/CLAUDE.md`,
-“Deploys are the owner’s”).
-
-- **What it reads and writes**: notices and their marks; an account’s id, and whether it is
-  suspended; and, to find an account, the ways to sign in. **Nothing else**: no record, device,
-  holder, keyring, or session. The rule that no request, script, or tool returns a reader’s key
-  or notes to a person is untouched: this one returns an account’s id and a notice’s own fields.
-- **How a person names the one account.** An account has no name and no email address, so it is
-  named by an id the service keeps:
-  - **for a legal demand**, the demand has to carry one, as `/privacy`’s “Legal demands” already
-    says: the account’s own id, the account id Apple or Google gives LIT Bible for the reader, or
-    a passkey’s credential id. The script takes any of the three and finds the account among the
-    ways to sign in. A name or an email address finds nothing, and the demand is answered so;
-  - **for a suspension**, the account was found by what it does (the service’s `RUNBOOK.md`,
-    “Switch the service off,” step 3: by its counts), which gives its id;
-  - **for a break-in that reached some accounts and not others**, their ids come from whatever
-    showed which.
-- **From a reader back to us: the reference.** A reader who writes about a notice can’t say who
-  they are in a way we could check, and shouldn’t have to. A notice to one account shows `ref`,
-  and the script finds the notice, and with it the account, from that. **A reference shows only
-  that its writer saw the notice.** What is answered to it is the decision asked about, and never
-  more about a demand than the notice itself said.
-- **Removing a notice, and lifting a suspension, are the same script.**
-- **Each use is written down** in LSC’s private papers with the notice’s id, as the runbook
-  already asks for a demand, and never in this repository.
-
-**Who else could write one.** Anyone who can write to the database: a member of the Cloudflare
-account, or a holder of the deploy token, who could as well deploy code that uses the spare key
-(“What this protects, and what it doesn’t”). The limits under “What a notice is” bound what such
-a notice could do: words, and a page on `litbible.net`.
-
-### A suspended account
-
-Today the service has no code that suspends an account, and the runbook can delete one. This adds
-the lesser thing (143): **an account can be marked suspended, with a notice that says why.**
-
-- **The mark** is on the account: when it was suspended, or nothing. The script sets it and
-  writes the `suspended` notice in one step, and clears both in one step.
-- **While it is set, every request from a session of the account is refused `suspended`** (status
-  403), with the notice in the body, so that a client can say why without a second request:
-
-  ```text
-  → 403 { "time": "…", "error": "suspended", "message": "…",
-          "notice": { … the account’s `suspended` notice, as GET /account lists it … } }
-  ```
-
-  **Five requests are not refused**: `GET /account`, `POST /notices/shown`, `DELETE /session`,
-  `DELETE /account`, and `DELETE /waiting`. So a reader whose account is suspended can still read
-  why, sign out, and delete the account, at once or after seven days by the rules that already
-  stand. **Signing in is not refused either**: a refusal there would leave a reader on a new
-  device with no words and no way to delete.
-- **`suspended` is checked after the session and before everything else.** A request with no
-  session is `sign_in` as always; a suspended account’s request is `suspended` whatever it sent
-  and whatever the session’s standing.
-- **Nothing is deleted, and nothing in the notebook changes.** Records, lists, keys, and
-  sessions stay as they were. The hourly run still carries out a deletion that falls due.
-- **What a client does**: it stops syncing, keeps the notebook on the device, and shows the
-  notice’s words wherever it says how syncing stands, with the notice’s link and its own way to
-  delete the account. It doesn’t sign its reader out. A device that is signing out and is refused
-  sends `DELETE /session` instead, as it does for `own_device`.
-- **Closing an account is deleting it** (the runbook’s step, Apple first). **An account is
-  closed only after it has been suspended for 30 days**, so that each of its devices has had the
-  chance to say why and its reader to ask for a second look or to delete it themselves; sooner
-  only where a court or the law requires it. A closed account leaves nothing behind (“What the
-  service holds”), so nothing can tell a device that comes back later what happened: it is asked
-  to sign in, and finds a new, empty account.
-- **Decided from use, never from reading** (the research’s 9.4, on `/terms/` since step SK5): the
-  reason in the notice is about how the service was used.
-
-### The words of each
-
-**BVJ took each of these as written on 2026-12-14** (144 to 146, and the words around a notice),
-so they are the words the script and each client use until BVJ changes them; the words an app
-shows are for BDR to confirm. For a `demand` and a `suspended` notice the script fills the
-bracketed parts and writes nothing else, so that no one composes these under a deadline. A
-client’s own words around a notice are the sheet’s title, “A notice from LIT Bible”; its button,
-“OK”; and the link’s label, by kind: “Read the change” (`policy`), “How we handle a demand”
-(`demand`), “Write to us” (`suspended`), “Read what we know” (`breach`), and “Read more” (a kind
-it doesn’t know). A notice to one account shows its reference beneath the words, as “Reference:
-3F9A-27C1.”
-
-**A legal demand** (`demand`; to one account; `link` is `/privacy/#privacy-legal`) (144).
-
-- *Before anything is handed over*: “On [date], we received [a search warrant, a court order, or
-  a subpoena] from [the court or agency that issued it], number [number], that requires us to
-  give [what]. We have to answer by [date], and we have given nothing yet. If you want to oppose
-  it, you may want a lawyer’s help before that date. If you write to us about this, include the
-  reference below.”
-- *Afterward, where we couldn’t tell first*: “On [date], [a search warrant, a court order, or a
-  subpoena] from [the court or agency that issued it], number [number], required us to give
-  [what]. We gave it on [date]. We could not tell you first because [a court forbade it until
-  [date], or it had to be answered at once]. If you write to us about this, include the
-  reference below.”
-- *[what]* is one of three: “details about your account,” “what is in your notebook,” or, with
-  “End-to-end encryption” on, “your notebook’s locked records, which we cannot open while
-  end-to-end encryption is on.”
-
-**When one is written, and when it isn’t.** The runbook’s step 8 (`DISASTER-RECOVERY.md`, “When
-a legal demand arrives”) becomes these:
-
-1. **Before anything is handed over, wherever the demand leaves time**: once it has been read
-   and found valid, and nothing forbids telling.
-2. **Afterward, where it couldn’t be first**: the demand had to be answered at once, or telling
-   was forbidden for a time. The notice is written the day that time ends.
-3. **Not while a court or the law forbids it.** A court can command a provider “not to notify
-   any other person of the existence of the warrant, subpoena, or court order,” for as long as
-   the court sets (18 U.S.C. 2705(b)). One kind of request forbids it with no court: the FBI’s
-   for subscriber records in a national security case, on its own certification (18 U.S.C.
-   2709(c); it is written for “a wire or electronic communication service provider,” and whether
-   that reaches a service like this one wasn’t settled here). So the page’s promise reads “a
-   court or the law,” where the research’s sentence 15.4 says “a court” (*both sections read on
-   2026-12-14 from Cornell’s mirror, in part*).
-4. **A request to preserve alone gets no notice by rule.** It hands nothing over (18 U.S.C.
-   2703(f), which says nothing about telling the subscriber), and the page’s promise is about
-   handing over. Whether to tell a reader of one anyway is a question the research didn’t ask;
-   until it is asked, BVJ decides each one.
-5. **Every demand is counted** for January’s line, told or not.
-
-**A suspended account** (`suspended`; to one account; `link` is `/contact/`) (143): “We have
-suspended this account because [the reason, in a few words]. Syncing has stopped. Your notebook
-is still on each of your devices, and you can still delete your account. If you think we got it
-wrong, write to us and include the reference below, and we will look again.” Where the account is
-to be closed, it ends: “If it is still suspended on [date], we will close it and delete what our
-service holds for it.”
-
-**A break-in** (`breach`; to every account, or to each account it reached; `link` is `/privacy/`)
-(145): “On [date], we learned that someone got into the LIT Bible account service without
-permission. [What may have been exposed, and whose.] [What we have done.] [What you should do, if
-anything.] The top of our privacy policy says what we know, and we will add to it as we learn
-more.”
-
-- **The page comes first, and the notice when the service is safe to run.** The runbook’s first
-  step after a break-in switches the service off, and a service that is off answers no one. So
-  `/privacy` is where word comes within days, and the notice reaches a reader’s devices once the
-  service answers again.
-- **A notice says nothing the page doesn’t.** Someone who had taken the service over could write
-  a notice or remove one, so a `breach` notice always points at the page, which the service
-  doesn’t serve.
-
-**A changed policy** (`policy`; to every account; `link` is `/privacy/` or `/terms/`) (146):
-“Our [Privacy Policy changes, Terms of Use change, or Privacy Policy and Terms of Use change] on
-[date]. [What changes, in a sentence.] You can read the change now.” For a change that takes
-effect at once, because it only adds protection or a law or a security problem forces it: “Our
-[Privacy Policy, Terms of Use, or Privacy Policy and Terms of Use] changed on [date]. [What
-changed, in a sentence.] You can read it now.”
-
-- **It rides this notice, and is no client’s own.** Step SK5 wrote that each client shows a
-  changed policy by itself, and nothing said how a client would learn of one. Both apps asked on
-  2026-11-30 for the service to carry it, so that it needs no release, and that is this notice.
-- **It is written the day the change is posted**, 30 days before `effective` (BVJ’s C), and
-  stays offered past that day to a reader who hasn’t been shown it (both apps’ ask). The Terms’
-  “having been shown it” then has a record behind it: the mark.
-- **What a signed-out reader sees doesn’t change**: the top of each page for 30 days, and the
-  apps’ What’s New.
-
-### What the pages say once it is built
-
-**The pages aren’t changed by this design** (147). The step that builds the notice strengthens
-three sentences that step SK5 wrote to be true without it, and adds what is newly kept. Each is
-BVJ’s to approve then, and each is a change that moves both pages’ effective dates.
-
-1. **`/privacy`, “Legal demands,” “Telling you.”** Now: “We keep no email address for an
-   account, and the service has no way yet to put a message on your devices, so we can’t promise
-   to tell you about a demand for your account. If that changes, this page will say so.” Then:
-   “Unless a court or the law forbids it, we will tell you about a demand for your account by a
-   notice on your devices, before we hand anything over if we can and afterward if we can’t.
-   Your devices show it the next time you open LIT Bible while signed in. We keep no email
-   address for an account, so that notice is the one way we can reach you.”
-2. **`/privacy`, “If someone gets in.”** Now: “If we learn that anyone got into the service in a
-   way that could have exposed your notebook or your account, we will say so at the top of this
-   page, and say what we know, within days and not weeks.” Then: “If we learn that anyone got
-   into the service in a way that could have exposed your notebook or your account, we will say
-   so at the top of this page, and say what we know, within days and not weeks. We will also put
-   a notice on your devices as soon as the service is safe to run.”
-3. **`/terms/`, “Using the service fairly.”** Now: “We may suspend or close an account used in
-   these ways. We never open a notebook to decide; we decide only from how the service is being
-   used. If you think we got it wrong, write to us and we will look again. Your notebook stays on
-   each of your devices.” Then: “We may suspend or close an account used in these ways. We never
-   open a notebook to decide; we decide only from how the service is being used. If we suspend an
-   account, your devices will say so the next time they try to sync, with the reason in a few
-   words and how to write to us. If you think we got it wrong, write to us and we will look
-   again. We close an account only after it has been suspended for 30 days, unless a court or
-   the law requires it sooner. Your notebook stays on each of your devices.”
-4. **`/privacy`, “What the service keeps, and can read,”** gains: “a notice we have put on your
-   account, if we ever have (that a court or a government demanded information about your
-   account, or that your account is suspended): its words and when we wrote it; and for each
-   notice your devices have shown you, the ones we send to every reader included, when a device
-   first showed it;”. **“How long each thing is kept”** gains: “a notice put on your account
-   alone: until 90 days after one of your devices shows it, or for a suspension until it ends;”
-   and “the note of when you were shown a notice that went to every reader: until you delete
-   your account;”.
-5. **`/delete-account/`, “What is deleted,”** gains the notices to the account and the note of
-   which it was shown.
-6. **`DISASTER-RECOVERY.md`**, “When a legal demand arrives,” step 8, and “Someone got into the
-   service,” step 3, change with the page, as that section says they must.
-
-**Not changed by it**: the sentences on a changed policy (“every signed-in reader will see it
-once, on the website’s account page and in each app”), which already promise what this carries
-once accounts are open; and the Terms’ sentence on the service ending (“we will say so on the
-website and in the apps at least 90 days before it ends”), which the research didn’t ask to
-change and which a notice of a later kind could carry.
-
-### What is left
-
-In order, each a session and a pull request of its own, as the spare key’s steps were:
-
-1. **BDR’s word** on 139 to 147 (`STUDY-DESK-FOR-THE-APPS.md`, ask 38), since each app shows
-   these notices and meets `suspended`.
-2. **The service**: a migration for the notices, their marks, and the account’s mark; `notices`
-   and `suspended` in `GET /account`; `POST /notices/shown`; the refusal; the hourly run’s
-   sweep; the script; and the service’s own runbook. It redeploys the preview. **The interface
-   freezes with the record format, tentatively on 2026-12-24**: these members, this request, and
-   this refusal are in what freezes if 139 to 147 are settled by then. If they aren’t, this is
-   the interface’s first addition after the freeze, and whether that makes a new interface
-   version is BVJ’s and BDR’s to say.
-3. **The website**: the connector reads `notices`, the account page shows them, and syncing
-   stops on `suspended` with the notice’s words. Featherboa’s copies take the same.
-4. **The words**: the six changes above, with both pages’ effective dates.
-5. **Each app’s sheet** (BDR; ask 25.5 for a changed policy, and the same sheet for the rest).
 
 ## Later
 
@@ -4776,6 +4894,52 @@ provider).
 **What did not change**: the service, the reference, the vectors, the record format, and every
 seal. The pages’ sentences are the website’s own until step SK5, and each new one was put to
 BVJ with the step.
+
+## Changed for the service’s notice
+
+The notice’s second step (2026-12-15) built it in the service, to the design of 2026-12-14 as
+BVJ took it (139 to 147). BDR had answered none of the nine, so nothing was built to a changed
+pick. **The design’s section moved into “The service’s interface,” as “A notice from the
+service,”** as the spare key’s did, with what building it settled written in. **It changed no
+key, no seal, no record, and no vector, and no request that existed answers differently** to a
+client that doesn’t know of it, but for two more members in `GET /account`. Every reading the
+design didn’t make is a pick, with a number under “Still open,” 148 to 155. BVJ took all eight
+as written on 2026-12-15 (“Yes, all eight”), and each is for BDR to confirm.
+
+**What the service does that it didn’t:**
+
+1. **`GET /account` carries `notices` and `suspended`**, after `serviceKey`, on every
+   deployment: an empty list and `null` where there is nothing to tell.
+2. **`POST /notices/shown`** marks up to 20 notices shown, from a session that is open and not
+   new to the notebook, or from any signed-in session where the account has no notebook. The
+   mark is checked and written as one step (151).
+3. **The refusal `suspended`** (403, with the notice), checked after the session and before
+   everything else, on every request but five. A refused request changes nothing (148).
+4. **The hourly run** deletes a notice to one account 90 days after it was shown, counts it in
+   its one line (`swept.notices`), and leaves a suspended account out of its sweep of accounts
+   never set up (149).
+5. **Migration `0006`**: two tables (the notices; the marks that an account was shown a notice
+   to every account) and one column on the account (suspended, and since when). Each hangs from
+   the account, so deleting an account removes its notices and its marks with the rest. It works
+   with the code deployed before it, which reads none of it.
+6. **`scripts/notice.mjs`**, the only writer (142): it finds an account or a notice, writes a
+   notice of each kind from its parts, suspends an account and lifts a suspension, and removes a
+   notice. With `--dry-run` it shows what would run and calls nothing. It writes one statement
+   at a time through Wrangler (152) and fills every kind’s sentence from parts (153).
+7. **What the service’s log line says is unchanged**: the route’s own pattern, the status, and
+   the refusal’s word, so `suspended` is the one new word in it. No id, no word of a notice, and
+   no account reaches a log.
+
+**What did not change**: the reference, the vectors, the record format, every seal, the
+interface’s version, and every page. The website’s connector and account pages don’t read a
+notice yet; the root suite’s two stand-ins for the service answer all of it, ready for that
+step. `/privacy`, `/terms/`, and `/delete-account/` say nothing of it until the step that
+changes them, which comes before accounts open (“What the pages will say”).
+
+**Built as written, with nothing to decide**: 139 (the members and how long each thing is
+kept), 140 (who is listed what), 141 (who may say “shown,” the first mark, and ids in the
+body), 142 (no request writes one), 143’s five requests and its “nothing is deleted,” and the
+sentences of 143 to 146, word for word.
 
 ## Still open
 
@@ -5902,9 +6066,10 @@ same questions. The numbers go on from 130:
      had. The pick is as BVJ took it.) **For BDR**: each app keeps what it has told by
      hand-over (device id and time), never by device id alone.
 
-**139 to 147 are the picks of a design that isn’t built**: “A notice from the service,” the way
-for the service to tell a reader something on their devices (BVJ, 2026-12-14, step SK5’s decision
-4: built before accounts open, as its own step). They rest on Fable’s research on the lawyer
+**139 to 147 are the picks of the notice’s design, built in the service on 2026-12-15 as BVJ
+took them**: “A notice from the service,” the way for the service to tell a reader something on
+their devices (BVJ, 2026-12-14, step SK5’s decision 4: built before accounts open, as its own
+step). They rest on Fable’s research on the lawyer
 questions (questions 8, 9, 15, and 18; research, not legal advice), and start from the shape both
 apps gave on 2026-11-30. **BVJ took all nine as written on 2026-12-14**, with the draft’s
 sentences: asked “Take picks 139 to 147, and the draft sentences, as written?”, BVJ answered
@@ -6000,8 +6165,93 @@ of a request to preserve alone, which the research hasn’t asked (144).
      no release and works signed out, and it is a second mechanism, shown once on each device
      and not once to each reader, with no record behind “having been shown it.” **For BDR**:
      this is the design ask 25.5 waited for; say what each app does with `significant`.
-147. **The pages change when it is built, and not before** (“What the pages say once it is
-     built”). **The pick**: the six changes listed there are made by the step that builds the
-     notice, each BVJ’s to approve then. The other way strengthens the pages now, and the
-     research’s rule for a promise that needs something unbuilt is “don’t write it on trust.”
-     **For BDR**: the apps’ own sections of `/privacy` aren’t touched by any of the six.
+147. **The pages change when it is built, and not before** (“What the pages will say,” which
+     the design called “What the pages say once it is built”). **The pick**: the six changes
+     listed there are made by the step that builds the notice, each BVJ’s to approve then. The
+     other way strengthens the pages now, and the research’s rule for a promise that needs
+     something unbuilt is “don’t write it on trust.” **For BDR**: the apps’ own sections of
+     `/privacy` aren’t touched by any of the six. **As built (2026-12-15)**: the service’s step
+     changed no page, as its task said; the six are a step of their own (“What is left,” 4),
+     after the website’s and before accounts open.
+
+**148 to 155 are what building the notice in the service had to decide** (2026-12-15; “Changed
+for the service’s notice”). Each is a reading the design didn’t make, the service is built as
+each pick says, and the sentence it settles is marked “(as built)” under “A notice from the
+service.” **BVJ took all eight as written on 2026-12-15**: each was put to BVJ in plain words
+with the other way, and asked “Take picks 148 to 155 as written?”, BVJ answered “Yes, all
+eight.” Each now waits on BDR alone (`STUDY-DESK-FOR-THE-APPS.md`, ask 39). **One thing that
+yes did not settle**: the words of a third reason for the “afterward” sentence (154). Taken as
+written, that case has no sentence, and the script can’t write a notice for it until BVJ words
+one.
+
+148. **A request refused `suspended` changes nothing** (“A suspended account”). An answered
+     request from an open session makes the session longer and moves its device’s “last seen.”
+     **The pick**: a refused one does neither, so that nothing at all is written for a request
+     from a suspended account but by the five that are answered. The other way treats a refused
+     request as use, which keeps a session alive while its device only meets refusals. A client
+     reads its account as it always has, which is one of the five and keeps the session, so the
+     difference is only which requests write. **For BDR**: nothing to build.
+149. **The sweep of accounts never set up leaves a suspended account alone** (“A suspended
+     account”; “Deleting the account”). The hourly run deletes an account with no notebook, no
+     live session, and 30 days behind it. **The pick**: not while it is suspended. Otherwise
+     the service itself could close an account a day after it was suspended, with no one
+     deciding, which 143’s 30 days rule out. The cost: such an account stays until BVJ lifts
+     the suspension or closes it, by the runbook. The other way sweeps it like any other.
+     **For BDR**: nothing to build.
+150. **A notice’s times** (“What a notice is”). **The pick**: `posted` is the database’s own
+     clock at the moment the script writes, never the clock of the computer the script runs on;
+     “the start of its `effective` day” is 00:00 UTC, as every time in the interface is UTC;
+     that time is never earlier than `posted`, so a policy written on or after its day is
+     offered to the accounts made before it was written; and “made before” means earlier, to
+     the millisecond. The other ways: **(a)** midnight in one of our own time zones, which the
+     page’s date doesn’t name; **(b)** the start of the day even where it is already past,
+     which would offer a policy that changed at once to no account made that day before it was
+     written. **For BDR**: nothing to build; `effective` is a day, shown as a date.
+151. **The form of `POST /notices/shown`** (“Saying it was shown”). **The pick**: the session
+     first, then who may send it (`not_open` before `new_session`), then the body, as every
+     request that needs an open session is ordered; `ids` that is missing, not a list, empty,
+     or longer than 20 is `bad_request` with `field: "ids"`, and a malformed id `ids[n]`; other
+     members are ignored; an id sent twice is marked once and is no fault; and who may send it
+     is checked and the mark written as one step, on the account’s `kid` and lists’ version.
+     The other way refuses a repeated id, as `POST /rows` does. A client that gathers ids from
+     two lists would then have a mark fail for a slip that harms nothing. **For BDR**: the
+     words each app meets, and that a mark sent as a session closes may be answered `not_open`.
+152. **A suspension is two writes, in an order that fails safe** (“A suspended account”; “Who
+     writes one”). The design said the script sets the mark and writes the notice “in one
+     step.” The script writes through Wrangler, one statement to a call, since nothing read in
+     Wrangler or in Cloudflare’s documents says that two statements in one call succeed or fail
+     together. **The pick**: to suspend, the notice and then the mark; to lift, the mark and
+     then the notice. A stop between the two leaves an account that isn’t suspended, with a
+     notice that no device is listed and none can mark; lifting clears it, and the script
+     refuses to suspend over it. The database allows an account one `suspended` notice. Where
+     a suspended account has no notice (only a database edited by hand could make one), the
+     refusal’s `notice` is `null`. The other ways: **(a)** both statements in one call, which
+     is one step only if D1 makes it so; **(b)** a file of statements, which Wrangler sends to
+     D1’s import, with the database refusing requests while it runs. **For BDR**: an app shows
+     its own words for `suspended` where `notice` is `null`.
+153. **The script fills every kind’s sentence, and takes no finished words** (“Who writes one”;
+     “The words of each”). The design said so of a demand’s and a suspension’s notice. **The
+     pick**: of a changed policy’s and a break-in’s too, whose frames hold sentences of the
+     writer’s own; and the script’s checks are the design’s and a little tighter: no `<` or
+     `>`, no empty paragraph, no two slashes together in a link, a part that is one line, a
+     date written as “December 14, 2026,” and an id whose reference no other notice to one
+     account shows. So no words outside the approved frames can be written without a change to
+     the script by pull request. The other way gives the script an option for finished words,
+     which is quicker for a message no frame foresaw, with nothing holding it to words BVJ
+     approved. **For BDR**: nothing to build; an app shows `text` as it comes.
+154. **A demand answered in a silence the law set with no court has no approved sentence**
+     (“The words of each”). The “afterward” sentence gives one of two reasons: “a court forbade
+     it until [date],” or “it had to be answered at once.” 144 widened the page’s promise to “a
+     court or the law” for the one case with no court (18 U.S.C. 2709(c)), and neither reason
+     is true of it. **The pick**: the script builds the two approved reasons and no other, and
+     a third is BVJ’s to word before it is built; Claude’s suggestion for it is “the law
+     forbade it until [date].” The other way builds that third reason now, on words no one has
+     approved. **For BDR**: nothing until the words exist.
+155. **After a notebook is replaced, every signed-in session reads a `demand` notice and may
+     mark it** (“How a client gets it”). 140 and 141 give both to any signed-in session where
+     the account has no notebook, and a replaced notebook leaves the account with none. **The
+     pick**: as those rules say, with nothing added. Replacing a notebook waits seven days in
+     front of every device of the reader’s, and afterward the reader’s own devices are signed
+     in and no more, so a stricter rule would hide the notice from the reader as surely as from
+     a thief. The other way holds a `demand` notice back, on an account whose notebook was
+     replaced, until a new notebook is set up. **For BDR**: nothing to build.

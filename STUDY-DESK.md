@@ -6431,10 +6431,10 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
      is true without it: `/privacy` makes no promise to tell a reader of a
      demand and promises word of a break-in at the top of that page, and
      `/terms/` says only that we will look again if asked. **The change
-     that builds it strengthens those three sentences.** **Its design is
-     written** (2026-12-14, a session of its own:
-     `STUDY-DESK-ENCRYPTION.md`, “A notice from the service (a draft, not
-     built)”), starting from the apps' shape, a list of notices in
+     that changes the pages strengthens those three sentences.** **Its
+     design is written** (2026-12-14, a session of its own; now
+     `STUDY-DESK-ENCRYPTION.md`, “The service's interface,” “A notice from
+     the service”), starting from the apps' shape, a list of notices in
      `GET /account` and a request that says “shown”
      (`STUDY-DESK-FOR-THE-APPS.md`, the entry of 2026-11-30, “BDR confirms
      the legal research's points,” point 7). **BVJ took its nine picks
@@ -6447,25 +6447,37 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
      2. The service: a migration, `notices` and `suspended` in
         `GET /account`, `POST /notices/shown`, the refusal `suspended`,
         the hourly run's sweep, and the script BVJ writes a notice with.
-        It redeploys the preview.
+        **Built, 2026-12-15** (a session of its own; the spec's “Changed
+        for the service's notice”), to the nine picks as BVJ took them,
+        since BDR had answered none. Merging its pull request redeploys
+        the preview and applies migration `0006`, and BDR's review is
+        wanted first, as for #878 (`STUDY-DESK-FOR-THE-APPS.md`, ask 39).
+        **Eight readings it had to make** are the spec's “Still open,”
+        148 to 155, each with a pick. **BVJ took all eight as written
+        that day** (under “Decisions”), each for BDR to confirm. **Owed
+        after it**: the script's first real use, on the preview, which
+        is BVJ's (the service's `RUNBOOK.md`, 12, “The first time”).
      3. The website: the connector reads the notices, the account page
         shows them, and syncing stops on `suspended` with the notice's
         words. Featherboa's copies take the same.
      4. The words: the three sentences strengthened, what is newly kept
         on `/privacy` and `/delete-account/`, and the two runbook steps
-        in `DISASTER-RECOVERY.md` (the spec's “What the pages say once it
-        is built” quotes each as it is and as it would be). It moves
-        both pages' effective dates.
+        in `DISASTER-RECOVERY.md` (the spec's “What the pages will say”
+        quotes each as it is and as it would be). It moves both pages'
+        effective dates. **Until it is done, the service keeps a notice,
+        a mark, and a suspension that `/privacy` doesn't name**, so no
+        notice is written to an account that isn't a tester's.
      5. Each app's sheet (BDR).
-     Not built.
+     Built in the service alone: no client reads a notice, and no page
+     promises one.
    - **A changed policy, shown once to every signed-in reader** (BVJ,
      2026-11-30, C; both pages have promised it “once accounts are open”
      since step SK5). On the website's account page: not built. In the
      apps: ask 25.5. **It rides the service's notice** (BVJ, 2026-12-14,
      the spec's “Still open,” 146; for BDR to confirm), where step SK5
      wrote it as each client's own. So what is left for it is the line
-     above: the notice in the service, the website's account page
-     showing it, and each app's sheet.
+     above: the notice in the service (built 2026-12-15), the website's
+     account page showing it, and each app's sheet.
    - **Production's database is made in North America** (step SK5's
      decision 5). `/privacy` says the account's data is kept “on servers
      in North America,” which the command that makes the database has to
@@ -9357,6 +9369,50 @@ split itself is still a proposal BVJ worked within but hasn't confirmed.
   values, so themes, print and contrast decide how they look, and a
   reader's accessibility font still wins on screen. Left out: images and
   tables. The set can grow later but never shrink.
+
+### 2026-12-15 (the service's notice, built in the service: eight readings, each as written)
+
+**The notice is built in the service** (`workers/notebook-service/`,
+migration `0006`; `STUDY-DESK-ENCRYPTION.md`, “The service's interface,”
+“A notice from the service,” and “Changed for the service's notice”), to
+the nine picks of the entry below as BVJ took them, since BDR had
+answered none. The service only: no client reads a notice, and no page
+changed. Building it had to decide eight things the design didn't say (the
+spec's “Still open,” 148 to 155). Each was put to BVJ in plain words, with
+the other way. Asked “Take picks 148 to 155 as written?”, BVJ answered:
+“Yes, all eight.”
+
+- **The eight**, each as written and each **for BDR to confirm**
+  (`STUDY-DESK-FOR-THE-APPS.md`, ask 39):
+  1. **A refused request changes nothing** (148): a request refused
+     `suspended` doesn't make the session longer or move the device's
+     “last seen.”
+  2. **The sweep leaves a suspended account alone** (149): the hourly run
+     never deletes one as an account that never set up a notebook, so the
+     service closes none sooner than the 30 days of 143.
+  3. **A notice's times** (150): `posted` is the database's clock, and a
+     changed policy is offered to accounts made before 00:00 UTC of its
+     effective day, never to fewer than those made before it was written.
+  4. **The form of `POST /notices/shown`** (151): the session first, then
+     who may send it, then the body. A repeated id is marked once and is
+     no fault.
+  5. **A suspension is two writes** (152), where the design said one step:
+     the notice and then the mark, and to lift, the mark and then the
+     notice. A stop between them leaves the account not suspended, with a
+     notice listed to no one.
+  6. **The script fills every kind's sentence from parts** (153), a
+     changed policy's and a break-in's as it does a demand's and a
+     suspension's, and takes no finished words.
+  7. **Only the two approved “afterward” reasons are built** (154): a
+     court forbade it, or it had to be answered at once.
+  8. **After a notebook is replaced, every signed-in session reads a
+     `demand` notice and may mark it** (155): 140 and 141 as written, with
+     nothing added.
+- **What that yes did not settle.** 154 leaves one case with no sentence:
+  a demand answered in a silence the law set with no court, the case 144
+  widened the promise for. The script can't write a notice for it until
+  BVJ words a third reason. Claude's suggestion, “the law forbade it until
+  [date],” is a suggestion and is not approved.
 
 ### 2026-12-14 (the service's notice: its design, nine picks, each as written)
 
