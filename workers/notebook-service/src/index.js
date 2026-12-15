@@ -4,10 +4,11 @@
 //
 // WHAT IT CAN OPEN. With "End-to-end encryption" on, nothing. Under the
 // default (step SK3) a notebook has a spare key, which the service's code
-// can open, in two places and no other: to check it as it is written, and to
-// hand the keyring to a session signed in to that account (src/spare.js).
-// No person uses one, and no request returns a reader's key except, sealed,
-// to that account's own session.
+// can open, in three places and no other: to check it as it is written or
+// kept at a change of key, to hand the keyring to a session signed in to
+// that account, and to seal its record again for a new service key
+// (src/spare.js). No person uses one, and no request returns a reader's key
+// except, sealed, to that account's own session.
 //
 // Its specification is STUDY-DESK-ENCRYPTION.md, "The service's interface":
 // every request here, and every check it makes, is a row of that section's
