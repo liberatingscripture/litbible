@@ -20,10 +20,10 @@ optional account, and every word is BVJ's once approved; the app sections
 of `/privacy` are BDR's to correct. Step 4j of the Study Desk's plan wrote
 the account parts (`STUDY-DESK.md`, step 4j, with BVJ's decisions of
 2026-11-25). **BVJ chose a spare key by default on 2026-11-26**
-(`STUDY-DESK.md`, "Decisions"), so the account parts change with the
-plan's step SK5; until then they describe end-to-end encryption for every
-reader. (Step SK4 touched only `/privacy`'s storage paragraph, for what a
-syncing browser newly keeps: rule 5.) Six things to keep:
+(`STUDY-DESK.md`, "Decisions"), and **step SK5 rewrote the account parts
+for it** (2026-12-14, with BVJ's answers under "Decisions," that date):
+both pages describe the default first, then "End-to-end encryption."
+Seven things to keep:
 
 1. **A change to `/privacy` files an issue on the LSC site's repository**
    (`.github/workflows/apps-mirror-notify.yml`): LSC reviews its own
@@ -34,12 +34,23 @@ syncing browser newly keeps: rule 5.) Six things to keep:
    `STUDY-DESK-ENCRYPTION.md` ("What the service holds," "Deleting the
    account," "Waiting seven days," "Session lifetime") and the service's
    README ("What is logged"). Change them together, as `/delete-account/`
-   does.
+   does. **What a person does** when a legal demand comes, or someone
+   gets into the service, is `DISASTER-RECOVERY.md`, "When a legal demand
+   arrives, or someone gets into the notebook service": `/privacy`'s
+   "Legal demands" and "If someone gets in" are kept by following it, so
+   change the page and that section together.
 3. **Both pages say accounts are not open yet** until they are; the launch
    edits are listed in `src/scripts/desk/account/CLAUDE.md`, rule 11.
-4. **A material change moves the effective date** (and `dateModified` in
-   the JSON-LD), is said at the top of the page for 30 days, and is noted
-   in the apps' What's New (BVJ, 2026-11-25, for BDR to confirm). For
+4. **A material change moves the effective date** (one constant in each
+   page's frontmatter, `EFFECTIVE`, which the date shown, `dateModified`
+   in the JSON-LD, and "What changed" all read), is said at the top of the
+   page for 30 days, and is noted
+   in the apps' What's New (BVJ, 2026-11-25, for BDR to confirm). **Once
+   accounts are open** (BVJ, 2026-11-30, C; both pages have said so since
+   step SK5), a change that matters is posted 30 days before it takes
+   effect and every signed-in reader sees it once, on the account page
+   and in each app. That one-time notice isn't built (`STUDY-DESK.md`,
+   "Before accounts open"). For
    `/terms/`, only a change that affects the apps goes to What's New (BVJ,
    2026-12-03); `/privacy`'s own wording still promises it for every
    change. **Don't promise what will never be for sale**: `/terms/` says
@@ -64,6 +75,24 @@ syncing browser newly keeps: rule 5.) Six things to keep:
    "Waiting on BVJ" first: three picks that change earlier decisions,
    which BVJ took on 2026-11-30. A pull request that rests on one says it is Fable's research,
    not legal advice.
+7. **A sentence about who can open a synced notebook names its setting,
+   or is true at both** (Fable's research, question 16; step SK5). By
+   default the service keeps a spare key and its software can open the
+   notebook, so "only you," "we can't read it," "not even LIT Bible," and
+   "a key we never have" belong only in a sentence that says "end-to-end
+   encryption," and "locked" comes with who holds a key. A summary (the
+   meta description, "In short") describes the default first. That no
+   person opens a notebook is said as conduct, with its limits, once, on
+   `/privacy`. **Three names** (root `CLAUDE.md`, "Key Conventions"): the
+   people are "the Liberating Scripture Collective," written in full
+   (BVJ, 2026-12-14); what keeps a spare key is "LIT Bible"; "LIT" alone
+   is the translation. `test/desk-spare-key-words.test.js` holds both
+   pages, `/delete-account/`, the help page, the first-time card, the
+   tour, and the account screens to all of it. **Two sentences keep to
+   what is true while the service can't put a notice on a reader's
+   devices**: `/privacy` promises no word of a legal demand, and word of
+   a break-in at the top of the page. The change that builds that notice
+   strengthens them (`STUDY-DESK.md`, "Before accounts open").
 
 ## The apps' return address (`app/sign-in/apple.astro`)
 

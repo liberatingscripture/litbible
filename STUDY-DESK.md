@@ -6216,8 +6216,8 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
      **No lawyer for now** (BVJ, 2026-11-26): Fable researches each
      question below, and its recommendation is followed. The one list,
      with the spare key's three, is “The lawyer questions, for Fable,”
-     after “Before accounts open.” And **the spare key changes these
-     pages** (step SK5, not built).
+     after “Before accounts open.” And **the spare key changed these
+     pages** (step SK5, written 2026-12-14).
      **For a lawyer, if BVJ wants one**: the minimum age's wording; the
      paragraph limiting liability; governing law and the courts; whether
      the sign-in page's sentence is enough assent; whether a passkey's
@@ -6336,8 +6336,11 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
      86): App Attest on iOS and Play Integrity on Android, which BVJ
      requires before accounts open in the apps (decision 2). Not built.
    - **Both stores' privacy forms** (BDR; decision 9, and
-     `STUDY-DESK-FOR-THE-APPS.md`): the plain fields declared as
-     collected, and the notebook as end-to-end encrypted. Not filed.
+     `STUDY-DESK-FOR-THE-APPS.md`, ask 25.3): the plain fields and the
+     notebook declared as collected, answered for the default, where LIT
+     Bible keeps a spare key; no end-to-end exemption is used (it was “the
+     notebook as end-to-end encrypted” until the spare key, 2026-11-30).
+     Not filed.
    - **The apps' What's New note on the new policy** (BDR; ask 21, and
      decision 11). Not yet.
    - **A line for each of iOS's 22 points and three key-storage points**
@@ -6392,9 +6395,10 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
      written** (2026-11-29, the spec's draft 3), **SK2 is built**
      (2026-12-13, the reference and vectors version 5), **SK3 is
      built** (2026-12-13, the service, with the preview's secret set by
-     BVJ), **and SK4 is built** (2026-12-14, the website, behind the
-     account pages' switch); SK5 is not started and accounts are closed,
-     so no reader can meet any of it.
+     BVJ), **SK4 is built** (2026-12-14, the website, behind the
+     account pages' switch), **and SK5 is written** (2026-12-14, the
+     pages' words at each setting); accounts are closed, so no reader can
+     meet any of it.
      **Production's service key is not made**: it is made with one offline
      copy (BVJ, 2026-12-13; Phase 6, “Before launch”).
    - **Someone can act if BVJ can't** (BVJ, 2026-11-30, under “Decisions”;
@@ -6411,9 +6415,35 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
      **Researched** (2026-11-30, `STUDY-DESK-LEGAL-RESEARCH.md`): every
      question has its sources and one recommendation. Three of them change
      a recorded decision, and BVJ took the pick on each (2026-11-30).
-     The pages are SK5's, not started. Apart from the pages, question 7's
-     signed note is BVJ's own to do: BVJ chose “Version C” (2026-11-30,
-     under “Decisions”), and it is drafted and not signed.
+     **The pages are written** (step SK5, 2026-12-14, below, with BVJ's
+     answers under “Decisions”). What the research asks to be built, which
+     words can't make true, is the next three lines and the apps' age
+     category (`STUDY-DESK-FOR-THE-APPS.md`, ask 25.1). Apart from those,
+     question 7's signed note is BVJ's own to do: BVJ chose “Version C”
+     (2026-11-30, under “Decisions”), and it is drafted and not signed.
+   - **A notice the service can put on a reader's devices** (BVJ,
+     2026-12-14, step SK5's decision 4: build it before accounts open, as
+     its own step; Fable's research, questions 9, 15, and 18). An account
+     has no email address, so this is the only way to tell one reader
+     something: that a court has demanded their account, that their
+     account is suspended (with a refusal that says so by name), or that
+     someone got into the service. Until it is built, the pages say what
+     is true without it: `/privacy` makes no promise to tell a reader of a
+     demand and promises word of a break-in at the top of that page, and
+     `/terms/` says only that we will look again if asked. **The change
+     that builds it strengthens those three sentences.** Its design isn't
+     written; the apps proposed a list of notices in `GET /account` and a
+     request that says “shown” (`STUDY-DESK-FOR-THE-APPS.md`, the entry of
+     2026-11-30, “BDR confirms the legal research's points,” point 7).
+     Not built.
+   - **A changed policy, shown once to every signed-in reader** (BVJ,
+     2026-11-30, C; both pages have promised it “once accounts are open”
+     since step SK5). On the website's account page: not built. In the
+     apps: ask 25.5.
+   - **Production's database is made in North America** (step SK5's
+     decision 5; the service's README, “Production”). `/privacy` says the
+     account's data is kept “on servers in North America,” which the
+     database's location hint has to make true. Not made.
    - **Audit 9's gates** (`STUDY-DESK-AUDIT-9.md`, “Findings by area,” the
      rows marked “gate”), each fixed or with its line above: SEC9-4 is the
      policy's, and LP9b-5 is Turnstile's.
@@ -6787,6 +6817,65 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
      recommendations are followed. A material change: the effective date
      moves and “What changed” is back for 30 days (`src/pages/CLAUDE.md`,
      rules 1 and 4).
+     **Written 2026-12-14** (a Fable session; BVJ's answers are under
+     “Decisions,” that date, step SK5). What it holds:
+     - **The rule** (the research's question 16): a sentence about who
+       can open a synced notebook names its setting or is true at both,
+       and a summary describes the default first.
+       `test/desk-spare-key-words.test.js` holds `/privacy`, `/terms/`,
+       `/delete-account/`, the help page, the card, the tour, My
+       Notebook's first line, and the account screens to it, and to the
+       three names (the Liberating Scripture Collective, LIT Bible, LIT).
+     - **`/privacy`**: the default and “End-to-end encryption” each
+       described, with the default's limits said once (the software opens
+       a spare key at three moments; who could in principle; a court;
+       anyone who can sign in as the reader; a copy of the database opens
+       nothing); what a notebook may reveal, and that the default rests on
+       the reader's choice at setup; the fields draft 3 added to what the
+       service keeps, and how long; a new section, “Legal demands”; a
+       request answered within 30 days, why each thing is kept, where, and
+       the regulator; word of a break-in; the apps' age range, in the
+       future tense; C's promise for once accounts are open; a successor.
+     - **`/terms/`**: who licenses the LIT and who publishes it; what we
+       can read and recover, by setting; a second look at a closed
+       account; who the limit on liability covers and what it doesn't
+       reach; Oregon's courts and no others; a part that can't be
+       enforced; a successor; C's promise.
+     - **`/delete-account/`**, which the step didn't list and which said
+       “a key we never have” (decision 8): four passages.
+     - **The help page** (“Where your notebook is kept,” “An account,”
+       “Stopping, or deleting an account”), **the first-time card's
+       account line, the tour's “kept” step, and My Notebook's first
+       line.** The last three can't know which setting a syncing browser
+       has, so they name none and point to the account page. The Settings
+       tab's own lines were true at both and are unchanged.
+     - **The account screens**: setup's sentence says the service can open
+       the notebook and that no person does (decision 2), and every SK4
+       sentence that named the site says “LIT Bible.”
+     - **A runbook**, `DISASTER-RECOVERY.md`, “When a legal demand
+       arrives, or someone gets into the notebook service” (decision 7).
+       `/privacy`'s promises are kept by a person following it, the count
+       each January among them.
+     - **Both effective dates moved**, each one constant (`EFFECTIVE`),
+       with “What changed” for 30 days; `/privacy`'s lines of November 25
+       and 26 stay beside it until 2026-12-26.
+     - **Seen in a browser**, from the branch's own build: `/privacy`,
+       `/terms/`, `/delete-account/`, and the help page. **Not seen
+       drawn**: the setup screen's sentence, the card, and the tour, whose
+       words the tests hold.
+     - **Not built, and words can't make it true**: the service's notice
+       and the one-time notice of a changed policy (both are lines of
+       “Before accounts open,” above); the apps' age category (ask 25.1);
+       the podcast players loading only on a press (the research's
+       question 11); production's database and its location; and BVJ's
+       signed note (question 7).
+     - **For Featherboa** (#736): its own copies of the three pages, its
+       help page (`src/pages/study/help.astro`), and its
+       `desk-first-use.mjs`, `desk-reminder.mjs`, and
+       `desk-account-words.mjs` need the same sentences and the three
+       names; its first visit, its status lines, and Study's empty state
+       take the rule above, with a syncing browser's line naming no
+       setting; and the test comes with them.
    - **In every one**: a dated entry in `STUDY-DESK-FOR-THE-APPS.md` for
      what changes for the apps (the stores' forms change for readers who
      keep the default: Audit 9's decision 9, ask 21), and `npm test`, `npm
@@ -9233,6 +9322,69 @@ split itself is still a proposal BVJ worked within but hasn't confirmed.
   values, so themes, print and contrast decide how they look, and a
   reader's accessibility font still wins on screen. Left out: images and
   tables. The set can grow later but never shrink.
+
+### 2026-12-14 (the spare key, step SK5: the words at each setting, nine picks, and three names)
+
+**Step SK5 wrote what every page says about who can open a synced
+notebook**, at each setting (the default, where the service keeps a spare
+key, and “End-to-end encryption” on), from Fable's research on the lawyer
+questions (`STUDY-DESK-LEGAL-RESEARCH.md`; research, not legal advice).
+The words were put to BVJ as a private page: every changed passage beside
+what it replaces, and nine decisions, each with Claude's pick. What BVJ
+said, in order:
+
+- **Three names** (BVJ asked “What does ‘no one at LIT does’ mean?”, then:
+  “Yes, spell it out. That wording is better, but the organization is LSC
+  and the product is LIT”; then: “Where it still says LIT, it should
+  really be LIT Bible. That's the site. LIT is the translation itself”;
+  and, asked whether to write “LSC”: “Keep it spelled out”). So the
+  promise reads “No person at the Liberating Scripture Collective opens
+  or reads it”; what keeps a spare key is “LIT Bible”; and **the option's
+  description is now “Only you can open your notes, not even LIT Bible”**
+  (it was “not even LIT,” 2026-11-26). The same change reaches every SK4
+  sentence that named the site and the spec's two sentences shown with a
+  recovery code (2026-11-23), which the apps show too: **for BDR to
+  confirm**. The rule is in the root `CLAUDE.md`, “Key Conventions.”
+- **“yes to all 9,”** each as Claude picked it:
+  1. **How the default is said**, on every page, the default first: our
+     service keeps a spare key; that means its software can open the
+     notebook; no person at the Collective opens or reads it; with
+     end-to-end encryption, only you can. `/privacy` alone carries the
+     limits, once.
+  2. **The setup screen says so before the button** (the research's
+     question 10: pressing it is the reader's agreement). This changes a
+     sentence BVJ took as written with step SK4 the same day.
+  3. **A subpoena is named, for account details only.** “We give what is
+     in a notebook only to a search warrant or a court order that binds
+     us. We give details about an account only to one of those, or to a
+     subpoena the law makes us answer.” **This changes the wording of A**
+     (2026-11-30), which said a warrant or court order for everything:
+     the research's own reading of the law is that a subpoena reaches a
+     short list of account records, so a promise that left it out could
+     be one a valid subpoena breaks.
+  4. **The service's notice is to be built before accounts open**, as its
+     own step (“Order of work,” 4, “Before accounts open”). Until then
+     the pages use the research's fallbacks, which are true without it.
+  5. **“On servers in North America,”** where the research's sentence was
+     “in the United States”: the database's location hint names a region,
+     and production's isn't made.
+  6. **“We have never received a demand for information about a
+     reader,”** and a count each January. Claude's pick was “keep both, if
+     the first is true,” and reads BVJ's yes as saying it is.
+  7. **The runbook** for a legal demand and a break-in, in
+     `DISASTER-RECOVERY.md`.
+  8. **`/delete-account/` changes too**, though the step didn't list it.
+  9. **The change merges on BVJ's word**, without waiting for BDR, since
+     no app offers an account and accounts are closed; a new ask (37)
+     tells BDR the day and asks for Google Play's entry and the apps'
+     sentences (`STUDY-DESK-FOR-THE-APPS.md`). Claude's confidence in that
+     was medium: Texas's law says “before making” a significant change to
+     a privacy policy.
+- **Written from decisions already made**: C in full, beginning “Once
+  accounts are open” (2026-11-30); A's refusal to go further than a
+  demand requires; B, in the future tense, since no app offers an account;
+  and the Terms' sentence on who licenses the LIT, which says what the
+  footer and `/read` already do and nothing from the “Version C” drafts.
 
 ### 2026-12-14 (the spare key, step SK4: eight picks and the new sentences, each as written)
 
