@@ -47,6 +47,8 @@ const GONE = /key we never have|never have that key|locked so that we can’t re
 
 function held(name, text, { allow = [] } = {}) {
   assert.doesNotMatch(text, GONE, `${name}: a promise the default doesn't keep`);
+  // The organization is the Liberating Scripture Collective; LIT is the product (BVJ, 2026-12-14).
+  assert.doesNotMatch(text, /\b(?:at|of) LIT\b(?! Bible)/, `${name}: people are at the Liberating Scripture Collective, not “at LIT”`);
   for (const sentence of sentences(text)) {
     if (!CLAIM.test(sentence) || allow.includes(sentence.trim())) continue;
     assert.match(sentence, SETTING, `${name}: this sentence says LIT is kept out without naming the setting: “${sentence.trim()}”`);
@@ -67,7 +69,7 @@ test("each page says what is true under the default: our service keeps a spare k
   for (const [name, source] of Object.entries(PAGES)) assert.match(prose(source), /spare key/, name);
   const privacy = prose(PAGES["/privacy"]);
   assert.match(privacy, /It means our service can open your notebook\./);
-  assert.match(privacy, /No one at LIT opens a notebook, and no tool lets anyone\./);
+  assert.match(privacy, /No person at the Liberating Scripture Collective opens or reads a notebook, and no tool lets anyone\./);
   assert.match(privacy, /A copy of our database, or of its backups, opens nothing/);
   assert.match(privacy, /a court could also make us open your notebook/);
   assert.match(prose(PAGES["/terms/"]), /We never open a notebook to decide/);
@@ -125,5 +127,5 @@ test("the account pages' sentences name the setting too, and setup says the serv
   assert.equal(WORDS.e2eOn, "On. Only you can open your notes, not even LIT.");
   // Pressing the setup button is the reader's consent to a notebook the service can open (the research's question 10).
   assert.match(WORDS.setupSpare, /LIT keeps a spare key/);
-  assert.match(WORDS.setupSpare, /That means our service can open your notebook\. No one at LIT does, and no tool lets anyone\.$/);
+  assert.match(WORDS.setupSpare, /That means our service can open your notebook\. No person at the Liberating Scripture Collective opens or reads it, and no tool lets anyone\.$/);
 });

@@ -19,7 +19,9 @@
 // page) and changed one sentence here, setup's (setupSpare): pressing the
 // button after reading it is the reader's consent to a notebook the service
 // can open, so it says so in those words, and that no person does (Fable's
-// research, question 10). Three things hold them: the option is "End-to-end
+// research, question 10). The people are "at the Liberating Scripture
+// Collective," the organization; LIT is the product, which keeps the spare
+// key (BVJ, 2026-12-14). Three things hold them: the option is "End-to-end
 // encryption," described as "Only you can open your notes, not even LIT"
 // (BVJ, 2026-11-26); a sentence about who
 // can open a notebook names its setting or is true at both (Fable's research,
@@ -202,7 +204,7 @@ export const WORDS = Object.freeze({
   /* Setup. By default the reader is asked nothing: one button, and one quiet line about the option. */
   setupTitle: "Set up your synced notebook",
   setupSpare:
-    "Your notebook is locked with a key before it leaves this browser. LIT keeps a spare key, so that signing in to your account on a new device opens your notebook there. That means our service can open your notebook. No one at LIT does, and no tool lets anyone.",
+    "Your notebook is locked with a key before it leaves this browser. LIT keeps a spare key, so that signing in to your account on a new device opens your notebook there. That means our service can open your notebook. No person at the Liberating Scripture Collective opens or reads it, and no tool lets anyone.",
   setupGo: "Set up my notebook",
   setupOption: "With end-to-end encryption, only you can open your notes, not even LIT. You can turn it on at any time on this page, or set up with it now.",
   setupOptionGo: "Set up with end-to-end encryption",

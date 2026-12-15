@@ -250,6 +250,9 @@ the sitemap filter live in `astro.config.mjs`.
   - **No em dashes in prose Claude writes for the site** (BVJ, 2026-10-28),
     alt text included: use a comma, colon or parentheses. Ones already in
     the owner's text stay.
+  - **The organization is the Liberating Scripture Collective (LSC); LIT
+    is the translation and the product** (BVJ, 2026-12-14): a person is
+    “at the Liberating Scripture Collective,” never “at LIT.”
   This governs text Claude writes. **The translation, footnotes, intros and
   articles are the owner's** and come from the Word masters, so a British
   form found there is reported to BVJ, never silently changed (the ones a
