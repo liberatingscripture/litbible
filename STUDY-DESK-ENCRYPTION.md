@@ -6,12 +6,15 @@ the service’s holder: the spare key BVJ chose on 2026-11-26 (BDR’s level 2),
 encryption” as each reader’s option. Of the spare key, the reference and the vectors are built
 (version 5, step SK2, 2026-12-13), and so is the service (step SK3, 2026-12-13: the third kind of
 holder, the hand-over, and the session that is new; the preview takes it when its pull request
-merges); the website and the pages’ words are not.**
-This draft is the plan’s step SK1; the website (SK4) and the pages’ words
-(SK5) follow SK3 in that order (`STUDY-DESK.md`, “Order of
+merges), and so is the website (step SK4, 2026-12-14: its connector and its account pages, in a
+pull request that merges after SK3’s); the pages’ final words are not, and neither app has
+it.**
+This draft is the plan’s step SK1; the pages’ words (SK5) follow SK4 (`STUDY-DESK.md`, “Order of
 work,” 4, “The spare key”). **Wherever this draft describes what a client’s pages do with the
-spare key, it describes what is to be built**, and says so where that
-sits beside something that is built. **What step SK3 built is under “Changed in step SK3,” and
+spare key, the website does it since step SK4 and the apps are still to build it**, and the
+draft says so where that sits beside something that isn’t built. **What step SK4 built is under
+“Changed in step SK4,” and each reading it made has a number under “Still open,” 131 to 138,
+with a pick. BVJ took all eight as written on 2026-12-14, and BDR has not seen them.** **What step SK3 built is under “Changed in step SK3,” and
 each reading it made has a number under “Still open,” 123 to 130, with a pick. BVJ took all
 eight on 2026-12-13, one with a change (129: the record of hand-overs outlasts a replaced
 notebook), and BDR said yes to all eight as written on 2026-12-14. The step merged that day and
@@ -1044,6 +1047,11 @@ one, sealed to the current service key, at its next chance, and the new one take
 place with no change of key. A reader who loses every device before that happens can’t get the
 synced notes back, which is what `DISASTER-RECOVERY.md` says the secret is worth.
 
+**“Its next chance” is each time a device reads the lists with the key in hand** (step SK4;
+“Still open,” 133). On the website that is every visit to the account’s home, and on a reading
+page the read its notice makes, at most every fifteen minutes. The device asks its reader
+nothing and tells them nothing: the setting didn’t change, and neither did the key.
+
 **Two rules for a dead holder** (the iOS app’s answer on draft 3; “Still open,” 113 and 114):
 
 - **A device makes a new service’s holder in a dead one’s place only if the dead one’s card
@@ -1061,7 +1069,8 @@ synced notes back, which is what `DISASTER-RECOVERY.md` says the secret is worth
 ## The spare key, and “End-to-end encryption”
 
 **New in draft 3.** How a device reads the setting is in the reference from vectors version 5
-(`readHolderList`); nothing else of it is built. BVJ decided the default, the option, its name, and how it
+(`readHolderList`); the service has its part since step SK3, and the website’s pages theirs since
+step SK4 (2026-12-14). BVJ decided the default, the option, its name, and how it
 behaves on 2026-11-26, and BDR agreed to the four points put to BDR on 2026-11-27 (the decided
 list at the top). How each is done is this draft’s, with a number under “Still open” for each
 choice (102 to 107).
@@ -1127,7 +1136,10 @@ draft 3; “Still open,” 113 and 121):
   key and removes nothing (below), so a notebook at the default may still have a recovery holder
   or a passkey holder. Each is listed with what can open the notebook, as it was, and can be
   removed (a change of key) like any holder. Where a recovery holder exists, “Make a new recovery
-  code” is offered as under “A new recovery code.”
+  code” is offered as under “A new recovery code.” **A passkey holder left over is stopped with
+  no recovery code made** (step SK4; “Still open,” 135): the step is “Switch to this device
+  only” without its last sentence, a change of key that removes every passkey holder and adds
+  nothing, so a session that is new to the notebook can take it too.
 
 ### Turning the option on
 
@@ -1170,6 +1182,30 @@ From any device that has the key, with the option on. **The key doesn’t change
 
 Turning it off again and on again later is a new key and a new recovery code each time it is
 turned on.
+
+**How a device knows the setting changed** (step SK4; “Still open,” 134). Nothing on the service
+says it did, so each device keeps, beside the ids it has told its reader of, which setting it
+last saw:
+
+- **Turned on**: it last saw the default, and now no card of the kind `service` opens. The
+  device and the date in the sentence are those of the recovery holder the same change made
+  (`by` and `added`; 103 says one always is), and where there is none the sentence leaves both
+  out. The holders that change made are part of the one notice, and aren’t announced again as
+  “a recovery code was made.”
+- **Turned off**: a service’s holder it hasn’t told its reader of, where it last saw the option
+  on, or had never kept the setting.
+- **A service’s holder made in a dead one’s place is not announced.** The device last saw the
+  default and still sees it.
+- **The device that made the change announces nothing**, and takes the new setting as seen in
+  the same step.
+- **A device that has never kept the setting takes the one it finds as known.** So a notebook
+  from before the spare key announces nothing until it changes.
+- **Two changes between two of a device’s reads are told by where they ended.** On and then
+  off again, a device that last saw the default finds it still: it says a recovery code was
+  made, from which device and when (every turning-on makes one), and nothing of the spare key
+  that left and came back. Off and then on, one that last saw the option on says the same of
+  the new code, and each hand-over made in between is told from the record. What can now open
+  the notebook is always told; the setting’s path between two reads is not.
 
 ### A session new to the notebook
 
@@ -1283,7 +1319,12 @@ nothing. So the service keeps its own record of each hand-over, which no session
 - **One notice, not two** (the iOS app’s answer on draft 3; “Still open,” 117). A device that
   was handed the key and then joined is both a hand-over and a new device on the list. Every
   client tells its reader of it once: where a hand-over’s device is on the list, added by
-  `service`, the one notice names the device and how its reader signed in.
+  `service`, the one notice names the device and how its reader signed in. **The one notice is
+  the one that first tells of the device** (step SK4; “Still open,” 138): a hand-over a client
+  hasn’t told its reader of, to a device it told them of on an earlier read, is told by
+  itself, with the device’s name. A device keeps its id for as long as it keeps its keys, so
+  that is a device that was removed and has signed in again under the id it had, or a sign-in
+  that took a removed device’s id.
 - **A device announces only the hand-overs later than its own joining** (the Android app’s
   answer on draft 3; “Still open,” 118). A device that has just joined has told its reader of
   none, and would otherwise announce up to 20 old ones at once. It lists the earlier ones where
@@ -1527,7 +1568,8 @@ record does, and the service can’t make one.
 ## Setting up the first device
 
 When a reader signs in and the account has no notebook yet, the device sets one up. **By default
-it asks the reader nothing** (BVJ, 2026-11-26; draft 3, not built; “Still open,” 102):
+it asks the reader nothing** (BVJ, 2026-11-26; draft 3; on the website since step SK4; “Still
+open,” 102):
 
 1. **It makes** the notebook’s id, the notebook key (`kid` 1), its own device key, signing key,
    and card.
@@ -1612,6 +1654,13 @@ already signed in, or enter your recovery code.”** However a device joins, eve
 announces it: “[name] was added to your notebook on [date]” and how (“by signing in,” “by
 [device],” “with your passkey,” or “with your recovery code”).
 
+**Approval stays within reach under the default** (step SK4; “Still open,” 137). A device that
+has the key always offers to approve another, whatever the setting: where a notebook’s spare key
+is dead, or a hand-over fails a device’s checks, approval is the way in that is left, and a
+device that comes in by approval is not new. Under the default the website says first “To add a
+device, sign in to your account on it,” and keeps the field for a new device’s code folded
+beneath that.
+
 ### By the spare key
 
 **New in draft 3** (“Still open,” 97 and 99). The request is in the service since step SK3
@@ -1657,6 +1706,35 @@ nothing. Such a device is joining again (under “Where each client keeps its ke
 its own entry out (`DELETE /devices/<id>`, which ends its sessions), signs its reader in again,
 and joins as a new device, with a new id. Having signed itself out, it is new to the notebook
 for seven days, like any device that signs out and in.
+
+**A device whose proof is refused `own_entry`** (step SK4; “Still open,” 131). Its session is
+new, and the service doesn’t know it as the device it was: the session it would name in `was`
+was forgotten, or the device no longer has one to name. It is joining again, as above, with one
+difference: its session isn’t open, so it asks for the spare key at once, as a new device with
+a new id, and signs nothing out. **Its old entry stays on the list until its reader removes
+it.** Removing an entry changes the key for every device, and a device doesn’t do that unasked.
+
+**A device keeps the device it asks for before it asks** (step SK4; “Still open,” 132): its id
+and its key pair, stored where a reload finds them, until it has joined. The service answers one
+sign-in for one device id (`one_device`), so a device that asked, lost the answer, and came back
+with a new id would be refused until its reader signed in again. With the device kept:
+
+- **A hand-over whose answer was lost** is asked for again under the same id, and answered again
+  (116).
+- **A join refused `old_key`**, since the key changed between the hand-over and the join, asks
+  for the keyring again the same way, up to three times.
+- **A join whose own answer was lost** leaves the session open: the next ask is refused
+  `already_open`. The device then fetches its own sealed keyring (`GET /keyring`), checks it
+  as it checks one handed over (against a keyring it already holds for the notebook, where it
+  holds one), and proves the key. Nothing is asked of the reader, and the record of
+  hand-overs has one line.
+- **The same under another sign-in** (the reader signed out and in again before the next try)
+  is refused `exists` with `what: "device"`, and the proof `own_entry`: the entry was joined
+  by the first sign-in, and a session that is new attaches to its own entry alone. The device
+  then drops the one it kept and joins as a new device with a new id, once; the entry it
+  can’t take stays on the list for the reader to remove, as in 131.
+- **A device that kept nothing** and is refused `one_device` or `fresh_sign_in` signs its reader
+  in again.
 
 ### By passkey
 
@@ -2066,7 +2144,10 @@ the spare key”). Nothing else is needed, and nothing else helps: there is no r
 remove the lost devices, and take any that may be in someone else’s hands off the Apple or Google
 account too, since a device that can still sign in is handed the key again. A reader who can no
 longer sign in at all (the provider’s account is lost, and no other way in was added) is where a
-reader with the option on and neither a passkey nor the code is, below.
+reader with the option on and neither a passkey nor the code is, below. **No client offers
+“Start a new notebook” while the notebook has a spare key that isn’t dead** (step SK4; “Still
+open,” 136): a reader who is signed in has the way back already, and the offer’s words, that
+no one can open the notebook, would be false there.
 
 **With a passkey that opens the notebook** (“follows my account”): sign in on a new device with the
 passkey, and the notebook comes back (under “By passkey”). Then remove the lost devices, as “What
@@ -3469,7 +3550,9 @@ spare key”), each a pull request of its own, in this order, and each before ac
     123 to 130. BVJ made the preview’s key that day, and took the eight picks, 129 with a
     change.
 12. **SK4, the website**: setup under the default, joining by the spare key, the option on and
-    off, the announcements, and Apple and Google first on the sign-in page.
+    off, the announcements, and Apple and Google first on the sign-in page. **Built
+    2026-12-14**, with what it changed here under “Changed in step SK4,” and its picks under
+    “Still open,” 131 to 138, which BVJ took as written that day.
 13. **SK5, the words**: `/privacy`, the Terms, the help page, and each page’s own lines, true at
     each setting, after Fable’s research on the lawyer questions.
 
@@ -4201,6 +4284,81 @@ session that named it has opened the notebook).
 
 **What did not change**: the vectors, the reference, the record format, every seal, and every
 request as a client without the spare key sends it.
+
+## Changed in step SK4
+
+Step SK4 (2026-12-14) built the spare key in the website: the connector (`src/scripts/desk/sync/`),
+the account pages (`src/scripts/desk/account/`), and their model (`src/lib/desk-account.mjs`).
+**It changed nothing in the service, the reference, the vectors, or any request**: the website
+now sends what steps SK2 and SK3 wrote down. Its tests run the pages against the service’s own
+code with the vectors’ service key, and it was run in a browser against a local copy of the
+service. **Accounts stay closed** (behind the account pages’ switch), **and Apple and Google
+stay off on the website** until BDR’s ids arrive (41), so what a reader of the preview meets
+is the passkey alone, drawn as the only way in. Every reading below that the words didn’t make
+is a pick, with a number under “Still open,” 131 to 138. **BVJ took all eight as written on
+2026-12-14, and BDR has not seen them.**
+
+**What the website does that it didn’t**, each as the sections above already said a client
+would:
+
+1. **Setup asks nothing by default** (“Setting up the first device”): one button, the service’s
+   holder alone, no recovery code, and one quiet line that leads to setting up with the option
+   on. Where `GET /account` names no service key, setup is draft 2’s.
+2. **A device that signs in is handed the key** (“By the spare key”): the holder list is read,
+   the keyring asked for and checked with `acceptHandOver`, and the device joins naming the
+   service’s holder. The reader sees “Opening your notebook…” and then their account.
+3. **The setting is read from the cards** (`readHolderList`), and the account’s home has
+   “End-to-end encryption,” on and off, with “Follows my account” and “This device only”
+   inside it. Turning it on is one change of key that always makes a recovery code (103);
+   turning it off adds a spare key and changes no key.
+4. **`was`** (“A session new to the notebook”): the browser keeps the token of the last session
+   that opened the notebook, in the sync’s own storage, writes it each time its session is
+   found open, forgets it with the link (signing out, or “Stop syncing in this browser”), and
+   sends it with the proof, and with the request for the spare key, whenever it names another
+   session than the one that is asking.
+5. **A session that is new is told so in place of each thing it can’t do yet**, with the day
+   from `session.new`: turning the option on, a new recovery code, adding or removing a way to
+   sign in, approving a device, and deleting at once (its request waits, and the page says why).
+6. **The notices** (“The record of hand-overs,” “Turning the option on,” “Turning it off”): one
+   for a device that was handed the key and joined; one for a hand-over whose device isn’t on
+   the list; one each for the option turned on and off; none for a device’s own acts. A notice
+   of a sign-in is followed by where to remove a device and turn the option on. The record is
+   listed under the devices, newest first.
+7. **Removing a device** uses 107’s sentence under the default, with the offer to turn the
+   option on beside it, and makes no recovery code.
+8. **The sign-in page shows Apple and Google first and the passkey as a quieter third** (108),
+   once their ids are configured, with one sentence above the buttons that links the Terms and
+   the Privacy Policy (Fable’s research, question 4).
+9. **A notebook set up on the preview before this step has the option on**, as “The spare key,
+   and ‘End-to-end encryption’” says, and nothing is announced of it.
+
+**What the words now say that they didn’t**, each marked “(step SK4)” where it stands:
+
+10. **What a device does when its proof is refused `own_entry`** (“By the spare key”; 131).
+11. **A device keeps the device it asks for before it asks, and finishes a join whose answer was
+    lost**, as the same device under the same sign-in and as a new one under another (“By the
+    spare key”; 132).
+12. **When a dead spare key is replaced** (“The service’s holder”; 133).
+13. **How a device knows the setting changed, and what it doesn’t announce** (“Turning it off”;
+    134).
+14. **A passkey holder left over under the default is stopped with no recovery code made**
+    (“Under the default”; 135).
+15. **“Start a new notebook” isn’t offered while a spare key is live** (“When a reader loses
+    every device”; 136).
+16. **Approval stays within reach under the default** (“Adding a device”; 137).
+17. **A hand-over to a device a client already told its reader of is told by itself** (“The
+    record of hand-overs”; 138).
+
+**Built as written, with nothing to decide**: 111 (the order of a device’s checks at a
+hand-over, which the reference makes), 115 (a device with an open session that can’t open its
+key signs its own entry out and signs in again), 117 and 118 (one notice, and only the
+hand-overs later than a device’s own joining), 121 (a kind the page doesn’t know: it says it
+needs an update, and turns nothing on), and 125’s `through` of `null` (“signed in,” with no
+provider).
+
+**What did not change**: the service, the reference, the vectors, the record format, and every
+seal. The pages’ sentences are the website’s own until step SK5, and each new one was put to
+BVJ with the step.
 
 ## Still open
 
@@ -5226,3 +5384,103 @@ on from 122:
      one run started by hand, which needs a request or a tool that only BVJ may use, and this
      service has none on purpose. **For BDR**: nothing to build. A holder’s `sk` in
      `GET /holders` may change between two reads with no change to `lists`.
+
+**From step SK4 (2026-12-14): the website.** Building the spare key in the connector and the
+account pages forced a reading in each of these. Each has a pick, the website is built to it,
+its tests hold it, and the words above say it where it belongs, marked “(step SK4).” **BVJ took
+all eight as written on 2026-12-14** (`STUDY-DESK.md`, “Decisions,” that day), from a line on
+each in the step’s report and their full text here. **BDR has not seen them: each is now for
+BDR.** None changes the service, a
+request, or a vector; each is what a client does with what it is answered, so the apps meet the
+same questions. The numbers go on from 130:
+
+131. **What a device does when its proof is refused `own_entry`** (“By the spare key”). 128 says
+     when the service answers it, and nothing said what the device does next. It can come up
+     for a device whose session ran out more than 90 days ago, or that lost the token it would
+     name. **The pick**: the device is “joining again”; its session isn’t open, so it asks for
+     the spare key at once as a new device with a new id; **and its old entry is left on the
+     list for the reader to remove.** The website stops syncing and says “This browser can’t
+     open your synced notebook,” with “Join again,” which then asks nothing more. The other way
+     has the device remove its old entry once it has joined. That is a change of key for every
+     device, made by a session that is new, on no one’s ask, and a device can’t be sure the
+     entry is its own once the service has said it isn’t. **For BDR**: each app does the same,
+     or says what it does; a reader then sees two entries with one name until they remove the
+     older.
+132. **A device keeps the device it asks for before it asks** (“By the spare key”). 116 says a
+     repeat under the same device id is answered again; nothing said a client must be able to
+     repeat it. **The pick**: the device id and key pair are stored before
+     `POST /keyring/service` goes, and kept until the device has joined. Then **(a)** a lost
+     answer is asked for again; **(b)** a join refused `old_key` asks again, up to three times;
+     **(c)** a join whose own answer was lost (`already_open`) is finished from the device’s
+     own sealed keyring (`GET /keyring`), checked as one handed over is, and the proof; under
+     another sign-in the same try is refused `exists` with `what: "device"` and the proof
+     `own_entry`, and the device then joins as a new one, once, leaving the entry it can’t
+     take (131); **(d)** a device that kept nothing and
+     meets `one_device` or `fresh_sign_in` signs its reader in again. The website keeps the
+     device with the sign-in it belongs to, in the sync’s storage, its private keys not
+     extractable. The other way makes a new device at each try, which `one_device` refuses, so
+     every dropped connection would cost the reader a second sign-in. **For BDR**: each app
+     keeps the device before it asks. (c) uses `GET /keyring` as it stands: it answers any
+     signed-in session of the account with the sealed keyring of the device it names.
+133. **When a dead spare key is replaced** (“The service’s holder,” “If a secret is lost”). The
+     words say “at its next chance.” **The pick**: each time a device reads the lists with the
+     key in hand, with nothing asked and nothing announced. On the website that is the
+     account’s home and a reading page’s notice (at most every fifteen minutes). The other way
+     waits for the reader to open the account’s home, and a reader may not for months, through
+     which a lost device means lost notes. A failure is tried again at the next read. **For
+     BDR**: each app replaces a dead one wherever it already reads the lists.
+134. **How a device knows the setting changed, and what it doesn’t announce** (“Turning it
+     off,” “How a device knows the setting changed”). The words give the two sentences and not
+     how a device tells that either is due. **The pick**: a device keeps which setting it last
+     saw beside the ids it has told its reader of. **(a)** “Turned on” is told when it last saw
+     the default and no service card opens now; the device and date are the new recovery
+     holder’s `by` and `added`, and the holders of that change aren’t announced separately.
+     **(b)** “Turned off” is told for a service’s holder it hasn’t announced, unless it last
+     saw the default, which makes that holder a replacement for a dead one: no notice. **(c)**
+     The device that made the change announces nothing. **(d)** A device that never kept the
+     setting takes the present one as known. **(e)** Two changes between two reads are told by
+     where they ended: the recovery code the turning-on made is told, with its device and
+     date, and the spare key that left and came back (or came and left) is not. Only a
+     session that isn’t new can make either change. The other way for (b) announces every new
+     service’s holder, which would tell every reader “End-to-end encryption was turned off”
+     each time LIT replaced a lost secret, of a notebook where it was never on. **For BDR**:
+     each app keeps the same one fact, or says how it tells a replacement from a change.
+135. **A passkey holder left over under the default is stopped with no recovery code made**
+     (“Under the default”). “Switch to this device only” ends “A recovery code is made in the
+     same step if the reader has none,” and 106 says no client offers a code under the
+     default. **The pick**: under the default the step removes every passkey holder, changes
+     the key, and makes no code; the spare key is the way back. Adding nothing, it is open to
+     a session that is new. The website offers it as “Stop my passkey carrying the key…” only
+     where such a holder exists. **For BDR**: the same in each app, or no such step at all,
+     since the holder can also be removed from the list of what opens the notebook.
+136. **“Start a new notebook” isn’t offered while a spare key is live** (“When a reader loses
+     every device”). **The pick**: a device that is signed in and can’t open the notebook
+     offers to replace it only where the notebook has no service’s holder, or a dead one. With
+     a live one the device has the way back, and where a hand-over failed it offers “Try
+     again” and the other ways the holders allow. The service would still accept the request
+     (it waits seven days); no client makes it. The other way keeps the offer everywhere, with
+     words that would be false under the default (the website’s are “no one can open it, and
+     we can’t either”). **For BDR**: the same in each app.
+137. **Approval stays within reach under the default** (“Adding a device”). **The pick**: a
+     device with the key always offers to approve another; under the default the website
+     folds the code’s field under one line, “The new device shows a code,” beneath “To add a
+     device, sign in to your account on it,” and shows the whole of it with the option on or a
+     dead spare key. A session that is new still can’t approve (101). The other way takes
+     approval away under the default, and then a device whose hand-over failed, or whose
+     notebook’s spare key is dead, could be let in by no one. **For BDR**: each app keeps
+     approval available on a device with the key, however quietly.
+138. **A hand-over to a device a client already told its reader of is told by itself** (“The
+     record of hand-overs”). 117 makes a hand-over and the join that follows it one notice,
+     and nothing said what a client does with a hand-over it hasn’t told of whose device it
+     told of on an earlier read. The service refuses a hand-over to a device id that has an
+     entry, so that is an id that was removed and then handed the key and joined again: a
+     removed device that kept its keys and signed in again (a device keeps its id for as long
+     as it keeps its keys; the website makes a new device each time it joins, and an app may
+     not), or a stolen sign-in that chose a removed device’s id. A device that still
+     remembered telling of that id would say nothing of either. **The pick**: 117’s one notice is the notice that
+     first tells of the device; any other hand-over a client hasn’t told of is told, with the
+     device’s name where it is on the list. Found by a review of step SK4’s code, before
+     anything was released. (The reason was reworded on 2026-12-14, after the correction to
+     step SK3’s words on `handed`: it first said no client of ours comes back under an id it
+     had. The pick is as BVJ took it.) **For BDR**: each app keeps what it has told by
+     hand-over (device id and time), never by device id alone.

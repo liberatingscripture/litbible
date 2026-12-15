@@ -154,7 +154,14 @@ each one cheap to change: one constant, one function, one place.
       header's account button alone** (`data-desk-account="news"`) and the
       bar once, with “Review” and “OK.” A device that joins can read the
       whole notebook at once, with no wait, so hearing of it soon is the
-      only defense. **“OK” is the account home's own “OK”**: it writes the
+      only defense. **Under the default that is a sign-in that opened the
+      notebook, and “End-to-end encryption” turned on or off** (step SK4;
+      `account/CLAUDE.md`, rule 28), and a notice of a sign-in ends with
+      where to act on it (`signInWhere`: “choose ‘Review’ to remove any
+      device you don’t know and turn on end-to-end encryption”). **The same
+      read replaces a dead spare key** (`mendSpareKey`), and **writes
+      `seen` again when there is nothing to tell**, so what this browser
+      itself changed is never told to its reader later. **“OK” is the account home's own “OK”**: it writes the
       same `seen` value. A bar closed without an answer is not put up
       again, and the dot stays until either “OK.”
     - **“Review” opens the account page**, where the request is canceled
@@ -224,6 +231,20 @@ each one cheap to change: one constant, one function, one place.
     connector keeps retrying behind it, and its "Reconnect" asks for a pass
     now rather than opening the account page. The bar carries no link, so
     "Contact page" is plain text.
+
+14. **The browser keeps the session that last opened the notebook**
+    (step SK4; the spec's “A session new to the notebook”): `was` in
+    `sync-db.js`, written when the browser is linked and each time the
+    connector finds its session open (`session.opened`), and sent with the
+    key proof whenever it names another session than the one asking
+    (`session.was`). That is how a browser whose sign-in ran out comes
+    back as the device it was, and not as one new to the notebook for
+    seven days. `unlink` forgets it with everything else. **A proof
+    refused `own_entry` stops the sync as `cantOpen` with the reason
+    `ownEntry`** (the spec's 131): the service doesn't know this session
+    as the device it was, so the browser joins again as a new device, on
+    the account page, and never tries the proof again by itself. `/privacy`
+    names the value.
 
 ## A place for the status line
 

@@ -141,14 +141,20 @@ const rowSize = (row) => JSON.stringify(row).length + 1;
 
 /**
  * @param {{ notebook: object, state: object, api: object, device: { id: string, key: object },
+ *   session?: { was?: () => Promise<string | null>, opened?: () => Promise<void> },
  *   now?: () => string, sleep?: (ms: number) => Promise<void>, onStatus?: (status: object) => void,
  *   log?: (...args: unknown[]) => void }} deps
+ *   `session` is how this device shows it is the same device after signing in again (the spec's
+ *   "A session new to the notebook"): `was()` answers the token of the last session it had that
+ *   opened the notebook, when that isn't the one in use, and it travels with the key proof;
+ *   `opened()` is called each time the session in use is found open, or made so.
  */
 export function createSyncEngine({
   notebook,
   state,
   api,
   device,
+  session = {},
   now = () => new Date().toISOString(),
   sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
   onStatus = () => {},
@@ -299,11 +305,13 @@ export function createSyncEngine({
       keyring = incoming;
       await save({ patch: { sealed: { enc: sealed.enc, ct: sealed.ct }, highest: incoming.current } });
     }
+    const was = (await session.was?.()) ?? null;
     try {
       await request("POST", "/session/proof", {
         device: device.id,
         kid: keyring.current,
         proof: toBase64url(await keyProof(currentKey())),
+        ...(was ? { was } : {}),
       });
     } catch (err) {
       if (!(err instanceof Refused)) throw err;
@@ -311,6 +319,10 @@ export function createSyncEngine({
       if (err.word === "wrong_proof") throw new Halt("cantOpen", { reason: "proof" });
       if (err.word === "gone") throw new Halt("removed");
       if (err.word === "no_notebook") throw new Halt("otherNotebook", { notebook: null, replaced: null });
+      // Under the default, a session the service doesn't know as this device's may open the notebook
+      // only as a device of its own (the rule `own_entry`): this browser joins again, as a new one.
+      // Sending the proof again would be refused again, so it is a stop the reader settles.
+      if (err.word === "not_allowed" && err.body.rule === "own_entry") throw new Halt("cantOpen", { reason: "ownEntry" });
       throw err;
     }
   }
@@ -344,6 +356,9 @@ export function createSyncEngine({
     const here = answered.session?.open === true && answered.session.device === device.id && answered.kid === keyring.current;
     if (!here) await catchUp();
     open = true;
+    // This session has opened the notebook: it is the one this device names from now on.
+    alive();
+    await session.opened?.();
   }
 
   /* ── What arrives ───────────────────────────────────────────────────── */

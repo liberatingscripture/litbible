@@ -10,6 +10,13 @@
 //                   notebook is never used
 //         "token"   the session (STUDY-DESK-ENCRYPTION.md, "How a request is
 //                   carried"); never a cookie, never in local storage
+//         "was"     the token of the last session this browser had that opened
+//                   the notebook, which is "token" itself until the reader
+//                   signs in again. The next session names it once, with its
+//                   key proof or when it asks for the spare key, so the
+//                   service knows this browser for the device it was (the
+//                   spec's "A session new to the notebook"). Gone, with the
+//                   rest, when the reader signs out
 //         "device"  { id, key: { privateKey, public }, sign }: the device's
 //                   key pair, and its signing pair, as CryptoKeys whose
 //                   private halves can't be read out (the spec's "Where each
@@ -42,7 +49,8 @@
 //
 // The loop writes "meta", `rows`, and `held` together, in one transaction
 // (`write`), and nothing else writes them. "token" and "device" are written
-// by whoever signs the reader in (step 4h) through the connector; "account"
+// by whoever signs the reader in (step 4h) through the connector, and "was" by
+// the connector as a session opens the notebook; "account"
 // and "code" are the account page's alone, "seen" is the account page's and
 // the notice's, and "asked" and "news" are the notice's.
 //

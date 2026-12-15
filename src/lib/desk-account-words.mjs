@@ -13,6 +13,16 @@
 // "Follows my account" and "This device only" stay, each body says what the
 // passkey can do under it, and "Create an account" names the Terms of Use. A
 // new sentence here is a new thing to show BVJ.
+//
+// THE SPARE KEY'S WORDS ARE CLAUDE'S TOO (step SK4). BVJ took them as written
+// on 2026-12-14, and the pages' final words are step SK5's. Three things
+// hold them: the option is "End-to-end encryption," described as "Only you
+// can open your notes, not even LIT" (BVJ, 2026-11-26); a sentence about who
+// can open a notebook names its setting or is true at both (Fable's research,
+// STUDY-DESK-LEGAL-RESEARCH.md, 16: under the default, never "we can't read
+// it" or "only you," and never "encrypted" or "locked" without who holds a
+// key); and the sentences the encryption spec gives are used as it gives
+// them (what removing a device means, each notice).
 
 /* ── The switch ─────────────────────────────────────────────────────────── */
 
@@ -115,6 +125,7 @@ export const HELP_KEPT = "/desk/help/#ways-to-keep";
 export const HELP_COPIES = "/desk/help/#copies";
 /** The Terms of Use, named under "Create an account" (step 4j). */
 export const TERMS_HREF = "/terms/";
+export const PRIVACY_HREF = "/privacy/";
 export const ACCOUNT_PATH = "/account/";
 export const CONNECT_PATH = "/account/connect/";
 
@@ -125,7 +136,16 @@ export const WORDS = Object.freeze({
   /* Signed out */
   signInTitle: "Sign in",
   signInLede:
-    "An account keeps your notebook in step across your devices. Your notebook is locked on your devices before it is sent, with a key we never have, so we can’t read it.",
+    "An account keeps your notebook in step across your devices. It is locked on your devices before it is sent, and LIT keeps a spare key so that your notes are there when you sign in on a new device. Turn on end-to-end encryption, and only you can open your notes, not even LIT.",
+  /* One sentence directly above the sign-in buttons, wherever they show, with both pages as links
+     (Fable's research, question 4: STUDY-DESK-LEGAL-RESEARCH.md; the same sentence in both apps). */
+  agreeBefore: "By signing in or creating an account, you agree to our",
+  agreeTerms: "Terms of Use",
+  agreeMiddle: "and confirm that you are old enough to have an account. Our",
+  agreePrivacy: "Privacy Policy",
+  agreeAfter: "says what we keep.",
+  /* To open the notebook again where the service asks for a sign-in no more than ten minutes old. */
+  signInAgain: "To open your notebook in this browser, sign in again.",
   signInPasskey: "Sign in with a passkey",
   create: "Create an account",
   /* Apple and Google: shown only once each has a client id (desk-account-providers.mjs) */
@@ -135,10 +155,6 @@ export const WORDS = Object.freeze({
   providerCanceled: "The sign-in was closed before it finished. Nothing was changed.",
   createNote:
     "Creating an account makes a passkey, which your browser or password manager keeps for you. There is no password, and we don’t ask for your name or email address.",
-  /* One sentence after createNote, with the Terms of Use as its link (step 4j). */
-  createTermsBefore: "Creating an account means you agree to the",
-  createTermsLink: "Terms of Use",
-  createTermsAfter: "and are old enough to have one.",
   noPasskeys: "This browser can’t use passkeys, so it can’t sign in here. Try a current version of Chrome, Edge, Safari, or Firefox.",
   noAccountTitle: "You don’t need an account",
   noAccountBody:
@@ -159,6 +175,7 @@ export const WORDS = Object.freeze({
   signOutBasics: "Signing out ends this sign-in. Nothing in your account changes.",
   signOutLinked: "Signing out stops syncing here and takes this browser off your notebook’s devices. Your notebook stays in this browser.",
   signOutDeviceOnly: "To sync here again, you’ll need your recovery code or approval from another of your devices.",
+  signOutSpare: "To sync here again, just sign in. For the first seven days after that, a few changes to your account can’t be made from this browser.",
   signOutConfirm: "Sign out of this browser",
   cancel: "Cancel",
 
@@ -170,14 +187,25 @@ export const WORDS = Object.freeze({
     "This deletes your account and the synced copy of your notebook now, for every device. It can’t be undone. The notebook on each of your devices stays where it is.",
   deleteWaits:
     "This sign-in hasn’t opened your notebook, so the request waits seven days. Every device that holds your notebook shows the request, and any of them can cancel it. After seven days your account and the synced copy of your notebook are deleted.",
+  deleteWaitsNew:
+    "You signed in here recently, so the request waits seven days. Every device that holds your notebook shows the request, and any of them can cancel it. After seven days your account and the synced copy of your notebook are deleted.",
   deleteNow: "Delete my account",
   deleteAsk: "Ask to delete my account",
   deleteMore: "What is deleted, and what stays",
   cancelRequest: "Cancel the request",
   canceled: "The request was canceled.",
 
-  /* Setup */
+  /* Setup. By default the reader is asked nothing: one button, and one quiet line about the option. */
   setupTitle: "Set up your synced notebook",
+  setupSpare:
+    "Your notebook is locked with a key before it leaves this browser. LIT keeps a spare key, so that signing in to your account on a new device opens your notebook there.",
+  setupGo: "Set up my notebook",
+  setupOption: "With end-to-end encryption, only you can open your notes, not even LIT. You can turn it on at any time on this page, or set up with it now.",
+  setupOptionGo: "Set up with end-to-end encryption",
+  setupOptionBack: "Back",
+  setupDone: "Your synced notebook is set up.",
+  /* Setup with the option on: draft 2's screen, as step 4j worded it. */
+  setupOn: "With end-to-end encryption, only you can open your notes, not even LIT.",
   setupLede: "Your notebook is locked with a key before it leaves this browser. Choose where that key lives.",
   followTitle: "Follows my account",
   followBody:
@@ -209,6 +237,7 @@ export const WORDS = Object.freeze({
 
   /* Joining */
   joinTitle: "Open your notebook in this browser",
+  joinOpening: "Opening your notebook…",
   joinLede: "Your account already has a synced notebook. This browser needs the notebook’s key before it can open it.",
   joinPasskey: "Use my passkey",
   joinPasskeyNo: "That passkey can’t open your notebook in this browser. Try one of the other ways.",
@@ -241,6 +270,26 @@ export const WORDS = Object.freeze({
   /* Home */
   homeTitle: "Your account",
   syncTitle: "Sync",
+  /* "End-to-end encryption," on and off, with where the key lives inside it */
+  e2eTitle: "End-to-end encryption",
+  e2eOff: "Off. LIT keeps a spare key, so signing in to your account on a new device opens your notebook there.",
+  e2eOn: "On. Only you can open your notes, not even LIT.",
+  e2eTurnOn: "Turn on end-to-end encryption…",
+  e2eOnAsk:
+    "With end-to-end encryption, only you can open your notes, not even LIT. LIT’s spare key is removed, and your notebook’s key is changed. You’ll see a recovery code once, and type two of its groups back: if you lose it and every device that has your notebook, no one can open your synced notes. Choose where the key lives.",
+  e2eOnYes: "Turn on end-to-end encryption",
+  e2eNowOn: "End-to-end encryption is on, and your recovery code is saved.",
+  e2eTurnOff: "Turn off end-to-end encryption…",
+  e2eOffAsk:
+    "LIT will keep a spare key to your notebook, so that signing in to your account on a new device opens it there. That means our service can open your notebook. Your notebook’s key doesn’t change, and whatever opens it now still does.",
+  e2eOffYes: "Turn off end-to-end encryption",
+  e2eNowOff: "Done. End-to-end encryption is off, and LIT keeps a spare key.",
+  e2eUpdate: "This page needs an update before it can do that. Reload it, and try again.",
+  /* A passkey left carrying the key from a time the option was on */
+  leftPasskey: "A passkey still carries your notebook’s key, from when end-to-end encryption was on.",
+  leftPasskeyStop: "Stop my passkey carrying the key…",
+  leftPasskeyAsk: "Your passkey will stop carrying the key, and the key is changed. Your passkey still signs you in.",
+  leftPasskeyYes: "Stop carrying the key",
   keyTitle: "Where your notebook’s key lives",
   keyAccount: "Follows your account. Your passkey carries the key, so signing in with it on a new device opens your notebook there.",
   keyDevice: "This device only. The key stays on your devices, and a new one joins by approval or with your recovery code.",
@@ -262,6 +311,8 @@ export const WORDS = Object.freeze({
   removeYes: "Remove device",
   unknownDevice: "A device this browser can’t read. It is removed the next time the key changes.",
   addDevice: "Add a device",
+  addDeviceSpare: "To add a device, sign in to your account on it. Your notebook opens there.",
+  addDeviceCode: "The new device shows a code",
   addDeviceLede: "On the new device, sign in and choose to join by approval. Then enter the code it shows.",
   addDeviceLabel: "The code the new device shows",
   addDeviceFind: "Continue",
@@ -274,9 +325,19 @@ export const WORDS = Object.freeze({
   addDeviceHoldingShown: "Approve only a device you’re holding, where you just entered or scanned this code.",
   showCode: "Show a code for the new device instead",
   showCodeLede: "On the new device, sign in, choose to join by approval, and enter this code or scan it. The code works for 10 minutes.",
+  /* The record of hand-overs, listed under the devices */
+  handedTitle: "Sign-ins that opened your notebook",
+  handedLede: "Each time in the last 90 days that a device signed in to your account and was given your notebook’s key.",
+  handedGone: "A device that is no longer on your list",
+  /* For a device the reader no longer trusts, beside the question that removes it (the default) */
+  removeOffer: "For a device you no longer trust, you can also turn on end-to-end encryption. After that, signing in alone opens nothing.",
+  /* After a notice of a sign-in that opened the notebook: where to act on it */
+  handedWhere: "If that wasn’t you, remove any device you don’t know under “Devices,” and turn on end-to-end encryption.",
+  handedWhereAway: "If that wasn’t you, choose “Review” to remove any device you don’t know and turn on end-to-end encryption.",
   recoveryTitle: "Recovery code",
   recoveryHave: "You have a recovery code. If you’ve lost it, or someone else may have seen it, make a new one. The old code stops working.",
   recoveryNone: "Your notebook has no recovery code. Make one, so that you can open your notebook if you lose your devices.",
+  recoveryLeft: "You have a recovery code, from when end-to-end encryption was on. It still opens your notebook. If you’ve lost it, or someone else may have seen it, make a new one. The old code stops working.",
   recoveryNew: "Make a new recovery code",
   recoveryNewYes: "Make the new code",
   recoveryFirst: "Make a recovery code",
@@ -307,16 +368,36 @@ export const codeGroupLabel = (group) => `Group ${group}`;
  * The sign-out box's sentence (AC9-3; BVJ, 2026-11-26). Where the notebook's
  * key does not follow the account (`where` is "device", from whereKeyLives),
  * no passkey can open it again here, so the box says what coming back takes.
- * @param {"account" | "device" | null} [where]
+ * Under the default (`where` is "spare") coming back takes a sign-in alone,
+ * and the browser is new to the notebook for seven days after it (step SK4).
+ * @param {"account" | "device" | "spare" | null} [where]
  */
-export const signOutAsk = (where) => (where === "device" ? `${WORDS.signOutLinked} ${WORDS.signOutDeviceOnly}` : WORDS.signOutLinked);
+export const signOutAsk = (where) =>
+  where === "device" ? `${WORDS.signOutLinked} ${WORDS.signOutDeviceOnly}` : where === "spare" ? `${WORDS.signOutLinked} ${WORDS.signOutSpare}` : WORDS.signOutLinked;
+
+/**
+ * What a session that is new to the notebook is told in place of a step it
+ * can't take yet (the spec's "A session new to the notebook"; the sense of
+ * the iOS app's words, ask 24). `until` is the time it stops being new.
+ */
+export function newSessionWords(until, locale) {
+  const day = dayWords(until, locale);
+  return `You signed in here recently. To protect your notebook, you can do this here ${day ? `after ${day}` : "in a few days"}, or now on a device you signed in on earlier.`;
+}
 
 /** What Rename says once the name is kept (AC9-2): the name as it was cleaned and saved. */
 export const renamedWords = (name) => `Renamed to “${name}.”`;
 
-/** “Remove “Chrome on Windows” from your notebook? …” */
-export const removeAsk = (name) =>
-  `Remove “${name ?? "this device"}” from your notebook? It stops syncing there, and your notebook’s key is changed so that it can’t open anything new. The notebook already on that device stays on it.`;
+/**
+ * “Remove “Chrome on Windows” from your notebook? …” Under the default
+ * (`spare`) it is the spec's own sentence ("What removing a device means,
+ * under each choice"): the device is locked out only for as long as no one
+ * signs in to the account on it.
+ */
+export const removeAsk = (name, { spare = false } = {}) =>
+  spare
+    ? `Remove “${name ?? "this device"}”? It will be signed out, and it won’t be able to open your notebook again unless someone signs in to your account on it. If it’s lost or stolen, remove it from your Apple or Google account too, or from the password manager that keeps your passkey. Anything already on it stays there.`
+    : `Remove “${name ?? "this device"}” from your notebook? It stops syncing there, and your notebook’s key is changed so that it can’t open anything new. The notebook already on that device stays on it.`;
 
 /** “Add “Pixel 9” (Android) to your notebook?” */
 export const addAsk = (model, platform) => `Add “${model || "a new device"}” (${platformWords(platform)}) to your notebook?`;
@@ -377,16 +458,36 @@ export function waitingWords(waiting, locale) {
 export function newsWords(item, locale, { own = null, day: write = null } = {}) {
   const day = write ? write(item.added) : dayWords(item.added, locale);
   const when = day ? ` on ${day}` : "";
+  // A device that signed in and was handed the key (the default): the spec's sentence, "The record of hand-overs."
+  const opened = (name) => `${name} opened your notebook${when}${SIGNED_IN_WITH[item.through] ? `, signed in with ${SIGNED_IN_WITH[item.through]}.` : " by signing in."}`;
+  if (item.what === "handed") return opened(item.name ? `“${item.name}”` : WORDS.handedGone);
   if (item.what === "device") {
     const name = item.name ? `“${item.name}”` : "A device";
+    if (item.how === "service") return opened(name);
     // Each ending carries its own period: one that closes on a quoted name puts the period inside the quote.
     const approved = own && item.by === own ? ", approved from this browser." : item.byName ? `, approved from “${item.byName}.”` : ", approved from another device.";
     const how = item.how === "approval" ? approved : item.how === "recovery" ? ", with your recovery code." : item.how === "passkey" ? ", with your passkey." : ".";
     return `${name} joined your notebook${when}${how}`;
   }
+  // "End-to-end encryption" turned on, or off (a spare key added): the spec's two sentences.
+  const from = item.byName ? ` from “${item.byName}”` : "";
+  if (item.what === "setting") return `End-to-end encryption was turned on for your notebook${from}${when}.`;
+  if (item.kind === "service") return `End-to-end encryption was turned off for your notebook${from}${when}. LIT now keeps a spare key.`;
   const kind = item.kind === "recovery" ? "A new recovery code" : "A passkey that carries the key";
   const by = item.byName ? ` from “${item.byName}.”` : ".";
   return `${kind} was added to your notebook${when}${by}`;
+}
+
+/** True for a notice of a sign-in that opened the notebook: the kind that is followed by where to act on it. */
+export const isSignInNews = (item) => item?.what === "handed" || (item?.what === "device" && item.how === "service");
+
+/** A line of the record of hand-overs, under its device's name: "Website, December 13, 2026, signed in with Google". */
+export function handedLine({ platform, when, through }, locale) {
+  const parts = [platformWords(platform)];
+  const day = dayWords(when, locale);
+  if (day) parts.push(day);
+  parts.push(SIGNED_IN_WITH[through] ? `signed in with ${SIGNED_IN_WITH[through]}` : "signed in");
+  return parts.join(", ");
 }
 
 /**
@@ -420,6 +521,13 @@ export function failureWords(error) {
         return "That would leave nothing that can open your notebook, so nothing was changed.";
       case "behind":
         return "Your notebook’s key was changed on another device. Wait for this browser to sync, and then try again.";
+      case "handOverBroken":
+        return "What the service sent to open your notebook didn’t pass this browser’s checks, so nothing was kept. Try again, or use one of the other ways.";
+      case "serviceKey":
+      case "noSpareKey":
+        return "LIT can’t keep a spare key for your notebook just now, so nothing was changed. Try again later.";
+      case "unknownKind":
+        return WORDS.e2eUpdate;
       default:
         return "This browser couldn’t do that safely, so nothing was changed.";
     }
@@ -430,6 +538,10 @@ export function failureWords(error) {
     if (is("passkey_refused")) return "The passkey wasn’t accepted, and nothing was changed. Try again.";
     if (is("not_allowed", "turnstile")) return "The check that you’re a person didn’t pass. Try again.";
     if (is("not_allowed", "last_way")) return WORDS.wayLast;
+    if (is("not_allowed", "new_session")) return newSessionWords(error.detail?.until);
+    if (is("not_allowed", "fresh_sign_in") || is("not_allowed", "one_device") || is("not_allowed", "already_open")) return WORDS.signInAgain;
+    if (is("not_allowed", "service_key") || is("not_allowed", "service_holder")) return "The spare key couldn’t be made just now, and nothing was changed. Try again.";
+    if (is("exists", "service")) return "Your notebook already has a spare key, so nothing was changed.";
     if (is("not_allowed", "passkey_holds_key")) return WORDS.wayHolds;
     if (is("exists", "waiting")) return "A request is already waiting on this account.";
     if (is("already_set_up")) return "Your account already has a notebook, so this browser will join it instead.";

@@ -5715,8 +5715,9 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
      **Built 2026-11-24 and 25, and closed.** No reader sees an account:
      accounts open in one browser with `?account=preview`, as the desk
      does with `?desk=on` (below, BVJ's fourth yes).
-     **The spare key changes its setup, sign-in page, and home**
-     (2026-11-26; step SK4, after “Before accounts open”; not built).
+     **The spare key changed its setup, sign-in page, and home**
+     (2026-11-26; built in step SK4, 2026-12-14, after “Before accounts
+     open”).
      **The pages**: `/account/` (every screen, signed out to the
      account's home), `/account/connect/` (where a link that carries an
      approval code lands), and a box on `/delete-account/`. What a
@@ -6389,9 +6390,11 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
      its secret typed by BVJ for each environment and two-step sign-in
      required of every member of the Cloudflare account (BVJ). **SK1 is
      written** (2026-11-29, the spec's draft 3), **SK2 is built**
-     (2026-12-13, the reference and vectors version 5), **and SK3 is
+     (2026-12-13, the reference and vectors version 5), **SK3 is
      built** (2026-12-13, the service, with the preview's secret set by
-     BVJ); SK4 and SK5 are not started, so no reader can meet any of it.
+     BVJ), **and SK4 is built** (2026-12-14, the website, behind the
+     account pages' switch); SK5 is not started and accounts are closed,
+     so no reader can meet any of it.
      **Production's service key is not made**: it is made with one offline
      copy (BVJ, 2026-12-13; Phase 6, “Before launch”).
    - **Someone can act if BVJ can't** (BVJ, 2026-11-30, under “Decisions”;
@@ -6655,6 +6658,128 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
      third (Apple and Google off until BDR's ids arrive, the spec's “Still
      open,” 90); the notices and the sign-out sentence follow; notebooks
      already set up on the preview count as having the option on.
+     **Built 2026-12-14**, in a pull request (#885) that was stacked on
+     SK3's (#878). That one merged first, the same day, and `main` was then
+     merged into this one. What to know from it:
+     - **What was built.** Setup that asks nothing: one button, the
+       service's holder alone, no recovery code, and one quiet line that
+       leads to setting up with the option on. A browser that signs in
+       reads the holder list, asks for the keyring
+       (`POST /keyring/service`), checks it with the reference's
+       `acceptHandOver`, and joins; its reader sees “Opening your
+       notebook…” and then their account. The setting is read from the
+       holder cards (`readHolderList`), and the account's home has
+       “End-to-end encryption,” on and off, with where the key lives
+       inside it; “Add a device” says to sign in, with approval folded
+       beneath; “Sign-ins that opened your notebook” lists the record
+       under the devices. A session that is new to the notebook is told
+       the day in place of each of the five things it can't do. The
+       browser keeps the session that last opened the notebook (`was`),
+       so one whose sign-in ran out comes back as the device it was. The
+       notices, on the home and on the page being read: a sign-in that
+       opened the notebook (with where to act on it), and the option
+       turned on or off. Removing a device uses the spec's sentence (107)
+       with the offer to turn the option on; signing out and deleting say
+       what is true under the default. The sign-in screen puts Apple and
+       Google first once their ids are set, with the passkey and “Create
+       an account” as plain links, and carries one sentence above the
+       buttons that links the Terms and the Privacy Policy (Fable's
+       research, question 4), on `/delete-account/`'s box too. A dead
+       spare key is replaced wherever the lists are read. `/privacy`'s
+       storage paragraph names what a syncing browser newly keeps.
+     - **What was verified.** `npm test` (5,240, 33 of them new in three
+       files that run the model, the pages, and a reading page against
+       the service's own code with the vectors' service key), `npm run
+       check`, the build, and `npm run check:links`. **In a browser**:
+       headless Chrome over the DevTools protocol, two devices with
+       virtual passkeys (the second holding a copy of the first's, as a
+       synced one is), the production build served from the branch's own
+       `dist/`, and a local `wrangler dev` of the branch's service with
+       the vectors' key. Seen there, with no error in either page: the
+       sign-in screen; a new account and the default setup; the option's
+       screen and back; the home; a second device signing in and joining
+       with nothing asked (`GET /holders`, `POST /keyring/service`,
+       `POST /devices`), and its home with the three notes and the
+       delete box's; the first device's chapter page saying who opened
+       the notebook, and its home with the notice and the record; the
+       question that removes a device; the option turned on (the
+       question, the code, two groups typed back) and off, each told on
+       the other device; the second device removed, signed out, signed
+       in again, and handed the key again; and, in a second walk, the
+       option turned on with “Follows my account” (one more passkey
+       prompt, a passkey holder), turned off, and the passkey left
+       carrying the key stopped with no recovery code made. The local
+       service's process tree was ended afterward and its port checked.
+     - **What wasn't.** **Nothing has run against the deployed preview**:
+       it had no spare key while this was built and checked (#878 merged
+       later the same day), and it takes the website's calls from
+       `litbible.net` and a dev server alone, so these pages meet it once
+       they are on `main`, or from a dev server of this branch. Apple's
+       and Google's buttons
+       have never been drawn against the real providers (the website's
+       ids are still unset): their order is tested with stand-ins. No
+       real passkey, password manager, Safari, or Firefox. Tests alone,
+       never a browser: a proof refused `own_entry`, an answer lost
+       mid-join, the ten minutes and the seven days (dates were moved in
+       the database, never waited for), and a dead spare key replaced.
+       The local run doesn't send the site's headers, so the Content
+       Security Policy never met these screens (the step adds no origin
+       and no inline style). A phone's page was not looked at.
+     - **The spec changed where the code needed more than it said**: its
+       “Changed in step SK4,” and each reading is a pick under its “Still
+       open,” 131 to 138. **BVJ took all eight as written** (2026-12-14;
+       “Decisions,” that day), and they now wait on BDR. The ones a reader could
+       meet: a browser the service no longer knows as the device it was
+       joins again as a new device, and its old entry stays on the list
+       until the reader removes it (131); a dropped connection while
+       joining costs no second sign-in (132); a spare key LIT lost is
+       replaced the next time any of the reader's devices looks, with
+       nothing said (133); a replacement is never announced as “turned
+       off” (134); stopping a passkey that still carries the key makes no
+       recovery code under the default (135); “Start a new notebook”
+       isn't offered while signing in still opens the notebook (136);
+       approving a device stays within reach under the default, one
+       fold down (137); and a sign-in that takes the id of a device the
+       reader removed is still told of (138).
+     - **A second reader of the code found four faults before the push**
+       (an Opus review of the diff against the service's code), each
+       shown by a failing test first and then fixed: a hand-over to a
+       device id that left the list and came back went untold on a device
+       that remembered the id (138); a join whose answer was lost, taken
+       up under another sign-in, asked the same thing forever (132); the
+       keyring fetched to finish such a join skipped the check against
+       one the browser already holds; and a browser that signed in again
+       while still new drew the buttons the service would refuse. A fifth
+       is a limit, written into 134: two changes of the setting between
+       two reads are told by where they ended.
+     - **Every new sentence is Claude's, and BVJ took them as written**
+       (2026-12-14), each listed in the pull request with a pick where
+       there was a choice. They follow the three
+       rules in `desk-account-words.mjs`'s header: the option's name and
+       its one description; nothing under the default that says “only
+       you” or “we can't read it”; and the spec's own sentences as
+       written. SK5 owns the final words.
+     - **Two picks on `/privacy`**, taken with the sentences
+       (`src/pages/CLAUDE.md`, rules 1, 4, and 5): the storage paragraph gained three clauses (the sign-in a
+       browser last opened the notebook with; the sign-ins it has told
+       its reader of; how the encryption was set when it last looked),
+       and **the effective date was not moved**, since accounts are
+       closed and SK5 rewrites the account parts and moves it then. The
+       change files an issue on the LSC site's repository when it
+       reaches `main`.
+     - **For Featherboa** (#736, whose account pages are restyled): the
+       new screens are built from the same parts as the old (`ui.js`), so
+       what it carries over is its own changes to them: its button
+       classes on the new buttons (one new kind, “plain,” a link-like
+       button: `.account__button--plain`), three new classes
+       (`.account__agree`, `.account__offer`, `.account__handed`), its
+       capital “Notebook” in the new sentences, and its help page's
+       address. `SITE-FEATHERBOA.md` already expects the “End-to-end
+       encryption” section.
+     - **Left alone on purpose**: every page SK5 owns (`/terms/`, the
+       help page, the first-time card, the tour, the Settings tab, and
+       `/privacy` beyond its storage paragraph), the service, and the
+       Featherboa branch.
    - **SK5. The words**: `/privacy`, `/terms/`, the help page's “Ways to
      keep your notebook,” the first-time card, the tour, and the Settings
      tab, each true at each setting, with the sentence on legal demands.
@@ -9108,6 +9233,43 @@ split itself is still a proposal BVJ worked within but hasn't confirmed.
   values, so themes, print and contrast decide how they look, and a
   reader's accessibility font still wins on screen. Left out: images and
   tables. The set can grow later but never shrink.
+
+### 2026-12-14 (the spare key, step SK4: eight picks and the new sentences, each as written)
+
+**Step SK4 made eight picks that neither BVJ nor BDR had seen**
+(`STUDY-DESK-ENCRYPTION.md`, “Still open,” 131 to 138), and wrote every
+sentence a reader meets about the spare key. Its report gave BVJ a line on
+each pick, and its pull request (#885) each sentence, with Claude's
+choice where there was one. Asked “Take the picks on readings 131 to 138
+and the new sentences as written?”, BVJ answered: “Take as written.”
+
+- **The eight picks** (131 to 138): a browser the service no longer knows
+  as the device it was joins again as a new device, and its old entry
+  stays for the reader to remove (131); a browser keeps the device it
+  asks for before it asks, so a dropped connection costs no second
+  sign-in (132); a spare key LIT lost is replaced the next time a device
+  looks, with nothing said (133); how a browser knows the setting
+  changed, with the limit that two changes between two looks are told by
+  where they ended (134); stopping a leftover passkey makes no recovery
+  code under the default (135); “Start a new notebook” isn't offered
+  while signing in still opens the notebook (136); approving a device
+  stays within reach under the default (137); and a sign-in that takes
+  the id of a removed device is still told of (138).
+- **The sentences**, among them the four the report named as real
+  choices: the sign-in page's opening sentence, changed because the old
+  one (“a key we never have”) is false under the default; the agreement
+  sentence above the sign-in buttons, as Fable's research drafted it;
+  “That means our service can open your notebook,” kept in the question
+  that turns the option off; and the sign-out box's sentence about the
+  first seven days. **`/privacy`'s effective date stays where it is**
+  until step SK5 moves it. The pages' final words are still SK5's.
+- **Two design choices that were not part of that question, asked next
+  and kept** (BVJ: “Keep both”): the Recovery code section is hidden
+  under the default unless a code is left from when the option was on,
+  and the sign-in screen draws its buttons only once the service has
+  said which ways it offers.
+- **For BDR**: all eight now wait on BDR alone
+  (`STUDY-DESK-FOR-THE-APPS.md`, ask 36).
 
 ### 2026-12-13 (the spare key, step SK3: eight picks, one changed)
 

@@ -1,15 +1,16 @@
 // src/scripts/desk/account/notebook.js
 //
 // The half of the account page that touches the notebook's key (the plan's
-// step 4h): setting the notebook up, joining it, the account's home on a
-// computer that syncs (the sync's status, where the key lives, the devices,
+// step 4h, and the spare key's step SK4): setting the notebook up, joining
+// it, the account's home on a computer that syncs (the sync's status,
+// "End-to-end encryption" with where the key lives inside it, the devices,
 // the recovery code, the ways to sign in), and the step behind "Reconnect"
 // for each stop only the reader can settle. ./page.js imports this file,
 // dynamically, only on a computer with the Study Desk on: it brings the
 // encryption and the sync with it, and a phone's browser never loads it.
 //
 // The rules are src/lib/desk-account.mjs's and are kept there: this file
-// stores, links, and draws. Four things it must keep true itself:
+// stores, links, and draws. Five things it must keep true itself:
 //
 //   - A SETUP CUT SHORT IS NEVER LOST. Before `POST /notebook` goes, the
 //     device's keys, the keyring sealed to them, and the recovery code sealed
@@ -27,6 +28,14 @@
 //     ("Join the new notebook"), never by itself.
 //   - A PRF OUTPUT IS USED AND DROPPED. It opens or seals one holder and is
 //     never stored, logged, or sent.
+//   - A JOIN BY THE SPARE KEY ASKS FOR ONE DEVICE. By default the service
+//     hands the notebook's key to a browser that signs in, and it answers a
+//     sign-in for one device id. The device is kept beside the page's
+//     sign-in (inside "account", as a setup is) before the service is asked,
+//     so a page loaded again asks for the same one, and a join whose answer
+//     never came is finished from the keyring the service holds for it
+//     (`joinWithSpareKey`). The reader is asked nothing, and the key is taken
+//     on the service's word only after the reference's checks.
 
 import {
   AccountRefusal,
@@ -37,13 +46,17 @@ import {
   findRequest,
   grant,
   groupsToAsk,
+  handOvers,
   hasRecoveryCode,
   join,
+  joinBySpareKey,
+  mendSpareKey,
   newDevice,
   newRecoveryCode,
   news,
   openWithPasskey,
   openWithRecoveryCode,
+  ownKeyring,
   prove,
   readHolders,
   readLists,
@@ -51,12 +64,15 @@ import {
   renameDevice,
   seenIn,
   setUp,
+  settingSeen,
   signOutDevice,
   switchToDeviceOnly,
+  turnOffEndToEnd,
+  turnOnEndToEnd,
   waysToOpen,
   whereKeyLives,
 } from "../../../lib/desk-account.mjs";
-import { addPasskeyWay, askToReplace, endSession, must, readAccount, removeWay } from "../../../lib/desk-account-session.mjs";
+import { addPasskeyWay, askToReplace, endSession, must, newUntil, readAccount, removeWay } from "../../../lib/desk-account-session.mjs";
 import {
   CONNECT_PATH,
   WORDS,
@@ -67,6 +83,9 @@ import {
   deviceLine,
   deviceName,
   failureWords,
+  handedLine,
+  isSignInNews,
+  newSessionWords,
   newsWords,
   removeAsk,
   renamedWords,
@@ -164,6 +183,7 @@ async function linkUp(ctx, { device, held, carry }) {
   S.connector = await linkNotebook({ store, service: S.service, token, notebook: held.notebook, device, keyring: held, replace: S.replace === true, carry });
   S.link = S.connector.link;
   S.session = null;
+  S.join = null;
   S.passkey = null;
   S.joining = false;
   S.replace = false;
@@ -309,15 +329,16 @@ async function resumeSetup(ctx) {
   return true;
 }
 
-/** The first-time choice: where the notebook's key lives. The final wording is step 4j's. */
-export async function showSetup(ctx) {
-  const { S, ui } = ctx;
-  await dropSetup(ctx); // the account has no notebook, so a setup kept from before never landed
-  const canFollow = syncedPasskeys(S.account).length > 0 && S.passkey?.prfEnabled !== false;
-
+/**
+ * The two choices inside "End-to-end encryption": where the notebook's key
+ * lives. `name` names the radio group and its ids; "Follows my account" is
+ * off, with the reason under it, where no passkey here can carry the key.
+ * Returns { form, where() }.
+ */
+function keyChoices(name, { canFollow }) {
   const choice = (value, title, body, { checked = false, off = false } = {}) => {
-    const id = `account-key-${value}`;
-    const input = h("input", { type: "radio", name: "account-key", id, value, checked: checked || null, disabled: off || null });
+    const id = `${name}-${value}`;
+    const input = h("input", { type: "radio", name, id, value, checked: checked || null, disabled: off || null });
     return h(
       "div",
       { class: "account__choice" },
@@ -333,18 +354,51 @@ export async function showSetup(ctx) {
     choice("account", WORDS.followTitle, WORDS.followBody, { checked: canFollow, off: !canFollow }),
     choice("device", WORDS.deviceTitle, WORDS.deviceBody, { checked: !canFollow }),
   );
-  const go = button(ui, WORDS.setupContinue, () => runSetup(ctx, form.querySelector("input:checked")?.value === "account" ? "account" : "device"), { kind: "primary" });
+  return { form, where: () => (form.querySelector("input:checked")?.value === "account" ? "account" : "device") };
+}
+
+/**
+ * Setting up (step SK4; the final wording is step SK5's). BY DEFAULT THE
+ * READER IS ASKED NOTHING: the service keeps a spare key, the screen says so
+ * in a sentence, and one quiet line names the option, with the way to set up
+ * with it. Where the deployment names no service key (`GET /account`'s
+ * `serviceKey` is null) no spare key can be made, and the option's own
+ * setup is the only one.
+ */
+export async function showSetup(ctx) {
+  const { S, ui } = ctx;
+  await dropSetup(ctx); // the account has no notebook, so a setup kept from before never landed
+  if (!S.account?.serviceKey) return showSetupOn(ctx, { back: false });
   ui.show([
     ctx.title(WORDS.setupTitle),
+    h("p", { text: WORDS.setupSpare }),
+    h("div", { class: "account__actions" }, button(ui, WORDS.setupGo, () => runSetup(ctx, "spare"), { kind: "primary" }), signOutLink(ctx)),
+    h("p", { class: "account__hint", text: WORDS.setupOption }),
+    h("div", { class: "account__actions" }, button(ui, WORDS.setupOptionGo, () => showSetupOn(ctx, { back: true }), { kind: "plain" })),
+  ]);
+  return undefined;
+}
+
+/** Setting up with "End-to-end encryption" on: where the notebook's key lives, and then the recovery code. */
+function showSetupOn(ctx, { back }) {
+  const { S, ui } = ctx;
+  const canFollow = syncedPasskeys(S.account).length > 0 && S.passkey?.prfEnabled !== false;
+  const choices = keyChoices("account-key", { canFollow });
+  const go = button(ui, WORDS.setupContinue, () => runSetup(ctx, choices.where()), { kind: "primary" });
+  ui.show([
+    ctx.title(WORDS.setupTitle),
+    back ? h("p", { text: WORDS.setupOn }) : null,
     h("p", { text: WORDS.setupLede }),
-    form,
+    choices.form,
     h("p", { class: "account__hint", text: WORDS.setupNext }),
-    h("div", { class: "account__actions" }, go, signOutLink(ctx)),
+    h("div", { class: "account__actions" }, go, back ? button(ui, WORDS.setupOptionBack, () => showSetup(ctx)) : null, signOutLink(ctx)),
   ]);
 }
 
+/** `choice` is "spare" (the default), or where the key lives with the option on: "account" or "device". */
 async function runSetup(ctx, choice) {
   const { S, ui, call, db } = ctx;
+  const spare = choice === "spare" ? S.account?.serviceKey : null;
   let passkey = null;
   if (choice === "account") {
     let got = S.passkey?.prf ? { id: S.passkey.id, output: S.passkey.prf } : null;
@@ -360,28 +414,33 @@ async function runSetup(ctx, choice) {
     made = await setUp({
       call,
       device,
+      spare,
       passkey,
       recovery: true,
       random: random(ctx),
       keep: async ({ code, notebook, held }) => {
         const sealed = await sealKeyring({ keyring: held, recipientPublic: device.key.public });
-        kept = await sealCode(device, code, groups, notebook);
+        // By default there is no code: the spare key is the way back.
+        kept = code ? await sealCode(device, code, groups, notebook) : null;
         S.session = { ...S.session, setup: { notebook, device, sealed: { enc: sealed.enc, ct: sealed.ct }, code: kept } };
         await db.set({ account: S.session });
       },
     });
   } catch (error) {
-    // A refusal means nothing was made. No answer means it may have been: what was kept stays for the next try.
-    if (!(error instanceof AccountRefusal)) throw error;
+    // A refusal, or a holder that couldn't be made, means nothing was made. No answer means it may have
+    // been: what was kept stays for the next try.
+    if (!(error instanceof AccountRefusal) && !(error instanceof AccountStop)) throw error;
     await dropSetup(ctx);
-    if (!error.is("already_set_up")) throw error;
+    if (!(error instanceof AccountRefusal) || !error.is("already_set_up")) throw error;
     await ctx.refresh();
     await showJoin(ctx);
     ui.say(failureWords(error));
-    return;
+    return undefined;
   }
-  await linkUp(ctx, { device, held: made.held, carry: { code: kept } });
-  showCode(ctx, { code: made.code, groups, after: () => showHome(ctx, WORDS.codeDone) });
+  await linkUp(ctx, { device, held: made.held, carry: kept ? { code: kept } : undefined });
+  if (made.code) showCode(ctx, { code: made.code, groups, after: () => showHome(ctx, WORDS.codeDone) });
+  else await showHome(ctx, WORDS.setupDone);
+  return undefined;
 }
 
 /** Ends a sign-in that has joined nothing, from the setup and join screens. */
@@ -446,16 +505,159 @@ function codeFigure(code) {
   return h("div", { class: "account__figure" }, h("p", { class: "account__code account__code--short", translate: "no", text }), qr);
 }
 
+/** The device a join by the spare key asks for, kept before the service is asked (the header's fifth rule). */
+async function keepJoin(ctx, J) {
+  const { S, db } = ctx;
+  const join = { notebook: J.notebook, device: J.device };
+  S.join = join; // for this visit, whoever's sign-in it is
+  // Joining again with the sync's own sign-in there is no page sign-in to keep it beside.
+  if (!S.session || S.session.join?.device?.id === J.device.id) return;
+  S.session = { ...S.session, join };
+  await db.set({ account: S.session });
+}
+
+async function dropJoin(ctx) {
+  const { S, db } = ctx;
+  S.join = null;
+  if (!S.session?.join) return;
+  const { join: _gone, ...rest } = S.session;
+  S.session = rest;
+  await db.set({ account: rest });
+}
+
+/** Ends the page's own sign-in, where it has one: a sign-in that can no longer be handed the key is not left alive. */
+async function endPageSignIn(ctx) {
+  if (!ctx.S.session) return;
+  try {
+    await endSession(ctx.call);
+  } catch {
+    /* offline, or ended already: it runs out on its own */
+  }
+  await ctx.forget();
+}
+
 /**
- * The account has a notebook and this browser isn't in it: by the passkey
- * that holds the key, by approval from a device that has it, or with the
- * recovery code.
+ * The default (the spec's "By the spare key"): this browser asks the service
+ * for the keyring, checks it, and joins, and its reader is asked nothing.
+ * Returns { done: true } when the page has moved on (joined, signing in
+ * again, or a failure said with its "Try again"), else { done: false, note }
+ * and the other ways are offered.
+ */
+async function joinWithSpareKey(ctx, J) {
+  const { S, ui, call, db } = ctx;
+  ui.show([ctx.title(WORDS.joinTitle), h("p", { class: "account__loading", text: WORDS.joinOpening })]);
+  const again = [S.join, S.session?.join].find((kept) => kept?.notebook === J.notebook && kept.device?.id) ?? null;
+  if (again) J.device = again.device;
+  await keepJoin(ctx, J);
+  const linked = async (held) => {
+    await linkUp(ctx, { device: J.device, held });
+    await showHome(ctx, WORDS.joined);
+    return { done: true };
+  };
+  const signInAgain = () => {
+    ctx.showSignedOut(WORDS.signInAgain);
+    return { done: true };
+  };
+  // Joining again, this browser already holds a keyring for the notebook: whichever keyring it is given
+  // (handed over, or its own entry's) is checked against that one, and is never a reason to drop it.
+  let held = null;
+  let highest;
+  // What a refusal leads to. Null, or anything thrown from here, is said with “Try again.”
+  const refused = async (error) => {
+    if (!(error instanceof AccountRefusal)) return null;
+    const open = error.is("not_allowed", "already_open");
+    const listed = error.is("exists", "device");
+    // A join that was accepted and whose answer never came: the device has its entry, and the service
+    // holds its keyring. It is opened and checked as one handed over is, and the session proves the key.
+    if (again && (open || listed)) {
+      const kept = await ownKeyring({ call, device: J.device, notebook: J.notebook, held, highest });
+      const proved = kept
+        ? await prove({ call, device: J.device, held: kept }).then(
+            () => true,
+            (failed) => {
+              if (failed instanceof AccountRefusal && failed.is("not_allowed", "own_entry")) return false;
+              throw failed;
+            },
+          )
+        : false;
+      if (proved) return linked(kept);
+      // The entry was joined under another sign-in (the reader signed out and in again between), and the
+      // service attaches a sign-in that is new to its own entry alone. This one joins as a new device,
+      // once, and the entry it can't take stays on the list for the reader to remove.
+      if (listed && !J.fresh) {
+        await dropJoin(ctx);
+        J.device = await newDevice({ name: deviceName(userAgent(ctx)) });
+        J.fresh = true;
+        return joinWithSpareKey(ctx, J);
+      }
+    }
+    // An open session has no spare key to ask for. A device whose session is open and that can't open
+    // its key signs its own entry out, signs its reader in again, and joins as a new device.
+    if (open) {
+      const id = S.session ? S.account?.session?.device : S.connector?.device()?.id;
+      try {
+        await signOutDevice({ call, device: id ? { id } : null });
+      } catch (failed) {
+        if (!(failed instanceof AccountRefusal)) throw failed;
+      }
+      await dropJoin(ctx);
+      if (S.session) await ctx.forget();
+      return signInAgain();
+    }
+    // The sign-in is more than ten minutes old, or it was answered for another device: sign in again.
+    if (error.is("not_allowed", "fresh_sign_in") || error.is("not_allowed", "one_device")) {
+      if (error.is("not_allowed", "one_device")) await dropJoin(ctx);
+      await endPageSignIn(ctx);
+      return signInAgain();
+    }
+    // No spare key after all (the option was turned on a moment ago), or a dead one: the other ways.
+    if (error.is("gone", "holder")) {
+      await dropJoin(ctx);
+      J.holders = await readHolders(call);
+      J.ways = { ...waysToOpen(J.holders), spare: false };
+      return { done: false };
+    }
+    return null;
+  };
+  try {
+    const mine = S.connector?.link?.notebook === J.notebook ? S.connector : null;
+    held = mine ? await mine.keyring() : null;
+    highest = held ? (await db.get("meta"))?.highest : undefined;
+    const joined = await joinBySpareKey({ call, device: J.device, notebook: J.notebook, was: await db.get("was"), held, highest });
+    return await linked(joined.held);
+  } catch (first) {
+    let error = first;
+    try {
+      const ended = await refused(first);
+      if (ended) return ended;
+    } catch (later) {
+      error = later;
+    }
+    // What was handed over didn't pass this browser's checks: nothing was kept, and the other ways are offered.
+    if (error instanceof AccountStop && error.why === "handOverBroken") return { done: false, note: failureWords(error) };
+    // No answer, most often. The device asked for is kept, so the next try asks for the same one.
+    ui.show([ctx.title(WORDS.joinTitle), h("div", { class: "account__actions" }, button(ui, WORDS.tryAgain, () => showJoin(ctx), { kind: "primary" }), signOutLink(ctx))]);
+    ui.fail(error);
+    return { done: true };
+  }
+}
+
+/**
+ * The account has a notebook and this browser isn't in it. By default the
+ * service keeps a spare key, and the browser asks for it. With "End-to-end
+ * encryption" on: by the passkey that holds the key, by approval from a
+ * device that has it, or with the recovery code.
  */
 export async function showJoin(ctx, note) {
   const { S, call } = ctx;
   if (await resumeSetup(ctx)) return;
   const holders = await readHolders(call);
   const J = { device: await newDevice({ name: deviceName(userAgent(ctx)) }), holders, ways: waysToOpen(holders), notebook: S.account.notebook, stop: null };
+  if (J.ways.spare) {
+    const ended = await joinWithSpareKey(ctx, J);
+    if (ended.done) return;
+    note = ended.note ?? note;
+  }
   // The passkey that just signed the reader in may open the notebook with no second prompt.
   if (S.passkey?.prf) {
     const { id, prf } = S.passkey;
@@ -483,6 +685,9 @@ function drawJoin(ctx, J, note) {
   J.stop?.();
   J.area = h("div", { class: "account__step" });
   const ways = [];
+  // The spare key is there and what it handed over didn't pass: asking again is the first way.
+  if (J.ways.spare) ways.push(button(ui, WORDS.tryAgain, () => showJoin(ctx), { kind: "primary" }));
+  const lead = J.ways.spare ? "quiet" : "primary";
   if (J.ways.passkeys.length) {
     ways.push(
       button(
@@ -494,11 +699,11 @@ function drawJoin(ctx, J, note) {
           if (!opened) return ui.warn(WORDS.joinPasskeyNo);
           await finishJoin(ctx, J, opened);
         },
-        { kind: "primary" },
+        { kind: lead },
       ),
     );
   }
-  ways.push(button(ui, WORDS.joinApprove, () => startApproval(ctx, J), { kind: J.ways.passkeys.length ? "quiet" : "primary" }));
+  ways.push(button(ui, WORDS.joinApprove, () => startApproval(ctx, J), { kind: J.ways.passkeys.length ? "quiet" : lead }));
   if (J.ways.recovery) ways.push(button(ui, WORDS.joinRecovery, () => drawRecovery(ctx, J)));
   // A request that waits (to start a new notebook, or to delete the account) is said here too,
   // with its Cancel for the sign-in that asked.
@@ -525,6 +730,8 @@ function drawJoin(ctx, J, note) {
 function cantPart(ctx, J) {
   const { S, ui, call } = ctx;
   if (S.account?.waiting) return null;
+  // Its words ("no one can open it, and we can't either") hold only where the service keeps no spare key.
+  if (J.ways.spare) return null;
   return h(
     "details",
     { class: "account__more-ways" },
@@ -624,12 +831,15 @@ function stopPart(ctx, status) {
     } catch (error) {
       if (!(error instanceof AccountRefusal) || !error.is("sign_in")) throw error;
     }
-    if (!account) return ctx.signIn(); // signs in, and comes back to join
+    if (!account) return signInHere(); // signs in, and comes back to join
     S.account = account;
     return account.notebook ? showJoin(ctx) : showSetup(ctx);
   };
+  // With a passkey alone the prompt opens here. Once Apple or Google is offered, the reader may have no
+  // passkey at all, so the sign-in screen and its buttons are shown.
+  const signInHere = async () => ((await ctx.providers().catch(() => [])).length ? ctx.showSignedOut() : ctx.signIn());
   const actions = [];
-  if (status.state === "signedOut") actions.push(button(ui, WORDS.stopSignIn, () => ctx.signIn(), { kind: "primary" }));
+  if (status.state === "signedOut") actions.push(button(ui, WORDS.stopSignIn, signInHere, { kind: "primary" }));
   else if (status.state === "otherNotebook") actions.push(button(ui, WORDS.stopJoinNew, () => rejoin(true), { kind: "primary" }));
   else actions.push(button(ui, WORDS.stopJoin, () => rejoin(false), { kind: "primary" }));
   actions.push(
@@ -662,11 +872,14 @@ export async function showHome(ctx, note) {
   const stop = h("div", { class: "account__stop-slot" });
   const said = h("div", { class: "account__news" });
   const waiting = h("div");
-  const key = section(WORDS.keyTitle);
+  const e2e = section(WORDS.e2eTitle);
   const devices = section(WORDS.devicesTitle);
   const recovery = section(WORDS.recoveryTitle);
   const ways = section(WORDS.waysTitle);
-  const needOpen = [key, devices, recovery];
+  const needOpen = [e2e, devices, recovery];
+  // By default there is no recovery code and nothing to say of one: the section is for a notebook that
+  // has one, or has "End-to-end encryption" on, where one is required.
+  const shows = (part) => part !== recovery || (H.lists !== null && (H.lists.endToEnd || hasRecoveryCode(H.lists)));
   const slot = h("div", { "data-desk-sync-slot": true, hidden: true });
   const end = section(WORDS.endTitle);
   // THE HOME FILLS FROM THE TOP DOWN (BVJ, 2026-11-25). The three sections above wait on the notebook's
@@ -675,7 +888,7 @@ export async function showHome(ctx, note) {
   // already see, or is about to press, moves down the page.
   const rest = h("div", { class: "account__rest", hidden: true }, ways, end);
 
-  ui.show([ctx.title(WORDS.homeTitle), note ? h("p", { class: "account__note", text: note }) : null, stop, said, section(WORDS.syncTitle, slot), waiting, key, devices, recovery, rest]);
+  ui.show([ctx.title(WORDS.homeTitle), note ? h("p", { class: "account__note", text: note }) : null, stop, said, section(WORDS.syncTitle, slot), waiting, e2e, devices, recovery, rest]);
   doc.dispatchEvent(new CustomEvent(SLOT_EVENT));
   const alive = ui.live();
   const again = (text) => showHome(ctx, text);
@@ -715,7 +928,8 @@ export async function showHome(ctx, note) {
       if (out.querySelector(".account__confirm")) return;
       out.append(
         confirmBox(ui, {
-          ask: signOutAsk(H.lists ? whereKeyLives(H.lists) : null),
+          // By default, signing in again is all that coming back takes; with the option on, where the key lives decides.
+          ask: signOutAsk(H.lists ? (H.lists.endToEnd ? whereKeyLives(H.lists) : "spare") : null),
           yes: WORDS.signOutConfirm,
           onYes: async () => {
             const device = connector.device();
@@ -741,6 +955,8 @@ export async function showHome(ctx, note) {
     out.append(opener);
     end.replaceChildren(end.firstChild, out, ...(S.account && parts.remove ? [parts.remove] : []));
     drawWays();
+    // What a session new to the notebook may do is the account's to say: drawn again once it is known.
+    if (H.lists) drawE2e();
   };
 
   const change = async (run) => {
@@ -748,8 +964,20 @@ export async function showHome(ctx, note) {
     await connector.adopt(result.held);
     return result;
   };
-  /** A change of key that may make a recovery code: kept before the request, dropped on a refusal, shown after. */
-  const changeWithCode = async (run, done) => {
+  /**
+   * This browser's own change of "End-to-end encryption" is nothing to tell its reader of later: what
+   * it has seen is brought up to the change at once (`settingSeen`), not left for the next look.
+   */
+  const sawOwn = async ({ on, ids }) => {
+    const seen = await db.get("seen");
+    if (Array.isArray(seen)) await db.set({ seen: settingSeen(seen, { on, ids }) });
+  };
+  /**
+   * A change of key that may make a recovery code: kept before the request, dropped on a refusal, shown
+   * after. `setting` is { on } where the change turns "End-to-end encryption" on; `codeDone` is what the
+   * home says once the code is confirmed.
+   */
+  const changeWithCode = async (run, done, { setting = null, codeDone = WORDS.codeDone } = {}) => {
     const groups = groupsToAsk(random(ctx));
     let result;
     try {
@@ -758,7 +986,8 @@ export async function showHome(ctx, note) {
       if (error instanceof AccountRefusal || error instanceof AccountStop) await db.set({ code: undefined });
       throw error;
     }
-    if (result.code) return showCode(ctx, { code: result.code, groups, after: () => showHome(ctx, WORDS.codeDone) });
+    if (setting) await sawOwn({ on: setting.on, ids: result.added.map((holder) => holder.id) });
+    if (result.code) return showCode(ctx, { code: result.code, groups, after: () => showHome(ctx, codeDone) });
     return again(done);
   };
 
@@ -768,7 +997,8 @@ export async function showHome(ctx, note) {
     focusConfirm(holder);
   };
 
-  const drawKey = () => {
+  /** Where the key lives, inside the option: "Follows my account" or "This device only," and the switch between them. */
+  const keyBox = () => {
     const where = whereKeyLives(H.lists);
     const box = h("div", { class: "account__row" }, h("p", { text: where === "account" ? WORDS.keyAccount : WORDS.keyDevice }));
     const opener = h("button", { type: "button", class: "account__button account__button--quiet", text: where === "account" ? WORDS.keyToDevice : WORDS.keyToAccount });
@@ -786,8 +1016,82 @@ export async function showHome(ctx, note) {
             },
           }),
     );
-    if (where === "account" || syncedPasskeys(S.account).length) box.append(opener);
-    key.replaceChildren(key.firstChild, box);
+    // A holder of a kind this version doesn't know: it switches nothing that rests on knowing every holder.
+    if (!H.lists.unknownKinds && (where === "account" || syncedPasskeys(S.account).length)) box.append(opener);
+    return box;
+  };
+
+  /** Turning the option on: the question, the choice of where the key lives, and then the new recovery code. */
+  const askTurnOn = (box, opener) => {
+    if (box.querySelector(".account__confirm")) return;
+    const carried = whereKeyLives(H.lists) === "account"; // a passkey carries the key already, and is kept
+    const choices = keyChoices("account-e2e", { canFollow: carried || syncedPasskeys(S.account).length > 0 });
+    box.append(
+      confirmBox(ui, {
+        ask: WORDS.e2eOnAsk,
+        more: choices.form,
+        yes: WORDS.e2eOnYes,
+        onYes: async () => {
+          const where = choices.where();
+          let passkey = null;
+          if (where === "account" && !carried) {
+            const got = await passkeyOutput(ctx, syncedPasskeys(S.account).map((way) => fromBase64url(way.credential)));
+            if (!got) return ui.warn(WORDS.followFailed);
+            passkey = { credential: got.id, prf: got.output };
+          }
+          return changeWithCode((rest) => turnOnEndToEnd({ ...rest, where, passkey }), WORDS.e2eNowOn, { setting: { on: true }, codeDone: WORDS.e2eNowOn });
+        },
+        onCancel: () => opener.focus(),
+      }),
+    );
+    focusConfirm(box);
+  };
+
+  /** Turning the option off: the service is given a spare key again. The key doesn't change. */
+  const turnOff = async () => {
+    const made = await turnOffEndToEnd({ call: connector.call, held: H.held, lists: H.lists, serviceKey: S.account?.serviceKey, random: random(ctx) });
+    await sawOwn({ on: false, ids: [made.holder.id] });
+    await again(WORDS.e2eNowOff);
+  };
+
+  /**
+   * "End-to-end encryption," on or off, with where the key lives inside it (step SK4). The setting is
+   * read from the holder cards this browser opened (`lists.endToEnd`), never from the service's word.
+   */
+  const drawE2e = () => {
+    const on = H.lists.endToEnd;
+    const parts = [h("p", { text: on ? WORDS.e2eOn : WORDS.e2eOff })];
+    const row = h("div", { class: "account__row" });
+    if (on) {
+      parts.push(h("h3", { class: "account__subhead", text: WORDS.keyTitle }), keyBox());
+      // Turning it off seals a spare key to the service's key: a deployment that names none can keep none.
+      if (S.account?.serviceKey) {
+        const opener = h("button", { type: "button", class: "account__button account__button--quiet", text: WORDS.e2eTurnOff });
+        opener.addEventListener("click", () => ask(row, opener, { ask: WORDS.e2eOffAsk, yes: WORDS.e2eOffYes, onYes: turnOff }));
+        row.append(opener);
+        parts.push(row);
+      }
+    } else {
+      const until = newUntil(S.account);
+      if (H.lists.unknownKinds) row.append(h("p", { class: "account__hint", text: WORDS.e2eUpdate }));
+      // A session that is new to the notebook can't turn it on yet, and is told when it can.
+      else if (until) row.append(h("p", { class: "account__hint", text: newSessionWords(until, ctx.locale) }));
+      else {
+        const opener = h("button", { type: "button", class: "account__button account__button--quiet", text: WORDS.e2eTurnOn, "data-account-e2e-on": true });
+        opener.addEventListener("click", () => askTurnOn(row, opener));
+        row.append(opener);
+      }
+      parts.push(row);
+      // A passkey left carrying the key from a time the option was on still opens the notebook, so it is said.
+      if (whereKeyLives(H.lists) === "account" && !H.lists.unknownKinds) {
+        const left = h("div", { class: "account__row" }, h("p", { text: WORDS.leftPasskey }));
+        const opener = h("button", { type: "button", class: "account__button account__button--quiet", text: WORDS.leftPasskeyStop });
+        opener.addEventListener("click", () => ask(left, opener, { ask: WORDS.leftPasskeyAsk, yes: WORDS.leftPasskeyYes, onYes: () => changeWithCode(switchToDeviceOnly, WORDS.keyChanged) }));
+        left.append(opener);
+        parts.push(left);
+      }
+    }
+    e2e.replaceChildren(e2e.firstChild, ...parts);
   };
 
   const drawDevices = () => {
@@ -818,16 +1122,54 @@ export async function showHome(ctx, note) {
         row.append(opener);
       } else {
         const opener = h("button", { type: "button", class: "account__button account__button--quiet", text: WORDS.remove, "aria-label": `${WORDS.remove} ${entry.name}` });
-        opener.addEventListener("click", () =>
-          ask(row, opener, { ask: removeAsk(entry.name), yes: WORDS.removeYes, kind: "danger", onYes: () => changeWithCode((rest) => removeDevices({ ...rest, ids: [entry.id] }), WORDS.keyChanged) }),
-        );
+        opener.addEventListener("click", () => {
+          // By default a removed device comes back by signing in, so the question says so, and offers the
+          // option that keeps it out (the spec's "What removing a device means, under each choice").
+          const spare = !H.lists.endToEnd;
+          const offer = spare && e2e.querySelector("[data-account-e2e-on]") ? turnOnOffer(row) : null;
+          ask(row, opener, {
+            ask: removeAsk(entry.name, { spare }),
+            more: offer,
+            yes: WORDS.removeYes,
+            kind: "danger",
+            onYes: () => changeWithCode((rest) => removeDevices({ ...rest, ids: [entry.id] }), WORDS.keyChanged),
+          });
+        });
         row.append(opener);
       }
       list.append(row);
     }
     const add = h("div", { class: "account__add" });
     drawAdd(add);
-    devices.replaceChildren(devices.firstChild, list, add);
+    // The record of hand-overs: every time a sign-in was given the key, the ones this browser announced
+    // and the ones it didn't (its own, and those from before it joined).
+    const record = handOvers(H.lists);
+    const handed = record.length
+      ? h(
+          "div",
+          { class: "account__handed" },
+          h("h3", { class: "account__subhead", text: WORDS.handedTitle }),
+          h("p", { class: "account__hint", text: WORDS.handedLede }),
+          h(
+            "ul",
+            { class: "account__list" },
+            record.map((line) => h("li", { class: "account__item" }, h("p", { class: "account__item-name", text: line.name ?? WORDS.handedGone }), h("p", { class: "account__hint", text: handedLine(line, ctx.locale) }))),
+          ),
+        )
+      : null;
+    devices.replaceChildren(devices.firstChild, list, add, ...(handed ? [handed] : []));
+  };
+
+  /** Beside the question that removes a device: turning the option on instead, which opens its own question above. */
+  const turnOnOffer = (row) => {
+    const go = h("button", { type: "button", class: "account__button account__button--plain", text: WORDS.e2eTurnOn });
+    go.addEventListener("click", () => {
+      row.querySelector(".account__confirm")?.remove();
+      const opener = e2e.querySelector("[data-account-e2e-on]");
+      opener?.scrollIntoView?.({ block: "center" });
+      opener?.click();
+    });
+    return h("div", { class: "account__offer" }, h("p", { class: "account__hint", text: WORDS.removeOffer }), go);
   };
 
   /**
@@ -835,8 +1177,13 @@ export async function showHome(ctx, note) {
    * `note` is said above the field and describes it: a link's code is never filled in here (SEC9-1).
    */
   let stopShown = null;
-  const drawAdd = (add, { note = null } = {}) => {
+  const drawAdd = (add, { note = null, open = false } = {}) => {
     stopShown?.();
+    // By default a new device needs no approval: it signs in. The code's field stays within reach, folded,
+    // for a device that shows one all the same (the spare key didn't pass its checks there, say).
+    const spare = !H.lists.endToEnd && !H.lists.replaceSpareKey;
+    const until = spare ? newUntil(S.account) : null;
+    const reset = () => drawAdd(add, { open: true });
     const entry = field(WORDS.addDeviceLabel, { id: "account-add-code", maxlength: "24" });
     const said = note ? h("p", { id: "account-add-note", class: "account__note", text: note }) : null;
     if (said) entry.input.setAttribute("aria-describedby", "account-add-note");
@@ -851,7 +1198,7 @@ export async function showHome(ctx, note) {
           },
           // The question is gone with its Cancel, so focus goes back to the field it came from.
           onCancel: () => {
-            drawAdd(add);
+            reset();
             add.querySelector("input")?.focus();
           },
         }),
@@ -876,7 +1223,7 @@ export async function showHome(ctx, note) {
     });
     const show = button(ui, WORDS.showCode, async () => {
       const code = random(ctx)(10);
-      add.replaceChildren(h("p", { text: WORDS.showCodeLede }), codeFigure(code), h("p", { class: "account__wait", text: WORDS.joinWaiting }), button(ui, WORDS.cancel, () => drawAdd(add)));
+      add.replaceChildren(h("p", { text: WORDS.showCodeLede }), codeFigure(code), h("p", { class: "account__wait", text: WORDS.joinWaiting }), button(ui, WORDS.cancel, reset));
       stopShown = poll(
         ctx,
         async () => {
@@ -891,17 +1238,37 @@ export async function showHome(ctx, note) {
           return true;
         },
         (error) => {
-          add.replaceChildren(h("p", { class: "account__note", text: failureWords(error) }), button(ui, WORDS.startAgain, () => drawAdd(add)));
+          add.replaceChildren(h("p", { class: "account__note", text: failureWords(error) }), button(ui, WORDS.startAgain, reset));
         },
       );
     });
-    add.replaceChildren(h("h3", { class: "account__subhead", text: WORDS.addDevice }), h("p", { class: "account__hint", text: WORDS.addDeviceLede }), ...(said ? [said] : []), entry.row, h("div", { class: "account__actions" }, find, show));
-    return entry.input;
+    const head = h("h3", { class: "account__subhead", text: WORDS.addDevice });
+    const form = [h("p", { class: "account__hint", text: WORDS.addDeviceLede }), ...(said ? [said] : []), entry.row, h("div", { class: "account__actions" }, find, show)];
+    if (!spare) {
+      add.replaceChildren(head, ...form);
+      return entry.input;
+    }
+    // A session that is new to the notebook approves no device, and is told when it can.
+    const inside = until ? [h("p", { class: "account__hint", text: newSessionWords(until, ctx.locale) })] : form;
+    add.replaceChildren(
+      head,
+      h("p", { class: "account__hint", text: WORDS.addDeviceSpare }),
+      h("details", { class: "account__more-ways", open: open || note ? true : null }, h("summary", { text: WORDS.addDeviceCode }), ...inside),
+    );
+    return until ? null : entry.input;
   };
 
   const drawRecovery = () => {
     const has = hasRecoveryCode(H.lists);
-    const box = h("div", { class: "account__row" }, h("p", { text: has ? WORDS.recoveryHave : WORDS.recoveryNone }));
+    // By default a code is here only from a time the option was on: it still opens the notebook, so it is said.
+    const box = h("div", { class: "account__row" }, h("p", { text: has ? (H.lists.endToEnd ? WORDS.recoveryHave : WORDS.recoveryLeft) : WORDS.recoveryNone }));
+    const until = newUntil(S.account);
+    if (until) {
+      // A new code is a new holder, which a session that is new to the notebook can't add yet.
+      box.append(h("p", { class: "account__hint", text: newSessionWords(until, ctx.locale) }));
+      recovery.replaceChildren(recovery.firstChild, box);
+      return;
+    }
     const opener = h("button", { type: "button", class: "account__button account__button--quiet", text: has ? WORDS.recoveryNew : WORDS.recoveryFirst });
     opener.addEventListener("click", () => {
       if (has) return ask(box, opener, { ask: WORDS.recoveryNewAsk, yes: WORDS.recoveryNewYes, onYes: () => changeWithCode(newRecoveryCode, WORDS.keyChanged) });
@@ -932,22 +1299,31 @@ export async function showHome(ctx, note) {
   const drawWays = () => {
     const list = h("ul", { class: "account__list" });
     const carrying = new Set((H.lists?.holders ?? []).filter((holder) => holder.opens && holder.kind === "passkey").map((holder) => holder.credential));
+    // A session that is new to the notebook adds and removes no way to sign in, and is told when it can.
+    const until = newUntil(S.account);
     for (const way of S.account?.ways ?? []) {
       const parts = [dayWords(way.added, ctx.locale) ? `added ${dayWords(way.added, ctx.locale)}` : null, way.credential && carrying.has(way.credential) ? WORDS.wayCarries : null].filter(Boolean);
       const row = h("li", { class: "account__item" }, h("p", { class: "account__item-name", text: wayWords(way.kind) }), parts.length ? h("p", { class: "account__hint", text: parts.join(", ") }) : null);
-      row.append(
-        button(
-          ui,
-          WORDS.remove,
-          async () => {
-            await removeWay(connector.call, way.id);
-            await ctx.refresh();
-            await again(WORDS.wayRemoved);
-          },
-          { "aria-label": `${WORDS.remove} ${wayWords(way.kind)}` },
-        ),
-      );
+      if (!until) {
+        row.append(
+          button(
+            ui,
+            WORDS.remove,
+            async () => {
+              await removeWay(connector.call, way.id);
+              await ctx.refresh();
+              await again(WORDS.wayRemoved);
+            },
+            { "aria-label": `${WORDS.remove} ${wayWords(way.kind)}` },
+          ),
+        );
+      }
       list.append(row);
+    }
+    if (until) {
+      ways.replaceChildren(ways.firstChild, list, h("p", { class: "account__hint", text: newSessionWords(until, ctx.locale) }));
+      ways.hidden = !S.account;
+      return;
     }
     const add = button(ui, WORDS.wayAdd, async () => {
       await addPasskeyWay({ call: connector.call, credentials: ctx.credentials(), prfInput: await prfBytes() });
@@ -970,14 +1346,27 @@ export async function showHome(ctx, note) {
     );
   };
 
-  /** What this device hasn't told its reader about: a device that joined, a new way to open the notebook. */
+  /**
+   * What this device hasn't told its reader about: a device that joined, a sign-in that was handed the
+   * key, a new way to open the notebook, "End-to-end encryption" turned on or off.
+   */
   const drawNews = async () => {
     const seen = await db.get("seen");
     const all = seenIn(H.lists);
     if (!Array.isArray(seen)) return db.set({ seen: all });
     const items = news({ lists: H.lists, seen, own: H.device.id });
-    if (!items.length) return undefined;
-    const box = h("div", { class: "account__notice", role: "group" }, h("ul", {}, items.map((item) => h("li", { text: newsWords(item, ctx.locale, { own: H.device.id }) }))));
+    if (!items.length) {
+      // Nothing to tell: whatever is unseen is this browser's own doing, and is taken as seen.
+      if (all.length !== seen.length || all.some((token) => !seen.includes(token))) await db.set({ seen: all });
+      return undefined;
+    }
+    const box = h(
+      "div",
+      { class: "account__notice", role: "group" },
+      h("ul", {}, items.map((item) => h("li", { text: newsWords(item, ctx.locale, { own: H.device.id }) }))),
+      // A sign-in that opened the notebook is followed by where to act on it.
+      items.some(isSignInNews) ? h("p", { text: WORDS.handedWhere }) : null,
+    );
     box.append(
       button(ui, WORDS.ok, async () => {
         await db.set({ seen: all });
@@ -995,10 +1384,12 @@ export async function showHome(ctx, note) {
       const held = await connector.keyring();
       const device = connector.device();
       if (!held || !device) return;
-      const lists = await readLists({ call: connector.call, held });
+      let lists = await readLists({ call: connector.call, held });
+      // A dead spare key is replaced at this browser's next chance, and this read is one.
+      lists = (await mendSpareKey({ call: connector.call, held, lists, random: random(ctx) })) ?? lists;
       if (!alive()) return;
       Object.assign(H, { lists, held, device });
-      drawKey();
+      drawE2e();
       drawDevices();
       drawRecovery();
       drawWays();
@@ -1006,7 +1397,7 @@ export async function showHome(ctx, note) {
       // arrive together. A stop that came while it was read keeps the three hidden, as `onStatus` left them.
       await drawNews();
       if (!alive()) return;
-      if (!needsReader(connector.status()?.state)) for (const part of needOpen) part.hidden = false;
+      if (!needsReader(connector.status()?.state)) for (const part of needOpen) part.hidden = !shows(part);
       settle();
       // A link's code on a browser that already has the notebook (SEC9-1; BVJ, 2026-11-26). A computer
       // can't scan, so a link reaches it only by being sent or pasted, which is how a stolen sign-in
@@ -1040,7 +1431,21 @@ export async function showHome(ctx, note) {
       settle(); // nothing that needs the key is offered while a stop stands, so nothing more is coming
     } else {
       stop.replaceChildren();
-      if (state === "upToDate" || state === "syncing") await loadLists();
+      if (state === "upToDate" || state === "syncing") {
+        // The account as it was read before this sign-in opened the notebook says nothing of whether it is
+        // new to it (a sign-in that ran out, signed in again here). It is read again before the sections
+        // that need to know are drawn, or they would offer what the service refuses.
+        if (!H.lists && S.account && S.account.session?.open !== true) {
+          try {
+            await ctx.refresh();
+          } catch {
+            /* offline: the parts that need the account stay as they are */
+          }
+          if (!alive()) return off();
+          drawAccount();
+        }
+        await loadLists();
+      }
       // Offline, slowed, or a pass that failed: the lists wait on a pass that isn't running.
       else if (state !== "starting") settle();
     }

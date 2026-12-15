@@ -109,7 +109,7 @@ export function screens(root, { log = (...args) => console.error("LIT Bible acco
   return api;
 }
 
-/** A button that runs a step through `ui.run`. `kind` is "primary", "quiet", or "danger". */
+/** A button that runs a step through `ui.run`. `kind` is "primary", "quiet", "danger", or "plain" (words alone, the quietest). */
 export function button(ui, label, step, { kind = "quiet", ...props } = {}) {
   const b = h("button", { type: "button", class: `account__button account__button--${kind}`, text: label, ...props });
   b.addEventListener("click", () => ui.run(b, () => step(b)));
@@ -133,9 +133,10 @@ let asked = 0;
  * yes step runs, since that step can't be called back. Show it with
  * `focusConfirm`, never by focusing its first button (Audit 9, AC9-1).
  */
-export function confirmBox(ui, { ask, yes, kind = "primary", onYes, onCancel }) {
+export function confirmBox(ui, { ask, yes, kind = "primary", onYes, onCancel, more = null }) {
   const id = `account-confirm-${++asked}`;
-  const box = h("div", { class: "account__confirm", role: "group", "aria-labelledby": id }, h("p", { id, class: "account__confirm-ask", tabindex: "-1", text: ask }));
+  // `more` is what the question needs beside its words (a choice to make, an offer), between it and the buttons.
+  const box = h("div", { class: "account__confirm", role: "group", "aria-labelledby": id }, h("p", { id, class: "account__confirm-ask", tabindex: "-1", text: ask }), more);
   const doIt = button(ui, yes, onYes, { kind, "aria-describedby": id });
   const cancel = h("button", { type: "button", class: "account__button account__button--quiet", text: WORDS.cancel });
   const dismiss = () => {
