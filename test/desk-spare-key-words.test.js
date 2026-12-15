@@ -3,7 +3,7 @@
 // Step SK5 of the spare key: what the pages may promise at each setting
 // (STUDY-DESK-LEGAL-RESEARCH.md, question 16). By default LIT's service keeps
 // a spare key to a synced notebook and so can open it; "only you can open
-// your notes, not even LIT" is true only with "End-to-end encryption" on. So
+// your notes, not even LIT Bible" is true only with "End-to-end encryption" on. So
 // every sentence that says who can open a notebook names its setting in the
 // sentence itself, and the old flat promises are gone, on /privacy, /terms/,
 // the help page, /delete-account/, the first-time card, the tour, My
@@ -38,7 +38,7 @@ const prose = (source) => plain(source.slice(source.indexOf("<article"), source.
 /** Sentences, roughly: split after a period, question mark, or exclamation point that a capital follows. */
 const sentences = (text) => String(text).split(/(?<=[.?!][”)]?)\s+(?=[“A-Z])/);
 
-/** A promise that LIT is kept out, which holds only with the option on. */
+/** A promise that LIT Bible is kept out, which holds only with the option on. */
 const CLAIM = /only you can open|not even LIT|we can’t (?:read|open)|can’t recover it|never have (?:that|your notebook’s) key|nothing (?:we have|that) opens/i;
 /** What names the setting. */
 const SETTING = /end-to-end encryption/i;
@@ -47,11 +47,17 @@ const GONE = /key we never have|never have that key|locked so that we can’t re
 
 function held(name, text, { allow = [] } = {}) {
   assert.doesNotMatch(text, GONE, `${name}: a promise the default doesn't keep`);
-  // The organization is the Liberating Scripture Collective; LIT is the product (BVJ, 2026-12-14).
-  assert.doesNotMatch(text, /\b(?:at|of) LIT\b(?! Bible)/, `${name}: people are at the Liberating Scripture Collective, not “at LIT”`);
+  // Three names (BVJ, 2026-12-14): the organization is the Liberating Scripture Collective, the site is LIT Bible,
+  // and LIT alone is the translation.
+  assert.doesNotMatch(text, /\bat LIT\b(?! Bible)/, `${name}: people are at the Liberating Scripture Collective, not “at LIT”`);
+  assert.doesNotMatch(
+    text,
+    /not even LIT\b(?! Bible)|\bLIT\b(?! Bible)(?:’s spare key| (?:keeps|will keep|now keeps|can’t keep) a spare key)/,
+    `${name}: what keeps a spare key is “LIT Bible”; “LIT” alone is the translation`,
+  );
   for (const sentence of sentences(text)) {
     if (!CLAIM.test(sentence) || allow.includes(sentence.trim())) continue;
-    assert.match(sentence, SETTING, `${name}: this sentence says LIT is kept out without naming the setting: “${sentence.trim()}”`);
+    assert.match(sentence, SETTING, `${name}: this sentence says LIT Bible is kept out without naming the setting: “${sentence.trim()}”`);
   }
 }
 
@@ -114,8 +120,8 @@ test("the card, the tour, and My Notebook's first line are true at either settin
   for (const step of TOUR_STEPS) for (const view of step.views) said.push(stepBody(step, view), stepBody(step, view, { linked: true }));
   for (const text of said) held("first use", text);
   // The card's account choice names both settings, the default first.
-  assert.match(CARD_WORDS.open.accountLead, /By default LIT keeps a spare key/);
-  assert.match(CARD_WORDS.open.accountLead, /With end-to-end encryption, only you can open your notes, not even LIT\.$/);
+  assert.match(CARD_WORDS.open.accountLead, /By default LIT Bible keeps a spare key/);
+  assert.match(CARD_WORDS.open.accountLead, /With end-to-end encryption, only you can open your notes, not even LIT Bible\.$/);
   // A linked browser can't be told which setting it has here, so it is told where that shows.
   assert.match(notebookIntro(true), /your account page says whether end-to-end encryption is on\.$/);
 });
@@ -123,9 +129,9 @@ test("the card, the tour, and My Notebook's first line are true at either settin
 test("the account pages' sentences name the setting too, and setup says the service can open the notebook", () => {
   const said = [...Object.values(WORDS), signOutAsk("device"), signOutAsk("account"), signOutAsk("spare"), removeAsk("Chrome on Windows"), removeAsk("Chrome on Windows", { spare: true })];
   // The one sentence that stands under its own heading, "End-to-end encryption," and shows only while the option is on.
-  for (const text of said) held("the account pages", text, { allow: ["Only you can open your notes, not even LIT."] });
-  assert.equal(WORDS.e2eOn, "On. Only you can open your notes, not even LIT.");
+  for (const text of said) held("the account pages", text, { allow: ["Only you can open your notes, not even LIT Bible."] });
+  assert.equal(WORDS.e2eOn, "On. Only you can open your notes, not even LIT Bible.");
   // Pressing the setup button is the reader's consent to a notebook the service can open (the research's question 10).
-  assert.match(WORDS.setupSpare, /LIT keeps a spare key/);
+  assert.match(WORDS.setupSpare, /LIT Bible keeps a spare key/);
   assert.match(WORDS.setupSpare, /That means our service can open your notebook\. No person at the Liberating Scripture Collective opens or reads it, and no tool lets anyone\.$/);
 });

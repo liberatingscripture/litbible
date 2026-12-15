@@ -69,7 +69,7 @@ export const CARD_WORDS = Object.freeze({
     keepLead: "It stays in this browser, and nothing is sent anywhere. If the browser’s data for this site is cleared, it is gone unless you have backed it up.",
     keep: "Keep it in this browser",
     accountLead:
-      "Your notebook stays in this browser and syncs across your devices. By default LIT keeps a spare key to it, so that signing in opens it on a new device. With end-to-end encryption, only you can open your notes, not even LIT.",
+      "Your notebook stays in this browser and syncs across your devices. By default LIT Bible keeps a spare key to it, so that signing in opens it on a new device. With end-to-end encryption, only you can open your notes, not even LIT Bible.",
     account: "Set up an account",
     more: "You don’t need an account, and you can stop using one at any time.",
   }),
