@@ -6,6 +6,13 @@ import { describe, expect, it } from "vitest";
 import raw from "../wrangler.jsonc?raw";
 import packageJson from "../package.json?raw";
 import workflow from "../../../.github/workflows/notebook-service-deploy.yml?raw";
+import vectorsText from "../../../test/fixtures/notebook-crypto-vectors.json?raw";
+import { env as bindings } from "cloudflare:workers";
+import { currentServiceKey, isPointText } from "../src/spare.js";
+
+const vectors = JSON.parse(vectorsText);
+// .dev.vars.example, read by vitest.config.js: Vite won't import a file of that name as text.
+const devVarsExample = bindings.TEST_DEV_VARS_EXAMPLE;
 
 /** JSON with comments, read: line comments outside strings are dropped. */
 function readJsonc(text) {
@@ -151,7 +158,65 @@ describe("the preview", () => {
   it("is the only environment with the preview's way in, and requires its secrets to deploy", () => {
     expect(preview.vars.ENVIRONMENT).toBe("preview");
     expect(preview.vars.PREVIEW_SIGN_IN).toBe("on");
-    expect(preview.secrets).toEqual({ required: ["PREVIEW_SECRET", "TURNSTILE_SECRET", "APPLE_PRIVATE_KEY"] });
+    expect(preview.secrets).toEqual({ required: ["PREVIEW_SECRET", "TURNSTILE_SECRET", "APPLE_PRIVATE_KEY", "SERVICE_KEY_1"] });
+  });
+});
+
+describe("the service key (the spare key; src/spare.js)", () => {
+  const privateNames = (vars) => Object.keys(vars).filter((name) => /^SERVICE_KEY_[0-9]+$/.test(name));
+
+  it("names the preview's current key, gives its public half, and requires its private half as a secret", () => {
+    const sk = preview.vars.SERVICE_KEY_CURRENT;
+    expect(sk).toMatch(/^[1-9][0-9]{0,8}$/);
+    expect(isPointText(preview.vars[`SERVICE_KEY_PUBLIC_${sk}`])).toBe(true);
+    expect(preview.secrets.required).toContain(`SERVICE_KEY_${sk}`);
+    // With a secret set, the configuration is one the service takes as its current key.
+    expect(currentServiceKey({ ...preview.vars, [`SERVICE_KEY_${sk}`]: "set, and never read by this test" })).toEqual({
+      sk: Number(sk),
+      public: preview.vars[`SERVICE_KEY_PUBLIC_${sk}`],
+    });
+  });
+
+  it("requires a secret for every key the preview gives a public half for, so no stored holder is dead by an oversight", () => {
+    const publics = Object.keys(preview.vars).filter((name) => name.startsWith("SERVICE_KEY_PUBLIC_"));
+    expect(publics.length).toBeGreaterThanOrEqual(1);
+    for (const name of publics) {
+      expect(isPointText(preview.vars[name]), name).toBe(true);
+      expect(preview.secrets.required, name).toContain(name.replace("_PUBLIC", ""));
+    }
+  });
+
+  it("never writes a private half into the file, in either environment", () => {
+    for (const env of [preview, production]) expect(privateNames(env.vars)).toEqual([]);
+    // Nothing in the file is the length and alphabet of a private half (32 bytes of base64url) but a comment's words.
+    const values = [preview, production].flatMap((env) => Object.values(env.vars));
+    expect(values.filter((value) => /^[A-Za-z0-9_-]{43}$/.test(value))).toEqual([]);
+  });
+
+  it("gives production none of it yet, and never the preview's key: it is made when production is", () => {
+    expect(Object.keys(production.vars).filter((name) => name.startsWith("SERVICE_KEY"))).toEqual([]);
+    expect(currentServiceKey(production.vars)).toBeNull();
+    expect(JSON.stringify(production)).not.toContain(preview.vars.SERVICE_KEY_PUBLIC_1);
+  });
+
+  it("gives a local run the test vectors' key 1, both halves, in .dev.vars.example, and nothing else that looks like a key", () => {
+    const [key] = vectors.serviceHolder.serviceKeys;
+    const b64 = (hex) => Buffer.from(hex, "hex").toString("base64url");
+    const lines = Object.fromEntries(
+      devVarsExample
+        .split(/\r?\n/)
+        .filter((line) => /^[A-Z_0-9]+=/.test(line))
+        .map((line) => [line.slice(0, line.indexOf("=")), line.slice(line.indexOf("=") + 1)]),
+    );
+    expect(lines).toEqual({ PREVIEW_SECRET: "", [`SERVICE_KEY_${key.sk}`]: b64(key.d), [`SERVICE_KEY_PUBLIC_${key.sk}`]: b64(key.public) });
+    // The pair is one the service loads: the same check a deployment's pair gets.
+    expect(currentServiceKey({ ...preview.vars, ...lines })).toEqual({ sk: key.sk, public: b64(key.public) });
+  });
+
+  it("is not the test vectors' key: that one is published, and is for the tests and a local run alone", () => {
+    for (const name of Object.keys(preview.vars).filter((n) => n.startsWith("SERVICE_KEY_PUBLIC_"))) {
+      for (const key of vectors.serviceHolder.serviceKeys) expect(preview.vars[name]).not.toBe(Buffer.from(key.public, "hex").toString("base64url"));
+    }
   });
 });
 

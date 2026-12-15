@@ -17,6 +17,14 @@
 // end-to-end run against `wrangler dev`, and the account's tests run against
 // the service's own code (test/helpers/real-notebook-service.mjs).
 //
+// THE SPARE KEY (step SK3) is not here. Every notebook this stand-in holds is
+// one with "End-to-end encryption" on: `GET /account` answers `serviceKey:
+// null` and `session.new: null`, as the real service does where it holds no
+// service key, and there is no `POST /keyring/service`. `POST /session/proof`
+// takes `was` and checks its form, as the real one does, and does nothing
+// with it: no session here is new. The website's side of the spare key (step
+// SK4) is tested against the service's own code.
+//
 // It can't open anything, like the real one: it keeps sealed rows and sealed
 // keyrings, and a hash of the key proof. What a test does on a device's side
 // of the interface (setting up, joining, changing the key) goes through the
@@ -404,10 +412,11 @@ export function createFakeService({ now = () => new Date().toISOString() } = {})
         notebook: account.notebook,
         kid: account.kid,
         lists: account.lists,
-        session: { open: auth.open, device: auth.device, expires: "2027-01-01T00:00:00.000Z" },
+        session: { open: auth.open, device: auth.device, expires: "2027-01-01T00:00:00.000Z", new: null },
         ways: [],
         waiting: account.waiting,
         replaced: account.replaced,
+        serviceKey: null,
       };
     }
 
@@ -424,6 +433,8 @@ export function createFakeService({ now = () => new Date().toISOString() } = {})
       const { account, session } = auth;
       if (account.kid === 0) refuse(409, "no_notebook");
       readBody();
+      // The token of the session the device last had: 43 characters, or left out.
+      if (body.was !== undefined && body.was !== null && !(typeof body.was === "string" && /^[A-Za-z0-9_-]{43}$/.test(body.was))) bad("was");
       if (body.kid !== account.kid) refuse(409, "old_key", { kid: account.kid });
       const given = b64(await ref.sha256(ref.fromBase64url(body.proof)));
       if (given !== account.proofHash) {

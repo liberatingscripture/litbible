@@ -132,6 +132,7 @@ test("Sign in with Google: the page leaves with the service's challenge, and com
     assert.deepEqual(page.labels(), [WORDS.signInApple, WORDS.signInGoogle, WORDS.signInPasskey, WORDS.create], "Apple and Google first, the passkey a third (AC-06)");
     assert.equal(page.root.querySelector(".kit-btn--filled"), null, "no filled button among them (AC-07)");
     assert.equal(page.button(WORDS.signInPasskey).classList.contains("kit-btn--tinted"), true, "the passkey's is the quieter, tinted");
+    assert.ok(page.root.querySelector(".account__agree"), "the sentence above the buttons is there with them");
 
     await page.press(WORDS.signInGoogle);
     assert.equal(went.length, 1);
@@ -243,7 +244,7 @@ test("a token the service refuses says so, and nothing is signed in", async () =
     await until(() => page.alert() !== "", "the refusal to be said");
     assert.equal(page.alert(), "That sign-in wasn’t accepted, so nothing was changed. Try again.");
     assert.equal(page.ctx.S.session, null);
-    assert.ok(page.button(WORDS.signInPasskey));
+    await until(() => page.button(WORDS.signInPasskey), "the sign-in screen's buttons");
   } finally {
     idp.restore();
   }
@@ -254,6 +255,7 @@ test("a signed-in reader adds Google as another way in from the account's home",
   try {
     const b = browser(w);
     let page = await openPage(b, { env });
+    await until(() => page.button(WORDS.create), "the sign-in screen's buttons");
     await page.press(WORDS.create);
     await page.shows(WORDS.setupTitle);
     page.root.querySelector("#account-key-device").checked = true;

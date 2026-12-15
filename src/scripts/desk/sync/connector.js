@@ -146,9 +146,35 @@ export async function createConnector({ store, db, link, env = {} }) {
       }, options),
   };
 
+  /**
+   * How this browser shows it is the same device after its reader signs in again (the spec's "A
+   * session new to the notebook"): "was" in ./sync-db.js is the token of the last session it had
+   * that opened the notebook. A session that never opened it is never the one kept, so a sign-in
+   * that got no further doesn't take its place. A failure here costs a device its standing for a
+   * week and nothing else, so it never ends a pass.
+   */
+  const session = {
+    async was() {
+      try {
+        const kept = await db.get("was");
+        return typeof kept === "string" && kept && kept !== token ? kept : null;
+      } catch (err) {
+        log("the last session couldn’t be read", err);
+        return null;
+      }
+    },
+    async opened() {
+      try {
+        if (token && (await db.get("was")) !== token) await db.set({ was: token });
+      } catch (err) {
+        if (!stopped) log("the session that opened the notebook couldn’t be kept", err);
+      }
+    },
+  };
+
   function makeEngine() {
     engine = device
-      ? createSyncEngine({ notebook, state: db, api, device: { id: device.id, key: device.key }, now, onStatus: (s) => show(s), log })
+      ? createSyncEngine({ notebook, state: db, api, device: { id: device.id, key: device.key }, session, now, onStatus: (s) => show(s), log })
       : null;
     if (!engine) show({ ...status, state: "noKeys" });
   }
@@ -399,7 +425,10 @@ export async function createConnector({ store, db, link, env = {} }) {
 
     /**
      * A new session for this browser's account, after the reader signed in
-     * again. The device and its keys are the ones already here.
+     * again. The device and its keys are the ones already here, and so is
+     * "was", the last session that opened the notebook: the new one names
+     * it with its key proof, and takes its place once it has opened the
+     * notebook itself.
      */
     async setSession(next) {
       if (typeof next !== "string" || !next) throw new Error("desk-sync: not a session");

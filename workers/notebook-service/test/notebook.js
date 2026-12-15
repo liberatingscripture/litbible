@@ -136,19 +136,59 @@ export async function makeHolder(held, kind, passkey) {
   return made;
 }
 
+/**
+ * The service's holder (the spare key), made as a device makes one: a key
+ * pair, its record sealed with HPKE to the service key that `GET /account`
+ * names, its card, and the keyring sealed to it. `serviceKey` is read from
+ * the service unless one is given ({ sk, public } with the public half as
+ * text or bytes). `wire` is the holder as a request carries it.
+ */
+export async function makeSpare(held, { token, serviceKey, env } = {}) {
+  const named = serviceKey ?? (await must("GET", "/account", { token, env })).serviceKey;
+  if (!named) throw new Error("the service names no service key");
+  const key = { sk: named.sk, public: typeof named.public === "string" ? un(named.public) : named.public };
+  const id = ref.newId();
+  const pair = await ref.generateKeyPair();
+  const kid = held.current;
+  const record = ref.holderRecord({ notebook: held.notebook, kind: "service", id, sk: key.sk, d: pair.d, public: pair.public, anchor: { kid, key: keyOf(held) } });
+  const card = ref.holderCard({ public: pair.public, kind: "service", name: "Spare key", added: new Date().toISOString() });
+  const sealed = await ref.sealServiceHolderRecord({ serviceKey: key, record });
+  return {
+    id,
+    kind: "service",
+    sk: key.sk,
+    key: pair,
+    record,
+    wire: {
+      id,
+      kind: "service",
+      sk: key.sk,
+      record: wireKeyring(sealed),
+      card: wireSealed(await ref.sealHolderCard({ notebookKey: keyOf(held), kid, notebook: held.notebook, holderId: id, card })),
+      keyring: await keyringFor(pair.public, held),
+    },
+  };
+}
+
 /** Lists a passkey as one of the account's ways in (the preview's request, no ceremony). */
 export const listPasskey = (device, credential, syncs = true) =>
   call("POST", "/preview/passkeys", { token: device.token, body: { credential, syncs } });
 
 /**
  * What a first device sends to set up, without sending it: a new notebook's
- * id and first key, the device's entry, and the holders asked for.
+ * id and first key, the device's entry, and the holders asked for. With
+ * `spare`, the notebook is at the default: its one holder is the service's.
  * Returns { device, held, holders, body }.
  */
-export async function setupRequest({ account = freshAccount(), recovery = true, passkey = false, device } = {}) {
+export async function setupRequest({ account = freshAccount(), recovery = true, passkey = false, spare = false, device } = {}) {
   device ??= await newDevice(account);
   const held = ref.firstKeyring(ref.newId(), ref.randomBytes(32));
   const holders = [];
+  // Under the default the one holder is the service's: no recovery code, and no passkey holder.
+  if (spare) {
+    recovery = false;
+    holders.push(await makeSpare(held, { token: device.token }));
+  }
   if (passkey) {
     const holder = await makeHolder(held, "passkey");
     await listPasskey(device, holder.credential);
@@ -195,6 +235,38 @@ export async function openThrough(account, holder, options) {
   device.held = opened.keyring;
   return device;
 }
+
+/**
+ * A new device asks the service for the keyring (the spare key), without
+ * joining: it signs in, finds the service's holder, asks, and makes a
+ * device's own checks of what it is handed (the reference's acceptHandOver).
+ * Returns the device, holding the keyring, and `spare`, the holder's id.
+ * `was` is the token of the last session the device had that had opened the
+ * notebook; `env` overrides bindings for these calls.
+ */
+export async function handedTo(account, { was, env, ...options } = {}) {
+  const device = await newDevice(account, options);
+  const { notebook } = await must("GET", "/account", { token: device.token, env });
+  const body = { device: device.id, public: b64(device.key.public), platform: device.platform, ...(was ? { was } : {}) };
+  const answer = await must("POST", "/keyring/service", { token: device.token, body, env }, "ask for the spare key");
+  device.held = await ref.acceptHandOver({
+    deviceKey: device.key,
+    notebook,
+    answer: { kid: answer.keyring.kid, ...keyringBytes(answer.keyring) },
+  });
+  device.spare = answer.holder;
+  return device;
+}
+
+/** A new device is handed the keyring and joins, as under the default. Returns the device, open, and new to the notebook. */
+export async function joinBySpare(account, options) {
+  const device = await handedTo(account, options);
+  await must("POST", "/devices", { token: device.token, body: await joinRequest(device, { id: device.spare }), env: options?.env }, "join by the spare key");
+  return device;
+}
+
+/** The hash a session's token is kept under. */
+export const tokenHash = async (device) => b64(await ref.sha256(ref.utf8(device.token)));
 
 /** What that device then sends to join: POST /devices' body. */
 export const joinRequest = async (device, holder) => ({
@@ -279,11 +351,11 @@ export async function approve(approver, options) {
  * device and holder, and seals each kept card again.
  *
  * `removeDevices` and `removeHolders` are ids; `add` is kinds of holder to
- * make in the same request ("recovery", "passkey").
+ * make in the same request ("recovery", "passkey", "service").
  * Returns { held (the new keyring), body, added (the new holders) }.
  */
-export async function keyChangeRequest(device, { removeDevices = [], removeHolders = [], add = [] } = {}) {
-  const lists = await must("GET", "/devices", { token: device.token });
+export async function keyChangeRequest(device, { removeDevices = [], removeHolders = [], add = [], env } = {}) {
+  const lists = await must("GET", "/devices", { token: device.token, env });
   const from = { notebookKey: keyOf(device.held), kid: device.held.current };
   const next = ref.nextKeyring(device.held, ref.randomBytes(32));
   const to = { notebookKey: keyOf(next), kid: next.current };
@@ -321,7 +393,7 @@ export async function keyChangeRequest(device, { removeDevices = [], removeHolde
   }
   const added = [];
   for (const kind of add) {
-    const holder = await makeHolder(next, kind);
+    const holder = kind === "service" ? await makeSpare(next, { token: device.token, env }) : await makeHolder(next, kind);
     if (kind === "passkey") await listPasskey(device, holder.credential);
     added.push(holder);
     body.newHolders.push(holder.wire);
@@ -332,7 +404,7 @@ export async function keyChangeRequest(device, { removeDevices = [], removeHolde
 /** A device changes the key. Returns { held, added, answer }; the device holds the new keyring. */
 export async function changeKey(device, options) {
   const change = await keyChangeRequest(device, options);
-  const answer = await must("POST", "/notebook/key", { token: device.token, body: change.body }, "change the key");
+  const answer = await must("POST", "/notebook/key", { token: device.token, body: change.body, env: options?.env }, "change the key");
   device.held = change.held;
   return { ...change, answer };
 }

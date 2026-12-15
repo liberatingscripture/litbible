@@ -336,7 +336,9 @@ describe("GET /devices", () => {
     const { account, device, holders, held } = await setUp({ passkey: true, recovery: true });
     const joiner = await joinThrough(account, holders[1]);
     const body = await must("GET", "/devices", { token: device.token });
-    expect(Object.keys(body)).toEqual(["time", "kid", "lists", "devices", "holders"]);
+    expect(Object.keys(body)).toEqual(["time", "kid", "lists", "devices", "holders", "handed"]);
+    // No one was handed a spare key: this notebook has none (test/handover.test.js has the rest).
+    expect(body.handed).toEqual([]);
     expect(body.time).toMatch(TIME);
     expect(body.kid).toBe(1);
     expect(body.lists).toBe((await must("GET", "/account", { token: device.token })).lists);

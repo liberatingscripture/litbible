@@ -234,22 +234,26 @@ import "../styles/pages/privacy.css";
           to test them. A browser that syncs its
           notebook with an account notes in the notebook that it is linked,
           and keeps what syncing needs in a second database beside it,
-          <code>lit-desk-sync</code>: that browser’s keys, its sign-in, and
-          a note of which entries are in step with the account. An entry
+          <code>lit-desk-sync</code>: that browser’s keys, its sign-in, the
+          sign-in it last opened your notebook with (so that signing in
+          again there is known as the same device), and a note of which
+          entries are in step with the account. An entry
           from another device that can’t be shown yet waits there too,
           encrypted as the account holds it. Nothing else of your notes is
           in that database. The account page keeps four more things there:
           your sign-in, from the moment you sign in until this browser joins
           your notebook or you sign out; a new recovery code, encrypted with
           this browser’s own key, until you have typed two of its groups
-          back; which of your devices this browser has already told you
-          about; and, where signing in with Apple or Google is offered (it
+          back; which of your devices, and which sign-ins that opened your
+          notebook, this browser has already told you about; and, where
+          signing in with Apple or Google is offered (it
           is not yet), a note of the sign-in you began, for the five minutes
           it has to finish. So that a page you are reading can tell you
           when a request is waiting on your account, or when a device
           joins your notebook, that database also keeps when it last
-          checked and what it has already told you: times and the
-          account’s own ids for them, never a device’s name.
+          checked and what it has already told you: times, the account’s
+          own ids for them, and how the notebook’s encryption was set when
+          it last looked, never a device’s name.
         </p>
         <p>
           Your open tabs tell one another about changes, and about a followed

@@ -22,7 +22,8 @@ the account parts (`STUDY-DESK.md`, step 4j, with BVJ's decisions of
 2026-11-25). **BVJ chose a spare key by default on 2026-11-26**
 (`STUDY-DESK.md`, "Decisions"), so the account parts change with the
 plan's step SK5; until then they describe end-to-end encryption for every
-reader. Six things to keep:
+reader. (Step SK4 touched only `/privacy`'s storage paragraph, for what a
+syncing browser newly keeps: rule 5.) Six things to keep:
 
 1. **A change to `/privacy` files an issue on the LSC site's repository**
    (`.github/workflows/apps-mirror-notify.yml`): LSC reviews its own

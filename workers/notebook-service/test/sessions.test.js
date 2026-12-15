@@ -44,6 +44,7 @@ const NEEDS_A_SESSION = [
   ["GET", "/holders"],
   ["POST", "/holders"],
   ["GET", `/keyring?device=${uuid()}`],
+  ["POST", "/keyring/service"],
   ["GET", "/devices"],
   ["POST", "/devices"],
   ["PUT", `/devices/${uuid()}`],
@@ -214,6 +215,9 @@ async function closedSession() {
     ["POST /approvals", "POST", "/approvals", asking.body, 200, undefined],
     ["DELETE /devices/:id", "DELETE", `/devices/${device.id}`, undefined, 422, "not_allowed"],
     ["POST /approvals/:id/accept", "POST", `/approvals/${approvalId()}/accept`, { kid: 1, proof: random32() }, 410, "gone"],
+    // Asking for the spare key is for a session that is signed in and not open. This notebook has
+    // none, and it is told so (test/handover.test.js has the request's own checks).
+    ["POST /keyring/service", "POST", "/keyring/service", { device: uuid(), public: b64(second.key.public), platform: "web" }, 410, "gone"],
     // A session without the key may ask to replace the notebook or delete the account; either
     // waits seven days, and the second is told that one is waiting already.
     ["POST /notebook/replace", "POST", "/notebook/replace", { platform: "web" }, 200, undefined],

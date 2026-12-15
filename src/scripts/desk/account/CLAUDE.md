@@ -38,15 +38,18 @@ first outside the rig's virtual authenticator; what prompt made it isn't
 recorded. E231 came of it (rule 17). The same day BVJ approved the
 choices in the notices that were still Claude's
 (`src/scripts/desk/sync/CLAUDE.md`, rule 11). **A spare key by default
-changes setup, sign-in, and the account's home** (BVJ, 2026-11-26, BDR's
-level 2; `STUDY-DESK.md`, "Order of work," 4, step SK4): the default setup
-with no recovery code, and "End-to-end encryption" on and off on the home.
-Not built; a Fable session builds it, to the spec's draft 3 (2026-11-29;
-its "The spare key, and 'End-to-end encryption'" and "Still open," 94 to
-122), on what the reference has for it since step SK2
-(`sealServiceHolderRecord`, `acceptHandOver`, `readHolderList`). Its
-sign-in page is built (Featherboa's Phase 13, AC-06): Apple and Google
-first, "Sign in with a passkey" a quieter third (rule 18).
+is built** (BVJ's decision of 2026-11-26, BDR's level 2; step SK4,
+2026-12-14; `STUDY-DESK.md`, "Order of work," 4, step SK4, says what was
+and wasn't seen): setup that asks nothing and makes no recovery code, a
+browser that opens the notebook by signing in, "End-to-end encryption"
+on and off on the home, and Apple and Google first on the sign-in page
+with "Sign in with a passkey" a quieter third, tinted, and no filled
+button (rules 18 and 24 to 29; Featherboa's Phase 13, AC-06). It is
+built to the spec's draft 3 ("The spare key, and 'End-to-end
+encryption'"), and the readings it made are the spec's "Still open," 131
+to 138, which BVJ took as written (2026-12-14) and BDR has yet to see.
+**The pages' final words are step SK5's**: every sentence about the
+spare key here is Claude's, and BVJ took them as written the same day.
 
 ## Routes
 
@@ -143,8 +146,9 @@ without the switch. The announcement popover stays off all three
 8. **`desk-account.mjs` is gated as the sync is**: it brings the encryption
    with it, so `test/desk-sync-gate.test.js` lists it, and nothing may
    import it statically but the account pages' own gated code.
-9. **Every setup makes a recovery code, and its two groups are always
-   typed back** (BVJ, 2026-11-24: “Let's go ahead and give Google/Apple
+9. **Every setup with “End-to-end encryption” on makes a recovery code,
+   and its two groups are always typed back** (under the default there is
+   none: rule 24) (BVJ, 2026-11-24: “Let's go ahead and give Google/Apple
    users a recovery key. They can just choose not to use it if they want.
    No need to offer the choice as a checkbox,” and, of the check, “No,
    they shouldn't skip adding the two number groups”). So the setup page
@@ -204,11 +208,14 @@ without the switch. The announcement popover stays off all three
 13. **What the page keeps is in `lit-desk-sync`, and `/privacy` says each**:
     `account` (a sign-in that isn't the sync's yet: mid-setup, or a phone
     that may come back to cancel), with `setup` inside it while a setup's
-    request is out; `code` (a new recovery code sealed to this device's
-    key, until two groups are typed back); `seen` (which devices and ways
-    this browser has told its reader about, written by the home's “OK”
-    and by the same “OK” on the sync's notice,
-    `src/scripts/desk/sync/CLAUDE.md`, rule 11); and `provider` (rule 19). **A
+    request is out and `join` while a join by the spare key is (rule 25);
+    `code` (a new recovery code sealed to this device's
+    key, until two groups are typed back); `seen` (which devices, ways,
+    and sign-ins that opened the notebook this browser has told its reader
+    about, and which setting it last saw: rule 28; written by the home's
+    “OK” and by the same “OK” on the sync's notice,
+    `src/scripts/desk/sync/CLAUDE.md`, rule 11); and `provider` (rule 19).
+    The sync's own `was` is beside them (`sync/CLAUDE.md`, rule 14). **A
     setup whose answer never arrived is finished on the next visit with the
     same code** (`resumeSetup`), and one the service never received is
     dropped and starts over. Nothing of a passkey's PRF output is stored.
@@ -318,11 +325,22 @@ without the switch. The announcement popover stays off all three
     the provider; a try against the real provider in a real browser,
     including a canceled sign-in and Apple's code exchange; each
     provider's own rules for its button (they are plain buttons today);
-    and `/privacy`'s sentence, which says “it is not yet.”
+    and `/privacy`'s sentence, which says “it is not yet.” **With one on,
+    the sign-in screen leads with Apple and Google, and the passkey and
+    “Create an account” come beneath** (BVJ, 2026-11-26; the spec's 108),
+    drawn as rule 18 says, with one on or none: the passkey tinted and
+    “Create an account” plain, no filled button (AC-06, AC-07; on `main`,
+    before Featherboa, they were plain links, and the passkey filled with
+    none on).
+    The screen draws its buttons only once the service has said which
+    ways it offers, so nothing moves under a reader's pointer (BVJ kept
+    it, 2026-12-14).
 20. **“I can’t do any of these” is the one way to a new notebook.** It is
     folded under the ways to open a notebook, asks nothing more (the
     request waits seven days, and a device with the key can cancel it),
-    and is not offered while any request waits.
+    and is not offered while any request waits, **or while the notebook
+    has a spare key that isn't dead** (the spec's 136): its words say no
+    one can open the notebook, and there signing in does.
 21. **The home fills from the top down** (BVJ, 2026-11-25: “Yes, fix it,”
     of the home shifting when its late sections arrive). Where the key
     lives, the devices, and the recovery code wait on requests of their own
@@ -368,6 +386,72 @@ without the switch. The announcement popover stays off all three
     device shows. Only a browser joining uses a link's code. Since a link
     can be sent by anyone, keep it that way.
 
+24. **The setting is read from the cards, never kept** (the spec's “The
+    spare key, and ‘End-to-end encryption’”): `readLists` answers
+    `endToEnd`, `spareKey`, `replaceSpareKey`, and `unknownKinds` from the
+    reference's `readHolderList`, and a holder is what its card says,
+    whatever the service names beside it. **By default setup asks
+    nothing** (`setUp` with `spare`: the service's holder alone, no
+    passkey holder, no code), and where `GET /account` names no service
+    key the page shows the two-choice setup instead. **Under the default
+    the home shows no Recovery code section**, unless a code is left from
+    when the option was on (BVJ kept it, 2026-12-14). **Turning the option
+    on is one `changeKey`** (`turnOnEndToEnd`) that removes the spare key
+    and any old recovery holder and always makes a new code; turning it
+    off (`turnOffEndToEnd`) adds a holder and changes no key. With a kind
+    of holder the page doesn't know (`unknownKinds`) it turns nothing on
+    and says it needs an update. A new control that changes who can open
+    the notebook reads the setting from `H.lists`, never from a stored
+    value.
+25. **A join by the spare key asks for one device, and keeps it first**
+    (the spec's 132). The service answers one sign-in for one device id,
+    so `keepJoin` stores the device (inside `account`, or in memory for
+    the sync's own sign-in) before `POST /keyring/service` goes, and
+    every retry asks for the same one. A join whose answer was lost is
+    finished from the device's own sealed keyring (`ownKeyring`); under
+    another sign-in the service refuses that (`exists`, then `own_entry`),
+    and the browser joins as a new device, once (`J.fresh`). A sign-in the
+    service will no longer answer (`fresh_sign_in`, `one_device`) is ended
+    and asked for again. **Every keyring the service gives is checked
+    before anything is kept** (`acceptHandOver`, against the keyring the
+    browser already holds where it holds one; `ownKeyring` takes `held`
+    and `highest` as `joinBySpareKey` does); a failed check is
+    `handOverBroken`, which offers the other ways and joins nothing.
+26. **A session new to the notebook is told so in place of the control**
+    (the spec's “A session new to the notebook”): `newUntil(S.account)`
+    is the day, and `newSessionWords` stands where turning the option on,
+    a new recovery code, adding or removing a way to sign in, and
+    approving a device would be; deleting says its request waits. Never
+    draw one of those five for a reader to press and be refused: the
+    service says whether a session is new only once it is open, so the
+    home reads the account again before it draws them where its first
+    read was of a session not yet open (`onStatus`). What
+    still works from such a session: removing a device, renaming, signing
+    out, canceling a request, and stopping a leftover passkey holder.
+27. **Under the default, no sentence says “only you” or “we can't read
+    it”** (Fable's research, `STUDY-DESK-LEGAL-RESEARCH.md`, 16; the
+    words module's header has the rule in full). A sentence about who can
+    open the notebook names its setting or is true at both; “locked” and
+    “encrypted” say who holds a key. The spec's own sentences are used as
+    written (removing a device, each notice).
+28. **What is news, and what a browser already knows** (`news`, `seenIn`,
+    `settingSeen`; the spec's 117, 118, 134, and 138). `seen` holds device and
+    holder ids, a token for each hand-over, and which setting the browser
+    last saw. One notice for a device that was handed the key and joined,
+    which covers its hand-overs only in the read that first tells of it
+    (a hand-over not yet told, to a device told of before, is news: the
+    spec's 138);
+    none for a hand-over earlier than this browser's own joining, for a
+    spare key made in a dead one's place, or for this browser's own act,
+    which it writes to `seen` in the same step. **`seen` is written again
+    whenever there is nothing to tell**, so a stale setting can't hide the
+    next change. A new kind of thing to announce gets a token there and a
+    sentence in `newsWords`.
+29. **A dead spare key is replaced wherever the lists are read**
+    (`mendSpareKey`: the home, and the sync's notice; the spec's 133),
+    asking and saying nothing, and only where the dead holder's card
+    opens as `service` and the service names a key.
+
 ## Testing
 
 - **The flows run against the service's own code**
@@ -399,6 +483,17 @@ without the switch. The announcement popover stays off all three
   pass with `w.service.due(time)`. Apple and Google are
   `test/helpers/fake-providers.mjs`, which replaces `fetch` until
   `restore()`.
+- **The spare key's tests give the service the published vectors' key**
+  (`VECTOR_KEY`: `SERVICE_KEY_CURRENT`, `SERVICE_KEY_1`,
+  `SERVICE_KEY_PUBLIC_1`, the values `.dev.vars.example` carries, which
+  protect nothing): `test/desk-account-spare.test.js` (the model),
+  `desk-account-page-spare.test.js` (the pages), and
+  `desk-sync-account-notice-spare.test.js` (a reading page). `world()`
+  with no key is a deployment that keeps no spare key, where every older
+  test still runs with the option on. **Time passes by editing a
+  session's row** (`w.service.sql`: `created` for the ten minutes,
+  `opened` for the seven days, `expires` for a sign-in that ran out), and
+  a lost service key by deleting `SERVICE_KEY_<sk>` from `w.service.env`.
 - **In a real browser, drive headless Chrome over the DevTools protocol**
   with a virtual authenticator (`WebAuthn.addVirtualAuthenticator`: ctap2.1,
   internal, resident keys, user verification, `hasPrf`, both backup flags),

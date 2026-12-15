@@ -1,11 +1,12 @@
 // src/lib/desk-account.mjs
 //
 // What an account page does with the notebook's key: setting the notebook
-// up, joining it (by passkey, by recovery code, by approval from either
-// side), reading who can open it, renaming and removing devices, a first
-// and a new recovery code, turning "follows my account" on and off, and
-// signing a device out. STUDY-DESK-ENCRYPTION.md is the rule for each, by
-// the section each function names, and desk-crypto.mjs does the sealing.
+// up, joining it (by the spare key, by passkey, by recovery code, by
+// approval from either side), reading who can open it, renaming and
+// removing devices, turning "End-to-end encryption" on and off, a first and
+// a new recovery code, turning "follows my account" on and off, and signing
+// a device out. STUDY-DESK-ENCRYPTION.md is the rule for each, by the
+// section each function names, and desk-crypto.mjs does the sealing.
 //
 // A model, not a page: it holds no state and touches no storage or DOM.
 // Every function is handed `call` (the service, as in
@@ -16,7 +17,12 @@
 //
 // Rules a wrong edit here makes unsafe:
 //   - The device checks; the service is never asked to vouch. A keyring is
-//     kept only after openHolder's four checks or acceptGrant's.
+//     kept only after openHolder's four checks, acceptGrant's, or, for one
+//     the service handed over (the default), acceptHandOver's.
+//   - What a holder is, its card says (readHolderList): the `kind` the
+//     service lists beside it decides nothing, and neither does `dead`
+//     unless the card opens as the service's. So the service can't turn
+//     "End-to-end encryption" off by listing an entry.
 //   - A card that doesn't open under a key this device holds is shown as
 //     unknown and REMOVED at the next change of key, never kept on trust.
 //   - A recovery code is handed to `keep` BEFORE the request that makes it
@@ -28,6 +34,7 @@
 import {
   Refusal,
   acceptGrant,
+  acceptHandOver,
   approvalKeys,
   approvalRequestMac,
   checkApprovalRequest,
@@ -51,12 +58,14 @@ import {
   openHolderCard,
   passkeyKey,
   randomBytes,
+  readHolderList,
   resealDeviceCard,
   resealHolderCard,
   sealDeviceCard,
   sealHolderCard,
   sealHolderRecord,
   sealKeyring,
+  sealServiceHolderRecord,
   toBase64url,
 } from "./desk-crypto.mjs";
 import { AccountRefusal, PLATFORM, must } from "./desk-account-session.mjs";
@@ -87,6 +96,14 @@ const keyringBytes = ({ enc, ct }) => ({ enc: un(enc), ct: un(ct) });
  *                     notebook
  *   "behind"          the service's current key is newer than this
  *                     device's keyring: catch up, then start again
+ *   "handOverBroken"  the keyring the service handed over failed a check:
+ *                     the device keeps nothing and offers the other ways in
+ *   "serviceKey"      the service's key isn't one a holder can be sealed to
+ *   "unknownKind"     a holder of a kind this version doesn't know opens the
+ *                     notebook, so this version can't promise that only the
+ *                     reader's devices and secrets do
+ *   "noSpareKey"      this deployment keeps no spare key, so "End-to-end
+ *                     encryption" can't be turned off here
  */
 export class AccountStop extends Error {
   constructor(why, cause) {
@@ -137,44 +154,89 @@ export async function prove({ call, device, held }) {
 
 /* ── Holders ────────────────────────────────────────────────────────────── */
 
+/** What a holder's card is first called, by its kind. The service's is the spec's ("The service's holder"). */
+const HOLDER_NAMES = { recovery: "Recovery code", passkey: "Passkey", service: "Spare key" };
+
+/**
+ * The service's key as `GET /account` names it, { sk, public }, with
+ * `public` as bytes: what a service's holder's record is sealed to. Read
+ * each time and never kept. Null where the deployment holds none.
+ */
+function serviceKeyOf(named) {
+  if (!named || typeof named !== "object") return null;
+  try {
+    return { sk: named.sk, public: un(named.public) };
+  } catch {
+    return null;
+  }
+}
+
 /**
  * A holder, made as the spec's "Holders" says: a key pair of its own, its
  * record sealed under the secret, its card, and the keyring sealed to it.
- * `want` is { kind: "recovery" } or { kind: "passkey", credential, prf }
- * (the passkey's id and PRF output, as bytes). Returns { id, kind, wire,
- * code }: `code` is a new recovery code's 15 bytes, else null.
+ * `want` is { kind: "recovery" }, { kind: "passkey", credential, prf } (the
+ * passkey's id and PRF output, as bytes), or { kind: "service", serviceKey }
+ * (the spare key: `serviceKey` as `GET /account` names it, and the record
+ * sealed to it with HPKE, which is the one thing a device does with that
+ * key). Returns { id, kind, wire, code }: `code` is a new recovery code's
+ * 15 bytes, else null.
  */
 async function makeHolder(held, want, { now, random }) {
   const id = newId();
   const key = await generateKeyPair();
   const kid = held.current;
-  let secretKey;
+  const mine = { notebook: held.notebook, kind: want.kind, id, d: key.d, public: key.public, anchor: { kid, key: keyOf(held, kid) } };
   let code = null;
   let credential;
-  if (want.kind === "recovery") {
+  let sealed;
+  let sk;
+  if (want.kind === "service") {
+    const serviceKey = serviceKeyOf(want.serviceKey);
+    if (!serviceKey) throw new AccountStop("noSpareKey");
+    sk = serviceKey.sk;
+    try {
+      sealed = wireKeyring(await sealServiceHolderRecord({ serviceKey, record: holderRecord({ ...mine, sk }) }));
+    } catch (error) {
+      if (!(error instanceof Refusal)) throw error;
+      throw new AccountStop("serviceKey", error);
+    }
+  } else if (want.kind === "recovery") {
     code = random(15);
-    secretKey = await codeKey(code);
+    sealed = wireSealed(await sealHolderRecord({ secretKey: await codeKey(code), record: holderRecord(mine) }));
   } else {
     credential = want.credential;
-    secretKey = await passkeyKey(want.prf);
+    sealed = wireSealed(await sealHolderRecord({ secretKey: await passkeyKey(want.prf), record: holderRecord({ ...mine, credential }) }));
   }
-  const record = holderRecord({ notebook: held.notebook, kind: want.kind, id, credential, d: key.d, public: key.public, anchor: { kid, key: keyOf(held, kid) } });
-  const card = holderCard({
-    public: key.public,
-    kind: want.kind,
-    credential,
-    name: want.name ?? (want.kind === "recovery" ? "Recovery code" : "Passkey"),
-    added: now(),
-  });
+  const card = holderCard({ public: key.public, kind: want.kind, credential, name: want.name ?? HOLDER_NAMES[want.kind], added: now() });
   const wire = {
     id,
     kind: want.kind,
     ...(credential ? { credential: b64(credential) } : {}),
-    record: wireSealed(await sealHolderRecord({ secretKey, record })),
+    ...(sk !== undefined ? { sk } : {}),
+    record: sealed,
     card: wireSealed(await sealHolderCard({ notebookKey: keyOf(held, kid), kid, notebook: held.notebook, holderId: id, card })),
     keyring: await keyringFor(key.public, held),
   };
   return { id, kind: want.kind, wire, code };
+}
+
+/**
+ * Sends a request that carries a new service's holder, and once more if the
+ * service's key was replaced a moment ago: the refusal (`not_allowed`, rule
+ * `service_key`) names the key that is current now, and the holder is made
+ * again for it ("Replacing the service key"). `send(holder)` makes the
+ * request; `make(serviceKey)` the holder. Returns [answer, holder].
+ */
+async function sendWithSpareKey(serviceKey, make, send) {
+  const first = await make(serviceKey);
+  try {
+    return [await send(first), first];
+  } catch (error) {
+    const next = error instanceof AccountRefusal && error.is("not_allowed", "service_key") ? error.detail.serviceKey : null;
+    if (!next) throw error;
+    const second = await make(next);
+    return [await send(second), second];
+  }
 }
 
 const codeOf = (holders) => holders.find((holder) => holder.code)?.code ?? null;
@@ -182,10 +244,17 @@ const codeOf = (holders) => holders.find((holder) => holder.code)?.code ?? null;
 /* ── Setting up the first device ────────────────────────────────────────── */
 
 /**
- * Sets the notebook up (the spec's "Setting up the first device," steps 2
- * to 4). `passkey` is { credential, prf } for "follows my account," a
- * passkey that syncs and gave a PRF output, or null; `recovery` is whether
- * to make a recovery code, which is required when there is no passkey.
+ * Sets the notebook up (the spec's "Setting up the first device").
+ *
+ * BY DEFAULT, `spare` is the service's key as `GET /account` names it
+ * (`serviceKey`): the notebook gets the service's holder and no other, so
+ * no passkey holder and no recovery code (steps 1 to 3 of the default).
+ *
+ * WITH "END-TO-END ENCRYPTION" ON, `spare` is null: `passkey` is
+ * { credential, prf } for "follows my account," a passkey that syncs and
+ * gave a PRF output, or null; `recovery` is whether to make a recovery
+ * code, which is required when there is no passkey. A deployment that
+ * holds no service key sets up this way.
  *
  * `keep({ code, notebook, held })` is called before the request is sent,
  * with the new recovery code (or null) and the keyring it opens, so the
@@ -197,47 +266,153 @@ const codeOf = (holders) => holders.find((holder) => holder.code)?.code ?? null;
  * An account that already has a notebook throws AccountRefusal
  * `already_set_up`: join it instead, and never show the code.
  */
-export async function setUp({ call, device, passkey = null, recovery = true, keep, now = isoNow, random = randomBytes }) {
-  if (!passkey && !recovery) throw new AccountStop("holderNeeded");
+export async function setUp({ call, device, spare = null, passkey = null, recovery = true, keep, now = isoNow, random = randomBytes }) {
+  if (!spare && !passkey && !recovery) throw new AccountStop("holderNeeded");
   const held = firstKeyring(newId(), random(32));
+  const send = async (holders) =>
+    must(
+      call,
+      "POST",
+      "/notebook",
+      {
+        notebook: held.notebook,
+        proofHash: await proofHashOf(held),
+        device: await entryFor(device, held, now),
+        holders: holders.map((holder) => holder.wire),
+      },
+      "set up",
+    );
+  const done = (answer, holders, code) => ({ held, kid: answer.kid, lists: answer.lists, code, holders: holders.map(({ id, kind }) => ({ id, kind })) });
+  if (spare) {
+    await keep?.({ code: null, notebook: held.notebook, held });
+    const [answer, holder] = await sendWithSpareKey(
+      spare,
+      (serviceKey) => makeHolder(held, { kind: "service", serviceKey }, { now, random }),
+      (made) => send([made]),
+    );
+    return done(answer, [holder], null);
+  }
   const holders = [];
   if (passkey) holders.push(await makeHolder(held, { kind: "passkey", ...passkey }, { now, random }));
   if (recovery) holders.push(await makeHolder(held, { kind: "recovery" }, { now, random }));
   const code = codeOf(holders);
   await keep?.({ code, notebook: held.notebook, held });
-  const answer = await must(
-    call,
-    "POST",
-    "/notebook",
-    {
-      notebook: held.notebook,
-      proofHash: await proofHashOf(held),
-      device: await entryFor(device, held, now),
-      holders: holders.map((holder) => holder.wire),
-    },
-    "set up",
-  );
-  return { held, kid: answer.kid, lists: answer.lists, code, holders: holders.map(({ id, kind }) => ({ id, kind })) };
+  return done(await send(holders), holders, code);
 }
 
 /* ── Adding a device: through a holder ──────────────────────────────────── */
 
-/** The notebook's holders as `GET /holders` answers them: [{ id, kind, credential, record, keyring }]. */
+/**
+ * The notebook's holders as `GET /holders` answers them: for a recovery
+ * code's or a passkey's, { id, kind, credential, record, keyring }; for the
+ * service's, { id, kind: "service", sk, dead } and nothing sealed.
+ */
 export async function readHolders(call) {
   return (await must(call, "GET", "/holders")).holders ?? [];
 }
 
 /**
  * What a signed-in device that can't open the notebook may try, from the
- * holder list: { passkeys, recovery }. `passkeys` is the credential ids
- * (bytes) of the passkeys that hold the key, to name in the prompt;
- * `recovery` is whether there is a code to enter.
+ * holder list: { spare, passkeys, recovery }. `spare` is whether the
+ * notebook has a service's holder that isn't dead (the default: the device
+ * asks for the spare key first, and its reader is asked nothing);
+ * `passkeys` is the credential ids (bytes) of the passkeys that hold the
+ * key, to name in the prompt; `recovery` is whether there is a code to
+ * enter. This is the service's word, which is all a device without the key
+ * has: one that has the key reads the cards instead (`readLists`).
  */
 export function waysToOpen(holders) {
   return {
+    spare: holders.some((holder) => holder.kind === "service" && holder.dead !== true),
     passkeys: holders.filter((holder) => holder.kind === "passkey" && holder.credential).map((holder) => un(holder.credential)),
     recovery: holders.some((holder) => holder.kind === "recovery"),
   };
+}
+
+/** A session's token as `was` carries it: its own 43 characters, or nothing. */
+const wasOf = (token) => (typeof token === "string" && /^[A-Za-z0-9_-]{43}$/.test(token) ? token : null);
+
+/**
+ * Asks the service for the keyring (the spec's "By the spare key," steps 2
+ * and 3; `POST /keyring/service`), and checks what it hands over: it opens
+ * with this device's key, names the account's `notebook`, and its current
+ * key is the one the answer names; and, where this browser already holds a
+ * keyring for the notebook (`held`, with `highest`, the highest key it has
+ * accepted), the keyring's own three checks against that one.
+ *
+ * `was` is the token of the last session this device had that opened the
+ * notebook, if it kept one ("A session new to the notebook"). Nothing is
+ * joined yet. Returns { held, holder, kind: "service" }.
+ *
+ * The service answers only a session that signed in within ten minutes and
+ * isn't open: AccountRefusal `not_allowed` with the rule `fresh_sign_in`
+ * (sign in again, and ask once more), `already_open`, or `one_device` (this
+ * session was answered for another device id); `gone`, what `holder`, where
+ * the notebook has no service's holder or a dead one (offer the other
+ * ways). A keyring that fails a check throws AccountStop "handOverBroken".
+ */
+export async function openWithSpareKey({ call, device, notebook, was = null, held = null, highest }) {
+  const named = wasOf(was);
+  const answer = await must(
+    call,
+    "POST",
+    "/keyring/service",
+    { device: device.id, public: b64(device.key.public), platform: device.platform, ...(named ? { was: named } : {}) },
+    "ask for the spare key",
+  );
+  try {
+    const sealed = answer.keyring ?? {};
+    const keyring = await acceptHandOver({ deviceKey: device.key, notebook, answer: { kid: sealed.kid, enc: un(sealed.enc), ct: un(sealed.ct) }, held, highest });
+    return { held: keyring, holder: answer.holder, kind: "service" };
+  } catch (error) {
+    if (!(error instanceof Refusal) && !(error instanceof TypeError)) throw error;
+    throw new AccountStop("handOverBroken", error);
+  }
+}
+
+/**
+ * Joins by the spare key: asks for the keyring, checks it, and joins as a
+ * device that came in through the service's holder (steps 2 to 4). If the
+ * key changed between the hand-over and the join (`old_key`), it asks
+ * again, and the service answers the same device again. Returns
+ * { held, holder, kid, lists }; the session is open.
+ */
+export async function joinBySpareKey({ call, device, notebook, was = null, held = null, highest, now = isoNow }) {
+  for (let tries = 0; ; tries++) {
+    const opened = await openWithSpareKey({ call, device, notebook, was, held, highest });
+    try {
+      const joined = await join({ call, device, held: opened.held, holder: opened.holder, now });
+      return { held: opened.held, holder: opened.holder, kid: joined.kid, lists: joined.lists };
+    } catch (error) {
+      if (tries < 2 && error instanceof AccountRefusal && error.is("old_key")) continue;
+      throw error;
+    }
+  }
+}
+
+/**
+ * This device's own sealed keyring, as the service holds it, opened and
+ * checked as one handed over is: for a device whose join was accepted and
+ * whose answer never arrived, so it has an entry and holds nothing. Under
+ * the default the keyring is taken on the service's word either way; a
+ * browser that already holds one for the notebook (`held`, `highest`)
+ * checks this one against it, as `joinBySpareKey` does.
+ * Returns the keyring, or null where the service holds none for the device.
+ */
+export async function ownKeyring({ call, device, notebook, held = null, highest }) {
+  let sealed;
+  try {
+    sealed = (await must(call, "GET", `/keyring?device=${device.id}`)).keyring;
+  } catch (error) {
+    if (error instanceof AccountRefusal && error.is("not_found")) return null;
+    throw error;
+  }
+  try {
+    return await acceptHandOver({ deviceKey: device.key, notebook, answer: { kid: sealed?.kid, enc: un(sealed?.enc), ct: un(sealed?.ct) }, held, highest });
+  } catch (error) {
+    if (!(error instanceof Refusal) && !(error instanceof TypeError)) throw error;
+    throw new AccountStop("handOverBroken", error);
+  }
 }
 
 async function openThrough(stored, notebook, secretKey, credential) {
@@ -415,11 +590,13 @@ export async function acceptApproval({ call, device, asked }) {
 /* ── Who can open the notebook ──────────────────────────────────────────── */
 
 /**
- * Both lists, each card opened under the keyring (`GET /devices`). Returns
- *   { kid, lists, devices, holders, raw }
+ * Both lists, each card opened under the keyring, and the record of
+ * hand-overs (`GET /devices`). Returns
+ *   { kid, lists, devices, holders, handed, raw,
+ *     spareKey, endToEnd, replaceSpareKey, unknownKinds }
  * A device is { id, opens, name, platform, added, how, by, seen, public };
- * a holder { id, opens, kind, credential, name, added, by, public }. An
- * entry whose card doesn't open has `opens: false` and no name: the page
+ * a holder { id, opens, kind, credential, name, added, by, public, dead }.
+ * An entry whose card doesn't open has `opens: false` and no name: the page
  * shows it as unknown, and a change of key removes it. `raw` is the answer
  * itself, which a change of key works from.
  *
@@ -428,6 +605,25 @@ export async function acceptApproval({ call, device, asked }) {
  * change of key seals each kept card again, so a card under an older key is
  * an entry the service kept, or put back, after a change removed it; believed,
  * it would be shown as open and sealed the next keyring.
+ *
+ * THE HOLDERS ARE READ AS THE REFERENCE READS THEM (`readHolderList`; the
+ * spec's "How a device reads the holder list"). A holder's `kind` and
+ * `credential` are its card's own: what the service lists beside the card
+ * decides nothing once the device has the key, and `dead` is believed only
+ * of a holder whose card opens as the service's. From the cards alone:
+ *   spareKey         the id of the service's holder, or null
+ *   endToEnd         true when there is none: "End-to-end encryption" is on
+ *   replaceSpareKey  true when the notebook's spare key is dead, and a new
+ *                    one is to be made in its place (`replaceSpareKey`)
+ *   unknownKinds     true when a card opens with a kind this version
+ *                    doesn't know: the holder is kept, and this version
+ *                    turns nothing on that promises only the reader's own
+ *                    devices and secrets open the notebook
+ *
+ * `handed` is the record of hand-overs, oldest first, as the service keeps
+ * it: [{ device, when, through, platform }], each a time the service
+ * handed the keyring to a session that had signed in. No session can
+ * remove one. It is the service's word, like `how` and `by`.
  */
 export async function readLists({ call, held }) {
   const raw = await must(call, "GET", "/devices");
@@ -445,22 +641,41 @@ export async function readLists({ call, held }) {
       devices.push({ ...base, opens: false });
     }
   }
-  const holders = [];
-  for (const entry of raw.holders ?? []) {
-    const base = { id: entry.id, kind: entry.kind, credential: entry.credential ?? null, added: entry.added, by: entry.by ?? null };
-    try {
-      const key = cardKey(held, entry);
-      const opened = await openHolderCard({ notebookKey: key, kid: held.current, notebook, holderId: entry.id, ...sealedBytes(entry.card) });
-      // The card, not the service, says what a holder is, and which passkey it is for.
-      if (opened.card.kind !== entry.kind) throw new Refusal("card", "kind");
-      if (entry.kind === "passkey" && opened.card.credential !== entry.credential) throw new Refusal("card", "credential");
-      holders.push({ ...base, opens: true, name: opened.card.name, public: opened.public });
-    } catch (error) {
-      if (!(error instanceof Refusal)) throw error;
-      holders.push({ ...base, opens: false });
-    }
+  const entries = Array.isArray(raw.holders) ? raw.holders : [];
+  const read = await readHolderList({ keyring: held, holders: entries.map((entry) => ({ id: entry?.id, dead: entry?.dead, card: cardBytes(entry?.card) })) });
+  const holders = entries.map((entry, at) => {
+    const base = { id: entry.id, added: entry.added, by: entry.by ?? null };
+    const got = read.holders[at];
+    // An entry that doesn't open keeps the service's word for what it is, which nothing acts on.
+    if (!got.opens) return { ...base, kind: entry.kind, credential: entry.credential ?? null, opens: false, dead: false };
+    const text = (value) => (typeof value === "string" ? value : null);
+    // The card, not the service, says what a holder is, and which passkey it is for.
+    return { ...base, kind: got.kind, credential: text(got.card.credential), opens: true, name: text(got.card.name), public: got.public, dead: got.kind === "service" && got.dead };
+  });
+  const handed = (Array.isArray(raw.handed) ? raw.handed : [])
+    .filter((line) => line && typeof line.device === "string" && typeof line.when === "string")
+    .map((line) => ({ device: line.device, when: line.when, through: typeof line.through === "string" ? line.through : null, platform: typeof line.platform === "string" ? line.platform : null }));
+  return {
+    kid: raw.kid,
+    lists: raw.lists,
+    devices,
+    holders,
+    handed,
+    raw,
+    spareKey: read.spareKey,
+    endToEnd: read.endToEnd,
+    replaceSpareKey: read.replaceSpareKey,
+    unknownKinds: read.unknownKinds,
+  };
+}
+
+/** A sealed card's bytes for the reference, or null for one that isn't a card: an entry with none is unknown. */
+function cardBytes(card) {
+  try {
+    return { kid: card.kid, nonce: un(card.nonce), ct: un(card.ct) };
+  } catch {
+    return null;
   }
-  return { kid: raw.kid, lists: raw.lists, devices, holders, raw };
 }
 
 /** The key an entry's card must open under: the current one, or a Refusal. */
@@ -474,7 +689,9 @@ function cardKey(held, entry) {
 /**
  * Where the key lives, read from the holder cards that open and never from
  * the service's word: "account" when a passkey holds it ("follows my
- * account"), else "device" ("this device only").
+ * account"), else "device" ("this device only"). It is the reader's choice
+ * inside "End-to-end encryption": at the default (`lists.endToEnd` false)
+ * the spare key opens the notebook whatever this says.
  */
 export const whereKeyLives = (lists) => (lists.holders.some((holder) => holder.opens && holder.kind === "passkey") ? "account" : "device");
 
@@ -482,19 +699,56 @@ export const whereKeyLives = (lists) => (lists.holders.some((holder) => holder.o
 export const hasRecoveryCode = (lists) => lists.holders.some((holder) => holder.opens && holder.kind === "recovery");
 
 /**
- * What to announce: the devices and holders in `lists` that this device has
- * not told its reader about. `seen` is the ids it has (an array or a Set);
- * `own` is this device's id, which is never news to itself. Each is
- * { what: "device" | "holder", id, name, kind, how, by, byName, added }:
- * `by` is the device that granted an approval or added a holder, and
- * `byName` its name where its card opens.
+ * What a browser remembers of the setting beside the ids it has told its
+ * reader of: which of the two it last saw. A notebook that had the spare
+ * key and no longer does had "End-to-end encryption" turned on.
+ */
+const SAW_SPARE = "setting:spare";
+const SAW_END_TO_END = "setting:end-to-end";
+
+/** A hand-over as `seen` keeps it: the device it was for, and when. A hand-over has no id of its own. */
+const handedId = (line) => `handed:${line.device}:${line.when}`;
+
+/**
+ * What to announce: what `lists` holds that this device has not told its
+ * reader about. `seen` is what it has (an array or a Set, as `seenIn` gave
+ * it); `own` is this device's id, which is never news to itself. Each is
+ * one of:
+ *
+ *   { what: "device", id, name, how, by, byName, added, through }
+ *       A device that joined. `by` is the device that granted an approval,
+ *       and `byName` its name where its card opens. For one that was handed
+ *       the spare key (`how` "service") `through` is how its reader signed
+ *       in, from the record of hand-overs, or undefined where the record no
+ *       longer has the line: one notice for the hand-over and the join.
+ *   { what: "handed", id, device, name, platform, through, added }
+ *       A hand-over with no new device to tell of beside it: its device
+ *       never joined or has left (`name` null), or was told of before
+ *       (an id that left the list and was handed the key again).
+ *   { what: "holder", id, kind, name, by, byName, added }
+ *       A new way to open the notebook. Kind "service" is "End-to-end
+ *       encryption" turned off.
+ *   { what: "setting", id, on: true, by, byName, added }
+ *       "End-to-end encryption" turned on: the notebook had the spare key
+ *       when this device last told its reader, and has none now. `by` and
+ *       `added` are the new recovery code's, which every turning-on makes;
+ *       null where there is none to read them from.
+ *
+ * A device announces only the hand-overs later than its own joining, and
+ * never its own (the spec's "The record of hand-overs"). The spare key made
+ * in a dead one's place is not news: the setting didn't change.
  */
 export function news({ lists, seen, own }) {
   const known = seen instanceof Set ? seen : new Set(seen ?? []);
   const nameOf = (id) => lists.devices.find((device) => device.id === id && device.opens)?.name ?? null;
+  const handed = lists.handed ?? [];
+  const joined = lists.devices.find((device) => device.id === own)?.added ?? null;
   const out = [];
+  const told = new Set();
   for (const device of lists.devices) {
     if (device.id === own || known.has(device.id)) continue;
+    told.add(device.id);
+    const line = device.how === "service" ? handed.findLast((entry) => entry.device === device.id) : null;
     out.push({
       what: "device",
       id: device.id,
@@ -503,17 +757,66 @@ export function news({ lists, seen, own }) {
       by: device.how === "approval" ? device.by : null,
       byName: device.how === "approval" ? nameOf(device.by) : null,
       added: device.added,
+      ...(line ? { through: line.through } : {}),
     });
   }
+  for (const line of handed) {
+    if (line.device === own || known.has(handedId(line))) continue;
+    // Earlier than this device's own entry: listed with the devices, never announced.
+    if (joined === null || !(Date.parse(line.when) > Date.parse(joined))) continue;
+    const device = lists.devices.find((entry) => entry.id === line.device) ?? null;
+    // On the list, by the spare key, and told of just above: that is the one notice. A device told
+    // of on an earlier day is not: a hand-over it hasn't told of is news, whatever id it was for.
+    if (device?.how === "service" && told.has(device.id)) continue;
+    out.push({ what: "handed", id: handedId(line), device: line.device, name: device?.opens ? device.name : null, platform: line.platform, through: line.through, added: line.when });
+  }
+  // "End-to-end encryption" turned on: the spare key this device last saw is gone.
+  const turnedOn = known.has(SAW_SPARE) && lists.endToEnd === true;
+  const code = turnedOn ? lists.holders.filter((holder) => holder.opens && holder.kind === "recovery" && !known.has(holder.id)).at(-1) ?? null : null;
+  if (turnedOn && code?.by !== own) out.push({ what: "setting", id: SAW_END_TO_END, on: true, by: code?.by ?? null, byName: code ? nameOf(code.by) : null, added: code?.added ?? null });
   for (const holder of lists.holders) {
     if (known.has(holder.id) || holder.by === own) continue;
+    // Made in the step that turned the option on: that step is one notice, given above.
+    if (code && holder.by === code.by && holder.added === code.added) continue;
+    // A spare key in a dead one's place changes nothing a reader was told.
+    if (holder.opens && holder.kind === "service" && known.has(SAW_SPARE)) continue;
     out.push({ what: "holder", id: holder.id, kind: holder.kind, name: holder.opens ? holder.name : null, by: holder.by, byName: nameOf(holder.by), added: holder.added });
   }
   return out;
 }
 
-/** Every id in the lists, which is what `news` is next given as `seen`. */
-export const seenIn = (lists) => [...lists.devices.map((device) => device.id), ...lists.holders.map((holder) => holder.id)];
+/**
+ * What `news` is next given as `seen`: every id in the lists, each
+ * hand-over on the record, and which setting the notebook is at.
+ */
+export const seenIn = (lists) => [
+  ...lists.devices.map((device) => device.id),
+  ...lists.holders.map((holder) => holder.id),
+  ...(lists.handed ?? []).map(handedId),
+  lists.endToEnd === false ? SAW_SPARE : SAW_END_TO_END,
+];
+
+/**
+ * `seen` after this device's own change of "End-to-end encryption": the
+ * setting it now knows, and the holders it made (`ids`). A device never
+ * announces its own change to itself, and one that still remembered the
+ * old setting would take the next change, made elsewhere, for no change.
+ */
+export const settingSeen = (seen, { on, ids = [] }) => [
+  ...new Set([...(Array.isArray(seen) ? seen : []).filter((token) => token !== SAW_SPARE && token !== SAW_END_TO_END), ...ids, on ? SAW_END_TO_END : SAW_SPARE]),
+];
+
+/**
+ * The record of hand-overs as the home lists it under the devices, newest
+ * first: [{ device, name, platform, through, when }], `name` the device's
+ * where it is still on the list and its card opens. Every line is shown,
+ * the ones `news` announced and the ones it didn't (those earlier than
+ * this device's own joining, and this device's own).
+ */
+export function handOvers(lists) {
+  const nameOf = (id) => lists.devices.find((device) => device.id === id && device.opens)?.name ?? null;
+  return (lists.handed ?? []).map((line) => ({ ...line, name: nameOf(line.device) })).reverse();
+}
 
 /* ── Changing one's own entry ───────────────────────────────────────────── */
 
@@ -541,6 +844,64 @@ export async function addHolder({ call, held, lists, want, keep, now = isoNow, r
   if (holder.code) await keep?.({ code: holder.code, notebook: held.notebook });
   const answer = await must(call, "POST", "/holders", { lists: lists.lists, kid: held.current, holder: holder.wire }, "add a holder");
   return { lists: answer.lists, code: holder.code, holder: { id: holder.id, kind: holder.kind } };
+}
+
+/**
+ * Adds a service's holder, sealed to the service's key as `GET /account`
+ * names it (`serviceKey`), and once more for the key a `service_key`
+ * refusal names. Returns { lists, holder }.
+ */
+async function addSpareKey({ call, held, lists, serviceKey, now = isoNow, random = randomBytes }) {
+  if (!serviceKey) throw new AccountStop("noSpareKey");
+  const [answer, holder] = await sendWithSpareKey(
+    serviceKey,
+    (named) => makeHolder(held, { kind: "service", serviceKey: named }, { now, random }),
+    (made) => must(call, "POST", "/holders", { lists: lists.lists, kid: held.current, holder: made.wire }, "add the spare key"),
+  );
+  return { lists: answer.lists, holder: { id: holder.id, kind: holder.kind } };
+}
+
+/**
+ * Turns "End-to-end encryption" off (the spec's "Turning it off"): the
+ * device makes a service's holder and adds it. The key doesn't change, and
+ * nothing is removed: a recovery code still opens the notebook, and so does
+ * a passkey that carries the key. `serviceKey` is `GET /account`'s. A
+ * notebook that already has a spare key is refused by the service
+ * (`exists`, what `service`). Returns { lists, holder }.
+ */
+export const turnOffEndToEnd = (options) => addSpareKey(options);
+
+/**
+ * Makes a new spare key in a dead one's place ("Two rules for a dead
+ * holder"): only when the dead one's card opens as the service's
+ * (`lists.replaceSpareKey`), and only where the service names a key to seal
+ * to. The service takes the dead one out in the same step, and the key
+ * doesn't change. Returns { lists, holder }, or null when there is nothing
+ * to replace or no key to seal to.
+ */
+export async function replaceSpareKey({ lists, serviceKey, ...rest }) {
+  if (!lists.replaceSpareKey || !serviceKey) return null;
+  return addSpareKey({ ...rest, lists, serviceKey });
+}
+
+/**
+ * A device's next chance to replace a dead spare key, taken wherever it
+ * reads the lists: the service's key is read (`GET /account`) and, where
+ * the deployment names one, the new holder is made. Returns the lists read
+ * again, or null when nothing was replaced. A refusal is nothing to say
+ * (another device got there first, or the lists moved): the next read tries
+ * again.
+ */
+export async function mendSpareKey({ call, held, lists, now = isoNow, random = randomBytes }) {
+  if (!lists.replaceSpareKey) return null;
+  try {
+    const account = await must(call, "GET", "/account");
+    if (!(await replaceSpareKey({ call, held, lists, serviceKey: account.serviceKey, now, random }))) return null;
+  } catch (error) {
+    if (error instanceof AccountRefusal || error instanceof AccountStop) return null;
+    throw error;
+  }
+  return readLists({ call, held });
 }
 
 /* ── Changing the key ───────────────────────────────────────────────────── */
@@ -626,12 +987,43 @@ export async function changeKey({ call, device, held, lists, removeDevices = [],
 export const removeDevices = ({ ids, ...rest }) => changeKey({ ...rest, removeDevices: ids });
 
 /**
+ * A holder of a kind this version doesn't know is kept, and this version
+ * then promises nothing that rests on knowing every holder: it doesn't turn
+ * "End-to-end encryption" on, and doesn't switch to "this device only"
+ * (the spec's "How a device reads the holder list," 5).
+ */
+function needKnownKinds(lists) {
+  if (lists.unknownKinds) throw new AccountStop("unknownKind");
+}
+
+/**
+ * Turns "End-to-end encryption" on (the spec's "Turning the option on"):
+ * one change of key in which the service's holder is removed, a new
+ * recovery code is made, always, and any older recovery holder goes.
+ * `where` is the reader's choice inside the option:
+ *   "account"  the notebook ends with a passkey holder: one it already
+ *              had, kept, or one made now from `passkey` ({ credential,
+ *              prf }). With neither, the notebook is "this device only,"
+ *              which the caller has said.
+ *   "device"   every passkey holder is removed in the same request.
+ * Returns changeKey's result; `code` is the new recovery code.
+ */
+export function turnOnEndToEnd({ lists, where = "device", passkey = null, ...rest }) {
+  needKnownKinds(lists);
+  const of = (kind) => lists.holders.filter((holder) => holder.opens && holder.kind === kind).map((holder) => holder.id);
+  const carried = of("passkey");
+  const add = [{ kind: "recovery" }];
+  if (where === "account" && !carried.length && passkey) add.push({ kind: "passkey", ...passkey });
+  return changeKey({ ...rest, lists, removeHolders: [...of("service"), ...of("recovery"), ...(where === "account" ? [] : carried)], add });
+}
+
+/**
  * "Make a new recovery code" (the spec's "A new recovery code"): a new
  * holder and code AND a new key, the old recovery holder removed in the
  * same request. Returns changeKey's result; `code` is the new one.
  */
 export function newRecoveryCode({ lists, ...rest }) {
-  const old = lists.holders.filter((holder) => holder.kind === "recovery").map((holder) => holder.id);
+  const old = lists.holders.filter((holder) => holder.opens && holder.kind === "recovery").map((holder) => holder.id);
   return changeKey({ ...rest, lists, removeHolders: old, add: [{ kind: "recovery" }] });
 }
 
@@ -639,10 +1031,13 @@ export function newRecoveryCode({ lists, ...rest }) {
  * "Switch to this device only": a change of key that keeps no passkey
  * holder, and makes a recovery code in the same step if the reader has
  * none, since one is required now. The passkeys still sign the reader in.
+ * Under the default (a passkey left carrying the key from a time the option
+ * was on) no code is made: the spare key opens the notebook.
  */
 export function switchToDeviceOnly({ lists, ...rest }) {
-  const passkeys = lists.holders.filter((holder) => holder.kind === "passkey").map((holder) => holder.id);
-  return changeKey({ ...rest, lists, removeHolders: passkeys, add: hasRecoveryCode(lists) ? [] : [{ kind: "recovery" }] });
+  needKnownKinds(lists);
+  const passkeys = lists.holders.filter((holder) => holder.opens && holder.kind === "passkey").map((holder) => holder.id);
+  return changeKey({ ...rest, lists, removeHolders: passkeys, add: lists.endToEnd === false || hasRecoveryCode(lists) ? [] : [{ kind: "recovery" }] });
 }
 
 /**

@@ -20,8 +20,14 @@
 // account and may come back to cancel) keeps `{ v, service, token, expires,
 // way, rpId }` in the same database under "account". Nothing of a passkey's
 // PRF output is ever kept: it stays in memory for the one step that uses it.
+//
+// THE SIGN-IN SCREEN (step SK4). Apple and Google lead it once each is on,
+// and "Sign in with a passkey" is a quieter third; until then the passkey's
+// buttons are the screen's own. One sentence sits directly above the
+// buttons wherever they show, with the Terms of Use and the Privacy Policy
+// as links (Fable's research, STUDY-DESK-LEGAL-RESEARCH.md, question 4).
 
-import { ACCOUNT_PATH, HELP_COPIES, HELP_KEPT, TERMS_HREF, WORDS, signedInWords, waitingWords } from "../../../lib/desk-account-words.mjs";
+import { ACCOUNT_PATH, HELP_COPIES, HELP_KEPT, PRIVACY_HREF, TERMS_HREF, WORDS, signedInWords, waitingWords } from "../../../lib/desk-account-words.mjs";
 import {
   AccountRefusal,
   addProviderWay,
@@ -29,6 +35,7 @@ import {
   deleteAccount,
   deletesAtOnce,
   endSession,
+  newUntil,
   readAccount,
   signInChallenge,
   signInWays,
@@ -118,7 +125,7 @@ export async function start({ root = document.querySelector("[data-account-page]
   const door = createApi({ service, signIn: true, fetch: env.fetch, pageOrigin }).call;
 
   /** What the page knows. `passkey` holds a PRF output for one step and is never stored. */
-  const S = { kind, desk, service, link, session: null, passkey: null, account: null, ways: null, connector: null, store: null, nb: null, pendingCode };
+  const S = { kind, desk, service, link, session: null, join: null, passkey: null, account: null, ways: null, connector: null, store: null, nb: null, pendingCode };
   const sessionCall = createApi({ service, token: () => S.session?.token ?? null, fetch: env.fetch, pageOrigin }).call;
   /** The service, with this browser's sign-in: the page's own while it has one, else the sync's. */
   const call = (method, path, body) => (S.session || !S.connector ? sessionCall(method, path, body) : S.connector.call(method, path, body));
@@ -274,61 +281,65 @@ export async function start({ root = document.querySelector("[data-account-page]
   function showSignedOut(note) {
     const can = canPasskey();
     const check = h("div", { class: "account__check", hidden: true });
-    // Apple and Google come first once each is on, and need no passkey; "Sign in with a passkey"
-    // is the quieter third, tinted, so signing in has no filled button (Featherboa, AC-06 and
-    // AC-07). Each provider's own rules for its button come with turning it on (rule 19).
-    const others = h("div", { class: "account__actions", hidden: true });
-    const nodes = [
-      title(WORDS.signInTitle),
-      note ? h("p", { class: "account__note", text: note }) : null,
-      h("p", { text: kind === "delete" ? WORDS.deleteSignIn : WORDS.signInLede }),
-      others,
-    ];
-    if (!can) {
-      nodes.push(h("p", { class: "account__note", text: WORDS.noPasskeys }));
-    } else {
-      nodes.push(
-        h(
-          "div",
-          { class: "account__actions" },
-          button(ui, WORDS.signInPasskey, signIn, { kind: "tinted" }),
-          kind === "delete" ? null : button(ui, WORDS.create, () => signUp(check)),
-        ),
-      );
-      if (kind !== "delete") {
-        nodes.push(
-          check,
+    // Everything from the buttons down is drawn at once, when the ways to sign in are known, so no button
+    // moves after a reader has seen it.
+    const ways = h("div", { class: "account__ways" });
+    const draw = (list) => {
+      const parts = [];
+      // The one sentence above the buttons, wherever they show.
+      if (list.length || can) {
+        parts.push(
           h(
             "p",
-            { class: "account__hint" },
-            `${WORDS.createNote} ${WORDS.createTermsBefore} `,
-            h("a", { href: TERMS_HREF, text: WORDS.createTermsLink }),
-            ` ${WORDS.createTermsAfter}`,
+            { class: "account__agree" },
+            `${WORDS.agreeBefore} `,
+            h("a", { href: TERMS_HREF, text: WORDS.agreeTerms }),
+            ` ${WORDS.agreeMiddle} `,
+            h("a", { href: PRIVACY_HREF, text: WORDS.agreePrivacy }),
+            ` ${WORDS.agreeAfter}`,
           ),
         );
       }
-    }
-    // "No account" is plainly a choice (BVJ, 2026-11-24), said where the notebook is: a computer with the desk on.
-    if (kind !== "delete" && desk) {
-      nodes.push(
-        h(
-          "div",
-          { class: "account__aside" },
-          h("h3", { class: "account__aside-title", text: WORDS.noAccountTitle }),
-          h("p", { text: WORDS.noAccountBody }),
-          h("p", { class: "account__links" }, h("a", { href: HELP_KEPT, text: WORDS.noAccountKept }), " · ", h("a", { href: HELP_COPIES, text: WORDS.noAccountCopies })),
-        ),
-      );
-    }
-    ui.show(nodes);
+      // Apple and Google first; they need no passkey. "Sign in with a passkey" is the quieter one after
+      // them, tinted, so signing in has no filled button, with Apple and Google on or not (Featherboa,
+      // AC-06 and AC-07). Each provider's own rules for its button come with turning it on (rule 19).
+      if (list.length) parts.push(h("div", { class: "account__actions" }, list.map((provider) => button(ui, SIGN_IN_WITH[provider], () => leaveFor(provider, "signIn")))));
+      if (can) {
+        parts.push(
+          h(
+            "div",
+            { class: "account__actions" },
+            button(ui, WORDS.signInPasskey, signIn, { kind: "tinted" }),
+            kind === "delete" ? null : button(ui, WORDS.create, () => signUp(check)),
+          ),
+        );
+        if (kind !== "delete") parts.push(check, h("p", { class: "account__hint", text: WORDS.createNote }));
+      } else {
+        parts.push(h("p", { class: "account__note", text: WORDS.noPasskeys }));
+      }
+      // "No account" is plainly a choice (BVJ, 2026-11-24), said where the notebook is: a computer with the desk on.
+      if (kind !== "delete" && desk) {
+        parts.push(
+          h(
+            "div",
+            { class: "account__aside" },
+            h("h3", { class: "account__aside-title", text: WORDS.noAccountTitle }),
+            h("p", { text: WORDS.noAccountBody }),
+            h("p", { class: "account__links" }, h("a", { href: HELP_KEPT, text: WORDS.noAccountKept }), " · ", h("a", { href: HELP_COPIES, text: WORDS.noAccountCopies })),
+          ),
+        );
+      }
+      ways.replaceChildren(...parts);
+    };
+    // With no client id for Apple or Google (today), nothing is asked and the screen is whole at once.
+    const asks = anyClient(clients) && Boolean(returnAddress(win.location));
+    if (!asks) draw([]);
+    ui.show([title(WORDS.signInTitle), note ? h("p", { class: "account__note", text: note }) : null, h("p", { text: kind === "delete" ? WORDS.deleteSignIn : WORDS.signInLede }), ways]);
+    if (!asks) return;
     const alive = ui.live();
     providers().then(
-      (list) => {
-        if (!list.length || !alive()) return;
-        others.append(...list.map((provider) => button(ui, SIGN_IN_WITH[provider], () => leaveFor(provider, "signIn"))));
-        others.hidden = false;
-      },
-      () => {}, // the service didn't say which are on: the passkey's buttons stand as they are
+      (list) => alive() && draw(list),
+      () => alive() && draw([]), // the service didn't say which are on: the passkey's buttons stand alone
     );
   }
 
@@ -364,9 +375,11 @@ export async function start({ root = document.querySelector("[data-account-page]
     opener.addEventListener("click", () => {
       if (holder.querySelector(".account__confirm")) return;
       const atOnce = deletesAtOnce(S.account);
+      // A session that has opened the notebook and is new to it waits as one that hasn't, and is told why.
+      const waits = newUntil(S.account) ? WORDS.deleteWaitsNew : WORDS.deleteWaits;
       holder.append(
         confirmBox(ui, {
-          ask: atOnce ? WORDS.deleteAtOnce : WORDS.deleteWaits,
+          ask: atOnce ? WORDS.deleteAtOnce : waits,
           yes: atOnce ? WORDS.deleteNow : WORDS.deleteAsk,
           kind: "danger",
           onYes: async () => {

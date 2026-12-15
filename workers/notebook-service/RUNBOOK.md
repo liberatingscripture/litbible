@@ -135,8 +135,15 @@ the way back. On the preview, don't restore; wipe (`README.md`, "Wipe").
 Once an hour, at seventeen past, the service logs one line:
 
 ```json
-{"job":"scheduled","deleted":0,"replaced":0,"canceled":0,"held":0,"failed":0,"more":false,"swept":{"sessions":0,"approvals":0,"challenges":0,"accounts":0,"accountsHeld":0}}
+{"job":"scheduled","deleted":0,"replaced":0,"canceled":0,"held":0,"failed":0,"more":false,"swept":{"sessions":0,"approvals":0,"challenges":0,"accounts":0,"accountsHeld":0,"remembered":0,"handovers":0},"spare":{"moved":0,"failed":0,"waiting":0,"dead":0}}
 ```
+
+`spare` counts the spare keys of readers who keep the default, by the
+service key each is sealed to (11): `moved` to the current key in this run,
+`waiting` on an older key the deployment still holds, `dead` on a key it
+holds no secret for, and `failed`. **All four are 0 unless a service key
+has been replaced or lost.** If `spare` is missing from the line, the move
+itself threw, and `failed` beside `held` counts it.
 
 `swept.accounts` counts the accounts deleted because they never set up a
 notebook: no notebook, no live session, and made (or replaced) more than
@@ -212,10 +219,11 @@ notebook: the deleting statement asks again.
 
 | What | Do |
 |---|---|
-| A deploy token (`CLOUDFLARE_API_TOKEN`) | Cloudflare dashboard, Account API tokens: "Roll," then update the GitHub environment's secret. It can deploy Workers and run migrations; it can't read a notebook, since nothing can |
+| A deploy token (`CLOUDFLARE_API_TOKEN`) | Cloudflare dashboard, Account API tokens: "Roll," then update the GitHub environment's secret. It can deploy Workers and run migrations. It can't read a secret back, **but code it deploys can use the spare key's secret**, so after a leak check the Worker's deployments for one nobody made (`npx wrangler deployments list --env …`), and if there is one, treat the service key as leaked too (11) |
 | `PREVIEW_SECRET` | Set a new one (`npx wrangler secret put PREVIEW_SECRET --env preview`), update `NOTEBOOK_PREVIEW_SECRET` in GitHub, give it to BDR privately. It reaches test data only |
 | `APPLE_PRIVATE_KEY` | (5) |
-| A copy of the database | Tell BVJ. Notebooks in it are sealed with keys the service never had. What is plain: Apple's and Google's account ids, passkeys' public keys, Apple's refresh tokens, dates, and session token hashes (not tokens). Revoke Apple's tokens by rotating the Apple key, and end every session: `DELETE FROM sessions` |
+| `SERVICE_KEY_<sk>`, the spare key's secret | (11). **The one leak here that can open a reader's notes**, and only together with the database or a sign-in to that reader's account |
+| A copy of the database | Tell BVJ. Notebooks in it are sealed. A reader who keeps the default has a spare key in it, sealed to the service key, which opens nothing without `SERVICE_KEY_<sk>`; that secret is never in the database or its backups. What is plain: Apple's and Google's account ids, passkeys' public keys, Apple's refresh tokens, dates, the record of hand-overs, and session token hashes (not tokens). Revoke Apple's tokens by rotating the Apple key, and end every session: `DELETE FROM sessions` |
 
 No secret's value goes into a file, a commit, an issue, or a conversation
 with an assistant. `DISASTER-RECOVERY.md` has every name.
@@ -273,3 +281,70 @@ wrong, or one account is doing harm (BVJ, 2026-11-26; Audit 9's decision
 
 Try it once on the preview when convenient (BVJ's, 2026-11-26), telling
 BDR first in case the apps are testing against it.
+
+## 11. The service key (the spare key's secret)
+
+`SERVICE_KEY_<sk>` is the private half of the service key: with it, the
+service's code opens the spare key of each reader who keeps the default
+(README, "The spare key"). **No person uses it.** It can't be read back,
+and it is never typed, pasted, or shown: BVJ makes one with
+`node scripts/make-service-key.mjs`, which hands it to Wrangler unseen.
+Names only: `npx wrangler secret list --env …`.
+
+**Requests answer `error` (500) and the log says `"failure":"SpareKeyFault"`.**
+The deployment's key is broken: the secret and `SERVICE_KEY_PUBLIC_<sk>` in
+`wrangler.jsonc` are not a pair, one of them is malformed, or an old key's
+secret is still set while its public variable was removed. Only requests
+that use a spare key fail (setup under the default, a change of key that
+keeps one, a hand-over); sync goes on. Look at what the last deploy
+changed in `env.….vars`, and roll back (2). If the pair itself is wrong
+and no earlier deploy mends it, make a new key (below); a device then
+makes each reader a new spare key.
+
+**The key may have been seen** (a leaked secret, a deploy nobody made, an
+offline copy out of place). Replace it. Each step is BVJ's:
+
+1. Make the next key: `node scripts/make-service-key.mjs --env <env> --sk <next>`
+   (for production, with `--yes-production` and `--offline-copy`). It
+   refuses to write over a key that exists.
+2. By pull request, in that environment's `vars`: add
+   `SERVICE_KEY_PUBLIC_<next>` with the public half it printed, and set
+   `SERVICE_KEY_CURRENT` to `<next>`. Add `SERVICE_KEY_<next>` to
+   `secrets.required`. **Leave the old key's two names where they are.**
+   Deploy.
+3. From then on every new spare key is sealed to the new key, and each
+   hourly run moves three stored ones to it. Watch the hourly line (6):
+   `spare.waiting` falls to 0.
+4. When `spare.waiting` is 0 and `spare.dead` is 0: remove the old secret
+   (`npx wrangler secret delete SERVICE_KEY_<old> --env <env>`), then, by
+   pull request, its public variable and its line in `secrets.required`.
+   In that order: a public variable with no secret is harmless, and a
+   secret with no public variable answers `error` to anything that still
+   names the key.
+5. **What replacing does not do**: it changes no notebook's key. Someone
+   who had the old secret **and** a copy of the database from before step
+   4 can still open the spare keys in that copy, and with them those
+   notebooks as they then stood. If both may have leaked, that is a breach
+   of readers' notes, and what `/privacy` promises readers then is BVJ's
+   to carry out (`STUDY-DESK-LEGAL-RESEARCH.md`).
+
+**The secret is gone** (deleted, or the Worker was made again without it).
+The hourly line shows `spare.dead` above 0, and `GET /holders` lists those
+spare keys as `dead`. Nothing a reader has is lost: every device that had
+joined keeps its key and syncs. What stops: a reader at the default can't
+add a device by signing in, and one who loses every device can't get the
+synced copy back, until one of their devices makes a new spare key.
+
+1. **If an offline copy exists** (production's; the preview has none), set
+   the secret again from it, at Wrangler's own prompt, typed by whoever
+   holds the sealed instructions:
+   `npx wrangler secret put SERVICE_KEY_<sk> --env <env>`. Every spare key
+   works again at once, and nothing else is needed.
+2. **If none exists**, make the next key (above, steps 1 and 2) and remove
+   the lost key's public variable and its `secrets.required` line in the
+   same pull request. Each reader's device then makes a new spare key in
+   the dead one's place the next time it is open. A dead one stays listed
+   until that happens, and costs nothing.
+
+**On the preview**, all of it is test data: make a new key and tell the
+apps' sessions in `STUDY-DESK-FOR-THE-APPS.md`.

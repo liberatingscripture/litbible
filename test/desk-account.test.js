@@ -559,7 +559,9 @@ test("a card opens only under the current key: an entry a change of key removed,
   assert.equal(sent.holders.some((entry) => entry.id === oldRecovery.id), false);
 });
 
-test("a holder is what its card says: a service that names another passkey or kind for it is not believed", async () => {
+test("a holder is what its card says: what the service names beside the card decides nothing", async () => {
+  // The spec's "How a device reads the holder list": the kind and the credential are the card's own, so a
+  // service that names another passkey or another kind for a holder changes nothing this device reads.
   const w = world();
   const reader = await setUpReader(w);
   const lying = (change) => async (method, path, body) => {
@@ -567,18 +569,35 @@ test("a holder is what its card says: a service that names another passkey or ki
     if (method === "GET" && path === "/devices") for (const holder of res.body.holders) change(holder);
     return res;
   };
-  const other = ref.toBase64url(ref.randomBytes(20));
-  const renamed = await account.readLists({ call: lying((holder) => holder.kind === "passkey" && (holder.credential = other)), held: reader.held });
-  // The two holders were added in the same instant, so the service lists them in the order of their random ids.
-  const byKind = (lists) => Object.fromEntries(lists.holders.map((holder) => [holder.kind, holder.opens]));
-  assert.deepEqual(byKind(renamed), { passkey: false, recovery: true });
-  assert.equal(account.whereKeyLives(renamed), "device", "a holder that isn't believed doesn't count as the passkey's");
-
-  const swapped = await account.readLists({ call: lying((holder) => (holder.kind = holder.kind === "passkey" ? "recovery" : "passkey")), held: reader.held });
-  assert.deepEqual(swapped.holders.map((holder) => holder.opens), [false, false]);
-
+  const read = (lists) => lists.holders.map(({ id, kind, credential, opens }) => ({ id, kind, credential, opens }));
   const honest = await account.readLists({ call: reader.call, held: reader.held });
   assert.equal(account.whereKeyLives(honest), "account");
+  assert.deepEqual(honest.holders.map((holder) => holder.opens), [true, true]);
+
+  const other = ref.toBase64url(ref.randomBytes(20));
+  const renamed = await account.readLists({ call: lying((holder) => holder.kind === "passkey" && (holder.credential = other)), held: reader.held });
+  assert.deepEqual(read(renamed), read(honest), "the card's own credential, never the one the service named");
+
+  const swapped = await account.readLists({ call: lying((holder) => (holder.kind = holder.kind === "passkey" ? "recovery" : "passkey")), held: reader.held });
+  assert.deepEqual(read(swapped), read(honest), "each holder is the kind its card says");
+  assert.equal(account.whereKeyLives(swapped), "account");
+
+  // A service that calls the reader's own holders its own, and dead, turns nothing off and has nothing replaced.
+  const claimed = await account.readLists({
+    call: lying((holder) => {
+      holder.kind = "service";
+      holder.dead = true;
+    }),
+    held: reader.held,
+  });
+  assert.deepEqual(read(claimed), read(honest));
+  assert.deepEqual([claimed.endToEnd, claimed.spareKey, claimed.replaceSpareKey, claimed.unknownKinds], [true, null, false, false]);
+  assert.equal(claimed.holders.some((holder) => holder.dead), false, "“dead” is believed only of a holder whose card opens as the service's");
+
+  // A card under an older key, or one that doesn't open, is still an entry this device doesn't know.
+  const broken = await account.readLists({ call: lying((holder) => (holder.card.ct = ref.toBase64url(ref.randomBytes(40)))), held: reader.held });
+  assert.deepEqual(broken.holders.map((holder) => holder.opens), [false, false]);
+  assert.equal(account.whereKeyLives(broken), "device", "a holder that doesn't open doesn't count as the passkey's");
 });
 
 test("a change of key that the lists moved under is refused whole, and done again", async () => {

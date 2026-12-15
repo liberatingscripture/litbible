@@ -169,7 +169,8 @@ export class LinkRefused extends Error {
  * @param {{ store: object, service: string, token: string, notebook: string,
  *   device: { id: string, key: { privateKey: CryptoKey, public: Uint8Array }, sign?: object },
  *   keyring: object, replace?: boolean }} options
- *   `service` is the service's origin; `token` the session sign-in gave;
+ *   `service` is the service's origin; `token` the session sign-in gave,
+ *   which has opened the notebook by the time it is handed here;
  *   `notebook` the account's notebook id; `device` this device's id and key
  *   pairs, the private halves not extractable; `keyring` the notebook's
  *   keyring, opened (this device made it, or was given it and has checked
@@ -199,7 +200,8 @@ export function linkNotebook({ store, service, token, notebook, device, keyring,
       const id = (env.randomUUID ?? (() => globalThis.crypto.randomUUID()))();
       await db.clear();
       const kept = Object.fromEntries(CARRIED.filter((key) => carry?.[key] != null).map((key) => [key, carry[key]]));
-      await db.set({ ...kept, link: id, token, device: { id: device.id, key: device.key, sign: device.sign ?? null } });
+      // "was": the session handed here has opened the notebook (it set it up, joined it, or proved its key).
+      await db.set({ ...kept, link: id, token, was: token, device: { id: device.id, key: device.key, sign: device.sign ?? null } });
       await db.write({
         meta: { notebook, cursor: 0, highest: keyring.current, resealed: 0, sealed: { enc: toBase64url(sealed.enc), ct: toBase64url(sealed.ct) } },
       });

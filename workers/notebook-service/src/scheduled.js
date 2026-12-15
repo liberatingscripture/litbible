@@ -34,11 +34,26 @@
 // only after Apple revokes it, and stays, counted as held, while Apple
 // can't be reached or isn't configured here.
 //
+// AND, FOR THE SPARE KEY (step SK3):
+//   - A session that ran out is REMEMBERED before it is swept, if it had
+//     opened the notebook, so that its device isn't new to the notebook when
+//     it comes back (src/session.js, rememberExpired). What is remembered is
+//     forgotten 90 days on, and so is each hand-over in the record.
+//   - RECORDS ARE MOVED TO THE CURRENT SERVICE KEY (moveSpareKeys, below).
+//     When BVJ replaces the service's secret, each stored service's holder's
+//     record still names the old key. Each run seals a few of them again for
+//     the new one, by itself, until none names the old key; then BVJ removes
+//     the old secret (RUNBOOK.md, "The service key"). No device does
+//     anything, and no card, keyring, or notebook key is touched.
+//
 // The one line a run logs holds counts and nothing else: no account, no id.
 
 import { after, now } from "./http.js";
 import { ProviderDown } from "./jwt.js";
 import { idList } from "./db.js";
+import { REMEMBER_DAYS, rememberExpired } from "./session.js";
+import { HANDED_DAYS } from "./handover.js";
+import { Failed, currentServiceKey, holdsServiceKey, loadServiceKey, moveRecord } from "./spare.js";
 import { carryOutDelete, carryOutReplace, revokeApple } from "./waiting.js";
 
 /** How many due requests one run carries out. The rest wait for the next run, oldest first. */
@@ -108,6 +123,79 @@ export async function sweepUnused(env, time) {
   return out;
 }
 
+/**
+ * How many records one run moves to the current service key. It is small on
+ * purpose. Moving one is an HPKE open, the record's own checks, and an HPKE
+ * seal: about 1.5 to 2 ms of CPU, measured in workerd on a laptop
+ * (2026-12-13; not measured on Cloudflare). Workers Free gives a run 10 ms,
+ * and the run has its other work to do first. Three a run is 72 a day; the
+ * rest wait, and the old secret stays until none does. README, "The spare
+ * key," says when to raise it (on a paid plan, by a great deal).
+ */
+export const MOVES_PER_RUN = 3;
+
+/**
+ * Moves stored service's holders' records from an older service key to the
+ * current one, as of this run. Returns counts and nothing else:
+ *
+ *   moved    sealed again for the current key in this run;
+ *   failed   could not be (a record that no longer opens or checks; it is
+ *            left as it is, and will be found at its next use);
+ *   waiting  still sealed to an older key the deployment holds, after this
+ *            run. BVJ removes an old secret only once this is 0;
+ *   dead     sealed to a key the deployment holds no secret for.
+ *
+ * Each write carries its own condition: the record is still the one that was
+ * read. A holder removed, replaced, or moved a moment ago is left alone.
+ */
+export async function moveSpareKeys(env) {
+  const out = { moved: 0, failed: 0, waiting: 0, dead: 0 };
+  const current = currentServiceKey(env);
+  // The records on another key than the current one, by key: on one the deployment holds, they
+  // wait to be moved; on one it doesn't, they are dead. (With no current key, every record is one or the other.)
+  const { results: others } = await env.DB.prepare("SELECT sk, COUNT(*) AS n FROM holders WHERE kind = 'service' AND sk <> ? GROUP BY sk")
+    .bind(current?.sk ?? 0)
+    .all();
+  const old = [];
+  for (const { sk, n } of others) {
+    if (holdsServiceKey(env, sk)) {
+      old.push(sk);
+      out.waiting += n;
+    } else out.dead += n;
+  }
+  if (!current || !old.length) return out;
+
+  const to = await loadServiceKey(env, current.sk);
+  const { results } = await env.DB.prepare(
+    `SELECT h.account, h.id, h.sk, h.record_enc, h.record_ct, a.notebook
+       FROM holders h JOIN accounts a ON a.id = h.account
+      WHERE h.kind = 'service' AND h.sk IN (SELECT value FROM json_each(?))
+      ORDER BY h.sk, h.account LIMIT ?`,
+  )
+    .bind(idList(old), MOVES_PER_RUN)
+    .all();
+  for (const row of results) {
+    try {
+      const from = await loadServiceKey(env, row.sk);
+      const moved = await moveRecord({ from, to, id: row.id, notebook: row.notebook, record: { enc: row.record_enc, ct: row.record_ct } });
+      const done = await env.DB.prepare(
+        "UPDATE holders SET sk = ?, record_enc = ?, record_ct = ? WHERE account = ? AND id = ? AND sk = ? AND record_ct = ?",
+      )
+        .bind(moved.sk, moved.enc, moved.ct, row.account, row.id, row.sk, row.record_ct)
+        .run();
+      if (done.meta.changes === 1) {
+        out.moved += 1;
+        out.waiting -= 1;
+      }
+    } catch (error) {
+      // One record's failure never stops the run. Only its kind is logged.
+      out.failed += 1;
+      if (!(error instanceof Failed)) console.error(JSON.stringify({ at: now(), job: "scheduled", failure: error?.name ?? "Error" }));
+    }
+  }
+  return out;
+}
+
 /** One run, as of `time`. Returns what it did, as counts. */
 export async function runScheduled(env, time = now()) {
   const did = { deleted: 0, replaced: 0, canceled: 0, held: 0, failed: 0 };
@@ -131,10 +219,15 @@ export async function runScheduled(env, time = now()) {
     }
   }
 
-  const [sessions, approvals, challenges] = await env.DB.batch([
-    env.DB.prepare("DELETE FROM sessions WHERE expires <= ?").bind(time),
+  const day = 24 * 60 * 60 * 1000;
+  const [, sessions, approvals, challenges, remembered, handovers] = await env.DB.batch([
+    // The sessions that ran out: remembered first where they had opened the notebook, then swept.
+    ...rememberExpired(env.DB, time),
     env.DB.prepare("DELETE FROM approvals WHERE expires <= ?").bind(time),
     env.DB.prepare("DELETE FROM challenges WHERE expires <= ?").bind(time),
+    // What the spare key keeps for 90 days and no longer.
+    env.DB.prepare("DELETE FROM remembered WHERE ended <= ?").bind(after(time, -REMEMBER_DAYS * day)),
+    env.DB.prepare("DELETE FROM handovers WHERE at <= ?").bind(after(time, -HANDED_DAYS * day)),
   ]);
   const unused = await sweepUnused(env, time);
   did.failed += unused.failed;
@@ -144,8 +237,19 @@ export async function runScheduled(env, time = now()) {
     challenges: challenges.meta.changes,
     accounts: unused.deleted,
     accountsHeld: unused.held,
+    remembered: remembered.meta.changes,
+    handovers: handovers.meta.changes,
   };
-  return { ...did, more: results.length === DUE_PER_RUN, swept };
+  // The spare key's records, moved to the current service key. Its own failure never fails the run.
+  let spare;
+  try {
+    spare = await moveSpareKeys(env);
+  } catch (error) {
+    did.failed += 1;
+    console.error(JSON.stringify({ at: now(), job: "scheduled", failure: error?.name ?? "Error" }));
+    spare = null;
+  }
+  return { ...did, more: results.length === DUE_PER_RUN, swept, ...(spare ? { spare } : {}) };
 }
 
 /** The Worker's scheduled handler. */

@@ -24,29 +24,46 @@ export const deviceOut = (row) => ({
   seen: row.seen,
 });
 
+/**
+ * What a service's holder carries wherever it is answered: the id of the
+ * service key its record is sealed to, and `dead`, true when this deployment
+ * holds no secret for that key (`holds` is holdsServiceKey for the request's
+ * env). A dead holder hands nothing over.
+ */
+const serviceOut = (row, holds) => (row.kind === "service" ? { sk: row.sk, dead: !holds(row.sk) } : {});
+
 /** A holder as `GET /devices` answers it: its card, never its record. */
-export const holderCardOut = (row) => ({
+export const holderCardOut = (row, holds) => ({
   id: row.id,
   kind: row.kind,
   ...(row.credential ? { credential: row.credential } : {}),
+  ...serviceOut(row, holds),
   card: cardOut(row),
   added: row.added,
   by: row.added_by,
 });
 
-/** A holder as `GET /holders` answers it: its record and its keyring, never its card. */
-export const holderRecordOut = (row) => ({
-  id: row.id,
-  kind: row.kind,
-  ...(row.credential ? { credential: row.credential } : {}),
-  record: { nonce: row.record_nonce, ct: row.record_ct },
-  keyring: keyringOut(row),
-});
+/**
+ * A holder as `GET /holders` answers it: its record and its keyring, never
+ * its card. A service's holder is answered with neither: no device can open
+ * its record, and the keyring sealed to it is for the service's code alone.
+ */
+export const holderRecordOut = (row, holds) =>
+  row.kind === "service"
+    ? { id: row.id, kind: row.kind, ...serviceOut(row, holds) }
+    : {
+        id: row.id,
+        kind: row.kind,
+        ...(row.credential ? { credential: row.credential } : {}),
+        record: { nonce: row.record_nonce, ct: row.record_ct },
+        keyring: keyringOut(row),
+      };
 
 /**
- * Lists a device. `how` is 'setup', 'approval', 'passkey', or 'recovery';
- * `by` is the approving device's id or the holder's the device came in
- * through. `card` and `keyring` were both sealed under `kid`.
+ * Lists a device. `how` is 'setup', 'approval', 'passkey', 'recovery', or
+ * 'service' (it was handed the spare key); `by` is the approving device's id
+ * or the holder's the device came in through. `card` and `keyring` were both
+ * sealed under `kid`.
  */
 export function insertDevice(db, account, device, { kid, how, by = null, time }) {
   return db
@@ -58,20 +75,26 @@ export function insertDevice(db, account, device, { kid, how, by = null, time })
     .bind(account, device.id, kid, device.card.nonce, device.card.ct, kid, device.keyring.enc, device.keyring.ct, time, how, by, time);
 }
 
-/** Stores a holder, added from the device `by`. */
+/**
+ * Stores a holder, added from the device `by`. A service's holder's record
+ * is HPKE's { enc, ct } and names its service key (`sk`); its `record_nonce`
+ * is the empty string, and `sk` and `record_enc` are NULL on every other kind.
+ */
 export function insertHolder(db, account, holder, { kid, by, time }) {
   return db
     .prepare(
-      `INSERT INTO holders (account, id, kind, credential, record_nonce, record_ct, card_kid, card_nonce, card_ct,
+      `INSERT INTO holders (account, id, kind, credential, sk, record_enc, record_nonce, record_ct, card_kid, card_nonce, card_ct,
                             keyring_kid, keyring_enc, keyring_ct, added, added_by)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     )
     .bind(
       account,
       holder.id,
       holder.kind,
       holder.credential,
-      holder.record.nonce,
+      holder.sk ?? null,
+      holder.record.enc ?? null,
+      holder.record.nonce ?? "",
       holder.record.ct,
       kid,
       holder.card.nonce,
@@ -88,11 +111,11 @@ export function insertHolder(db, account, holder, { kid, by, time }) {
 export const moveLists = (db, account) =>
   db.prepare("UPDATE accounts SET lists = lists + 1 WHERE id = ?").bind(account);
 
-/** Every device's id, and every holder's id, kind, and credential, read together. */
+/** Every device's id, and every holder's id, kind, credential, and (a service's holder's) service key, read together. */
 export async function readLists(db, account) {
   const [devices, holders] = await db.batch([
     db.prepare("SELECT id FROM devices WHERE account = ?").bind(account),
-    db.prepare("SELECT id, kind, credential FROM holders WHERE account = ?").bind(account),
+    db.prepare("SELECT id, kind, credential, sk FROM holders WHERE account = ?").bind(account),
   ]);
   return { devices: devices.results, holders: holders.results };
 }

@@ -324,7 +324,7 @@ test("“OK” marks it seen, as the account page's own does: the dot goes, and 
   const page = r.page();
   await until(() => page.bar.shown.length === 1, "the bar");
   await page.bar.shown[0].choices[1].onPress();
-  assert.deepEqual(r.db.kv.get("seen"), [ME, "device-2"]);
+  assert.deepEqual(r.db.kv.get("seen"), [ME, "device-2", "setting:end-to-end"], "every id, and which setting the notebook is at");
   assert.equal(html().hasAttribute(ACCOUNT_ATTR), false);
   assert.equal(says(page.account), null);
 
@@ -394,7 +394,7 @@ test("a browser with no list of what its reader knows takes everything there as 
   const page = r.page();
   await until(() => r.db.kv.has("seen"), "the list to be made");
   await settled();
-  assert.deepEqual(r.db.kv.get("seen"), [ME, "device-2"]);
+  assert.deepEqual(r.db.kv.get("seen"), [ME, "device-2", "setting:end-to-end"]);
   assert.equal(page.bar.shown.length, 0);
   assert.equal(html().hasAttribute(ACCOUNT_ATTR), false);
 });

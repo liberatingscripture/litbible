@@ -85,6 +85,20 @@ html:not([data-account="open"]) [data-account-opened] {
   line-height: calc(var(--leading-margin) + var(--reading-leading-extra, 0));
 }
 
+/* The sentence right above the sign-in buttons: the page's own size and color, its two links the site's. */
+.account__agree {
+  margin: var(--space-4) 0 0;
+}
+
+/* An offer inside a question (turning on end-to-end encryption, beside removing a device). */
+.account__offer {
+  margin: var(--space-2) 0 0;
+}
+
+.account__handed {
+  margin-top: var(--space-5);
+}
+
 /* What a step answered: a result, and a failure. Both are sentences. */
 .account__status,
 .account__alert,
