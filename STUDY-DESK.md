@@ -6431,15 +6431,40 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
      is true without it: `/privacy` makes no promise to tell a reader of a
      demand and promises word of a break-in at the top of that page, and
      `/terms/` says only that we will look again if asked. **The change
-     that builds it strengthens those three sentences.** Its design isn't
-     written; the apps proposed a list of notices in `GET /account` and a
-     request that says “shown” (`STUDY-DESK-FOR-THE-APPS.md`, the entry of
-     2026-11-30, “BDR confirms the legal research's points,” point 7).
+     that builds it strengthens those three sentences.** **Its design is
+     written** (2026-12-14, a session of its own:
+     `STUDY-DESK-ENCRYPTION.md`, “A notice from the service (a draft, not
+     built)”), starting from the apps' shape, a list of notices in
+     `GET /account` and a request that says “shown”
+     (`STUDY-DESK-FOR-THE-APPS.md`, the entry of 2026-11-30, “BDR confirms
+     the legal research's points,” point 7). Its nine picks are the
+     spec's “Still open,” 139 to 147, put to BVJ that day and not
+     answered yet. **What is left**, each a session and a pull request of
+     its own, in order:
+     1. BDR's word on the picks (`STUDY-DESK-FOR-THE-APPS.md`, ask 38).
+        The interface freezes with the record format, tentatively on
+        2026-12-24, so the words are wanted settled by then.
+     2. The service: a migration, `notices` and `suspended` in
+        `GET /account`, `POST /notices/shown`, the refusal `suspended`,
+        the hourly run's sweep, and the script BVJ writes a notice with.
+        It redeploys the preview.
+     3. The website: the connector reads the notices, the account page
+        shows them, and syncing stops on `suspended` with the notice's
+        words. Featherboa's copies take the same.
+     4. The words: the three sentences strengthened, what is newly kept
+        on `/privacy` and `/delete-account/`, and the two runbook steps
+        in `DISASTER-RECOVERY.md` (the spec's “What the pages say once it
+        is built” quotes each as it is and as it would be). It moves
+        both pages' effective dates.
+     5. Each app's sheet (BDR).
      Not built.
    - **A changed policy, shown once to every signed-in reader** (BVJ,
      2026-11-30, C; both pages have promised it “once accounts are open”
      since step SK5). On the website's account page: not built. In the
-     apps: ask 25.5.
+     apps: ask 25.5. **The design of the service's notice has it ride
+     that notice** (the spec's “Still open,” 146, put to BVJ on
+     2026-12-14 and not answered yet), where step SK5 wrote it as each
+     client's own.
    - **Production's database is made in North America** (step SK5's
      decision 5; the service's README, “Production”). `/privacy` says the
      account's data is kept “on servers in North America,” which the
