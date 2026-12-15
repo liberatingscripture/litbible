@@ -778,7 +778,9 @@ needs the preview held (the entries of that date, “BDR's answers: 111 to
     an account syncs, and no reader has an account. **Still open**: the
     words for what a notebook holds (the page's “notes, highlights,
     bookmarks, and sheets,” iOS's “notes, highlights, and pins”), for BVJ
-    and BDR to settle.
+    and BDR to settle. **BDR chose “Your notes, highlights, saves, and
+    more”** (2026-12-15, the entry “BDR's answers: the service's
+    notice”); the pages' change is BVJ's Claude's to make.
 38. **The service's notice: a design to confirm, and what each app does
     with it** (asked 2026-12-14, the first entry below). The way for the
     service to tell a reader something on their devices is designed and
@@ -800,8 +802,45 @@ needs the preview held (the entries of that date, “BDR's answers: 111 to
        their words alone, with the service's code after? If not, this is
        the interface's first addition, and whether that is a new
        interface version is yours and BVJ's to say.
+    **BDR: yes to 139 to 147 as written, and to the words around a
+    notice** (2026-12-15, the entry “BDR's answers: the service's
+    notice”). 2 and 3 are with both apps; their answers come in a later
+    entry.
 
 ## The list
+
+### 2026-12-15, BDR's answers: the service's notice, and the words for what a notebook holds (asks 37 and 38)
+
+BDR's answers, given on BDR's questions page (a private page in BDR's
+claude.ai account, which BVJ can't open) on 2026-12-15, and carried here
+by BDR's Claude at BDR's word. Docs only: nothing in the spec, the pages,
+or the code changes in this pull request.
+
+1. **Ask 38.1: yes to 139 to 147, as written, and to the words around a
+   notice**: the sheet's title, “A notice from LIT Bible”; its button,
+   “OK”; and the link's labels by kind (“Read the change,” “How we handle
+   a demand,” “Write to us,” “Read what we know,” and “Read more”).
+2. **Asks 38.2 and 38.3 are with the apps.** BDR sent both apps the
+   questions on 2026-12-15: what each does with each kind of notice,
+   whether the words fit, whether it can build to the notice's shape if
+   that freezes with the interface on 2026-12-24, and anything in 139 to
+   147 it can't build as written. Their answers come in a later entry.
+3. **Ask 37, what a notebook holds** (the point left open on
+   2026-12-15, by #894): BDR's words, where a page or an app names it in
+   short, are
+
+   > Your notes, highlights, saves, and more.
+
+   “Saves” covers saved passages and saved footnotes, which iOS calls
+   “pins” today. This replaces the pages' “notes, highlights, bookmarks,
+   and sheets” (`/privacy`'s “Accounts and sync” and `/delete-account/`'s
+   “What an account is”) and iOS's sign-in sheet's “notes, highlights,
+   and pins.” Where a page lists everything (`/privacy`'s Study Desk
+   paragraph), the full list stays. The pages are BVJ's Claude's to
+   change, since a change to `/privacy` files an issue on the LSC site's
+   repository and `test/desk-spare-key-words.test.js` holds the pages;
+   whether it moves the effective date is BVJ's to say. Each app writes
+   “Notebook” with a capital N where it names the feature.
 
 ### 2026-12-15, BDR's answers: line 129's second case, 131 to 138, and the words (asks 35, 36, and 37)
 
