@@ -6905,7 +6905,12 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
        `desk-account-words.mjs` need the same sentences and the three
        names; its first visit, its status lines, and Study's empty state
        take the rule above, with a syncing browser's line naming no
-       setting; and the test comes with them.
+       setting; and the test comes with them. **Two later corrections
+       from iOS go with them** (2026-12-15, `STUDY-DESK-FOR-THE-APPS.md`,
+       ask 37): `/privacy`'s “Your reading position is not synced” ends
+       “except where a bookmark you’ve set to follow your reading carries
+       it,” and `/delete-account/`'s iPhone and iPad step reads “Delete
+       Account.”
    - **In every one**: a dated entry in `STUDY-DESK-FOR-THE-APPS.md` for
      what changes for the apps (the stores' forms change for readers who
      keep the default: Audit 9's decision 9, ask 21), and `npm test`, `npm
