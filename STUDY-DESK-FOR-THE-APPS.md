@@ -753,8 +753,140 @@ needs the preview held (the entries of that date, “BDR's answers: 111 to
     4. **What's New** (ask 21.1): one line in each app's next release
        that the privacy policy and the Terms of Use changed, with the
        date. `/privacy` promises it.
+38. **The service's notice: a design to confirm, and what each app does
+    with it** (asked 2026-12-14, the first entry below). The way for the
+    service to tell a reader something on their devices is designed and
+    not built: `STUDY-DESK-ENCRYPTION.md`, “A notice from the service,”
+    with nine picks under “Still open,” 139 to 147. It starts from the
+    shape both apps gave on 2026-11-30 and goes past it in the eight
+    places the entry lists. **BVJ took all nine as written on
+    2026-12-14**, with the draft's sentences, so each waits on you
+    alone. Three things, by number:
+    1. **Confirm or change 139 to 147**, by number.
+    2. **What each app does** with a `demand`, a `suspended`, and a
+       `breach` notice; with the refusal `suspended`; with a kind it
+       doesn't know; with a notice it showed and couldn't mark; and with
+       `significant`. And its own words around a notice, where they
+       differ from the draft's.
+    3. **The freeze.** The interface freezes with the record format,
+       tentatively on 2026-12-24. Can `notices`, `suspended`,
+       `POST /notices/shown`, and the refusal be in what freezes on
+       their words alone, with the service's code after? If not, this is
+       the interface's first addition, and whether that is a new
+       interface version is yours and BVJ's to say.
 
 ## The list
+
+### 2026-12-14, the service's notice is designed (not built): your shape, where it goes past it, and nine picks (ask 38)
+
+**Nothing changes on the preview, in any request, or in a vector.** This
+is a design, written as a draft section of the spec:
+`STUDY-DESK-ENCRYPTION.md`, “A notice from the service (a draft, not
+built),” after “The service's interface.” BVJ decided on 2026-12-14 (step
+SK5) that it is built before accounts open, as its own step. It rests on
+Fable's research on the legal questions (`STUDY-DESK-LEGAL-RESEARCH.md`,
+questions 8, 9, 15, and 18; research, not legal advice). **Its nine picks
+are the spec's “Still open,” 139 to 147. BVJ took all nine as written on
+2026-12-14 (“Yes, all nine”), with the draft's sentences; each is for BDR
+to confirm.** Until its pull request merges, this entry is in that pull
+request, not on `main`.
+
+**What it carries.** Four kinds of notice, since an account has no email
+address: `policy` (the Terms or the privacy policy change on a date, to
+every account; your ask 25.5), `demand` (a court or a government has
+demanded this account's information, to one account), `suspended` (this
+account is suspended, and why, to one account), and `breach` (someone got
+into the service, to every account or to the ones it reached).
+
+**Your shape, kept** (the entry of 2026-11-30, “BDR confirms the legal
+research's points,” point 7, and each app's “4. The notice”): a list of
+notices in `GET /account`, answered to a signed-in session with the key
+or without; each with an id that is never reused, a kind, the finished
+sentence, the day it takes effect, a link, and iOS's mark for a
+significant change; a request that says “shown,” whose mark is the
+account's, so a reader sees a notice once across the website and both
+apps; a notice kept until it is shown, past its date; and none offered to
+an account made after it took effect.
+
+```text
+GET /account
+  → { …,
+      "notices": [ { "id": "<uuid>", "kind": "policy", "text": "…", "link": "/privacy/",
+                     "posted": "<time>", "effective": "2027-03-12", "significant": false,
+                     "ref": null, "shown": null } ],
+      "suspended": null or "<the time the account was suspended>" }
+
+POST /notices/shown   { "ids": [ "<uuid>", … ] }
+  → { "notices": [ … as GET /account lists them now … ] }
+```
+
+**Where it goes past your shape**, each a pick for you to confirm or
+change:
+
+1. **`link` is a path on `litbible.net`, not a whole address** (139):
+   `/privacy/`, which a client opens as `https://litbible.net/privacy/`.
+   No other site can be named, so there is nothing to refuse.
+2. **`text` is plain text of at most 1,000 characters** (139; UTF-16 code
+   units, as everywhere), where a line feed is a new paragraph. A client
+   never reads it as HTML or Markdown and makes nothing inside it a link.
+   **A kind an app doesn't know is shown as a plain notice** (its words,
+   its link, one button), so a later kind needs no release.
+3. **A notice to one account carries `ref`** (139, 142), eight characters
+   such as `3F9A-27C1`, shown beneath the words as “Reference:
+   3F9A-27C1.” It is how a reader with no name or email address on file
+   tells us which notice they are writing about.
+4. **A notice stays in the list for 90 days after it is shown**, with
+   `shown` set (139, 140). A client puts a notice in front of its reader
+   only while `shown` is `null`, and lists the rest on its account
+   screen, so a reader who pressed “OK” can read it again.
+5. **A `demand` notice is listed only for an open session** (140), or
+   for any signed-in session where the account has no notebook. With
+   “End-to-end encryption” on, a stolen sign-in reads nothing else.
+6. **Only a session that is open and isn't new may say “shown”** (141;
+   any signed-in session where the account has no notebook). Another
+   session is refused `not_open`, or `not_allowed` by the rule
+   `new_session` with `until`. **It still shows the notice**, keeps for
+   itself that it did, and sends the mark once it may. Under the default
+   a stolen sign-in opens the notebook at once, so a newcomer mustn't be
+   able to put a notice away for the reader's own devices: the rule of
+   the record of hand-overs over again. The ids travel in the body, 1 to
+   20 of them, and one that isn't this account's is passed over, never
+   refused.
+7. **A suspended account** (143): `GET /account` answers `suspended` with
+   the time, and every request is refused `suspended` (status 403) with
+   the notice in the body, but five: `GET /account`,
+   `POST /notices/shown`, `DELETE /session`, `DELETE /account`, and
+   `DELETE /waiting`. Signing in isn't refused. A client stops syncing,
+   keeps the notebook on the device, shows the notice's words wherever
+   it says how syncing stands, and still offers to delete the account. A
+   device that is signing out and is refused sends `DELETE /session`.
+8. **No request writes a notice** (142). BVJ writes one with a script at
+   their own terminal; there is no administrator's request and no secret
+   for one.
+
+**The words around a notice** (BVJ took them as written, 2026-12-14;
+yours to match or to answer with your own): the sheet's title, “A notice
+from LIT Bible”; its button, “OK”; and the link's label, by kind: “Read
+the change” (`policy`), “How we handle a demand” (`demand`), “Write to
+us” (`suspended`), “Read what we know” (`breach`), and “Read more” (a
+kind the app doesn't know). The sentence of each kind is in the spec,
+“The words of each.”
+
+**Ask 25.5 has its design** (146): a changed policy rides this notice,
+written the day the change is posted, 30 days before `effective`.
+`significant` is `true` where the change is one a store's law calls
+significant (ask 25.2); say what each app does with it.
+
+**What is left, in order**: your word (ask 38); the service (a migration,
+the two members, the request, the refusal, the script; it redeploys the
+preview); the website; the pages' words; and each app's sheet. Each of
+ours is a session and a pull request of its own.
+
+**What we need from you**: ask 38.
+
+Full text: `STUDY-DESK-ENCRYPTION.md`, “A notice from the service (a
+draft, not built),” and “Still open,” 139 to 147; `STUDY-DESK.md`, “Order
+of work,” 4, “Before accounts open.”
 
 ### 2026-12-14, the words at each setting (step SK5): what the pages now say, three names, and what is yours to review
 
