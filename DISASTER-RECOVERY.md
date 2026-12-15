@@ -618,8 +618,9 @@ breaks, the one-page protocol is `workers/notebook-service/RUNBOOK.md`.**
   two variables in `env.preview` of `wrangler.jsonc`, `SERVICE_KEY_CURRENT`
   and `SERVICE_KEY_PUBLIC_1`, neither of them a secret. The secret is the
   private half of the service key. With it the service's code opens the
-  spare key of each notebook whose reader keeps the default, to check it
-  and to hand that notebook's key to a session signed in to its account.
+  spare key of each notebook whose reader keeps the default: to check it,
+  to hand that notebook's key to a session signed in to its account, and
+  to seal it again for the next service key if this one is replaced.
   **No person uses it** (BVJ, 2026-11-26), no request or tool returns a
   reader's key to anyone but that account's own session, and BVJ made it
   with a script that handed it to Wrangler unseen. **No copy of the

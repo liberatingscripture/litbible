@@ -3,10 +3,10 @@
 // interface": "The spare key").
 //
 // Under the default a new device signs in and asks the service for the
-// notebook's key. This is that request, and it is one of the two places this
-// service opens a spare key (src/spare.js has the other, and the rule: no
-// person uses one, and no request returns a reader's key except, sealed, to
-// that account's own session).
+// notebook's key. This is that request, and it is one of the three places
+// this service opens a spare key (the header of src/spare.js names all
+// three, and has the rule: no person uses one, and no request returns a
+// reader's key except, sealed, to that account's own session).
 //
 // WHAT IS CHECKED FIRST, in this order, the session before the body:
 //

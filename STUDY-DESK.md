@@ -6467,9 +6467,13 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
      above: the notice in the service, the website's account page
      showing it, and each app's sheet.
    - **Production's database is made in North America** (step SK5's
-     decision 5; the service's README, “Production”). `/privacy` says the
-     account's data is kept “on servers in North America,” which the
-     database's location hint has to make true. Not made.
+     decision 5). `/privacy` says the account's data is kept “on servers
+     in North America,” which the command that makes the database has to
+     make true. **The service's README, “Production,” step 2, carries the
+     instruction since 2026-12-14**: a location hint for western or
+     eastern North America, which names a region and which Cloudflare
+     doesn't guarantee, or the `us` jurisdiction, which it does. Which of
+     the two is BVJ's, and isn't chosen. Not made.
    - **Audit 9's gates** (`STUDY-DESK-AUDIT-9.md`, “Findings by area,” the
      rows marked “gate”), each fixed or with its line above: SEC9-4 is the
      policy's, and LP9b-5 is Turnstile's.

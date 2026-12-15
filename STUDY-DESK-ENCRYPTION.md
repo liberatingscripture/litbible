@@ -260,10 +260,12 @@ that copy is sealed to the service key, whose private half is a Worker secret an
 database and no backup.
 
 **Under the default, what stands between a reader’s notes and LIT is the service’s secret and the
-rule that no person uses it** (BVJ, 2026-11-26). The service’s code opens a spare key in two
-places and no other: to check it when a device writes it, and to hand the keyring to a session
-signed in to that account (under “The service’s holder”). It opens no record and no card, and no
-request or tool gives a key to anyone else. What that rests on:
+rule that no person uses it** (BVJ, 2026-11-26). The service’s code opens a spare key in three
+places and no other: to check it when a device writes it or changes the notebook’s key, to hand
+the keyring to a session signed in to that account, and to seal its record again for a new
+service key if the service’s secret is replaced (under “The service’s holder”). It opens none
+of the notebook’s own records and no card, and no request or tool gives a key to anyone else.
+What that rests on:
 - **Whoever can change the code the service runs could open a default reader’s notebook.** That is
   a member of the Cloudflare account (BVJ, with two-step sign-in required), anyone whose change
   to `workers/notebook-service/` is merged into `main`, since a merge deploys it, and Cloudflare
@@ -1009,11 +1011,18 @@ opens the notebook as it now stands.** It also means the service’s code sees t
 in memory, when a holder is written, at each change of key, and at each hand-over. It keeps the
 key nowhere and logs none of it.
 
-**The service’s code opens a spare key in those two places and no other** (BVJ, 2026-11-26: no
-person uses one): to check a holder as it is written or kept, and to hand the keyring to a
-session signed in to that account. It never opens a record or a card. The service’s README and
-`workers/CLAUDE.md` say so for whoever changes its code (since step SK3), and the header of
-`src/spare.js` says it where the code is.
+**The service’s code opens a spare key in three places and no other** (BVJ, 2026-11-26: no
+person uses one): to check a holder as it is written or kept, to hand the keyring to a session
+signed in to that account, and to move a holder’s record to a new service key (“Replacing the
+service key,” below). **At a move it opens the record alone**, under the old key, and seals it
+to the new one: it reads no keyring and no card, there is no request and so nothing is answered
+to anyone, and what it stores is the record, sealed again, with its `sk`. The record holds the
+holder’s private key and the anchor’s key, so the code sees those, in memory, for as long as
+one record’s move takes, and keeps them nowhere. It never opens one of the notebook’s own
+records or a card. The service’s README and `workers/CLAUDE.md` say so for whoever changes its
+code (since step SK3), and the header of `src/spare.js` says it where the code is. (Corrected
+2026-12-14: this paragraph, and the one under “What this protects, and what it doesn’t,” first
+said two places and left the move out. `/privacy` has named all three since step SK5.)
 
 **Replacing the service key** (the pick for “Still open,” 95). The key has an id so that the
 secret can be replaced: for a reason and never on a schedule (BVJ, 2026-11-30), such as that
@@ -4677,6 +4686,13 @@ a device that kept its id and keys through the replacement (the interface, on `h
 Found while reviewing BDR’s answers. The service was right as built and didn’t change; a test
 was added for the case, and both apps were told (`STUDY-DESK-FOR-THE-APPS.md`, the entry of
 2026-12-14, “a correction to step SK3’s entry”).
+
+**A second correction (2026-12-14).** “The service’s holder” and “What this protects, and what
+it doesn’t” said the service’s code opens a spare key in two places. It is three: the move of a
+record to a new service key, which this step built, opens the record. The words now say so, as
+`/privacy` has since step SK5, and the service’s README, `workers/CLAUDE.md`, and the comments
+in its `src/` were corrected with them. Found while writing step SK5’s pages. The service was
+right as built: no code, check, or answer changed, and nothing changes for a client.
 
 **Built as written, with nothing to decide**: 114 (a kept dead holder is stored unchecked), 116
 (only an answered request counts toward `one_device`), 119 (a session that is new can’t bring a

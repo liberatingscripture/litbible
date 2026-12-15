@@ -782,7 +782,8 @@ in, asks, and is handed the key. A reader who turns on "End-to-end
 encryption" has no such holder, and the service can open nothing of theirs.
 
 **Who may use it: no person** (BVJ, 2026-11-26). The code opens a spare key
-in two places and no other (the header of `src/spare.js`):
+in three places and no other (the header of `src/spare.js`), the same three
+`/privacy` tells readers of:
 
 1. **To check a service's holder** as a device writes it, and at each change
    of key that keeps one, before anything is stored (`needSpareKey`). A
@@ -791,13 +792,24 @@ in two places and no other (the header of `src/spare.js`):
 2. **To hand the keyring to a session signed in to that same account**,
    sealed to the key that device sent (`POST /keyring/service`,
    `src/handover.js`).
+3. **To move a holder's record to a new service key**, when BVJ replaces
+   the service's secret ("Replacing it" below; `moveRecord`, which the
+   hourly run's `moveSpareKeys` calls in `src/scheduled.js`). It opens the
+   record alone, under the old key, writes the new key's id in the record's
+   own text, and seals it to the new key. It reads no keyring and no card,
+   there is no request and so nothing is answered to anyone, and what it
+   stores is the record, sealed again, with its `sk`. The record holds the
+   holder's private key and one of the notebook's keys (the anchor), so
+   this is opening a spare key, and is counted.
 
 **No request, script, or tool returns a reader's key, or a reader's notes, to
 anyone but that account's own session.** There is no support path, no
-administrator's request, and no debugging switch, and none is to be added: a
-third place is a change to what `/privacy` tells readers, and BVJ's to
-decide. What the code opens is held in memory for the length of one request,
-stored nowhere, and logged nowhere (`test/http.test.js`).
+administrator's request, and no debugging switch, and none is to be added:
+another place is a change to what `/privacy` tells readers, and BVJ's to
+decide. What the code opens is held in memory for as long as that one
+request, or that one record's move, takes; it is stored nowhere (a moved
+record is stored only as it was, sealed, now to the new key) and logged
+nowhere (`test/http.test.js`).
 
 **Who could use it anyway**, since a rule is not a wall
 (`STUDY-DESK-ENCRYPTION.md`, "What this protects, and what it doesn't"):
@@ -1194,11 +1206,35 @@ something on Cloudflare or GitHub.
    through the apps' door. Moving to Paid later is one change in the
    dashboard's Workers plans ($5 a month); record it in
    `DISASTER-RECOVERY.md`.
-2. **Make the database**: `npx wrangler d1 create litbible-notebook`. Choose
-   the location when asked (the preview's is western North America). Put
-   the `database_id` it prints into `env.production.d1_databases` in
+2. **Make the database, in North America**:
+   `npx wrangler d1 create litbible-notebook`, with one of the two flags
+   below. `/privacy` tells readers the account's data is kept "on servers
+   in North America" ("Where it is kept"), and where a database lives is
+   chosen as it is made, so this command is what keeps that sentence
+   true. **Wrangler doesn't ask where**: with neither flag, D1 puts the
+   database near wherever the command was run from. Cloudflare has two
+   ways to say where (its D1 pages "Data location" and "CLI commands," as
+   read on 2026-12-14):
+   - **A location hint, `--location=wnam` or `--location=enam`**: western
+     or eastern North America (the preview's database is in the western
+     one). A hint names a region, not a country, and it is a preference:
+     Cloudflare's page says it "does not guarantee" the place, and that
+     the database runs in the nearest possible location to it.
+   - **A jurisdiction, `--jurisdiction=us`**: the database runs and stores
+     its data only in the United States, which is inside what `/privacy`
+     promises. It is the one of the two Cloudflare guarantees. It can be
+     set only as the database is made and never changed after, and a hint
+     given with it is ignored.
+
+   **Which of the two is BVJ's to choose, and isn't chosen.** Never a hint
+   outside North America (`weur`, `eeur`, `apac`, `oc`), and never the
+   `eu` jurisdiction. **Don't turn on read replication for a database
+   placed by a hint**: D1 then keeps a copy in every region it has, and
+   only a jurisdiction holds the copies inside it. Keeping the data
+   anywhere else is a change to `/privacy` first, and BVJ's. Put the
+   `database_id` the command prints into `env.production.d1_databases` in
    `wrangler.jsonc`, in place of the zeros, through a pull request. An id is
-   not a secret.
+   not a secret. Record the flag that was used in `DISASTER-RECOVERY.md`.
 2a. **Make production's service key, with its offline copy** (BVJ,
    2026-12-13: "No copy [of the preview's], but make sure it's noted in
    Phase 6 to create one for the live version"). It is a new key of
