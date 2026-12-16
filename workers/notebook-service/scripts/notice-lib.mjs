@@ -209,10 +209,14 @@ const INSTRUMENTS = Object.freeze({
   subpoena: "a subpoena",
   letter: "a national security letter",
 });
+/**
+ * What a demand asks for. “Notebook” takes its capital in a notice's words (BVJ, 2026-12-16, at
+ * BDR's request): a client shows `text` as it comes, and each writes “Notebook” around it.
+ */
 const DEMANDED = Object.freeze({
   account: "details about your account",
-  notebook: "what is in your notebook",
-  locked: "your notebook’s locked records, which we cannot open while end-to-end encryption is on",
+  notebook: "what is in your Notebook",
+  locked: "your Notebook’s locked records, which we cannot open while end-to-end encryption is on",
 });
 /** Who forbade telling first, in a notice written afterward: each is followed by "forbade it until [date]." */
 const FORBADE = Object.freeze({ court: "a court", law: "the law" });
@@ -279,7 +283,7 @@ export function suspendedWords(parts) {
       : ` If it is still suspended on ${longDate(parts.closeOn, "The day it will be closed (--close-on)")}, we will close it and delete what our service holds for it.`;
   return (
     `We have suspended this account because ${reason}. Syncing has stopped. ` +
-    "Your notebook is still on each of your devices, and you can still delete your account. " +
+    "Your Notebook is still on each of your devices, and you can still delete your account. " +
     `If you think we got it wrong, write to us and include the reference below, and we will look again.${closing}`
   );
 }

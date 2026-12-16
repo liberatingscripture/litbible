@@ -219,7 +219,7 @@ test("the stand-in lists, marks, and refuses for a suspended account as the serv
   // The same notices in each, written to the real one as BVJ's script writes them: a demand's
   // and a break-in's to the reader, and a demand's to the account with no notebook.
   const demand = { form: "before", received: "2026-12-14", instrument: "subpoena", issuer: "a court", number: "1", what: "account", answerBy: "2026-12-30" };
-  const breach = { learned: "2026-12-14", exposed: "No notebook was opened.", done: "We have closed the way in." };
+  const breach = { learned: "2026-12-14", exposed: "No Notebook was opened.", done: "We have closed the way in." };
   const db = real.service.scriptDb;
   const written = [
     ...(await notices.writeNotice(db, "demand", demand, [{ account: ids.reader }])),

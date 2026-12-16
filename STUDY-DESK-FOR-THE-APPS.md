@@ -833,6 +833,43 @@ needs the preview held (the entries of that date, “BDR's answers: 111 to
 
 ## The list
 
+### 2026-12-16, #896 is merged, and a notice's words write “Notebook” with its capital
+
+**#896 merged on 2026-12-16**, on BDR's approval. The preview now answers
+`notices` and `suspended`, takes `POST /notices/shown`, and refuses
+`suspended`, as the entry of 2026-12-15 below says, and migration `0006`
+is applied there. Until BVJ writes a notice, `notices` is `[]` and
+`suspended` is `null` for everyone.
+
+**“Notebook” takes its capital in a notice's words** (BVJ, 2026-12-16:
+“Capitalize Notebook in the notice's words”). BDR asked for it with the
+approval, since an app shows `text` as it comes (153) and each app writes
+“Notebook” around it. Three places changed in the spec's “The words of
+each,” and in the script with them:
+
+- a demand's *[what]*: “what is in your Notebook”
+- a demand's *[what]*, with “End-to-end encryption” on: “your Notebook’s
+  locked records, which we cannot open while end-to-end encryption is on”
+- a suspended account's second sentence: “Your Notebook is still on each
+  of your devices, and you can still delete your account.”
+
+**Nothing changes in what the preview answers, and nothing is asked of
+either app.** The words are text the script writes, and an app shows them
+as they come. The pull request touches the service's folder, so merging
+it redeploys the preview, with the same code in the Worker. No notice had
+been written when BVJ decided it. A notice keeps the words it was written
+with, so one written before this merges would still show the lowercase n.
+The script doesn't check a sentence BVJ composes for a notice (a
+suspension's reason, a break-in's sentences, a changed policy's); the
+service's runbook says to write “Notebook” there too, so say so if a test
+notice shows a lowercase n.
+
+**One note for Android**, from reading its answers on ask 39 against the
+service (the entry of 2026-12-16, “BDR's answers and both apps'”): a mark
+sent from a session that is new to the notebook is refused `not_allowed`
+(422, by the rule `new_session`, with `until`). That id is worth keeping
+to send again, as for `not_open` and `sign_in`. iOS already keeps it.
+
 ### 2026-12-15, the service's notice is built in the service: what the preview will answer, and eight readings (ask 39)
 
 **This changes what the preview answers once pull request #896 merges.**

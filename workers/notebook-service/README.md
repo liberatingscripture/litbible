@@ -1256,6 +1256,10 @@ node scripts/notice.mjs remove  --env preview --ref 3F9A-27C1
   `scripts/notice-lib.mjs` (`demandWords`, `suspendedWords`,
   `breachWords`, `policyWords`). **Changing one is a change to the spec's
   "The words of each" in the same pull request, and BVJ's to approve.**
+  They write "Notebook" with its capital (BVJ, 2026-12-16, at BDR's
+  request), as each app does around them; a test holds every frame to it.
+  A part its writer composes isn't checked, so the runbook says to write
+  it so there too.
 - **How an account is named**: by its own id, by the account id Apple or
   Google gives LIT Bible for the reader, or by a passkey's credential id
   (`--account`, `--apple`, `--google`, `--passkey`). Nothing else finds
@@ -1294,8 +1298,9 @@ node scripts/notice.mjs remove  --env preview --ref 3F9A-27C1
   (the spec's "What the pages will say"). Until then, write no notice to an
   account that isn't a tester's.
 - **The spec's "Still open," 148 to 155**, are this step's readings. BVJ
-  took all eight as written (2026-12-15), and each is for BDR to confirm
-  (`STUDY-DESK-FOR-THE-APPS.md`, ask 39).
+  took all eight as written (2026-12-15), and BDR said yes to all eight
+  (2026-12-16; `STUDY-DESK-FOR-THE-APPS.md`, ask 39), so nothing is owed
+  on them.
 
 ## Production
 

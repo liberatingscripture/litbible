@@ -381,7 +381,11 @@ for BVJ can run it. Claude runs it only with `--dry-run`.
    reference. Never in the repository, a pull request, or a message.
 
 `node scripts/notice.mjs --help` lists every option. A date is
-`YYYY-MM-DD`. Words with spaces go in quotes.
+`YYYY-MM-DD`. Words with spaces go in quotes. **Write "Notebook" with its
+capital in any words you give it** (a suspension's reason, a break-in's
+sentences, a changed policy's): the notice's own words do (BVJ,
+2026-12-16), each app writes it so around them, and the script doesn't
+check yours.
 
 **Find an account, or a notice.** An account has no name and no email
 address. It is found by its own id, by the account id Apple or Google

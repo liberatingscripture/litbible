@@ -6446,22 +6446,26 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
         2026-12-24, so the words are wanted settled by then. **BDR said
         yes to all nine as written, and to the words around a notice**
         (2026-12-15, ask 38.1). What each app does with a notice, and
-        the freeze, are with the apps (38.2 and 38.3).
+        the freeze (38.2 and 38.3): iOS answered on 2026-12-16, with yes
+        to the freeze, and Android's answer is still owed.
      2. The service: a migration, `notices` and `suspended` in
         `GET /account`, `POST /notices/shown`, the refusal `suspended`,
         the hourly run's sweep, and the script BVJ writes a notice with.
         **Built, 2026-12-15** (a session of its own; the spec's “Changed
         for the service's notice”), to the nine picks as BVJ took them,
-        since BDR had answered none. Merging its pull request redeploys
-        the preview and applies migration `0006`, and BDR's review is
-        wanted first, as for #878 (`STUDY-DESK-FOR-THE-APPS.md`, ask 39).
+        since BDR had answered none. **Merged 2026-12-16** (#896), on
+        BDR's approval and BVJ's word: the preview has it, and migration
+        `0006` is applied there (`STUDY-DESK-FOR-THE-APPS.md`, ask 39).
         **Eight readings it had to make** are the spec's “Still open,”
         148 to 155, each with a pick. **BVJ took all eight as written
-        that day, and then approved a third reason for a demand's
+        on 2026-12-15, and then approved a third reason for a demand's
         “afterward” sentence and a fourth name for a demand (154)**
-        (under “Decisions”), each for BDR to confirm. **Owed
-        after it**: the script's first real use, on the preview, which
-        is BVJ's (the service's `RUNBOOK.md`, 12, “The first time”).
+        (under “Decisions”). **BDR said yes to all eight as written**
+        (2026-12-16). **Then “Notebook” took its capital in a notice's
+        words** (BVJ, 2026-12-16, at BDR's request; under “Decisions”).
+        **Owed after it**: the script's first real use, on the preview,
+        which is BVJ's (the service's `RUNBOOK.md`, 12, “The first
+        time”), to the test account BDR names privately.
      3. The website: the connector reads the notices, the account page
         shows them, and syncing stops on `suspended` with the notice's
         words. Featherboa's copies take the same.
@@ -9374,6 +9378,37 @@ split itself is still a proposal BVJ worked within but hasn't confirmed.
   values, so themes, print and contrast decide how they look, and a
   reader's accessibility font still wins on screen. Left out: images and
   tables. The set can grow later but never shrink.
+
+### 2026-12-16 (the service's notice: merged, and “Notebook” with its capital in a notice's words)
+
+**BDR approved the service's pull request (#896) and said yes to 148 to 155
+as written** (2026-12-16; `STUDY-DESK-FOR-THE-APPS.md`, the entry of that
+date, “BDR's answers and both apps'”). Both apps said the preview could
+change. Asked “Merge #896 now?”, BVJ answered: “Merge the PR.” It merged
+that day by squash, the preview took it, and migration `0006` is applied
+there.
+
+- **“Notebook” takes its capital in a notice's words.** BDR asked for it
+  with the approval: an app shows a notice's `text` as it comes, each app
+  writes “Notebook” around it, and `/privacy` and the Terms write it so on
+  Featherboa (#898), so the suspended notice's “Your notebook” would have
+  shown a lowercase n in both apps (iOS found it). Claude recommended yes,
+  in a pull request of its own before the first notice is written on the
+  preview, since a stored notice keeps the words it was written with. BVJ:
+  “Capitalize Notebook in the notice's words.” Three places changed, in
+  the script and in the spec's “The words of each”: “what is in your
+  Notebook,” “your Notebook's locked records, which we cannot open while
+  end-to-end encryption is on,” and “Your Notebook is still on each of
+  your devices, and you can still delete your account.” No notice had
+  been written. A test holds every sentence the script can build to it.
+  The script doesn't check the parts its writer composes (a suspension's
+  reason, a break-in's sentences, a changed policy's), so the service's
+  runbook says to write “Notebook” there too.
+- **BDR's pull request with the answers (#899) was approved at BVJ's
+  word** (“Approve 899”), read whole against the service's code. One note
+  went back with it for Android: a mark sent from a session that is new to
+  the notebook is refused `not_allowed`, and Android's answer on 151 names
+  `not_open` and `sign_in` alone.
 
 ### 2026-12-15 (the service's notice, built in the service: eight readings, each as written)
 
