@@ -161,7 +161,9 @@ export const WORDS = Object.freeze({
   // theirs until BVJ dropped them (2026-12-15; queue Q379); /privacy and the
   // help page quote this one, so they change with it. "Start a new Notebook"
   // keeps its article: it is a heading, not a label
-  // (test/featherboa-labels.test.js).
+  // (test/featherboa-labels.test.js). Not "Sign up" (BVJ, the same day):
+  // beside "Sign in" the two differ by two letters, and "Sign up" is the
+  // site's word for the email list.
   create: "Create account",
   /* Apple and Google: shown only once each has a client id (desk-account-providers.mjs) */
   signInApple: "Sign in with Apple",

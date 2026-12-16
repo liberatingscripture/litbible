@@ -5251,6 +5251,13 @@ Entered by the run:
   rule is for labels. /privacy and the help page quote the first and
   change with it. The encryption spec and the apps' file name the steps
   in their own words (“Make a new recovery code”), and stay.
+  **“Create account,” not “Sign up”** (BVJ asked what Claude thought of
+  “Sign up,” 2026-12-15, and answered “Keep Create account”): the button
+  sits beside “Sign in with a passkey,” under the heading “Sign in,” and
+  “Sign up” differs from those by two letters, harder still for a screen
+  reader's listener or voice control; “Sign up” is the site's word for
+  the email list (Courses), and an account asks for no email; and the
+  sentences around the button all say “account.”
 - **Q380. The tours' ways in** (SH-40, NX-18, Q268; b41f38f8). The Sheets
   tour starts from the list's “Take the Sheets tour,” from `?sheet-tour`
   on /study (/sheets forwards its own), from the help page, and from the

@@ -94,7 +94,9 @@ without the switch. The announcement popover stays off all three
   with it; the encryption spec and the apps' file name the steps in their
   own words (“Make a new recovery code”), which stay. “Start a new
   Notebook” keeps its article, being a heading (`ALLOWED_TEXTS` in
-  `test/featherboa-labels.test.js`).
+  `test/featherboa-labels.test.js`). **It is “Create account,” not
+  “Sign up”** (BVJ, 2026-12-15): beside “Sign in” the two differ by two
+  letters, and “Sign up” is the site's word for the email list.
   `test/desk-account-words.test.js` holds every sentence to the site's
   conventions, so a new sentence goes in `WORDS` or a function there,
   never in a page.
