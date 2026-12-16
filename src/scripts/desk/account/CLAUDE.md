@@ -87,11 +87,14 @@ without the switch. The announcement popover stays off all three
 - `src/lib/desk-account-words.mjs`: **every word the pages say**, the
   switch's key and values, what a device is first called (`deviceName`),
   and the sentence for each failure (`failureWords`). It imports nothing.
-  Its labels drop the article after their verb (Featherboa's CT-05), but
-  for four that `/privacy`, the encryption spec, or the apps' file quote
-  (`ALLOWED_TEXTS` in `test/featherboa-labels.test.js`). Step SK5 left
-  the four as they were; whether they keep their article is put to BVJ
-  (`SITE-FEATHERBOA-BUILD.md`, queue Q379).
+  Its labels drop the article after their verb (Featherboa's CT-05):
+  “Create account,” “Show code for new device instead,” and “Make new
+  recovery code” since 2026-12-15 (BVJ; `SITE-FEATHERBOA-BUILD.md`, queue
+  Q379). `/privacy` and the help page quote the first, so they change
+  with it; the encryption spec and the apps' file name the steps in their
+  own words (“Make a new recovery code”), which stay. “Start a new
+  Notebook” keeps its article, being a heading (`ALLOWED_TEXTS` in
+  `test/featherboa-labels.test.js`).
   `test/desk-account-words.test.js` holds every sentence to the site's
   conventions, so a new sentence goes in `WORDS` or a function there,
   never in a page.
@@ -104,7 +107,7 @@ without the switch. The announcement popover stays off all three
   deleting, signing out, the providers). **It imports no encryption.**
   `ui.js` is what its screens are built from; `turnstile.js` loads
   Cloudflare's widget only when the service names a site key and the reader
-  has pressed "Create an account."
+  has pressed "Create account."
 - `src/scripts/desk/account/notebook.js`: everything with the key (setup,
   the recovery code, opening the notebook, the home and its sections,
   linking the sync). `page.js` imports it dynamically, only with
@@ -310,7 +313,7 @@ without the switch. The announcement popover stays off all three
     the old `account__` names, which stay as hooks; `account.css` says only
     where each sits. **Signing in has no filled button** (AC-06, AC-07):
     Apple and Google come first once on, then "Sign in with a passkey,"
-    tinted, and "Create an account," plain. A
+    tinted, and "Create account," plain. A
     step that waited checks `ui.live()` before it draws. **An “Are you
     sure” is `confirmBox`, shown with `focusConfirm`** (Audit 9, AC9-1):
     focus goes to its question, never to the button that does it; the
@@ -337,9 +340,9 @@ without the switch. The announcement popover stays off all three
     provider's own rules for its button (they are plain buttons today);
     and `/privacy`'s sentence, which says “it is not yet.” **With one on,
     the sign-in screen leads with Apple and Google, and the passkey and
-    “Create an account” come beneath** (BVJ, 2026-11-26; the spec's 108),
+    “Create account” come beneath** (BVJ, 2026-11-26; the spec's 108),
     drawn as rule 18 says, with one on or none: the passkey tinted and
-    “Create an account” plain, no filled button (AC-06, AC-07; on `main`,
+    “Create account” plain, no filled button (AC-06, AC-07; on `main`,
     before Featherboa, they were plain links, and the passkey filled with
     none on).
     The screen draws its buttons only once the service has said which

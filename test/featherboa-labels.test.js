@@ -21,16 +21,14 @@ const ALLOWED = [{ file: "src/pages/about.astro", why: "BVJ's own story, in the 
 
 /** Labels with an article, against CT-05, allowed by their exact text: the
  *  ways to begin the record words so for Study's empty state (AC-01, BVJ's
- *  yes of 2026-11-27), and four of the account's that are quoted elsewhere,
- *  which step SK5 left as they were (three buttons and a heading; put to
- *  BVJ on 2026-12-15, queue Q379). Each conflict is queued for BVJ. */
+ *  yes of 2026-11-27), and one of the account's, which is a heading and so
+ *  no label. Three of the account's buttons were allowed here until BVJ
+ *  dropped their articles (2026-12-15, queue Q379): "Create account," "Show
+ *  code for new device instead," and "Make new recovery code." */
 const ALLOWED_TEXTS = [
   { text: "Open a chapter and mark a verse", why: "AC-01's words for the empty state" },
   { text: "Start a sheet from a template", why: "AC-01's words for the empty state" },
-  { text: "Create an account", why: "/privacy and the help page quote it" },
-  { text: "Start a new Notebook", why: "the encryption spec and the apps' file name the step by it" },
-  { text: "Show a code for the new device instead", why: "the apps' file quotes it" },
-  { text: "Make a new recovery code", why: "the encryption spec and the apps' file name the step by it" },
+  { text: "Start a new Notebook", why: "a heading on the account page, not a label (Q379)" },
 ];
 
 /** Files whose words wait, by what they wait for: since Phase 13 no phase of

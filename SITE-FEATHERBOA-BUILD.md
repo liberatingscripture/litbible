@@ -5243,7 +5243,14 @@ Entered by the run:
   with Q382's list, who asked whether they are on buttons or in headings:
   three are buttons (“Create an account,” “Show a code for the new device
   instead,” “Make a new recovery code”) and “Start a new Notebook” is a
-  heading. Not answered yet.
+  heading, over the button “Ask to start a new Notebook.”
+  **Answered** (BVJ, 2026-12-15): “Yes, drop it.” The three buttons read
+  “Create account,” “Show code for new device instead,” and “Make new
+  recovery code,” the last beside “Make new code” and “Make recovery
+  code,” which never had one; the heading keeps its article, since the
+  rule is for labels. /privacy and the help page quote the first and
+  change with it. The encryption spec and the apps' file name the steps
+  in their own words (“Make a new recovery code”), and stay.
 - **Q380. The tours' ways in** (SH-40, NX-18, Q268; b41f38f8). The Sheets
   tour starts from the list's “Take the Sheets tour,” from `?sheet-tour`
   on /study (/sheets forwards its own), from the help page, and from the
@@ -5316,7 +5323,8 @@ Entered by the run:
     then it won't need to be mentioned?” There is, and it is Q88's yes of
     2026-11-28: the key left the code and its line left /privacy.
   - **The four labels that keep their article** (Q379): BVJ asked whether
-    they are on buttons or in headings. Not answered yet.
+    they are on buttons or in headings. Three are buttons, and lose it
+    (“Yes, drop it”); the heading keeps it.
   - **/privacy's date at the launch** (“yes”): SK5 went live on `main` by
     itself, effective 2026-12-15, ahead of this branch's own changes to
     the page, so Q385's “the date moves once” no longer holds. The date
