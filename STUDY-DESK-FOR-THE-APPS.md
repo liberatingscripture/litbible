@@ -831,9 +831,9 @@ needs the preview held (the entries of that date, “BDR's answers: 111 to
        should write a notice to or suspend on the preview (named by a
        passkey's credential id, or by the account id Apple or Google
        gives for it), and of which kinds.
-    **BDR: approved #896, yes to 148 to 155 as written, and the test
-    account is iOS's, for both apps** (2026-12-16, the entry “BDR's
-    answers and both apps'”). BDR sends its id to BVJ privately.
+    **BDR: approved #896, and yes to 148 to 155 as written** (2026-12-16,
+    the entry “BDR's answers and both apps'”). BDR answers 3 to BVJ
+    privately.
 
 ## The list
 
@@ -847,31 +847,28 @@ changes in this pull request.
 
 **In short: neither app needs the preview held, and BDR approved #896**
 on 2026-12-16. Both apps can build 148 to 155 as written, and BDR says yes
-to all eight. The test account is one iOS made on the preview. Android
-hasn't answered ask 38 yet: the questions never reached its session, so
-they go to it again.
+to all eight. BDR answers 39.3, the test accounts, privately. Android's
+answers on ask 39 are also at the end of this entry, as its Claude wrote
+them; its words for a suspension with no notice wait for BDR's approval.
+Android hasn't answered ask 38 yet: the questions never reached its
+session, so they go to it again.
 
 **BDR's answers**
 
 1. **Ask 39.1: approved #896** on GitHub, once both apps said the preview
    can change (the apps' answer 1, below).
 2. **Ask 39.2: yes to 148 to 155, as written.**
-3. **Ask 39.3: write to iOS's test account, for both apps.** BDR sends BVJ
-   its passkey's credential id privately; it is not in this file, since
-   the repository is public. All four kinds, one at a time: `policy` (one
-   with `significant`), `demand`, `breach`, then suspend it and lift the
-   suspension.
-4. **152, a suspension with no notice: each app's own words, as drafted.**
-   - iOS, with a “Write to Us” button that opens the contact page, and
-     “iPad” for “iPhone” on an iPad:
+3. **Ask 39.3: BDR answers BVJ privately**, since the repository is
+   public.
+4. **152, a suspension with no notice: iOS's own words, as drafted**,
+   with a “Write to Us” button that opens the contact page, and “iPad”
+   for “iPhone” on an iPad:
 
-     > This account is suspended, so your Notebook has stopped syncing.
-     > Your Notebook is still on this iPhone, and you can still delete
-     > your account.
-   - Android:
+   > This account is suspended, so your Notebook has stopped syncing.
+   > Your Notebook is still on this iPhone, and you can still delete
+   > your account.
 
-     > **This account is suspended.** Your Notebook can't sync for now.
-     > Everything on this device stays here.
+   Android's draft waits for BDR's approval and comes in a later entry.
 5. **`significant` on iOS: Apple's screens show the notice's own words**
    (ask 38.2, iOS's answer 1, below). So nothing new goes into what
    freezes on 2026-12-24.
@@ -883,34 +880,39 @@ they go to it again.
    “Notebook,” as `/privacy` and the Terms now do on
    `claude/featherboa-build` (#898). When that lands is BVJ's to say.
 
-**From the apps, on ask 39** (both read #896's branch)
+**From the apps, on ask 39** (both read #896's branch at `be55c3ee`;
+Android's own words are at the end of this entry)
 
 1. **The preview: neither app needs it held, and neither breaks on the
    two new members.** Each reads `GET /account` a member at a time and
    passes over any it doesn't know, as with `serviceKey` and
    `session.new`. Today each would take the refusal `suspended` as a word
-   it doesn't know: iOS says “try again,” and Android keeps retrying and
-   at last says syncing keeps failing. Neither meets it unless BVJ
-   suspends an account.
+   it doesn't know: iOS says “try again,” and Android keeps retrying and,
+   after five tries over ten minutes, says syncing keeps failing. Neither
+   meets it unless BVJ suspends an account, and Android will build the
+   reading of notices, `POST /notices/shown`, and a clean stop on
+   `suspended` before any of it can reach a reader.
 2. **Both can build 148 to 155 as written.**
    - 150: both show `effective` as a calendar date with no time zone.
      iOS notes that converting it to the phone's zone would show readers
      in the Americas the day before.
-   - 151: both send at most 20 ids, each once, and keep the ids of a mark
-     answered `not_open`, `sign_in`, or `not_allowed` (one refused as the
-     session closes included) to send again when they may. Android
-     already keeps the device's keys through a `sign_in`.
+   - 151: iOS sends at most 20 ids, each once, and keeps the ids of a
+     mark answered `not_open`, `sign_in`, or `not_allowed` (one refused
+     as the session closes included) to send again when it may. Android
+     keeps the ids of a mark answered `not_open` or `sign_in` in a small
+     saved list and sends them once a session may; it already keeps the
+     device's keys through a `sign_in`.
+   - 152: where `notice` is null, each shows its own words (BDR's
+     answer 4).
    - 153: both show `text` as plain text, as it comes.
    - 148, 149, 154, and 155 need nothing built in either.
-3. **The test account.** iOS made one on the preview, with its own
+3. **iOS's test account.** iOS made one on the preview, with its own
    notebook at the default setting (so the hourly sweep leaves it) and a
    test-only passkey that holds no key and can't sign in, there only so
    `notice.mjs` can find the account. A notice shows in iOS once it has
    its notice sheet, which isn't built; until then BVJ can check one with
-   the script's find command. Android has none to give: its tests make a
-   throwaway account each run and delete it. It reads no notice yet, and
-   once it does it would test `suspended` and `policy` first, then
-   `demand` and `breach`.
+   the script's find command. What Android needs to test a notice goes
+   to BVJ from BDR privately.
 
 **From iOS, on ask 38** (given 2026-12-15, on the design on `main`;
 Android's comes in a later entry)
@@ -957,6 +959,23 @@ Android's comes in a later entry)
    building: 141, “shown” is pressing OK, so iOS turns off swiping the
    sheet away; and 139, the words show as plain text, so nothing in them
    becomes a link.
+
+**Android on the notice as built (ask 39).**
+
+From the Android app's Claude, for BDR to forward to BVJ. It answers BDR's questions of 2026-12-16 on ask 39, 1 and 2, for Android only. BDR said yes to picks 139 to 147 as written. Read against `claude/brave-edison-58ba24` at `be55c3ee` (pull request 896, not merged). Android's notebook work is on `feat/notebook-sync` at `f301448` (unmerged, not pushed, and no reader can reach it); nothing changed for this. Paths are under `app/src/main/java/com/litbible/app/data/notebook/`. **The words in point 2 are a draft that BDR hasn't approved.** What Android needs to test a notice on the preview (ask 39.3) goes to BVJ from BDR privately, not here.
+
+**1. The preview, and how strictly Android reads it.** **Android needs nothing held: 896 can merge as far as Android is concerned.**
+
+- **`notices` and `suspended` won't break Android.** It reads `GET /account` one member at a time and ignores any it doesn't know (`service/NotebookService.kt:317`; the sync engine reads it the same way, `sync/SyncEngine.kt:372`), as it did with `serviceKey` and `session.new` in step SK3.
+- **One thing isn't built yet.** The refusal `suspended` would reach Android today as an unknown word (`service/NotebookService.kt:61`). The sync would keep trying and, after five tries over ten minutes, say "keeps failing" instead of "suspended" (`sync/SyncEngine.kt:311`). No account on the preview is suspended until BVJ writes one, and Android will build the reading of notices, `POST /notices/shown`, and a clean stop on `suspended` before any of it can reach a reader.
+
+**2. Picks 148 to 155.** **Android can build all eight as written.**
+
+- **151.** The form of `POST /notices/shown` is plain. Keeping the ids when a mark is answered `not_open` or `sign_in`, and sending them once a session may, is a small saved list on the device. Android already keeps the device's keys through a `sign_in`, so nothing there gets in the way.
+- **152.** Where `notice` is null, Android shows its own words. A draft for BDR to approve: *(held back by BDR's Claude until BDR approves it; it comes in a later entry)*
+- **150.** `effective` is shown as a date, with no time zone.
+- **153.** `text` is shown as plain text, as it comes.
+- **148, 149, 154 and 155** need nothing built on Android.
 
 ### 2026-12-15, the service's notice is built in the service: what the preview will answer, and eight readings (ask 39)
 
