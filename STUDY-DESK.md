@@ -6885,7 +6885,8 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
        `desk-account-words.mjs` need the same sentences and the three
        names; its first visit, its status lines, and Study's empty state
        take the rule above, with a syncing browser's line naming no
-       setting; and the test comes with them.
+       setting; and the test comes with them. **Done** in Featherboa's merge
+       (ab5b0301); what the merge left is its queue's Q382 (2026-12-15).
    - **In every one**: a dated entry in `STUDY-DESK-FOR-THE-APPS.md` for
      what changes for the apps (the stores' forms change for readers who
      keep the default: Audit 9's decision 9, ask 21), and `npm test`, `npm
@@ -7276,6 +7277,13 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
      (`apps-mirror-notify.yml`): the merge changes mirrored /apps files,
      which the Collective copies, and /privacy, which it reviews against its
      own by hand.
+   - **/privacy's effective date moves to the launch day** (BVJ,
+     2026-12-15; Featherboa's Q382), with one “What changed” line for what
+     the launch changes in a reader's browser: Study on every computer,
+     and the announcement's cookie (`lit_launch_study-opening`). Step SK5
+     moved the date on `main` by itself (to 2026-12-15), ahead of
+     Featherboa's own changes to the page, so the one move Featherboa's
+     Q385 planned became two. `EFFECTIVE` in `privacy.astro`. **Not built.**
    - **The newsletter's line** (M12; BVJ writes it in Brevo).
    - **Accounts open** (rule 11, above), with the merge or after it.
    - **The desk's stage**: `DESK_STAGE` reads “beta” (the badge at the
@@ -7289,8 +7297,8 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
      `lit-desk-preview` retire, and `/privacy` drops the key. There is no
      opt-out of the desk; the place line's Notebook button, which replaced
      the Display tray's "Show the Notebook" in Featherboa's Phase 4, is the
-     compromise. **Built** (9a2057bc); /privacy's paragraph is a draft for
-     SK5 (Featherboa's Q385).
+     compromise. **Built** (9a2057bc); /privacy's paragraph is BVJ's since
+     2026-12-15 (Featherboa's Q382 and Q385).
    - Every reader of the stamp works for every computer: `search-core.js`'s
      gates (Greek search, `greekSearchEnabled()`), `desk-gate.js`,
      `desk-frame.js`, the keyboard's `h`, the shared sheet's gate, and the

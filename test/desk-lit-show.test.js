@@ -66,7 +66,7 @@ function rowWith(lines) {
 
 // What Chapter View's switches set, which a tab must never touch.
 const PAGE_ATTRS = ["data-vn", "data-fn", "data-terms"];
-const NOTE_ATTRS = ["data-desk-notes", "data-desk-bookmarks", "data-desk-highlights", "data-desk-read-highlights"];
+const NOTE_ATTRS = ["data-desk-notes", "data-desk-bookmarks", "data-desk-highlights"];
 
 let tab;
 

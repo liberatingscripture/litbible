@@ -93,7 +93,8 @@ question in the queue as blocking, and works on something else.
   Romans 8").
 - Drafts of words that wait for someone else are marked in the queue: the
   account and privacy words wait for step SK5 ("First visit, signing in,
-  and sync").
+  and sync"). Step SK5 is written and merged (2026-12-14), and its
+  list is settled under Q382.
 
 ### Code
 
@@ -801,7 +802,7 @@ with their own layouts unchanged below it.
   words at the sidebar's foot, the panel's foot, and the account menu; a
   stop as the foot line and a dot; the two notices that keep their bar;
   the account pages in Featherboa's look. The words are Claude's drafts
-  until step SK5.
+  until step SK5, which is written (2026-12-14; queue Q382).
 - On a phone or tablet, /study says so in one sentence with the two store
   links (question 16), and the account page uses it.
 - **The tours** rewritten for the new frame: "Start here" heading Study
@@ -1938,6 +1939,11 @@ Entered by the run:
   (3d8341dd). `lit-desk-read-highlights` and its line go together in Phase
   9's fifth part: until Study's frame replaces it, “Your marks” still keeps
   the key and the notebook's search results read it.
+  **Gone** (BVJ, 2026-12-15, asked with Q382's list: “is there a way to
+  just remove that since it's obsolete and then it won't need to be
+  mentioned?”): Phase 9 kept the key in the hide (Q328), so the key left
+  the code and its line left /privacy then. A browser that holds it keeps
+  a value nothing reads, as with `lit-desk-preview` (Q385).
 - **Q89. Read View's verse-number setting still reaches the Read page**
   (`src/styles/CLAUDE.md`, “The Display tray,” rule 6). The plan keeps
   every reader setting, so a reader who hid verse numbers in Read View
@@ -4035,6 +4041,11 @@ Entered by the run:
   **Checkpoint B** (BVJ, 2026-12-01): “yes.” Not built yet: /privacy says once
   that the three keys are removed, and drops them with `forgetStart`, at its
   pass before the merge (SK5, with Q382 and Q385).
+  **Built** (2026-12-15, with Q382's list; BVJ's yes to the words): one
+  line names the three, “older notes of whether the Notebook was open,
+  whether it was minimized, and how it opened on each page. Nothing reads
+  them now, and they are removed the next time you read a chapter with
+  Study on.” It goes when `forgetStart` does.
 - **Q295. All settings' “How the Notebook opens” is gone** (BP-24; DI-19).
   Its three starts (open, minimized, as left) meant nothing once the
   Notebook never closes or minimizes beside the text, and where it floats
@@ -4336,6 +4347,8 @@ Entered by the run:
   which the test's pattern misses); and Phase 13's first-use texts, which
   say “LIT pane.” Recommendation: as planned.
   Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
+  **/privacy's and the Terms'** became “Study” on 2026-12-15 (BVJ; Q382):
+  six on /privacy, one broken across two lines, and one on the Terms.
 - **Q330. Where ‹ › sit on the Read page's line** (BVJ's notes,
   2026-11-29; FP-28, BP-25). BVJ offered two places: “directly follow the
   picker, which will mean it shifts location as the book titles change
@@ -5225,6 +5238,26 @@ Entered by the run:
   Recommendation: AC-01's two as the record words them, and the account's
   four with the rest of the account's words in step SK5 (Q382).
   Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
+  **After SK5** (2026-12-15): step SK5 left all four as they were, and
+  /privacy and the help page still quote “Create an account.” Put to BVJ
+  with Q382's list, who asked whether they are on buttons or in headings:
+  three are buttons (“Create an account,” “Show a code for the new device
+  instead,” “Make a new recovery code”) and “Start a new Notebook” is a
+  heading, over the button “Ask to start a new Notebook.”
+  **Answered** (BVJ, 2026-12-15): “Yes, drop it.” The three buttons read
+  “Create account,” “Show code for new device instead,” and “Make new
+  recovery code,” the last beside “Make new code” and “Make recovery
+  code,” which never had one; the heading keeps its article, since the
+  rule is for labels. /privacy and the help page quote the first and
+  change with it. The encryption spec and the apps' file name the steps
+  in their own words (“Make a new recovery code”), and stay.
+  **“Create account,” not “Sign up”** (BVJ asked what Claude thought of
+  “Sign up,” 2026-12-15, and answered “Keep Create account”): the button
+  sits beside “Sign in with a passkey,” under the heading “Sign in,” and
+  “Sign up” differs from those by two letters, harder still for a screen
+  reader's listener or voice control; “Sign up” is the site's word for
+  the email list (Courses), and an account asks for no email; and the
+  sentences around the button all say “account.”
 - **Q380. The tours' ways in** (SH-40, NX-18, Q268; b41f38f8). The Sheets
   tour starts from the list's “Take the Sheets tour,” from `?sheet-tour`
   on /study (/sheets forwards its own), from the help page, and from the
@@ -5260,6 +5293,54 @@ Entered by the run:
   “Settings tab” is All settings, /settings, since Phase 9).
   Recommendation: SK5 takes this list as its own.
   **Checkpoint B** (BVJ, 2026-12-01): “yes.” Step SK5 takes the list.
+  **After SK5** (2026-12-15). Step SK5 was written on `main` (ec2b82c5,
+  2026-12-14) without this list, and merged here (ab5b0301). Each draft,
+  beside what it wrote:
+  - **Unchanged, and held true at either setting** by SK5's test
+    (`test/desk-spare-key-words.test.js`): the empty state's foot, and
+    the account page's two lines for a phone.
+  - **SK5's own words now**: the help page's account and sync lines,
+    carried to `study/help.astro` in the merge, and the notebook tour's
+    “kept” card (the “sync card” above), whose linked form ends “Your
+    account page says whether end-to-end encryption is on.”
+  - **Gone**: Study's settings, since All settings retired (Q492); its one
+    account line is the Back up window's, which the same test holds.
+  - **Replaced**: AC-09's sentence was never used. The sign-in screen says
+    step SK4's (BVJ took it as written, 2026-12-14) with SK5's “LIT
+    Bible.” The draft's “encrypted on our service” and “we never read”
+    are what SK5's rule rules out.
+  - **Counted again**: /privacy had six “Study Desk” (one broken across
+    two lines, which the labels test can't see) and one “Read View”; the
+    Terms had one “Study Desk.”
+  **BVJ's answers** (2026-12-15), to a list of seven:
+  - **“Notebook” takes its capital on /privacy and the Terms** (“yes”): 79
+    on /privacy, its description's among them, and 19 on the Terms, with
+    its two descriptions and its heading, “Your Notebook is yours.” Names
+    alone, so neither effective date moves.
+  - **“Study” for “the Study Desk”** (“yes”), each reworded as put:
+    “Study: On a computer, Study, the site's study tools, keeps…”; “what
+    you keep in Study itself”; “Study's settings”; “the Study tour”; “the
+    apps, and Study all work without one”; and on the Terms “What you
+    write in Study or the apps.”
+  - **/privacy's paragraph on Study** (Q385; “yes”): the run's draft with
+    those names, and “A backup you make from the Back up window.”
+  - **The three retired keys in one line** (Q294; “yes”).
+  - **`lit-desk-read-highlights`**: offered a line without “Read View,”
+    BVJ asked: “is there a way to just remove that since it's obsolete and
+    then it won't need to be mentioned?” There is, and it is Q88's yes of
+    2026-11-28: the key left the code and its line left /privacy.
+  - **The four labels that keep their article** (Q379): BVJ asked whether
+    they are on buttons or in headings. Three are buttons, and lose it
+    (“Yes, drop it”); the heading keeps it.
+  - **/privacy's date at the launch** (“yes”): SK5 went live on `main` by
+    itself, effective 2026-12-15, ahead of this branch's own changes to
+    the page, so Q385's “the date moves once” no longer holds. The date
+    moves again on the launch day, with one “What changed” line for what
+    the launch changes (Study on every computer, the announcement's
+    cookie): a step of the launch (`STUDY-DESK.md`, Phase 6, “At
+    launch”), not built here.
+  `test/desk-spare-key-words.test.js` holds both pages to the names, and
+  the labels test's `LATER` let go of them.
 - **Q383. Which tour the Study menu offers** (NX-22, Q26; 7609899a). The
   header's Study menu offers “Take the tour” to a first-time visitor, as
   Home's Study panel does, and both offer the notebook tour on John 3
@@ -5297,6 +5378,10 @@ Entered by the run:
   paragraph with Q382's list and Q294's lines, and the effective date moves
   once, before the merge. So if the merge comes before SK5, those words are
   written without it.
+  **Settled** (BVJ, 2026-12-15; Q382): the paragraph is BVJ's, with
+  “Study” and “the Back up window”; Q294's keys are one line; and since
+  SK5's date moved on `main` without these words, the date moves again on
+  the launch day (`STUDY-DESK.md`, Phase 6, “At launch”).
 - **Q386. Study's help page in search engines** (Phase 14b). /study/help
   reads on any device and says what Study is, so since the opening it is
   indexed and in the sitemap; like every page that isn't scripture or
@@ -5843,7 +5928,8 @@ E240 still say “open,” though this branch built them (below).
   format's marks (“lit-notebook”); the passkey's name, “LIT Bible
   notebook,” which the notebook service sets, outside the run; the
   encryption spec's quotation of “Start a new notebook”; and /privacy's
-  and the Terms' words, which wait for BVJ (SK5).
+  and the Terms' words, which waited for BVJ (SK5) and took the capital on
+  2026-12-15 (Q382).
   `STUDY-DESK-FOR-THE-APPS.md` gives the apps the rule.
 
 From BVJ's messages after Checkpoint B (2026-12-01):
@@ -6735,7 +6821,9 @@ From BVJ's messages after Checkpoint B (2026-12-01):
   (`src/lib/launch.mjs`), or /privacy changes with it: the cookie check
   holds the named cookie to `launchCookie`, and `test/launch.test.js` to
   the launch's id once it is set. The policy's date moves once, with step
-  SK5's words (`STUDY-DESK.md`, Phase 6). Cost: none left.
+  SK5's words (`STUDY-DESK.md`, Phase 6). Cost: none left. **Since**
+  (2026-12-15; Q382): SK5's date moved on `main` by itself, so the date
+  moves again on the launch day.
 - **Q480. No Previous at the book's end** (`ChapterCtas.astro`; RP-08,
   WB-10). BVJ, 2026-12-04: “The "previous" button at the bottom of Read
   book pages don't really make sense, taking the reader back to the

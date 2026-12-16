@@ -21,24 +21,22 @@ const ALLOWED = [{ file: "src/pages/about.astro", why: "BVJ's own story, in the 
 
 /** Labels with an article, against CT-05, allowed by their exact text: the
  *  ways to begin the record words so for Study's empty state (AC-01, BVJ's
- *  yes of 2026-11-27), and four of the account's that are quoted elsewhere,
- *  whose words step SK5 settles (AC-24). Each conflict is queued for BVJ. */
+ *  yes of 2026-11-27), and one of the account's, which is a heading and so
+ *  no label. Three of the account's buttons were allowed here until BVJ
+ *  dropped their articles (2026-12-15, queue Q379): "Create account," "Show
+ *  code for new device instead," and "Make new recovery code." */
 const ALLOWED_TEXTS = [
   { text: "Open a chapter and mark a verse", why: "AC-01's words for the empty state" },
   { text: "Start a sheet from a template", why: "AC-01's words for the empty state" },
-  { text: "Create an account", why: "/privacy quotes it, and its words wait for SK5" },
-  { text: "Start a new Notebook", why: "the encryption spec and the apps' file name the step by it" },
-  { text: "Show a code for the new device instead", why: "the apps' file quotes it" },
-  { text: "Make a new recovery code", why: "the encryption spec and the apps' file name the step by it" },
+  { text: "Start a new Notebook", why: "a heading on the account page, not a label (Q379)" },
 ];
 
 /** Files whose words wait, by what they wait for: since Phase 13 no phase of
- *  the run, but steps after it: /privacy's and the Terms' for step SK5
- *  (AC-24), and the sync's for the session on the sync after the run (Q135,
- *  BVJ's yes at Checkpoint A). */
+ *  the run, but a step after it: the sync's, for the session on the sync
+ *  after the run (Q135, BVJ's yes at Checkpoint A). /privacy's and the
+ *  Terms' waited for step SK5 (AC-24) and took Featherboa's names on
+ *  2026-12-15 (BVJ; queue Q382), so the rules hold them now. */
 export const LATER = new Map([
-  ["src/pages/privacy.astro", "SK5"],
-  ["src/pages/terms.astro", "SK5"],
   ["src/scripts/desk/sync/account-notice.js", "the sync's session"],
   ["src/scripts/desk/sync/connector.js", "the sync's session"],
   ["src/scripts/desk/sync/status-line.js", "the sync's session"],

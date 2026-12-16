@@ -35,22 +35,25 @@ test("the keys are the ones the four switches wrote, so nothing is migrated", ()
       bookmarks: "lit-desk-bookmarks",
       saved: "lit-desk-saved",
       highlights: "lit-desk-highlights",
-      readHighlights: "lit-desk-read-highlights",
     },
   );
   assert.equal(HIDE_KEY, "lit-desk-hide");
-  assert.deepEqual(DEFAULTS, { notes: "on", bookmarks: "on", saved: "on", highlights: "on", readHighlights: "off" });
-  // The kinds a page draws; Read View's own is no page's. Saved passages
-  // have their own (E324, BVJ 2026-12-12: “no link whatsoever between saved
-  // passages and bookmarks”).
+  assert.deepEqual(DEFAULTS, { notes: "on", bookmarks: "on", saved: "on", highlights: "on" });
+  // The kinds a page draws, which are every setting now that Read View's own
+  // for highlights is gone (lit-desk-read-highlights; queue Q88, BVJ
+  // 2026-12-15: /privacy no longer names the key, so nothing may touch it).
+  // Saved passages have their own (E324, BVJ 2026-12-12: “no link whatsoever
+  // between saved passages and bookmarks”).
   assert.deepEqual([...FINER_MARKS], ["notes", "bookmarks", "saved", "highlights"]);
+  assert.deepEqual([...FINER_MARKS], NAMES);
+  assert.ok(!NAMES.some((name) => MARK_SETTINGS[name].key === "lit-desk-read-highlights"));
 });
 
 test("the switch is on exactly when “Hide my marks” was unchecked: while anything shows", () => {
-  assert.equal(ALL.length, 32);
+  assert.equal(ALL.length, 16);
   for (const values of ALL) assert.equal(marksOn(values), anyOn(values), JSON.stringify(values));
   // The brief's reader: highlights off and notes on today; the switch on, highlights still off.
-  const reader = { notes: "on", bookmarks: "on", saved: "on", highlights: "off", readHighlights: "off" };
+  const reader = { notes: "on", bookmarks: "on", saved: "on", highlights: "off" };
   assert.equal(marksOn(reader), true);
   assert.equal(reader.highlights, "off");
   assert.equal(marksOn(DEFAULTS), true);
@@ -91,7 +94,7 @@ test("a second hide keeps the first hide's memory, over every combination (NB8-6
 });
 
 test("one kind turned on while the marks are hidden shows that one alone, and the switch is on again", () => {
-  const values = { notes: "on", bookmarks: "on", saved: "on", highlights: "on", readHighlights: "off" };
+  const values = { notes: "on", bookmarks: "on", saved: "on", highlights: "on" };
   const hidden = hideMarks(values);
   const after = { ...hidden.values, highlights: "on" }; // a highlight made, or a LIT tab's "My highlights"
   assert.equal(marksOn(after), true);
@@ -101,7 +104,7 @@ test("one kind turned on while the marks are hidden shows that one alone, and th
 });
 
 test("a kind turned off alone on All settings comes back, unless the reader hid their marks (Q464)", () => {
-  const record = { notes: "on", bookmarks: "on", saved: "on", highlights: "on", readHighlights: "off" };
+  const record = { notes: "on", bookmarks: "on", saved: "on", highlights: "on" };
   for (const values of ALL) {
     const want = anyOn(values) ? FINER_MARKS.filter((name) => values[name] === "off") : [];
     assert.deepEqual(strandedMarks(values, null), want, JSON.stringify(values));
@@ -110,8 +113,7 @@ test("a kind turned off alone on All settings comes back, unless the reader hid 
   }
   // The brief's reader, highlights off and notes on: highlights come back, now
   // that no switch is left to bring them.
-  assert.deepEqual(strandedMarks({ notes: "on", bookmarks: "on", saved: "on", highlights: "off", readHighlights: "off" }, null), ["highlights"]);
-  // Read View's own highlights, off by default and no page's, are left alone.
+  assert.deepEqual(strandedMarks({ notes: "on", bookmarks: "on", saved: "on", highlights: "off" }, null), ["highlights"]);
   assert.deepEqual(strandedMarks(DEFAULTS, null), []);
 });
 
@@ -120,6 +122,17 @@ test("a record that can't be read is none", () => {
   assert.deepEqual(readHidden('{"notes":"on"}'), { notes: "on" });
   // A record from before a setting existed brings that one back at its
   // default: one kept before saved passages had their own (E324) shows them.
-  assert.deepEqual(showMarks({ notes: "off", bookmarks: "on" }), { notes: "off", bookmarks: "on", saved: "on", highlights: "on", readHighlights: "off" });
-  assert.deepEqual(showMarks({ notes: "on", bookmarks: "off", highlights: "on", readHighlights: "off" }).saved, "on");
+  assert.deepEqual(showMarks({ notes: "off", bookmarks: "on" }), { notes: "off", bookmarks: "on", saved: "on", highlights: "on" });
+  assert.deepEqual(showMarks({ notes: "on", bookmarks: "off", highlights: "on" }).saved, "on");
+  // A record kept while Read View's highlights were a setting still names
+  // them: the name is dropped, and a record with nothing else on shows the
+  // defaults, as any record that would show nothing does.
+  assert.deepEqual(showMarks({ notes: "off", bookmarks: "on", saved: "off", highlights: "off", readHighlights: "on" }), {
+    notes: "off",
+    bookmarks: "on",
+    saved: "off",
+    highlights: "off",
+  });
+  assert.deepEqual(showMarks({ notes: "off", bookmarks: "off", saved: "off", highlights: "off", readHighlights: "on" }), DEFAULTS);
+  assert.deepEqual(hideMarks(DEFAULTS, { highlights: "off", readHighlights: "on" }).saved, DEFAULTS);
 });

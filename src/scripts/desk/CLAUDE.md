@@ -76,7 +76,7 @@ opening changed:
 - **The pages**: /study and /sheets show Study's sentence and the stores
   wherever Study isn't, a computer where it failed to start included
   (rule 1, BA153); /study stays noindex and its help page is indexed
-  (queue Q386); `/privacy`'s paragraph is BVJ's draft until step SK5.
+  (queue Q386); `/privacy`'s paragraph on Study is BVJ's (queue Q385).
 
 **The browser floor** (BVJ, 2026-11-04): highlights need the CSS Custom
 Highlight API (Chrome 105, Safari 17.2, Firefox 140); below that the desk
@@ -205,7 +205,7 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
      **The start setting went with the panes**: nothing reads
      `lit-desk-start`, `lit-desk-panel` or `lit-desk-min`, and
      `forgetStart` (`desk-start.mjs`, run by `note-settings.js`) removes
-     them; /privacy names them until BVJ rewords it (queue Q294).
+     them; /privacy says so in one line, which goes with it (queue Q294).
      **The open notebook keeps its room** (BS-15): the column is the same
      open or closed (rule 4), so where the margin holds the panel opening
      and closing it (the tour putting things back) move no scripture, and
@@ -377,7 +377,7 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
      it folds it.
      The notes' setting (`data-desk-notes`) has no pre-paint script. Turning "Your marks" off (M1, key H; the
      tray, `desk-marks.mjs`) saves, turns off and puts back notes, bookmarks,
-     saved passages, and both views' highlights (`note-settings.js`). Going to a note
+     saved passages, and highlights (`note-settings.js`). Going to a note
      from the panel still marks its words and focuses their first verse
      number (BA19).
      **A verse holds one bookmark** (below): Add bookmark and Remove plan
@@ -403,8 +403,8 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
      `desk.css`). The overlap rule is `src/lib/desk-highlights.mjs`
      (pure, unit-tested), applied only when this reader makes or removes a
      highlight, never to records from elsewhere, and committed in one
-     transaction (`store.commit`). Only "Your marks" switches it; Read View's own (`lit-desk-read-highlights`) is still
-     put back by the hide, though no page offers it (queue Q88). On /study
+     transaction (`store.commit`). Only "Your marks" switches it (Read View's own setting,
+     `lit-desk-read-highlights`, is gone, key and /privacy line; queue Q88). On /study
      each LIT tab has its own (rule 18, E108).
   8. **Notes on a glossary entry or an article** (N11) are **out of
      version 1** (BVJ, 2026-10-29; maybe version 2), and **switched off,
@@ -485,7 +485,7 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
      **Its names** (BVJ, 2026-12-01, Q416; BDR's E240): "Notebook" takes
      a capital in all a reader sees: the panel, the place, and what the
      reader keeps ("Show in Notebook," "Back up my Notebook"); code and
-     console lines keep `notebook`, and /privacy and the Terms wait (SK5).
+     console lines keep `notebook`; /privacy and the Terms follow (queue Q382).
      The chapter's list (a tab) and This verse's section of what is kept
      are "Notebook," since they hold more than notes (Q418); no "My"
      (`SITE-FEATHERBOA.md`, "Controls"; `test/featherboa-labels.test.js`);
@@ -832,7 +832,7 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        tour" to the line the action brings (`replyAtFirstUse`, `addToBar`;
        NX-21) while Start here stands, and **the panel's Notebook tab, empty, is one
        sentence and "Show me how"** (NX-08, NX-13). Nothing writes
-       `lit-desk-home` or `lit-desk-remind` (D6, FU4-1), though /privacy names them until BVJ rewords it (queue). **A browser
+       `lit-desk-home` or `lit-desk-remind` (D6, FU4-1), and /privacy no longer names them. **A browser
        that syncs is never told it keeps the notebook alone**: every sentence
        about where it is kept has a `linked` form (the tour's `kept` step,
        `savedLine`, `backupLede`, the foot line;

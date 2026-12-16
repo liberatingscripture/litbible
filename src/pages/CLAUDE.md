@@ -23,7 +23,7 @@ the account parts (`STUDY-DESK.md`, step 4j, with BVJ's decisions of
 (`STUDY-DESK.md`, "Decisions"), and **step SK5 rewrote the account parts
 for it** (2026-12-14, with BVJ's answers under "Decisions," that date):
 both pages describe the default first, then "End-to-end encryption."
-Seven things to keep:
+Eight things to keep:
 
 1. **A change to `/privacy` files an issue on the LSC site's repository**
    (`.github/workflows/apps-mirror-notify.yml`): LSC reviews its own
@@ -59,7 +59,13 @@ Seven things to keep:
    release notes never carry it: they are drafted from chapters, intros,
    the glossary, and articles alone.
 5. **`/privacy` names every storage key the site writes**
-   (`test/desk-storage-keys.test.js`), and its security reports paragraph
+   (`test/desk-storage-keys.test.js`). **A retired key is named only while
+   code still touches it** (BVJ, 2026-12-15): one the site removes from a
+   reader's browser gets one line saying so, which goes with the code
+   that removes it (`lit-desk-panel` and its two, `lit-desk-show`); one
+   that nothing reads, writes, or removes isn't named
+   (`lit-desk-read-highlights`, `lit-desk-preview`). So a key that can
+   simply go leaves the code and the page together. Its security reports paragraph
    carries the counts' retention (`test/csp-reporting.test.js`). `/terms/`
    uses `/privacy`'s stylesheets as they are, as `/delete-account/` does.
 6. **No lawyer for now** (BVJ, 2026-11-26). A question that would go to a
@@ -93,6 +99,19 @@ Seven things to keep:
    devices**: `/privacy` promises no word of a legal demand, and word of
    a break-in at the top of the page. The change that builds that notice
    strengthens them (`STUDY-DESK.md`, "Before accounts open").
+8. **Both pages use the site's names** (BVJ, 2026-12-15;
+   `SITE-FEATHERBOA-BUILD.md`, queue Q382): “Notebook” with its capital
+   wherever a reader sees it, the descriptions in each page's head
+   included, and “Study,” never “the Study Desk,” with no retired page's
+   name (“Read View”). Step SK5 was written on `main` under the older
+   names, so **words that come from `main` take these names in the
+   merge**, as `/delete-account/`'s do:
+   `test/desk-spare-key-words.test.js` fails on all three pages until
+   they do, and `test/featherboa-labels.test.js` no longer exempts the
+   two. A change of names alone is not material, so the effective date
+   stays. **/privacy's date moves on the launch day**, with one “What
+   changed” line for what the launch changes (`STUDY-DESK.md`, Phase 6,
+   "At launch").
 
 ## The apps' return address (`app/sign-in/apple.astro`)
 

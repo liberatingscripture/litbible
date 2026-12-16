@@ -11,7 +11,7 @@
 // screens, what each offers, and that "no account" is plainly an option).
 // Step 4j settled the first-time choice's words (BVJ, 2026-11-25): the titles
 // "Follows my account" and "This device only" stay, each body says what the
-// passkey can do under it, and "Create an account" names the Terms of Use. A
+// passkey can do under it, and "Create account" names the Terms of Use. A
 // new sentence here is a new thing to show BVJ.
 //
 // THE SPARE KEY'S WORDS ARE CLAUDE'S TOO (step SK4). BVJ took them as written
@@ -132,7 +132,7 @@ export function dayWords(iso, locale) {
 
 export const HELP_KEPT = "/study/help/#ways-to-keep";
 export const HELP_COPIES = "/study/help/#copies";
-/** The Terms of Use, named under "Create an account" (step 4j). */
+/** The Terms of Use, named under "Create account" (step 4j). */
 export const TERMS_HREF = "/terms/";
 export const PRIVACY_HREF = "/privacy/";
 export const ACCOUNT_PATH = "/account/";
@@ -156,11 +156,15 @@ export const WORDS = Object.freeze({
   /* To open the notebook again where the service asks for a sign-in no more than ten minutes old. */
   signInAgain: "To open your Notebook in this browser, sign in again.",
   signInPasskey: "Sign in with a passkey",
-  // Labels drop the article after their verb (Featherboa's CT-05) but for four
-  // quoted elsewhere: this one by /privacy, and "Start a new notebook," "Show a
-  // code for the new device instead," and "Make a new recovery code" by the
-  // encryption spec or the apps' file (test/featherboa-labels.test.js).
-  create: "Create an account",
+  // Labels drop the article after their verb (Featherboa's CT-05). This one,
+  // "Show code for new device instead," and "Make new recovery code" kept
+  // theirs until BVJ dropped them (2026-12-15; queue Q379); /privacy and the
+  // help page quote this one, so they change with it. "Start a new Notebook"
+  // keeps its article: it is a heading, not a label
+  // (test/featherboa-labels.test.js). Not "Sign up" (BVJ, the same day):
+  // beside "Sign in" the two differ by two letters, and "Sign up" is the
+  // site's word for the email list.
+  create: "Create account",
   /* Apple and Google: shown only once each has a client id (desk-account-providers.mjs) */
   signInApple: "Sign in with Apple",
   signInGoogle: "Sign in with Google",
@@ -340,7 +344,7 @@ export const WORDS = Object.freeze({
   addDeviceLink: "This browser already has your Notebook, so a code from a link isn’t filled in. Type the code the new device is showing.",
   addDeviceHolding: "Approve only a device you’re holding that is showing this code now.",
   addDeviceHoldingShown: "Approve only a device you’re holding, where you just entered or scanned this code.",
-  showCode: "Show a code for the new device instead",
+  showCode: "Show code for new device instead",
   showCodeLede: "On the new device, sign in, choose to join by approval, and enter this code or scan it. The code works for 10 minutes.",
   /* The record of hand-overs, listed under the devices */
   handedTitle: "Sign-ins that opened your Notebook",
@@ -355,7 +359,7 @@ export const WORDS = Object.freeze({
   recoveryHave: "You have a recovery code. If you’ve lost it, or someone else may have seen it, make a new one. The old code stops working.",
   recoveryNone: "Your Notebook has no recovery code. Make one, so that you can open your Notebook if you lose your devices.",
   recoveryLeft: "You have a recovery code, from when end-to-end encryption was on. It still opens your Notebook. If you’ve lost it, or someone else may have seen it, make a new one. The old code stops working.",
-  recoveryNew: "Make a new recovery code",
+  recoveryNew: "Make new recovery code",
   recoveryNewYes: "Make new code",
   recoveryFirst: "Make recovery code",
   recoveryNewAsk: "The old code stops working, and your Notebook’s key is changed. You’ll see the new code once, and type two of its groups back.",
@@ -551,7 +555,7 @@ export function failureWords(error) {
   }
   if (name === "AccountRefusal") {
     const is = (word, about) => (typeof error.is === "function" ? error.is(word, about) : error.word === word);
-    if (is("passkey_refused", "unknown")) return "That passkey doesn’t belong to an account here. If you’re new, choose “Create an account.”";
+    if (is("passkey_refused", "unknown")) return "That passkey doesn’t belong to an account here. If you’re new, choose “Create account.”";
     if (is("passkey_refused")) return "The passkey wasn’t accepted, and nothing was changed. Try again.";
     if (is("not_allowed", "turnstile")) return "The check that you’re a person didn’t pass. Try again.";
     if (is("not_allowed", "last_way")) return WORDS.wayLast;

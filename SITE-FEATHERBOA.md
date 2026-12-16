@@ -362,8 +362,9 @@ The renames the proposal draws:
   place, the panel, and what the reader keeps alike (“Back up my
   Notebook,” “Import into my Notebook,” “Whole Notebook”), which ends the
   lowercase kept since 2026-10-26 for what the reader has kept. The apps
-  take the same rule. /privacy's and the Terms' words are BVJ's and keep
-  theirs until BVJ changes them (SK5).
+  take the same rule. /privacy and the Terms took it on 2026-12-15 (BVJ;
+  `SITE-FEATHERBOA-BUILD.md`, queue Q382), with “Study” for “the Study
+  Desk.”
 
 ### Icons
 
@@ -3270,7 +3271,16 @@ refinements at the end of this section.
   email. Your notes are encrypted on our service, and we never read, sell,
   or share them. Turn on End-to-end encryption and only you can open your
   notes, not even LIT.” "As planned, the LIT Bible apps" loses "as
-  planned." The final words are step SK5's (below).
+  planned." The final words are step SK5's (below). **The draft was never
+  used** (recorded 2026-12-15): the screen says step SK4's sentence, which
+  BVJ took as written on 2026-12-14, with step SK5's “LIT Bible”: “An
+  account keeps your Notebook in step across your devices. It is locked on
+  your devices before it is sent, and LIT Bible keeps a spare key so that
+  your notes are there when you sign in on a new device. Turn on
+  end-to-end encryption, and only you can open your notes, not even LIT
+  Bible.” The draft's “encrypted on our service” and “we never read” are
+  what step SK5's rule rules out (`src/pages/CLAUDE.md`, "The privacy
+  page and the Terms of Use," rule 7).
 - **"Save your recovery code" shows only to a reader who turns on
   End-to-end encryption**: the default makes no recovery code, and the
   option requires one (BVJ, 2026-11-26). **The two groups are still typed
@@ -3321,7 +3331,10 @@ refinements at the end of this section.
   the help page, the first-time card, the tour, and the Settings tab after
   Fable's research on the lawyer questions, whose recommendations are
   followed (BVJ, 2026-11-26). So the drafts here ("we never read, sell, or
-  share them" among them) are Claude's, to be checked there.
+  share them" among them) are Claude's, to be checked there. **Step SK5 is
+  written** (2026-12-14, on `main`, and merged here), and what it left to
+  Featherboa was put to BVJ on 2026-12-15 (`SITE-FEATHERBOA-BUILD.md`,
+  queue Q382).
 - **The joined device's notice carries more weight under the default.** A
   stolen Apple or Google sign-in can now get the spare key, and the
   notice every device gives is the only protection kept on 2026-11-26;

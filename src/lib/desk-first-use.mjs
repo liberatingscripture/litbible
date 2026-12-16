@@ -401,7 +401,8 @@ export const NEW_HERE = "New here? Take the tour";
  * are open and this browser doesn't sync yet (`accountLineShown`), a foot
  * that offers both setting up an account and signing in (AC-04). It stands
  * where the first-use card stood until Phase 5 (D6). The words are AC-01's,
- * and the foot's Claude's draft until step SK5 (AC-24). The two ways keep
+ * and the foot's are Claude's, which step SK5 left as written (queue Q382).
+ * The two ways keep
  * their articles, as AC-01 words them, against CT-05's rule for labels
  * (`test/featherboa-labels.test.js`, `ALLOWED_TEXTS`).
  */
