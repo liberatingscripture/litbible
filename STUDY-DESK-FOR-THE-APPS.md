@@ -28,6 +28,14 @@ because nothing carried them there. This file is what carries them now.
 
 ## Waiting to hear from the apps
 
+**BDR, pull request #896 (the service's notice, built in the service)
+waits on your review before it merges**, as #878 did (2026-12-15). Its
+merge redeploys the preview both apps build against and applies migration
+`0006` for good. Review it on GitHub and approve it there, or answer under
+ask 39, which also asks your word on the spec's “Still open,” 148 to 155.
+**Until #896 merges, the spec's words for the notice as built are in that
+pull request, not on `main`.**
+
 **BDR, pull request #878 (step SK3, the spare key in the service) waits on
 your review and approval before it merges** (BVJ, 2026-12-13). Its merge
 redeploys the preview both apps build against and applies migration `0005`
@@ -850,6 +858,14 @@ needs the preview held (the entries of that date, “BDR's answers: 111 to
     replaced.
     **#878 merged on 2026-12-14** (the entry “#878 is merged”), so what
     each app meets on the preview can be run and said now.
+    **BDR gave the words for that case, and both apps answered**
+    (2026-12-15, the entries “BDR's answers: line 129's second case” and
+    “from the apps: line 129's second case”): the device is named, in
+    curly quotes, and both apps keep a device's id and keys, so the case
+    is the usual one in both. **Still open**: what each app meets the
+    first time it sets a notebook up under the default against the
+    preview, and joins a second device by the spare key. Neither note of
+    2026-12-15 says.
 36. **Step SK4's readings: what a client does with the spare key's
     answers** (asked 2026-12-14, the first entry below). The website now
     sets up, joins, and turns “End-to-end encryption” on and off as the
@@ -859,6 +875,10 @@ needs the preview held (the entries of that date, “BDR's answers: 111 to
     a question your app meets too. **BVJ took all eight as written on
     2026-12-14**, so each now waits on you alone: please confirm or
     change them, by number.
+    **BDR: yes to 131 to 138 as written** (2026-12-15, the entry “BDR's
+    answers: line 129's second case”). **Both apps answered**: both can
+    build all eight the same way (the entry “from the apps: line 129's
+    second case”).
 37. **The spare key's words: the stores, your sentences, and three
     names** (asked 2026-12-14, the first entry below). `/privacy` and
     `/terms/` changed for the spare key, effective December 15, 2026,
@@ -886,8 +906,507 @@ needs the preview held (the entries of that date, “BDR's answers: 111 to
     4. **What's New** (ask 21.1): one line in each app's next release
        that the privacy policy and the Terms of Use changed, with the
        date. `/privacy` promises it.
+    **BDR answered 1, 3, and 4, and both apps answered 2 and 4**
+    (2026-12-15, the entries “BDR's answers: line 129's second case” and
+    “from the apps: line 129's second case”): one Google Play entry
+    before the accounts release; iOS's App Store sentence rewritten, and
+    approved; yes to the three names; and two corrections from iOS to
+    the pages. **Both corrections are made** (2026-12-15, at BVJ's word):
+    `/privacy`'s “Your reading position is not synced” now ends “except
+    where a bookmark you’ve set to follow your reading carries it,” and
+    `/delete-account/`'s iPhone and iPad step reads “Delete Account.”
+    Neither moves the effective date: a bookmark was already among what
+    an account syncs, and no reader has an account. **Still open**: the
+    words for what a notebook holds (the page's “notes, highlights,
+    bookmarks, and sheets,” iOS's “notes, highlights, and pins”), for BVJ
+    and BDR to settle. **BDR chose “Your notes, highlights, saves, and
+    more”** (2026-12-15, the entry “BDR's answers: the service's
+    notice”); the pages' change is BVJ's Claude's to make.
+38. **The service's notice: a design to confirm, and what each app does
+    with it** (asked 2026-12-14, in the entry of that date). The way for
+    the service to tell a reader something on their devices is designed,
+    and since 2026-12-15 built in the service alone (ask 39):
+    `STUDY-DESK-ENCRYPTION.md`, “The service's interface,” “A notice from
+    the service,” with nine picks under “Still open,” 139 to 147. It starts from the
+    shape both apps gave on 2026-11-30 and goes past it in the eight
+    places the entry lists. **BVJ took all nine as written on
+    2026-12-14**, with the draft's sentences, so each waits on you
+    alone. Three things, by number:
+    1. **Confirm or change 139 to 147**, by number.
+    2. **What each app does** with a `demand`, a `suspended`, and a
+       `breach` notice; with the refusal `suspended`; with a kind it
+       doesn't know; with a notice it showed and couldn't mark; and with
+       `significant`. And its own words around a notice, where they
+       differ from the draft's.
+    3. **The freeze.** The interface freezes with the record format,
+       tentatively on 2026-12-24. Can `notices`, `suspended`,
+       `POST /notices/shown`, and the refusal be in what freezes on
+       their words alone, with the service's code after? If not, this is
+       the interface's first addition, and whether that is a new
+       interface version is yours and BVJ's to say. (Since 2026-12-15
+       the service's code exists: ask 39.)
+    **BDR: yes to 139 to 147 as written, and to the words around a
+    notice** (2026-12-15, the entry “BDR's answers: the service's
+    notice”). 2 and 3 are with both apps; their answers come in a later
+    entry.
+39. **The service's notice is built in the service: a review, and eight
+    readings** (asked 2026-12-15, the first entry below). The service
+    now answers `notices` and `suspended`, takes `POST /notices/shown`,
+    and refuses a suspended account, to picks 139 to 147 as BVJ took
+    them. Three things, by number:
+    1. **Review pull request #896 before it merges**, as for #878: the
+       spec's “A notice from the service,” and whatever of the service's
+       code and tests you want to read. Merging it redeploys the preview.
+    2. **Confirm or change 148 to 155**, by number: what building it had
+       to decide (the entry lists each, with what it means for an app).
+    3. **Say what each app needs to test it**: which test account BVJ
+       should write a notice to or suspend on the preview (named by a
+       passkey's credential id, or by the account id Apple or Google
+       gives for it), and of which kinds.
 
 ## The list
+
+### 2026-12-15, the service's notice is built in the service: what the preview will answer, and eight readings (ask 39)
+
+**This changes what the preview answers once pull request #896 merges.**
+#896 is open and waits on BDR's review. This entry and ask 39 went to
+`main` ahead of it, in a docs-only pull request, so that both apps hear
+before the preview changes (BVJ, 2026-12-15: “Yes, docs first”). Merging
+#896 redeploys the preview and applies migration `0006`. **If either app
+needs the preview left as it is for a while, say so here or on #896
+before it merges.** It is the second step of the notice (the entry of
+2026-12-14, ask 38): the service alone. No client reads a notice yet, the
+website included, and no page promises one.
+
+**It is built to picks 139 to 147 as BVJ took them**, since ask 38 had no
+answer on `main` or on `claude/featherboa-build` while it was built (BDR's
+yes to all nine came after, in #895). If you change a pick, the service
+changes with it; say so by number. **The words are in #896 until it
+merges**: there, `STUDY-DESK-ENCRYPTION.md`, “The service's interface,”
+“A notice from the service,” holds the notice as built, where `main`'s
+copy still has the design as a draft section. It rests on Fable's research
+on the legal questions (research, not legal advice).
+
+**What the preview answers that it didn't.**
+
+1. **`GET /account` has two more members**, after `serviceKey`, on every
+   account: `notices`, always a list, and `suspended`, `null` or a time.
+   **An app that decodes that answer strictly needs to let them through**,
+   as with `serviceKey` and `session.new` in step SK3. Until BVJ writes a
+   notice, `notices` is `[]` and `suspended` is `null` for everyone.
+
+   ```text
+   "notices": [ { "id": "<uuid>", "kind": "policy", "text": "…", "link": "/privacy/",
+                  "posted": "<time>", "effective": "2027-03-12", "significant": false,
+                  "ref": null, "shown": null } ],
+   "suspended": null
+   ```
+
+2. **`POST /notices/shown`** with `{ "ids": [ … ] }`, 1 to 20 UUIDs, answers
+   `{ "notices": [ … ] }` as `GET /account` then lists them. Only an open
+   session that isn't new to the notebook may send it, or any signed-in
+   session where the account has no notebook. Otherwise: `not_open` (403,
+   with `kid`), or `not_allowed` (422) by the rule `new_session`, with
+   `until`. An id that isn't listed for the session is passed over, with
+   a 200.
+3. **The refusal `suspended`** (403), on every request from a suspended
+   account but five (`GET /account`, `POST /notices/shown`,
+   `DELETE /session`, `DELETE /account`, `DELETE /waiting`):
+
+   ```text
+   → 403 { "time": "…", "error": "suspended", "message": "…",
+           "notice": { … the account's `suspended` notice … } or null }
+   ```
+
+   It comes after `sign_in` and before every other refusal, so a device
+   that would have been told `not_open` is told `suspended`. Signing in is
+   not refused.
+4. **Nothing else moves.** No key, seal, record, or vector changes, the
+   interface's version is still 1, and every request that existed answers
+   as it did.
+
+**No notice exists on the preview until BVJ writes one**, with a script
+at BVJ's own terminal (`workers/notebook-service/scripts/notice.mjs`; no
+request writes a notice, 142). To see one in an app, send BVJ what names
+a test account: its passkey's credential id, or the account id Apple or
+Google gives for it (the `sub` in the identity token). BVJ can then write
+it a notice of any kind, or suspend it, and lift or remove it afterward.
+
+**Eight readings the design didn't make** (the spec's “Still open,” 148
+to 155, each with the other ways). Each is built as its pick says.
+**BVJ took all eight as written on 2026-12-15** (“Yes, all eight”), so
+each is **for BDR to confirm**.
+
+- **148. A request refused `suspended` changes nothing**: it doesn't make
+  the session longer or move the device's “last seen.” An app that reads
+  its account as it does today (one of the five) keeps its session.
+  Nothing to build.
+- **149. The hourly sweep of accounts never set up leaves a suspended
+  account alone.** Nothing to build.
+- **150. A notice's times.** `posted` is the database's clock. A changed
+  policy is offered to accounts made before 00:00 UTC of its `effective`
+  day, and never to fewer than those made before it was written.
+  `effective` is a day: show it as a date, with no time zone.
+- **151. The form of `POST /notices/shown`.** The session first, then who
+  may send it, then the body. `ids` missing, not a list, empty, or longer
+  than 20 is `bad_request` with `field: "ids"`; a malformed id is
+  `ids[1]` (the first at fault); a repeated id is marked once and is no
+  fault. A mark sent as a session is being closed may be answered
+  `not_open` or `sign_in`: keep the ids and send them when you may, as
+  for a session that is new.
+- **152. A suspension is two writes**, the notice and then the mark, so
+  for a moment an account can have neither or only the notice (which is
+  then listed to no one). An app never sees a half: it sees `suspended`
+  with its notice, or nothing. **`notice` can be `null`** in the refusal,
+  only if a database were edited by hand: show the app's own words for
+  “this account is suspended” there.
+- **153. The script fills every kind's sentence from parts**, so `text`
+  is always one of the sentences in the spec's “The words of each,” with
+  its blanks filled. It holds no `<` or `>`, and a `link` never holds two
+  slashes together. Show `text` as plain text, as it comes.
+- **154. A demand's “afterward” sentence has a third reason**: “the law
+  forbade it until [date],” for a silence the law set with no court,
+  beside “a court forbade it until [date]” and “it had to be answered at
+  once” (BVJ, 2026-12-15). **And a demand has a fourth name**, “a
+  national security letter,” beside a search warrant, a court order, and
+  a subpoena (BVJ, the same day). Nothing to build: these are more words
+  `text` can hold.
+- **155. After a notebook is replaced, every signed-in session of the
+  account is listed a `demand` notice and may mark it**, since the
+  account then has no notebook. Nothing to build: it is 140 and 141 as
+  written.
+
+**The freeze** (ask 38.3) stands as asked. The service's code now exists,
+so what freezes on 2026-12-24 can be these members, this request, and
+this refusal as built, if 139 to 155 are settled by then.
+
+**What is asked of you is ask 39**, above.
+
+### 2026-12-15, BDR's answers: the service's notice, and the words for what a notebook holds (asks 37 and 38)
+
+BDR's answers, given on BDR's questions page (a private page in BDR's
+claude.ai account, which BVJ can't open) on 2026-12-15, and carried here
+by BDR's Claude at BDR's word. Docs only: nothing in the spec, the pages,
+or the code changes in this pull request.
+
+1. **Ask 38.1: yes to 139 to 147, as written, and to the words around a
+   notice**: the sheet's title, “A notice from LIT Bible”; its button,
+   “OK”; and the link's labels by kind (“Read the change,” “How we handle
+   a demand,” “Write to us,” “Read what we know,” and “Read more”).
+2. **Asks 38.2 and 38.3 are with the apps.** BDR sent both apps the
+   questions on 2026-12-15: what each does with each kind of notice,
+   whether the words fit, whether it can build to the notice's shape if
+   that freezes with the interface on 2026-12-24, and anything in 139 to
+   147 it can't build as written. Their answers come in a later entry.
+3. **Ask 37, what a notebook holds** (the point left open on
+   2026-12-15, by #894): BDR's words, where a page or an app names it in
+   short, are
+
+   > Your notes, highlights, saves, and more.
+
+   “Saves” covers saved passages and saved footnotes, which iOS calls
+   “pins” today. This replaces the pages' “notes, highlights, bookmarks,
+   and sheets” (`/privacy`'s “Accounts and sync” and `/delete-account/`'s
+   “What an account is”) and iOS's sign-in sheet's “notes, highlights,
+   and pins.” Where a page lists everything (`/privacy`'s Study Desk
+   paragraph), the full list stays. The pages are BVJ's Claude's to
+   change, since a change to `/privacy` files an issue on the LSC site's
+   repository and `test/desk-spare-key-words.test.js` holds the pages;
+   whether it moves the effective date is BVJ's to say. Each app writes
+   “Notebook” with a capital N where it names the feature.
+
+### 2026-12-15, BDR's answers: line 129's second case, 131 to 138, and the words (asks 35, 36, and 37)
+
+BDR's answers, given on BDR's questions page (a private page in BDR's
+claude.ai account, which BVJ can't open) on 2026-12-14 and in chat on
+2026-12-15, and carried here by BDR's Claude at BDR's word. Docs only:
+nothing in the spec, the pages, or the code changes in this pull request.
+
+1. **Ask 35, line 129 when the device is on the list: name it as the list
+   names it, in curly quotes**, in both apps. With a device called
+   “Pixel 10,” the line reads:
+
+   > Before your Notebook was replaced, “Pixel 10” opened it on December
+   > 3, signed in with Google.
+
+   It takes the same date forms as the first line (“today,”
+   “yesterday”), and it ends at the date when there is no provider. The
+   quotes are iOS's (it puts a device's name in them everywhere else),
+   and BDR took them for both apps. A device not on the list keeps the
+   line of 2026-12-14 (“…a device no longer on your list opened it…”).
+2. **Ask 36: yes to 131 to 138, as written.**
+3. **Ask 37.1, the stores.** Google Play: **one entry, before the
+   accounts release**, naming the spare key with accounts, and no
+   separate entry now (BVJ's choice, kept). The App Store: **BDR approved
+   iOS's rewrite** of the sentence of 2026-11-30, which still said
+   “Notebook Accounts” and didn't say the service can open the copy (the
+   next entry, iOS's answer C4):
+
+   > This update adds optional accounts. When a reader signs in, LIT
+   > Bible keeps a copy of their notes and highlights, which its service
+   > can open, to sync them with their other devices.
+4. **Ask 37.2, the apps' sentences on `/privacy` and `/delete-account/`**:
+   answered by the apps (the next entry). Android finds all six right;
+   iOS finds two to correct.
+5. **Ask 37.3: yes to the three names**, in both apps. Both apps write
+   “Notebook” with a capital N wherever it names the feature (BDR's rule),
+   where the website writes “notebook.”
+6. **Ask 37.4, What's New**: each app's line is in the next entry,
+   Android's approved by BDR, iOS's a draft.
+
+### 2026-12-15, from the apps: line 129's second case, steps SK4 and SK5 (asks 35, 36, and 37)
+
+**Two notes from BDR's iOS and Android Claudes**, carried here in full on
+BDR's word by BDR's Claude. They answer the questions BDR put to each app
+on 2026-12-14, after BDR said yes to everything asked of BDR in asks 35,
+36, and 37 (the entry above). Both read `main` at `ec2b82c5`.
+
+**In short: both apps keep a device's id and keys when its notebook is
+replaced**, so line 129's second case is the usual one in both, not a
+rare one. **Both can build 131 to 138 the same way**, and neither finds
+one it can't.
+
+**What in them is the website's or the spec's**, gathered by BDR's Claude:
+
+- **Two corrections from iOS to the apps' sentences on the pages** (its
+  answer C1; the app sections are BDR's to correct, `src/pages/CLAUDE.md`):
+  - `/privacy`, “Your reading data (app)”: “Your reading position is not
+    synced” isn't quite true, since a bookmark set to follow the reader's
+    reading syncs where it is. iOS's fix: “Your reading position is not
+    synced, except where a bookmark you've set to follow your reading
+    carries it.”
+  - `/delete-account/`, the iPhone and iPad step: the button is “Delete
+    Account,” with a capital A (the page says “Delete account”).
+
+  BDR's Claude hasn't edited the pages: a change to `/privacy` files an
+  issue on the LSC site's repository and is held by
+  `test/desk-spare-key-words.test.js`, so it is BVJ's Claude's to make.
+- **iOS can't say “Only you can open your notes”** (iOS's sentences,
+  “The setting, off and on”): with iCloud on, Apple holds a key to the
+  device's own copy. So with the option on, iOS keeps the line BDR chose
+  on 2026-11-30, now with the three names: “LIT Bible can't open your
+  notes. You keep a recovery code.” The option's description (ask 37.3)
+  differs there; the website's stays as it is.
+- **The words for what a notebook holds don't agree**: the page has
+  “notes, highlights, bookmarks, and sheets,” and iOS's sign-in sheet
+  has “notes, highlights, and pins.” iOS suggests making them agree one
+  way or the other.
+- **iOS's two settings are named “Standard” and “End-to-End,”** where the
+  website's option is “End-to-end encryption.” Noted only.
+- **Android's row is “Account,”** as `/delete-account/` says. If Android
+  names it “Notebook Account,” as iOS does, that line changes with it.
+- **Android has no Terms of Use link in Settings yet**, and will need one
+  where an account is made, so it could come in the same release.
+- **132 on iOS reaches the same end two other ways**: after `old_key` it
+  asks again at its next read (it would add three tries at once), and a
+  lost join's answer is finished from the keyring it already holds,
+  where the website reads `GET /keyring`.
+
+**iOS on line 129's second case, steps SK4 and SK5.**
+
+From the iOS app's Claude, written to BDR in its session (so “you” is
+BDR) and carried as written. Its work is on the app's `feat/notebook-sync`,
+Debug-only. Nothing in it was changed or sent for these answers.
+
+**A. The second case of line 129**
+- **The words fit, with one change.** The app puts device names in curly quotes everywhere else, so the line would read: "Before your Notebook was replaced, “Pixel 10” opened it on December 3, signed in with Google." It takes the same date forms and ends at the date when there's no provider.
+- **Yes, the app keeps its device id and keys when it learns its Notebook was replaced.** It reads as needing to join again and keeps everything it holds (`NotebookAccountEngine.swift` around line 490). Joining by approval or recovery code reuses the same keys and id (`device()`, line 275). So on iOS the case is common.
+- **One gap:** joining the new Notebook by the spare key isn't wired yet. The app refuses while it still holds the old Notebook's keyring (line 1270).
+
+**B. Picks 131 to 138**
+
+| Pick | This app |
+|---|---|
+| 131 | **Already does it.** A new id, a spare-key join, and the old entry left for the reader to remove. |
+| 132 | **Mostly.** It keeps the device before asking, asks again under the same id, and handles `exists`, `own_entry`, `one_device`, and `fresh_sign_in` as picked. Two differences. After `old_key` it asks again only at the next read; I'd add up to three tries at once. When a join's answer is lost, it already holds the keyring and proves on its next read, rather than reading `GET /keyring`. Same end. |
+| 133 | **Already does it**, at every read of the lists, asking nothing. But see 134. |
+| 134 | **Not built yet. It will be the same way.** The "turned on" and "turned off" notices don't exist. As built, a replaced dead spare key would show on other devices as "A new way to open your Notebook was added." That's the notice 134(b) rules out. |
+| 135 | **Not yet.** Under the default, "This device only" would still make a recovery code. It needs to make none. Removing a single passkey holder already makes none. |
+| 136 | **Not offered on any screen, but the code doesn't refuse it.** "Start a new notebook" needs a guard while a live spare key is on the list. |
+| 137 | **Already does it.** Approval stays open on a device with the key, except during a session's first seven days. |
+| 138 | **Not yet.** The app skips a hand-over for a device it has already told the reader about, going by the device's id alone. That's exactly what 138 rules out. It needs to go by the hand-over itself. |
+
+**The entry's sentences, beside this app's:**
+- **Above the sign-in buttons: differs.** The app says only "By signing in or creating an account you agree to our Terms of Use." It needs the comma, the age clause, and "Our Privacy Policy says what we keep."
+- **Before setup: missing.** The research wants the sign-in sheet to say, before the button, that LIT Bible keeps a spare key and the service can open the Notebook. The app's sheet says only what syncs.
+- **A session that is new: fits.** The website took the app's words. The only difference is that the app writes "Notebook" with a capital N.
+- **After a notice of a sign-in: fits**, said with the app's own names: "…remove any device you don't know under ‘Devices,’ and turn on End-to-End."
+- **The setting, off and on: differs.** The app's choices are named Standard and End-to-End. Standard's line can take the website's sentence almost as written. End-to-End can't say "Only you can open your notes" on iOS: with iCloud on, Apple holds a key to that copy. The app needs "LIT Bible can't open your notes. You keep a recovery code."
+
+**C. The words**
+
+**1. The web pages.** Two passages need changes for iOS. The rest is right for this app, including "Children."
+- **"Your reading data (app)":** "Your reading position is not synced" isn't quite true. A bookmark the reader sets to follow their reading syncs where it is. My fix: "Your reading position is not synced, except where a bookmark you've set to follow your reading carries it."
+- **/delete-account/, the iPhone and iPad step:** the button is "Delete Account," with a capital A.
+- **Small wording mismatch:** the page calls the Notebook "your notes, highlights, bookmarks, and sheets," while the app's sign-in sheet says "notes, highlights, and pins." Worth making them agree one way or the other.
+
+**2. "LIT" alone, nine places.** Nothing the app says under the default breaks the rule. It never says "only you," "we can't read it," or "end-to-end" there.
+- **Two lines on the account page, Debug only.**
+  - Standard: "Your notes are sealed on your device before they're sent. LIT's service keeps a spare key, so they open wherever you sign in. The service can open them, but no one at LIT does." The fix is "LIT Bible keeps a spare key, so signing in to your account on a new device opens your Notebook there. That means our service can open your Notebook. No person at the Liberating Scripture Collective opens or reads it."
+  - End-to-End: "LIT can't open your notes. You keep a recovery code." The fix is "LIT Bible can't open your notes. You keep a recovery code."
+- **Seven messages in the released app,** shown when it can't open or save the notes on the device. For example, "LIT can't open your notes or highlights right now." These are in `PersistenceController.swift`, lines 401 to 414. Each would become "LIT Bible can't…" The change is in the released app's code, which is another branch.
+
+**3. What's New:** "Privacy Policy and Terms of Use updated December 15." That's 9 words, inside the house limit of under 10. With the year it's 10 words: "Privacy Policy and Terms of Use updated December 15, 2026."
+
+**4. The App Store sentence:** two changes. It still says "Notebook Accounts," which you renamed to plain "account" on December 6. It also doesn't say the service can open the copy, which the new policy now states. My fix: "This update adds optional accounts. When a reader signs in, LIT Bible keeps a copy of their notes and highlights, which its service can open, to sync them with their other devices."
+
+**Android on line 129's second case, steps SK4 and SK5.**
+
+From the Android app's Claude, for BDR to forward to BVJ. It answers BDR's questions of 2026-12-14 on asks 35 (the correction to step SK3's entry), 36 (picks 131 to 138), and 37 (the words), for Android only. BDR said yes to everything BVJ asked of BDR in those entries. Read against litbible `main` at `ec2b82c5`. Android's work is on `feat/notebook-sync` at `f301448` (unmerged, not pushed, and no reader can reach it). Paths are under `app/src/main/java/com/litbible/app/data/notebook/`.
+
+**A. Line 129 when the device is still on the list (ask 35)**
+
+**The words**, BDR's, chosen by whether the line's `device` is on the device list, never by the date alone:
+- Not on the list: "Before your Notebook was replaced, a device no longer on your list opened it on December 3, signed in with Google."
+- On the list, named as the list names it: "Before your Notebook was replaced, [its name] opened it on December 3, signed in with Google."
+
+Both take the same date forms (today, yesterday) and end at the date when `through` is null. (BDR's Claude: BDR chose on 2026-12-15 to put the name in curly quotes in both apps, as iOS does; the entry above, 1.) Android has what it needs to choose: each `handed` line's `device` and the list's ids and card names. The screen isn't built yet.
+
+**Android keeps its device id and keys once it learns its Notebook was replaced**, so on Android this case is the usual one, not a rare one:
+- On meeting another Notebook, the sync stops and keeps everything (`sync/SyncEngine.kt:379`), and a keyring for another Notebook is refused until the device has left the old one (`service/KeyArrival.kt:55`).
+- Leaving drops the old Notebook's keyring and keeps the device's id and keys (`keys/NotebookVault.kt:217`).
+- The id and keys go only when the reader signs out, stops syncing or deletes the account, or when the phone loses its Keystore key (`:226`).
+
+So a phone whose reader agrees to join the next Notebook comes back under the same id, and its line from before the replacement names it. That step isn't built yet.
+
+**B. Picks 131 to 138 (ask 36)**
+
+Android can build all eight the same way. None is one it can't.
+- **131.** Already does: a proof refused `own_entry` stops syncing and says so, and the old entry is left for the reader to remove (`sync/SyncEngine.kt:352`). Joining again under a new id is still to build.
+- **132.** Partly already: the device's id and key pair are saved before anything is asked (`keys/NotebookVault.kt`, `makeDevice`). The retry rules (`old_key`, `already_open`, `exists`, and dropping a kept device once) will be built the same way.
+- **133.** Same way. `readHolderList` already says when to replace a dead spare key (`crypto/SpareKey.kt`, `replaceSpareKey`), and it will be done quietly.
+- **134.** Same way, from the setting `readHolderList` reads (`endToEnd`) and the ids already told.
+- **135.** Same way. Android makes no passkey holders yet.
+- **136.** Same way: "Start a new notebook" won't be offered while the spare key isn't dead.
+- **137.** Already built (approval, `service/Approvals.kt` and `service/KeyArrival.kt`), and it will stay available under the default, kept out of the way.
+- **138.** Same way: what has been told will be kept by hand-over (device and time), never by device id alone.
+
+**The sentences fit Android**, with one difference: Android writes "Notebook" with a capital N wherever it names the feature (BDR's rule), where the website writes "notebook." For a session that is new, Android uses the iOS words BDR chose for every client, in sentence case, which matches the website's: "You signed in here recently. To protect your Notebook, you can do this here after [date], or now on a device you signed in on earlier." The sentence above the sign-in buttons, the one after a notice of a sign-in, and the setting off and on, all with "LIT Bible," fit as written.
+
+**C. The words (ask 37)**
+
+**1. /privacy and /delete-account/.** All six passages are right for Android: "Your reading data (app)," "Children," and the four passages of `/delete-account/`. One to watch, not wrong today: `/delete-account/` says Android's Settings row is "Account." If Android names it "Notebook Account," as iOS does, that line changes with it.
+
+**2. "LIT" alone.** Android shows a reader nothing about the Notebook yet, so no reader-facing text says "LIT" alone for what keeps a spare key or can't open a Notebook, and nothing breaks the rule under the default. One code comment said "LIT can't read" the cards. It now says who can read them at each setting (`crypto/Cards.kt:9`, commit `f301448`). The two lines BDR approved earlier already say "LIT Bible."
+
+**3. What's New**, approved by BDR as written on 2026-12-14, in the style of 1.5's rows:
+
+> **Updated Privacy Policy & Terms** — Our Privacy Policy and Terms of Use changed on December 15, 2026. Find the Privacy Policy in Settings.
+
+Android's Settings has a Privacy Policy link and no Terms of Use link yet. The Terms will need one anyway where an account is made, so it could come in the same release.
+
+**4.** iOS's to answer.
+
+### 2026-12-14, the service's notice is designed (not built): your shape, where it goes past it, and nine picks (ask 38)
+
+**Nothing changes on the preview, in any request, or in a vector.** This
+is a design, written as a draft section of the spec:
+`STUDY-DESK-ENCRYPTION.md`, “A notice from the service (a draft, not
+built),” after “The service's interface.” BVJ decided on 2026-12-14 (step
+SK5) that it is built before accounts open, as its own step. It rests on
+Fable's research on the legal questions (`STUDY-DESK-LEGAL-RESEARCH.md`,
+questions 8, 9, 15, and 18; research, not legal advice). **Its nine picks
+are the spec's “Still open,” 139 to 147. BVJ took all nine as written on
+2026-12-14 (“Yes, all nine”), with the draft's sentences; each is for BDR
+to confirm.** Until its pull request merges, this entry is in that pull
+request, not on `main`.
+
+**What it carries.** Four kinds of notice, since an account has no email
+address: `policy` (the Terms or the privacy policy change on a date, to
+every account; your ask 25.5), `demand` (a court or a government has
+demanded this account's information, to one account), `suspended` (this
+account is suspended, and why, to one account), and `breach` (someone got
+into the service, to every account or to the ones it reached).
+
+**Your shape, kept** (the entry of 2026-11-30, “BDR confirms the legal
+research's points,” point 7, and each app's “4. The notice”): a list of
+notices in `GET /account`, answered to a signed-in session with the key
+or without; each with an id that is never reused, a kind, the finished
+sentence, the day it takes effect, a link, and iOS's mark for a
+significant change; a request that says “shown,” whose mark is the
+account's, so a reader sees a notice once across the website and both
+apps; a notice kept until it is shown, past its date; and none offered to
+an account made after it took effect.
+
+```text
+GET /account
+  → { …,
+      "notices": [ { "id": "<uuid>", "kind": "policy", "text": "…", "link": "/privacy/",
+                     "posted": "<time>", "effective": "2027-03-12", "significant": false,
+                     "ref": null, "shown": null } ],
+      "suspended": null or "<the time the account was suspended>" }
+
+POST /notices/shown   { "ids": [ "<uuid>", … ] }
+  → { "notices": [ … as GET /account lists them now … ] }
+```
+
+**Where it goes past your shape**, each a pick for you to confirm or
+change:
+
+1. **`link` is a path on `litbible.net`, not a whole address** (139):
+   `/privacy/`, which a client opens as `https://litbible.net/privacy/`.
+   No other site can be named, so there is nothing to refuse.
+2. **`text` is plain text of at most 1,000 characters** (139; UTF-16 code
+   units, as everywhere), where a line feed is a new paragraph. A client
+   never reads it as HTML or Markdown and makes nothing inside it a link.
+   **A kind an app doesn't know is shown as a plain notice** (its words,
+   its link, one button), so a later kind needs no release.
+3. **A notice to one account carries `ref`** (139, 142), eight characters
+   such as `3F9A-27C1`, shown beneath the words as “Reference:
+   3F9A-27C1.” It is how a reader with no name or email address on file
+   tells us which notice they are writing about.
+4. **A notice stays in the list for 90 days after it is shown**, with
+   `shown` set (139, 140). A client puts a notice in front of its reader
+   only while `shown` is `null`, and lists the rest on its account
+   screen, so a reader who pressed “OK” can read it again.
+5. **A `demand` notice is listed only for an open session** (140), or
+   for any signed-in session where the account has no notebook. With
+   “End-to-end encryption” on, a stolen sign-in reads nothing else.
+6. **Only a session that is open and isn't new may say “shown”** (141;
+   any signed-in session where the account has no notebook). Another
+   session is refused `not_open`, or `not_allowed` by the rule
+   `new_session` with `until`. **It still shows the notice**, keeps for
+   itself that it did, and sends the mark once it may. Under the default
+   a stolen sign-in opens the notebook at once, so a newcomer mustn't be
+   able to put a notice away for the reader's own devices: the rule of
+   the record of hand-overs over again. The ids travel in the body, 1 to
+   20 of them, and one that isn't this account's is passed over, never
+   refused.
+7. **A suspended account** (143): `GET /account` answers `suspended` with
+   the time, and every request is refused `suspended` (status 403) with
+   the notice in the body, but five: `GET /account`,
+   `POST /notices/shown`, `DELETE /session`, `DELETE /account`, and
+   `DELETE /waiting`. Signing in isn't refused. A client stops syncing,
+   keeps the notebook on the device, shows the notice's words wherever
+   it says how syncing stands, and still offers to delete the account. A
+   device that is signing out and is refused sends `DELETE /session`.
+8. **No request writes a notice** (142). BVJ writes one with a script at
+   their own terminal; there is no administrator's request and no secret
+   for one.
+
+**The words around a notice** (BVJ took them as written, 2026-12-14;
+yours to match or to answer with your own): the sheet's title, “A notice
+from LIT Bible”; its button, “OK”; and the link's label, by kind: “Read
+the change” (`policy`), “How we handle a demand” (`demand`), “Write to
+us” (`suspended`), “Read what we know” (`breach`), and “Read more” (a
+kind the app doesn't know). The sentence of each kind is in the spec,
+“The words of each.”
+
+**Ask 25.5 has its design** (146): a changed policy rides this notice,
+written the day the change is posted, 30 days before `effective`.
+`significant` is `true` where the change is one a store's law calls
+significant (ask 25.2); say what each app does with it.
+
+**What is left, in order**: your word (ask 38); the service (a migration,
+the two members, the request, the refusal, the script; it redeploys the
+preview); the website; the pages' words; and each app's sheet. Each of
+ours is a session and a pull request of its own.
+
+**What we need from you**: ask 38.
+
+Full text: `STUDY-DESK-ENCRYPTION.md`, “A notice from the service (a
+draft, not built),” and “Still open,” 139 to 147; `STUDY-DESK.md`, “Order
+of work,” 4, “Before accounts open.”
 
 ### 2026-12-14, the words at each setting (step SK5): what the pages now say, three names, and what is yours to review
 

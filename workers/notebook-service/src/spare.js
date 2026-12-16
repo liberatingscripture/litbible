@@ -8,21 +8,31 @@
 // holder, which is the notebook's key.
 //
 // WHO MAY USE IT: NO PERSON (BVJ, 2026-11-26). THIS CODE OPENS A SPARE KEY
-// IN TWO PLACES AND NO OTHER:
+// IN THREE PLACES AND NO OTHER:
 //
 //   1. to check a service's holder as it is written or kept at a change of
 //      key (needSpareKey, below), so that a spare key that would not open the
 //      notebook is refused on the day it is made and not found out on the
-//      day it is needed; and
+//      day it is needed;
 //   2. to hand the keyring to a session signed in to that same account,
-//      sealed to that device's own key (src/handover.js).
+//      sealed to that device's own key (src/handover.js); and
+//   3. to move a holder's record to a new service key, when BVJ replaces the
+//      service's secret (moveRecord, below, which the hourly run calls from
+//      src/scheduled.js). It opens the record alone, under the old key,
+//      writes the new key's id in it, and seals it to the new key. It reads
+//      no keyring, and there is no request, so nothing is answered to anyone.
+//      The record holds the holder's private key and one of the notebook's
+//      keys (the anchor), so this is opening a spare key, and is counted.
 //
-// It never opens a record or a card. What it opens is held in memory for the
-// length of one request, stored nowhere, logged nowhere, and answered to no
-// one but, sealed, to the account's own session. DON'T ADD A THIRD PLACE: no
-// request, script, or tool that returns a reader's key or a reader's notes
-// to anyone else, for support, for debugging, or for any other reason. A
-// change here is a change to what /privacy tells readers.
+// It never opens one of a notebook's own records (a reader's notes) or a
+// card. What it opens is held in memory for as long as that one request, or
+// that one record's move, takes; it is logged nowhere, stored nowhere (a
+// moved record is stored only as it was, sealed, now to the new key), and
+// answered to no one but, sealed, to the account's own session. DON'T ADD
+// ANOTHER PLACE: no request, script, or tool that returns a reader's key or
+// a reader's notes to anyone else, for support, for debugging, or for any
+// other reason. A change here is a change to what /privacy tells readers,
+// and BVJ's alone.
 //
 // The cryptography is the reference's (src/lib/desk-crypto.mjs:
 // openServiceHolder, moveServiceHolderRecord, sealKeyring), written again

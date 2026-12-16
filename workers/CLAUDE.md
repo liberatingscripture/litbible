@@ -214,11 +214,13 @@ work," "Production," and what each later step plugs in and where), and
   - **No person uses the service key** (BVJ, 2026-11-26), **and no request,
     script, or tool returns a reader's key or notes to anyone but that
     account's own session**, sealed to the key the device sent. The code
-    opens a spare key in two places: to check a service's holder before it
-    is stored (`needSpareKey`), and to hand the keyring over
-    (`POST /keyring/service`). **Don't add a third**, for support, for
-    debugging, or for a test: that is a change to what `/privacy` says,
-    and BVJ's alone.
+    opens a spare key in three places: to check a service's holder before
+    it is stored (`needSpareKey`), to hand the keyring over
+    (`POST /keyring/service`), and to move a holder's record to a new
+    service key (`moveRecord`, from the hourly run: the record alone, no
+    keyring, and nothing answered to anyone). **Don't add another**, for
+    support, for debugging, or for a test: that is a change to what
+    `/privacy` says, and BVJ's alone.
   - **`SERVICE_KEY_<sk>` never passes through a session.** Not its value,
     not in a file, a log, a commit, a tool's output, or a message. BVJ
     makes one with `scripts/make-service-key.mjs`, which hands it to
@@ -226,9 +228,10 @@ work," "Production," and what each later step plugs in and where), and
     never runs that script without `--dry-run`, and checks a secret by name
     (`wrangler secret list`). The tests and a local run use the vectors'
     published key (`.dev.vars.example`), never a real one.
-  - **What the code opens goes nowhere**: held for one request, stored
-    nowhere, logged nowhere. Don't log, return, or keep a keyring, a
-    record's plaintext, or anything derived from one.
+  - **What the code opens goes nowhere**: held for one request, or for one
+    record's move, stored nowhere (a moved record only as it was, sealed,
+    now to the new key), logged nowhere. Don't log, return, or keep a
+    keyring, a record's plaintext, or anything derived from one.
   - **The four checks run before anything is stored**, wherever a request
     brings a service's holder or a change of key keeps a live one. A
     stored holder that fails them later is the service's fault (`error`),
