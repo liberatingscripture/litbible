@@ -75,8 +75,9 @@ const HELP = `Writes, finds, and removes a notice from the service. BVJ runs it;
   list     Every notice to every account, with how many accounts have been shown each.
   policy   --which privacy|terms|both  --effective <day>  --what "<one sentence>"
            [--at-once] [--significant] [--link /privacy/|/terms/]      To every account.
-  demand   <who>  --form before|after  --received <day>  --instrument warrant|order|subpoena
+  demand   <who>  --form before|after  --received <day>  --instrument warrant|order|subpoena|letter
            --issuer "<the court or agency>"  --number "<its number>"  --what account|notebook|locked
+           (--instrument letter is a national security letter)
            before: --answer-by <day>
            after:  --gave <day>  and why we couldn't tell first:
                    --why court --until <day>   a court forbade it until that day

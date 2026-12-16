@@ -287,7 +287,8 @@ notice or suspending an account (its 12).
     key or notes to a person is untouched; `test/notice-script.test.js`
     holds every statement to it.
   - **The sentences are BVJ's** (approved 2026-12-14, and a demand's third
-    "afterward" reason on 2026-12-15; the spec's "The words of each"), and
+    "afterward" reason and fourth name on 2026-12-15; the spec's "The words
+    of each"), and
     the script fills them from parts and takes no finished words. A changed
     word is a change to the spec in the same pull request, and BVJ's to
     approve.

@@ -198,7 +198,17 @@ function needPhrase(value, what, max) {
 const pick = (value, choices, what) =>
   Object.hasOwn(choices, value ?? "") ? choices[value] : fail(`${what} is one of: ${Object.keys(choices).join(", ")}.`);
 
-const INSTRUMENTS = Object.freeze({ warrant: "a search warrant", order: "a court order", subpoena: "a subpoena" });
+/**
+ * What a demand is, by its own name. The fourth is BVJ's of 2026-12-15 (the spec's "Still open,"
+ * 154): the FBI's request in a national security case, which other organizations name apart
+ * from a subpoena.
+ */
+const INSTRUMENTS = Object.freeze({
+  warrant: "a search warrant",
+  order: "a court order",
+  subpoena: "a subpoena",
+  letter: "a national security letter",
+});
 const DEMANDED = Object.freeze({
   account: "details about your account",
   notebook: "what is in your notebook",
@@ -222,8 +232,9 @@ const pickOwn = (value, choices) => (typeof value === "string" && Object.hasOwn(
  * order of silence, "law" only where the silence was the law's own.
  *
  * `received`, `answerBy`, `gave`, `until` are days; `instrument` is warrant,
- * order, or subpoena; `issuer` the court or agency; `number` the demand's
- * own; `what` is account, notebook, or locked.
+ * order, subpoena, or letter (a national security letter); `issuer` the
+ * court or agency; `number` the demand's own; `what` is account, notebook,
+ * or locked.
  */
 export function demandWords(parts) {
   const instrument = pick(parts.instrument, INSTRUMENTS, "--instrument");

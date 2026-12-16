@@ -219,8 +219,8 @@ against a local D1 made from the real migrations.
   kind's approved words, word for word, that words come back from D1
   exactly as written, every statement the script can make held to four
   tables, and each use against the database. **Each condition in `src/`, in migration `0006`, and in the
-  script's steps was weakened in turn, 71 in all, and a test in these four
-  files failed for 70 of them.** The one that didn't: the mark's guard left
+  script's steps was weakened in turn, 75 in all, and a test in these four
+  files failed for 74 of them.** The one that didn't: the mark's guard left
   on the lists alone, since every change of key moves the lists too
   (`notices-races.test.js` says so at its top).
 - `notebook.test.js`: the same life with freshly made keys, and the flows the

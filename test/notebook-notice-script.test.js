@@ -163,6 +163,13 @@ test("a demand's notice written afterward takes its reason from --why: a court, 
     assert.equal(run.fault?.name, "NoticeError", why.join(" "));
     assert.match(run.fault.message, message, why.join(" "));
   }
+  // The fourth name for a demand, a national security letter (BVJ, 2026-12-15), and no fifth.
+  const named = (name) => ["demand", "--account", w.account, "--form", "after", "--received", "2026-12-14", "--instrument", name, "--issuer", "the Federal Bureau of Investigation", "--number", "NSL-26-1234", "--what", "account", "--gave", "2026-12-20", "--why", "law", "--until", "2027-06-01", "--dry-run"];
+  const letter = await w.cli(named("letter"));
+  assert.equal(letter.fault, null, letter.fault?.message);
+  assert.match(letter.out.replace(/\s+/g, " "), /On December 14, 2026, a national security letter from the Federal Bureau of Investigation, number NSL-26-1234, required us to give details about your account\./);
+  const other = await w.cli(named("request"));
+  assert.match(other.fault?.message ?? "", /--instrument is one of: warrant, order, subpoena, letter\./);
   assert.deepEqual(w.calls, [], "Wrangler was never called");
   // And it is written as it was shown.
   const wrote = await w.cli([...after, "--why", "law", "--until", "2027-06-01", "--env", "preview", "--yes"]);

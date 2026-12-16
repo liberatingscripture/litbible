@@ -160,9 +160,24 @@ describe("the words of each kind, as BVJ took them on 2026-12-14", () => {
     expect(what("notebook")).toBe("what is in your notebook");
     expect(what("locked")).toBe("your notebook’s locked records, which we cannot open while end-to-end encryption is on");
     const instrument = (value) => /we received (.*?) from/.exec(script.demandWords({ ...demand, instrument: value }))[1];
-    expect([instrument("warrant"), instrument("order"), instrument("subpoena")]).toEqual(["a search warrant", "a court order", "a subpoena"]);
+    // The fourth name is BVJ's of 2026-12-15 (the spec's "Still open," 154).
+    expect([instrument("warrant"), instrument("order"), instrument("subpoena"), instrument("letter")]).toEqual([
+      "a search warrant",
+      "a court order",
+      "a subpoena",
+      "a national security letter",
+    ]);
+    // And in the sentence written afterward, which begins with it.
+    const after = { ...demand, form: "after", answerBy: undefined, gave: "2026-12-20", issuer: "the Federal Bureau of Investigation", number: "NSL-26-1234" };
+    expect(script.demandWords({ ...after, instrument: "letter", why: "law", until: "2027-06-01" })).toBe(
+      "On December 14, 2026, a national security letter from the Federal Bureau of Investigation, number NSL-26-1234, " +
+        "required us to give details about your account. We gave it on December 20, 2026. " +
+        "We could not tell you first because the law forbade it until June 1, 2027. If you write to us about this, include the reference below.",
+    );
     refuses(() => script.demandWords({ ...demand, what: "everything" }), /--what is one of: account, notebook, locked/);
-    refuses(() => script.demandWords({ ...demand, instrument: "letter" }), /--instrument is one of: warrant, order, subpoena/);
+    for (const name of ["request", "nsl", "Letter", "a national security letter", "toString"]) {
+      refuses(() => script.demandWords({ ...demand, instrument: name }), /--instrument is one of: warrant, order, subpoena, letter\./);
+    }
   });
 
   it("refuses a demand's notice with a part missing, misplaced, or malformed", () => {

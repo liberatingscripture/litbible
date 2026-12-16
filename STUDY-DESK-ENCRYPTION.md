@@ -3295,16 +3295,16 @@ its reference beneath the words, as “Reference: 3F9A-27C1.”
 
 **A legal demand** (`demand`; to one account; `link` is `/privacy/#privacy-legal`) (144).
 
-- *Before anything is handed over*: “On [date], we received [a search warrant, a court order, or
-  a subpoena] from [the court or agency that issued it], number [number], that requires us to
-  give [what]. We have to answer by [date], and we have given nothing yet. If you want to oppose
-  it, you may want a lawyer’s help before that date. If you write to us about this, include the
-  reference below.”
-- *Afterward, where we couldn’t tell first*: “On [date], [a search warrant, a court order, or a
-  subpoena] from [the court or agency that issued it], number [number], required us to give
-  [what]. We gave it on [date]. We could not tell you first because [a court forbade it until
-  [date], the law forbade it until [date], or it had to be answered at once]. If you write to us
-  about this, include the reference below.”
+- *Before anything is handed over*: “On [date], we received [a search warrant, a court order, a
+  subpoena, or a national security letter] from [the court or agency that issued it], number
+  [number], that requires us to give [what]. We have to answer by [date], and we have given
+  nothing yet. If you want to oppose it, you may want a lawyer’s help before that date. If you
+  write to us about this, include the reference below.”
+- *Afterward, where we couldn’t tell first*: “On [date], [a search warrant, a court order, a
+  subpoena, or a national security letter] from [the court or agency that issued it], number
+  [number], required us to give [what]. We gave it on [date]. We could not tell you first
+  because [a court forbade it until [date], the law forbade it until [date], or it had to be
+  answered at once]. If you write to us about this, include the reference below.”
 - *[what]* is one of three: “details about your account,” “what is in your notebook,” or, with
   “End-to-end encryption” on, “your notebook’s locked records, which we cannot open while
   end-to-end encryption is on.”
@@ -3312,11 +3312,16 @@ its reference beneath the words, as “Reference: 3F9A-27C1.”
   built; 154). The design had two. Neither fit a silence the law set with no court, which is the
   case 144 widened the page’s promise for (“a court or the law”), so **BVJ approved a third on
   2026-12-15: “the law forbade it until [date].”** A notice says which is true: “a court” for a
-  court’s order of silence, and “the law” only where the silence was the law’s own. **Not
-  settled here**: whether one of the sentence’s three names for a demand (a search warrant, a
-  court order, a subpoena) is the right one for the FBI’s request, which is commonly called a
-  national security letter. The script takes the three and no other, so a demand that is none
-  of them waits on BVJ’s word for it.
+  court’s order of silence, and “the law” only where the silence was the law’s own.
+- **A demand has one of four names, and the script takes those four alone** (as built; 154). The
+  design had three. The demand 154 is about, the FBI’s request in a national security case, is
+  commonly called a national security letter, so **BVJ approved a fourth name on 2026-12-15: “a
+  national security letter.”** BVJ asked first what other organizations do. They name it apart:
+  the transparency reports of Apple, Google, Zoom, Cloudflare, and Verizon each count national
+  security letters separately from subpoenas, court orders, and search warrants, though a court
+  has described one as “an administrative subpoena issued by the FBI” (*the Ninth Circuit, 2017;
+  all read on 2026-12-15 from search summaries of the sources, not the sources in full*). A
+  demand that is none of the four waits on BVJ’s word for it.
 
 **When one is written, and when it isn’t.** The runbook’s step 8 (`DISASTER-RECOVERY.md`, “When
 a legal demand arrives”) becomes these, in the step that changes the pages:
@@ -4932,7 +4937,8 @@ as written on 2026-12-15 (“Yes, all eight”), and each is for BDR to confirm.
    notice. With `--dry-run` it shows what would run and calls nothing. It writes one statement
    at a time through Wrangler (152) and fills every kind’s sentence from parts (153). **One
    sentence gained words**: a demand’s “afterward” sentence has a third reason, “the law forbade
-   it until [date],” which BVJ approved on 2026-12-15 (154).
+   it until [date],” and a demand a fourth name, “a national security letter,” both of which BVJ
+   approved on 2026-12-15 (154).
 7. **What the service’s log line says is unchanged**: the route’s own pattern, the status, and
    the refusal’s word, so `suspended` is the one new word in it. No id, no word of a notice, and
    no account reaches a log.
@@ -4946,7 +4952,7 @@ changes them, which comes before accounts open (“What the pages will say”).
 **Built as written, with nothing to decide**: 139 (the members and how long each thing is
 kept), 140 (who is listed what), 141 (who may say “shown,” the first mark, and ids in the
 body), 142 (no request writes one), 143’s five requests and its “nothing is deleted,” and the
-sentences of 143 to 146, word for word, with the one reason 154 added.
+sentences of 143 to 146, word for word, with the one reason and the one name 154 added.
 
 ## Still open
 
@@ -6189,7 +6195,8 @@ with the other way, and asked “Take picks 148 to 155 as written?”, BVJ answe
 eight.” Each now waits on BDR alone (`STUDY-DESK-FOR-THE-APPS.md`, ask 39). **That yes left one
 case with no sentence (154), and BVJ settled it later the same day**: “go with your suggestion
 for 154.” So the “afterward” sentence has a third reason, “the law forbade it until [date],” and
-the script builds it.
+the script builds it. **And a fourth name for a demand, “a national security letter”** (BVJ, the
+same day: “Yes, add it”), the name that the demand 154 is about commonly goes by.
 
 148. **A request refused `suspended` changes nothing** (“A suspended account”). An answered
      request from an open session makes the session longer and moves its device’s “last seen.”
@@ -6256,8 +6263,13 @@ the script builds it.
      approved. **BVJ took the pick with the other seven, and then the suggestion** (2026-12-15:
      “go with your suggestion for 154”). **So the third reason is approved and built: “the law
      forbade it until [date].”** The script takes it as `--why law`, beside `--why court` and
-     `--why at-once`, and takes no reason but those three. **For BDR**: nothing to build; it is
-     one more sentence `text` can be.
+     `--why at-once`, and takes no reason but those three. **Then a fourth name for a demand**
+     (BVJ, 2026-12-15). The sentence named a demand as a search warrant, a court order, or a
+     subpoena, and the FBI’s request this pick is about is commonly called a national security
+     letter. Asked whether to add that name, BVJ asked what other organizations do (they name it
+     apart; “The words of each” has what was read), and then: “Yes, add it.” The script takes it
+     as `--instrument letter`. **For BDR**: nothing to build; these are more words `text` can
+     hold.
 155. **After a notebook is replaced, every signed-in session reads a `demand` notice and may
      mark it** (“How a client gets it”). 140 and 141 give both to any signed-in session where
      the account has no notebook, and a replaced notebook leaves the account with none. **The

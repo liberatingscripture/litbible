@@ -409,7 +409,8 @@ anything is handed over:
 node scripts/notice.mjs demand --env production --account <id> --form before --received 2026-12-14 --instrument subpoena --issuer "the Superior Court of California, County of Alameda" --number "RG-2026-1234" --what account --answer-by 2026-12-30
 ```
 
-`--instrument` is `warrant`, `order`, or `subpoena`. `--what` is
+`--instrument` is `warrant`, `order`, `subpoena`, or `letter` (a national
+security letter, the FBI's request in a national security case). `--what` is
 `account` (details about the account), `notebook` (what is in it), or
 `locked` (its locked records, with "End-to-end encryption" on).
 Afterward, where we couldn't tell first: `--form after --gave <day>`, and
@@ -423,9 +424,9 @@ the reason, which is one of three:
 
 **Say which is true.** "A court" is for a court's order of silence, and
 "the law" only where the silence was the law's own. **If the demand is
-none of a warrant, a court order, or a subpoena** (the FBI's request in a
-national security case is commonly called a national security letter),
-stop: the name for it is BVJ's to word before a notice is written.
+none of the four** (a search warrant, a court order, a subpoena, a
+national security letter), stop: the name for it is BVJ's to word before
+a notice is written.
 
 **Suspend an account**, and lift it:
 

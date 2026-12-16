@@ -928,8 +928,10 @@ each is **for BDR to confirm**.
 - **154. A demand's “afterward” sentence has a third reason**: “the law
   forbade it until [date],” for a silence the law set with no court,
   beside “a court forbade it until [date]” and “it had to be answered at
-  once” (BVJ, 2026-12-15). Nothing to build: it is one more sentence
-  `text` can be.
+  once” (BVJ, 2026-12-15). **And a demand has a fourth name**, “a
+  national security letter,” beside a search warrant, a court order, and
+  a subpoena (BVJ, the same day). Nothing to build: these are more words
+  `text` can hold.
 - **155. After a notebook is replaced, every signed-in session of the
   account is listed a `demand` notice and may mark it**, since the
   account then has no notebook. Nothing to build: it is 140 and 141 as

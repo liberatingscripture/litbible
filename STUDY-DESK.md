@@ -6455,8 +6455,8 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
         **Eight readings it had to make** are the spec's “Still open,”
         148 to 155, each with a pick. **BVJ took all eight as written
         that day, and then approved a third reason for a demand's
-        “afterward” sentence (154)** (under “Decisions”), each for BDR to
-        confirm. **Owed
+        “afterward” sentence and a fourth name for a demand (154)**
+        (under “Decisions”), each for BDR to confirm. **Owed
         after it**: the script's first real use, on the preview, which
         is BVJ's (the service's `RUNBOOK.md`, 12, “The first time”).
      3. The website: the connector reads the notices, the account page
@@ -9417,6 +9417,17 @@ the other way. Asked “Take picks 148 to 155 as written?”, BVJ answered:
   154.” So the “afterward” sentence has three reasons, the script builds
   the third (`--why law`), and the spec's “The words of each” has it. For
   BDR to confirm with the rest.
+- **Then a fourth name for a demand.** The sentence named a demand as a
+  search warrant, a court order, or a subpoena, and the FBI's request that
+  154 is about is commonly called a national security letter. Asked
+  whether to add that name, BVJ asked: “what do other organizations do
+  about that?” They name it apart: the transparency reports of Apple,
+  Google, Zoom, Cloudflare, and Verizon each count national security
+  letters separately from subpoenas, court orders, and search warrants,
+  though the Ninth Circuit described one in 2017 as “an administrative
+  subpoena issued by the FBI” (read from search summaries, not the sources
+  in full; research, not legal advice). BVJ: “Yes, add it.” The script
+  takes it as `--instrument letter`. For BDR to confirm with the rest.
 - **BDR is told first** (BVJ, the same day: “Yes, docs first”), as for
   #878: a docs-only pull request puts ask 39 and its entry on `main`
   ahead of the step's own pull request (#896), which carries the same
