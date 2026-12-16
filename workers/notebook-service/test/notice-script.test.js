@@ -138,7 +138,7 @@ describe("the words of each kind, as BVJ took them on 2026-12-14", () => {
     const after = { ...demand, form: "after", answerBy: undefined, gave: "2026-12-20" };
     expect(script.demandWords({ ...after, instrument: "warrant", what: "notebook", why: "court", until: "2027-01-05" })).toBe(
       "On December 14, 2026, a search warrant from the Superior Court of California, County of Alameda, number RG-2026-1234, " +
-        "required us to give what is in your notebook. We gave it on December 20, 2026. " +
+        "required us to give what is in your Notebook. We gave it on December 20, 2026. " +
         "We could not tell you first because a court forbade it until January 5, 2027. If you write to us about this, include the reference below.",
     );
     // The third reason, for a silence the law set with no court (BVJ, 2026-12-15; the spec's "Still open," 154).
@@ -149,7 +149,7 @@ describe("the words of each kind, as BVJ took them on 2026-12-14", () => {
     );
     expect(script.demandWords({ ...after, instrument: "order", what: "locked", why: "at-once" })).toBe(
       "On December 14, 2026, a court order from the Superior Court of California, County of Alameda, number RG-2026-1234, " +
-        "required us to give your notebook’s locked records, which we cannot open while end-to-end encryption is on. We gave it on December 20, 2026. " +
+        "required us to give your Notebook’s locked records, which we cannot open while end-to-end encryption is on. We gave it on December 20, 2026. " +
         "We could not tell you first because it had to be answered at once. If you write to us about this, include the reference below.",
     );
   });
@@ -157,8 +157,8 @@ describe("the words of each kind, as BVJ took them on 2026-12-14", () => {
   it("names what was demanded as one of three things, and the demand as one of three", () => {
     const what = (value) => /to give (.*?)\. We have to answer/.exec(script.demandWords({ ...demand, what: value }))[1];
     expect(what("account")).toBe("details about your account");
-    expect(what("notebook")).toBe("what is in your notebook");
-    expect(what("locked")).toBe("your notebook’s locked records, which we cannot open while end-to-end encryption is on");
+    expect(what("notebook")).toBe("what is in your Notebook");
+    expect(what("locked")).toBe("your Notebook’s locked records, which we cannot open while end-to-end encryption is on");
     const instrument = (value) => /we received (.*?) from/.exec(script.demandWords({ ...demand, instrument: value }))[1];
     // The fourth name is BVJ's of 2026-12-15 (the spec's "Still open," 154).
     expect([instrument("warrant"), instrument("order"), instrument("subpoena"), instrument("letter")]).toEqual([
@@ -213,7 +213,7 @@ describe("the words of each kind, as BVJ took them on 2026-12-14", () => {
   it("a suspended account, and one that is to be closed", () => {
     const words =
       "We have suspended this account because it was sending thousands of requests a minute. Syncing has stopped. " +
-      "Your notebook is still on each of your devices, and you can still delete your account. " +
+      "Your Notebook is still on each of your devices, and you can still delete your account. " +
       "If you think we got it wrong, write to us and include the reference below, and we will look again.";
     expect(script.suspendedWords(PARTS.suspended)).toBe(words);
     expect(script.suspendedWords({ ...PARTS.suspended, closeOn: "2027-01-14" })).toBe(
@@ -226,18 +226,18 @@ describe("the words of each kind, as BVJ took them on 2026-12-14", () => {
   });
 
   it("a break-in, with and without what a reader should do", () => {
-    const parts = { learned: "2026-12-14", exposed: "No notebook was opened.", done: "We have closed the way in.", todo: "You don’t need to do anything." };
+    const parts = { learned: "2026-12-14", exposed: "No Notebook was opened.", done: "We have closed the way in.", todo: "You don’t need to do anything." };
     expect(script.breachWords(parts)).toBe(
       "On December 14, 2026, we learned that someone got into the LIT Bible account service without permission. " +
-        "No notebook was opened. We have closed the way in. You don’t need to do anything. " +
+        "No Notebook was opened. We have closed the way in. You don’t need to do anything. " +
         "The top of our privacy policy says what we know, and we will add to it as we learn more.",
     );
     expect(script.breachWords({ ...parts, todo: undefined })).toBe(
       "On December 14, 2026, we learned that someone got into the LIT Bible account service without permission. " +
-        "No notebook was opened. We have closed the way in. " +
+        "No Notebook was opened. We have closed the way in. " +
         "The top of our privacy policy says what we know, and we will add to it as we learn more.",
     );
-    refuses(() => script.breachWords({ ...parts, exposed: "No notebook was opened" }), /whole sentence/);
+    refuses(() => script.breachWords({ ...parts, exposed: "No Notebook was opened" }), /whole sentence/);
     refuses(() => script.breachWords({ ...parts, done: undefined }), /missing/);
     refuses(() => script.breachWords({ ...parts, learned: undefined }), /YYYY-MM-DD/);
   });
@@ -253,6 +253,28 @@ describe("the words of each kind, as BVJ took them on 2026-12-14", () => {
     expect(words("both", true)).toBe(`Our Privacy Policy and Terms of Use changed on March 12, 2027. ${what} You can read it now.`);
     refuses(() => words("cookies"), /--which is one of: privacy, terms, both/);
     refuses(() => script.policyWords({ which: "privacy", effective: "2027-03-12", what: "It changes" }), /whole sentence/);
+  });
+
+  it("writes “Notebook” with its capital wherever a notice's own words name it (BVJ, 2026-12-16)", () => {
+    // A client shows `text` as it comes, and each writes “Notebook” around it (BDR's request).
+    // No part given here names one, so each one found is the frame's own.
+    const after = { ...demand, form: "after", answerBy: undefined, gave: "2026-12-20" };
+    const every = [];
+    for (const what of ["account", "notebook", "locked"]) {
+      every.push(script.demandWords({ ...demand, what }));
+      for (const reason of [{ why: "court", until: "2027-01-05" }, { why: "law", until: "2027-01-05" }, { why: "at-once" }]) {
+        every.push(script.demandWords({ ...after, what, ...reason }));
+      }
+    }
+    every.push(script.suspendedWords(PARTS.suspended), script.suspendedWords({ ...PARTS.suspended, closeOn: "2027-01-14" }));
+    every.push(script.breachWords({ learned: "2026-12-14", exposed: "Nothing was opened.", done: "We have closed the way in.", todo: "You don’t need to do anything." }));
+    for (const which of ["privacy", "terms", "both"]) {
+      for (const atOnce of [false, true]) every.push(script.policyWords({ which, effective: "2027-03-12", what: "We now say how long a notice is kept.", atOnce }));
+    }
+    expect(every.length).toBe(21);
+    for (const words of every) expect(words).not.toMatch(/notebook/);
+    // A demand for what is in it or for its locked records (four forms each), and a suspension's two.
+    expect(every.filter((words) => words.includes("Notebook")).length).toBe(10);
   });
 
   it("gives each kind its link, and a changed policy the page that changed", () => {

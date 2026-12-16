@@ -90,7 +90,7 @@ function world() {
 }
 
 const DEMAND = ["--form", "before", "--received", "2026-12-14", "--instrument", "subpoena", "--issuer", "the Superior Court of California, County of Alameda", "--number", "RG-2026-1234", "--what", "account", "--answer-by", "2026-12-30"];
-const BREACH = ["--learned", "2026-12-14", "--exposed", "No notebook was opened.", "--done", "We have closed the way in."];
+const BREACH = ["--learned", "2026-12-14", "--exposed", "No Notebook was opened.", "--done", "We have closed the way in."];
 const POLICY = ["--which", "privacy", "--effective", "2031-03-12", "--what", "We now say how long a notice is kept."];
 
 /** Every use that writes, as a command line without `--env` or `--dry-run`. */

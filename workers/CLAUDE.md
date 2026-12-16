@@ -286,9 +286,9 @@ notice or suspending an account (its 12).
     session. The rule that no request, script, or tool returns a reader's
     key or notes to a person is untouched; `test/notice-script.test.js`
     holds every statement to it.
-  - **The sentences are BVJ's** (approved 2026-12-14, and a demand's third
-    "afterward" reason and fourth name on 2026-12-15; the spec's "The words
-    of each"), and
+  - **The sentences are BVJ's** (approved 2026-12-14, a demand's third
+    "afterward" reason and fourth name on 2026-12-15, and "Notebook" with
+    its capital on 2026-12-16; the spec's "The words of each"), and
     the script fills them from parts and takes no finished words. A changed
     word is a change to the spec in the same pull request, and BVJ's to
     approve.

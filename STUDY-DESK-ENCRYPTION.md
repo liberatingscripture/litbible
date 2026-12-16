@@ -14,7 +14,8 @@ work,” 4, “The spare key”). **Wherever this draft describes what a client�
 spare key, the website does it since step SK4 and the apps are still to build it**, and the
 draft says so where that sits beside something that isn’t built. **What step SK4 built is under
 “Changed in step SK4,” and each reading it made has a number under “Still open,” 131 to 138,
-with a pick. BVJ took all eight as written on 2026-12-14, and BDR has not seen them.** **What step SK3 built is under “Changed in step SK3,” and
+with a pick. BVJ took all eight as written on 2026-12-14, and BDR said yes to all eight as
+written on 2026-12-15.** **What step SK3 built is under “Changed in step SK3,” and
 each reading it made has a number under “Still open,” 123 to 130, with a pick. BVJ took all
 eight on 2026-12-13, one with a change (129: the record of hand-overs outlasts a replaced
 notebook), and BDR said yes to all eight as written on 2026-12-14. The step merged that day and
@@ -2972,8 +2973,8 @@ confirm (`STUDY-DESK-FOR-THE-APPS.md`, ask 38), and BDR had answered none when i
 it is built to the picks as BVJ took them. BDR said yes to all nine afterward, as written
 (2026-12-15). **Where building it had to decide something the
 design didn’t, the sentence is marked “(as built)” and has a number under “Still open,” 148 to
-155, with a pick. BVJ took all eight as written on 2026-12-15, and each is for BDR to confirm
-(ask 39).** It rests on Fable’s research on the lawyer
+155, with a pick. BVJ took all eight as written on 2026-12-15, and BDR said yes to all eight as
+written on 2026-12-16 (ask 39).** It rests on Fable’s research on the lawyer
 questions (`STUDY-DESK-LEGAL-RESEARCH.md`, questions 8, 9, 15, and 18; research, not legal
 advice). **Every change the notice makes to a request written elsewhere in this section is said
 here and nowhere else**: two members in `GET /account`, one request, one refusal, and one more
@@ -3288,12 +3289,24 @@ why.**
 
 **BVJ took each of these as written on 2026-12-14** (144 to 146, and the words around a notice),
 so they are the words the script and each client use until BVJ changes them; the words an app
-shows are for BDR to confirm. The script fills the bracketed parts and writes nothing else, so
+shows were for BDR to confirm, and BDR said yes to them on 2026-12-15. The script fills the
+bracketed parts and writes nothing else, so
 that no one composes these under a deadline (153). A client’s own words around a notice are the
 sheet’s title, “A notice from LIT Bible”; its button, “OK”; and the link’s label, by kind: “Read
 the change” (`policy`), “How we handle a demand” (`demand`), “Write to us” (`suspended`), “Read
 what we know” (`breach`), and “Read more” (a kind it doesn’t know). A notice to one account shows
 its reference beneath the words, as “Reference: 3F9A-27C1.”
+
+**“Notebook” takes its capital in a notice’s words** (BVJ, 2026-12-16: “Capitalize Notebook in
+the notice’s words”). BDR asked for it that day: a client shows `text` as it comes (153), each
+app writes “Notebook” around it, and `/privacy` and the Terms write it so on
+`claude/featherboa-build`, so the lowercase n would have shown in both apps (iOS found it). The
+sentences name it in three places, each changed in the script with this one: two of a demand’s
+*[what]*, and a suspended account’s second sentence. No notice had been written with the
+lowercase n. The script doesn’t check a part its writer composes (a suspension’s reason, a
+break-in’s sentences, a changed policy’s), so the service’s runbook says to write “Notebook”
+there too. Everywhere else, this document writes “notebook” as it did: the capital is for the
+words a reader is shown.
 
 **A legal demand** (`demand`; to one account; `link` is `/privacy/#privacy-legal`) (144).
 
@@ -3307,8 +3320,8 @@ its reference beneath the words, as “Reference: 3F9A-27C1.”
   [number], required us to give [what]. We gave it on [date]. We could not tell you first
   because [a court forbade it until [date], the law forbade it until [date], or it had to be
   answered at once]. If you write to us about this, include the reference below.”
-- *[what]* is one of three: “details about your account,” “what is in your notebook,” or, with
-  “End-to-end encryption” on, “your notebook’s locked records, which we cannot open while
+- *[what]* is one of three: “details about your account,” “what is in your Notebook,” or, with
+  “End-to-end encryption” on, “your Notebook’s locked records, which we cannot open while
   end-to-end encryption is on.”
 - **The “afterward” sentence has three reasons, and the script builds those three alone** (as
   built; 154). The design had two. Neither fit a silence the law set with no court, which is the
@@ -3347,7 +3360,7 @@ a legal demand arrives”) becomes these, in the step that changes the pages:
 5. **Every demand is counted** for January’s line, told or not.
 
 **A suspended account** (`suspended`; to one account; `link` is `/contact/`) (143): “We have
-suspended this account because [the reason, in a few words]. Syncing has stopped. Your notebook
+suspended this account because [the reason, in a few words]. Syncing has stopped. Your Notebook
 is still on each of your devices, and you can still delete your account. If you think we got it
 wrong, write to us and include the reference below, and we will look again.” Where the account is
 to be closed, it ends: “If it is still suspended on [date], we will close it and delete what our
@@ -3439,7 +3452,10 @@ change and which a notice of a later kind could carry.
 In order, each a session and a pull request of its own, as the spare key’s steps were:
 
 1. **BDR’s word** on 139 to 147 (`STUDY-DESK-FOR-THE-APPS.md`, ask 38), since each app shows
-   these notices and meets `suspended`; and on 148 to 155 (ask 39). **Still open.**
+   these notices and meets `suspended`; and on 148 to 155 (ask 39). **BDR said yes to both, as
+   written** (139 to 147 on 2026-12-15, and 148 to 155 on 2026-12-16, with the approval of the
+   pull request that built the service’s part). What each app does with a notice, and the
+   freeze (ask 38.2 and 38.3): iOS has answered, and Android’s answer is still owed.
 2. **The service. Built, 2026-12-15**: migration `0006` for the notices, their marks, and the
    account’s mark; `notices` and `suspended` in `GET /account`; `POST /notices/shown`; the
    refusal; the hourly run’s sweep; the script; and the service’s own runbook. Merging it
@@ -4843,7 +4859,7 @@ service. **Accounts stay closed** (behind the account pages’ switch), **and Ap
 stay off on the website** until BDR’s ids arrive (41), so what a reader of the preview meets
 is the passkey alone, drawn as the only way in. Every reading below that the words didn’t make
 is a pick, with a number under “Still open,” 131 to 138. **BVJ took all eight as written on
-2026-12-14, and BDR has not seen them.**
+2026-12-14, and BDR said yes to all eight as written on 2026-12-15.**
 
 **What the website does that it didn’t**, each as the sections above already said a client
 would:
@@ -4916,7 +4932,7 @@ service,”** as the spare key’s did, with what building it settled written in
 key, no seal, no record, and no vector, and no request that existed answers differently** to a
 client that doesn’t know of it, but for two more members in `GET /account`. Every reading the
 design didn’t make is a pick, with a number under “Still open,” 148 to 155. BVJ took all eight
-as written on 2026-12-15 (“Yes, all eight”), and each is for BDR to confirm.
+as written on 2026-12-15 (“Yes, all eight”), and BDR said yes to all eight on 2026-12-16.
 
 **What the service does that it didn’t:**
 
@@ -4940,7 +4956,8 @@ as written on 2026-12-15 (“Yes, all eight”), and each is for BDR to confirm.
    at a time through Wrangler (152) and fills every kind’s sentence from parts (153). **One
    sentence gained words**: a demand’s “afterward” sentence has a third reason, “the law forbade
    it until [date],” and a demand a fourth name, “a national security letter,” both of which BVJ
-   approved on 2026-12-15 (154).
+   approved on 2026-12-15 (154). **And “Notebook” took its capital in three places** (BVJ,
+   2026-12-16, at BDR’s request; “The words of each”), before any notice had been written.
 7. **What the service’s log line says is unchanged**: the route’s own pattern, the status, and
    the refusal’s word, so `suspended` is the one new word in it. No id, no word of a notice, and
    no account reaches a log.
@@ -4954,7 +4971,8 @@ changes them, which comes before accounts open (“What the pages will say”).
 **Built as written, with nothing to decide**: 139 (the members and how long each thing is
 kept), 140 (who is listed what), 141 (who may say “shown,” the first mark, and ids in the
 body), 142 (no request writes one), 143’s five requests and its “nothing is deleted,” and the
-sentences of 143 to 146, word for word, with the one reason and the one name 154 added.
+sentences of 143 to 146, word for word, with the one reason and the one name 154 added, and
+since 2026-12-16 with “Notebook” capitalized.
 
 ## Still open
 
@@ -5985,8 +6003,8 @@ on from 122:
 account pages forced a reading in each of these. Each has a pick, the website is built to it,
 its tests hold it, and the words above say it where it belongs, marked “(step SK4).” **BVJ took
 all eight as written on 2026-12-14** (`STUDY-DESK.md`, “Decisions,” that day), from a line on
-each in the step’s report and their full text here. **BDR has not seen them: each is now for
-BDR.** None changes the service, a
+each in the step’s report and their full text here. **Each was then for BDR, who said yes to all
+eight as written on 2026-12-15** (`STUDY-DESK-FOR-THE-APPS.md`, ask 36). None changes the service, a
 request, or a vector; each is what a client does with what it is answered, so the apps meet the
 same questions. The numbers go on from 130:
 
@@ -6197,7 +6215,8 @@ for the service’s notice”). Each is a reading the design didn’t make, the 
 each pick says, and the sentence it settles is marked “(as built)” under “A notice from the
 service.” **BVJ took all eight as written on 2026-12-15**: each was put to BVJ in plain words
 with the other way, and asked “Take picks 148 to 155 as written?”, BVJ answered “Yes, all
-eight.” Each now waits on BDR alone (`STUDY-DESK-FOR-THE-APPS.md`, ask 39). **That yes left one
+eight.” Each then waited on BDR alone (`STUDY-DESK-FOR-THE-APPS.md`, ask 39), **and BDR said
+yes to all eight as written on 2026-12-16**; both apps can build them. **BVJ’s yes left one
 case with no sentence (154), and BVJ settled it later the same day**: “go with your suggestion
 for 154.” So the “afterward” sentence has a third reason, “the law forbade it until [date],” and
 the script builds it. **And a fourth name for a demand, “a national security letter”** (BVJ, the

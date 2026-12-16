@@ -48,7 +48,7 @@ export const PARTS = {
     what: "account",
     answerBy: "2026-12-30",
   },
-  breach: { learned: "2026-12-14", exposed: "No notebook was opened.", done: "We have closed the way in." },
+  breach: { learned: "2026-12-14", exposed: "No Notebook was opened.", done: "We have closed the way in." },
   suspended: { reason: "it was sending thousands of requests a minute" },
 };
 

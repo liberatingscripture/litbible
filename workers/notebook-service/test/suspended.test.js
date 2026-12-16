@@ -94,7 +94,7 @@ describe("GET /account on a suspended account", () => {
       kind: "suspended",
       text:
         "We have suspended this account because it was sending thousands of requests a minute. Syncing has stopped. " +
-        "Your notebook is still on each of your devices, and you can still delete your account. " +
+        "Your Notebook is still on each of your devices, and you can still delete your account. " +
         "If you think we got it wrong, write to us and include the reference below, and we will look again.",
       link: "/contact/",
       posted: notice.posted,
