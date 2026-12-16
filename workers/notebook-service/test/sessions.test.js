@@ -37,6 +37,7 @@ const NEEDS_A_SESSION = [
   ["GET", "/account"],
   ["DELETE", "/account"],
   ["DELETE", "/waiting"],
+  ["POST", "/notices/shown"],
   ["POST", "/notebook/replace"],
   ["POST", "/session/proof"],
   ["POST", "/notebook"],

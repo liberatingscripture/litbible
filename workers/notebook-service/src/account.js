@@ -1,23 +1,41 @@
-// The account, the key proof, and setting up
-// (STUDY-DESK-ENCRYPTION.md, "The service's interface": "The account" and
-// "Setting up").
+// The account, the key proof, setting up, and saying a notice was shown
+// (STUDY-DESK-ENCRYPTION.md, "The service's interface": "The account,"
+// "Setting up," and "A notice from the service").
 
 import { answer, notAllowed, now, refuse } from "./http.js";
 import { LIMITS, needArray, needBytes, needCount, needDeviceEntry, needHolder, needUuid } from "./check.js";
-import { commit, guard } from "./db.js";
-import { authenticate, changing, findRemembered, needCurrentKid, needNotebook, needProof, needWas, openSession } from "./session.js";
+import { commit, guard, idList } from "./db.js";
+import {
+  EVEN_SUSPENDED,
+  authenticate,
+  changing,
+  findRemembered,
+  needCurrentKid,
+  needNotNew,
+  needNotebook,
+  needOpen,
+  needProof,
+  needWas,
+  openSession,
+} from "./session.js";
+import { MAX_SHOWN_IDS, listNotices, markShown, noticeOut } from "./notices.js";
 import { insertDevice, insertHolder, needRoomForHolders, needSyncedPasskeys } from "./lists.js";
 import { currentServiceKey, needSpareKey } from "./spare.js";
 import { wayOut } from "./signin.js";
 import { waitingOut } from "./waiting.js";
 
-/** GET /account, from a signed-in session. */
+/**
+ * GET /account, from a signed-in session. A suspended account is answered
+ * it too, with `suspended` and its notice, so a device can say why.
+ */
 export async function getAccount({ request, env }) {
-  const auth = await authenticate(request, env);
-  const [{ results }, waiting, account] = await env.DB.batch([
+  const auth = await authenticate(request, env, EVEN_SUSPENDED);
+  // Read together, so the notices and whether the account is suspended belong to one moment.
+  const [{ results }, waiting, account, notices] = await env.DB.batch([
     env.DB.prepare("SELECT id, kind, subject, syncs, created FROM ways WHERE account = ? ORDER BY created, id").bind(auth.account),
     env.DB.prepare("SELECT what, asked, due, platform, through, session FROM waiting WHERE account = ?").bind(auth.account),
-    env.DB.prepare("SELECT replaced, replaced_platform, replaced_through FROM accounts WHERE id = ?").bind(auth.account),
+    env.DB.prepare("SELECT replaced, replaced_platform, replaced_through, suspended FROM accounts WHERE id = ?").bind(auth.account),
+    listNotices(env.DB, auth, now()),
   ]);
   const was = account.results[0];
   return answer({
@@ -35,7 +53,65 @@ export async function getAccount({ request, env }) {
     // The service's current key, which a device seals a service's holder's record to: { sk, public },
     // or null where this deployment holds none (src/spare.js). A device reads it here each time.
     serviceKey: currentServiceKey(env),
+    // What LIT Bible has to tell this reader, oldest first; always a list (src/notices.js says which).
+    notices: notices.results.map(noticeOut),
+    // When the account was suspended, or null. While it is, every request but five is refused `suspended`.
+    suspended: was?.suspended ?? null,
   });
+}
+
+/**
+ * Who may say a notice was shown: a session that is open and not new to the
+ * notebook, or any signed-in session where the account has no notebook (no
+ * session can be open there). Under the default a stolen sign-in opens the
+ * notebook at once, so what warns the reader must be something a newcomer
+ * can't put away: the rule of the record of hand-overs over again. Checked
+ * before the body is read.
+ */
+function needMayMark(auth) {
+  if (auth.kid === 0) return auth;
+  return needNotNew(needOpen(auth));
+}
+
+/** `ids` in POST /notices/shown: 1 to MAX_SHOWN_IDS ids, each a UUID. One sent twice is marked once. */
+function needShownIds(value) {
+  const ids = needArray(value, "ids");
+  if (ids.length < 1 || ids.length > MAX_SHOWN_IDS) refuse(400, "bad_request", { field: "ids" });
+  return ids.map((id, i) => needUuid(id, `ids[${i}]`));
+}
+
+/**
+ * POST /notices/shown, from a session that may mark: { ids: [...] }. Each id
+ * that is a notice listed for this session, and not marked yet, is marked
+ * shown now; any other is passed over, never refused, so the request tells
+ * no one which ids exist. Answers the list as it then stands.
+ *
+ * The ids travel in the body and never in the address: a notice to one
+ * account names that account, and an address is what a stored log would
+ * keep. A suspended account is answered this too.
+ *
+ * "The session may mark" is checked and written as one step: the batch's
+ * guard holds the account's key and lists as they were read, so a session
+ * closed a moment ago (a change of key, its device removed) marks nothing,
+ * is run again, and is told `not_open`.
+ */
+export function postNoticesShown({ request, env }) {
+  return changing(
+    request,
+    env,
+    (body) => ({ ids: needShownIds(body.ids) }),
+    async (auth, { ids }) => {
+      const time = now();
+      const answers = await commit(env.DB, [
+        guard(env.DB, auth.account, { kid: auth.kid, lists: auth.lists }),
+        ...markShown(env.DB, auth.account, idList(ids), time),
+        listNotices(env.DB, auth, time),
+      ]);
+      return answer({ notices: answers.at(-1).results.map(noticeOut) });
+    },
+    needMayMark,
+    EVEN_SUSPENDED,
+  );
 }
 
 /**

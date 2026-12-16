@@ -92,7 +92,7 @@ describe("which limit a request is counted under", () => {
   });
 
   it("counts everything else, a path that doesn't exist included, under REQUEST_LIMIT", () => {
-    for (const route of ["GET /", "GET /sign-in", "GET /account", "DELETE /account", "GET /rows", "POST /ways/passkey", "POST /preview/passkeys", undefined]) {
+    for (const route of ["GET /", "GET /sign-in", "GET /account", "DELETE /account", "GET /rows", "POST /ways/passkey", "POST /preview/passkeys", "POST /notices/shown", undefined]) {
       expect(limitFor(route), String(route)).toBe("REQUEST_LIMIT");
     }
   });

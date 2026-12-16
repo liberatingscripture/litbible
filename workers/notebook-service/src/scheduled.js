@@ -46,11 +46,21 @@
 //     the old secret (RUNBOOK.md, "The service key"). No device does
 //     anything, and no card, keyring, or notebook key is touched.
 //
+// AND, FOR THE SERVICE'S NOTICES (src/notices.js):
+//   - A notice to one account is deleted 90 days after one of its devices
+//     said it was shown. One never shown stays, a `suspended` notice stays
+//     while its account is suspended, and a notice to every account stays
+//     until BVJ removes it.
+//   - A SUSPENDED ACCOUNT IS NEVER SWEPT as one that never set up a notebook:
+//     nothing of a suspended account is deleted but by its reader's own
+//     request. A request of theirs that falls due is still carried out.
+//
 // The one line a run logs holds counts and nothing else: no account, no id.
 
 import { after, now } from "./http.js";
 import { ProviderDown } from "./jwt.js";
 import { idList } from "./db.js";
+import { sweepNotices } from "./notices.js";
 import { REMEMBER_DAYS, rememberExpired } from "./session.js";
 import { HANDED_DAYS } from "./handover.js";
 import { Failed, currentServiceKey, holdsServiceKey, loadServiceKey, moveRecord } from "./spare.js";
@@ -69,9 +79,10 @@ export const UNUSED_PER_RUN = 100;
 /**
  * True, inside a statement on `accounts`, while the account is one the sweep
  * deletes: no notebook, made (or replaced) before the cutoff, and no session
- * live at the time. Binds: the cutoff, the time.
+ * live at the time; and it isn't suspended. Binds: the cutoff, the time.
  */
 const UNUSED = `accounts.kid = 0
+   AND accounts.suspended IS NULL
    AND COALESCE(accounts.replaced, accounts.created) <= ?
    AND NOT EXISTS (SELECT 1 FROM sessions s WHERE s.account = accounts.id AND s.expires > ?)`;
 
@@ -220,7 +231,7 @@ export async function runScheduled(env, time = now()) {
   }
 
   const day = 24 * 60 * 60 * 1000;
-  const [, sessions, approvals, challenges, remembered, handovers] = await env.DB.batch([
+  const [, sessions, approvals, challenges, remembered, handovers, notices] = await env.DB.batch([
     // The sessions that ran out: remembered first where they had opened the notebook, then swept.
     ...rememberExpired(env.DB, time),
     env.DB.prepare("DELETE FROM approvals WHERE expires <= ?").bind(time),
@@ -228,6 +239,8 @@ export async function runScheduled(env, time = now()) {
     // What the spare key keeps for 90 days and no longer.
     env.DB.prepare("DELETE FROM remembered WHERE ended <= ?").bind(after(time, -REMEMBER_DAYS * day)),
     env.DB.prepare("DELETE FROM handovers WHERE at <= ?").bind(after(time, -HANDED_DAYS * day)),
+    // A notice to one account, 90 days after it was shown.
+    sweepNotices(env.DB, time),
   ]);
   const unused = await sweepUnused(env, time);
   did.failed += unused.failed;
@@ -239,6 +252,7 @@ export async function runScheduled(env, time = now()) {
     accountsHeld: unused.held,
     remembered: remembered.meta.changes,
     handovers: handovers.meta.changes,
+    notices: notices.meta.changes,
   };
   // The spare key's records, moved to the current service key. Its own failure never fails the run.
   let spare;

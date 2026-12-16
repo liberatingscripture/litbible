@@ -49,6 +49,16 @@ const { runScheduled } = await import(new URL("src/scheduled.js", SERVICE).href)
 /** The service's own software passkey: newPasskey, attest, assert, and its encoders. */
 export const authenticator = await import(new URL("test/authenticator.js", SERVICE).href);
 
+/**
+ * The steps and statements of the script that writes a notice
+ * (workers/notebook-service/scripts/notice-lib.mjs): the only writer of one,
+ * and of an account's suspension. A test writes a notice the way BVJ does,
+ * through `service.scriptDb`:
+ *
+ *   await notices.suspend(service.scriptDb, { account }, { reason: "of a test" });
+ */
+export const notices = await import(new URL("scripts/notice-lib.mjs", SERVICE).href);
+
 const MIGRATIONS = readdirSync(new URL("migrations/", SERVICE))
   .filter((name) => name.endsWith(".sql"))
   .sort()
@@ -143,7 +153,9 @@ const PREVIEW = {
  * the Worker's own Response. `offline` makes it throw as a dead network does.
  * `env` adds or replaces bindings (a Turnstile secret, say). `sql` is the
  * database, for a test that has to look. `due(time)` runs the hourly job as
- * if it were `time` (an ISO string), which is how seven days pass.
+ * if it were `time` (an ISO string), which is how seven days pass. `scriptDb`
+ * is the database as the notice's script reaches it (`notices`, above): one
+ * statement at a time, as text, the way Wrangler runs each.
  */
 export function realService({ origin = "https://notebook-preview.litbible.net", pageOrigin = "https://litbible.net", env: more = {} } = {}) {
   const sql = new DatabaseSync(":memory:");
@@ -171,6 +183,11 @@ export function realService({ origin = "https://notebook-preview.litbible.net", 
       return quietly(service, () => worker.fetch(request, env));
     },
     due: (time) => quietly(service, () => runScheduled(env, time)),
+    scriptDb: {
+      dry: false,
+      read: async (statement) => sql.prepare(statement).all().map((row) => ({ ...row })),
+      write: async (statement) => void sql.prepare(statement).run(),
+    },
   };
   return service;
 }

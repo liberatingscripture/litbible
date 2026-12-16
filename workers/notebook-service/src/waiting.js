@@ -36,7 +36,7 @@
 import { after, answer, notAllowed, now, refuse } from "./http.js";
 import { LIMITS, needText } from "./check.js";
 import { Moved, commit, guard, transact } from "./db.js";
-import { authenticate, changing, needNotebook } from "./session.js";
+import { EVEN_SUSPENDED, authenticate, changing, needNotebook } from "./session.js";
 import { ProviderDown } from "./jwt.js";
 import { appleOn, appleRevoke } from "./providers.js";
 
@@ -128,11 +128,14 @@ async function record(env, auth, what, platform) {
  * open session that is new to the notebook.
  */
 export async function deleteAccount({ request, env, url }) {
-  let auth = await authenticate(request, env);
+  // Answered for a suspended account too, by the rules that already stand: at once, or after seven
+  // days. One reader for the first read and every later one, so the two can't come to differ.
+  const read = () => authenticate(request, env, EVEN_SUSPENDED);
+  let auth = await read();
   const wasOpen = auth.open;
   let revoked = false;
   return transact(async (again) => {
-    if (again) auth = await authenticate(request, env);
+    if (again) auth = await read();
     // A session that was open when it asked, and was closed while it was being answered (a change
     // of key a moment ago), is told so. Its request to delete at once is never quietly turned into
     // one that waits.
@@ -189,9 +192,11 @@ export function postReplace({ request, env }) {
  * request: cancels it. Any other session is "not_open".
  */
 export async function deleteWaiting({ request, env }) {
-  let auth = await authenticate(request, env);
+  // Answered for a suspended account too: a request that waits can still be canceled.
+  const read = () => authenticate(request, env, EVEN_SUSPENDED);
+  let auth = await read();
   return transact(async (again) => {
-    if (again) auth = await authenticate(request, env);
+    if (again) auth = await read();
     const row = await readWaiting(env.DB, auth.account);
     // An account with no notebook has no key to prove, and never a request waiting.
     if (!auth.open && auth.kid > 0 && row?.session !== auth.tokenHash) refuse(403, "not_open", { kid: auth.kid });
