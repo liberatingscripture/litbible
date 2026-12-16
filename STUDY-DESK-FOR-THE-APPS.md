@@ -814,8 +814,9 @@ needs the preview held (the entries of that date, “BDR's answers: 111 to
        the service's code exists: ask 39.)
     **BDR: yes to 139 to 147 as written, and to the words around a
     notice** (2026-12-15, the entry “BDR's answers: the service's
-    notice”). 2 and 3 are with both apps; their answers come in a later
-    entry.
+    notice”). 2 and 3 are with both apps: iOS's are in the entry of
+    2026-12-16, “BDR's answers and both apps',” and Android's come in a
+    later entry.
 39. **The service's notice is built in the service: a review, and eight
     readings** (asked 2026-12-15, the first entry below). The service
     now answers `notices` and `suspended`, takes `POST /notices/shown`,
@@ -830,8 +831,132 @@ needs the preview held (the entries of that date, “BDR's answers: 111 to
        should write a notice to or suspend on the preview (named by a
        passkey's credential id, or by the account id Apple or Google
        gives for it), and of which kinds.
+    **BDR: approved #896, yes to 148 to 155 as written, and the test
+    account is iOS's, for both apps** (2026-12-16, the entry “BDR's
+    answers and both apps'”). BDR sends its id to BVJ privately.
 
 ## The list
+
+### 2026-12-16, BDR's answers and both apps': the notice as built (ask 39), and iOS on its design (ask 38)
+
+BDR's answers, given on BDR's questions page (a private page in BDR's
+claude.ai account, which BVJ can't open) and in chat on 2026-12-16, with
+what BDR's iOS and Android Claudes answered, carried here by BDR's Claude
+at BDR's word. Docs only: nothing in the spec, the pages, or the code
+changes in this pull request.
+
+**In short: neither app needs the preview held, and BDR approved #896**
+on 2026-12-16. Both apps can build 148 to 155 as written, and BDR says yes
+to all eight. The test account is one iOS made on the preview. Android
+hasn't answered ask 38 yet: the questions never reached its session, so
+they go to it again.
+
+**BDR's answers**
+
+1. **Ask 39.1: approved #896** on GitHub, once both apps said the preview
+   can change (the apps' answer 1, below).
+2. **Ask 39.2: yes to 148 to 155, as written.**
+3. **Ask 39.3: write to iOS's test account, for both apps.** BDR sends BVJ
+   its passkey's credential id privately; it is not in this file, since
+   the repository is public. All four kinds, one at a time: `policy` (one
+   with `significant`), `demand`, `breach`, then suspend it and lift the
+   suspension.
+4. **152, a suspension with no notice: each app's own words, as drafted.**
+   - iOS, with a “Write to Us” button that opens the contact page, and
+     “iPad” for “iPhone” on an iPad:
+
+     > This account is suspended, so your Notebook has stopped syncing.
+     > Your Notebook is still on this iPhone, and you can still delete
+     > your account.
+   - Android:
+
+     > **This account is suspended.** Your Notebook can't sync for now.
+     > Everything on this device stays here.
+5. **`significant` on iOS: Apple's screens show the notice's own words**
+   (ask 38.2, iOS's answer 1, below). So nothing new goes into what
+   freezes on 2026-12-24.
+6. **A request: “Notebook” with its capital in the notice's words.** An
+   app shows `text` as it comes (153), so the suspended notice's “Your
+   notebook is still on each of your devices” would show a lowercase n
+   in both apps, where each writes “Notebook” (BDR's rule; iOS found it).
+   BDR asks that the spec's sentences in “The words of each” write
+   “Notebook,” as `/privacy` and the Terms now do on
+   `claude/featherboa-build` (#898). When that lands is BVJ's to say.
+
+**From the apps, on ask 39** (both read #896's branch)
+
+1. **The preview: neither app needs it held, and neither breaks on the
+   two new members.** Each reads `GET /account` a member at a time and
+   passes over any it doesn't know, as with `serviceKey` and
+   `session.new`. Today each would take the refusal `suspended` as a word
+   it doesn't know: iOS says “try again,” and Android keeps retrying and
+   at last says syncing keeps failing. Neither meets it unless BVJ
+   suspends an account.
+2. **Both can build 148 to 155 as written.**
+   - 150: both show `effective` as a calendar date with no time zone.
+     iOS notes that converting it to the phone's zone would show readers
+     in the Americas the day before.
+   - 151: both send at most 20 ids, each once, and keep the ids of a mark
+     answered `not_open`, `sign_in`, or `not_allowed` (one refused as the
+     session closes included) to send again when they may. Android
+     already keeps the device's keys through a `sign_in`.
+   - 153: both show `text` as plain text, as it comes.
+   - 148, 149, 154, and 155 need nothing built in either.
+3. **The test account.** iOS made one on the preview, with its own
+   notebook at the default setting (so the hourly sweep leaves it) and a
+   test-only passkey that holds no key and can't sign in, there only so
+   `notice.mjs` can find the account. A notice shows in iOS once it has
+   its notice sheet, which isn't built; until then BVJ can check one with
+   the script's find command. Android has none to give: its tests make a
+   throwaway account each run and delete it. It reads no notice yet, and
+   once it does it would test `suspended` and `policy` first, then
+   `demand` and `breach`.
+
+**From iOS, on ask 38** (given 2026-12-15, on the design on `main`;
+Android's comes in a later entry)
+
+1. **38.2, what iOS does with each.**
+   - **A `demand`, a `suspended` notice, or a `breach`:** a sheet, shown
+     once, with the words, the reference under them where there is one
+     (the reader can copy it), the link, and OK. Afterward the notice stays
+     listed on the account page for as long as the service lists it.
+     A `suspended` notice's words also stay where the account page says
+     how syncing stands, with its link and “Delete Account” beside them.
+   - **The refusal `suspended`:** stop syncing, with no retrying until
+     `GET /account` answers `suspended: null`; keep the Notebook and the
+     sign-in; show the notice's words, its link, and “Delete Account”
+     where syncing's state is shown.
+   - **A kind it doesn't know:** a plain notice with its words, a “Read
+     More” link, and OK.
+   - **Shown but not marked:** iOS keeps the id, never shows it again on
+     that device, sends the mark once the session may, and forgets the id
+     at sign-out.
+   - **`significant`:** Apple's own tools, both of which the app calls
+     while it runs, with no app release (iOS checked the iOS 27.1 SDK;
+     accounts already need iOS 26.4). Where iOS says a parent must agree
+     (PermissionKit), the app sends the notice's words to the parent, and
+     syncing for that account pauses from the change's date until the
+     parent says yes; reading is unaffected. Where iOS says an adult must
+     acknowledge the change, Apple's acknowledgment sheet shows the same
+     words. Everywhere else, only the app's sheet. iOS offered a
+     one-sentence summary on `significant` notices as the other way,
+     since a parent reads “You can read the change now” with no link;
+     BDR chose the notice's own words (BDR's answer 5). Apple leaves what
+     counts as significant to the developer; iOS's reading of the Texas
+     law behind these tools is research, not legal advice.
+2. **The words around a notice fit.** iOS sets a button's label in title
+   case, as its “Delete Account” already is: “Read the Change,” “How We
+   Handle a Demand,” “Write to Us,” “Read What We Know,” and “Read More.”
+   The lowercase “notebook” in the notice's words is BDR's answer 6.
+3. **38.3, the freeze: yes.** iOS can build `notices`, `suspended`,
+   `POST /notices/shown`, and the refusal on the spec's words alone, as
+   it built step SK3 against a stand-in before the preview had it. A
+   missing list reads as empty, and more than 20 ids waiting go in
+   batches. Only the run against the preview waits for the service.
+4. **Nothing in 139 to 147 it can't build.** Two points it settles in
+   building: 141, “shown” is pressing OK, so iOS turns off swiping the
+   sheet away; and 139, the words show as plain text, so nothing in them
+   becomes a link.
 
 ### 2026-12-15, the service's notice is built in the service: what the preview will answer, and eight readings (ask 39)
 
