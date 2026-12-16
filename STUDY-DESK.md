@@ -6443,7 +6443,10 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
      session and a pull request of its own, in order:
      1. BDR's word on the picks (`STUDY-DESK-FOR-THE-APPS.md`, ask 38).
         The interface freezes with the record format, tentatively on
-        2026-12-24, so the words are wanted settled by then.
+        2026-12-24, so the words are wanted settled by then. **BDR said
+        yes to all nine as written, and to the words around a notice**
+        (2026-12-15, ask 38.1). What each app does with a notice, and
+        the freeze, are with the apps (38.2 and 38.3).
      2. The service: a migration, `notices` and `suspended` in
         `GET /account`, `POST /notices/shown`, the refusal `suspended`,
         the hourly run's sweep, and the script BVJ writes a notice with.

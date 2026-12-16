@@ -38,8 +38,9 @@ BVJ took as written on 2026-12-13 and BDR confirmed on 2026-12-14.
 “The service’s interface,” “A notice from the service”; the preview takes it when its pull
 request merges, with migration `0006`). It is the step BVJ set before accounts open, designed on
 2026-12-14 with nine picks under “Still open,” 139 to 147. **BVJ took all nine as written that
-day, with the design’s sentences (“Yes, all nine”), and BDR has not answered them**, so the
-service is built to them as BVJ took them. **What building it added is under “Changed for the
+day, with the design’s sentences (“Yes, all nine”), and BDR had not answered them while it was
+built**, so the service is built to them as BVJ took them. BDR has since said yes to all nine as
+written (2026-12-15). **What building it added is under “Changed for the
 service’s notice,” and each reading it made has a number under “Still open,” 148 to 155, with a
 pick. BVJ took all eight as written on 2026-12-15 (“Yes, all eight”), each for BDR to
 confirm.** No client reads a notice yet, no page promises one, and
@@ -2966,9 +2967,10 @@ hold both halves: `holderCard`’s `reseal`, and `holderList`.
 
 **Built in the service on 2026-12-15** (the second step under “What is left,” at this
 subsection’s end; migration `0006`). It is the design BVJ took on 2026-12-14 as nine picks
-(“Still open,” 139 to 147), with the sentences under “The words of each”; each is for BDR to
+(“Still open,” 139 to 147), with the sentences under “The words of each”; each was for BDR to
 confirm (`STUDY-DESK-FOR-THE-APPS.md`, ask 38), and BDR had answered none when it was built, so
-it is built to the picks as BVJ took them. **Where building it had to decide something the
+it is built to the picks as BVJ took them. BDR said yes to all nine afterward, as written
+(2026-12-15). **Where building it had to decide something the
 design didn’t, the sentence is marked “(as built)” and has a number under “Still open,” 148 to
 155, with a pick. BVJ took all eight as written on 2026-12-15, and each is for BDR to confirm
 (ask 39).** It rests on Fable’s research on the lawyer
@@ -6086,8 +6088,11 @@ step). They rest on Fable’s research on the lawyer
 questions (questions 8, 9, 15, and 18; research, not legal advice), and start from the shape both
 apps gave on 2026-11-30. **BVJ took all nine as written on 2026-12-14**, with the draft’s
 sentences: asked “Take picks 139 to 147, and the draft sentences, as written?”, BVJ answered
-“Yes, all nine.” Each changes what the apps build, so each now waits on BDR alone
-(`STUDY-DESK-FOR-THE-APPS.md`, ask 38). **Two things that yes did not settle**: the pages’ own
+“Yes, all nine.” Each changes what the apps build, so each was for BDR to confirm
+(`STUDY-DESK-FOR-THE-APPS.md`, ask 38). **BDR said yes to all nine as written, and to the words
+around a notice, on 2026-12-15** (that file’s entry “BDR's answers: the service's notice”); what
+each app does with a notice, and the freeze, are with the apps (ask 38.2 and 38.3). **Two things
+BVJ’s yes did not settle**: the pages’ own
 sentences, which are approved in the step that changes them (147), and whether a reader is told
 of a request to preserve alone, which the research hasn’t asked (144).
 
