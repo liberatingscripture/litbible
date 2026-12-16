@@ -8,8 +8,10 @@ const EFFECTIVE = { iso: "2026-12-15", words: "December 15, 2026" };
 // Every sentence here about who can open a synced notebook names its setting
 // (the default, where our service keeps a spare key, or "End-to-end
 // encryption") or is true at both: STUDY-DESK-LEGAL-RESEARCH.md, question 16.
+// The names are the site's: "Notebook" with its capital and "Study" (BVJ,
+// 2026-12-15; src/pages/CLAUDE.md, the same section, rule 8).
 const DESCRIPTION =
-  "The LIT Bible privacy policy. Your reading life is your own. Reading needs no account, and the site and apps keep what you create on your device. An optional account syncs your notebook: by default our service keeps a spare key, and with end-to-end encryption only you can open your notes.";
+  "The LIT Bible privacy policy. Your reading life is your own. Reading needs no account, and the site and apps keep what you create on your device. An optional account syncs your Notebook: by default our service keeps a spare key, and with end-to-end encryption only you can open your notes.";
 ---
 
 <Layout
@@ -52,10 +54,10 @@ const DESCRIPTION =
         <p class="privacy-effective privacy-changed">
           <strong>What changed</strong> on
           <time datetime={EFFECTIVE.iso}>{EFFECTIVE.words}</time>: an
-          account’s notebook is now synced with a spare key kept by our
+          account’s Notebook is now synced with a spare key kept by our
           service, unless you turn on end-to-end encryption. So by default
-          our service can open a synced notebook, where before this policy
-          said we never could. Accounts are still not open, and a notebook
+          our service can open a synced Notebook, where before this policy
+          said we never could. Accounts are still not open, and a Notebook
           set up before this change keeps end-to-end encryption on. This
           policy also now says what we do when a court or a government
           demands information, where your data is kept and how soon we
@@ -75,7 +77,7 @@ const DESCRIPTION =
           <time datetime="2026-11-26">November 26, 2026</time>: we named the
           other companies’ players and giving form on two of our pages, made
           four account details exact, and said when an account with no
-          notebook is deleted.
+          Notebook is deleted.
         </p>
         <p class="privacy-lede">
           The LIT Bible is built on a simple principle: your reading life is
@@ -100,10 +102,10 @@ const DESCRIPTION =
             subscribe, write to us, or create an account.
           </li>
           <li>
-            An account syncs your notebook between your devices. Your
-            notebook is locked on your device before it is sent. By default
+            An account syncs your Notebook between your devices. Your
+            Notebook is locked on your device before it is sent. By default
             our service keeps a spare key, so that signing in on a new
-            device opens your notebook there. That means our service’s
+            device opens your Notebook there. That means our service’s
             software can open it. No person at the Liberating Scripture
             Collective opens or reads it. If you turn on end-to-end
             encryption, only you can open your notes, not even LIT Bible. Either
@@ -124,7 +126,7 @@ const DESCRIPTION =
         <p>
           This policy applies to the LIT Bible website at litbible.net, the
           companion iOS and Android apps, and the optional LIT Bible account
-          that syncs a notebook between them. The LIT Bible is a project of
+          that syncs a Notebook between them. The LIT Bible is a project of
           the Liberating Scripture Collective, a 501(c)(3) nonprofit. The
           sections labeled “(app)” describe
           how the apps handle data. Where a detail is platform-specific (for
@@ -168,7 +170,7 @@ const DESCRIPTION =
           privacy-preserving alternative to CAPTCHAs that does not track you across sites. On the
           subscribe form, Turnstile runs in “invisible” mode: it verifies you
           silently in the background, with nothing to click or solve. When you
-          create an account, the notebook service asks Cloudflare to confirm
+          create an account, the Notebook service asks Cloudflare to confirm
           the check, passing along the address your request came from, as
           Cloudflare asks; the service keeps neither. See Cloudflare’s{" "}
           <a href="https://www.cloudflare.com/en-gb/turnstile-privacy-policy/" target="_blank" rel="noopener noreferrer">Turnstile Privacy Policy Addendum</a>{" "}
@@ -195,36 +197,33 @@ const DESCRIPTION =
           closes, so the announcement can wait until your second page.
         </p>
         <p>
-          <strong>The Study Desk:</strong> On a computer, the Study Desk, the
+          <strong>Study:</strong> On a computer, Study, the
           site’s study tools, keeps the notes, highlights, bookmarks, labels,
           sheets, and collections you make. These are stored in your
           browser’s IndexedDB on your computer. Unless you sync them with an
           account (<a href="#privacy-accounts">below</a>), nothing about them
           is sent to the LIT Bible team or anywhere else. A backup you make
-          from the notebook page is a file on your own computer. You can
-          delete what you keep in the Study Desk itself, or remove everything
+          from the Back up window is a file on your own computer. You can
+          delete what you keep in Study itself, or remove everything
           by clearing this site’s data in your browser.
         </p>
         <p>
-          The Study Desk’s settings are kept in local storage under these
+          Study’s settings are kept in local storage under these
           names:
         </p>
         <ul>
           <li><code>lit-desk-account</code>: whether you opened accounts in this browser while they are being tested.</li>
           <li><code>lit-desk-account-last</code>: whether the header showed your account button the last time, so the next page can leave the right room for it.</li>
-          <li><code>lit-desk-panel</code>: whether the Notebook is open or closed.</li>
           <li><code>lit-desk-tab</code>: which of the Notebook’s tabs you chose last.</li>
-          <li><code>lit-desk-min</code>: whether the Notebook is minimized.</li>
-          <li><code>lit-desk-start</code>: how the panel opens on each page.</li>
+          <li><code>lit-desk-panel</code>, <code>lit-desk-min</code>, and <code>lit-desk-start</code>: older notes of whether the Notebook was open, whether it was minimized, and how it opened on each page. Nothing reads them now, and they are removed the next time you read a chapter with Study on.</li>
           <li><code>lit-desk-show</code>: an older note that the Display menu’s “Show the Notebook” was off. That switch is gone, so the note is removed the next time you read a chapter with Study on.</li>
           <li><code>lit-desk-notes</code>: whether your notes show.</li>
           <li><code>lit-desk-bookmarks</code>: whether your bookmarks show.</li>
           <li><code>lit-desk-saved</code>: whether your saved passages show.</li>
           <li><code>lit-desk-highlights</code>: whether your highlights show.</li>
-          <li><code>lit-desk-read-highlights</code>: whether your highlights show in Read View.</li>
           <li><code>lit-desk-hide</code>: while “Your marks” is off, which of your notes, highlights, bookmarks, and saved passages were showing, so turning it on shows them again.</li>
-          <li><code>lit-desk-tour</code>: which steps of the notebook tour you have seen, and your answer when it was offered.</li>
-          <li><code>lit-desk-page-tour</code>: the same for the Study Desk tour.</li>
+          <li><code>lit-desk-tour</code>: which steps of the Notebook tour you have seen, and your answer when it was offered.</li>
+          <li><code>lit-desk-page-tour</code>: the same for the Study tour.</li>
           <li><code>lit-desk-sheet-tour</code>: the same for the Sheets tour.</li>
           <li><code>lit-desk-print-ask</code>: a moment’s note that you pressed Print, for the tab that prints.</li>
           <li><code>lit-desk-lexicon</code>: which lexicon you chose for the Greek tab.</li>
@@ -239,8 +238,8 @@ const DESCRIPTION =
         </p>
         <ul>
           <li><code>lit-desk-measure</code>: how wide you dragged the text column.</li>
-          <li><code>lit-desk-width</code>: how wide you dragged the notebook.</li>
-          <li><code>lit-desk-float-width</code>: how wide you dragged the notebook where it lies over the text.</li>
+          <li><code>lit-desk-width</code>: how wide you dragged the Notebook.</li>
+          <li><code>lit-desk-float-width</code>: how wide you dragged the Notebook where it lies over the text.</li>
           <li><code>lit-desk-greek-split</code>: how you divided the Greek tab between the text and a word’s entry.</li>
           <li><code>lit-greek-commands-pos</code>: where you dragged the Greek search commands window.</li>
           <li><code>lit-desk-follow</code>: which bookmark is following you in this tab, once you start it following (from your list, its menu, or its dialog), so it moves with you while you read on in that book (held until you stop it or the tab closes, and let go after 12 hours away from that book).</li>
@@ -248,43 +247,43 @@ const DESCRIPTION =
           <li><code>lit-desk-note-draft</code>: the words of a note you are writing, so a reload doesn’t lose them.</li>
         </ul>
         <p>
-          The notebook also remembers, in its own storage:
+          The Notebook also remembers, in its own storage:
         </p>
         <ul>
           <li>the date of the newest release note you have looked at, and how many changes it listed, to show what is new in your verses;</li>
-          <li>the date you last backed up your notebook;</li>
+          <li>the date you last backed up your Notebook;</li>
           <li>which sheets you closed the template’s description on, so it stays closed;</li>
           <li>
-            whether it asked your browser to keep the notebook so it isn’t
+            whether it asked your browser to keep the Notebook so it isn’t
             cleared when space runs short (some browsers show a prompt for
-            that; the notebook asks again after a day if the answer was no,
+            that; the Notebook asks again after a day if the answer was no,
             or when you press the button for it in the Back up window).
           </li>
         </ul>
         <p>
           Until accounts open, a browser syncs only if you opened them there
           to test them. A browser that syncs its
-          notebook with an account notes in the notebook that it is linked,
+          Notebook with an account notes in the Notebook that it is linked,
           and keeps what syncing needs in a second database beside it,
           <code>lit-desk-sync</code>: that browser’s keys, its sign-in, the
-          sign-in it last opened your notebook with (so that signing in
+          sign-in it last opened your Notebook with (so that signing in
           again there is known as the same device), and a note of which
           entries are in step with the account. An entry
           from another device that can’t be shown yet waits there too,
           encrypted as the account holds it. Nothing else of your notes is
           in that database. The account page keeps four more things there:
           your sign-in, from the moment you sign in until this browser joins
-          your notebook or you sign out; a new recovery code, encrypted with
+          your Notebook or you sign out; a new recovery code, encrypted with
           this browser’s own key, until you have typed two of its groups
           back; which of your devices, and which sign-ins that opened your
-          notebook, this browser has already told you about; and, where
+          Notebook, this browser has already told you about; and, where
           signing in with Apple or Google is offered (it
           is not yet), a note of the sign-in you began, for the five minutes
           it has to finish. So that a page you are reading can tell you
           when a request is waiting on your account, or when a device
-          joins your notebook, that database also keeps when it last
+          joins your Notebook, that database also keeps when it last
           checked and what it has already told you: times, the account’s
-          own ids for them, and how the notebook’s encryption was set when
+          own ids for them, and how the Notebook’s encryption was set when
           it last looked, never a device’s name.
         </p>
         <p>
@@ -292,7 +291,7 @@ const DESCRIPTION =
           bookmark or a presented sheet, through your browser’s own tab-to-tab
           messages, which stay on your device. A sheet link someone sends you
           is held in that tab’s history entry while you look at it. The
-          notebook is described on its{" "}
+          Notebook is described on its{" "}
           <a href="/study/help/">help page</a>.
         </p>
         <p>
@@ -337,42 +336,42 @@ const DESCRIPTION =
           testing them now and for everyone once they open.
         </p>
         <p>
-          An account is optional. Reading the LIT, the apps, and the Study
-          Desk all work without one. An account keeps your notebook (your
+          An account is optional. Reading the LIT, the apps, and Study
+          all work without one. An account keeps your Notebook (your
           notes, highlights, bookmarks, and sheets) in step across your
           devices. The LIT Bible team runs it on Cloudflare, the site’s
           hosting provider.
         </p>
         <p>
           <strong>Locked before it leaves your device.</strong> Before any part
-          of your notebook is sent, your device locks it (encrypts it) with
-          your notebook’s key, and our service stores it locked. Your
+          of your Notebook is sent, your device locks it (encrypts it) with
+          your Notebook’s key, and our service stores it locked. Your
           devices’ names are locked the same way once a device has joined.
           Who else holds a key depends on one setting, “End-to-end
           encryption,” which is off unless you turn it on.
         </p>
         <p>
           <strong>By default, our service keeps a spare key.</strong> It is a
-          copy of your notebook’s key that our service’s own software can
+          copy of your Notebook’s key that our service’s own software can
           open, with a secret that is kept apart from the database and its
           backups. It is there so that signing in to your account on a new
-          device opens your notebook, and so that losing every device
+          device opens your Notebook, and so that losing every device
           doesn’t lose your synced notes. It means our service can open your
-          notebook. What that comes to:
+          Notebook. What that comes to:
         </p>
         <ul>
           <li>
             No person at the Liberating Scripture Collective opens or reads
-            a notebook, and no tool lets anyone. The
+            a Notebook, and no tool lets anyone. The
             service’s software opens a spare key only to check it when one
-            of your devices makes it or changes your notebook’s key, to hand
+            of your devices makes it or changes your Notebook’s key, to hand
             the key to a device that has signed in to your account, and to
             lock it again if the service’s own secret is ever replaced. It
             never opens your notes.
           </li>
           <li>
             The few people who can change the software the service runs, and
-            Cloudflare, which runs it, could in principle open a notebook
+            Cloudflare, which runs it, could in principle open a Notebook
             kept this way.
           </li>
           <li>
@@ -380,12 +379,12 @@ const DESCRIPTION =
             (<a href="#privacy-legal">Legal demands</a>, below).
           </li>
           <li>
-            Anyone who can sign in as you gets your notebook: someone who
+            Anyone who can sign in as you gets your Notebook: someone who
             gets into your Apple or Google account, or who can use your
             passkey. Your devices tell you each time a device signs in and
-            opens your notebook. For its first seven days, a device that
+            opens your Notebook. For its first seven days, a device that
             joined by signing in can’t turn on end-to-end encryption, change
-            how you sign in or what else opens your notebook, approve
+            how you sign in or what else opens your Notebook, approve
             another device, or delete your account at once.
           </li>
           <li>
@@ -395,16 +394,16 @@ const DESCRIPTION =
         </ul>
         <p>
           <strong>With end-to-end encryption on, only you can open your
-          notes, not even LIT Bible.</strong> Turning it on gives your notebook a
+          notes, not even LIT Bible.</strong> Turning it on gives your Notebook a
           new key that our service never receives, and removes the spare
-          key. With end-to-end encryption on, we can’t read your notebook,
+          key. With end-to-end encryption on, we can’t read your Notebook,
           and neither can Cloudflare or anyone who gets into our systems.
           You are given a recovery code, which we never
           see, and you choose where else the key can be opened: “Follows my
-          account,” where your passkey can open your notebook on a new
+          account,” where your passkey can open your Notebook on a new
           device, or “This device only,” where only your devices and your
           recovery code can. Under “Follows my account,” anyone who can use
-          your passkey can open your notebook, so it is as safe as the place
+          your passkey can open your Notebook, so it is as safe as the place
           your passkey is kept. You can turn end-to-end encryption on when
           you set up or at any time afterward, and turn it off again. Two
           limits: what you synced before you turned it on can remain where
@@ -414,7 +413,7 @@ const DESCRIPTION =
           they run.
         </p>
         <p>
-          <strong>What your notebook may reveal.</strong> A notebook kept
+          <strong>What your Notebook may reveal.</strong> A Notebook kept
           beside a Bible translation can show what you believe, and
           sometimes whom you love, your health, or what has happened to you.
           We treat it as sensitive wherever you live. Under the default, our
@@ -440,12 +439,12 @@ const DESCRIPTION =
             account id they give us for you. For Sign in with Apple we also
             keep a token Apple issues, which we can read, so that we can tell
             Apple to end the connection when you remove that way in or delete
-            your account. It opens nothing in your notebook.
+            your account. It opens nothing in your Notebook.
           </li>
         </ul>
         <p>
-          Under the default, signing in is what opens your notebook on a new
-          device, so your notebook is as safe as the account or passkey you
+          Under the default, signing in is what opens your Notebook on a new
+          device, so your Notebook is as safe as the account or passkey you
           sign in with.
         </p>
         <p>
@@ -460,7 +459,7 @@ const DESCRIPTION =
           </li>
           <li>
             each signed-in session: how it signed in, when, when it ends,
-            when it first opened your notebook, and which device it asked
+            when it first opened your Notebook, and which device it asked
             the spare key for (we keep only a fingerprint of its token);
           </li>
           <li>
@@ -468,17 +467,17 @@ const DESCRIPTION =
             synced;
           </li>
           <li>
-            for each record in your notebook: its id, when it last changed,
+            for each record in your Notebook: its id, when it last changed,
             when it was deleted (for a deletion), and its size to the nearest
             256 bytes;
           </li>
           <li>
             whether end-to-end encryption is on (that is, whether our
             service keeps a spare key), whether a recovery code or a passkey
-            can open your notebook, and which device added each;
+            can open your Notebook, and which device added each;
           </li>
           <li>
-            each time a device signed in and was given your notebook’s key:
+            each time a device signed in and was given your Notebook’s key:
             the device’s id, its kind (iPhone or iPad, Android, or website),
             how it signed in, and when, so that your other devices can tell
             you. The service keeps the newest 20, each for up to 90 days;
@@ -490,7 +489,7 @@ const DESCRIPTION =
             the same device isn’t treated as new when it comes back;
           </li>
           <li>
-            when your account’s notebook was last replaced with a new one,
+            when your account’s Notebook was last replaced with a new one,
             if it ever was, from what kind of device, and how that device
             signed in;
           </li>
@@ -502,14 +501,14 @@ const DESCRIPTION =
           </li>
           <li>
             while it waits, a request to delete your account or to start a
-            new notebook: when it was made, from what kind of device, and how
+            new Notebook: when it was made, from what kind of device, and how
             that device signed in.
           </li>
         </ul>
         <p>
           <strong>What the service keeps locked:</strong> every note,
           highlight, bookmark, sheet, label, and anything else in your
-          notebook; your devices’ names; and the copies of your notebook’s
+          Notebook; your devices’ names; and the copies of your Notebook’s
           key that your devices, your passkey, and your recovery code open.
           With end-to-end encryption on, we have nothing that opens any of
           it. Under the default, the service also keeps the spare key,
@@ -521,7 +520,7 @@ const DESCRIPTION =
           recovery code, anything that would let us use your passkey, your
           name, your email address, a password, your reading history, or your
           settings. With end-to-end encryption on, we never have your
-          notebook’s key either. Under the default, the service’s software
+          Notebook’s key either. Under the default, the service’s software
           opens the spare key only in memory, for the moment each of those
           steps takes, and keeps the opened key nowhere. The
           service doesn’t keep or log the address your requests
@@ -536,26 +535,26 @@ const DESCRIPTION =
           <strong>What can still be seen.</strong> Like any website,
           Cloudflare sees the address and time of each request as it passes.
           From what the service keeps, we could tell how many records a
-          notebook holds and roughly how large each is, when they change, how
+          Notebook holds and roughly how large each is, when they change, how
           many devices are signed in, how you sign in, and whether
           end-to-end encryption is on.
         </p>
         <p><strong>How long each thing is kept:</strong></p>
         <ul>
           <li>
-            your account and your notebook’s locked records: until you delete
+            your account and your Notebook’s locked records: until you delete
             them or the account;
           </li>
           <li>
-            an account with no notebook in it, because one was never set up
+            an account with no Notebook in it, because one was never set up
             or was replaced and not set up again: deleted by itself once 30
             days have passed since it was made or replaced and no one is
             signed in to it;
           </li>
           <li>
-            a deleted record: a locked copy in your notebook’s trash for 30
+            a deleted record: a locked copy in your Notebook’s trash for 30
             days, so you can restore it; after that, the next of your devices
-            to open your notebook replaces it with only a locked note that it
+            to open your Notebook replaces it with only a locked note that it
             was deleted, so your other devices delete it too;
           </li>
           <li>
@@ -567,11 +566,11 @@ const DESCRIPTION =
             approved: ten minutes;
           </li>
           <li>
-            a request to delete your account or start a new notebook: seven
+            a request to delete your account or start a new Notebook: seven
             days, then it is carried out, unless it is canceled;
           </li>
           <li>
-            the record of sign-ins that were given your notebook’s key: the
+            the record of sign-ins that were given your Notebook’s key: the
             newest 20, each for up to 90 days, or until you delete your
             account;
           </li>
@@ -584,7 +583,7 @@ const DESCRIPTION =
           </li>
           <li>
             our database’s backup history: up to 30 days, which can hold a
-            deleted account until it ages out. The notebook in it stays
+            deleted account until it ages out. The Notebook in it stays
             locked. Under the default its spare key is in that history too,
             so until it ages out the service’s secret could still open that
             copy; with end-to-end encryption on, nothing we have opens it.
@@ -594,17 +593,17 @@ const DESCRIPTION =
           <strong>Deleting your account.</strong> You can delete it from any
           device signed in to it, in the apps or on the website, including on
           our <a href="/delete-account/">Delete your account</a> page with no
-          app installed. From a device that holds your notebook’s key, it is
+          app installed. From a device that holds your Notebook’s key, it is
           deleted at once. Two kinds of request wait seven days instead: one
-          from a sign-in that hasn’t opened your notebook, and, under the
-          default, one from a device that joined your notebook by signing in
+          from a sign-in that hasn’t opened your Notebook, and, under the
+          default, one from a device that joined your Notebook by signing in
           less than seven days ago. While a request waits, every device that
-          holds your notebook shows it and can cancel it, so that someone who
-          gets into your Apple or Google account can’t take your notebook
+          holds your Notebook shows it and can cancel it, so that someone who
+          gets into your Apple or Google account can’t take your Notebook
           while you look away. Deleting removes everything the service holds
           for the account, unless a court order or a lawful request to
           preserve it makes us keep something for a time, and if you signed
-          in with Apple, we tell Apple to end the connection. Your notebook
+          in with Apple, we tell Apple to end the connection. Your Notebook
           stays on each of your devices until you erase it there. Because we
           keep no name or email address, we can’t find or delete an account
           for you from a message: only someone signed in to it can.
@@ -612,20 +611,20 @@ const DESCRIPTION =
         <p>
           <strong>Stopping in one browser.</strong> Signing out, or “Stop
           syncing in this browser,” stops syncing there and keeps the
-          notebook in that browser.
+          Notebook in that browser.
         </p>
         <p>
-          <strong>Getting your notebook back.</strong> Under the default,
-          sign in on a new device and your notebook is there; that rests on
+          <strong>Getting your Notebook back.</strong> Under the default,
+          sign in on a new device and your Notebook is there; that rests on
           your keeping the Apple account, Google account, or passkey you
           sign in with. With end-to-end encryption on, we can’t open your
-          notebook, so we can’t recover it for you: your devices, your
+          Notebook, so we can’t recover it for you: your devices, your
           recovery code, and, under “Follows my account,” your passkey are
           the ways back.
         </p>
         <p>
           <strong>If someone gets in.</strong> If we learn that anyone got
-          into the service in a way that could have exposed your notebook or
+          into the service in a way that could have exposed your Notebook or
           your account, we will say so at the top of this page, and say what
           we know, within days and not weeks.
         </p>
@@ -639,7 +638,7 @@ const DESCRIPTION =
         </p>
         <ul>
           <li>
-            <strong>What it takes.</strong> We give what is in a notebook
+            <strong>What it takes.</strong> We give what is in a Notebook
             only to a search warrant or a court order that binds us. We give
             details about an account only to one of those, or to a subpoena
             the law makes us answer. In each case we give only what it
@@ -651,13 +650,13 @@ const DESCRIPTION =
           <li>
             <strong>Lawsuits between other people.</strong> A subpoena in a
             lawsuit between other people can’t make us hand over what is in
-            your notebook. United States law forbids it.
+            your Notebook. United States law forbids it.
           </li>
           <li>
             <strong>What a demand could reach.</strong> At either setting,
             the account details listed above under “What the service keeps,
             and can read.” Under the default, a court could also make us
-            open your notebook, since our service keeps a spare key. With
+            open your Notebook, since our service keeps a spare key. With
             end-to-end encryption on, we hold only locked records and
             nothing that opens them. A demand has to name an account by an
             id we keep (the account’s own, a passkey’s, or the one Apple or
@@ -842,7 +841,7 @@ const DESCRIPTION =
           <li>
             <strong>Why we keep each thing.</strong> Your account and what
             syncing needs, to give you the syncing you asked for. What is in
-            a notebook that our service can open (the default), because you
+            a Notebook that our service can open (the default), because you
             chose that when you set up, and you can take the choice back.
             The mailing list, because you subscribed. A message, to answer
             it. Security reports and request counts, to keep the site
@@ -879,7 +878,7 @@ const DESCRIPTION =
       <section aria-labelledby="privacy-children">
         <h2 id="privacy-children">Children</h2>
         <p>
-          Anyone can read the LIT, use the apps, and keep a notebook on their
+          Anyone can read the LIT, use the apps, and keep a Notebook on their
           own device; none of that needs an account or asks your age. An
           account is for people 13 and older, or older if the law where you
           live sets a higher age for using an online service without a

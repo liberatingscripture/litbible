@@ -76,11 +76,11 @@ test("no page promises that LIT can't open a notebook without naming end-to-end 
 test("each page says what is true under the default: our service keeps a spare key", () => {
   for (const [name, source] of Object.entries(PAGES)) assert.match(prose(source), /spare key/, name);
   const privacy = prose(PAGES["/privacy"]);
-  assert.match(privacy, /It means our service can open your notebook\./);
-  assert.match(privacy, /No person at the Liberating Scripture Collective opens or reads a notebook, and no tool lets anyone\./);
+  assert.match(privacy, /It means our service can open your Notebook\./);
+  assert.match(privacy, /No person at the Liberating Scripture Collective opens or reads a Notebook, and no tool lets anyone\./);
   assert.match(privacy, /A copy of our database, or of its backups, opens nothing/);
-  assert.match(privacy, /a court could also make us open your notebook/);
-  assert.match(prose(PAGES["/terms/"]), /We never open a notebook to decide/);
+  assert.match(privacy, /a court could also make us open your Notebook/);
+  assert.match(prose(PAGES["/terms/"]), /We never open a Notebook to decide/);
 });
 
 test("the summary lines describe the default first", () => {
@@ -111,6 +111,22 @@ test("the policies' new copy keeps the site's conventions", () => {
     assert.doesNotMatch(text, /—/, `${name}: no em dash`);
     assert.doesNotMatch(text, /”[.,]/, `${name}: periods and commas go inside a closing quote`);
     assert.doesNotMatch(text, /["']/, `${name}: curly quotes only`);
+  }
+});
+
+test("the policies use Featherboa's names: “Notebook” with its capital, and “Study” (BVJ, 2026-12-15)", () => {
+  // Step SK5 was written on main, where the rule was “notebook” and “the Study Desk.” BVJ took Featherboa's names
+  // for these pages too (queue Q382): “Notebook” takes its capital in all a reader sees (Q416), and the workspace
+  // is “Study” (CT-16). Read as prose, so a name broken across two lines of markup is still found.
+  const said = Object.fromEntries(["/privacy", "/terms/", "/delete-account/"].map((name) => [name, prose(PAGES[name])]));
+  said["/privacy's description"] = PAGES["/privacy"].match(/const DESCRIPTION =\s*"([^"]+)"/)[1];
+  const terms = [...PAGES["/terms/"].matchAll(/description(?:=|": )"([^"]+)"/g)].map((m) => m[1]);
+  assert.equal(terms.length, 2, "/terms/ says its description twice: the page's and its data's");
+  said["/terms/' descriptions"] = terms.join(" ");
+  for (const [name, text] of Object.entries(said)) {
+    assert.doesNotMatch(text, /\bnotebooks?\b/, `${name}: “Notebook” takes its capital`);
+    assert.doesNotMatch(text, /\bStudy Desk\b/, `${name}: the workspace is “Study”`);
+    assert.doesNotMatch(text, /\b(?:Chapter|Read) View\b|\bScripture pages?\b/, `${name}: a retired page's name`);
   }
 });
 

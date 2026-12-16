@@ -21,9 +21,9 @@
 //     highlighting while the marks are hidden brings back highlights alone
 //     (actions.js), as a LIT tab's "My highlights" does (lit-show.js), and
 //     the switch is on again.
-//   - Read View's old highlights (`readHighlights`, hidden by default; audit
-//     C2/H1), which no page offers since Read View retired, but which the hide
-//     still remembers and puts back with the rest (queue Q88).
+//   - Read View's own setting for highlights (`lit-desk-read-highlights`;
+//     audit C2/H1) went after Read View did (queue Q88; BVJ, 2026-12-15):
+//     nothing reads, writes, or stamps it, and /privacy no longer names it.
 //     `highlightSetting()` is always "highlights".
 //   - The notes' lettering is not a setting (DI-17): margin notes follow the
 //     reader's Display face (--font-text, which the Display tray's Atkinson
@@ -49,11 +49,6 @@ const SETTINGS = {
   bookmarks: { attr: "data-desk-bookmarks", key: MARK_SETTINGS.bookmarks.key, fallback: MARK_SETTINGS.bookmarks.fallback },
   saved: { attr: "data-desk-saved", key: MARK_SETTINGS.saved.key, fallback: MARK_SETTINGS.saved.fallback },
   highlights: { attr: "data-desk-highlights", key: MARK_SETTINGS.highlights.key, fallback: MARK_SETTINGS.highlights.fallback },
-  readHighlights: {
-    attr: "data-desk-read-highlights",
-    key: MARK_SETTINGS.readHighlights.key,
-    fallback: MARK_SETTINGS.readHighlights.fallback,
-  },
 };
 
 // "Show the Notebook" left the Display tray (DI-16), and nothing reads a
@@ -68,15 +63,12 @@ export const SETTINGS_EVENT = "desk:settings";
 /** Sent when "Your marks" hides or shows everything: { hidden, from }. */
 export const HIDE_EVENT = "desk:hide";
 
-// What the switch stands for. Both views' highlights go, since "everything of
-// the reader's" doesn't depend on the page. Read View's is off by default, so
-// it is usually off already: that counts as hidden, and the state remembered
-// for the way back includes it, so it stays off when the rest returns.
+// What the switch stands for: every kind of the reader's marks.
 const HIDDEN_BY_M1 = Object.keys(MARK_SETTINGS);
 
 /**
- * The setting that switches highlights on this page. (Read View had its own,
- * `readHighlights`; no page uses it now, so this is always "highlights".)
+ * The setting that switches highlights on this page. (Read View had its own
+ * until it retired, so this is always "highlights".)
  */
 export function highlightSetting() {
   return "highlights";

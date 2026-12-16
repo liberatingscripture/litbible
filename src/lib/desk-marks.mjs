@@ -13,10 +13,10 @@
 //     (lit-desk-bookmarks), saved passages (lit-desk-saved; E324, BVJ
 //     2026-12-12: “There should be no link whatsoever between saved
 //     passages and bookmarks,” so not the bookmarks' setting), and
-//     highlights (lit-desk-highlights), with Read
-//     View's own highlights (lit-desk-read-highlights, off by default), which
-//     no page offers since Read View retired but which the hide still keeps
-//     and puts back with the rest (queue Q88);
+//     highlights (lit-desk-highlights). Read View had a setting of its own
+//     for highlights (lit-desk-read-highlights), which went after Read View
+//     did (queue Q88; BVJ, 2026-12-15): nothing reads or writes that key,
+//     and /privacy no longer names it;
 //   - the switch is on while any of them is on, as "Hide my marks" was
 //     unchecked, so a reader with highlights off and notes on finds the
 //     switch on and highlights still off;
@@ -36,7 +36,6 @@ export const MARK_SETTINGS = Object.freeze({
   bookmarks: Object.freeze({ key: "lit-desk-bookmarks", fallback: "on" }),
   saved: Object.freeze({ key: "lit-desk-saved", fallback: "on" }),
   highlights: Object.freeze({ key: "lit-desk-highlights", fallback: "on" }),
-  readHighlights: Object.freeze({ key: "lit-desk-read-highlights", fallback: "off" }),
 });
 
 /** Where turning the switch off keeps what showed, as JSON ({ notes: "on", … }). */

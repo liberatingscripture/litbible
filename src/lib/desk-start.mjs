@@ -8,8 +8,8 @@
 // settings fixed it (lit-desk-start: Open, Minimized, As I left it, or
 // Closed; BVJ, 2026-10-13). Nothing reads or writes those keys now:
 // desk/note-settings.js removes them as the desk starts (`forgetStart`), and
-// /privacy names them until BVJ rewords it (queue Q294 in
-// SITE-FEATHERBOA-BUILD.md). Where the window can't hold the panes the
+// /privacy says so in one line, which goes when this file does (queue Q294
+// in SITE-FEATHERBOA-BUILD.md; BVJ, 2026-12-15). Where the window can't hold the panes the
 // Notebook floats and starts folded to its tab, and that is remembered
 // nowhere either.
 //

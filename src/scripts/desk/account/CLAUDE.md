@@ -89,8 +89,9 @@ without the switch. The announcement popover stays off all three
   and the sentence for each failure (`failureWords`). It imports nothing.
   Its labels drop the article after their verb (Featherboa's CT-05), but
   for four that `/privacy`, the encryption spec, or the apps' file quote
-  (`ALLOWED_TEXTS` in `test/featherboa-labels.test.js`), whose words
-  step SK5 settles.
+  (`ALLOWED_TEXTS` in `test/featherboa-labels.test.js`). Step SK5 left
+  the four as they were; whether they keep their article is put to BVJ
+  (`SITE-FEATHERBOA-BUILD.md`, queue Q379).
   `test/desk-account-words.test.js` holds every sentence to the site's
   conventions, so a new sentence goes in `WORDS` or a function there,
   never in a page.

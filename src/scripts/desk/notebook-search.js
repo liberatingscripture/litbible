@@ -47,9 +47,9 @@ const ensureStyles = addSearchStyle;
 // "Hide my marks" (M1) as it stands in the saved settings. note-settings.js
 // has the same test over the attributes it stamps on <html>, but it runs only
 // where the desk's shell does, and this file also runs on /search; the saved
-// values are what the attributes mirror, each absent at its default (the old
-// Read View highlights' is off). desk-marks.mjs lists them, so a kind added
-// there (saved passages, E324) counts here too.
+// values are what the attributes mirror, each absent at its default.
+// desk-marks.mjs lists them, so a kind added there (saved passages, E324)
+// counts here too.
 function notesHidden() {
   const get = (key) => {
     try {
