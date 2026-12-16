@@ -6454,7 +6454,9 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
         wanted first, as for #878 (`STUDY-DESK-FOR-THE-APPS.md`, ask 39).
         **Eight readings it had to make** are the spec's “Still open,”
         148 to 155, each with a pick. **BVJ took all eight as written
-        that day** (under “Decisions”), each for BDR to confirm. **Owed
+        that day, and then approved a third reason for a demand's
+        “afterward” sentence (154)** (under “Decisions”), each for BDR to
+        confirm. **Owed
         after it**: the script's first real use, on the preview, which
         is BVJ's (the service's `RUNBOOK.md`, 12, “The first time”).
      3. The website: the connector reads the notices, the account page
@@ -9408,11 +9410,17 @@ the other way. Asked “Take picks 148 to 155 as written?”, BVJ answered:
   8. **After a notebook is replaced, every signed-in session reads a
      `demand` notice and may mark it** (155): 140 and 141 as written, with
      nothing added.
-- **What that yes did not settle.** 154 leaves one case with no sentence:
-  a demand answered in a silence the law set with no court, the case 144
-  widened the promise for. The script can't write a notice for it until
-  BVJ words a third reason. Claude's suggestion, “the law forbade it until
-  [date],” is a suggestion and is not approved.
+- **Then 154's third reason, the same day.** That yes left one case with
+  no sentence: a demand answered in a silence the law set with no court,
+  the case 144 widened the promise for. Claude's suggestion for it was
+  “the law forbade it until [date].” BVJ: “go with your suggestion for
+  154.” So the “afterward” sentence has three reasons, the script builds
+  the third (`--why law`), and the spec's “The words of each” has it. For
+  BDR to confirm with the rest.
+- **BDR is told first** (BVJ, the same day: “Yes, docs first”), as for
+  #878: a docs-only pull request puts ask 39 and its entry on `main`
+  ahead of the step's own pull request (#896), which carries the same
+  words in the same place.
 
 ### 2026-12-14 (the service's notice: its design, nine picks, each as written)
 

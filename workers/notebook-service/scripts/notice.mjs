@@ -78,7 +78,10 @@ const HELP = `Writes, finds, and removes a notice from the service. BVJ runs it;
   demand   <who>  --form before|after  --received <day>  --instrument warrant|order|subpoena
            --issuer "<the court or agency>"  --number "<its number>"  --what account|notebook|locked
            before: --answer-by <day>
-           after:  --gave <day>  --why forbidden --until <day>   or   --why at-once
+           after:  --gave <day>  and why we couldn't tell first:
+                   --why court --until <day>   a court forbade it until that day
+                   --why law --until <day>     the law forbade it, with no court
+                   --why at-once               it had to be answered at once
   breach   --every | --account <id> [--account <id> …]
            --learned <day>  --exposed "<a sentence>"  --done "<a sentence>"  [--do "<a sentence>"]
   suspend  <who>  --reason "<a few words, with no period>"  [--close-on <day>]

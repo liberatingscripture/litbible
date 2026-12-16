@@ -413,9 +413,19 @@ node scripts/notice.mjs demand --env production --account <id> --form before --r
 `account` (details about the account), `notebook` (what is in it), or
 `locked` (its locked records, with "End-to-end encryption" on).
 Afterward, where we couldn't tell first: `--form after --gave <day>`, and
-`--why forbidden --until <day>` (a court forbade it until then) or
-`--why at-once`. **There is no sentence yet for a silence the law set with
-no court** (the spec's "Still open," 154): ask BVJ for the words first.
+the reason, which is one of three:
+
+- `--why court --until <day>`: a court forbade it until that day.
+- `--why law --until <day>`: the law forbade it until that day, with no
+  court's order (BVJ's third reason, 2026-12-15; the spec's "Still open,"
+  154).
+- `--why at-once`: it had to be answered at once.
+
+**Say which is true.** "A court" is for a court's order of silence, and
+"the law" only where the silence was the law's own. **If the demand is
+none of a warrant, a court order, or a subpoena** (the FBI's request in a
+national security case is commonly called a national security letter),
+stop: the name for it is BVJ's to word before a notice is written.
 
 **Suspend an account**, and lift it:
 

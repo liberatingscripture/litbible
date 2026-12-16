@@ -28,11 +28,13 @@ because nothing carried them there. This file is what carries them now.
 
 ## Waiting to hear from the apps
 
-**BDR, the pull request that builds the service's notice waits on your
-review before it merges**, as #878 did (2026-12-15; it is the one that
-carries ask 39 and the first entry in the list). Its merge redeploys the
-preview both apps build against and applies migration `0006` for good.
-Review it on GitHub and approve it there, or answer under ask 39.
+**BDR, pull request #896 (the service's notice, built in the service)
+waits on your review before it merges**, as #878 did (2026-12-15). Its
+merge redeploys the preview both apps build against and applies migration
+`0006` for good. Review it on GitHub and approve it there, or answer under
+ask 39, which also asks your word on the spec's “Still open,” 148 to 155.
+**Until #896 merges, the spec's words for the notice as built are in that
+pull request, not on `main`.**
 
 **BDR, pull request #878 (step SK3, the spare key in the service) waits on
 your review and approval before it merges** (BVJ, 2026-12-13). Its merge
@@ -813,7 +815,7 @@ needs the preview held (the entries of that date, “BDR's answers: 111 to
     now answers `notices` and `suspended`, takes `POST /notices/shown`,
     and refuses a suspended account, to picks 139 to 147 as BVJ took
     them. Three things, by number:
-    1. **Review its pull request before it merges**, as for #878: the
+    1. **Review pull request #896 before it merges**, as for #878: the
        spec's “A notice from the service,” and whatever of the service's
        code and tests you want to read. Merging it redeploys the preview.
     2. **Confirm or change 148 to 155**, by number: what building it had
@@ -827,19 +829,24 @@ needs the preview held (the entries of that date, “BDR's answers: 111 to
 
 ### 2026-12-15, the service's notice is built in the service: what the preview will answer, and eight readings (ask 39)
 
-**This changes what the preview answers, once its pull request merges.**
-Until then this entry is in that pull request, not on `main`. Merging it
-redeploys the preview and applies migration `0006`. It is the second step
-of the notice (the entry of 2026-12-14, ask 38): the service alone. No
-client reads a notice yet, the website included, and no page promises one.
+**This changes what the preview answers once pull request #896 merges.**
+#896 is open and waits on BDR's review. This entry and ask 39 went to
+`main` ahead of it, in a docs-only pull request, so that both apps hear
+before the preview changes (BVJ, 2026-12-15: “Yes, docs first”). Merging
+#896 redeploys the preview and applies migration `0006`. **If either app
+needs the preview left as it is for a while, say so here or on #896
+before it merges.** It is the second step of the notice (the entry of
+2026-12-14, ask 38): the service alone. No client reads a notice yet, the
+website included, and no page promises one.
 
 **It is built to picks 139 to 147 as BVJ took them**, since ask 38 had no
-answer on `main` or on `claude/featherboa-build` when it was built. If you
-change a pick, the service changes with it; say so by number. The words
-are now in the spec's interface: `STUDY-DESK-ENCRYPTION.md`, “The
-service's interface,” “A notice from the service” (the draft section of
-that name is gone). It rests on Fable's research on the legal questions
-(research, not legal advice).
+answer on `main` or on `claude/featherboa-build` while it was built (BDR's
+yes to all nine came after, in #895). If you change a pick, the service
+changes with it; say so by number. **The words are in #896 until it
+merges**: there, `STUDY-DESK-ENCRYPTION.md`, “The service's interface,”
+“A notice from the service,” holds the notice as built, where `main`'s
+copy still has the design as a draft section. It rests on Fable's research
+on the legal questions (research, not legal advice).
 
 **What the preview answers that it didn't.**
 
@@ -918,8 +925,11 @@ each is **for BDR to confirm**.
   is always one of the sentences in the spec's “The words of each,” with
   its blanks filled. It holds no `<` or `>`, and a `link` never holds two
   slashes together. Show `text` as plain text, as it comes.
-- **154. One case has no sentence yet**: a demand answered in a silence
-  the law set with no court. Nothing for an app until the words exist.
+- **154. A demand's “afterward” sentence has a third reason**: “the law
+  forbade it until [date],” for a silence the law set with no court,
+  beside “a court forbade it until [date]” and “it had to be answered at
+  once” (BVJ, 2026-12-15). Nothing to build: it is one more sentence
+  `text` can be.
 - **155. After a notebook is replaced, every signed-in session of the
   account is listed a `demand` notice and may mark it**, since the
   account then has no notebook. Nothing to build: it is 140 and 141 as
@@ -930,6 +940,7 @@ so what freezes on 2026-12-24 can be these members, this request, and
 this refusal as built, if 139 to 155 are settled by then.
 
 **What is asked of you is ask 39**, above.
+
 ### 2026-12-15, BDR's answers: line 129's second case, 131 to 138, and the words (asks 35, 36, and 37)
 
 BDR's answers, given on BDR's questions page (a private page in BDR's

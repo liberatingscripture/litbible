@@ -141,6 +141,36 @@ test("--dry-run shows the notice's words and every statement that would run", as
   assert.match(suspend.out, /would write {2}UPDATE accounts SET suspended = /);
 });
 
+test("a demand's notice written afterward takes its reason from --why: a court, the law, or at once", async () => {
+  const w = world();
+  const after = ["demand", "--account", w.account, "--form", "after", "--received", "2026-12-14", "--instrument", "subpoena", "--issuer", "the Superior Court of California, County of Alameda", "--number", "RG-2026-1234", "--what", "account", "--gave", "2026-12-20"];
+  const words = async (...why) => {
+    const run = await w.cli([...after, ...why, "--dry-run"]);
+    assert.equal(run.fault, null, run.fault?.message);
+    return /We could not tell you first because ([^.]*)\./.exec(run.out.replace(/\s+/g, " "))[1];
+  };
+  assert.equal(await words("--why", "court", "--until", "2027-06-01"), "a court forbade it until June 1, 2027");
+  // The third reason, for a silence the law set with no court (BVJ, 2026-12-15; the spec's "Still open," 154).
+  assert.equal(await words("--why", "law", "--until", "2027-06-01"), "the law forbade it until June 1, 2027");
+  assert.equal(await words("--why", "at-once"), "it had to be answered at once");
+  for (const [why, message] of [
+    [[], /--why is one of: court, law, at-once/],
+    [["--why", "forbidden", "--until", "2027-06-01"], /--why is one of: court, law, at-once/],
+    [["--why", "law"], /YYYY-MM-DD/],
+    [["--why", "at-once", "--until", "2027-06-01"], /--until belongs with --why court or --why law/],
+  ]) {
+    const run = await w.cli([...after, ...why, "--env", "preview", "--yes"]);
+    assert.equal(run.fault?.name, "NoticeError", why.join(" "));
+    assert.match(run.fault.message, message, why.join(" "));
+  }
+  assert.deepEqual(w.calls, [], "Wrangler was never called");
+  // And it is written as it was shown.
+  const wrote = await w.cli([...after, "--why", "law", "--until", "2027-06-01", "--env", "preview", "--yes"]);
+  assert.equal(wrote.fault, null, wrote.fault?.message);
+  const [notice] = (await w.get("/account")).body.notices.filter((n) => n.kind === "demand");
+  assert.match(notice.text, /We could not tell you first because the law forbade it until June 1, 2027\. If you write to us about this, include the reference below\.$/);
+});
+
 test("a fault in the words or the form stops before anything is asked, dry run or not", async () => {
   const w = world();
   const cases = [

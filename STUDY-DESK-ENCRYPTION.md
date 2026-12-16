@@ -3303,15 +3303,20 @@ its reference beneath the words, as “Reference: 3F9A-27C1.”
 - *Afterward, where we couldn’t tell first*: “On [date], [a search warrant, a court order, or a
   subpoena] from [the court or agency that issued it], number [number], required us to give
   [what]. We gave it on [date]. We could not tell you first because [a court forbade it until
-  [date], or it had to be answered at once]. If you write to us about this, include the
-  reference below.”
+  [date], the law forbade it until [date], or it had to be answered at once]. If you write to us
+  about this, include the reference below.”
 - *[what]* is one of three: “details about your account,” “what is in your notebook,” or, with
   “End-to-end encryption” on, “your notebook’s locked records, which we cannot open while
   end-to-end encryption is on.”
-- **The “afterward” sentence has two reasons, and the script builds those two alone** (as built;
-  154). Neither fits a silence the law set with no court, which is the case 144 widened the
-  page’s promise for (“a court or the law”). A notice for that case needs a third reason, in
-  words BVJ approves, before the script can write it.
+- **The “afterward” sentence has three reasons, and the script builds those three alone** (as
+  built; 154). The design had two. Neither fit a silence the law set with no court, which is the
+  case 144 widened the page’s promise for (“a court or the law”), so **BVJ approved a third on
+  2026-12-15: “the law forbade it until [date].”** A notice says which is true: “a court” for a
+  court’s order of silence, and “the law” only where the silence was the law’s own. **Not
+  settled here**: whether one of the sentence’s three names for a demand (a search warrant, a
+  court order, a subpoena) is the right one for the FBI’s request, which is commonly called a
+  national security letter. The script takes the three and no other, so a demand that is none
+  of them waits on BVJ’s word for it.
 
 **When one is written, and when it isn’t.** The runbook’s step 8 (`DISASTER-RECOVERY.md`, “When
 a legal demand arrives”) becomes these, in the step that changes the pages:
@@ -4925,7 +4930,9 @@ as written on 2026-12-15 (“Yes, all eight”), and each is for BDR to confirm.
 6. **`scripts/notice.mjs`**, the only writer (142): it finds an account or a notice, writes a
    notice of each kind from its parts, suspends an account and lifts a suspension, and removes a
    notice. With `--dry-run` it shows what would run and calls nothing. It writes one statement
-   at a time through Wrangler (152) and fills every kind’s sentence from parts (153).
+   at a time through Wrangler (152) and fills every kind’s sentence from parts (153). **One
+   sentence gained words**: a demand’s “afterward” sentence has a third reason, “the law forbade
+   it until [date],” which BVJ approved on 2026-12-15 (154).
 7. **What the service’s log line says is unchanged**: the route’s own pattern, the status, and
    the refusal’s word, so `suspended` is the one new word in it. No id, no word of a notice, and
    no account reaches a log.
@@ -4939,7 +4946,7 @@ changes them, which comes before accounts open (“What the pages will say”).
 **Built as written, with nothing to decide**: 139 (the members and how long each thing is
 kept), 140 (who is listed what), 141 (who may say “shown,” the first mark, and ids in the
 body), 142 (no request writes one), 143’s five requests and its “nothing is deleted,” and the
-sentences of 143 to 146, word for word.
+sentences of 143 to 146, word for word, with the one reason 154 added.
 
 ## Still open
 
@@ -6179,10 +6186,10 @@ for the service’s notice”). Each is a reading the design didn’t make, the 
 each pick says, and the sentence it settles is marked “(as built)” under “A notice from the
 service.” **BVJ took all eight as written on 2026-12-15**: each was put to BVJ in plain words
 with the other way, and asked “Take picks 148 to 155 as written?”, BVJ answered “Yes, all
-eight.” Each now waits on BDR alone (`STUDY-DESK-FOR-THE-APPS.md`, ask 39). **One thing that
-yes did not settle**: the words of a third reason for the “afterward” sentence (154). Taken as
-written, that case has no sentence, and the script can’t write a notice for it until BVJ words
-one.
+eight.” Each now waits on BDR alone (`STUDY-DESK-FOR-THE-APPS.md`, ask 39). **That yes left one
+case with no sentence (154), and BVJ settled it later the same day**: “go with your suggestion
+for 154.” So the “afterward” sentence has a third reason, “the law forbade it until [date],” and
+the script builds it.
 
 148. **A request refused `suspended` changes nothing** (“A suspended account”). An answered
      request from an open session makes the session longer and moves its device’s “last seen.”
@@ -6239,14 +6246,18 @@ one.
      the script by pull request. The other way gives the script an option for finished words,
      which is quicker for a message no frame foresaw, with nothing holding it to words BVJ
      approved. **For BDR**: nothing to build; an app shows `text` as it comes.
-154. **A demand answered in a silence the law set with no court has no approved sentence**
-     (“The words of each”). The “afterward” sentence gives one of two reasons: “a court forbade
-     it until [date],” or “it had to be answered at once.” 144 widened the page’s promise to “a
+154. **A demand answered in a silence the law set with no court: its sentence** (“The words of
+     each”). The design’s “afterward” sentence gave one of two reasons: “a court forbade it
+     until [date],” or “it had to be answered at once.” 144 widened the page’s promise to “a
      court or the law” for the one case with no court (18 U.S.C. 2709(c)), and neither reason
      is true of it. **The pick**: the script builds the two approved reasons and no other, and
      a third is BVJ’s to word before it is built; Claude’s suggestion for it is “the law
      forbade it until [date].” The other way builds that third reason now, on words no one has
-     approved. **For BDR**: nothing until the words exist.
+     approved. **BVJ took the pick with the other seven, and then the suggestion** (2026-12-15:
+     “go with your suggestion for 154”). **So the third reason is approved and built: “the law
+     forbade it until [date].”** The script takes it as `--why law`, beside `--why court` and
+     `--why at-once`, and takes no reason but those three. **For BDR**: nothing to build; it is
+     one more sentence `text` can be.
 155. **After a notebook is replaced, every signed-in session reads a `demand` notice and may
      mark it** (“How a client gets it”). 140 and 141 give both to any signed-in session where
      the account has no notebook, and a replaced notebook leaves the account with none. **The

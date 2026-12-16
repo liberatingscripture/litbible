@@ -204,14 +204,22 @@ const DEMANDED = Object.freeze({
   notebook: "what is in your notebook",
   locked: "your notebook’s locked records, which we cannot open while end-to-end encryption is on",
 });
+/** Who forbade telling first, in a notice written afterward: each is followed by "forbade it until [date]." */
+const FORBADE = Object.freeze({ court: "a court", law: "the law" });
+const pickOwn = (value, choices) => (typeof value === "string" && Object.hasOwn(choices, value) ? choices[value] : null);
 
 /**
  * A legal demand's notice, to one account.
  *
  *   form: "before"   before anything is handed over: needs `answerBy`
  *   form: "after"    afterward, where we couldn't tell first: needs `gave`,
- *                    and `why`: "forbidden" (a court forbade it, with
- *                    `until`) or "at-once" (it had to be answered at once)
+ *                    and `why`: "court" (a court forbade it, with `until`),
+ *                    "law" (the law forbade it with no court, with `until`),
+ *                    or "at-once" (it had to be answered at once)
+ *
+ * The three reasons are BVJ's words (the third, 2026-12-15; the spec's "Still
+ * open," 154). A notice says which of them is true: "court" for a court's
+ * order of silence, "law" only where the silence was the law's own.
  *
  * `received`, `answerBy`, `gave`, `until` are days; `instrument` is warrant,
  * order, or subpoena; `issuer` the court or agency; `number` the demand's
@@ -236,12 +244,13 @@ export function demandWords(parts) {
   if (parts.form === "after") {
     if (parts.answerBy != null) fail("--answer-by belongs to a notice written before anything is handed over (--form before).");
     const gave = longDate(parts.gave, "The day we gave it (--gave)");
+    const forbade = pickOwn(parts.why, FORBADE);
     let why;
-    if (parts.why === "forbidden") why = `a court forbade it until ${longDate(parts.until, "The day until which telling was forbidden (--until)")}`;
+    if (forbade) why = `${forbade} forbade it until ${longDate(parts.until, "The day until which telling was forbidden (--until)")}`;
     else if (parts.why === "at-once") {
-      if (parts.until != null) fail("--until belongs with --why forbidden.");
+      if (parts.until != null) fail("--until belongs with --why court or --why law.");
       why = "it had to be answered at once";
-    } else fail("--why is one of: forbidden, at-once.");
+    } else fail("--why is one of: court, law, at-once.");
     return (
       `On ${received}, ${instrument} from ${issuer}, number ${number}, required us to give ${what}. ` +
       `We gave it on ${gave}. We could not tell you first because ${why}. ${tail}`

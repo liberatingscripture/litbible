@@ -219,8 +219,8 @@ against a local D1 made from the real migrations.
   kind's approved words, word for word, that words come back from D1
   exactly as written, every statement the script can make held to four
   tables, and each use against the database. **Each condition in `src/`, in migration `0006`, and in the
-  script's steps was weakened in turn, 63 in all, and a test in these four
-  files failed for 62 of them.** The one that didn't: the mark's guard left
+  script's steps was weakened in turn, 71 in all, and a test in these four
+  files failed for 70 of them.** The one that didn't: the mark's guard left
   on the lists alone, since every change of key moves the lists too
   (`notices-races.test.js` says so at its top).
 - `notebook.test.js`: the same life with freshly made keys, and the flows the
@@ -1296,9 +1296,6 @@ node scripts/notice.mjs remove  --env preview --ref 3F9A-27C1
 - **The spec's "Still open," 148 to 155**, are this step's readings. BVJ
   took all eight as written (2026-12-15), and each is for BDR to confirm
   (`STUDY-DESK-FOR-THE-APPS.md`, ask 39).
-- **One case has no sentence** (154): a demand answered in a silence the
-  law set with no court. The script can't write that notice until BVJ
-  words a third reason for the "afterward" sentence.
 
 ## Production
 

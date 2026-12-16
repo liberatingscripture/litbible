@@ -134,12 +134,18 @@ describe("the words of each kind, as BVJ took them on 2026-12-14", () => {
     );
   });
 
-  it("a legal demand, afterward: a court forbade telling, or it had to be answered at once", () => {
+  it("a legal demand, afterward: a court forbade telling, the law did, or it had to be answered at once", () => {
     const after = { ...demand, form: "after", answerBy: undefined, gave: "2026-12-20" };
-    expect(script.demandWords({ ...after, instrument: "warrant", what: "notebook", why: "forbidden", until: "2027-01-05" })).toBe(
+    expect(script.demandWords({ ...after, instrument: "warrant", what: "notebook", why: "court", until: "2027-01-05" })).toBe(
       "On December 14, 2026, a search warrant from the Superior Court of California, County of Alameda, number RG-2026-1234, " +
         "required us to give what is in your notebook. We gave it on December 20, 2026. " +
         "We could not tell you first because a court forbade it until January 5, 2027. If you write to us about this, include the reference below.",
+    );
+    // The third reason, for a silence the law set with no court (BVJ, 2026-12-15; the spec's "Still open," 154).
+    expect(script.demandWords({ ...after, why: "law", until: "2027-06-01" })).toBe(
+      "On December 14, 2026, a subpoena from the Superior Court of California, County of Alameda, number RG-2026-1234, " +
+        "required us to give details about your account. We gave it on December 20, 2026. " +
+        "We could not tell you first because the law forbade it until June 1, 2027. If you write to us about this, include the reference below.",
     );
     expect(script.demandWords({ ...after, instrument: "order", what: "locked", why: "at-once" })).toBe(
       "On December 14, 2026, a court order from the Superior Court of California, County of Alameda, number RG-2026-1234, " +
@@ -170,9 +176,16 @@ describe("the words of each kind, as BVJ took them on 2026-12-14", () => {
     refuses(() => script.demandWords({ ...demand, why: "at-once" }), /--why belongs/);
     const after = { ...demand, form: "after", answerBy: undefined, gave: "2026-12-20" };
     refuses(() => script.demandWords({ ...after, answerBy: "2026-12-30", why: "at-once" }), /--answer-by belongs/);
-    refuses(() => script.demandWords({ ...after }), /--why is one of: forbidden, at-once/);
-    refuses(() => script.demandWords({ ...after, why: "forbidden" }), /YYYY-MM-DD/);
-    refuses(() => script.demandWords({ ...after, why: "at-once", until: "2027-01-05" }), /--until belongs/);
+    refuses(() => script.demandWords({ ...after }), /--why is one of: court, law, at-once/);
+    // A reason is one of the three approved, by its own name: no other word, and nothing an object inherits.
+    for (const why of ["forbidden", "Court", "court ", "the law", "toString", "constructor", ["court"], 1]) {
+      refuses(() => script.demandWords({ ...after, why, until: "2027-01-05" }), /--why is one of: court, law, at-once/);
+    }
+    // A silence has the day it ended, whoever set it; a demand answered at once has none.
+    refuses(() => script.demandWords({ ...after, why: "court" }), /YYYY-MM-DD/);
+    refuses(() => script.demandWords({ ...after, why: "law" }), /YYYY-MM-DD/);
+    refuses(() => script.demandWords({ ...after, why: "law", until: "June 1" }), /YYYY-MM-DD/);
+    refuses(() => script.demandWords({ ...after, why: "at-once", until: "2027-01-05" }), /--until belongs with --why court or --why law/);
     refuses(() => script.demandWords({ ...after, gave: undefined, why: "at-once" }), /YYYY-MM-DD/);
     // A part is one line, and finishes no sentence of its own.
     refuses(() => script.demandWords({ ...demand, issuer: "the Superior Court." }), /leave its own off/);
