@@ -28,6 +28,14 @@ because nothing carried them there. This file is what carries them now.
 
 ## Waiting to hear from the apps
 
+**BDR, pull request #896 (the service's notice, built in the service)
+waits on your review before it merges**, as #878 did (2026-12-15). Its
+merge redeploys the preview both apps build against and applies migration
+`0006` for good. Review it on GitHub and approve it there, or answer under
+ask 39, which also asks your word on the spec's “Still open,” 148 to 155.
+**Until #896 merges, the spec's words for the notice as built are in that
+pull request, not on `main`.**
+
 **BDR, pull request #878 (step SK3, the spare key in the service) waits on
 your review and approval before it merges** (BVJ, 2026-12-13). Its merge
 redeploys the preview both apps build against and applies migration `0005`
@@ -780,10 +788,11 @@ needs the preview held (the entries of that date, “BDR's answers: 111 to
     bookmarks, and sheets,” iOS's “notes, highlights, and pins”), for BVJ
     and BDR to settle.
 38. **The service's notice: a design to confirm, and what each app does
-    with it** (asked 2026-12-14, the first entry below). The way for the
-    service to tell a reader something on their devices is designed and
-    not built: `STUDY-DESK-ENCRYPTION.md`, “A notice from the service,”
-    with nine picks under “Still open,” 139 to 147. It starts from the
+    with it** (asked 2026-12-14, in the entry of that date). The way for
+    the service to tell a reader something on their devices is designed,
+    and since 2026-12-15 built in the service alone (ask 39):
+    `STUDY-DESK-ENCRYPTION.md`, “The service's interface,” “A notice from
+    the service,” with nine picks under “Still open,” 139 to 147. It starts from the
     shape both apps gave on 2026-11-30 and goes past it in the eight
     places the entry lists. **BVJ took all nine as written on
     2026-12-14**, with the draft's sentences, so each waits on you
@@ -799,9 +808,138 @@ needs the preview held (the entries of that date, “BDR's answers: 111 to
        `POST /notices/shown`, and the refusal be in what freezes on
        their words alone, with the service's code after? If not, this is
        the interface's first addition, and whether that is a new
-       interface version is yours and BVJ's to say.
+       interface version is yours and BVJ's to say. (Since 2026-12-15
+       the service's code exists: ask 39.)
+39. **The service's notice is built in the service: a review, and eight
+    readings** (asked 2026-12-15, the first entry below). The service
+    now answers `notices` and `suspended`, takes `POST /notices/shown`,
+    and refuses a suspended account, to picks 139 to 147 as BVJ took
+    them. Three things, by number:
+    1. **Review pull request #896 before it merges**, as for #878: the
+       spec's “A notice from the service,” and whatever of the service's
+       code and tests you want to read. Merging it redeploys the preview.
+    2. **Confirm or change 148 to 155**, by number: what building it had
+       to decide (the entry lists each, with what it means for an app).
+    3. **Say what each app needs to test it**: which test account BVJ
+       should write a notice to or suspend on the preview (named by a
+       passkey's credential id, or by the account id Apple or Google
+       gives for it), and of which kinds.
 
 ## The list
+
+### 2026-12-15, the service's notice is built in the service: what the preview will answer, and eight readings (ask 39)
+
+**This changes what the preview answers once pull request #896 merges.**
+#896 is open and waits on BDR's review. This entry and ask 39 went to
+`main` ahead of it, in a docs-only pull request, so that both apps hear
+before the preview changes (BVJ, 2026-12-15: “Yes, docs first”). Merging
+#896 redeploys the preview and applies migration `0006`. **If either app
+needs the preview left as it is for a while, say so here or on #896
+before it merges.** It is the second step of the notice (the entry of
+2026-12-14, ask 38): the service alone. No client reads a notice yet, the
+website included, and no page promises one.
+
+**It is built to picks 139 to 147 as BVJ took them**, since ask 38 had no
+answer on `main` or on `claude/featherboa-build` while it was built (BDR's
+yes to all nine came after, in #895). If you change a pick, the service
+changes with it; say so by number. **The words are in #896 until it
+merges**: there, `STUDY-DESK-ENCRYPTION.md`, “The service's interface,”
+“A notice from the service,” holds the notice as built, where `main`'s
+copy still has the design as a draft section. It rests on Fable's research
+on the legal questions (research, not legal advice).
+
+**What the preview answers that it didn't.**
+
+1. **`GET /account` has two more members**, after `serviceKey`, on every
+   account: `notices`, always a list, and `suspended`, `null` or a time.
+   **An app that decodes that answer strictly needs to let them through**,
+   as with `serviceKey` and `session.new` in step SK3. Until BVJ writes a
+   notice, `notices` is `[]` and `suspended` is `null` for everyone.
+
+   ```text
+   "notices": [ { "id": "<uuid>", "kind": "policy", "text": "…", "link": "/privacy/",
+                  "posted": "<time>", "effective": "2027-03-12", "significant": false,
+                  "ref": null, "shown": null } ],
+   "suspended": null
+   ```
+
+2. **`POST /notices/shown`** with `{ "ids": [ … ] }`, 1 to 20 UUIDs, answers
+   `{ "notices": [ … ] }` as `GET /account` then lists them. Only an open
+   session that isn't new to the notebook may send it, or any signed-in
+   session where the account has no notebook. Otherwise: `not_open` (403,
+   with `kid`), or `not_allowed` (422) by the rule `new_session`, with
+   `until`. An id that isn't listed for the session is passed over, with
+   a 200.
+3. **The refusal `suspended`** (403), on every request from a suspended
+   account but five (`GET /account`, `POST /notices/shown`,
+   `DELETE /session`, `DELETE /account`, `DELETE /waiting`):
+
+   ```text
+   → 403 { "time": "…", "error": "suspended", "message": "…",
+           "notice": { … the account's `suspended` notice … } or null }
+   ```
+
+   It comes after `sign_in` and before every other refusal, so a device
+   that would have been told `not_open` is told `suspended`. Signing in is
+   not refused.
+4. **Nothing else moves.** No key, seal, record, or vector changes, the
+   interface's version is still 1, and every request that existed answers
+   as it did.
+
+**No notice exists on the preview until BVJ writes one**, with a script
+at BVJ's own terminal (`workers/notebook-service/scripts/notice.mjs`; no
+request writes a notice, 142). To see one in an app, send BVJ what names
+a test account: its passkey's credential id, or the account id Apple or
+Google gives for it (the `sub` in the identity token). BVJ can then write
+it a notice of any kind, or suspend it, and lift or remove it afterward.
+
+**Eight readings the design didn't make** (the spec's “Still open,” 148
+to 155, each with the other ways). Each is built as its pick says.
+**BVJ took all eight as written on 2026-12-15** (“Yes, all eight”), so
+each is **for BDR to confirm**.
+
+- **148. A request refused `suspended` changes nothing**: it doesn't make
+  the session longer or move the device's “last seen.” An app that reads
+  its account as it does today (one of the five) keeps its session.
+  Nothing to build.
+- **149. The hourly sweep of accounts never set up leaves a suspended
+  account alone.** Nothing to build.
+- **150. A notice's times.** `posted` is the database's clock. A changed
+  policy is offered to accounts made before 00:00 UTC of its `effective`
+  day, and never to fewer than those made before it was written.
+  `effective` is a day: show it as a date, with no time zone.
+- **151. The form of `POST /notices/shown`.** The session first, then who
+  may send it, then the body. `ids` missing, not a list, empty, or longer
+  than 20 is `bad_request` with `field: "ids"`; a malformed id is
+  `ids[1]` (the first at fault); a repeated id is marked once and is no
+  fault. A mark sent as a session is being closed may be answered
+  `not_open` or `sign_in`: keep the ids and send them when you may, as
+  for a session that is new.
+- **152. A suspension is two writes**, the notice and then the mark, so
+  for a moment an account can have neither or only the notice (which is
+  then listed to no one). An app never sees a half: it sees `suspended`
+  with its notice, or nothing. **`notice` can be `null`** in the refusal,
+  only if a database were edited by hand: show the app's own words for
+  “this account is suspended” there.
+- **153. The script fills every kind's sentence from parts**, so `text`
+  is always one of the sentences in the spec's “The words of each,” with
+  its blanks filled. It holds no `<` or `>`, and a `link` never holds two
+  slashes together. Show `text` as plain text, as it comes.
+- **154. A demand's “afterward” sentence has a third reason**: “the law
+  forbade it until [date],” for a silence the law set with no court,
+  beside “a court forbade it until [date]” and “it had to be answered at
+  once” (BVJ, 2026-12-15). Nothing to build: it is one more sentence
+  `text` can be.
+- **155. After a notebook is replaced, every signed-in session of the
+  account is listed a `demand` notice and may mark it**, since the
+  account then has no notebook. Nothing to build: it is 140 and 141 as
+  written.
+
+**The freeze** (ask 38.3) stands as asked. The service's code now exists,
+so what freezes on 2026-12-24 can be these members, this request, and
+this refusal as built, if 139 to 155 are settled by then.
+
+**What is asked of you is ask 39**, above.
 
 ### 2026-12-15, BDR's answers: line 129's second case, 131 to 138, and the words (asks 35, 36, and 37)
 
