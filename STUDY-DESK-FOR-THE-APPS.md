@@ -28,19 +28,25 @@ because nothing carried them there. This file is what carries them now.
 
 ## Waiting to hear from the apps
 
+**BDR, `/privacy` and the Terms promise the service's notice since
+2026-12-16** (step 4, the words; the entry of that date, “the pages
+promise the notice”). Nothing in the preview changes. Both effective dates
+moved. **Ask 41** asks for a line in each app's What's New, your word that
+each app's notice sheet and its stop on `suspended` come before the app
+offers accounts (two sentences on the pages lean on them), and whether the
+apps' own sections of `/privacy` need a sentence for what an app keeps of a
+notice.
+
 **BDR, the website reads the service's notice since 2026-12-16** (step 3;
 the entry of that date, “the website reads the notice”). Nothing in the
 preview changes. **Ask 40** puts four readings the website made (BVJ took
 all four as written on 2026-12-16) to you, where each bears on an app, and
 asks one question: how each app learns that a suspension was lifted.
 
-**BDR, pull request #896 (the service's notice, built in the service)
-waits on your review before it merges**, as #878 did (2026-12-15). Its
-merge redeploys the preview both apps build against and applies migration
-`0006` for good. Review it on GitHub and approve it there, or answer under
-ask 39, which also asks your word on the spec's “Still open,” 148 to 155.
-**Until #896 merges, the spec's words for the notice as built are in that
-pull request, not on `main`.**
+**#896 (the service's notice, built in the service) merged on 2026-12-16**
+on your approval (the entry “#896 is merged”): the preview has it, and
+migration `0006` is applied there. Ask 39 is answered but for Android's
+words for a suspension with no notice (ask 40.3).
 
 **BDR, pull request #878 (step SK3, the spare key in the service) waits on
 your review and approval before it merges** (BVJ, 2026-12-13). Its merge
@@ -842,6 +848,85 @@ needs the preview held (the entries of that date, “BDR's answers: 111 to
     privately.
 
 ## The list
+
+### 2026-12-16, the pages promise the notice (step 4): what `/privacy` and the Terms now say, and What's New (ask 41)
+
+**Nothing changes in what the preview answers, in any request, or in a
+vector.** This is the notice's fourth step (the entry of 2026-12-14, ask
+38, “What is left”): the words. `/privacy`, `/terms/`, and
+`/delete-account/` now say what the service and the website have done
+since steps 2 and 3, and `DISASTER-RECOVERY.md` says when BVJ writes a
+notice. Every sentence is BVJ's to take; the pull request lists them, and
+until it merges this entry is in it, not on `main`. Accounts stay closed.
+The full text of each change, as it was and as it is, is the spec's
+“What the pages will say” (`STUDY-DESK-ENCRYPTION.md`, “A notice from the
+service”).
+
+**What the pages now say** (the apps link `/privacy`, and `/terms/` is
+the agreement for the apps too):
+
+1. **`/privacy`, “Telling you”**: “Unless a court or the law forbids it,
+   we will tell you about a demand for your account by a notice on your
+   devices, before we hand anything over if we can and afterward if we
+   can’t. Your devices show it the next time you open LIT Bible while
+   signed in. We keep no email address for an account, so that notice is
+   the one way we can reach you.” (It said we couldn't promise to.)
+2. **`/privacy`, “If someone gets in”** gains: “We will also put a notice
+   on your devices as soon as the service is safe to run.”
+3. **`/privacy`, a new paragraph, “A notice from us”**: what a notice is
+   (the four kinds), that a reader sees it once, “on the website, on your
+   account page, with a line on the page you are reading, and in each
+   app,” and that it “never asks you to type anything, sign in, or pay,
+   and it never opens a page off this site” (the spec's limits, 139, said
+   to the reader).
+4. **`/privacy`, what the service keeps and for how long**: a notice to
+   the account (its words and when), the suspension and since when, and
+   the marks of notices shown, each with its retention (139); and the
+   website's own paragraph on `lit-desk-sync` names the ids a browser
+   keeps of notices shown and not yet marked (158).
+5. **`/terms/`, “Using the service fairly”** gains: “If we suspend an
+   account, your devices will say so the next time they try to sync, with
+   the reason in a few words and how to write to us.” and “We close an
+   account only after it has been suspended for 30 days, unless a court or
+   the law requires it sooner.” (143; the research's question 9).
+6. **`/delete-account/`, “What is deleted”** gains the notices to the
+   account and the marks.
+7. **Both effective dates moved to December 17, 2026** (the day the pull
+   request was expected to merge; a later merge moves them first), each
+   page saying “What changed” at its top for 30 days, with step SK5's
+   change kept under “Earlier” for its own 30 days.
+
+**Ask 41, for BDR:**
+
+1. **What's New.** `/privacy` promises a note in the apps' What's New
+   for every change, and `/terms/` for a change that affects the apps,
+   which this one does (the suspended account's sentence). As ask 37
+   asked for step SK5: a line in each app's next release, something like
+   “Our privacy policy and Terms of Use changed on December 17, 2026: we
+   now promise to tell you of a legal demand or a suspension by a notice
+   on your devices.” Say whether Google Play's “significant change” entry
+   (ask 25.2) applies to this one; our reading is that it doesn't, since
+   it only adds a promise, but that call is yours.
+2. **Two sentences lean on each app's sheet and its stop on
+   `suspended`.** “Your devices show it once, the next time you open LIT
+   Bible there while signed in: … and in each app” (above, 3) and “your
+   devices will say so the next time they try to sync” (above, 5) are
+   kept by the website alone until an app has its notice sheet (ask 38.2)
+   and a clean stop on the refusal `suspended` (ask 39: iOS says “try
+   again” today, Android keeps retrying). Accounts are closed, so no
+   reader meets the gap. Say for each app that both come before the app
+   offers accounts, or say what you would rather the pages said meanwhile.
+3. **The apps' own sections of `/privacy`.** The website's paragraph
+   names what a browser keeps of a notice (ids and times, never the
+   words). “Your reading data (app)” points at “Accounts and sync” for
+   the account and says nothing of what an app keeps on the device for a
+   notice: each keeps the ids of marks not yet sent (ask 39; iOS forgets
+   them at sign-out). Those sections are yours to correct: say whether
+   either needs a sentence, and if so give it, and we'll add it with the
+   next change to the page.
+
+**What we need from you**: ask 41. Nothing is held on it: the pull
+request merges on BVJ's word, as step SK5's did (ask 37's decision 9).
 
 ### 2026-12-16, the website reads the notice (step 3): what the website does with one, and four readings (ask 40)
 

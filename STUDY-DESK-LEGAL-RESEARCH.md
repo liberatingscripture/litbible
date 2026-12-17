@@ -32,9 +32,17 @@ for this, it says so.
     in North America”: the database's location hint names a region, not
     a country, and production's database isn't made.
   - **9.1, 15.4, and 18** need a notice the service can put on a reader's
-    devices, which isn't built. The page uses each one's fallback, and
-    BVJ decided the notice is built before accounts open, when the three
-    sentences are strengthened.
+    devices. BVJ decided it is built before accounts open (2026-12-14),
+    and it was (`STUDY-DESK-ENCRYPTION.md`, “A notice from the service”):
+    the pages used each one's fallback until 2026-12-16 and carry the
+    three promises since (that spec's “What the pages will say”). Two
+    differ from the drafts here: 15.4's “Unless a court forbids it” reads
+    “Unless a court or the law forbids it,” since one kind of request
+    forbids telling with no court (18 U.S.C. 2709(c); the spec's “When
+    one is written, and when it isn't”); and 18's “on your devices and on
+    this page” is two sentences, the page first and the notice “as soon
+    as the service is safe to run,” since a service switched off after a
+    break-in answers no one.
   - **16** writes “no person does” and “LIT.” The pages say “No person at
     the Liberating Scripture Collective opens or reads it,” and name the
     site “LIT Bible” (BVJ, 2026-12-14).

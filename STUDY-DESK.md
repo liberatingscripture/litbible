@@ -6427,11 +6427,11 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
      has no email address, so this is the only way to tell one reader
      something: that a court has demanded their account, that their
      account is suspended (with a refusal that says so by name), or that
-     someone got into the service. Until it is built, the pages say what
-     is true without it: `/privacy` makes no promise to tell a reader of a
-     demand and promises word of a break-in at the top of that page, and
-     `/terms/` says only that we will look again if asked. **The change
-     that changes the pages strengthens those three sentences.** **Its
+     someone got into the service. Until 2026-12-16 the pages said what
+     was true without it: `/privacy` made no promise to tell a reader of a
+     demand and promised word of a break-in at the top of that page, and
+     `/terms/` said only that we will look again if asked. **The fourth
+     step strengthened those three sentences** (below). **Its
      design is written** (2026-12-14, a session of its own; now
      `STUDY-DESK-ENCRYPTION.md`, “The service's interface,” “A notice from
      the service”), starting from the apps' shape, a list of notices in
@@ -6509,13 +6509,45 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
      4. The words: the three sentences strengthened, what is newly kept
         on `/privacy` and `/delete-account/`, and the two runbook steps
         in `DISASTER-RECOVERY.md` (the spec's “What the pages will say”
-        quotes each as it is and as it would be). It moves both pages'
-        effective dates. **Until it is done, the service keeps a notice,
-        a mark, and a suspension that `/privacy` doesn't name**, so no
-        notice is written to an account that isn't a tester's.
+        quotes each as it was and as it is). **Written, 2026-12-16** (a
+        session of its own; a pull request against `main`): `/privacy`
+        promises word of a legal demand by a notice “unless a court or
+        the law forbids it,” before handing anything over where it can
+        and afterward where it can't, and a notice after a break-in once
+        the service is safe to run; a new paragraph, “A notice from us,”
+        says what a notice is, where it shows, and what it never asks;
+        `/terms/` says a suspended account's devices say so, with the
+        reason and how to write to us, and that an account is closed only
+        after 30 days suspended, unless a court or the law requires it
+        sooner; `/privacy` names what the service keeps (a notice, its
+        words and when; the suspension and since when; the marks of
+        notices shown) with how long, and what a syncing browser keeps in
+        `lit-desk-sync` (the ids of notices shown and not yet marked, and
+        which a page last said were waiting); `/delete-account/` lists
+        the notices and the marks; `DISASTER-RECOVERY.md`'s demand gets
+        the five points on when a notice is written, and the break-in a
+        step for the notice once the service is safe to run. Both
+        effective dates moved to 2026-12-17 (the merge day as expected; a
+        later merge moves them first), each with “What changed” for 30
+        days. **Every sentence is BVJ's to take** (listed in the pull
+        request; one reading, the spec's “Still open,” 160, is put to BVJ
+        with a pick), and `test/desk-notice-words.test.js` holds all
+        three pages and the runbook to the words. Checked: `npm test`,
+        `npm run check`, `npm run build`, `npm run check:links`, and the
+        three pages seen from the branch's own build. **Featherboa's
+        copies take the same**, without editing `claude/featherboa-build`
+        here: its `src/pages/privacy.astro`, `terms.astro`, and
+        `delete-account.astro` (its own, since #898, which write
+        “Notebook” and “Study”), with `test/desk-notice-words.test.js`
+        new here; `DISASTER-RECOVERY.md`, `src/pages/CLAUDE.md`,
+        `src/scripts/desk/sync/CLAUDE.md`, the spec, and this file reach
+        it with the next merge of `main`. The apps are told under ask 41
+        (`STUDY-DESK-FOR-THE-APPS.md`): What's New, and that an app's
+        sheet and its stop on `suspended` are what keep two of the
+        sentences in an app.
      5. Each app's sheet (BDR).
-     Built in the service and on the website: no app reads a notice yet,
-     and no page promises one.
+     Built in the service and on the website, and promised on the pages:
+     no app reads a notice yet.
    - **A changed policy, shown once to every signed-in reader** (BVJ,
      2026-11-30, C; both pages have promised it “once accounts are open”
      since step SK5). On the website's account page: **built,

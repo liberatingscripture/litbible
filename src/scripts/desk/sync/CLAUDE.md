@@ -255,7 +255,8 @@ each one cheap to change: one constant, one function, one place.
 15. **A notice from the service, and a suspended account** (the notice's
     third step, 2026-12-16; the spec's "A notice from the service," the
     sentences marked "the website, as built," and "Still open," 156 to
-    159, each for BVJ and then BDR). An account keeps no name and no email
+    159, which BVJ took as written that day and which wait on BDR where
+    one bears on an app). An account keeps no name and no email
     address, so a notice is the one way LIT Bible can tell a reader of a
     changed policy, a legal demand, a suspension, or a break-in. Every
     pass already asks the account, so this costs no request:
@@ -290,10 +291,13 @@ each one cheap to change: one constant, one function, one place.
       next visit. An id is dropped once a pass lists its notice shown
       (`pruneKept`), never on the answer to its own mark: what a page shows
       is read from the last pass's list, and dropping it sooner would show
-      the notice again. **`/privacy`'s sentence for the value is owed to
-      the step that changes the pages** (the spec's "What the pages will
-      say," 4), which this step was told to leave alone; rule 5's "in the
-      same change" is met there.
+      the notice again. **`/privacy` names the value** since the notice's
+      fourth step (2026-12-16), in its paragraph on `lit-desk-sync`: the
+      ids of the notices this browser showed and couldn't yet mark, and
+      which a reading page last said were waiting, never a notice's words
+      (`test/desk-notice-words.test.js`). The third step was told to leave
+      the pages alone, so rule 5's "in the same change" was met one step
+      later.
     - The stand-in service answers all of it (`notice`, `suspend`, and
       `lift` on it write as BVJ's script does), and the service's own code
       is driven through its script's library (`notices` in

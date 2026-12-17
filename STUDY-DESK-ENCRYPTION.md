@@ -49,8 +49,9 @@ from the service,” the sentences marked “the website, as built,” and “St
 each a reading the design didn’t make; BVJ took all four as written on 2026-12-16, “Yes, all
 four,” and each is for BDR where it bears on an app): its connector stops on
 `suspended` in the notice’s words, its account page puts each notice in front of the reader and
-marks it shown, and a reading page says one is waiting. No app reads one yet, no page promises
-one, and nothing of it is in the reference or the vectors: it changes no key, no seal, and no
+marks it shown, and a reading page says one is waiting. **The pages promise it since the fourth
+step, 2026-12-16** (“What the pages will say”; each sentence BVJ’s to take). No app reads one
+yet, and nothing of it is in the reference or the vectors: it changes no key, no seal, and no
 record.
 
 **Draft 2 (2026-11-23) is what everything built so far was built to, and it still holds for a
@@ -2992,8 +2993,10 @@ notice exists. **The website reads a notice (the third step, 2026-12-16)**: its 
 on `suspended` in the notice’s words, its account page shows each notice and marks it shown, and
 a reading page says one is waiting; where that step read something the design didn’t say, the
 sentence below is marked “the website, as built” and has a number under “Still open,” 156 to
-159. **No app reads one yet, and no page promises one.** The pages’ words and each app’s sheet
-follow (“What is left”). No notice has been written anywhere but in a test.
+159. **The pages promise it since the fourth step, 2026-12-16** (“What the pages will say”: each
+sentence is BVJ’s to take, and the step’s pull request lists them). **No app reads one yet**: each
+app’s sheet is what is left (“What is left,” 5). No notice has been written anywhere but in a
+test.
 
 **Why.** An account keeps no name and no email address, so LIT Bible has no way to tell one
 reader anything. Four messages need one:
@@ -3077,8 +3080,8 @@ its day, as one that changes at once is, is offered to the accounts made before 
   days, as it holds the rest.
 
 **“What the service holds” has the three lines this adds**: a notice, the mark that an account
-was shown a notice to every account, and whether an account is suspended. `/privacy` has to say
-them before accounts open (under “What the pages will say”).
+was shown a notice to every account, and whether an account is suspended. `/privacy` says them
+since 2026-12-16 (under “What the pages will say,” 4).
 
 #### How a client gets it
 
@@ -3172,8 +3175,8 @@ POST /notices/shown   { "ids": [ "<uuid>", … ] }
   it put in front of its reader and couldn’t mark, in the sync’s own storage, shows each no more,
   drops an id once a pass lists its notice shown, and sends the mark again from the account
   page’s next visit and from a reading page at most every fifteen minutes, from a session that is
-  open. `/privacy`’s sentence for what it keeps is owed to the step that changes the pages
-  (“What the pages will say,” 4).
+  open. `/privacy` names what it keeps since the fourth step, 2026-12-16 (“What the pages will
+  say,” 4).
 - **The order of its checks** (as built; 151). The session first (`sign_in`); then who may send
   it, `not_open` before `new_session`, whatever the body holds; then the body. `ids` that is
   missing, not a list, empty, or longer than 20 is `bad_request` with `field: "ids"`. An id that
@@ -3432,55 +3435,86 @@ changed, in a sentence.] You can read it now.”
 
 #### What the pages will say
 
-**The pages aren’t changed by the design, or by the service’s step** (147). The step that changes
-them strengthens three sentences that step SK5 wrote to be true without the notice, and adds
-what is newly kept. Each is BVJ’s to approve then, and each is a change that moves both pages’
-effective dates. **It comes before accounts open**: until then the service keeps a notice, a
-mark, and a suspension that `/privacy` doesn’t name, for no account but a tester’s.
+**The pages aren’t changed by the design, or by the service’s step** (147). **The fourth step
+changed them on 2026-12-16**, as below: it strengthened three sentences that step SK5 wrote to be
+true without the notice, added what is newly kept, added one paragraph on what a notice is, and
+moved both pages’ effective dates to 2026-12-17, the day its pull request was expected to merge
+(a later merge moves them first). **Each sentence is BVJ’s to take, and the pull request lists
+them**; where a sentence reads something this design doesn’t settle, it is 160 under “Still
+open.” Until it merged, the service kept a notice, a mark, and a suspension that `/privacy`
+didn’t name, for no account but a tester’s. **Each item below gives the sentence as it was
+(“Before”) and as the page has it (“Since”).**
 
-1. **`/privacy`, “Legal demands,” “Telling you.”** Now: “We keep no email address for an
+1. **`/privacy`, “Legal demands,” “Telling you.”** Before: “We keep no email address for an
    account, and the service has no way yet to put a message on your devices, so we can’t promise
-   to tell you about a demand for your account. If that changes, this page will say so.” Then:
+   to tell you about a demand for your account. If that changes, this page will say so.” Since:
    “Unless a court or the law forbids it, we will tell you about a demand for your account by a
    notice on your devices, before we hand anything over if we can and afterward if we can’t.
    Your devices show it the next time you open LIT Bible while signed in. We keep no email
-   address for an account, so that notice is the one way we can reach you.”
-2. **`/privacy`, “If someone gets in.”** Now: “If we learn that anyone got into the service in a
-   way that could have exposed your notebook or your account, we will say so at the top of this
-   page, and say what we know, within days and not weeks.” Then: “If we learn that anyone got
+   address for an account, so that notice is the one way we can reach you.” (The second sentence
+   is 160.)
+2. **`/privacy`, “If someone gets in.”** Before: “If we learn that anyone got into the service in
+   a way that could have exposed your notebook or your account, we will say so at the top of this
+   page, and say what we know, within days and not weeks.” Since: “If we learn that anyone got
    into the service in a way that could have exposed your notebook or your account, we will say
    so at the top of this page, and say what we know, within days and not weeks. We will also put
    a notice on your devices as soon as the service is safe to run.”
-3. **`/terms/`, “Using the service fairly.”** Now: “We may suspend or close an account used in
+3. **`/terms/`, “Using the service fairly.”** Before: “We may suspend or close an account used in
    these ways. We never open a notebook to decide; we decide only from how the service is being
    used. If you think we got it wrong, write to us and we will look again. Your notebook stays on
-   each of your devices.” Then: “We may suspend or close an account used in these ways. We never
+   each of your devices.” Since: “We may suspend or close an account used in these ways. We never
    open a notebook to decide; we decide only from how the service is being used. If we suspend an
    account, your devices will say so the next time they try to sync, with the reason in a few
    words and how to write to us. If you think we got it wrong, write to us and we will look
    again. We close an account only after it has been suspended for 30 days, unless a court or
-   the law requires it sooner. Your notebook stays on each of your devices.”
-4. **`/privacy`, “What the service keeps, and can read,”** gains: “a notice we have put on your
+   the law requires it sooner. Your notebook stays on each of your devices.” In an app, the
+   sentence is kept by its notice sheet and its stop on `suspended` (ask 41).
+4. **`/privacy`, “What the service keeps, and can read,”** gained: “a notice we have put on your
    account, if we ever have (that a court or a government demanded information about your
-   account, or that your account is suspended): its words and when we wrote it; and for each
-   notice your devices have shown you, the ones we send to every reader included, when a device
-   first showed it;”. **“How long each thing is kept”** gains: “a notice put on your account
-   alone: until 90 days after one of your devices shows it, or for a suspension until it ends;”
-   and “the note of when you were shown a notice that went to every reader: until you delete
-   your account;”. **And the website’s own paragraph on `lit-desk-sync`** (“Where your notes
-   are kept”) gains what the website keeps since 2026-12-16 (158): the ids of the notices this
-   browser has shown you and not yet been able to tell the service it did, and when a page you
-   were reading last said a notice was waiting; ids and times, never a notice’s words.
-5. **`/delete-account/`, “What is deleted,”** gains the notices to the account and the note of
-   which it was shown.
-6. **`DISASTER-RECOVERY.md`**, “When a legal demand arrives,” step 8, and “Someone got into the
-   service,” step 3, change with the page, as that section says they must.
+   account, or that your account is suspended): its words and when we wrote it; whether your
+   account is suspended, and since when; and for each notice your devices have shown you, the
+   ones we send to every reader included, when a device first showed it.” (The design’s draft
+   left out the account’s own mark, suspended and since when; the page names it, since “What
+   the service holds” lists it.) **“How long each thing is kept”** gained: “a notice put on your
+   account alone: until 90 days after one of your devices shows it, or until you delete your
+   account if none ever does; for a suspension, the notice and the note that your account is
+   suspended stay until the suspension ends;” and “the note of when you were shown a notice that
+   went to every reader: until you delete your account or we remove the notice;” (each a little
+   fuller than the draft, to match “How long each thing is kept” above). **And the website’s own
+   paragraph on `lit-desk-sync`** (“What we collect”) gained what the website keeps since
+   2026-12-16 (158): “So that a page you are reading can tell you when a request is waiting on
+   your account, when a device joins your notebook, or that we have put a notice on your account,
+   that database also keeps when it last checked and what it has already told you: times, the
+   account’s own ids for them, and how the notebook’s encryption was set when it last looked,
+   never a device’s name or a notice’s words. It also keeps the ids of the notices this browser
+   has shown you and not yet been able to tell our service it did, so that it shows each once; an
+   id is dropped once the service lists that notice as shown.”
+5. **`/delete-account/`, “What is deleted,”** gained: “every notice we put on the account, and
+   the note of which notices it was shown;”.
+6. **`DISASTER-RECOVERY.md`**, “When a legal demand arrives,” step 8 (the five points under
+   “When one is written, and when it isn’t”), and “Someone got into the service,” a new step 4
+   (the notice once the service is safe to run, pointing at the page), changed with the page,
+   as that section says they must.
+7. **`/privacy`, “Accounts and sync,” a new paragraph, “A notice from us,”** between “Getting
+   your notebook back” and “If someone gets in,” so that the page says once what a notice is
+   before the three promises lean on it: “An account keeps no name or email address, so the one
+   way we can tell you something about your account is a notice that our service puts on it and
+   your devices show: that a court or a government has demanded information about your account,
+   that your account is suspended, that someone got into the service, or that this policy or our
+   Terms of Use change. Your devices show it once, the next time you open LIT Bible there while
+   signed in: on the website, on your account page, with a line on the page you are reading, and
+   in each app. A notice is words from us, sometimes with a link to a page on this site, and one
+   button to put it away. It never asks you to type anything, sign in, or pay, and it never opens
+   a page off this site.” The last two sentences are the limits under “What a notice is,” said
+   to the reader, so that words shown inside the product that ask for a code or a sign-in are
+   known not to be ours. (The second sentence is 160.)
 
 **Not changed by it**: the sentences on a changed policy (“every signed-in reader will see it
 once, on the website’s account page and in each app”), which already promise what this carries
 once accounts are open; and the Terms’ sentence on the service ending (“we will say so on the
 website and in the apps at least 90 days before it ends”), which the research didn’t ask to
-change and which a notice of a later kind could carry.
+change and which a notice of a later kind could carry. **Held by** `test/desk-notice-words.test.js`
+(the three pages and `DISASTER-RECOVERY.md`), beside `test/desk-spare-key-words.test.js`.
 
 #### What is left
 
@@ -3502,11 +3536,19 @@ In order, each a session and a pull request of its own, as the spare key’s ste
 3. **The website. Built, 2026-12-16**: the connector carries `notices` on its status and stops
    on `suspended` with the notice’s words; a reading page says a notice is waiting; the account
    page shows each one, marks it shown, and keeps what it couldn’t mark; and syncing goes on by
-   itself once a suspension is lifted. The readings it made are 156 to 159, each for BVJ and
-   then BDR, with the website’s own sentences. Featherboa’s copies take the same
+   itself once a suspension is lifted. The readings it made are 156 to 159, with the website’s
+   own sentences; **BVJ took all four as written on 2026-12-16**, and each waits on BDR where it
+   bears on an app (`STUDY-DESK-FOR-THE-APPS.md`, ask 40). Featherboa’s copies take the same
    (`STUDY-DESK.md`, “Order of work,” 4, this step). The interface didn’t change.
-4. **The words**: the six changes above, with both pages’ effective dates.
+4. **The words. Written, 2026-12-16**: the seven changes above, both pages’ effective dates
+   (2026-12-17), `DISASTER-RECOVERY.md`’s two steps, and `test/desk-notice-words.test.js`.
+   **Each sentence is BVJ’s to take** (its pull request lists them), and one reading is 160.
+   Featherboa’s copies of the three pages take the same (`STUDY-DESK.md`, “Order of work,” 4,
+   this step). The apps are told under ask 41.
 5. **Each app’s sheet** (BDR; ask 25.5 for a changed policy, and the same sheet for the rest).
+   Until an app has it, and its stop on `suspended` (ask 39), the pages’ “in each app” and
+   “your devices will say so the next time they try to sync” are kept by the website alone;
+   accounts are closed, so no reader meets the gap, and both come before an app offers accounts.
 
 ### How often a client may ask
 
@@ -5003,8 +5045,8 @@ as written on 2026-12-15 (“Yes, all eight”), and BDR said yes to all eight o
 **What did not change**: the reference, the vectors, the record format, every seal, the
 interface’s version, and every page. The website’s connector and account pages don’t read a
 notice yet; the root suite’s two stand-ins for the service answer all of it, ready for that
-step. `/privacy`, `/terms/`, and `/delete-account/` say nothing of it until the step that
-changes them, which comes before accounts open (“What the pages will say”).
+step. `/privacy`, `/terms/`, and `/delete-account/` said nothing of it until the fourth step
+(2026-12-16; “What the pages will say”).
 
 **Built as written, with nothing to decide**: 139 (the members and how long each thing is
 kept), 140 (who is listed what), 141 (who may say “shown,” the first mark, and ids in the
@@ -5022,6 +5064,12 @@ under a suspension offers only what the service answers (159). What it added to 
 in `src/lib/desk-notice.mjs` (how a client reads a notice; the words around one), the sync’s
 engine, status words, connector, and notices, and the account page’s `notices.js`
 (`src/scripts/desk/sync/CLAUDE.md`, rule 15; `src/scripts/desk/account/CLAUDE.md`, rule 30).
+
+**The fourth step, the words (2026-12-16), changed nothing in this interface either.** It changed
+`/privacy`, `/terms/`, `/delete-account/`, and `DISASTER-RECOVERY.md` as “What the pages will
+say” lists, moved both pages’ effective dates to 2026-12-17, and holds the words with
+`test/desk-notice-words.test.js`. The website’s `notices` value in `lit-desk-sync` is named on
+`/privacy` (158). One reading it made is 160; every sentence is BVJ’s to take.
 
 ## Still open
 
@@ -6257,7 +6305,8 @@ of a request to preserve alone, which the research hasn’t asked (144).
      something unbuilt is “don’t write it on trust.” **For BDR**: the apps’ own sections of
      `/privacy` aren’t touched by any of the six. **As built (2026-12-15)**: the service’s step
      changed no page, as its task said; the six are a step of their own (“What is left,” 4),
-     after the website’s and before accounts open.
+     after the website’s and before accounts open. **The pages changed on 2026-12-16** (the
+     fourth step; “What the pages will say,” now seven items), each sentence BVJ’s to take.
 
 **148 to 155 are what building the notice in the service had to decide** (2026-12-15; “Changed
 for the service’s notice”). Each is a reading the design didn’t make, the service is built as
@@ -6402,9 +6451,9 @@ bears on an app (`STUDY-DESK-FOR-THE-APPS.md`, ask 40).
      own mark, since what a page shows is read from the last pass’s list and dropping it sooner
      would show the notice again; the mark is sent again from the account page’s next visit
      (“OK” tries at once) and from a reading page at most every fifteen minutes, from a session
-     the account says is open (a refusal costs nothing but the try). **`/privacy`’s sentence for
-     it is owed to the step that changes the pages** (“What the pages will say,” 4), since that
-     step was told to leave the pages alone. The other way keeps nothing and shows the notice
+     the account says is open (a refusal costs nothing but the try). **`/privacy` names it since
+     the fourth step, 2026-12-16** (“What the pages will say,” 4); the third step was told to
+     leave the pages alone. The other way keeps nothing and shows the notice
      again at each visit until a mark lands, which for a session new to the notebook is seven
      days of the same demand. **For BDR**: each app keeps the same already (ask 39); nothing
      new.
@@ -6421,3 +6470,24 @@ bears on an app (`STUDY-DESK-FOR-THE-APPS.md`, ask 40).
      suspended, so this can’t be done. The notice on your account page says why. Nothing was
      changed.” The other way leaves every section drawn and lets each refusal say so. **For
      BDR**: nothing to build; the words an app shows beside a suspended account are its own.
+
+**160 is what writing the pages had to decide** (2026-12-16; the fourth step, “What the pages
+will say”). The design wrote the pages’ sentences, and the pages carry them as written; this is
+the one place a sentence reads something the design didn’t settle. **For BVJ**, with every
+sentence of the step.
+
+160. **How the page says when a device shows a notice** (“What the pages will say,” 1 and 7;
+     “How a client gets it”). The design’s sentence for `/privacy` reads “Your devices show it
+     the next time you open LIT Bible while signed in,” and the page’s new paragraph says the
+     same. A `demand` notice is listed only for an open session (140), so a device that is
+     signed in and hasn’t opened the notebook isn’t shown one: under “End-to-end encryption,” a
+     new device not yet approved or given the recovery code. **The pick**: the plain sentence,
+     as the design wrote it. The page uses “your devices” throughout for the devices that hold
+     your notebook (“every device that holds your notebook shows it,” “Your devices tell you
+     each time a device signs in and opens your notebook”), and under the default signing in is
+     what opens the notebook, so a signed-in device is one that has opened it. The one exception
+     is a device of a reader with the option on that is signed in and not yet let in, which is a
+     device the reader is still adding, while the notice waits on the devices they already use.
+     The other way says “on a device that has opened your notebook,” which is exact and sends a
+     reader to a distinction the page explains two sections earlier. **For BDR**: nothing; an
+     app shows a notice as `GET /account` lists it.
