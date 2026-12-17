@@ -44,8 +44,13 @@ built**, so the service is built to them as BVJ took them. BDR has since said ye
 written (2026-12-15). **What building it added is under “Changed for the
 service’s notice,” and each reading it made has a number under “Still open,” 148 to 155, with a
 pick. BVJ took all eight as written on 2026-12-15 (“Yes, all eight”), each for BDR to
-confirm.** No client reads a notice yet, no page promises one, and
-nothing of it is in the reference or the vectors: it changes no key, no seal, and no record.
+confirm.** **The website reads a notice since 2026-12-16** (the third step; under “A notice
+from the service,” the sentences marked “the website, as built,” and “Still open,” 156 to 159,
+each a reading the design didn’t make, for BVJ and then BDR): its connector stops on
+`suspended` in the notice’s words, its account page puts each notice in front of the reader and
+marks it shown, and a reading page says one is waiting. No app reads one yet, no page promises
+one, and nothing of it is in the reference or the vectors: it changes no key, no seal, and no
+record.
 
 **Draft 2 (2026-11-23) is what everything built so far was built to, and it still holds for a
 reader who turns the option on**: with “End-to-end encryption” on, the keys, the holders, the
@@ -2982,9 +2987,12 @@ thing the hourly run sweeps.
 
 **What is built, and what isn’t.** The service answers `notices` and `suspended`, takes
 `POST /notices/shown`, refuses a suspended account, and sweeps; and the script that writes a
-notice exists. **No client reads a notice yet, and no page promises one.** The website’s step,
-the pages’ words, and each app’s sheet follow (“What is left”). No notice has been written
-anywhere but in a test.
+notice exists. **The website reads a notice (the third step, 2026-12-16)**: its connector stops
+on `suspended` in the notice’s words, its account page shows each notice and marks it shown, and
+a reading page says one is waiting; where that step read something the design didn’t say, the
+sentence below is marked “the website, as built” and has a number under “Still open,” 156 to
+159. **No app reads one yet, and no page promises one.** The pages’ words and each app’s sheet
+follow (“What is left”). No notice has been written anywhere but in a test.
 
 **Why.** An account keeps no name and no email address, so LIT Bible has no way to tell one
 reader anything. Four messages need one:
@@ -3107,9 +3115,18 @@ GET /account
 - **A notice whose `shown` is `null` is put in front of the reader once**, the first time the
   client is open and signed in after reading it: in each app as a sheet (BDR, 2026-11-30), and on
   the website on the account page, with a line wherever a reading page already tells of a new
-  device (the website’s own step says exactly where). **A notice whose `shown` is set is only
+  device. **The website, as built (2026-12-16; 157)**: the account page alone shows a notice in
+  full (its home on a computer, and the account’s basics on a phone or with the Study Desk off),
+  each one not yet shown above the account’s status, under the title “A notice from LIT Bible,”
+  with its words as they came, its reference, its link, and “OK”; a reading page says one line in
+  the Notebook’s notice bar (“LIT Bible has put a notice on your account. Choose ‘Review’ to read
+  it.”), with “Review,” which opens the account page, once and again a day later for as long as
+  any notice waits, and puts a dot on the header’s account button alone, as it does for a device
+  that joined. A `policy` notice shows nothing of `effective` or `significant` beside its words,
+  which name the day. **A notice whose `shown` is set is only
   listed**, where the client shows the account, until the service stops listing it. So a reader
-  who put a notice away can read it again for 90 days.
+  who put a notice away can read it again for 90 days. On the website that list is “Notices from
+  LIT Bible,” on the account page, each with when it was posted, its reference, and its link.
 - **`suspended`** is `null`, or the time the account was suspended: the `posted` of its
   `suspended` notice (under “A suspended account”).
 
@@ -3150,7 +3167,12 @@ POST /notices/shown   { "ids": [ "<uuid>", … ] }
   notebook. This is the rule of the record of hand-overs over again. Under the default a stolen
   sign-in opens the notebook at once, so what warns the reader has to be something a newcomer
   can’t put away, and a newcomer who could mark a `demand` notice shown might be the only person
-  who ever read it.
+  who ever read it. **The website, as built (2026-12-16; 158)**: it keeps the ids of the notices
+  it put in front of its reader and couldn’t mark, in the sync’s own storage, shows each no more,
+  drops an id once a pass lists its notice shown, and sends the mark again from the account
+  page’s next visit and from a reading page at most every fifteen minutes, from a session that is
+  open. `/privacy`’s sentence for what it keeps is owed to the step that changes the pages
+  (“What the pages will say,” 4).
 - **The order of its checks** (as built; 151). The session first (`sign_in`); then who may send
   it, `not_open` before `new_session`, whatever the body holds; then the body. `ids` that is
   missing, not a list, empty, or longer than 20 is `bad_request` with `field: "ids"`. An id that
@@ -3275,7 +3297,16 @@ why.**
 - **What a client does**: it stops syncing, keeps the notebook on the device, and shows the
   notice’s words wherever it says how syncing stands, with the notice’s link and its own way to
   delete the account. It doesn’t sign its reader out. A device that is signing out and is refused
-  sends `DELETE /session` instead, as it does for `own_device`.
+  sends `DELETE /session` instead, as it does for `own_device`. **The website, as built
+  (2026-12-16)**: the pass ends in the stop `suspended`, carrying the notice, whether
+  `GET /account` answered `suspended` or a request was refused it; the status line, the Notebook’s
+  notice bar, and the account page’s home say the notice’s words with its reference and “Write to
+  us,” and the bar and the status line offer “Review,” which opens the account page (nothing to
+  reconnect). The home keeps “Delete account…,” “Sign out,” and “Stop syncing in this browser,”
+  hides what the service would refuse, and puts the notice in front of the reader with “OK” as any
+  notice is (159). Where the refusal carries no notice (152), the website’s own words stand in. A
+  suspended browser asks the account again every fifteen minutes, and syncs on by itself once the
+  suspension is lifted (156).
 - **Closing an account is deleting it** (the runbook’s step, Apple first). **An account is
   closed only after it has been suspended for 30 days**, so that each of its devices has had the
   chance to say why and its reader to ask for a second look or to delete it themselves; sooner
@@ -3435,7 +3466,10 @@ mark, and a suspension that `/privacy` doesn’t name, for no account but a test
    first showed it;”. **“How long each thing is kept”** gains: “a notice put on your account
    alone: until 90 days after one of your devices shows it, or for a suspension until it ends;”
    and “the note of when you were shown a notice that went to every reader: until you delete
-   your account;”.
+   your account;”. **And the website’s own paragraph on `lit-desk-sync`** (“Where your notes
+   are kept”) gains what the website keeps since 2026-12-16 (158): the ids of the notices this
+   browser has shown you and not yet been able to tell the service it did, and when a page you
+   were reading last said a notice was waiting; ids and times, never a notice’s words.
 5. **`/delete-account/`, “What is deleted,”** gains the notices to the account and the note of
    which it was shown.
 6. **`DISASTER-RECOVERY.md`**, “When a legal demand arrives,” step 8, and “Someone got into the
@@ -3464,9 +3498,12 @@ In order, each a session and a pull request of its own, as the spare key’s ste
    what freezes if 139 to 155 are settled by then. If they aren’t, a change to them is the
    interface’s first after the freeze, and whether that makes a new interface version is BVJ’s
    and BDR’s to say.
-3. **The website**: the connector reads `notices`, the account page shows them, and syncing
-   stops on `suspended` with the notice’s words. Featherboa’s copies take the same. The root
-   suite’s two stand-ins for the service already answer all of it.
+3. **The website. Built, 2026-12-16**: the connector carries `notices` on its status and stops
+   on `suspended` with the notice’s words; a reading page says a notice is waiting; the account
+   page shows each one, marks it shown, and keeps what it couldn’t mark; and syncing goes on by
+   itself once a suspension is lifted. The readings it made are 156 to 159, each for BVJ and
+   then BDR, with the website’s own sentences. Featherboa’s copies take the same
+   (`STUDY-DESK.md`, “Order of work,” 4, this step). The interface didn’t change.
 4. **The words**: the six changes above, with both pages’ effective dates.
 5. **Each app’s sheet** (BDR; ask 25.5 for a changed policy, and the same sheet for the rest).
 
@@ -4974,6 +5011,17 @@ body), 142 (no request writes one), 143’s five requests and its “nothing is 
 sentences of 143 to 146, word for word, with the one reason and the one name 154 added, and
 since 2026-12-16 with “Notebook” capitalized.
 
+**The third step, the website (2026-12-16), changed nothing in this interface.** It reads what
+the second added: the connector keeps `notices`, `suspended`, and the session’s standing from
+`GET /account` on its status, ends a pass in the stop `suspended` on the member or on the refusal,
+and asks the account again every fifteen minutes while suspended (156); the account page puts
+each notice in front of the reader and sends `POST /notices/shown` from its “OK,” keeping the id
+where the session may not yet (158); a reading page says a notice is waiting (157); and the home
+under a suspension offers only what the service answers (159). What it added to the website is
+in `src/lib/desk-notice.mjs` (how a client reads a notice; the words around one), the sync’s
+engine, status words, connector, and notices, and the account page’s `notices.js`
+(`src/scripts/desk/sync/CLAUDE.md`, rule 15; `src/scripts/desk/account/CLAUDE.md`, rule 30).
+
 ## Still open
 
 **For BDR to confirm**, since each changes what the apps build. The first six are BVJ’s calls of
@@ -6266,7 +6314,11 @@ same day: “Yes, add it”), the name that the demand 154 is about commonly goe
      refusal’s `notice` is `null`. The other ways: **(a)** both statements in one call, which
      is one step only if D1 makes it so; **(b)** a file of statements, which Wrangler sends to
      D1’s import, with the database refusing requests while it runs. **For BDR**: an app shows
-     its own words for `suspended` where `notice` is `null`.
+     its own words for `suspended` where `notice` is `null`. **The website’s words** (as built,
+     2026-12-16; Claude’s, for BVJ): “This account is suspended, so your notebook has stopped
+     syncing. Your notebook is still in this browser, and you can still delete your account.”,
+     with “Write to us” opening `/contact/`, the suspended notice’s own link. (iOS’s are in
+     `STUDY-DESK-FOR-THE-APPS.md`, the entry of 2026-12-16, “BDR’s answers and both apps’.”)
 153. **The script fills every kind’s sentence, and takes no finished words** (“Who writes one”;
      “The words of each”). The design said so of a demand’s and a suspension’s notice. **The
      pick**: of a changed policy’s and a break-in’s too, whose frames hold sentences of the
@@ -6302,3 +6354,67 @@ same day: “Yes, add it”), the name that the demand 154 is about commonly goe
      in and no more, so a stricter rule would hide the notice from the reader as surely as from
      a thief. The other way holds a `demand` notice back, on an account whose notebook was
      replaced, until a new notebook is set up. **For BDR**: nothing to build.
+
+**156 to 159 are what building the notice into the website had to decide** (2026-12-16; the
+third step). Each is a reading the design and the service’s step didn’t make, the website is
+built as each pick says, and the sentence it settles is marked “the website, as built” under “A
+notice from the service.” **Each is for BVJ, and then for BDR where it bears on an app.** The
+website’s own sentences are new words for BVJ too (`STUDY-DESK.md`, “Decisions,” 2026-12-16, the
+website’s step).
+
+156. **A suspended browser asks the account again every fifteen minutes** (“A suspended
+     account”). `suspended` is the one stop its reader can’t settle: only LIT Bible lifts a
+     suspension. The website retries a fault on a timer and leaves a stop until the reader acts
+     (“Reconnect”); neither fits. **The pick**: the connector asks `GET /account` again at most
+     every fifteen minutes, as often as a pass asks the account (one request a quarter hour, and
+     one of the five a suspended account is answered), and syncs on by itself once the answer’s
+     `suspended` is `null`, with no new proof; “Review” opens the account page and asks nothing
+     sooner. The other way makes no request until the reader opens another page or presses a
+     button: on the website that is soon (every chapter is a page), but the Study Desk’s page
+     can stay open for hours saying “suspended” after the suspension ended. **For BDR**: how
+     each app learns that a suspension was lifted (iOS wrote “no retrying until `GET /account`
+     answers `suspended: null`”: say what asks that, and how often).
+157. **Where the website puts a notice in front of its reader, and how a reading page says one
+     is waiting** (“How a client gets it”). The design said “on the account page, with a line
+     wherever a reading page already tells of a new device.” **The pick**: the account page
+     alone shows a notice in full (the home on a computer; the basics on a phone, or with the
+     Study Desk off), each one not yet shown above the account’s status, under “A notice from
+     LIT Bible,” with its words as they came, its reference, its link, and “OK”; a reading page
+     says one line in the Notebook’s notice bar, “LIT Bible has put a notice on your account.
+     Choose ‘Review’ to read it.” (“2 notices … read them” for more), with “Review” alone, once
+     and again a day later for as long as any notice waits unshown, and a dot on the header’s
+     account button alone, which says “A notice from LIT Bible” to a screen reader, as a device
+     that joined is told; never the words themselves, and never a dot on every Notebook button,
+     as a request that waits puts one. The other ways: **(a)** the notice’s words in full on
+     the reading page’s bar, with “OK” and the link, which would mark it shown from there; a
+     demand’s notice is several sentences, and the bar is a line. **(b)** The dot wherever a
+     stop’s goes; a notice is weighty, but a request that waits is the one that deletes something
+     in seven days, and the dot is one dot. **For BDR**: nothing to build; each app’s sheet is
+     its own (ask 38.2).
+158. **What the website keeps of the notices it showed and couldn’t mark** (“Saying it was
+     shown”: such a session “keeps for itself that it did”). **The pick**: the ids, and no words,
+     in the sync’s own storage (`notices` in `lit-desk-sync`: `shown`, the ids, at most 50, the
+     oldest dropped past that; and `told`, which notices a reading page last said were waiting
+     and when); an id is dropped once a pass lists its notice shown, never on the answer to its
+     own mark, since what a page shows is read from the last pass’s list and dropping it sooner
+     would show the notice again; the mark is sent again from the account page’s next visit
+     (“OK” tries at once) and from a reading page at most every fifteen minutes, from a session
+     the account says is open (a refusal costs nothing but the try). **`/privacy`’s sentence for
+     it is owed to the step that changes the pages** (“What the pages will say,” 4), since that
+     step was told to leave the pages alone. The other way keeps nothing and shows the notice
+     again at each visit until a mark lands, which for a session new to the notebook is seven
+     days of the same demand. **For BDR**: each app keeps the same already (ask 39); nothing
+     new.
+159. **What the account’s home shows under a suspension** (“A suspended account”: a client
+     shows the notice’s words “with the notice’s link and its own way to delete the account”).
+     **The pick**: the stop’s place shows the suspended notice’s words as they came, its
+     reference, “Write to us” (its link), and “Stop syncing in this browser”; “Delete account…”
+     and “Sign out” stay, and signing out ends the session alone (`DELETE /session`), since
+     removing the device’s entry is refused; “End-to-end encryption,” “Devices,” “Recovery
+     code,” and “Ways to sign in” are hidden, since the service refuses each change they offer;
+     the notice is also put in front of the reader with “OK,” as any notice is, so that a device
+     marks it shown (the stop keeps its words after, for as long as the suspension lasts); and a
+     change the page still offered and the service refused is said as “Your account is
+     suspended, so this can’t be done. The notice on your account page says why. Nothing was
+     changed.” The other way leaves every section drawn and lets each refusal say so. **For
+     BDR**: nothing to build; the words an app shows beside a suspended account are its own.

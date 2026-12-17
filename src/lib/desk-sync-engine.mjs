@@ -35,8 +35,9 @@
 // "removed" (this device has no keyring on the service any more),
 // "otherNotebook" (the account's notebook is not the one this browser was
 // linked to: replaced, or gone), "cantOpen" (the keyring or its proof didn't
-// pass), "slowed" (the limiter), "full" (the account's ceiling), "offline",
-// and "error". A pass never deletes a key, a session, or a record because of
+// pass), "suspended" (the account is, with the notice that says why),
+// "slowed" (the limiter), "full" (the account's ceiling), "offline", and
+// "error". A pass never deletes a key, a session, or a record because of
 // any of them: the spec's rule is that a device keeps its keys until the
 // reader signs it out.
 //
@@ -55,6 +56,19 @@
 // no rows: it ends "full", with what waits counted. Every change stays in
 // the notebook here, as it is. The first pass after the wait tries the rows
 // once more, and so does a pass the reader asks for ("Reconnect").
+//
+// A SUSPENDED ACCOUNT (the spec's "A notice from the service," "A suspended
+// account"; the notice's third step, 2026-12-16). `GET /account` is still
+// answered to one, with `suspended` (the time) and the account's `suspended`
+// notice among its `notices`; nearly every other request is refused
+// `suspended` (403) with that notice in the body. Either ends the pass with
+// the Halt "suspended", carrying the notice, so the status says why in the
+// notice's own words. Nothing is deleted and nothing is sent: records, keys,
+// and the session stay as they were, and syncing goes on by itself once the
+// suspension is lifted (the connector asks the account again every fifteen
+// minutes). The account's `notices` travel on the status for whoever shows
+// them (sync/account-notice.js, the account page): every pass already asks
+// the account, so a notice costs no request.
 
 import { CLOCK_TOLERANCE_MS } from "./desk-records.mjs";
 import {
@@ -272,6 +286,8 @@ export function createSyncEngine({
         throw new Halt("slowed", { retry });
       }
       if (word === "not_open" || word === "old_key") throw new Behind();
+      // The account is suspended: the refusal carries the notice that says why, and nothing more is sent.
+      if (word === "suspended") throw new Halt("suspended", { notice: answered.notice && typeof answered.notice === "object" ? answered.notice : null });
       // The account's ceiling: nothing of this push was stored, and the same push would be refused again.
       if (word === "too_large" && answered.what === "account") {
         full = { until: nowMs() + FULL_WAIT_MS, limits: limitsOf(answered.limits) };
@@ -347,8 +363,23 @@ export function createSyncEngine({
       keyring = opened;
     }
     const answered = await request("GET", "/account");
-    account = { waiting: answered.waiting ?? null, replaced: answered.replaced ?? null, expires: answered.session?.expires ?? null };
+    const notices = Array.isArray(answered.notices) ? answered.notices.filter((notice) => notice && typeof notice === "object") : [];
+    account = {
+      waiting: answered.waiting ?? null,
+      replaced: answered.replaced ?? null,
+      expires: answered.session?.expires ?? null,
+      // What LIT Bible has to tell this reader, as the service listed it (src/lib/desk-notice.mjs reads one).
+      notices,
+      suspended: typeof answered.suspended === "string" ? answered.suspended : null,
+      // Whether this session may say a notice was shown: open, and not new to the notebook.
+      session: { open: answered.session?.open === true, new: typeof answered.session?.new === "string" ? answered.session.new : null },
+    };
     accountAt = nowMs();
+    // A suspended account is answered this and refused nearly everything else: the pass ends here, with the
+    // notice that says why. The session, the keys, and every record stay as they are.
+    if (account.suspended !== null) {
+      throw new Halt("suspended", { notice: notices.find((notice) => notice.kind === "suspended") ?? null, since: account.suspended });
+    }
     // A device that held another notebook never joins this one by itself (the spec's "When a reader loses every device").
     if (answered.notebook !== meta.notebook) {
       throw new Halt("otherNotebook", { notebook: answered.notebook ?? null, replaced: answered.replaced ?? null });
@@ -356,6 +387,8 @@ export function createSyncEngine({
     const here = answered.session?.open === true && answered.session.device === device.id && answered.kid === keyring.current;
     if (!here) await catchUp();
     open = true;
+    // The session is open now, whatever the account said a moment ago (its newness it says only once open).
+    account = { ...account, session: { ...account.session, open: true } };
     // This session has opened the notebook: it is the one this device names from now on.
     alive();
     await session.opened?.();

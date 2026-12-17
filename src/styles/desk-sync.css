@@ -79,6 +79,15 @@
   cursor: default;
 }
 
+/* A link after the words: a suspended notice's "Write to us" (the service's notice, 2026-12-16). */
+.desk-sync__link {
+  display: inline-block;
+  margin: 8px 12px 0 0;
+  font-size: calc(0.8125rem * var(--desk-ui, 1));
+  font-weight: 600;
+  color: var(--green-text);
+}
+
 /* The notebook page is wide: the line keeps to a reading width there. */
 .desk-np > [data-desk-sync-slot] .desk-sync {
   max-width: calc(60 * var(--ch));
@@ -96,17 +105,18 @@
    backup that is due shows, in the same places (desk-tab.css and desk.css,
    [data-desk-due]), and on the header's account button (step 4h). A request
    that waits on the account takes the same dot to the same places
-   (data-desk-account="waiting"), and a device or a way in the reader hasn't
-   been told of puts it on the account button alone (data-desk-account="news";
-   sync/account-notice.js). The minimized tab is positioned already. In forced
-   colors, Highlight, since a background alone draws nothing there. */
+   (data-desk-account="waiting"), and a notice from the service waiting on the
+   account page (data-desk-account="notice") or a device or a way in the reader
+   hasn't been told of (data-desk-account="news") puts it on the account button
+   alone (sync/account-notice.js). The minimized tab is positioned already. In
+   forced colors, Highlight, since a background alone draws nothing there. */
 html:is([data-desk-sync="stopped"], [data-desk-account="waiting"]) :is([data-desk-toggle], .desk-panel__tabs [data-tab="settings"], .desk-title__button, [data-desk-notebook-item], .site-header__account-btn),
-html[data-desk-account="news"] .site-header__account-btn {
+html:is([data-desk-account="notice"], [data-desk-account="news"]) .site-header__account-btn {
   position: relative;
 }
 
 html:is([data-desk-sync="stopped"], [data-desk-account="waiting"]) :is(.desk-tab, [data-desk-toggle], .desk-panel__tabs [data-tab="settings"], .desk-title__button, [data-desk-notebook-item], .site-header__account-btn)::after,
-html[data-desk-account="news"] .site-header__account-btn::after {
+html:is([data-desk-account="notice"], [data-desk-account="news"]) .site-header__account-btn::after {
   content: "";
   position: absolute;
   top: 5px;
@@ -118,14 +128,14 @@ html[data-desk-account="news"] .site-header__account-btn::after {
 }
 
 html:is([data-desk-sync="stopped"], [data-desk-account="waiting"]) :is(.desk-panel__tabs [data-tab="settings"], .desk-title__button, [data-desk-notebook-item], .site-header__account-btn)::after,
-html[data-desk-account="news"] .site-header__account-btn::after {
+html:is([data-desk-account="notice"], [data-desk-account="news"]) .site-header__account-btn::after {
   top: 3px;
   right: 3px;
 }
 
 @media (forced-colors: active) {
   html:is([data-desk-sync="stopped"], [data-desk-account="waiting"]) :is(.desk-tab, [data-desk-toggle], .desk-panel__tabs [data-tab="settings"], .desk-title__button, [data-desk-notebook-item], .site-header__account-btn)::after,
-  html[data-desk-account="news"] .site-header__account-btn::after {
+  html:is([data-desk-account="notice"], [data-desk-account="news"]) .site-header__account-btn::after {
     forced-color-adjust: none;
     background: Highlight;
   }

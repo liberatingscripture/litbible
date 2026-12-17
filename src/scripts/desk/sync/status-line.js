@@ -92,7 +92,9 @@ export function mountStatusLines(connector, { doc = globalThis.document, go = (h
     root.append(label, line, detail, again, say);
     slot.replaceChildren(root);
     slot.hidden = false;
-    lines.set(slot, { root, line, detail, again, say });
+    // `link` is made only while the status has one (a suspended notice's "Write to us"), so the
+    // header's menu, which lists the links in its slot, holds no empty one.
+    lines.set(slot, { root, line, detail, again, say, link: null });
   }
 
   function draw(status) {
@@ -112,6 +114,20 @@ export function mountStatusLines(connector, { doc = globalThis.document, go = (h
         }),
       );
       parts.detail.hidden = words.detail.length === 0;
+      // A link after the words, where the status has one: a suspended notice's "Write to us" (the
+      // service's notice, 2026-12-16). A path on this site, so it opens here.
+      if (words.link) {
+        if (!parts.link) {
+          parts.link = doc.createElement("a");
+          parts.link.className = "desk-sync__link";
+          parts.again.before(parts.link);
+        }
+        parts.link.href = words.link.href;
+        parts.link.textContent = words.link.label;
+      } else if (parts.link) {
+        parts.link.remove();
+        parts.link = null;
+      }
       if (words.action && !(needsReader(status.state) && onAccountPage())) {
         parts.again.textContent = words.action;
         parts.again.hidden = false;

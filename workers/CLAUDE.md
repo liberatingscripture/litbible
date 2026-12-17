@@ -128,7 +128,10 @@ key. **A notice from the service is built (2026-12-15), in the service
 alone**: `notices` and `suspended` in `GET /account`,
 `POST /notices/shown`, the refusal `suspended`, and the script BVJ writes
 a notice with (migration `0006`; the rules are in "The notice's rules" in
-this section). No client reads one, and no page names it yet. Its README is
+this section). **The website reads one since 2026-12-16** (the notice's
+third step; `src/scripts/desk/sync/CLAUDE.md`, rule 15, and
+`src/scripts/desk/account/CLAUDE.md`, rule 30); neither app does yet, and
+no page names it. Its README is
 the working reference (run,
 test, deploy, roll back, wipe, "Passkeys," "Apple and Google," "The spare
 key," "The account

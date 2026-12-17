@@ -48,6 +48,7 @@ import { passkeysHere } from "../../../lib/desk-passkey.mjs";
 import { SERVICES, allowedService, peekLink } from "../../../lib/desk-sync-link.mjs";
 import { createApi } from "../sync/service.js";
 import { openSyncDb } from "../sync/sync-db.js";
+import { keptShown, noticesBox, noticesList } from "./notices.js";
 import { button, confirmBox, focusConfirm, h, screens } from "./ui.js";
 
 /** The code a scanned or followed link carries after its `#` (`#a=<16 characters>`), or null. Nothing after a `#` is ever sent. */
@@ -172,7 +173,7 @@ export async function start({ root = document.querySelector("[data-account-page]
       }
       if (!S.session || !S.account) return showSignedOut(note);
       if (S.nb && kind !== "delete") return await (S.account.notebook ? S.nb.showJoin(ctx) : S.nb.showSetup(ctx));
-      return showBasics(note);
+      return await showBasics(note);
     } catch (error) {
       // A screen that couldn't be drawn (no answer from the service, most often) is said, with a way to try again.
       showProblem(error);
@@ -419,24 +420,33 @@ export async function start({ root = document.querySelector("[data-account-page]
     return { waiting: waitingPart(after), remove: deletePart(after) };
   }
 
-  function showBasics(note) {
+  async function showBasics(note) {
     if (!S.account) return showSignedOut(note);
     const a = S.account;
     const again = (said) => showBasics(said);
     const { waiting, remove } = basicsParts(again);
     const way = S.session?.way?.kind;
     const nodes = [title(kind === "delete" ? WORDS.deleteTitle : WORDS.basicsTitle), note ? h("p", { class: "account__note", text: note }) : null];
+    // The service's notices (./notices.js): each not yet put away, in full, before anything else; the rest
+    // listed below. The box on /delete-account/ is about deleting, and shows neither.
+    let read = null;
+    if (kind !== "delete") {
+      const kept = await keptShown(db, a.notices);
+      nodes.push(noticesBox(ctx, { listed: a.notices, kept, after: () => refresh().then(again) }));
+      read = noticesList(ctx, { listed: a.notices, kept });
+    }
     if (way) nodes.push(h("p", { text: signedInWords(way) }));
     if (kind !== "delete") {
       nodes.push(h("p", { text: a.notebook ? (desk ? WORDS.deskOffHasNotebook : WORDS.phoneHasNotebook) : WORDS.phoneNoNotebook }));
     }
-    nodes.push(waiting, remove);
+    nodes.push(waiting, remove, read);
     if (S.connector && !S.session) {
       nodes.push(h("p", { class: "account__links" }, h("a", { href: ACCOUNT_PATH, text: WORDS.homeTitle })));
     } else {
       nodes.push(h("div", { class: "account__actions" }, signOutPart()), h("p", { class: "account__hint", text: WORDS.signOutBasics }));
     }
     ui.show(nodes);
+    return undefined;
   }
 
   /* ── Start ─────────────────────────────────────────────────────────── */
