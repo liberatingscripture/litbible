@@ -23,6 +23,13 @@
 // a successor. A sentence about who can open a notebook names its setting or
 // is true at both (question 16).
 //
+// THE SERVICE'S NOTICE (its fourth step, the words; STUDY-DESK-ENCRYPTION.md,
+// "What the pages will say") strengthened "Using the service fairly": a
+// suspended account's devices say so, with the reason and how to write to
+// us, and an account is closed only after 30 days suspended (the research's
+// question 9). That sentence is true in an app once the app has its notice
+// sheet (STUDY-DESK-FOR-THE-APPS.md, ask 41).
+//
 // AT LAUNCH, "Accounts are not open yet" comes out of "Accounts" and the
 // effective date moves (src/scripts/desk/account/CLAUDE.md, rule 11's list).
 // The license at /read#license-terms, not this page, governs copying the
@@ -36,7 +43,7 @@ import "../styles/v2/privacy.css";
 
 // The effective date: the day a material change reaches the site
 // (src/pages/CLAUDE.md, "The privacy page and the Terms of Use," rule 4).
-const EFFECTIVE = { iso: "2026-12-15", words: "December 15, 2026" };
+const EFFECTIVE = { iso: "2026-12-17", words: "December 17, 2026" };
 ---
 
 <Layout
@@ -73,19 +80,29 @@ const EFFECTIVE = { iso: "2026-12-15", words: "December 15, 2026" };
         <p class="privacy-effective">
           Effective date: <time datetime={EFFECTIVE.iso}>{EFFECTIVE.words}</time>
         </p>
-        {/* The "what changed" line this page promises under "Changes to
-            these terms"; it comes off 30 days after EFFECTIVE. */}
+        {/* The "what changed" lines this page promises under "Changes to
+            these terms," each for 30 days: the first comes off 30 days
+            after EFFECTIVE, the second after 2027-01-14. */}
         <p class="privacy-effective privacy-changed">
           <strong>What changed</strong> on
-          <time datetime={EFFECTIVE.iso}>{EFFECTIVE.words}</time>: by default
-          an account now keeps a spare key, so that signing in opens your
+          <time datetime={EFFECTIVE.iso}>{EFFECTIVE.words}</time>: if we
+          suspend an account, your devices now say so the next time they
+          try to sync, with the reason and how to write to us, and we close
+          a suspended account only after 30 days, unless a court or the law
+          requires it sooner. Our <a href="/privacy/">Privacy Policy</a>
+          changed the same day. Accounts are still not open.
+        </p>
+        <p class="privacy-effective privacy-changed">
+          <strong>Earlier,</strong> on
+          <time datetime="2026-12-15">December 15, 2026</time>: by default an
+          account began to keep a spare key, so that signing in opens your
           notebook on a new device, with end-to-end encryption as your
           option; the terms about what we can read and recover say so, by
           setting. We also said who licenses the LIT and who these terms
           cover, what our limit on liability doesn’t reach, that disputes
           go to Oregon’s courts and no others, and what happens if we close
           an account, if a court makes us act, or if the LIT Bible passes to
-          another organization. Accounts are still not open.
+          another organization.
         </p>
         <p class="privacy-lede">
           These terms are the agreement between you and the Liberating
@@ -219,9 +236,13 @@ const EFFECTIVE = { iso: "2026-12-15", words: "December 15, 2026" };
           Bible apps or website. The service limits how often a device may
           ask, and slows one that asks too often. We may suspend or close an
           account used in these ways. We never open a notebook to decide; we
-          decide only from how the service is being used. If you think we
-          got it wrong, write to us and we will look again. Your notebook
-          stays on each of your devices.
+          decide only from how the service is being used. If we suspend an
+          account, your devices will say so the next time they try to sync,
+          with the reason in a few words and how to write to us. If you
+          think we got it wrong, write to us and we will look again. We
+          close an account only after it has been suspended for 30 days,
+          unless a court or the law requires it sooner. Your notebook stays
+          on each of your devices.
         </p>
       </section>
 

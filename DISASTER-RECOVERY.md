@@ -441,8 +441,12 @@ done, say so here with its date.
 in" under "Accounts and sync"), and they are kept by a person following
 these steps. They come from Fable's research on the lawyer questions
 (`STUDY-DESK-LEGAL-RESEARCH.md`, questions 15 and 18; research, not legal
-advice), written in with step SK5 of the spare key (2026-12-14). Change the
-page and this section together.
+advice), written in with step SK5 of the spare key (2026-12-14). Since the
+service's notice (2026-12-16; the encryption spec's "A notice from the
+service"), the page promises to tell a reader by a notice on their devices,
+and the steps below say when one is written: the service's `RUNBOOK.md`,
+12, has the command, and only BVJ or whoever acts for BVJ runs it. Change
+the page and this section together.
 
 **A legal demand**: a warrant, a court order, a subpoena, or a request to
 preserve records, about a reader's account or notebook.
@@ -474,10 +478,30 @@ preserve records, about a reader's account or notebook.
    means taking a copy of that account's rows and keeping it privately.
 7. **Write down** what arrived, what was given, and when, in LSC's private
    papers, never in this repository.
-8. **Tell the reader, unless a court forbids it.** Today there is no way
-   to: an account has no address, and the service can't yet put a notice on
-   a reader's devices (`STUDY-DESK.md`, "Before accounts open"). `/privacy`
-   says so, and changes when that is built.
+8. **Tell the reader by a notice on their devices, unless a court or the
+   law forbids it** (the service's `RUNBOOK.md`, 12: `scripts/notice.mjs
+   demand`, which fills the notice's sentence from the demand's parts and
+   takes no other words). An account has no address, so the notice is the
+   one way, and `/privacy`'s "Telling you" promises it. When one is
+   written, and when it isn't:
+   1. **Before anything is handed over, wherever the demand leaves
+      time**: once it has been read and found valid, and nothing forbids
+      telling.
+   2. **Afterward, where it couldn't be first**: the demand had to be
+      answered at once, or telling was forbidden for a time. The notice is
+      written the day that time ends, and says which was true.
+   3. **Not while a court or the law forbids it.** A court can command a
+      provider not to notify anyone of a warrant, subpoena, or court order,
+      for as long as the court sets (18 U.S.C. 2705(b)). One kind of
+      request forbids it with no court: the FBI's for subscriber records
+      in a national security case, on its own certification (18 U.S.C.
+      2709(c); whether that reaches a service like this one wasn't
+      settled). So the page's promise reads "a court or the law."
+   4. **A request to preserve alone gets no notice by rule.** It hands
+      nothing over, and the page's promise is about handing over. Whether
+      to tell a reader of one anyway is BVJ's to decide each time, until
+      the research is asked.
+   5. **Every demand is counted** for January's line, told or not.
 9. **Count it.** Each January, `/privacy`'s "A yearly count" is given the
    number received the year before, zero included.
 
@@ -490,8 +514,17 @@ notebook or an account:
    secret, and remove the old secret once nothing names it.
 3. **Say so at the top of `/privacy` within days**, with what is known,
    what may have been exposed, and what a reader should do. The page
-   promises that whatever the law requires.
-4. **Check what the law adds.** Oregon's breach law (ORS 646A.604) asks
+   promises that whatever the law requires. The page comes first: a
+   service that is off answers no one, and a notice says nothing the page
+   doesn't.
+4. **Put a notice on every reader's devices once the service is safe to
+   run** (the service's `RUNBOOK.md`, 12: `scripts/notice.mjs breach`), to
+   every account, or to each account it reached where that is known. The
+   page promises it too ("If someone gets in"). The notice gives what the
+   page says, in a sentence each, and points at the page, which the
+   service doesn't serve: someone who had taken the service over could
+   write a notice or remove one.
+5. **Check what the law adds.** Oregon's breach law (ORS 646A.604) asks
    for notice to the people affected within 45 days of discovery, and to
    the Attorney General when more than 250 are, for the kinds of data it
    lists.
