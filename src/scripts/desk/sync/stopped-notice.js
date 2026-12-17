@@ -93,19 +93,19 @@ export function mountStoppedNotice(connector, env) {
   function show(status) {
     const words = statusWords(status);
     said = noticeKey(status);
-    number = ui.showChoices(
-      [words.line, ...words.detail].join(" "),
-      [
-        {
-          label: "Reconnect",
-          primary: true,
-          // Another pass would end the same way: the step is the reader's, and the account page names it.
-          // A failure that keeps coming (`isStuck`) is not that: it is still retried, so the button asks for a pass now.
-          onPress: () => (needsReader(status.state) ? go(ACCOUNT_PAGE) : connector.syncNow()),
-        },
-      ],
-      { onClose: () => {} },
-    );
+    const choices = [
+      {
+        // "Reconnect", or "Review" for a suspension, whose step is on the account page.
+        label: words.action ?? "Reconnect",
+        primary: true,
+        // Another pass would end the same way: the step is the reader's, and the account page names it.
+        // A failure that keeps coming (`isStuck`) is not that: it is still retried, so the button asks for a pass now.
+        onPress: () => (needsReader(status.state) ? go(ACCOUNT_PAGE) : connector.syncNow()),
+      },
+    ];
+    // A suspended notice's link ("Write to us"): the words say where it leads, and the bar offers it too.
+    if (words.link) choices.push({ label: words.link.label, onPress: () => go(words.link.href) });
+    number = ui.showChoices([words.line, ...words.detail].join(" "), choices, { onClose: () => {} });
   }
 
   /** What the bar does for one status that is no longer on its way somewhere. */

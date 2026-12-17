@@ -642,3 +642,146 @@ test("“OK” on the bar is the account page's “OK”: its home then has noth
   await home.shows("Safari on Mac");
   assert.equal(home.root.querySelector(".account__notice"), null, "nothing new on the account's home");
 });
+
+/* ── A notice from the service (the notice's third step, 2026-12-16) ───── */
+
+const { NOTICE_DOT_WORDS, noticeLine } = await import("../src/lib/desk-notice.mjs");
+
+const serviceNotice = (extra = {}) => ({
+  id: "3f9a27c1-0000-4000-8000-000000000001",
+  kind: "policy",
+  text: "Our Privacy Policy changes on January 20, 2027. It says what a notice is. You can read the change now.",
+  link: "/privacy/",
+  posted: "2026-12-16T10:00:00.000Z",
+  effective: "2027-01-20",
+  significant: false,
+  ref: null,
+  shown: null,
+  ...extra,
+});
+const SECOND = "3f9a27c1-0000-4000-8000-000000000002";
+/** A status whose last pass read these notices, from a session that may mark them. */
+const listing = (notices, { open = true } = {}) => status("upToDate", { waiting: null, replaced: null, expires: null, notices, suspended: null, session: { open, new: null } });
+
+test("a notice waiting on the account page is said once on the page being read: the dot on the account button, and the bar with “Review”", async () => {
+  const r = rig();
+  const page = r.page({ first: listing([serviceNotice()]) });
+  await until(() => page.bar.shown.length === 1, "the bar");
+  const shown = page.bar.shown[0];
+  assert.equal(shown.message, noticeLine(1));
+  assert.equal(shown.message, "LIT Bible has put a notice on your account. Choose “Review” to read it.");
+  assert.deepEqual(shown.choices.map((c) => [c.label, c.primary === true]), [[REVIEW_WORDS, true]], "the notice itself is on the account page, so the bar can't put it away");
+  assert.equal(html().getAttribute(ACCOUNT_ATTR), "notice");
+  assert.equal(says(page.account), NOTICE_DOT_WORDS);
+  assert.equal(says(page.tab), null, "the Notebook's tab has nothing to say of it");
+  assert.deepEqual(r.db.kv.get("notices"), { shown: [], told: { key: serviceNotice().id, at: NOW } }, "which notices were said, and when; no words");
+  assert.equal(r.reads, 1, "it costs no request of its own: the account was already asked");
+
+  await page.bar.press();
+  assert.deepEqual(r.went, ["/account/"]);
+
+  // The same notice on the next pass, and on the next page an hour on, is not said again; the dot stays.
+  page.connector.say(listing([serviceNotice()]));
+  await settled();
+  assert.equal(page.bar.shown.length, 1);
+  r.now += 60 * 60_000;
+  const next = r.page({ first: listing([serviceNotice()]) });
+  await settled();
+  assert.equal(next.bar.shown.length, 0);
+  assert.equal(html().getAttribute(ACCOUNT_ATTR), "notice");
+
+  // A day later it is said again; a second notice is a new thing to say at once.
+  r.now += TELL_AGAIN_MS;
+  const later = r.page({ first: listing([serviceNotice()]) });
+  await until(() => later.bar.shown.length === 1, "the bar, a day later");
+  later.connector.say(listing([serviceNotice(), serviceNotice({ id: SECOND, kind: "breach", ref: "3F9A-27C1" })]));
+  await until(() => later.bar.shown.length === 2, "the bar again, for two");
+  assert.equal(later.bar.shown[1].message, noticeLine(2));
+  assert.equal(r.db.kv.get("notices").told.key, `${serviceNotice().id},${SECOND}`);
+});
+
+test("a notice marked shown, or shown here already, is nothing to say; and once every notice is put away the dot goes", async () => {
+  const r = rig();
+  const marked = r.page({ first: listing([serviceNotice({ shown: "2026-12-16T11:00:00.000Z" })]) });
+  await settled();
+  assert.equal(marked.bar.shown.length, 0);
+  assert.equal(html().hasAttribute(ACCOUNT_ATTR), false);
+  assert.equal(r.db.kv.has("notices"), false);
+
+  // Shown here when the session couldn't say so: the id is kept, and the page says nothing.
+  r.db.kv.set("notices", { shown: [SECOND] });
+  const kept = r.page({ first: listing([serviceNotice({ id: SECOND })], { open: false }) });
+  await settled();
+  assert.equal(kept.bar.shown.length, 0);
+  assert.equal(html().hasAttribute(ACCOUNT_ATTR), false);
+
+  // Said, then put away on the account page: the dot goes, and the next notice is said afresh.
+  const page = r.page({ first: listing([serviceNotice()]) });
+  await until(() => page.bar.shown.length === 1, "the bar");
+  page.connector.say(listing([serviceNotice({ shown: "2026-12-16T11:00:00.000Z" })]));
+  await until(() => !r.db.kv.get("notices")?.told, "what was said to be forgotten");
+  assert.equal(html().hasAttribute(ACCOUNT_ATTR), false);
+  assert.equal(page.bar.up, false);
+});
+
+test("a mark this browser owes is sent once the session may, and the id is dropped once the service lists the notice shown", async () => {
+  const r = rig();
+  r.db.kv.set("notices", { shown: [serviceNotice().id, SECOND] });
+  const sent = [];
+  const page = r.page({ first: listing([serviceNotice(), serviceNotice({ id: SECOND })], { open: false }) });
+  page.connector.call = async (method, path, body) => {
+    sent.push({ method, path, body });
+    return { status: 200, body: { notices: [serviceNotice({ shown: "2026-12-16T12:00:00.000Z" }), serviceNotice({ id: SECOND })] } };
+  };
+  await settled();
+  assert.equal(sent.length, 0, `a session that isn't open can't say it: ${JSON.stringify(sent)}`);
+  assert.equal(page.bar.shown.length, 0, "and the notices were shown here already");
+
+  page.connector.say(listing([serviceNotice(), serviceNotice({ id: SECOND })]));
+  await until(() => sent.length === 1, "the mark");
+  assert.deepEqual(sent[0], { method: "POST", path: "/notices/shown", body: { ids: [serviceNotice().id, SECOND] } });
+  await settled();
+  assert.deepEqual(r.db.kv.get("notices").shown, [serviceNotice().id, SECOND], "both ids stay until a pass lists the notice shown");
+  assert.equal(page.bar.shown.length, 0);
+  // The next pass lists the first as shown: its id goes; the one the service didn't mark stays, to be sent again.
+  page.connector.say(listing([serviceNotice({ shown: "2026-12-16T12:00:00.000Z" }), serviceNotice({ id: SECOND })]));
+  await until(() => r.db.kv.get("notices").shown.length === 1, "the marked id dropped");
+  assert.deepEqual(r.db.kv.get("notices").shown, [SECOND]);
+  assert.equal(page.bar.shown.length, 0);
+
+  // Not sent again on every pass: a session new to the notebook is refused for seven days.
+  page.connector.say(listing([serviceNotice({ id: SECOND })]));
+  await settled();
+  assert.equal(sent.length, 1);
+  r.now += NEWS_EVERY_MS;
+  page.connector.say(listing([serviceNotice({ id: SECOND })]));
+  await until(() => sent.length === 2, "sent again a quarter hour on");
+});
+
+test("on the account page a notice is the page's to show: no bar, no dot, nothing recorded, and the next page says it", async () => {
+  const r = rig();
+  const page = r.page({ path: "/account/", first: listing([serviceNotice()]), prepare: () => document.body.insertAdjacentHTML("beforeend", '<div data-account-page="account"></div>') });
+  await settled();
+  assert.equal(page.bar.shown.length, 0);
+  assert.equal(html().hasAttribute(ACCOUNT_ATTR), false);
+  assert.equal(r.db.kv.get("notices")?.told, undefined);
+  const next = r.page({ first: listing([serviceNotice()]) });
+  await until(() => next.bar.shown.length === 1, "the bar on the next page");
+});
+
+test("a stop outranks a notice, and a request that waits is said before it", async () => {
+  const r = rig();
+  const page = r.page({ first: status("signedOut", { waiting: null, replaced: null, expires: null, notices: [serviceNotice()], suspended: null, session: { open: false, new: null } }) });
+  await settled();
+  assert.equal(page.bar.shown.length, 0, "the stop is what the page says");
+  assert.equal(html().hasAttribute(ACCOUNT_ATTR), false);
+
+  const both = r.page({ first: status("upToDate", { waiting: request(), replaced: null, expires: null, notices: [serviceNotice()], suspended: null, session: { open: true, new: null } }) });
+  await until(() => both.bar.shown.length === 1, "the first bar");
+  assert.match(both.bar.shown[0].message, /asked to delete your account/);
+  assert.equal(html().getAttribute(ACCOUNT_ATTR), "waiting", "a request that waits speaks first");
+  await both.bar.press();
+  await both.timers.fire();
+  await until(() => both.bar.shown.length === 2, "the notice's turn");
+  assert.equal(both.bar.shown[1].message, noticeLine(1));
+});

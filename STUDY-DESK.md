@@ -6468,7 +6468,44 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
         time”), to the test account BDR names privately.
      3. The website: the connector reads the notices, the account page
         shows them, and syncing stops on `suspended` with the notice's
-        words. Featherboa's copies take the same.
+        words. **Built, 2026-12-16** (a session of its own; the spec's
+        “A notice from the service,” the sentences marked “the website,
+        as built,” and “Changed for the service's notice,” its last
+        paragraph): the connector carries `notices` and `suspended` on
+        its status and ends a pass in the stop `suspended` with the
+        notice; the status line, the Notebook's notice bar, and the
+        account page say a suspension in the notice's own words, with
+        its reference and “Write to us,” and “Review” opens the account
+        page; a suspended browser asks the account again every fifteen
+        minutes and syncs on by itself once the suspension is lifted;
+        the account page puts each notice not yet shown in front of the
+        reader (the home, and the basics on a phone) with its link and
+        “OK,” which sends the mark, keeps the id where the session may
+        not yet, and lists the notices put away under “Notices from LIT
+        Bible”; and a reading page says one line with “Review” and a
+        dot on the header's account button. **Four readings it had to
+        make** are the spec's “Still open,” 156 to 159, each with a
+        pick; **BVJ took all four, and the website's own sentences, as
+        written on 2026-12-16** (under “Decisions,” that day, the
+        website's step), and each waits on BDR where it bears on an app
+        (ask 40).
+        Checked: `npm test`, `npm run check`, `npm run build`, and
+        `npm run check:links`, and the flows against the service's own
+        code (`test/desk-account-notices.test.js`,
+        `test/desk-sync-suspended.test.js`); **not seen**: a notice on
+        the deployed preview, which waits on the script's first real
+        use (step 2's “Owed after it”) and BVJ's go-ahead for a run
+        there. **Featherboa's copies take the same**, without editing
+        `claude/featherboa-build` here: its `src/lib/desk-sync-engine.mjs`,
+        `desk-sync-status.mjs`, and `desk-account-words.mjs`, its
+        `src/scripts/desk/sync/` (the connector, the status line, the
+        stopped and account notices, `notice-parts.js`, `sync-db.js`),
+        its `src/scripts/desk/account/` (`page.js`, `notebook.js`, and
+        the new `notices.js`), `src/styles/desk-sync.css` and
+        `pages/account.css`, with `src/lib/desk-notice.mjs` and the five
+        test files new here, drawn in Study's own look where the account
+        page differs there (`SITE-FEATHERBOA.md`, “First visit, signing
+        in, and sync”).
      4. The words: the three sentences strengthened, what is newly kept
         on `/privacy` and `/delete-account/`, and the two runbook steps
         in `DISASTER-RECOVERY.md` (the spec's “What the pages will say”
@@ -6477,16 +6514,19 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
         a mark, and a suspension that `/privacy` doesn't name**, so no
         notice is written to an account that isn't a tester's.
      5. Each app's sheet (BDR).
-     Built in the service alone: no client reads a notice, and no page
-     promises one.
+     Built in the service and on the website: no app reads a notice yet,
+     and no page promises one.
    - **A changed policy, shown once to every signed-in reader** (BVJ,
      2026-11-30, C; both pages have promised it “once accounts are open”
-     since step SK5). On the website's account page: not built. In the
-     apps: ask 25.5. **It rides the service's notice** (BVJ, 2026-12-14,
-     the spec's “Still open,” 146; for BDR to confirm), where step SK5
-     wrote it as each client's own. So what is left for it is the line
-     above: the notice in the service (built 2026-12-15), the website's
-     account page showing it, and each app's sheet.
+     since step SK5). On the website's account page: **built,
+     2026-12-16**, as a `policy` notice of the service's, shown as any
+     notice is (the line above, step 3); its words name the day, so the
+     page shows nothing of `effective` beside them. In the apps: ask
+     25.5. **It rides the service's notice** (BVJ, 2026-12-14, the
+     spec's “Still open,” 146; BDR confirmed, 2026-12-15), where step
+     SK5 wrote it as each client's own. So what is left for it is each
+     app's sheet, and BVJ writing the notice when a policy changes
+     (the service's `RUNBOOK.md`, 12).
    - **Production's database is made in North America** (step SK5's
      decision 5). `/privacy` says the account's data is kept “on servers
      in North America,” which the command that makes the database has to
@@ -9378,6 +9418,55 @@ split itself is still a proposal BVJ worked within but hasn't confirmed.
   values, so themes, print and contrast decide how they look, and a
   reader's accessibility font still wins on screen. Left out: images and
   tables. The set can grow later but never shrink.
+
+### 2026-12-16 (the service's notice, the website's step: four readings, and the website's own sentences, for BVJ)
+
+**The website reads the service's notice** (step 3 under “Before accounts
+open,” the notice's line; `STUDY-DESK-ENCRYPTION.md`, “A notice from the
+service,” the sentences marked “the website, as built,” and “Changed for
+the service's notice,” its last paragraph). The connector, a reading page,
+and the account page; the interface didn't change, and no page did (step 4
+changes the pages). Building it had to decide four things the design and
+the service's step didn't say (the spec's “Still open,” 156 to 159). **Each
+is built as its pick says, and BVJ took all four as written the same day**:
+asked “Take the website's four picks (156 to 159) and its new sentences as
+written?”, BVJ answered “Yes, all four.” Each now waits on BDR alone where
+it bears on an app (`STUDY-DESK-FOR-THE-APPS.md`, ask 40):
+
+1. **A suspended browser asks the account again every fifteen minutes**
+   (156), one `GET /account` a quarter hour, and syncs on by itself once
+   the suspension is lifted. The other way asks nothing until the reader
+   opens another page or presses a button.
+2. **The account page alone shows a notice in full, and a reading page
+   says one line** (157): “LIT Bible has put a notice on your account.
+   Choose ‘Review’ to read it.” in the Notebook's notice bar, with
+   “Review,” once and again a day later, and a dot on the header's
+   account button alone. The other ways: the words in full on the bar, or
+   the dot everywhere a stop's goes.
+3. **What the website keeps of the notices it showed and couldn't mark**
+   (158): their ids, at most 50, in the sync's storage, dropped once a
+   pass lists the notice shown, the mark sent again at most every fifteen
+   minutes. `/privacy`'s sentence for it is owed to step 4. The other way
+   keeps nothing and shows the notice again at each visit.
+4. **What the home shows under a suspension** (159): the notice as the
+   stop, with its reference, “Write to us,” and “Stop syncing in this
+   browser”; “Delete account…” and “Sign out” kept; the sections the
+   service would refuse hidden; and the notice put in front of the reader
+   with “OK” as any notice is. The other way leaves every section drawn.
+
+**The website's own sentences, new, and taken by BVJ with the picks**
+(every other word around a notice is the spec's, which BVJ took on
+2026-12-14): the reading page's
+line (above); the dot's words to a screen reader, “A notice from LIT
+Bible”; the heading over the notices put away, “Notices from LIT Bible”;
+“Reference: 3F9A-27C1” under a notice to one account; the stand-in for a
+suspension whose refusal carries no notice (the spec's 152): “This account
+is suspended, so your notebook has stopped syncing. Your notebook is still
+in this browser, and you can still delete your account.”, with “Write to
+us” opening the contact page; a change refused under a suspension: “Your
+account is suspended, so this can’t be done. The notice on your account
+page says why. Nothing was changed.”; and under a suspended stop, “2
+changes made here will sync once the suspension is lifted.”
 
 ### 2026-12-16 (the service's notice: merged, and “Notebook” with its capital in a notice's words)
 

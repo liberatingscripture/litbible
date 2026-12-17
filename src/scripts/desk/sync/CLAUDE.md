@@ -44,11 +44,17 @@ each one cheap to change: one constant, one function, one place.
   to. **It imports nothing**, because the store and the first stage read it
   in every desk reader's page.
 - `src/lib/desk-sync-status.mjs`: every sentence the reader sees.
+- `src/lib/desk-notice.mjs`: a notice from the service as a client reads
+  one (its members checked, its link held to a path on this site, its
+  words as paragraphs), which notices wait and which are listed, what a
+  browser keeps of the ones it showed, and the words around a notice (rule
+  15). **It imports nothing**, and the status words, the notices here, and
+  the account page all read a notice through it.
 - Here: `start.js` (the one way in, and what step 4h calls), `connector.js`
   (which tab syncs, and when a pass runs), `service.js` (one request),
   `sync-db.js` (the sync's storage), `status-line.js`, `stopped-notice.js`,
-  `account-notice.js` (rule 11), and `notice-parts.js` (the dot and the bar
-  the two notices share).
+  `account-notice.js` (rules 11 and 15), and `notice-parts.js` (the dot and
+  the bar the notices share).
 
 ## The rules
 
@@ -246,6 +252,53 @@ each one cheap to change: one constant, one function, one place.
     the account page, and never tries the proof again by itself. `/privacy`
     names the value.
 
+15. **A notice from the service, and a suspended account** (the notice's
+    third step, 2026-12-16; the spec's "A notice from the service," the
+    sentences marked "the website, as built," and "Still open," 156 to
+    159, each for BVJ and then BDR). An account keeps no name and no email
+    address, so a notice is the one way LIT Bible can tell a reader of a
+    changed policy, a legal demand, a suspension, or a break-in. Every
+    pass already asks the account, so this costs no request:
+    - **The engine carries `notices`, `suspended`, and the session's
+      standing on `status.account`**, as `GET /account` answered them, and
+      **ends a pass in the stop `suspended`** when the account is (the
+      member, or any request refused `suspended`), carrying the notice as
+      `status.notice`. Nothing is deleted and nothing is sent; the
+      session, the keys, and every record stay. `suspended` is in
+      `NEEDS_READER` (no timer, the dot, the bar once and again a day
+      later, the home's stop), as the one stop the reader can't settle,
+      **with one exception: the connector asks the account again every
+      `SUSPENDED_EVERY_MS` (fifteen minutes)** and syncs on by itself once
+      the suspension is lifted (156). Its words are the notice's own
+      (`statusWords`: the text as one line, "Reference: 3F9A-27C1," and
+      `link`, "Write to us"; `action` is "Review," which opens the account
+      page), or `SUSPENDED_WORDS` where the refusal carries no notice
+      (152). The status line draws the link (`.desk-sync__link`), and the
+      stopped notice's bar offers it as a second choice.
+    - **A notice is put in front of the reader on the account page alone**
+      (`account/CLAUDE.md`, rule 30). Here, `account-notice.js` says one
+      line (`noticeLine`) with "Review," once and again a day later for as
+      long as any notice waits unshown (`notices.told` in `sync-db.js`,
+      keyed by the ids together, `noticesKey`), and paints the dot on the
+      header's account button alone (`data-desk-account="notice"`, saying
+      `NOTICE_DOT_WORDS`), after a request that waits and before what is
+      new (157). A stop stands it down, as the other two.
+    - **A notice shown here that couldn't be marked is kept by id**
+      (`notices.shown`, at most `MAX_KEPT_IDS`; 158): shown no more, and
+      its mark (`sendShown`) sent from here at most every fifteen minutes
+      from a session the account says is open, and from the account page's
+      next visit. An id is dropped once a pass lists its notice shown
+      (`pruneKept`), never on the answer to its own mark: what a page shows
+      is read from the last pass's list, and dropping it sooner would show
+      the notice again. **`/privacy`'s sentence for the value is owed to
+      the step that changes the pages** (the spec's "What the pages will
+      say," 4), which this step was told to leave alone; rule 5's "in the
+      same change" is met there.
+    - The stand-in service answers all of it (`notice`, `suspend`, and
+      `lift` on it write as BVJ's script does), and the service's own code
+      is driven through its script's library (`notices` in
+      `test/helpers/real-notebook-service.mjs`).
+
 ## A place for the status line
 
 A desk page that wants the line leaves an empty, hidden element marked
@@ -299,6 +352,13 @@ what the sync leaves to the reader:
   (`test/desk-sync-account-notice.test.js`) are driven both ways: one
   status at a time with a hand-made connector, and whole flows against
   the service's own code.
+- **The notice and a suspended account** are `test/desk-notice.test.js`
+  (the pure rules and the words), `test/desk-sync-suspended.test.js` (the
+  connector over the stand-in: the stop, the status line, the bar, the
+  fifteen minutes, the lift), the last tests of
+  `test/desk-sync-account-notice.test.js` (the line on a reading page),
+  and `test/desk-account-notices.test.js` (the account page against the
+  service's own code, the notices written as BVJ's script writes them).
 - **The account's tests run against the service's own code instead**
   (`test/helpers/real-notebook-service.mjs`;
   `src/scripts/desk/account/CLAUDE.md`, "Testing"). Use that for a flow,

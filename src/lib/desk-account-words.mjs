@@ -557,6 +557,8 @@ export function failureWords(error) {
     if (is("wrong_proof") || is("old_key") || is("lists_changed")) return "Something about your notebook changed on another device just now. Try again.";
     if (is("gone")) return "That is no longer there. Nothing was changed.";
     if (is("slow_down") || is("too_many") || is("busy")) return "Too many tries in a short time. Wait a minute, and then try again.";
+    // The account is suspended (the service's notice): the account page shows the notice that says why.
+    if (is("suspended")) return "Your account is suspended, so this can’t be done. The notice on your account page says why. Nothing was changed.";
     if (is("token_refused")) return "That sign-in wasn’t accepted, so nothing was changed. Try again.";
     if (is("provider")) return "A service this step depends on couldn’t be reached. Try again in a moment.";
   }

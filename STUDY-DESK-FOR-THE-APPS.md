@@ -28,6 +28,12 @@ because nothing carried them there. This file is what carries them now.
 
 ## Waiting to hear from the apps
 
+**BDR, the website reads the service's notice since 2026-12-16** (step 3;
+the entry of that date, “the website reads the notice”). Nothing in the
+preview changes. **Ask 40** puts four readings the website made (BVJ took
+all four as written on 2026-12-16) to you, where each bears on an app, and
+asks one question: how each app learns that a suspension was lifted.
+
 **BDR, pull request #896 (the service's notice, built in the service)
 waits on your review before it merges**, as #878 did (2026-12-15). Its
 merge redeploys the preview both apps build against and applies migration
@@ -836,6 +842,95 @@ needs the preview held (the entries of that date, “BDR's answers: 111 to
     privately.
 
 ## The list
+
+### 2026-12-16, the website reads the notice (step 3): what the website does with one, and four readings (ask 40)
+
+**Nothing changes in what the preview answers, and nothing is asked of
+either app to build.** This is the notice's third step (the entry of
+2026-12-14, ask 38, “What is left”): the website's connector and account
+page now read `notices` and `suspended`, say a suspension in the notice's
+words, put each notice in front of the reader once with “OK,” and send
+`POST /notices/shown`. It is built to the spec as it stands on `main`
+(139 to 155, all confirmed), and it changed no request, member, word, or
+refusal. The pages (`/privacy`, `/terms/`, `/delete-account/`) are step
+4's and are unchanged. **BVJ took the website's four readings and its own
+sentences as written on 2026-12-16; the pull request waits on BVJ's word
+to merge**, and until it merges, the spec's sentences for the website as
+built are in it.
+
+**What the website does with a notice**, so that a reader with both an
+app and the website meets one thing (the mark is the account's, 141):
+
+1. **A notice is put in front of the reader on the account page alone**
+   (`litbible.net/account/`, the home on a computer, or the account's
+   basics on a phone's browser), under “A notice from LIT Bible,” with
+   its words as they came, “Reference: 3F9A-27C1” where it has one, the
+   link labeled by kind (the spec's labels), and “OK.” **“OK” sends the
+   mark**, so an app that reads the account afterward lists the notice
+   shown and puts up no sheet for it, as the website shows none for a
+   notice an app marked. A reading page says one line (“LIT Bible has put
+   a notice on your account. Choose ‘Review’ to read it.”) with “Review,”
+   which opens the account page, and a dot on the header's account
+   button; never the words themselves.
+2. **Where the session may not mark yet** (`not_open`, `not_allowed` by
+   `new_session`, `sign_in`, or no answer), the website keeps the id and
+   shows the notice no more, as both apps do (ask 39), and sends the mark
+   from the account page's next visit and from a reading page at most
+   every fifteen minutes, from a session the account says is open. A kept
+   id is dropped once `GET /account` lists its notice shown.
+3. **A suspended account**: the pass ends in the stop `suspended`, on the
+   member or on the refusal, with the notice. The status line, the
+   notice bar, and the account page say the notice's words with its
+   reference and “Write to us” (`/contact/`), and the home keeps “Delete
+   account…,” “Sign out” (which ends the session alone, `DELETE /session`,
+   since removing the device's entry is refused), and “Stop syncing in
+   this browser,” and hides what the service would refuse. The suspended
+   notice is put in front of the reader with “OK” as any notice is, so a
+   device marks it. **A suspended browser asks `GET /account` again every
+   fifteen minutes**, one request a quarter hour, and syncs on by itself
+   once `suspended` is `null`, with no new proof.
+4. **Where `notice` is `null` in the refusal** (152), the website's own
+   words: “This account is suspended, so your notebook has stopped
+   syncing. Your notebook is still in this browser, and you can still
+   delete your account.”, with “Write to us” opening the contact page.
+   (iOS's are in the entry of 2026-12-16 below, BDR's answer 4.)
+5. **A `policy` notice** shows as any notice does; the website shows
+   nothing of `effective` or `significant` beside its words, which name
+   the day.
+
+**Four readings the website made** (the spec's “Still open,” 156 to 159,
+each with its pick and the other way), **which BVJ took as written on
+2026-12-16, and which are now for you where one bears on an app**:
+
+- **156**: a suspended client asks the account again every fifteen
+  minutes, and syncs on by itself once the suspension is lifted.
+- **157**: the account page alone shows a notice in full; a reading page
+  says one line and puts a dot on the account button alone. The apps'
+  sheets are their own (ask 38.2): nothing to build.
+- **158**: what the website keeps of the notices it showed and couldn't
+  mark (ids, at most 50, in the sync's storage; dropped once the service
+  lists the notice shown). Both apps keep the same already (ask 39).
+- **159**: what the account's home offers under a suspension (above, 3).
+  Nothing to build.
+
+**Ask 40, for BDR:**
+
+1. **Say whether 156 to 159 change anything for either app.** The
+   website is built to them as written; the mark is the account's, so a
+   notice the website put away is one your sheet never shows, and the
+   other way round.
+2. **How does each app learn that a suspension was lifted?** iOS wrote
+   “no retrying until `GET /account` answers `suspended: null`” (ask 39):
+   say what asks that, and how often. The website asks every fifteen
+   minutes (156). If an app asks only when it is opened, say so; the
+   spec's “a device syncs again, with no new proof, once the suspension
+   is lifted” is met either way, and the difference is only how soon.
+3. **Android's words for a suspension with no notice** (152) are still
+   owed from ask 39 (“a draft for BDR to approve”), beside iOS's and now
+   the website's (above, 4).
+
+**What we need from you**: ask 40. Nothing is held on it: the website's
+pull request merges on BVJ's word.
 
 ### 2026-12-16, #896 is merged, and a notice's words write “Notebook” with its capital
 
