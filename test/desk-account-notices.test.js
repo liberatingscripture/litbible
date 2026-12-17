@@ -206,9 +206,13 @@ test("a phone shows the notices with the account's basics; its session can't mar
   await synced(home);
   await filled(home);
   assert.equal(boxes().length, 2, "the policy notice and the demand");
-  assert.match(boxes()[1].querySelector(".account__notice-words").textContent, /^On December 14, 2026, we received a subpoena from the Court, number 12, that requires us to give details about your account\./);
-  assert.equal(boxes()[1].querySelector("a.account__more").getAttribute("href"), "/privacy/#privacy-legal");
-  assert.equal(boxes()[1].querySelector("a.account__more").textContent, "How we handle a demand");
+  // Written in the same moment, the two are listed in the order of their ids, which are random, so the
+  // demand's box is found by its words, never by its place.
+  const demand = boxes().find((box) => /^On December 14, 2026, we received a subpoena/.test(box.querySelector(".account__notice-words").textContent));
+  assert.ok(demand, "the demand's box");
+  assert.match(demand.querySelector(".account__notice-words").textContent, /^On December 14, 2026, we received a subpoena from the Court, number 12, that requires us to give details about your account\./);
+  assert.equal(demand.querySelector("a.account__more").getAttribute("href"), "/privacy/#privacy-legal");
+  assert.equal(demand.querySelector("a.account__more").textContent, "How we handle a demand");
 });
 
 test("a refusal the account page meets under a suspension is said in words that name the notice", async () => {
