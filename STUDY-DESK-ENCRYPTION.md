@@ -50,7 +50,7 @@ each a reading the design didn’t make; BVJ took all four as written on 2026-12
 four,” and each is for BDR where it bears on an app): its connector stops on
 `suspended` in the notice’s words, its account page puts each notice in front of the reader and
 marks it shown, and a reading page says one is waiting. **The pages promise it since the fourth
-step, 2026-12-16** (“What the pages will say”; each sentence BVJ’s to take). No app reads one
+step, 2026-12-16** (“What the pages will say”; BVJ took each sentence as written, #902). No app reads one
 yet, and nothing of it is in the reference or the vectors: it changes no key, no seal, and no
 record.
 
@@ -3438,12 +3438,14 @@ changed, in a sentence.] You can read it now.”
 **The pages aren’t changed by the design, or by the service’s step** (147). **The fourth step
 changed them on 2026-12-16**, as below: it strengthened three sentences that step SK5 wrote to be
 true without the notice, added what is newly kept, added one paragraph on what a notice is, and
-moved both pages’ effective dates to 2026-12-17, the day its pull request was expected to merge
-(a later merge moves them first). **Each sentence is BVJ’s to take, and the pull request lists
-them**; where a sentence reads something this design doesn’t settle, it is 160 under “Still
-open.” Until it merged, the service kept a notice, a mark, and a suspension that `/privacy`
-didn’t name, for no account but a tester’s. **Each item below gives the sentence as it was
-(“Before”) and as the page has it (“Since”).**
+moved both pages’ effective dates to 2026-12-17, the day it merged in UTC (the evening of
+2026-12-16 for BVJ). **BVJ took each sentence as written by merging its pull request, #902, on
+2026-12-16** (`STUDY-DESK.md`, “Decisions,” that day, the words’ step): the request listed twelve
+items with the pick where there was a choice and asked for them as written, with 160’s pick, and
+BVJ answered “merge with admin bypass.” Where a sentence reads something this design doesn’t
+settle, it is 160 under “Still open,” taken with the rest. Until it merged, the service kept a
+notice, a mark, and a suspension that `/privacy` didn’t name, for no account but a tester’s.
+**Each item below gives the sentence as it was (“Before”) and as the page has it (“Since”).**
 
 1. **`/privacy`, “Legal demands,” “Telling you.”** Before: “We keep no email address for an
    account, and the service has no way yet to put a message on your devices, so we can’t promise
@@ -3542,7 +3544,8 @@ In order, each a session and a pull request of its own, as the spare key’s ste
    (`STUDY-DESK.md`, “Order of work,” 4, this step). The interface didn’t change.
 4. **The words. Written, 2026-12-16**: the seven changes above, both pages’ effective dates
    (2026-12-17), `DISASTER-RECOVERY.md`’s two steps, and `test/desk-notice-words.test.js`.
-   **Each sentence is BVJ’s to take** (its pull request lists them), and one reading is 160.
+   **Merged 2026-12-16** (#902, by squash, on BVJ’s word), each sentence taken as written; one
+   reading is 160.
    Featherboa’s copies of the three pages take the same (`STUDY-DESK.md`, “Order of work,” 4,
    this step). The apps are told under ask 41.
 5. **Each app’s sheet** (BDR; ask 25.5 for a changed policy, and the same sheet for the rest).
@@ -5069,7 +5072,8 @@ engine, status words, connector, and notices, and the account page’s `notices.
 `/privacy`, `/terms/`, `/delete-account/`, and `DISASTER-RECOVERY.md` as “What the pages will
 say” lists, moved both pages’ effective dates to 2026-12-17, and holds the words with
 `test/desk-notice-words.test.js`. The website’s `notices` value in `lit-desk-sync` is named on
-`/privacy` (158). One reading it made is 160; every sentence is BVJ’s to take.
+`/privacy` (158). One reading it made is 160; BVJ took every sentence as written by merging it
+(#902, 2026-12-16).
 
 ## Still open
 
@@ -6306,7 +6310,8 @@ of a request to preserve alone, which the research hasn’t asked (144).
      `/privacy` aren’t touched by any of the six. **As built (2026-12-15)**: the service’s step
      changed no page, as its task said; the six are a step of their own (“What is left,” 4),
      after the website’s and before accounts open. **The pages changed on 2026-12-16** (the
-     fourth step; “What the pages will say,” now seven items), each sentence BVJ’s to take.
+     fourth step; “What the pages will say,” now seven items), each taken by BVJ as written that
+     day (#902).
 
 **148 to 155 are what building the notice in the service had to decide** (2026-12-15; “Changed
 for the service’s notice”). Each is a reading the design didn’t make, the service is built as
@@ -6473,8 +6478,10 @@ bears on an app (`STUDY-DESK-FOR-THE-APPS.md`, ask 40).
 
 **160 is what writing the pages had to decide** (2026-12-16; the fourth step, “What the pages
 will say”). The design wrote the pages’ sentences, and the pages carry them as written; this is
-the one place a sentence reads something the design didn’t settle. **For BVJ**, with every
-sentence of the step.
+the one place a sentence reads something the design didn’t settle. **BVJ took it, with every
+sentence of the step, by merging #902 on 2026-12-16**: asked to take the twelve items as written
+with 160’s pick, BVJ answered “merge with admin bypass” (`STUDY-DESK.md`, “Decisions,” that day,
+the words’ step).
 
 160. **How the page says when a device shows a notice** (“What the pages will say,” 1 and 7;
      “How a client gets it”). The design’s sentence for `/privacy` reads “Your devices show it

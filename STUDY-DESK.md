@@ -6509,8 +6509,9 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
      4. The words: the three sentences strengthened, what is newly kept
         on `/privacy` and `/delete-account/`, and the two runbook steps
         in `DISASTER-RECOVERY.md` (the spec's “What the pages will say”
-        quotes each as it was and as it is). **Written, 2026-12-16** (a
-        session of its own; a pull request against `main`): `/privacy`
+        quotes each as it was and as it is). **Written and merged,
+        2026-12-16** (a session of its own; #902, by squash, on BVJ's
+        word): `/privacy`
         promises word of a legal demand by a notice “unless a court or
         the law forbids it,” before handing anything over where it can
         and afterward where it can't, and a notice after a break-in once
@@ -6527,12 +6528,12 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
         the notices and the marks; `DISASTER-RECOVERY.md`'s demand gets
         the five points on when a notice is written, and the break-in a
         step for the notice once the service is safe to run. Both
-        effective dates moved to 2026-12-17 (the merge day as expected; a
-        later merge moves them first), each with “What changed” for 30
-        days. **Every sentence is BVJ's to take** (listed in the pull
-        request; one reading, the spec's “Still open,” 160, is put to BVJ
-        with a pick), and `test/desk-notice-words.test.js` holds all
-        three pages and the runbook to the words. Checked: `npm test`,
+        effective dates moved to 2026-12-17 (the day it merged, in UTC),
+        each with “What changed” for 30 days. **BVJ took every sentence
+        as written by merging it** (“merge with admin bypass,” 2026-12-16;
+        under “Decisions,” that day, the words' step), the spec's “Still
+        open,” 160, as picked, and `test/desk-notice-words.test.js` holds
+        all three pages and the runbook to the words. Checked: `npm test`,
         `npm run check`, `npm run build`, `npm run check:links`, and the
         three pages seen from the branch's own build. **Featherboa's
         copies take the same**, without editing `claude/featherboa-build`
@@ -9450,6 +9451,45 @@ split itself is still a proposal BVJ worked within but hasn't confirmed.
   values, so themes, print and contrast decide how they look, and a
   reader's accessibility font still wins on screen. Left out: images and
   tables. The set can grow later but never shrink.
+
+### 2026-12-16 (the service's notice, the words: the pages' sentences and 160, taken by the merge)
+
+**The pages promise the service's notice** (step 4 under “Before accounts
+open,” the notice's line; `STUDY-DESK-ENCRYPTION.md`, “What the pages will
+say,” each sentence as it was and as it is). Pull request #902 listed every
+new or changed sentence a reader sees, twelve items with the pick where
+there was a choice, and asked: “Take the twelve items above as written,
+with 160's pick (the plain ‘the next time you open LIT Bible while signed
+in’) and the effective date of December 17, 2026? If any sentence should
+read otherwise, say which by number.” **BVJ answered “merge with admin
+bypass”** (2026-12-16, in the session), naming no number, and it merged
+that day by squash (2026-12-17 UTC), so the sentences are live as written
+and the effective date stands. What the merge took, beyond the design's
+drafts of 2026-12-14:
+
+1. **“A notice from us,”** a new paragraph on `/privacy` that says once
+   what a notice is, the four kinds, where it shows once, and the spec's
+   two limits in the reader's words: it never asks for a code, a sign-in,
+   or a payment, and it never opens a page off this site. The other way
+   left those limits to the spec.
+2. **160**: the plain sentence for when a device shows a notice, where a
+   `demand` notice is listed only to a session that has opened the
+   notebook. The other way said “on a device that has opened your
+   notebook.”
+3. **“Whether your account is suspended, and since when”** added to what
+   the service keeps, and the two retention lines a little fuller than the
+   draft, to match the spec's table.
+4. **Both effective dates December 17, 2026**, the UTC day of the merge
+   (the evening of 2026-12-16 for BVJ), as step SK5's were.
+5. **Two sentences an app keeps only with its notice sheet and its stop
+   on `suspended`** (“in each app”; “your devices will say so the next
+   time they try to sync”) stand on the pages now, asked of BDR under ask
+   41, since accounts are closed and both come before an app offers
+   accounts.
+
+Not settled by it: BDR's answers (asks 40 and 41), and whether a reader is
+told of a request to preserve alone (144; BVJ decides each until the
+research is asked).
 
 ### 2026-12-16 (the service's notice, the website's step: four readings, and the website's own sentences, for BVJ)
 

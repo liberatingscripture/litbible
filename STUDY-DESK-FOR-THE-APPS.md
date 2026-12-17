@@ -856,8 +856,8 @@ vector.** This is the notice's fourth step (the entry of 2026-12-14, ask
 38, “What is left”): the words. `/privacy`, `/terms/`, and
 `/delete-account/` now say what the service and the website have done
 since steps 2 and 3, and `DISASTER-RECOVERY.md` says when BVJ writes a
-notice. Every sentence is BVJ's to take; the pull request lists them, and
-until it merges this entry is in it, not on `main`. Accounts stay closed.
+notice. BVJ took every sentence as written by merging the pull request
+(#902) on 2026-12-16. Accounts stay closed.
 The full text of each change, as it was and as it is, is the spec's
 “What the pages will say” (`STUDY-DESK-ENCRYPTION.md`, “A notice from the
 service”).
@@ -891,10 +891,9 @@ the agreement for the apps too):
    the law requires it sooner.” (143; the research's question 9).
 6. **`/delete-account/`, “What is deleted”** gains the notices to the
    account and the marks.
-7. **Both effective dates moved to December 17, 2026** (the day the pull
-   request was expected to merge; a later merge moves them first), each
-   page saying “What changed” at its top for 30 days, with step SK5's
-   change kept under “Earlier” for its own 30 days.
+7. **Both effective dates moved to December 17, 2026** (the day it merged,
+   in UTC), each page saying “What changed” at its top for 30 days, with
+   step SK5's change kept under “Earlier” for its own 30 days.
 
 **Ask 41, for BDR:**
 
@@ -925,8 +924,8 @@ the agreement for the apps too):
    either needs a sentence, and if so give it, and we'll add it with the
    next change to the page.
 
-**What we need from you**: ask 41. Nothing is held on it: the pull
-request merges on BVJ's word, as step SK5's did (ask 37's decision 9).
+**What we need from you**: ask 41. Nothing was held on it: the pull
+request merged on BVJ's word, as step SK5's did (ask 37's decision 9).
 
 ### 2026-12-16, the website reads the notice (step 3): what the website does with one, and four readings (ask 40)
 
