@@ -46,7 +46,8 @@ service’s notice,” and each reading it made has a number under “Still open
 pick. BVJ took all eight as written on 2026-12-15 (“Yes, all eight”), each for BDR to
 confirm.** **The website reads a notice since 2026-12-16** (the third step; under “A notice
 from the service,” the sentences marked “the website, as built,” and “Still open,” 156 to 159,
-each a reading the design didn’t make, for BVJ and then BDR): its connector stops on
+each a reading the design didn’t make; BVJ took all four as written on 2026-12-16, “Yes, all
+four,” and each is for BDR where it bears on an app): its connector stops on
 `suspended` in the notice’s words, its account page puts each notice in front of the reader and
 marks it shown, and a reading page says one is waiting. No app reads one yet, no page promises
 one, and nothing of it is in the reference or the vectors: it changes no key, no seal, and no
@@ -6358,9 +6359,11 @@ same day: “Yes, add it”), the name that the demand 154 is about commonly goe
 **156 to 159 are what building the notice into the website had to decide** (2026-12-16; the
 third step). Each is a reading the design and the service’s step didn’t make, the website is
 built as each pick says, and the sentence it settles is marked “the website, as built” under “A
-notice from the service.” **Each is for BVJ, and then for BDR where it bears on an app.** The
-website’s own sentences are new words for BVJ too (`STUDY-DESK.md`, “Decisions,” 2026-12-16, the
-website’s step).
+notice from the service.” **BVJ took all four as written on 2026-12-16, with the website’s own
+sentences** (`STUDY-DESK.md`, “Decisions,” 2026-12-16, the website’s step): each was put to BVJ
+in plain words with the other way, and asked “Take the website’s four picks (156 to 159) and its
+new sentences as written?”, BVJ answered “Yes, all four.” Each now waits on BDR alone where it
+bears on an app (`STUDY-DESK-FOR-THE-APPS.md`, ask 40).
 
 156. **A suspended browser asks the account again every fifteen minutes** (“A suspended
      account”). `suspended` is the one stop its reader can’t settle: only LIT Bible lifts a

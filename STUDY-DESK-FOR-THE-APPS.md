@@ -30,9 +30,9 @@ because nothing carried them there. This file is what carries them now.
 
 **BDR, the website reads the service's notice since 2026-12-16** (step 3;
 the entry of that date, “the website reads the notice”). Nothing in the
-preview changes. **Ask 40** puts four readings the website made to you,
-where each bears on an app, and asks one question: how each app learns
-that a suspension was lifted.
+preview changes. **Ask 40** puts four readings the website made (BVJ took
+all four as written on 2026-12-16) to you, where each bears on an app, and
+asks one question: how each app learns that a suspension was lifted.
 
 **BDR, pull request #896 (the service's notice, built in the service)
 waits on your review before it merges**, as #878 did (2026-12-15). Its
@@ -853,8 +853,10 @@ words, put each notice in front of the reader once with “OK,” and send
 `POST /notices/shown`. It is built to the spec as it stands on `main`
 (139 to 155, all confirmed), and it changed no request, member, word, or
 refusal. The pages (`/privacy`, `/terms/`, `/delete-account/`) are step
-4's and are unchanged. **The pull request waits on BVJ's review**; until
-it merges, the spec's sentences for the website as built are in it.
+4's and are unchanged. **BVJ took the website's four readings and its own
+sentences as written on 2026-12-16; the pull request waits on BVJ's word
+to merge**, and until it merges, the spec's sentences for the website as
+built are in it.
 
 **What the website does with a notice**, so that a reader with both an
 app and the website meets one thing (the mark is the account's, 141):
@@ -897,8 +899,8 @@ app and the website meets one thing (the mark is the account's, 141):
    the day.
 
 **Four readings the website made** (the spec's “Still open,” 156 to 159,
-each with its pick and the other way), **for BVJ first, and then for you
-where one bears on an app**:
+each with its pick and the other way), **which BVJ took as written on
+2026-12-16, and which are now for you where one bears on an app**:
 
 - **156**: a suspended client asks the account again every fifteen
   minutes, and syncs on by itself once the suspension is lifted.

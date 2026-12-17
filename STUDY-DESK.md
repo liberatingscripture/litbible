@@ -6485,8 +6485,10 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
         Bible”; and a reading page says one line with “Review” and a
         dot on the header's account button. **Four readings it had to
         make** are the spec's “Still open,” 156 to 159, each with a
-        pick, **for BVJ, then BDR** (ask 40), with the website's own
-        sentences (under “Decisions,” 2026-12-16, the website's step).
+        pick; **BVJ took all four, and the website's own sentences, as
+        written on 2026-12-16** (under “Decisions,” that day, the
+        website's step), and each waits on BDR where it bears on an app
+        (ask 40).
         Checked: `npm test`, `npm run check`, `npm run build`, and
         `npm run check:links`, and the flows against the service's own
         code (`test/desk-account-notices.test.js`,
@@ -9426,8 +9428,10 @@ the service's notice,” its last paragraph). The connector, a reading page,
 and the account page; the interface didn't change, and no page did (step 4
 changes the pages). Building it had to decide four things the design and
 the service's step didn't say (the spec's “Still open,” 156 to 159). **Each
-is built as its pick says and waits on BVJ**, then on BDR where it bears on
-an app (`STUDY-DESK-FOR-THE-APPS.md`, ask 40):
+is built as its pick says, and BVJ took all four as written the same day**:
+asked “Take the website's four picks (156 to 159) and its new sentences as
+written?”, BVJ answered “Yes, all four.” Each now waits on BDR alone where
+it bears on an app (`STUDY-DESK-FOR-THE-APPS.md`, ask 40):
 
 1. **A suspended browser asks the account again every fifteen minutes**
    (156), one `GET /account` a quarter hour, and syncs on by itself once
@@ -9450,8 +9454,9 @@ an app (`STUDY-DESK-FOR-THE-APPS.md`, ask 40):
    service would refuse hidden; and the notice put in front of the reader
    with “OK” as any notice is. The other way leaves every section drawn.
 
-**The website's own sentences, new, for BVJ** (every other word around a
-notice is the spec's, which BVJ took on 2026-12-14): the reading page's
+**The website's own sentences, new, and taken by BVJ with the picks**
+(every other word around a notice is the spec's, which BVJ took on
+2026-12-14): the reading page's
 line (above); the dot's words to a screen reader, “A notice from LIT
 Bible”; the heading over the notices put away, “Notices from LIT Bible”;
 “Reference: 3F9A-27C1” under a notice to one account; the stand-in for a
