@@ -299,6 +299,50 @@ html:not([data-account="open"]) [data-account-opened] {
   padding-left: var(--space-4);
 }
 
+/* A notice from the service (the notice's third step, 2026-12-16): its words
+   as they came, each line feed a paragraph, its reference, its link, and OK
+   (src/scripts/desk/account/notices.js). The ones put away are listed under
+   their own heading, the same words a size down. */
+.account__notice-title {
+  margin: 0 0 var(--space-2);
+  font-size: calc(var(--size-text) * var(--reading-scale, 1));
+  line-height: calc(var(--leading-text) + var(--reading-leading-extra, 0));
+}
+
+.account__notice-words {
+  margin: var(--space-2) 0 0;
+}
+
+.account__notice-words:first-of-type {
+  margin-top: 0;
+}
+
+.account__notice-meta {
+  margin: var(--space-2) 0 0;
+  font-size: calc(var(--size-margin) * var(--reading-scale, 1));
+  line-height: calc(var(--leading-margin) + var(--reading-leading-extra, 0));
+  color: var(--color-text-2);
+}
+
+.account__notice-read .account__notice-words {
+  font-size: calc(var(--size-margin) * var(--reading-scale, 1));
+  line-height: calc(var(--leading-margin) + var(--reading-leading-extra, 0));
+}
+
+.account__notice-read .account__more {
+  display: inline-block;
+  margin-top: var(--space-1);
+}
+
+/* A suspended account's stop: the notice's paragraphs, then its link beside "Stop syncing in this browser." */
+.account__stop--suspended p + p {
+  margin-top: var(--space-2);
+}
+
+.account__stop--suspended .account__actions {
+  align-items: center;
+}
+
 .account__list {
   margin: 0;
   padding: 0;

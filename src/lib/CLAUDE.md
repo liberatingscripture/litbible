@@ -109,7 +109,10 @@
                      #   service (desk-sync, the rules; desk-sync-engine,
                      #   the loop; desk-sync-link, what says a browser
                      #   is linked, which imports nothing;
-                     #   desk-sync-status, the status line's words, and
+                     #   desk-sync-status, the status line's words;
+                     #   desk-notice, a notice from the service as a
+                     #   client reads one, and the website's words
+                     #   around it, which imports nothing; and
                      #   desk-sync-offline, telling a dead network from a
                      #   refusal; see
                      #   src/scripts/desk/sync/CLAUDE.md) and its account

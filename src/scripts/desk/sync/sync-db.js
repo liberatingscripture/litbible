@@ -44,6 +44,15 @@
 //                   last read to see what is new, the ids found that aren't
 //                   in "seen" yet, and those of them the notice has said.
 //                   Ids and times only: no name is kept
+//         "notices" { shown, told }: the service's notices (the spec's "A
+//                   notice from the service," 2026-12-16). `shown` is the
+//                   ids of the notices this browser put in front of its
+//                   reader and couldn't yet say so to the service (a
+//                   session that isn't open or is new to the notebook, or no
+//                   answer), so it shows each no more and sends the mark
+//                   once it may; `told` is { key, at }, which notices a
+//                   reading page last said were waiting, and when. Ids and
+//                   times only: no words of a notice are kept
 //   rows  one entry for each row, by record id (src/lib/desk-sync.mjs)
 //   held  rows kept until they can be read or their time comes
 //
@@ -51,8 +60,8 @@
 // (`write`), and nothing else writes them. "token" and "device" are written
 // by whoever signs the reader in (step 4h) through the connector, and "was" by
 // the connector as a session opens the notebook; "account"
-// and "code" are the account page's alone, "seen" is the account page's and
-// the notice's, and "asked" and "news" are the notice's.
+// and "code" are the account page's alone, "seen" and "notices" are the
+// account page's and the notice's, and "asked" and "news" are the notice's.
 //
 // A HANDLE THAT WAS CLOSED STAYS CLOSED (Audit 9, SY9b-2): after `close()`
 // every call rejects, so nothing of a stopped sync writes here again (it

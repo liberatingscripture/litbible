@@ -15,6 +15,16 @@
 // The states are the engine's (src/lib/desk-sync-engine.mjs), with two of the
 // connector's own: "noKeys" (the link is there and this browser's keys are
 // not) and "follower" states are the leader tab's, passed along as they are.
+//
+// A SUSPENDED ACCOUNT (the notice's third step, 2026-12-16) is said in the
+// service's own words: the `suspended` notice the account carries, with its
+// reference and its link, "Write to us" (the spec's "A suspended account":
+// a client "shows the notice's words wherever it says how syncing stands,
+// with the notice's link and its own way to delete the account"). Where the
+// refusal carries no notice (152), the website's own sentence stands in
+// (src/lib/desk-notice.mjs, SUSPENDED_WORDS).
+
+import { SUSPENDED_LINK, SUSPENDED_WORDS, noticeLinkLabel, noticeSentence, readNotice, referenceWords } from "./desk-notice.mjs";
 
 /** Past this, the reader is told their clock is off: the format's own room for skew (desk-records.mjs). */
 export const CLOCK_NOTICE_MS = 5 * 60_000;
@@ -23,9 +33,12 @@ export const CLOCK_NOTICE_MS = 5 * 60_000;
  * The states that stop the sync until the reader does something: sign in
  * again, join the notebook again, or decide about a replaced notebook. No
  * timer retries them (the connector), and none of them is ever silent
- * (sync/stopped-notice.js).
+ * (sync/stopped-notice.js). "suspended" is among them as the one stop the
+ * reader can't settle: only LIT Bible lifts a suspension, so the connector
+ * alone asks the account again, every fifteen minutes, and syncs on by
+ * itself once it is lifted (connector.js, SUSPENDED_EVERY_MS).
  */
-const NEEDS_READER = new Set(["signedOut", "removed", "otherNotebook", "cantOpen", "noKeys"]);
+const NEEDS_READER = new Set(["signedOut", "removed", "otherNotebook", "cantOpen", "noKeys", "suspended"]);
 export const needsReader = (state) => NEEDS_READER.has(state);
 
 /**
@@ -113,10 +126,12 @@ const PLATFORMS = { ios: "an iPhone or iPad", android: "an Android device", web:
  * @param {{ time?: (iso: string) => string, day?: (iso: string) => string }} [format]
  *   how a time of day and a day are written for this reader ("3:42 PM",
  *   "December 1"); with none, the times are left out
- * @returns {{ line: string, detail: string[], action: "Reconnect" | null, busy: boolean, ok: boolean }}
+ * @returns {{ line: string, detail: string[], action: "Reconnect" | "Review" | null, link: { href: string, label: string } | null, busy: boolean, ok: boolean }}
  *   `line` is the state in a sentence; `detail` the lines under it; `action`
- *   the button's label, or null for no button; `busy` while a pass runs;
- *   `ok` when nothing needs the reader.
+ *   the button's label, or null for no button ("Review" for a suspension,
+ *   whose step is on the account page); `link` a link to draw after the
+ *   words (a suspended notice's "Write to us"), or null; `busy` while a
+ *   pass runs; `ok` when nothing needs the reader.
  */
 export function statusWords(status, format = {}) {
   const state = status?.state ?? "starting";
@@ -124,6 +139,7 @@ export function statusWords(status, format = {}) {
   const detail = [];
   let line;
   let action = "Reconnect";
+  let link = null;
   let busy = false;
   let ok = false;
 
@@ -181,6 +197,18 @@ export function statusWords(status, format = {}) {
           : "It will sync once this browser joins your Notebook again.",
       );
       break;
+    case "suspended": {
+      // The service's own words, with the reference a reader quotes when they write to us. The notice says
+      // where the Notebook is and that the account can still be deleted; the stand-in says the same.
+      const notice = readNotice(status.notice);
+      line = notice ? noticeSentence(notice.text) : SUSPENDED_WORDS;
+      if (notice?.ref) detail.push(referenceWords(notice.ref));
+      if (pending > 0) detail.push(`${plural(pending, "change")} made here will sync once the suspension is lifted.`);
+      link = { href: notice?.link ?? SUSPENDED_LINK, label: noticeLinkLabel("suspended") };
+      // Nothing to reconnect: the account page has the notice, its link, and the way to delete the account.
+      action = REVIEW_WORDS;
+      break;
+    }
     case "error":
       if (isStuck(status)) {
         line = "Sync keeps running into a problem, so changes made here aren’t syncing. They are saved in this browser.";
@@ -219,7 +247,7 @@ export function statusWords(status, format = {}) {
   }
   const asked = waitingSentence(status?.account?.waiting, format);
   if (asked) detail.push(asked);
-  return { line, detail, action, busy, ok };
+  return { line, detail, action, link, busy, ok };
 }
 
 /* ── The account's notices, on whatever page the reader is on ───────────── */
@@ -266,14 +294,23 @@ export function waitingOutside(status) {
 export const waitingKey = (asked) => `${asked.what}:${asked.asked ?? asked.due ?? ""}`;
 
 /**
- * Whether to put the notice up for a waiting request: when this browser
+ * Whether to put a notice up for the thing `key` names: when this browser
  * hasn't said this one, or said it a day ago, as a stop is said. `told` is
- * what was kept the last time (`{ key, at }`), or nothing.
+ * what was kept the last time (`{ key, at }`), or nothing. A waiting request
+ * is keyed by `waitingKey`; the notices from the service by `noticesKey`.
  */
-export function shouldTellWaiting(told, key, nowMs) {
+export function shouldTellKey(told, key, nowMs) {
   if (!told || told.key !== key || !Number.isFinite(told.at)) return true;
   return nowMs - told.at >= TELL_AGAIN_MS || nowMs < told.at;
 }
+export const shouldTellWaiting = shouldTellKey;
+
+/**
+ * What the notices waiting on the account page are remembered by on a
+ * reading page: their ids together, so a new notice is a new thing to say
+ * (sync/account-notice.js). `ids` are the unshown notices' (desk-notice.mjs).
+ */
+export const noticesKey = (ids) => [...ids].sort().join(",");
 
 /** How often a syncing browser reads who can open its notebook, to see what is new: as often as a pass asks the account. */
 export const NEWS_EVERY_MS = 15 * 60_000;

@@ -14,13 +14,18 @@
 // every request here, and every check it makes, is a row of that section's
 // tables. This file routes; each group of requests has a file of its own.
 //
+// WHAT IT CAN SAY TO A READER. An account keeps no name and no email
+// address, so the one way to tell a reader something is a notice on their
+// devices (src/notices.js). No request writes one, and none suspends an
+// account: BVJ does, with scripts/notice.mjs at their own terminal.
+//
 // WHAT NEVER REACHES A LOG: a request's body, a key proof, a session token,
-// an id, an account, or anything a spare key opened. One line is logged for
+// an id, an account, a notice's words, or anything a spare key opened. One line is logged for
 // each request: the route as it is written below (never the address that was
 // asked for), the status, the refusal's word, and how long it took.
 
 import { Refusal, answer, now, refusalAnswer } from "./http.js";
-import { getAccount, postNotebook, postProof } from "./account.js";
+import { getAccount, postNoticesShown, postNotebook, postProof } from "./account.js";
 import { deleteDevice, getDevices, getHolders, getKeyring, postDevices, postHolders, putDevice } from "./devices.js";
 import { postKeyringService } from "./handover.js";
 import { postNotebookKey } from "./key.js";
@@ -56,6 +61,8 @@ const ROUTES = [
   ["GET", "/account", getAccount],
   ["DELETE", "/account", deleteAccount],
   ["DELETE", "/waiting", deleteWaiting],
+  // The ids travel in the body: this path names no notice, so no log line can.
+  ["POST", "/notices/shown", postNoticesShown],
   ["POST", "/session/proof", postProof],
   ["POST", "/notebook", postNotebook],
   ["POST", "/notebook/key", postNotebookKey],

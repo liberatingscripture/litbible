@@ -22,12 +22,25 @@
 //      the account home's own "OK" does (the `seen` value); a bar that is
 //      closed without an answer is not put up again, and the dot stays until
 //      the account page's "OK."
+//   3. A NOTICE FROM THE SERVICE (the spec's "A notice from the service";
+//      the notice's third step, 2026-12-16): the Terms or the privacy policy
+//      change, a court or a government demanded this account's information,
+//      the account is suspended, or someone got into the service. The
+//      account page is where a notice is put in front of the reader, in
+//      full, with its link and "OK" (../account/notices.js). A reading page
+//      says a line instead, with "Review," once and again a day later for as
+//      long as any notice waits unshown, and puts a dot on the header's
+//      account button (data-desk-account="notice"). Every pass already asks
+//      the account, and the engine carries `notices` on the status, so this
+//      costs no request. A notice this browser showed and could not mark
+//      (`notices.shown` in ./sync-db.js) is not said again; its mark is sent
+//      from here once the session may, at most every fifteen minutes.
 //
-// "Review" opens the account page, where the request can be canceled and a
-// device removed. Neither notice comes up over a tour, a print, a sheet's own
-// page, or another notice (./notice-parts.js), nor on the account page, which
-// says both itself. While the sync is stopped the stop is what the page says,
-// and these stand down.
+// "Review" opens the account page, where the request can be canceled, a
+// device removed, and a notice read. None of these comes up over a tour, a
+// print, a sheet's own page, or another notice (./notice-parts.js), nor on
+// the account page, which says all three itself. While the sync is stopped
+// the stop is what the page says, and these stand down.
 //
 // NOT ANNOUNCED HERE: a request this browser's own sign-in made (`mine`), and
 // a device this computer approved. The reader did both on this computer.
@@ -49,14 +62,18 @@
 // The account's model and its words are imported when a read is due, never
 // with the page: src/lib/desk-account.mjs is every key flow the account has.
 
+import { noticeLine, pruneKept, sendShown, unshownNotices } from "../../../lib/desk-notice.mjs";
 import { SLOT_EVENT } from "../../../lib/desk-sync-link.mjs";
 import {
   ACCOUNT_PAGE,
+  NEWS_EVERY_MS,
   REVIEW_WORDS,
   needsReader,
   newsCheckDue,
   newsOutside,
   noticeDay,
+  noticesKey,
+  shouldTellKey,
   shouldTellWaiting,
   waitingKey,
   waitingOutside,
@@ -66,6 +83,8 @@ import { WAIT_MS, WAIT_TIMES, barFree, loadBar, markDots } from "./notice-parts.
 
 /** After a read that failed, the next one waits this long: a service that is down isn't asked on every pass. */
 const RETRY_MS = 60_000;
+/** A mark this browser owes is sent again no more often than this (a session new to the notebook is refused for seven days). */
+const MARK_EVERY_MS = NEWS_EVERY_MS;
 
 /** A read that fails for one of these is no surprise, and isn't logged: the next one may well work. */
 const EXPECTED = new Set(["AccountRefusal", "AccountStop", "Offline"]);
@@ -120,12 +139,14 @@ export function mountAccountNotice(connector, env) {
   let unseen = []; // the ids of what is new and not yet marked seen: what the dot stands for
   let fresh = null; // what this page read: { items, lists, own }
   let triedAt = null; // when a read last failed
+  let waitingNotices = []; // the ids of the service's notices that wait, unshown, on the account page
+  let markedAt = null; // when a mark this browser owed was last sent from here
   let working = false;
   let missed = false;
   let timer = null;
   let waits = 0;
 
-  // The account page says both itself: its home reads the lists and has its own "OK."
+  // The account page says all three itself: its home reads the lists and has its own "OK."
   const onAccountPage = () => Boolean(doc.querySelector("[data-account-page]"));
   const free = () => barFree({ doc, win, ui });
   const day = (iso) => noticeDay(iso, { locale, nowMs: nowMs() });
@@ -133,6 +154,7 @@ export function mountAccountNotice(connector, env) {
   function paint(status) {
     const stopped = needsReader(status?.state);
     markDots(doc, "waiting", !stopped && Boolean(waitingOutside(status)));
+    markDots(doc, "notice", !stopped && waitingNotices.length > 0 && !onAccountPage());
     markDots(doc, "news", !stopped && unseen.length > 0 && !onAccountPage());
   }
 
@@ -196,6 +218,54 @@ export function mountAccountNotice(connector, env) {
     const number = ui.showChoices(waitingSentence(asked, { day }), [{ label: REVIEW_WORDS, primary: true, onPress: () => go(ACCOUNT_PAGE) }], { onClose: () => {} });
     up = { number, about: "waiting", key };
     await db.set({ asked: { key, at: nowMs() } });
+  }
+
+  /* ── A notice from the service ──────────────────────────────────────── */
+
+  /**
+   * The notices the service lists for this account are on the status, as
+   * the last pass read them. The ones not yet marked shown, and not shown
+   * here already, wait on the account page: the dot says so, and the bar
+   * once, with "Review." A mark this browser owes (a notice it showed when
+   * the session couldn't say so) is sent from here once the session may.
+   */
+  async function tellNotices(status) {
+    const listed = status.account?.notices;
+    if (!Array.isArray(listed)) return; // no pass has read the account on this connector yet
+    const { notices: kept } = await db.getAll(["notices"]);
+    let shown = pruneKept(kept?.shown, listed);
+    const now = nowMs();
+    // The mark is the account's: once sent from any device, the notice is only listed (141). A kept id is
+    // dropped by `pruneKept` above, once a pass lists its notice shown, never by the answer here: what this
+    // page shows is read from the last pass's list, and dropping it sooner would show the notice again.
+    if (shown.length && status.account.session?.open === true && (markedAt === null || now - markedAt >= MARK_EVERY_MS || now < markedAt)) {
+      markedAt = now;
+      try {
+        await sendShown(connector.call, shown);
+      } catch {
+        /* no answer: the ids stay, and the next page or the next quarter hour tries again */
+      }
+      if (off) return;
+    }
+    if ((kept?.shown ?? []).join() !== shown.join()) await db.set({ notices: { ...(kept ?? {}), shown } });
+    const waiting = unshownNotices(listed, shown);
+    waitingNotices = waiting.map((notice) => notice.id);
+    paint(status);
+    if (!waiting.length) {
+      takeDown("notice");
+      // Every notice was shown: the next one is a new thing to say.
+      if (kept?.told) await db.set({ notices: { ...kept, shown, told: undefined } });
+      return;
+    }
+    const key = noticesKey(waitingNotices);
+    if (up?.about === "notice" && up.key !== key) takeDown("notice");
+    // The account page puts the notices themselves in front of the reader; nothing is recorded, so the next page still says it.
+    if (onAccountPage()) return;
+    if (!shouldTellKey(kept?.told, key, now)) return;
+    if (!(await barNow())) return;
+    const number = ui.showChoices(noticeLine(waiting.length), [{ label: REVIEW_WORDS, primary: true, onPress: () => go(ACCOUNT_PAGE) }], { onClose: () => {} });
+    up = { number, about: "notice", key };
+    await db.set({ notices: { shown, told: { key, at: nowMs() } } });
   }
 
   /* ── What is new ────────────────────────────────────────────────────── */
@@ -292,6 +362,8 @@ export function mountAccountNotice(connector, env) {
     }
     await tellWaiting(status);
     if (off) return;
+    await tellNotices(status);
+    if (off) return;
     await tellNews();
   }
 
@@ -337,6 +409,7 @@ export function mountAccountNotice(connector, env) {
     timer = null;
     takeDown();
     markDots(doc, "waiting", false);
+    markDots(doc, "notice", false);
     markDots(doc, "news", false);
   };
 }

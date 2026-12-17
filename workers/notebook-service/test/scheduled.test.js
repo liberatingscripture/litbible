@@ -139,7 +139,7 @@ describe("the Worker's own scheduled handler, by the clock", () => {
       const line = JSON.parse(lines[0]);
       expect(Object.keys(line)).toEqual(["at", "job", "deleted", "replaced", "canceled", "held", "failed", "more", "swept", "spare", "ms"]);
       expect(line).toMatchObject({ job: "scheduled", deleted: 1, replaced: 0, canceled: 0, held: 0, failed: 0, more: false });
-      expect(Object.keys(line.swept)).toEqual(["sessions", "approvals", "challenges", "accounts", "accountsHeld", "remembered", "handovers"]);
+      expect(Object.keys(line.swept)).toEqual(["sessions", "approvals", "challenges", "accounts", "accountsHeld", "remembered", "handovers", "notices"]);
       // The spare key's records, as counts alone (test/spare-key-moves.test.js has the rest).
       expect(Object.keys(line.spare)).toEqual(["moved", "failed", "waiting", "dead"]);
       for (const secret of [w.id, w.device.id, w.held.notebook, w.closed, w.device.token, w.account]) expect(lines[0]).not.toContain(secret);

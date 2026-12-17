@@ -3,8 +3,10 @@ import Layout from "../layouts/Layout.astro";
 import "../styles/pages/privacy.css";
 // The effective date: the day a material change reaches the site
 // (src/pages/CLAUDE.md, "The privacy page and the Terms of Use," rule 4).
-// Step SK5 of the spare key moved it (STUDY-DESK.md, "Order of work," 4).
-const EFFECTIVE = { iso: "2026-12-15", words: "December 15, 2026" };
+// Step SK5 of the spare key moved it (STUDY-DESK.md, "Order of work," 4),
+// and the service's notice moved it again (its fourth step, the words;
+// STUDY-DESK-ENCRYPTION.md, "What the pages will say").
+const EFFECTIVE = { iso: "2026-12-17", words: "December 17, 2026" };
 // Every sentence here about who can open a synced notebook names its setting
 // (the default, where our service keeps a spare key, or "End-to-end
 // encryption") or is true at both: STUDY-DESK-LEGAL-RESEARCH.md, question 16.
@@ -49,30 +51,40 @@ const DESCRIPTION =
           Effective date: <time datetime={EFFECTIVE.iso}>{EFFECTIVE.words}</time>
         </p>
         {/* The "what changed" lines src/pages/CLAUDE.md rule 4 promises, each
-            for 30 days. The first (step SK5, the spare key) comes off 30
-            days after EFFECTIVE; the second after 2026-12-26. */}
+            for 30 days. The first (the service's notice) comes off 30 days
+            after EFFECTIVE; December 15's after 2027-01-14; November 25's
+            and 26's after 2026-12-26. */}
         <p class="privacy-effective privacy-changed">
           <strong>What changed</strong> on
-          <time datetime={EFFECTIVE.iso}>{EFFECTIVE.words}</time>: an
-          account’s Notebook is now synced with a spare key kept by our
-          service, unless you turn on end-to-end encryption. So by default
-          our service can open a synced Notebook, where before this policy
-          said we never could. Accounts are still not open, and a Notebook
-          set up before this change keeps end-to-end encryption on. This
-          policy also now says what we do when a court or a government
-          demands information, where your data is kept and how soon we
-          answer a request about it, what we would tell you after a
-          break-in, and what the apps will do with an age range that a store
-          gives them. Our <a href="/terms/">Terms of Use</a> changed the
-          same day.
+          <time datetime={EFFECTIVE.iso}>{EFFECTIVE.words}</time>: our
+          service can now put a notice on your devices, which is the one
+          way we can reach you, since an account keeps no email address. So
+          we now promise to tell you about a legal demand for your account
+          by a notice, unless a court or the law forbids it, and to put a
+          notice on your devices after a break-in as well as a word at the
+          top of this page. This policy also names what the service keeps
+          for a notice, including whether your account is suspended, and
+          what a syncing browser keeps of the notices it has shown you. Our
+          <a href="/terms/">Terms of Use</a> changed the same day. Accounts
+          are still not open.
         </p>
         <p class="privacy-effective privacy-changed">
           <strong>Earlier,</strong> on
+          <time datetime="2026-12-15">December 15, 2026</time>: an account’s
+          Notebook became synced with a spare key kept by our service,
+          unless you turn on end-to-end encryption. So by default our
+          service can open a synced Notebook, where before this policy said
+          we never could; a Notebook set up before that change keeps
+          end-to-end encryption on. This policy also began to say what we
+          do when a court or a government demands information, where your
+          data is kept and how soon we answer a request about it, what we
+          would tell you after a break-in, and what the apps will do with
+          an age range that a store gives them. On
           <time datetime="2026-11-25">November 25, 2026</time>: this policy
           first described the optional LIT Bible account (not open yet) and
           what it keeps, the security reports your browser may send, how to
           ask what we hold wherever you live, and a minimum age for an
-          account. Our <a href="/terms/">Terms of Use</a> were new the same
+          account. Our <a href="/terms/">Terms of Use</a> were new that
           day. On
           <time datetime="2026-11-26">November 26, 2026</time>: we named the
           other companies’ players and giving form on two of our pages, made
@@ -280,11 +292,15 @@ const DESCRIPTION =
           signing in with Apple or Google is offered (it
           is not yet), a note of the sign-in you began, for the five minutes
           it has to finish. So that a page you are reading can tell you
-          when a request is waiting on your account, or when a device
-          joins your Notebook, that database also keeps when it last
-          checked and what it has already told you: times, the account’s
-          own ids for them, and how the Notebook’s encryption was set when
-          it last looked, never a device’s name.
+          when a request is waiting on your account, when a device joins
+          your Notebook, or that we have put a notice on your account,
+          that database also keeps when it last checked and what it has
+          already told you: times, the account’s own ids for them, and how
+          the Notebook’s encryption was set when it last looked, never a
+          device’s name or a notice’s words. It also keeps the ids of the
+          notices this browser has shown you and not yet been able to tell
+          our service it did, so that it shows each once; an id is dropped
+          once the service lists that notice as shown.
         </p>
         <p>
           Your open tabs tell one another about changes, and about a followed
@@ -502,7 +518,15 @@ const DESCRIPTION =
           <li>
             while it waits, a request to delete your account or to start a
             new Notebook: when it was made, from what kind of device, and how
-            that device signed in.
+            that device signed in;
+          </li>
+          <li>
+            a notice we have put on your account, if we ever have (that a
+            court or a government demanded information about your account,
+            or that your account is suspended): its words and when we wrote
+            it; whether your account is suspended, and since when; and for
+            each notice your devices have shown you, the ones we send to
+            every reader included, when a device first showed it.
           </li>
         </ul>
         <p>
@@ -582,6 +606,16 @@ const DESCRIPTION =
             request counts by address: one minute;
           </li>
           <li>
+            a notice put on your account alone: until 90 days after one of
+            your devices shows it, or until you delete your account if none
+            ever does; for a suspension, the notice and the note that your
+            account is suspended stay until the suspension ends;
+          </li>
+          <li>
+            the note of when you were shown a notice that went to every
+            reader: until you delete your account or we remove the notice;
+          </li>
+          <li>
             our database’s backup history: up to 30 days, which can hold a
             deleted account until it ages out. The Notebook in it stays
             locked. Under the default its spare key is in that history too,
@@ -623,10 +657,26 @@ const DESCRIPTION =
           the ways back.
         </p>
         <p>
+          <strong>A notice from us.</strong> An account keeps no name or
+          email address, so the one way we can tell you something about
+          your account is a notice that our service puts on it and your
+          devices show: that a court or a government has demanded
+          information about your account, that your account is suspended,
+          that someone got into the service, or that this policy or our
+          Terms of Use change. Your devices show it once, the next time you
+          open LIT Bible there while signed in: on the website, on your
+          account page, with a line on the page you are reading, and in
+          each app. A notice is words from us, sometimes with a link to a
+          page on this site, and one button to put it away. It never asks
+          you to type anything, sign in, or pay, and it never opens a page
+          off this site.
+        </p>
+        <p>
           <strong>If someone gets in.</strong> If we learn that anyone got
           into the service in a way that could have exposed your Notebook or
           your account, we will say so at the top of this page, and say what
-          we know, within days and not weeks.
+          we know, within days and not weeks. We will also put a notice on
+          your devices as soon as the service is safe to run.
         </p>
       </section>
 
@@ -669,10 +719,12 @@ const DESCRIPTION =
             takes a court we will look for legal help to make the fight.
           </li>
           <li>
-            <strong>Telling you.</strong> We keep no email address for an
-            account, and the service has no way yet to put a message on
-            your devices, so we can’t promise to tell you about a demand
-            for your account. If that changes, this page will say so.
+            <strong>Telling you.</strong> Unless a court or the law forbids
+            it, we will tell you about a demand for your account by a
+            notice on your devices, before we hand anything over if we can
+            and afterward if we can’t. Your devices show it the next time
+            you open LIT Bible while signed in. We keep no email address
+            for an account, so that notice is the one way we can reach you.
           </li>
           <li>
             <strong>A yearly count.</strong> Each January we will say here

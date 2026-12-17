@@ -106,11 +106,15 @@ itself, a D1 call it has never used before (`raw()`, `exec()`, a session)
 needs adding to that helper's stand-in, and a change to either can fail
 the root's CI job. **The root suite's stand-in for this service**
 (`test/helpers/fake-notebook-service.mjs`) repeats the checks, words, and
-order of `src/rows.js`, `src/session.js`, and `src/check.js` by hand: a
-change to any of them needs the same change there. **`test/notebook.js` and
+order of `src/rows.js`, `src/session.js`, `src/check.js`, and
+`src/notices.js` (with the mark in `src/account.js`) by hand: a
+change to any of them needs the same change there, and
+`test/desk-sync-fake-service.test.js` sends both the same requests and
+fails where they differ. **`test/notebook.js` and
 `test/authenticator.js` must load in Node**, since the root suite imports
 them: what only workerd has (the bindings, the database, a `?raw` import)
-goes in `test/spare-kit.js` or another file they don't import.
+goes in `test/spare-kit.js`, `test/notices-kit.js`, or another file they
+don't import.
 **Sign-in is built (step 4e, 2026-11-24)**: a passkey with `litbible.net` as
 the relying party works; Sign in with Apple is on in the preview for the
 iOS app to test (2026-11-27), and Sign in with Google too (2026-11-28).
@@ -120,11 +124,21 @@ hourly run, and limits by address. **The spare key is built (step SK3,
 2026-12-13) and live on the preview (2026-12-14)**: the service's holder,
 `POST /keyring/service`, and the session that is new to the notebook. The preview's secret `SERVICE_KEY_1`
 is set (BVJ, that day, with no offline copy); production has no service
-key. Its README is the working reference (run,
+key. **A notice from the service is built (2026-12-15), in the service
+alone**: `notices` and `suspended` in `GET /account`,
+`POST /notices/shown`, the refusal `suspended`, and the script BVJ writes
+a notice with (migration `0006`; the rules are in "The notice's rules" in
+this section). **The website reads one since 2026-12-16** (the notice's
+third step; `src/scripts/desk/sync/CLAUDE.md`, rule 15, and
+`src/scripts/desk/account/CLAUDE.md`, rule 30); neither app does yet, and
+no page names it. Its README is
+the working reference (run,
 test, deploy, roll back, wipe, "Passkeys," "Apple and Google," "The spare
 key," "The account
-work," "Production," and what each later step plugs in and where), and
-`RUNBOOK.md` beside it is the page for when it breaks.
+work," "A notice from the service," "Production," and what each later step
+plugs in and where), and
+`RUNBOOK.md` beside it is the page for when it breaks, and for writing a
+notice or suspending an account (its 12).
 
 - **Its specification is `STUDY-DESK-ENCRYPTION.md`, "The service's
   interface," and the two change together.** That section holds the exact
@@ -254,6 +268,54 @@ work," "Production," and what each later step plugs in and where), and
     reader's notes**: anyone whose change to this package merges can
     deploy code that uses the key (the spec's "What this protects, and
     what it doesn't").
+- **The notice's rules** (`src/notices.js`, the suspended check in
+  `src/session.js`, `scripts/notice.mjs` and `scripts/notice-lib.mjs`; the
+  README's "A notice from the service" and `RUNBOOK.md`, 12). A notice is
+  LIT Bible's words shown inside the product, so these bound who can speak
+  as LIT Bible:
+  - **No request writes, changes, or removes a notice, and none suspends
+    an account** (BVJ, 2026-12-14; the spec's "Still open," 142). There is
+    no request for an administrator and no secret for one. Don't add
+    either, for support, for a test, or for convenience: a request that
+    could write to any account is a new way in to every account.
+  - **`scripts/notice.mjs` is the only writer, and a session never runs it
+    without `--dry-run`**, which calls nothing. Writing a notice,
+    suspending an account, lifting, and removing are BVJ's, like a deploy.
+    The root's `test/notebook-notice-script.test.js` holds `--dry-run` to
+    calling nothing.
+  - **The script reads and writes four tables and no more**: `notices`,
+    `notice_marks`, an account's `id` and `suspended`, and `ways` (to find
+    an account). Never a record, a device, a holder, a keyring, or a
+    session. The rule that no request, script, or tool returns a reader's
+    key or notes to a person is untouched; `test/notice-script.test.js`
+    holds every statement to it.
+  - **The sentences are BVJ's** (approved 2026-12-14, a demand's third
+    "afterward" reason and fourth name on 2026-12-15, and "Notebook" with
+    its capital on 2026-12-16; the spec's "The words of each"), and
+    the script fills them from parts and takes no finished words. A changed
+    word is a change to the spec in the same pull request, and BVJ's to
+    approve.
+  - **The suspended check refuses by default.** It is in `authenticate()`,
+    after the session is found and before anything is written, and a
+    handler is answered for a suspended account only by passing
+    `EVEN_SUSPENDED`. Five do (`GET /account`, `POST /notices/shown`,
+    `DELETE /session`, `DELETE /account`, `DELETE /waiting`). A sixth is a
+    change to the spec and to what `/terms/` will promise;
+    `test/suspended.test.js` reads the routes from `src/index.js` and
+    fails until its own list of five changes too.
+  - **Who may mark a notice shown is checked and written as one step**
+    (the guard, in `postNoticesShown`), and a session that is new to the
+    notebook may not: a stolen sign-in must not be able to put a notice
+    away before its reader sees it.
+  - **No log line carries a notice's id, a word of it, or an account.**
+    The ids travel in the body for that reason: never add a route with a
+    notice's id in its address.
+  - **Nothing is deleted because an account is suspended**, and the sweep
+    of accounts never set up leaves a suspended account alone.
+  - **The pages don't name any of this yet.** `/privacy`, `/terms/`, and
+    `/delete-account/` change in a step of their own, before accounts open
+    (the spec's "What the pages will say"). A change to what a notice
+    keeps, or for how long, is a change to those sentences.
 - **The account work's rules** (`src/waiting.js`, `src/scheduled.js`,
   `src/limits.js`):
   - **Seven days is BVJ's number** (`WAIT_DAYS`), and only a session that

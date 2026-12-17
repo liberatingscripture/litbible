@@ -27,6 +27,8 @@ import {
   STUCK_MS,
   isStuck,
   noticeKey,
+  noticesKey,
+  shouldTellKey,
   shouldTellWaiting,
   statusWords,
   waitingKey,
@@ -34,8 +36,9 @@ import {
   waitingSentence,
   worthSaying,
 } from "../src/lib/desk-sync-status.mjs";
+import { SUSPENDED_WORDS } from "../src/lib/desk-notice.mjs";
 
-const STATES = ["starting", "syncing", "upToDate", "offline", "signedOut", "slowed", "full", "removed", "otherNotebook", "noKeys", "cantOpen", "error"];
+const STATES = ["starting", "syncing", "upToDate", "offline", "signedOut", "slowed", "full", "removed", "otherNotebook", "noKeys", "cantOpen", "suspended", "error"];
 const status = (state, extra = {}) => ({ state, pending: 0, problems: {}, lastSynced: null, clock: null, account: null, ...extra });
 const format = { time: () => "3:42 PM", day: () => "December 1" };
 
@@ -71,7 +74,9 @@ test("every state has a sentence, and only a pass in flight or one in step has n
     const words = statusWords(status(state), format);
     assert.match(words.line, /^[A-Z].+\.$/, state);
     const quiet = state === "starting" || state === "syncing" || state === "upToDate";
-    assert.equal(words.action, quiet ? null : "Reconnect", state);
+    // A suspension has nothing to reconnect: its button opens the account page, where the notice and the way to delete are.
+    assert.equal(words.action, quiet ? null : state === "suspended" ? REVIEW_WORDS : "Reconnect", state);
+    assert.equal(words.link === null, state !== "suspended", `${state}: only a suspension carries a link`);
     assert.equal(words.busy, state === "starting" || state === "syncing", state);
     assert.equal(words.ok, state === "upToDate", state);
   }
@@ -81,7 +86,7 @@ test("every state has a sentence, and only a pass in flight or one in step has n
 });
 
 test("every state that stops the sync says the notebook is still in this browser", () => {
-  for (const state of ["offline", "signedOut", "removed", "otherNotebook", "noKeys", "cantOpen", "error"]) {
+  for (const state of ["offline", "signedOut", "removed", "otherNotebook", "noKeys", "cantOpen", "suspended", "error"]) {
     assert.match(statusWords(status(state)).line, /in this browser/, state);
   }
 });
@@ -191,9 +196,10 @@ test("a change of state is said aloud, and a pass passing through is not", () =>
 });
 
 test("the states only the reader can settle", () => {
+  // "suspended" is the one among them the reader can't settle: the connector alone asks the account again (desk-sync-suspended.test.js).
   assert.deepEqual(
     STATES.filter(needsReader),
-    ["signedOut", "removed", "otherNotebook", "noKeys", "cantOpen"],
+    ["signedOut", "removed", "otherNotebook", "noKeys", "cantOpen", "suspended"],
   );
   assert.equal(needsReader(undefined), false);
   assert.ok(STOPPED_WORDS.length > 0);
@@ -210,6 +216,57 @@ test("a stop is told once, again for another stop, and again a day later", () =>
   assert.equal(shouldTell({ state: "signedOut", at: "yesterday" }, "signedOut", at), true);
   assert.equal(shouldTell(undefined, "offline", at), false, "a state that mends itself is never a notice");
   assert.equal(shouldTell(undefined, "upToDate", at), false);
+});
+
+/* ── A suspended account (the service's notice, 2026-12-16) ─────────────── */
+
+const suspendedNotice = (extra = {}) => ({
+  id: "3f9a27c1-0000-4000-8000-000000000001",
+  kind: "suspended",
+  text: "We have suspended this account because of a test. Syncing has stopped. Your Notebook is still on each of your devices, and you can still delete your account. If you think we got it wrong, write to us and include the reference below, and we will look again.",
+  link: "/contact/",
+  posted: "2026-12-16T10:00:00.000Z",
+  effective: null,
+  significant: false,
+  ref: "3F9A-27C1",
+  shown: null,
+  ...extra,
+});
+
+test("a suspended account is said in the notice's own words, with its reference, its link, and “Review”", () => {
+  const words = statusWords(status("suspended", { notice: suspendedNotice(), since: "2026-12-16T10:00:00.000Z" }), format);
+  assert.equal(words.line, suspendedNotice().text);
+  assert.deepEqual(words.detail, ["Reference: 3F9A-27C1"]);
+  assert.deepEqual(words.link, { href: "/contact/", label: "Write to us" });
+  assert.equal(words.action, REVIEW_WORDS);
+  assert.equal(words.ok, false);
+  assert.equal(words.busy, false);
+  // What waits here is counted under it.
+  assert.deepEqual(statusWords(status("suspended", { notice: suspendedNotice(), pending: 2 })).detail, ["Reference: 3F9A-27C1", "2 changes made here will sync once the suspension is lifted."]);
+  // A notice with two paragraphs is one line here.
+  assert.equal(statusWords(status("suspended", { notice: suspendedNotice({ text: "One.\nTwo." }) })).line, "One. Two.");
+  // No notice (a database edited by hand, 152): the website's own words, and the contact page.
+  const bare = statusWords(status("suspended", { notice: null }));
+  assert.equal(bare.line, SUSPENDED_WORDS);
+  assert.deepEqual(bare.detail, []);
+  assert.deepEqual(bare.link, { href: "/contact/", label: "Write to us" });
+  // A notice whose link isn't a path on this site is a notice with none: the contact page stands in.
+  assert.deepEqual(statusWords(status("suspended", { notice: suspendedNotice({ link: "https://evil.example/" }) })).link, { href: "/contact/", label: "Write to us" });
+  // It is a stop only the reader can't settle, said as a stop is: no timer, the dot, the bar once and again a day later.
+  assert.equal(needsReader("suspended"), true);
+  assert.equal(noticeKey(status("suspended")), "suspended");
+  assert.equal(waitingOutside(status("suspended", { account: { waiting: asked() } })), null, "the stop is what the page says");
+});
+
+test("the notices from the service waiting on the account page are remembered by their ids together", () => {
+  assert.equal(noticesKey(["b", "a"]), "a,b");
+  assert.equal(noticesKey([]), "");
+  const at = Date.parse("2026-12-16T12:00:00.000Z");
+  assert.equal(shouldTellKey(undefined, "a", at), true);
+  assert.equal(shouldTellKey({ key: "a", at }, "a", at + 60_000), false);
+  assert.equal(shouldTellKey({ key: "a", at }, "a,b", at + 60_000), true, "a new notice is a new thing to say");
+  assert.equal(shouldTellKey({ key: "a", at }, "a", at + TELL_AGAIN_MS), true);
+  assert.equal(shouldTellWaiting, shouldTellKey, "a waiting request is remembered the same way");
 });
 
 /* ── The account's notices, outside the account page ────────────────────── */

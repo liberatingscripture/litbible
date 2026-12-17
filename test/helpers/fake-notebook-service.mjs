@@ -25,6 +25,16 @@
 // with it: no session here is new. The website's side of the spare key (step
 // SK4) is tested against the service's own code.
 //
+// A NOTICE FROM THE SERVICE is here as the service answers one (notices.js,
+// and the suspended check in session.js): `GET /account` carries `notices`
+// and `suspended`, `POST /notices/shown` marks, and a suspended account is
+// refused `suspended`, with its notice, on every route here but those two.
+// No request writes a notice or suspends an account, on the real service or
+// here: a test does, with `notice(name, …)`, `suspend(name)`, and
+// `lift(name)`, as BVJ's script does there. A notice here is given to one
+// account; `every: true` gives it the form of a notice to every account (no
+// reference). How old an account must be to be offered one is not modeled.
+//
 // It can't open anything, like the real one: it keeps sealed rows and sealed
 // keyrings, and a hash of the key proof. What a test does on a device's side
 // of the interface (setting up, joining, changing the key) goes through the
@@ -57,6 +67,10 @@ const sealedBytes = (ct) => Math.floor((ct.length * 3) / 4);
 const BEARER = /^Bearer ([A-Za-z0-9_-]{43})$/i;
 const TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z$/;
 const RECORD_ID = /^[\x20-\x7e]{1,64}$/;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+/** notices.js: how long a notice stays listed after it is marked shown, and how many ids one mark may carry. */
+const NOTICE_MS = 90 * 24 * 60 * 60 * 1000;
+const MAX_SHOWN_IDS = 20;
 const BASE64URL = /^[A-Za-z0-9_-]*$/;
 const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
 
@@ -116,6 +130,19 @@ const rowOut = (row) => ({
   ct: row.ct,
 });
 
+/** A notice as an answer carries it (notices.js, noticeOut). A notice to every account has no reference. */
+const noticeOut = (notice) => ({
+  id: notice.id,
+  kind: notice.kind,
+  text: notice.text,
+  link: notice.link,
+  posted: notice.posted,
+  effective: notice.effective,
+  significant: notice.significant,
+  ref: notice.every ? null : `${notice.id.slice(0, 4)}-${notice.id.slice(4, 8)}`.toUpperCase(),
+  shown: notice.shown,
+});
+
 /** What an account holds, counted again from its rows: what the service's counts always equal. */
 function recount(account) {
   account.rowCount = account.rows.size;
@@ -124,7 +151,8 @@ function recount(account) {
 
 export function createFakeService({ now = () => new Date().toISOString() } = {}) {
   /**
-   * name → { notebook, kid, proofHash, lists, rev, rows: Map, devices: Map, waiting, replaced, rowCount, rowBytes }.
+   * name → { notebook, kid, proofHash, lists, rev, rows: Map, devices: Map, waiting, replaced, rowCount, rowBytes,
+   * notices: [], suspended }.
    * `rowCount` and `rowBytes` are the counts the ceiling reads; a test may set them, to stand an
    * account near its ceiling without storing a hundred thousand rows, as the service's own tests do.
    */
@@ -189,9 +217,38 @@ export function createFakeService({ now = () => new Date().toISOString() } = {})
           replaced: null,
           rowCount: 0,
           rowBytes: 0,
+          notices: [],
+          suspended: null,
         });
       }
       return accounts.get(name);
+    },
+
+    /**
+     * A notice to an account, as BVJ's script writes one (no request does).
+     * `kind` is "policy", "demand", or "breach"; a suspension's comes from
+     * `suspend`. `every: true` gives it the form of a notice to every
+     * account. Returns the notice as stored, so a test can set its `shown`
+     * or `posted` to let time pass.
+     */
+    notice(name, { kind = "breach", text = "A notice.", link = "/privacy/", effective = null, significant = false, every = false } = {}) {
+      const notice = { id: ref.newId(), every, kind, text, link, posted: clock(), effective, significant, shown: null };
+      service.account(name).notices.push(notice);
+      return notice;
+    },
+    /** Suspends an account, with its notice: the mark is the moment the notice was written. Returns the notice. */
+    suspend(name, text = "We have suspended this account because of a test.") {
+      const account = service.account(name);
+      const notice = { id: ref.newId(), every: false, kind: "suspended", text, link: "/contact/", posted: clock(), effective: null, significant: false, shown: null };
+      account.notices.push(notice);
+      account.suspended = notice.posted;
+      return notice;
+    },
+    /** Lifts a suspension: the mark is cleared, and its notice goes with it. */
+    lift(name) {
+      const account = service.account(name);
+      account.suspended = null;
+      account.notices = account.notices.filter((notice) => notice.kind !== "suspended");
     },
 
     /** A session for an account, signed in and no more. Its token has the real one's form (createSession, session.js). */
@@ -364,10 +421,38 @@ export function createFakeService({ now = () => new Date().toISOString() } = {})
     },
   };
 
-  function authenticate(token) {
+  /** The service's clock, as an answer's `time` reads it. */
+  const clock = () => service.time?.() ?? now();
+
+  /**
+   * The notices a session is listed, oldest first (notices.js, listNotices):
+   * not shown, or shown less than 90 days ago; a `demand` notice only for an
+   * open session, or any where the account has no notebook; a `suspended`
+   * notice for as long as the account is suspended, and never otherwise.
+   */
+  function listNotices(auth) {
+    const since = new Date(Date.parse(clock()) - NOTICE_MS).toISOString();
+    return auth.account.notices
+      .filter((notice) => notice.kind !== "demand" || auth.open || auth.account.kid === 0)
+      .filter((notice) => (notice.kind === "suspended" ? auth.account.suspended !== null : notice.shown === null || notice.shown > since))
+      .sort((a, b) => (a.posted === b.posted ? (a.id < b.id ? -1 : 1) : a.posted < b.posted ? -1 : 1))
+      .map(noticeOut);
+  }
+
+  /**
+   * `evenSuspended` is for the requests a suspended account is still answered
+   * (session.js, EVEN_SUSPENDED). Of the five, this stand-in serves two:
+   * GET /account and POST /notices/shown. Every other is refused, after the
+   * session and before anything else.
+   */
+  function authenticate(token, evenSuspended = false) {
     const session = sessions.get(token);
     if (!session) refuse(401, "sign_in");
     const account = service.account(session.account);
+    if (account.suspended !== null && !evenSuspended) {
+      const notice = account.notices.find((held) => held.kind === "suspended");
+      refuse(403, "suspended", { notice: notice ? noticeOut(notice) : null });
+    }
     const attached = session.device !== null && account.devices.has(session.device);
     const open = account.kid > 0 && attached && session.openKid === account.kid;
     return { session, account, open, device: attached ? session.device : null };
@@ -406,7 +491,7 @@ export function createFakeService({ now = () => new Date().toISOString() } = {})
     const path = url.pathname.replace(/\/$/, "") || "/";
 
     if (method === "GET" && path === "/account") {
-      const auth = authenticate(token);
+      const auth = authenticate(token, true);
       const { account } = auth;
       return {
         notebook: account.notebook,
@@ -417,7 +502,28 @@ export function createFakeService({ now = () => new Date().toISOString() } = {})
         waiting: account.waiting,
         replaced: account.replaced,
         serviceKey: null,
+        notices: listNotices(auth),
+        suspended: account.suspended,
       };
+    }
+
+    if (method === "POST" && path === "/notices/shown") {
+      const auth = authenticate(token, true);
+      // Who may say it (account.js, needMayMark): an open session, or any signed-in one where the
+      // account has no notebook. No session here is new to the notebook.
+      if (auth.account.kid !== 0) needOpen(auth);
+      readBody();
+      if (!isObject(body)) bad("body");
+      const { ids } = body;
+      if (!Array.isArray(ids) || ids.length < 1 || ids.length > MAX_SHOWN_IDS) bad("ids");
+      ids.forEach((id, i) => {
+        if (typeof id !== "string" || !UUID.test(id)) bad(`ids[${i}]`);
+      });
+      // Each id that is a notice listed for this session and not marked yet. Any other is passed over.
+      const time = clock();
+      const listed = new Set(listNotices(auth).map((notice) => notice.id));
+      for (const notice of auth.account.notices) if (ids.includes(notice.id) && listed.has(notice.id) && notice.shown === null) notice.shown = time;
+      return { notices: listNotices(auth) };
     }
 
     if (method === "GET" && path === "/keyring") {

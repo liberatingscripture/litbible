@@ -106,12 +106,14 @@ import {
   recoveryGroupMatches,
   sealKeyring,
 } from "../../../lib/desk-crypto.mjs";
+import { SUSPENDED_LINK, SUSPENDED_WORDS, noticeLinkLabel, noticeParagraphs, readNotice, referenceWords } from "../../../lib/desk-notice.mjs";
 import { prfOnly } from "../../../lib/desk-passkey.mjs";
 import { SLOT_EVENT } from "../../../lib/desk-sync-link.mjs";
 import { needsReader, statusWords } from "../../../lib/desk-sync-status.mjs";
 import { qrSvg } from "../../../lib/qr-svg.mjs";
 import { deskCtx } from "../desk-ctx.js";
 import { linkNotebook, startSync, unlink } from "../sync/start.js";
+import { keptShown, noticesBox, noticesList } from "./notices.js";
 import { button, confirmBox, field, focusConfirm, h, section } from "./ui.js";
 
 /** The fixed PRF input, as a passkey prompt takes it. */
@@ -839,23 +841,36 @@ function stopPart(ctx, status) {
   // passkey at all, so the sign-in screen and its buttons are shown.
   const signInHere = async () => ((await ctx.providers().catch(() => [])).length ? ctx.showSignedOut() : ctx.signIn());
   const actions = [];
+  const leaveHere = button(ui, WORDS.stopLeave, async () => {
+    // The session ends first, so it isn't left alive on the service, held by no one (SY9b-2; BVJ,
+    // 2026-11-26). It is worth one try and no more: offline, or already signed out, syncing stops here all the same.
+    try {
+      await endSession(S.connector.call);
+    } catch {
+      /* best effort */
+    }
+    await leave(ctx);
+    await ctx.forget();
+    ctx.showSignedOut(WORDS.stopLeaveNote);
+  });
+  // A suspended account (the service's notice): nothing to reconnect. The notice's own words, as they came,
+  // its reference, its link ("Write to us"), and the way to stop syncing here; deleting the account is below.
+  if (status.state === "suspended") {
+    const notice = readNotice(status.notice);
+    const paragraphs = notice ? noticeParagraphs(notice.text) : [SUSPENDED_WORDS];
+    if (words.detail.some((line) => /will sync once the suspension is lifted/.test(line))) paragraphs.push(words.detail.find((line) => /will sync once/.test(line)));
+    return h(
+      "div",
+      { class: "account__stop account__stop--suspended", role: "group" },
+      ...paragraphs.map((text) => h("p", { text })),
+      notice?.ref ? h("p", { class: "account__notice-meta", text: referenceWords(notice.ref) }) : null,
+      h("div", { class: "account__actions" }, h("a", { class: "account__more", href: notice?.link ?? SUSPENDED_LINK, text: noticeLinkLabel("suspended") }), leaveHere),
+    );
+  }
   if (status.state === "signedOut") actions.push(button(ui, WORDS.stopSignIn, signInHere, { kind: "primary" }));
   else if (status.state === "otherNotebook") actions.push(button(ui, WORDS.stopJoinNew, () => rejoin(true), { kind: "primary" }));
   else actions.push(button(ui, WORDS.stopJoin, () => rejoin(false), { kind: "primary" }));
-  actions.push(
-    button(ui, WORDS.stopLeave, async () => {
-      // The session ends first, so it isn't left alive on the service, held by no one (SY9b-2; BVJ,
-      // 2026-11-26). It is worth one try and no more: offline, or already signed out, syncing stops here all the same.
-      try {
-        await endSession(S.connector.call);
-      } catch {
-        /* best effort */
-      }
-      await leave(ctx);
-      await ctx.forget();
-      ctx.showSignedOut(WORDS.stopLeaveNote);
-    }),
-  );
+  actions.push(leaveHere);
   return h("div", { class: "account__stop", role: "group" }, h("p", { text: [words.line, ...words.detail].join(" ") }), h("div", { class: "account__actions" }, actions));
 }
 
@@ -870,6 +885,9 @@ export async function showHome(ctx, note) {
 
   const H = { lists: null, held: null, device: null, loading: false };
   const stop = h("div", { class: "account__stop-slot" });
+  // The service's notices not yet put away (./notices.js), above everything but a stop: the one way LIT
+  // Bible can reach a reader, each in full with its link and "OK."
+  const notices = h("div", { class: "account__notices-slot" });
   const said = h("div", { class: "account__news" });
   const waiting = h("div");
   const e2e = section(WORDS.e2eTitle);
@@ -881,14 +899,16 @@ export async function showHome(ctx, note) {
   // has one, or has "End-to-end encryption" on, where one is required.
   const shows = (part) => part !== recovery || (H.lists !== null && (H.lists.endToEnd || hasRecoveryCode(H.lists)));
   const slot = h("div", { "data-desk-sync-slot": true, hidden: true });
+  // The notices the reader has put away, listed while the service lists them (./notices.js).
+  const read = h("div", { class: "account__notices-read" });
   const end = section(WORDS.endTitle);
   // THE HOME FILLS FROM THE TOP DOWN (BVJ, 2026-11-25). The three sections above wait on the notebook's
   // lists, which are requests of their own, so over a network they arrive after the rest. What lies under
   // them is held back until they are drawn, or known not to be coming (`settle`), so nothing a reader can
   // already see, or is about to press, moves down the page.
-  const rest = h("div", { class: "account__rest", hidden: true }, ways, end);
+  const rest = h("div", { class: "account__rest", hidden: true }, ways, read, end);
 
-  ui.show([ctx.title(WORDS.homeTitle), note ? h("p", { class: "account__note", text: note }) : null, stop, said, section(WORDS.syncTitle, slot), waiting, e2e, devices, recovery, rest]);
+  ui.show([ctx.title(WORDS.homeTitle), note ? h("p", { class: "account__note", text: note }) : null, stop, notices, said, section(WORDS.syncTitle, slot), waiting, e2e, devices, recovery, rest]);
   doc.dispatchEvent(new CustomEvent(SLOT_EVENT));
   const alive = ui.live();
   const again = (text) => showHome(ctx, text);
@@ -919,9 +939,21 @@ export async function showHome(ctx, note) {
 
   /* Each part, drawn from what is known now. */
 
+  /** The service's notices, from the account as it was last read: the ones to put away above, the rest listed below. */
+  const drawNotices = async () => {
+    const listed = S.account?.notices ?? [];
+    const kept = await keptShown(db, listed);
+    if (!alive()) return;
+    const box = noticesBox(ctx, { listed, kept, after: () => again() });
+    notices.replaceChildren(...(box ? [box] : []));
+    const list = noticesList(ctx, { listed, kept });
+    read.replaceChildren(...(list ? [list] : []));
+  };
+
   const drawAccount = () => {
     const parts = ctx.basicsParts(again);
     waiting.replaceChildren(...(parts.waiting ? [parts.waiting] : []));
+    drawNotices().catch((error) => ui.fail(error));
     const out = h("div", { class: "account__delete" });
     const opener = h("button", { type: "button", class: "account__button account__button--quiet kit-btn kit-btn--plain", text: WORDS.signOut, "data-account-signout": true });
     opener.addEventListener("click", () => {
@@ -934,9 +966,10 @@ export async function showHome(ctx, note) {
           onYes: async () => {
             const device = connector.device();
             // Removed, or on a notebook that was replaced: this browser's entry is gone, so its session
-            // belongs to no device, and only ending the session works (COH9-1).
+            // belongs to no device, and only ending the session works (COH9-1). Suspended: removing the
+            // entry is refused, and ending the session is answered (the spec's "A suspended account").
             const state = connector.status()?.state;
-            const attached = state !== "removed" && state !== "otherNotebook";
+            const attached = state !== "removed" && state !== "otherNotebook" && state !== "suspended";
             try {
               await signOutDevice({ call: connector.call, device, attached });
             } catch (error) {
@@ -1320,9 +1353,11 @@ export async function showHome(ctx, note) {
       }
       list.append(row);
     }
-    if (until) {
-      ways.replaceChildren(ways.firstChild, list, h("p", { class: "account__hint", text: newSessionWords(until, ctx.locale) }));
-      ways.hidden = !S.account;
+    // A suspended account is refused every change to its ways in, so none is offered (the stop says why).
+    const suspended = connector.status()?.state === "suspended";
+    if (until || suspended) {
+      ways.replaceChildren(ways.firstChild, list, until && !suspended ? h("p", { class: "account__hint", text: newSessionWords(until, ctx.locale) }) : null);
+      ways.hidden = !S.account || suspended;
       return;
     }
     const add = button(ui, WORDS.wayAdd, async () => {
@@ -1428,6 +1463,8 @@ export async function showHome(ctx, note) {
     if (stopped) {
       if (state !== lastState) stop.replaceChildren(stopPart(ctx, status));
       for (const part of needOpen) part.hidden = true;
+      // A suspended account is refused every change to its ways in: hidden at once, before the account is read again.
+      if (state === "suspended") ways.hidden = true;
       settle(); // nothing that needs the key is offered while a stop stands, so nothing more is coming
     } else {
       stop.replaceChildren();

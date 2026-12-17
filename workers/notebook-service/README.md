@@ -29,6 +29,10 @@ check before a new account (Turnstile) is on here since 2026-11-25. **The
 spare key is built (step SK3, 2026-12-13)**: the service's holder, the
 request that hands a signed-in session the key, and the session that is new
 to the notebook. No client makes a spare key yet (the website's is step SK4).
+**A notice from the service is built (2026-12-15)**: `notices` and
+`suspended` in `GET /account`, `POST /notices/shown`, the refusal
+`suspended`, and the script BVJ writes a notice with ("A notice from the
+service" below). No client reads one yet, and no page promises one.
 
 **When it breaks, read `RUNBOOK.md`**, one page, in this directory.
 
@@ -51,7 +55,9 @@ src/cbor.js        the small CBOR reader webauthn.js needs
 src/providers.js   Apple's and Google's identity tokens, and the two calls to Apple
 src/jwt.js         RS256 tokens against a provider's published keys; the token Apple asks us to sign
 src/turnstile.js   Cloudflare Turnstile before a new account, from a browser (off until configured)
-src/account.js     GET /account, POST /session/proof, POST /notebook
+src/account.js     GET /account, POST /session/proof, POST /notebook, POST /notices/shown
+src/notices.js     A NOTICE FROM THE SERVICE: which notices a session is listed, the mark, the sweep.
+                   Nothing in src/ writes a notice or suspends an account
 src/devices.js     the device and holder lists
 src/key.js         POST /notebook/key, the change of key
 src/rows.js        GET /rows, POST /rows
@@ -66,6 +72,9 @@ migrations/        the D1 schema, one numbered file a change
 test/              the suite: it runs the Worker in workerd on a real local D1
 scripts/walkthrough.mjs        the check to run against a deployed preview
 scripts/make-service-key.mjs   makes a service key and hands its private half to Wrangler unseen (BVJ runs it)
+scripts/notice.mjs             writes, finds, and removes a notice, and suspends an account (BVJ runs it;
+                               the only writer of either). Its command line
+scripts/notice-lib.mjs         that script's checks, sentences, statements, and steps, with no Wrangler in it
 scripts/check-production.mjs   the check to run against a deployed production (no secret, writes nothing)
 RUNBOOK.md         what to do when the service breaks, on one page
 ```
@@ -193,6 +202,27 @@ against a local D1 made from the real migrations.
 - `spare-moves.test.js`: the hourly run moving records to a new service key:
   the count a run takes, a holder that changed under it, a lost secret, and
   a move back.
+- `notices.test.js`: a notice from the service. Every rule for who is
+  listed what in `GET /account` and for how long, `POST /notices/shown`
+  check by check, that deleting an account removes its notices and marks,
+  and the hourly run's sweep. **Every notice in these tests is written by
+  the script's own statements** (`test/notices-kit.js`), one at a time
+  against the tests' database, since no request writes one.
+- `suspended.test.js`: a suspended account. **It reads the routes from
+  `src/index.js` itself**, so a route added there is refused by default,
+  and a sixth request answered to a suspended account fails until the five
+  listed there say so. Also the notice in the refusal, signing in, that
+  nothing is deleted or changed, and what reaches the log.
+- `notices-races.test.js`: `POST /notices/shown` where a second request
+  closes the session first.
+- `notice-script.test.js`: `scripts/notice-lib.mjs`. The form checks, each
+  kind's approved words, word for word, that words come back from D1
+  exactly as written, every statement the script can make held to four
+  tables, and each use against the database. **Each condition in `src/`, in migration `0006`, and in the
+  script's steps was weakened in turn, 75 in all, and a test in these four
+  files failed for 74 of them.** The one that didn't: the mark's guard left
+  on the lists alone, since every change of key moves the lists too
+  (`notices-races.test.js` says so at its top).
 - `notebook.test.js`: the same life with freshly made keys, and the flows the
   vectors don't reach (a rename, signing out, a conflict, paging).
 - `sessions`, `account`, `setup`, `devices`, `key`, `rows`, `approvals`: one
@@ -271,10 +301,18 @@ counting**: "What to check on the preview after step 4f" below. **Nor anything a
 Google token, or Apple's real answers**: see "Passkeys" and "Apple and
 Google" for what is owed there.
 
-One test outside this package belongs to it: the root's
+Two tests outside this package belong to it. The root's
 `test/link-files.test.js` holds the shape of the site's two link files and
 fails if `PASSKEY_ORIGINS` in `wrangler.jsonc` and the certificates in
-`public/.well-known/assetlinks.json` ever differ.
+`public/.well-known/assetlinks.json` ever differ. And the root's
+`test/notebook-notice-script.test.js` drives `scripts/notice.mjs` itself
+(its arguments, `--dry-run`, the "yes," and what it hands to Wrangler),
+which loads only in Node: a stand-in for Wrangler runs each statement on
+this package's own migrations. Its eight guards (a dry run that reaches
+Wrangler, a write that asks nothing, a run with no `--env`, and the like)
+were each weakened in turn, and a test there failed each time. **No test runs the real Wrangler**, so the
+script has never written to a deployed database ("A notice from the
+service," "What is owed").
 
 ## The preview
 
@@ -750,8 +788,8 @@ One line for each request: the time, the route as `src/index.js` writes it
 (`PUT /devices/:id`, never the address that was asked for), the status, the
 refusal's word, and how long it took. And one line for each hourly run:
 how many requests it carried out, held, or failed on, how many rows it
-swept, how many accounts never set up it deleted or held, and how many spare
-keys it moved to a new service key or left, as counts. **No body, key proof, session token, id, account, key, keyring, or
+swept (notices among them), how many accounts never set up it deleted or held, and how many spare
+keys it moved to a new service key or left, as counts. **No body, key proof, session token, id, account, key, keyring, notice's id or words, or
 address a request came from reaches a log**, and no name or email address is stored
 anywhere: a way to sign in is kept as the provider's own account id, and the
 preview's as a made-up label. `test/http.test.js` checks the lines.
@@ -1146,6 +1184,124 @@ Said plainly, since this step leans on three vendors' rules (2026-11-24):
   that makes accounts goes to review** (the spec's "Still open," 70). BDR,
   who files the form, still reads the page against Play's text.
 
+## A notice from the service
+
+Built 2026-12-15, to the design BVJ took on 2026-12-14. The words are in
+`STUDY-DESK-ENCRYPTION.md`: "The service's interface," "A notice from the
+service." It rests on Fable's research on the lawyer questions
+(`STUDY-DESK-LEGAL-RESEARCH.md`, questions 8, 9, 15, and 18; research, not
+legal advice). `RUNBOOK.md`, 12, is the page for using it.
+
+**What it is.** An account keeps no name and no email address, so the one
+way LIT Bible can tell a reader something is a notice their devices show:
+that the Terms or the privacy policy change (`policy`), that a court or a
+government demanded their account's information (`demand`), that their
+account is suspended (`suspended`), or that someone got into the service
+(`breach`). A notice is a few plain fields in the database, with finished
+words of up to 1,000 characters and one link to a page on `litbible.net`.
+
+**What the service does** (`src/notices.js`, and the handlers in
+`src/account.js`):
+
+- `GET /account` answers `notices`, always a list, oldest first, and
+  `suspended`. A session is listed a notice to its account, or to every
+  account if its account was made before the notice's own time, that hasn't
+  been marked shown or was marked less than 90 days ago. A `demand` notice
+  only for an open session, or any session where the account has no
+  notebook.
+- `POST /notices/shown` marks up to 20 notices shown, from a session that
+  is open and not new to the notebook (or any signed-in session where the
+  account has no notebook). The mark is the account's; the first one
+  stands; an id that isn't listed for the session is passed over.
+- **A suspended account is refused `suspended`** (403, with its notice) on
+  every request but five: `GET /account`, `POST /notices/shown`,
+  `DELETE /session`, `DELETE /account`, and `DELETE /waiting`. The check
+  is in `authenticate()` (`src/session.js`), right after the session is
+  found and before anything is written, and it refuses by default: a
+  handler is answered for a suspended account only if it passes
+  `EVEN_SUSPENDED`. Signing in is not refused. Nothing is deleted.
+- **The hourly run** deletes a notice to one account 90 days after it was
+  shown (`swept.notices` in its line), and leaves a suspended account out
+  of its sweep of accounts never set up.
+
+**Who writes one: only `scripts/notice.mjs`.** No request writes, changes,
+or removes a notice, and none suspends an account. There is no request for
+an administrator and no secret for one, on purpose: a request that could
+write to any account would be a new way in to every account. The script
+runs at BVJ's own terminal, signed in to Wrangler, as
+`make-service-key.mjs` does.
+
+```
+node scripts/notice.mjs --help
+node scripts/notice.mjs find    --env preview --account <the account's id>
+node scripts/notice.mjs find    --env preview --ref 3F9A-27C1
+node scripts/notice.mjs list    --env preview
+node scripts/notice.mjs policy  --env preview --which privacy --effective 2027-03-12 --what "<one sentence>"
+node scripts/notice.mjs demand  --env preview --account <id> --form before --received 2026-12-14 ...
+node scripts/notice.mjs breach  --env preview --every --learned 2026-12-14 --exposed "<a sentence>" --done "<a sentence>"
+node scripts/notice.mjs suspend --env preview --account <id> --reason "<a few words>"
+node scripts/notice.mjs lift    --env preview --account <id>
+node scripts/notice.mjs remove  --env preview --ref 3F9A-27C1
+```
+
+- **`--dry-run`, on any of them, calls nothing.** It checks the form, shows
+  the notice's words and every statement that would run, and asks nothing
+  of any database. **A session (Claude) never runs the script without it**,
+  as for the service key: writing a notice, suspending an account, and
+  removing either are BVJ's, or whoever acts for BVJ
+  (`DISASTER-RECOVERY.md`, "If the owner can't act").
+- **It fills each kind's sentence from its parts** and takes no finished
+  words, so that no one composes a legal demand's notice under a deadline.
+  The sentences are BVJ's, approved 2026-12-14, and are in
+  `scripts/notice-lib.mjs` (`demandWords`, `suspendedWords`,
+  `breachWords`, `policyWords`). **Changing one is a change to the spec's
+  "The words of each" in the same pull request, and BVJ's to approve.**
+  They write "Notebook" with its capital (BVJ, 2026-12-16, at BDR's
+  request), as each app does around them; a test holds every frame to it.
+  A part its writer composes isn't checked, so the runbook says to write
+  it so there too.
+- **How an account is named**: by its own id, by the account id Apple or
+  Google gives LIT Bible for the reader, or by a passkey's credential id
+  (`--account`, `--apple`, `--google`, `--passkey`). Nothing else finds
+  one: the service keeps no name and no email address. A reader who writes
+  about a notice quotes its reference (`--ref`), which finds the notice and
+  with it the account.
+- **What it reads and writes**: the two notice tables, an account's `id`
+  and `suspended`, and, to find an account, `ways`. Never a record, a
+  device, a holder, a keyring, or a session. `test/notice-script.test.js`
+  holds every statement it can make to that.
+- **How it writes**: one statement to a call of `wrangler d1 execute
+  --remote --json --command`, each one line of printable ASCII (a notice's
+  words go as the hexadecimal of their UTF-8 bytes, so no shell or terminal
+  can change a character). Before a write it shows the notice and asks for
+  "yes"; afterward it reads back what it wrote and holds it to what was
+  meant. A suspension is two writes, the notice and then the mark; lifting
+  is the mark and then the notice. If it stops between them the account is
+  not suspended and its notice is listed to no one: run `lift`, then start
+  again.
+- **Each use is written down** in LSC's private papers with the notice's
+  id, and never in this repository.
+
+**What is owed.**
+
+- **The script has never met a real database.** Its statements run in the
+  tests against D1 in workerd, and its command line against a stand-in for
+  Wrangler. Its first real use should be on the preview, with `--dry-run`
+  first: `find` a test account, write it a `breach` notice, read it in
+  `GET /account`, and `remove` it. That is BVJ's to run (`RUNBOOK.md`,
+  12, "The first time").
+- **No client shows a notice.** The website's step is next, then each
+  app's sheet (BDR). The root suite's stand-ins for this service already
+  answer `notices`, `POST /notices/shown`, and `suspended`.
+- **The pages don't name what this keeps.** `/privacy`, `/terms/`, and
+  `/delete-account/` change in a step of their own, before accounts open
+  (the spec's "What the pages will say"). Until then, write no notice to an
+  account that isn't a tester's.
+- **The spec's "Still open," 148 to 155**, are this step's readings. BVJ
+  took all eight as written (2026-12-15), and BDR said yes to all eight
+  (2026-12-16; `STUDY-DESK-FOR-THE-APPS.md`, ask 39), so nothing is owed
+  on them.
+
 ## Production
 
 **Prepared in step 4f. Not deployed, and not to be until BVJ says so.** No
@@ -1359,6 +1515,9 @@ Nothing below changes a request that exists; each adds beside it.
   hand-overs outlasts a replaced notebook), and BDR said yes to all
   eight on 2026-12-14.
 
+**The notice, in the service, is built** (2026-12-15). What it left is
+under "A notice from the service," "What is owed," above.
+
 ## Changing things
 
 - **A change to a check, a shape, a size, or a refusal's word changes
@@ -1375,6 +1534,12 @@ Nothing below changes a request that exists; each adds beside it.
   together by Dependabot's `notebook-runtime` group. The tree must stay flat:
   no `node_modules/*/node_modules/(wrangler|miniflare|workerd)` key in
   `package-lock.json`.
+- **No request writes a notice or suspends an account, and none may be
+  added that does.** `scripts/notice.mjs` is the only writer. A new route
+  is refused for a suspended account unless its handler passes
+  `EVEN_SUSPENDED`, and a sixth such handler is a change to the spec and to
+  what `/terms/` will say; `test/suspended.test.js` fails until its list
+  of five is changed too.
 - Sealed values are stored as the base64url text they arrive in, because D1
   hands a BLOB back as an array of numbers. A value's form and length are
   checked from its text (`base64urlBytes`, `src/check.js`).

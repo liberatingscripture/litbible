@@ -5,6 +5,7 @@
 // up. One painter owns the dot, because the reasons for it overlap on the
 // same buttons and each button can say only one of them to a screen reader.
 
+import { NOTICE_DOT_WORDS } from "../../../lib/desk-notice.mjs";
 import { NEWS_WORDS, STOPPED_WORDS, WAITING_WORDS } from "../../../lib/desk-sync-status.mjs";
 
 /** On `<html>` while the sync is stopped and needs the reader. */
@@ -13,8 +14,10 @@ export const STOPPED_ATTR = "data-desk-sync";
 /**
  * On `<html>` while the account has something to say that isn't a stop:
  * "waiting" (a request to delete the account or replace its notebook, which
- * takes the dot to every place a stop's goes) or "news" (a device or a way in
- * the reader hasn't been told of, on the header's account button alone).
+ * takes the dot to every place a stop's goes), "notice" (a notice from the
+ * service waiting on the account page), or "news" (a device or a way in the
+ * reader hasn't been told of); the last two on the header's account button
+ * alone.
  */
 export const ACCOUNT_ATTR = "data-desk-account";
 
@@ -24,38 +27,40 @@ const ACCOUNT_BUTTON = ".site-header__account-btn";
 // What carries the dot (the backup reminder's places, reminder.js).
 export const DOT_TARGETS = [".desk-tab", "button[data-desk-toggle]", '.desk-panel__tabs [data-tab="settings"]', ".desk-title__button", "[data-desk-notebook-item]", ACCOUNT_BUTTON].join(", ");
 
-const OURS = new Set([STOPPED_WORDS, WAITING_WORDS, NEWS_WORDS]);
+const OURS = new Set([STOPPED_WORDS, WAITING_WORDS, NOTICE_DOT_WORDS, NEWS_WORDS]);
 
-/** document → which reasons stand: { stopped, waiting, news } */
+/** document → which reasons stand: { stopped, waiting, notice, news } */
 const standing = new WeakMap();
 
 /**
- * Says whether one reason for the dot stands, and paints all three: the
+ * Says whether one reason for the dot stands, and paints all four: the
  * attributes desk-sync.css draws the dot from, and what each button that
  * carries it says. The most pressing reason speaks: a stop, then a request
- * that waits, then what is new. A description some other code put there is
- * left alone. With no `reason` it only paints again (a tab or a button that
- * was built late takes its words).
+ * that waits, then a notice from the service, then what is new. A
+ * description some other code put there is left alone. With no `reason` it
+ * only paints again (a tab or a button that was built late takes its words).
  *
  * @param {Document} doc
- * @param {"stopped" | "waiting" | "news"} [reason]
+ * @param {"stopped" | "waiting" | "notice" | "news"} [reason]
  * @param {boolean} [on]
  */
 export function markDots(doc, reason, on) {
   const root = doc?.documentElement;
   if (!root) return;
-  const state = standing.get(doc) ?? { stopped: false, waiting: false, news: false };
+  const state = standing.get(doc) ?? { stopped: false, waiting: false, notice: false, news: false };
   standing.set(doc, state);
   if (reason) state[reason] = Boolean(on);
 
   if (state.stopped) root.setAttribute(STOPPED_ATTR, "stopped");
   else root.removeAttribute(STOPPED_ATTR);
   if (state.waiting) root.setAttribute(ACCOUNT_ATTR, "waiting");
+  else if (state.notice) root.setAttribute(ACCOUNT_ATTR, "notice");
   else if (state.news) root.setAttribute(ACCOUNT_ATTR, "news");
   else root.removeAttribute(ACCOUNT_ATTR);
 
   for (const el of doc.querySelectorAll(DOT_TARGETS)) {
-    const says = state.stopped ? STOPPED_WORDS : state.waiting ? WAITING_WORDS : state.news && el.matches(ACCOUNT_BUTTON) ? NEWS_WORDS : null;
+    const onAccount = el.matches(ACCOUNT_BUTTON);
+    const says = state.stopped ? STOPPED_WORDS : state.waiting ? WAITING_WORDS : state.notice && onAccount ? NOTICE_DOT_WORDS : state.news && onAccount ? NEWS_WORDS : null;
     const has = el.getAttribute("aria-description");
     const ours = has !== null && OURS.has(has);
     if (says) {

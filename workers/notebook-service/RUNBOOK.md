@@ -135,7 +135,7 @@ the way back. On the preview, don't restore; wipe (`README.md`, "Wipe").
 Once an hour, at seventeen past, the service logs one line:
 
 ```json
-{"job":"scheduled","deleted":0,"replaced":0,"canceled":0,"held":0,"failed":0,"more":false,"swept":{"sessions":0,"approvals":0,"challenges":0,"accounts":0,"accountsHeld":0,"remembered":0,"handovers":0},"spare":{"moved":0,"failed":0,"waiting":0,"dead":0}}
+{"job":"scheduled","deleted":0,"replaced":0,"canceled":0,"held":0,"failed":0,"more":false,"swept":{"sessions":0,"approvals":0,"challenges":0,"accounts":0,"accountsHeld":0,"remembered":0,"handovers":0,"notices":0},"spare":{"moved":0,"failed":0,"waiting":0,"dead":0}}
 ```
 
 `spare` counts the spare keys of readers who keep the default, by the
@@ -145,9 +145,14 @@ holds no secret for, and `failed`. **All four are 0 unless a service key
 has been replaced or lost.** If `spare` is missing from the line, the move
 itself threw, and `failed` beside `held` counts it.
 
+`swept.notices` counts the notices to one account deleted because a device
+of that account said it was shown 90 days before (12). It is 0 unless BVJ
+has written such a notice.
+
 `swept.accounts` counts the accounts deleted because they never set up a
 notebook: no notebook, no live session, and made (or replaced) more than
-30 days ago (BVJ, 2026-11-26). Up to 100 go in a run, oldest first. Nobody
+30 days ago (BVJ, 2026-11-26). A suspended account is never among them
+(12). Up to 100 go in a run, oldest first. Nobody
 asked for these deletions, so a number far above the sign-ups of a month
 before is worth a look.
 
@@ -238,7 +243,10 @@ the apps must change anything, it goes in `STUDY-DESK-FOR-THE-APPS.md`.
 
 For when rolling back the code can't help: the stored data is what's
 wrong, or one account is doing harm (BVJ, 2026-11-26; Audit 9's decision
-8). Stop the service answering first, then find the cause.
+8). Stop the service answering first, then find the cause. **Where it is
+one account and the service can stay up, suspending that account (12) is
+the lesser step**: find it (step 3 below), suspend it, and leave the rest
+running.
 
 1. **Stop deploys** (3). A deploy puts the address back, since `routes` in
    `wrangler.jsonc` names it.
@@ -258,7 +266,11 @@ wrong, or one account is doing harm (BVJ, 2026-11-26; Audit 9's decision
 
    The second counts the rows themselves, for when the first's counts may
    be wrong (after a rollback past migration `0004`; count again, (2)).
-4. **Delete it, if that is the call (BVJ's).** Not by hand if it holds a
+4. **Suspend it first (12)**: that stops it at once, tells its devices
+   why, and deletes nothing. **Delete it, if that is the call (BVJ's),
+   only after it has been suspended for 30 days**, unless a court or the
+   law requires it sooner (BVJ, 2026-12-14; the spec's "A suspended
+   account"). Not by hand if it holds a
    token from Apple (`SELECT COUNT(*) FROM apple_tokens t JOIN ways w ON
    w.id = t.way WHERE w.account = '<id>'` above 0): the service always
    tells Apple before an account goes, and a hand delete would skip that.
@@ -348,3 +360,136 @@ synced copy back, until one of their devices makes a new spare key.
 
 **On the preview**, all of it is test data: make a new key and tell the
 apps' sessions in `STUDY-DESK-FOR-THE-APPS.md`.
+
+## 12. A notice from the service, and a suspended account (BVJ)
+
+The one way to tell a reader something: a notice their devices show
+(README, "A notice from the service"; the spec's subsection of that name).
+**Only `scripts/notice.mjs` writes one or suspends an account**, at BVJ's
+own terminal, signed in to Wrangler (`npx wrangler login`). Whoever acts
+for BVJ can run it. Claude runs it only with `--dry-run`.
+
+**Every time, in this order:**
+
+1. Run the command with `--dry-run` added. It checks the form, shows the
+   notice's words exactly as a reader will see them, and calls nothing.
+   Read the words.
+2. Run it again without `--dry-run`, with `--env production` (or
+   `preview`). It finds the account, shows it and the notice, and asks for
+   "yes." Then it writes, and reads back what it wrote.
+3. Write the use down in LSC's private papers, with the notice's id and
+   reference. Never in the repository, a pull request, or a message.
+
+`node scripts/notice.mjs --help` lists every option. A date is
+`YYYY-MM-DD`. Words with spaces go in quotes. **Write "Notebook" with its
+capital in any words you give it** (a suspension's reason, a break-in's
+sentences, a changed policy's): the notice's own words do (BVJ,
+2026-12-16), each app writes it so around them, and the script doesn't
+check yours.
+
+**Find an account, or a notice.** An account has no name and no email
+address. It is found by its own id, by the account id Apple or Google
+gives us for the reader, by a passkey's credential id, or by the reference
+on a notice a reader quotes back:
+
+```bash
+node scripts/notice.mjs find --env production --account <id>
+node scripts/notice.mjs find --env production --apple <Apple's account id>
+node scripts/notice.mjs find --env production --google <Google's account id>
+node scripts/notice.mjs find --env production --passkey <credential id>
+node scripts/notice.mjs find --env production --ref 3F9A-27C1
+node scripts/notice.mjs list --env production
+```
+
+`find` shows the account's id, whether it is suspended, and every notice
+to it. `list` shows the notices to every account, and how many accounts
+have been shown each. Nothing else of an account is ever shown.
+
+**A legal demand** (`DISASTER-RECOVERY.md`, "When a legal demand arrives,"
+is the procedure, and says when a notice may be written at all). Before
+anything is handed over:
+
+```bash
+node scripts/notice.mjs demand --env production --account <id> --form before --received 2026-12-14 --instrument subpoena --issuer "the Superior Court of California, County of Alameda" --number "RG-2026-1234" --what account --answer-by 2026-12-30
+```
+
+`--instrument` is `warrant`, `order`, `subpoena`, or `letter` (a national
+security letter, the FBI's request in a national security case). `--what` is
+`account` (details about the account), `notebook` (what is in it), or
+`locked` (its locked records, with "End-to-end encryption" on).
+Afterward, where we couldn't tell first: `--form after --gave <day>`, and
+the reason, which is one of three:
+
+- `--why court --until <day>`: a court forbade it until that day.
+- `--why law --until <day>`: the law forbade it until that day, with no
+  court's order (BVJ's third reason, 2026-12-15; the spec's "Still open,"
+  154).
+- `--why at-once`: it had to be answered at once.
+
+**Say which is true.** "A court" is for a court's order of silence, and
+"the law" only where the silence was the law's own. **If the demand is
+none of the four** (a search warrant, a court order, a subpoena, a
+national security letter), stop: the name for it is BVJ's to word before
+a notice is written.
+
+**Suspend an account**, and lift it:
+
+```bash
+node scripts/notice.mjs suspend --env production --account <id> --reason "it was sending thousands of requests a minute"
+node scripts/notice.mjs suspend --env production --account <id> --reason "..." --close-on 2027-01-14
+node scripts/notice.mjs lift    --env production --account <id>
+```
+
+The reason is a few words with no period, about how the service was used,
+never about what a notebook holds. From then every request from the
+account is refused but five: its devices can read why, sign out, and
+delete the account, and nothing is deleted. `--close-on` adds the day we
+will close it, which is at least 30 days on. Lifting clears the mark and
+removes the notice. **If `suspend` stops partway** (it says so), the
+account is not suspended: run `lift`, then `suspend` again.
+
+**A break-in**, once the service is safe to run (`DISASTER-RECOVERY.md`,
+"Someone got into the service"; the top of `/privacy` comes first, and a
+notice says nothing that page doesn't):
+
+```bash
+node scripts/notice.mjs breach --env production --every --learned 2026-12-14 --exposed "<what may have been exposed, and whose.>" --done "<what we have done.>" --do "<what a reader should do.>"
+node scripts/notice.mjs breach --env production --account <id> --account <id> --learned ...
+```
+
+**A changed policy**, the day the change is posted:
+
+```bash
+node scripts/notice.mjs policy --env production --which privacy --effective 2027-03-12 --what "<what changes, in a sentence.>"
+```
+
+`--which` is `privacy`, `terms`, or `both` (then `--link /privacy/` or
+`--link /terms/` says which page it opens). `--significant` marks a change
+an app store's law calls significant. `--at-once` is for a change already
+in effect.
+
+**Remove a notice** (a mistake, or one to every account that has served):
+
+```bash
+node scripts/notice.mjs remove --env production --ref 3F9A-27C1
+node scripts/notice.mjs remove --env production --notice <the notice's id>
+```
+
+Removing a notice to every account removes the record of who was shown
+it, which for a changed policy is the record that readers saw the change:
+leave those. A suspension's notice is removed by `lift`, never here.
+
+**The script says Wrangler could not run a statement.** Nothing after
+that statement ran. Sign in (`npx wrangler login`), run `find` to see
+what is there, and run the command again; for a suspension, `lift` first.
+
+**A reader says a notice is wrong, or asks about one.** Their message
+should carry its reference. `find --ref` shows the notice and the
+account. A reference shows only that its writer saw the notice: answer
+the decision asked about, and say no more about a demand than the notice
+itself said.
+
+**The first time** (owed; README, "What is owed"). On the preview, with a
+tester's account: `find` it, write it a `breach` notice to that account
+alone, see it in the app or in `GET /account`, and `remove` it. Tell BDR
+first.

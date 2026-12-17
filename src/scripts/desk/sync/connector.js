@@ -28,7 +28,12 @@
 // can say how much. A pass that ends "full" (the account's ceiling) sets no
 // timer of its own: the engine holds the rows back for an hour
 // (FULL_WAIT_MS in desk-sync-engine.mjs), the passes asked for meanwhile
-// still pull, and "Reconnect" tries the rows at once.
+// still pull, and "Reconnect" tries the rows at once. A pass that ends
+// "suspended" (the account is; the service's notice, 2026-12-16) is the one
+// stop the reader can't settle, so it alone is asked again on the clock: at
+// most every SUSPENDED_EVERY_MS, as often as a pass asks the account, one
+// GET /account that is answered even then. Syncing goes on by itself once
+// the suspension is lifted, and "Review" on the account page asks at once.
 //
 // A STOP IS FINAL (Audit 9, SY9b-2). `stop()` stops the loop (the engine's
 // own stop: no request and no write from then on), cuts off the request in
@@ -54,6 +59,8 @@ export const CHANGE_MAX_MS = 10_000;
 export const POLL_MS = 60_000;
 /** A tab looked at again asks for a pass if the last one is older than this. */
 export const VISIBLE_AFTER_MS = 30_000;
+/** How often a suspended account is asked whether it still is: as often as a pass asks the account (the engine's ACCOUNT_EVERY_MS). */
+export const SUSPENDED_EVERY_MS = 15 * 60_000;
 /** How long a tab waits for the leader to answer a request it passed on. */
 const ANSWER_MS = 15_000;
 
@@ -87,6 +94,11 @@ export async function createConnector({ store, db, link, env = {} }) {
   let release = null;
   let status = { state: "starting", pending: 0, problems: {}, lastSynced: null, clock: null, account: null };
   let lastPassAt = 0;
+  /** This browser's clock, in milliseconds, by the same `now` the engine stamps with (so a test can move it). */
+  const nowMs = () => {
+    const at = Date.parse(now());
+    return Number.isFinite(at) ? at : Date.now();
+  };
   const listeners = new Set();
   const cleanup = [];
   const watched = new WeakSet();
@@ -205,7 +217,7 @@ export async function createConnector({ store, db, link, env = {} }) {
       .pass()
       .then((ended) => {
         running = null;
-        lastPassAt = Date.now();
+        lastPassAt = nowMs();
         if (stopped) return ended;
         if (ended.state === "offline" || ended.state === "error") {
           retryTimer = setTimer(() => runPass(), retryDelay(engine.failures()));
@@ -239,9 +251,12 @@ export async function createConnector({ store, db, link, env = {} }) {
       runPass({ manual: true });
       return;
     }
+    // A suspended account is the one stop asked again on the clock: once every fifteen minutes, so that
+    // syncing goes on by itself once the suspension is lifted (the spec's "Still open," 156).
+    const askAgain = status.state === "suspended" && nowMs() - lastPassAt >= SUSPENDED_EVERY_MS;
     // Nothing a timer can fix (it needs the reader), or the service can't be reached and a retry is
     // already waiting: count what waits, so the status line says how much, and send nothing.
-    if (needsReader(status.state) || (changed && retryTimer)) {
+    if ((needsReader(status.state) && !askAgain) || (changed && retryTimer)) {
       engine?.tally();
       return;
     }
@@ -353,7 +368,7 @@ export async function createConnector({ store, db, link, env = {} }) {
       else if (m.t === "hello" && leader) post({ t: "status", status });
       else if (m.t === "sync" && leader) {
         // A following tab's clock or visibility asks often; its reader's changes and presses always count.
-        if (m.manual || m.changed || Date.now() - lastPassAt > VISIBLE_AFTER_MS) fire({ changed: m.changed === true, manual: m.manual === true });
+        if (m.manual || m.changed || nowMs() - lastPassAt > VISIBLE_AFTER_MS) fire({ changed: m.changed === true, manual: m.manual === true });
       } else if (m.t === "resume") {
         // A new session was written by another tab: every tab reads it, and the leader tries again.
         try {
@@ -396,7 +411,7 @@ export async function createConnector({ store, db, link, env = {} }) {
     if (e.persisted) fire();
   });
   listen(doc, "visibilitychange", () => {
-    if (visible() && Date.now() - lastPassAt > VISIBLE_AFTER_MS) fire();
+    if (visible() && nowMs() - lastPassAt > VISIBLE_AFTER_MS) fire();
   });
   const poll = setInterval(() => {
     if (visible()) fire();

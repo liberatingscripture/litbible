@@ -55,7 +55,12 @@ and changed two things here on BVJ's answers: setup's sentence says the
 service can open the notebook and that no person at the Liberating
 Scripture Collective opens or reads it, and every sentence that named
 the site says "LIT Bible," the option's description among them ("Only
-you can open your notes, not even LIT Bible").
+you can open your notes, not even LIT Bible"). **The service's notice is
+read here since 2026-12-16** (the notice's third step; rule 30): the
+account page is where a notice is put in front of the reader and marked
+shown, and where a suspended account is said in the notice's words. Its
+four readings are the spec's "Still open," 156 to 159, for BVJ and then
+BDR, and its own sentences are new words for BVJ.
 
 ## Routes
 
@@ -114,6 +119,12 @@ without the switch. The announcement popover stays off all three
   the recovery code, opening the notebook, the home and its sections,
   linking the sync). `page.js` imports it dynamically, only with
   `data-desk="on"`.
+- `src/scripts/desk/account/notices.js`: the service's notices on the
+  page (rule 30): the ones to put away, in full with "OK," and the list of
+  those put away; what the page keeps of a mark it couldn't send. **It
+  imports no encryption**, so the basics on a phone show them too. What a
+  notice is, and the words around one, is `src/lib/desk-notice.mjs`
+  (`sync/CLAUDE.md`, "Where the code is").
 - `src/scripts/desk/account/header-entry.js`: "Sign in" in the header, and
   the account button with its menu (rule 17). `desk-gate.js` imports it.
 - `src/scripts/desk/sync/service.js` carries the requests. `signIn: true`
@@ -466,6 +477,42 @@ without the switch. The announcement popover stays off all three
     (`mendSpareKey`: the home, and the sync's notice; the spec's 133),
     asking and saying nothing, and only where the dead holder's card
     opens as `service` and the service names a key.
+30. **The service's notices are put in front of the reader here, and
+    nowhere else** (the notice's third step, 2026-12-16; the spec's "A
+    notice from the service," the sentences marked "the website, as
+    built," and "Still open," 157 to 159; `sync/CLAUDE.md`, rule 15, has
+    the connector's half). `S.account.notices` is the list as
+    `GET /account` last answered it, and `notices.js` draws from it:
+    - **Each notice not yet shown, above the account's status** (the home,
+      and the basics on a phone or with the desk off; never the box on
+      `/delete-account/`): the spec's title, the words as they came (a
+      line feed a paragraph, nothing in them a link), "Reference:
+      3F9A-27C1" on a notice to one account, the link labeled by kind
+      (`noticeLinkLabel`; a path on this site, or none), and "OK." **"OK"
+      is what "shown" means** (141): it sends `POST /notices/shown` and
+      draws the screen again. Where the mark is refused (`not_open`, a
+      session new to the notebook, `sign_in`) or there is no answer, the
+      id is kept (`keptShown`, `notices.shown` in `sync-db.js`) and the
+      notice is listed instead; the sync's notice sends the mark later.
+    - **Those put away are listed** under "Notices from LIT Bible"
+      (inside `.account__rest`, before "Sign out or delete"): the words,
+      "Posted December 16, 2026," the reference, the link. A notice is
+      listed for as long as the service lists it, so a reader can read it
+      again for 90 days.
+    - **A suspended account** (159): `stopPart` shows the notice's words
+      as they came, its reference, "Write to us," and "Stop syncing in
+      this browser," never "Join again" or "Sign in again"; "Delete
+      account…" and "Sign out" stay (signing out ends the session alone,
+      `attached: false`, since removing the entry is refused); "End-to-end
+      encryption," "Devices," "Recovery code," and "Ways to sign in" are
+      hidden, since the service refuses each change they offer; and the
+      notice is put in front of the reader with "OK" as any notice is, the
+      stop keeping its words after. A change the page still offered and
+      the service refused says so (`failureWords`, `suspended`). Where the
+      refusal carries no notice (152), `SUSPENDED_WORDS` stands in, with
+      the contact page.
+    - Every word around a notice but the spec's is new for BVJ
+      (`desk-notice.mjs`'s header lists them).
 
 ## Testing
 
@@ -498,6 +545,13 @@ without the switch. The announcement popover stays off all three
   pass with `w.service.due(time)`. Apple and Google are
   `test/helpers/fake-providers.mjs`, which replaces `fetch` until
   `restore()`.
+- **The notices' tests are `test/desk-account-notices.test.js`**: the
+  page against the service's own code, the notices written as BVJ's
+  script writes them (`notices` in `test/helpers/real-notebook-service.mjs`:
+  `writeNotice`, `suspend`, `lift` on `w.service.scriptDb`), and the
+  spare key's `VECTOR_KEY` for the default setup. Two notices written in
+  one moment are listed in the order of their ids, so find each by its
+  words, never by its place.
 - **The spare key's tests give the service the published vectors' key**
   (`VECTOR_KEY`: `SERVICE_KEY_CURRENT`, `SERVICE_KEY_1`,
   `SERVICE_KEY_PUBLIC_1`, the values `.dev.vars.example` carries, which

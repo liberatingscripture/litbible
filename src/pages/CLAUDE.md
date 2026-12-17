@@ -23,7 +23,8 @@ the account parts (`STUDY-DESK.md`, step 4j, with BVJ's decisions of
 (`STUDY-DESK.md`, "Decisions"), and **step SK5 rewrote the account parts
 for it** (2026-12-14, with BVJ's answers under "Decisions," that date):
 both pages describe the default first, then "End-to-end encryption."
-Eight things to keep:
+**The service's notice changed them again** (its fourth step, 2026-12-16;
+rule 9). Nine things to keep:
 
 1. **A change to `/privacy` files an issue on the LSC site's repository**
    (`.github/workflows/apps-mirror-notify.yml`): LSC reviews its own
@@ -49,8 +50,11 @@ Eight things to keep:
    accounts are open** (BVJ, 2026-11-30, C; both pages have said so since
    step SK5), a change that matters is posted 30 days before it takes
    effect and every signed-in reader sees it once, on the account page
-   and in each app. That one-time notice isn't built (`STUDY-DESK.md`,
-   "Before accounts open"). For
+   and in each app. That one-time notice rides the service's notice (a
+   `policy` notice, which the website shows since 2026-12-16 and each
+   app's sheet will; `STUDY-DESK.md`, "Before accounts open"), and BVJ
+   writes it the day the change is posted (the service's `RUNBOOK.md`,
+   12). For
    `/terms/`, only a change that affects the apps goes to What's New (BVJ,
    2026-12-03); `/privacy`'s own wording still promises it for every
    change. **Don't promise what will never be for sale**: `/terms/` says
@@ -94,11 +98,7 @@ Eight things to keep:
    is the translation. `test/desk-spare-key-words.test.js` holds both
    pages, `/delete-account/`, the help page, Study's empty state, the
    Notebook's foot line and Back up window, the tour, and the account
-   screens to all of it. **Two sentences keep to
-   what is true while the service can't put a notice on a reader's
-   devices**: `/privacy` promises no word of a legal demand, and word of
-   a break-in at the top of the page. The change that builds that notice
-   strengthens them (`STUDY-DESK.md`, "Before accounts open").
+   screens to all of it.
 8. **Both pages use the site's names** (BVJ, 2026-12-15;
    `SITE-FEATHERBOA-BUILD.md`, queue Q382): “Notebook” with its capital
    wherever a reader sees it, the descriptions in each page's head
@@ -112,6 +112,24 @@ Eight things to keep:
    stays. **/privacy's date moves on the launch day**, with one “What
    changed” line for what the launch changes (`STUDY-DESK.md`, Phase 6,
    "At launch").
+9. **The pages promise the service's notice, and name what it keeps**
+   (the notice's fourth step, 2026-12-16; `STUDY-DESK-ENCRYPTION.md`, "A
+   notice from the service," "What the pages will say," which quotes each
+   sentence; Fable's research, questions 9, 15, and 18). A notice is the
+   one way LIT Bible tells one reader something, so `/privacy` promises
+   word of a legal demand by one "unless a court or the law forbids it,"
+   a notice after a break-in once the service is safe to run, and says
+   what a notice never does (asks nothing, opens no page off this site);
+   `/terms/` says a suspended account's devices say so and that an
+   account is closed only after 30 days suspended. What the service keeps
+   of a notice, a mark, and a suspension, and what a syncing browser keeps
+   in `lit-desk-sync` (`notices`), are named with the rest. The sentences
+   are the spec's and BVJ's: a change to what a notice is, who is listed
+   one, or how long it is kept is a change to them, to `DISASTER-RECOVERY.md`
+   (the demand's step 8 and the break-in's step 4), and to
+   `test/desk-notice-words.test.js`, which holds all three pages and the
+   runbook to the words. In an app the promise is kept by its notice
+   sheet (`STUDY-DESK-FOR-THE-APPS.md`, ask 41).
 
 ## The apps' return address (`app/sign-in/apple.astro`)
 

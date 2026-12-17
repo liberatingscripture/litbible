@@ -32,6 +32,7 @@
 import { after, answer, notAllowed, now, readJson, refuse } from "./http.js";
 import { fromBase64url, toBase64url } from "./check.js";
 import { transact } from "./db.js";
+import { suspendedNotice } from "./notices.js";
 import { NEW_DAYS, holdsServiceKey } from "./spare.js";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -95,17 +96,32 @@ export async function createSession(env, { account, way }) {
 }
 
 /**
+ * For the five requests a suspended account is still answered: GET /account,
+ * POST /notices/shown, DELETE /session, DELETE /account, and DELETE /waiting
+ * ("A suspended account"). Every other request leaves it out, and is refused.
+ */
+export const EVEN_SUSPENDED = Object.freeze({ evenSuspended: true });
+
+/**
  * The session a request carries, with its account as it stands now. Refuses
  * with "sign_in" when there is none. Nothing in a request's body or address
  * is ever taken as proof of who is asking.
+ *
+ * A SUSPENDED ACCOUNT is refused here, "suspended" with its notice in the
+ * body: after the session is known and before everything else, whatever the
+ * request sent and whatever the session's standing. So a request that isn't
+ * one of the five is refused by default, and a new request has to ask to be
+ * answered (EVEN_SUSPENDED) to be a sixth. A refused request changes nothing:
+ * it neither moves the device's "last seen" nor extends the session. Signing
+ * in takes no session, so it never comes here and is never refused.
  */
-export async function authenticate(request, env) {
+export async function authenticate(request, env, { evenSuspended = false } = {}) {
   const match = BEARER.exec(request.headers.get("authorization") ?? "");
   if (!match) refuse(401, "sign_in");
   const tokenHash = await hashText(match[1]);
   const row = await env.DB.prepare(
     `SELECT s.account, s.way, s.device, s.open_kid, s.created, s.expires, s.opened, s.never_new, s.asked, s.was,
-            a.notebook, a.kid, a.proof_hash, a.lists, a.rev, a.row_count, a.row_bytes,
+            a.notebook, a.kid, a.proof_hash, a.lists, a.rev, a.row_count, a.row_bytes, a.suspended,
             d.id AS entry, d.seen,
             h.id AS spare, h.sk AS spare_sk
        FROM sessions s
@@ -118,6 +134,9 @@ export async function authenticate(request, env) {
     .first();
   const time = now();
   if (!row || row.expires <= time) refuse(401, "sign_in");
+  if (row.suspended !== null && !evenSuspended) {
+    refuse(403, "suspended", { notice: await suspendedNotice(env.DB, row.account) });
+  }
 
   const attached = row.entry !== null;
   const open = row.kid > 0 && attached && row.open_kid === row.kid;
@@ -173,6 +192,8 @@ export async function authenticate(request, env) {
     /** What the account holds, as read with `rev` (src/rows.js keeps both, in the batch that moves it). */
     rowCount: row.row_count,
     rowBytes: row.row_bytes,
+    /** When the account was suspended, or null. Set only for a request that is answered even so (EVEN_SUSPENDED). */
+    suspended: row.suspended,
     /** The notebook's service's holder, { id, sk }, if it has one that isn't dead; else null. */
     spare,
     /** True when the notebook has a service's holder at all, dead or not. */
@@ -357,7 +378,8 @@ export async function findRemembered(env, account, { token = null, tokenHash = n
  * joined signs out with DELETE /devices/<id>, which removes its entry too.
  */
 export async function deleteSession({ request, env }) {
-  const auth = await authenticate(request, env);
+  // Answered for a suspended account too: its reader can still sign out.
+  const auth = await authenticate(request, env, EVEN_SUSPENDED);
   await env.DB.prepare("DELETE FROM sessions WHERE token_hash = ?").bind(auth.tokenHash).run();
   return answer({});
 }
@@ -374,12 +396,17 @@ export async function deleteSession({ request, env }) {
  * device that has fallen behind a change of key is told "not_open" whatever
  * it sent, and never "too_large" or "bad_request" for a body it would only
  * send again.
+ *
+ * `options` is authenticate's: EVEN_SUSPENDED for the one changing request a
+ * suspended account is still answered.
  */
-export async function changing(request, env, parse, step, need = (auth) => auth) {
-  let auth = need(await authenticate(request, env));
+export async function changing(request, env, parse, step, need = (auth) => auth, options = undefined) {
+  // One reader for the first read and every later one, so the two can't come to differ.
+  const read = async () => need(await authenticate(request, env, options));
+  let auth = await read();
   const input = parse ? parse(await readJson(request)) : undefined;
   return transact(async (again) => {
-    if (again) auth = need(await authenticate(request, env));
+    if (again) auth = await read();
     return step(auth, input);
   });
 }
