@@ -153,13 +153,20 @@
       "routes": [{ "pattern": "notebook.litbible.net", "custom_domain": true }],
       "vars": {
         "ENVIRONMENT": "production",
-        // The website alone. No dev server.
-        "ALLOWED_ORIGINS": "https://litbible.net",
+        // The website, and the private beta's address, which serves
+        // Featherboa's branch to the beta's testers (BVJ, 2026-12-18;
+        // STUDY-DESK.md, "Decisions," that date). No dev server. The beta
+        // address comes out of both lists at the launch, when Featherboa
+        // merges and the address is taken down.
+        "ALLOWED_ORIGINS": "https://litbible.net,https://beta2027.litbible.net",
         "PASSKEY_RP_ID": "litbible.net",
-        // The same origins as the preview's, without the dev server's:
-        // the root's test/link-files.test.js keeps both lists equal to the
-        // certificates in public/.well-known/assetlinks.json.
-        "PASSKEY_ORIGINS": "https://litbible.net,android:apk-key-hash:i0jYJmPpHB9l29QmwXak-oP4_MisDdoXizByqeH510k,android:apk-key-hash:1fwRSSnQjSYWhPzTsioZe2Wjm838nZnc6GVT8PMwlEU",
+        // The preview's origins, without the dev server's, and with the beta
+        // address beside the website's: a passkey made there belongs to
+        // litbible.net and works on the site after the launch.
+        // test/config.test.js keeps the rest equal to the preview's, whose
+        // Android certificates the root's test/link-files.test.js holds to
+        // public/.well-known/assetlinks.json.
+        "PASSKEY_ORIGINS": "https://litbible.net,https://beta2027.litbible.net,android:apk-key-hash:i0jYJmPpHB9l29QmwXak-oP4_MisDdoXizByqeH510k,android:apk-key-hash:1fwRSSnQjSYWhPzTsioZe2Wjm838nZnc6GVT8PMwlEU",
 
         // Turnstile before a new account: the preview's widget, which BVJ
         // made for the hostname litbible.net (BVJ, 2026-11-25: production
