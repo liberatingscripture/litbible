@@ -6492,6 +6492,9 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
      the service checks it (both apps, ask 49.3), then the service's
      checks; each app builds its half once its interface is written. BVJ
      expects the interfaces this weekend (2026-12-18, under “Decisions”).
+     **Both are drafted** (2026-12-18; the spec's “The apps prove they are
+     the apps”), with twelve picks for BVJ, “Still open,” 161 to 172.
+     Not decided, and not built.
    - **Both stores' privacy forms** (BDR; decision 9, and
      `STUDY-DESK-FOR-THE-APPS.md`, ask 25.3): the plain fields and the
      notebook declared as collected, answered for the default, where LIT
