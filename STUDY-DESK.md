@@ -9776,7 +9776,26 @@ protection of previews doesn't reach a custom domain): the branch's
 Access would make every tester enter a code sent by email before seeing
 the site. The `_headers` rule above keeps it out of search engines.
 
-**Still open**: the timeline BDR asked for.
+**The timeline** (BVJ, the same day, to the timeline BDR asked for):
+“Featherboa launches with the accounts/apps, so whenever we decide we're
+ready. Early to mid January is ideal. As late as Feb 10 is ok. Invites for
+the private beta go out as soon as we're ready with the accounts,
+security, and copy edits, and anything Phase 6 of Study Desk indicates is
+necessary for that step.” And then: “Preferably by 12/31,” which Claude
+reads as the invites. So:
+- **The launch is one day** for Featherboa, the website's accounts, and
+  the apps' releases with accounts, when all of them are ready: ideally
+  early to mid January 2027, and no later than 2027-02-10.
+- **The beta's invites go out once accounts, security, the copy edits
+  (ask 46, on Featherboa's branch), and whatever Phase 6 names for that
+  step are ready**, preferably by 2026-12-31.
+
+Claude's note on that date, not decided: Google's sign-in comes before the
+invites (decision 4 above), and its brand verification takes 2 to 3
+business days after BVJ's DNS record for Search Console, which “Apple and
+Google” planned for after 2026-12-28. Invites by 2026-12-31 with Google
+need that record before BVJ leaves on 2026-12-22, or the beta starts with
+Apple alone.
 
 ### 2026-12-17 (step 4i: the policy enforced on `main`, each page with a script policy of its own)
 

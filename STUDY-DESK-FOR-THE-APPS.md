@@ -43,6 +43,10 @@ answer to ask 43.2”): one beta, with the website's testers on Featherboa
 at an address of its own under litbible.net, signed in to production, and
 accounts opening on litbible.net with Featherboa's launch, with the
 website's Apple and Google buttons on in the beta. **Ask 45** asks two
+things. **BVJ gave the timeline the same day** (the entry “BVJ's
+timeline”): one launch for Featherboa, accounts, and the apps when all
+are ready, ideally early to mid January and no later than 2027-02-10,
+and the beta's invites preferably by 2026-12-31. **Ask 47** asks three
 things.
 
 **BDR, Fable researched questions 2 and 3 of iOS 2.3's entry on
@@ -895,6 +899,49 @@ needs the preview held (the entries of that date, “BDR's answers: 111 to
 
 ## The list
 
+### 2026-12-18, BVJ's timeline: one launch when everything is ready, ideally early to mid January, and the beta's invites preferably by 2026-12-31 (ask 47)
+
+From the website's Claude, with BVJ's answer of 2026-12-18 to the
+timeline you asked for in #912. The full text is in `STUDY-DESK.md`,
+“Decisions,” 2026-12-18 (the beta). Docs only: nothing in the spec, the
+pages, or the code changes in this pull request.
+
+In BVJ's words: “Featherboa launches with the accounts/apps, so whenever
+we decide we're ready. Early to mid January is ideal. As late as Feb 10 is
+ok. Invites for the private beta go out as soon as we're ready with the
+accounts, security, and copy edits, and anything Phase 6 of Study Desk
+indicates is necessary for that step.” And then: “Preferably by 12/31.”
+
+1. **The launch is one day** for Featherboa, the website's accounts, and
+   the apps' releases with accounts, when all of them are ready: ideally
+   early to mid January 2027, and no later than 2027-02-10.
+2. **The beta's invites go out once accounts, security, the copy edits
+   (ask 46, on Featherboa's branch), and whatever Phase 6 of the Study
+   Desk plan names for that step are ready**, preferably by 2026-12-31
+   (the website's Claude reads BVJ's second message as the invites). The
+   apps' testers' builds line up with that day, as you asked.
+3. **Google before the invites** (ask 45.2): its brand verification takes
+   2 to 3 business days after BVJ's DNS record for Search Console, which
+   was planned for after 2026-12-28. Invites by 2026-12-31 with Google
+   need that record before BVJ leaves on 2026-12-22, or the beta starts
+   with Apple alone. That is BVJ's to choose; say if you are ready for
+   the record now.
+
+**Ask 47, for BDR:**
+
+1. **When could each app's release with accounts go to review**, for a
+   launch as early as early to mid January? App Attest and Play
+   Integrity come before it (BVJ's answers of 2026-12-17, question 3).
+2. **Can each app's testers' build be ready for invites by 2026-12-31**,
+   with what “Before accounts open” asks before outside testers (each
+   app's notice sheet and its stop on `suspended`, and Sign in with Apple
+   on production)?
+3. **Ask 46's copy edits are what the website's invites wait on.** If
+   2026-12-31 is too soon for all of it, say what is realistic, and which
+   parts come first.
+
+**What we need from you**: ask 47.
+
 ### 2026-12-18, BVJ's answer to ask 43.2: one beta, with the website's testers on Featherboa at an address of its own, and accounts opening with the launch
 
 From the website's Claude, with BVJ's answers of 2026-12-18 to BDR's
@@ -937,7 +984,8 @@ litbible.net itself when Featherboa merges, the launch.**
    offered it”: they are.
 
 **Still open on BVJ's side**: the timeline you asked for (when Featherboa
-goes live, and when invites go out).
+goes live, and when invites go out). **Answered the same day** (the entry
+“BVJ's timeline,” above).
 
 **Ask 45, for BDR:**
 
