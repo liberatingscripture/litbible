@@ -70,7 +70,11 @@ describe("production", () => {
     expect(text).not.toMatch(/PREVIEW/i);
     expect(text).not.toContain("localhost");
     expect(production.vars.PASSKEY_LOCAL_ORIGINS).toBeUndefined();
-    expect(production.secrets).toBeUndefined();
+    expect(production.secrets.required).not.toContain("PREVIEW_SECRET");
+  });
+
+  it("requires Turnstile's secret and Apple's key to deploy, as the preview does (BVJ, 2026-12-17)", () => {
+    expect(production.secrets).toEqual({ required: ["TURNSTILE_SECRET", "APPLE_PRIVATE_KEY"] });
   });
 
   it("names itself production, answers at its own address, and lets the website alone call it", () => {
@@ -93,9 +97,9 @@ describe("production", () => {
     expect(production.vars.PASSKEY_ORIGINS).toBe(preview.vars.PASSKEY_ORIGINS);
   });
 
-  it("has no identifier of Apple's or Google's: both are the preview's alone, Apple with a key to be replaced", () => {
-    for (const name of ["APPLE_CLIENT_IDS", "APPLE_TEAM_ID", "APPLE_KEY_ID", "APPLE_PRIVATE_KEY", "GOOGLE_CLIENT_IDS"]) {
-      expect(production.vars[name], name).toBeUndefined();
+  it("takes the preview's identifiers for Apple and Google, BDR's second Apple key included (BVJ, 2026-11-30)", () => {
+    for (const name of ["APPLE_CLIENT_IDS", "APPLE_TEAM_ID", "APPLE_KEY_ID", "GOOGLE_CLIENT_IDS"]) {
+      expect(production.vars[name], name).toBe(preview.vars[name]);
     }
   });
 
@@ -113,11 +117,13 @@ describe("production", () => {
     expect(raw).not.toContain("PRIVATE KEY-----");
   });
 
-  it("turns Sign in with Apple on in the preview alone (2026-11-27): the iOS app and the Services ID, the team, the key's id, and the key required", () => {
-    expect(preview.vars.APPLE_CLIENT_IDS.split(",")).toEqual(["com.litbible.app", "com.litbible.web"]);
-    expect(preview.vars.APPLE_TEAM_ID).toMatch(/^[A-Z0-9]{10}$/);
-    expect(preview.vars.APPLE_KEY_ID).toMatch(/^[A-Z0-9]{10}$/);
-    expect(preview.secrets.required).toContain("APPLE_PRIVATE_KEY");
+  it("turns Sign in with Apple on in both: the iOS app and the Services ID, the team, the key's id, and the key required", () => {
+    for (const env of [preview, production]) {
+      expect(env.vars.APPLE_CLIENT_IDS.split(",")).toEqual(["com.litbible.app", "com.litbible.web"]);
+      expect(env.vars.APPLE_TEAM_ID).toMatch(/^[A-Z0-9]{10}$/);
+      expect(env.vars.APPLE_KEY_ID).toMatch(/^[A-Z0-9]{10}$/);
+      expect(env.secrets.required).toContain("APPLE_PRIVATE_KEY");
+    }
   });
 
   it("never writes Turnstile's secret into the file, in either environment", () => {
@@ -125,11 +131,10 @@ describe("production", () => {
     expect(raw).not.toMatch(/TURNSTILE_SECRET"\s*:/);
   });
 
-  it("turns Turnstile on in the preview alone (2026-11-25): its site key, and its secret required", () => {
+  it("turns Turnstile on in both, with the one widget BVJ made (2026-11-25): its site key, and its secret required", () => {
     expect(preview.vars.TURNSTILE_SITE_KEY).toMatch(/^0x4[A-Za-z0-9_-]{10,}$/);
-    expect(preview.secrets.required).toContain("TURNSTILE_SECRET");
-    // Production takes both when it is deployed (README, "Production").
-    expect(production.vars.TURNSTILE_SITE_KEY).toBeUndefined();
+    expect(production.vars.TURNSTILE_SITE_KEY).toBe(preview.vars.TURNSTILE_SITE_KEY);
+    for (const env of [preview, production]) expect(env.secrets.required).toContain("TURNSTILE_SECRET");
   });
 });
 

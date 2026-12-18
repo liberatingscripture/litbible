@@ -106,12 +106,12 @@ what each must and must not have.
 | `PASSKEY_RP_ID` | variable | The relying party passkeys are made for: `litbible.net`. Passkeys are on where this and the next are set |
 | `PASSKEY_ORIGINS` | variable | Where a passkey's answer may come from, comma separated: the website's origin, and each Android signing certificate as `android:apk-key-hash:…` ("Passkeys" below) |
 | `PASSKEY_LOCAL_ORIGINS` | variable | The preview only: the website's dev server (`http://localhost:4321`), with the relying party `localhost`. Read only where `ENVIRONMENT` is `preview`; production never sets it |
-| `GOOGLE_CLIENT_IDS` | variable, **set in the preview** (2026-11-28), not in production | The OAuth client ids a Google identity token may be issued to, comma separated: the preview's are the iOS app's and the website's. Sign in with Google is off where it is unset. Google needs no secret |
-| `APPLE_CLIENT_IDS` | variable, **set in the preview** (2026-11-27), not in production | The client ids an Apple identity token may be issued to (a bundle id, a Services ID), comma separated. The preview's are the iOS app's bundle id and the Services ID `com.litbible.web` (2026-11-30), which Apple's web flow issues tokens to (Android, and the website once it offers Apple) |
-| `APPLE_TEAM_ID`, `APPLE_KEY_ID` | variables, **set in the preview** (2026-11-27), not in production | The Apple developer team, and the id of its Sign in with Apple key (the ten characters in the `.p8` file's name) |
-| `APPLE_PRIVATE_KEY` | Wrangler secret, **set in the preview** (2026-11-27) and required there, not in production | That key, the text of the `.p8` file. Sign in with Apple is off until all four of Apple's are set. **Replaced 2026-11-30 by BDR's second key** ("Apple and Google" below) |
-| `TURNSTILE_SITE_KEY` | variable, **set in the preview** (2026-11-25), not in production | The site key of the notebook service's Turnstile widget. Public by design: `GET /sign-in` hands it to the website, which shows the widget with it ("Turnstile before a new account" below) |
-| `TURNSTILE_SECRET` | Wrangler secret, **set in the preview** (2026-11-25) and required there, not in production | That widget's secret key. The check is off until both this and the site key are set |
+| `GOOGLE_CLIENT_IDS` | variable, **set in the preview** (2026-11-28); written for production too (2026-12-17), which takes them when it is first deployed | The OAuth client ids a Google identity token may be issued to, comma separated: the preview's are the iOS app's and the website's. Sign in with Google is off where it is unset. Google needs no secret |
+| `APPLE_CLIENT_IDS` | variable, **set in the preview** (2026-11-27); written for production too (2026-12-17), which takes them when it is first deployed | The client ids an Apple identity token may be issued to (a bundle id, a Services ID), comma separated. The preview's are the iOS app's bundle id and the Services ID `com.litbible.web` (2026-11-30), which Apple's web flow issues tokens to (Android, and the website once it offers Apple) |
+| `APPLE_TEAM_ID`, `APPLE_KEY_ID` | variables, **set in the preview** (2026-11-27); written for production too (2026-12-17), which takes them when it is first deployed | The Apple developer team, and the id of its Sign in with Apple key (the ten characters in the `.p8` file's name) |
+| `APPLE_PRIVATE_KEY` | Wrangler secret, **set in the preview** (2026-11-27) and required in both since 2026-12-17; production's is set when it is first deployed | That key, the text of the `.p8` file. Sign in with Apple is off until all four of Apple's are set. **Replaced 2026-11-30 by BDR's second key** ("Apple and Google" below) |
+| `TURNSTILE_SITE_KEY` | variable, **set in the preview** (2026-11-25); written for production too (2026-12-17) | The site key of the notebook service's Turnstile widget. Public by design: `GET /sign-in` hands it to the website, which shows the widget with it ("Turnstile before a new account" below) |
+| `TURNSTILE_SECRET` | Wrangler secret, **set in the preview** (2026-11-25) and required in both since 2026-12-17; production's is set when it is first deployed | That widget's secret key. The check is off until both this and the site key are set |
 | `SERVICE_KEY_CURRENT` | variable, **set in the preview** (2026-12-13), not in production | The id (`sk`) of the service's current key, as digits: `1`. A notebook can be at the default only where this, the next, and the secret are all set ("The service key" below) |
 | `SERVICE_KEY_PUBLIC_<sk>` | variable, **`SERVICE_KEY_PUBLIC_1` set in the preview** (2026-12-13), not in production | That key's public half: the 65 bytes of a P-256 point, in base64url. Public by design: `GET /account` hands it to every client, which seals a spare key to it |
 | `SERVICE_KEY_<sk>` | Wrangler secret, **`SERVICE_KEY_1` set in the preview** (2026-12-13) and required there, not in production | That key's private half, 32 bytes in base64url. **The one secret here that can open a reader's notes** (those of a reader who keeps the default). No person uses it, it was never shown to anyone, and no copy of the preview's exists outside Cloudflare (BVJ, 2026-12-13) |
@@ -608,7 +608,9 @@ address is read, stored, or logged.
 ## Turnstile before a new account
 
 **Built in step 4h (2026-11-24), and on in the preview since 2026-11-25**,
-when BVJ made the widget and set its secret; production has neither yet.
+when BVJ made the widget and set its secret. Production takes the same
+widget: its site key is written (2026-12-17), and its secret is set when
+production is first deployed.
 The design is Claude's, for BDR to confirm (the spec's "Still open," 86).
 Where the deployment holds both `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET`:
 
@@ -1306,7 +1308,12 @@ node scripts/notice.mjs remove  --env preview --ref 3F9A-27C1
 
 **Prepared in step 4f. Not deployed, and not to be until BVJ says so.** No
 session creates anything on Cloudflare without BVJ's word in that session
-(`workers/CLAUDE.md`). Production is one line of the Study Desk's “Before
+(`workers/CLAUDE.md`). **BVJ set the day on 2026-12-17**: the weekend
+before 2026-12-22, with the database under the `us` jurisdiction (step 2)
+and deploys from the workflow (step 4), so BDR can roll it back. Its
+sign-in settings are written: the preview's Apple and Google identifiers
+and Turnstile's site key, with Turnstile's secret and Apple's key required
+(2026-12-17). Production is one line of the Study Desk's “Before
 accounts open” list (`STUDY-DESK.md`, “Order of work,” 4), which names
 everything else that must be true before readers can make an account.
 
@@ -1331,11 +1338,21 @@ everything else that must be true before readers can make an account.
 - `RUNBOOK.md`, and production's entry in `DISASTER-RECOVERY.md`.
 
 **What it would run, for a reader**: everything the preview runs, without
-the preview's way in. A passkey signs in. Apple and Google stay off until
-their identifiers are configured here. Apple's are the preview's, with the
-replacement key's id and its own `APPLE_PRIVATE_KEY` secret, required as on
-the preview. **The spare key needs production's own service key** (step 2a
+the preview's way in. A passkey signs in, and so do Apple and Google, with
+the preview's identifiers (written 2026-12-17). Apple's key is the
+preview's second, set here again as `APPLE_PRIVATE_KEY`, required as on the
+preview. Turnstile takes the preview's widget, with `TURNSTILE_SECRET` set
+here again. **The spare key needs production's own service key** (step 2a
 below), made before the first deploy that names it.
+
+**The order of the secrets** (2026-12-17). The preview's first secret was
+set before its first deploy, and Wrangler offered to create the Worker for
+it ("One-time setup," step 4). Production does the same: set
+`TURNSTILE_SECRET` first, at Wrangler's prompt, and say yes when it offers
+to create `litbible-notebook-production`. Apple's key, piped from its file,
+and the service key, from the script, then go to a Worker that exists,
+which answers the unknown in step 2a. All three are set before the first
+deploy, so that deploy is complete.
 
 **BVJ's steps, in order, when the day comes.** Each creates or changes
 something on Cloudflare or GitHub.
@@ -1382,7 +1399,9 @@ something on Cloudflare or GitHub.
      set only as the database is made and never changed after, and a hint
      given with it is ignored.
 
-   **Which of the two is BVJ's to choose, and isn't chosen.** Never a hint
+   **BVJ chose the jurisdiction** (2026-12-17), the one of the two that
+   keeps `/privacy`'s promise for certain:
+   `npx wrangler d1 create litbible-notebook --jurisdiction=us`. Never a hint
    outside North America (`weur`, `eeur`, `apac`, `oc`), and never the
    `eu` jurisdiction. **Don't turn on read replication for a database
    placed by a hint**: D1 then keeps a copy in every region it has, and
@@ -1417,7 +1436,9 @@ something on Cloudflare or GitHub.
    `env.production.routes`. The first deploy makes it, as a Custom Domain
    with its DNS record and certificate. Add the record to the DNS inventory
    in `DISASTER-RECOVERY.md`.
-4. **Choose how it deploys.** Either by hand, from this directory:
+4. **How it deploys: from the workflow** (BVJ, 2026-12-17), so BDR can
+   roll it back, with the first deploy by hand if the token can't make the
+   Custom Domain. By hand, from this directory:
 
    ```bash
    npm test
