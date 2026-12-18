@@ -6151,11 +6151,20 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
           same.
        5. **`platform.twitter.com` on `/articles/many-and-all/`** (4),
           Safari. The article embeds a post with X's `widgets.js`. **Left
-          out, Claude's call, put to BVJ with the pull request**: the post
-          shows as the quotation its markup already holds, with its link.
-          Allowed, X's script would run with the reach of every page of
-          the origin, the account's IndexedDB included. The `<script>`
-          line is in the owner's article, so removing it is BVJ's call.
+          out (BVJ, 2026-12-18: “Keep it blocked, and host the picture
+          locally”)**: the post shows as the quotation its markup already
+          holds, with its link. Allowed, X's script would run with the
+          reach of every page of the origin, the account's IndexedDB
+          included, and `/privacy` would name a third company that loads
+          on a page. What readers lost was the post's picture, so it is
+          now on the site (`/images/articles/many-and-all-romans-5.webp`),
+          inside the quotation, where X's script would replace it with
+          the rest. The picture is Josiah Hawthorne's screenshot of Romans
+          5:12–19 in the NIV, so the article prints Biblica's notice
+          under it: Biblica allows up to 500 verses without written
+          permission, with that notice (`IMAGE-CREDITS.md`). The
+          `<script>` line is in the owner's article, so removing it is
+          BVJ's call.
        6. **`example.com` on `/csp-report-check/`** (1): the deploy
           check's own row.
        **Not in the reports, because no reader used it**: the Sheets'
@@ -9678,7 +9687,11 @@ recommended A and meta.
   present mode. **Two origins the reports named were left out, Claude's
   call, and put to BVJ with the pull request**: X's widget script on
   `/articles/many-and-all/`, and `connect.facebook.net`, most likely
-  Meta's in-app browser (step 4i, “The week, read”).
+  Meta's in-app browser (step 4i, “The week, read”). **BVJ answered for
+  X's on 2026-12-18**, after asking what each choice meant: “Keep it
+  blocked, and host the picture locally.” The post's picture, the one
+  thing readers lost, is now on the site, inside the quotation, with
+  Biblica's notice for the NIV verses it shows.
 
 ### 2026-12-17 (the account try-out: three answers, and the dot on every page)
 

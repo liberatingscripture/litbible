@@ -12,7 +12,9 @@ Josiah Hawthorne asked a question via what is now the toXic corpse of what used 
 
 Here’s the question:
 
-<blockquote class="twitter-tweet"><p lang="en" dir="ltr">Does Romans 5 make a deliberate distinction between “the all” (“pas”) and “the many” (“polys”)? Or are they intended to be synonymous?<br><br>Discuss. <a href="https://t.co/Ck23URGIrz">pic.twitter.com/Ck23URGIrz</a></p>&mdash; Josiah Hawthorne (@JosiahHawthorne) <a href="https://twitter.com/JosiahHawthorne/status/1777708634266271861?ref_src=twsrc%5Etfw">April 9, 2024</a></blockquote> <script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>
+<blockquote class="twitter-tweet"><p lang="en" dir="ltr">Does Romans 5 make a deliberate distinction between “the all” (“pas”) and “the many” (“polys”)? Or are they intended to be synonymous?<br><br>Discuss. <a href="https://t.co/Ck23URGIrz">pic.twitter.com/Ck23URGIrz</a></p><img src="/images/articles/many-and-all-romans-5.webp" width="820" height="907" alt="Josiah Hawthorne’s screenshot of Romans 5:12–19 in the NIV. Phrases about “all” are highlighted yellow, and phrases about “the many” pink." style="display: block; margin: 0.4rem 0 0.8rem; max-width: 400px; width: 100%; height: auto; border-radius: 8px;" />&mdash; Josiah Hawthorne (@JosiahHawthorne) <a href="https://twitter.com/JosiahHawthorne/status/1777708634266271861?ref_src=twsrc%5Etfw">April 9, 2024</a></blockquote> <script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>
+
+<p style="font-size: 0.9em;">The picture is from Josiah Hawthorne’s post. Scripture quotations in it are from The Holy Bible, New International Version® NIV®. Copyright © 1973, 1978, 1984, 2011 by Biblica, Inc.™ Used by permission. All rights reserved worldwide.</p>
 
 <p class="sr-only">
   X post by Josiah Hawthorne (@JosiahHawthorne). Tweet text: “Does Romans 5 make a deliberate
