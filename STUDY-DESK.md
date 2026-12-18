@@ -7085,10 +7085,25 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
        person does, so that no sentence promises more than is true.
    17. **The stores' forms at each setting** (new; BDR's, Audit 9's
        decision 9): how the notebook is declared for a reader who keeps the
-       default, and for one with the option on.
+       default, and for one with the option on. **Added 2026-12-17**
+       (BDR's, for iOS 2.3's forms): what counts as “collected,” item by
+       item, against everything `/privacy` says the service keeps, and
+       whether User ID, Device ID, and Other User Content are enough.
    18. **A breach** (new, found in the research, 2026-11-29): what LIT
        owes readers if the service's secret or a default notebook is ever
        exposed, where Oregon's breach law would often ask nothing.
+   19. **United States export rules for the encryption** (new,
+       2026-12-17; BDR's): whether LSC owes a yearly self-classification
+       report or any other filing for apps and a website that encrypt
+       with standard algorithms, how App Store Connect's export questions
+       and `ITSAppUsesNonExemptEncryption` are answered, and whether
+       Google Play asks anything like them.
+   20. **What Cloudflare keeps of each request** (new, found in the
+       research, 2026-12-17): whether LIT Bible's own Cloudflare account
+       can read the address and path of requests to the service and the
+       site, for how long, and what `/privacy`'s “that count is all”
+       should then say. BVJ looked the same day: it can, for a sample of
+       requests, for 30 days, on the live site as well.
 
    **As it stood before 2026-11-23**: Starts once plan A or C is chosen and, if the Zoom
    wants plan A tested, the proofs (P1 to P3, now the spikes, paused
@@ -9525,10 +9540,23 @@ Featherboa's branch, where the Notebook always takes its capital, and
 arrives with the launch; `main` keeps its lowercase, as the rest of its
 account pages do.
 
-Not settled by it: #906's two points for BVJ (a sentence on `/privacy`
-for what Cloudflare's own record lets LIT Bible see, and whether the three
-ids leave the service's paths before the freeze), and the dated note in
-LSC's records on why no export filing is owed (19).
+**#906's two points for BVJ, the same day** (Fable's research, 20,
+recommendations 1 and 4), again as the website's Claude recommended
+(“go with your recommendations”):
+
+7. **`/privacy` says what Cloudflare's own record lets LIT Bible see, now,
+   before BVJ leaves**, since it is true of the live site today: the
+   website's sentences in a change of their own (#910, a draft for BVJ to
+   read; the words are BVJ's once approved), and the apps' two after BDR
+   answers ask 42.4, in the beta's change (4 above).
+8. **The three ids stay in the service's paths** (`/devices/:id`,
+   `/approvals/:id`, `/ways/:id`): the routes are rare, only the account's
+   owner can read Cloudflare's sample, for 30 days, `/privacy` will say
+   such a record exists, and moving them days before the freeze would
+   change both apps and the website. BDR can say otherwise under ask 42.4.
+
+Still open: the dated note in LSC's records on why no export filing is
+owed (19; the website's Claude drafts it for BVJ).
 
 ### 2026-12-16 (the service's notice, the words: the pages' sentences and 160, taken by the merge)
 
