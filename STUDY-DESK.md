@@ -6567,8 +6567,10 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
      script's first real use was on BVJ's own test account**, not one BDR
      named (`RUNBOOK.md`, 12, “The first time”), so one on BDR's waits
      until an app shows notices; the service's README (“What is owed”)
-     and its runbook still call the first use owed, to be put right with
-     the service's next change, since a change under
+     and its runbook still call the first use owed, and still write each
+     use in “LSC's private papers,” which is now the “LIT Bible — Notices
+     log” (under “Decisions,” 2026-12-17). Both are put right with the
+     service's next change, since a change under
      `workers/notebook-service/` redeploys the preview. **Three faults,
      fixed in the change that recorded this** (`main`, for syncing):
      - **Edge was listed as “Chrome on Windows”** (the device's first
@@ -9527,6 +9529,19 @@ names in the same change. The bar still comes up only where the sync runs.
 bar that wouldn't close, the ten-second stall, naming a device by the
 browser's brand first (Claude's safeguard, since the cause of Edge's wrong
 name wasn't found), the dot, and this record.
+
+**Each use of the notice script, and each legal demand, is written down
+in a private doc of its own, the “LIT Bible — Notices log,” in the
+Liberating Scripture Collective Google Drive** (BVJ chose it over a
+section of “LIT Bible — Accounts & Recovery”; the name is Claude's, after
+that doc's). The runbook, the service's README, the spec, and
+`DISASTER-RECOVERY.md` had said “LSC's private papers” and never where.
+BVJ asked whether the public repo should say where. Claude answered that
+`DISASTER-RECOVERY.md` already names the Collective's Google Drive, so
+the repo may name the doc but never link it or hold what it records, and
+proposed naming it in those files; BVJ chose the doc. `DISASTER-RECOVERY.md`
+and the spec name it now; the service's README and runbook with the
+service's next change.
 
 ### 2026-12-16 (the service's notice, the words: the pages' sentences and 160, taken by the merge)
 

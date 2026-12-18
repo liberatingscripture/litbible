@@ -9,7 +9,11 @@
 > recovery contacts are also kept out; they live in the private
 > **"LIT Bible — Accounts & Recovery"** doc in the Liberating Scripture
 > Collective Google Drive. Update both in the same change whenever a
-> dashboard, secret, or integration is added or removed.
+> dashboard, secret, or integration is added or removed. A second private
+> doc there, **"LIT Bible — Notices log,"** records every use of the
+> notebook service's notice script and every legal demand (BVJ,
+> 2026-12-17). This file names each doc but never links to one, and never
+> holds what either records.
 >
 > Scenarios it covers: lost laptop, lost account access, a deleted Cloudflare
 > project, handing the site to someone else, or the owner suddenly being
@@ -476,8 +480,8 @@ preserve records, about a reader's account or notebook.
    for 90 days while an order is sought. The service has no hold of its
    own, and a reader's own deletion would remove the rows, so preserving
    means taking a copy of that account's rows and keeping it privately.
-7. **Write down** what arrived, what was given, and when, in LSC's private
-   papers, never in this repository.
+7. **Write down** what arrived, what was given, and when, in the
+   "LIT Bible — Notices log" (above), never in this repository.
 8. **Tell the reader by a notice on their devices, unless a court or the
    law forbids it** (the service's `RUNBOOK.md`, 12: `scripts/notice.mjs
    demand`, which fills the notice's sentence from the demand's parts and
@@ -519,8 +523,9 @@ notebook or an account:
    doesn't.
 4. **Put a notice on every reader's devices once the service is safe to
    run** (the service's `RUNBOOK.md`, 12: `scripts/notice.mjs breach`), to
-   every account, or to each account it reached where that is known. The
-   page promises it too ("If someone gets in"). The notice gives what the
+   every account, or to each account it reached where that is known, each
+   use written in the "LIT Bible — Notices log." The page promises it too
+   ("If someone gets in"). The notice gives what the
    page says, in a sentence each, and points at the page, which the
    service doesn't serve: someone who had taken the service over could
    write a notice or remove one.
