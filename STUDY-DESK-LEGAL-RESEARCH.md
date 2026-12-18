@@ -1728,11 +1728,14 @@ with BVJ (ask 42). **How sure.** High on what the record holds and for how
 long: Cloudflare's pages say it and BVJ saw it. High that the page should
 say so. Medium on recommendation 3's timing, which is a judgment.
 
-**Drafted into `/privacy` on 2026-12-18** (BVJ said to draft it;
-`src/pages/CLAUDE.md`, “The privacy page and the Terms of Use,” rule 9,
-has what the page now says and what keeps it true). Three things in the
-draft go past the sentence above, each for the same rule, and each BVJ's
-to keep or strike:
+**Written into `/privacy` on 2026-12-17, effective 2026-12-18, and BVJ
+approved the words as written** (“They stand”; BVJ's decision 7 of that
+day, `STUDY-DESK.md`, “Decisions”; `src/pages/CLAUDE.md`, “The privacy
+page and the Terms of Use,” rule 9, has what the page now says and what
+keeps it true). **On recommendation 4, BVJ decided the same day that the
+three ids stay in the service's paths** (decision 8), so the page names
+those requests. Three things in the words go past the sentence above, each
+for the same rule, and BVJ kept each:
 - **It says “we can see requests in that record,” not “a sample of it.”**
   How much of the traffic Cloudflare's sample holds was not measured, and
   for a quiet site it may be most of it, so “a sample” could say less
@@ -1780,8 +1783,9 @@ Added 2026-12-17, none of it code yet:
   BVJ's words, with the apps' two sentences BDR's, for the website now
   and for the service before accounts open. And a decision, before the
   interface freezes, on whether the ids leave the service's paths.
-  **The website's sentences were drafted on 2026-12-18** (20's last
-  paragraphs); the apps' two and the decision are still open.
+  **The website's sentences were written and approved by BVJ on
+  2026-12-17** (20's last paragraphs), and BVJ decided the ids stay; the
+  apps' two sentences are still open (ask 42.4).
 
 ## Sources
 

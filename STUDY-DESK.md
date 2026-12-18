@@ -7104,8 +7104,9 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
        site, for how long, and what `/privacy`'s “that count is all”
        should then say. BVJ looked the same day: it can, for a sample of
        requests, for 30 days, on the live site as well. The website's
-       sentences were drafted into `/privacy` on 2026-12-18
-       (`src/pages/CLAUDE.md`, rule 9); the apps' two are BDR's (ask 42.4).
+       sentences were written into `/privacy` and approved by BVJ on
+       2026-12-17, effective 2026-12-18 (`src/pages/CLAUDE.md`, rule 9);
+       the apps' two are BDR's (ask 42.4).
 
    **As it stood before 2026-11-23**: Starts once plan A or C is chosen and, if the Zoom
    wants plan A tested, the proofs (P1 to P3, now the spikes, paused
@@ -9550,7 +9551,10 @@ recommendations 1 and 4), again as the website's Claude recommended
    before BVJ leaves**, since it is true of the live site today: the
    website's sentences in a change of their own (#910, a draft for BVJ to
    read; the words are BVJ's once approved), and the apps' two after BDR
-   answers ask 42.4, in the beta's change (4 above).
+   answers ask 42.4, in the beta's change (4 above). **BVJ read the draft
+   and approved the words as written the same day** (“They stand”). #910
+   closed by itself when #906's branch was deleted, and the same change
+   went to `main` in the pull request that replaced it.
 8. **The three ids stay in the service's paths** (`/devices/:id`,
    `/approvals/:id`, `/ways/:id`): the routes are rare, only the account's
    owner can read Cloudflare's sample, for 30 days, `/privacy` will say

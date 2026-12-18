@@ -113,7 +113,9 @@ rule 8). Nine things to keep:
    sheet (`STUDY-DESK-FOR-THE-APPS.md`, ask 41).
 9. **`/privacy` says what Cloudflare's record of requests shows LIT
    Bible** (Fable's research, question 20; BVJ opened a row of it on
-   2026-12-17). Cloudflare keeps its own record of every request to
+   2026-12-17, decided the page says so now, and approved the website's
+   sentences as written that day: `STUDY-DESK.md`, "Decisions,"
+   2026-12-17, 7). Cloudflare keeps its own record of every request to
    litbible.net, the notebook service's hosts and the two Workers' routes
    included, and the domain's Security Analytics shows about 30 days of
    it, on the Free plan: the IP address, its country and network, the
@@ -134,13 +136,14 @@ rule 8). Nine things to keep:
      safe, and never to follow what a reader reads," which a person
      keeps.
    - **"What can still be seen" names the service's routes that carry an
-     id in the path**, in a reader's words. If those ids move into the
-     request's body (open with BDR, `STUDY-DESK-FOR-THE-APPS.md`, ask
-     42.4), that sentence comes out.
+     id in the path**, in a reader's words. The ids stay there (BVJ,
+     2026-12-17, decision 8; BDR can say otherwise under ask 42.4). If
+     they ever move into the request's body, that sentence comes out.
 
    The apps' two sentences ("Without an account, the app does not
-   collect ..." and "Content updates (app)") are BDR's and unchanged.
-   `test/privacy-request-record.test.js` holds the words.
+   collect ..." and "Content updates (app)") are BDR's and unchanged:
+   they change with the beta's change, after BDR answers ask 42.4
+   (decision 7). `test/privacy-request-record.test.js` holds the words.
 
 ## The apps' return address (`app/sign-in/apple.astro`)
 
