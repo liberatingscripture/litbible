@@ -37,6 +37,8 @@ function readJsonc(text) {
 
 const config = readJsonc(raw);
 const { preview, production } = config.env;
+/** The private beta's address (BVJ, 2026-12-18), production's until the launch. */
+const BETA = "https://beta2027.litbible.net";
 const scripts = JSON.parse(packageJson).scripts;
 
 describe("the top level", () => {
@@ -77,10 +79,19 @@ describe("production", () => {
     expect(production.secrets).toEqual({ required: ["TURNSTILE_SECRET", "APPLE_PRIVATE_KEY"] });
   });
 
-  it("names itself production, answers at its own address, and lets the website alone call it", () => {
+  it("names itself production, answers at its own address, and lets the website and the beta address call it", () => {
     expect(production.vars.ENVIRONMENT).toBe("production");
-    expect(production.vars.ALLOWED_ORIGINS).toBe("https://litbible.net");
+    expect(production.vars.ALLOWED_ORIGINS).toBe(`https://litbible.net,${BETA}`);
     expect(production.routes).toEqual([{ pattern: "notebook.litbible.net", custom_domain: true }]);
+  });
+
+  // The private beta's address serves Featherboa's branch to its testers, who
+  // sign in to production (BVJ, 2026-12-18). It comes out of both lists at the
+  // launch, and the preview never takes it.
+  it("takes the beta address in both of its lists, and the preview in neither", () => {
+    expect(production.vars.ALLOWED_ORIGINS.split(",")).toContain(BETA);
+    expect(production.vars.PASSKEY_ORIGINS.split(",")).toContain(BETA);
+    expect(JSON.stringify(preview)).not.toContain("beta2027");
   });
 
   it("has a database of its own, never the preview's", () => {
@@ -92,9 +103,11 @@ describe("production", () => {
     expect(db.migrations_dir).toBe("migrations");
   });
 
-  it("takes the same passkeys as the preview, without the dev server's", () => {
+  it("takes the same passkeys as the preview, without the dev server's, and the beta address after the website's", () => {
     expect(production.vars.PASSKEY_RP_ID).toBe(preview.vars.PASSKEY_RP_ID);
-    expect(production.vars.PASSKEY_ORIGINS).toBe(preview.vars.PASSKEY_ORIGINS);
+    const [site, ...rest] = preview.vars.PASSKEY_ORIGINS.split(",");
+    expect(site).toBe("https://litbible.net");
+    expect(production.vars.PASSKEY_ORIGINS).toBe([site, BETA, ...rest].join(","));
   });
 
   it("takes the preview's identifiers for Apple and Google, BDR's second Apple key included (BVJ, 2026-11-30)", () => {

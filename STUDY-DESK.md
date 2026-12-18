@@ -9749,7 +9749,9 @@ code, 2026-12-18):
   latest build.
 - **The service, on `main`**: the address in production's
   `ALLOWED_ORIGINS` and `PASSKEY_ORIGINS`. The check of a Turnstile
-  token's host reads the first. Production's deploy is BVJ's.
+  token's host reads the first. Production's deploy is BVJ's. **Written
+  2026-12-18**, ahead of production's first deploy, so that deploy carries
+  it (the service's README, “Production,” “The private beta's address”).
 - **Featherboa's branch**: the switch out, and the production service by
   default; “Sign in” only where the service accepts the page (not the
   branch's `pages.dev` address); the joining code's link
