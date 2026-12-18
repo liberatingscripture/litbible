@@ -46,8 +46,8 @@ website's Apple and Google buttons on in the beta. **Ask 45** asks two
 things. **BVJ gave the timeline the same day** (the entry “BVJ's
 timeline”): one launch for Featherboa, accounts, and the apps when all
 are ready, ideally early to mid January and no later than 2027-02-10,
-and the beta's invites preferably by 2026-12-31. **Ask 47** asks three
-things.
+and the beta's invites preferably by 2026-12-31. **Ask 47** asks four
+things, the fourth (the Search Console record's value) by 2026-12-20.
 
 **BDR, Fable researched questions 2 and 3 of iOS 2.3's entry on
 2026-12-17** (the entry of that date, “Fable's research”;
@@ -920,12 +920,12 @@ indicates is necessary for that step.” And then: “Preferably by 12/31.”
    Desk plan names for that step are ready**, preferably by 2026-12-31
    (the website's Claude reads BVJ's second message as the invites). The
    apps' testers' builds line up with that day, as you asked.
-3. **Google before the invites** (ask 45.2): its brand verification takes
-   2 to 3 business days after BVJ's DNS record for Search Console, which
-   was planned for after 2026-12-28. Invites by 2026-12-31 with Google
-   need that record before BVJ leaves on 2026-12-22, or the beta starts
-   with Apple alone. That is BVJ's to choose; say if you are ready for
-   the record now.
+3. **Google's DNS record goes up before BVJ leaves** (ask 45.2), so
+   invites by 2026-12-31 can include Google: its brand verification
+   takes 2 to 3 business days after the record that verifies
+   `litbible.net` in Search Console, which was planned for after
+   2026-12-28. BVJ: “Yes, this weekend.” The value comes from you
+   (ask 47.4).
 
 **Ask 47, for BDR:**
 
@@ -939,6 +939,15 @@ indicates is necessary for that step.” And then: “Preferably by 12/31.”
 3. **Ask 46's copy edits are what the website's invites wait on.** If
    2026-12-31 is too soon for all of it, say what is realistic, and which
    parts come first.
+4. **The Search Console record's value, by 2026-12-20, so BVJ can add it
+   before leaving.** Google's docs want the domain verified by an account
+   that is an Owner or Editor of the Cloud project, as a verified owner
+   with its own token (a delegated owner isn't named as enough). So
+   either start the Domain property `litbible.net` in Search Console with
+   that account and give BVJ the TXT value (it isn't a secret: anyone can
+   look it up once it is published), or add BVJ's Google account to the
+   project as an Editor and BVJ verifies it alone. Then click Verify once
+   it is published. The record stays in place afterward.
 
 **What we need from you**: ask 47.
 
