@@ -39,6 +39,9 @@ export const SYNC_META = "sync";
 /** The sync's own database. */
 export const SYNC_DB = "lit-desk-sync";
 
+/** The sync database's store of single values (`kv` in src/scripts/desk/sync/sync-db.js). */
+export const SYNC_KV = "kv";
+
 /** The Web Lock one tab holds while it does the syncing for every tab of the browser. */
 export const SYNC_LOCK = "lit-desk-sync";
 
@@ -186,6 +189,96 @@ export function peekLink({ idb, timeout = 3000 }) {
           req.onerror = () => finish(none, db);
         } catch {
           finish(none, db);
+        }
+      };
+    });
+  });
+}
+
+/**
+ * What the dot on the header's account button stands for, as the pages that
+ * sync left it, from the values they kept: one each for a stop, a request
+ * that waits, and a notice (`dots`, written by the notices as each is
+ * decided: `keepDots` in src/scripts/desk/sync/notice-parts.js), and what
+ * is new (`news` less `seen`, which both "OK"s write). Null where nothing
+ * stands, or where the sync's state was made for another link (`link` is
+ * the notebook's link id; sync-db.js keeps the same under "link").
+ *
+ * @param {{ link?: unknown, dots?: unknown, news?: unknown, seen?: unknown }} kept
+ * @param {string} link
+ * @returns {{ stopped: boolean, waiting: boolean, notice: boolean, news: boolean } | null}
+ */
+export function dotsFrom(kept, link) {
+  if (typeof link !== "string" || !link || kept?.link !== link) return null;
+  const dots = kept.dots && typeof kept.dots === "object" ? kept.dots : {};
+  const known = new Set(Array.isArray(kept.seen) ? kept.seen : []);
+  const standing = {
+    stopped: dots.stopped === true,
+    waiting: dots.waiting === true,
+    notice: dots.notice === true,
+    news: Array.isArray(kept.news?.unseen) && kept.news.unseen.some((id) => !known.has(id)),
+  };
+  return Object.values(standing).some(Boolean) ? standing : null;
+}
+
+/**
+ * The same, read from the sync's own database without the sync and without
+ * creating the database: for the header's account entry on a page that runs
+ * no sync (About, say), so the dot shows on every page but the account's
+ * (BVJ, 2026-12-17). Null where it can't tell.
+ *
+ * @param {{ idb: IDBFactory, link: string, timeout?: number }} options
+ */
+export function peekDots({ idb, link, timeout = 3000 }) {
+  return new Promise((resolve) => {
+    let done = false;
+    const finish = (answer, db = null) => {
+      try {
+        db?.close();
+      } catch {
+        /* already closed */
+      }
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      resolve(answer);
+    };
+    const timer = setTimeout(() => finish(null), timeout);
+    holdsDatabase(idb, SYNC_DB).then((held) => {
+      if (done) return;
+      if (held === false) return finish(null);
+      let open;
+      try {
+        open = idb.open(SYNC_DB);
+      } catch {
+        finish(null);
+        return;
+      }
+      // Never made here: only a browser that is linked has one, made by the sync with its tables.
+      open.onupgradeneeded = () => open.transaction.abort();
+      open.onerror = (e) => {
+        e?.preventDefault?.();
+        finish(null);
+      };
+      open.onsuccess = () => {
+        const db = open.result;
+        if (done) return finish(null, db);
+        try {
+          if (!db.objectStoreNames.contains(SYNC_KV)) return finish(null, db);
+          const tx = db.transaction(SYNC_KV, "readonly");
+          const store = tx.objectStore(SYNC_KV);
+          const kept = {};
+          for (const key of ["link", "dots", "news", "seen"]) {
+            const req = store.get(key);
+            req.onsuccess = () => {
+              kept[key] = req.result;
+            };
+          }
+          tx.oncomplete = () => finish(dotsFrom(kept, link), db);
+          tx.onerror = () => finish(null, db);
+          tx.onabort = () => finish(null, db);
+        } catch {
+          finish(null, db);
         }
       };
     });

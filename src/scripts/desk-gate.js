@@ -61,6 +61,11 @@ export function loadShell(importer, stand = standDown) {
     );
 }
 
+// A page whose own sync paints the dot on the account button: a reading page's first stage, and the
+// desk's pages, which open the store, each start it where the browser is linked. Everywhere else the
+// header's entry reads the dot from what those pages kept (BVJ, 2026-12-17).
+const syncsHere = shellHere || (document.documentElement.dataset.desk === "on" && document.querySelector("[data-desk-page], [data-notebook-page], [data-sheet-page], [data-collections-page]") != null);
+
 // The header's way into an account (the plan's step 4h): “Sign in,” or the
 // account button once this browser's notebook is linked. Only where accounts
 // are open in this browser (data-account, stamped before paint from
@@ -69,7 +74,7 @@ export function loadShell(importer, stand = standDown) {
 // this has read which of the two to show.
 if (document.documentElement.dataset.desk === "on" && document.documentElement.dataset.account === "open" && document.querySelector("[data-account-entry]")) {
   import("./desk/account/header-entry.js")
-    .then((m) => m.start())
+    .then((m) => m.start({ dots: !syncsHere }))
     .catch((err) => {
       console.error("Study Desk: the header’s account entry didn’t load", err);
       // The plain link still works without the script. It may be wider than the room kept: the title is fitted again.

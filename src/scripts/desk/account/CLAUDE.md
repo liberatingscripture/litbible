@@ -59,7 +59,13 @@ read here since 2026-12-16** (the notice's third step; rule 30): the
 account page is where a notice is put in front of the reader and marked
 shown, and where a suspended account is said in the notice's words. Its
 four readings are the spec's "Still open," 156 to 159, for BVJ and then
-BDR, and its own sentences are new words for BVJ.
+BDR, and its own sentences are new words for BVJ. **BVJ tried it all from
+`litbible.net` with real passkeys in Chrome and Edge on 2026-12-17**
+(`STUDY-DESK.md`, the notice's line under "Before accounts open"): setup,
+a second browser joining by signing in, the option on and off, and a
+notice and a suspension. Its three faults are fixed (a device's first
+name, a bar that wouldn't close, a ten-second stall in Edge), and the dot
+on the header's button now shows on every page but these (rule 17).
 
 ## Routes
 
@@ -93,7 +99,10 @@ without the switch. The announcement popover stays off all three
   and the sentence for each failure (`failureWords`). It imports nothing.
   `test/desk-account-words.test.js` holds every sentence to the site's
   conventions, so a new sentence goes in `WORDS` or a function there,
-  never in a page.
+  never in a page. **A device is named by the browser's brand first**
+  (`navigator.userAgentData.brands`: Edge, Opera, Chrome), **its user
+  agent line second** (the try-out, 2026-12-17: an Edge was named "Chrome
+  on Windows," cause unknown, though its user agent line named Edge).
 - `src/lib/desk-account-providers.mjs`: the website's half of Sign in with
   Apple and with Google (rule 19). It imports nothing.
 - `src/scripts/account-gate.js`: shared reader code, the three pages' only
@@ -267,6 +276,13 @@ without the switch. The announcement popover stays off all three
     - **It reads only the link** (`peekLink`), so it brings no encryption
       and starts no sync, and `test/desk-sync-gate.test.js` holds its two
       imports. A reader signed in but not yet linked still sees “Sign in.”
+      **On a page that runs no sync it also shows the button's dot**
+      (`dots`, which `desk-gate.js` passes where neither the first stage
+      nor a desk page starts the sync; never on the account page; BVJ,
+      2026-12-17), from what the pages that sync kept (`peekDots`;
+      `sync/CLAUDE.md`, rule 11), loading the painter only where a reason
+      stands. The gate test holds that dynamic import and what the painter
+      brings.
     - **It is in the markup twice** (`SiteHeader.astro`: the nav's tools
       and the actions), as the search button is, and hidden by one rule in
       `global.css`. Until its state is known it keeps its room and shows
