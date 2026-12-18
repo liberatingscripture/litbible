@@ -49,15 +49,17 @@ export function world(env) {
 /**
  * A browser. `desk` is whether the Study Desk is on in it (a computer);
  * `creds` is its password manager, shared with another browser when a
- * passkey syncs between them.
+ * passkey syncs between them. `brands` is what a Chromium browser gives as
+ * `navigator.userAgentData.brands`.
  */
-export function browser(w, { desk = true, userAgent = CHROME, creds = fakeCredentials({ origin: w.service.pageOrigin }) } = {}) {
+export function browser(w, { desk = true, userAgent = CHROME, brands, creds = fakeCredentials({ origin: w.service.pageOrigin }) } = {}) {
   const n = ++browsers;
   const timers = handTimers();
   const b = {
     w,
     desk,
     userAgent,
+    brands,
     creds,
     idb: new IDBFactory(),
     timers,
@@ -144,7 +146,7 @@ export async function openPage(b, { kind = "account", open = "preview", hash = "
   page.ctx = await start({
     root,
     open,
-    env: { fetch: b.w.fetch, credentials: b.creds, userAgent: b.userAgent, setTimer: b.timers.set, clearTimer: b.timers.clear, log: (...args) => b.logged.push(args), locale: "en-US", ...more },
+    env: { fetch: b.w.fetch, credentials: b.creds, userAgent: b.userAgent, brands: b.brands, setTimer: b.timers.set, clearTimer: b.timers.clear, log: (...args) => b.logged.push(args), locale: "en-US", ...more },
   });
   b.page = page;
   return page;

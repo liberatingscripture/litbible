@@ -71,6 +71,41 @@ export function markDots(doc, reason, on) {
   }
 }
 
+/** One page's writes of `dots`, in order, for each sync storage: its two notices never write over each other. */
+const keeping = new WeakMap();
+
+/**
+ * Keeps which of the dot's reasons stand (`dots` in ./sync-db.js), so a page
+ * that runs no sync shows the dot on the header's account button too: the
+ * header's entry reads it there (../account/header-entry.js; BVJ,
+ * 2026-12-17: “the dot should appear on any page (except account), but the
+ * notification bar should keep the same behavior”). A notice calls it where
+ * it decides a reason from a status that has settled, the account page's
+ * included, and never from what a page draws: the account page draws no
+ * notice dot, which says nothing of whether one waits. Nothing is kept as
+ * the sync stops, and only a change is written. What is new needs no call:
+ * `news` and `seen` already say it. Its callers don't wait for it (it never
+ * throws), so a notice's own bar and dot move as they always did.
+ *
+ * @param {{ getAll: (keys: string[]) => Promise<object>, set: (values: object) => Promise<void> }} db
+ * @param {{ stopped?: boolean, waiting?: boolean, notice?: boolean }} reasons
+ */
+export function keepDots(db, reasons) {
+  const next = (keeping.get(db) ?? Promise.resolve())
+    .then(async () => {
+      const { dots: kept } = await db.getAll(["dots"]);
+      const was = kept && typeof kept === "object" ? kept : {};
+      const now = { ...was, ...reasons };
+      const same = ["stopped", "waiting", "notice"].every((reason) => Boolean(now[reason]) === Boolean(was[reason]));
+      if (same) return;
+      await db.set({ dots: { stopped: Boolean(now.stopped), waiting: Boolean(now.waiting), notice: Boolean(now.notice) } });
+    })
+    // The storage closed as the sync stopped, or is full: the next page that syncs keeps it.
+    .catch(() => {});
+  keeping.set(db, next);
+  return next;
+}
+
 /** How long a notice waits for a tour, a print or another notice to be over, and how many times. */
 export const WAIT_MS = 5000;
 export const WAIT_TIMES = 24;

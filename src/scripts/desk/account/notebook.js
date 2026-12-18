@@ -133,6 +133,10 @@ export const REST_WAIT_MS = 3000;
 export const POLL_MS = 3000;
 
 const userAgent = (ctx) => ctx.env.userAgent ?? ctx.win.navigator.userAgent;
+// The browser's brands go with its line: a test that hands in a line hands in its brands too, or none.
+const brands = (ctx) => ("userAgent" in ctx.env ? ctx.env.brands : ctx.win.navigator.userAgentData?.brands);
+/** What this browser is first called (`deviceName`). */
+const ownName = (ctx) => deviceName(userAgent(ctx), brands(ctx));
 const random = (ctx) => ctx.env.random ?? randomBytes;
 
 async function openDeskStore(ctx) {
@@ -408,7 +412,7 @@ async function runSetup(ctx, choice) {
     if (!got) return ui.warn(WORDS.followFailed);
     passkey = { credential: got.id, prf: got.output };
   }
-  const device = await newDevice({ name: deviceName(userAgent(ctx)) });
+  const device = await newDevice({ name: ownName(ctx) });
   const groups = groupsToAsk(random(ctx));
   let kept = null;
   let made;
@@ -588,7 +592,7 @@ async function joinWithSpareKey(ctx, J) {
       // once, and the entry it can't take stays on the list for the reader to remove.
       if (listed && !J.fresh) {
         await dropJoin(ctx);
-        J.device = await newDevice({ name: deviceName(userAgent(ctx)) });
+        J.device = await newDevice({ name: ownName(ctx) });
         J.fresh = true;
         return joinWithSpareKey(ctx, J);
       }
@@ -654,7 +658,7 @@ export async function showJoin(ctx, note) {
   const { S, call } = ctx;
   if (await resumeSetup(ctx)) return;
   const holders = await readHolders(call);
-  const J = { device: await newDevice({ name: deviceName(userAgent(ctx)) }), holders, ways: waysToOpen(holders), notebook: S.account.notebook, stop: null };
+  const J = { device: await newDevice({ name: ownName(ctx) }), holders, ways: waysToOpen(holders), notebook: S.account.notebook, stop: null };
   if (J.ways.spare) {
     const ended = await joinWithSpareKey(ctx, J);
     if (ended.done) return;

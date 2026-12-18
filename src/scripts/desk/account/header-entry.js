@@ -14,8 +14,16 @@
 // (`data-desk-sync-slot`; ../sync/status-line.js), which a page that syncs
 // fills by itself, with “Reconnect” where there is something to try. So on a
 // page that runs no connector (About, say) the menu holds its two links
-// alone. The dot on the button while the sync is stopped is
-// ../sync/stopped-notice.js's, drawn by desk-sync.css.
+// alone. The dot on the button is the sync's notices' (../sync/notice-parts.js,
+// `markDots`), drawn by header.css.
+//
+// THE DOT ON EVERY PAGE BUT THE ACCOUNT'S (BVJ, 2026-12-17: “the dot should
+// appear on any page (except account), but the notification bar should keep
+// the same behavior”). A page that syncs paints the dot itself. On a page
+// that runs no sync (`dots` from desk-gate.js), this reads what the pages
+// that sync kept (`peekDots`: a stop, a request that waits, a notice, what
+// is new) and, only where one stands, loads the one painter to say it. No
+// bar comes up here, and the account page draws its own.
 //
 // “Sign out” is a link to the account page, which asks first and says the
 // notebook stays in this browser: one place signs out.
@@ -38,7 +46,7 @@
 // first or last item, the arrows, Home, and End move among them, Escape closes
 // it and returns to the button, and a press elsewhere or Tab out closes it.
 
-import { SLOT_EVENT, peekLink } from "../../../lib/desk-sync-link.mjs";
+import { SLOT_EVENT, peekDots, peekLink } from "../../../lib/desk-sync-link.mjs";
 import { setTip } from "../../tip.js";
 
 /** What the header showed in this browser last: "in" while its notebook is linked to an account; absent otherwise. */
@@ -73,18 +81,22 @@ const wired = new WeakSet();
  * browser for the first time (no stamp before paint, so desk-gate.js never
  * called this), and when it links the browser or stops syncing in it.
  *
- * @param {{ doc?: Document, idb?: IDBFactory, storage?: Storage | null }} [env]
+ * `dots` is true where the page runs no sync, so the dot is read here
+ * (desk-gate.js says so; the account page's own calls leave it false).
+ *
+ * @param {{ doc?: Document, idb?: IDBFactory, storage?: Storage | null, dots?: boolean }} [env]
  * @returns {Promise<"in" | "out" | null>} which the header shows; null where the page has no entry
  */
-export async function start({ doc = globalThis.document, idb = globalThis.indexedDB, storage = ownStorage() } = {}) {
+export async function start({ doc = globalThis.document, idb = globalThis.indexedDB, storage = ownStorage(), dots = false } = {}) {
   const entries = [...doc.querySelectorAll("[data-account-entry]")];
   if (!entries.length) return null;
-  let linked = false;
+  let link = null;
   try {
-    linked = idb ? (await peekLink({ idb })) != null : false;
+    link = idb ? await peekLink({ idb }) : null;
   } catch {
-    linked = false; // no notebook to read: “Sign in”
+    link = null; // no notebook to read: “Sign in”
   }
+  const linked = link != null;
 
   const root = doc.documentElement;
   const now = linked ? "in" : "out";
@@ -118,7 +130,35 @@ export async function start({ doc = globalThis.document, idb = globalThis.indexe
     for (const entry of fresh) wired.add(entry);
     wire(fresh, doc);
   }
+  // Not waited for: the entry is drawn, and the dot follows once its reasons are read (and the painter fetched).
+  if (linked && dots && !doc.querySelector("[data-account-page]")) showDots({ doc, idb, link: link.link });
   return linked ? "in" : "out";
+}
+
+/**
+ * The dot, on a page that runs no sync, from what the pages that sync kept.
+ * The painter (../sync/notice-parts.js) is loaded only where a reason
+ * stands, so a reader with nothing waiting downloads nothing more. A stop
+ * stands the other three down, as the notices' own painting does.
+ */
+async function showDots({ doc, idb, link }) {
+  let standing = null;
+  try {
+    standing = await peekDots({ idb, link });
+  } catch {
+    standing = null;
+  }
+  if (!standing) return;
+  try {
+    const { markDots } = await import("../sync/notice-parts.js");
+    const { stopped } = standing;
+    markDots(doc, "stopped", stopped);
+    markDots(doc, "waiting", !stopped && standing.waiting);
+    markDots(doc, "notice", !stopped && standing.notice);
+    markDots(doc, "news", !stopped && standing.news);
+  } catch (err) {
+    console.error("Study: the dot on the account button couldn’t be shown", err);
+  }
 }
 
 function wire(entries, doc) {

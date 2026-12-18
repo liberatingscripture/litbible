@@ -90,20 +90,19 @@
 /* The dot that says the sync has stopped and needs the reader
    (sync/notice-parts.js stamps <html data-desk-sync="stopped">): the dot a
    backup that is due shows, in the same places (desk-tab.css and desk.css,
-   [data-desk-due]), and on the header's account button (step 4h). A request
-   that waits on the account takes the same dot to the same places
-   (data-desk-account="waiting"), and a notice from the service waiting on the
-   account page (data-desk-account="notice") or a device or a way in the reader
-   hasn't been told of (data-desk-account="news") puts it on the account button
-   alone (sync/account-notice.js). The minimized tab is positioned already. In
+   [data-desk-due]). A request that waits on the account takes the same dot
+   to the same places (data-desk-account="waiting"); a notice from the service
+   waiting on the account page (data-desk-account="notice") or a device or a
+   way in the reader hasn't been told of (data-desk-account="news") puts it on
+   the header's account button alone (sync/account-notice.js). The account
+   button's dot, for every reason, is drawn by header.css, since a page that
+   runs no sync shows it too. The minimized tab is positioned already. In
    forced colors, Highlight, since a background alone draws nothing there. */
-html:is([data-desk-sync="stopped"], [data-desk-account="waiting"]) :is([data-desk-toggle], .desk-panel__tabs [data-tab="settings"], .desk-title__button, [data-desk-notebook-item], .site-header__account-btn),
-html:is([data-desk-account="notice"], [data-desk-account="news"]) .site-header__account-btn {
+html:is([data-desk-sync="stopped"], [data-desk-account="waiting"]) :is([data-desk-toggle], .desk-panel__tabs [data-tab="settings"], .desk-title__button, [data-desk-notebook-item]) {
   position: relative;
 }
 
-html:is([data-desk-sync="stopped"], [data-desk-account="waiting"]) :is(.desk-tab, [data-desk-toggle], .desk-panel__tabs [data-tab="settings"], .desk-title__button, [data-desk-notebook-item], .site-header__account-btn)::after,
-html:is([data-desk-account="notice"], [data-desk-account="news"]) .site-header__account-btn::after {
+html:is([data-desk-sync="stopped"], [data-desk-account="waiting"]) :is(.desk-tab, [data-desk-toggle], .desk-panel__tabs [data-tab="settings"], .desk-title__button, [data-desk-notebook-item])::after {
   content: "";
   position: absolute;
   top: 5px;
@@ -114,15 +113,13 @@ html:is([data-desk-account="notice"], [data-desk-account="news"]) .site-header__
   background: var(--green-text);
 }
 
-html:is([data-desk-sync="stopped"], [data-desk-account="waiting"]) :is(.desk-panel__tabs [data-tab="settings"], .desk-title__button, [data-desk-notebook-item], .site-header__account-btn)::after,
-html:is([data-desk-account="notice"], [data-desk-account="news"]) .site-header__account-btn::after {
+html:is([data-desk-sync="stopped"], [data-desk-account="waiting"]) :is(.desk-panel__tabs [data-tab="settings"], .desk-title__button, [data-desk-notebook-item])::after {
   top: 3px;
   right: 3px;
 }
 
 @media (forced-colors: active) {
-  html:is([data-desk-sync="stopped"], [data-desk-account="waiting"]) :is(.desk-tab, [data-desk-toggle], .desk-panel__tabs [data-tab="settings"], .desk-title__button, [data-desk-notebook-item], .site-header__account-btn)::after,
-  html:is([data-desk-account="notice"], [data-desk-account="news"]) .site-header__account-btn::after {
+  html:is([data-desk-sync="stopped"], [data-desk-account="waiting"]) :is(.desk-tab, [data-desk-toggle], .desk-panel__tabs [data-tab="settings"], .desk-title__button, [data-desk-notebook-item])::after {
     forced-color-adjust: none;
     background: Highlight;
   }

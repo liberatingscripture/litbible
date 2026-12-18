@@ -104,8 +104,9 @@ const DOWN = String.raw`calc\((?:var\(--segments-down, 0\)|\(1 - var\(--segments
 const ONE = String.raw`(?:0|var\(--radius-(?:press|float|round)\)|${DOWN})`;
 const RADIUS = new RegExp(String.raw`^(?:inherit|${ONE}(?: ${ONE}){0,3})$`);
 /** The round things ("Shapes"): a switch, a color dot, and the emblem (the
- *  LSC mark is the Collective's emblem). */
-const ROUND = /switch|(?:^|[-_.])dots?(?:$|[-_\s:[.),])|swatch|emblem|lsc-mark/i;
+ *  LSC mark is the Collective's emblem), and the dot on the account button,
+ *  its `::after` (header.css). */
+const ROUND = /switch|(?:^|[-_.])dots?(?:$|[-_\s:[.),])|swatch|emblem|lsc-mark|\.site-header__account-btn::after/i;
 
 test("two corner radii (SU-04, KT-13, KT-14): 6px pressed, 10px floating, round only for a switch, a color dot, and the emblem", () => {
   const bad = [];

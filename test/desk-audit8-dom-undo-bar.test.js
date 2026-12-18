@@ -254,3 +254,17 @@ test("E152: a bar closed with the pointer on it doesn't hold the next notice ope
   mock.timers.tick(CLOSE_AFTER_MS);
   assert.equal(bar().hidden, true);
 });
+
+test("a bar of choices closes on a press that works, and the pressed button is usable again (the try-out, 2026-12-17)", async () => {
+  mock.timers.reset();
+  const { showChoices } = await import("../src/scripts/desk/undo-bar.js");
+  let ran = 0;
+  showChoices("A device joined your account.", [{ label: "OK", onPress: async () => { ran++; } }]);
+  const ok = [...document.querySelectorAll(".desk-undo__choices button")].find((b) => b.textContent === "OK");
+  ok.click();
+  await settle(60);
+  assert.equal(ran, 1);
+  assert.equal(bar().hidden, true);
+  // It was left aria-disabled: on a bar the stylesheet kept drawn, a greyed OK that did nothing.
+  assert.equal(ok.getAttribute("aria-disabled"), null);
+});

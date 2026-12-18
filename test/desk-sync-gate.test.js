@@ -110,11 +110,22 @@ test("the account page's own file brings no encryption: a phone that signs in lo
   );
 });
 
-test("the header's account entry is one small read: what says a browser is linked, the tooltip, and nothing else", () => {
+test("the header's account entry is one small read: what says a browser is linked, the tooltip, and the dot's painter only where a dot stands", () => {
   // desk-gate.js loads it on every page of a computer with the Study Desk on and accounts open, so it stays this small.
   assert.deepEqual(imports(HEADER_ENTRY, STATIC_IMPORT).sort(), [LINK, "src/scripts/tip.js"]);
   assert.deepEqual(imports("src/scripts/tip.js", STATIC_IMPORT), []);
-  assert.deepEqual(imports(HEADER_ENTRY, DYNAMIC_IMPORT), []);
+  // On a page that runs no sync it shows the dot the syncing pages left (BVJ, 2026-12-17), loading the one painter
+  // only where a reason stands. The painter brings words and nothing of the key, the engine, or the connector.
+  const PAINTER = "src/scripts/desk/sync/notice-parts.js";
+  assert.deepEqual(imports(HEADER_ENTRY, DYNAMIC_IMPORT), [PAINTER]);
+  const seen = new Set();
+  const walk = (file) => {
+    if (seen.has(file)) return;
+    seen.add(file);
+    for (const to of imports(file, STATIC_IMPORT)) walk(to);
+  };
+  walk(PAINTER);
+  assert.deepEqual([...seen].sort(), ["src/lib/desk-notice.mjs", "src/lib/desk-sync-status.mjs", PAINTER]);
 });
 
 test("what says a browser is linked imports nothing, so reading it costs a reader nothing", () => {

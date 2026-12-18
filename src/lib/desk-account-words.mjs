@@ -69,6 +69,13 @@ const BROWSERS = [
   // Every WebKit and Chromium browser ends its line with "Safari/"; only Safari itself says "Version/" before it.
   [/\bVersion\/[\d.]+ (?:Mobile\/\w+ )?Safari\//, "Safari"],
 ];
+// The browser's own brand, where it gives one (navigator.userAgentData.brands, Chromium browsers
+// alone), before its user agent line: a brand that names one of these settles which it is.
+const BRANDS = [
+  ["Microsoft Edge", "Edge"],
+  ["Opera", "Opera"],
+  ["Google Chrome", "Chrome"],
+];
 const SYSTEMS = [
   [/\biPhone\b/, "iPhone"],
   [/\biPad\b/, "iPad"],
@@ -83,10 +90,22 @@ const SYSTEMS = [
  * What a device is called until its reader renames it: its browser and its
  * system ("Chrome on Windows"; BVJ, 2026-11-24). At most 60 characters, as a
  * card's name is kept.
+ *
+ * The browser is read from `brands` first (`navigator.userAgentData.brands`,
+ * `[{ brand, version }]`) where one names a browser this knows, and from the
+ * user agent line otherwise. In the try-out of 2026-12-17 an Edge joined as
+ * "Chrome on Windows," its line read with no "Edg/" at that moment for a
+ * reason nothing on the computer showed (no override, no extension, no
+ * DevTools setting); its brand said "Microsoft Edge" throughout. The system
+ * is still read from the line, which every browser has.
+ *
+ * @param {string} [userAgent]
+ * @param {{ brand?: string }[]} [brands]
  */
-export function deviceName(userAgent) {
+export function deviceName(userAgent, brands) {
   const ua = String(userAgent ?? "");
-  const browser = BROWSERS.find(([test]) => test.test(ua))?.[1];
+  const named = Array.isArray(brands) ? BRANDS.find(([brand]) => brands.some((b) => b?.brand === brand))?.[1] : undefined;
+  const browser = named ?? BROWSERS.find(([test]) => test.test(ua))?.[1];
   const system = SYSTEMS.find(([test]) => test.test(ua))?.[1];
   if (browser && system) return `${browser} on ${system}`;
   return browser ?? (system ? `A browser on ${system}` : "A web browser");

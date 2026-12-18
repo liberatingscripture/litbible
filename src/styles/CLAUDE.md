@@ -1018,3 +1018,19 @@
   `Highlight`/`HighlightText` pair itself needs `forced-color-adjust: none`
   too, or Chrome paints its Canvas backplate behind the text (BA148).
   Check with Chrome's forced-colors emulation in both themes.
+
+## `[hidden]` and a later `display`
+
+- **A rule that sets `display` outweighs `[hidden]` when it weighs as much
+  and comes later**, and the element stays drawn while hidden. The Study
+  Desk's bar of choices did (the try-out, 2026-12-17): its `:has()` grid
+  rule came after `.desk-undo__bar[hidden]`, so a bar its own code had
+  hidden stayed on screen, its pressed button greyed, and nothing closed
+  it. A rule that gives a hidden-able element a `display` names
+  `:not([hidden])` (`.desk-undo__bar:not([hidden]):has(…)`).
+  `test/desk-undo-bar-hidden-css.test.js` holds the bar's rules in the
+  desk's four stylesheets to it; happy-dom draws no cascade, so a driven
+  test can't see it. The finger's chip layout,
+  `.lit-panel--chips .lit-panel__row` (`display: flex`, after
+  `.lit-panel__row[hidden]`), is the same shape, and harmless while the
+  row it hides (the desk's empty second row, `actions.js`) holds nothing.

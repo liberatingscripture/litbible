@@ -283,6 +283,19 @@ test("a phone's page draws no header entry: the header has none without the Stud
 
 /* ── A second device ────────────────────────────────────────────────────── */
 
+test("a browser that joins is named by its brand when its line says otherwise (the try-out, 2026-12-17)", async () => {
+  const w = world();
+  const first = await setUpReader(w, { follows: true });
+  const edge = [{ brand: "Chromium", version: "159" }, { brand: "Microsoft Edge", version: "159" }];
+  const second = browser(w, { creds: first.b.creds, brands: edge });
+  const page2 = await openPage(second);
+  await page2.press(WORDS.signInPasskey);
+  await page2.shows(WORDS.joined);
+  await synced(page2);
+  await page2.shows("Edge on Windows");
+  assert.ok(!page2.has("Chrome on Windows This browser"), "its line alone would have named it Chrome");
+});
+
 test("a second computer with the same passkey opens the notebook as it signs in, and the first is told once", async () => {
   const w = world();
   const first = await setUpReader(w, { follows: true });

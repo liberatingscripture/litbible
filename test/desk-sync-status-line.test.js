@@ -223,6 +223,8 @@ test("“Reconnect” opens the account page for a stop only the reader can sett
   assert.equal(text(slots.settings, ".desk-sync__line"), "Your Notebook is in sync.");
   const db = await openSyncDb();
   await until(async () => (await db.get("told")) === undefined, "what was told forgotten");
+  // And a page that runs no sync, which shows the dot from what this one kept, shows none now.
+  await until(async () => (await db.get("dots"))?.stopped === false, "the stop forgotten for the pages that run no sync");
   db.close();
 });
 
@@ -295,6 +297,9 @@ test("on the account page the stop is the page's to show: no notice, no button o
   assert.equal(slots.settings.querySelector(".desk-sync__again").hidden, true, "a button that opened this page would go nowhere");
   const db = await openSyncDb();
   assert.equal(await db.get("told"), undefined, "and it isn't counted as said");
+  // A page that runs no sync is told of it all the same (header-entry.js reads it there).
+  await until(async () => (await db.get("dots"))?.stopped === true, "the stop kept for a page that runs no sync");
+  assert.deepEqual(await db.get("dots"), { stopped: true, waiting: false, notice: false });
   db.close();
 
   await reopen(env);

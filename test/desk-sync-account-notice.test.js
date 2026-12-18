@@ -785,3 +785,66 @@ test("a stop outranks a notice, and a request that waits is said before it", asy
   await until(() => both.bar.shown.length === 2, "the notice's turn");
   assert.equal(both.bar.shown[1].message, noticeLine(1));
 });
+
+/* ── The dot on every page (BVJ, 2026-12-17) ────────────────────────────── */
+
+const { keepDots } = await import("../src/scripts/desk/sync/notice-parts.js");
+
+test("what the dot stands for is kept for a page that runs no sync: a request that waits, a notice, and neither once they are gone", async () => {
+  const r = rig();
+  const writes = [];
+  const set = r.db.set;
+  r.db.set = async (values) => {
+    if ("dots" in values) writes.push(values.dots);
+    return set(values);
+  };
+  const both = (extra = {}) => status("upToDate", { waiting: request(), replaced: null, expires: null, notices: [serviceNotice()], suspended: null, session: { open: true, new: null }, ...extra });
+
+  const page = r.page({ first: both() });
+  await until(() => r.db.kv.get("dots")?.notice === true, "the notice kept");
+  assert.deepEqual(r.db.kv.get("dots"), { stopped: false, waiting: true, notice: true });
+
+  // The same account on the next pass writes nothing: only a change is written.
+  const before = writes.length;
+  page.connector.say(both());
+  await settled();
+  assert.equal(writes.length, before);
+
+  // A request this browser's own sign-in made is no reason for a dot here either.
+  page.connector.say(both({ waiting: request({ mine: true }) }));
+  await until(() => r.db.kv.get("dots").waiting === false, "a request of its own is nothing to show");
+
+  page.connector.say(listing([]));
+  await until(() => r.db.kv.get("dots").notice === false, "nothing waits");
+  assert.deepEqual(r.db.kv.get("dots"), { stopped: false, waiting: false, notice: false });
+
+  // A stop says nothing of the account, so what it last said stands (the stop outranks it on every page).
+  page.connector.say(both());
+  await until(() => r.db.kv.get("dots").waiting === true, "the request again");
+  page.connector.say(status("signedOut", null));
+  await settled();
+  assert.deepEqual(r.db.kv.get("dots"), { stopped: false, waiting: true, notice: true }, "the stopped notice keeps the stop itself");
+});
+
+test("on the account page the dot's reasons are kept as they are, not as the page draws them", async () => {
+  // The account page draws no notice dot (the notice is on the page), which says nothing of whether one waits.
+  const r = rig();
+  r.page({
+    path: "/account/",
+    first: status("upToDate", { waiting: request(), replaced: null, expires: null, notices: [serviceNotice()], suspended: null, session: { open: true, new: null } }),
+    prepare: () => document.body.insertAdjacentHTML("beforeend", '<div data-account-page="account"></div>'),
+  });
+  await until(() => r.db.kv.get("dots")?.notice === true, "kept");
+  assert.equal(html().getAttribute(ACCOUNT_ATTR), "waiting", "the page draws the request's dot alone");
+  assert.deepEqual(r.db.kv.get("dots"), { stopped: false, waiting: true, notice: true });
+});
+
+test("keepDots merges what it is told into what was kept, one write at a time, and never throws", async () => {
+  const db = fakeDb();
+  await Promise.all([keepDots(db, { stopped: true }), keepDots(db, { waiting: true }), keepDots(db, { notice: true })]);
+  assert.deepEqual(db.kv.get("dots"), { stopped: true, waiting: true, notice: true }, "three notices at once lose none of it");
+  await keepDots(db, { waiting: false });
+  assert.deepEqual(db.kv.get("dots"), { stopped: true, waiting: false, notice: true });
+  const closed = { getAll: async () => Promise.reject(new Error("closed")), set: async () => Promise.reject(new Error("closed")) };
+  await keepDots(closed, { stopped: true });
+});

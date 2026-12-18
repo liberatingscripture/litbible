@@ -10,6 +10,8 @@
 // floats, folded to its tab. Pure, apart from the IndexedDB read, which is
 // handed its factory, so the tests run it against fake-indexeddb.
 
+import { holdsDatabase } from "./desk-sync-link.mjs";
+
 // The notebook's database, as src/scripts/desk/store.js opens it, and its
 // change channel (CHANNEL in desk-store-core.mjs). Repeated here so the first
 // stage needn't import either; test/desk-first-stage.test.js holds them equal.
@@ -78,38 +80,43 @@ export function peekNotebook({ idb, KeyRange, where, timeout = PEEK_TIMEOUT_MS }
       resolve(answer);
     };
     const timer = setTimeout(() => finish(null), timeout);
-    let open;
-    try {
-      open = idb.open(DB_NAME);
-    } catch (_) {
-      finish(null);
-      return;
-    }
-    let created = false;
-    open.onupgradeneeded = () => {
-      created = true;
-      open.transaction.abort();
-    };
-    open.onerror = (e) => {
-      e?.preventDefault?.();
-      finish(created ? false : null);
-    };
-    open.onsuccess = () => {
-      const db = open.result;
-      if (done) return finish(null, db);
+    // No notebook at all: nothing to draw, and nothing is opened (holdsDatabase, desk-sync-link.mjs).
+    holdsDatabase(idb, DB_NAME).then((held) => {
+      if (done) return;
+      if (held === false) return finish(false);
+      let open;
       try {
-        if (!db.objectStoreNames.contains(RECORDS)) return finish(null, db);
-        const req = db
-          .transaction(RECORDS, "readonly")
-          .objectStore(RECORDS)
-          .index(CHAPTER_INDEX)
-          .count(range);
-        req.onsuccess = () => finish(req.result > 0, db);
-        req.onerror = () => finish(null, db);
+        open = idb.open(DB_NAME);
       } catch (_) {
-        finish(null, db);
+        finish(null);
+        return;
       }
-    };
+      let created = false;
+      open.onupgradeneeded = () => {
+        created = true;
+        open.transaction.abort();
+      };
+      open.onerror = (e) => {
+        e?.preventDefault?.();
+        finish(created ? false : null);
+      };
+      open.onsuccess = () => {
+        const db = open.result;
+        if (done) return finish(null, db);
+        try {
+          if (!db.objectStoreNames.contains(RECORDS)) return finish(null, db);
+          const req = db
+            .transaction(RECORDS, "readonly")
+            .objectStore(RECORDS)
+            .index(CHAPTER_INDEX)
+            .count(range);
+          req.onsuccess = () => finish(req.result > 0, db);
+          req.onerror = () => finish(null, db);
+        } catch (_) {
+          finish(null, db);
+        }
+      };
+    });
   });
 }
 

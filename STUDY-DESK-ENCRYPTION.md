@@ -3242,8 +3242,9 @@ how it is used.
   that its writer saw the notice.** What is answered to it is the decision asked about, and never
   more about a demand than the notice itself said.
 - **Removing a notice, and lifting a suspension, are the same script.**
-- **Each use is written down** in LSC’s private papers with the notice’s id, as the runbook
-  already asks for a demand, and never in this repository.
+- **Each use is written down** in the “LIT Bible — Notices log,” a private doc in the
+  Collective’s Google Drive (`DISASTER-RECOVERY.md`; BVJ, 2026-12-17), with the notice’s id, as
+  the runbook already asks for a demand, and never in this repository.
 
 **Who else could write one.** Anyone who can write to the database: a member of the Cloudflare
 account, or a holder of the deploy token, who could as well deploy code that uses the spare key

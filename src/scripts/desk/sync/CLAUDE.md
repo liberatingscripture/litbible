@@ -19,6 +19,9 @@ Built in the plan's step 4g (2026-11-24; `STUDY-DESK.md`, "Order of work,"
 nobody**: a browser syncs only once it is linked to an account, only the
 account pages link one (step 4h; `src/scripts/desk/account/CLAUDE.md`), and
 those are closed until opened in one browser with `?account=preview`.
+**It has run against the deployed preview from `litbible.net`** (BVJ,
+2026-12-17, in Chrome and Edge; `STUDY-DESK.md`, the notice's line under
+"Before accounts open"), with a suspension and its lift among it.
 Sign-in, setup, joining a device, and every account page are theirs; this
 directory takes a session and keys from whoever calls it.
 
@@ -42,7 +45,13 @@ each one cheap to change: one constant, one function, one place.
 - `src/lib/desk-sync-link.mjs`: what says a browser is linked, the names of
   the database, the lock, and the channel, and the services a page may talk
   to. **It imports nothing**, because the store and the first stage read it
-  in every desk reader's page.
+  in every desk reader's page. **Every look that must not create a database
+  asks `holdsDatabase` first** (`indexedDB.databases()`), and opens nothing
+  where the database isn't there (the try-out, 2026-12-17): a versionless
+  open aborted in its upgrade, left pending as a page went, stalled the next
+  page's opens for about ten seconds in Edge. Where the browser can't tell,
+  it opens and aborts as before. `peekLink`, `peekDots`, the first stage's
+  two looks, and `readonly-notebook.js` do it; a new look does too.
 - `src/lib/desk-sync-status.mjs`: every sentence the reader sees.
 - `src/lib/desk-notice.mjs`: a notice from the service as a client reads
   one (its members checked, its link held to a path on this site, its
@@ -182,6 +191,22 @@ each one cheap to change: one constant, one function, one place.
       reader, the most pressing reason first (a stop, then a request that
       waits, then what is new). A new reason for a dot goes through it, or
       two notices write over each other's `aria-description`.
+    - **The dot shows on every page but the account's; the bar keeps to the
+      pages that sync** (BVJ, 2026-12-17: “the dot should appear on any page
+      (except account), but the notification bar should keep the same
+      behavior”). Each notice keeps its reason as it decides it
+      (`keepDots`: `dots` in `sync-db.js`, a yes or no for a stop, a
+      request that waits, and a notice), on every page that syncs, the
+      account page included, from what the status says and never from what
+      the page draws. What is new needs nothing kept: `news` less `seen`
+      says it. On a page that runs no sync (About, /search, an article),
+      the header's entry reads them (`peekDots`) and, only where one stands,
+      loads `notice-parts.js` to paint them, a stop standing the rest down
+      (`account/CLAUDE.md`, rule 17). A new reason for a dot is kept the
+      same way, or a page that runs no sync never shows it. The account
+      button's dot is drawn by `header.css`, since `desk-sync.css` is
+      loaded only where the sync runs; the desk's own places for it stay in
+      `desk-sync.css`.
     - **What is new costs a request of its own, `GET /devices`, at most
       every fifteen minutes for a browser** (`NEWS_EVERY_MS`, as often as
       a pass asks the account), from whichever page is open when it falls
@@ -316,9 +341,9 @@ the header's dot, since the notice never comes up over a sheet's page.
 "Study ▾" stays as it is; it settles the earlier "tied to the page
 menu"). The entry is `src/scripts/desk/account/CLAUDE.md`, rule 17. On a
 page that runs no connector (About, say) the menu holds its two links and
-no status. **On the account page the stop is the page's to show**: the
-status line draws no "Reconnect" for a stop that needs the reader, and the
-notice never comes up there. Featherboa shows the same line at the foot
+no status, and the button its dot (rule 11). **On the account page the stop
+is the page's to show**: the status line draws no "Reconnect" for a stop
+that needs the reader, and the notice never comes up there. Featherboa shows the same line at the foot
 of the Study sidebar and of the Read page's Notebook panel, and keeps the
 header's account menu (`SITE-FEATHERBOA.md`, "First visit, signing in,
 and sync"); until it is built, this holds.

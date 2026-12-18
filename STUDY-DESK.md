@@ -6576,6 +6576,52 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
      5. Each app's sheet (BDR).
      Built in the service and on the website, and promised on the pages:
      no app reads a notice yet.
+     **Tried on the deployed preview, 2026-12-17** (BVJ, from
+     `litbible.net` on a Windows computer, in Chrome and Edge, with real
+     passkeys; Claude read the preview's database alone and ran
+     `notice.mjs` only with `--dry-run`): an account made in Chrome;
+     Edge joined by signing in, with no approval; “End-to-end encryption”
+     turned on and off from Chrome, each told in Edge, which adopted the
+     new key; then a `breach` notice, a suspension, its lift, “OK” on the
+     account page (`POST /notices/shown`), and the notice removed, each
+     written by BVJ with the script after telling BDR. The test account
+     was deleted afterward (`DELETE /account`; its row gone). **BVJ's
+     answers** (under “Decisions,” 2026-12-17): the breach notice's dot
+     and line showed on the reading page, yes; the suspension's words,
+     reference, and “Write to us” showed, yes; whether syncing resumed by
+     itself after the lift, not seen (BVJ reloaded first; the service
+     took rows again after the lift, from the reload or not). **The
+     script's first real use was on BVJ's own test account**, not one BDR
+     named (`RUNBOOK.md`, 12, “The first time”), so one on BDR's waits
+     until an app shows notices; the service's README (“What is owed”)
+     and its runbook still call the first use owed, and still write each
+     use in “LSC's private papers,” which is now the “LIT Bible — Notices
+     log” (under “Decisions,” 2026-12-17). Both are put right with the
+     service's next change, since a change under
+     `workers/notebook-service/` redeploys the preview. **Three faults,
+     fixed in the change that recorded this** (`main`, for syncing):
+     - **Edge was listed as “Chrome on Windows”** (the device's first
+       name). Not found: Edge's own `navigator.userAgent` named Edge, with
+       no override and no extension, and every path in the code names
+       that line Edge. A device is now named by the browser's brand first
+       (`navigator.userAgentData.brands`), its user agent line second
+       (`deviceName`).
+     - **“OK” on Edge's bar greyed and the bar stayed**, unanswerable
+       (the bar for “End-to-end encryption” turned on). A rule in
+       `desk.css` that drew the bar of choices as a grid outweighed
+       `[hidden]`, so the bar its code had hidden stayed on screen. Fixed
+       with `:not([hidden])`, a press now leaves its button usable,
+       and a test holds every later rule for the bar to it.
+     - **A page that left with a look at the notebook still open stalled
+       the next page's notebook for about ten seconds in Edge** (found by
+       the rig while chasing the second; Fable traced it): a versionless
+       open aborted in its upgrade, the “open if it exists” the looks
+       used. Each look now asks `indexedDB.databases()` first and opens
+       nothing where the database isn't there (`holdsDatabase`).
+     **And the dot shows on every page but the account's** (BVJ, the same
+     day, from the try-out: under “Decisions”): a page that runs no sync
+     shows the account button's dot from what the pages that sync kept,
+     and the bar is unchanged.
    - **A changed policy, shown once to every signed-in reader** (BVJ,
      2026-11-30, C; both pages have promised it “once accounts are open”
      since step SK5). On the website's account page: **built,
@@ -6906,6 +6952,13 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
        The local run doesn't send the site's headers, so the Content
        Security Policy never met these screens (the step adds no origin
        and no inline style). A phone's page was not looked at.
+     - **Since seen on the deployed preview** (2026-12-17, BVJ, from
+       `litbible.net` with real passkeys in Chrome and Edge on Windows;
+       the notice's line under “Before accounts open”): setup asking
+       nothing, a second browser joining by signing in, and the option
+       turned on and off, each told in the other browser. Two faults came
+       of it (a device's first name, and a bar that wouldn't close),
+       fixed with the record.
      - **The spec changed where the code needed more than it said**: its
        “Changed in step SK4,” and each reading is a pick under its “Still
        open,” 131 to 138. **BVJ took all eight as written** (2026-12-14;
@@ -9721,6 +9774,44 @@ split itself is still a proposal BVJ worked within but hasn't confirmed.
   values, so themes, print and contrast decide how they look, and a
   reader's accessibility font still wins on screen. Left out: images and
   tables. The set can grow later but never shrink.
+
+### 2026-12-17 (the account try-out: three answers, and the dot on every page)
+
+**BVJ tried accounts and the service's notice on the deployed preview**
+(the notice's line under “Before accounts open”). Asked for the record,
+“Did a reading page show the dot and the ‘notice waiting’ line? Did the
+suspension show its words, a reference, and ‘Write to us’? Did syncing
+come back by itself after the lift, or did you reload?”, **BVJ answered**
+“yes,” “yes,” and “I don't know. I reloaded without checking first.”
+
+**The dot on the header's account button shows on every page but the
+account pages, and the bar stays as it is** (BVJ: “I think the dot should
+appear on any page (except account), but the notification bar should keep
+the same behavior”). Until then the dot showed only where the sync runs (a
+Scripture page, /desk, /notebook, /sheets, /collections); now a page that
+runs no sync (About, /search, an article) shows it too, from what the
+pages that sync kept: a stop, a request that waits, a notice, and what is
+new (`src/scripts/desk/sync/CLAUDE.md`, rule 11). Keeping it is one more
+value in `lit-desk-sync`, `dots`, three yeses or noes, which `/privacy`
+names in the same change. The bar still comes up only where the sync runs.
+
+**BVJ said “do it” to Claude's list of five for one pull request**: the
+bar that wouldn't close, the ten-second stall, naming a device by the
+browser's brand first (Claude's safeguard, since the cause of Edge's wrong
+name wasn't found), the dot, and this record.
+
+**Each use of the notice script, and each legal demand, is written down
+in a private doc of its own, the “LIT Bible — Notices log,” in the
+Liberating Scripture Collective Google Drive** (BVJ chose it over a
+section of “LIT Bible — Accounts & Recovery”; the name is Claude's, after
+that doc's). The runbook, the service's README, the spec, and
+`DISASTER-RECOVERY.md` had said “LSC's private papers” and never where.
+BVJ asked whether the public repo should say where. Claude answered that
+`DISASTER-RECOVERY.md` already names the Collective's Google Drive, so
+the repo may name the doc but never link it or hold what it records, and
+proposed naming it in those files; BVJ chose the doc. `DISASTER-RECOVERY.md`
+and the spec name it now; the service's README and runbook with the
+service's next change.
 
 ### 2026-12-17 (iOS 2.3's questions: production's day, a private beta of the apps alone, and the apps' attestation after it)
 

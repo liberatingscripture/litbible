@@ -200,8 +200,8 @@ const SOURCES = styleSources().filter(({ rel }) => !isMirrored(rel));
  *  and why. */
 export const MARKS = [
   // { file, selector, why }
-  { file: "src/styles/desk-sync.css", selector: 'html:is([data-desk-sync="stopped"], [data-desk-account="waiting"]) :is(.desk-tab, [data-desk-toggle], .desk-panel__tabs [data-tab="settings"], .desk-title__button, [data-desk-notebook-item], .site-header__account-btn)::after', why: "the dot that says the sync has stopped or a request waits on the account" },
-  { file: "src/styles/desk-sync.css", selector: 'html:is([data-desk-account="notice"], [data-desk-account="news"]) .site-header__account-btn::after', why: "the dot that says a notice waits or something is new on the account" },
+  { file: "src/styles/desk-sync.css", selector: 'html:is([data-desk-sync="stopped"], [data-desk-account="waiting"]) :is(.desk-tab, [data-desk-toggle], .desk-panel__tabs [data-tab="settings"], .desk-title__button, [data-desk-notebook-item])::after', why: "the dot that says the sync has stopped or a request waits on the account" },
+  { file: "src/styles/header.css", selector: 'html:is([data-desk-sync="stopped"], [data-desk-account]) .site-header__account-btn::after', why: "the dot on the account button: the sync has stopped, a request or a notice waits, or something is new on the account" },
 ];
 
 // ---------- The kit's parts ----------

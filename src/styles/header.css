@@ -300,6 +300,37 @@ html[data-account-last="in"] .site-header__account:not([data-account-state]) .si
   display: none;
 }
 
+/* The dot on the account button (desk/sync/notice-parts.js stamps <html
+   data-desk-sync="stopped"> or data-desk-account): the sync has stopped
+   and needs the reader, a request waits on the account, a notice from the
+   service waits on the account page, or a device or a way in is new. Here,
+   not in desk-sync.css, which only a page that syncs loads: a page that
+   runs no sync (About, say) shows it too, from what the pages that sync
+   kept (desk/account/header-entry.js; BVJ, 2026-12-17). The desk's own
+   places for the dot stay in desk-sync.css. In forced colors, Highlight,
+   since a background alone draws nothing there. */
+html:is([data-desk-sync="stopped"], [data-desk-account]) .site-header__account-btn {
+  position: relative;
+}
+
+html:is([data-desk-sync="stopped"], [data-desk-account]) .site-header__account-btn::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-round);
+  background: var(--color-press);
+}
+
+@media (forced-colors: active) {
+  html:is([data-desk-sync="stopped"], [data-desk-account]) .site-header__account-btn::after {
+    forced-color-adjust: none;
+    background: Highlight;
+  }
+}
+
 .site-nav__menu.site-header__account-menu {
   left: auto;
   right: 0;

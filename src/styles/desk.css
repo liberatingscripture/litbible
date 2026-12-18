@@ -7027,8 +7027,11 @@ mark.desk-print-mark {
    wraps to further lines in a narrow window or at the largest text size
    (OpenDyslexic included). One column, as wide as its widest line, so the
    bar never stands wider than what it holds. The buttons' looks are the
-   kit's; only size and shape are here. */
-.desk-undo__bar:has(.desk-undo__choices) {
+   kit's; only size and shape are here.
+   `:not([hidden])` because this rule weighs as much as `[hidden]`'s above
+   and comes later: without it a hidden bar of choices stayed drawn, its
+   pressed button greyed, and neither a button nor the × could close it. */
+.desk-undo__bar:not([hidden]):has(.desk-undo__choices) {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   row-gap: var(--space-1);

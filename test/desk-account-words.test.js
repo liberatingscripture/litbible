@@ -87,6 +87,20 @@ test("a device is first called by its browser and its system", () => {
   assert.equal(deviceName(UA.chromebook), "Chrome on ChromeOS");
 });
 
+test("the browser's own brand names it before its line does (the try-out, 2026-12-17)", () => {
+  const edge = [{ brand: "Not)A;Brand", version: "8" }, { brand: "Chromium", version: "159" }, { brand: "Microsoft Edge", version: "159" }];
+  // The Edge that joined as “Chrome on Windows”: a line with no “Edg/”, and its brand all along.
+  assert.equal(deviceName(UA.chrome, edge), "Edge on Windows");
+  assert.equal(deviceName(UA.chrome, [{ brand: "Chromium", version: "159" }, { brand: "Google Chrome", version: "159" }]), "Chrome on Windows");
+  assert.equal(deviceName(UA.chrome, [{ brand: "Opera", version: "115" }, { brand: "Chromium", version: "130" }]), "Opera on Windows");
+  // A brand this list doesn't know (Brave, say), or none at all, leaves it to the line.
+  assert.equal(deviceName(UA.chrome, [{ brand: "Brave", version: "131" }, { brand: "Chromium", version: "131" }]), "Chrome on Windows");
+  assert.equal(deviceName(UA.edge, []), "Edge on Windows");
+  assert.equal(deviceName(UA.firefox, undefined), "Firefox on Linux");
+  assert.equal(deviceName(UA.headless, [{ brand: "HeadlessChrome" }]), "A browser on Windows");
+  assert.equal(deviceName(UA.chromebook, "Microsoft Edge"), "Chrome on ChromeOS", "brands that aren't a list are ignored");
+});
+
 test("a browser the list doesn't know is never called Safari for ending its line “Safari/”", () => {
   // Seen 2026-11-25: headless Chrome read as “Safari on Windows.”
   assert.equal(deviceName(UA.headless), "A browser on Windows");

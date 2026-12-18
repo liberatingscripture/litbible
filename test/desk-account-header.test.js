@@ -17,7 +17,7 @@ import "./helpers/browser-env.mjs";
 import { freshBrowser, moment, until } from "./helpers/sync-browser.mjs";
 import { join } from "./helpers/fake-notebook-service.mjs";
 import { firstDevice, testClock } from "./helpers/sync-rig.mjs";
-import { SERVICES } from "../src/lib/desk-sync-link.mjs";
+import { SERVICES, SYNC_DB, SYNC_KV, peekDots, peekLink } from "../src/lib/desk-sync-link.mjs";
 import { STOPPED_WORDS } from "../src/lib/desk-sync-status.mjs";
 
 const { openStore } = await import("../src/scripts/desk/store.js");
@@ -230,6 +230,95 @@ test("when the sync has stopped, the button says so, and the menu holds the reas
   assert.equal(document.activeElement === again, true, "the menu's first item is now the button");
   again.click();
   assert.deepEqual(went, ["/account/"]);
+});
+
+/** The page goes, as a reader leaving it: its sync stops and its notices take their dots down. Nothing kept is touched. */
+async function leavePage(browser) {
+  await sync.setSyncEnv(browser.env);
+  assert.equal(document.documentElement.hasAttribute("data-desk-sync"), false, "the page that synced took its dot down as it went");
+}
+
+test("on a page that runs no sync, the dot the syncing pages left shows on the account button, and not on the account page (BVJ, 2026-12-17)", async () => {
+  const browser = await linked();
+  const { service, entry, mine, connector } = browser;
+  const { link } = await peekLink({ idb: indexedDB });
+  assert.equal(await peekDots({ idb: indexedDB, link }), null, "in step, nothing stands");
+  service.endSession(mine.token);
+  await connector.syncNow();
+  await until(() => state(connector) === "signedOut", "signed out");
+  // The stopped notice keeps the stop for the next page once the status settles.
+  await until(async () => (await peekDots({ idb: indexedDB, link }))?.stopped === true, "the stop kept");
+  await leavePage(browser);
+
+  // About: no store, no connector, only the header's entry.
+  assert.equal(await start({ dots: true }), "in");
+  await until(() => document.documentElement.getAttribute("data-desk-sync") === "stopped", "the dot painted");
+  assert.equal(entry.button.getAttribute("aria-description"), STOPPED_WORDS, "the dot's words, for a screen reader");
+
+  // The account page shows the stop itself: its entry paints no dot from what was kept.
+  document.documentElement.removeAttribute("data-desk-sync");
+  entry.button.removeAttribute("aria-description");
+  document.body.insertAdjacentHTML("beforeend", "<main data-account-page></main>");
+  assert.equal(await start({ dots: true }), "in");
+  await moment();
+  assert.equal(document.documentElement.hasAttribute("data-desk-sync"), false);
+  document.querySelector("[data-account-page]").remove();
+
+  // Nor does a page whose own sync paints it (desk-gate.js leaves `dots` false there).
+  assert.equal(await start(), "in");
+  await moment();
+  assert.equal(document.documentElement.hasAttribute("data-desk-sync"), false);
+});
+
+test("a page that runs no sync shows a request that waits, and a stop stands it down, as the notices do", async () => {
+  const browser = await linked();
+  const { link } = await peekLink({ idb: indexedDB });
+  await leavePage(browser);
+  const keep = async (values) => {
+    const db = await new Promise((resolve, reject) => {
+      const open = indexedDB.open(SYNC_DB);
+      open.onsuccess = () => resolve(open.result);
+      open.onerror = () => reject(open.error);
+    });
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction(SYNC_KV, "readwrite");
+      for (const [key, value] of Object.entries(values)) tx.objectStore(SYNC_KV).put(value, key);
+      tx.oncomplete = resolve;
+      tx.onerror = () => reject(tx.error);
+    });
+    db.close();
+  };
+  const html = document.documentElement;
+
+  await keep({ dots: { stopped: false, waiting: true, notice: false } });
+  await start({ dots: true });
+  await until(() => html.getAttribute("data-desk-account") === "waiting", "the request's dot");
+  assert.equal(html.hasAttribute("data-desk-sync"), false);
+
+  html.removeAttribute("data-desk-account");
+  await keep({ dots: { stopped: true, waiting: true, notice: true } });
+  await start({ dots: true });
+  await until(() => html.getAttribute("data-desk-sync") === "stopped", "the stop's dot");
+  assert.equal(html.hasAttribute("data-desk-account"), false, "a stop stands the others down");
+
+  // Nothing stands: nothing is painted, and the painter isn't fetched for it.
+  html.removeAttribute("data-desk-sync");
+  await keep({ dots: { stopped: false, waiting: false, notice: false }, news: { at: 1, unseen: ["d1"], told: ["d1"] }, seen: ["d1"] });
+  await start({ dots: true });
+  await moment();
+  assert.equal(html.hasAttribute("data-desk-sync") || html.hasAttribute("data-desk-account"), false);
+
+  // What is new is read from what was found and what the reader has seen.
+  await keep({ seen: [] });
+  await start({ dots: true });
+  await until(() => html.getAttribute("data-desk-account") === "news", "what is new");
+
+  // A state made for another link is not this notebook's.
+  html.removeAttribute("data-desk-account");
+  await keep({ link: `${link}-other` });
+  await start({ dots: true });
+  await moment();
+  assert.equal(html.hasAttribute("data-desk-account"), false);
 });
 
 test("SiteHeader.astro's entry has the parts this module reads, once, and the menu sheet its own row", () => {
