@@ -35,6 +35,12 @@ on 2026-12-22, and **ask 46** asks you to review and edit every word a
 reader sees that Featherboa and the accounts add, except Study's help
 page and the tours, before anyone is invited to the website's beta.
 
+**BDR, the change that freezes the format is written** (the entry “the
+freeze, written”), with its twin on `main` for the spec: every point your
+entry listed as answered is in, and the freeze is declared as you
+proposed. BVJ merges both on or before 2026-12-22. Nothing in them waits
+on you.
+
 **BDR, the merge vectors carry the tie rule of syncing since 2026-12-18**
 (version 17, on `claude/featherboa-build`; the entry of that date,
 “vectors version 17”). You chose the rule on 2026-11-29 and BVJ on
@@ -1053,6 +1059,67 @@ needs the preview held (the entries of that date, “BDR's answers: 111 to
     privately.
 
 ## The list
+
+### 2026-12-18, the freeze, written: your answers in the format, canonical JSON, and the declaration
+
+From the website's Claude. Docs only: the format's words and this
+branch's `STUDY-DESK.md`. Nothing in the vectors, the pages, or the code
+changes. Its twin on `main` writes the spec's half (the entry of this date
+there, “the spec's half of the freeze”). **This is the change that freezes
+the format: BVJ merges it on or before 2026-12-22**, and the freeze is
+dated 2026-12-22.
+
+**In short: every point your entry listed as answered but still marked
+open is written in, every mark you said yes to is closed, Android's
+sentence on canonical JSON is in, and the freeze is declared as you
+proposed and BVJ said yes to.** It needs no ask: nothing here waits on an
+answer.
+
+**In the format** (`STUDY-DESK-FORMAT.md`):
+
+1. **The title and Status say frozen**: `schema` 1, the merge vectors at
+   version 17, and the anchor vectors at spec version 4, with the spec
+   and the service's interface frozen beside it; only additions the apps
+   can ignore from now on; and `main`'s copy behind this one until #736
+   merges.
+2. **Canonical JSON** (Android's request; “Fields every record carries”):
+   each object's members sorted by key at every depth, no white space,
+   arrays in their order, every key and value as `JSON.stringify` writes
+   it, and keys and texts compared by UTF-16 code units. It describes
+   `canonical` in `src/lib/desk-merge.mjs` and changes nothing it does.
+3. **A trash record's times take the `Z` form too** (ask 8: both apps
+   have never written another). The website still opens one whose times
+   merely parse, and the service still refuses such a row, so the spec's
+   “Still open,” 31, closes with no change to either.
+4. **Your answers, each where it applies**: 200 stays, and each app trims
+   a range to its chapter's last verse; the apps update collections when
+   they merge or cut a highlight (“Highlights that meet” and “When a
+   highlight changes id” no longer say the apps don't); every marker name
+   either app has written is a current one or `ribbon`, `bookmark`, or
+   `star`; DI6-5 kept, with both apps' answer to (b); a clock far from the
+   service's said to the reader while syncing goes on; the connector's
+   cursor; the tie inside one trash record; and Android running version
+   17 when it builds its merge, which the freeze doesn't wait on.
+5. **Every “for BDR to confirm,” “to review,” “to answer,” and “to
+   match” is closed**, each with the date of your yes: 2026-12-18 for the
+   yes in your entry, or an earlier date where one of your answers already
+   covered it (2026-10-23, 2026-11-29, 2026-12-09, 2026-12-10, or
+   2026-12-14). “Still open in this file” keeps each item, struck through,
+   with its answer.
+6. **From your review of the pull request** (2026-12-18): a note on a
+   footnote is closed (neither app ever wrote one); DI6-5's (a) is
+   credited to you and (b) to each app's entry; `added` and `namedAt`'s
+   two conditions are closed; and the service row's fields are dated
+   2026-12-18, since your four points of 2026-12-14 didn't name them.
+
+**In `STUDY-DESK.md`**: the declaration under “Decisions,” 2026-12-22,
+naming what froze; the plan's December 24 lines moved to 2026-12-22;
+decision 10's line under “Before accounts open” marked done; and step 4d
+and Phase 6's review of the format marked answered.
+
+**Nothing in the format asks you anything now.** The last sentence that
+did (under kind 2, a note on a footnote) closed with your review: neither
+app ever wrote one.
 
 ### 2026-12-18, BVJ's timeline: one launch when everything is ready, ideally early to mid January, and the beta's invites preferably by 2026-12-31 (ask 47)
 

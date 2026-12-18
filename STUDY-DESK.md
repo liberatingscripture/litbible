@@ -5149,8 +5149,9 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
    - **About December 15**, the gate for sync on February 10: the plan
      chosen (done), the spec written, and a preview service running. Steps
      4a to 4c.
-   - **December 24**, tentatively: the format freezes, and the spec with
-     it. Step 4d.
+   - **2026-12-22**: the format freezes, and the spec with it. Step 4d.
+     December 24, tentatively, until BVJ moved it on 2026-12-18 at BDR's
+     request, since it fell in BVJ's week away.
    - **January**: both apps build sync against the preview service and the
      vectors, and the website builds steps 4e to 4k.
    - **About February 4**: the apps submit. The privacy page and terms are
@@ -5419,6 +5420,13 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
        BDR changed (ask 1), every marker name (ask 4), and a trash
        record's times (ask 8, the spec's "Still open," 31, which stays
        open; the service is unchanged).
+     - **Answered since, and written in for the freeze** (2026-12-18):
+       all three (BDR's and the apps' answers of 2026-11-24 and
+       2026-11-29), with every point this step left for BDR to confirm
+       (BDR, 2026-12-14, for four of them, and 2026-12-18 for the service
+       row's fields). The spec's 31 is closed, and the service is
+       still unchanged. **The format was declared frozen on 2026-12-22**
+       (under “Decisions”).
    - **4e. Sign-in on the service** (3). Sign in with Apple and with
      Google, passkeys with `litbible.net` as the relying party, sessions,
      and several ways in to one account. The link files change with it
@@ -6515,7 +6523,15 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
      decision 11). Not yet.
    - **A line for each of iOS's 22 points and three key-storage points**
      (BVJ's side, BDR on key storage; decision 10, DOC9-1), before the
-     format freezes on December 24.
+     format freezes on 2026-12-22. **Done with the freeze** (2026-12-18):
+     each of the 22 points has had its line since #725 (2026-11-26), and
+     the three key-storage points are answered. `sign_in`'s two meanings
+     by BDR on 2026-11-29 (neither app needs a mark for a deleted account,
+     and a device says “You've been signed out”; the spec's “Still open,”
+     71 and 89), and iOS's reinstall guard
+     and a session kept with the service that issued it by iOS the same
+     day, written into the spec's “Where each client keeps its keys” in
+     the change that declares the freeze.
    - **Apple and Google** (BDR's identifiers, then the settings; the
      spec's “Still open,” 90). **Needed at launch since 2026-11-26**: with
      the spare key they are the sign-in page's first two buttons, so
@@ -6616,12 +6632,13 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
      “Decisions”), each for BDR to confirm. **What is left**, each a
      session and a pull request of its own, in order:
      1. BDR's word on the picks (`STUDY-DESK-FOR-THE-APPS.md`, ask 38).
-        The interface freezes with the record format, tentatively on
-        2026-12-24, so the words are wanted settled by then. **BDR said
+        The interface freezes with the record format on 2026-12-22
+        (tentatively 2026-12-24 until BVJ's answer of 2026-12-18), so the
+        words are wanted settled by then. **BDR said
         yes to all nine as written, and to the words around a notice**
         (2026-12-15, ask 38.1). What each app does with a notice, and
         the freeze (38.2 and 38.3): iOS answered on 2026-12-16, with yes
-        to the freeze, and Android's answer is still owed.
+        to the freeze, and Android on 2026-12-18, yes to it as built.
      2. The service: a migration, `notices` and `suspended` in
         `GET /account`, `POST /notices/shown`, the refusal `suspended`,
         the hourly run's sweep, and the script BVJ writes a notice with.
@@ -7534,10 +7551,17 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
      deletion, merge vectors version 7), the whole-sheet merge kept for
      version 1 (S12, Part 4), and GF8c-1's ceiling of 200 on a verse
      number. They bear on Phase 4's sync more than on the launch, but
-     settle them before the format is frozen for syncing (December 24,
-     tentatively). Two changes BVJ made since wait on BDR with them
-     (2026-12-01, `STUDY-DESK-FOR-THE-APPS.md`): a bookmark has no name, and
-     a collection's rule can match a highlight's color or a note's marker.
+     settle them before the format is frozen for syncing (2026-12-22;
+     December 24, tentatively, until BVJ's answer of 2026-12-18). Two
+     changes BVJ made since wait on BDR with them (2026-12-01,
+     `STUDY-DESK-FOR-THE-APPS.md`): a bookmark has no name, and a
+     collection's rule can match a highlight's color or a note's marker.
+     **Done, 2026-12-18**: BDR kept DI6-5 and the ceiling of 200 (with
+     each app also trimming a range to its chapter's last verse), the
+     whole-sheet merge gave way to the part-by-part merge BDR confirmed
+     (`sheetFormat` 2), a bookmark's name came back (BVJ, 2026-12-12;
+     BDR, 2026-12-13), and BDR confirmed the collection's rule on
+     2026-12-10 (`STUDY-DESK-FORMAT.md`, “Still open in this file”).
    - **Delete the hidden passage's branches** (N8; BVJ decided 2026-11-10
      not to include it, and the 2026-11-23 call dropped it from the website
      and both apps). **The code half of this item is done** (Phase 4's
@@ -9925,6 +9949,39 @@ split itself is still a proposal BVJ worked within but hasn't confirmed.
   values, so themes, print and contrast decide how they look, and a
   reader's accessibility font still wins on screen. Left out: images and
   tables. The set can grow later but never shrink.
+
+### 2026-12-22 (the record format freezes, with the encryption spec and the service's interface)
+
+**The record format froze on 2026-12-22**, the date BVJ agreed on
+2026-12-18 (the entry below), declared as BVJ said yes to that day: BDR's
+proposal, “What freezing could mean,” in BDR's entry of 2026-12-18 in
+`STUDY-DESK-FOR-THE-APPS.md` (“for BVJ: BDR asks to freeze the record
+format”).
+- **What froze**: the record format, `STUDY-DESK-FORMAT.md`, at `schema`
+  1; the merge vectors, `test/fixtures/merge-vectors.json`, at version 17;
+  and the encryption spec, `STUDY-DESK-ENCRYPTION.md` on `main`, with the
+  service's interface. With them, the other vectors the apps run: the
+  anchor vectors at the anchor spec's version 4, and the spec's vectors
+  (`test/fixtures/notebook-crypto-vectors.json`) at version 5.
+- **The format's title and Status say it is frozen**, not a draft.
+- **From now on the website makes only additions the apps can ignore**
+  (the format's principle 6), and the anchor and merge vectors are the
+  apps' contract. A change an app couldn't ignore would be a new `schema`,
+  and in the spec a new version (its “Order of work,” 4d), never a quiet
+  edit.
+- **`main`'s copy of the format stays behind** this branch's until
+  Featherboa launches (#736), as before.
+- **Written in for the freeze**, in the change that declares it: every
+  point BDR's entry listed as answered but still marked open, and every
+  mark BDR said yes to (the format's “Still open in this file” keeps each
+  item with its answer); Android's sentence defining canonical JSON
+  (“Fields every record carries”); a trash record's times in the `Z`
+  form, which closes the spec's “Still open,” 31; and, in the spec on
+  `main`, iOS's reinstall guard and a session kept with the service that
+  issued it, the open half of Audit 9's decision 10 (“Before accounts
+  open”).
+- **Not waited on, at BDR's request**: Android running merge vectors
+  version 17, which it does when it builds its record merge (ask 44.1).
 
 ### 2026-12-18 (the record format freezes on 2026-12-22, and a review of the launch's words for BDR)
 

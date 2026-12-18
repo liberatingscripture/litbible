@@ -1,9 +1,26 @@
-# The Study Desk record format (draft 1, with draft 2's additions)
+# The Study Desk record format (`schema` 1, frozen on 2026-12-22)
 
-**Status: a draft for the website and both apps to agree, written 2026-10-05.
-The website's Study Desk preview writes and reads it** (behind `?desk=on`,
-not yet released): its notebook, its export files and opening them, which
-merges through `src/lib/desk-merge.mjs`. **The apps don't use it yet.**
+**Status: frozen on 2026-12-22, at `schema` 1, with the merge vectors at
+version 17 and the anchor vectors at spec version 4** (BVJ's yes of
+2026-12-18 to BDR's proposal for how the freeze is declared; `STUDY-DESK.md`,
+“Decisions,” 2026-12-22). `STUDY-DESK-ENCRYPTION.md`, with the service's
+interface, froze with it. **From then on the website makes only additions
+the apps can ignore** (principle 6), and the anchor and merge vectors are
+the apps' contract: a change an app couldn't ignore would be a new
+`schema`, never a quiet edit. Every point this file marked for BDR to
+confirm, review, or answer was answered by 2026-12-18 (“Still open in this
+file”). **`main`'s copy of this file stays behind the one on
+`claude/featherboa-build` until Featherboa launches** (#736), and that one
+is the frozen text.
+
+It began as a draft for the website and both apps to agree, written
+2026-10-05 (draft 1, with draft 2's additions). **The website's Study Desk
+preview writes and reads it** (behind `?desk=on`, not yet released): its
+notebook, its export files and opening them, which merges through
+`src/lib/desk-merge.mjs`. **iOS's 2.3 writes saved passages, bookmarks,
+collections, labels, and the trash in it, and Android builds its record
+merge to it after the freeze** (each app's entry of 2026-12-18 in
+`STUDY-DESK-FOR-THE-APPS.md`).
 Audit FA1-f (2026-10-26) brought this file into line with the website's code;
 what that changed for the apps is listed in `STUDY-DESK.md`, "One notebook,
 three homes" (its 2026-10-26 note for BDR's Claude). It answers the iOS reply's W1 (the text rule and its
@@ -32,8 +49,9 @@ Three files go together:
   This repo's `test/anchor-text.test.js` checks it against the
   implementation.
 
-Questions on the format are marked **Open**. Decisions only BVJ and BDR can
-make are listed in `STUDY-DESK.md` ("To be decided").
+Questions on the format were marked **Open**, and none is left in
+`schema` 1. Decisions only BVJ and BDR can make are listed in
+`STUDY-DESK.md` ("To be decided").
 
 ## Principles
 
@@ -79,12 +97,17 @@ a second are optional and may have any number of digits; the website writes
 three (JavaScript's `toISOString()`). When it opens a copy, the website skips,
 and reports, any record but a trash record whose `created` or `modified`
 isn't in this form, so such a record written with `+00:00` would never reach
-it. Trash records are only required to carry times that parse, but write
-them with `Z` too. Clients compare times as instants, not as strings, so
+it. **A trash record's times are in this form too** (since 2026-12-18:
+both apps answered ask 8 that they have never written one in another form,
+so the format asks it of every record, as the ask proposed). The website
+still opens a trash record whose times merely parse, as before, but the
+notebook service refuses a row whose `modified` or `deletedAt` isn't in
+this form (the encryption spec's “Records”), so such a record, which only a
+file made by hand could hold, stays on its device. Clients compare times as instants, not as strings, so
 `…09.5Z` and `…09.500Z` are the same time.
 
 **A record is at most 1 MB as JSON, whatever its kind or schema** (audit 3
-SEC3-1; BVJ's decision 7, 2026-11-07; **for BDR to confirm**). The limits a
+SEC3-1; BVJ's decision 7, 2026-11-07; **confirmed by BDR, 2026-12-18**). The limits a
 kind carries (a note's 64 KB body, a sheet's 512 KB) apply only to records a
 client can edit, so a note from a newer schema with a 40 MB body was kept,
 drawn, backed up, and would have synced. The website's `validateRecord`
@@ -94,8 +117,8 @@ at sync. It is far above every real limit, so a newer client's records are
 never touched by it, and a kept record is still never rewritten (SEC Q2,
 option B).
 
-**How a length is counted** (2026-11-26; what the website does, **for BDR
-to confirm**). This file counts in four units. Every client counts each one
+**How a length is counted** (2026-11-26; what the website does,
+**confirmed by BDR, 2026-12-14**, ask 22). This file counts in four units. Every client counts each one
 the same way, or a record one client accepts another refuses:
 
 - **A field's limit in characters counts code points** (Unicode scalar
@@ -130,6 +153,17 @@ The notebook service's own limits are counted in UTF-16 code units
 the service's requests, never on a record's fields, which the service can't
 read.
 
+**Canonical JSON** (Android's request, 2026-12-18): where this file settles
+a tie by the copy whose canonical JSON sorts first, or by “the smaller
+JSON,” it means the text `canonical` in `src/lib/desk-merge.mjs` writes,
+with no white space: each object's members sorted by key at every depth,
+each array in its own order, and every key and value as JavaScript's
+`JSON.stringify` writes it (a string escapes only `"`, `\`, and characters
+below U+0020, those as `\b`, `\t`, `\n`, `\f`, `\r`, or `\u00` with two
+lowercase hex digits; the format's numbers are whole, in plain decimal).
+Keys sort, and two such texts compare, by UTF-16 code units, as JavaScript
+compares strings.
+
 A record about the text also carries **where**:
 
 | Field | Meaning |
@@ -143,8 +177,8 @@ strings (`3`, not `"3"`), with `verse` 1 or more and `endVerse`, when present,
 no less than `verse`. The website refuses a record that breaks this as out of
 range (audit 8 DI8-6).
 **Neither `verse` nor `endVerse` may pass 200** (Audit 8 GF8c-1; BVJ's
-direction 2026-11-10, going with Claude's recommendation; **for BDR to
-review**), in a record or in a sheet's passage (`MAX_VERSE` in
+direction 2026-11-10, going with Claude's recommendation; **kept by BDR,
+2026-11-29**), in a record or in a sheet's passage (`MAX_VERSE` in
 `src/lib/desk-sheet-format.mjs`). No chapter in either testament reaches it
 (the New Testament's longest has 80 verses, Psalm 119 has 176), so the
 ceiling never depends on the text's verse counts and an app can apply it
@@ -153,9 +187,9 @@ backup, an edited Markdown copy, an app bug) was valid, and every reader that
 walks a range verse by verse froze the page for seconds or ran out of room. A
 record past it is refused as out of range at import, and should be at sync.
 The website also clamps a range to its chapter's last verse wherever it walks
-one, which the apps may want to do too. **For BDR to answer:** is 200 right
-for the apps, or would they rather bound `endVerse` by the chapter's own
-count (which the website's Markdown import already does)?
+one, and **each app trims a range to its chapter's last verse too** (BDR,
+2026-11-29, ask 1: keep 200 in the format, and the apps trim as well;
+`STUDY-DESK-FOR-THE-APPS.md`, “BDR's answers to the calls left for BDR”).
 
 OSIS (`Rom.8.3`) is derived from these for the W3C export, using a table
 generated from `src/data/books.js` (A-F9). It's never stored.
@@ -217,11 +251,12 @@ generated from `src/data/books.js` (A-F9). It's never stored.
      `migrate-an-old-bookmark-marker-reads-as-note`,
      `migrate-a-ribbon-marker-held-in-the-trash-reads-as-note`,
      `migrate-a-ribbon-marker-and-the-note-it-reads-as-are-one-record`, and
-     `migrate-an-old-star-marker-reads-as-emphasis`; version 9, **for BDR to
-     confirm**). **Still open: BDR, please list every marker name either app
-     has ever written** (`STUDY-DESK-FOR-THE-APPS.md`, "Waiting to hear from
-     the apps," 4), so the rule covers them all; until then it covers the
-     three names known. Whether a reader is told that a note's marker
+     `migrate-an-old-star-marker-reads-as-emphasis`; version 9, **confirmed
+     by BDR, 2026-12-14**). **Every marker name either app has written is
+     a current marker or one of these three** (ask 4: iOS answered on
+     2026-11-24 and Android on 2026-11-29), as long as `bookmark` stays
+     among the renamed markers.
+     Whether a reader is told that a note's marker
      changed is each client's own (the call's decision lets the apps show
      a quiet notice; the website shows none). **`marker` is required**
      (audit 8 DI8-6): a note
@@ -248,9 +283,10 @@ generated from `src/data/books.js` (A-F9). It's never stored.
      `footnote` and `n` on a note stay reserved and are carried untouched
      (principle 6): the website reads such a note as a note on its verse,
      as the paragraph above already lets an app do, and its validator no
-     longer checks them. **BDR, please confirm the apps never wrote one;**
-     if they did, those notes now show on the website as notes on the
-     verse;
+     longer checks them. **Neither app ever wrote one** (BDR, 2026-12-18,
+     on the pull request that froze this file): on iOS a note has no
+     footnote field, and a pinned footnote carries no text and is written
+     as `footnotePin`; on Android a pin is written with no note text;
    - a **glossary term**, given by `glossaryId` with no verse (N2);
    - **provisionally** (N11; the website's proposal for draft 2, built on its
      preview 2026-10-08): a **glossary entry's own text**, given by
@@ -268,7 +304,7 @@ generated from `src/data/books.js` (A-F9). It's never stored.
    `body`. It was never switched on, on the website or in either app, so no
    record of this kind should exist. **A client that still meets one treats
    it as any kind it doesn't know** (principle 6; this sentence is Claude's,
-   step 4d, **for BDR to confirm**): it keeps the record, carries it through
+   step 4d, **confirmed by BDR, 2026-12-14**): it keeps the record, carries it through
    a merge, a backup, and a sync as it arrived, never edits it, and **hides
    nothing because of it**. On the website it is a plain "Item" row on the
    notebook page, where the reader can delete it; it is never a search
@@ -319,8 +355,8 @@ generated from `src/data/books.js` (A-F9). It's never stored.
    - an optional `from`: how the reader got there (a search, an episode, an
      intro);
    - **`placedAt` and `editedAt`** (audit 3 DI3-3; **BVJ's decision 2,
-     2026-11-07, on Claude's recommendation; merge vectors version 5; for
-     BDR to review and amend**): two more stamps beside `modified`, in the
+     2026-11-07, on Claude's recommendation; merge vectors version 5; kept
+     by BDR, 2026-11-29**): two more stamps beside `modified`, in the
      same form. `placedAt` is when the bookmark's **place** last changed
      (`bookKey`, `chapter`, `verse`, `endVerse` and `contentVersion`, the
      text it was read on); `editedAt` when anything else did (`name`,
@@ -440,7 +476,7 @@ generated from `src/data/books.js` (A-F9). It's never stored.
     next paragraph says.
 
     **A deletion whose held copy can't be read is kept as its tombstone**
-    (audit 3 DI3-4; BVJ's decision 8, 2026-11-07; **for BDR to confirm**).
+    (audit 3 DI3-4; BVJ's decision 8, 2026-11-07; **confirmed by BDR, 2026-12-18**).
     When a trash record arrives well formed (`deletedId`, `deletedAt`) but
     the copy it holds fails the receiving client's checks (a marker it
     doesn't know, a body over its limit, a verse out of range), the client
@@ -516,7 +552,7 @@ generated from `src/data/books.js` (A-F9). It's never stored.
     the change notice (Keep rewrites `footnote`, the verse and `n`); and
     otherwise `lost`.
 12. **`collection`** (STUDY-DESK.md, D13; **the website's proposal,
-    approved by BVJ 2026-11-18, for BDR to review**; built on the
+    approved by BVJ 2026-11-18, confirmed by BDR 2026-12-18**; built on the
     website, page included). A
     named grouping the reader makes for a purpose ("Advent series"),
     holding their own records by id, and passages. Computers do everything,
@@ -715,7 +751,7 @@ release around February, in the apps; an app that only shows sheets keeps
 it as it keeps any record it doesn't edit (principle 6). It is deleted,
 trashed, restored and undone as a whole, but two copies that meet merge
 part by part ("When two copies meet," at the end of this section; BVJ's
-yes of 2026-12-10, for BDR to confirm, `sheetFormat` 2), so a question
+yes of 2026-12-10, confirmed by BDR 2026-12-18, `sheetFormat` 2), so a question
 added on a phone and a text reworded on a computer the same week both hold.
 
 Two rules shape everything here:
@@ -1061,13 +1097,13 @@ share without `answerKey` unless the reader chooses the leader's version.
 ### When two copies meet
 
 **Status: BVJ's yes of 2026-12-10 to the website's proposal of that day,
-for BDR to confirm (`STUDY-DESK-FOR-THE-APPS.md`, ask 31), and built on
+confirmed by BDR on 2026-12-18 (`STUDY-DESK-FOR-THE-APPS.md`, ask 31), and built on
 the website the same day: `sheetFormat` 2, merge vectors version 14.**
 BDR's plan of 2026-12-10 has the apps edit sheets in a release around
 February (`STUDY-DESK-FOR-THE-APPS.md`, that day's entry, points 1 to 3;
 PR #846), and BVJ said yes if BDR wants it (“I'm fine with editing in the
 apps if BDR wants it”; PR #851). The format freezes for the apps on
-December 24. The shape follows collections' ("Collections (kind 12),"
+2026-12-22. The shape follows collections' ("Collections (kind 12),"
 "When two copies meet") wherever it fits, and says where it doesn't and
 why. The log is `STUDY-DESK-FIXES.md`, E319; BVJ's answers close this
 section.
@@ -1100,7 +1136,7 @@ changed on another device shouldn't undo an arrangement (the case
 (BVJ, 2026-12-10, question 5): under the own fields' clock, a tick made on
 one device lost to a later change of the title on another that hadn't seen
 it, and the commercial check went off without the reader knowing. The
-names are the website's, for BDR to confirm.
+names are the website's, confirmed by BDR on 2026-12-18.
 
 **The merge** (`mergeSheet` in `src/lib/desk-merge.mjs`):
 
@@ -1309,7 +1345,7 @@ shares, and undo and redo.
 ## Collections (kind 12)
 
 **Status: the website's proposal (STUDY-DESK.md, "D13. Collections"),
-approved by BVJ, 2026-11-18; for BDR to review.** The website has built
+approved by BVJ, 2026-11-18; confirmed by BDR, 2026-12-18.** The website has built
 it (`src/lib/desk-collection-format.mjs` checks the record,
 `src/lib/desk-collections.mjs` makes, changes and shows it, and Study has
 its page), and BDR's review can change it before anything syncs.
@@ -1325,7 +1361,7 @@ to BDR's ask of that day (merge vectors version 12). **A fourth order,
 Recently added; when each member was added (`added`); and a text kept with a
 passage or an item (`with`)** are BVJ's answer of 2026-12-10 to BDR's
 other ask of that day (#844; `STUDY-DESK-FIXES.md`, E320; merge vectors
-version 13), **for BDR to confirm**.
+version 13), **confirmed by BDR, 2026-12-18**.
 
 **Who edits what** (BVJ, 2026-12-04 and 2026-12-10): **computers do
 everything, and so may the apps, from their 2.3**: make a collection,
@@ -1450,8 +1486,8 @@ collection) and a `type`, one of the five below. A member of a type the
 client doesn't know is **kept where it is and written back untouched**,
 as a sheet's unknown module is.
 
-**Any member may carry `added`** (optional; E320, BVJ, 2026-12-10, for
-BDR to confirm): an ISO 8601 UTC time, ending `Z`, when the member came
+**Any member may carry `added`** (optional; E320, BVJ, 2026-12-10;
+confirmed by BDR, 2026-12-18): an ISO 8601 UTC time, ending `Z`, when the member came
 into the collection, which Recently added reads. The website writes it once, on
 every member it adds by any way in (making a collection with members, an
 add, a drop, a heading or a text, a record brought back), and never
@@ -1500,8 +1536,8 @@ passages, or a passage and a saved passage's `item`, on the same verses
 **`rule`**: every record of one kind that its `match` names, now and
 later: every saved passage or every saved footnote carrying a label,
 every highlight of one color, or every note with one marker. Highlights
-and notes joined bookmarks on 2026-12-01 (BVJ, queue Q415; **for BDR to
-confirm**), and nothing else about the member changed. Saved passages
+and notes joined bookmarks on 2026-12-01 (BVJ, queue Q415; **confirmed by
+BDR, 2026-12-10**), and nothing else about the member changed. Saved passages
 took bookmarks' place on 2026-12-12, and saved footnotes joined them
 (E324; confirmed by BDR 2026-12-13); a rule for labeled bookmarks reads
 as one for saved passages (“Reading the old shape”).
@@ -1560,7 +1596,7 @@ order.
 
 **`text`**: the reader's own words in the collection, in `html` (BVJ,
 2026-12-08: a member of the collection, not a new kind of record, called
-"Text"; the website's proposal for the rest, **for BDR to confirm**). It
+"Text"; the website's proposal for the rest, **confirmed by BDR, 2026-12-10**). It
 is for whatever the reader wants to write beside what the collection holds:
 how to use the next few things, what to ask the group, a thought to come
 back to. Like a heading it belongs to the collection alone, is shown only
@@ -1569,7 +1605,7 @@ in My order, and counts toward no list's count.
 | Field | Meaning |
 |---|---|
 | `html` | Formatted text, at most **10,000 characters** of HTML: the sheet's formatted-text form (kind 11's `sanitizeSheetHtml`) with only `<p>`, `<br>`, `<strong>`, `<em>` and `<u>`, and no attributes. Empty (`""`) is a text not yet written |
-| `with`, optional | The `id` of the `passage` or `item` member of this collection the text is kept with (E320; BVJ, 2026-12-10, for BDR to confirm). Absent means none. One naming no passage or item here (its member gone, or the text itself) reads as none, and is kept |
+| `with`, optional | The `id` of the `passage` or `item` member of this collection the text is kept with (E320; BVJ, 2026-12-10; confirmed by BDR, 2026-12-18). Absent means none. One naming no passage or item here (its member gone, or the text itself) reads as none, and is kept |
 
 A client checks the form as the website does (`collectionTextHtml(html)
 === html`, in `src/lib/desk-collection-format.mjs`, the sheet's sanitizer
@@ -1635,8 +1671,8 @@ so each copy keeps two things for the merge:
 - **`namedAt`**: the name's own clock (BVJ, 2026-12-10, at BDR's ask 5
   of 2026-12-09; merge vectors version 11), moved when a collection is
   made or renamed and by nothing else. **Two conditions keep "absent
-  reads as `editedAt`" from undoing a rename** (the website's, for BDR
-  to confirm): **every client writes it** when it makes a collection and
+  reads as `editedAt`" from undoing a rename** (the website's;
+  confirmed by BDR, 2026-12-18): **every client writes it** when it makes a collection and
   when it renames one, the website included; and **a client changing a
   collection without it writes the time it read as before the change**
   (the collection's `editedAt`, or its `modified`), as `editedAt` is
@@ -1676,7 +1712,7 @@ so each copy keeps two things for the merge:
    and bringing a record back (which makes an item, under `rule`) holds
    against a copy that still leaves it out.
 6. **`removed` is both lists, joined as a sheet's are** (merge vectors
-   version 15; E321, 2026-12-10, for BDR to confirm), each id once: the
+   version 15; E321, 2026-12-10; confirmed by BDR, 2026-12-18), each id once: the
    leading copy's list, with an id only the other copy lists placed right
    after the id it followed there, before the first id both list when none
    came before it, and at the end when the two lists share none; the last
@@ -1717,7 +1753,7 @@ so each copy keeps two things for the merge:
 
 **Each decision "Clocks" asks for** (the website's, 2026-12-04; BDR
 confirmed them on 2026-12-09; what they say of `namedAt` is of
-2026-12-10, for BDR to confirm):
+2026-12-10, confirmed by BDR the same day):
 
 - **A tie** in `editedAt`, in `namedAt` for step 8, or in `modified` for
   step 7, goes as rule a's
@@ -1796,8 +1832,9 @@ and bringing it back makes an item, which holds.
 
 Two highlights of one colour that meet become one, and a new colour over a
 highlight trims it, deletes it or cuts it in two ("Highlights that meet").
-**The website carries the collections with it**, in the same write as the
-highlights, so one undo reverts both: an `item` naming a highlight
+**The website carries the collections with it**, and so do the apps (BDR,
+2026-11-29, ask 1: “Have the apps update collections too”), in the same
+write as the highlights, so one undo reverts both: an `item` naming a highlight
 absorbed by a merge, or deleted because a new colour covered it, is
 **replaced, not re-pointed**: a new `item` naming the highlight that took
 its place goes where it stood, and the old member's `id` goes on
@@ -2025,7 +2062,8 @@ the end such a mark falls to `verse`, with the notice:
   UTF-16 code units. Without it a 12-character quote, “God so loved,”
   resolved to a 68-character region in the audit's reproduction (BA8); the
   vectors' case is 65. Android's own limit is "about twice plus a
-  little"; these are the website's numbers, for BDR to match or change.
+  little"; these are the website's numbers, which BDR took as written on
+  2026-12-18.
 
 The vectors carry both numbers (`minContext`, `changedGrowth`) and five cases
 for them.
@@ -2055,7 +2093,7 @@ share drawn on other words with no notice was 38% for a one-word mark, 15%
 for two. `test/anchor-text.test.js` holds a small version of that fuzz.
 
 **Spec version 4** (audit 3, DI3-2; **BVJ's decision 1, 2026-11-07, on
-Claude's recommendation; for BDR to review and amend**, together with spec
+Claude's recommendation; confirmed by BDR, 2026-12-18**, together with spec
 3). One change, which answers audit 2's open question "should a mark moved
 to another verse say so?" with yes:
 - **A `moved` that leaves the record's verses carries the change notice.**
@@ -2117,7 +2155,8 @@ the client has (principle 7), counts as one carrying an unread notice: it is
 never touched. Removing a highlight from some words is the same trim with
 no new colour. The website also carries the reader's collections along
 when a highlight changes id this way, in the same write ("Collections
-(kind 12)", "When a highlight changes id"); the apps don't.
+(kind 12)", "When a highlight changes id"), and the apps do the same
+(BDR, 2026-11-29).
 
 A highlight across paragraphs is **one** logical record (A-F1). A store
 that needs slices (iCloud's existing app records) slices it in its own
@@ -2144,7 +2183,7 @@ second copy.
 
 **Three details the website settled while building the merge** (2026-10-12,
 `src/lib/desk-merge.mjs` and the shared cases in
-`test/fixtures/merge-vectors.json`; for BDR to confirm):
+`test/fixtures/merge-vectors.json`; confirmed by BDR, 2026-10-23):
 - An edit and a deletion at exactly the same time leave the record
   **deleted**, since a deletion is made of the copy the device had.
 - An exact tie between two edits, with no store revision to break it, keeps
@@ -2157,7 +2196,7 @@ second copy.
   wrote. The same principle as the collapse rule under kind 10.
 
 **A clock running ahead never beats what a device holds** (audit FA1-c,
-2026-10-26; version 2 of the merge vectors; for BDR to confirm). Clamping a
+2026-10-26; version 2 of the merge vectors; confirmed by BDR, 2026-12-18). Clamping a
 future time to "now" on arrival isn't enough on its own, because "now" moves:
 the same export file opened again a day later would beat the edit or the
 deletion made in between, every time (BA4). So:
@@ -2171,15 +2210,15 @@ deletion made in between, every time (BA4). So:
   (`STUDY-DESK-ENCRYPTION.md`, "A record on the service"). This sentence
   read "A sync service's cap is its own clock" until step 4d (2026-11-24);
   BVJ said yes to the change on 2026-11-23, with the test under "Two devices
-  whose clocks differ" below; **for BDR to confirm**. The cap is
+  whose clocks differ" below; **confirmed by BDR, 2026-12-14**. The cap is
   written as UTC with a `Z`, whatever form the file's time had (DI-12).
-- **Room for skew** (audit 2 DI-8; merge vectors version 4; for BDR to
-  confirm): against "now", a time up to **five minutes** ahead still counts as
+- **Room for skew** (audit 2 DI-8; merge vectors version 4; confirmed by
+  BDR, 2026-12-18): against "now", a time up to **five minutes** ahead still counts as
   now, so an edit from a phone whose clock is seconds fast isn't dropped as
   "from the future". A file's own `exported` time stays exact. A sync that
   drops a record as ahead must not advance its cursor past it. (**Proposed
   by the website, step 4g, 2026-11-24; Claude's, BVJ said yes the same
-  day, and for BDR to confirm**: what the sentence protects is that the
+  day, and BDR on 2026-11-29**: what the sentence protects is that the
   record is
   judged again once the clock reaches it, so a client may instead keep the
   row it set aside and move its cursor on. The website's connector does
@@ -2235,17 +2274,17 @@ deletion made in between, every time (BA4). So:
   collection's `editedAt` (version 10), and a sheet's `arrangedAt`,
   `editedAt`, `commercialAt`, and each part's `editedAt` (version 14).
 - **A collection merges member by member** (merge vectors version 10,
-  2026-12-04; BVJ's answer to BDR, **for BDR to confirm**): a copy's
+  2026-12-04; BVJ's answer to BDR, **confirmed by BDR, 2026-12-09**): a copy's
   members, `removed` and `editedAt` as "Collections (kind 12)," "When two
   copies meet" says, with each tie settled as rule a settles one (under
   sync, toward the service's row: version 17, under "Two devices whose
   clocks differ"). Rule b
   reads a collection's `modified`, as before. The `a-collection-`,
   `b-collection-` and `clamp-a-collection-` cases show it. Since version
-  15 (E321, for BDR to confirm) the two `removed` lists are joined as a
+  15 (E321; confirmed by BDR, 2026-12-18) the two `removed` lists are joined as a
   sheet's are, so merging again writes nothing.
 - **A sheet merges part by part** (merge vectors version 14, 2026-12-10;
-  BVJ's yes to the website's proposal, **for BDR to confirm**): a copy's
+  BVJ's yes to the website's proposal, **confirmed by BDR, 2026-12-18**): a copy's
   parts, `removed`, `arrangedAt`, `editedAt` and `commercialAt` as
   "Sheets (kind 9)," "When two copies meet" says, with each tie settled as
   rule a settles one (under sync, toward the service's row: version 17,
@@ -2253,7 +2292,7 @@ deletion made in between, every time (BA4). So:
   `modified`, as before. The
   `a-sheet-`, `b-sheet-` and `clamp-a-sheet-` cases show it.
 - **A bookmark merges by group** (audit 3 DI3-3; merge vectors version 5,
-  2026-11-07; for BDR to review): where both copies carry `placedAt` and
+  2026-11-07; kept by BDR, 2026-11-29): where both copies carry `placedAt` and
   `editedAt` (kind 4), the place comes from the later `placedAt`, the rest
   from the later `editedAt`, and `modified` and `client` from the later
   `modified`, each tie settled as rule a settles one (the local copy, or
@@ -2262,7 +2301,8 @@ deletion made in between, every time (BA4). So:
   rule b reads its `editedAt` (version 7, below). The five `a-bookmark-` and `clamp-a-bookmark-` cases show it,
   including an app's copy without the stamps merging whole.
   **A bookmark held by a deletion merges by group too** (Audit 8 DI8-3;
-  merge vectors version 6, 2026-11-10; BVJ's decision, for BDR to review):
+  merge vectors version 6, 2026-11-10; BVJ's decision, kept by BDR,
+  2026-11-29):
   two trash records for one deletion that both hold stamped copies, and a
   live stamped copy meeting a deletion that holds one (rule b, when the
   deletion stands), give the held copy each group's later version, as above.
@@ -2277,8 +2317,8 @@ deletion made in between, every time (BA4). So:
   and `b-a-deletion-keeps-the-live-bookmark-s-newer-group`.
   **A move as the reader reads doesn't undo a deletion** (Audit 8 PC8B-2,
   which is Audit 6's DI6-5; merge vectors version 7, 2026-11-10; BVJ's
-  direction to go with the website's recommendation, **for BDR to
-  review**): under rule b, a bookmark carrying both stamps counts as edited
+  direction to go with the website's recommendation, **kept by BDR,
+  2026-12-18**): under rule b, a bookmark carrying both stamps counts as edited
   at its `editedAt`, not its `modified`. A followed bookmark writes its place
   every few seconds, so a deletion made on the phone was undone as soon as it
   met a laptop still reading, and the bookmark came back at the laptop's
@@ -2286,14 +2326,14 @@ deletion made in between, every time (BA4). So:
   group, as above), so a restore brings it back where the reader had got
   to. A rename, a label, the "Move as I read" switch, a restore or an undo
   made after the deletion still brings it back, since each stamps
-  `editedAt`. A bookmark without both stamps keeps the old rule. Until the
-  apps adopt it, a website and an app can disagree about such a bookmark:
-  the website keeps it deleted where the app revives it. Cases
+  `editedAt`. A bookmark without both stamps keeps the old rule. Cases
   `b-a-followed-bookmark-s-move-leaves-its-deletion-standing` (with its
   `-other-way` twin) and `b-a-bookmark-renamed-after-its-deletion-comes-back`.
-  **For BDR to answer:** (a) is this the rule the apps want, or should
-  rule b stay as it was; (b) do the apps write a move as an ordinary edit,
-  stamping `editedAt`, which would undo the change for their bookmarks?
+  **BDR, 2026-12-18: (a) keep the rule.** **Both apps, the same day: (b)
+  neither writes a move as an ordinary edit**: a move as the reader reads
+  stamps `placedAt` and `modified`, never `editedAt`, on iOS since 2.3 and
+  on Android when it builds bookmarks, and iOS passes the three cases
+  (each app's entry of that date in `STUDY-DESK-FOR-THE-APPS.md`).
 - **A record that had to be clamped never beats anything the receiving side
   holds**: it is dropped when that side has a record with its id or a
   deletion of it, or, for a trash record, the record it deletes or another
@@ -2305,7 +2345,7 @@ deletion made in between, every time (BA4). So:
   shares an id with. So is a trash record whose `deletedId` is its own `id`.
 - **Two devices whose clocks differ** (step 4d, 2026-11-24; merge vectors
   version 9, and version 17 for the tie; the test BVJ's yes to the cap
-  above came with; **for BDR to confirm**). No rule here is new but the
+  above came with; **confirmed by BDR, 2026-12-14**). No rule here is new but the
   tie's: the rest are rule a and the clamp, with each
   device judging by its own clock. What they add up to:
   - **Within the five minutes of skew, both devices agree at once.** Each
@@ -2455,19 +2495,18 @@ and accounts would live under `/sheets/`, `/notebook/`, `/account/`.
   `id`, `rev`, `modified`, and a trash record's `deletedAt` are the plain
   fields BDR proposed on 2026-10-07 (the envelope under "Reserved," above);
   `v`, `kid`, and `nonce` are the encryption spec's additions (its
-  "Departures," 3; **for BDR to confirm**, with the rest of its "Still
-  open"). **`STUDY-DESK-ENCRYPTION.md`, "A record on the service," is the
+  "Departures," 3; **confirmed by BDR, 2026-12-18**, with the rest of the
+  row's fields).
+  **`STUDY-DESK-ENCRYPTION.md`, "A record on the service," is the
   spec for all of it** (how a record is sealed and opened, the padding, what
   a client does with a row it can't open, and the requests that carry rows),
   with `src/lib/desk-crypto.mjs` as its reference and
   `test/fixtures/notebook-crypto-vectors.json` as its vectors; none of that
   is repeated here. The service merges nothing and caps no time ("Clocks"):
-  merging happens on devices, as principle 2 says. **Still open: a trash
-  record whose times aren't in the `Z` form can't be pushed** (the spec's
-  "Still open," 31; `STUDY-DESK-FOR-THE-APPS.md`, "Waiting to hear from the
-  apps," 8), since this file lets a trash record carry times that merely
-  parse and the service asks for the format's form. It waits on the apps'
-  answer.
+  merging happens on devices, as principle 2 says. **A trash record's times
+  are in the `Z` form too since 2026-12-18** (“Fields every record
+  carries”), since neither app has ever written one in another form
+  (ask 8), so the spec's “Still open,” 31, is closed.
 - **The export file.** For marks on the text: JSON in the W3C Web Annotation
   shape, where `TextQuoteSelector` is `quote`, `FragmentSelector` is
   `v3-4` (the fragment without its `#`, as W3C's selector has it, with
@@ -2526,20 +2565,29 @@ and accounts would live under `/sheets/`, `/notebook/`, `/account/`.
 
 ## Still open in this file
 
+**Nothing here is open for `schema` 1 since 2026-12-18.** BDR answered
+every point this file still marked for BDR to confirm, review, or answer
+(BDR's entry of that date in `STUDY-DESK-FOR-THE-APPS.md`, “for BVJ: BDR
+asks to freeze the record format”: yes as written, with the answers
+already given), and each answer is written where it applies. The items
+stay, struck through, with their answers.
+
 - ~~Saved passages (kind 13) and bookmarks that move, for BDR to confirm~~:
   **confirmed by BDR 2026-12-13**, the name `savedPassage` and saved
   footnotes' labels and collections included (BVJ, 2026-12-12, answering
   BDR's #864; `STUDY-DESK-FOR-THE-APPS.md`, ask 34; the section of that
   name above). Built on the website, and folded into “The kinds” (kinds 4
   and 13) on 2026-12-13.
-- **The name's clock, `namedAt`, for BDR to confirm** (BVJ's yes of
+- ~~**The name's clock, `namedAt`, for BDR to confirm**~~: **confirmed by
+  BDR, 2026-12-10** (BVJ's yes of
   2026-12-10 to BDR's ask 5 of 2026-12-09; `STUDY-DESK-FOR-THE-APPS.md`,
   that day's entry): the field's name, and the website's two
   conditions (every client writes it when making and renaming a
   collection; a client changing a collection without it writes the time
   it read as). The member-by-member merge itself was confirmed by BDR
   on 2026-12-09.
-- **A change of 2026-12-01, for BDR to confirm** (BVJ, on BDR's E239;
+- ~~**A change of 2026-12-01, for BDR to confirm**~~: **confirmed by BDR,
+  2026-12-10** (BVJ, on BDR's E239;
   `STUDY-DESK-FOR-THE-APPS.md`, its entry of that day): kind 12's `rule`
   matches a highlight's `color` and a note's `marker` as well as a label,
   a split's second piece joining `except`. The other change of that day,
@@ -2552,24 +2600,27 @@ and accounts would live under `/sheets/`, `/notebook/`, `/account/`.
   (2026-11-02)**: kind 4 gained `label` and `follow`, kind 5 lost
   `ribbon: true`, and the merge vectors are version 3. **The marker itself
   left on 2026-11-23** (kind 2): `ribbon` and `bookmark` read as `note`.
-- **From the freeze work (step 4d, 2026-11-24), for BDR to confirm**, each
+- ~~**From the freeze work (step 4d, 2026-11-24), for BDR to confirm**~~:
+  **confirmed by BDR, 2026-12-14** (ask 11, part 1, its four points), each
   written where it applies and listed in `STUDY-DESK-FOR-THE-APPS.md`:
   what a client does with a kind 3 record it still meets (kind 3); `ribbon`
   and `bookmark` reading as `note` (kind 2); the cap being each device's
   own under sync, and what two devices whose clocks differ then agree on
-  ("Clocks"); the service row's fields ("How each store holds the
-  records"); and the merge vectors' version 9.
+  ("Clocks"); and the merge vectors' version 9. **The service row's
+  fields** ("How each store holds the records"), the fifth, were not
+  among the four: **confirmed by BDR, 2026-12-18**.
 - **How a length is counted** ("Fields every record carries," 2026-11-26):
   code points for a field's limit in characters, UTF-16 code units for a
   note's body and for anchor text, and bytes of UTF-8 for sizes. That is
-  what the website does; **for BDR to confirm**, with what each app counts
-  today (`STUDY-DESK-FOR-THE-APPS.md`, "Waiting to hear from the apps," 22).
+  what the website does; ~~**for BDR to confirm**~~ **confirmed by BDR,
+  2026-12-14** (ask 22), and iOS can count all three that way.
 - **Which device wins when two clocks are far apart** ("Clocks," "Two
   devices whose clocks differ"): the faster clock's edit, once the slower
   clock reaches its stamp, even over an edit made on the slower device in
-  between. **Put to BDR at BVJ's request** (2026-11-24;
-  `STUDY-DESK-FOR-THE-APPS.md`, "Waiting to hear from the apps," 11): is
-  that what the apps want, or should something else happen?
+  between. ~~**Put to BDR at BVJ's request** (2026-11-24; ask 11)~~:
+  **BDR, 2026-11-29: tell the reader and keep syncing** (the encryption
+  spec's “Still open,” 84), so the rule stands and each client says
+  quietly that its clock is far from the service's.
 - **An exact tie under sync** (the same place): the row the service holds
   wins. **Decided**: BDR chose it on 2026-11-29 (the same ask, part 3),
   and BVJ on 2026-11-30 (“yes”). **Merge vectors version 17 carry it**
@@ -2578,31 +2629,38 @@ and accounts would live under `/sheets/`, `/notebook/`, `/account/`.
   settle as before): **BVJ said yes on 2026-12-18**, and BDR the same day
   (pull request #916, ask 44.2). **iOS ran version 17 on 2026-12-18**,
   and every case it runs passes (its entry of that date in
-  `STUDY-DESK-FOR-THE-APPS.md` says which it leaves out). Still open:
-  Android running it, once its record merge is built (ask 44.1;
-  Android's entry of that date).
+  `STUDY-DESK-FOR-THE-APPS.md` says which it leaves out). Android runs
+  it when it builds its record merge, after the freeze, which doesn't wait
+  on it (BDR, 2026-12-18; ask 44.1).
   **Step 4g built the website's connector on it** (2026-11-24; one constant,
   `SERVICE_WINS_TIE` in `src/lib/desk-sync.mjs`), and carried it to two
   copies of one trash record ("Clocks," "One trash id, two copies").
-- **From the connector (step 4g, 2026-11-24), for BDR to confirm**, both
+- ~~**From the connector (step 4g, 2026-11-24), for BDR to confirm**~~:
+  **both answered**, both
   Claude's: that a client may keep a row that is ahead and move its
   cursor on, where "Clocks" says the cursor must not pass it (**BVJ,
   2026-11-24: "yes"**); and the trash record's tie above (**BVJ: "Ask
-  BDR"; BDR, 2026-11-29: the service's copy wins there too**). The rest
+  BDR"; BDR, 2026-11-29: the service's copy wins there too**), and BDR
+  said yes to the first the same day. The rest
   of what the connector had to choose is in the
   encryption spec's "Still open," 74 to 84, and
   `STUDY-DESK-FOR-THE-APPS.md`, "Waiting to hear from the apps," 16.
-- **Every note marker name either app has ever written** (kind 2;
-  `STUDY-DESK-FOR-THE-APPS.md`, "Waiting to hear from the apps," 4): not
-  answered as of 2026-11-24, so the reading rule covers `ribbon`,
-  `bookmark`, and `star` only. A name outside the list is still refused.
-- **The three points BDR changed** (the verse limit, collections after a
-  highlight merge, printed sheet hints; the same list, 1): not written there
-  as of 2026-11-24, so each stands here as it was. Step 4d left them alone.
-- **A trash record's times** (the encryption spec's "Still open," 31; the
-  same list, 8): not answered as of 2026-11-24. This file still lets a
-  trash record carry times that merely parse, and the service still asks
-  the `Z` form of a row, so such a record can't be pushed.
+- ~~**Every note marker name either app has ever written** (kind 2;
+  ask 4)~~: **answered by iOS on 2026-11-24 and by Android on 2026-11-29**:
+  every name either has written is a current marker or `ribbon`,
+  `bookmark`, or `star`, as long as `bookmark` stays among the renamed
+  markers. A name outside the list is still refused.
+- ~~**The three points BDR changed** (the verse limit, collections after a
+  highlight merge, printed sheet hints; ask 1)~~: **answered by BDR,
+  2026-11-29**, and none changes the format: 200 stays, and each app trims
+  a range to its chapter's last verse too; the apps update collections when
+  they merge or cut a highlight (“Highlights that meet”); and a sheet's
+  printed hints stay as they are.
+- ~~**A trash record's times** (the encryption spec's "Still open," 31;
+  ask 8)~~: **both apps answered that they never wrote one in another form**
+  (iOS, 2026-11-24; Android, 2026-11-29), so since 2026-12-18 the format
+  asks the `Z` form of a trash record's times too (“Fields every record
+  carries”), and the spec's 31 is closed.
 - ~~The overlap rule's three details~~: **approved by BDR, 2026-10-09**
   (under "Highlights that meet").
 - **How records merge, and the `trash` record's fields: answered by BDR,
@@ -2637,8 +2695,8 @@ and accounts would live under `/sheets/`, `/notebook/`, `/account/`.
   holds the records," with `STUDY-DESK-ENCRYPTION.md` as its spec. The
   iCloud and Google Drive sketches there are plan A's and are kept only as
   a record.
-- **Collections, kind 12** (BVJ, 2026-11-18): **for BDR to review**,
-  under "Collections (kind 12)". The website goes ahead meanwhile (the
+- ~~**Collections, kind 12** (BVJ, 2026-11-18): **for BDR to review**~~:
+  **confirmed by BDR, 2026-12-18**, under "Collections (kind 12)". The website goes ahead meanwhile (the
   record, its model and its page are built; the merge vectors are version
   12); an app that edits no collection need only keep the records
   (principle 6), and from 2.3 the apps may do everything computers do,
