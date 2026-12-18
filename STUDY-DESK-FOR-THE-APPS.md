@@ -36,8 +36,11 @@ because nothing carried them there. This file is what carries them now.
 things before the record format freezes (tentatively 2026-12-24): that
 both apps run version 17, and your word on one reading the website made
 of the decision (where the rule stops). **BVJ said yes to that reading on
-2026-12-18.** Your yes of the same day is in pull request #916 (44.2),
-which leaves 44.1.
+2026-12-18**, and so did you the same day (44.2; the entry “for BVJ: BDR
+asks to freeze the record format”). **iOS ran version 17 that day**, and
+every case it runs passes. What is left is Android running it, once its
+record merge is built (44.1; the entries of that date from iOS and from
+Android).
 
 **BDR, BVJ answered iOS 2.3's questions on 2026-12-17** (the entry of that
 date, “BVJ's answers”): production goes up the weekend before 2026-12-22,

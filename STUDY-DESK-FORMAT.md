@@ -2576,8 +2576,11 @@ and accounts would live under `/sheets/`, `/notebook/`, `/account/`.
   (2026-12-18). Where the website reads the rule as stopping (an edit
   and a deletion at one instant, and two trash records for one deletion,
   settle as before): **BVJ said yes on 2026-12-18**, and BDR the same day
-  (pull request #916, ask 44.2). Still open: each app running version 17
-  (ask 44.1).
+  (pull request #916, ask 44.2). **iOS ran version 17 on 2026-12-18**,
+  and every case it runs passes (its entry of that date in
+  `STUDY-DESK-FOR-THE-APPS.md` says which it leaves out). Still open:
+  Android running it, once its record merge is built (ask 44.1;
+  Android's entry of that date).
   **Step 4g built the website's connector on it** (2026-11-24; one constant,
   `SERVICE_WINS_TIE` in `src/lib/desk-sync.mjs`), and carried it to two
   copies of one trash record ("Clocks," "One trash id, two copies").

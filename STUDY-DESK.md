@@ -9937,8 +9937,10 @@ Each gives the same answer on every device whichever copy the service
 holds. Merge vectors version 17 carry the rule, and the first two points
 as cases (“Order of work,” 4, step 4d; the format's “Clocks,” “Two
 devices whose clocks differ”). **BDR's yes** of the same day is in pull
-request #916 (ask 44.2 in `STUDY-DESK-FOR-THE-APPS.md`). **Still open**:
-each app running version 17 (ask 44.1).
+request #916 (ask 44.2 in `STUDY-DESK-FOR-THE-APPS.md`). **iOS ran
+version 17 the same day**, and every case it runs passes. **Still open**:
+Android running it, once its record merge is built (ask 44.1; both apps'
+entries of 2026-12-18 in that file).
 
 ### 2026-12-17 (step 4i: the policy enforced on `main`, each page with a script policy of its own)
 
