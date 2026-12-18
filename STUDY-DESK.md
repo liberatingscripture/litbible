@@ -6217,14 +6217,17 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
        error in the page and no block, by the browser's log and its
        `securitypolicyviolation` events; the same capture, tried first
        on an injected script, caught the block.
-     - **Not verified**: the donation box's payment step. The box loads
-       and draws under the policy, but in the app's browser it refused
-       every amount (“Please enter an amount between $1-$100,000.”), and
-       did the same with no policy at all, so the cause is that browser,
-       not the policy; no card field was reached. Turnstile with the real
-       site key on litbible.net's sign-in page, which waits for the
-       merge. And a blocked inline script is never reported (the cost of
-       “meta”), so a break there shows only when someone walks the page.
+     - **Verified by BVJ, 2026-12-18, on the pull request's Pages
+       preview** (the enforced headers, in BVJ's own browser): the
+       donation box on `/support/` through to the point of paying, without
+       paying; and “Many and All” with the post's picture. In the app's
+       browser the box had refused every amount (“Please enter an amount
+       between $1-$100,000.”), with or without the policy, so that
+       browser was the cause.
+     - **Not verified**: Turnstile with the real site key on
+       litbible.net's sign-in page, which waits for the merge. And a
+       blocked inline script is never reported (the cost of “meta”), so a
+       break there shows only when someone walks the page.
    - **4j. The privacy page, the terms, and "Ways to keep your notebook"**
      (1–2, plus BVJ's own writing). The terms are new and carry a minimum
      age. The privacy page's account section comes from the spec's "What
