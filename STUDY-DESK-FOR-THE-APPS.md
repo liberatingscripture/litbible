@@ -55,6 +55,8 @@ providers take the beta address, and Google's brand verification has
 already passed, with the consent screen in Production. **BVJ said yes to
 the dev server's address the same day** (the entry “BVJ's yes to
 `localhost:4321`”): **ask 48** is to add it to Google's web client.
+**Done the same day** (BDR, on #924), and Android needs no Google id of
+its own.
 
 **BDR, Fable researched questions 2 and 3 of iOS 2.3's entry on
 2026-12-17** (the entry of that date, “Fable's research”;
@@ -936,6 +938,16 @@ also says “the Android app's client id joins `GOOGLE_CLIENT_IDS`,” and
 the service's list still holds only the iOS app's and the website's.
 When Android signs in with Google, send the id its tokens carry as `aud`,
 and the website's Claude writes it into both environments.
+
+**BDR's answer, the same day** (a comment on #924, at BDR's word): **ask
+48 is done**: `http://localhost:4321` is an authorized JavaScript origin
+on “LIT Bible website,” and its `/account/` and `/delete-account/` are
+authorized redirect URIs. **And there is no Android id to add**:
+Android's Google sign-in gives Credential Manager the website's own web
+client as its server client id, so its tokens carry that client as
+`aud`, which the service already lists. The project's three Android
+clients only name the app's signing certificates and are never sent.
+Both are marked in `STUDY-DESK.md`.
 
 ### 2026-12-18, for BVJ: BDR's answers to ask 45 and 47.4: both providers take the beta address, and Google's brand verification has already passed
 

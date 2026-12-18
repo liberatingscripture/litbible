@@ -6512,8 +6512,9 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
         consent screen is in Production. **The dev server's address:
         BVJ said yes on 2026-12-18** (“Go ahead with adding the localhost
         to test”), so BDR adds it (`STUDY-DESK-FOR-THE-APPS.md`, ask 48).
-        Claude's suggestion, not decided: it comes out with the beta
-        address after the launch.
+        **Added** (BDR, 2026-12-18, on #924): the origin and both return
+        addresses. Claude's suggestion, not decided: they come out with
+        the beta address after the launch.
      2. **The website's client id** (Claude, a PR):
         `PROVIDER_CLIENTS.google` in `src/lib/desk-account-providers.mjs`
         is the web client, `1077802480171-od1i…7jm3`, already in the
@@ -6530,14 +6531,18 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
         `litbible.net` in Google Search Console (a DNS record on BVJ's
         Cloudflare), add the consent screen's logo, pass Google's brand
         verification (2 to 3 business days), and move it to Production;
-        the Android app's client id joins `GOOGLE_CLIENT_IDS`. **Done but
-        the last** (BDR, 2026-12-18, ask 47.4): `litbible.net` was already
+        the Android app's client id joins `GOOGLE_CLIENT_IDS`. **Done**
+        (BDR, 2026-12-18, ask 47.4): `litbible.net` was already
         verified in Search Console through the domain name provider, by an
         account that holds Owner or Editor on the Cloud project; the
         branding is verified; and the consent screen is in Production,
-        user type External. No DNS record of BVJ's was needed. **Still
-        open**: Android's client id, since `GOOGLE_CLIENT_IDS` holds only
-        the iOS app's and the website's (asked in ask 48's entry).
+        user type External. No DNS record of BVJ's was needed. **Android's
+        client id isn't needed** (BDR, 2026-12-18, on #924): Android's
+        Google sign-in gives Credential Manager the website's web client
+        as its server client id, so its tokens carry that client as
+        `aud`, which `GOOGLE_CLIENT_IDS` already lists. The project's
+        three Android clients only name the app's signing certificates
+        and are never sent.
      Apple's web button follows the same steps once BDR makes a Services ID
      with the same two return addresses. **The Services ID is ready**
      (BDR, 2026-12-18, ask 45.2): `com.litbible.web`, already in the
