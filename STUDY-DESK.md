@@ -9917,6 +9917,37 @@ split itself is still a proposal BVJ worked within but hasn't confirmed.
   reader's accessibility font still wins on screen. Left out: images and
   tables. The set can grow later but never shrink.
 
+### 2026-12-18 (the record format freezes on 2026-12-22, and a review of the launch's words for BDR)
+
+**The freeze: 2026-12-22.** BDR asked BVJ to freeze the record format
+before BVJ leaves on 2026-12-22, ideally the weekend before with
+production, rather than on the tentative 2026-12-24, which falls in BVJ's
+week away (#916, merged 2026-12-18; `STUDY-DESK-FOR-THE-APPS.md`, the
+entry “for BVJ: BDR asks to freeze the record format”). BVJ: “I agree to
+12/22 as the freeze date.” Still to come, in the change that declares the
+freeze: what that entry lists as answered but still marked open in the
+format and the spec (iOS's reinstall guard, the open half of Audit 9's
+decision 10, among them), Android's request for a sentence on canonical
+JSON, and the plan's lines that still say December 24. What freezes, and
+what declaring it changes, are BDR's proposal in that entry, put to BVJ
+with that change.
+
+**A review of the launch's words, for BDR (ask 46).** BVJ, the same day:
+“I'd like to add a substantial request for BDR. I'd like to do a full
+review of all user facing copy added with featherboa and the accounts. I'd
+like BDR to review and edit all of it except the help page and the tours.
+I'll take those pieces.” And when: “I'd like those edits to be made before
+inviting anyone to the beta. At least to the website beta.” So:
+- **BDR reviews and edits every word a reader sees or hears that
+  Featherboa and the accounts add**, Study's included (it opens with
+  Featherboa, and BVJ's two exceptions are parts of it). The ask lists
+  what is in and out.
+- **Study's help page (`src/pages/study/help.astro`) and the three tours'
+  cards are BVJ's.**
+- **The edits land before anyone is invited to the website's beta**
+  (`beta2027.litbible.net`; the entry of 2026-12-18 on `main`, “the
+  beta”).
+
 ### 2026-12-18 (where the tie rule of syncing stops)
 
 **BVJ said yes to one reading the website made of the tie rule**: “That
