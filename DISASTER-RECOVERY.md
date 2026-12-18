@@ -259,9 +259,11 @@ a yearly fee: Play's registration was paid once.
   the Cloud project are signed in with one. Signing in now and then
   keeps it.
 - **The upload key's certificate** lasts until **July 8, 2051**.
-- **Sign in with Google**, once released, runs in Testing mode today
-  (only named test users); Google's brand verification is owed before
-  accounts open. **Sign in with Apple** stops for every app and the
+- **Sign in with Google**: the consent screen is in Production, its
+  branding verified (BDR, 2026-12-18), so anyone can sign in once a
+  release offers it. That verification rests on `litbible.net` staying
+  verified in Search Console (the Google records in "Domain verifications
+  & identity"). **Sign in with Apple** stops for every app and the
   website if the Apple membership lapses (the iOS app's part has its
   date).
 
@@ -371,7 +373,7 @@ either.
 | Apple Development certificate | 2027-05-22 | Nothing. It is only for building to test devices. |
 | Xcode | Apple raises the oldest Xcode it accepts for uploads, usually each spring | Nothing at once. An update needs the newer Xcode. |
 | Sign in with Apple key | Doesn't expire | Not released yet. Revoking or replacing it needs the Apple team. |
-| Google OAuth clients | Don't expire. The consent screen is in Testing, so only listed test users can sign in. | Not released yet. |
+| Google OAuth clients | Don't expire. The consent screen is in Production, its branding verified (2026-12-18). | Not released yet. |
 | GitHub repository | Doesn't expire | Nothing, until someone needs to build: then the code is out of reach. |
 
 #### 4. How someone else builds and releases it from nothing
@@ -658,7 +660,7 @@ breaks, the one-page protocol is `workers/notebook-service/RUNBOOK.md`.**
   the variable `GOOGLE_CLIENT_IDS` (no secret), come from **BDR's Google
   Cloud project**, another dashboard the preview now depends on: its OAuth
   clients (the iOS app's and the website's) and its consent screen, which
-  is in Testing, so only the test users listed there can sign in.
+  is in Production, its branding verified (BDR, 2026-12-18).
 - **The spare key's secret is on the preview since 2026-12-13** (step
   SK3): one Worker secret, `SERVICE_KEY_1` (the secrets table below), and
   two variables in `env.preview` of `wrangler.jsonc`, `SERVICE_KEY_CURRENT`
