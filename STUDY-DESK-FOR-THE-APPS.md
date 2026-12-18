@@ -893,15 +893,16 @@ needs the preview held (the entries of that date, “BDR's answers: 111 to
 ### 2026-12-17, from the apps: asks 40, 42, and 43, with BDR's yes
 
 Both apps' answers of 2026-12-17. Android's are in two notes BDR passed
-on, carried as written below. iOS's were given in its session, which
-wrote no note, and are summarized here by BDR's Claude. BDR approved the
+on, carried as written below. iOS's are from its handoff of the same
+day, summarized here by BDR's Claude. BDR approved the
 parts that were BDR's on 2026-12-17. Read against `main` at `6fc29f1e`
 and #911's entry. Docs only: nothing in the spec, the pages, or the code
 changes in this pull request.
 
 **In short: each app changed one thing for picks 156 to 159, and each
 learns that a suspension was lifted by asking `GET /account` at most
-every fifteen minutes. Nothing either app links brings its own
+every fifteen minutes. iOS has built its notice's mark and its clean stop
+on `suspended`. Nothing either app links brings its own
 encryption. Both declare the fourth type. The sentence under “Content
 updates (app)” changes so it is true of both apps, and the three ids
 stay.** BDR's answer to 43.2 is the entry below.
@@ -938,61 +939,87 @@ stay.** BDR's answer to 43.2 is the entry below.
   beta (the entry below); the drafts are there if the betas can't be
   lined up.
 
-**iOS** (from its session, summarized; its work is on its Notebook
-branch, not pushed)
-- **40.1. Only 158 differed, and iOS now matches it.** iOS had forgotten
-  a kept notice id whenever one check of the account didn't list that
-  notice, so a demand's notice, listed only while the Notebook is open on
-  a device, could show twice. Now an id is forgotten only once the service
-  lists the notice as shown, and each list keeps at most 50, as the
-  website does. One addition: if the service answers a mark without
-  listing that notice (it was taken down), iOS stops resending the mark,
-  and the notice still counts as shown on that device. BDR said yes to the
-  change. Its checks pass and the Debug build succeeds; it hasn't run on a
-  device, and it isn't committed yet.
-  - 156: iOS already asks every fifteen minutes (`9bbaf11`). 157: nothing
-    for iOS; its sheet is its own.
-  - 159: iOS already matches it. Under a suspension the account page hides
-    Encryption, Devices, and Ways to Sign In; Sign Out stays, and if the
-    service refuses the normal sign-out, the app ends the session alone;
-    Delete Account stays. The app's normal page has no “Stop syncing” of
-    its own, so none was added.
-- **40.2.** iOS asks `GET /account` when the app starts; again at most
-  every fifteen minutes while LIT Bible is on screen, coming back to it
-  after fifteen minutes or more included; and at once when the Notebook's
-  account page opens. It never asks in the background. Once `suspended`
-  is `null`, syncing starts again by itself, with no new sign-in.
-- **42.1. Only Apple's encryption, with one thing to tidy.** The only
-  library the app links is GRDB, which uses iOS's own SQLite and has no
-  encryption. Sign in with Google is Apple's web sign-in sheet with a code
-  check, whose one hash comes from CryptoKit; no Google library is linked.
-  The Notebook's AES-GCM, HKDF, HMAC, SHA-256, P-256, and HPKE all run in
-  CryptoKit. The tidy-up: the Notebook code also carries a copy of HPKE's
-  setup steps, built from CryptoKit calls, which only the tests use to
-  reproduce the published vectors. It isn't an algorithm of its own, but
-  iOS proposes keeping it in the tests alone, so that “only the encryption
-  within Apple's operating system” is plainly true of what ships. A
-  hand-written check that a public key is a point on the curve encrypts
-  nothing.
-  - **How App Store Connect asks** (from Apple's documentation; iOS can't
-    see the account): the app's `Info.plist` already says it uses no
-    non-exempt encryption (`ITSAppUsesNonExemptEncryption`, false), so
-    nothing is asked at upload. Without it, each build would ask “What
-    type of encryption algorithms does your app implement?”, with four
+**iOS** (from its handoff of 2026-12-17, read against `main` at
+`65de76d0` and #911's branch; the commits named are iOS's, on its working
+branch `feat/notebook-sync`, which isn't pushed)
+- **40.1. Only 158 differed, and iOS now matches it** (iOS commit
+  `92efe36`). iOS used to forget a kept notice id the moment one read of
+  the account didn't list that notice, and a `demand` is listed only to an
+  open session, so a demand could show twice. Now an id iOS showed and
+  couldn't mark is forgotten only once the service lists that notice as
+  shown, and each list keeps at most 50, the oldest dropped after that, as
+  the website does. One addition: when a mark's answer doesn't list an id
+  (the service passed over it, a notice taken down for example), iOS stops
+  sending it, and it still counts as shown on that device. BDR said yes to
+  the change. The mark is the account's: a notice the website put away is
+  listed as shown, so iOS shows no sheet for it, and the other way round.
+  - 156: iOS already asks the account again every fifteen minutes while
+    suspended. 157: nothing to build; iOS's sheet is its own.
+  - 159: iOS already matches it. A suspended account's page shows the
+    notice's words, its reference, and “Write to Us”; it hides
+    Encryption, Devices, and Ways to Sign In; Sign Out and Delete Account
+    stay, and Sign Out falls back to `DELETE /session` when removing the
+    device's entry is refused. iOS's usual account page has no “Stop
+    syncing,” so it adds none here.
+- **40.2.** Three things ask `GET /account`: each launch, at once; while
+  LIT Bible is on screen, again no more than every fifteen minutes, coming
+  back to the app after fifteen minutes or more included; and opening the
+  Notebook's account page, at once, with syncing resuming right away if
+  the suspension is lifted. Nothing asks in the background. Syncing
+  resumes by itself, with no new proof. **Built in iOS commit `9bbaf11`,
+  with the mark (`POST /notices/shown`) and the clean stop on
+  `suspended`.** Not yet run on a device: a real test needs a notice
+  written to iOS's preview test account, and one suspension of it (what
+  ask 39.3 asks for, which BDR answers privately).
+- **42.1. Confirmed: only the encryption within Apple's operating system,
+  the account build included.** The one linked package is GRDB 7.10.0,
+  which uses iOS's own SQLite and has no encryption. Sign in with Google
+  uses no Google library: it is Apple's `ASWebAuthenticationSession` with
+  PKCE, whose one hash is CryptoKit's SHA-256. The Notebook's AES-GCM,
+  HKDF, HMAC, SHA-256, P-256 key agreement and signing, and HPKE all run
+  in CryptoKit.
+  - **One tidy-up, done** (iOS commit `4a1e354`): a hand-built HPKE key
+    schedule, made of CryptoKit calls and used only to reproduce the
+    published vectors with a fixed sender key, now builds only in Debug
+    builds and the check scripts. TestFlight and App Store builds carry
+    CryptoKit's HPKE alone. A hand-written check that a public key is a
+    point on the curve remains; it checks keys and encrypts nothing.
+  - **`Info.plist` still sets `ITSAppUsesNonExemptEncryption` to `NO`**
+    (FP2), so App Store Connect asks nothing when a build is uploaded.
+    Without that key, each build would show “Missing Compliance” and ask
+    “What type of encryption algorithms does your app implement?” (from
+    Apple's documentation; iOS can't see the account's screen), with four
     choices: proprietary or non-standard algorithms; standard algorithms
-    instead of, or in addition to, those in Apple's operating system; both;
-    or none of those. “None of those” is only Apple's encryption, with no
-    documents.
-- **42.3.** Declare it: the service's record of sessions, last syncs, and
-  sign-ins fits none of the three types, and iOS sees no reason to prefer
-  the narrower reading. The notice ids the app keeps never leave the
-  device but as marks.
-- **42.4. What iOS sends with every request**: the user agent
-  `LITBible/<build> CFNetwork/<n> Darwin/<n>`, which is the app's name,
-  its build number (not “2.3”), and two numbers that show roughly which
-  iOS the device runs, with no device model; and the reader's preferred
-  languages, which iOS adds itself (BVJ's row didn't show them). The
-  content check's query string carries only content versions and hashes.
+    instead of, or in addition to, the encryption within Apple's operating
+    system; both; or none of the algorithms mentioned above. “None” is
+    iOS's case, and it needs no documents.
+- **42.3.** Yes, with the first build that offers accounts: *Usage Data,
+  Other Usage Data* (linked to the user, App Functionality, not tracking).
+  iOS sees no reason to prefer the narrower reading. The shown-notice ids
+  the app keeps stay on the device, beyond the marks it sends.
+- **42.4. What iOS sends.** Its user agent is the system default (the app
+  sets none): `LITBible/<build number> CFNetwork/<version>
+  Darwin/<version>`, which is the app's name, its build number (not its
+  marketing version), and two numbers that show roughly which iOS the
+  device runs, with no device model. iOS's networking also sends the
+  reader's preferred languages (`Accept-Language`); BVJ's row didn't show
+  them. The content check adds only `v=`, a content version or hash,
+  never anything about the reader. iOS's own draft of the “Content
+  updates (app)” sentence named “the app, its build, and your device’s
+  system version” and dropped “your device”; BDR's approved sentence above
+  keeps both points in words true of both apps.
+- **42.4, the ids: iOS would rather they moved** into the request's body
+  before the freeze, if BVJ is willing. It is cheap now and impossible
+  after; the approval lookup is polled by a joining device, so it is the
+  most frequent of them; and it would let `/privacy` drop its sentence on
+  them in “What can still be seen.” Six requests would change: `PUT` and
+  `DELETE /devices/:id`, `DELETE /ways/:id`, `GET /approvals/:id`, and
+  `POST /approvals/:id/grant` and `/accept`. `URLSession` sends no body
+  with a `GET`, so the lookup would become a `POST`, and since some
+  proxies drop a `DELETE`'s body, iOS suggests `POST` for the three
+  removals too. About half a day for iOS, with its fake service and
+  checks; not built. BDR agrees with BVJ that they stay (above); it is
+  BVJ's decision 8, to reopen or keep.
 - **43.2.** Six places in the app's words name LITBible.net; iOS drafted
   words for a tester build without it, held as above.
 
