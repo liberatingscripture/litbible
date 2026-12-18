@@ -9778,7 +9778,38 @@ protection of previews doesn't reach a custom domain): the branch's
 Access would make every tester enter a code sent by email before seeing
 the site. The `_headers` rule above keeps it out of search engines.
 
-**Still open**: the timeline BDR asked for.
+**The timeline** (BVJ, the same day, to the timeline BDR asked for):
+“Featherboa launches with the accounts/apps, so whenever we decide we're
+ready. Early to mid January is ideal. As late as Feb 10 is ok. Invites for
+the private beta go out as soon as we're ready with the accounts,
+security, and copy edits, and anything Phase 6 of Study Desk indicates is
+necessary for that step.” And then: “Preferably by 12/31,” which Claude
+reads as the invites. So:
+- **The launch is one day** for Featherboa, the website's accounts, and
+  the apps' releases with accounts, when all of them are ready: ideally
+  early to mid January 2027, and no later than 2027-02-10.
+- **The beta's invites go out once accounts, security, the copy edits
+  (ask 46, on Featherboa's branch), and whatever Phase 6 names for that
+  step are ready**, preferably by 2026-12-31.
+
+**Nothing new goes in DNS for Google.** Google's sign-in
+comes before the invites (decision 4 above), and its brand verification
+takes 2 to 3 business days once `litbible.net` is verified in Search
+Console, which “Apple and Google” had planned as a DNS record of BVJ's
+after 2026-12-28. Asked whether to add it before leaving on 2026-12-22,
+so invites by 2026-12-31 can include Google, BVJ: “Yes, this weekend.”
+Then BVJ added that BDR already has ownership of the domain in Search
+Console, with the Google account BDR uses for the apps, and the domain
+already carries four `google-site-verification` records
+(`DISASTER-RECOVERY.md`, “Domain verifications & identity”). Google's docs
+(read by Claude the same day) want the domain verified by an account that
+is an Owner or Editor of the Cloud project, as a verified owner with its
+own token; a delegated owner isn't named as enough. BVJ then shared
+Search Console's list of users: three owners, each marked Verified, BDR's
+account and BVJ's two Google accounts. So BVJ has nothing to add before
+leaving, and what is left is BDR's (ask 47.4): confirm that the account
+holding Owner or Editor on the Cloud project is one of those three, and
+ask for brand verification once the consent screen's logo is in.
 
 ### 2026-12-17 (step 4i: the policy enforced on `main`, each page with a script policy of its own)
 
