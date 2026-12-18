@@ -263,6 +263,8 @@ export function showChoices(message, choices, { onClose = null } = {}) {
       const idle = busy(b);
       try {
         await c.onPress();
+        // Usable again whatever comes next: a press that put up nothing new leaves no greyed button behind.
+        idle();
         if (shown === mine) hideUndo();
       } catch (err) {
         console.error(`Study Desk: ${c.label.toLowerCase()} failed`, err);
