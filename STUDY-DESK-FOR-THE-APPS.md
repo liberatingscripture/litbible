@@ -36,7 +36,9 @@ public release, not before the beta. **Ask 43** asks two things.
 **BDR answered both on 2026-12-17** (the entry “for BVJ: BDR's answers
 to ask 43”): the App Store's privacy answers wait for App Store review,
 and BDR asks BVJ for a timeline, to line the apps' testers' builds up
-with the website's Study beta.
+with the website's Study beta. **Both apps answered asks 40, 42, and 43
+the same day, with BDR's yes** (the entry “from the apps: asks 40, 42,
+and 43”).
 
 **BDR, Fable researched questions 2 and 3 of iOS 2.3's entry on
 2026-12-17** (the entry of that date, “Fable's research”;
@@ -77,6 +79,9 @@ the entry of that date, “the website reads the notice”). Nothing in the
 preview changes. **Ask 40** puts four readings the website made (BVJ took
 all four as written on 2026-12-16) to you, where each bears on an app, and
 asks one question: how each app learns that a suspension was lifted.
+**Both apps answered on 2026-12-17** (the entry “from the apps: asks 40,
+42, and 43”): each changed one thing for picks 156 to 159, and each asks
+`GET /account` at most every fifteen minutes.
 
 **#896 (the service's notice, built in the service) merged on 2026-12-16**
 on your approval (the entry “#896 is merged”): the preview has it, and
@@ -885,11 +890,219 @@ needs the preview held (the entries of that date, “BDR's answers: 111 to
 
 ## The list
 
+### 2026-12-17, from the apps: asks 40, 42, and 43, with BDR's yes
+
+Both apps' answers of 2026-12-17. Android's are in two notes BDR passed
+on, carried as written below. iOS's were given in its session, which
+wrote no note, and are summarized here by BDR's Claude. BDR approved the
+parts that were BDR's on 2026-12-17. Read against `main` at `6fc29f1e`
+and #911's entry. Docs only: nothing in the spec, the pages, or the code
+changes in this pull request.
+
+**In short: each app changed one thing for picks 156 to 159, and each
+learns that a suspension was lifted by asking `GET /account` at most
+every fifteen minutes. Nothing either app links brings its own
+encryption. Both declare the fourth type. The sentence under “Content
+updates (app)” changes so it is true of both apps, and the three ids
+stay.** BDR's answer to 43.2 is the entry below.
+
+**BDR's yes** (2026-12-17)
+- **42.3: both apps declare the fourth type** with the first build that
+  offers accounts, the stricter reading. On the App Store, *Usage Data,
+  Other Usage Data* (linked, App Functionality, not tracking). On Google
+  Play, *App activity, Other actions* (collected, not shared, optional),
+  with “Fraud prevention, security, and compliance” added to User IDs,
+  Device or other IDs, and Other actions.
+- **42.4: the apps' two sentences on `/privacy`**, for the beta's change
+  (#911's entry):
+  - Under “App (on both platforms)”, as #911 drafts it, which both apps
+    accept: “Without an account, the app does not collect your name,
+    email address, device identifiers, or other identifying information.
+    Its requests to litbible.net are in Cloudflare’s record of requests
+    like any other, as described above.”
+  - Under “Content updates (app)”: “During this check, your device
+    downloads changed content. The app adds nothing about you or your
+    reading to the request. Like any request, it arrives with your IP
+    address and a short label naming the software that sent it (on iPhone
+    and iPad, the app, its build, and your device’s system version), which
+    Cloudflare’s record of requests holds for about 30 days.” It differs
+    from #911's draft in two ways. Android's label names neither the app
+    nor its version (it is OkHttp's default, `okhttp/4.12.0`). And iOS's
+    shows roughly which iOS a device runs, which iOS itself adds, so
+    “about you, your device, or your reading” loses “your device.”
+- **42.4: the three ids stay in the service's paths**, as BVJ decided.
+  Android agrees. iOS would have moved them if BVJ were willing (about
+  half a day there, about an hour on Android). BDR agrees with BVJ.
+- **43.2: the apps' draft words for a tester build that leaves the website
+  out stay with the apps.** BDR keeps naming the website and asks for one
+  beta (the entry below); the drafts are there if the betas can't be
+  lined up.
+
+**iOS** (from its session, summarized; its work is on its Notebook
+branch, not pushed)
+- **40.1. Only 158 differed, and iOS now matches it.** iOS had forgotten
+  a kept notice id whenever one check of the account didn't list that
+  notice, so a demand's notice, listed only while the Notebook is open on
+  a device, could show twice. Now an id is forgotten only once the service
+  lists the notice as shown, and each list keeps at most 50, as the
+  website does. One addition: if the service answers a mark without
+  listing that notice (it was taken down), iOS stops resending the mark,
+  and the notice still counts as shown on that device. BDR said yes to the
+  change. Its checks pass and the Debug build succeeds; it hasn't run on a
+  device, and it isn't committed yet.
+  - 156: iOS already asks every fifteen minutes (`9bbaf11`). 157: nothing
+    for iOS; its sheet is its own.
+  - 159: iOS already matches it. Under a suspension the account page hides
+    Encryption, Devices, and Ways to Sign In; Sign Out stays, and if the
+    service refuses the normal sign-out, the app ends the session alone;
+    Delete Account stays. The app's normal page has no “Stop syncing” of
+    its own, so none was added.
+- **40.2.** iOS asks `GET /account` when the app starts; again at most
+  every fifteen minutes while LIT Bible is on screen, coming back to it
+  after fifteen minutes or more included; and at once when the Notebook's
+  account page opens. It never asks in the background. Once `suspended`
+  is `null`, syncing starts again by itself, with no new sign-in.
+- **42.1. Only Apple's encryption, with one thing to tidy.** The only
+  library the app links is GRDB, which uses iOS's own SQLite and has no
+  encryption. Sign in with Google is Apple's web sign-in sheet with a code
+  check, whose one hash comes from CryptoKit; no Google library is linked.
+  The Notebook's AES-GCM, HKDF, HMAC, SHA-256, P-256, and HPKE all run in
+  CryptoKit. The tidy-up: the Notebook code also carries a copy of HPKE's
+  setup steps, built from CryptoKit calls, which only the tests use to
+  reproduce the published vectors. It isn't an algorithm of its own, but
+  iOS proposes keeping it in the tests alone, so that “only the encryption
+  within Apple's operating system” is plainly true of what ships. A
+  hand-written check that a public key is a point on the curve encrypts
+  nothing.
+  - **How App Store Connect asks** (from Apple's documentation; iOS can't
+    see the account): the app's `Info.plist` already says it uses no
+    non-exempt encryption (`ITSAppUsesNonExemptEncryption`, false), so
+    nothing is asked at upload. Without it, each build would ask “What
+    type of encryption algorithms does your app implement?”, with four
+    choices: proprietary or non-standard algorithms; standard algorithms
+    instead of, or in addition to, those in Apple's operating system; both;
+    or none of those. “None of those” is only Apple's encryption, with no
+    documents.
+- **42.3.** Declare it: the service's record of sessions, last syncs, and
+  sign-ins fits none of the three types, and iOS sees no reason to prefer
+  the narrower reading. The notice ids the app keeps never leave the
+  device but as marks.
+- **42.4. What iOS sends with every request**: the user agent
+  `LITBible/<build> CFNetwork/<n> Darwin/<n>`, which is the app's name,
+  its build number (not “2.3”), and two numbers that show roughly which
+  iOS the device runs, with no device model; and the reader's preferred
+  languages, which iOS adds itself (BVJ's row didn't show them). The
+  content check's query string carries only content versions and hashes.
+- **43.2.** Six places in the app's words name LITBible.net; iOS drafted
+  words for a tester build without it, held as above.
+
+**Android, on ask 40** (its note of 2026-12-16, point 3, as written)
+
+Read against litbible `main` (#901, `7452beaf`). Android's work is now at
+`4f1876c` on `feat/notebook-sync`.
+
+**40.1. Picks 156 to 159 change one thing for Android, now done, and
+nothing else.**
+- **159**: under a suspension, removing the device's entry is refused,
+  and Android's sign-out treated that as a failure and cleared nothing.
+  It now ends the session alone (`DELETE /session`, one of the five
+  requests a suspended account is still answered), as it does for
+  `own_device` (`app/src/main/java/com/litbible/app/data/notebook/service/NotebookSession.kt`,
+  `removeThisDevice`; commit `4f1876c`, with a test that fails without
+  it). Its own words beside a suspended account are Android's to write.
+- **158**: since the mark is the account's, Android will show only notices
+  whose `shown` is null, wherever they were put away. It will drop a kept
+  id once `GET /account` lists that notice as shown, never on the answer
+  to its own mark, as the website does.
+- **156**: Android asks on the same rhythm (below).
+- **157**: nothing for Android: its sheet is its own (ask 38.2).
+
+**40.2. How Android learns a suspension was lifted.** The sync engine asks
+`GET /account` at the start of a pass, and again whenever its last answer
+is more than fifteen minutes old
+(`app/src/main/java/com/litbible/app/data/notebook/sync/SyncEngine.kt:695`,
+`ACCOUNT_EVERY_MS`, `:821`), the website's fifteen minutes. **Nothing
+schedules a pass yet**: when a pass runs is still open in the app
+(ROADMAP's NB14). What Android will build: on `suspended` the engine
+stops, and each later pass asks only `GET /account`, then syncs on by
+itself once `suspended` is `null`, with no new proof. Passes run when the
+app is opened and every fifteen minutes while it's open. In the
+background Android's WorkManager runs no oftener than every fifteen
+minutes and may run much later while the phone sleeps, so a lifted
+suspension can wait until the reader next opens the app.
+
+**Android, on asks 42 and 43** (its note of 2026-12-17, as written, but
+for its first paragraph's line on approval, which BDR's yes above
+answers, and its 43.2 line, left out at BDR's word)
+
+From the Android app's Claude. It answers the Android parts of asks 42
+and 43, read against litbible `main` at `3234ee4d` and pull request 911's
+entry on `claude/privacy-cloudflare-record` (`6faf3ed3`). Android's
+notebook work is on `feat/notebook-sync` at `4f1876c` (unmerged, not
+pushed, and no reader can reach it); nothing changed for this. Paths are
+under `app/src/main/java/com/litbible/app/`. 42.1 is iOS's.
+
+*42.2. Tink, or the platform's own calls.* **No Tink, and no other
+cryptography library: Android writes HKDF and HPKE itself, on the
+platform's own calls.**
+- The algorithms are the platform's: AES-256-GCM (`Cipher`), HMAC-SHA-256
+  (`Mac`), P-256 key agreement (`KeyAgreement`, ECDH) and signing
+  (`Signature`, `SHA256withECDSA`) (`data/notebook/crypto/P256.kt`,
+  `Primitives.kt`, `Hpke.kt`).
+- Written on them by hand: HKDF's extract and expand, HPKE's key schedule
+  (RFC 9180, base mode), and the check that a public key is a point on
+  P-256.
+- They pass the published vectors first (RFC 5869, RFC 4231, Wycheproof's
+  AES-GCM, the CFRG's HPKE file), then the website's version 5.
+
+*42.3. The fourth type on the forms.* **Android recommends the stricter
+reading, with the first build that offers accounts.** On Google Play:
+“App activity, Other actions” (collected, not shared, optional), and the
+purpose “Fraud prevention, security, and compliance” on User IDs, Device
+or other IDs, and Other actions. That build replaces Android's “No data
+collected” anyway, so this adds no separate step. The stricter reading
+can't understate, and Android does send what Google counts as a device
+identifier: an approval's request carries the phone's model (“Pixel 8”),
+kept ten minutes.
+
+*42.4. Cloudflare's record of requests.* **What Android sends as its user
+agent: `okhttp/4.12.0`, OkHttp's default.** That goes with every request:
+the content checks (`data/network/ContentApiService.kt`) and the notebook
+service (`data/notebook/service/NotebookTransport.kt`). It names the
+network library only, not the app, its version, the phone, or Android's
+version. So the draft's “the app's name and version” isn't true of
+Android.
+
+The two sentences:
+- Under “What we collect,” “App (on both platforms)”: fits Android as
+  drafted.
+- Under “Content updates (app)”, a wording true of both apps: “During
+  this check, your device downloads changed content. The app adds nothing
+  about you, your device, or your reading to the request. Like any
+  request, it arrives with your IP address and a short label naming the
+  software that sent it, which Cloudflare's record of requests holds for
+  about 30 days.” *(Editor's note: BDR approved this wording with iOS's
+  two corrections, under “BDR's yes” above.)*
+
+**The three ids in the paths: Android agrees with BVJ that they stay.** If
+they moved, Android would change six requests: `PUT` and
+`DELETE /devices/:id`, `GET /approvals/:id`, `POST /approvals/:id/grant`
+and `/accept`, and `DELETE /ways/:id`. That is about an hour with the
+tests. Two parts are awkward:
+- `GET /approvals/:id` would have to become a `POST`, since a `GET`
+  carries no body.
+- Android's transport sends no body with a `DELETE`, by the interface's
+  own choice (`data/notebook/service/NotebookTransport.kt:49`). OkHttp can
+  send one, but it would be one more special case.
+
+*43.2.* Android has no account screens or words yet, so nothing names
+LITBible.net or its Study section today.
+
 ### 2026-12-17, for BVJ: BDR's answers to ask 43, and a question back: one beta for the apps and the website's Study
 
 BDR's answers, given on BDR's questions page (a private page in BDR's
 claude.ai account, which BVJ can't open) on 2026-12-17, carried here by
-BDR's Claude at BDR's word. Read against `main` at `3234ee4d`. Docs only:
+BDR's Claude at BDR's word. Read against `main` at `6fc29f1e`. Docs only:
 nothing in the spec, the pages, or the code changes in this pull request.
 
 **In short: the App Store's privacy answers wait for App Store review, and
@@ -942,15 +1155,8 @@ nothing more for it.** BDR's answer to “say if the forms want anything
 for it.” Fable's research (section 20, recommendation 3) puts Cloudflare's
 record under Device ID, which is declared, with the fourth type beside it.
 
-**Ask 42.4, the three ids in the service's paths: BDR decides once the
-apps say what moving them costs.** Both apps have had ask 42 since
-2026-12-17 and are answering it; BDR's message to them also asks what
-moving the ids into the request's body would cost each app. Their
-answers, and BDR's decision, come in a later entry, before the freeze.
-
-Still to come from the apps: both apps' answers to ask 42, and iOS's to
-ask 40. Android's answers to ask 40 are in hand and wait for iOS's, so the
-two come in one entry.
+**Ask 42.4, the three ids in the service's paths: they stay**, as BVJ
+decided, once BDR had the apps' costs (the entry above).
 
 ### 2026-12-17, `/privacy` now says what Cloudflare's record of requests shows LIT Bible: the apps' two sentences, What's New, and `/delete-account/` (ask 42.4)
 
