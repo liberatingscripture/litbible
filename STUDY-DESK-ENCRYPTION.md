@@ -38,9 +38,11 @@ BVJ took as written on 2026-12-13 and BDR confirmed on 2026-12-14.
 **It freezes with the record format on 2026-12-22, with the service’s interface** (BVJ,
 2026-12-18; `STUDY-DESK.md` on `claude/featherboa-build`, “Decisions,” 2026-12-22). A change after
 that is a new version (`/2` labels, `v` 2), never a quiet edit (“Order of work,” 4d). **BDR has
-answered every pick this file put to BDR**: BDR’s answers of 2026-11-29 to 1 to 93 (“OK as built”
-to most, and a choice for the rest) and of later dates to 94 on are under each number in “Still
-open,” and what the freeze wrote in is under “Changed for the freeze.” **Three of BDR’s answers
+answered every pick this file put to BDR but one**: BDR’s answers of 2026-11-29 to 1 to 93 (“OK as
+built” to most, and a choice for the rest; 90’s came on 2026-12-18) and of later dates to 94 on are
+under each number in “Still open,” and what the freeze wrote in is under “Changed for the freeze.”
+**17 alone still waits on BDR** (BDR’s part when the service breaks), and changes nothing the apps
+build. **Three of BDR’s answers
 are not what the service does**: 51 (a passkey’s counter), 65 (deleting while Apple can’t be
 reached), and 73 (Apple’s notices). Each is written under its number, and the service is
 unchanged, so each is a change to the service still to make, or to decline (BVJ’s).
@@ -80,8 +82,9 @@ with any of it, or with the spare key.
 **Writing the reference meant reading every sentence here as code, and some said less than code
 needs.** Each such place now says what the reference does, in its own section; “Changed in step
 4b” lists them all, and the ones that were a choice are under “Still open,” 22 to 30, with one
-question it turned up (31). **BVJ said yes to all nine choices on 2026-11-23, so they wait on BDR
-alone**, and the question is put to the apps. No decision of draft 2 was changed, and none
+question it turned up (31). **BVJ said yes to all nine choices on 2026-11-23, and BDR said “OK as
+built” to all nine on 2026-11-29**, and the question was put to the apps, which both answered it (31
+is closed for the freeze). No decision of draft 2 was changed, and none
 of its open items was settled.
 
 **Building the service did the same for “The service’s interface.”** That section now holds the
@@ -3572,8 +3575,8 @@ In order, each a session and a pull request of its own, as the spare key’s ste
    on `suspended` with the notice’s words; a reading page says a notice is waiting; the account
    page shows each one, marks it shown, and keeps what it couldn’t mark; and syncing goes on by
    itself once a suspension is lifted. The readings it made are 156 to 159, with the website’s
-   own sentences; **BVJ took all four as written on 2026-12-16**, and each waits on BDR where it
-   bears on an app (`STUDY-DESK-FOR-THE-APPS.md`, ask 40). Featherboa’s copies take the same
+   own sentences; **BVJ took all four as written on 2026-12-16**, and both apps answered on
+   2026-12-17, with BDR’s yes, where each bears on an app (`STUDY-DESK-FOR-THE-APPS.md`, ask 40). Featherboa’s copies take the same
    (`STUDY-DESK.md`, “Order of work,” 4, this step). The interface didn’t change.
 4. **The words. Written, 2026-12-16**: the seven changes above, both pages’ effective dates
    (2026-12-17), `DISASTER-RECOVERY.md`’s two steps, and `test/desk-notice-words.test.js`.
@@ -4170,7 +4173,8 @@ what a client says to its reader.
    receiving device caps against its own clock (under “A record on the service”). The format’s
    sentence changes with the freeze work, if BDR agrees. BVJ said yes on 2026-11-23, with a merge
    test added in the same step: two devices whose clocks differ must still agree on which edit
-   wins. **Step 4d changed the sentence and added the test** (2026-11-24; for BDR to confirm):
+   wins. **Step 4d changed the sentence and added the test** (2026-11-24; confirmed by BDR on
+   2026-12-14, as the format records, and covered again by BDR’s yes of 2026-12-18):
    merge vectors version 9, and the format’s “Clocks,” “Two devices whose clocks differ,” which
    says what the agreement comes to. Within the format’s five minutes of skew the two agree at
    once; further apart, once the slower clock reaches the stamp, the faster clock’s edit winning;
@@ -4293,7 +4297,7 @@ stood. Code can’t leave a sentence half-read, so wherever draft 2 was silent, 
 text was changed here in the same pull request, and the reference does what the text now says.
 **None of these changes a decision of draft 2.** The ones marked **(a choice)** could reasonably
 have gone another way: each took the smallest reading, and is under “Still open,” 22 to 30. BVJ
-said yes to all nine on 2026-11-23; each still waits on BDR.
+said yes to all nine on 2026-11-23, and BDR said “OK as built” to all nine on 2026-11-29.
 
 1. **HPKE’s published vectors** (“Fixed choices,” “The test vectors”). Draft 2 said the hand-written
    HPKE is checked against “the CFRG’s published RFC 9180 test vectors for this suite.” RFC 9180’s
@@ -5121,8 +5125,8 @@ the service and the reference are as they were.
    service that issued it; iOS’s reinstall check has its guard; and Android needs none. This is
    the open half of Audit 9’s decision 10 (`STUDY-DESK.md`, “Before accounts open”).
 2. **“Still open,” 31, is closed**: the format asks the `Z` form of a trash record’s times too.
-3. **BDR’s answers are under each number in “Still open”**: those of 2026-11-29 to 1 to 93, and
-   the apps’ to 93 and to 156 to 159. The sentences above that still said “for BDR to confirm”
+3. **BDR’s answers are under each number in “Still open”**: those of 2026-11-29 to 1 to 93, 90’s
+   of 2026-12-18, and the apps’ to 93 and to 156 to 159. 17 alone still waits on BDR. The sentences above that still said “for BDR to confirm”
    say what BDR answered. Three answers are not what the service does (51, 65, and 73), and the
    service is unchanged.
 4. **The freeze’s date**, 2026-12-22, where this file said “tentatively 2026-12-24.”
@@ -5303,7 +5307,7 @@ from 31:
 
 **From step 4e, for BDR to confirm and BVJ to check.** Building sign-in forced a choice in each of
 these. **Every one was made by me (BVJ’s Claude, 2026-11-24). BVJ has since said yes to thirteen
-(2026-11-24): 42, 43, 44, 46, 47, 49, 50, 52, 54, 55, 56, 57, and 58, which now wait on BDR alone.
+(2026-11-24): 42, 43, 44, 46, 47, 49, 50, 52, 54, 55, 56, 57, and 58, which then waited on BDR alone.
 BVJ left four to BDR to answer: 41, 45, 48, and 53. One is not decided: 51, where BVJ leans
 toward no and asks what BDR thinks.** **BDR answered every one on 2026-11-29**: “OK as built” to 42
 to 49, 53, 54, and 56 to 58 (ask 13; 45, 48, and 53 among them), “good” to 50 and 52, and a choice
@@ -5405,7 +5409,7 @@ test. Changing one before the freeze is cheap. The numbers go on from 40:
 
 **From step 4f, for BDR to confirm and BVJ to check.** Building the account work forced a choice in
 each of these. **Every one was made by me (BVJ’s Claude, 2026-11-24). BVJ was walked through them
-the same day and said yes to seven: 59, 60, 63, 64, 66, 69, and 71, which now wait on BDR alone;
+the same day and said yes to seven: 59, 60, 63, 64, 66, 69, and 71, which then waited on BDR alone;
 and yes to Turnstile on the website’s sign-in page, in 68. BVJ left five to BDR to answer: 61,
 65, 67, 70, and 73, and the rest of 68. BVJ gave no answer on 62, which waits on both.** **BDR
 answered on 2026-11-29**: “OK as built” to 59, 60, 61, 63, 64, 66, and 67 (ask 14) and 69 (ask 9),
@@ -5557,7 +5561,7 @@ numbers go on from 58:
 **From step 4g, for BDR to confirm and BVJ to check.** Building the website’s connector forced a
 choice in each of these, where this file and the format made none. **Every one was made by me
 (BVJ’s Claude, 2026-11-24). BVJ was walked through them the same day and said yes to eight: 74,
-75, 76, 77, 78, 79, 80, and 82, which now wait on BDR alone. BVJ left three to BDR to answer: 81,
+75, 76, 77, 78, 79, 80, and 82, which then waited on BDR alone. BVJ left three to BDR to answer: 81,
 83, and 84, which the walk-through added.** **BDR answered every one on 2026-11-29**: “OK as
 built” to 74 to 80 and 82 (ask 16), and a choice on 81, 83, and 84, under each. None changes a request or
 an answer. What they decide is whether the website and an app, each following the interface, end
@@ -5752,7 +5756,13 @@ Changing one before the freeze is cheap. The numbers go on from 73:
     that an answer after the `#` needs a request with no scope, and Google’s implicit answer for
     `id_token`, are from their documentation. **For BDR to confirm**: the two ids, the two return
     addresses, and that asking for no email address suits the apps’ own use of the same account
-    (the service keeps none either way).
+    (the service keeps none either way). **BDR, 2026-12-18 (on the pull request that froze this
+    file): all three are settled.** The ids are Apple’s Services ID `com.litbible.web` and Google’s
+    web client “LIT Bible website,” both already among the service’s `APPLE_CLIENT_IDS` and
+    `GOOGLE_CLIENT_IDS`. Both return addresses are registered at both providers, with the beta
+    address’s beside them (`STUDY-DESK-FOR-THE-APPS.md`, “BDR’s answers to ask 45 and 47.4”).
+    Asking for no email address suits the apps: neither asks Apple for a name or an email. The
+    website’s `PROVIDER_CLIENTS` names neither id yet, so its buttons stay off until it does.
 91. **Audit 9’s three client changes** (“Changed in Audit 9,” 2 to 4; BVJ, 2026-11-26). **For BDR
     to confirm**, since each is something an app builds too: (a) the approval question says when
     the request was made and how its session signed in, from the answer’s `created` and `through`,

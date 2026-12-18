@@ -9979,7 +9979,9 @@ recommendations 1 and 4), again as the website's Claude recommended
    `/approvals/:id`, `/ways/:id`): the routes are rare, only the account's
    owner can read Cloudflare's sample, for 30 days, `/privacy` will say
    such a record exists, and moving them days before the freeze would
-   change both apps and the website. BDR can say otherwise under ask 42.4.
+   change both apps and the website. **BDR agreed under ask 42.4** (2026-12-17, with
+   Android; iOS would have moved them if BVJ were willing; `STUDY-DESK-FOR-THE-APPS.md`, “from
+   the apps: asks 40, 42, and 43”), so they stay.
 
 Still open: the dated note in LSC's records on why no export filing is
 owed (19; the website's Claude drafts it for BVJ).

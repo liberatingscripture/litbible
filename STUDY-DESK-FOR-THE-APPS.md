@@ -943,7 +943,11 @@ the freeze” lists these):
    2026-11-29 to 1 to 93 (“OK as built” to most, and your pick on 50, 51,
    52, 55, 62, 65, 68, 70, 71, 73, 81, and 83 to 89), both apps' run of
    crypto vectors version 5 under 93, and both apps' answers of
-   2026-12-17 under 156 to 159.
+   2026-12-17 under 156 to 159. **90 too**, from your review of the pull
+   request on 2026-12-18: the website's two ids are in the service, both
+   return addresses are registered at both providers, and asking for no
+   email address suits the apps. **17 alone still waits on you** (your
+   part when the service breaks), and the freeze doesn't wait on it.
 4. **The freeze's date**, 2026-12-22, where the spec said “tentatively
    2026-12-24,” and the notice's members, request, and refusal freeze
    with it, since 139 to 155 are settled and both apps said they can
