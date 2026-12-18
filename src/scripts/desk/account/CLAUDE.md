@@ -31,9 +31,10 @@ and rule 21's three seconds. **The Turnstile check is on in the
 preview** (2026-11-25: BVJ made the widget, for `litbible.net` alone, and
 set its secret; `workers/CLAUDE.md`, “The notebook service”), so “Create
 an account” shows the widget there, and not from the dev server, whose
-address the widget refuses. No widget has been seen on `litbible.net`'s
-sign-in page yet. Under the enforced policy (step 4i, 2026-12-17), on a
-local build served with its headers and Cloudflare's test keys, “Create an
+address the widget refuses. **BVJ saw it work on `litbible.net`'s
+sign-in page under the enforced policy** (step 4i, live 2026-12-18:
+“turnstile works”). Before the merge, a local build served with its
+headers and Cloudflare's test keys had shown the same: “Create an
 account” loaded Turnstile's script and challenge frame and the service
 accepted the token. **BVJ made a real passkey on a Windows
 laptop and signed in with it from `litbible.net`** (2026-11-25), the
