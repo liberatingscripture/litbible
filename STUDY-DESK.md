@@ -7080,11 +7080,26 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
        person does, so that no sentence promises more than is true.
    17. **The stores' forms at each setting** (new; BDR's, Audit 9's
        decision 9): how the notebook is declared for a reader who keeps the
-       default, and for one with the option on.
+       default, and for one with the option on. **Added 2026-12-17**
+       (BDR's, for iOS 2.3's forms): what counts as “collected,” item by
+       item, against everything `/privacy` says the service keeps, and
+       whether User ID, Device ID, and Other User Content are enough.
    18. **A breach** (new, found in the research, 2026-11-29): what LIT
        owes readers if the service's secret or a default notebook is ever
        exposed, where Oregon's breach law would often ask nothing.
-   19. **Where the SBLGNT's credit goes** (new, 2026-11-29; answered).
+   19. **United States export rules for the encryption** (new,
+       2026-12-17; BDR's): whether LSC owes a yearly self-classification
+       report or any other filing for apps and a website that encrypt
+       with standard algorithms, how App Store Connect's export questions
+       and `ITSAppUsesNonExemptEncryption` are answered, and whether
+       Google Play asks anything like them.
+   20. **What Cloudflare keeps of each request** (new, found in the
+       research, 2026-12-17): whether LIT Bible's own Cloudflare account
+       can read the address and path of requests to the service and the
+       site, for how long, and what `/privacy`'s “that count is all”
+       should then say. BVJ looked the same day: it can, for a sample of
+       requests, for 30 days, on the live site as well.
+   21. **Where the SBLGNT's credit goes** (new, 2026-11-29; answered).
        Fable's research: CC BY 4.0 asks for the credit wherever the
        adaptation is shared, in a way reasonable for the medium (§3(a)(1)
        and (2)), and a bare “License” link credits weakly; the reading
