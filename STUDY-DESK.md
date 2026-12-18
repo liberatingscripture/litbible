@@ -6521,6 +6521,10 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
      the service checks it (both apps, ask 49.3), then the service's
      checks; each app builds its half once its interface is written. BVJ
      expects the interfaces this weekend (2026-12-18, under “Decisions”).
+     **Both are designed** (2026-12-18; the spec's “The apps prove they
+     are the apps”), and **BVJ took all twelve picks the same day**
+     (“Still open,” 161 to 172; under “Decisions”). For BDR to confirm
+     (ask 50). Not built.
    - **Both stores' privacy forms** (BDR; decision 9, and
      `STUDY-DESK-FOR-THE-APPS.md`, ask 25.3): the plain fields and the
      notebook declared as collected, answered for the default, where LIT
@@ -10051,6 +10055,45 @@ inviting anyone to the beta. At least to the website beta.” So:
 - **The edits land before anyone is invited to the website's beta**
   (`beta2027.litbible.net`; the entry of 2026-12-18 on `main`, “the
   beta”).
+
+### 2026-12-18 (the apps' attestation: all twelve picks, as written)
+
+The apps' attestation interfaces, App Attest's for iOS and Play
+Integrity's for Android, drafted the same day as BVJ's answer to ask 49.3
+expected (the spec's “The apps prove they are the apps,” and “Still
+open,” 161 to 172; `STUDY-DESK-FOR-THE-APPS.md`, ask 50). Each choice was
+put to BVJ in plain words with the other way, and asked “Take the twelve
+attestation picks (161 to 172) as recommended?”, BVJ answered **“Yes, all
+twelve.”** So, as the picks say:
+- **Only an app's new passkey account asks for the proof** (161), carried
+  on `POST /sign-in/new-passkey` over the options' challenge (162).
+  Sign in with Apple and with Google, and every sign-in to an account
+  that exists, never need it.
+- **Required from the launch**, in the change that opens accounts, and
+  checked whenever an app sends it before then (163); `GET /sign-in`
+  says what is checked and whether it is required (164).
+- **Play Integrity passes Play's own copy of the app on a genuine phone**
+  (`PLAY_RECOGNIZED` and `MEETS_DEVICE_INTEGRITY`), and the license isn't
+  read (165). **The service opens the verdict itself**, with two keys
+  from Play Console and Play's classic requests, rather than Google with
+  a service account's key (167). This replaces the Google credential the
+  answer to ask 49 expected.
+- **App Attest at sign-up only, keeping nothing** (168), with its
+  certificates checked by code written here on WebCrypto, with no
+  dependency (170).
+- **A device that can't attest makes no passkey account in the app**: an
+  Android phone without Google Play (166), the iOS app on a Mac or the
+  simulator (169). It is offered Sign in with Apple or Google, or
+  litbible.net, and signs in as today.
+- **Development builds and Play's test responses pass on the preview
+  alone** (171), and the refusals are `not_allowed` by the rule
+  `attestation` and `attestation_refused` with a reason (172).
+
+BVJ decided these without BDR in the conversation, and each changes what
+an app builds, so each is **for BDR to confirm** (ask 50). Nothing is
+built: the service's checks are a step of their own, a pull request to
+`workers/notebook-service/` that redeploys the preview, before the apps'
+public release with accounts.
 
 ### 2026-12-18 (ask 49: production by 2026-12-21, a test notice and suspension before BVJ leaves, and the attestation interfaces this weekend)
 

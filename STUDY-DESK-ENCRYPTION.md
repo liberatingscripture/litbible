@@ -46,6 +46,13 @@ are not what the service does**: 51 (a passkey’s counter), 65 (deleting while 
 reached), and 73 (Apple’s notices). Each is written under its number, and the service is
 unchanged, so each is a change to the service still to make, or to decline (BVJ’s).
 
+**The apps’ attestation is designed and not built** (2026-12-18; “The service’s interface,” “The
+apps prove they are the apps”): what the iOS app sends for App Attest and the Android app for
+Play Integrity when it makes a passkey account, and when the service checks it, which BVJ requires
+before the apps’ public release with accounts (86). It only adds to the interface. Its twelve
+choices are picks under “Still open,” 161 to 172. **BVJ took all twelve as written on 2026-12-18**
+(“Yes, all twelve”), and they wait on BDR (`STUDY-DESK-FOR-THE-APPS.md`, ask 50).
+
 **A notice the service can put on a reader’s devices is built in the service** (2026-12-15;
 “The service’s interface,” “A notice from the service”; the preview takes it when its pull
 request merges, with migration `0006`). It is the step BVJ set before accounts open, designed on
@@ -505,6 +512,7 @@ the website; Android may take Tink or write HKDF and HPKE on the platform’s pr
 | `lit-holder/1` | first line | a holder record’s AAD |
 | `lit-holder-card/1` | first line | a holder card’s AAD |
 | `lit-approve/1 request`, `lit-approve/1 grant` | first line | the two approval MACs |
+| `lit-attest/1` | first line | the request’s hash an app attests over when it makes a passkey account (designed 2026-12-18, not built; “The apps prove they are the apps”) |
 
 The `/1` is this version. A later version changes the labels, so nothing made under one can be taken
 for the other.
@@ -3619,7 +3627,9 @@ a sign-in still syncs, and one that has pushed too much still pulls and reads it
   one call. The service stores no address and logs none (under “What the service holds”).
 - **Nothing in this version tells a person from a program at sign-up.** A passkey or a provider
   account is needed to make an account, and the limit above bounds how fast. Whether the website’s
-  sign-in page and the apps should prove more is “Still open,” 68.
+  sign-in page and the apps should prove more is “Still open,” 68. The website’s does since step
+  4h (Turnstile, under “Signing in”); the apps’ is designed and not built (“The apps prove they
+  are the apps,” 2026-12-18).
 
 ### Signing in
 
@@ -3721,7 +3731,8 @@ POST /sign-in/google        { "challenge": "<32 bytes>", "idToken": "<the token>
   its body is not read**, as before. Only a browser sends `Origin`, and Turnstile needs a
   browser, so until the apps attest themselves **a program can skip the check by sending no
   `Origin`**: this closes the website’s door and leaves the apps’ open. Every other sign-in
-  request, `POST /sign-in/new-passkey` included, is unchanged.
+  request, `POST /sign-in/new-passkey` included, is unchanged. **What would close the apps’ door
+  is designed and not built** (2026-12-18): “The apps prove they are the apps,” below.
 - **Every sign-in answers the same four members**: `token`, the session, shown this once;
   `expires`; `created`, true when this request made the account; and `way`, the way in that was
   used, as `GET /account` lists it. The session is signed in. On an account with a notebook the
@@ -3900,6 +3911,233 @@ DELETE /ways/<id>
   wrong form) is `gone` with `what: "way"`. A twentieth way in is the last: the next is
   `too_many` with `what: "ways"`.
 
+### The apps prove they are the apps (designed 2026-12-18, not built)
+
+**Designed, not built: nothing in this section is in the service yet.** It answers “Still open,”
+86, and ask 49.3 of `STUDY-DESK-FOR-THE-APPS.md`: what each app sends to prove it is the real app,
+and when the service checks it. Every choice it makes is a pick under “Still open,” 161 to 172,
+**and BVJ took all twelve as written on 2026-12-18** (“Yes, all twelve”); they wait on BDR (ask
+50). It only adds to the interface: one member of
+`GET /sign-in`’s answer, one member of `POST /sign-in/new-passkey`, one rule, and one refusal. A
+client that sends nothing new is answered as today until a deployment requires the proof (163).
+
+**What attestation is.** Apple and Google each give an app a way to prove to its own service that
+a request comes from the real app, unaltered, on a real phone. **On an iPhone it is Apple’s App
+Attest**: the app makes a key inside the phone’s security chip, and Apple signs a statement that
+the key belongs to this app on a genuine Apple device. **On Android it is Google’s Play
+Integrity**: Google Play hands the app a sealed verdict saying whether the app is the copy Play
+distributes and whether the phone is a genuine, unmodified Android device. In both, the app asks
+for the proof over a value the service chose, so a proof is good for one request and no other. A
+program pretending to be the app, on a computer, can make neither.
+
+**Why the service asks for it.** The website’s door to a new account is guarded by Turnstile
+(“Signing in”). The apps’ door isn’t: a request with no `Origin` header is not checked, so a
+program can make accounts by the thousand by leaving the header off. **BVJ requires the apps to
+attest before their public release with accounts** (2026-11-26, Audit 9’s decision 2, in place of
+Workers Paid; 2026-12-17, not before the private beta). This section is how that door shuts.
+
+**What it closes, and what it doesn’t.** It makes every passkey account an app makes cost a real
+phone running the real app. It doesn’t limit what one account does once it exists (the ceiling and
+the limits do: “Records,” “How often a client may ask”), and it doesn’t stop a person with real
+phones. Sign in with Apple and with Google are not asked for it (161): an account made that way
+already costs an Apple or Google account, and the website asks no Turnstile of them either.
+
+#### Which request carries it
+
+**`POST /sign-in/new-passkey`, from an app** (161, 162). Making an account with a passkey takes two
+requests: the options, which hand out a challenge, and the new passkey’s answer, which makes the
+account. The proof rides on the second, made over the challenge the first handed out, so the app
+can make it while the reader is at the passkey sheet, and needs no request of its own.
+
+```text
+GET /sign-in
+  → { "ways": [ … ], "turnstile": "<site key>" (where Turnstile is on),
+      "attest": { "with": ["appAttest", "playIntegrity"],
+                  "required": true } }          only where the deployment checks one or both
+
+POST /sign-in/new-passkey   { "credential": <a registration response>,
+                              "appAttest": "<bytes: the attestation object>" }     the iOS app
+POST /sign-in/new-passkey   { "credential": <a registration response>,
+                              "playIntegrity": "<the integrity token>" }       the Android app
+  → as today
+```
+
+- **`attest`** is in `GET /sign-in`’s answer only where the deployment checks at least one of the
+  two (164). `with` names the members it checks; `required` is true where an app’s new passkey
+  account must carry one that passes. **An app sends its member only where `with` names it**, and
+  where `required` is true and its device can’t attest, it doesn’t offer a passkey account (“A
+  device that can’t attest”).
+- **`appAttest`** is the attestation object `DCAppAttestService.attestKey` returns, as bytes (1 to
+  16,384). **`playIntegrity`** is the token a classic Play Integrity request returns, as text (1 to
+  16,384 characters of base64url and `.`). A request carries at most one: one with both is
+  `bad_request` with `field: "body"`. A member `with` doesn’t name is ignored, as an unknown member
+  is today, so an app may send its member before a deployment checks it.
+- **Which requests need one.** A challenge `POST /sign-in/new-passkey/options` makes for a request
+  with no `Origin` is **an app’s challenge**, and the service keeps that with it. **Where `required`
+  is true, `POST /sign-in/new-passkey` answering an app’s challenge must carry an attestation that
+  passes, whatever its own headers say**, so a program can’t take an app’s challenge and answer it
+  as a browser. Answering a browser’s challenge (one made for a request with an `Origin`, after
+  Turnstile where Turnstile is on), it needs none. The door is shut only where both are on:
+  Turnstile for a request with an `Origin`, attestation for one without.
+- **A member the deployment checks is checked whenever it is sent**, required or not, and one
+  that fails is refused. `POST /sign-in/new-passkey/options` is unchanged: an app’s body is still
+  not read.
+- **Nothing else asks for it**: not the options, not a passkey’s sign-in, not Apple’s or Google’s,
+  and not adding a way in to an account that exists (“Ways to sign in”).
+
+#### What the app proves it over
+
+Both apps make their proof over the same 32 bytes, **the request’s hash**:
+
+```text
+SHA-256( UTF-8( "lit-attest/1" + "\n" + challenge ) )
+```
+
+where `challenge` is `publicKey.challenge` from `POST /sign-in/new-passkey/options`, the base64url
+text exactly as the service sent it, and `"\n"` is one line feed (the label is under “Labels”).
+
+- **iOS** passes the request’s hash to `attestKey(_:clientDataHash:)` as `clientDataHash`, for a
+  key it made with `generateKey()` for this sign-up (168).
+- **Android** makes a classic request (`IntegrityManager.requestIntegrityToken`) with the request’s
+  hash as its `nonce`, base64url with no line breaks, as Google asks (167). The service reads
+  `requestDetails.nonce` back with or without padding and compares bytes.
+
+The challenge is good once and for five minutes, so a proof can’t be played again, and it is the
+same challenge the new passkey signs, so the proof belongs to the request that makes the account.
+
+#### What the service checks, and in what order
+
+`POST /sign-in/new-passkey`, with the limit on beginning a sign-in counted first, as always:
+
+1. the form, the attestation member’s now included (`bad_request`);
+2. that it carries no PRF result (`not_allowed`, `prf_results`), and what its client data says of
+   itself (`passkey_refused`);
+3. the challenge, used up whatever follows (`gone`);
+4. the origin and the new passkey, as today (`passkey_refused`);
+5. **the attestation**: answering an app’s challenge where one is required, a request that carries
+   none the deployment checks is `not_allowed` by the rule `attestation`; one that is carried is
+   checked as below, and one that fails is `attestation_refused` with its `reason`;
+6. then the account is written, or `exists`.
+
+**The attestation is the last check, and nothing is written before it passes** (162). The
+passkey’s checks are quick and need nothing from outside, so a request that would fail them never
+spends an attestation’s. For a browser, Turnstile’s check on the options request comes first of
+all, as today.
+
+#### What passes: App Attest
+
+Apple’s steps (Apple’s page “Validating apps that connect to your server,” “Verify the
+attestation”), checked in this order by code written here, on WebCrypto (170). Each failure is
+`attestation_refused` with the `reason` beside it:
+
+1. **The form** (`form`): CBOR, with `fmt` `"apple-appattest"`, an `attStmt` holding `x5c` (two
+   certificates) and `receipt`, and `authData`.
+2. **The certificates** (`chain`): the first, the key’s own certificate, is signed by the second,
+   and the second by Apple App Attestation Root CA, whose certificate is written into the service
+   (a P-384 key, good from 2020-03-18 to 2045-03-15, from Apple’s certificate authority page); the
+   second says it is a certificate authority; each is within its dates now.
+3. **The challenge** (`nonce`): the key’s certificate’s extension `1.2.840.113635.100.8.2`, a
+   sequence, holds one octet string, and it is SHA-256 of `authData` followed by the request’s hash.
+4. **The key** (`key`): `authData`’s credential id is SHA-256 of the key’s certificate’s public
+   key, as its uncompressed point. That is the key identifier, so the app needn’t send it.
+5. **The app** (`app`): `authData`’s RP ID hash is SHA-256 of the iOS app’s App ID: its prefix
+   (normally the team’s id), a period, and its bundle id (`APP_ATTEST_APP_ID`).
+6. **The counter** (`counter`): 0.
+7. **The environment** (`environment`): `aaguid` is `appattest` followed by seven zero bytes, the
+   production environment; on the preview, also `appattestdevelop` or `appattestsandbox`, the two
+   names Apple’s pages give the development environment (171).
+
+**The receipt is not read, and nothing of the attestation is kept** (168): not the key, not the
+receipt. Apple’s page also lists two newer checks, of the build’s kind and version; the service
+reads neither (170).
+
+#### What passes: Play Integrity
+
+The token is a JWE (`A256KW`, `A256GCM`) around a JWS (`ES256`). **The service opens it itself**,
+with the two keys Play Console gives a developer who manages them (167), and reads the verdict.
+Each failure is `attestation_refused` with the `reason` beside it:
+
+1. **The token** (`form`): it opens with the decryption key, its signature holds under the
+   verification key, and the verdict is JSON.
+2. **A test** (`test`): in production, a verdict that says it is Play Console’s test response
+   (`testingDetails.isTestingResponse`) is refused; the preview takes one (171).
+3. **The challenge** (`nonce`): `requestDetails.nonce` is the request’s hash.
+4. **The app’s name** (`package`): `requestDetails.requestPackageName` and
+   `appIntegrity.packageName` are both `PLAY_INTEGRITY_PACKAGE` (`com.litbible.app`).
+5. **The time** (`time`): `requestDetails.timestampMillis` is no more than five minutes before the
+   check, with a minute’s grace each way, as for an identity token.
+6. **The app** (`app`): `appIntegrity.appRecognitionVerdict` is `PLAY_RECOGNIZED`, and
+   `certificateSha256Digest` names one of the signing certificates the deployment’s Android origins
+   name (`PASSKEY_ORIGINS`, as `public/.well-known/assetlinks.json` lists them), compared as bytes
+   (165).
+7. **The device** (`device`): `deviceIntegrity.deviceRecognitionVerdict` includes
+   `MEETS_DEVICE_INTEGRITY` (165).
+
+**`accountDetails.appLicensingVerdict` is not read** (165), and neither is any verdict Play Console
+must be told to add.
+
+#### A device that can’t attest
+
+- **The iOS app where `DCAppAttestService.isSupported` is false**: Apple says it is false on every
+  Mac, the iPhone and iPad app on a Mac with Apple silicon included, and the simulator can’t attest
+  either. App Attest is in iOS from 14, and an account needs iOS 26.4, so **every iPhone and iPad
+  that can have an account can attest** (169).
+- **An Android phone without Google Play** (no Play Store, or no Play services: Play Integrity
+  answers `PLAY_STORE_NOT_FOUND` or `PLAY_SERVICES_NOT_FOUND`), or one Google doesn’t call genuine:
+  rooted, an unlocked bootloader on Android 13 or later, or an emulator (166).
+- **Where the proof is required, neither makes a passkey account from the app.** Reading
+  `attest.required`, the app doesn’t offer one there, and offers Sign in with Apple or Google
+  instead, where the device can use them, or making the account on litbible.net. One that tries
+  anyway is refused. **Signing in to an account that exists never needs the proof**, by any way,
+  so the same reader signs in on that device as today, and may add a passkey to the account there
+  (“Ways to sign in”).
+- **Apple’s server out of reach** (`DCError.serverUnavailable`), or a Play Integrity error on a
+  phone that has Play: the challenge runs out in five minutes, so the app starts the sign-up again
+  later, or offers the same other ways. What it says is the app’s.
+
+#### The refusals
+
+- **`not_allowed` by the rule `attestation`**: the request answers an app’s challenge, the
+  deployment requires the proof, and the request carried none the deployment checks.
+- **`attestation_refused` (403) with `reason`**: an attestation was carried and didn’t pass. For
+  `appAttest`: `form`, `chain`, `nonce`, `key`, `app`, `counter`, or `environment`. For
+  `playIntegrity`: `form`, `test`, `nonce`, `package`, `time`, `app`, or `device`. **A client treats
+  them alike**: this device can’t make a passkey account here; the word is for a developer’s log.
+  The challenge is spent, so a client that tries again starts from new options (172).
+- **`error` (500)** where the deployment’s own settings are broken (a key that won’t import, an App
+  ID in the wrong form): sending the request again changes nothing until the deployment is mended,
+  as for a broken service key. A token sealed to keys the deployment doesn’t hold can’t be told
+  from a forged one, and is `attestation_refused` with `form` (167).
+- **No `provider` refusal**: the service calls no one to check either proof (167, 170).
+
+#### What the deployment holds, and who provides it
+
+- **`APP_ATTEST_APP_ID`**, a variable and not a secret: the iOS app’s App ID. App Attest is checked
+  where it is set. Its two parts are public (the team’s id is already `APPLE_TEAM_ID`, and the
+  bundle id is in `APPLE_CLIENT_IDS`); BDR confirms the prefix.
+- **`PLAY_INTEGRITY_PACKAGE`**, a variable, with the secrets **`PLAY_INTEGRITY_DECRYPTION_KEY`** and
+  **`PLAY_INTEGRITY_VERIFICATION_KEY`**, the two keys from Play Console. Play Integrity is checked
+  where all three are set. The verification key is a public key, but the two arrive and move
+  together, so both are secrets.
+- **`ATTESTATION_REQUIRED`**, a variable: `on` where an app’s new passkey account must carry a proof
+  (163). Production takes it in the change that opens accounts, and the preview never does. A
+  deployment that requires the proof must check both, which the service’s config test will hold.
+- **From BDR, for iOS**: the App Attest capability on the app’s identifier in the Apple developer
+  account; the App ID’s prefix; and, for the service’s tests, one attestation object from a
+  development build, made over the request’s hash for a challenge the website’s side gives. It holds
+  nothing personal: Apple’s certificates, a key identifier, and a receipt.
+- **From BDR, for Android**: Play Integrity on in Play Console with the Cloud project linked
+  (already on BDR’s list); Play Console switched to keys BDR manages, and the two keys handed to BVJ
+  as files, the way Apple’s key came; and **no switch back to Google’s keys without telling BVJ
+  first**, since switching back stops the downloaded keys at once, and every Android passkey account
+  with them (167).
+- **From BVJ**: the picks (taken, all twelve, on 2026-12-18); the two secrets set from BDR’s files
+  by path, never opened, pasted, or attached in a conversation (`workers/CLAUDE.md`); and
+  `ATTESTATION_REQUIRED` in production’s configuration, in the change that opens accounts.
+- **Building the checks is a later step of its own**: a pull request to `workers/notebook-service/`,
+  which redeploys the preview when it merges, built to this section and the picks as BVJ took them,
+  with BDR’s answers to ask 50.
+
 ### The preview’s way in
 
 **On the preview only, and never part of the interface.** It was built before sign-in (step 4c)
@@ -3987,6 +4225,14 @@ checks: sending the request again changes nothing until the deployment is mended
 word `suspended`, in the table. Only `not_found` (a path the service doesn’t have), `slow_down`,
 and `sign_in` come before it. `POST /notices/shown` answers `not_open`; `not_allowed` by the
 rule `new_session`, with `until`; and `bad_request` with `field` `ids` or `ids[1]`.
+
+**From the apps’ attestation, designed 2026-12-18 and not built** (under “The apps prove they are
+the apps”; “Still open,” 172): `not_allowed` gains the rule `attestation` (a new passkey account
+from an app, where the deployment requires the proof, carried none), and a new word,
+`attestation_refused` (403), carries `reason`: `form`, `chain`, `nonce`, `key`, `app`, `counter`,
+or `environment` for App Attest, and `form`, `test`, `nonce`, `package`, `time`, `app`, or
+`device` for Play Integrity. A client treats them alike: this device can’t make a passkey account
+here, and the reader is offered another way. Neither word is answered until the service is built.
 
 **“Conflict” is not a refusal**: it is one row’s answer inside a `POST /rows` that was answered
 200 (above). **“Waiting” is not a refusal either**: a request that must wait is answered 200 with
@@ -5131,6 +5377,30 @@ the service and the reference are as they were.
    service is unchanged.
 4. **The freeze’s date**, 2026-12-22, where this file said “tentatively 2026-12-24.”
 
+## Designed for the apps’ attestation (not built)
+
+Written on 2026-12-18 for ask 49.3 of `STUDY-DESK-FOR-THE-APPS.md` (BVJ’s answer the same day:
+“this weekend”), from Android’s four points in the entry “from the apps: asks 47.1 and 47.2” and
+Apple’s and Google’s own pages, read that day. **Additions only, and none of it built**: no
+request, answer, check, or vector that exists changed, and the service and the reference are as
+they were. Each addition is one an interface may take after the freeze, since a client that sends
+nothing new is answered as before.
+
+1. **“The apps prove they are the apps,”** under “The service’s interface”: App Attest’s and Play
+   Integrity’s interfaces, what each app sends, when the service checks it, what passes, what a
+   device that can’t attest gets, and what the deployment needs from BDR and BVJ.
+2. **One label**, `lit-attest/1` (“Labels”).
+3. **One rule and one word** under “What the service answers when it refuses”: `attestation`, and
+   `attestation_refused`.
+4. **Twelve picks**, “Still open,” 161 to 172, with a pointer from 86. **BVJ took all twelve as
+   written on 2026-12-18** (“Yes, all twelve”), and each waits on BDR (ask 50).
+5. **Pointers** from “Signing in” (Turnstile) and “How often a client may ask.”
+
+The entry “BVJ’s answers to ask 49” expected a Google credential the service would decode Play
+Integrity’s tokens with. Pick 167 has the service open them itself with two keys from Play
+Console instead, which need no call to Google, and keeps Google’s credential as the other way;
+BVJ took it with the rest.
+
 ## Still open
 
 **For BDR to confirm**, since each changes what the apps build. The first six are BVJ’s calls of
@@ -5708,7 +5978,10 @@ Changing one before the freeze is cheap. The numbers go on from 73:
     many addresses could otherwise spend a day’s writes through the apps’ door, and the ceiling
     (92) bounds one account, not how many. **BDR, 2026-11-29: yes, both apps attest before
     launch**, with the design as built. **BVJ, 2026-12-17: before the apps’ public release with
-    accounts, not before their private beta** (`STUDY-DESK.md`, “Decisions”).
+    accounts, not before their private beta** (`STUDY-DESK.md`, “Decisions”). **Both interfaces
+    are designed and not built** (2026-12-18): “The apps prove they are the apps,” under “The
+    service’s interface,” with its choices as picks 161 to 172. **BVJ took all twelve as written
+    that day**, and they wait on BDR (ask 50).
 87. **The link a QR code carries is `https://litbible.net/account/connect/#a=<16 characters>`,
     the code’s characters unbroken.** “The link” recommended this shape and left the exact
     address to be settled. The website’s account page shows it as a QR code beside the code in
@@ -6609,3 +6882,144 @@ the words’ step).
      The other way says “on a device that has opened your notebook,” which is exact and sends a
      reader to a distinction the page explains two sections earlier. **For BDR**: nothing; an
      app shows a notice as `GET /account` lists it.
+
+**161 to 172 are the apps’ attestation, designed and not built** (2026-12-18; “The apps prove they
+are the apps,” and “Designed for the apps’ attestation”). Each is a choice the design made, with a
+pick and the other way, and each was put to BVJ in plain words, written for a reader who has never
+met attestation (“What attestation is”). **BVJ took all twelve as written on 2026-12-18**: asked
+“Take the twelve attestation picks (161 to 172) as recommended?”, BVJ answered “Yes, all twelve”
+(`STUDY-DESK.md`, “Decisions,” 2026-12-18, the apps’ attestation). **Each waits on BDR**
+(`STUDY-DESK-FOR-THE-APPS.md`, ask 50), and the service has none of it yet.
+
+161. **Only an app’s new passkey account asks for the proof** (“Which request carries it”). Three
+     requests can make an account: a new passkey, and a first Sign in with Apple or with Google.
+     **The pick**: the new passkey alone. It is the door a program walks through for nothing,
+     since a program can make passkeys by the thousand and can’t make Apple or Google accounts that
+     way. It is also the one door Turnstile guards on the website: a program can send Apple’s or
+     Google’s sign-in with an `Origin` header, looking like the website, where nothing is asked, so
+     asking the apps for a proof there would close nothing. The other ways: **(a)** a first Apple
+     or Google sign-in from an app too, which means something only with Turnstile on the website’s
+     Apple and Google sign-ins as well, and leaves an Android phone without Google Play no way to
+     make an account in the app; **(b)** every sign-in from an app, which guards accounts that have
+     already passed the door. **For BDR**: only the passkey sign-up attests.
+162. **The proof rides on the new passkey’s answer, made over the options’ challenge** (“Which
+     request carries it”; “What the service checks”). **The pick**: `POST /sign-in/new-passkey`
+     carries it, made over the challenge `POST /sign-in/new-passkey/options` handed out. The
+     service keeps with that challenge that it was made for an app (a request with no `Origin`),
+     and the answer to an app’s challenge needs the proof whatever headers it sends. It is checked
+     after the passkey and before anything is written. So the app needs no new request, can make
+     the proof while the reader is at the passkey sheet (Play Integrity’s classic request takes a
+     few seconds), and the proof belongs to the very request that makes the account. The other way
+     puts it on the options request, where Turnstile is, over a challenge of its own from a new
+     request: three requests where there were two, and the wait before the passkey sheet appears.
+     **For BDR**: the member and the request’s hash.
+163. **Required from the launch, and checked whenever it is sent before then** (“Which requests
+     need one”). BVJ wants the proof before the apps’ public release and not before the beta
+     (2026-12-17). **The pick**: a deployment setting, `ATTESTATION_REQUIRED`, turned on in
+     production by the change that opens accounts and never on the preview. Until then a proof an
+     app sends is checked, and refused if it fails, and an app that sends none is answered as
+     today. So testers’ builds that don’t attest yet still work through the beta, BDR can try each
+     app’s half against the preview with the real checks, and the launch is the day the door
+     shuts. The other way turns it on in production as soon as the checks are built, which shuts
+     the passkey door to testers’ builds that don’t attest yet (Apple and Google still work for
+     them). **For BDR**: a build sends its member wherever `GET /sign-in` names it.
+164. **`GET /sign-in` says what is checked, and whether it is required** (“Which request carries
+     it”). **The pick**: `attest`, with `with` and `required`, beside `turnstile` and only where a
+     proof is checked. An app then doesn’t spend a few seconds where nothing checks, and, more to
+     the point, doesn’t offer a passkey account on a device that can’t attest where the proof is
+     required, rather than walking the reader through the passkey sheet to a refusal. The other
+     way says nothing, and an app learns only from a refusal. **For BDR**: read it before offering
+     “make an account with a passkey.”
+165. **Play Integrity passes Play’s own copy of the app on a genuine phone, and doesn’t ask whether
+     Play licensed it** (“What passes: Play Integrity”). Play’s verdict says three things. **Is the
+     app recognized**: the copy running is the one Google Play distributes, signed with LIT Bible’s
+     certificate, and not a modified one. **Does the device have integrity**: a genuine, certified
+     Android phone, not rooted and not an emulator. Google’s default level, `MEETS_DEVICE_INTEGRITY`,
+     is the one Play sends without being asked; a looser “basic” and a stricter “strong” are added
+     only if Play Console is told to. **Is the app licensed**: this Google account installed it
+     from Play. **The pick**: the app recognized and the device at Google’s default level, both
+     required, and the license not read. The app is free, and recognition already proves it is LIT
+     Bible’s own copy; the license would refuse a reader who has the real app but isn’t signed in
+     to Play, or got it another way, and would stop no program. The other ways: **(a)** require the
+     license too; **(b)** accept “basic,” which admits rooted phones and phones Google hasn’t
+     certified (on Android 13 and later only with a license), and which Play Console must be told
+     to send. **For BDR**: nothing to turn on in Play Console for the pick.
+166. **An Android phone without Google Play can’t make a passkey account in the app** (“A device
+     that can’t attest”). Play Integrity needs the Play Store and Play services. A phone without
+     them (some makers’ phones, and systems people install to leave Google out) gets an error
+     instead of a verdict, and a rooted phone gets a verdict that fails. **The pick**: where the
+     proof is required, such a phone isn’t offered a passkey account in the app. Its reader makes
+     the account with Apple (or Google, where the phone can), or on litbible.net, and then signs in
+     on the phone by any way, which never needs the proof. The other way lets a phone that says it
+     has no Play through without a proof, but the service can’t tell such a phone from a program
+     saying the same thing, so that opens the door again. **For BDR**: Android’s words for it, and
+     which ways the app offers instead.
+167. **The service opens Play Integrity’s verdict itself, with two keys from Play Console** (“What
+     passes: Play Integrity”). Google seals each verdict so that only LIT Bible’s side can read it,
+     and there are two ways to open it. **Google’s way**: the service sends the token to Google, and
+     Google sends back the verdict. That needs a Google service account’s key, in effect a password
+     for a robot account in BDR’s Google Cloud project, kept as a secret, and a call or two to
+     Google at every sign-up (within a quota of 10,000 a day), and it works with both of Play’s
+     kinds of request. Google calls it the default. **The service’s own way**: BDR tells Play Console that
+     LIT Bible will manage the keys, and Play Console gives two, one that opens a verdict and one
+     that checks Google signed it, and the service opens the token with WebCrypto, calling no one.
+     That works with Play’s “classic” request alone, which takes a few seconds on the phone where
+     the newer “standard” one takes a fraction of a second; Google describes classic as made for
+     infrequent checks of the most valuable actions, which a sign-up is. **The pick**: the
+     service’s own way. No call to Google can fail a sign-up, the secret opens verdicts and nothing
+     else, and the check is code written here, as a passkey’s is. Its costs: those few seconds,
+     spent while the reader is at the passkey sheet (162), and a rule for BDR, since switching Play
+     Console back to Google’s keys stops the downloaded ones at once. The other way is Google’s, as
+     Android’s note assumed (“a Google credential on the service to decode the token”). **For
+     BDR**: classic requests, and the two keys to BVJ as files.
+168. **App Attest at sign-up only, and the service keeps nothing of it** (“What passes: App
+     Attest”). App Attest has two parts. **Attestation**: once, the app makes a key in the phone’s
+     security chip, and Apple vouches for it. **Assertions**: afterward, the app signs a later
+     request with that key, which proves it is the same app on the same phone. **The pick**:
+     attestation alone, at sign-up, with a new key for each sign-up (Apple’s advice is a key for
+     each account on each device), and nothing of it kept by the service. The door is making an
+     account, and a later sign-in is to an account that has already passed it. The other way also
+     asks for an assertion at every later sign-in: the service then keeps every device’s key and a
+     count for every account (a new table, and a write at every sign-in), the app keeps its key for
+     as long as it is signed in, and Android has nothing alike, so the two apps would differ.
+     Apple’s measure of fraud (how many keys one phone has made lately) comes only from a later
+     call to Apple, after a wait, so it can’t guard a sign-up either way. **For BDR**: after a
+     sign-up the app may drop the key.
+169. **The iOS app on a device that can’t attest is treated as 166’s phone** (“A device that can’t
+     attest”). `isSupported` is false on every Mac, the iPhone and iPad app on a Mac with Apple
+     silicon included, and the simulator can’t attest either. An account needs iOS 26.4, so every
+     iPhone and iPad that can have one can attest. **The pick**: where the proof is required, the
+     app on a Mac doesn’t offer a passkey account and offers Sign in with Apple or Google, or
+     litbible.net; the simulator and development builds make accounts on the preview, which never
+     requires the proof. The other way lets a device that says it can’t attest through, which, as
+     in 166, a program could say. **For BDR**: whether the app is offered on the Mac, or on Vision
+     Pro, at all.
+170. **App Attest’s certificates are checked on WebCrypto, with no dependency** (“What passes: App
+     Attest”). Checking App Attest means reading two certificates in X.509, the form the web’s own
+     certificates take, and checking that Apple’s root signed the chain. **The pick**: as passkeys
+     are checked (the head of `src/webauthn.js` says why): a short reader of the certificates’
+     encoding (DER) written here, beside `src/cbor.js`; Apple’s root certificate written into the
+     service; two ECDSA signatures checked with WebCrypto; each certificate’s dates and the second’s
+     mark as a certificate authority; and tests held to a real attestation from BDR’s development
+     build, as `test/webauthn.test.js` is held to the W3C’s examples. Nothing asks whether Apple has
+     withdrawn a certificate (Apple’s steps ask no such check), and the receipt and Apple’s two
+     newest steps, the build’s kind and its version, are not read. The other way takes a
+     certificate library: the service’s first dependency in sign-in, bringing far more than two
+     certificates need into the place that hands out sessions. **For BDR**: the one attestation
+     object for the tests.
+171. **Which builds pass where** (“What passes”). **The pick**: production accepts App Attest’s
+     production environment alone, which is every TestFlight and App Store build (Apple puts a
+     distributed build in production whatever it was built with), and refuses Play Console’s test
+     responses. The preview also accepts the development environment, by both names Apple’s pages
+     give it (`appattestdevelop` and `appattestsandbox`), and Play Console’s test responses, so
+     BDR’s development builds and Play’s testing settings can be tried there. The other way accepts
+     development builds and test responses everywhere: only BDR can make either, but a test response
+     left on in Play Console would then pass whatever device sent it. **For BDR**: try development
+     builds against the preview.
+172. **The words** (“The refusals”). **The pick**: `not_allowed` by the rule `attestation` where
+     the proof is required and none came, as a missing Turnstile token is `not_allowed` by
+     `turnstile`; `attestation_refused` (403) with `reason` where one came and failed, as a
+     passkey’s answer and an identity token are refused, so a developer’s log says which check; and
+     no `provider` refusal, since with 167’s pick nothing is called. The other way answers every
+     failure `not_allowed` by `attestation`, one word with no reason, as Turnstile does. **For
+     BDR**: the two words, treated alike in what a reader sees.
