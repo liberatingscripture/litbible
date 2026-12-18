@@ -6474,7 +6474,9 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
      `notebook-production-rollback` with none (SV9-2). Prepared, not
      deployed. **BVJ set the day on 2026-12-17**: the weekend before
      2026-12-22, with the database under the `us` jurisdiction and deploys
-     from the workflow (under “Decisions”).
+     from the workflow (under “Decisions”). **Answering by 2026-12-21**
+     (BVJ, 2026-12-18, ask 49.1: “Unless something unexpected happens,
+     yes”), which iOS's testers' build needs for invites by 2026-12-31.
    - **Turnstile in production** (BVJ; the same section). The site key in
      `wrangler.jsonc` and its secret, as the preview has had since
      2026-11-25 (LP9b-5). Not set.
@@ -6485,7 +6487,11 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
      86): App Attest on iOS and Play Integrity on Android, which BVJ
      requires before accounts open in the apps (decision 2). Not built.
      **Before the apps' public release with accounts, not before the
-     private beta** (BVJ, 2026-12-17, under “Decisions”).
+     private beta** (BVJ, 2026-12-17, under “Decisions”). **The service's
+     half is BVJ's side's, and comes first**: what each app sends and when
+     the service checks it (both apps, ask 49.3), then the service's
+     checks; each app builds its half once its interface is written. BVJ
+     expects the interfaces this weekend (2026-12-18, under “Decisions”).
    - **Both stores' privacy forms** (BDR; decision 9, and
      `STUDY-DESK-FOR-THE-APPS.md`, ask 25.3): the plain fields and the
      notebook declared as collected, answered for the default, where LIT
@@ -9710,6 +9716,31 @@ split itself is still a proposal BVJ worked within but hasn't confirmed.
   values, so themes, print and contrast decide how they look, and a
   reader's accessibility font still wins on screen. Left out: images and
   tables. The set can grow later but never shrink.
+
+### 2026-12-18 (ask 49: production by 2026-12-21, a test notice and suspension before BVJ leaves, and the attestation interfaces this weekend)
+
+BVJ's answers to the apps' ask 49 (`STUDY-DESK-FOR-THE-APPS.md`, “from
+the apps: asks 47.1 and 47.2”):
+1. **Production answers by 2026-12-21**: “Unless something unexpected
+   happens, yes.” iOS's testers' build needs it for invites by
+   2026-12-31; if it slips, that build waits for 2026-12-28.
+2. **One notice and one suspension on production before BVJ leaves on
+   2026-12-22**, so BDR can check iOS's sheet and its stop there:
+   “Unless something unexpected happens, yes.” BVJ writes both with
+   `scripts/notice.mjs` (`workers/notebook-service/RUNBOOK.md`, 12), on a
+   test account BDR names, and lifts the suspension when BDR is done.
+3. **The apps' two attestation interfaces**, App Attest's for iOS and
+   Play Integrity's for Android (the spec's “Still open,” 86): “I assume
+   this weekend. I don't actually know what this is.” Claude explained it
+   the same day: each app proves to the service, at sign-up, that the
+   request comes from the real app on a real device, so a program can't
+   make accounts through the apps' door, which Turnstile leaves open
+   (decision 2 of Audit 9). Writing an interface is the website's side's:
+   the request's new member, what the service checks and when, what
+   passes, and what a device that can't attest gets. Claude drafts, BVJ
+   decides the choices, and each app builds its half from it. The
+   service's checks come after, before the apps' public release with
+   accounts (2026-12-17).
 
 ### 2026-12-18 (the beta: one for the apps and the website, Featherboa at an address of its own, and accounts opening with the launch)
 
