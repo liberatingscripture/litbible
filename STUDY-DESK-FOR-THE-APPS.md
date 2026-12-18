@@ -908,10 +908,12 @@ the five in pull request #904, not in place of them.
    system still owes the government a yearly self-classification report is
    a guess on iOS's side, unchecked. One section in the legal research
    would settle it before BDR answers App Store Connect.
-4. **Will Sign in with Google be open to everyone by the first TestFlight
-   build with accounts?** On 2026-11-27 Google's sign-in screen still
-   allowed only its test users (from iOS's notes, not checked since). Until
-   it's open, the notes for Apple's review name only Sign in with Apple.
+4. **When does Sign in with Google open to everyone?** On 2026-11-27
+   Google's sign-in screen still allowed only its test users (from iOS's
+   notes, not checked since). iOS's notes put that setting on BDR's Google
+   account. Does the service need anything more on its side, and should it
+   open before the first TestFlight build with accounts? Until it's open,
+   the notes for Apple's review name only Sign in with Apple.
 
 ### 2026-12-16, the pages promise the notice (step 4): what `/privacy` and the Terms now say, and What's New (ask 41)
 
