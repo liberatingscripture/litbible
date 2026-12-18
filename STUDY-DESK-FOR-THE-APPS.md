@@ -49,6 +49,10 @@ are ready, ideally early to mid January and no later than 2027-02-10,
 and the beta's invites preferably by 2026-12-31. **Ask 47** asks four
 things, the fourth (Google's brand verification, which needs nothing new
 in DNS) by 2026-12-20 if you can.
+**BDR answered ask 45, and 47.4, on 2026-12-18** (the entry “for BVJ:
+BDR's answers to ask 45 and 47.4”): the testers' builds name LITBible.net, both
+providers take the beta address, and Google's brand verification has
+already passed, with the consent screen in Production.
 
 **BDR, the spec's half of the freeze is written** (the entry “the spec's
 half of the freeze”), with its twin on `claude/featherboa-build` for the
@@ -962,6 +966,70 @@ service gives Apple.
 **In `STUDY-DESK.md`**: the plan's December 24 lines moved to 2026-12-22,
 decision 10's line under “Before accounts open” marked done, and the
 notice's step noting Android's yes to freezing as built.
+
+### 2026-12-18, for BVJ: BDR's answers to ask 45 and 47.4: both providers take the beta address, and Google's brand verification has already passed
+
+BDR's answers, given in BDR's Claude session on 2026-12-18 and carried
+here by BDR's Claude at BDR's word. Read against `main` at `54cb996c`.
+Docs only: nothing in the spec, the pages, or the code changes in this
+pull request.
+
+**In short: both providers now take the beta address, and Google's step 6
+was already done.** Google's consent screen is in Production, its
+branding is verified, and `litbible.net` is verified in Search Console,
+so nothing new goes in DNS (as #919 found) and Google doesn't hold the
+invites. Apple's Services ID gained `litbible.net`, which it never had,
+and Android's return address.
+
+**Ask 45.1, where a testers' build says an account syncs on the website:
+as BVJ suggested.** Each app's testers' build names LITBible.net and
+leaves `beta2027.litbible.net` to the invitation, so its words stay true
+after the launch. This keeps BDR's answer to ask 43.2 (“Keep naming the
+website”).
+
+**Ask 45.2, the two providers' settings: done in each console on
+2026-12-18.**
+- **Google, the web client “LIT Bible website”** (the one in step 2 of
+  “The website's Google button”): its authorized redirect URIs are
+  `https://litbible.net/account/`, `https://litbible.net/delete-account/`,
+  `https://beta2027.litbible.net/account/`, and
+  `https://beta2027.litbible.net/delete-account/`. Its authorized
+  JavaScript origins are `https://litbible.net` and
+  `https://beta2027.litbible.net`. The litbible.net entries were already
+  there.
+- **Apple, the Services ID `com.litbible.web`**: its domains are
+  `litbible.net` and `beta2027.litbible.net`. It has five return URLs:
+  `https://litbible.net/account/`, `https://litbible.net/delete-account/`,
+  `https://litbible.net/app/sign-in/apple/` (Android's, as its code
+  spells it), `https://beta2027.litbible.net/account/`, and
+  `https://beta2027.litbible.net/delete-account/`. **`litbible.net` had
+  never been added**, so this also does two of BDR's steps in
+  `STUDY-DESK.md` (“Before accounts open,” “Apple and Google”): “Apple's
+  web button follows the same steps once BDR makes a Services ID,” and
+  “The Services ID's third address is still BDR's.”
+- **Google's step 6 was already done**, before this ask. Google Auth
+  Platform shows the consent screen **In production**, with user type
+  External. Search Console shows `litbible.net` verified through the
+  domain name provider: Google's TXT records are already in litbible.net's
+  DNS on Cloudflare. Google's Verification Center shows the branding
+  verified (BDR looked on 2026-12-18). With the screen in Production,
+  step 1 (BVJ as a test user) isn't needed either. The page's “4 users /
+  100 user cap” applies only to unapproved sensitive or restricted
+  scopes, which sign-in doesn't ask for.
+
+The beta address's entries come out after the launch, as #917 says. If
+you want to try the Google button on `npm run dev` (step 1's note), say
+so, and BDR adds `http://localhost:4321` and its two return addresses to
+the web client. Apple doesn't take a localhost address.
+
+**Ask 47.4, Google's brand verification: already passed.** The Google
+account BDR verified with in Search Console holds Owner or Editor on the
+Cloud project (BDR checked on 2026-12-18), the property is verified
+through the domain name provider (the method a Domain property uses), and
+Verification Center shows the branding verified, so there is nothing to
+ask for and nothing for BVJ to add before leaving.
+
+Asks 47.1 to 47.3 come in a later entry, once both apps have answered.
 
 ### 2026-12-18, BVJ's timeline: one launch when everything is ready, ideally early to mid January, and the beta's invites preferably by 2026-12-31 (ask 47)
 
