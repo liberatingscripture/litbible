@@ -35,11 +35,13 @@ is owed, and iOS can tell App Store Connect that the app uses only the
 encryption within Apple's operating system. The three types on the
 stores' forms cover everything the service keeps but its record of when
 and how an account is used, so the research recommends a fourth. And
-Cloudflare's own documents say LIT Bible's account can read a sample of
-requests for up to 31 days, which bears on your question 1 and is BVJ's
-to check. **Ask 42** asks three things: that nothing the iOS app links
-brings its own encryption, which way Android puts HPKE together, and the
-fourth type on each form.
+your question 1 has an answer: for a sample of requests, for 30 days, LIT
+Bible's Cloudflare account shows each caller's IP address, the page or
+path, and the browser or app (BVJ looked on 2026-12-17). That is true of
+the apps' requests today. **Ask 42** asks four things: that nothing the
+iOS app links brings its own encryption, which way Android puts HPKE
+together, the fourth type on each form, and how the apps' two sentences
+on `/privacy` should read now.
 
 **BDR, `/privacy` and the Terms promise the service's notice since
 2026-12-16** (step 4, the words; the entry of that date, “the pages
@@ -885,7 +887,8 @@ in `STUDY-DESK-LEGAL-RESEARCH.md`: section 19, section 20, and section
 followed. The parts that are BVJ's own to do or decide are marked.
 
 **In short: nothing is filed with the government, the forms want one more
-type, and one sentence of `/privacy` may say less than Cloudflare keeps.**
+type, and `/privacy` says less than Cloudflare's record lets LIT Bible
+see.**
 
 **Question 3, the export report (section 19): none is owed.**
 - Since March 29, 2021, a mass market app that uses standard cryptography
@@ -931,23 +934,34 @@ say the service keeps, with its type on each form.
   definition and inside Google's (with Device or other IDs).
 - `/privacy` needs no change for the forms.
 
-**Question 1, in part (section 20): what Cloudflare keeps.** The service
-keeps and logs no address, as `/privacy` says. But Cloudflare's
-documentation says a Free domain's owner can read a sample of every
-request to the domain for up to 31 days (Security Analytics), and the
-service answers on a name inside litbible.net. If a line there shows the
-caller's address and the path, then “that count is all” isn't all, and
-the four routes with an id in the address tie the two together.
-- **For BVJ**: look at the dashboard (section 20 says where), and if it
-  is so, a sentence on `/privacy` before accounts open. Only the preview
-  exists, so no reader's request is in it.
-- **For BVJ and BDR, while the interface can still change**: whether
-  those four ids move from the address into the request's body. It is a
-  design question, raised here because the freeze would close it.
-- The forms need nothing more for it: Apple's guidance puts a stored
-  address under Device ID, which is declared.
+**Question 1, in part (section 20): yes, LIT Bible's Cloudflare account
+can read request data, for 30 days.** The service keeps and logs no
+address, as `/privacy` says. But Cloudflare keeps its own record of every
+request to litbible.net, and the account's owner can read a sample of it
+(Security Analytics, which the Free plan has).
+- **BVJ looked on 2026-12-17.** One row showed the time to the second,
+  the caller's IP address, its country and network, the user agent, the
+  method, the host, and the path. The time picker reaches back 30 days.
+  The row showed no query string.
+- **It is true today, of the live site and of the apps**: every request
+  an app makes to litbible.net, its content checks included, is in that
+  record with its address and the app's user agent. For the notebook
+  service only the preview exists, with test data.
+- **`/privacy` should say so.** Section 20 lists the sentences it touches
+  and drafts the new one. The website's are BVJ's. Two are the apps'
+  (ask 42.4).
+- **The forms need nothing more for it once 2.3's are filed**: Apple's
+  guidance puts a stored address under the type that fits its use, and
+  Device ID is declared from 2.3 on. Whether today's labels want it
+  sooner is yours to weigh; the research would not change them before
+  2.3.
+- **For BVJ and BDR, while the interface can still change**: whether the
+  three ids in the service's paths (`/devices/:id`, `/approvals/:id`,
+  `/ways/:id`) move into the request's body, so that this record can't
+  tie a caller's address to a device entry. It is a design question,
+  raised here because the freeze would close it.
 
-**Ask 42**, three things, by number:
+**Ask 42**, four things, by number:
 1. **iOS: confirm that nothing the app links brings its own
    implementation of an encryption algorithm** (the Google sign-in
    library, and anything else), so that “only the encryption within
@@ -959,6 +973,15 @@ the four routes with an id in the address tie the two together.
 3. **Both: declare the fourth type** with the first build that offers
    accounts, and on Google Play the added purpose, or say why the
    narrower reading is right for an app.
+4. **The apps' two sentences on `/privacy`**, now that Cloudflare's
+   record is known to hold each request's address and user agent:
+   “Without an account, the app does not collect your name, email
+   address, device identifiers, or other identifying information,” and,
+   under “Content updates (app),” “with no information about you, your
+   device, or reading activity transmitted to the servers.” Say how each
+   should read, and what each app sends as its user agent. And say
+   whether the three ids should leave the service's paths before the
+   freeze.
 
 ### 2026-12-17, for BVJ: what iOS 2.3 will tell App Store Connect about accounts, and four questions
 

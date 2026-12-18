@@ -7085,7 +7085,8 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
        research, 2026-12-17): whether LIT Bible's own Cloudflare account
        can read the address and path of requests to the service and the
        site, for how long, and what `/privacy`'s “that count is all”
-       should then say.
+       should then say. BVJ looked the same day: it can, for a sample of
+       requests, for 30 days, on the live site as well.
 
    **As it stood before 2026-11-23**: Starts once plan A or C is chosen and, if the Zoom
    wants plan A tested, the proofs (P1 to P3, now the spikes, paused

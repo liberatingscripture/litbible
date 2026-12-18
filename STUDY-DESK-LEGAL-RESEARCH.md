@@ -175,7 +175,7 @@ range** (questions 6 and 13).
 | 17 | The stores' forms | Answer for the default: the notebook is collected; don't claim Play's end-to-end exemption. **Added 2026-12-17**: everything the service keeps sits under the three types but its record of when and how an account is used, so add a fourth (Apple's “Other Usage Data,” Google's “Other actions”) |
 | 18 | A breach (new) | Promise to tell readers on their devices and on the site, whatever the statute requires |
 | 19 | U.S. export rules (new, 2026-12-17) | No filing is owed: no yearly report, no classification request, no email notice. Keep a one-page note of why. On iOS, answer that the app uses only the encryption in Apple's operating system, and set `ITSAppUsesNonExemptEncryption` to `NO`; Google Play asks nothing about encryption |
-| 20 | What Cloudflare keeps (new, found 2026-12-17) | Cloudflare's documents say a Free zone's owner can read a sample of every request for up to 31 days. BVJ looks at the dashboard; if it is so, `/privacy` says it, in place of “that count is all” |
+| 20 | What Cloudflare keeps (new, found 2026-12-17) | For a sample of requests, for 30 days, LIT Bible's Cloudflare account shows the caller's IP address, the page or path, and the browser (Cloudflare's documents; BVJ saw it, 2026-12-17). It is true of the live site today. `/privacy` says so, in one new sentence, with the sentences it touches reworded to agree |
 
 ## 1. The minimum age's wording
 
@@ -1297,7 +1297,7 @@ list, the spec's “What the service holds,” and the six migrations:
 | A joining device's kind and model, for up to ten minutes | Apple: no. It is kept only while the request it came with waits for an answer, then deleted. Google: yes. It is written to the database, so it isn't “only stored in memory” | None. If Apple ever reads it otherwise, it is a fact about a device and sits with Device ID | Device or other IDs: a fact kept beside the device's id |
 | A notice's words and when it was written; whether the account is suspended, and since when | No. LIT Bible writes these. Nothing is sent off a device | None | None |
 | The address a request comes from, in the service: a count for one minute, in Cloudflare's limiter | No. Never stored, and nobody can read the count | None | None (ephemeral) |
-| The address, in Cloudflare's own record of requests | Probably, for up to 31 days: question 20 | Device ID, by Apple's own guidance on a stored address | Device or other IDs |
+| The address, in Cloudflare's own record of requests | Yes: a sample, for 30 days, which LIT Bible can read (BVJ saw it, 2026-12-17; question 20) | Device ID, by Apple's own guidance on a stored address | Device or other IDs |
 | The age range an app reads from its store | No. It never leaves the device (question 6) | None | None |
 
 **So one thing on `/privacy`'s list has no home in the three types: the
@@ -1648,42 +1648,85 @@ shows the address a request came from and the address it asked for, then:
   reports, where the page's general sentence about Cloudflare is the only
   one that covers it.
 
-**LIT Bible's own dashboard was not seen.** Only the preview exists, with
-test data, so no reader's request is in it yet.
+**BVJ looked on 2026-12-17, and it is so.** One row of the domain's
+sampled logs, opened in LIT Bible's own dashboard, showed: the time to the
+second, the caller's IP address, its country and network, the user agent,
+the method, the host, and the path. The time picker reaches back 30 days.
+The row was a visitor reading a chapter on the public site. It showed no
+query string. The Free plan's filters have neither host nor path among
+them, though Source IP is one. (The address in that row is a reader's and
+is recorded nowhere.)
+
+**So this is true today, of the live site, and not only of accounts to
+come.** For a sample of requests, for 30 days, LIT Bible can see which
+address asked for which page, with what browser, and when. That reaches
+every reader of the website, every request an app makes to litbible.net
+(its content checks included), the forms, the security reports, and the
+notebook service once it has readers. For the service, only the preview
+exists, with test data.
+
+**The sentences of `/privacy` it touches**, each true of LIT Bible's own
+code and short of what Cloudflare's record lets LIT Bible see:
+- “The site collects personal information only when you choose to give
+  it.” An IP address is personal information under most privacy laws, and
+  question 5 already treats every id that way.
+- “Cloudflare, the hosting provider, may log basic request data at the
+  network level for security and performance.” True, and it doesn't say
+  that LIT Bible can read it.
+- Security reports: “we do not store or log it,” of a reader's IP address.
+  The counting Worker doesn't. Cloudflare's record holds the address the
+  report's request came from, not what the report said.
+- Accounts: “that count is all,” and “Cloudflare sees the address and time
+  of each request as it passes.”
+- The apps' sentences, which are BDR's to correct: “Without an account,
+  the app does not collect your name, email address, device identifiers,
+  or other identifying information,” and, under “Content updates (app),”
+  “with no information about you, your device, or reading activity
+  transmitted to the servers.” Each such request is in the record with
+  its address and the app's user agent.
 
 **Recommendation.**
-1. **BVJ looks, which takes two minutes**: in Cloudflare's dashboard, the
-   domain's Security Analytics, filtered to the host
-   `notebook-preview.litbible.net`; open one line under “Sampled logs”;
-   note whether it shows the source address, the path, and the user agent,
-   and how far back the time picker goes.
-2. **If it shows them, `/privacy` says so before accounts open**, by
-   question 16's rule that no sentence promises more than is true. A
-   draft, in place of the sentence that ends “that count is all”: “The
-   service doesn’t keep or log the address your requests come from.
-   Cloudflare, which runs it, counts requests by address for one minute,
-   to slow down floods. Cloudflare also keeps its own record of requests
-   to this site and to the service, and for about a month we can see a
-   sample of it: the address each request came from, what it asked for,
-   and when. We look at it only to deal with an attack or a fault, never
-   to learn who a reader is.” “What can still be seen” and the site's
-   general sentence take the same fact. The words are BVJ's.
-3. **The forms need nothing more for it.** Apple's guidance for a stored
-   address is to declare “device ID” where that is how it serves, and
-   Device ID is declared, with Other Usage Data for the request beside it
-   (17, added 2026-12-17). No Location: LIT Bible never uses an address to
-   place a reader.
+1. **`/privacy` says what LIT Bible can see, for the website now and for
+   the service before accounts open**, by question 16's rule that no
+   sentence promises more than is true. One new sentence does most of it,
+   beside the one about Cloudflare. A draft: “Cloudflare keeps its own
+   record of requests to this site, and for about 30 days we can see a
+   sample of it: the IP address a request came from, its country and
+   network, the kind of browser or app, the page or file asked for, and
+   when. We look at it only to deal with an attack or a fault, and never
+   to follow what a reader reads.” The other sentences above then point
+   to it or are reworded to agree: “only when you choose to give it”
+   gains “apart from what every visit sends, described below”; “that
+   count is all” becomes “and Cloudflare’s own record of requests,
+   described above, holds the address beside what was asked for.” Every
+   word is BVJ's, and the apps' two sentences are BDR's.
+2. **It is a change that matters, so the effective date moves** and the
+   apps' What's New notes it (`src/pages/CLAUDE.md`, rule 4). Nothing
+   new is kept: the page catches up with what Cloudflare's record already
+   holds.
+3. **The forms need nothing more for it once 2.3's are filed.** Apple's
+   guidance for a stored address is to declare the type that fits how it
+   is used, “such as precise location, coarse location, device ID, or
+   diagnostics.” LIT Bible uses it for nothing but security, and Device
+   ID is declared from 2.3 on, with Other Usage Data for the request
+   beside it (17, added 2026-12-17). No Location: LIT Bible never uses an
+   address to place a reader. Whether today's labels, filed before
+   accounts, want the same two types sooner is BDR's to weigh; this
+   research would add them with 2.3 and not before, since the label for
+   2.3 replaces today's within weeks.
 4. **One thing to decide while the interface can still change** (it
    freezes with the record format, tentatively on 2026-12-24): whether the
-   four ids move out of the address and into the request's body, so that
-   this record can't tie a caller's address to a device entry. It is a
-   design question for BVJ and BDR, not a legal one, and it is named here
+   three ids in the service's paths (`/devices/:id`, `/approvals/:id`,
+   `/ways/:id`) move into the request's body, so that this record can't
+   tie a caller's address to a device entry. The fourth, `?device=`, is a
+   query string, which the row BVJ opened didn't show. It is a design
+   question for BVJ and BDR, not a legal one, and it is named here
    because the freeze would close it.
 
-**For BVJ.** 1, 2, and 4. **For BDR.** 3, and 4 with BVJ. **How sure.**
-High on what Cloudflare's two pages say, read word for word. Medium on
-what a Free domain's view actually shows, which is why the first step is
-to look.
+**For BVJ.** 1, 2, and 4. **For BDR.** 3, the apps' two sentences, and 4
+with BVJ (ask 42). **How sure.** High on what the record holds and for how
+long: Cloudflare's pages say it and BVJ saw it. High that the page should
+say so. Medium on recommendation 3's timing, which is a judgment.
 
 ## What this asks to be built
 
@@ -1710,9 +1753,11 @@ Added 2026-12-17, none of it code yet:
 - **A dated one-page note in LSC's records** that the apps and the
   website are mass market at most and use only standard cryptography
   (19): BVJ's.
-- **A look at Cloudflare's dashboard, and then a sentence on `/privacy`**
-  (20): BVJ's, before accounts open. And a decision, before the interface
-  freezes, on whether the four ids leave the service's addresses.
+- **Sentences on `/privacy` for what Cloudflare's record shows LIT Bible**
+  (20; BVJ looked on 2026-12-17, and it shows the address and the page):
+  BVJ's words, with the apps' two sentences BDR's, for the website now
+  and for the service before accounts open. And a decision, before the
+  interface freezes, on whether the ids leave the service's paths.
 
 ## Sources
 
@@ -1881,8 +1926,10 @@ https://developers.cloudflare.com/workers/observability/logs/real-time-logs/.
 *(Through a summarizing reader: a Sonnet subagent's report, with quotes
 its fetch tool relayed)*: Workers Logs, Workers metrics, zone analytics,
 Security Events, the rate limiting binding, D1's metrics, Logpush, and
-Instant Logs, each under `developers.cloudflare.com`. Not seen: LIT
-Bible's own Cloudflare dashboard.
+Instant Logs, each under `developers.cloudflare.com`. LIT Bible's own
+dashboard: BVJ opened one row of its Security Analytics sampled logs on
+2026-12-17 and sent a picture of it, with the list of the Free plan's
+filters.
 
 **Not researched.** The Treasury's sanctions rules, and France's rules on
 encryption.
