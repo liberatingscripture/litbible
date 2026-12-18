@@ -856,6 +856,72 @@ needs the preview held (the entries of that date, “BDR's answers: 111 to
 
 ## The list
 
+### 2026-12-17, for BVJ: what iOS 2.3 will tell App Store Connect about accounts, and four questions
+
+BDR's questions, drafted with BDR's Claude from the answers BDR will give
+App Store Connect for iOS 2.3 (a private page in BDR's claude.ai account,
+which BVJ can't open), carried here by BDR's Claude at BDR's word on
+2026-12-17. Read against `main` at `65de76d0`. Docs only: nothing in the
+spec, the pages, or the code changes in this pull request.
+
+**In short: before the first TestFlight build with accounts, App Store
+Connect asks what the app collects and what encryption it uses.** iOS's
+answers follow the legal research (`STUDY-DESK-LEGAL-RESEARCH.md`, 17), but
+three of them rest on BVJ's side: what the service and Cloudflare keep, what
+`/privacy` says, and export rules. Four questions follow. They come beside
+the five in pull request #904, not in place of them.
+
+**What iOS will tell Apple**
+
+- **Collected**, each linked to the reader, for App Functionality only,
+  never for tracking: *User ID* (the account's id, and the id that Apple,
+  Google, or a passkey gives it), *Device ID* (each device entry's id), and
+  *Other User Content* (the Notebook). These are the legal research's
+  three, as recommended in 17.
+- **Not collected**: a name, an email address, the age range (the app asks
+  iOS for it only where a law requires it, and never sends it), location,
+  contacts, diagnostics, and usage data. What iCloud syncs between a
+  reader's own Apple devices isn't collected either, because only those
+  devices can read it.
+- **Encryption**: the account build seals each Notebook on the device with
+  HPKE (P-256, HKDF-SHA256, and AES-256-GCM), P-256 signatures, and
+  SHA-256, all through Apple's CryptoKit, and talks to the service over
+  HTTPS through Apple's own networking. iOS reads App Store Connect's
+  questions as: no proprietary or non-standard algorithms, and nothing
+  beyond the encryption in Apple's operating system. Nobody on either side
+  has checked that reading against export rules.
+
+**Questions for BVJ**
+
+1. **Does anything keep more about a reader than the three kinds above?**
+   The service's own logs are off (`workers/notebook-service/wrangler.jsonc`,
+   `"observability": { "enabled": false }`, held by `test/config.test.js`).
+   It reads a caller's address only to count requests (`src/limits.js`) and
+   to pass it to Turnstile when an account is made (`src/turnstile.js`), and
+   it keeps neither, as `/privacy` says. `/privacy` also says Cloudflare
+   “may log basic request data at the network level.” Can BVJ, or anyone
+   on LIT's Cloudflare account, read request data tied to an account, and
+   for how long? If so, Apple may count it as collected, and iOS's answers
+   change.
+2. **Do the three kinds match `/privacy`?** The page says an account keeps
+   what “Accounts and sync” describes, and no name or email address. Does
+   the service keep anything about a reader that falls outside User ID,
+   Device ID, and the Notebook, such as a device's name or a notice's
+   mark? Apple's form and the page should say the same thing. (When
+   `/privacy` starts telling testers about accounts is #904's question 4.)
+3. **Is a yearly export report owed?** Neither the legal research nor
+   iOS's notes cover United States export rules. Whether an app that
+   encrypts readers' data with standard algorithms through the operating
+   system still owes the government a yearly self-classification report is
+   a guess on iOS's side, unchecked. One section in the legal research
+   would settle it before BDR answers App Store Connect.
+4. **When does Sign in with Google open to everyone?** On 2026-11-27
+   Google's sign-in screen still allowed only its test users (from iOS's
+   notes, not checked since). iOS's notes put that setting on BDR's Google
+   account. Does the service need anything more on its side, and should it
+   open before the first TestFlight build with accounts? Until it's open,
+   the notes for Apple's review name only Sign in with Apple.
+
 ### 2026-12-17, from the apps: the pages promise the notice (ask 41), with BDR's yes
 
 Both apps' answers to ask 41, read against `main` at `65de76d0` (the
