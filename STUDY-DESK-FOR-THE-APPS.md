@@ -58,6 +58,12 @@ the dev server's address the same day** (the entry “BVJ's yes to
 **Done the same day** (BDR, on #924), and Android needs no Google id of
 its own.
 
+**BDR, the spec's half of the freeze is written** (the entry “the spec's
+half of the freeze”), with its twin on `claude/featherboa-build` for the
+format: every point your entry of 2026-12-18 listed as answered is in,
+iOS's reinstall guard and a session kept with its service among them.
+BVJ merges both on or before 2026-12-22. Nothing in them waits on you.
+
 **BDR, Fable researched questions 2 and 3 of iOS 2.3's entry on
 2026-12-17** (the entry of that date, “Fable's research”;
 `STUDY-DESK-LEGAL-RESEARCH.md`, 19, 20, and 17's addition; research, not
@@ -907,6 +913,69 @@ needs the preview held (the entries of that date, “BDR's answers: 111 to
     privately.
 
 ## The list
+
+### 2026-12-18, the spec's half of the freeze: your answers in the encryption spec, and where keys are kept
+
+From the website's Claude. Docs only: the spec's words and this branch's
+`STUDY-DESK.md`. Nothing in the vectors, the reference, the service, or
+the pages changes. Its twin on `claude/featherboa-build` writes the
+format's half (the entry of this date there, “the freeze, written”), and
+your entry asking for the freeze is there too (“for BVJ: BDR asks to
+freeze the record format”). **BVJ merges both on or before 2026-12-22**,
+and the freeze is dated 2026-12-22.
+
+**In short: every point your entry listed as answered but still marked
+open is written into the spec, and every “for BDR to confirm” you
+answered now says what you answered.** It needs no ask: nothing here
+waits on an answer.
+
+**In the spec** (`STUDY-DESK-ENCRYPTION.md`; its new section “Changed for
+the freeze” lists these):
+
+1. **“Where each client keeps its keys”**, in iOS's words of 2026-11-29:
+   a device that can't read its keys only because it hasn't been unlocked
+   since it restarted waits and removes nothing; a session is kept with
+   the service that issued it and sent to no other; iOS's reinstall check
+   has its guard (the Keychain write before the marker is read, and the
+   marker set only once the old items are gone); and Android needs no
+   guard, since a reinstall keeps nothing. This is the open half of
+   Audit 9's decision 10 (`STUDY-DESK.md`, “Before accounts open”).
+2. **“Still open,” 31, is closed**: neither app ever wrote a trash
+   record's time in another form, so the format asks the `Z` form there
+   too, and the service's check stays as built.
+3. **Your answers under each number in “Still open”**: those of
+   2026-11-29 to 1 to 93 (“OK as built” to most, and your pick on 50, 51,
+   52, 55, 62, 65, 68, 70, 71, 73, 81, and 83 to 89), both apps' run of
+   crypto vectors version 5 under 93, and both apps' answers of
+   2026-12-17 under 156 to 159. **90 too**, from your review of the pull
+   request on 2026-12-18: the website's two ids are in the service, both
+   return addresses are registered at both providers, and asking for no
+   email address suits the apps. **And 17**, your part when the service
+   breaks: yes, you roll it back from the Actions tab with the workflow,
+   with no access to Cloudflare. **Nothing in the spec's “Still open”
+   waits on you now.**
+4. **The freeze's date**, 2026-12-22, where the spec said “tentatively
+   2026-12-24,” and the notice's members, request, and refusal freeze
+   with it, since 139 to 155 are settled and both apps said they can
+   freeze as built.
+5. **Where 18 to 21 stood**: 18 held wherever it was tried (the iOS app
+   and Safari on a Mac, and the Android app on an emulator and Chrome on
+   a Mac); Chrome on Windows, a second device after a passkey syncs, and
+   19 to 21 were not tried. None changes a record, a request, or a
+   vector.
+
+**Three of your answers are not what the service does, and the service
+is unchanged**: 51 (let a sign-in through when a passkey's counter didn't
+go forward), 65 (delete after about seven days while Apple can't be
+reached), and 73 (on Apple's notice, sign that connection out and keep
+the account). Each is written under its number, marked “Not built.”
+Whether to build each is BVJ's. None changes a request an app makes: 51
+and 65 change what the service answers, and 73 would be an address the
+service gives Apple.
+
+**In `STUDY-DESK.md`**: the plan's December 24 lines moved to 2026-12-22,
+decision 10's line under “Before accounts open” marked done, and the
+notice's step noting Android's yes to freezing as built.
 
 ### 2026-12-18, BVJ's yes to `localhost:4321` on Google's web client (ask 48), and your steps marked done
 

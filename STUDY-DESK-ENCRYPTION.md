@@ -27,13 +27,24 @@ listed under “Changed for the spare key,” and each choice the draft made has
 “Still open,” from 94, with a pick, for BVJ and then BDR. **Two were put to BVJ on 2026-11-29,
 and BVJ took the pick for each** (“Yes, both picks”): what a stolen Apple or Google sign-in may
 read under the default (100), and what it may change (101). Both are in the decided lists below,
-and both are for BDR to confirm. **BVJ took every other pick as written on 2026-11-30** (“yes”):
+and BDR said “OK as written” to both on 2026-11-29. **BVJ took every other pick as written on 2026-11-30** (“yes”):
 94 to 99 and 102 to 110, with the numbers in them. 95’s one open question, whether a copy
 of the service’s secret is kept offline, was asked in step SK3: **BVJ, 2026-12-13: no copy of
 the preview’s, and one is made for production’s** (95). BDR answered the same picks on
 2026-11-29 (`STUDY-DESK-FOR-THE-APPS.md`, ask 24). The sentences and the six vectors the apps
 asked for then are written in (step SK2), each as a pick under “Still open,” 111 to 122, which
 BVJ took as written on 2026-12-13 and BDR confirmed on 2026-12-14.
+
+**It freezes with the record format on 2026-12-22, with the service’s interface** (BVJ,
+2026-12-18; `STUDY-DESK.md` on `claude/featherboa-build`, “Decisions,” 2026-12-22). A change after
+that is a new version (`/2` labels, `v` 2), never a quiet edit (“Order of work,” 4d). **BDR has
+answered every pick this file put to BDR**: BDR’s answers of 2026-11-29 to 1 to 93 (“OK as built”
+to most, and a choice for the rest; 17’s and 90’s came on 2026-12-18) and of later dates to 94 on
+are under each number in “Still open,” and what the freeze wrote in is under “Changed for the
+freeze.” Nothing in “Still open” waits on BDR. **Three of BDR’s answers
+are not what the service does**: 51 (a passkey’s counter), 65 (deleting while Apple can’t be
+reached), and 73 (Apple’s notices). Each is written under its number, and the service is
+unchanged, so each is a change to the service still to make, or to decline (BVJ’s).
 
 **A notice the service can put on a reader’s devices is built in the service** (2026-12-15;
 “The service’s interface,” “A notice from the service”; the preview takes it when its pull
@@ -43,8 +54,8 @@ day, with the design’s sentences (“Yes, all nine”), and BDR had not answer
 built**, so the service is built to them as BVJ took them. BDR has since said yes to all nine as
 written (2026-12-15). **What building it added is under “Changed for the
 service’s notice,” and each reading it made has a number under “Still open,” 148 to 155, with a
-pick. BVJ took all eight as written on 2026-12-15 (“Yes, all eight”), each for BDR to
-confirm.** **The website reads a notice since 2026-12-16** (the third step; under “A notice
+pick. BVJ took all eight as written on 2026-12-15 (“Yes, all eight”), and BDR said yes to all
+eight on 2026-12-16.** **The website reads a notice since 2026-12-16** (the third step; under “A notice
 from the service,” the sentences marked “the website, as built,” and “Still open,” 156 to 159,
 each a reading the design didn’t make; BVJ took all four as written on 2026-12-16, “Yes, all
 four,” and each is for BDR where it bears on an app): its connector stops on
@@ -70,8 +81,9 @@ with any of it, or with the spare key.
 **Writing the reference meant reading every sentence here as code, and some said less than code
 needs.** Each such place now says what the reference does, in its own section; “Changed in step
 4b” lists them all, and the ones that were a choice are under “Still open,” 22 to 30, with one
-question it turned up (31). **BVJ said yes to all nine choices on 2026-11-23, so they wait on BDR
-alone**, and the question is put to the apps. No decision of draft 2 was changed, and none
+question it turned up (31). **BVJ said yes to all nine choices on 2026-11-23, and BDR said “OK as
+built” to all nine on 2026-11-29**, and the question was put to the apps, which both answered it (31
+is closed for the freeze). No decision of draft 2 was changed, and none
 of its open items was settled.
 
 **Building the service did the same for “The service’s interface.”** That section now holds the
@@ -84,13 +96,13 @@ draft 2.
 party, Sign in with Apple and with Google, several ways in to one account, and how long a session
 lasts. Their requests are in “The service’s interface” under “Signing in” and “Ways to sign in.”
 “Changed in step 4e” lists what moved, and each place that was a choice is under “Still open,” 41
-to 58, for BDR to confirm and BVJ to check. No request that step 4c built changed its shape.
+to 58, which BDR answered on 2026-11-29. No request that step 4c built changed its shape.
 
 **Step 4g built the website’s connector** (2026-11-24): the first client of “Records,” the keyring,
 and the key proof. **No request, answer, or word changed, and the service was not touched.** What a
 client does between the requests was mostly unwritten, and the connector had to decide it. “Changed
 in step 4g” says what it does, and each place that another client must match, or may want to, is
-under “Still open,” 74 to 84, for BDR to confirm. **BVJ was walked through them the same day**:
+under “Still open,” 74 to 84, which BDR answered on 2026-11-29. **BVJ was walked through them the same day**:
 yes to eight, and three left to BDR to answer (81, 83, and 84).
 
 Plan C was chosen on BDR and BVJ’s call of 2026-11-23: a small LIT service on Cloudflare holds each
@@ -98,7 +110,8 @@ signed-in reader’s notebook, sealed. As chosen then, only the reader’s own d
 Since 2026-11-26 that is each reader’s option, and by default the service keeps a spare key (the
 decided lists below). This file says exactly how, the same way on the website, iOS, and Android.
 It gates encryption in both apps (iOS IOS-108, Android NB15) and shapes sign-in (IOS-106, NB13),
-and it freezes with the record format, tentatively on 2026-12-24.
+and it freezes with the record format on 2026-12-22 (tentatively 2026-12-24, until BVJ’s answer
+of 2026-12-18).
 
 It sits beside `STUDY-DESK-FORMAT.md` on purpose. That file says what a record *is*; this one says
 how a record is sealed before it leaves a device, how the key that seals it gets from one device to
@@ -117,7 +130,8 @@ another, and what the service checks along the way. Nothing here changes a recor
   freeze before Christmas”; the format’s reserved `encryptedBody`).
 
 **Decided by BVJ on 2026-11-23, without BDR in the conversation.** Each changes what the apps build,
-so each is **for BDR to confirm**, and is marked so where it is written in below. **Since
+so each was **for BDR to confirm**, and BDR said “OK as built” to each on 2026-11-29 (“Still
+open,” 1 to 6). **Since
 2026-11-26 the first three are how “End-to-end encryption” works once a reader turns it on.** Under
 the default there is no passkey holder, no choice of where the key lives, and no recovery code (the
 next list):
@@ -162,7 +176,7 @@ so those are settled:
   else has signed in.
 
 **Decided by BVJ on 2026-11-29**, on the two questions draft 3 put (`STUDY-DESK.md`, “Decisions,”
-that day; “Yes, both picks”). **Each is for BDR to confirm**:
+that day; “Yes, both picks”). **BDR said “OK as written” to both on 2026-11-29**:
 - **Under the default a device that signs in is handed the key at once**, with no wait and no
   yes from another device, and every device of the reader’s says that a new device opened the
   notebook, from a record the newcomer can’t erase (“Still open,” 100).
@@ -172,7 +186,7 @@ that day; “Yes, both picks”). **Each is for BDR to confirm**:
   delete the account at once (“Still open,” 101; under “A session new to the notebook”).
 
 **Decided in writing draft 2, and since agreed to by BVJ** (2026-11-23, later the same day);
-**each is still for BDR to confirm.** They are listed at the end, under “Still open.” The largest: a device proves to the service that it
+**BDR said “OK as built” to each on 2026-11-29.** They are listed at the end, under “Still open.” The largest: a device proves to the service that it
 holds the key before the service lets it change anything (“The key proof”), and only a synced
 passkey holds the key.
 
@@ -312,7 +326,7 @@ needs in order to ask to join, and none of the records. It can’t push, change 
 remove a way to sign in, or remove a device (under “The key proof”).
 
 **Under the default, a stolen sign-in reads the notebook, and is held back from taking it over**
-(BVJ, 2026-11-29; “Still open,” 100 and 101; for BDR to confirm). The session is handed the key
+(BVJ, 2026-11-29; “Still open,” 100 and 101; BDR, the same day: “OK as written”). The session is handed the key
 at once, as the reader’s own new device would be. Three things answer it:
 - **Every device of the reader’s says so**, from a record of each hand-over that the service keeps
   and the newcomer can’t erase, even by signing out again (under “The record of hand-overs”).
@@ -520,7 +534,7 @@ hundred thousand seals in a year of daily reading, and every new key starts the 
 
 ### The key proof
 
-**New in draft 2, and for BDR to confirm.** Draft 1 left what the service checks to the service’s
+**New in draft 2, and confirmed by BDR on 2026-11-29** (“Still open,” 7). Draft 1 left what the service checks to the service’s
 own spec. Written out, two of its requests had nothing to check: a device joining by recovery code
 told the service it had joined, and a change of key was accepted from any signed-in session. So a
 stolen sign-in could have listed itself as a device, skipped the seven-day wait, or replaced every
@@ -652,7 +666,7 @@ card = AES-256-GCM(card key of the current notebook key, nonce: 12 random bytes,
 
 ### The signing key
 
-**Reserve now, enforce later** (BVJ, 2026-11-23; **for BDR to confirm**). Version 1 leaves one
+**Reserve now, enforce later** (BVJ, 2026-11-23; **confirmed by BDR, 2026-11-29**). Version 1 leaves one
 attack open on purpose: a removed device working with the service could forge what a key holder
 makes. Closing it means each device signs the devices it adds and the keyrings it makes. That is
 more than the launch needs, but it needs every device to have a signing key that the others already
@@ -794,8 +808,8 @@ lowercase as uppercase, reads `O` as `0` and `I` or `L` as `1`, and refuses any 
 (`U` included) or a length other than 24.
 
 **A pasted code is forgiven what a paste brings, and every client forgives the same things** (BVJ,
-2026-11-23, changing the strict reading BVJ kept earlier that day; “Still open,” 23, for BDR to
-confirm). A reader uses this code after losing their devices, and a code that is right in every
+2026-11-23, changing the strict reading BVJ kept earlier that day; “Still open,” 23, confirmed by
+BDR on 2026-11-29). A reader uses this code after losing their devices, and a code that is right in every
 character must not be refused for a line break copied with it or a dash a notes app swapped in.
 Removing these costs nothing: the code’s strength is its 120 random bits, and no wrong code passes
 because of it. **The list below is the rule.** A client removes exactly these characters, wherever
@@ -826,7 +840,7 @@ so a setup cut short shows the same code again; once confirmed, the device forge
 
 #### The passkey
 
-**For BDR to confirm**, as the largest change from draft 1.
+**Confirmed by BDR on 2026-11-29** (“Still open,” 1 and 8 to 10), as the largest change from draft 1.
 
 A passkey can hand the app or the page a secret when the reader uses it: the WebAuthn **PRF**
 extension (`prf`), which gives 32 bytes that depend on the passkey and on an input the caller
@@ -1239,7 +1253,7 @@ last saw:
 
 ### A session new to the notebook
 
-**Decided by BVJ on 2026-11-29** (“Still open,” 101), **and for BDR to confirm**: the seven days
+**Decided by BVJ on 2026-11-29** (“Still open,” 101), **and confirmed by BDR the same day**: the seven days
 and the five things below. How the service keeps the rule is this draft’s. Under draft 2 a
 session that had the key was one of the reader’s own devices, or someone holding the reader’s
 passkey or recovery code. Under the default any session that signs in can have the key. So
@@ -1363,7 +1377,7 @@ nothing. So the service keeps its own record of each hand-over, which no session
 
 ## Where the key lives: the reader’s choice
 
-**The reader chooses, at setup and later** (BVJ, 2026-11-23; **for BDR to confirm**). The choice is
+**The reader chooses, at setup and later** (BVJ, 2026-11-23; **confirmed by BDR, 2026-11-29**). The choice is
 separate from how the reader signs in, and it is made on every platform, not on Apple’s alone.
 **Since 2026-11-26 it is a choice inside “End-to-end encryption”** (BVJ): a reader who keeps the
 default, a spare key, is never asked it, and this section is about a notebook with the option on
@@ -1405,7 +1419,7 @@ default, a spare key, is never asked it, and this section is about a notebook wi
 - **Every setup makes a recovery code, under both choices** (BVJ, 2026-11-24, on seeing the
   website’s setup screen drawn with a box to tick: “Let’s go ahead and give Google/Apple users a
   recovery key. They can just choose not to use it if they want. No need to offer the choice as a
-  checkbox.” **For BDR to confirm**, “Still open,” 85). It replaces “offered, not required” under
+  checkbox.” **Confirmed by BDR, 2026-11-29**, “Still open,” 85). It replaces “offered, not required” under
   “follows my account”: the reader is no longer asked whether they want one. Nothing in the
   service or the reference changes, since a notebook with a passkey holder and no recovery
   holder is still one the interface allows, and one set up before this may be such a notebook.
@@ -1883,6 +1897,17 @@ after February 10 (`STUDY-DESK.md`, “Order of work,” 4).
 “this device needs to join again,”** never as lost notes. Its own notebook stays where it was, and
 the sealed copy on the service is untouched.
 
+**A device that can’t read its keys only because it hasn’t been unlocked since it restarted is
+neither signed out nor joining again: it waits, and removes nothing** (iOS’s words, 2026-11-29,
+for every client; written in for the freeze).
+
+**A session is kept with the service that issued it, and is sent to no other** (iOS, 2026-11-29,
+for every client; written in for the freeze), so a preview session never goes to production, or
+the reverse. A session sent to a service that didn’t issue it shows a live sign-in to a server it
+wasn’t made for, and the `sign_in` that comes back can make the client end a session that is
+still good. The website keeps a linked browser’s session under its link, which names one service,
+and an unlinked sign-in with its `service`, and uses each only there.
+
 ### iOS
 
 - **Keychain generic-password items** with `kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly` and
@@ -1890,7 +1915,13 @@ the sealed copy on the service is untouched.
   background sync works, and never copied to another device, by iCloud Keychain or by a backup.
 - **Keychain items outlive the app.** Deleting and reinstalling it would find the old keys and
   session, so on a first launch with no marker in `UserDefaults` (which deleting the app clears) the
-  app removes them and starts signed out.
+  app removes them and starts signed out. **With a guard** (iOS’s words, 2026-11-29; written in for
+  the freeze): before the first unlock after a restart, `UserDefaults` can read as empty, which
+  looks like a fresh install, and can stay empty until the app’s next launch, though the Keychain
+  still allows a delete. So at each launch, before it looks for the marker, the app writes a
+  Keychain item with the same accessibility as the keys, and removes it; if that write fails, the
+  app removes nothing else and sets no marker until its next launch. It sets the marker only once
+  the old items are gone.
 - **No LIT key goes in iCloud Keychain, under either choice.** Draft 1 asked whether to keep the
   key there, and recommended against. BVJ’s answer was that the reader chooses, on every platform,
   and that the choice is carried by a passkey. A passkey does what a synced Keychain item would
@@ -1919,6 +1950,9 @@ the sealed copy on the service is untouched.
 - **Android 8.0 and 8.1 have no passkeys.** A reader there signs in with Google, and the device
   joins by approval or by the recovery code.
 - **Auto Backup keeps copying the app’s own notebook** as it does today, under Google’s protection.
+- **A reinstall needs no guard on Android**: the app keeps nothing through it, so it starts signed
+  out and is a new device, as after the reader stops syncing and starts again, or the phone loses
+  its Keystore key (Android, 2026-11-29).
 
 ### The website
 
@@ -1973,8 +2007,8 @@ protects, and what it doesn’t.” Losing a way to sign in doesn’t touch the 
   token so it can revoke it, and stores no email address or name, even when the provider sends one.
   **Built on the service in step 4e and off**: each turns on when its client ids are configured,
   and those are BDR’s to give (“Still open,” 41).
-- **Passkeys, at launch** (BVJ, 2026-11-23; the call had them “if the schedule holds”; **for BDR to
-  confirm**). One passkey for the website and both apps: WebAuthn with the relying party
+- **Passkeys, at launch** (BVJ, 2026-11-23; the call had them “if the schedule holds”; **confirmed
+  by BDR, 2026-11-29**). One passkey for the website and both apps: WebAuthn with the relying party
   `litbible.net`, which needs `webcredentials:litbible.net` in the site’s
   `apple-app-site-association` and `get_login_creds` in its `assetlinks.json` (`STUDY-DESK.md`, “One
   passkey everywhere”). **Both were added in step 4e (2026-11-24)**, naming only the app each file
@@ -2230,7 +2264,7 @@ code in `workers/notebook-service/` uses, and each check in the tables has a tes
 request a real client would and reads the refusal (`workers/notebook-service/test/`). Where
 building it meant reading a sentence of draft 2 more exactly, or adding what draft 2 left out, the
 change is listed under “Changed in step 4c,” and the ones that were a choice are under “Still
-open,” 32 to 40. **For BDR to confirm**, since both apps call these.
+open,” 32 to 40. **BDR said “OK as built” to all nine on 2026-11-29**, since both apps call these.
 
 **Sign-in is built too (step 4e, 2026-11-24)**, under “Signing in” and “Ways to sign in” below, to
 the same standard: each check in their tables has a test, and a passkey is made and used end to
@@ -2250,7 +2284,7 @@ Cloudflare’s own clock; deleting an account has run on a local database only, 
 20,000 rows; and the limits were counted against the local copy of Cloudflare’s limiter**, which
 counts exactly where the real one says it is approximate. **Production is prepared and not
 deployed.** What moved is under “Changed in step 4f,” and every choice is under “Still open,” 59
-to 73. **For BDR to confirm.**
+to 73. **BDR answered them on 2026-11-29**, each under its number.
 
 **The spare key is built (draft 3, 2026-11-29; step SK3, 2026-12-13).** Everything it adds to
 this interface is in one subsection, “The spare key”: one request, one kind
@@ -3527,21 +3561,21 @@ In order, each a session and a pull request of its own, as the spare key’s ste
    these notices and meets `suspended`; and on 148 to 155 (ask 39). **BDR said yes to both, as
    written** (139 to 147 on 2026-12-15, and 148 to 155 on 2026-12-16, with the approval of the
    pull request that built the service’s part). What each app does with a notice, and the
-   freeze (ask 38.2 and 38.3): iOS has answered, and Android’s answer is still owed.
+   freeze (ask 38.2 and 38.3): iOS has answered, and Android on 2026-12-18, yes to the freeze as
+   built.
 2. **The service. Built, 2026-12-15**: migration `0006` for the notices, their marks, and the
    account’s mark; `notices` and `suspended` in `GET /account`; `POST /notices/shown`; the
    refusal; the hourly run’s sweep; the script; and the service’s own runbook. Merging it
    redeploys the preview and applies the migration. **The interface freezes with the record
-   format, tentatively on 2026-12-24**: these members, this request, and this refusal are in
-   what freezes if 139 to 155 are settled by then. If they aren’t, a change to them is the
-   interface’s first after the freeze, and whether that makes a new interface version is BVJ’s
-   and BDR’s to say.
+   format on 2026-12-22**: these members, this request, and this refusal are in what freezes,
+   since 139 to 155 are settled (BDR, 2026-12-15 and 2026-12-16) and both apps said they can
+   freeze as built (iOS, 2026-12-16; Android, 2026-12-18).
 3. **The website. Built, 2026-12-16**: the connector carries `notices` on its status and stops
    on `suspended` with the notice’s words; a reading page says a notice is waiting; the account
    page shows each one, marks it shown, and keeps what it couldn’t mark; and syncing goes on by
    itself once a suspension is lifted. The readings it made are 156 to 159, with the website’s
-   own sentences; **BVJ took all four as written on 2026-12-16**, and each waits on BDR where it
-   bears on an app (`STUDY-DESK-FOR-THE-APPS.md`, ask 40). Featherboa’s copies take the same
+   own sentences; **BVJ took all four as written on 2026-12-16**, and both apps answered on
+   2026-12-17, with BDR’s yes, where each bears on an app (`STUDY-DESK-FOR-THE-APPS.md`, ask 40). Featherboa’s copies take the same
    (`STUDY-DESK.md`, “Order of work,” 4, this step). The interface didn’t change.
 4. **The words. Written, 2026-12-16**: the seven changes above, both pages’ effective dates
    (2026-12-17), `DISASTER-RECOVERY.md`’s two steps, and `test/desk-notice-words.test.js`.
@@ -3666,8 +3700,8 @@ POST /sign-in/google        { "challenge": "<32 bytes>", "idToken": "<the token>
                "credential": "<bytes>", "syncs": true } }
 ```
 
-- **Turnstile, before a new account** (step 4h; the design is Claude’s, for BDR to confirm:
-  “Still open,” 86). The check is on only where the deployment holds both `TURNSTILE_SITE_KEY`
+- **Turnstile, before a new account** (step 4h; the design is Claude’s, answered by BDR on
+  2026-11-29: “Still open,” 86). The check is on only where the deployment holds both `TURNSTILE_SITE_KEY`
   and the secret `TURNSTILE_SECRET`; with either missing nothing here changes. Where it is on,
   `POST /sign-in/new-passkey/options` **from a request that carries an `Origin` header** must
   carry `turnstile`, the widget’s token, as text of 1 to 2,048 characters. The service asks
@@ -4138,7 +4172,8 @@ what a client says to its reader.
    receiving device caps against its own clock (under “A record on the service”). The format’s
    sentence changes with the freeze work, if BDR agrees. BVJ said yes on 2026-11-23, with a merge
    test added in the same step: two devices whose clocks differ must still agree on which edit
-   wins. **Step 4d changed the sentence and added the test** (2026-11-24; for BDR to confirm):
+   wins. **Step 4d changed the sentence and added the test** (2026-11-24; confirmed by BDR on
+   2026-12-14, as the format records, and covered again by BDR’s yes of 2026-12-18):
    merge vectors version 9, and the format’s “Clocks,” “Two devices whose clocks differ,” which
    says what the agreement comes to. Within the format’s five minutes of skew the two agree at
    once; further apart, once the slower clock reaches the stamp, the faster clock’s edit winning;
@@ -4163,8 +4198,9 @@ The plan is `STUDY-DESK.md`, “Order of work,” 4, steps 4a to 4l. What this f
    interface.” With 4a and 4b it is the gate of about December 15. **Built 2026-11-23**, with what
    it changed here under “Changed in step 4c.” Deploying it to the preview address is BVJ’s to do
    or to ask for (the service’s README has the steps).
-4. **4d, the freeze**, tentatively December 24: this file freezes with the format. A change after
-   that is a new version (`/2` labels, `v` 2), never a quiet edit.
+4. **4d, the freeze**, on 2026-12-22 (tentatively December 24, until BVJ’s answer of 2026-12-18):
+   this file freezes with the format. A change after that is a new version (`/2` labels, `v` 2),
+   never a quiet edit.
 5. **4e and 4f, sign-in and the account work on the service**: the ceremonies this file leaves to
    them, the seven-day wait, and deleting an account. **4e is built (2026-11-24)**: a passkey signs
    in on the preview, and Apple and Google wait on client ids from BDR (“Changed in step 4e”).
@@ -4260,7 +4296,7 @@ stood. Code can’t leave a sentence half-read, so wherever draft 2 was silent, 
 text was changed here in the same pull request, and the reference does what the text now says.
 **None of these changes a decision of draft 2.** The ones marked **(a choice)** could reasonably
 have gone another way: each took the smallest reading, and is under “Still open,” 22 to 30. BVJ
-said yes to all nine on 2026-11-23; each still waits on BDR.
+said yes to all nine on 2026-11-23, and BDR said “OK as built” to all nine on 2026-11-29.
 
 1. **HPKE’s published vectors** (“Fixed choices,” “The test vectors”). Draft 2 said the hand-written
    HPKE is checked against “the CFRG’s published RFC 9180 test vectors for this suite.” RFC 9180’s
@@ -5076,11 +5112,32 @@ say” lists, moved both pages’ effective dates to 2026-12-17, and holds the w
 `/privacy` (158). One reading it made is 160; BVJ took every sentence as written by merging it
 (#902, 2026-12-16).
 
+## Changed for the freeze
+
+Written in on 2026-12-18 for the freeze of 2026-12-22, from BDR’s entry of 2026-12-18 in
+`STUDY-DESK-FOR-THE-APPS.md` on `claude/featherboa-build` (“for BVJ: BDR asks to freeze the record
+format”), which listed what was answered but still marked open. Words only: no request, answer, check, or vector changed, and
+the service and the reference are as they were.
+
+1. **“Where each client keeps its keys”**: a device that can’t read its keys only because it
+   hasn’t been unlocked since a restart waits and removes nothing; a session is kept with the
+   service that issued it; iOS’s reinstall check has its guard; and Android needs none. This is
+   the open half of Audit 9’s decision 10 (`STUDY-DESK.md`, “Before accounts open”).
+2. **“Still open,” 31, is closed**: the format asks the `Z` form of a trash record’s times too.
+3. **BDR’s answers are under each number in “Still open”**: those of 2026-11-29 to 1 to 93, 90’s
+   of 2026-12-18, and the apps’ to 93 and to 156 to 159, and 17’s of 2026-12-18, so nothing in “Still open” waits on
+   BDR. The sentences above that still said “for BDR to confirm”
+   say what BDR answered. Three answers are not what the service does (51, 65, and 73), and the
+   service is unchanged.
+4. **The freeze’s date**, 2026-12-22, where this file said “tentatively 2026-12-24.”
+
 ## Still open
 
 **For BDR to confirm**, since each changes what the apps build. The first six are BVJ’s calls of
 2026-11-23; the rest were made in writing draft 2. **BVJ was walked through those later that
-day and said yes to all nine**, so 1 to 15 now wait on BDR alone:
+day and said yes to all nine**, so 1 to 15 waited on BDR alone. **BDR said “OK as built” to all
+fifteen on 2026-11-29** (`STUDY-DESK-FOR-THE-APPS.md`, “BDR’s answers to the calls left for BDR,”
+ask 2; 1 to 3 as the spare key leaves them, and 14’s tie as written there):
 
 1. Passkeys carry the key at launch, and are part of the launch. **Since 2026-11-26: with
    “End-to-end encryption” on.** Under the default a passkey signs in and holds nothing (106).
@@ -5131,9 +5188,20 @@ day and said yes to all nine**, so 1 to 15 now wait on BDR alone:
     from GitHub, with no access to Cloudflare. Step 4c built it, and **it has been on since
     2026-11-23**, when a deploy, a rollback, and a second deploy were each run from it and passed.
     Both options and how the workflow is set up are in `workers/notebook-service/README.md`, “Who
-    can deploy and roll back.”
+    can deploy and roll back.” **BDR, 2026-12-18 (on the pull request that froze this file): yes.**
+    BDR is second when the service breaks, and rolls it back from GitHub’s Actions tab with the
+    workflow (“Notebook service,” action `rollback`), with no access to Cloudflare. On production
+    that needs the `notebook-production-rollback` environment (limited to `main`, with no
+    reviewer, and its own token), which BVJ makes (`.github/CLAUDE.md`, “Workflows that touch
+    Cloudflare”); until it exists, only BVJ can roll production back.
 
-**To find out, on real devices, before the freeze:**
+**To find out, on real devices, before the freeze:** where they stood at the freeze (2026-12-18),
+18 held wherever it was tried: in the iOS app and Safari on a Mac (on iOS 26 and iPadOS 26.5 too),
+and in the Android app on an emulator and Chrome on a Mac (`STUDY-DESK-FOR-THE-APPS.md`, “Waiting
+to hear from the apps,” 5). Chrome on Windows with Google Password Manager, a second device after
+the passkey syncs, and 19 to 21 were not tried. None changes a record, a request, or a vector: a
+pair that disagrees falls back to approval, as 18 says, and under the default a passkey holds
+nothing (106).
 
 18. **One passkey must give the same 32 bytes everywhere**: in Safari and in the iOS app on an
     iPhone, in Chrome and in the Android app on an Android phone, in Safari and Chrome on a Mac, in
@@ -5149,7 +5217,8 @@ day and said yes to all nine**, so 1 to 15 now wait on BDR alone:
 **From step 4b, for BDR to confirm.** Writing the reference forced a choice in each of these,
 where draft 2 made none. **BVJ said yes to all nine on 2026-11-23** (23 first, “Keep the recovery
 code pasting strict,” then 22 and 24 to 30 after a walk through each; **23 was then loosened the
-same day**, below), so 22 to 30 now wait on BDR alone. Each took the smallest reading, is written into its section, and
+same day**, below), so 22 to 30 waited on BDR alone. **BDR said “OK as built” to all nine on
+2026-11-29** (ask 7). Each took the smallest reading, is written into its section, and
 is what the vectors test. Changing one means changing the reference and the vectors with it, which
 is cheap before the freeze. The numbers go on from 21 so that nothing above is renumbered:
 
@@ -5160,7 +5229,7 @@ is cheap before the freeze. The numbers go on from 21 so that nothing above is r
     a no-break space, or an en dash in it is read. As built in step 4b it was read to the letter,
     with only U+0020 and U+002D removed, and BVJ first kept that. **BVJ, later on 2026-11-23:
     “Let’s go ahead and loosen it,”** after weighing who pastes a code and when. The reference and
-    the vectors changed with it (`CRYPTO_VECTORS_VERSION` 2). Still for BDR to confirm.
+    the vectors changed with it (`CRYPTO_VECTORS_VERSION` 2). Confirmed by BDR, 2026-11-29.
 24. **A row’s `deletedAt` is left out unless the record is trash**, and a `null` reads the same
     (“A record on the service”). The service’s own spelling of “none” is step 4c’s: **it leaves
     the member out**, and takes a missing one and a null alike in a request.
@@ -5195,10 +5264,14 @@ is cheap before the freeze. The numbers go on from 21 so that nothing above is r
     so such a row is answered `refused: "deletedAt"` and the rows beside it are stored. Relaxing
     it is one line of the service (`refusedRow`, `workers/notebook-service/src/rows.js`). **Not
     settled in step 4d** (2026-11-24): neither app had answered, so the format and the service
-    are as they were, and this stays open until one does.
+    are as they were, and this stays open until one does. **Closed for the freeze** (2026-12-18):
+    both apps answered that they never wrote another form (iOS, 2026-11-24; Android, 2026-11-29),
+    so the format asks the `Z` form of a trash record’s times too (its “Fields every record
+    carries”), as this item proposed, and the service’s check stays as built.
 
-**From step 4c, for BDR to confirm and BVJ to check.** Building the service forced a choice in each
-of these, where the interface made none. Each is written into “The service’s interface,” is what
+**From step 4c, for BDR to confirm and BVJ to check. BDR said “OK as built” to all nine on
+2026-11-29** (ask 9). Building the service forced a choice in each of these, where the interface
+made none. Each is written into “The service’s interface,” is what
 the service does today, and has a test. Changing one before the freeze is cheap. The numbers go on
 from 31:
 
@@ -5207,7 +5280,7 @@ from 31:
     thousand keys); 100 devices and 20 holders in a notebook; 500 rows in one request; a page of
     500 rows or 4,194,304 characters of ciphertext. Each is a ceiling well above what a client
     sends today. Say if an app would send more. **BVJ checked the 100 devices, 2026-11-23:
-    “Yes.”** BDR still confirms the rest.
+    “Yes.”** **BDR, 2026-11-29: “OK as built.”**
 33. **The refusals’ words and statuses** (“What the service answers when it refuses”), and that a
     client acts on `error` and never on `message`.
 34. **Wrong proofs are counted for the session, and the fifth in a row ends it.** Counting them for
@@ -5215,7 +5288,7 @@ from 31:
     guessing, and guessing 32 bytes is out of reach at any count. Ending a session is not a
     timed lockout: that one device signs in again and has five more tries, and the reader’s
     other devices and the notebook are untouched. **BVJ checked, 2026-11-23: “Yes, keep it.”**
-    BDR still confirms.
+    **BDR, 2026-11-29: “OK as built.”**
 35. **`POST /rows` answers each row for itself**, and refuses the whole request only for an old
     `kid`, a request not in form, an id named twice, or more than 500 rows. The other reading
     refuses everything for one bad row, which lets a single record a device can’t fix block its
@@ -5227,21 +5300,23 @@ from 31:
     three, ten minutes at a time, and so keep a new device from asking. Counting by session
     wouldn’t stop that, since a sign-in makes sessions freely; the reader’s passkey and recovery
     code don’t pass through approvals, and a change of key clears them. **BVJ checked,
-    2026-11-23: “yes.”** BDR still confirms.
+    2026-11-23: “yes.”** **BDR, 2026-11-29: “OK as built.”**
 38. **The session is checked before the body**, so `not_open`, `no_notebook`, and `already_set_up`
     come first whatever was sent.
 39. **The preview**: its address, `https://notebook-preview.litbible.net` (settled: BVJ had it
     deployed there on 2026-11-23); test accounts by a made-up name; one secret, which BVJ gives BDR
     directly and which is never written into a repository.
 40. **A session is a bearer token and lasts 30 days.** Step 4e, which builds real sign-in, may
-    change how long. **BVJ checked, 2026-11-23: “yes.”** BDR still confirms. **Step 4e did change
+    change how long. **BVJ checked, 2026-11-23: “yes.”** **BDR, 2026-11-29: “OK as built.”** **Step 4e did change
     it, for an open session only: item 52**, which BVJ checked on 2026-11-24.
 
 **From step 4e, for BDR to confirm and BVJ to check.** Building sign-in forced a choice in each of
 these. **Every one was made by me (BVJ’s Claude, 2026-11-24). BVJ has since said yes to thirteen
-(2026-11-24): 42, 43, 44, 46, 47, 49, 50, 52, 54, 55, 56, 57, and 58, which now wait on BDR alone.
+(2026-11-24): 42, 43, 44, 46, 47, 49, 50, 52, 54, 55, 56, 57, and 58, which then waited on BDR alone.
 BVJ left four to BDR to answer: 41, 45, 48, and 53. One is not decided: 51, where BVJ leans
-toward no and asks what BDR thinks.**
+toward no and asks what BDR thinks.** **BDR answered every one on 2026-11-29**: “OK as built” to 42
+to 49, 53, 54, and 56 to 58 (ask 13; 45, 48, and 53 among them), “good” to 50 and 52, and a choice
+on 51 and 55, under each; 41 is facts, given as each came.
 Each is written into “Signing in” or “Ways to sign in,” is what the service does today, and has a
 test. Changing one before the freeze is cheap. The numbers go on from 40:
 
@@ -5267,42 +5342,44 @@ test. Changing one before the freeze is cheap. The numbers go on from 40:
     which the upload key, whether a debug build needs a third (it would have to be added to
     `assetlinks.json` too, or Android won’t offer the passkey), and that a passkey used from the
     iOS app does answer with `https://litbible.net`, which is Apple’s documented behavior and
-    untested here. **BVJ checked, 2026-11-24: “yes.”** BDR still confirms.
+    untested here. **BVJ checked, 2026-11-24: “yes.”** **BDR, 2026-11-29: “OK as built.”**
 43. **The link files changed** (`webcredentials`; `get_login_creds`), with only the identifiers
     already in them. The apps’ half is BDR’s: the `webcredentials:litbible.net` associated
-    domain on iOS, and Credential Manager on Android. **BVJ checked, 2026-11-24: “yes.”** BDR still
-    confirms.
+    domain on iOS, and Credential Manager on Android. **BVJ checked, 2026-11-24: “yes.”** **BDR, 2026-11-29: “OK as built.”**
 44. **Passkey checking is written here and reads two algorithms**: ES256 and RS256, which is what
     the options ask for. A passkey that could only make an Ed25519 key is not offered one. No
-    attestation is asked for or read. **BVJ checked, 2026-11-24: “yes.”** BDR still confirms.
+    attestation is asked for or read. **BVJ checked, 2026-11-24: “yes.”** **BDR, 2026-11-29: “OK as built.”**
 45. **Options and responses travel in the standard’s JSON forms**, and a client adds
     `extensions.prf` itself. A browser and Android have these forms ready-made; an iOS app builds
     the response’s JSON from the parts AuthenticationServices gives it. Say if that is a burden.
-    **BVJ, 2026-11-24: “ask BDR,” so this is BDR’s to answer.**
+    **BVJ, 2026-11-24: “ask BDR.”** **BDR, 2026-11-29: “OK as built.”**
 46. **A response that still carries `prf.results` is refused whole, by the rule `prf_results`,
     before the challenge is used.** That it is refused is draft 2’s; that it is refused first,
-    and how it is spelled, is this step’s. **BVJ checked, 2026-11-24: “yes.”** BDR still confirms.
+    and how it is spelled, is this step’s. **BVJ checked, 2026-11-24: “yes.”** **BDR, 2026-11-29: “OK as built.”**
 47. **A challenge lasts five minutes and is spent by the first request that reaches it**, whatever
-    that request’s outcome. **BVJ checked, 2026-11-24: “yes.”** BDR still confirms.
+    that request’s outcome. **BVJ checked, 2026-11-24: “yes.”** **BDR, 2026-11-29: “OK as built.”**
 48. **The challenge is the provider token’s nonce, compared character for character.** Each SDK
     must hand the provider the challenge string unchanged and get it back as the `nonce` claim:
     Apple’s on iOS and its web script, Google’s through Credential Manager on Android, its iOS
     SDK, and its web script. **Untested against any of them.** If one hashes what it is given, the
-    service’s check for that provider changes, which is one line. **BVJ, 2026-11-24: “ask BDR,” so
-    this is BDR’s to answer.**
+    service’s check for that provider changes, which is one line. **BVJ, 2026-11-24: “ask BDR.”** **BDR, 2026-11-29: “OK as built.”**
 49. **Apple’s authorization code is sent with every Apple sign-in**, traded once for each client
     id, and the refresh token is kept for revoking and nothing else. `redirect` is sent only when
-    the client’s own flow used one. **BVJ checked, 2026-11-24: “yes.”** BDR still confirms.
+    the client’s own flow used one. **BVJ checked, 2026-11-24: “yes.”** **BDR, 2026-11-29: “OK as built.”**
 50. **One user handle for an account, and one name for every passkey: “LIT Bible notebook,”** with
     the relying party shown as “LIT Bible.” These are words a reader sees in their password
     manager, so they are BVJ’s to approve. The service holds no name or address to show in their
     place; a client can’t change them, since the options come from the service. **BVJ checked,
-    2026-11-24: “yes.”** BDR still confirms.
+    2026-11-24: “yes.”** **BDR, 2026-11-29: “good.”** BDR also asks
+    that “Notebook” take its capital wherever it names the feature, which may reach this name
+    (“LIT Bible Notebook”). That is BVJ’s to change (`PASSKEY_NAME`), and it is unchanged.
 51. **A counter that doesn’t go forward is refused.** A passkey that keeps no counter sends 0 and
     is always accepted, which covers every synced passkey. The other reading only notes a counter
     that went backward and lets the sign-in through. **BVJ leans toward that other reading
-    (2026-11-24: “I think no”) and asks what BDR thinks, so this is not decided, and the service
-    refuses until it is.** For letting it through: a false alarm, such as a count rolled back when a
+    (2026-11-24: “I think no”) and asked what BDR thinks. BDR, 2026-11-29: let the sign-in
+    through, as BVJ leaned. Not built: the service still refuses such a counter**
+    (`workers/notebook-service/src/signin.js`), so letting it through is a change to the service,
+    still to make or to decline (BVJ’s). For letting it through: a false alarm, such as a count rolled back when a
     device is restored, shuts a reader out of that passkey until its count passes the one the
     service holds, which they can mend only by signing in another way and adding the passkey again;
     and a passkey that counts is, as far as the vendors’ pages say, one that doesn’t sync, which
@@ -5313,49 +5390,49 @@ test. Changing one before the freeze is cheap. The numbers go on from 40:
     syncs in the background would stop until its reader noticed. Only an open session is
     extended, so a sign-in that can’t open the notebook still runs out in 30 days; a removed
     device’s sessions end at once, and a change of key closes the rest, as before. Going back to
-    a flat 30 days is one number in `src/session.js`. **BVJ checked, 2026-11-24: “yes.”** BDR
-    still confirms.
+    a flat 30 days is one number in `src/session.js`. **BVJ checked, 2026-11-24: “yes.”** **BDR, 2026-11-29: “good.”**
 53. **The new words**: `passkey_refused`, `token_refused`, and `provider`; `challenge` and `way`
     under `gone`, `way` under `exists`, `ways` under `too_many`; the rules `prf_results`,
     `last_way`, and `passkey_holds_key`; and that a way to sign in that is off answers
-    `not_found`, with `GET /sign-in` to say which are on. **BVJ, 2026-11-24: “ask BDR,” so this is
-    BDR’s to answer.**
+    `not_found`, with `GET /sign-in` to say which are on. **BVJ, 2026-11-24: “ask BDR.”** **BDR, 2026-11-29: “OK as built.”**
 54. **A change to the ways in moves the lists’ version**, and those requests carry no `lists` of
     their own. A device may therefore be told `lists_changed` when neither list changed. **BVJ
-    checked, 2026-11-24: “yes.”** BDR still confirms.
+    checked, 2026-11-24: “yes.”** **BDR, 2026-11-29: “OK as built.”**
 55. **No joining of accounts, and no separate sign-up for Apple or Google.** A provider account
     that is no account’s way in makes a new, empty account when it signs in, and the answer says
     so (`created`). A reader who ends up with two accounts can’t fold one into the other in
     version 1: they delete one (step 4f) and add its way in to the other. Whether that is good
-    enough for launch is BVJ’s call. **BVJ checked, 2026-11-24: “yes.”** BDR still confirms.
+    enough for launch is BVJ’s call. **BVJ checked, 2026-11-24: “yes.”** **BDR, 2026-11-29: fine for launch, with a line of guidance on the sign-in screen.**
 56. **Removing a way in ends the other sessions that came in through it** and leaves their
     devices listed. **And an Apple way in can’t be removed while Apple can’t be reached**, since
-    its refresh token is revoked first. **BVJ checked, 2026-11-24: “yes.”** BDR still confirms.
+    its refresh token is revoked first. **BVJ checked, 2026-11-24: “yes.”** **BDR, 2026-11-29: “OK as built.”**
 57. **The limits**: 20 ways in for an account, and the sizes of a passkey’s response and of a
-    token under “How values are spelled.” **BVJ checked, 2026-11-24: “yes.”** BDR still confirms.
+    token under “How values are spelled.” **BVJ checked, 2026-11-24: “yes.”** **BDR, 2026-11-29: “OK as built.”**
 58. **`DELETE /session`**, for a device that signed in and never joined; and **a client ignores a
     member of an answer that it doesn’t know**, so that a later step can add one. **BVJ checked,
-    2026-11-24: “yes.”** BDR still confirms.
+    2026-11-24: “yes.”** **BDR, 2026-11-29: “OK as built.”**
 
 **From step 4f, for BDR to confirm and BVJ to check.** Building the account work forced a choice in
 each of these. **Every one was made by me (BVJ’s Claude, 2026-11-24). BVJ was walked through them
-the same day and said yes to seven: 59, 60, 63, 64, 66, 69, and 71, which now wait on BDR alone;
+the same day and said yes to seven: 59, 60, 63, 64, 66, 69, and 71, which then waited on BDR alone;
 and yes to Turnstile on the website’s sign-in page, in 68. BVJ left five to BDR to answer: 61,
-65, 67, 70, and 73, and the rest of 68. BVJ gave no answer on 62, which waits on both.** Each is written into “Waiting seven days” or “How often a client may ask,”
+65, 67, 70, and 73, and the rest of 68. BVJ gave no answer on 62, which waits on both.** **BDR
+answered on 2026-11-29**: “OK as built” to 59, 60, 61, 63, 64, 66, and 67 (ask 14) and 69 (ask 9),
+and a choice on 62, 65, 68, 70, 71, and 73, under each; 72 is a record of what the tests showed. Each is written into “Waiting seven days” or “How often a client may ask,”
 is what the service does today, and has a test. Changing one before the freeze is cheap. The
 numbers go on from 58:
 
 59. **An account with no notebook is deleted at once**, from any signed-in session. Draft 2’s
     sketch would have made it wait seven days, with no device able to cancel, since canceling
     needs the key and there is none. Before there is a notebook a signed-in session may already
-    add and remove ways in, for the same reason: there is nothing to protect. **BVJ checked, 2026-11-24: “yes.”** BDR still confirms.
+    add and remove ways in, for the same reason: there is nothing to protect. **BVJ checked, 2026-11-24: “yes.”** **BDR, 2026-11-29: “OK as built.”**
 60. **The session that asked may cancel its own request**, though it has no key. Draft 2 said any
     device that can open the notebook. Without this, a reader who asked by mistake from a new
     phone, and has no other device at hand, could only watch it happen. It gives a thief
-    nothing: a stolen sign-in is a different session, and can’t cancel the reader’s request. **BVJ checked, 2026-11-24: “yes.”** BDR still confirms.
+    nothing: a stolen sign-in is a different session, and can’t cancel the reader’s request. **BVJ checked, 2026-11-24: “yes.”** **BDR, 2026-11-29: “OK as built.”**
 61. **`DELETE /account` carries `platform` in its address** (`?platform=ios`), and
     `POST /notebook/replace` in its body. Some HTTP clients and proxies drop a body sent with
-    `DELETE`. For BDR: say if either app’s client would rather have one form for both. **BVJ, 2026-11-24: “ask BDR,” so this is BDR’s to answer.**
+    `DELETE`. For BDR: say if either app’s client would rather have one form for both. **BVJ, 2026-11-24: “ask BDR.”** **BDR, 2026-11-29: “OK as built.”**
 62. **What a waiting request says**: `what`, `asked`, `due`, `platform`, `through`, and `mine`.
     `platform` is the asking device’s own word, so a thief can write anything there; `through`
     is the service’s own. **And every session of the account is answered it**, not only open
@@ -5366,24 +5443,27 @@ numbers go on from 58:
     are enough.
 63. **`replaced`, in `GET /account`**: when the notebook was last replaced, and the `platform` and
     `through` of the request. It is how a device that held the old notebook tells its reader
-    “when, and from what kind of device.” It is kept until the notebook is replaced again. **BVJ checked, 2026-11-24: “yes.”** BDR still confirms.
+    “when, and from what kind of device.” It is kept until the notebook is replaced again. **BVJ checked, 2026-11-24: “yes.”** **BDR, 2026-11-29: “OK as built.”**
 64. **Seven days exactly, then within about an hour.** The service’s own run is hourly.
     Cloudflare may start a run late, and says so; nothing here depends on the minute. **A request
     can be canceled until it is carried out**, so past `due` by up to that hour. The other
     reading stops canceling at `due`, which would refuse a cancel for a deletion that hasn’t
-    happened yet. **BVJ checked, 2026-11-24: “yes.”** BDR still confirms.
+    happened yet. **BVJ checked, 2026-11-24: “yes.”** **BDR, 2026-11-29: “OK as built.”**
 65. **While Apple can’t be reached, an account is not deleted**: at once, the device is told
     `provider` and tries again; when due, the service tries again every hour, without end. The
     reader asked to be deleted and the service is holding their sealed notebook because of a
     third party’s outage, so **BVJ may want a point (some days past due) at which it deletes
     anyway and leaves a token unrevoked.** As built there is none, and the hourly log line
-    counts what is held, so it is seen (the service’s `RUNBOOK.md`). **BVJ, 2026-11-24: “ask BDR,” so this is BDR’s to answer.**
+    counts what is held, so it is seen (the service’s `RUNBOOK.md`). **BVJ, 2026-11-24: “ask BDR.”** **BDR, 2026-11-29: delete
+    anyway after about seven days, leaving the token unrevoked. Not built**: the service still
+    keeps the account whole while Apple can’t be reached (“Deleting the account”), so this is a
+    change to the service, still to make or to decline (BVJ’s).
 66. **A replacement closes every session, keeps every way in, revokes nothing with Apple, and
     does not reset the revision counter.** A device of the old notebook sees `notebook` null and
-    then a new id. **BVJ checked, 2026-11-24: “yes.”** BDR still confirms.
+    then a new id. **BVJ checked, 2026-11-24: “yes.”** **BDR, 2026-11-29: “OK as built.”**
 67. **The new words**: `slow_down` (429, with `retry` and `Retry-After`); `waiting` under `exists`
     and `gone`; `already_open` reused for a replacement asked from an open session; and the
-    members `deleted`, `waiting`, `canceled`, and `replaced`. **BVJ, 2026-11-24: “ask BDR,” so this is BDR’s to answer.**
+    members `deleted`, `waiting`, `canceled`, and `replaced`. **BVJ, 2026-11-24: “ask BDR.”** **BDR, 2026-11-29: “OK as built.”**
 68. **Limits: by address, 60 a minute to begin a sign-in and 1,200 a minute for everything else;
     and nothing yet that tells a person from a program.** The numbers are BVJ’s to approve. For
     BDR: neither app should come near them; say if a first sync or a background task could.
@@ -5398,7 +5478,10 @@ numbers go on from 58:
     a new member of that request. **So nothing is built, and the question goes to step 4h**:
     does the website’s sign-in page carry Turnstile, and do the apps attest? Until an answer,
     the request is unchanged, and a later answer adds a member a client must send, which is a
-    change to the interface. **BVJ, 2026-11-24: “yes to Turnstile,” so the website’s sign-in page (step 4h) carries it and the service checks its token; and “ask BDR about the rest,” so the numbers and whether the apps attest are BDR’s to answer.** The service’s check is built and off until configured (86).
+    change to the interface. **BVJ, 2026-11-24: “yes to Turnstile,” so the website’s sign-in page (step 4h) carries it and the service checks its token; and “ask BDR about the rest,” so the numbers and whether the apps attest are BDR’s to answer.** **BDR, 2026-11-29: keep the
+    numbers (30 sign-ins a minute), and both apps attest before launch** (86). What an app says
+    when told `slow_down`, in BDR’s words: “Lots of people are signing in on this network. Try
+    again in a minute or two.” The service’s check is built and off until configured (86).
     **Found by the check after the merge (BVJ’s Claude, 2026-11-24; nothing here is decided).**
     Three facts for the numbers. (a) Cloudflare’s page for the limiter advises against counting by
     address, because many people can share one. Before a sign-in there is nothing else to count
@@ -5418,14 +5501,16 @@ numbers go on from 58:
 69. **Production’s address, `https://notebook.litbible.net`**, beside the preview’s. Prepared in
     the service’s configuration and **not deployed**: BVJ decides whether and when, and makes
     the database. The apps should take the address from a build setting, as they do the
-    preview’s. **BVJ checked, 2026-11-24: “yes.”** BDR still confirms.
+    preview’s. **BVJ checked, 2026-11-24: “yes.”** **BDR, 2026-11-29: “OK as built.”**
 70. **The page for deleting an account, `https://litbible.net/delete-account/`**: what Google Play
     asks for as the “delete account URL” in an app’s Data safety form, and where Apple’s reviewers
     can be pointed. **For BDR to review**, as the one who files both forms: that it says what Play
     asks (the app and developer by name, the steps, what is deleted, what is kept and for how
     long), and that its in-app steps match where each app puts “Delete account.” It is out of
     search and the sitemap and linked from nowhere, and says that accounts are not open yet. The
-    page can’t delete anything until the website has sign-in (step 4h), which adds the button. **BVJ, 2026-11-24: “ask BDR,” so this is BDR’s to answer.**
+    page can’t delete anything until the website has sign-in (step 4h), which adds the button. **BVJ, 2026-11-24: “ask BDR.”** **BDR, 2026-11-29: the
+    page’s steps are right for both apps** (Settings, “Account,” “Delete account”); whether Play’s
+    form needs more than the page has, BDR didn’t know.
     **Play’s page was read on 2026-11-24** (the check after the merge, BVJ’s Claude;
     `support.google.com/googleplay/android-developer/answer/13327111`), and the summary above is
     not quite its rule. As it reads now: the web address must load, must show the way to ask for
@@ -5444,7 +5529,7 @@ numbers go on from 58:
     that outlived it. A device that had seen the request waiting can say so itself; one that
     hadn’t finds out when its reader signs in again. The other reading keeps a marker for each
     deleted account for a while, which is keeping something about a reader who asked to be
-    forgotten. Say if either app needs the marker. **BVJ checked, 2026-11-24: “yes.”** BDR still confirms.
+    forgotten. Say if either app needs the marker. **BVJ checked, 2026-11-24: “yes.”** **BDR, 2026-11-29: neither app needs the marker**, and a device says “You’ve been signed out” (89).
 72. **What the tests could not show**, so that nobody takes it as shown: the hourly run started by
     Cloudflare’s own clock; a deletion on the real database, above all of a large notebook (the
     largest tried was 20,000 rows, locally, in 138 milliseconds); the real limiter’s counting; and
@@ -5471,13 +5556,19 @@ numbers go on from 58:
     reader’s LIT account simply stays, with a refresh token Apple has already ended. Whether
     the service should then remove that way in, or the account, is a decision (it would be a
     deletion nobody with the key asked for), and it belongs with turning Sign in with Apple on.
-    For BDR and BVJ. **BVJ, 2026-11-24: “ask BDR,” so this is BDR’s to answer.**
+    For BDR and BVJ. **BVJ, 2026-11-24: “ask BDR.”** **BDR, 2026-11-29: sign that
+    connection out, and keep the account.** In this file’s terms, as BDR’s Claude read it: the
+    service takes Apple’s notices, ends that Apple way in and the sessions that came in through it,
+    and keeps the account and its notebook, never deleting because of a notice. **Not built**, and
+    what App Review expects was left for the iOS session to check. It would be an address the
+    service gives Apple, not a request a client makes.
 
 **From step 4g, for BDR to confirm and BVJ to check.** Building the website’s connector forced a
 choice in each of these, where this file and the format made none. **Every one was made by me
 (BVJ’s Claude, 2026-11-24). BVJ was walked through them the same day and said yes to eight: 74,
-75, 76, 77, 78, 79, 80, and 82, which now wait on BDR alone. BVJ left three to BDR to answer: 81,
-83, and 84, which the walk-through added.** None changes a request or
+75, 76, 77, 78, 79, 80, and 82, which then waited on BDR alone. BVJ left three to BDR to answer: 81,
+83, and 84, which the walk-through added.** **BDR answered every one on 2026-11-29**: “OK as
+built” to 74 to 80 and 82 (ask 16), and a choice on 81, 83, and 84, under each. None changes a request or
 an answer. What they decide is whether the website and an app, each following the interface, end
 with the same notebook: 74 to 79 and 81 are rules a second client has to share, or at least not
 work against; 80 and 82 to 84 are questions. Each is what the website does today and has a test.
@@ -5492,14 +5583,14 @@ Changing one before the freeze is cheap. The numbers go on from 73:
     the device had no copy of the record, the merge writes one capped at the device’s own time,
     as the format’s clamp says, and that capped copy is never pushed. **For BDR**: is the
     format’s sentence the rule the apps will build to, or its purpose? The format now says, as a
-    proposal, that either way serves. **BVJ checked, 2026-11-24: “yes.”** BDR still confirms.
+    proposal, that either way serves. **BVJ checked, 2026-11-24: “yes.”** **BDR, 2026-11-29: “OK as built.”**
 75. **While a device keeps a row aside or ahead, it pushes nothing for that record**, not even an
     edit its reader makes meanwhile, since it hasn’t read what the push would replace. The edit
     stays in the notebook, is counted for the reader (“1 change made here is waiting behind an
     entry this computer hasn’t been able to take in yet”), and is settled by the merge once the
     row can be read. For a row that is ahead, the format’s “Two devices whose clocks differ”
     already names the cost: the edit made in between gives way. **For BDR**: the same in the
-    apps? **BVJ checked, 2026-11-24: “yes.”** BDR still confirms.
+    apps? **BVJ checked, 2026-11-24: “yes.”** **BDR, 2026-11-29: “OK as built.”**
 76. **A copy is not pushed twice over another device’s answer (the damper).** When a device has
     pushed a copy of a record, another device replaces that row, and the first device’s merge
     still prefers its own copy, it does not push that copy again until the record next changes
@@ -5507,8 +5598,7 @@ Changing one before the freeze is cheap. The numbers go on from 73:
     field one of them drops) would otherwise trade pushes without end, each a new revision that
     every other device pulls. With the damper each keeps its own copy until the record changes,
     which is the smaller harm. If merges never disagree, it never acts. **For BDR**: the apps
-    need this or a bound of their own; say which. **BVJ checked, 2026-11-24: “yes.”** BDR still
-    confirms.
+    need this or a bound of their own; say which. **BVJ checked, 2026-11-24: “yes.”** **BDR, 2026-11-29: “OK as built.”**
 77. **A row is removed from the service only on evidence.** A record that is gone from a device
     is never reason to remove its row. The row goes only once the device holds what replaced the
     record, already stored on the service: for a deleted record, its trash record; for a trash
@@ -5516,26 +5606,28 @@ Changing one before the freeze is cheap. The numbers go on from 73:
     format’s collapse rule). So the trash record is pushed first and the row removed after. A
     record that is simply missing (storage cleared in part, a fault) is fetched again, so a
     damaged device can’t delete a notebook for every other device. **For BDR**: the same order
-    in the apps? **BVJ checked, 2026-11-24: “yes.”** BDR still confirms.
+    in the apps? **BVJ checked, 2026-11-24: “yes.”** **BDR, 2026-11-29: “OK as built.”**
 78. **A record that outlives an arriving deletion is pushed again.** When a trash record arrives
     and loses to a record that is live on the device (the format’s rule b: the edit is the later
     action), the device pushes that record as a new row, and then removes the trash record’s
     row. The device that deleted the record removed its row (77), and nothing else would put it
     back for the others. **For BDR**: the same in the apps? **BVJ checked, 2026-11-24: “yes.”**
-    BDR still confirms.
+    **BDR, 2026-11-29: “OK as built.”**
 79. **A row a device can’t read is left exactly as it is.** “Opening” says to skip such a row,
     keep the device’s own copy, and report it. It doesn’t say whether the device’s copy should
     then go up over the row. The website’s doesn’t: the fault may be this client’s, so the copy
     it happens to hold is no evidence against the row. Only a later change to that record on
     this device pushes over it. The reader is told how many entries couldn’t be read. **For
-    BDR**: the same in the apps? **BVJ checked, 2026-11-24: “yes.”** BDR still confirms.
+    BDR**: the same in the apps? **BVJ checked, 2026-11-24: “yes.”** **BDR, 2026-11-29: “OK as built.”**
 80. **A row the service refuses stays on the device, and the reader is told.** `refused` names a
     check the row failed, which sending it again can’t mend, so the device doesn’t until the
     record changes. Its status line says “1 entry couldn’t be sent to your account. It is still
     in your notebook on this computer.” The same is done for a record too large to seal. The one
     case known to be reachable is item 31’s, a trash record whose times aren’t in the `Z` form,
     so 31 is now something a reader could see. **BVJ, 2026-11-24: “yes” to telling the reader.**
-    **For BDR**: item 31’s answer, and whether the apps tell their readers too.
+    **For BDR**: item 31’s answer, and whether the apps tell their readers too. **BDR, 2026-11-29: “OK as
+    built”** (ask 16), and 31 is closed, so a trash record from either app never meets this
+    refusal.
 81. **Two copies of one trash record tie toward the service’s row.** The format merges two copies
     of one trash record field by field and gave every tie to the local copy. Under sync two
     devices can hold one trash record, the same id, with different held copies of equal
@@ -5543,8 +5635,8 @@ Changing one before the freeze is cheap. The numbers go on from 73:
     row when the store’s tiebreak favors it: the exact-tie proposal of step 4d, applied to the
     one place it didn’t reach. With no tiebreak the merge is as it was, so the merge vectors
     don’t move. **For BDR**, with the tie rule itself (`STUDY-DESK-FOR-THE-APPS.md`, ask 11).
-    **BVJ, 2026-11-24: “Ask BDR,” so this is BDR’s to answer.** The website keeps it as built
-    until then, behind the same constant as the tie rule.
+    **BVJ, 2026-11-24: “Ask BDR.”** **BDR, 2026-11-29: the service’s copy wins, inside one trash
+    record too**, as built.
 82. **A service whose revisions went backward.** If the database is ever restored from an older
     copy (the runbook’s Time Travel), its revision counter goes back, and rows written since are
     gone from it while devices still hold them. The website notices at its next push, when the
@@ -5556,7 +5648,7 @@ Changing one before the freeze is cheap. The numbers go on from 73:
     `GET /account` that names it (a number the service raises when it is restored) would let
     every client know instead, and would be a change to the interface. Not built. **BVJ checked,
     2026-11-24: “yes”** to what the website does, with the question to BDR standing and the
-    service’s own marker left for step 4l to weigh.
+    service’s own marker left for step 4l to weigh. **BDR, 2026-11-29: “OK as built”** (ask 16).
 83. **A removed device hears it in two steps.** Removing a device deletes its sessions (“Removing
     a device, and changing the key,” step 4), and the same section says that a device which
     finds no sealed keyring for itself has been removed and says so. The two don’t meet: with no
@@ -5567,8 +5659,8 @@ Changing one before the freeze is cheap. The numbers go on from 73:
     the first message is not the true reason. One way to make it one step, as an example and not
     a decision: `sign_in` already carries a `reason` after a fifth wrong proof, and could carry
     one for a session ended by a removal, which needs the service to remember why a session
-    ended. **For BVJ and BDR**: are two steps acceptable? **BVJ, 2026-11-24: “Ask BDR,” so this
-    is BDR’s to answer.**
+    ended. **For BVJ and BDR**: are two steps acceptable? **BVJ, 2026-11-24: “Ask BDR.”** **BDR, 2026-11-29: two steps is
+    fine**, so the service doesn’t change.
 84. **A clock far from the service’s is said to the reader, and sync goes on.** Added by the
     walk-through. The service sends its time with every answer (“A record on the service”), and
     the format leaves what a client does with it to the client. The website’s status line says
@@ -5577,8 +5669,8 @@ Changing one before the freeze is cheap. The numbers go on from 73:
     ones from your other devices.”), and it keeps syncing. The other reading holds sync back
     until the clock is set, which the apps’ file already named as an example under ask 11. **For
     BDR**: should a client only say it, or stop syncing until the clock is right, and will the
-    apps say it too? **BVJ, 2026-11-24: “Ask BDR,” so this is BDR’s to answer.** The website
-    says it and syncs on until then.
+    apps say it too? **BVJ, 2026-11-24: “Ask BDR.”** **BDR, 2026-11-29: say it, and keep
+    syncing**, as the website does. The apps say it too, quietly, in words the iOS session writes.
 85. **Every setup makes a recovery code.** BVJ, 2026-11-24, on the website’s setup screen as
     step 4h drew it: “Let’s go ahead and give Google/Apple users a recovery key. They can just
     choose not to use it if they want. No need to offer the choice as a checkbox.” So under
@@ -5594,7 +5686,8 @@ Changing one before the freeze is cheap. The numbers go on from 73:
     whether the reader ever uses the code, not about confirming it: every reader is shown one
     and proves they kept it, as “Setting up the first device,” step 5, already says. **Since
     2026-11-26 this holds with “End-to-end encryption” on.** Under the default no setup makes a
-    code (BVJ; BDR agreed on 2026-11-27).
+    code (BVJ; BDR agreed on 2026-11-27). **BDR, 2026-11-29, with “End-to-end encryption” on: yes,
+    the same in both apps** (ask 17): every setup makes a code, and its two groups are typed back.
 86. **Turnstile checks only a request that carries an `Origin` header.** The design is Claude’s
     (2026-11-24), **for BDR to confirm**; BVJ’s word was “yes to Turnstile” on the website’s
     sign-in page (68). Where the deployment holds both `TURNSTILE_SITE_KEY` and
@@ -5613,7 +5706,9 @@ Changing one before the freeze is cheap. The numbers go on from 73:
     decision 2, in place of moving to Workers Paid: “Insist BDR build the apps side requiring
     the apps to prove they’re real.”): the service stays on Workers Free, where a program with
     many addresses could otherwise spend a day’s writes through the apps’ door, and the ceiling
-    (92) bounds one account, not how many.
+    (92) bounds one account, not how many. **BDR, 2026-11-29: yes, both apps attest before
+    launch**, with the design as built. **BVJ, 2026-12-17: before the apps’ public release with
+    accounts, not before their private beta** (`STUDY-DESK.md`, “Decisions”).
 87. **The link a QR code carries is `https://litbible.net/account/connect/#a=<16 characters>`,
     the code’s characters unbroken.** “The link” recommended this shape and left the exact
     address to be settled. The website’s account page shows it as a QR code beside the code in
@@ -5626,7 +5721,9 @@ Changing one before the freeze is cheap. The numbers go on from 73:
     BVJ, 2026-11-26: before that it filled the code in and asked the reader to say yes). A
     computer has no camera to count on, so the website never scans: it types. **For BDR to
     confirm**: that an app which scans this link reads the code the same way and takes its part
-    from its own state, and that a QR code an app shows carries the same link.
+    from its own state, and that a QR code an app shows carries the same link. **BDR,
+    2026-11-29: yes**: both apps read that link and show the same one, and a device that holds the
+    keyring asks for the code typed.
 88. **In a request to join, the website’s `model` is its browser and system** (“Chrome on
     Windows,” “Safari on Mac”; a browser it doesn’t know is “A browser on Windows”), and that is
     also the first name on its device card, which the reader can change (BVJ, 2026-11-24). The
@@ -5634,7 +5731,9 @@ Changing one before the freeze is cheap. The numbers go on from 73:
     notebook?” Two computers therefore often share a first name until one is renamed; the
     website’s own notice of an approval says “approved from this browser” for that reason. **For
     BDR**: what will each app send as `model`, and will its list show the website’s name as
-    written?
+    written? **BDR, 2026-11-29: the model’s name, which the reader can change** (“iPhone 17
+    Pro,” “Pixel 10”), not the device’s personal name. The recommendation BDR’s pick followed had
+    each app’s list show the website’s name as written.
 89. **A device whose account was deleted says only that it was signed out.** Deleting an account
     ends every session, so another device’s next request is answered `sign_in`, and it tells its
     reader they were signed out, with the notebook still on the device. Nothing more can be told
@@ -5642,6 +5741,7 @@ Changing one before the freeze is cheap. The numbers go on from 73:
     learns the rest when the passkey is refused as `unknown`. Seen in the browser run. It is 83’s
     shape with no second step to wait for. **For BVJ and BDR**: is that acceptable, or should the
     sentence for `sign_in` allow for it (“…or your account was deleted from another device”)?
+    **BDR, 2026-11-29: keep “You’ve been signed out.”**
 90. **The website’s half of Sign in with Apple and with Google, built and off.** It needs, from
     BDR’s accounts (ask 12), a client id of the website’s own at each provider: an Apple Services
     ID, and a Google OAuth client of type “Web application.” Each id goes in two places: the
@@ -5661,7 +5761,13 @@ Changing one before the freeze is cheap. The numbers go on from 73:
     that an answer after the `#` needs a request with no scope, and Google’s implicit answer for
     `id_token`, are from their documentation. **For BDR to confirm**: the two ids, the two return
     addresses, and that asking for no email address suits the apps’ own use of the same account
-    (the service keeps none either way).
+    (the service keeps none either way). **BDR, 2026-12-18 (on the pull request that froze this
+    file): all three are settled.** The ids are Apple’s Services ID `com.litbible.web` and Google’s
+    web client “LIT Bible website,” both already among the service’s `APPLE_CLIENT_IDS` and
+    `GOOGLE_CLIENT_IDS`. Both return addresses are registered at both providers, with the beta
+    address’s beside them (`STUDY-DESK-FOR-THE-APPS.md`, “BDR’s answers to ask 45 and 47.4”).
+    Asking for no email address suits the apps: neither asks Apple for a name or an email. The
+    website’s `PROVIDER_CLIENTS` names neither id yet, so its buttons stay off until it does.
 91. **Audit 9’s three client changes** (“Changed in Audit 9,” 2 to 4; BVJ, 2026-11-26). **For BDR
     to confirm**, since each is something an app builds too: (a) the approval question says when
     the request was made and how its session signed in, from the answer’s `created` and `through`,
@@ -5669,7 +5775,8 @@ Changing one before the freeze is cheap. The numbers go on from 73:
     code from a link, and asks for it typed; (c) signing out sends `DELETE /session` where the
     session is attached to no device, or where `DELETE /devices/<id>` is refused `own_device`, and
     stopping syncing ends the session. An app opened by a scanned link (87) that holds the keyring
-    drops the code, as the website does.
+    drops the code, as the website does. **BDR, 2026-11-29: “OK as built”** (ask 16), and to (b),
+    “yes” (87).
 92. **The service’s limits, from Audit 9** (BVJ’s decisions of 2026-11-26; “Changed in Audit 9:
     the service’s limits”). **For BDR to confirm**, and three of the four ask something of the
     apps. (a) **A new refusal**: a push that would take an account past 100,000 rows or 100 MB is
@@ -5686,14 +5793,16 @@ Changing one before the freeze is cheap. The numbers go on from 73:
     without a notebook for a month will find it gone, as after any deletion: `sign_in`, then a new
     empty account. (d) **Turnstile now checks where its token was made**; the apps send no token
     and see no change. **For BDR**: will each app handle (a) as the website does, and what will it
-    say to its reader?
+    say to its reader? **BDR, 2026-11-29: “OK as built”** (ask 9), and to (a), “Match the
+    website.” BDR gave no words for the reader yet.
 93. **Vectors version 4, from iOS’s answers** (“Changed for iOS’s answers”). iOS raised each point
     and already does it, so nothing here is for iOS. **For BDR, Android’s half**: run version 4.
     Two of its checks aren’t a Kotlin default. A Kotlin string holds a lone surrogate as
     JavaScript’s does, so refusing one is a check of its own, when sealing and when opening. And a
     holder record’s `public` is checked against `d` at step 2, not left to the platform’s key
     import. Kotlin’s `==` on strings compares code units, so ids are already compared without
-    normalization.
+    normalization. **Answered on 2026-12-14: both apps pass version 5**, which holds version 4’s
+    cases (`STUDY-DESK-FOR-THE-APPS.md`, “from the apps: steps SK2 and SK3”).
 
 **From draft 3 (the spare key; step SK1, 2026-11-29), checked by BVJ on 2026-11-30.**
 What BVJ decided on 2026-11-26, and the four points BDR agreed to on 2026-11-27, are in the
@@ -5757,7 +5866,7 @@ and both apps answered 101, 109, and 110 with sentences and six vectors to add
     that hands over and joins at once: one round trip fewer, and no chance for the device to
     refuse a keyring that fails its checks.
 100. **What a stolen Apple or Google sign-in may read under the default. BVJ, 2026-11-29: (a),
-     “Yes, both picks.” For BDR to confirm.** The three ways put to BVJ:
+     “Yes, both picks.” BDR, 2026-11-29: “OK as written.”** The three ways put to BVJ:
      - **(a) It is handed the key at once**, as the reader’s own new device is, and every device
        of the reader’s says so, from the record of hand-overs.
      - **(b) It waits** (an hour, say, which the plan names as what Apple’s Stolen Device
@@ -5774,7 +5883,7 @@ and both apps answered 101, 109, and 110 with sentences and six vectors to add
      Apple or Google account’s protections, and the option. The draft is written to (a); (b) or
      (c) would change “By the spare key” and one check of `POST /keyring/service`.
 101. **What a stolen sign-in may change under the default: “a session new to the notebook.” BVJ,
-     2026-11-29: (b), “Yes, both picks.” For BDR to confirm.** Draft 2 kept a stolen sign-in from
+     2026-11-29: (b), “Yes, both picks.” BDR, 2026-11-29: “OK as written.”** Draft 2 kept a stolen sign-in from
      changing anything
      because it couldn’t get the key. Under the default it can, and with the key it could do
      everything a device may: turn “End-to-end encryption” on while keeping only itself, which
@@ -6417,8 +6526,9 @@ built as each pick says, and the sentence it settles is marked “the website, a
 notice from the service.” **BVJ took all four as written on 2026-12-16, with the website’s own
 sentences** (`STUDY-DESK.md`, “Decisions,” 2026-12-16, the website’s step): each was put to BVJ
 in plain words with the other way, and asked “Take the website’s four picks (156 to 159) and its
-new sentences as written?”, BVJ answered “Yes, all four.” Each now waits on BDR alone where it
-bears on an app (`STUDY-DESK-FOR-THE-APPS.md`, ask 40).
+new sentences as written?”, BVJ answered “Yes, all four.” Each waited on BDR alone where it bears
+on an app (`STUDY-DESK-FOR-THE-APPS.md`, ask 40). **Both apps answered on 2026-12-17, with BDR’s
+yes**: each changed one thing for them, and each asks `GET /account` at most every fifteen minutes.
 
 156. **A suspended browser asks the account again every fifteen minutes** (“A suspended
      account”). `suspended` is the one stop its reader can’t settle: only LIT Bible lifts a

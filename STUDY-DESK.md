@@ -5139,8 +5139,9 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
    - **About December 15**, the gate for sync on February 10: the plan
      chosen (done), the spec written, and a preview service running. Steps
      4a to 4c.
-   - **December 24**, tentatively: the format freezes, and the spec with
-     it. Step 4d.
+   - **2026-12-22**: the format freezes, and the spec with it. Step 4d.
+     December 24, tentatively, until BVJ moved it on 2026-12-18 at BDR's
+     request, since it fell in BVJ's week away.
    - **January**: both apps build sync against the preview service and the
      vectors, and the website builds steps 4e to 4k.
    - **About February 4**: the apps submit. The privacy page and terms are
@@ -6495,7 +6496,15 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
      decision 11). Not yet.
    - **A line for each of iOS's 22 points and three key-storage points**
      (BVJ's side, BDR on key storage; decision 10, DOC9-1), before the
-     format freezes on December 24.
+     format freezes on 2026-12-22. **Done with the freeze** (2026-12-18):
+     each of the 22 points has had its line since #725 (2026-11-26), and
+     the three key-storage points are answered. `sign_in`'s two meanings
+     by BDR on 2026-11-29 (neither app needs a mark for a deleted account,
+     and a device says “You've been signed out”; the spec's “Still open,”
+     71 and 89), and iOS's reinstall guard
+     and a session kept with the service that issued it by iOS the same
+     day, written into the spec's “Where each client keeps its keys” in
+     the change that declares the freeze.
    - **Apple and Google** (BDR's identifiers, then the settings; the
      spec's “Still open,” 90). **Needed at launch since 2026-11-26**: with
      the spare key they are the sign-in page's first two buttons, so
@@ -6620,12 +6629,13 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
      “Decisions”), each for BDR to confirm. **What is left**, each a
      session and a pull request of its own, in order:
      1. BDR's word on the picks (`STUDY-DESK-FOR-THE-APPS.md`, ask 38).
-        The interface freezes with the record format, tentatively on
-        2026-12-24, so the words are wanted settled by then. **BDR said
+        The interface freezes with the record format on 2026-12-22
+        (tentatively 2026-12-24 until BVJ's answer of 2026-12-18), so the
+        words are wanted settled by then. **BDR said
         yes to all nine as written, and to the words around a notice**
         (2026-12-15, ask 38.1). What each app does with a notice, and
         the freeze (38.2 and 38.3): iOS answered on 2026-12-16, with yes
-        to the freeze, and Android's answer is still owed.
+        to the freeze, and Android on 2026-12-18, yes to it as built.
      2. The service: a migration, `notices` and `suspended` in
         `GET /account`, `POST /notices/shown`, the refusal `suspended`,
         the hourly run's sweep, and the script BVJ writes a notice with.
@@ -10002,7 +10012,9 @@ recommendations 1 and 4), again as the website's Claude recommended
    `/approvals/:id`, `/ways/:id`): the routes are rare, only the account's
    owner can read Cloudflare's sample, for 30 days, `/privacy` will say
    such a record exists, and moving them days before the freeze would
-   change both apps and the website. BDR can say otherwise under ask 42.4.
+   change both apps and the website. **BDR agreed under ask 42.4** (2026-12-17, with
+   Android; iOS would have moved them if BVJ were willing; `STUDY-DESK-FOR-THE-APPS.md`, “from
+   the apps: asks 40, 42, and 43”), so they stay.
 
 Still open: the dated note in LSC's records on why no export filing is
 owed (19; the website's Claude drafts it for BVJ).
