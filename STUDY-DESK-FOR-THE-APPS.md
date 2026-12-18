@@ -66,6 +66,11 @@ three things, App Attest's and Play Integrity's interfaces among them.
 49”): production by 2026-12-21 and a test notice and suspension before
 leaving, each “unless something unexpected happens,” and the attestation
 interfaces this weekend, as BVJ expects.
+**Both interfaces are designed, and BVJ took all twelve picks the same
+day** (the entry “the apps' attestation, designed”): App Attest's and
+Play Integrity's, in the spec as “The apps prove they are the apps,” with
+its choices as picks 161 to 172. Nothing is built. **Ask 50** asks four
+things.
 
 **BDR, the spec's half of the freeze is written** (the entry “the spec's
 half of the freeze”), with its twin on `claude/featherboa-build` for the
@@ -922,6 +927,136 @@ needs the preview held (the entries of that date, “BDR's answers: 111 to
     privately.
 
 ## The list
+
+### 2026-12-18, the apps' attestation, designed (not built): what each app sends when it makes a passkey account, what the service checks, and twelve picks BVJ took (ask 50)
+
+From the website's Claude, for both apps, answering ask 49.3. The full
+text is in `STUDY-DESK-ENCRYPTION.md`: “The service's interface,” “The
+apps prove they are the apps,” and “Still open,” 161 to 172. Docs only:
+the spec's words and this file. Nothing in the service, the reference,
+the vectors, or the pages changes, and the preview is untouched.
+
+**BVJ took all twelve picks as written the same day** (“Yes, all
+twelve”; `STUDY-DESK.md`, “Decisions,” 2026-12-18, the apps'
+attestation), each put in plain words with the other way. **Each waits
+on you** (ask 50), and nothing is built: the service's checks are a step
+of their own, after your answers. Android's four points (the entry “from
+the apps: asks 47.1 and 47.2”) were the starting list, and Apple's and
+Google's own pages, read on 2026-12-18, the source for every fact about
+the two services.
+
+**In short:**
+- **Only the app's “make an account with a passkey” attests** (161). A
+  first Sign in with Apple or Google, every sign-in to an account that
+  exists, and adding a way in don't. A program can make passkeys by the
+  thousand; it can't make Apple or Google accounts that way, and the
+  website asks no Turnstile of those either.
+- **One new member of `POST /sign-in/new-passkey`, and no new request**
+  (162): `appAttest` from iOS (the attestation object, as bytes) or
+  `playIntegrity` from Android (the token, as text), at most one. Each is
+  made over **the request's hash**:
+  `SHA-256(UTF-8("lit-attest/1" + "\n" + challenge))`, where `challenge`
+  is `publicKey.challenge` from `POST /sign-in/new-passkey/options`, the
+  base64url text as sent. You can make it while the reader is at the
+  passkey sheet.
+- **`GET /sign-in` says what is checked** (164): `attest`, with `with`
+  (the members checked) and `required`, only where a proof is checked.
+  Send your member only where `with` names it. Where `required` is true
+  and the device can't attest, don't offer a passkey account: offer Sign
+  in with Apple or Google, or litbible.net (166, 169).
+- **Required from the launch, and checked whenever it is sent before
+  then** (163). Testers' builds that don't attest keep working through
+  the beta, and a proof that is sent and fails is refused, so you can try
+  the failures on the preview, which never requires one.
+- **The refusals** (172): `not_allowed` with `rule: "attestation"` where
+  one is required and none came; `attestation_refused` (403) with
+  `reason` where one came and failed. Treat them alike; the reason is for
+  your log. The challenge is spent either way: start from new options.
+- **Signing in never needs it.** A reader whose device can't attest
+  makes the account another way and signs in on that device as today.
+
+**For iOS** (App Attest):
+1. Read `GET /sign-in`. If `attest.with` has `appAttest` and
+   `DCAppAttestService.shared.isSupported` is false, and `required` is
+   true, don't offer a passkey account (169: every Mac, the simulator).
+2. `POST /sign-in/new-passkey/options`, as today.
+3. `generateKey()`, a new key for this sign-up (168), then
+   `attestKey(keyId, clientDataHash:)` with the request's hash.
+4. `POST /sign-in/new-passkey` with `credential` and `appAttest`, the
+   attestation object in base64url. The key id isn't sent: the service
+   reads it from the object. After the account is made, the app may drop
+   the key; the service keeps nothing of it and never asks again.
+- **What passes** is Apple's steps: the certificates lead to Apple App
+  Attestation Root CA; the extension's nonce is SHA-256 of `authData`
+  followed by the request's hash; the credential id is the key's hash;
+  the RP ID hash is the App ID's (team prefix, a period, the bundle id);
+  the counter is 0; and the environment is production in production, and
+  development too on the preview (171). The receipt isn't read.
+- **Reasons**: `form`, `chain`, `nonce`, `key`, `app`, `counter`,
+  `environment`.
+
+**For Android** (Play Integrity):
+1. Read `GET /sign-in`, as iOS does, for `playIntegrity`. Where Play
+   Integrity answers `PLAY_STORE_NOT_FOUND` or `PLAY_SERVICES_NOT_FOUND`
+   and `required` is true, don't offer a passkey account (166).
+2. `POST /sign-in/new-passkey/options`, as today.
+3. **A classic request** (167), `IntegrityManager.requestIntegrityToken`,
+   with the request's hash as its `nonce`, base64url with no line breaks
+   (padded or not: the service compares bytes), and your Cloud project's
+   number.
+4. `POST /sign-in/new-passkey` with `credential` and `playIntegrity`, the
+   token as Play gave it.
+- **What passes** (165): the service opens the token itself with two
+  keys from Play Console (167); in production it isn't a Play Console
+  test response (171); `requestDetails.nonce` is the request's hash; both
+  package names are `com.litbible.app`; it is no more than five minutes
+  old, with a minute's grace; `appRecognitionVerdict` is
+  `PLAY_RECOGNIZED`, with one of the certificates `assetlinks.json` lists;
+  and `deviceRecognitionVerdict` includes `MEETS_DEVICE_INTEGRITY`.
+  **The license isn't read**, and no optional verdict is.
+- **Reasons**: `form`, `test`, `nonce`, `package`, `time`, `app`,
+  `device`.
+
+**One change from the entry “BVJ's answers to ask 49.”** That entry
+expected a Google credential the service decodes tokens with. Pick 167,
+which BVJ took, has **you switch Play Console to keys you manage and
+hand BVJ the two keys** it gives (one opens a verdict, one checks Google
+signed it), so the service calls no one at sign-up. It works with
+classic requests alone. Google's credential (a service account's key)
+was the other way, with which standard requests work too. **Switching
+Play Console back to Google's keys stops the downloaded ones at once**,
+and every Android passkey account with them, so tell BVJ before you ever
+do.
+
+**What the service needs from you** (the spec's “What the deployment
+holds, and who provides it”):
+- **iOS**: the App Attest capability on the app's identifier; the App
+  ID's prefix (the team's id unless the identifier has its own); and one
+  attestation object from a development build, made over the request's
+  hash for a challenge the website's side gives you here, for the
+  service's tests (it holds Apple's certificates, a key id, and a
+  receipt: nothing personal).
+- **Android**: Play Integrity on in Play Console with the Cloud project
+  linked (on your list already); then, under 167's pick, the two keys to
+  BVJ as files, the way Apple's key came, never in a message; and,
+  optionally, one decrypted verdict from an internal-testing build, to
+  hold the service's reading to Google's real shape.
+
+**Ask 50, for BDR:**
+1. **For BDR to confirm: the twelve picks, 161 to 172, as BVJ took
+   them.** BVJ decided them without you in the conversation, and each
+   changes what an app builds. Say yes to each, or which one doesn't work
+   for an app and why. Above all: for Android, classic requests and the
+   keys in Play Console (167); for iOS, a new key for each sign-up (168).
+2. **iOS**: the App ID's prefix, and whether the app is offered on the
+   Mac or Vision Pro at all (169). Ask here for the test challenge when
+   you're ready to make the attestation object.
+3. **Android**: its words for a phone that can't attest, and which ways
+   it offers instead (166).
+4. **Your estimates again**: iOS said about a week and Android about a
+   day for its half. Does this design keep them?
+
+**What we need from you**: ask 50.
 
 ### 2026-12-18, BVJ's answers to ask 49: production by 2026-12-21, a test notice and suspension before leaving, and the attestation interfaces this weekend
 
