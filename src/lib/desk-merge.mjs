@@ -16,8 +16,10 @@
 //      with one `id`: the later `modified` wins and the older is discarded
 //      (BVJ, going with BDR: no conflict copy). Times compare as instants, not
 //      as strings, since fractional digits and offsets can differ. An exact
-//      tie goes to the optional `tiebreak` (a sync service passes its revision
-//      order); with none, the LOCAL copy stays and nothing is written.
+//      tie goes to the optional `tiebreak`; with none, the LOCAL copy stays
+//      and nothing is written. Under sync the tiebreak is the rule that the
+//      row the service holds wins (BDR, 2026-11-29; BVJ, 2026-11-30; merge
+//      vectors version 17, whose cases name the service's side, `service`).
 //      ONE EXCEPTION, the format's only field-level rule (audit 3 DI3-3;
 //      BVJ's decision 2, 2026-11-07; merge vectors version 5, for BDR to
 //      review): two copies of a bookmark that both carry `placedAt` and
@@ -112,10 +114,10 @@
 //      Two copies of ONE trash record (the same id on both sides) merge the
 //      same way, and there every tie (the two `deletedAt`, the two held
 //      copies' `modified`) goes to the local copy, or to the arriving one when
-//      `tiebreak` favors it (step 4g, 2026-11-24; BVJ the same day: "Ask BDR,"
-//      so it is BDR's to answer with the tie rule itself: under sync two
-//      devices can hold one trash record with different held copies of equal
-//      `modified`, and each kept its own).
+//      `tiebreak` favors it (step 4g, 2026-11-24; BDR, 2026-11-29: the
+//      service's copy wins "inside one trash record too"; merge vectors
+//      version 17: under sync two devices can hold one trash record with
+//      different held copies of equal `modified`, and each kept its own).
 //   7. Principle 6, keep what you don't understand. A record of an unknown
 //      kind, from a newer schema, or with fields this code doesn't know merges
 //      by the same id and `modified` rules and is written back exactly as it

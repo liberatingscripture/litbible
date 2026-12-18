@@ -5389,8 +5389,20 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
           the tiebreaker; it never said how. **Claude proposes that the row
           the service holds wins an exact tie**, written into the format's
           "Clocks" as a proposal. **Decided: BDR chose it on 2026-11-29,
-          and BVJ on 2026-11-30** (under “Decisions”); a vector for it
-          needs the vectors to carry a tiebreak, which they don't yet.
+          and BVJ on 2026-11-30** (under “Decisions”). **The vectors
+          carry it from version 17** (2026-12-18): a case names the side
+          that holds the service's rows (`service: "incoming"`), with no
+          revision number, and thirteen cases show the tie on two
+          devices, on three whose clocks differ, inside one trash record
+          (the spec's 81), in the times that merge by group (a
+          bookmark's, a collection's, a sheet's, as the format already
+          said of each), and where the rule stops: an edit and a
+          deletion at one instant, and two trash records for one
+          deletion, settle as they did. That last was the website's
+          reading of the decision; **BVJ said yes on 2026-12-18** (under
+          “Decisions”), and BDR's yes of the same day is in pull request
+          #916 (the format's “Clocks,” “Two devices whose clocks differ”;
+          ask 44 in `STUDY-DESK-FOR-THE-APPS.md`).
      - **For step 4g, the connector** (Claude's notes; the first comes
        from the tests, the rest are worked out and untested, since the
        tests model devices trading copies and not a service):
@@ -6894,7 +6906,8 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
        doesn't know asks for an update before it turns the option on
        (121).
      - **Left alone on purpose**: the merge vectors' tie rule (step 4d's
-       note), which isn't SK2's.
+       note), which isn't SK2's. (**Done since**, 2026-12-18: merge
+       vectors version 17.)
    - **SK3. The service** (`workers/notebook-service/`): the holder kind, a
      migration if a table needs one, the request, its limits, and tests.
      **The secret comes first**: BVJ types it at Wrangler's prompt for the
@@ -9904,6 +9917,31 @@ split itself is still a proposal BVJ worked within but hasn't confirmed.
   reader's accessibility font still wins on screen. Left out: images and
   tables. The set can grow later but never shrink.
 
+### 2026-12-18 (where the tie rule of syncing stops)
+
+**BVJ said yes to one reading the website made of the tie rule**: “That
+pick sounds fine to me,” of the pick as pull request #915 put it. The
+rule of 2026-11-30 (below, “four yeses,” 3) is about two copies of one
+record, and stops there:
+
+- **An edit and a deletion at the same instant still leave the record
+  deleted**, though the edit is the service's row (rule b).
+- **Of two trash records for one deletion with one `deletedAt`, the
+  lower id still survives**, though the other is the service's row (the
+  collapse rule).
+- The copies that trash records hold of a stamped bookmark, a collection,
+  or a sheet still settle a tie by canonical JSON, and several copies of
+  one id in one input by the smaller JSON.
+
+Each gives the same answer on every device whichever copy the service
+holds. Merge vectors version 17 carry the rule, and the first two points
+as cases (“Order of work,” 4, step 4d; the format's “Clocks,” “Two
+devices whose clocks differ”). **BDR's yes** of the same day is in pull
+request #916 (ask 44.2 in `STUDY-DESK-FOR-THE-APPS.md`). **iOS ran
+version 17 the same day**, and every case it runs passes. **Still open**:
+Android running it, once its record merge is built (ask 44.1; both apps'
+entries of 2026-12-18 in that file).
+
 ### 2026-12-17 (step 4i: the policy enforced on `main`, each page with a script policy of its own)
 
 **BVJ chose Claude's recommendations for enforcing the policy** (“Order
@@ -10703,7 +10741,8 @@ already answered by BDR's side.** BVJ, to the list as Claude put it:
 3. **An exact tie under sync**: the row the service holds wins against a
    device's own copy (the format's “Clocks”; step 4d's proposal, which
    step 4g built as `SERVICE_WINS_TIE`). BDR chose the same on
-   2026-11-29. No vector carries it yet.
+   2026-11-29. No vector carries it yet. (**Merge vectors version 17
+   carry it**, 2026-12-18; step 4d's note has what they show.)
 4. **Android's return address for Sign in with Apple**:
    `https://litbible.net/app/sign-in/apple/`, a third return address on
    the website's Services ID, beside `/account/` and `/delete-account/`.
