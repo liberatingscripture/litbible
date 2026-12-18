@@ -43,25 +43,52 @@ test("Reporting-Endpoints declares one endpoint, at the Worker's address, writte
   assert.notEqual(name, "default");
 });
 
-test("both policies report both ways: report-to for the browsers that know it, report-uri for the rest", () => {
+test("the policy reports both ways: report-to for the browsers that know it, report-uri for the rest", () => {
   const [, name] = /^([a-z][a-z0-9-]*)=/.exec(header("Reporting-Endpoints"));
-  for (const policy of ["Content-Security-Policy", "Content-Security-Policy-Report-Only"]) {
-    const directives = header(policy).split(";").map((directive) => directive.trim());
-    assert.deepEqual(
-      directives.filter((directive) => /^report-/.test(directive)),
-      [`report-uri ${ADDRESS}`, `report-to ${name}`],
-      `${policy} names the Worker's address and the declared endpoint`,
-    );
-    // Neither may ask for a sample: a sample is a piece of the page or of what a reader typed.
-    assert.ok(!header(policy).includes("report-sample"), `${policy} asks for no sample`);
-  }
+  const directives = header("Content-Security-Policy").split(";").map((directive) => directive.trim());
+  assert.deepEqual(
+    directives.filter((directive) => /^report-/.test(directive)),
+    [`report-uri ${ADDRESS}`, `report-to ${name}`],
+    "the policy names the Worker's address and the declared endpoint, last",
+  );
+  assert.deepEqual(directives.slice(-2), [`report-uri ${ADDRESS}`, `report-to ${name}`]);
+  // It may not ask for a sample: a sample is a piece of the page or of what a reader typed.
+  assert.ok(!header("Content-Security-Policy").includes("report-sample"), "the policy asks for no sample");
 });
 
-test("the report-only policy is still report-only, and the enforced one still holds only its four structural directives", () => {
-  // Enforcing the full policy is a later step (4i's second half), made on purpose and not by an edit here.
-  const enforced = header("Content-Security-Policy").split(";").map((directive) => directive.trim().split(" ")[0]);
-  assert.deepEqual(enforced, ["frame-ancestors", "object-src", "base-uri", "form-action", "report-uri", "report-to"]);
-  assert.match(header("Content-Security-Policy-Report-Only"), /^default-src 'self'; script-src /);
+test("the whole policy is enforced (step 4i), with no report-only copy beside it", () => {
+  const block = headers.slice(0, headers.indexOf("\n\n"));
+  assert.ok(!/^\s+Content-Security-Policy-Report-Only:/m.test(block), "no report-only policy for every path");
+  const policy = new Map(
+    header("Content-Security-Policy")
+      .split(";")
+      .map((directive) => directive.trim().split(/\s+/))
+      .map(([name, ...sources]) => [name, sources]),
+  );
+  // What would break a reader's page if it went missing, each seen on its page in a real browser.
+  const has = (directive, ...sources) => {
+    for (const source of sources) assert.ok(policy.get(directive)?.includes(source), `${directive} allows ${source}`);
+  };
+  assert.deepEqual(policy.get("default-src"), ["'self'"]);
+  // Pagefind runs WebAssembly; Turnstile, the analytics beacon, and the donation box are scripts from outside.
+  has("script-src", "'self'", "'wasm-unsafe-eval'", "https://challenges.cloudflare.com", "https://static.cloudflareinsights.com", "https://secure.givelively.org");
+  // 'unsafe-inline' here only because each page's own policy takes it away (src/lib/csp-hashes.mjs, test/csp-hashes.test.js).
+  has("script-src", "'unsafe-inline'");
+  assert.ok(!policy.get("script-src").includes("'unsafe-eval'"), "no eval of script text");
+  has("style-src", "'self'", "https://secure.givelively.org", "https://fonts.googleapis.com");
+  has("font-src", "'self'", "https://fonts.gstatic.com");
+  has("img-src", "'self'", "data:", "blob:");
+  has("connect-src", "'self'", "https://notebook.litbible.net", "https://notebook-preview.litbible.net");
+  has("frame-src", "https://challenges.cloudflare.com", "https://secure.givelively.org");
+  // The four structural rules the enforced half always held.
+  assert.deepEqual(policy.get("frame-ancestors"), ["'none'"]);
+  assert.deepEqual(policy.get("object-src"), ["'none'"]);
+  assert.deepEqual(policy.get("base-uri"), ["'self'"]);
+  assert.deepEqual(policy.get("form-action"), ["'self'", "https://sibforms.com", "https://*.sibforms.com"]);
+  // Left out on purpose (public/_headers says why): X's widget script and what Meta's in-app browser injects.
+  for (const origin of ["https://platform.twitter.com", "https://connect.facebook.net"]) {
+    assert.ok(!header("Content-Security-Policy").includes(origin), `${origin} is not allowed`);
+  }
 });
 
 test("no line of _headers is over Cloudflare's 2,000 characters, where a rule would be dropped", () => {

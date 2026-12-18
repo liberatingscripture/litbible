@@ -164,6 +164,16 @@ silence is its failure mode.
     imports from `john-1`, and Study's by the names `first-stage` and
     `shell`. A build that can't make the list warns and goes on, /read
     fetching nothing ahead, and `check:links` fails it.
+    **Then `cspHashes()` writes each
+    page's own script policy** (`src/lib/csp-hashes.mjs`): a
+    `<meta http-equiv>` first in its `<head>` with the hashes of that
+    page's inline scripts, from the built bytes, so the enforced policy
+    allows no `'unsafe-inline'` (`public/CLAUDE.md`, "Security headers /
+    CSP," rule 3). It takes the script sources from `dist/_headers`, and
+    is registered after the guard, so a page the guard removes is never
+    written, and last, after `readAhead()`, so it hashes each page as
+    it is finally written. `check:links` fails a page without its policy or missing a
+    hash.
 11. `pagefind --site dist` — indexes glossary + article + book-intro pages
    into `dist/pagefind/` (scripture chapter pages are deliberately not
    Pagefind-indexed; see `src/scripts/CLAUDE.md`, "Search").

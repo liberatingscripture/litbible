@@ -17,6 +17,10 @@
                      #   (keeps every CLAUDE.md out of the built site, for
                      #   astro.config.mjs and check:links: scripts/CLAUDE.md,
                      #   "Build Pipeline"),
+                     #   csp-hashes.mjs (each built page's own script
+                     #   policy, its inline scripts' hashes, written when
+                     #   the build ends and checked by check:links:
+                     #   public/CLAUDE.md, "Security headers / CSP"),
                      #   chapter-nav.mjs + chapter-nav-data.mjs (the one
                      #   Previous/Next rule, which steps over drafts and,
                      #   from a chapter, intros, and its build shell),

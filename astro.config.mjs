@@ -9,6 +9,7 @@ import { fileURLToPath } from 'url';
 import { scanDraftChapters, scanDraftIntros } from './src/lib/draft-chapters.mjs';
 import { claudeDocsGuard, isClaudeDocPath } from './src/lib/claude-docs-guard.mjs';
 import { readAhead } from './src/lib/read-ahead.mjs';
+import { cspHashes } from './src/lib/csp-hashes.mjs';
 
 // Chapter slugs marked "indexed": false (in-progress drafts) are noindex'd,
 // so they must also stay out of the sitemap (src/lib/draft-chapters.mjs).
@@ -106,6 +107,12 @@ export default defineConfig({
     // Writes into /read the list of files a chapter's page needs, which /read
     // fetches ahead.
     readAhead(),
+    // Writes each built page a script policy of its own, with the hashes of
+    // its inline scripts, so the enforced policy in public/_headers needs no
+    // 'unsafe-inline' for scripts (src/lib/csp-hashes.mjs). After the docs
+    // guard, so a page it removes is never written, and last, after
+    // readAhead, so it hashes each page as it is finally written.
+    cspHashes(),
   ],
   vite: {
     cacheDir: path.join(os.tmpdir(), 'litbible-vite-cache'),
