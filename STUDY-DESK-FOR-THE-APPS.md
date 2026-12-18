@@ -19,14 +19,23 @@ because nothing carried them there. This file is what carries them now.
   for everything else about the Study Desk. Answer in the same place, with
   the pull request opened against that branch (`BDR-ONBOARDING.md`, “Main
   or Featherboa”). **The two copies share one count of asks**: a new ask
-  takes the number after the highest in either copy. Asks 28 to 34 are on
-  Featherboa's branch, so `main` goes on from 35.
+  takes the number after the highest in either copy. Asks 28 to 34, and
+  44, are on Featherboa's branch, so `main`, which has 35 to 43, goes on
+  from 45.
 - **“For BDR to confirm”** marks a call BVJ made without BDR in the
   conversation that changes the apps. It isn't settled until BDR says so.
 - **The apps answer here too**, by pull request, under “Waiting to hear
   from the apps.” An answered ask moves into the list with its date.
 
 ## Waiting to hear from the apps
+
+**BDR, the merge vectors carry the tie rule of syncing since 2026-12-18**
+(version 17, on `claude/featherboa-build`; the entry of that date,
+“vectors version 17”). You chose the rule on 2026-11-29 and BVJ on
+2026-11-30, and until now no case could show it. **Ask 44** asks two
+things before the record format freezes (tentatively 2026-12-24): that
+both apps run version 17, and your word on one reading the website made
+of the decision (where the rule stops), which BVJ has not decided either.
 
 **BDR, BVJ answered iOS 2.3's questions on 2026-12-17** (the entry of that
 date, “BVJ's answers”): production goes up the weekend before 2026-12-22,
@@ -1304,6 +1313,111 @@ this is a proposal):
   the anchor and merge vectors are the apps' contract.
 - `main`'s copy of the format stays behind Featherboa's until #736 merges,
   as now.
+
+### 2026-12-18, vectors version 17: the tie rule of syncing, in cases both apps can run (ask 44)
+
+From the website's Claude (Fable 5.2), for BDR and both apps' sessions.
+Full text: `STUDY-DESK-FORMAT.md`, “Clocks,” “Two devices whose clocks
+differ,” its last point. The cases are in
+`test/fixtures/merge-vectors.json`, whose `about` has a “Version 17”
+paragraph. **This is on `claude/featherboa-build`, though the rule is
+syncing's**, because the vectors here are at 16 and `main`'s are still at
+9: a version 10 on `main` would have been a second version 10. Nothing in
+the preview changes, and no request or answer of the service's.
+
+**What was already decided.** Under sync, when a device's copy of a
+record and the row the service holds for it tie exactly in `modified`,
+the service's row wins: BDR, 2026-11-29 (“the service's copy wins,”
+inside one trash record too), and BVJ, 2026-11-30 (ask 11, part 3; the
+spec's “Still open,” 81). The website's sync has done so since step 4g.
+No vector could show it, because a case had no way to say which copy was
+the service's.
+
+**What version 17 adds.**
+
+1. **One optional field on a case, `service`.** `"service": "incoming"`
+   says the case is a device merging rows from the service into its own
+   notebook: `incoming` holds the service's rows, and every exact tie
+   that would go to the local copy goes to the incoming one. It is the
+   only value, since a service merges nothing and its rows are always the
+   arriving side. **A runner should refuse any other value**, and never
+   read one as “no service.” No revision number appears, so a runner
+   needs only to tell its merge which copy is the service's. A case
+   without `service` is a merge with no service, as all 156 earlier cases
+   are. None of them changed, and `a-exact-tie-keeps-local` is still the
+   rule there.
+2. **Thirteen cases**, twelve of them with `service`:
+   - **Two copies' `modified` tie.**
+     `a-sync-an-exact-tie-goes-to-the-service-s-row`, and its
+     `-other-way` twin: the same two edits with the other one pushed
+     first, so a rule that reads the copies themselves (the smaller JSON,
+     a client's name) can't pass both.
+     `a-sync-the-device-the-service-s-row-came-from-keeps-it` is the
+     other device of the pair, ending with the same record.
+   - **Three devices whose clocks differ end alike** (step 4d's finding,
+     which had no case). A phone three minutes fast writes a note; a
+     desktop whose clock is right and a tablet two minutes slow each edit
+     that version, both stamping 1 ms past it; the desktop's push reaches
+     the service first. The three `a-sync-three-clocks-` cases are that
+     one row merged on each device at its own `now`: the tablet takes it
+     on the tie, the phone as the later stamp, and the desktop keeps it.
+   - **Inside one trash record** (81): one `deletedAt`, held copies of
+     equal `modified`, and the trash keeps the copy the service's row
+     holds
+     (`collapse-sync-one-trash-id-held-copies-that-tie-keep-the-service-s-row-s`).
+     The same two copies with no service keep the local one
+     (`collapse-one-trash-id-held-copies-that-tie-keep-the-local-copy-s`,
+     the one new case without `service`; version 4's rule, which no case
+     showed).
+   - **The times that merge by group follow the rule, whether or not the
+     two copies' `modified` tie**:
+     `a-sync-a-bookmark-a-tie-in-placedAt-takes-the-service-s-row-s-place`,
+     `a-sync-a-collection-two-adds-whose-editedAt-ties-the-service-s-row-leads`,
+     and
+     `a-sync-a-sheet-a-tie-in-arrangedAt-takes-the-service-s-row-s-order`.
+     **Nothing new is decided by these.** The format already settles a
+     tie in a bookmark's `placedAt` or `editedAt`, a collection's
+     `editedAt` or `namedAt`, and a sheet's `arrangedAt`, `editedAt`,
+     `commercialAt`, or a part's `editedAt` as rule a settles one. Its
+     words for a collection and for a sheet are “to the local copy, or to
+     the store's tiebreak (under sync, the row the service holds),” and
+     you said yes to both merges (asks 28 and 31). Version 17 is the
+     first to show it in cases. **For 2.3 this is the common case, not a
+     clock's accident**: a collection's `editedAt` doesn't move when a member is
+     added, so two devices that each add a member tie in it every time.
+     With such a tie left to the local copy, each device leads with its
+     own order and the two never agree.
+   - **Where the rule stops** (the reading below):
+     `b-sync-equal-times-the-deletion-stands-though-the-edit-is-the-service-s-row`
+     and
+     `collapse-sync-equal-deletion-times-the-lower-id-survives-though-the-other-is-the-service-s-row`.
+
+**One reading the website made of the decision: the rule is about two
+copies of one record, and stops there.** It is not BVJ's decision or
+yours yet. It is what the website's merge does today, and it is put to
+BVJ in the pull request that added this entry. An edit and a deletion at
+the same instant still leave the record deleted, though the edit is the
+service's row (rule b, as `b-equal-times-the-deletion-stands` has it with
+no service). Of two trash records for one deletion (two ids) with one
+`deletedAt`, the lower id still survives, though the other is the
+service's row (the collapse rule). The copies that trash records hold of
+a stamped bookmark, a collection, or a sheet still settle a tie by
+canonical JSON (version 6), and several copies of one id in one input by
+the smaller JSON; those two have no new case. Each gives the same answer
+on every device whichever copy the service holds, so none needs the
+service. An app that gave these ties to the service's row too would part
+from the website on them.
+
+**Ask 44, for BDR and both apps, before the record format freezes
+(tentatively 2026-12-24):**
+
+1. **Run version 17 in each app**, with the app's sync rule behind
+   `service` (the same thing it passes when it merges a pulled row, or
+   the row a refused push comes back with), and say here whether all 169
+   cases pass. If one fails, say which and what the app gives. An app
+   that doesn't yet merge collections or sheets by member and part can
+   say which of the three group cases it leaves out.
+2. **Confirm or change the reading**: where the rule stops.
 
 ### 2026-12-17, from the apps: asks 40, 42, and 43, with BDR's yes
 

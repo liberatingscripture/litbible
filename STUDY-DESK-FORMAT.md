@@ -573,7 +573,7 @@ and 13** (folded in on 2026-12-13); this section keeps why they parted,
 saving a passage, saved footnotes' labels and collections, and how old
 records read. The website's Study (behind Featherboa until its launch)
 writes both kinds and reads the old shapes as “Reading the old shape”
-says; the merge vectors are at version 16. Saving into a collection from
+says; the merge vectors have both kinds since version 16. Saving into a collection from
 Save is built too (2026-12-12): the website writes no new `passage`
 member, and an older one's row offers “Save to Notebook.” It answers
 BDR's #864 (`STUDY-DESK-FOR-THE-APPS.md`, the entry “Saved and
@@ -2148,7 +2148,8 @@ second copy.
 - An edit and a deletion at exactly the same time leave the record
   **deleted**, since a deletion is made of the copy the device had.
 - An exact tie between two edits, with no store revision to break it, keeps
-  the copy already on the device.
+  the copy already on the device. Under sync the row the service holds
+  wins it (“Two devices whose clocks differ,” below).
 - **A deletion that wins over an edit keeps the edited words in the trash.**
   Edited on one device and deleted later on another that hadn't seen the
   edit, the record stays deleted (rule b), but its trash record takes the
@@ -2216,13 +2217,17 @@ deletion made in between, every time (BA4). So:
   rule does across ids: the later `deletedAt`, the later `modified`, and the
   held record with the later `modified`. A trash record whose held record has
   another id than `deletedId` is skipped and reported. **A tie in any of
-  the three goes to the local copy, or to the store's tiebreak, as rule
-  a's tie does** (step 4g, 2026-11-24; Claude's; **BVJ the same day:
-  "Ask BDR," so it is BDR's to answer**, with the exact-tie proposal
-  under "Two devices whose clocks differ"):
+  the three goes to the local copy, or under sync to the service's row, as
+  rule a's tie does** (step 4g, 2026-11-24; Claude's; BVJ the same day:
+  "Ask BDR"; **BDR, 2026-11-29: the service's copy wins, “inside one trash
+  record too”**, the encryption spec's “Still open,” 81):
   under sync two devices can hold one trash record with different held
   copies of equal `modified`, and with every tie local, each kept its own
-  for good. With no tiebreak the result is as before, so no vector moves.
+  for good. With no service the result is as before, so no earlier vector
+  moves. **Merge vectors version 17** (2026-12-18) show both:
+  `collapse-sync-one-trash-id-held-copies-that-tie-keep-the-service-s-row-s`,
+  and the same two copies with no service,
+  `collapse-one-trash-id-held-copies-that-tie-keep-the-local-copy-s`.
 - **What is clamped**: `modified`, a trash record's `deletedAt`, the
   `modified` of the copy a trash record holds (BA12; a held copy from the
   future would outrank every later one, and an undo would bring back its
@@ -2232,7 +2237,9 @@ deletion made in between, every time (BA4). So:
 - **A collection merges member by member** (merge vectors version 10,
   2026-12-04; BVJ's answer to BDR, **for BDR to confirm**): a copy's
   members, `removed` and `editedAt` as "Collections (kind 12)," "When two
-  copies meet" says, with each tie settled as rule a settles one. Rule b
+  copies meet" says, with each tie settled as rule a settles one (under
+  sync, toward the service's row: version 17, under "Two devices whose
+  clocks differ"). Rule b
   reads a collection's `modified`, as before. The `a-collection-`,
   `b-collection-` and `clamp-a-collection-` cases show it. Since version
   15 (E321, for BDR to confirm) the two `removed` lists are joined as a
@@ -2241,14 +2248,17 @@ deletion made in between, every time (BA4). So:
   BVJ's yes to the website's proposal, **for BDR to confirm**): a copy's
   parts, `removed`, `arrangedAt`, `editedAt` and `commercialAt` as
   "Sheets (kind 9)," "When two copies meet" says, with each tie settled as
-  rule a settles one. Rule b reads a sheet's `modified`, as before. The
+  rule a settles one (under sync, toward the service's row: version 17,
+  under "Two devices whose clocks differ"). Rule b reads a sheet's
+  `modified`, as before. The
   `a-sheet-`, `b-sheet-` and `clamp-a-sheet-` cases show it.
 - **A bookmark merges by group** (audit 3 DI3-3; merge vectors version 5,
   2026-11-07; for BDR to review): where both copies carry `placedAt` and
   `editedAt` (kind 4), the place comes from the later `placedAt`, the rest
   from the later `editedAt`, and `modified` and `client` from the later
   `modified`, each tie settled as rule a settles one (the local copy, or
-  the store's tiebreak). Rule c reads the bookmark's `modified` as before;
+  under sync the service's row: version 17, under "Two devices whose
+  clocks differ"). Rule c reads the bookmark's `modified` as before;
   rule b reads its `editedAt` (version 7, below). The five `a-bookmark-` and `clamp-a-bookmark-` cases show it,
   including an app's copy without the stamps merging whole.
   **A bookmark held by a deletion merges by group too** (Audit 8 DI8-3;
@@ -2294,8 +2304,9 @@ deletion made in between, every time (BA4). So:
   is skipped and reported, so a trash record can never replace the note it
   shares an id with. So is a trash record whose `deletedId` is its own `id`.
 - **Two devices whose clocks differ** (step 4d, 2026-11-24; merge vectors
-  version 9; the test BVJ's yes to the cap above came with; **for BDR to
-  confirm**). No rule here is new: these are rule a and the clamp, with each
+  version 9, and version 17 for the tie; the test BVJ's yes to the cap
+  above came with; **for BDR to confirm**). No rule here is new but the
+  tie's: the rest are rule a and the clamp, with each
   device judging by its own clock. What they add up to:
   - **Within the five minutes of skew, both devices agree at once.** Each
     keeps the edit with the later `modified`, whichever made it. The later
@@ -2339,8 +2350,63 @@ deletion made in between, every time (BA4). So:
     and BVJ on 2026-11-30, “yes”), whether it arrives in a pull or in the
     answer to a push that met a conflict. The service takes one push for a row's `rev`
     and answers the next with a conflict (the spec's "Records"), so the copy
-    it took first stands, and every device ends with it. The vectors carry
-    no tiebreak, so no case shows this yet; one comes with the rule.
+    it took first stands, and every device ends with it.
+  - **Merge vectors version 17 carry the tie rule** (2026-12-18). A case
+    says which side holds the service's rows: `service: "incoming"`, the
+    only value, since a service merges nothing and its rows are always the
+    arriving side. In such a case every exact tie that would go to the
+    local copy goes to the incoming one. No revision number appears, so a
+    client needs only to know which copy is the service's. A case without
+    `service` is a merge with no service, and none of those changed.
+    What the thirteen cases show:
+    - **Two copies' `modified`.**
+      `a-sync-an-exact-tie-goes-to-the-service-s-row`; its `-other-way`
+      twin, the same two edits with the other one pushed first, so a rule
+      that reads the copies themselves can't pass both; and
+      `a-sync-the-device-the-service-s-row-came-from-keeps-it`, the other
+      device of the pair, which ends with the same record.
+    - **Three devices whose clocks differ end alike.** A phone three
+      minutes fast writes a note; a desktop whose clock is right and a
+      tablet two minutes slow each edit that version, both stamping 1 ms
+      past it; the desktop's push reaches the service first. The three
+      `a-sync-three-clocks-` cases are that one row merged on each device
+      at its own `now`: the tablet takes it on the tie, the phone as the
+      later stamp, and the desktop keeps it.
+    - **Inside one trash record** (the bullet “One trash id, two copies,”
+      above).
+    - **The times that merge by group follow the rule, whether or not the
+      two copies' `modified` tie**: a bookmark's `placedAt` and
+      `editedAt`, a collection's `editedAt` and `namedAt`, and a sheet's
+      `arrangedAt`, `editedAt`, `commercialAt`, and each part's
+      `editedAt`. The decision's words are about a record's `modified`;
+      these follow because each one's own rule already settles its ties
+      “as rule a settles one,” toward the store's tiebreak (“A bookmark
+      merges by group,” above; “Each decision ‘Clocks’ asks for” under
+      collections and under sheets, whose merges BDR said yes to on
+      2026-12-09 and 2026-12-11). Version 17 is the first to show it in
+      cases.
+      It matters most for a collection and a sheet, whose `editedAt` and
+      `arrangedAt` tie whenever neither device changed the collection
+      itself or the sheet's order: with every such tie local, two devices
+      that each added a member would each lead with its own order for
+      good. Cases
+      `a-sync-a-bookmark-a-tie-in-placedAt-takes-the-service-s-row-s-place`,
+      `a-sync-a-collection-two-adds-whose-editedAt-ties-the-service-s-row-leads`,
+      and `a-sync-a-sheet-a-tie-in-arrangedAt-takes-the-service-s-row-s-order`.
+    - **Where the rule stops** (**the website's reading of the decision,
+      for BVJ and then BDR to confirm**): it is about two copies of one
+      record, and changes no other rule that settles equal times. An edit and a
+      deletion at the same instant still leave the record deleted, though
+      the edit is the service's row
+      (`b-sync-equal-times-the-deletion-stands-though-the-edit-is-the-service-s-row`).
+      Of two trash records for one deletion with one `deletedAt`, the
+      lower id still survives, though the other is the service's row
+      (`collapse-sync-equal-deletion-times-the-lower-id-survives-though-the-other-is-the-service-s-row`).
+      And, with no case: the copies trash records hold of a stamped
+      bookmark, a collection, or a sheet still settle a tie by canonical
+      JSON, and several copies of one id in one input by the smaller
+      JSON. Each of these is the same on every device whichever copy the
+      service holds, so none needs the service to settle it.
 
 ## Addresses
 
@@ -2504,7 +2570,10 @@ and accounts would live under `/sheets/`, `/notebook/`, `/account/`.
   that what the apps want, or should something else happen?
 - **An exact tie under sync** (the same place): the row the service holds
   wins. **Decided**: BDR chose it on 2026-11-29 (the same ask, part 3),
-  and BVJ on 2026-11-30 (“yes”). Still open: no vector carries it yet.
+  and BVJ on 2026-11-30 (“yes”). **Merge vectors version 17 carry it**
+  (2026-12-18). Still open: BVJ's word, and then BDR's, on where the
+  website reads the rule as stopping (an edit and a deletion at one
+  instant, and two trash records for one deletion, settle as before).
   **Step 4g built the website's connector on it** (2026-11-24; one constant,
   `SERVICE_WINS_TIE` in `src/lib/desk-sync.mjs`), and carried it to two
   copies of one trash record ("Clocks," "One trash id, two copies").
@@ -2512,7 +2581,8 @@ and accounts would live under `/sheets/`, `/notebook/`, `/account/`.
   Claude's: that a client may keep a row that is ahead and move its
   cursor on, where "Clocks" says the cursor must not pass it (**BVJ,
   2026-11-24: "yes"**); and the trash record's tie above (**BVJ: "Ask
-  BDR"**). The rest of what the connector had to choose is in the
+  BDR"; BDR, 2026-11-29: the service's copy wins there too**). The rest
+  of what the connector had to choose is in the
   encryption spec's "Still open," 74 to 84, and
   `STUDY-DESK-FOR-THE-APPS.md`, "Waiting to hear from the apps," 16.
 - **Every note marker name either app has ever written** (kind 2;
