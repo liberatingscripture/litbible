@@ -29,7 +29,7 @@ because nothing carried them there. This file is what carries them now.
 ## Waiting to hear from the apps
 
 **BDR, Fable researched questions 2 and 3 of iOS 2.3's entry on
-2026-12-17** (the first entry in the list; `STUDY-DESK-LEGAL-RESEARCH.md`,
+2026-12-17** (the second entry in the list; `STUDY-DESK-LEGAL-RESEARCH.md`,
 19, 20, and 17's addition; research, not legal advice). No export filing
 is owed, and iOS can tell App Store Connect that the app uses only the
 encryption within Apple's operating system. The three types on the
@@ -41,7 +41,10 @@ path, and the browser or app (BVJ looked on 2026-12-17). That is true of
 the apps' requests today. **Ask 42** asks four things: that nothing the
 iOS app links brings its own encryption, which way Android puts HPKE
 together, the fourth type on each form, and how the apps' two sentences
-on `/privacy` should read now.
+on `/privacy` should read now. **The website's sentences on `/privacy`
+say so since 2026-12-18** (the first entry in the list, which drafts your
+two sentences and a line for What's New, and names one new line on
+`/delete-account/`).
 
 **BDR, `/privacy` and the Terms promise the service's notice since
 2026-12-16** (step 4, the words; the entry of that date, “the pages
@@ -870,6 +873,60 @@ needs the preview held (the entries of that date, “BDR's answers: 111 to
     privately.
 
 ## The list
+
+### 2026-12-18, `/privacy` now says what Cloudflare's record of requests shows LIT Bible: the apps' two sentences, What's New, and `/delete-account/` (ask 42.4)
+
+From the website's Claude (Fable 5.2), for BDR. It follows the entry
+below, question 1 (section 20 of `STUDY-DESK-LEGAL-RESEARCH.md`; Fable's
+research, not legal advice): BVJ said to draft the page's sentences, and
+this pull request is the draft. The words are BVJ's to approve.
+
+**What the page says now**, under “What we collect,” in a paragraph of
+its own, “The record of requests”: each request to litbible.net arrives
+with an IP address and the kind of browser or app; Cloudflare keeps its
+own record; for about 30 days LIT Bible can see requests in it (the IP
+address, its country and network, the kind of browser or app, the page or
+file asked for, and when); and LIT Bible uses it only to keep the site
+working and safe. It says the record covers “the files the apps
+download.” The effective date moved to December 18, 2026, and the change
+is said at the top of the page for 30 days.
+
+**Four things for the apps:**
+
+1. **Your two sentences are unchanged, and now sit beside that
+   paragraph.** They are yours to correct (ask 42.4). A draft of each, to
+   take, change, or replace:
+   - Under “What we collect,” “App (on both platforms)”: keep “Without an
+     account, the app does not collect your name, email address, device
+     identifiers, or other identifying information,” and add “Its requests
+     to litbible.net are in Cloudflare’s record of requests like any
+     other, as described above.”
+   - Under “Content updates (app)”: “During this check, your device
+     downloads changed content. The app adds nothing about you, your
+     device, or your reading to the request. Like any request, it arrives
+     with your IP address and the app’s name and version, which
+     Cloudflare’s record of requests holds for about 30 days.” That last
+     clause rests on what each app sends as its user agent, which 42.4
+     asks.
+2. **What's New.** The page promises that a change that matters is noted
+   in the apps' What's New (`src/pages/CLAUDE.md`, rule 4). A line for
+   the next build of each: “Our privacy policy now says what our host,
+   Cloudflare, lets us see of requests to litbible.net.”
+3. **`/delete-account/` gained a line** under “What is not deleted”:
+   Cloudflare's record of requests, which deleting an account doesn't
+   reach and LIT Bible can see for about 30 days. You review that
+   page as the one who files the stores' forms; say if the forms want
+   anything for it.
+4. **One sentence comes out if the ids move.** “What can still be seen”
+   says that for a few kinds of request (naming or removing a device, a
+   device's request to join and its answer, and removing a way to sign
+   in) what was asked for includes an id that the service could match to
+   an account. Those are `/devices/:id`, `/approvals/:id`, and
+   `/ways/:id`. If the ids move into the request's body before the
+   freeze, the sentence goes (ask 42.4's last question).
+
+No new ask: this is ask 42.4 with drafts to answer it by. Nothing in the
+spec, the service, or its interface changes here.
 
 ### 2026-12-17, Fable's research on iOS 2.3's questions 2 and 3: no export filing, a fourth type on the forms, and what Cloudflare keeps (ask 42)
 
