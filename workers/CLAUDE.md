@@ -191,13 +191,15 @@ notice or suspending an account (its 12).
     Don't add a switch that skips a check to make a test pass.
   - **Apple's and Google's identifiers are only in `wrangler.jsonc`, and
     none is guessed**: each provider stays off until BDR's are configured.
-    Apple's are set in the preview alone (2026-11-27: the iOS app's bundle
+    Apple's were set in the preview (2026-11-27: the iOS app's bundle
     id, the team, and the key's id; 2026-11-30, the Services ID
     `com.litbible.web` beside the bundle id, for Apple's web flow), with
     its key as the Wrangler secret
-    `APPLE_PRIVATE_KEY`, required there. Google's are set in the preview
-    alone (2026-11-28: the iOS app's client id and the website's), and
-    need no secret. **Apple's first key was temporary** (BVJ), and BDR's
+    `APPLE_PRIVATE_KEY`, required there. Google's were set in the preview
+    (2026-11-28: the iOS app's client id and the website's), and
+    need no secret. **Production takes the same identifiers** (written
+    2026-12-17, with `APPLE_PRIVATE_KEY` required there too, set when it
+    is first deployed); `test/config.test.js` holds the two equal. **Apple's first key was temporary** (BVJ), and BDR's
     second replaced it on 2026-11-30 and is the one production takes
     (BVJ; README, "Apple and Google"). A `.p8` file is set from the
     file by path (README, "Apple and Google"), never opened, pasted, or
@@ -209,7 +211,9 @@ notice or suspending an account (its 12).
     browser's), so the apps pass unchecked until they attest (the spec's
     "Still open," 86). **Both are set on the preview since 2026-11-25**
     (BVJ's widget, for `litbible.net` alone), and the secret is in its
-    `secrets.required`; production has neither. No secret goes in the
+    `secrets.required`. Production takes the same widget: its site key is
+    written and its secret required (2026-12-17), and the secret is set
+    when production is first deployed. No secret goes in the
     repo: the site key is public, and the tests use Cloudflare's published
     dummy keys. The check runs before a challenge is written. A "no" from
     siteverify for the deployment's own reason (a secret it doesn't know)

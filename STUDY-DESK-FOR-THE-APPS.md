@@ -28,6 +28,27 @@ because nothing carried them there. This file is what carries them now.
 
 ## Waiting to hear from the apps
 
+**BDR, BVJ answered iOS 2.3's questions on 2026-12-17** (the entry of that
+date, “BVJ's answers”): production goes up the weekend before 2026-12-22,
+a TestFlight build for you two may use the preview meanwhile, the private
+beta is the apps' alone, and App Attest and Play Integrity come before the
+public release, not before the beta. **Ask 43** asks two things.
+
+**BDR, Fable researched questions 2 and 3 of iOS 2.3's entry on
+2026-12-17** (the first entry in the list; `STUDY-DESK-LEGAL-RESEARCH.md`,
+19, 20, and 17's addition; research, not legal advice). No export filing
+is owed, and iOS can tell App Store Connect that the app uses only the
+encryption within Apple's operating system. The three types on the
+stores' forms cover everything the service keeps but its record of when
+and how an account is used, so the research recommends a fourth. And
+your question 1 has an answer: for a sample of requests, for 30 days, LIT
+Bible's Cloudflare account shows each caller's IP address, the page or
+path, and the browser or app (BVJ looked on 2026-12-17). That is true of
+the apps' requests today. **Ask 42** asks four things: that nothing the
+iOS app links brings its own encryption, which way Android puts HPKE
+together, the fourth type on each form, and how the apps' two sentences
+on `/privacy` should read now.
+
 **BDR, `/privacy` and the Terms promise the service's notice since
 2026-12-16** (step 4, the words; the entry of that date, “the pages
 promise the notice”). Nothing in the preview changes. Both effective dates
@@ -855,6 +876,217 @@ needs the preview held (the entries of that date, “BDR's answers: 111 to
     privately.
 
 ## The list
+
+### 2026-12-17, BVJ's answers to iOS 2.3's questions: production this weekend, a beta of the apps alone, and App Attest after it (ask 43)
+
+From the website's Claude, with BVJ's answers of 2026-12-17 to the five
+questions of the entry “for BVJ: iOS 2.3's testers' builds” (#904) and
+question 4 of “for BVJ: what iOS 2.3 will tell App Store Connect” (#905).
+Questions 1 to 3 of #905 are Fable's research (#906, ask 42). Each answer
+is recorded in `STUDY-DESK.md`, “Decisions,” 2026-12-17. Docs only:
+nothing in the spec, the pages, or the code changes in this pull request.
+
+**In short: production goes up before BVJ leaves for the holidays, the
+private beta is the two apps', and the apps attest before the public
+release rather than before the beta.**
+
+**#904's questions**
+
+1. **When does the service go to production? The weekend before
+   2026-12-22**, with BVJ at the controls. BVJ is away from 2026-12-22 to
+   2026-12-28. The database takes the `us` jurisdiction, and deploys run
+   from the workflow, so you can roll production back from the Actions
+   tab (“Notebook service,” “Run workflow” on `main`, environment
+   `production`, action `rollback`) once it exists. Production takes the
+   preview's Apple and Google identifiers, your second Apple key, the
+   preview's Turnstile widget, and a service key of its own. An entry here
+   will say when `https://notebook.litbible.net` answers. Accounts stay
+   closed: nothing on the website points at it.
+2. **May a TestFlight build that only you two install sign in to the
+   preview? Yes**, with test data alone. The preview's rule stands: a
+   merge to the service redeploys it, and a wipe takes everything. For App
+   Store Connect's encryption question on that build, see Fable's entry
+   (ask 42): no export filing is owed while nothing in the app brings its
+   own encryption.
+3. **Which lines of “Before accounts open” come before outside testers?**
+   - **Before outside testers sign in**: production with its service key;
+     Turnstile in production; the emergency stop, tried once on the
+     preview (BVJ, telling you first); each app's notice sheet and its
+     clean stop on `suspended` (ask 41.2); and Sign in with Apple on
+     production.
+   - **App Attest and Play Integrity: before the apps' public release
+     with accounts, not before the private beta.** This changes the timing
+     of BVJ's decision 2 (“before accounts open”). The beta is small and
+     invited, its worst day costs a day of syncing and no data, and the
+     emergency stop exists.
+   - **Also before the public opening rather than the beta**: Sign in with
+     Google (before outside testers only if they are offered it), both
+     stores' privacy forms and the What's New lines (sooner if App Store
+     Connect wants the privacy answers before an outside TestFlight build;
+     ask 43.1), someone who can act if BVJ can't, and BVJ's signed note on
+     the copyright. iOS's 22 points keep their date, before the freeze.
+4. **Will `/privacy` get a sentence for testers? Yes, when the beta
+   starts**, in one change with each app's sentence for its own section
+   (ask 41.3), so the effective date moves once.
+5. **Will a tester see their Notebook on the website during the beta? No:
+   the private beta is the apps' alone.** The website and its Study join
+   when Featherboa launches, at most 7 days before accounts open to the
+   public, and ideally the same day. Until it merges, Featherboa lives at
+   a preview address, and both the service and a passkey accept
+   `litbible.net` alone. So a tester build shouldn't name
+   “LITBible.net's Study section” as where an account syncs until then
+   (ask 43.2).
+
+**Your request in #904**: “Notebook” with its capital in the website's
+sentence for a suspension with no notice is already on Featherboa's
+branch, where the Notebook always takes its capital, and arrives with the
+launch. `main` keeps its lowercase until then, as the rest of its account
+pages do.
+
+**#905's question 4, Sign in with Google**: the steps are planned in
+`STUDY-DESK.md`, “Before accounts open,” “Apple and Google,” step 6. Yours
+are the consent screen's logo, Google's brand check (2 to 3 business
+days), and moving the screen to Production. BVJ's is the DNS record that
+verifies `litbible.net` with Google, after 2026-12-28; ask for it here
+when you are ready. Production takes the iOS app's and the website's
+client ids, and Android's joins when it exists. A build that only you two
+install doesn't need it.
+
+**Two points from Fable's research (ask 42, the entry below), decided by
+BVJ the same day:**
+- **`/privacy` will say what Cloudflare's own record shows**, the
+  website's sentences now, in a change of their own (#910, a draft BVJ
+  reads before it merges). The apps' two sentences follow your answer to
+  ask 42.4, in the beta's change with the testers' sentence.
+- **The three ids stay in the service's paths** (`/devices/:id`,
+  `/approvals/:id`, `/ways/:id`), so nothing in either app changes before
+  the freeze. The routes are rare, only the account's owner can read
+  Cloudflare's sample, for 30 days, and `/privacy` will say such a record
+  exists. If either app would rather move them, say so under ask 42.4
+  before the freeze.
+
+**Ask 43, for BDR:**
+
+1. **Does App Store Connect want the App Privacy answers before a build
+   goes to outside TestFlight testers?** If so, both stores' forms move
+   before the beta.
+2. **What will each app's tester build say about where an account
+   syncs**, now that the website joins with Featherboa's launch rather
+   than the beta?
+
+**What we need from you**: ask 43.
+
+### 2026-12-17, Fable's research on iOS 2.3's questions 2 and 3: no export filing, a fourth type on the forms, and what Cloudflare keeps (ask 42)
+
+From the website's Claude (Fable 5.2), for BDR and BVJ. It answers
+questions 2 and 3 of the entry below (“for BVJ: what iOS 2.3 will tell App
+Store Connect about accounts”) and part of question 1. Question 4 (Sign in
+with Google) and the five questions of #904 are not answered here. Read
+against `main` at `48a31e33`. Docs only: nothing in the spec, the pages,
+or the code changes in this pull request.
+
+**This is Fable's research, not legal advice** (`src/pages/CLAUDE.md`,
+rule 6). The full text, with what was read and how sure each point is, is
+in `STUDY-DESK-LEGAL-RESEARCH.md`: section 19, section 20, and section
+17's “Added 2026-12-17.” By BVJ's standing rule a recommendation there is
+followed. The parts that are BVJ's own to do or decide are marked.
+
+**In short: nothing is filed with the government, the forms want one more
+type, and `/privacy` says less than Cloudflare's record lets LIT Bible
+see.**
+
+**Question 3, the export report (section 19): none is owed.**
+- Since March 29, 2021, a mass market app that uses standard cryptography
+  needs no yearly self-classification report and no classification from
+  the government. The report remains for chips and other components, and
+  for software that isn't mass market. The regulation's current text, the
+  rule that changed it, and the government's own table of the change all
+  say so. Apple's “you might ... be required to submit a year-end
+  self-classification report” describes the cases that remain.
+- **In App Store Connect**, answer that the app uses encryption, and only
+  the encryption within Apple's operating system (CryptoKit and Apple's
+  networking). Apple's table for that case: “No documentation required in
+  App Store Connect.” Set `ITSAppUsesNonExemptEncryption` to `NO` in
+  `Info.plist`. iOS's reading in the entry below was right.
+- **That answer holds only while nothing in the app brings its own
+  implementation of an algorithm**, a linked library included. If one
+  did, Apple's second case applies, and it asks for a French declaration
+  where the app is offered in France.
+- **Google Play asks nothing about encryption.** The “US export laws”
+  declaration made when the app was created stays true.
+- **For BVJ**: a dated one-page note in LSC's records saying why nothing
+  is filed (section 19, recommendation 2).
+
+**Question 2, the three types (section 17, “Added 2026-12-17”): add a
+fourth.** The section has a table of everything `/privacy` and the spec
+say the service keeps, with its type on each form.
+- User ID, Device ID, and Other User Content stay as they are. Under the
+  default, the devices' names are collected as the Notebook is, and are
+  declared with it. A notice's words and a suspension aren't collected:
+  LIT Bible writes them.
+- **One thing has no home in the three: the record of when and how an
+  account is used** (a session's times, when a device last synced, the
+  record of sign-ins with the kind of device, a waiting request, when a
+  notice was shown). The recommendation is *Usage Data, Other Usage Data*
+  on the App Store (linked, App Functionality, not tracking) and *App
+  activity, Other actions* on Google Play (collected, not shared,
+  optional). A narrower reading, that a time beside an id belongs to the
+  id's type, is possible; neither store says. The stricter one can't
+  understate.
+- **On Google Play**, add the purpose “Fraud prevention, security, and
+  compliance” to User IDs, Device or other IDs, and Other actions.
+- A joining device's model, kept ten minutes, is outside Apple's
+  definition and inside Google's (with Device or other IDs).
+- `/privacy` needs no change for the forms.
+
+**Question 1, in part (section 20): yes, LIT Bible's Cloudflare account
+can read request data, for 30 days.** The service keeps and logs no
+address, as `/privacy` says. But Cloudflare keeps its own record of every
+request to litbible.net, and the account's owner can read a sample of it
+(Security Analytics, which the Free plan has).
+- **BVJ looked on 2026-12-17.** One row showed the time to the second,
+  the caller's IP address, its country and network, the user agent, the
+  method, the host, and the path. The time picker reaches back 30 days.
+  The row showed no query string.
+- **It is true today, of the live site and of the apps**: every request
+  an app makes to litbible.net, its content checks included, is in that
+  record with its address and the app's user agent. For the notebook
+  service only the preview exists, with test data.
+- **`/privacy` should say so.** Section 20 lists the sentences it touches
+  and drafts the new one. The website's are BVJ's. Two are the apps'
+  (ask 42.4).
+- **The forms need nothing more for it once 2.3's are filed**: Apple's
+  guidance puts a stored address under the type that fits its use, and
+  Device ID is declared from 2.3 on. Whether today's labels want it
+  sooner is yours to weigh; the research would not change them before
+  2.3.
+- **For BVJ and BDR, while the interface can still change**: whether the
+  three ids in the service's paths (`/devices/:id`, `/approvals/:id`,
+  `/ways/:id`) move into the request's body, so that this record can't
+  tie a caller's address to a device entry. It is a design question,
+  raised here because the freeze would close it.
+
+**Ask 42**, four things, by number:
+1. **iOS: confirm that nothing the app links brings its own
+   implementation of an encryption algorithm** (the Google sign-in
+   library, and anything else), so that “only the encryption within
+   Apple's operating system” is true of the whole app. And say how App
+   Store Connect's question reads, since the website couldn't see it.
+2. **Android: say whether the app takes Tink or writes HKDF and HPKE on
+   the platform's own calls.** Neither changes the answer; it goes in
+   LSC's note.
+3. **Both: declare the fourth type** with the first build that offers
+   accounts, and on Google Play the added purpose, or say why the
+   narrower reading is right for an app.
+4. **The apps' two sentences on `/privacy`**, now that Cloudflare's
+   record is known to hold each request's address and user agent:
+   “Without an account, the app does not collect your name, email
+   address, device identifiers, or other identifying information,” and,
+   under “Content updates (app),” “with no information about you, your
+   device, or reading activity transmitted to the servers.” Say how each
+   should read, and what each app sends as its user agent. And say
+   whether the three ids should leave the service's paths before the
+   freeze.
 
 ### 2026-12-17, for BVJ: what iOS 2.3 will tell App Store Connect about accounts, and four questions
 
