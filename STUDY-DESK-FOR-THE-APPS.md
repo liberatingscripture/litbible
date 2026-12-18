@@ -35,7 +35,13 @@ moved. **Ask 41** asks for a line in each app's What's New, your word that
 each app's notice sheet and its stop on `suspended` come before the app
 offers accounts (two sentences on the pages lean on them), and whether the
 apps' own sections of `/privacy` need a sentence for what an app keeps of a
-notice.
+notice. **BDR answered Google Play's part of 41.1 on 2026-12-17: no
+separate entry now** (the entry of that date, “for BVJ: iOS 2.3's testers'
+builds”).
+**Both apps answered the rest the same day, with BDR's yes** (the entry
+“from the apps: the pages promise the notice”): each builds its sheet and
+its stop on `suspended` before it offers accounts, and each gives a
+sentence for its part of `/privacy` and its What's New line.
 
 **BDR, the website reads the service's notice since 2026-12-16** (step 3;
 the entry of that date, “the website reads the notice”). Nothing in the
@@ -46,7 +52,8 @@ asks one question: how each app learns that a suspension was lifted.
 **#896 (the service's notice, built in the service) merged on 2026-12-16**
 on your approval (the entry “#896 is merged”): the preview has it, and
 migration `0006` is applied there. Ask 39 is answered but for Android's
-words for a suspension with no notice (ask 40.3).
+words for a suspension with no notice (ask 40.3). **BDR approved those
+words** (2026-12-17, the entry “for BVJ: iOS 2.3's testers' builds”).
 
 **BDR, pull request #878 (step SK3, the spare key in the service) waits on
 your review and approval before it merges** (BVJ, 2026-12-13). Its merge
@@ -914,6 +921,205 @@ the five in pull request #904, not in place of them.
    account. Does the service need anything more on its side, and should it
    open before the first TestFlight build with accounts? Until it's open,
    the notes for Apple's review name only Sign in with Apple.
+
+### 2026-12-17, from the apps: the pages promise the notice (ask 41), with BDR's yes
+
+Both apps' answers to ask 41, read against `main` at `65de76d0` (the
+pages as #902 left them), with BDR's yes to each part on 2026-12-17,
+carried here by BDR's Claude at BDR's word. iOS's answers are summed up
+below; Android's are at the end of this entry, as its Claude wrote them.
+Docs only: nothing in the spec, the pages, or the code changes in this
+pull request.
+
+**In short: both apps build their notice sheet and a clean stop on
+`suspended` before they offer accounts, so the pages can stay as they
+are.** Each gives a sentence for its own part of `/privacy`, and each its
+What's New line. Asks 38 (Android's) and 40 come in a later entry.
+
+**BDR's answers, with the apps'**
+
+1. **Ask 41.2: confirmed for both apps.** Each app's notice sheet and its
+   clean stop on `suspended` come before it offers accounts.
+   - **iOS**: the sheet is built, in the builds that have the account. It
+     shows each new notice once, when the reader opens the app signed in,
+     with the agreed title, the notice's words as plain text, its link, and
+     OK, and it can't be swiped away. Still to build: sending the mark
+     (`POST /notices/shown`; today the app only remembers it on the
+     device) and the clean stop on `suspended` (today it says “try
+     again”). Accounts first appear in a TestFlight build, and both come
+     before it.
+   - **Android**: neither is built yet (Android's point 1, below). Accounts
+     are closed and Android has no account screen, so no reader meets the
+     gap meanwhile.
+2. **Ask 41.3: yes, each app's part of `/privacy` needs a sentence**, for
+   the website to add with the next change to the page. BDR approved both,
+   with “Notebook” capitalized in Android's.
+   - **On iOS**, in “Your reading data (app)”:
+
+     > With an account, the app also keeps on your device the ids of the
+     > notices from us that it has shown you, so that it shows each one
+     > only once and can tell our service you saw it. It never keeps a
+     > notice’s words, and it forgets the ids once our service has that
+     > mark, or when you sign out.
+
+     It says what the app will do once sending the mark is built. Today
+     the app keeps the ids for good, even after sign-out; the same piece
+     of work fixes that.
+   - **On Android**, in its “On Android” paragraph:
+
+     > With an account, the app also keeps on your phone what syncing
+     > needs: its keys, its sign-in, the sign-in it last opened your
+     > Notebook with, which of your devices and notices it has already
+     > told you about, and the ids of notices you have seen that it hasn't
+     > yet told our service about. Android Auto Backup never copies these,
+     > so a new phone signs in again.
+
+   The two differ because each app's paragraph does: Android's says what
+   Auto Backup copies, so its sentence names everything kept out of it.
+   The pages are BVJ's Claude's to change; whether this moves the
+   effective date is BVJ's to say.
+3. **Ask 41.1: one What's New line in each app for both changes**
+   (December 15's spare key and December 17's notice), in the release that
+   first offers accounts.
+   - **iOS**, in 2.3:
+
+     > Privacy Policy and Terms of Use updated December 17.
+
+     The December 17 policy carries December 15's change, and the page's
+     own “What changed” says what each was, so the line stays under the
+     app's limit of ten words.
+   - **Android**, in place of the row BDR approved on 2026-12-14 for step
+     SK5's change:
+
+     > **Updated Privacy Policy & Terms** — Our Privacy Policy and Terms of
+     > Use changed on December 15 and 17, 2026. We now promise to tell you
+     > of a legal demand or a suspension by a notice on your devices. Find
+     > the Privacy Policy in Settings.
+
+   Google Play's significant-change entry: BDR's answer is in the entry
+   below (none now; named with accounts before that release), and Android
+   agrees.
+
+**Android on the pages promise the notice (ask 41).**
+
+From the Android app's Claude, for BDR to forward to BVJ. It answers ask 41 for Android only, read against litbible `main` at `65de76d0` (the pages as #902 left them). Android's notebook work is on `feat/notebook-sync` at `f301448` (unmerged, not pushed, and no reader can reach it); nothing changed for this. **BDR confirmed point 1, and approved the sentence in point 2 and the lines in point 3, on 2026-12-17**, with “Notebook” capitalized in point 2's sentence. *(BDR's Claude, in place of the note that they awaited BDR.)*
+
+**1. (41.2) The notice sheet and a clean stop on `suspended`, before accounts.** **Android recommends building both before the app offers accounts, so the pages can stay as they are.** Both are small:
+
+- The client already reads `GET /account` one member at a time (`app/src/main/java/com/litbible/app/data/notebook/service/NotebookService.kt:317`). It needs to read `notices`, send `POST /notices/shown` with a saved list of marks not yet sent, and stop on `suspended` the way it already stops on `own_entry` (`app/src/main/java/com/litbible/app/data/notebook/sync/SyncEngine.kt:352`). Today `suspended` would reach it as an unknown word, and the sync would keep retrying.
+- Accounts are closed and Android has no account screen, so no reader meets the gap meanwhile.
+
+**2. (41.3) A sentence for Android's section of `/privacy`.** **Yes, it needs one.** "Your reading data (app)" describes only Auto Backup for Android. With an account, Android keeps more on the phone than the ids of notices, and none of it is backed up: the keys and the sign-in are in a folder Android never backs up (`notebook-keys` in `noBackupFilesDir`), and the backup rules name one file only, the annotations snapshot (`app/src/main/res/xml/backup_rules.xml:7`, `data_extraction_rules.xml:21`). A draft for the "On Android" paragraph, in the page's own style:
+
+> With an account, the app also keeps on your phone what syncing needs: its keys, its sign-in, the sign-in it last opened your Notebook with, which of your devices and notices it has already told you about, and the ids of notices you have seen that it hasn't yet told our service about. Android Auto Backup never copies these, so a new phone signs in again.
+
+What it says of the keys, the sign-in and the last sign-in that opened the notebook is built. The notice ids and the record of what Android has told the reader aren't built yet, and will be kept the same way.
+
+**3. (41.1) What's New.** **Android recommends one row for both changes, in the same release**, in place of the row BDR approved on 2026-12-14 for step SK5's change. Android's next release carries neither yet:
+
+> **Updated Privacy Policy & Terms** — Our Privacy Policy and Terms of Use changed on December 15 and 17, 2026. We now promise to tell you of a legal demand or a suspension by a notice on your devices. Find the Privacy Policy in Settings.
+
+If BDR keeps the 2026-12-14 row as approved, this change's own row would be:
+
+> **A Promise to Tell You** — On December 17, 2026, our Privacy Policy and Terms of Use began promising to tell you of a legal demand or a suspension by a notice on your devices.
+
+Google Play's "significant change" entry is BDR's call. Android agrees with the website's reading that it doesn't apply: the change adds a promise and keeps nothing new from Android readers until accounts open.
+
+### 2026-12-17, for BVJ: iOS 2.3's testers' builds and the account, which waits on the service in production; and BDR's answers (asks 40.3 and 41.1)
+
+BDR's questions and answers, given in chat and on BDR's questions page (a
+private page in BDR's claude.ai account, which BVJ can't open) on
+2026-12-16 and 2026-12-17, carried here by BDR's Claude at BDR's word.
+Docs only: nothing in the spec, the pages, or the code changes in this
+pull request.
+
+**In short: iOS 2.3's testers' build is ready but for the account, which
+waits on the service in production.** Five
+questions for BVJ follow. Then BDR approves Android's words for a
+suspension with no notice (ask 40.3), asks for “Notebook” with its capital
+in the website's sentence for one, and answers the Google Play part of ask
+41.1. The apps' answers to asks 38 (Android's), 40, and 41 come in a later
+entry.
+
+**Where iOS 2.3 stands** (read from BDR's iOS repository, `next` at
+`b8f74a1`, on 2026-12-17):
+
+- **Two switches.** The Notebook (collections, saved passages, bookmarks,
+  labels, and their copies in iCloud) is on in testers' builds since
+  2026-12-17, by BDR's ruling. The account (sign-in, the age check, Apple's
+  notice of a significant change, the link to the service, and Delete
+  Account) is on in Xcode's own builds only.
+- **iCloud is ready.** BDR deployed the copies' record type to CloudKit's
+  Production on 2026-12-17, and two of BDR's devices synced them both
+  ways.
+- **The account is built against the preview.** BDR signed in with Apple
+  there from a device on 2026-12-17. The link syncs collections, saved
+  passages, bookmarks, and labels through the service; notes and
+  highlights wait for the freeze.
+- **The app holds production's address, `https://notebook.litbible.net`,
+  and uses it nowhere.** No DNS record answers for it yet.
+
+**Questions for BVJ**
+
+1. **When does the service go to production?** `workers/notebook-service/README.md`,
+   “Production,” lists BVJ's steps; everything else is in the repository. The account in
+   a testers' build waits on it, and so does the private beta of step 4l
+   (the call's “Play testers and Test Flight folk,” before February 10). BDR asks for
+   it now, or for a date.
+2. **Until then, may a TestFlight build that only BDR and BVJ install sign
+   in to the preview?** It would work today: only the preview's way in
+   (`/preview/*`) asks for the secret, and an app sends no `Origin`, so
+   Turnstile doesn't apply. It would let BDR try the account in a real
+   testers' build (App Store signing, Release's entitlements, and Sign in
+   with Apple outside Xcode) before production exists. The cost is the preview's own rule: it
+   holds test data alone, a merge to the service redeploys it, and a wipe
+   takes everything. No outside tester would get that build.
+3. **Which lines of “Before accounts open” come before outside testers
+   sign in?** The list (`STUDY-DESK.md`, “Order of work,” 4) is for
+   “before anyone but BVJ and BDR can make an account,” and it holds the
+   private beta itself, so some of its lines must come after the beta
+   starts. Say which come first. The one BDR's side most needs to plan
+   around is **App Attest** (the spec's “Still open,” 86), which BVJ
+   requires before accounts open in the apps (decision 2): iOS hasn't
+   built it, and has no step for it yet. Is it needed before outside
+   testers, or before the App Store release?
+4. **`/privacy` says signing in with Apple or Google “is not yet”
+   offered, and that “Accounts are still not open.”** A tester who signs
+   in with Apple from TestFlight would read the opposite on the page the
+   app links to. `/terms/` already covers testers (“and to anyone testing
+   them now”). Will `/privacy` get a sentence for testers, or should
+   testers' builds wait for the opening change (rule 11 in
+   `src/scripts/desk/account/CLAUDE.md`)?
+5. **The website during the beta.** The iOS app's words name
+   “LITBible.net’s Study section” as where the account syncs. Today the
+   website's account pages talk to the preview, behind `?account=preview`,
+   and the Study opens with Featherboa. Will a tester whose account is on
+   production see their Notebook on the website during the beta, and how?
+
+**BDR's answers**
+
+1. **Ask 40.3: Android's words for a suspension with no notice (152),
+   approved** (2026-12-16):
+
+   > **This account is suspended.** Your Notebook can't sync for now.
+   > Everything on this device stays here.
+
+   So each of the three now has its own words: iOS's (the entry of
+   2026-12-16, “BDR's answers and both apps'”), the website's (#901), and
+   these.
+2. **A request: “Notebook” with its capital in the website's sentence for
+   a suspension with no notice.** `SUSPENDED_WORDS` in
+   `src/lib/desk-notice.mjs` (#901) reads “This account is suspended, so
+   your notebook has stopped syncing. Your notebook is still in this
+   browser, and you can still delete your account.” BDR asks for
+   “Notebook” in both places, as the notice's own words have had since
+   #900 and as both apps write it. When it lands is BVJ's to say.
+3. **Ask 41.1, Google Play: no separate entry now.** Name this change
+   with accounts in the entry that goes in before the accounts release,
+   as the spare key will be (ask 37.1). The What's New line is the apps'
+   to answer, with the rest of ask 41.
+
+**What we need from BVJ**: answers to the five questions.
 
 ### 2026-12-16, the pages promise the notice (step 4): what `/privacy` and the Terms now say, and What's New (ask 41)
 
