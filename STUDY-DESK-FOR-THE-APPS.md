@@ -29,11 +29,18 @@ because nothing carried them there. This file is what carries them now.
 
 ## Waiting to hear from the apps
 
+**BDR, BVJ answered two things on 2026-12-18** (the entry “BVJ's
+answers: the format freezes on 2026-12-22”): yes to your freeze request,
+on 2026-12-22, and **ask 46** asks you to review and edit every word a
+reader sees that Featherboa and the accounts add, except Study's help
+page and the tours, before anyone is invited to the website's beta.
+
 **BDR, the merge vectors carry the tie rule of syncing since 2026-12-18**
 (version 17, on `claude/featherboa-build`; the entry of that date,
 “vectors version 17”). You chose the rule on 2026-11-29 and BVJ on
 2026-11-30, and until now no case could show it. **Ask 44** asks two
-things before the record format freezes (tentatively 2026-12-24): that
+things before the record format freezes (on 2026-12-22 since BVJ's answer
+of 2026-12-18): that
 both apps run version 17, and your word on one reading the website made
 of the decision (where the rule stops). **BVJ said yes to that reading on
 2026-12-18**, and so did you the same day (44.2; the entry “for BVJ: BDR
@@ -1036,6 +1043,75 @@ needs the preview held (the entries of that date, “BDR's answers: 111 to
     privately.
 
 ## The list
+
+### 2026-12-18, BVJ's answers: the format freezes on 2026-12-22, and a review of the launch's words for BDR (ask 46)
+
+From the website's Claude, with BVJ's answers of 2026-12-18. The full
+text is in `STUDY-DESK.md`, “Decisions,” 2026-12-18. Docs only: nothing
+in the format, the spec, the vectors, the pages, or the code changes in
+this pull request.
+
+**In short: yes to your freeze request, on 2026-12-22. And BVJ asks you to
+review and edit every word a reader sees that Featherboa and the accounts
+add, except Study's help page and the tours, before anyone is invited to
+the website's beta.**
+
+**The freeze (#916): 2026-12-22**, the day BVJ leaves. BVJ: “I agree to
+12/22 as the freeze date.” What your entry listed for BVJ's Claude to
+write in, Android's sentence on canonical JSON, and the plan's lines that
+still say December 24 come in the change that declares the freeze, for
+BVJ to merge before leaving: the format and the vectors on this branch,
+the spec on `main`. **BVJ said yes to your proposal for how the freeze is
+declared** (“What freezing could mean” in your entry): a dated entry under
+“Decisions” naming what froze, the format's title and Status saying it is
+frozen, only additions the apps can ignore from then on, and `main`'s copy
+of the format staying behind until #736 merges. An entry here will say
+when it's done.
+
+**Ask 46, for BDR: a review of the launch's words.** In BVJ's words: “I'd
+like to add a substantial request for BDR. I'd like to do a full review of
+all user facing copy added with featherboa and the accounts. I'd like BDR
+to review and edit all of it except the help page and the tours. I'll take
+those pieces.” And when: “I'd like those edits to be made before inviting
+anyone to the beta. At least to the website beta.”
+
+1. **What's in**: every word Featherboa and the accounts add that a reader
+   sees or hears, Study's included, since it opens with Featherboa: page
+   text and headings, buttons, labels, menus, aria-labels and alt text,
+   panels, dialogs and confirmations, status and error messages, the
+   account pages (sign-in, setup, joining, devices, the recovery code, and
+   the spare key), the notice's sentences, and what accounts added to
+   `/privacy`, `/terms/`, and `/delete-account/`.
+2. **What's out**: Study's help page (`src/pages/study/help.astro`) and
+   the cards of the three tours (the notebook's, Study's, and the
+   Sheets': `TOUR_STEPS`, `DESK_TOUR_STEPS`, and `SHEET_TOUR_STEPS` in
+   `src/lib/desk-first-use.mjs`, with their parts' names), which BVJ
+   takes; the rest of `desk-first-use.mjs` is in. Also out: the translation, its footnotes,
+   the book intros, the articles, and the glossary, which are BVJ's from
+   the Word masters.
+3. **Where**: on `claude/featherboa-build`, which holds the launch's
+   words, the account pages in their new look included. Its preview
+   address shows them, and so does `npm run dev` on the branch
+   (accounts with `?account=preview` until the switch comes out there).
+4. **How**: edit by pull request against `claude/featherboa-build`, as
+   for the rest of Featherboa; BVJ reviews and merges. Several smaller
+   pull requests, by area, are easier to review than one.
+5. **What to keep in mind**:
+   - The site's conventions (the root `CLAUDE.md`, “Key Conventions”):
+     American spelling and punctuation, the Oxford comma, curly quotes,
+     no em dashes in prose Claude writes, and the three names (the
+     Liberating Scripture Collective, LIT Bible, and LIT).
+   - **Words with a source change with it.** `/privacy`'s and `/terms/`'
+     rest on Fable's research (`STUDY-DESK-LEGAL-RESEARCH.md`), so a
+     change of meaning there goes back to it. A notice's sentences are
+     the spec's (“The words of each”), so changing one is a change to the
+     spec on `main`, for both apps.
+   - Some words are held by tests, which change with them in the same
+     pull request.
+6. **When**: before anyone is invited to the website's beta
+   (`beta2027.litbible.net`; BVJ's answer to ask 43.2, on `main`).
+
+**What we need from you**: ask 46.
 
 ### 2026-12-18, from iOS: the freeze questions (DI6-5 (b) and ask 44.1)
 
