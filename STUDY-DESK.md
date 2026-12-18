@@ -5991,8 +5991,9 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
      rig a copied passkey opens nothing, which is the “can't open”
      path); Safari, Firefox, and a real phone; scanning the QR code;
      the Turnstile widget and the real siteverify (configured on
-     2026-11-25, below, and not yet looked at), and so the content
-     security policy with a widget on the page; and Apple and Google. Only in
+     2026-11-25, below; BVJ saw the widget work on litbible.net's
+     sign-in page on 2026-12-18, under the enforced policy: “turnstile
+     works”); and Apple and Google. Only in
      tests, not in the browser: a
      notebook replaced after its seven days and “Join the new
      notebook”; “Stop syncing on this computer”; adding and removing a
@@ -6010,7 +6011,8 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
      project's rule replaces (BVJ types it), and its page-side steps were
      already built in 4h.
      **What is left of 4h**: a look at the Turnstile widget on the
-     sign-in page, in the preview; and real browsers and devices (4l), of
+     sign-in page, in the preview (done 2026-12-18, under the enforced
+     policy: BVJ, “turnstile works”); and real browsers and devices (4l), of
      which BVJ's passkey of 2026-11-25 is the first use. **Known
      limits**: a browser that was syncing one account's notebook and
      signs in to a different account is told its notebook “was
@@ -6033,8 +6035,8 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
      report, so there was no week to review. Enforcing is still to do,
      after the week and 4h's pages.
      **Enforced: built 2026-12-17, on `main`** (BVJ chose where and how
-     that day, under “Decisions”), and live when BVJ merges it, which
-     Claude suggested for after BVJ is back on 2026-12-28. The week's
+     that day, under “Decisions”), and **live since 2026-12-18**, when
+     BVJ merged it (PR #913, `c21c56f2`). The week's
      reading, what was built, and what was and wasn't seen are the last
      four items below, from “The week, read.”
      - **Without `'unsafe-inline'` in `script-src`** (BVJ, 2026-11-26;
@@ -6224,10 +6226,17 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
        browser the box had refused every amount (“Please enter an amount
        between $1-$100,000.”), with or without the policy, so that
        browser was the cause.
-     - **Not verified**: Turnstile with the real site key on
-       litbible.net's sign-in page, which waits for the merge. And a
-       blocked inline script is never reported (the cost of “meta”), so a
-       break there shows only when someone walks the page.
+     - **Verified live, 2026-12-18, after the merge**: Cloudflare served
+       the enforced policy about 20 seconds after it, and the report-only
+       header was gone. Each page read (the home page, “Many and All,”
+       /account, /john-3, /support, /read/john) carried its own script
+       policy right after `<meta charset>`, with 8 to 14 hashes and no
+       `'unsafe-inline'`; `/app/sign-in/apple/` kept its own policy; and
+       the post's picture was served. **BVJ saw Turnstile with the real
+       site key on litbible.net's sign-in page**: “turnstile works.”
+     - **Not verified**: a blocked inline script is never reported (the
+       cost of “meta”), so a break there shows only when someone walks
+       the page.
    - **4j. The privacy page, the terms, and "Ways to keep your notebook"**
      (1–2, plus BVJ's own writing). The terms are new and carry a minimum
      age. The privacy page's account section comes from the spec's "What
@@ -6447,9 +6456,9 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
      widget seen working on the sign-in page under it. **Built
      2026-12-17 on `main`, every page's inline scripts by their hashes**,
      after the week was read (step 4i). Turnstile passed under it with
-     Cloudflare's test keys on a local build. Left: BVJ merges it
-     (suggested after 2026-12-28), then the real widget is seen on
-     litbible.net's sign-in page.
+     Cloudflare's test keys on a local build. **Done 2026-12-18**: BVJ
+     merged it (PR #913) and it went live that day, and BVJ saw the real
+     widget on litbible.net's sign-in page under it: “turnstile works.”
    - **The notebook service in production** (BVJ; the service's README,
      “Production”). Its database, with the id committed; the Workers plan,
      Free (decided: Audit 9's decisions 1 and 2); and two GitHub
@@ -9671,7 +9680,9 @@ recommended A and meta.
   launch, where a block is reported, and the preview device keys already
   in BVJ's browser on litbible.net are covered too. Claude suggested
   merging after BVJ is back on 2026-12-28, so nothing new goes live while
-  BVJ is away. Not chosen: B, on Featherboa's branch, enforced first on
+  BVJ is away; BVJ merged it on 2026-12-18 instead, after walking the
+  donation box on the preview, and saw Turnstile work on the live sign-in
+  page. Not chosen: B, on Featherboa's branch, enforced first on
   the launch day; and C, the policy on `main` now and the hashes at
   Featherboa's merge, which with the build making the hashes would only
   have enforced with `'unsafe-inline'`, short of SEC9-4.
