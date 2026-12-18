@@ -159,16 +159,31 @@
         // The same origins as the preview's, without the dev server's:
         // the root's test/link-files.test.js keeps both lists equal to the
         // certificates in public/.well-known/assetlinks.json.
-        "PASSKEY_ORIGINS": "https://litbible.net,android:apk-key-hash:i0jYJmPpHB9l29QmwXak-oP4_MisDdoXizByqeH510k,android:apk-key-hash:1fwRSSnQjSYWhPzTsioZe2Wjm838nZnc6GVT8PMwlEU"
+        "PASSKEY_ORIGINS": "https://litbible.net,android:apk-key-hash:i0jYJmPpHB9l29QmwXak-oP4_MisDdoXizByqeH510k,android:apk-key-hash:1fwRSSnQjSYWhPzTsioZe2Wjm838nZnc6GVT8PMwlEU",
+
+        // Turnstile before a new account: the preview's widget, which BVJ
+        // made for the hostname litbible.net (BVJ, 2026-11-25: production
+        // takes the same two). Its secret, TURNSTILE_SECRET, is set again
+        // here by BVJ at Wrangler's prompt (README, "Production").
+        "TURNSTILE_SITE_KEY": "0x4AAAAAAGTndtU2opdLCqsd",
+
+        // Sign in with Apple and with Google, with the preview's identifiers
+        // (README, "Apple and Google"). Apple's key is BDR's second, which
+        // production takes too (BVJ, 2026-11-30); its text is the Wrangler
+        // secret APPLE_PRIVATE_KEY, set here from the .p8 file. Google's
+        // ids are the iOS app's and the website's; Android's joins when it
+        // exists. Google's consent screen is in Testing, so only BDR's test
+        // users can sign in with it until BDR moves it to Production.
+        "APPLE_CLIENT_IDS": "com.litbible.app,com.litbible.web",
+        "APPLE_TEAM_ID": "9KL9F7A3CR",
+        "APPLE_KEY_ID": "GAFMB7BPZC",
+        "GOOGLE_CLIENT_IDS": "1077802480171-dmm6co1mbb3ilil8nbr37hv42911avnv.apps.googleusercontent.com,1077802480171-od1iajkj8auoqvh4h1k2a1ge2j8g7jm3.apps.googleusercontent.com"
 
         // Never here: PREVIEW_SIGN_IN, PREVIEW_SECRET, PASSKEY_LOCAL_ORIGINS.
-        // Apple and Google are off. Apple is on in the preview only;
-        // production takes the same key, its id and the secret set again
-        // there (README, "Apple and Google").
-        // No service key yet either, and never the preview's: production
-        // gets a pair of its own when it is first deployed, with an offline
-        // copy in BVJ's sealed instructions (README, "Production"). Until
-        // then no notebook here can be at the default.
+        // No service key yet, and never the preview's: production gets a
+        // pair of its own when it is first deployed, with an offline copy in
+        // BVJ's sealed instructions (README, "Production"). Until then no
+        // notebook here can be at the default.
       },
       "d1_databases": [
         {
@@ -188,7 +203,11 @@
         { "name": "SIGN_IN_LIMIT", "namespace_id": "4111", "simple": { "limit": 60, "period": 60 } },
         { "name": "REQUEST_LIMIT", "namespace_id": "4112", "simple": { "limit": 1200, "period": 60 } },
         { "name": "PUSH_LIMIT", "namespace_id": "4113", "simple": { "limit": 120, "period": 60 } }
-      ]
+      ],
+      // `wrangler deploy` refuses to deploy production until these secrets
+      // are set. SERVICE_KEY_1 joins them with the service key's public half,
+      // the day production is first deployed (README, "Production").
+      "secrets": { "required": ["TURNSTILE_SECRET", "APPLE_PRIVATE_KEY"] }
     }
   }
 }
