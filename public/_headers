@@ -36,10 +36,10 @@
   #    a Worker of ours; update it in the same change if a backend moves.
   #  - The two notebook.* origins are the Study Desk's sync service and its
   #    preview: fetch targets only, from a browser linked to an account.
-  #  - Not allowed, on purpose: X's widget script on /articles/many-and-all/
-  #    (BVJ, 2026-12-18: the post shows as a quotation, with its picture
-  #    hosted on the site) and the scripts Meta's in-app browser injects
-  #    (connect.facebook.net).
+  #  - Not allowed, on purpose: X's widget script (BVJ, 2026-12-18:
+  #    /articles/many-and-all/ shows a picture of the post, hosted on the
+  #    site, in place of X's embed) and the scripts Meta's in-app browser
+  #    injects (connect.facebook.net).
   Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://challenges.cloudflare.com https://static.cloudflareinsights.com https://secure.givelively.org; style-src 'self' 'unsafe-inline' https://secure.givelively.org https://fonts.googleapis.com; img-src 'self' data: blob: https://secure.givelively.org; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://sibforms.com https://*.sibforms.com https://cloudflareinsights.com https://secure.givelively.org https://notebook.litbible.net https://notebook-preview.litbible.net; frame-src https://challenges.cloudflare.com https://embed.podcasts.apple.com https://www.youtube.com https://open.spotify.com https://secure.givelively.org; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://sibforms.com https://*.sibforms.com; frame-ancestors 'none'; report-uri https://litbible.net/csp-report; report-to csp
   # WHERE THE POLICY REPORTS (step 4i, 2026-11): a browser that blocks
   # something posts a report to /csp-report, a Worker of our own that keeps

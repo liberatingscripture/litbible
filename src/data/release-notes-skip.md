@@ -319,15 +319,15 @@ read as two notes, not one label (BVJ, 2026-12-04, on PR #802). John 18:14
 none, so each pair could read as “ij” or “kl.” The space is added; nothing
 else moved, and the anchor text of both chapters is identical.
 
-## 2026-12-18 — the X post in “Many and All” shows its picture from the site
+## 2026-12-18 — the X post in “Many and All” is a picture from the site
 
 Skipped the article row for `many-and-all`. The content security policy is
 enforced from this change (Study Desk step 4i), and it keeps X's widget script
-off the page, so the post shows as the quotation already in the article,
-without the picture X drew. BVJ chose to keep the script blocked and host the
-picture (2026-12-18): it is now inside the quotation, with a line under it
-naming the post and giving Biblica's notice for the NIV verses the picture
-shows. The article's own words are unchanged, and nothing in the translation
-moved; the drafter would have listed “Article updated.” Skipping it was
-Claude's call, not an owner ruling: if the owner wants a row, add it to
-`release-notes.json` by hand.
+off every page. BVJ chose to keep it blocked and show a picture of
+Josiah Hawthorne's post instead (2026-12-18), so the article's embed (the
+quotation and X's script line) is now a picture of the post as X drew it,
+hosted on the site and linked to the post, with a caption giving Biblica's
+notice for the NIV verses in it. The article's own words are unchanged, and
+nothing in the translation moved; the drafter would have listed “Article
+updated.” Skipping it was Claude's call, not an owner ruling: if the owner
+wants a row, add it to `release-notes.json` by hand.

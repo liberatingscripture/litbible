@@ -69,12 +69,12 @@
   report, so an origin seen only in reports never goes into the policy**
   until it has been seen on that page in a real browser (SEC9-5). Adding an
   origin never needs the Worker touched. **Two origins are kept out on
-  purpose**: X's widget script on `/articles/many-and-all/` (BVJ,
-  2026-12-18: the post shows as a quotation, with its picture hosted on
-  the site and Biblica's notice for the NIV text in it; allowing X's
-  script would give it the reach of every page, the account's keys
-  included, and add a company to `/privacy`) and what Meta's in-app
-  browser injects
+  purpose**: X's widget script (BVJ, 2026-12-18:
+  `/articles/many-and-all/` shows a picture of the post, hosted on the
+  site, in place of X's embed, with Biblica's notice for the NIV text in
+  it; allowing X's script would give it the reach of every page, the
+  account's keys included, and add a company to `/privacy`) and what
+  Meta's in-app browser injects
   (`connect.facebook.net`); the week's reading is in `STUDY-DESK.md`, step
   4i.
   **One path has a policy of its own: `/app/*`**, the apps' return
