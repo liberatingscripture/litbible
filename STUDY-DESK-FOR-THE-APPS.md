@@ -35,7 +35,9 @@ because nothing carried them there. This file is what carries them now.
 2026-11-30, and until now no case could show it. **Ask 44** asks two
 things before the record format freezes (tentatively 2026-12-24): that
 both apps run version 17, and your word on one reading the website made
-of the decision (where the rule stops), which BVJ has not decided either.
+of the decision (where the rule stops). **BVJ said yes to that reading on
+2026-12-18.** Your yes of the same day is in pull request #916 (44.2),
+which leaves 44.1.
 
 **BDR, BVJ answered iOS 2.3's questions on 2026-12-17** (the entry of that
 date, “BVJ's answers”): production goes up the weekend before 2026-12-22,
@@ -1393,9 +1395,10 @@ the service's.
      `collapse-sync-equal-deletion-times-the-lower-id-survives-though-the-other-is-the-service-s-row`.
 
 **One reading the website made of the decision: the rule is about two
-copies of one record, and stops there.** It is not BVJ's decision or
-yours yet. It is what the website's merge does today, and it is put to
-BVJ in the pull request that added this entry. An edit and a deletion at
+copies of one record, and stops there.** **BVJ said yes on 2026-12-18**
+(“That pick sounds fine to me”), on the pull request that added this
+entry, #915, and your yes of the same day is in pull request #916. It is
+what the website's merge does today. An edit and a deletion at
 the same instant still leave the record deleted, though the edit is the
 service's row (rule b, as `b-equal-times-the-deletion-stands` has it with
 no service). Of two trash records for one deletion (two ids) with one

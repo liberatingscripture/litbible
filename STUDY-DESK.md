@@ -5398,10 +5398,11 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
           bookmark's, a collection's, a sheet's, as the format already
           said of each), and where the rule stops: an edit and a
           deletion at one instant, and two trash records for one
-          deletion, settle as they did. That last is the website's
-          reading of the decision, **for BVJ and then BDR to confirm**
-          (the format's “Clocks,” “Two devices whose clocks differ”; ask
-          44 in `STUDY-DESK-FOR-THE-APPS.md`).
+          deletion, settle as they did. That last was the website's
+          reading of the decision; **BVJ said yes on 2026-12-18** (under
+          “Decisions”), and BDR's yes of the same day is in pull request
+          #916 (the format's “Clocks,” “Two devices whose clocks differ”;
+          ask 44 in `STUDY-DESK-FOR-THE-APPS.md`).
      - **For step 4g, the connector** (Claude's notes; the first comes
        from the tests, the rest are worked out and untested, since the
        tests model devices trading copies and not a service):
@@ -9915,6 +9916,29 @@ split itself is still a proposal BVJ worked within but hasn't confirmed.
   values, so themes, print and contrast decide how they look, and a
   reader's accessibility font still wins on screen. Left out: images and
   tables. The set can grow later but never shrink.
+
+### 2026-12-18 (where the tie rule of syncing stops)
+
+**BVJ said yes to one reading the website made of the tie rule**: “That
+pick sounds fine to me,” of the pick as pull request #915 put it. The
+rule of 2026-11-30 (below, “four yeses,” 3) is about two copies of one
+record, and stops there:
+
+- **An edit and a deletion at the same instant still leave the record
+  deleted**, though the edit is the service's row (rule b).
+- **Of two trash records for one deletion with one `deletedAt`, the
+  lower id still survives**, though the other is the service's row (the
+  collapse rule).
+- The copies that trash records hold of a stamped bookmark, a collection,
+  or a sheet still settle a tie by canonical JSON, and several copies of
+  one id in one input by the smaller JSON.
+
+Each gives the same answer on every device whichever copy the service
+holds. Merge vectors version 17 carry the rule, and the first two points
+as cases (“Order of work,” 4, step 4d; the format's “Clocks,” “Two
+devices whose clocks differ”). **BDR's yes** of the same day is in pull
+request #916 (ask 44.2 in `STUDY-DESK-FOR-THE-APPS.md`). **Still open**:
+each app running version 17 (ask 44.1).
 
 ### 2026-12-17 (step 4i: the policy enforced on `main`, each page with a script policy of its own)
 

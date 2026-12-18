@@ -2393,9 +2393,11 @@ deletion made in between, every time (BA4). So:
       `a-sync-a-bookmark-a-tie-in-placedAt-takes-the-service-s-row-s-place`,
       `a-sync-a-collection-two-adds-whose-editedAt-ties-the-service-s-row-leads`,
       and `a-sync-a-sheet-a-tie-in-arrangedAt-takes-the-service-s-row-s-order`.
-    - **Where the rule stops** (**the website's reading of the decision,
-      for BVJ and then BDR to confirm**): it is about two copies of one
-      record, and changes no other rule that settles equal times. An edit and a
+    - **Where the rule stops** (the website's reading of the decision;
+      **BVJ, 2026-12-18: yes**, “That pick sounds fine to me”; BDR's yes
+      of the same day is in pull request #916, ask 44.2): it is about two
+      copies of one record, and changes no other rule that settles equal
+      times. An edit and a
       deletion at the same instant still leave the record deleted, though
       the edit is the service's row
       (`b-sync-equal-times-the-deletion-stands-though-the-edit-is-the-service-s-row`).
@@ -2571,9 +2573,11 @@ and accounts would live under `/sheets/`, `/notebook/`, `/account/`.
 - **An exact tie under sync** (the same place): the row the service holds
   wins. **Decided**: BDR chose it on 2026-11-29 (the same ask, part 3),
   and BVJ on 2026-11-30 (“yes”). **Merge vectors version 17 carry it**
-  (2026-12-18). Still open: BVJ's word, and then BDR's, on where the
-  website reads the rule as stopping (an edit and a deletion at one
-  instant, and two trash records for one deletion, settle as before).
+  (2026-12-18). Where the website reads the rule as stopping (an edit
+  and a deletion at one instant, and two trash records for one deletion,
+  settle as before): **BVJ said yes on 2026-12-18**, and BDR the same day
+  (pull request #916, ask 44.2). Still open: each app running version 17
+  (ask 44.1).
   **Step 4g built the website's connector on it** (2026-11-24; one constant,
   `SERVICE_WINS_TIE` in `src/lib/desk-sync.mjs`), and carried it to two
   copies of one trash record ("Clocks," "One trash id, two copies").
