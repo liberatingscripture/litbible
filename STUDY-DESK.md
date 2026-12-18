@@ -9768,9 +9768,15 @@ code, 2026-12-18):
 - **At the launch**: the address comes down, with its two entries in the
   service and its `_headers` rule.
 
-**Still open**: the timeline BDR asked for, and whether the address is
-limited to invited testers (Cloudflare Access can, by email; Pages' own
-protection of previews doesn't reach a custom domain).
+**The address stays unlisted, not behind a sign-in** (BVJ, the same day,
+“yes to your recommendation”). Claude had recommended against Cloudflare
+Access (which can limit an address to invited emails; Pages' own
+protection of previews doesn't reach a custom domain): the branch's
+`pages.dev` preview address is already open to anyone who has it, and
+Access would make every tester enter a code sent by email before seeing
+the site. The `_headers` rule above keeps it out of search engines.
+
+**Still open**: the timeline BDR asked for.
 
 ### 2026-12-17 (step 4i: the policy enforced on `main`, each page with a script policy of its own)
 
