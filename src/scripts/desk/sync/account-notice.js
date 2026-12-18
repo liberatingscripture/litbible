@@ -79,7 +79,7 @@ import {
   waitingOutside,
   waitingSentence,
 } from "../../../lib/desk-sync-status.mjs";
-import { WAIT_MS, WAIT_TIMES, barFree, loadBar, markDots } from "./notice-parts.js";
+import { WAIT_MS, WAIT_TIMES, barFree, keepDots, loadBar, markDots } from "./notice-parts.js";
 
 /** After a read that failed, the next one waits this long: a service that is down isn't asked on every pass. */
 const RETRY_MS = 60_000;
@@ -190,6 +190,8 @@ export function mountAccountNotice(connector, env) {
 
   async function tellWaiting(status) {
     const asked = waitingOutside(status);
+    // Kept for a page that runs no sync (keepDots), once a pass has read the account. Not waited for.
+    if (status.account) keepDots(db, { waiting: Boolean(asked) });
     if (!asked) {
       takeDown("waiting");
       handled = null;
@@ -250,6 +252,7 @@ export function mountAccountNotice(connector, env) {
     if ((kept?.shown ?? []).join() !== shown.join()) await db.set({ notices: { ...(kept ?? {}), shown } });
     const waiting = unshownNotices(listed, shown);
     waitingNotices = waiting.map((notice) => notice.id);
+    keepDots(db, { notice: waiting.length > 0 }); // for a page that runs no sync; not waited for
     paint(status);
     if (!waiting.length) {
       takeDown("notice");

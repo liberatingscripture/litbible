@@ -53,7 +53,16 @@
 //                   once it may; `told` is { key, at }, which notices a
 //                   reading page last said were waiting, and when. Ids and
 //                   times only: no words of a notice are kept
-//   rows  one entry for each row, by record id (src/lib/desk-sync.mjs)
+//         "dots"    { stopped, waiting, notice }: which of the dot's reasons
+//                   stood when a page that syncs last decided each (a stop
+//                   that needs the reader, a request that waits, a notice
+//                   not yet shown; ./notice-parts.js, `keepDots`), so a page
+//                   that runs no sync shows the dot on the header's account
+//                   button too (../account/header-entry.js, through
+//                   `peekDots` in desk-sync-link.mjs; BVJ, 2026-12-17). Yes
+//                   or no for each, nothing more. What is new is read from
+//                   "news" and "seen" instead, which both "OK"s write
+//   rowsone entry for each row, by record id (src/lib/desk-sync.mjs)
 //   held  rows kept until they can be read or their time comes
 //
 // The loop writes "meta", `rows`, and `held` together, in one transaction
@@ -69,10 +78,10 @@
 // A connection the browser takes away (another tab deleting the database, or
 // a newer page upgrading it) is not a close: the next call opens it again.
 
-import { SYNC_DB } from "../../../lib/desk-sync-link.mjs";
+import { SYNC_DB, SYNC_KV } from "../../../lib/desk-sync-link.mjs";
 
 const VERSION = 1;
-const KV = "kv";
+const KV = SYNC_KV;
 const ROWS = "rows";
 const HELD = "held";
 

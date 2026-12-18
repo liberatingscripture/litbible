@@ -79,6 +79,9 @@ export function noticesBox(ctx, { listed, kept, after }) {
           /* no answer: kept below */
         }
         if (!marked) await keep(ctx.db, [notice.id]);
+        // A pass now hears the notice listed as shown, so the dot a page that runs no sync shows from what
+        // the last pass kept (`dots`, ../sync/sync-db.js) goes as the reader leaves, not fifteen minutes on.
+        ctx.S.connector?.syncNow?.();
         await after();
       },
       { kind: "primary" },

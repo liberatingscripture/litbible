@@ -40,7 +40,7 @@
 
 import { SLOT_EVENT } from "../../../lib/desk-sync-link.mjs";
 import { ACCOUNT_PAGE, needsReader, noticeKey, shouldTell, statusWords } from "../../../lib/desk-sync-status.mjs";
-import { STOPPED_ATTR, WAIT_MS, WAIT_TIMES, barFree, loadBar, markDots } from "./notice-parts.js";
+import { STOPPED_ATTR, WAIT_MS, WAIT_TIMES, barFree, keepDots, loadBar, markDots } from "./notice-parts.js";
 
 export { STOPPED_ATTR };
 
@@ -110,6 +110,9 @@ export function mountStoppedNotice(connector, env) {
 
   /** What the bar does for one status that is no longer on its way somewhere. */
   async function once(status) {
+    // Kept for a page that runs no sync: a stop that needs the reader, or none. Offline says neither.
+    // Not waited for, so the bar and the dot here move as they always did.
+    if (status.state !== "offline") keepDots(db, { stopped: needsReader(status.state) });
     const state = noticeKey(status);
     if (!state) {
       // A pass that couldn't reach the service says nothing about a failure that keeps coming: ours stays.

@@ -39,6 +39,9 @@ export const SYNC_META = "sync";
 /** The sync's own database. */
 export const SYNC_DB = "lit-desk-sync";
 
+/** The sync database's store of single values (`kv` in src/scripts/desk/sync/sync-db.js). */
+export const SYNC_KV = "kv";
+
 /** The Web Lock one tab holds while it does the syncing for every tab of the browser. */
 export const SYNC_LOCK = "lit-desk-sync";
 
@@ -98,6 +101,35 @@ export function readLink(value) {
 }
 
 /**
+ * Whether the browser holds a database by this name, asked without opening
+ * one: true or false, or null where it can't say (a browser without
+ * `indexedDB.databases()`, or one that refuses it), and the caller opens as
+ * it always did.
+ *
+ * WHY A LOOK ASKS FIRST (the account try-out, 2026-12-17). The way to open a
+ * database "only if it's there" is to open it with no version and abort the
+ * upgrade that fires when it isn't. A page that left with such an open still
+ * pending (the home page's look, say, as the reader went on to set up an
+ * account) held up every open of that name on the next page, the store's own
+ * included, for up to ten seconds, in Chrome and Edge alike: the account page
+ * gave up on its notebook after a join the service had accepted. A look that
+ * finds no database never opens one, so no upgrade is ever begun and aborted.
+ *
+ * @param {IDBFactory} idb
+ * @param {string} name
+ * @returns {Promise<boolean | null>}
+ */
+export async function holdsDatabase(idb, name) {
+  if (typeof idb?.databases !== "function") return null;
+  try {
+    const list = await idb.databases();
+    return Array.isArray(list) ? list.some((db) => db?.name === name) : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Whether the browser is linked, read without the store and without creating
  * the notebook's database (as the first stage's other looks are,
  * src/lib/desk-first-stage.mjs). Resolves true or false; false when it can't
@@ -130,30 +162,125 @@ export function peekLink({ idb, timeout = 3000 }) {
       resolve(answer);
     };
     const timer = setTimeout(() => finish(none), timeout);
-    let open;
-    try {
-      open = idb.open("lit-desk");
-    } catch {
-      finish(none);
-      return;
-    }
-    // No notebook yet: creating one here would leave an empty database without the store's tables.
-    open.onupgradeneeded = () => open.transaction.abort();
-    open.onerror = (e) => {
-      e?.preventDefault?.();
-      finish(none);
-    };
-    open.onsuccess = () => {
-      const db = open.result;
-      if (done) return finish(none, db);
+    // No notebook at all: nothing is linked, and nothing is opened (holdsDatabase says why).
+    holdsDatabase(idb, "lit-desk").then((held) => {
+      if (done) return;
+      if (held === false) return finish(none);
+      let open;
       try {
-        if (!db.objectStoreNames.contains("meta")) return finish(none, db);
-        const req = db.transaction("meta", "readonly").objectStore("meta").get(SYNC_META);
-        req.onsuccess = () => finish(readLink(req.result), db);
-        req.onerror = () => finish(none, db);
+        open = idb.open("lit-desk");
       } catch {
-        finish(none, db);
+        finish(none);
+        return;
       }
+      // No notebook yet: creating one here would leave an empty database without the store's tables.
+      open.onupgradeneeded = () => open.transaction.abort();
+      open.onerror = (e) => {
+        e?.preventDefault?.();
+        finish(none);
+      };
+      open.onsuccess = () => {
+        const db = open.result;
+        if (done) return finish(none, db);
+        try {
+          if (!db.objectStoreNames.contains("meta")) return finish(none, db);
+          const req = db.transaction("meta", "readonly").objectStore("meta").get(SYNC_META);
+          req.onsuccess = () => finish(readLink(req.result), db);
+          req.onerror = () => finish(none, db);
+        } catch {
+          finish(none, db);
+        }
+      };
+    });
+  });
+}
+
+/**
+ * What the dot on the header's account button stands for, as the pages that
+ * sync left it, from the values they kept: one each for a stop, a request
+ * that waits, and a notice (`dots`, written by the notices as each is
+ * decided: `keepDots` in src/scripts/desk/sync/notice-parts.js), and what
+ * is new (`news` less `seen`, which both "OK"s write). Null where nothing
+ * stands, or where the sync's state was made for another link (`link` is
+ * the notebook's link id; sync-db.js keeps the same under "link").
+ *
+ * @param {{ link?: unknown, dots?: unknown, news?: unknown, seen?: unknown }} kept
+ * @param {string} link
+ * @returns {{ stopped: boolean, waiting: boolean, notice: boolean, news: boolean } | null}
+ */
+export function dotsFrom(kept, link) {
+  if (typeof link !== "string" || !link || kept?.link !== link) return null;
+  const dots = kept.dots && typeof kept.dots === "object" ? kept.dots : {};
+  const known = new Set(Array.isArray(kept.seen) ? kept.seen : []);
+  const standing = {
+    stopped: dots.stopped === true,
+    waiting: dots.waiting === true,
+    notice: dots.notice === true,
+    news: Array.isArray(kept.news?.unseen) && kept.news.unseen.some((id) => !known.has(id)),
+  };
+  return Object.values(standing).some(Boolean) ? standing : null;
+}
+
+/**
+ * The same, read from the sync's own database without the sync and without
+ * creating the database: for the header's account entry on a page that runs
+ * no sync (About, say), so the dot shows on every page but the account's
+ * (BVJ, 2026-12-17). Null where it can't tell.
+ *
+ * @param {{ idb: IDBFactory, link: string, timeout?: number }} options
+ */
+export function peekDots({ idb, link, timeout = 3000 }) {
+  return new Promise((resolve) => {
+    let done = false;
+    const finish = (answer, db = null) => {
+      try {
+        db?.close();
+      } catch {
+        /* already closed */
+      }
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      resolve(answer);
     };
+    const timer = setTimeout(() => finish(null), timeout);
+    holdsDatabase(idb, SYNC_DB).then((held) => {
+      if (done) return;
+      if (held === false) return finish(null);
+      let open;
+      try {
+        open = idb.open(SYNC_DB);
+      } catch {
+        finish(null);
+        return;
+      }
+      // Never made here: only a browser that is linked has one, made by the sync with its tables.
+      open.onupgradeneeded = () => open.transaction.abort();
+      open.onerror = (e) => {
+        e?.preventDefault?.();
+        finish(null);
+      };
+      open.onsuccess = () => {
+        const db = open.result;
+        if (done) return finish(null, db);
+        try {
+          if (!db.objectStoreNames.contains(SYNC_KV)) return finish(null, db);
+          const tx = db.transaction(SYNC_KV, "readonly");
+          const store = tx.objectStore(SYNC_KV);
+          const kept = {};
+          for (const key of ["link", "dots", "news", "seen"]) {
+            const req = store.get(key);
+            req.onsuccess = () => {
+              kept[key] = req.result;
+            };
+          }
+          tx.oncomplete = () => finish(dotsFrom(kept, link), db);
+          tx.onerror = () => finish(null, db);
+          tx.onabort = () => finish(null, db);
+        } catch {
+          finish(null, db);
+        }
+      };
+    });
   });
 }

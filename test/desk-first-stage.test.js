@@ -22,6 +22,7 @@ import {
   loadAtOnce,
   loadStageTwo,
   peekNotebook,
+  peekReminder,
 } from "../src/lib/desk-first-stage.mjs";
 import { CHANNEL as STORE_CHANNEL } from "../src/lib/desk-store-core.mjs";
 import { FOLLOW_FLAG_KEY } from "../src/lib/desk-bookmarks.mjs";
@@ -74,6 +75,15 @@ test("the shell loads at once only when the Notebook starts expanded, a bookmark
   assert.equal(loadAtOnce({ start: min, session: session(), params: params("print=notes") }), "param:print");
   // Closed and expanded can't both be: closed waits like minimized.
   assert.equal(loadAtOnce({ start: { open: false, minimized: false }, session: session(), params: params() }), null);
+});
+
+test("a browser that has kept nothing isn't opened by either look: no upgrade is begun and aborted (the try-out, 2026-12-17)", async () => {
+  const idb = new IDBFactory();
+  const opened = [];
+  const watched = { databases: () => idb.databases(), open: (...args) => (opened.push(args), idb.open(...args)) };
+  assert.equal(await peekNotebook({ idb: watched, KeyRange: IDBKeyRange, where: { bookKey: "romans", chapter: 8 } }), false);
+  assert.equal(await peekReminder({ idb: watched, now: new Date("2026-12-17T12:00:00Z") }), null);
+  assert.deepEqual(opened, []);
 });
 
 test("a browser that has kept nothing has nothing to draw, and the look leaves no database behind", async () => {

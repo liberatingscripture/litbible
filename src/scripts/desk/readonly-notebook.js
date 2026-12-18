@@ -8,6 +8,7 @@
 // the database open already, and the two simply share it.
 
 import { migrateRecord } from "../../lib/desk-records.mjs";
+import { holdsDatabase } from "../../lib/desk-sync-link.mjs";
 
 const DB_NAME = "lit-desk";
 const RECORDS = "records";
@@ -19,8 +20,10 @@ let connection = null;
  * and aborting the upgrade that fires when there is nothing to open is how
  * "open it if it's there" is asked of IndexedDB without creating it.
  */
-function openExisting() {
-  if (!globalThis.indexedDB) return Promise.resolve(null);
+async function openExisting() {
+  if (!globalThis.indexedDB) return null;
+  // No notebook at all: nothing to read, and nothing is opened (holdsDatabase, desk-sync-link.mjs).
+  if ((await holdsDatabase(indexedDB, DB_NAME)) === false) return null;
   return new Promise((resolve) => {
     let request;
     try {
