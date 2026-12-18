@@ -33,6 +33,10 @@ date, “BVJ's answers”): production goes up the weekend before 2026-12-22,
 a TestFlight build for you two may use the preview meanwhile, the private
 beta is the apps' alone, and App Attest and Play Integrity come before the
 public release, not before the beta. **Ask 43** asks two things.
+**BDR answered both on 2026-12-17** (the entry “for BVJ: BDR's answers
+to ask 43”): the App Store's privacy answers wait for App Store review,
+and BDR asks BVJ for a timeline, to line the apps' testers' builds up
+with the website's Study beta.
 
 **BDR, Fable researched questions 2 and 3 of iOS 2.3's entry on
 2026-12-17** (the entry of that date, “Fable's research”;
@@ -880,6 +884,73 @@ needs the preview held (the entries of that date, “BDR's answers: 111 to
     privately.
 
 ## The list
+
+### 2026-12-17, for BVJ: BDR's answers to ask 43, and a question back: one beta for the apps and the website's Study
+
+BDR's answers, given on BDR's questions page (a private page in BDR's
+claude.ai account, which BVJ can't open) on 2026-12-17, carried here by
+BDR's Claude at BDR's word. Read against `main` at `3234ee4d`. Docs only:
+nothing in the spec, the pages, or the code changes in this pull request.
+
+**In short: the App Store's privacy answers wait for App Store review, and
+BDR asks to line the apps' testers' builds up with the website's Study
+beta rather than run a beta of the apps alone.** That asks BVJ for a
+timeline, and it would change decision 5 of 2026-12-17.
+
+**Ask 43.1, the privacy answers before outside testers: no.** BDR's
+answer: “No: the privacy answers wait for App Store review.” Apple asks
+for the App Privacy answers for distribution on the App Store; for outside
+TestFlight testers it asks for a privacy policy link and a beta
+description, and both exist. The answers also show on the live App Store
+page as soon as they are published, so publishing them before 2.3 is
+released would have 2.2's page claim data it doesn't collect. So BDR
+updates them in the same sitting as submitting the first release with
+accounts for review, with the fourth type (ask 42.3). If App Store Connect
+asks for them sooner when the first outside group is added, BDR answers
+them then.
+
+**Ask 43.2, what a testers' build says about where an account syncs:
+keep naming the website, and line the beta up to match.** BDR's answer
+was “Keep naming the website,” with this question for BVJ, in BDR's
+words:
+
+> Can we synchronize the test build of the app going live at the same
+> time as invites go out for testing Study on the site? Do you have a
+> specific timeline in mind for the redesign going live and then when
+> beta tester invites go out for Study and accounts? Happy to try lining
+> up the iOS test build for that, and if it's far enough out, maybe the
+> Android build.
+
+So, for BVJ:
+1. **One beta, not a beta of the apps alone.** Outside testers would get
+   the apps' testers' builds with accounts on the day invites go out to
+   test the Study on the website, so the apps' words naming
+   “LITBible.net's Study section” are true from the first day. This would
+   change decision 5 of 2026-12-17 (“the private beta is the apps'
+   alone”) and step 4l to match.
+2. **A timeline**: when Featherboa is likely to go live, and when beta
+   invites for the Study and accounts would go out.
+3. BDR will line iOS's testers' build up with that date, and Android's if
+   it is far enough out.
+
+Nothing else in BVJ's answers changes: production still goes up the
+weekend before 2026-12-22, and a TestFlight build that only BDR and BVJ
+install still signs in to the preview meanwhile.
+
+**Ask 42.4, the new line on `/delete-account/` (#911): the forms need
+nothing more for it.** BDR's answer to “say if the forms want anything
+for it.” Fable's research (section 20, recommendation 3) puts Cloudflare's
+record under Device ID, which is declared, with the fourth type beside it.
+
+**Ask 42.4, the three ids in the service's paths: BDR decides once the
+apps say what moving them costs.** Both apps have had ask 42 since
+2026-12-17 and are answering it; BDR's message to them also asks what
+moving the ids into the request's body would cost each app. Their
+answers, and BDR's decision, come in a later entry, before the freeze.
+
+Still to come from the apps: both apps' answers to ask 42, and iOS's to
+ask 40. Android's answers to ask 40 are in hand and wait for iOS's, so the
+two come in one entry.
 
 ### 2026-12-17, `/privacy` now says what Cloudflare's record of requests shows LIT Bible: the apps' two sentences, What's New, and `/delete-account/` (ask 42.4)
 
