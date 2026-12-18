@@ -885,11 +885,13 @@ The `_atproto` record is the **Bluesky handle verification** (it lets a
 Bluesky account use `litbible.net` as its handle); the DID is permanent,
 so rebuild it verbatim. Google/OpenAI verifications can be re-issued from
 Search Console / the OpenAI dashboard if lost. The fourth Google record
-was found live on 2026-12-18 and wasn't listed here before; which
-account's token it is isn't recorded. Each Google record is one Search
-Console owner's token, and BDR's ownership there is what Google's
-sign-in verification relies on (`STUDY-DESK.md`, “Decisions,”
-2026-12-18, the beta), so don't remove one without asking BVJ and BDR.
+was found live on 2026-12-18 and wasn't listed here before. Search
+Console lists three verified owners (BVJ's two Google accounts and the
+one BDR uses for the apps) against four records, and which token is
+whose isn't recorded. BDR's verified ownership is what Google's sign-in
+verification relies on (`STUDY-DESK.md`, “Decisions,” 2026-12-18, the
+beta), so don't remove one without asking BVJ and BDR: removing an
+owner's token unverifies that owner.
 
 **Agent discovery (A2A):**
 

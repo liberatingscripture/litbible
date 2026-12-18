@@ -47,8 +47,8 @@ things. **BVJ gave the timeline the same day** (the entry “BVJ's
 timeline”): one launch for Featherboa, accounts, and the apps when all
 are ready, ideally early to mid January and no later than 2027-02-10,
 and the beta's invites preferably by 2026-12-31. **Ask 47** asks four
-things, the fourth (whether your Search Console ownership already does
-for Google's check) by 2026-12-20.
+things, the fourth (Google's brand verification, which needs nothing new
+in DNS) by 2026-12-20 if you can.
 
 **BDR, Fable researched questions 2 and 3 of iOS 2.3's entry on
 2026-12-17** (the entry of that date, “Fable's research”;
@@ -921,14 +921,14 @@ indicates is necessary for that step.” And then: “Preferably by 12/31.”
    Desk plan names for that step are ready**, preferably by 2026-12-31
    (the website's Claude reads BVJ's second message as the invites). The
    apps' testers' builds line up with that day, as you asked.
-3. **Google's Search Console step may already be done** (ask 45.2).
-   Google's brand verification takes 2 to 3 business days once
-   `litbible.net` is verified in Search Console, which was planned as a
-   DNS record of BVJ's after 2026-12-28. BVJ said yes to adding it before
-   leaving, so invites by 2026-12-31 can include Google, and then said you
-   already have ownership of the domain in Search Console, with the
-   Google account you use for the apps. Whether that is enough is ask
-   47.4.
+3. **Nothing new goes in DNS for Google** (ask 45.2). Google's brand
+   verification takes 2 to 3 business days once `litbible.net` is
+   verified in Search Console, which was planned as a DNS record of
+   BVJ's after 2026-12-28. BVJ said yes to adding it before leaving, so
+   invites by 2026-12-31 can include Google, and then found it isn't
+   needed: Search Console lists three owners, each marked Verified, the
+   Google account you use for the apps and BVJ's two Google accounts.
+   What is left is ask 47.4.
 
 **Ask 47, for BDR:**
 
@@ -942,19 +942,18 @@ indicates is necessary for that step.” And then: “Preferably by 12/31.”
 3. **Ask 46's copy edits are what the website's invites wait on.** If
    2026-12-31 is too soon for all of it, say what is realistic, and which
    parts come first.
-4. **Is your Search Console ownership the kind Google's check wants? By
-   2026-12-20**, so BVJ can add a record before leaving if one is needed.
-   Google's docs want the domain verified by an account that is an Owner
-   or Editor of the Cloud project, as a verified owner with its own token
-   (a delegated owner isn't named as enough). Search Console's Settings,
-   “Ownership verification,” says which your account is.
-   - **A verified owner, and the account holds that role on the
-     project**: nothing goes in DNS. Ask for brand verification when the
-     consent screen's logo is in.
-   - **A delegated owner**: verify the account itself (a Domain property
-     for `litbible.net`, by DNS record) and give BVJ the TXT value. It
-     isn't a secret: anyone can look it up once it is published. Then
-     click Verify once it is up. The record stays in place afterward.
+4. **Google's brand verification, by 2026-12-20 if you can**, so BVJ can
+   help before leaving if something is missing. Google's docs want the
+   domain verified by an account that is an Owner or Editor of the Cloud
+   project, as a verified owner with its own token. Your account is a
+   verified owner, so:
+   - **Confirm the account holding Owner or Editor on the Cloud project
+     is one of the three verified owners** (yours, or one of BVJ's), and
+     that the property is the Domain property for `litbible.net` (the
+     four TXT records on the domain suggest it is).
+   - **Ask for brand verification** once the consent screen's logo is
+     in. If Google turns it down for want of a verified domain, say so
+     before 2026-12-22 and BVJ adds whatever record it asks for.
 
 **What we need from you**: ask 47.
 

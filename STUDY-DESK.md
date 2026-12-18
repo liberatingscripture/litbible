@@ -9790,7 +9790,7 @@ reads as the invites. So:
   (ask 46, on Featherboa's branch), and whatever Phase 6 names for that
   step are ready**, preferably by 2026-12-31.
 
-**Google's Search Console step may already be done.** Google's sign-in
+**Nothing new goes in DNS for Google.** Google's sign-in
 comes before the invites (decision 4 above), and its brand verification
 takes 2 to 3 business days once `litbible.net` is verified in Search
 Console, which “Apple and Google” had planned as a DNS record of BVJ's
@@ -9802,11 +9802,12 @@ already carries four `google-site-verification` records
 (`DISASTER-RECOVERY.md`, “Domain verifications & identity”). Google's docs
 (read by Claude the same day) want the domain verified by an account that
 is an Owner or Editor of the Cloud project, as a verified owner with its
-own token; a delegated owner isn't named as enough. So if BDR's account
-is a verified owner and holds that role on the project, nothing new goes
-in DNS and BDR can ask for brand verification now. If it is a delegated
-owner, BDR gives BVJ its own TXT value to add before 2026-12-22 (ask
-47.4).
+own token; a delegated owner isn't named as enough. BVJ then shared
+Search Console's list of users: three owners, each marked Verified, BDR's
+account and BVJ's two Google accounts. So BVJ has nothing to add before
+leaving, and what is left is BDR's (ask 47.4): confirm that the account
+holding Owner or Editor on the Cloud project is one of those three, and
+ask for brand verification once the consent screen's logo is in.
 
 ### 2026-12-17 (step 4i: the policy enforced on `main`, each page with a script policy of its own)
 
