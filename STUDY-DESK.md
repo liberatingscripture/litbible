@@ -5146,8 +5146,8 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
    - **About February 4**: the apps submit. The privacy page and terms are
      live before either app ships sync, and the full policy is enforced
      before sign-in is.
-   - **Before February 10**: a private beta on both apps (step 4l; the
-     website joins with Featherboa, BVJ, 2026-12-17).
+   - **Before February 10**: a private beta on both apps and the website
+     (step 4l; the website's at an address of its own, BVJ, 2026-12-18).
    - **February 10**: one announcement, and the desk opens.
 
    **The steps**, each sized in sessions as "Sizing the website's side"
@@ -6405,12 +6405,13 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
      new field, so nothing in `STUDY-DESK-FORMAT.md` changed. **After 4d**
      nothing here needs a touch: the note is saved with the editor's own
      marker (`note` by default) and never names `ribbon` or `bookmark`.
-   - **4l. The private beta, and testing on real devices** (1–2). **The
-     apps' alone** (BVJ, 2026-12-17, under “Decisions”), on real Apple and
-     Google accounts, with the apps' testers. The website and its Study
-     join when Featherboa launches, at most 7 days before accounts open to
-     the public and ideally the same day: until its merge, Featherboa lives
-     at a preview address that neither the service nor a passkey accepts.
+   - **4l. The private beta, and testing on real devices** (1–2). **One
+     beta, of the apps and the website together** (BVJ, 2026-12-18, under
+     “Decisions,” replacing 2026-12-17's beta of the apps alone), on real
+     Apple and Google accounts, with the apps' testers and the website's.
+     The website's testers use Featherboa at an address of its own,
+     `beta2027.litbible.net`, signed in to the production service, and
+     accounts open on litbible.net with Featherboa's merge.
 
    **Held until after February 10**, none of which changes the format:
    the passphrase lock for a shared computer (D5; under sync it also has
@@ -6443,13 +6444,17 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
    the service's README, “Production,” point here. Mark a line done here,
    with its date, when it is; a new gate gets a line.
    **Which lines come before the private beta** (BVJ, 2026-12-17, under
-   “Decisions”): the beta is the apps' alone, and before its outside
-   testers sign in come production with its service key, Turnstile in
-   production, the emergency stop tried, each app's notice sheet and its
-   stop on `suspended`, and Sign in with Apple on production. The rest
-   come before the public opening; the apps' attestation is the one BVJ
-   moved there by name. The enforced policy comes before the website
-   joins, with Featherboa's launch.
+   “Decisions”): before its outside testers sign in, in the apps or on
+   the website's beta address (one beta since 2026-12-18), come
+   production with its service key, Turnstile in production, the
+   emergency stop tried, each app's notice sheet and its stop on
+   `suspended`, Sign in with Apple on production, and Google's consent
+   screen in Production (the beta offers both buttons on the website,
+   BVJ, 2026-12-18). The rest come
+   before the public opening, which for the website is Featherboa's merge
+   (BVJ, 2026-12-18); the apps' attestation is the one BVJ moved there by
+   name. The enforced policy, which comes before the website joins, is
+   done (2026-12-18).
    - **The full content security policy, enforced** (BVJ's side; 4i).
      Each inline script allowed by its hash, never `'unsafe-inline'`, at
      least on the account and Study Desk pages (SEC9-4), and the Turnstile
@@ -6520,7 +6525,11 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
         verification (2 to 3 business days), and move it to Production;
         the Android app's client id joins `GOOGLE_CLIENT_IDS`.
      Apple's web button follows the same steps once BDR makes a Services ID
-     with the same two return addresses. **BDR's new Apple key** comes
+     with the same two return addresses. **Both buttons come before the
+     private beta's invites** (BVJ, 2026-12-18, under “Decisions”), step
+     6 included, with the beta address's two return addresses beside
+     litbible.net's (`https://beta2027.litbible.net/account/` and
+     `/delete-account/`), taken out after the launch. **BDR's new Apple key** comes
      before production.
      **Android's Apple sign-in** (BVJ, 2026-11-30, under “Decisions”):
      a third return address on the Services ID,
@@ -9666,6 +9675,109 @@ split itself is still a proposal BVJ worked within but hasn't confirmed.
   reader's accessibility font still wins on screen. Left out: images and
   tables. The set can grow later but never shrink.
 
+### 2026-12-18 (the beta: one for the apps and the website, Featherboa at an address of its own, and accounts opening with the launch)
+
+BDR answered ask 43 on 2026-12-17 (#912, merged 2026-12-18;
+`STUDY-DESK-FOR-THE-APPS.md`, the entries of that date): keep naming the
+website in the apps' testers' builds, and line their beta up with the
+website's Study beta rather than run one of the apps alone. BDR also asked
+for a timeline. BVJ answered in the session on 2026-12-18:
+
+> I'm happy to do a private beta of Featherboa, but it won't include the
+> accounts because it'll still be on a preview branch.
+
+Claude pointed to the way past that which Featherboa's build plan already
+names (`SITE-FEATHERBOA-BUILD.md`, Q373, “The new site and real accounts
+meet first on the launch day”): an address under litbible.net that serves
+Featherboa's branch, where the service can accept the page and a passkey
+made for `litbible.net` works. BVJ: “Look into the beta address, but it
+should be something other than beta.litbible.net because there will
+likely be future betas of other updates.” Then, on the account switch: “I
+guess we can just do away with the preview gate. Non-featherboa/non-StudyDesk
+version of the site doesn't show the account stuff even when the preview
+is on. There's just no visible entry point for it.” And on what that means
+for the launch: “I'm ok with accounts launching at the same [time] as
+featherboa as long as we've gotten to test it live, which this plan
+accounts for.” Asked whether the website's Apple and Google buttons had a
+downside in the beta (Claude: none but timing, since Google's consent
+screen must leave Testing before testers other than its listed ones can
+use it), BVJ: “Let's plan for the Apple and Google buttons to be
+included.” On the name, Claude had recommended `featherboa.litbible.net`;
+BVJ proposed `beta2027.litbible.net` (“another beta in 2027 is not
+likely”).
+
+1. **One private beta, of the apps and the website together.** The
+   website's testers get Featherboa, with Study and accounts, at an address
+   of its own, `beta2027.litbible.net`, made for this beta alone and taken
+   down at the launch. They sign in to the production service, as the
+   apps' testers do, so one account syncs between an app and the website
+   from the beta's first day. This replaces decision 5 of 2026-12-17 (“the
+   private beta is the apps' alone”) and changes step 4l.
+2. **The account switch (`?account=preview`) comes out of Featherboa's
+   branch**, where accounts are then on wherever the service accepts the
+   page: the beta address now, and litbible.net once the branch merges.
+   **`main` keeps its switch until that merge** (Claude's recommendation,
+   which BVJ's answer on the launch follows): today's pages offer no way in
+   to accounts, but `/account/` and `/delete-account/` still answer anyone
+   who types them, and nothing is gained by opening them on the old design.
+3. **Accounts open on litbible.net with Featherboa's merge**, the launch,
+   since the beta address will have tested them live first. This replaces
+   “accounts open by their own change, with the merge or after it”
+   (2026-11-30, that evening, recorded on Featherboa's branch; rule 11 in
+   `src/scripts/desk/account/CLAUDE.md`). “Before accounts open” still
+   comes before the merge, and its lines for outside testers come before
+   anyone but BVJ and BDR signs in on the beta address, as for the apps.
+4. **The website's Apple and Google buttons are on in the beta.** An app
+   tester who made an account with Apple or Google signs in on the website
+   with the same button and reaches the same account. So “The website's
+   Google button,” steps 1 to 6, and Apple's web button (“Before accounts
+   open,” “Apple and Google”) come before the beta's invites, not the
+   launch, with the beta address's `/account/` and `/delete-account/`
+   among each provider's return addresses. This settles 2026-12-17's
+   “Sign in with Google before outside testers only if they are offered
+   it”: they are. Claude's suggestion, not decided: if Google's brand
+   verification hasn't passed by the day invites go out, the beta starts
+   with Apple and Google follows when it passes.
+
+**What the address takes** (Claude's reading of Cloudflare's docs and the
+code, 2026-12-18):
+- **BVJ, in Cloudflare**: add the address to the Pages project as a custom
+  domain, then point its DNS record at the branch's alias,
+  `claude-featherboa-build.litbible.pages.dev`, proxied. Cloudflare's “Add
+  a custom domain to a branch” says only a proxied record works; any other
+  sends the address to `main`. The address then always shows the branch's
+  latest build.
+- **The service, on `main`**: the address in production's
+  `ALLOWED_ORIGINS` and `PASSKEY_ORIGINS`. The check of a Turnstile
+  token's host reads the first. Production's deploy is BVJ's.
+- **Featherboa's branch**: the switch out, and the production service by
+  default; “Sign in” only where the service accepts the page (not the
+  branch's `pages.dev` address); the joining code's link
+  (`src/scripts/desk/account/notebook.js`, `codeFigure`) on the page's own
+  address, where today it names `litbible.net`; `/privacy`'s sentence on
+  the switch; and a `_headers` rule that keeps the address out of search
+  engines, since Cloudflare's docs promise `X-Robots-Tag: noindex` only on
+  `pages.dev`. `SITE-FEATHERBOA-BUILD.md` (Q373 and Q375) and Phase 6's
+  “Accounts open by their own change” take up decision 3 there.
+- **Nothing** for the Turnstile widget (its hostnames take in their
+  subdomains) or for passkeys, whose relying party stays `litbible.net`:
+  one made on the beta address works on litbible.net after the launch. A
+  tester's notes, synced through the account, come with them to
+  litbible.net, which answers Q373's “Testers' notes stay where they were
+  made.”
+- **At the launch**: the address comes down, with its two entries in the
+  service and its `_headers` rule.
+
+**The address stays unlisted, not behind a sign-in** (BVJ, the same day,
+“yes to your recommendation”). Claude had recommended against Cloudflare
+Access (which can limit an address to invited emails; Pages' own
+protection of previews doesn't reach a custom domain): the branch's
+`pages.dev` preview address is already open to anyone who has it, and
+Access would make every tester enter a code sent by email before seeing
+the site. The `_headers` rule above keeps it out of search engines.
+
+**Still open**: the timeline BDR asked for.
+
 ### 2026-12-17 (step 4i: the policy enforced on `main`, each page with a script policy of its own)
 
 **BVJ chose Claude's recommendations for enforcing the policy** (“Order
@@ -9794,7 +9906,9 @@ session, in those words or their own (“Yes, all three”; “4, yes”; “yes
    lives at a preview address, which the service (`ALLOWED_ORIGINS`) and a
    passkey (relying party `litbible.net`) both refuse. So an app's tester
    build shouldn't name “LITBible.net's Study section” as where an account
-   syncs until then (ask 43).
+   syncs until then (ask 43). **Replaced on 2026-12-18** (under that date):
+   one beta, the website's at an address of its own under litbible.net,
+   with accounts.
 6. **Sign in with Google** (#905's question 4) is already planned: BDR's
    steps in “Before accounts open,” “Apple and Google,” step 6, and BVJ's
    one, the DNS record that verifies `litbible.net` with Google, after
