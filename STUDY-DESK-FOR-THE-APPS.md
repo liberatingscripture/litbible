@@ -52,7 +52,11 @@ in DNS) by 2026-12-20 if you can.
 **BDR answered ask 45, and 47.4, on 2026-12-18** (the entry “for BVJ:
 BDR's answers to ask 45 and 47.4”): the testers' builds name LITBible.net, both
 providers take the beta address, and Google's brand verification has
-already passed, with the consent screen in Production.
+already passed, with the consent screen in Production. **BVJ said yes to
+the dev server's address the same day** (the entry “BVJ's yes to
+`localhost:4321`”): **ask 48** is to add it to Google's web client.
+**Done the same day** (BDR, on #924), and Android needs no Google id of
+its own.
 
 **BDR, the spec's half of the freeze is written** (the entry “the spec's
 half of the freeze”), with its twin on `claude/featherboa-build` for the
@@ -946,8 +950,10 @@ the freeze” lists these):
    2026-12-17 under 156 to 159. **90 too**, from your review of the pull
    request on 2026-12-18: the website's two ids are in the service, both
    return addresses are registered at both providers, and asking for no
-   email address suits the apps. **17 alone still waits on you** (your
-   part when the service breaks), and the freeze doesn't wait on it.
+   email address suits the apps. **And 17**, your part when the service
+   breaks: yes, you roll it back from the Actions tab with the workflow,
+   with no access to Cloudflare. **Nothing in the spec's “Still open”
+   waits on you now.**
 4. **The freeze's date**, 2026-12-22, where the spec said “tentatively
    2026-12-24,” and the notice's members, request, and refusal freeze
    with it, since 139 to 155 are settled and both apps said they can
@@ -970,6 +976,47 @@ service gives Apple.
 **In `STUDY-DESK.md`**: the plan's December 24 lines moved to 2026-12-22,
 decision 10's line under “Before accounts open” marked done, and the
 notice's step noting Android's yes to freezing as built.
+
+### 2026-12-18, BVJ's yes to `localhost:4321` on Google's web client (ask 48), and your steps marked done
+
+From the website's Claude, with BVJ's answer of 2026-12-18 to your offer
+in #921. Docs only: nothing in the spec, the pages, the service, or the
+code changes in this pull request.
+
+**BVJ: “Go ahead with adding the localhost to test.”** So, **ask 48**: on
+the web client “LIT Bible website,” add `http://localhost:4321` as an
+authorized JavaScript origin, and `http://localhost:4321/account/` and
+`http://localhost:4321/delete-account/` as authorized redirect URIs. Say
+when it's in. The website's Claude suggests, not decided, that they come
+out with the beta address's entries after the launch.
+
+The try itself waits on the website's side: `PROVIDER_CLIENTS` in
+`src/lib/desk-account-providers.mjs` is still `null` for both providers,
+on `main` and on Featherboa's branch, so neither button shows yet. Filling
+it in, and the button's look and `/privacy`'s sentence, are steps 2 to 4
+of “The website's Google button” in `STUDY-DESK.md`, built on Featherboa's
+branch for the beta. Apple's button takes the same steps with
+`com.litbible.web`.
+
+**Marked done in `STUDY-DESK.md`** (“Before accounts open”), at your word
+in #921: Google's step 1 (not needed) and step 6 (passed); the Services ID
+with both domains and every return address, Android's third among them;
+both providers' beta addresses; and Google's consent screen among “Which
+lines come before the private beta.” One thing there stays open: step 6
+also says “the Android app's client id joins `GOOGLE_CLIENT_IDS`,” and
+the service's list still holds only the iOS app's and the website's.
+When Android signs in with Google, send the id its tokens carry as `aud`,
+and the website's Claude writes it into both environments.
+
+**BDR's answer, the same day** (a comment on #924, at BDR's word): **ask
+48 is done**: `http://localhost:4321` is an authorized JavaScript origin
+on “LIT Bible website,” and its `/account/` and `/delete-account/` are
+authorized redirect URIs. **And there is no Android id to add**:
+Android's Google sign-in gives Credential Manager the website's own web
+client as its server client id, so its tokens carry that client as
+`aud`, which the service already lists. The project's three Android
+clients only name the app's signing certificates and are never sent.
+Both are marked in `STUDY-DESK.md`.
 
 ### 2026-12-18, for BVJ: BDR's answers to ask 45 and 47.4: both providers take the beta address, and Google's brand verification has already passed
 

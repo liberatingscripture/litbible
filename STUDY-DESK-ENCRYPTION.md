@@ -38,11 +38,10 @@ BVJ took as written on 2026-12-13 and BDR confirmed on 2026-12-14.
 **It freezes with the record format on 2026-12-22, with the service’s interface** (BVJ,
 2026-12-18; `STUDY-DESK.md` on `claude/featherboa-build`, “Decisions,” 2026-12-22). A change after
 that is a new version (`/2` labels, `v` 2), never a quiet edit (“Order of work,” 4d). **BDR has
-answered every pick this file put to BDR but one**: BDR’s answers of 2026-11-29 to 1 to 93 (“OK as
-built” to most, and a choice for the rest; 90’s came on 2026-12-18) and of later dates to 94 on are
-under each number in “Still open,” and what the freeze wrote in is under “Changed for the freeze.”
-**17 alone still waits on BDR** (BDR’s part when the service breaks), and changes nothing the apps
-build. **Three of BDR’s answers
+answered every pick this file put to BDR**: BDR’s answers of 2026-11-29 to 1 to 93 (“OK as built”
+to most, and a choice for the rest; 17’s and 90’s came on 2026-12-18) and of later dates to 94 on
+are under each number in “Still open,” and what the freeze wrote in is under “Changed for the
+freeze.” Nothing in “Still open” waits on BDR. **Three of BDR’s answers
 are not what the service does**: 51 (a passkey’s counter), 65 (deleting while Apple can’t be
 reached), and 73 (Apple’s notices). Each is written under its number, and the service is
 unchanged, so each is a change to the service still to make, or to decline (BVJ’s).
@@ -5126,7 +5125,8 @@ the service and the reference are as they were.
    the open half of Audit 9’s decision 10 (`STUDY-DESK.md`, “Before accounts open”).
 2. **“Still open,” 31, is closed**: the format asks the `Z` form of a trash record’s times too.
 3. **BDR’s answers are under each number in “Still open”**: those of 2026-11-29 to 1 to 93, 90’s
-   of 2026-12-18, and the apps’ to 93 and to 156 to 159. 17 alone still waits on BDR. The sentences above that still said “for BDR to confirm”
+   of 2026-12-18, and the apps’ to 93 and to 156 to 159, and 17’s of 2026-12-18, so nothing in “Still open” waits on
+   BDR. The sentences above that still said “for BDR to confirm”
    say what BDR answered. Three answers are not what the service does (51, 65, and 73), and the
    service is unchanged.
 4. **The freeze’s date**, 2026-12-22, where this file said “tentatively 2026-12-24.”
@@ -5188,7 +5188,12 @@ ask 2; 1 to 3 as the spare key leaves them, and 14’s tie as written there):
     from GitHub, with no access to Cloudflare. Step 4c built it, and **it has been on since
     2026-11-23**, when a deploy, a rollback, and a second deploy were each run from it and passed.
     Both options and how the workflow is set up are in `workers/notebook-service/README.md`, “Who
-    can deploy and roll back.”
+    can deploy and roll back.” **BDR, 2026-12-18 (on the pull request that froze this file): yes.**
+    BDR is second when the service breaks, and rolls it back from GitHub’s Actions tab with the
+    workflow (“Notebook service,” action `rollback`), with no access to Cloudflare. On production
+    that needs the `notebook-production-rollback` environment (limited to `main`, with no
+    reviewer, and its own token), which BVJ makes (`.github/CLAUDE.md`, “Workflows that touch
+    Cloudflare”); until it exists, only BVJ can roll production back.
 
 **To find out, on real devices, before the freeze:** where they stood at the freeze (2026-12-18),
 18 held wherever it was tried: in the iOS app and Safari on a Mac (on iOS 26 and iPadOS 26.5 too),
