@@ -9790,20 +9790,23 @@ reads as the invites. So:
   (ask 46, on Featherboa's branch), and whatever Phase 6 names for that
   step are ready**, preferably by 2026-12-31.
 
-**Google's record goes up before BVJ leaves.** Google's sign-in comes
-before the invites (decision 4 above), and its brand verification takes 2
-to 3 business days after the DNS record that verifies `litbible.net` in
-Search Console, which “Apple and Google” had planned for after
-2026-12-28. Asked whether to add it before leaving on 2026-12-22, so
-invites by 2026-12-31 can include Google, BVJ: “Yes, this weekend.”
-Google's docs (read by Claude the same day) want the domain verified by
-an account that is an Owner or Editor of the Cloud project, as a verified
-owner with its own token, so the record's value comes from BDR: BDR
-starts the Domain property `litbible.net` in Search Console and gives
-BVJ the TXT value (not a secret: anyone can look it up once it is
-published), or adds BVJ to the project as an Editor so BVJ can verify it
-alone (ask 47.4). The record stays after verification, and
-`DISASTER-RECOVERY.md`'s DNS inventory gets its row when it goes up.
+**Google's Search Console step may already be done.** Google's sign-in
+comes before the invites (decision 4 above), and its brand verification
+takes 2 to 3 business days once `litbible.net` is verified in Search
+Console, which “Apple and Google” had planned as a DNS record of BVJ's
+after 2026-12-28. Asked whether to add it before leaving on 2026-12-22,
+so invites by 2026-12-31 can include Google, BVJ: “Yes, this weekend.”
+Then BVJ added that BDR already has ownership of the domain in Search
+Console, with the Google account BDR uses for the apps, and the domain
+already carries four `google-site-verification` records
+(`DISASTER-RECOVERY.md`, “Domain verifications & identity”). Google's docs
+(read by Claude the same day) want the domain verified by an account that
+is an Owner or Editor of the Cloud project, as a verified owner with its
+own token; a delegated owner isn't named as enough. So if BDR's account
+is a verified owner and holds that role on the project, nothing new goes
+in DNS and BDR can ask for brand verification now. If it is a delegated
+owner, BDR gives BVJ its own TXT value to add before 2026-12-22 (ask
+47.4).
 
 ### 2026-12-17 (step 4i: the policy enforced on `main`, each page with a script policy of its own)
 
