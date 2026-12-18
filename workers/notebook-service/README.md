@@ -1320,8 +1320,9 @@ everything else that must be true before readers can make an account.
 **What is ready, in this repository:**
 
 - `env.production` in `wrangler.jsonc`: the address
-  `notebook.litbible.net`, `ENVIRONMENT` `production`, the website as the
-  one allowed origin, the passkey settings, the cron trigger, both limiters,
+  `notebook.litbible.net`, `ENVIRONMENT` `production`, the website and the
+  private beta's address as the allowed origins, the passkey settings, the
+  cron trigger, the three limiters,
   and a D1 binding whose id is a **placeholder of zeros**. It has no
   `PREVIEW_` anything, no dev-server origin, and no required secret. **It
   has no service key** (step SK3), so as it stands a notebook there could
@@ -1344,6 +1345,17 @@ preview's second, set here again as `APPLE_PRIVATE_KEY`, required as on the
 preview. Turnstile takes the preview's widget, with `TURNSTILE_SECRET` set
 here again. **The spare key needs production's own service key** (step 2a
 below), made before the first deploy that names it.
+
+**The private beta's address** (BVJ, 2026-12-18; `STUDY-DESK.md`,
+“Decisions,” that date): `https://beta2027.litbible.net` serves
+Featherboa's branch to the beta's testers, who sign in to production as the
+apps' testers do. It is in production's `ALLOWED_ORIGINS` and
+`PASSKEY_ORIGINS` beside the website's, so the service answers that page,
+a passkey made there belongs to `litbible.net` and works on the site after
+the launch, and Turnstile's check takes a token made there (it reads the
+hosts of `ALLOWED_ORIGINS`). The preview never takes it. **At the launch**,
+when Featherboa merges and the address comes down, take it out of both
+lists and out of `test/config.test.js` (`BETA`), and deploy.
 
 **The order of the secrets** (2026-12-17). The preview's first secret was
 set before its first deploy, and Wrangler offered to create the Worker for
