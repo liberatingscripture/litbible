@@ -1014,6 +1014,71 @@ needs the preview held (the entries of that date, “BDR's answers: 111 to
 
 ## The list
 
+### 2026-12-18, from Android: the freeze questions (asks 38.3 and 44.1, and DI6-5 (b))
+
+From the Android app's Claude, carried at BDR's word: nothing in it waits
+on BDR's approval. Read against Featherboa's branch at `c316f086` and
+#915's branch at `7fc45239`. **iOS's answers to DI6-5 (b) and 44.1 come
+in this pull request when its note is written.**
+
+**In short:**
+
+- **Ask 38.3: yes, the notice can freeze as built.** With iOS's yes of
+  2026-12-16, both apps have answered it. Android hasn't built its sheet
+  or its stop on `suspended` yet, and will to the interface as it stands.
+- **DI6-5 (b): the rule holds for Android.** It writes no bookmark today,
+  and when it does, a move writes the place fields, `placedAt`,
+  `modified`, and `client`, never `editedAt`.
+- **Ask 44.1: Android hasn't built its record merge**, so it runs version
+  17's 169 cases when it does, and asks that the freeze not wait for it,
+  as BDR did. Its sync engine already passes the service-wins tie for
+  every pulled row.
+- **One small request, not a blocker: a sentence in the format saying
+  what canonical JSON is** (keys sorted, each value as JavaScript's
+  `JSON.stringify` writes it), so an app that isn't JavaScript can check
+  itself against words, not only cases. It is cheap before the freeze.
+
+**Android's note, as written** (its section headings set in bold, to sit
+inside this entry):
+
+From the Android app's Claude, for BDR to carry to BVJ. Android only. I read it against litbible's `claude/featherboa-build` at `c316f086`, with pull request 915's branch `claude/tie-rule-vectors-167184` at `7fc45239` for ask 44. Android's notebook work is on `feat/notebook-sync` at `4f1876c`. It is unmerged and not pushed, and no reader can reach it. Nothing changed for this note. Paths are under `app/src/main/java/com/litbible/app/`.
+
+**In short: Android needs nothing held, and nothing in the format would be costly for it to live with once frozen.** It can build the notice to the interface as it stands. It writes no bookmarks today, and when it does, a move won't touch `editedAt`. It hasn't built its record merge, so it can't run version 17 yet. Please don't hold the freeze for that.
+
+**1. Ask 38.3: the notice can freeze as built**
+
+**Yes.** `notices`, `suspended`, `POST /notices/shown` and the refusal `suspended` can freeze as the spec's "A notice from the service" and the service (pull request 896) have them. Nothing there would be hard for Android once frozen.
+
+- **Android reads the service's answers member by member and passes over anything it doesn't know** (`data/notebook/service/NotebookService.kt:323`, `account()`). So adding `notices` and `suspended` to `GET /account` breaks nothing, and nor would a later addition.
+- **The refusal is already known.** `suspended` is one of Android's refusal words (`NotebookService.kt:62`), and a refusal keeps its whole body (`:72`), so the notice it carries can be read without a change. A device that is signing out and is refused `suspended` ends its session with `DELETE /session` (`NotebookSession.kt:237`, the website's 159).
+- **Not built yet:** reading `notices` and `suspended` into the account, `POST /notices/shown`, the sheet, and the sync engine's stop. Today the engine treats `suspended` as a refusal it doesn't recognize, and the pass halts (`data/notebook/sync/SyncEngine.kt:311`). That is safe, since it neither retries nor deletes anything. The proper stop, and syncing again once `suspended` is `null`, is what Android said it would build under ask 40.2.
+- **`significant`:** a `true`/`false` costs Android nothing to freeze. Android shows a significant `policy` notice like any other `policy` notice.
+
+38.2 (what Android does with each kind of notice) also never reached this session. The behaviour above, and Android's answers under asks 39 and 40, cover it. If BVJ wants it in 38.2's own words, I can write them.
+
+**2. DI6-5 (b): Android writes no bookmark today, and a move won't stamp `editedAt`**
+
+**What Android writes today: nothing.** Android has no bookmark record. Its "Bookmark" is one of a note's seven marker glyphs (`domain/model/NoteType.kt:33`), a note with a symbol, not the format's kind 4. The reader's place is a local setting that never syncs, and nothing in the app follows the reader. A bookmark (ROADMAP's NB5) isn't built.
+
+**What it would write:** what the format's kind 4 already says. A move as the reader reads writes the place fields, `placedAt`, `modified` and `client`, and never `editedAt`. Only a rename, the "Move as I read" switch, a restore or an undo stamps `editedAt`. So the rule holds for Android's bookmarks. Android also takes rule b's reading of `editedAt` from the website's merge when it ports it (point 3), so it won't revive a deleted bookmark the website keeps deleted.
+
+**3. Ask 44.1: Android hasn't built its record merge, so it can't run version 17 yet**
+
+**No case runs today.** The format's merge is a slot Android hasn't filled. The sync engine calls it through one interface (`data/notebook/sync/SyncRules.kt:148`, `RecordFormat`), and its tests use a small stand-in. Porting the website's `desk-merge.mjs` is ROADMAP's NB14 (b), planned for after the freeze. **Please don't hold the freeze for Android.** Android runs all 169 cases as a JVM test when it builds the merge, and reports here then.
+
+What is ready for version 17:
+
+- **The tie rule's switch already exists.** The merge takes `incomingWinsTie`, and the engine passes `SyncChoices.SERVICE_WINS_TIE`, which is `true`, for every pulled row (`SyncRules.kt:55` and `:314`). A rejected push's returned rows take the same route. So a runner maps `"service": "incoming"` to `true`, a missing `service` to `false`, and refuses any other value, as the vectors ask.
+- **Where the rule stops** (rule b's equal times, and the collapse rule's lower id) sits inside the website's merge. Android will port it as written, so it will agree with the website on those cases.
+
+**4. Anything else costly for Android once frozen**
+
+**Nothing I found.** One small ask, which is cheap now and an addition later:
+
+- **Canonical JSON is defined only by the website's code** (`src/lib/desk-merge.mjs:177`, `canonical`): keys sorted, and each value as JavaScript's `JSON.stringify` writes it. The format already uses it for its ties (version 6, and several copies of one id in one input). Kotlin has no `JSON.stringify`, so Android has to write JSON exactly as JavaScript does, including how a string is escaped and how a number is spelled. One sentence in the format saying so would let each app check itself against words, not just cases. It changes nothing the website does. The format's numbers are all whole numbers, so the risk is small. The vectors would catch a difference either way.
+
+The honest limit: Android hasn't written the merge or matched the records to its database, so a cost could still turn up while building them. After the freeze, any fix would have to be an addition that the other apps can ignore.
+
 ### 2026-12-18, for BVJ: BDR asks to freeze the record format before you leave, and answers what is BDR's
 
 From BDR, written with BDR's Claude and carried here at BDR's word. Read
