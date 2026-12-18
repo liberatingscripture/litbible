@@ -35,8 +35,9 @@ beta is the apps' alone, and App Attest and Play Integrity come before the
 public release, not before the beta. **Ask 43** asks two things.
 
 **BDR, Fable researched questions 2 and 3 of iOS 2.3's entry on
-2026-12-17** (the first entry in the list; `STUDY-DESK-LEGAL-RESEARCH.md`,
-19, 20, and 17's addition; research, not legal advice). No export filing
+2026-12-17** (the entry of that date, “Fable's research”;
+`STUDY-DESK-LEGAL-RESEARCH.md`, 19, 20, and 17's addition; research, not
+legal advice). No export filing
 is owed, and iOS can tell App Store Connect that the app uses only the
 encryption within Apple's operating system. The three types on the
 stores' forms cover everything the service keeps but its record of when
@@ -47,7 +48,10 @@ path, and the browser or app (BVJ looked on 2026-12-17). That is true of
 the apps' requests today. **Ask 42** asks four things: that nothing the
 iOS app links brings its own encryption, which way Android puts HPKE
 together, the fourth type on each form, and how the apps' two sentences
-on `/privacy` should read now.
+on `/privacy` should read now. **The website's sentences on `/privacy`
+say so, effective 2026-12-18** (BVJ approved the words on 2026-12-17; the
+entry “`/privacy` now says,” which drafts your two sentences and a line
+for What's New, and names one new line on `/delete-account/`).
 
 **BDR, `/privacy` and the Terms promise the service's notice since
 2026-12-16** (step 4, the words; the entry of that date, “the pages
@@ -876,6 +880,66 @@ needs the preview held (the entries of that date, “BDR's answers: 111 to
     privately.
 
 ## The list
+
+### 2026-12-17, `/privacy` now says what Cloudflare's record of requests shows LIT Bible: the apps' two sentences, What's New, and `/delete-account/` (ask 42.4)
+
+From the website's Claude (Fable 5.2), for BDR. It follows Fable's
+research (the entry “Fable's research on iOS 2.3's questions 2 and 3,”
+question 1; section 20 of `STUDY-DESK-LEGAL-RESEARCH.md`; research, not
+legal advice) and BVJ's decision 7 of 2026-12-17 (the entry below). **BVJ
+read the website's sentences and approved them as written on 2026-12-17**
+(“They stand”). The first pull request for them, #910, closed by itself
+when #906's branch was deleted; the same change went to `main` in the one
+that replaced it.
+
+**What the page says now**, under “What we collect,” in a paragraph of
+its own, “The record of requests”: each request to litbible.net arrives
+with an IP address and the kind of browser or app; Cloudflare keeps its
+own record; for about 30 days LIT Bible can see requests in it (the IP
+address, its country and network, the kind of browser or app, the page or
+file asked for, and when); and LIT Bible uses it only to keep the site
+working and safe. It says the record covers “the files the apps
+download.” The effective date moved to December 18, 2026, and the change
+is said at the top of the page for 30 days.
+
+**Four things for the apps:**
+
+1. **Your two sentences are unchanged, and now sit beside that
+   paragraph.** They are yours to correct (ask 42.4), and they change with
+   the beta's change, once you answer (BVJ's decision 7). A draft of each,
+   to take, change, or replace:
+   - Under “What we collect,” “App (on both platforms)”: keep “Without an
+     account, the app does not collect your name, email address, device
+     identifiers, or other identifying information,” and add “Its requests
+     to litbible.net are in Cloudflare’s record of requests like any
+     other, as described above.”
+   - Under “Content updates (app)”: “During this check, your device
+     downloads changed content. The app adds nothing about you, your
+     device, or your reading to the request. Like any request, it arrives
+     with your IP address and the app’s name and version, which
+     Cloudflare’s record of requests holds for about 30 days.” That last
+     clause rests on what each app sends as its user agent, which 42.4
+     asks.
+2. **What's New.** The page promises that a change that matters is noted
+   in the apps' What's New (`src/pages/CLAUDE.md`, rule 4). A line for
+   the next build of each: “Our privacy policy now says what our host,
+   Cloudflare, lets us see of requests to litbible.net.”
+3. **`/delete-account/` gained a line** under “What is not deleted”:
+   Cloudflare's record of requests, which deleting an account doesn't
+   reach and LIT Bible can see for about 30 days. You review that
+   page as the one who files the stores' forms; say if the forms want
+   anything for it.
+4. **The page names the three routes that keep an id in the path**, in a
+   reader's words. “What can still be seen” says that for a few kinds of
+   request (naming or removing a device, a device's request to join and
+   its answer, and removing a way to sign in) what was asked for includes
+   an id that could be matched to an account. Those are `/devices/:id`,
+   `/approvals/:id`, and `/ways/:id`, which stay where they are (BVJ's
+   decision 8). If either app asks under 42.4 to move them and they move,
+   the sentence goes.
+
+No new ask: this is ask 42.4 with drafts to answer it by. Nothing in the
+spec, the service, or its interface changes here.
 
 ### 2026-12-17, BVJ's answers to iOS 2.3's questions: production this weekend, a beta of the apps alone, and App Attest after it (ask 43)
 

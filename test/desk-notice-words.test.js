@@ -116,8 +116,9 @@ test("/delete-account/ lists the notices and the marks among what is deleted", (
 
 test("the change moved both effective dates to one day, and each page's What changed names it", () => {
   const date = (name) => PAGES[name].match(/const EFFECTIVE = \{ iso: "(\d{4}-\d{2}-\d{2})"/)[1];
-  assert.equal(date("/privacy"), date("/terms/"), "both pages moved together");
-  assert.ok(date("/privacy") >= "2026-12-17", "the notice's step is after step SK5's day");
+  // Both pages moved to 2026-12-17 together. /privacy has moved alone since (Cloudflare's record of
+  // requests, test/privacy-request-record.test.js), so each is held to that day or a later one.
+  for (const name of ["/privacy", "/terms/"]) assert.ok(date(name) >= "2026-12-17", `${name}: the notice's step is after step SK5's day`);
   const top = (name, until) => plain(PAGES[name].slice(PAGES[name].indexOf("What changed"), PAGES[name].indexOf(until)));
   assert.match(top("/privacy", 'id="privacy-short"'), /our service can now put a notice on your devices/);
   assert.match(top("/privacy", 'id="privacy-short"'), /Earlier, on December 15, 2026/, "step SK5's change stays at the top for its 30 days");
