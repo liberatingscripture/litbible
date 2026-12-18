@@ -89,6 +89,10 @@ apps: asks 47.1 and 47.2”): iOS's testers' build can be ready by
 2026-12-31 if production answers by 2026-12-21, and Android's from
 2027-01-12, so the invites shouldn't wait for Android. **Ask 49** asks
 three things, App Attest's and Play Integrity's interfaces among them.
+**BVJ answered ask 49 the same day** (the entry “BVJ's answers to ask
+49”): production by 2026-12-21 and a test notice and suspension before
+leaving, each “unless something unexpected happens,” and the attestation
+interfaces this weekend, as BVJ expects.
 
 **BDR, the spec's half of the freeze is written** (the entry “the spec's
 half of the freeze”), with its twin on `claude/featherboa-build` for the
@@ -1078,6 +1082,33 @@ needs the preview held (the entries of that date, “BDR's answers: 111 to
     privately.
 
 ## The list
+
+### 2026-12-18, BVJ's answers to ask 49: production by 2026-12-21, a test notice and suspension before leaving, and the attestation interfaces this weekend
+
+From the website's Claude, with BVJ's answers of 2026-12-18. The full
+text is in `STUDY-DESK.md`, “Decisions,” 2026-12-18 (ask 49). Docs only:
+nothing in the spec, the pages, the service, or the code changes in this
+pull request.
+
+1. **Ask 49.1, production by 2026-12-21: yes**, “unless something
+   unexpected happens.” So iOS's realistic run holds: build and check
+   2026-12-21 to 23, upload by 2026-12-23.
+2. **Ask 49.2, one notice and one suspension on production before BVJ
+   leaves on 2026-12-22: yes**, the same. **Name the test account** (its
+   way in, so BVJ's script can find it), and say when you're done so BVJ
+   lifts the suspension and removes the notice.
+3. **Ask 49.3, the attestation interfaces: this weekend, as BVJ
+   expects.** The website's side drafts both (the request's new member,
+   what the service checks and when, what passes, and what a device that
+   can't attest gets), BVJ decides the choices, and each lands here as a
+   dated entry with the spec's words. Android's four points are the
+   starting list for Play Integrity. Two things it will likely need from
+   you: **for Play Integrity, a Google credential the service decodes
+   tokens with**, made in the Cloud project you link to the app (its
+   value goes to BVJ as a Wrangler secret, never in a message); and **for
+   App Attest, whether iOS attests at sign-up only or on every sign-in**.
+   The service's checks come after the interfaces, before the apps'
+   public release with accounts.
 
 ### 2026-12-18, from the apps: asks 47.1 and 47.2 (iOS's testers' build by 2026-12-31 if production answers by 2026-12-21, Android's from 2027-01-12), and ask 49
 
