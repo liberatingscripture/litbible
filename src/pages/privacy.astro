@@ -5,8 +5,10 @@ import "../styles/pages/privacy.css";
 // (src/pages/CLAUDE.md, "The privacy page and the Terms of Use," rule 4).
 // Step SK5 of the spare key moved it (STUDY-DESK.md, "Order of work," 4),
 // and the service's notice moved it again (its fourth step, the words;
-// STUDY-DESK-ENCRYPTION.md, "What the pages will say").
-const EFFECTIVE = { iso: "2026-12-17", words: "December 17, 2026" };
+// STUDY-DESK-ENCRYPTION.md, "What the pages will say"). Saying what
+// Cloudflare's record of requests shows us moved it a third time (rule 10;
+// STUDY-DESK-LEGAL-RESEARCH.md, question 20).
+const EFFECTIVE = { iso: "2026-12-18", words: "December 18, 2026" };
 // Every sentence here about who can open a synced notebook names its setting
 // (the default, where our service keeps a spare key, or "End-to-end
 // encryption") or is true at both: STUDY-DESK-LEGAL-RESEARCH.md, question 16.
@@ -51,12 +53,25 @@ const DESCRIPTION =
           Effective date: <time datetime={EFFECTIVE.iso}>{EFFECTIVE.words}</time>
         </p>
         {/* The "what changed" lines src/pages/CLAUDE.md rule 4 promises, each
-            for 30 days. The first (the service's notice) comes off 30 days
-            after EFFECTIVE; December 15's after 2027-01-14; November 25's
-            and 26's after 2026-12-26. */}
+            for 30 days. The first (Cloudflare's record of requests) comes
+            off 30 days after EFFECTIVE; the service's notice after
+            2027-01-16; December 15's after 2027-01-14; November 25's and
+            26's after 2026-12-26. */}
         <p class="privacy-effective privacy-changed">
           <strong>What changed</strong> on
-          <time datetime={EFFECTIVE.iso}>{EFFECTIVE.words}</time>: our
+          <time datetime={EFFECTIVE.iso}>{EFFECTIVE.words}</time>: this
+          policy now says what Cloudflare, which hosts this site, lets us
+          see of the requests that reach it. Cloudflare keeps its own
+          record of requests to this site and to the account service, and
+          for about 30 days we can see in it the IP address a request came
+          from, the kind of browser or app, and the page or file asked
+          for. Nothing new is kept: until now this policy said only that
+          Cloudflare may log request data, and not that we can see it. See
+          <a href="#privacy-requests">The record of requests</a>.
+        </p>
+        <p class="privacy-effective privacy-changed">
+          <strong>Before that,</strong> on
+          <time datetime="2026-12-17">December 17, 2026</time>: our
           service can now put a notice on your devices, which is the one
           way we can reach you, since an account keeps no email address. So
           we now promise to tell you about a legal demand for your account
@@ -110,8 +125,13 @@ const DESCRIPTION =
             what you create on your own device.
           </li>
           <li>
-            We collect personal information only when you choose to: when you
-            subscribe, write to us, or create an account.
+            We collect personal information only when you choose to give it
+            (when you subscribe, write to us, or create an account), with
+            one exception that every website shares: each request arrives
+            with an IP address and the kind of browser or app that sent it.
+            Cloudflare, which hosts this site, keeps its own record of
+            requests, and for about 30 days we can see it. We use it only
+            to keep the site working and safe.
           </li>
           <li>
             An account syncs your Notebook between your devices. Your
@@ -121,8 +141,10 @@ const DESCRIPTION =
             software can open it. No person at the Liberating Scripture
             Collective opens or reads it. If you turn on end-to-end
             encryption, only you can open your notes, not even LIT Bible. Either
-            way, an account keeps no name, no email address, and no record
-            of where you connect from.
+            way, an account keeps no name and no email address. Our service
+            itself keeps no record of where you connect from, though it is
+            in Cloudflare’s record of requests, which we can see for about
+            30 days.
           </li>
           <li>
             There are no ads, we don’t track you across sites, and nothing is
@@ -151,8 +173,10 @@ const DESCRIPTION =
       <section aria-labelledby="privacy-collect">
         <h2 id="privacy-collect">What we collect</h2>
         <p>
-          <strong>Website:</strong> The site collects personal information only
-          when you choose to give it:
+          <strong>Website:</strong> Apart from
+          <a href="#privacy-requests">the record of requests</a> described
+          below, the site collects personal information only when you choose
+          to give it:
         </p>
         <ul>
           <li>
@@ -319,9 +343,22 @@ const DESCRIPTION =
           by design: “it does not use cookies, does not track individuals across
           sites or sessions, and does not build behavioral profiles.” Aggregated
           data like page views and general geographic region cannot identify
-          individuals. Cloudflare, the hosting provider, may log basic request
-          data at the network level for security and performance, subject to{" "}
+          individuals.
+        </p>
+        <p id="privacy-requests">
+          <strong>The record of requests:</strong> As with any website, each
+          request to this site arrives with the IP address it came from and
+          the kind of browser or app that sent it. Cloudflare, the hosting
+          provider, keeps its own record of requests for security and
+          performance, subject to{" "}
           <span class="newtab-tail"><a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer">Cloudflare’s privacy policy</a>.</span>
+          For about 30 days we can see requests in that record: the IP
+          address each came from, its country and network, the kind of
+          browser or app, the page or file asked for, and when. That covers
+          the pages of this site, the files the apps download, the forms,
+          the security reports described next, and the account service. We
+          use it only to keep the site working and safe, and never to follow
+          what a reader reads.
         </p>
         <p>
           <strong>Security reports:</strong> Each page of the site is sent
@@ -335,9 +372,11 @@ const DESCRIPTION =
           browser (such as Firefox or Safari). If a browser extension was
           involved, we keep only that fact, not which extension. Your IP
           address is used only in the moment, to limit how many reports one
-          connection can send; we do not store or log it, your browser’s full
-          identification, or anything else about you or your device. The
-          counts are deleted after 30 days.
+          connection can send; what we keep from a report never includes it,
+          your browser’s full identification, or anything else about you or
+          your device. The request that brings a report is in Cloudflare’s
+          record of requests like any other, as described above. The counts
+          are deleted after 30 days.
         </p>
         <p>
           <strong>App (on both platforms):</strong> Without an account, the
@@ -552,16 +591,25 @@ const DESCRIPTION =
           opens the spare key only in memory, for the moment each of those
           steps takes, and keeps the opened key nowhere. The
           service doesn’t keep or log the address your requests
-          come from: Cloudflare counts requests by address for one minute, to
-          slow down floods, and that count is all. The service’s own line for
+          come from. Cloudflare counts requests by address for one minute, to
+          slow down floods, and keeps its own record of requests, which
+          “What can still be seen,” below, describes. The service’s own line for
           each request says when, which kind of request, whether it worked,
           and how long it took, and nothing about who asked. Those lines
           aren’t stored: we see them only as they happen, when we watch for a
           fault.
         </p>
         <p>
-          <strong>What can still be seen.</strong> Like any website,
-          Cloudflare sees the address and time of each request as it passes.
+          <strong>What can still be seen.</strong> Like any website’s host,
+          Cloudflare sees the address and time of each request as it passes,
+          and keeps <a href="#privacy-requests">the record of requests</a>{" "}
+          described above. For about 30 days we can see there the address a
+          request to the service came from, when, and what it asked the
+          service for. For a few kinds of request (naming or removing a
+          device, a device’s request to join your Notebook and its answer,
+          and removing a way to sign in), what was asked for includes the id
+          of that device, request, or way to sign in, and we could match
+          that id to an account.
           From what the service keeps, we could tell how many records a
           Notebook holds and roughly how large each is, when they change, how
           many devices are signed in, how you sign in, and whether
@@ -608,6 +656,10 @@ const DESCRIPTION =
           </li>
           <li>
             request counts by address: one minute;
+          </li>
+          <li>
+            Cloudflare’s record of requests: what we can see of it reaches
+            back about 30 days;
           </li>
           <li>
             a notice put on your account alone: until 90 days after one of
@@ -709,7 +761,9 @@ const DESCRIPTION =
           <li>
             <strong>What a demand could reach.</strong> At either setting,
             the account details listed above under “What the service keeps,
-            and can read.” Under the default, a court could also make us
+            and can read,” and what Cloudflare’s record of requests shows
+            us, for the 30 days or so it reaches back. Under the default, a
+            court could also make us
             open your Notebook, since our service keeps a spare key. With
             end-to-end encryption on, we hold only locked records and
             nothing that opens them. A demand has to name an account by an
@@ -901,8 +955,8 @@ const DESCRIPTION =
             a Notebook that our service can open (the default), because you
             chose that when you set up, and you can take the choice back.
             The mailing list, because you subscribed. A message, to answer
-            it. Security reports and request counts, to keep the site
-            working and safe.
+            it. Security reports, request counts, and Cloudflare’s record of
+            requests, to keep the site working and safe.
           </li>
           <li>
             <strong>Where it is kept.</strong> The account’s data is kept by

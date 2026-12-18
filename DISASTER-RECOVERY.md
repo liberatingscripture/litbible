@@ -476,6 +476,14 @@ preserve records, about a reader's account or notebook.
    notebook opened: no tool does that (BVJ, 2026-11-26), so it would take
    new code, written for that order alone, and removed afterward. With
    "End-to-end encryption" on there is nothing that opens the records.
+   **And Cloudflare's own record of requests**, which `/privacy` names
+   since 2026-12-18: in the dashboard, the domain's Security Analytics
+   shows, for about 30 days, the IP address a request came from, when,
+   the user agent, and the host and path (seen by BVJ, 2026-12-17;
+   `STUDY-DESK-LEGAL-RESEARCH.md`, question 20). Three of the service's
+   routes carry an id in the path (`/devices/:id`, `/approvals/:id`,
+   `/ways/:id`), so a request can be matched to an account's rows. It is
+   never looked through for a demand that doesn't require it.
 6. **A request to preserve** (18 U.S.C. 2703(f)) asks that records be kept
    for 90 days while an order is sought. The service has no hold of its
    own, and a reader's own deletion would remove the rows, so preserving

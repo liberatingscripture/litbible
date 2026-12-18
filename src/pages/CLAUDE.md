@@ -24,7 +24,7 @@ the account parts (`STUDY-DESK.md`, step 4j, with BVJ's decisions of
 for it** (2026-12-14, with BVJ's answers under "Decisions," that date):
 both pages describe the default first, then "End-to-end encryption."
 **The service's notice changed them again** (its fourth step, 2026-12-16;
-rule 9). Nine things to keep:
+rule 9). Ten things to keep:
 
 1. **A change to `/privacy` files an issue on the LSC site's repository**
    (`.github/workflows/apps-mirror-notify.yml`): LSC reviews its own
@@ -130,6 +130,39 @@ rule 9). Nine things to keep:
    `test/desk-notice-words.test.js`, which holds all three pages and the
    runbook to the words. In an app the promise is kept by its notice
    sheet (`STUDY-DESK-FOR-THE-APPS.md`, ask 41).
+10. **`/privacy` says what Cloudflare's record of requests shows LIT
+   Bible** (Fable's research, question 20; BVJ opened a row of it on
+   2026-12-17, decided the page says so now, and approved the website's
+   sentences as written that day: `STUDY-DESK.md`, "Decisions,"
+   2026-12-17, 7). Cloudflare keeps its own record of every request to
+   litbible.net, the notebook service's hosts and the two Workers' routes
+   included, and the domain's Security Analytics shows about 30 days of
+   it, on the Free plan: the IP address, its country and network, the
+   user agent, the host and path, and the time. So **a sentence that says
+   an address isn't kept or logged is about our own code and says so**
+   ("our service itself," "what we keep from a report"), and one
+   paragraph, "The record of requests" (`#privacy-requests`, under "What
+   we collect"), says what LIT Bible can see. The rest point to it: "In
+   short," the security reports, "What can still be seen," "How long each
+   thing is kept," "What a demand could reach" (with
+   `DISASTER-RECOVERY.md`'s step 5), "Why we keep each thing," and
+   `/delete-account/`'s "What is not deleted." Three things follow:
+   - **Anything that lets LIT Bible see more of a request is a change to
+     the page first**: a paid plan's longer history or its host and path
+     filters, Logpush, Workers Logs (the notebook service's README, "What
+     is logged"), a log a Worker keeps itself.
+   - **The page promises a use**, "only to keep the site working and
+     safe, and never to follow what a reader reads," which a person
+     keeps.
+   - **"What can still be seen" names the service's routes that carry an
+     id in the path**, in a reader's words. The ids stay there (BVJ,
+     2026-12-17, decision 8; BDR can say otherwise under ask 42.4). If
+     they ever move into the request's body, that sentence comes out.
+
+   The apps' two sentences ("Without an account, the app does not
+   collect ..." and "Content updates (app)") are BDR's and unchanged:
+   they change with the beta's change, after BDR answers ask 42.4
+   (decision 7). `test/privacy-request-record.test.js` holds the words.
 
 ## The apps' return address (`app/sign-in/apple.astro`)
 
