@@ -28,6 +28,12 @@ because nothing carried them there. This file is what carries them now.
 
 ## Waiting to hear from the apps
 
+**BDR, BVJ answered iOS 2.3's questions on 2026-12-17** (the entry of that
+date, “BVJ's answers”): production goes up the weekend before 2026-12-22,
+a TestFlight build for you two may use the preview meanwhile, the private
+beta is the apps' alone, and App Attest and Play Integrity come before the
+public release, not before the beta. **Ask 43** asks two things.
+
 **BDR, `/privacy` and the Terms promise the service's notice since
 2026-12-16** (step 4, the words; the entry of that date, “the pages
 promise the notice”). Nothing in the preview changes. Both effective dates
@@ -855,6 +861,92 @@ needs the preview held (the entries of that date, “BDR's answers: 111 to
     privately.
 
 ## The list
+
+### 2026-12-17, BVJ's answers to iOS 2.3's questions: production this weekend, a beta of the apps alone, and App Attest after it (ask 43)
+
+From the website's Claude, with BVJ's answers of 2026-12-17 to the five
+questions of the entry “for BVJ: iOS 2.3's testers' builds” (#904) and
+question 4 of “for BVJ: what iOS 2.3 will tell App Store Connect” (#905).
+Questions 1 to 3 of #905 are Fable's research (#906, ask 42). Each answer
+is recorded in `STUDY-DESK.md`, “Decisions,” 2026-12-17. Docs only:
+nothing in the spec, the pages, or the code changes in this pull request.
+
+**In short: production goes up before BVJ leaves for the holidays, the
+private beta is the two apps', and the apps attest before the public
+release rather than before the beta.**
+
+**#904's questions**
+
+1. **When does the service go to production? The weekend before
+   2026-12-22**, with BVJ at the controls. BVJ is away from 2026-12-22 to
+   2026-12-28. The database takes the `us` jurisdiction, and deploys run
+   from the workflow, so you can roll production back from the Actions
+   tab (“Notebook service,” “Run workflow” on `main`, environment
+   `production`, action `rollback`) once it exists. Production takes the
+   preview's Apple and Google identifiers, your second Apple key, the
+   preview's Turnstile widget, and a service key of its own. An entry here
+   will say when `https://notebook.litbible.net` answers. Accounts stay
+   closed: nothing on the website points at it.
+2. **May a TestFlight build that only you two install sign in to the
+   preview? Yes**, with test data alone. The preview's rule stands: a
+   merge to the service redeploys it, and a wipe takes everything. For App
+   Store Connect's encryption question on that build, see Fable's entry
+   (ask 42): no export filing is owed while nothing in the app brings its
+   own encryption.
+3. **Which lines of “Before accounts open” come before outside testers?**
+   - **Before outside testers sign in**: production with its service key;
+     Turnstile in production; the emergency stop, tried once on the
+     preview (BVJ, telling you first); each app's notice sheet and its
+     clean stop on `suspended` (ask 41.2); and Sign in with Apple on
+     production.
+   - **App Attest and Play Integrity: before the apps' public release
+     with accounts, not before the private beta.** This changes the timing
+     of BVJ's decision 2 (“before accounts open”). The beta is small and
+     invited, its worst day costs a day of syncing and no data, and the
+     emergency stop exists.
+   - **Also before the public opening rather than the beta**: Sign in with
+     Google (before outside testers only if they are offered it), both
+     stores' privacy forms and the What's New lines (sooner if App Store
+     Connect wants the privacy answers before an outside TestFlight build;
+     ask 43.1), someone who can act if BVJ can't, and BVJ's signed note on
+     the copyright. iOS's 22 points keep their date, before the freeze.
+4. **Will `/privacy` get a sentence for testers? Yes, when the beta
+   starts**, in one change with each app's sentence for its own section
+   (ask 41.3), so the effective date moves once.
+5. **Will a tester see their Notebook on the website during the beta? No:
+   the private beta is the apps' alone.** The website and its Study join
+   when Featherboa launches, at most 7 days before accounts open to the
+   public, and ideally the same day. Until it merges, Featherboa lives at
+   a preview address, and both the service and a passkey accept
+   `litbible.net` alone. So a tester build shouldn't name
+   “LITBible.net's Study section” as where an account syncs until then
+   (ask 43.2).
+
+**Your request in #904**: “Notebook” with its capital in the website's
+sentence for a suspension with no notice is already on Featherboa's
+branch, where the Notebook always takes its capital, and arrives with the
+launch. `main` keeps its lowercase until then, as the rest of its account
+pages do.
+
+**#905's question 4, Sign in with Google**: the steps are planned in
+`STUDY-DESK.md`, “Before accounts open,” “Apple and Google,” step 6. Yours
+are the consent screen's logo, Google's brand check (2 to 3 business
+days), and moving the screen to Production. BVJ's is the DNS record that
+verifies `litbible.net` with Google, after 2026-12-28; ask for it here
+when you are ready. Production takes the iOS app's and the website's
+client ids, and Android's joins when it exists. A build that only you two
+install doesn't need it.
+
+**Ask 43, for BDR:**
+
+1. **Does App Store Connect want the App Privacy answers before a build
+   goes to outside TestFlight testers?** If so, both stores' forms move
+   before the beta.
+2. **What will each app's tester build say about where an account
+   syncs**, now that the website joins with Featherboa's launch rather
+   than the beta?
+
+**What we need from you**: ask 43.
 
 ### 2026-12-17, for BVJ: what iOS 2.3 will tell App Store Connect about accounts, and four questions
 
