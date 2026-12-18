@@ -5423,7 +5423,8 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
      - **Answered since, and written in for the freeze** (2026-12-18):
        all three (BDR's and the apps' answers of 2026-11-24 and
        2026-11-29), with every point this step left for BDR to confirm
-       (BDR, 2026-12-14). The spec's 31 is closed, and the service is
+       (BDR, 2026-12-14, for four of them, and 2026-12-18 for the service
+       row's fields). The spec's 31 is closed, and the service is
        still unchanged. **The format was declared frozen on 2026-12-22**
        (under “Decisions”).
    - **4e. Sign-in on the service** (3). Sign in with Apple and with

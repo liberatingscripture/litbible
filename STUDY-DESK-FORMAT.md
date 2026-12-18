@@ -283,9 +283,10 @@ generated from `src/data/books.js` (A-F9). It's never stored.
      `footnote` and `n` on a note stay reserved and are carried untouched
      (principle 6): the website reads such a note as a note on its verse,
      as the paragraph above already lets an app do, and its validator no
-     longer checks them. **BDR, please confirm the apps never wrote one;**
-     if they did, those notes now show on the website as notes on the
-     verse;
+     longer checks them. **Neither app ever wrote one** (BDR, 2026-12-18,
+     on the pull request that froze this file): on iOS a note has no
+     footnote field, and a pinned footnote carries no text and is written
+     as `footnotePin`; on Android a pin is written with no note text;
    - a **glossary term**, given by `glossaryId` with no verse (N2);
    - **provisionally** (N11; the website's proposal for draft 2, built on its
      preview 2026-10-08): a **glossary entry's own text**, given by
@@ -1485,8 +1486,8 @@ collection) and a `type`, one of the five below. A member of a type the
 client doesn't know is **kept where it is and written back untouched**,
 as a sheet's unknown module is.
 
-**Any member may carry `added`** (optional; E320, BVJ, 2026-12-10, for
-BDR to confirm): an ISO 8601 UTC time, ending `Z`, when the member came
+**Any member may carry `added`** (optional; E320, BVJ, 2026-12-10;
+confirmed by BDR, 2026-12-18): an ISO 8601 UTC time, ending `Z`, when the member came
 into the collection, which Recently added reads. The website writes it once, on
 every member it adds by any way in (making a collection with members, an
 add, a drop, a heading or a text, a record brought back), and never
@@ -1670,8 +1671,8 @@ so each copy keeps two things for the merge:
 - **`namedAt`**: the name's own clock (BVJ, 2026-12-10, at BDR's ask 5
   of 2026-12-09; merge vectors version 11), moved when a collection is
   made or renamed and by nothing else. **Two conditions keep "absent
-  reads as `editedAt`" from undoing a rename** (the website's, for BDR
-  to confirm): **every client writes it** when it makes a collection and
+  reads as `editedAt`" from undoing a rename** (the website's;
+  confirmed by BDR, 2026-12-18): **every client writes it** when it makes a collection and
   when it renames one, the website included; and **a client changing a
   collection without it writes the time it read as before the change**
   (the collection's `editedAt`, or its `modified`), as `editedAt` is
@@ -2328,11 +2329,11 @@ deletion made in between, every time (BA4). So:
   `editedAt`. A bookmark without both stamps keeps the old rule. Cases
   `b-a-followed-bookmark-s-move-leaves-its-deletion-standing` (with its
   `-other-way` twin) and `b-a-bookmark-renamed-after-its-deletion-comes-back`.
-  **BDR, 2026-12-18: (a) keep the rule; and (b) neither app writes a move
-  as an ordinary edit**: a move as the reader reads stamps `placedAt` and
-  `modified`, never `editedAt`, on iOS since 2.3 and on Android when it
-  builds bookmarks, and iOS passes the three cases (each app's entry of
-  that date in `STUDY-DESK-FOR-THE-APPS.md`).
+  **BDR, 2026-12-18: (a) keep the rule.** **Both apps, the same day: (b)
+  neither writes a move as an ordinary edit**: a move as the reader reads
+  stamps `placedAt` and `modified`, never `editedAt`, on iOS since 2.3 and
+  on Android when it builds bookmarks, and iOS passes the three cases
+  (each app's entry of that date in `STUDY-DESK-FOR-THE-APPS.md`).
 - **A record that had to be clamped never beats anything the receiving side
   holds**: it is dropped when that side has a record with its id or a
   deletion of it, or, for a trash record, the record it deletes or another
@@ -2494,7 +2495,8 @@ and accounts would live under `/sheets/`, `/notebook/`, `/account/`.
   `id`, `rev`, `modified`, and a trash record's `deletedAt` are the plain
   fields BDR proposed on 2026-10-07 (the envelope under "Reserved," above);
   `v`, `kid`, and `nonce` are the encryption spec's additions (its
-  "Departures," 3; **confirmed by BDR with step 4d's points, 2026-12-14**).
+  "Departures," 3; **confirmed by BDR, 2026-12-18**, with the rest of the
+  row's fields).
   **`STUDY-DESK-ENCRYPTION.md`, "A record on the service," is the
   spec for all of it** (how a record is sealed and opened, the padding, what
   a client does with a row it can't open, and the requests that carry rows),
@@ -2599,13 +2601,14 @@ stay, struck through, with their answers.
   `ribbon: true`, and the merge vectors are version 3. **The marker itself
   left on 2026-11-23** (kind 2): `ribbon` and `bookmark` read as `note`.
 - ~~**From the freeze work (step 4d, 2026-11-24), for BDR to confirm**~~:
-  **confirmed by BDR, 2026-12-14** (ask 11, part 1), each
+  **confirmed by BDR, 2026-12-14** (ask 11, part 1, its four points), each
   written where it applies and listed in `STUDY-DESK-FOR-THE-APPS.md`:
   what a client does with a kind 3 record it still meets (kind 3); `ribbon`
   and `bookmark` reading as `note` (kind 2); the cap being each device's
   own under sync, and what two devices whose clocks differ then agree on
-  ("Clocks"); the service row's fields ("How each store holds the
-  records"); and the merge vectors' version 9.
+  ("Clocks"); and the merge vectors' version 9. **The service row's
+  fields** ("How each store holds the records"), the fifth, were not
+  among the four: **confirmed by BDR, 2026-12-18**.
 - **How a length is counted** ("Fields every record carries," 2026-11-26):
   code points for a field's limit in characters, UTF-16 code units for a
   note's body and for anchor text, and bytes of UTF-8 for sizes. That is

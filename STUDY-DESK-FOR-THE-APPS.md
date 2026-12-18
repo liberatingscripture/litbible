@@ -1106,17 +1106,20 @@ answer.
    covered it (2026-10-23, 2026-11-29, 2026-12-09, 2026-12-10, or
    2026-12-14). “Still open in this file” keeps each item, struck through,
    with its answer.
+6. **From your review of the pull request** (2026-12-18): a note on a
+   footnote is closed (neither app ever wrote one); DI6-5's (a) is
+   credited to you and (b) to each app's entry; `added` and `namedAt`'s
+   two conditions are closed; and the service row's fields are dated
+   2026-12-18, since your four points of 2026-12-14 didn't name them.
 
 **In `STUDY-DESK.md`**: the declaration under “Decisions,” 2026-12-22,
 naming what froze; the plan's December 24 lines moved to 2026-12-22;
 decision 10's line under “Before accounts open” marked done; and step 4d
 and Phase 6's review of the format marked answered.
 
-**One sentence still asks you something, and the freeze doesn't wait on
-it**: under kind 2, a note on a footnote, “BDR, please confirm the apps
-never wrote one.” The format reads such a note as a note on its verse
-either way, so the answer changes nothing an app builds. Answer here if
-either app ever wrote one.
+**Nothing in the format asks you anything now.** The last sentence that
+did (under kind 2, a note on a footnote) closed with your review: neither
+app ever wrote one.
 
 ### 2026-12-18, BVJ's timeline: one launch when everything is ready, ideally early to mid January, and the beta's invites preferably by 2026-12-31 (ask 47)
 
