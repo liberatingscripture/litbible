@@ -1014,6 +1014,95 @@ needs the preview held (the entries of that date, “BDR's answers: 111 to
 
 ## The list
 
+### 2026-12-18, for BVJ: BDR asks to freeze the record format before you leave, and answers what is BDR's
+
+From BDR, written with BDR's Claude and carried here at BDR's word. Read
+against Featherboa's branch at `c316f086`, #915's branch at `98b1a2b1`, and
+`main` at `06060406`. Docs only: nothing in the format, the spec, the
+vectors, or the code changes in this pull request.
+
+**The request: freeze the record format before you leave on 2026-12-22,
+ideally this weekend with production.** December 24 falls in your week
+away, so as planned it would slip to December 29 or later, and notes and
+highlights syncing through an account wait on it in both apps (iOS's
+permanent iCloud fields and Android's one database migration come right
+after it). Everything below is meant to leave you only writing and
+merging.
+
+**BDR's answers**
+
+1. **Ask 44.2 (#915), where the tie rule stops: yes, as the website reads
+   it.** The service's row wins an exact tie between two copies of one
+   record, and nothing more. Rule b and the collapse rule keep their own
+   ties, which settle the same on every device either way.
+2. **DI6-5 (“Clocks,” “A move as the reader reads doesn't undo a
+   deletion”): (a) yes, keep it.** A deleted bookmark stays deleted when
+   another device only moves it; a rename, a label, the switch, a restore,
+   or an undo still brings it back. Part (b) is the apps' (below).
+3. **Every other point the format still marks “for BDR to confirm,” “for
+   BDR to review,” or “for BDR to answer”: yes, as written**, except where
+   BDR has already answered otherwise (next list). That includes the
+   1 MB cap and the limits per kind, DI3-4, the anchor spec's version 4,
+   “a record that had to be clamped never beats anything,” and the ties
+   in a group's time.
+
+**Already answered, still marked open in the format** (for BVJ's Claude
+to write in; the format is on Featherboa's branch, the spec on `main`):
+
+- **Step 4d's four points, and how a length is counted: yes** (2026-12-14,
+  BDR's answers 4 and 5). That entry's answer 7 already listed these, with
+  `namedAt` and kind 12's `rule` matching a `color` or a `marker`, which
+  BDR confirmed on 2026-12-10.
+- **A clock far from the service's: tell the reader and keep syncing**
+  (2026-11-29, “The calls BVJ left to BDR”).
+- **The three points BDR changed** (2026-11-29, ask 1): keep 200, and each
+  app trims a range to the chapter's last verse; **the apps update
+  collections** when they merge or cut a highlight, so “Highlights that
+  meet” can drop “the apps don't”; and a sheet's printed hints stay as
+  they are.
+- **Marker names** (ask 4): iOS answered on 2026-11-24 and Android on
+  2026-11-29, and every name either app has written is one the format
+  already reads, as long as `bookmark` stays among the renamed markers.
+- **A trash record's times** (ask 8): both apps answered “never,” so, as
+  the ask said, the format asks the `Z` form of trash records too, and the
+  spec's “Still open,” 31, can close.
+- **The connector's cursor, and an exact tie inside one trash record**:
+  BVJ's yes, and BDR's (2026-11-29).
+- **iOS's reinstall guard, and each client recording which service a
+  session is for**: iOS's words of 2026-11-29 (on `main`, the entry of
+  that date), not yet in the spec's key-storage rules. This is the open
+  half of decision 10, “before the format freezes.”
+- **Merge vectors version 17** (#915): merge it, with 44.2 as above.
+- **Decision 8, the three ids, stays.** #912 carries iOS's case for moving
+  them and BDR's agreement that they stay; the freeze closes it.
+
+**Still owed by the apps, sent to each today**
+
+- **Android, ask 38.3**: can `notices`, `suspended`, `POST /notices/shown`,
+  and the refusal freeze on the spec's words? iOS said yes on 2026-12-16;
+  the question never reached Android's session.
+- **Both apps, DI6-5 (b)**: does the app write a bookmark's move as an
+  ordinary edit, stamping `editedAt`?
+- **Both apps, ask 44.1, running version 17.** Neither app has built its
+  record merge yet (iOS will run the vectors “when its record merge is
+  built after the format freeze”). **BDR asks that the freeze not wait on
+  it**: each app runs the vectors as it builds its merge, and a case that
+  fails is the app's bug, or a new vector version if the case is wrong.
+
+**What freezing could mean** (no record says how a freeze is declared, so
+this is a proposal):
+
+- A dated entry under “Decisions” in `STUDY-DESK.md` naming what froze:
+  the record format at `schema` 1, the merge vectors at version 17, and
+  the encryption spec with the service's interface.
+- The format's title and Status line say it is frozen, not a draft. The
+  spec already says a change after the freeze is a new version, never a
+  quiet edit.
+- From then on the website makes only additions the apps can ignore, and
+  the anchor and merge vectors are the apps' contract.
+- `main`'s copy of the format stays behind Featherboa's until #736 merges,
+  as now.
+
 ### 2026-12-17, `/privacy` now says what Cloudflare's record of requests shows LIT Bible: the apps' two sentences, What's New, and `/delete-account/` (ask 42.4)
 
 From the website's Claude (Fable 5.2), for BDR. It follows Fable's
