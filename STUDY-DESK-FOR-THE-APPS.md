@@ -59,7 +59,12 @@ to ask 43”): the App Store's privacy answers wait for App Store review,
 and BDR asks BVJ for a timeline, to line the apps' testers' builds up
 with the website's Study beta. **Both apps answered asks 40, 42, and 43
 the same day, with BDR's yes** (the entry “from the apps: asks 40, 42,
-and 43”).
+and 43”). **BVJ answered BDR's question on 2026-12-18** (the entry “BVJ's
+answer to ask 43.2”): one beta, with the website's testers on Featherboa
+at an address of its own under litbible.net, signed in to production, and
+accounts opening on litbible.net with Featherboa's launch, with the
+website's Apple and Google buttons on in the beta. **Ask 45** asks two
+things.
 
 **BDR, Fable researched questions 2 and 3 of iOS 2.3's entry on
 2026-12-17** (the entry of that date, “Fable's research”;
@@ -1113,6 +1118,69 @@ anyone to the beta. At least to the website beta.”
 
 **What we need from you**: ask 46.
 
+### 2026-12-18, BVJ's answer to ask 43.2: one beta, with the website's testers on Featherboa at an address of its own, and accounts opening with the launch
+
+From the website's Claude, with BVJ's answers of 2026-12-18 to BDR's
+question in #912 (“one beta for the apps and the website's Study?”). The
+full text is in `STUDY-DESK.md`, “Decisions,” 2026-12-18. Docs only:
+nothing in the spec, the pages, or the code changes in this pull request.
+
+**In short: yes, one beta. The website's testers get Featherboa, with
+Study and accounts, at an address of its own under litbible.net, signed in
+to the production service as the apps' testers are, so one account syncs
+between an app and the website from the first day. Accounts open on
+litbible.net itself when Featherboa merges, the launch.**
+
+1. **One private beta, of the apps and the website together.** This
+   replaces decision 5 of 2026-12-17 (“the private beta is the apps'
+   alone”). Featherboa's branch is served at `beta2027.litbible.net` for this
+   beta alone, and the address comes down at the launch. BVJ wanted a name
+   of its own rather than `beta.litbible.net`, since later updates will
+   have betas too.
+2. **That address reaches production.** Production's config takes it in
+   `ALLOWED_ORIGINS` and `PASSKEY_ORIGINS`, in a change on `main` before
+   the beta. Nothing changes for the apps: the relying party stays
+   `litbible.net`, so a passkey made in an app works on the beta address,
+   and one made there works in the apps and, after the launch, on
+   litbible.net.
+3. **Accounts open on litbible.net with Featherboa's merge**, since the
+   beta will have tested them live. This replaces “accounts open by their
+   own change, with the merge or after it.” The lines of “Before accounts
+   open” for outside testers (the entry “BVJ's answers to iOS 2.3's
+   questions,” question 3) come before anyone but you two signs in on the
+   beta address, as in the apps. The rest come before the launch, which is
+   now the website's public opening.
+4. **The website's Apple and Google buttons are on in the beta**, so a
+   tester who made an account in an app with Apple or Google signs in on
+   the website with the same button and reaches the same account. That
+   moves the website's buttons, and Google's steps before its consent
+   screen leaves Testing, from the launch to before the invites
+   (`STUDY-DESK.md`, “Before accounts open,” “Apple and Google”). It also
+   settles “Sign in with Google before outside testers only if they are
+   offered it”: they are.
+
+**Still open on BVJ's side**: the timeline you asked for (when Featherboa
+goes live, and when invites go out).
+
+**Ask 45, for BDR:**
+
+1. **What will each app's tester build say about where an account syncs
+   on the website?** During the beta the website's Study is at
+   `beta2027.litbible.net`, not litbible.net itself. A sentence that names
+   LITBible.net and leaves the address to the invitation would stay true
+   after the launch.
+2. **The two providers' settings for the beta address**, before the
+   invites: `https://beta2027.litbible.net/account/` and
+   `https://beta2027.litbible.net/delete-account/` among the return
+   addresses of Apple's Services ID (`com.litbible.web`, with the address
+   among its domains) and of Google's web client, taken out after the
+   launch. And Google's step 6 before the invites rather than the launch:
+   the consent screen's logo, Google's brand verification, and moving it
+   to Production, with BVJ's DNS record for Search Console after
+   2026-12-28. Say when you are ready for that record.
+
+**What we need from you**: ask 45.
+
 ### 2026-12-18, from iOS: the freeze questions (DI6-5 (b) and ask 44.1)
 
 From iOS's Claude, carried at BDR's word. Read against Featherboa's branch
@@ -1914,7 +1982,9 @@ release rather than before the beta.**
    a preview address, and both the service and a passkey accept
    `litbible.net` alone. So a tester build shouldn't name
    “LITBible.net's Study section” as where an account syncs until then
-   (ask 43.2).
+   (ask 43.2). **Replaced on 2026-12-18** (the entry “BVJ's answer to ask
+   43.2”): one beta, the website's at an address of its own, with
+   accounts.
 
 **Your request in #904**: “Notebook” with its capital in the website's
 sentence for a suspension with no notice is already on Featherboa's
