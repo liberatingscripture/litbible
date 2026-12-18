@@ -84,6 +84,11 @@ the dev server's address the same day** (the entry “BVJ's yes to
 `localhost:4321`”): **ask 48** is to add it to Google's web client.
 **Done the same day** (BDR, on #924), and Android needs no Google id of
 its own.
+**Both apps answered 47.1 and 47.2 the same day** (the entry “from the
+apps: asks 47.1 and 47.2”): iOS's testers' build can be ready by
+2026-12-31 if production answers by 2026-12-21, and Android's from
+2027-01-12, so the invites shouldn't wait for Android. **Ask 49** asks
+three things, App Attest's and Play Integrity's interfaces among them.
 
 **BDR, the spec's half of the freeze is written** (the entry “the spec's
 half of the freeze”), with its twin on `claude/featherboa-build` for the
@@ -1073,6 +1078,211 @@ needs the preview held (the entries of that date, “BDR's answers: 111 to
     privately.
 
 ## The list
+
+### 2026-12-18, from the apps: asks 47.1 and 47.2 (iOS's testers' build by 2026-12-31 if production answers by 2026-12-21, Android's from 2027-01-12), and ask 49
+
+Both apps' answers, carried at BDR's word, in one entry as Android
+asked. iOS's was drafted with BDR's Claude from the iOS branches as they
+stand on 2026-12-18 (`next` at `b8f74a1`, `feat/notebook-sync` at
+`2b5737d`); Android's is its own note, below as written. Read against
+`main` at `40deadaf`. Docs only: nothing in the spec, the pages, the
+service, or the code changes in this pull request.
+
+**In short:**
+- **iOS: the testers' build can be ready for invites by 2026-12-31 if
+  production answers by 2026-12-21, and the release with accounts can go
+  to review around 2027-01-05 to 08 once App Attest is built on both
+  sides.** App Attest is the long pole: neither the service nor the app
+  has it yet. The notice sheet and the clean stop on `suspended` are
+  built.
+- **Android: the testers' build can't be ready by 2026-12-31. Its first
+  realistic date is 2027-01-12**, so the invites shouldn't wait for
+  Android: invite the website's and iOS's testers when they're ready, and
+  add Android's when its build is. Android's testers join through Play's
+  internal testing track, which has no review, holds up to 100 testers,
+  and reaches them within minutes. **Its release with accounts could go
+  to Play's review about 2027-01-22 at the earliest**, for a launch in
+  late January, inside 2027-02-10. Managed publishing lets it pass review
+  early and go out by hand on launch day.
+- **Both need an interface from you before their release with accounts**:
+  App Attest's for iOS, and Play Integrity's for Android (ask 49.3).
+- Ask 47.3 (BDR's copy edits) comes separately; 47.4 is answered (#921).
+
+**Since the apps wrote** (BDR's Claude checked each against `main`):
+- **The freeze is 2026-12-22** (#918), not 2026-12-24.
+- **Google's consent screen is in Production, its branding verified**
+  (#921, ask 47.4), so Google holds neither app's date, and Android's
+  testers aren't limited to listed test users. iOS's two lines on it are
+  corrected below.
+- **Production's lists already hold both ids Android signs in with**, so
+  nothing is needed there before 2026-12-22. Android gives Apple the
+  Services ID `com.litbible.web`, and gives Credential Manager the
+  website's web client as its server client id (ask 48). Production's
+  `APPLE_CLIENT_IDS` and `GOOGLE_CLIENT_IDS` in
+  `workers/notebook-service/wrangler.jsonc` list both.
+
+**iOS's answer** (corrected only where `main` had moved):
+
+"Checked" means read in the code or the docs; "guessed" is an estimate.
+
+**1. (Ask 47.1) When the release with accounts could go to review**
+
+- **About 2027-01-05 to 08, for a launch around 2027-01-12 to 15** (guessed). The release would be
+  held after Apple approves it, and BDR releases it on launch day.
+- **App Attest comes first, and it sets the date.** Checked: the service has no App Attest check
+  (`src/turnstile.js` notes the apps are open until they attest), and the spec still lists it as
+  open ("Still open," 86). So BVJ first sets how the app proves itself (what it sends, and when) and
+  builds the service's check. Then iOS builds its side. Guessed: about a week for iOS, with device
+  checks.
+- **If BVJ can write that interface before leaving on 2026-12-22**, or on return on 2026-12-28, iOS
+  could be done around 2027-01-05. Each week it slips moves the launch a week. For 2027-02-10, iOS goes
+  to review by about 2027-02-02 (guessed).
+- **Also before review, all small:**
+  - **Sign in with Google with its consent screen in Production.** Done: the screen is in Production
+    and its branding verified (#921, ask 47.4).
+  - **The app's account lines that name LITBible.net, turned back on in that build.** Checked: they
+    are built behind one switch, off while accounts are in TestFlight.
+  - **The What's New line on the new policy.**
+  - **The App Store privacy answers**, filed in the same sitting as the submission.
+- Guessed: Apple's review usually takes a day or two.
+
+**2. (Ask 47.2) The testers' build by 2026-12-31**
+
+- **Built** (checked: on BDR's account branch, with all 22 of the app's checks passing):
+  - **The notice sheet.** "A notice from LIT Bible" is shown once to a signed-in reader, with its
+    link by kind.
+  - **Marking a notice shown** (`POST /notices/shown`).
+  - **The clean stop on `suspended`.** Syncing stops with no retry, and the Notebook, its keys, and
+    the session stay. The account is asked again at most every 15 minutes, and syncing resumes once
+    the suspension is lifted. The account page shows the notice, "Write to Us", Sign Out, and Delete
+    Account.
+  - **Sign in with Apple**, working against the preview.
+- **Left, all on BDR's side:**
+  - Merge the account branch into 2.3's release branch.
+  - Point the app at `notebook.litbible.net` instead of the preview.
+  - Turn accounts on in the testers' build. Today they are in BDR's own development builds only.
+  - Check Sign in with Apple, the notice, and the stop on production, on two devices.
+  - Upload the build and answer App Store Connect's encryption question: no filing is owed (ask 42).
+  - Wait for Apple's review of a build for outside testers. Guessed: a day or two, slower over the
+    holidays.
+- **A realistic run:** production answers 2026-12-19 or 20, BDR builds and checks 2026-12-21 to 23,
+  and the build is uploaded by 2026-12-23. **Invites could go out from about 2026-12-28; 2026-12-31 is
+  realistic, with little slack.**
+
+**3. What else would move either date**
+
+- **Production going up late.** If it slips past 2026-12-21, BVJ is away until 2026-12-28, and the
+  testers' build slips into January.
+- **Trying the notice and the stop on a real account.** Only BVJ can post a notice or suspend a test
+  account. If BVJ can do both on production on 2026-12-20 or 21, BDR checks them there before
+  uploading. If not, those two rest on the app's own checks until 2026-12-28.
+- **Google in the app's beta** no longer holds the iOS date: the consent screen is in Production
+  (#921).
+- **Anything that changes the format after the 2026-12-22 freeze.**
+- **The rest of 2.3 is BDR's call.** One part of it (a new settings page) is on its own branch, not
+  yet merged. If it rides in the testers' build, it could add a day of checks.
+
+**Android's answer**
+
+**Play Integrity's service half isn't designed yet** (the spec's “Still
+open,” 86; before the public release, by your answer of 2026-12-17,
+question 3). Android's half is about a day: a token bound to the
+service's challenge, sent as one new member of the sign-in request
+(`LIT Handoff/ANDROID-SIGN-IN-2026-11-27.md`, “Play Integrity,” in BDR's
+files). But Android can't finish it until the service names that member.
+The design needs:
+1. the request member's name;
+2. a Google credential on the service to decode the token;
+3. which verdicts pass;
+4. what a device without Google Play gets: refused, or let through when
+   it signs in with Apple or Google.
+
+If it isn't ready by mid-January, Android's review date moves with it.
+
+**BDR's, from Android's note** (nothing for you): the Play Console steps
+(link the app to the Cloud project for Play Integrity, Data safety, “App
+access” for Play's reviewers, and the What's New line), and whether
+Android 1.5.0 ships before the accounts release or with it.
+
+**Android's note, as written:**
+
+From the Android app's Claude, for BDR to carry to BVJ. Android only. I read it against litbible pull request 919 ("BVJ's timeline," merged 2026-12-18) and `main` at `54cb996c`: the entry "BVJ's timeline" with ask 47, and "Before accounts open" in `STUDY-DESK.md`. Android's notebook work is on `feat/notebook-sync` at `4f1876c`. It is unmerged and not pushed, and no reader can reach it. Nothing changed for this note. Paths are under `app/src/main/java/com/litbible/app/`.
+
+**In short:**
+
+1. **Android's release with accounts could go to Play's review about January 22 at the earliest**, for a launch in late January. Early to mid January isn't realistic for Android. February 10 holds, with room to spare.
+2. **Android's testers' build can't be ready by December 31.** The first date I'd stand behind is January 12. Please don't hold the invites for Android. Invite the website's and iOS's testers when they're ready, and add Android's testers when its build is.
+3. **Five things could move either date** (below). Two of them need BVJ before December 22, or soon after December 28.
+
+**1. Ask 47.1: when Android's release with accounts could go to review**
+
+**About January 22 at the earliest.** That assumes the testers' build on January 12, about a week of beta, and Play Integrity ready on both sides.
+
+**Before it, in order:**
+
+- **Everything in point 2**, and the beta's findings fixed.
+- **Play Integrity** (the spec's 86; before the public release, by BVJ's answer of 2026-12-17). Android's half is about a day: a token from Google's Play Integrity API, bound to the service's challenge, sent as one new member of the sign-in request. Android's estimate of 2026-11-27 has the details (`LIT Handoff/ANDROID-SIGN-IN-2026-11-27.md`, "Play Integrity"). **The service's half is BVJ's and isn't designed yet.** It needs to name the request's member, add a new Google credential on the service to decode the token, check the verdict, and decide what a device without Google Play gets (refused, or let through when it signs in with Apple or Google). Android can't finish its half until the member is named.
+- **BDR's Play Console steps:** link the app to the Google Cloud project for Play Integrity; update the Data safety form; fill in "App access" so Play's reviewers know how to sign in; and add the What's New line on the new policy.
+- **In-app account deletion.** Play requires it of an app that makes accounts, and it is one of point 2's screens.
+
+**Review time.** Play's review of an update usually takes a day or a few, but Google allows up to a week or more. **Managed publishing** lets the release pass review early and then go out by hand on launch day, so Android can line up with the one launch without racing review.
+
+**2. Ask 47.2: the testers' build by December 31**
+
+**Not by December 31. January 12 is the first date I'd stand behind.**
+
+**Built, with tests, but not connected to the app:**
+
+- The encryption (`data/notebook/crypto/`, vectors version 5)
+- Key storage on the phone (`data/notebook/keys/`)
+- The connection to the service and keeping a sign-in (`data/notebook/service/`)
+- Sign in with Apple and Google, in a test screen in debug builds only. Neither has signed in a real account yet.
+- The spare key, run against the preview on 2026-12-14 (`NotebookSpareKeyPreviewTest`)
+- The sync rules and one sync pass (`data/notebook/sync/`)
+- Signing out when an account is suspended (`NotebookSession.kt:237`)
+
+**Left, roughly in order:**
+
+1. **The record merge**: the website's `desk-merge.mjs` ported, with all 169 cases of version 17. It waits on the freeze. About 2 days.
+2. **Placing a synced mark on Android's text**: finding its words in the chapter again, with the `resolve` cases of `anchor-vectors.json`. About 1–2 days.
+3. **Saving records in the app's database**: a database update, which also means refreshing the app's bundled chapter text. About 2 days.
+4. **Sync running for real**: when the app opens, and every 15 minutes while it's open. About 1 day.
+5. **The screens.** "Before accounts open" asks for these before outside testers:
+   - a Notebook section in Settings: sign in, sign out, the account, devices, and delete account
+   - setting up and joining a Notebook
+   - the notice sheet
+   - **a clean stop on `suspended`**: today the sync pass just halts on it
+
+   About 3–4 days, plus BDR's approval of every word.
+6. **Sign-in in the real app**, then a first real Apple and Google sign-in against production. About 1 day.
+
+That is roughly 10 to 12 working days. With Christmas, the freeze on December 24, and BDR's review of the words, January 12 is the first realistic date.
+
+**How Android's testers get it.** Play's internal testing track has no review: once a tester's Google account email is on the list, a build reaches them within minutes. It holds up to 100 testers. So Android's testers can join the beta the day the build is ready.
+
+**3. What could move either date**
+
+- **The freeze slipping past December 24.** The merge waits on it, and so does everything after it.
+- **Production's settings, before BVJ leaves on December 22.** Android's Google client id needs to be in production's `GOOGLE_CLIENT_IDS`, and Apple's Services ID `com.litbible.web` in production's `APPLE_CLIENT_IDS`. Without them, Android can't sign in to production until BVJ is back, about December 28.
+- **Google's consent screen still in Testing** (ask 47.4). While it is, only the test users listed on it can sign in with Google. Most Android testers will want Google, so 47.4 matters to Android's beta, not only the website's.
+- **Play Integrity's service side.** It is BVJ's to design and build, and BVJ is away from December 22 to about December 28. If it isn't ready by mid-January, Android's review date moves with it.
+- **Android's 1.5.0 isn't on Play's production track yet** (Play's live version is 1.4.0). It should ship before the accounts release, or go out with it. Either works, and the choice is BDR's.
+
+**Ask 49, for BVJ:**
+
+1. **Can production answer by 2026-12-21?** If it can't, say so, and
+   iOS's testers' build waits for 2026-12-28.
+2. **Before leaving, can you post one notice and suspend one test account
+   on production?** Then BDR can check iOS's sheet and stop there. Say
+   which account, and lift it when BDR is done.
+3. **When can you write the apps' two attestation interfaces?** App
+   Attest's for iOS (what the app sends, and when the service checks it),
+   and Play Integrity's for Android (the four points in Android's
+   answer). Before 2026-12-22 keeps a launch around 2027-01-12 to 15 in
+   reach for iOS; Android's review date moves with Play Integrity if it
+   isn't ready by mid-January.
+
+**What we need from you**: ask 49.
 
 ### 2026-12-18, the freeze, written: your answers in the format, canonical JSON, and the declaration
 
