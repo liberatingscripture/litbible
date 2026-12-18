@@ -5156,7 +5156,8 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
    - **About February 4**: the apps submit. The privacy page and terms are
      live before either app ships sync, and the full policy is enforced
      before sign-in is.
-   - **Before February 10**: a private beta on all three (step 4l).
+   - **Before February 10**: a private beta on both apps (step 4l; the
+     website joins with Featherboa, BVJ, 2026-12-17).
    - **February 10**: one announcement, and the desk opens.
 
    **The steps**, each sized in sessions as "Sizing the website's side"
@@ -6292,8 +6293,12 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
      new field, so nothing in `STUDY-DESK-FORMAT.md` changed. **After 4d**
      nothing here needs a touch: the note is saved with the editor's own
      marker (`note` by default) and never names `ribbon` or `bookmark`.
-   - **4l. The private beta, and testing on real devices** (1–2). All
-     three, on real Apple and Google accounts, with the apps' testers.
+   - **4l. The private beta, and testing on real devices** (1–2). **The
+     apps' alone** (BVJ, 2026-12-17, under “Decisions”), on real Apple and
+     Google accounts, with the apps' testers. The website and its Study
+     join when Featherboa launches, at most 7 days before accounts open to
+     the public and ideally the same day: until its merge, Featherboa lives
+     at a preview address that neither the service nor a passkey accepts.
 
    **Held until after February 10**, none of which changes the format:
    the passphrase lock for a shared computer (D5; under sync it also has
@@ -6325,6 +6330,14 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
    `src/scripts/desk/account/CLAUDE.md` (the change that opens them) and
    the service's README, “Production,” point here. Mark a line done here,
    with its date, when it is; a new gate gets a line.
+   **Which lines come before the private beta** (BVJ, 2026-12-17, under
+   “Decisions”): the beta is the apps' alone, and before its outside
+   testers sign in come production with its service key, Turnstile in
+   production, the emergency stop tried, each app's notice sheet and its
+   stop on `suspended`, and Sign in with Apple on production. The rest
+   come before the public opening; the apps' attestation is the one BVJ
+   moved there by name. The enforced policy comes before the website
+   joins, with Featherboa's launch.
    - **The full content security policy, enforced** (BVJ's side; 4i).
      Each inline script allowed by its hash, never `'unsafe-inline'`, at
      least on the account and Study Desk pages (SEC9-4), and the Turnstile
@@ -6335,7 +6348,9 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
      Free (decided: Audit 9's decisions 1 and 2); and two GitHub
      environments, `notebook-production` with BVJ as its reviewer and
      `notebook-production-rollback` with none (SV9-2). Prepared, not
-     deployed.
+     deployed. **BVJ set the day on 2026-12-17**: the weekend before
+     2026-12-22, with the database under the `us` jurisdiction and deploys
+     from the workflow (under “Decisions”).
    - **Turnstile in production** (BVJ; the same section). The site key in
      `wrangler.jsonc` and its secret, as the preview has had since
      2026-11-25 (LP9b-5). Not set.
@@ -6345,6 +6360,8 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
    - **The apps prove they are the apps** (BDR; the spec's “Still open,”
      86): App Attest on iOS and Play Integrity on Android, which BVJ
      requires before accounts open in the apps (decision 2). Not built.
+     **Before the apps' public release with accounts, not before the
+     private beta** (BVJ, 2026-12-17, under “Decisions”).
    - **Both stores' privacy forms** (BDR; decision 9, and
      `STUDY-DESK-FOR-THE-APPS.md`, ask 25.3): the plain fields and the
      notebook declared as collected, answered for the default, where LIT
@@ -9704,6 +9721,80 @@ split itself is still a proposal BVJ worked within but hasn't confirmed.
   values, so themes, print and contrast decide how they look, and a
   reader's accessibility font still wins on screen. Left out: images and
   tables. The set can grow later but never shrink.
+
+### 2026-12-17 (iOS 2.3's questions: production's day, a private beta of the apps alone, and the apps' attestation after it)
+
+BDR put nine questions to BVJ in #904 and #905 (both merged that day;
+`STUDY-DESK-FOR-THE-APPS.md`, the entries of 2026-12-17). The website's
+Claude recommended an answer to each, and **BVJ took them** in the
+session, in those words or their own (“Yes, all three”; “4, yes”; “yes to
+2, 3, Google”). Questions 2 and 3 of #905 went to Fable instead (#906;
+`STUDY-DESK-LEGAL-RESEARCH.md`, 19, 20, and 17's addition).
+
+1. **Production goes up the weekend before 2026-12-22**, before BVJ
+   leaves (back 2026-12-28), with BVJ at the controls. **The database
+   takes the `us` jurisdiction**, not a location hint: only the
+   jurisdiction guarantees `/privacy`'s “servers in North America.”
+   **Deploys run from the workflow**, so BDR can roll production back,
+   with the first deploy by hand if the token can't make the Custom
+   Domain. Production takes the preview's Apple and Google identifiers,
+   BDR's second Apple key, and the preview's Turnstile widget, and a
+   service key of its own (the service's README, “Production”).
+2. **A TestFlight build that only BDR and BVJ install may sign in to the
+   preview**, with test data alone, under the preview's own rule: a merge
+   to the service redeploys it, and a wipe takes everything.
+3. **Before outside testers sign in**: production with its service key,
+   Turnstile in production, the emergency stop tried once on the preview,
+   each app's notice sheet and its stop on `suspended` (ask 41.2), and
+   Sign in with Apple on production. **App Attest and Play Integrity come
+   before the apps' public release with accounts, not before the private
+   beta**: Audit 9's decision 2 said “before accounts open,” and the beta
+   is small and invited, its worst day costs a day of syncing and no data,
+   and the emergency stop exists. Also before the public opening rather
+   than the beta: Sign in with Google (before outside testers only if they
+   are offered it), both stores' privacy forms and the What's New lines
+   (sooner if App Store Connect asks for the privacy answers before an
+   outside TestFlight build; ask 43), someone who can act if BVJ can't,
+   and the signed Version C note. The enforced policy comes before the
+   website joins. iOS's 22 points keep their own date, before the freeze.
+4. **`/privacy` gets a sentence for testers when the beta starts**, in one
+   change with the apps' sentences for their own sections (ask 41.3), and
+   the effective date moves once, as a change that matters.
+5. **The private beta is the apps' alone.** The website and its Study join
+   when Featherboa launches, at most 7 days before accounts open to the
+   public, and ideally the same day. Until Featherboa's merge its Study
+   lives at a preview address, which the service (`ALLOWED_ORIGINS`) and a
+   passkey (relying party `litbible.net`) both refuse. So an app's tester
+   build shouldn't name “LITBible.net's Study section” as where an account
+   syncs until then (ask 43).
+6. **Sign in with Google** (#905's question 4) is already planned: BDR's
+   steps in “Before accounts open,” “Apple and Google,” step 6, and BVJ's
+   one, the DNS record that verifies `litbible.net` with Google, after
+   2026-12-28. A build that only BDR and BVJ install doesn't need it.
+
+Also answered: **“Notebook” with its capital in the website's sentence for
+a suspension with no notice** (BDR's request in #904) is already on
+Featherboa's branch, where the Notebook always takes its capital, and
+arrives with the launch; `main` keeps its lowercase, as the rest of its
+account pages do.
+
+**#906's two points for BVJ, the same day** (Fable's research, 20,
+recommendations 1 and 4), again as the website's Claude recommended
+(“go with your recommendations”):
+
+7. **`/privacy` says what Cloudflare's own record lets LIT Bible see, now,
+   before BVJ leaves**, since it is true of the live site today: the
+   website's sentences in a change of their own (#910, a draft for BVJ to
+   read; the words are BVJ's once approved), and the apps' two after BDR
+   answers ask 42.4, in the beta's change (4 above).
+8. **The three ids stay in the service's paths** (`/devices/:id`,
+   `/approvals/:id`, `/ways/:id`): the routes are rare, only the account's
+   owner can read Cloudflare's sample, for 30 days, `/privacy` will say
+   such a record exists, and moving them days before the freeze would
+   change both apps and the website. BDR can say otherwise under ask 42.4.
+
+Still open: the dated note in LSC's records on why no export filing is
+owed (19; the website's Claude drafts it for BVJ).
 
 ### 2026-12-16 (the service's notice, the words: the pages' sentences and 160, taken by the merge)
 
