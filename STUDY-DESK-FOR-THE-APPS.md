@@ -76,6 +76,20 @@ are ready, ideally early to mid January and no later than 2027-02-10,
 and the beta's invites preferably by 2026-12-31. **Ask 47** asks four
 things, the fourth (Google's brand verification, which needs nothing new
 in DNS) by 2026-12-20 if you can.
+**BDR answered ask 45, and 47.4, on 2026-12-18** (the entry “for BVJ:
+BDR's answers to ask 45 and 47.4”): the testers' builds name LITBible.net, both
+providers take the beta address, and Google's brand verification has
+already passed, with the consent screen in Production. **BVJ said yes to
+the dev server's address the same day** (the entry “BVJ's yes to
+`localhost:4321`”): **ask 48** is to add it to Google's web client.
+**Done the same day** (BDR, on #924), and Android needs no Google id of
+its own.
+
+**BDR, the spec's half of the freeze is written** (the entry “the spec's
+half of the freeze”), with its twin on `claude/featherboa-build` for the
+format: every point your entry of 2026-12-18 listed as answered is in,
+iOS's reinstall guard and a session kept with its service among them.
+BVJ merges both on or before 2026-12-22. Nothing in them waits on you.
 
 **BDR, Fable researched questions 2 and 3 of iOS 2.3's entry on
 2026-12-17** (the entry of that date, “Fable's research”;
@@ -1120,6 +1134,174 @@ and Phase 6's review of the format marked answered.
 **Nothing in the format asks you anything now.** The last sentence that
 did (under kind 2, a note on a footnote) closed with your review: neither
 app ever wrote one.
+
+### 2026-12-18, the spec's half of the freeze: your answers in the encryption spec, and where keys are kept
+
+From the website's Claude. Docs only: the spec's words and this branch's
+`STUDY-DESK.md`. Nothing in the vectors, the reference, the service, or
+the pages changes. Its twin on `claude/featherboa-build` writes the
+format's half (the entry of this date there, “the freeze, written”), and
+your entry asking for the freeze is there too (“for BVJ: BDR asks to
+freeze the record format”). **BVJ merges both on or before 2026-12-22**,
+and the freeze is dated 2026-12-22.
+
+**In short: every point your entry listed as answered but still marked
+open is written into the spec, and every “for BDR to confirm” you
+answered now says what you answered.** It needs no ask: nothing here
+waits on an answer.
+
+**In the spec** (`STUDY-DESK-ENCRYPTION.md`; its new section “Changed for
+the freeze” lists these):
+
+1. **“Where each client keeps its keys”**, in iOS's words of 2026-11-29:
+   a device that can't read its keys only because it hasn't been unlocked
+   since it restarted waits and removes nothing; a session is kept with
+   the service that issued it and sent to no other; iOS's reinstall check
+   has its guard (the Keychain write before the marker is read, and the
+   marker set only once the old items are gone); and Android needs no
+   guard, since a reinstall keeps nothing. This is the open half of
+   Audit 9's decision 10 (`STUDY-DESK.md`, “Before accounts open”).
+2. **“Still open,” 31, is closed**: neither app ever wrote a trash
+   record's time in another form, so the format asks the `Z` form there
+   too, and the service's check stays as built.
+3. **Your answers under each number in “Still open”**: those of
+   2026-11-29 to 1 to 93 (“OK as built” to most, and your pick on 50, 51,
+   52, 55, 62, 65, 68, 70, 71, 73, 81, and 83 to 89), both apps' run of
+   crypto vectors version 5 under 93, and both apps' answers of
+   2026-12-17 under 156 to 159. **90 too**, from your review of the pull
+   request on 2026-12-18: the website's two ids are in the service, both
+   return addresses are registered at both providers, and asking for no
+   email address suits the apps. **And 17**, your part when the service
+   breaks: yes, you roll it back from the Actions tab with the workflow,
+   with no access to Cloudflare. **Nothing in the spec's “Still open”
+   waits on you now.**
+4. **The freeze's date**, 2026-12-22, where the spec said “tentatively
+   2026-12-24,” and the notice's members, request, and refusal freeze
+   with it, since 139 to 155 are settled and both apps said they can
+   freeze as built.
+5. **Where 18 to 21 stood**: 18 held wherever it was tried (the iOS app
+   and Safari on a Mac, and the Android app on an emulator and Chrome on
+   a Mac); Chrome on Windows, a second device after a passkey syncs, and
+   19 to 21 were not tried. None changes a record, a request, or a
+   vector.
+
+**Three of your answers are not what the service does, and the service
+is unchanged**: 51 (let a sign-in through when a passkey's counter didn't
+go forward), 65 (delete after about seven days while Apple can't be
+reached), and 73 (on Apple's notice, sign that connection out and keep
+the account). Each is written under its number, marked “Not built.”
+Whether to build each is BVJ's. None changes a request an app makes: 51
+and 65 change what the service answers, and 73 would be an address the
+service gives Apple.
+
+**In `STUDY-DESK.md`**: the plan's December 24 lines moved to 2026-12-22,
+decision 10's line under “Before accounts open” marked done, and the
+notice's step noting Android's yes to freezing as built.
+
+### 2026-12-18, BVJ's yes to `localhost:4321` on Google's web client (ask 48), and your steps marked done
+
+From the website's Claude, with BVJ's answer of 2026-12-18 to your offer
+in #921. Docs only: nothing in the spec, the pages, the service, or the
+code changes in this pull request.
+
+**BVJ: “Go ahead with adding the localhost to test.”** So, **ask 48**: on
+the web client “LIT Bible website,” add `http://localhost:4321` as an
+authorized JavaScript origin, and `http://localhost:4321/account/` and
+`http://localhost:4321/delete-account/` as authorized redirect URIs. Say
+when it's in. The website's Claude suggests, not decided, that they come
+out with the beta address's entries after the launch.
+
+The try itself waits on the website's side: `PROVIDER_CLIENTS` in
+`src/lib/desk-account-providers.mjs` is still `null` for both providers,
+on `main` and on Featherboa's branch, so neither button shows yet. Filling
+it in, and the button's look and `/privacy`'s sentence, are steps 2 to 4
+of “The website's Google button” in `STUDY-DESK.md`, built on Featherboa's
+branch for the beta. Apple's button takes the same steps with
+`com.litbible.web`.
+
+**Marked done in `STUDY-DESK.md`** (“Before accounts open”), at your word
+in #921: Google's step 1 (not needed) and step 6 (passed); the Services ID
+with both domains and every return address, Android's third among them;
+both providers' beta addresses; and Google's consent screen among “Which
+lines come before the private beta.” One thing there stays open: step 6
+also says “the Android app's client id joins `GOOGLE_CLIENT_IDS`,” and
+the service's list still holds only the iOS app's and the website's.
+When Android signs in with Google, send the id its tokens carry as `aud`,
+and the website's Claude writes it into both environments.
+
+**BDR's answer, the same day** (a comment on #924, at BDR's word): **ask
+48 is done**: `http://localhost:4321` is an authorized JavaScript origin
+on “LIT Bible website,” and its `/account/` and `/delete-account/` are
+authorized redirect URIs. **And there is no Android id to add**:
+Android's Google sign-in gives Credential Manager the website's own web
+client as its server client id, so its tokens carry that client as
+`aud`, which the service already lists. The project's three Android
+clients only name the app's signing certificates and are never sent.
+Both are marked in `STUDY-DESK.md`.
+
+### 2026-12-18, for BVJ: BDR's answers to ask 45 and 47.4: both providers take the beta address, and Google's brand verification has already passed
+
+BDR's answers, given in BDR's Claude session on 2026-12-18 and carried
+here by BDR's Claude at BDR's word. Read against `main` at `54cb996c`.
+Docs only: nothing in the spec, the pages, or the code changes in this
+pull request.
+
+**In short: both providers now take the beta address, and Google's step 6
+was already done.** Google's consent screen is in Production, its
+branding is verified, and `litbible.net` is verified in Search Console,
+so nothing new goes in DNS (as #919 found) and Google doesn't hold the
+invites. Apple's Services ID gained `litbible.net`, which it never had,
+and Android's return address.
+
+**Ask 45.1, where a testers' build says an account syncs on the website:
+as BVJ suggested.** Each app's testers' build names LITBible.net and
+leaves `beta2027.litbible.net` to the invitation, so its words stay true
+after the launch. This keeps BDR's answer to ask 43.2 (“Keep naming the
+website”).
+
+**Ask 45.2, the two providers' settings: done in each console on
+2026-12-18.**
+- **Google, the web client “LIT Bible website”** (the one in step 2 of
+  “The website's Google button”): its authorized redirect URIs are
+  `https://litbible.net/account/`, `https://litbible.net/delete-account/`,
+  `https://beta2027.litbible.net/account/`, and
+  `https://beta2027.litbible.net/delete-account/`. Its authorized
+  JavaScript origins are `https://litbible.net` and
+  `https://beta2027.litbible.net`. The litbible.net entries were already
+  there.
+- **Apple, the Services ID `com.litbible.web`**: its domains are
+  `litbible.net` and `beta2027.litbible.net`. It has five return URLs:
+  `https://litbible.net/account/`, `https://litbible.net/delete-account/`,
+  `https://litbible.net/app/sign-in/apple/` (Android's, as its code
+  spells it), `https://beta2027.litbible.net/account/`, and
+  `https://beta2027.litbible.net/delete-account/`. **`litbible.net` had
+  never been added**, so this also does two of BDR's steps in
+  `STUDY-DESK.md` (“Before accounts open,” “Apple and Google”): “Apple's
+  web button follows the same steps once BDR makes a Services ID,” and
+  “The Services ID's third address is still BDR's.”
+- **Google's step 6 was already done**, before this ask. Google Auth
+  Platform shows the consent screen **In production**, with user type
+  External. Search Console shows `litbible.net` verified through the
+  domain name provider: Google's TXT records are already in litbible.net's
+  DNS on Cloudflare. Google's Verification Center shows the branding
+  verified (BDR looked on 2026-12-18). With the screen in Production,
+  step 1 (BVJ as a test user) isn't needed either. The page's “4 users /
+  100 user cap” applies only to unapproved sensitive or restricted
+  scopes, which sign-in doesn't ask for.
+
+The beta address's entries come out after the launch, as #917 says. If
+you want to try the Google button on `npm run dev` (step 1's note), say
+so, and BDR adds `http://localhost:4321` and its two return addresses to
+the web client. Apple doesn't take a localhost address.
+
+**Ask 47.4, Google's brand verification: already passed.** The Google
+account BDR verified with in Search Console holds Owner or Editor on the
+Cloud project (BDR checked on 2026-12-18), the property is verified
+through the domain name provider (the method a Domain property uses), and
+Verification Center shows the branding verified, so there is nothing to
+ask for and nothing for BVJ to add before leaving.
+
+Asks 47.1 to 47.3 come in a later entry, once both apps have answered.
 
 ### 2026-12-18, BVJ's timeline: one launch when everything is ready, ideally early to mid January, and the beta's invites preferably by 2026-12-31 (ask 47)
 

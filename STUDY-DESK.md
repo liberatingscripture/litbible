@@ -6480,7 +6480,9 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
    emergency stop tried, each app's notice sheet and its stop on
    `suspended`, Sign in with Apple on production, and Google's consent
    screen in Production (the beta offers both buttons on the website,
-   BVJ, 2026-12-18). The rest come
+   BVJ, 2026-12-18). **Google's consent screen is done**: BDR found it
+   already in Production, its branding verified (2026-12-18, ask 47.4).
+   The rest come
    before the public opening, which for the website is Featherboa's merge
    (BVJ, 2026-12-18); the apps' attestation is the one BVJ moved there by
    name. The enforced policy, which comes before the website joins, is
@@ -6544,7 +6546,13 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
      1. **Be a test user** (BDR): add BVJ to the consent screen's test
         users, since it is in Testing. If it is to be tried on the dev
         server, add `http://localhost:4321` and its two return addresses
-        to the web client too.
+        to the web client too. **Not needed** (BDR, 2026-12-18): the
+        consent screen is in Production. **The dev server's address:
+        BVJ said yes on 2026-12-18** (“Go ahead with adding the localhost
+        to test”), so BDR adds it (`STUDY-DESK-FOR-THE-APPS.md`, ask 48).
+        **Added** (BDR, 2026-12-18, on #924): the origin and both return
+        addresses. Claude's suggestion, not decided: they come out with
+        the beta address after the launch.
      2. **The website's client id** (Claude, a PR):
         `PROVIDER_CLIENTS.google` in `src/lib/desk-account-providers.mjs`
         is the web client, `1077802480171-od1i…7jm3`, already in the
@@ -6561,14 +6569,32 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
         `litbible.net` in Google Search Console (a DNS record on BVJ's
         Cloudflare), add the consent screen's logo, pass Google's brand
         verification (2 to 3 business days), and move it to Production;
-        the Android app's client id joins `GOOGLE_CLIENT_IDS`.
+        the Android app's client id joins `GOOGLE_CLIENT_IDS`. **Done**
+        (BDR, 2026-12-18, ask 47.4): `litbible.net` was already
+        verified in Search Console through the domain name provider, by an
+        account that holds Owner or Editor on the Cloud project; the
+        branding is verified; and the consent screen is in Production,
+        user type External. No DNS record of BVJ's was needed. **Android's
+        client id isn't needed** (BDR, 2026-12-18, on #924): Android's
+        Google sign-in gives Credential Manager the website's web client
+        as its server client id, so its tokens carry that client as
+        `aud`, which `GOOGLE_CLIENT_IDS` already lists. The project's
+        three Android clients only name the app's signing certificates
+        and are never sent.
      Apple's web button follows the same steps once BDR makes a Services ID
-     with the same two return addresses. **Both buttons come before the
-     private beta's invites** (BVJ, 2026-12-18, under “Decisions”), step
-     6 included, with the beta address's two return addresses beside
-     litbible.net's (`https://beta2027.litbible.net/account/` and
-     `/delete-account/`), taken out after the launch. **BDR's new Apple key** comes
-     before production.
+     with the same two return addresses. **The Services ID is ready**
+     (BDR, 2026-12-18, ask 45.2): `com.litbible.web`, already in the
+     service's `APPLE_CLIENT_IDS`, now has `litbible.net` and
+     `beta2027.litbible.net` as its domains (`litbible.net` had never been
+     added) and both pages' return addresses on each. **Both buttons come
+     before the private beta's invites** (BVJ, 2026-12-18, under
+     “Decisions”), step 6 included, with the beta address's two return
+     addresses beside litbible.net's (`https://beta2027.litbible.net/account/`
+     and `/delete-account/`), taken out after the launch. **Those are on
+     both providers** (BDR, 2026-12-18, ask 45.2). What is left for the
+     buttons is the website's: steps 2 to 5, for each provider, on
+     Featherboa's branch (`PROVIDER_CLIENTS` is still `null` for both, there
+     and on `main`). **BDR's new Apple key** comes before production.
      **Android's Apple sign-in** (BVJ, 2026-11-30, under “Decisions”):
      a third return address on the Services ID,
      `https://litbible.net/app/sign-in/apple/` (BDR), and a small page at
@@ -6576,8 +6602,8 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
      (2026-11-30, PR #753; `src/pages/CLAUDE.md`, “The apps' return
      address”): no script, noindex, and headers that keep Cloudflare's
      analytics off it and allow no request beyond its own stylesheet,
-     fonts, and emblem. The Services ID's third address
-     is still BDR's, and whether `assetlinks.json` needs a line still
+     fonts, and emblem. **The Services ID's third address is done** (BDR,
+     2026-12-18, ask 45.2). Whether `assetlinks.json` needs a line still
      waits on Android's first device run.
    - **The spare key, built** (a Fable session; SK1 to SK5, below), with
      its secret typed by BVJ for each environment and two-step sign-in
@@ -10082,7 +10108,9 @@ likely”).
    “Sign in with Google before outside testers only if they are offered
    it”: they are. Claude's suggestion, not decided: if Google's brand
    verification hasn't passed by the day invites go out, the beta starts
-   with Apple and Google follows when it passes.
+   with Apple and Google follows when it passes. **No longer needed**: it
+   had already passed (BDR, 2026-12-18, ask 47.4), and both providers
+   took the beta address's return addresses that day (ask 45.2).
 
 **What the address takes** (Claude's reading of Cloudflare's docs and the
 code, 2026-12-18):
@@ -10154,7 +10182,10 @@ Search Console's list of users: three owners, each marked Verified, BDR's
 account and BVJ's two Google accounts. So BVJ has nothing to add before
 leaving, and what is left is BDR's (ask 47.4): confirm that the account
 holding Owner or Editor on the Cloud project is one of those three, and
-ask for brand verification once the consent screen's logo is in.
+ask for brand verification once the consent screen's logo is in. **BDR's
+answer the same day** (#921): the account is one of them, and the
+brand verification had already passed, with the consent screen in
+Production.
 
 ### 2026-12-18 (where the tie rule of syncing stops)
 
@@ -10316,6 +10347,8 @@ session, in those words or their own (“Yes, all three”; “4, yes”; “yes
    steps in “Before accounts open,” “Apple and Google,” step 6, and BVJ's
    one, the DNS record that verifies `litbible.net` with Google, after
    2026-12-28. A build that only BDR and BVJ install doesn't need it.
+   **Done** (BDR, 2026-12-18, ask 47.4): the brand verification had
+   already passed, and BVJ's record wasn't needed.
 
 Also answered: **“Notebook” with its capital in the website's sentence for
 a suspension with no notice** (BDR's request in #904) is already on
@@ -10339,7 +10372,9 @@ recommendations 1 and 4), again as the website's Claude recommended
    `/approvals/:id`, `/ways/:id`): the routes are rare, only the account's
    owner can read Cloudflare's sample, for 30 days, `/privacy` will say
    such a record exists, and moving them days before the freeze would
-   change both apps and the website. BDR can say otherwise under ask 42.4.
+   change both apps and the website. **BDR agreed under ask 42.4** (2026-12-17, with
+   Android; iOS would have moved them if BVJ were willing; `STUDY-DESK-FOR-THE-APPS.md`, “from
+   the apps: asks 40, 42, and 43”), so they stay.
 
 Still open: the dated note in LSC's records on why no export filing is
 owed (19; the website's Claude drafts it for BVJ).
