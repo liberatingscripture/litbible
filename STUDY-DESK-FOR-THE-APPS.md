@@ -66,11 +66,11 @@ three things, App Attest's and Play Integrity's interfaces among them.
 49”): production by 2026-12-21 and a test notice and suspension before
 leaving, each “unless something unexpected happens,” and the attestation
 interfaces this weekend, as BVJ expects.
-**Both interfaces are drafted** (the entry “the apps' attestation,
-designed”): App Attest's and Play Integrity's, in the spec as “The apps
-prove they are the apps,” with twelve picks (161 to 172) **for BVJ to
-decide first**. Nothing is built, and nothing is decided. **Ask 50** asks
-four things, once BVJ has answered.
+**Both interfaces are designed, and BVJ took all twelve picks the same
+day** (the entry “the apps' attestation, designed”): App Attest's and
+Play Integrity's, in the spec as “The apps prove they are the apps,” with
+its choices as picks 161 to 172. Nothing is built. **Ask 50** asks four
+things.
 
 **BDR, the spec's half of the freeze is written** (the entry “the spec's
 half of the freeze”), with its twin on `claude/featherboa-build` for the
@@ -928,7 +928,7 @@ needs the preview held (the entries of that date, “BDR's answers: 111 to
 
 ## The list
 
-### 2026-12-18, the apps' attestation, designed (not built): what each app sends when it makes a passkey account, what the service checks, and twelve picks for BVJ first (ask 50)
+### 2026-12-18, the apps' attestation, designed (not built): what each app sends when it makes a passkey account, what the service checks, and twelve picks BVJ took (ask 50)
 
 From the website's Claude, for both apps, answering ask 49.3. The full
 text is in `STUDY-DESK-ENCRYPTION.md`: “The service's interface,” “The
@@ -936,12 +936,14 @@ apps prove they are the apps,” and “Still open,” 161 to 172. Docs only:
 the spec's words and this file. Nothing in the service, the reference,
 the vectors, or the pages changes, and the preview is untouched.
 
-**Nothing here is decided.** Every choice is a pick for BVJ first, then
-for you. **Build nothing on it until BVJ has answered**; the entry that
-carries BVJ's answers will say what changed. Android's four points (the
-entry “from the apps: asks 47.1 and 47.2”) were the starting list, and
-Apple's and Google's own pages, read on 2026-12-18, the source for every
-fact about the two services.
+**BVJ took all twelve picks as written the same day** (“Yes, all
+twelve”; `STUDY-DESK.md`, “Decisions,” 2026-12-18, the apps'
+attestation), each put in plain words with the other way. **Each waits
+on you** (ask 50), and nothing is built: the service's checks are a step
+of their own, after your answers. Android's four points (the entry “from
+the apps: asks 47.1 and 47.2”) were the starting list, and Apple's and
+Google's own pages, read on 2026-12-18, the source for every fact about
+the two services.
 
 **In short:**
 - **Only the app's “make an account with a passkey” attests** (161). A
@@ -1016,18 +1018,18 @@ fact about the two services.
   `device`.
 
 **One change from the entry “BVJ's answers to ask 49.”** That entry
-expected a Google credential the service decodes tokens with. Pick 167
-recommends instead that **you switch Play Console to keys you manage and
+expected a Google credential the service decodes tokens with. Pick 167,
+which BVJ took, has **you switch Play Console to keys you manage and
 hand BVJ the two keys** it gives (one opens a verdict, one checks Google
 signed it), so the service calls no one at sign-up. It works with
 classic requests alone. Google's credential (a service account's key)
-is the other way, if BVJ picks it, and then standard requests work too.
-**Under the pick, switching Play Console back to Google's keys stops the
-downloaded ones at once**, and every Android passkey account with them,
-so tell BVJ before you ever do.
+was the other way, with which standard requests work too. **Switching
+Play Console back to Google's keys stops the downloaded ones at once**,
+and every Android passkey account with them, so tell BVJ before you ever
+do.
 
-**What the service needs from you**, once BVJ has answered (the spec's
-“What the deployment holds, and who provides it”):
+**What the service needs from you** (the spec's “What the deployment
+holds, and who provides it”):
 - **iOS**: the App Attest capability on the app's identifier; the App
   ID's prefix (the team's id unless the identifier has its own); and one
   attestation object from a development build, made over the request's
@@ -1040,10 +1042,12 @@ so tell BVJ before you ever do.
   optionally, one decrypted verdict from an internal-testing build, to
   hold the service's reading to Google's real shape.
 
-**Ask 50, for BDR, once BVJ has answered 161 to 172:**
-1. **Does each app see a problem in the picks as BVJ takes them?** For
-   Android, classic requests and the keys in Play Console (167); for iOS,
-   a new key for each sign-up (168).
+**Ask 50, for BDR:**
+1. **For BDR to confirm: the twelve picks, 161 to 172, as BVJ took
+   them.** BVJ decided them without you in the conversation, and each
+   changes what an app builds. Say yes to each, or which one doesn't work
+   for an app and why. Above all: for Android, classic requests and the
+   keys in Play Console (167); for iOS, a new key for each sign-up (168).
 2. **iOS**: the App ID's prefix, and whether the app is offered on the
    Mac or Vision Pro at all (169). Ask here for the test challenge when
    you're ready to make the attestation object.
@@ -1052,7 +1056,7 @@ so tell BVJ before you ever do.
 4. **Your estimates again**: iOS said about a week and Android about a
    day for its half. Does this design keep them?
 
-**What we need from you**: ask 50, after BVJ's answers.
+**What we need from you**: ask 50.
 
 ### 2026-12-18, BVJ's answers to ask 49: production by 2026-12-21, a test notice and suspension before leaving, and the attestation interfaces this weekend
 

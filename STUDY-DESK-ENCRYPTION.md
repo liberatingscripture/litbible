@@ -50,7 +50,8 @@ unchanged, so each is a change to the service still to make, or to decline (BVJ�
 apps prove they are the apps”): what the iOS app sends for App Attest and the Android app for
 Play Integrity when it makes a passkey account, and when the service checks it, which BVJ requires
 before the apps’ public release with accounts (86). It only adds to the interface. Its twelve
-choices are picks under “Still open,” 161 to 172, **for BVJ** and then BDR, and none is taken yet.
+choices are picks under “Still open,” 161 to 172. **BVJ took all twelve as written on 2026-12-18**
+(“Yes, all twelve”), and they wait on BDR (`STUDY-DESK-FOR-THE-APPS.md`, ask 50).
 
 **A notice the service can put on a reader’s devices is built in the service** (2026-12-15;
 “The service’s interface,” “A notice from the service”; the preview takes it when its pull
@@ -3912,10 +3913,11 @@ DELETE /ways/<id>
 
 ### The apps prove they are the apps (designed 2026-12-18, not built)
 
-**Designed, not built: nothing in this section is in the service, and nothing in it is decided.**
-It answers “Still open,” 86, and ask 49.3 of `STUDY-DESK-FOR-THE-APPS.md`: what each app sends to
-prove it is the real app, and when the service checks it. Every choice it makes is a pick under
-“Still open,” 161 to 172, **for BVJ** and then BDR. It only adds to the interface: one member of
+**Designed, not built: nothing in this section is in the service yet.** It answers “Still open,”
+86, and ask 49.3 of `STUDY-DESK-FOR-THE-APPS.md`: what each app sends to prove it is the real app,
+and when the service checks it. Every choice it makes is a pick under “Still open,” 161 to 172,
+**and BVJ took all twelve as written on 2026-12-18** (“Yes, all twelve”); they wait on BDR (ask
+50). It only adds to the interface: one member of
 `GET /sign-in`’s answer, one member of `POST /sign-in/new-passkey`, one rule, and one refusal. A
 client that sends nothing new is answered as today until a deployment requires the proof (163).
 
@@ -4129,11 +4131,12 @@ must be told to add.
   as files, the way Apple’s key came; and **no switch back to Google’s keys without telling BVJ
   first**, since switching back stops the downloaded keys at once, and every Android passkey account
   with them (167).
-- **From BVJ**: the picks; the two secrets set from BDR’s files by path, never opened, pasted, or
-  attached in a conversation (`workers/CLAUDE.md`); and `ATTESTATION_REQUIRED` in production’s
-  configuration, in the change that opens accounts.
+- **From BVJ**: the picks (taken, all twelve, on 2026-12-18); the two secrets set from BDR’s files
+  by path, never opened, pasted, or attached in a conversation (`workers/CLAUDE.md`); and
+  `ATTESTATION_REQUIRED` in production’s configuration, in the change that opens accounts.
 - **Building the checks is a later step of its own**: a pull request to `workers/notebook-service/`,
-  which redeploys the preview when it merges, with this section and the picks as BVJ takes them.
+  which redeploys the preview when it merges, built to this section and the picks as BVJ took them,
+  with BDR’s answers to ask 50.
 
 ### The preview’s way in
 
@@ -5389,12 +5392,14 @@ nothing new is answered as before.
 2. **One label**, `lit-attest/1` (“Labels”).
 3. **One rule and one word** under “What the service answers when it refuses”: `attestation`, and
    `attestation_refused`.
-4. **Twelve picks**, “Still open,” 161 to 172, each for BVJ and then BDR, with a pointer from 86.
+4. **Twelve picks**, “Still open,” 161 to 172, with a pointer from 86. **BVJ took all twelve as
+   written on 2026-12-18** (“Yes, all twelve”), and each waits on BDR (ask 50).
 5. **Pointers** from “Signing in” (Turnstile) and “How often a client may ask.”
 
 The entry “BVJ’s answers to ask 49” expected a Google credential the service would decode Play
-Integrity’s tokens with. Pick 167 recommends two keys from Play Console instead, which need no
-call to Google, and keeps Google’s credential as the other way.
+Integrity’s tokens with. Pick 167 has the service open them itself with two keys from Play
+Console instead, which need no call to Google, and keeps Google’s credential as the other way;
+BVJ took it with the rest.
 
 ## Still open
 
@@ -5975,7 +5980,8 @@ Changing one before the freeze is cheap. The numbers go on from 73:
     launch**, with the design as built. **BVJ, 2026-12-17: before the apps’ public release with
     accounts, not before their private beta** (`STUDY-DESK.md`, “Decisions”). **Both interfaces
     are designed and not built** (2026-12-18): “The apps prove they are the apps,” under “The
-    service’s interface,” with its choices as picks 161 to 172, for BVJ and then BDR.
+    service’s interface,” with its choices as picks 161 to 172. **BVJ took all twelve as written
+    that day**, and they wait on BDR (ask 50).
 87. **The link a QR code carries is `https://litbible.net/account/connect/#a=<16 characters>`,
     the code’s characters unbroken.** “The link” recommended this shape and left the exact
     address to be settled. The website’s account page shows it as a QR code beside the code in
@@ -6879,8 +6885,11 @@ the words’ step).
 
 **161 to 172 are the apps’ attestation, designed and not built** (2026-12-18; “The apps prove they
 are the apps,” and “Designed for the apps’ attestation”). Each is a choice the design made, with a
-pick and the other way, **for BVJ** and then BDR. None is taken yet, and the service has none of
-it. Each is written for a reader who has never met attestation (“What attestation is”).
+pick and the other way, and each was put to BVJ in plain words, written for a reader who has never
+met attestation (“What attestation is”). **BVJ took all twelve as written on 2026-12-18**: asked
+“Take the twelve attestation picks (161 to 172) as recommended?”, BVJ answered “Yes, all twelve”
+(`STUDY-DESK.md`, “Decisions,” 2026-12-18, the apps’ attestation). **Each waits on BDR**
+(`STUDY-DESK-FOR-THE-APPS.md`, ask 50), and the service has none of it yet.
 
 161. **Only an app’s new passkey account asks for the proof** (“Which request carries it”). Three
      requests can make an account: a new passkey, and a first Sign in with Apple or with Google.
