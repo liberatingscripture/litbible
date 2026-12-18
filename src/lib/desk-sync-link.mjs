@@ -98,6 +98,35 @@ export function readLink(value) {
 }
 
 /**
+ * Whether the browser holds a database by this name, asked without opening
+ * one: true or false, or null where it can't say (a browser without
+ * `indexedDB.databases()`, or one that refuses it), and the caller opens as
+ * it always did.
+ *
+ * WHY A LOOK ASKS FIRST (the account try-out, 2026-12-17). The way to open a
+ * database "only if it's there" is to open it with no version and abort the
+ * upgrade that fires when it isn't. A page that left with such an open still
+ * pending (the home page's look, say, as the reader went on to set up an
+ * account) held up every open of that name on the next page, the store's own
+ * included, for up to ten seconds, in Chrome and Edge alike: the account page
+ * gave up on its notebook after a join the service had accepted. A look that
+ * finds no database never opens one, so no upgrade is ever begun and aborted.
+ *
+ * @param {IDBFactory} idb
+ * @param {string} name
+ * @returns {Promise<boolean | null>}
+ */
+export async function holdsDatabase(idb, name) {
+  if (typeof idb?.databases !== "function") return null;
+  try {
+    const list = await idb.databases();
+    return Array.isArray(list) ? list.some((db) => db?.name === name) : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Whether the browser is linked, read without the store and without creating
  * the notebook's database (as the first stage's other looks are,
  * src/lib/desk-first-stage.mjs). Resolves true or false; false when it can't
@@ -130,30 +159,35 @@ export function peekLink({ idb, timeout = 3000 }) {
       resolve(answer);
     };
     const timer = setTimeout(() => finish(none), timeout);
-    let open;
-    try {
-      open = idb.open("lit-desk");
-    } catch {
-      finish(none);
-      return;
-    }
-    // No notebook yet: creating one here would leave an empty database without the store's tables.
-    open.onupgradeneeded = () => open.transaction.abort();
-    open.onerror = (e) => {
-      e?.preventDefault?.();
-      finish(none);
-    };
-    open.onsuccess = () => {
-      const db = open.result;
-      if (done) return finish(none, db);
+    // No notebook at all: nothing is linked, and nothing is opened (holdsDatabase says why).
+    holdsDatabase(idb, "lit-desk").then((held) => {
+      if (done) return;
+      if (held === false) return finish(none);
+      let open;
       try {
-        if (!db.objectStoreNames.contains("meta")) return finish(none, db);
-        const req = db.transaction("meta", "readonly").objectStore("meta").get(SYNC_META);
-        req.onsuccess = () => finish(readLink(req.result), db);
-        req.onerror = () => finish(none, db);
+        open = idb.open("lit-desk");
       } catch {
-        finish(none, db);
+        finish(none);
+        return;
       }
-    };
+      // No notebook yet: creating one here would leave an empty database without the store's tables.
+      open.onupgradeneeded = () => open.transaction.abort();
+      open.onerror = (e) => {
+        e?.preventDefault?.();
+        finish(none);
+      };
+      open.onsuccess = () => {
+        const db = open.result;
+        if (done) return finish(none, db);
+        try {
+          if (!db.objectStoreNames.contains("meta")) return finish(none, db);
+          const req = db.transaction("meta", "readonly").objectStore("meta").get(SYNC_META);
+          req.onsuccess = () => finish(readLink(req.result), db);
+          req.onerror = () => finish(none, db);
+        } catch {
+          finish(none, db);
+        }
+      };
+    });
   });
 }

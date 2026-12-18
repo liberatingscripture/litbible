@@ -7,6 +7,8 @@
 // reaches for it. Pure, apart from the IndexedDB read, which is handed its
 // factory, so the tests run it against fake-indexeddb.
 
+import { holdsDatabase } from "./desk-sync-link.mjs";
+
 // The notebook's database, as src/scripts/desk/store.js opens it, and its
 // change channel (CHANNEL in desk-store-core.mjs). Repeated here so the first
 // stage needn't import either; test/desk-first-stage.test.js holds them equal.
@@ -73,38 +75,43 @@ export function peekNotebook({ idb, KeyRange, where, timeout = PEEK_TIMEOUT_MS }
       resolve(answer);
     };
     const timer = setTimeout(() => finish(null), timeout);
-    let open;
-    try {
-      open = idb.open(DB_NAME);
-    } catch (_) {
-      finish(null);
-      return;
-    }
-    let created = false;
-    open.onupgradeneeded = () => {
-      created = true;
-      open.transaction.abort();
-    };
-    open.onerror = (e) => {
-      e?.preventDefault?.();
-      finish(created ? false : null);
-    };
-    open.onsuccess = () => {
-      const db = open.result;
-      if (done) return finish(null, db);
+    // No notebook at all: nothing to draw, and nothing is opened (holdsDatabase, desk-sync-link.mjs).
+    holdsDatabase(idb, DB_NAME).then((held) => {
+      if (done) return;
+      if (held === false) return finish(false);
+      let open;
       try {
-        if (!db.objectStoreNames.contains(RECORDS)) return finish(null, db);
-        const req = db
-          .transaction(RECORDS, "readonly")
-          .objectStore(RECORDS)
-          .index(CHAPTER_INDEX)
-          .count(drawnRange(where, KeyRange));
-        req.onsuccess = () => finish(req.result > 0, db);
-        req.onerror = () => finish(null, db);
+        open = idb.open(DB_NAME);
       } catch (_) {
-        finish(null, db);
+        finish(null);
+        return;
       }
-    };
+      let created = false;
+      open.onupgradeneeded = () => {
+        created = true;
+        open.transaction.abort();
+      };
+      open.onerror = (e) => {
+        e?.preventDefault?.();
+        finish(created ? false : null);
+      };
+      open.onsuccess = () => {
+        const db = open.result;
+        if (done) return finish(null, db);
+        try {
+          if (!db.objectStoreNames.contains(RECORDS)) return finish(null, db);
+          const req = db
+            .transaction(RECORDS, "readonly")
+            .objectStore(RECORDS)
+            .index(CHAPTER_INDEX)
+            .count(drawnRange(where, KeyRange));
+          req.onsuccess = () => finish(req.result > 0, db);
+          req.onerror = () => finish(null, db);
+        } catch (_) {
+          finish(null, db);
+        }
+      };
+    });
   });
 }
 
@@ -145,51 +152,56 @@ export function peekReminder({ idb, now, staleDays = 7, timeout = PEEK_TIMEOUT_M
       resolve(answer);
     };
     const timer = setTimeout(() => finish(null), timeout);
-    let open;
-    try {
-      open = idb.open(DB_NAME);
-    } catch (_) {
-      finish(null);
-      return;
-    }
-    open.onupgradeneeded = () => open.transaction.abort();
-    open.onerror = (e) => {
-      e?.preventDefault?.();
-      finish(null);
-    };
-    open.onsuccess = () => {
-      const db = open.result;
-      if (done) return finish(null, db);
+    // No notebook at all: no reminder, and nothing is opened (holdsDatabase, desk-sync-link.mjs).
+    holdsDatabase(idb, DB_NAME).then((held) => {
+      if (done) return;
+      if (held === false) return finish(null);
+      let open;
       try {
-        if (!db.objectStoreNames.contains(RECORDS) || !db.objectStoreNames.contains(META_STORE)) return finish(null, db);
-        const tx = db.transaction([META_STORE, RECORDS], "readonly");
-        const metaReq = tx.objectStore(META_STORE).get(LAST_EXPORT_META);
-        metaReq.onerror = () => finish(null, db);
-        metaReq.onsuccess = () => {
-          const stored = metaReq.result;
-          const iso = typeof stored === "string" ? stored : stored && typeof stored.at === "string" ? stored.at : null;
-          const lastExport = iso && Number.isFinite(Date.parse(iso)) ? iso : null;
-          const cutoff = now.getTime() - staleDays * 86_400_000;
-          // A backup newer than the cutoff means nothing is due; no scan.
-          if (lastExport && Date.parse(lastExport) > cutoff) return finish({ lastExport, hasRecords: false, oldest: null }, db);
-          const cursorReq = tx.objectStore(RECORDS).openCursor();
-          cursorReq.onerror = () => finish(null, db);
-          cursorReq.onsuccess = () => {
-            const cursor = cursorReq.result;
-            if (!cursor) return finish({ lastExport, hasRecords: false, oldest: null }, db);
-            const r = cursor.value;
-            if (r && r.kind !== "trash") {
-              const made = Date.parse(r.created ?? "");
-              if (lastExport) return finish({ lastExport, hasRecords: true, oldest: null }, db);
-              if (Number.isFinite(made) && made <= cutoff) return finish({ lastExport, hasRecords: true, oldest: r.created }, db);
-            }
-            cursor.continue();
-          };
-        };
+        open = idb.open(DB_NAME);
       } catch (_) {
-        finish(null, db);
+        finish(null);
+        return;
       }
-    };
+      open.onupgradeneeded = () => open.transaction.abort();
+      open.onerror = (e) => {
+        e?.preventDefault?.();
+        finish(null);
+      };
+      open.onsuccess = () => {
+        const db = open.result;
+        if (done) return finish(null, db);
+        try {
+          if (!db.objectStoreNames.contains(RECORDS) || !db.objectStoreNames.contains(META_STORE)) return finish(null, db);
+          const tx = db.transaction([META_STORE, RECORDS], "readonly");
+          const metaReq = tx.objectStore(META_STORE).get(LAST_EXPORT_META);
+          metaReq.onerror = () => finish(null, db);
+          metaReq.onsuccess = () => {
+            const stored = metaReq.result;
+            const iso = typeof stored === "string" ? stored : stored && typeof stored.at === "string" ? stored.at : null;
+            const lastExport = iso && Number.isFinite(Date.parse(iso)) ? iso : null;
+            const cutoff = now.getTime() - staleDays * 86_400_000;
+            // A backup newer than the cutoff means nothing is due; no scan.
+            if (lastExport && Date.parse(lastExport) > cutoff) return finish({ lastExport, hasRecords: false, oldest: null }, db);
+            const cursorReq = tx.objectStore(RECORDS).openCursor();
+            cursorReq.onerror = () => finish(null, db);
+            cursorReq.onsuccess = () => {
+              const cursor = cursorReq.result;
+              if (!cursor) return finish({ lastExport, hasRecords: false, oldest: null }, db);
+              const r = cursor.value;
+              if (r && r.kind !== "trash") {
+                const made = Date.parse(r.created ?? "");
+                if (lastExport) return finish({ lastExport, hasRecords: true, oldest: null }, db);
+                if (Number.isFinite(made) && made <= cutoff) return finish({ lastExport, hasRecords: true, oldest: r.created }, db);
+              }
+              cursor.continue();
+            };
+          };
+        } catch (_) {
+          finish(null, db);
+        }
+      };
+    });
   });
 }
 

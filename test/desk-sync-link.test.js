@@ -8,7 +8,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { IDBFactory } from "fake-indexeddb";
 
-import { SERVICES, SYNC_DB, SYNC_META, allowedService, makeLink, peekLinked, readLink } from "../src/lib/desk-sync-link.mjs";
+import { SERVICES, SYNC_DB, SYNC_META, allowedService, holdsDatabase, makeLink, peekLinked, readLink } from "../src/lib/desk-sync-link.mjs";
 
 const NOTEBOOK = "6b0b6f0e-2f0f-4c53-9d0a-0a7f1c4f2b11";
 const LINK = "0f9d3c52-7a61-4d0e-8a57-3e5b6f1c2d90";
@@ -115,6 +115,33 @@ test("the look never creates the notebook", async () => {
   const idb = new IDBFactory();
   assert.equal(await peekLinked({ idb }), false);
   assert.deepEqual(await idb.databases(), [], "no database was left behind");
+});
+
+test("a browser with no notebook is never opened at all: no upgrade is begun and aborted (the try-out, 2026-12-17)", async () => {
+  const idb = new IDBFactory();
+  const opened = [];
+  const watched = { databases: () => idb.databases(), open: (...args) => (opened.push(args), idb.open(...args)) };
+  assert.equal(await peekLinked({ idb: watched }), false);
+  assert.deepEqual(opened, [], "the look asked databases() and opened nothing");
+  // With a notebook there, it opens it as before.
+  await notebookDb(idb, { value: link() });
+  assert.equal(await peekLinked({ idb: watched }), true);
+  assert.equal(opened.length, 1);
+});
+
+test("holdsDatabase says yes, no, or that it can't tell, and a browser that can't tell is opened as before", async () => {
+  const idb = new IDBFactory();
+  assert.equal(await holdsDatabase(idb, "lit-desk"), false);
+  await notebookDb(idb);
+  assert.equal(await holdsDatabase(idb, "lit-desk"), true);
+  assert.equal(await holdsDatabase(idb, SYNC_DB), false);
+  assert.equal(await holdsDatabase({ open: () => ({}) }, "lit-desk"), null, "no databases()");
+  assert.equal(await holdsDatabase({ databases: () => Promise.reject(new Error("refused")) }, "lit-desk"), null);
+  // An older browser with no databases(): the versionless open and its abort, as before.
+  const old = new IDBFactory();
+  const noList = { open: (...args) => old.open(...args) };
+  assert.equal(await peekLinked({ idb: noList }), false);
+  assert.deepEqual(await old.databases(), [], "and still no database left behind");
 });
 
 test("the look gives up, as not linked, when the browser doesn't answer", async () => {
