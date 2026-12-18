@@ -5599,7 +5599,7 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
        holds that in the source, and in the built site no page reaches
        the sync's one chunk statically (about 49 KB before compression).
      - **The content security policy** names the service's two origins
-       in `connect-src`. It is still report-only; enforcing it is 4i.
+       in `connect-src`. It was report-only then; 4i enforces it.
      **What 4h must supply.** The connector takes its session and keys
      from whoever calls it, and `start.js` is the whole surface:
      - `linkNotebook({ store, service, token, notebook, device, keyring,
@@ -6032,6 +6032,11 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
      Until then the policy named no address and nothing received a
      report, so there was no week to review. Enforcing is still to do,
      after the week and 4h's pages.
+     **Enforced: built 2026-12-17, on `main`** (BVJ chose where and how
+     that day, under “Decisions”), and live when BVJ merges it, which
+     Claude suggested for after BVJ is back on 2026-12-28. The week's
+     reading, what was built, and what was and wasn't seen are the last
+     four items below, from “The week, read.”
      - **Without `'unsafe-inline'` in `script-src`** (BVJ, 2026-11-26;
        Study Desk Audit 9, SEC9-4). With it, an injected inline script
        would run and could use the session and device keys the policy is
@@ -6115,6 +6120,114 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
        page loaded nothing from outside the list. That was one browser, on
        the preview's host, with nothing clicked: the list is not changed
        here, and these go on the week's list.
+     - **The week, read 2026-12-17** (BVJ: “Yes, read them”). Claude ran
+       `npm run summary` for the week and on through 2026-12-17, two
+       reads of the database that change nothing, and saved the rows
+       (counts only) in the session group's notes folder, since counts
+       are deleted after 30 days. **51 reports in the week, on six of its
+       seven days (none on 2026-11-27), and 105 through 2026-12-17.**
+       Every one was under the report-only list: the enforced rules
+       blocked nothing, and no row came from an extension. By what was
+       blocked:
+       1. **The donation box on `/support/`**: fonts from
+          `fonts.gstatic.com` (30), stylesheets from
+          `secure.givelively.org` (14) and `fonts.googleapis.com` (12), in
+          Safari and Chromium browsers. The first gaps above, now from
+          readers. **Allowed.**
+       2. **`fonts.gstatic.com` on `/luke-1/`**, ten in one Chromium
+          browser on 2026-11-28 and 29. The page loads no such font, so
+          most likely an extension or the browser's translation; (1)
+          covers it anyway.
+       3. **WebAssembly on eight pages and in Pagefind's worker** (19), in
+          Chromium browsers and Firefox: search, from the header's box
+          and /search. **Allowed with `'wasm-unsafe-eval'`**, which lets a
+          page compile WebAssembly and allows no eval of script text. The
+          worker gets only the header's policy, so the header carries it.
+       4. **`connect.facebook.net` on `/`, `/read/`, `/apps/`, and the
+          podcast pages** (15), Safari alone. The site loads nothing from
+          Meta; the likeliest source is Facebook's or Instagram's in-app
+          browser putting its script into the pages it opens. **Left
+          out**: enforced, that script doesn't run, and the page is the
+          same.
+       5. **`platform.twitter.com` on `/articles/many-and-all/`** (4),
+          Safari. The article embeds a post with X's `widgets.js`. **Left
+          out (BVJ, 2026-12-18: “Keep it blocked, and host the picture
+          locally,” then “I'd really like the picture of Josiah's
+          post”)**. Allowed, X's script would run with the reach of every
+          page of the origin, the account's IndexedDB included, and
+          `/privacy` would name a third company that loads on a page.
+          Blocked, the post showed only as the quotation its markup held,
+          without its picture. So the article now shows a picture of the
+          whole post as X's embed draws it
+          (`/images/articles/many-and-all-post.webp`, captured 2026-12-18
+          in headless Chrome at 2×), linked to the post, in place of the
+          embed: the quotation and the `<script>` line are gone, so the
+          page asks X for nothing. The post's own picture is Josiah
+          Hawthorne's screenshot of Romans 5:13–19 in the NIV, so the
+          caption gives Biblica's notice: Biblica allows up to 500 verses
+          without written permission, with that notice
+          (`IMAGE-CREDITS.md`). The page's hidden description of the post
+          (`sr-only`) was already there and stays.
+       6. **`example.com` on `/csp-report-check/`** (1): the deploy
+          check's own row.
+       **Not in the reports, because no reader used it**: the Sheets'
+       present mode shows its slides from `blob:` addresses, so `img-src`
+       takes `blob:` (found in the code, then seen in a browser).
+     - **What was built** (BVJ, 2026-12-17: A, on `main`, and “meta,”
+       each page's own script policy). `public/_headers` has one policy,
+       enforced, and no report-only copy. Beside the old list it adds
+       `'wasm-unsafe-eval'`, givelively's and Google Fonts' stylesheets,
+       Google Fonts' fonts, and `blob:` pictures, and takes in the four
+       structural rules that were enforced already. When the build ends,
+       `cspHashes()` (`src/lib/csp-hashes.mjs`, registered in
+       `astro.config.mjs`) writes each page's script policy, a
+       `<meta http-equiv>` first in its `<head>`: the header's
+       `script-src` without `'unsafe-inline'`, and the hashes of that
+       page's inline scripts (360 pages on 2026-12-17). `check:links`
+       fails a built page without its policy, with a script ahead of it,
+       or missing a hash, so CI fails instead of the page.
+       `test/csp-hashes.test.js` and `test/csp-reporting.test.js` hold
+       the pieces, and `public/CLAUDE.md` has the rules. `/privacy` is
+       unchanged: what a report sends and what is kept are the same.
+     - **Verified, 2026-12-17, on the built site served by
+       `wrangler pages dev dist`**, which applies `_headers` (in the
+       app's Chromium, and in headless Chrome 159). The header's policy
+       came with every page and no report-only one did, and the page's
+       own policy stood first in `<head>`. A control, an inline script
+       added at run time and a picture from another site, was blocked
+       and logged. **No page blocked anything**: the home page, a
+       chapter, Read View, /read, /search with Pagefind's results,
+       /glossary, /support (the donation box's script, three stylesheets,
+       and its font), the podcast page's three players, /contact and
+       /app-support with Turnstile's script, /apps, /release-notes, a
+       book intro, the 404 page, /privacy, /delete-account, the
+       Collective's page, /articles, and with `?desk=on` a chapter,
+       /desk, /notebook, /sheets, /collections, and /desk/help, where a
+       `blob:` picture loaded as present mode loads one.
+       `/articles/many-and-all/` blocked X's script alone, with the
+       quotation in place. **The account pages** ran against a local
+       notebook service with Cloudflare's test Turnstile keys, its
+       address added to `connect-src` in the built copy of `_headers`
+       for the run alone. In the app's browser, “Create an account”
+       loaded Turnstile's script and its challenge frame, and the
+       service accepted the token. SK4's two-device walk in headless
+       Chrome (setup, a second device joining, the delete box, a
+       chapter's notice, end-to-end encryption on and off, a device
+       removed and added back, and signing out) ran to its end with no
+       error in the page and no block, by the browser's log and its
+       `securitypolicyviolation` events; the same capture, tried first
+       on an injected script, caught the block.
+     - **Verified by BVJ, 2026-12-18, on the pull request's Pages
+       preview** (the enforced headers, in BVJ's own browser): the
+       donation box on `/support/` through to the point of paying, without
+       paying; and “Many and All” with the post's picture. In the app's
+       browser the box had refused every amount (“Please enter an amount
+       between $1-$100,000.”), with or without the policy, so that
+       browser was the cause.
+     - **Not verified**: Turnstile with the real site key on
+       litbible.net's sign-in page, which waits for the merge. And a
+       blocked inline script is never reported (the cost of “meta”), so a
+       break there shows only when someone walks the page.
    - **4j. The privacy page, the terms, and "Ways to keep your notebook"**
      (1–2, plus BVJ's own writing). The terms are new and carry a minimum
      age. The privacy page's account section comes from the spec's "What
@@ -6331,8 +6444,12 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
    - **The full content security policy, enforced** (BVJ's side; 4i).
      Each inline script allowed by its hash, never `'unsafe-inline'`, at
      least on the account and Study Desk pages (SEC9-4), and the Turnstile
-     widget seen working on the sign-in page under it. Waits on the week
-     of reports, 2026-11-25 to 2026-12-01.
+     widget seen working on the sign-in page under it. **Built
+     2026-12-17 on `main`, every page's inline scripts by their hashes**,
+     after the week was read (step 4i). Turnstile passed under it with
+     Cloudflare's test keys on a local build. Left: BVJ merges it
+     (suggested after 2026-12-28), then the real widget is seen on
+     litbible.net's sign-in page.
    - **The notebook service in production** (BVJ; the service's README,
      “Production”). Its database, with the id committed; the Workers plan,
      Free (decided: Audit 9's decisions 1 and 2); and two GitHub
@@ -9539,6 +9656,50 @@ split itself is still a proposal BVJ worked within but hasn't confirmed.
   values, so themes, print and contrast decide how they look, and a
   reader's accessibility font still wins on screen. Left out: images and
   tables. The set can grow later but never shrink.
+
+### 2026-12-17 (step 4i: the policy enforced on `main`, each page with a script policy of its own)
+
+**BVJ chose Claude's recommendations for enforcing the policy** (“Order
+of work,” 4, step 4i): “Go with your recommendations. Ensure all the
+things you found that need to be included are included.” Claude had
+asked for “A, B or C, and ‘meta’ or ‘files’ for the hashes,” and
+recommended A and meta.
+
+- **A: built on `main`**, and Featherboa takes it up when it merges
+  `main`: Featherboa doesn't touch `_headers`, and its own CI checks its
+  own pages' hashes. So the live site is enforced in the weeks before the
+  launch, where a block is reported, and the preview device keys already
+  in BVJ's browser on litbible.net are covered too. Claude suggested
+  merging after BVJ is back on 2026-12-28, so nothing new goes live while
+  BVJ is away. Not chosen: B, on Featherboa's branch, enforced first on
+  the launch day; and C, the policy on `main` now and the hashes at
+  Featherboa's merge, which with the build making the hashes would only
+  have enforced with `'unsafe-inline'`, short of SEC9-4.
+- **Meta: the build writes each page's script policy into the page.**
+  Each branch's built pages carry 31 different inline scripts (12 the
+  same on both), Cloudflare drops a `_headers` line over 2,000
+  characters, which leaves room for about 18 hashes, and the pinned
+  Astro hashes only the scripts it bundles. So when the build ends it
+  hashes every inline script of each page into a `<meta http-equiv>`
+  policy of that page's own, and the header keeps `'unsafe-inline'` only
+  so it doesn't block what the page's policy allows. The cost: a browser
+  sends no report for a policy in the page, so a blocked inline script
+  isn't counted. Not chosen: moving inline scripts into files until
+  about 18 are left, which meant rewriting many files on both branches
+  and staying under the limit from then on.
+- **What “all the things” covered**, from the reports and the code:
+  the donation box's stylesheets and fonts (givelively, Google Fonts),
+  Pagefind's `'wasm-unsafe-eval'`, and `blob:` pictures for the Sheets'
+  present mode. **Two origins the reports named were left out, Claude's
+  call, and put to BVJ with the pull request**: X's widget script on
+  `/articles/many-and-all/`, and `connect.facebook.net`, most likely
+  Meta's in-app browser (step 4i, “The week, read”). **BVJ answered for
+  X's on 2026-12-18**, after asking what each choice meant: “Keep it
+  blocked, and host the picture locally,” and then, on seeing the
+  attached screenshot alone, “I'd really like the picture of Josiah's
+  post.” The article shows a picture of the whole post, hosted on the
+  site, in place of X's embed, with Biblica's notice for the NIV verses
+  it shows.
 
 ### 2026-12-17 (the account try-out: three answers, and the dot on every page)
 

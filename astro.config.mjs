@@ -8,6 +8,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { scanDraftChapters, scanDraftIntros } from './src/lib/draft-chapters.mjs';
 import { claudeDocsGuard, isClaudeDocPath } from './src/lib/claude-docs-guard.mjs';
+import { cspHashes } from './src/lib/csp-hashes.mjs';
 
 // Chapter slugs marked "indexed": false (in-progress drafts) are noindex'd,
 // so they must also stay out of the sitemap. We also track per-book draft
@@ -104,6 +105,11 @@ export default defineConfig({
     // Takes every CLAUDE.md, and the page Astro makes of src/pages/CLAUDE.md,
     // out of dist/ when the build ends.
     claudeDocsGuard(),
+    // Writes each built page a script policy of its own, with the hashes of
+    // its inline scripts, so the enforced policy in public/_headers needs no
+    // 'unsafe-inline' for scripts (src/lib/csp-hashes.mjs). After the docs
+    // guard, so a page it removes is never written.
+    cspHashes(),
   ],
   vite: {
     cacheDir: path.join(os.tmpdir(), 'litbible-vite-cache'),

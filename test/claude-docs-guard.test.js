@@ -1,7 +1,8 @@
 // The repo's Claude docs stay off the public site
 // (src/lib/claude-docs-guard.mjs). Three things keep them off: the build takes
 // every CLAUDE.md output out of dist/, the sitemap filter drops its address,
-// and check:links fails a built site that has either. The first two are run
+// and check:links fails a built site that has either. (It also checks each
+// page's own script policy: test/csp-hashes.test.js.) The first two are run
 // from the real astro.config.mjs and the last from the real script, each on a
 // small made-up site in the system's temporary folder (a CLAUDE.md made inside
 // the repo would need a row in the root file: test/claude-docs.test.js).
@@ -15,6 +16,7 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import config from "../astro.config.mjs";
 import { isClaudeDocPath } from "../src/lib/claude-docs-guard.mjs";
+import { addPagePolicy, pageScriptSources } from "../src/lib/csp-hashes.mjs";
 
 const CHECK_LINKS = fileURLToPath(new URL("../scripts/check-links.mjs", import.meta.url));
 const quiet = { info() {}, warn() {}, error() {} };
@@ -142,9 +144,15 @@ test("the sitemap lists none of their addresses", async (t) => {
 
 test("check:links fails a built site that publishes one", async (t) => {
   const sitemap = (address) => `<urlset><url><loc>${config.site}${address}</loc></url></urlset>`;
+  // check:links also holds each page to its own script policy
+  // (src/lib/csp-hashes.mjs), so the made-up site carries the real
+  // _headers, as a build does, and each page its policy.
+  const headers = await readFile(fileURLToPath(new URL("../public/_headers", import.meta.url)), "utf8");
+  const page = (body) => addPagePolicy(`<!DOCTYPE html>${body}`, pageScriptSources(headers));
   const site = {
-    "dist/index.html": '<a href="/about/">About</a>',
-    "dist/about/index.html": "",
+    "dist/_headers": headers,
+    "dist/index.html": page('<a href="/about/">About</a>'),
+    "dist/about/index.html": page(""),
     "dist/sitemap-0.xml": sitemap("/about/"),
   };
   const run = async (t, files) =>

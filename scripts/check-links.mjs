@@ -5,7 +5,10 @@
 //
 // It first fails a dist/ that publishes one of the repo's Claude docs (a
 // CLAUDE.md, a page made from one, or a sitemap entry for one), which the
-// build should have taken out (src/lib/claude-docs-guard.mjs).
+// build should have taken out (src/lib/claude-docs-guard.mjs). Then it fails
+// a page whose own script policy is missing, comes after a script, or lacks
+// the hash of one of its inline scripts (src/lib/csp-hashes.mjs): the
+// enforced policy in _headers allows inline scripts only through it.
 //
 // Run AFTER `npm run build` (it needs dist/). Wired into CI as
 // `npm run check:links`. Exits 1 with a report on either failure.
@@ -24,6 +27,7 @@ import {
   findClaudeDocFiles,
   findClaudeDocSitemapUrls,
 } from "../src/lib/claude-docs-guard.mjs";
+import { checkPage, pageScriptSources } from "../src/lib/csp-hashes.mjs";
 
 const ROOT = process.cwd();
 const DIST = path.join(ROOT, "dist");
@@ -186,6 +190,21 @@ async function main() {
 
   const htmlFiles = await walkHtml(DIST);
 
+  const scriptSources = pageScriptSources(await fs.readFile(path.join(DIST, "_headers"), "utf8"));
+  const unguarded = [];
+  for (const file of htmlFiles) {
+    const problems = checkPage(await fs.readFile(file, "utf8"), scriptSources);
+    for (const problem of problems) unguarded.push(`${path.relative(DIST, file).replace(/\\/g, "/")} ${problem}`);
+  }
+  if (unguarded.length) {
+    console.error(
+      "\ncheck-links: pages whose own script policy is wrong, so the enforced " +
+        "policy would block or allow the wrong inline scripts (src/lib/csp-hashes.mjs):\n",
+    );
+    for (const entry of unguarded) console.error(`    ✗ ${entry}`);
+    process.exit(1);
+  }
+
   // Cache: resolved dist file -> Set of ids (lazy). The linking pages we scan
   // are already keyed by their own path, so same-page fragments reuse this too.
   const idCache = new Map();
@@ -268,7 +287,7 @@ async function main() {
   }
 
   console.log(
-    `check-links: OK — scanned ${htmlFiles.length} pages, checked ${linksChecked} internal links, no broken targets or fragments, and no Claude doc published.`,
+    `check-links: OK — scanned ${htmlFiles.length} pages, checked ${linksChecked} internal links, no broken targets or fragments, every page's own script policy in place, and no Claude doc published.`,
   );
 }
 
