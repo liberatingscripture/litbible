@@ -144,7 +144,8 @@ npm run check             # Type-check .astro/.ts files (astro check)
 npm run validate:chapters # Validate all chapter JSON (structure + references)
 npm run fix:chapters      # Re-serialize chapter JSON to normalize formatting
 npm run check:links       # Verify every internal href/#fragment in dist/ resolves,
-                          #   and that no CLAUDE.md shipped
+                          #   that no CLAUDE.md shipped, and that every page
+                          #   carries its own script policy (public/CLAUDE.md)
 npm test                  # The node:test suite. Two roots: test/**/*.js and
                           #   scripts/reconcile/test/**/*.mjs; a new test root is
                           #   invisible to CI until its glob is added to the script

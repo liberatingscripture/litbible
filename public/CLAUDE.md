@@ -7,57 +7,82 @@
 - **Everything in this folder is published as it is, except a `CLAUDE.md`**
   at any depth, which the build deletes from `dist/` (`scripts/CLAUDE.md`,
   "Build Pipeline," step 10). Put no other internal file here.
-- **Security headers / CSP** live in `public/_headers` (deploy-only — `dev`
-  and `astro preview` don't apply them). The CSP is deliberately split (owner
-  decision 2026-07-10): an ENFORCED header carries only structural directives
-  that can never break an integration (`frame-ancestors`, `object-src`,
-  `base-uri`, `form-action`), while the full resource allowlist
-  (script/connect/frame/img/etc.) is `Content-Security-Policy-Report-Only` —
-  documentation + telemetry, blocks nothing. Two maintenance rules:
+- **Security headers / CSP** live in `public/_headers` (deploy-only: `dev`
+  and `astro preview` don't apply them; `wrangler pages dev dist` does, which
+  is how to check a build locally). **The whole policy is enforced** (Study
+  Desk step 4i, `STUDY-DESK.md`, "Order of work," 4; BVJ's go-ahead
+  2026-12-17). It was split until then (owner decision 2026-07-10): only the
+  structural directives (`frame-ancestors`, `object-src`, `base-uri`,
+  `form-action`) were enforced, and the resource list was report-only, on
+  the premise of a static site with no secrets. That premise ended with the
+  account pages: a linked browser keeps a session and device keys in
+  IndexedDB, and every page of the origin can reach them. So a missed origin
+  now breaks its page instead of only being reported. The rules:
   (1) if a form's backend changes (as when the self-hosted contact Worker
-  replaced Formspree), update the enforced `form-action` list in the same
-  change;
-  (2) when adding any new third-party integration, add its origins to the
-  report-only allowlist so it stays an accurate inventory. **Revisit enforcing
-  the full policy if the site ever gains logins/accounts/sessions** (e.g. a
-  members area) — the "static site with no secrets" premise behind the
-  report-only decision stops holding at that point. **That point is the
-  Study Desk's account pages (plan step 4h)**: since step 4g the allowlist
-  names the notebook service's two origins in `connect-src`, and a linked
-  browser holds a session and device keys in IndexedDB. **Enforcing the
-  full policy before sign-in ships is the plan's step 4i** (`STUDY-DESK.md`,
-  "Order of work," 4): review a week of reports first. **The enforced
-  `script-src` has no `'unsafe-inline'`** (BVJ, 2026-11-26; Study Desk
-  Audit 9, SEC9-4): each inline script is allowed by its hash, at least on
-  the account and Study Desk pages.
-  **Both policies report to `https://litbible.net/csp-report`** (step 4i,
+  replaced Formspree), update `form-action` in the same change;
+  (2) a new third-party integration adds its origins in the same change,
+  and its page is walked in a real browser under the headers before the
+  merge, with the console open (`wrangler pages dev dist`, or the pull
+  request's Pages preview);
+  (3) **inline scripts are allowed by their hashes, never by
+  `'unsafe-inline'`** (BVJ, 2026-11-26, Study Desk Audit 9's SEC9-4; how,
+  BVJ, 2026-12-17). Each built page carries a script policy of its own, a
+  `<meta http-equiv>` first in its `<head>`, that `cspHashes()`
+  (`src/lib/csp-hashes.mjs`, registered in `astro.config.mjs`) writes when
+  the build ends: the header's `script-src` without `'unsafe-inline'`, and
+  the hashes of that page's inline scripts. A browser enforces both, so an
+  inline script runs only by its hash. The header keeps `'unsafe-inline'`
+  only so it doesn't block what the page's policy allows; never put a hash
+  or nonce there (the build refuses one). A new or changed inline script
+  needs nothing: the build hashes the built bytes every time, and
+  `check:links` fails a page that lacks its policy, has a script ahead of
+  it, or misses a hash (`test/csp-hashes.test.js` holds the pieces). Why
+  not hashes in the header: Cloudflare drops a `_headers` line over 2,000
+  characters, which holds about 18 hashes beside the rest, and the site has
+  about 31 inline scripts (on `main` and on Featherboa's branch alike, with
+  different ones);
+  (4) **what a page's own policy can't do**: browsers send no report for a
+  policy written into a page, so a blocked inline script is never counted.
+  An inline script added at run time is blocked, so code never creates an
+  inline `<script>` or an `on…=` attribute; it loads a file instead. A
+  third-party script that injects inline script would fail silently, which
+  is the other reason for rule 2's walk;
+  (5) `'wasm-unsafe-eval'` is Pagefind's (the header's search box and
+  /search run WebAssembly, in the page and in its worker, which gets only
+  the header); `blob:` in `img-src` is the Sheets' present mode. Neither
+  allows eval of script text.
+  **The policy reports to `https://litbible.net/csp-report`** (step 4i,
   2026-11-24), a Worker of our own that keeps counts and nothing about the
   reader (`workers/CLAUDE.md`, "The policy's report Worker"). Three more
   rules, each held by `test/csp-reporting.test.js`:
-  (3) each policy ends with both `report-uri` (every browser; deprecated)
+  (6) the policy ends with both `report-uri` (every browser; deprecated)
   and `report-to` (Chrome and Edge 96, Safari 16.4, Firefox 149), because a
   browser that knows the second ignores the first and older ones know only
   the first;
-  (4) `Reporting-Endpoints` declares the endpoint by a name that is not
+  (7) `Reporting-Endpoints` declares the endpoint by a name that is not
   `default` (Safari doesn't take that name), with the address in full;
-  (5) no policy asks for `'report-sample'`: a sample is a piece of the page
+  (8) no policy asks for `'report-sample'`: a sample is a piece of the page
   or of what a reader typed, and /privacy says nothing of the kind is sent.
-  **A week of reports is read with `npm run summary` in
-  `workers/csp-reports/`**, and at this site's traffic a week is thin, so
-  walk each kind of page in a real browser too (that README, "Reading a
-  week"). **Anyone can post a report, so an origin seen only in reports
-  never goes into the allowlist** until it has been seen on that page in a
-  real browser (SEC9-5). Adding an origin to the allowlist never needs the
-  Worker touched.
+  **Reports are read with `npm run summary` in `workers/csp-reports/`**,
+  and at this site's traffic a week is thin, so walk each kind of page in a
+  real browser too (that README, "Reading a week"). **Anyone can post a
+  report, so an origin seen only in reports never goes into the policy**
+  until it has been seen on that page in a real browser (SEC9-5). Adding an
+  origin never needs the Worker touched. **Two origins are kept out on
+  purpose**: X's widget script on `/articles/many-and-all/` (the post shows
+  as a quotation) and what Meta's in-app browser injects
+  (`connect.facebook.net`); the week's reading is in `STUDY-DESK.md`, step
+  4i.
   **One path has a policy of its own: `/app/*`**, the apps' return
   addresses, whose page carries a sign-in code after the `#`
   (`src/pages/CLAUDE.md`, "The apps' return address"). Its rule comes
-  after `/*`, detaches both site policies, `Reporting-Endpoints`, and
-  `Referrer-Policy`, and sets a policy with no script and no report
-  address (rules 3 to 5 are for the site's two policies, not this one: a
-  report is a request, and that page makes none), `no-referrer`, and
-  `Cache-Control: no-transform`, which stops Cloudflare injecting its
-  analytics beacon. `test/app-return-page.test.js` holds it.
+  after `/*`, detaches the site's policy (and a report-only one, should
+  one return), `Reporting-Endpoints`, and `Referrer-Policy`, and sets a
+  policy with no script and no report address (rules 6 to 8 are for the
+  site's policy, not this one: a report is a request, and that page makes
+  none), `no-referrer`, and `Cache-Control: no-transform`, which stops
+  Cloudflare injecting its analytics beacon. `test/app-return-page.test.js`
+  holds it.
 - **Agent/AI discovery surface** lives in static files, all served as-is from
   `public/`. They only take effect on a deployed Cloudflare Pages site — `dev`
   and `astro preview` do **not** apply `_headers`:

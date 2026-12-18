@@ -3,51 +3,56 @@
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
-  # CSP is deliberately SPLIT in two (F2, owner decision 2026-07-10) — revisit
-  # only if the site ever gains logins/accounts (see CLAUDE.md):
-  # 1) ENFORCED structural directives. These constrain attackers, never
-  #    integrations — no future widget/embed ever needs them edited.
-  #    frame-ancestors backs up X-Frame-Options above; form-action means our
-  #    forms can only submit to endpoints we've named (update it if a form
-  #    backend changes). 'self' covers the contact form, which posts to the
-  #    /contact/submit Worker (F1 — replaced Formspree); sibforms is the
-  #    Brevo newsletter.
-  Content-Security-Policy: frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self' https://sibforms.com https://*.sibforms.com; report-uri https://litbible.net/csp-report; report-to csp
-  # 2) REPORT-ONLY resource allowlist: logs to the console and reports (see
-  #    3), blocks nothing.
-  #    Kept as documentation of every third-party origin the site uses and as
-  #    free telemetry; enforcing it was rejected because a missed origin would
-  #    silently break the newsletter/Turnstile/donate widgets ("future you
-  #    forgets _headers exists" is likelier than the threat it stops on a
-  #    static no-login site). 'unsafe-inline' covers Astro's is:inline scripts
-  #    (JSON-LD data blocks are exempt). *.sibforms.com doesn't match the bare
-  #    apex, hence both entries. sibforms is deliberately NOT in script-src:
-  #    no page loads Brevo's main.js (SiteFooter.astro's docblock explains why),
-  #    so Brevo is a fetch/POST target only — connect-src + form-action, never
-  #    a script origin. cloudflareinsights is the Web Analytics RUM beacon:
-  #    Cloudflare EDGE-INJECTS it, so it appears in no source file here, and it
-  #    is skipped for non-browser user agents — a plain `curl` of the homepage
-  #    shows no beacon and looks broken. Verify with a browser UA before
-  #    concluding it is missing (a 2026-07-16 audit and a 2026-07-27 recheck
-  #    both drew the wrong conclusion this way). The GiveLively payment step (Stripe/PayPal
-  #    card fields) was never exercised with a console open, so its origins
-  #    may be missing here — harmless in report-only. The two notebook.*
-  #    origins are the Study Desk's sync service and its preview (step 4g):
-  #    a fetch target only, and only from a browser linked to an account,
-  #    which no reader can be until the account pages exist.
-  Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com https://static.cloudflareinsights.com https://secure.givelively.org; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://secure.givelively.org; font-src 'self'; connect-src 'self' https://sibforms.com https://*.sibforms.com https://cloudflareinsights.com https://secure.givelively.org https://notebook.litbible.net https://notebook-preview.litbible.net; frame-src https://challenges.cloudflare.com https://embed.podcasts.apple.com https://www.youtube.com https://open.spotify.com https://secure.givelively.org; media-src 'self'; report-uri https://litbible.net/csp-report; report-to csp
-  # 3) WHERE BOTH POLICIES REPORT (Study Desk step 4i, 2026-11): a browser
-  #    that sees a page break either one posts a report to /csp-report, a
-  #    Worker of our own that keeps counts and nothing about the reader
-  #    (workers/csp-reports/). Both directives are there on purpose:
-  #    `report-to` names the endpoint declared in Reporting-Endpoints (Chrome
-  #    and Edge 96, Safari 16.4, Firefox 149), and a browser that knows it
-  #    ignores `report-uri`, which every older one still uses. The endpoint
-  #    is NOT named `default`: Safari doesn't take that name. The address is
-  #    written out in full because MDN doesn't say a path alone is allowed
-  #    here, and it is the site's own origin so no browser has to ask
-  #    permission to post. All three addresses must be the Worker's route:
-  #    test/csp-reporting.test.js fails when they differ.
+  # THE CONTENT SECURITY POLICY, ENFORCED (Study Desk step 4i, BVJ's go-ahead
+  # 2026-12-17). Until then the full list was report-only (owner decision
+  # 2026-07-10, for a static site with no secrets); a browser linked to an
+  # account keeps a session and device keys for this origin, so the list now
+  # blocks. public/CLAUDE.md, "Security headers / CSP," has the rules; the
+  # week of reports that checked this list is in STUDY-DESK.md, step 4i.
+  #  - Inline scripts: 'unsafe-inline' stays in script-src ONLY because each
+  #    built page carries a policy of its own (a <meta http-equiv>, first in
+  #    its <head>) that names the same script sources without it, plus the
+  #    hashes of that page's inline scripts. A browser enforces both, so an
+  #    inline script runs only by its hash (SEC9-4). The build writes those
+  #    page policies from this line (src/lib/csp-hashes.mjs), and
+  #    `check:links` fails a built page that lacks one. Never put a hash or a
+  #    nonce here: the build refuses it.
+  #  - 'wasm-unsafe-eval' is for Pagefind, the search under the header's
+  #    search box and /search, which runs WebAssembly (in the page and in its
+  #    worker, which gets only this header). It allows compiling WebAssembly,
+  #    never eval of script text.
+  #  - The donation box on /support/ (GiveLively) brings its own stylesheet
+  #    and Google Fonts (style-src, font-src). Its payment step was never
+  #    walked with a console open, so origins it reaches may still be missing.
+  #  - blob: in img-src is the Sheets' present mode, which shows each slide
+  #    from a blob: address.
+  #  - cloudflareinsights is the Web Analytics beacon: Cloudflare EDGE-INJECTS
+  #    it, so it appears in no source file, and it is skipped for non-browser
+  #    user agents (a plain `curl` shows no beacon; verify with a browser UA).
+  #  - sibforms (the Brevo newsletter) is a fetch and POST target only, never
+  #    a script origin (SiteFooter.astro's docblock says why); *.sibforms.com
+  #    doesn't match the bare apex, hence both. form-action names every form
+  #    backend: 'self' covers the contact and app-support forms, which post to
+  #    a Worker of ours; update it in the same change if a backend moves.
+  #  - The two notebook.* origins are the Study Desk's sync service and its
+  #    preview: fetch targets only, from a browser linked to an account.
+  #  - Not allowed, on purpose: X's widget script on /articles/many-and-all/
+  #    (the post shows as a quotation, with its words and link) and the
+  #    scripts Meta's in-app browser injects (connect.facebook.net).
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://challenges.cloudflare.com https://static.cloudflareinsights.com https://secure.givelively.org; style-src 'self' 'unsafe-inline' https://secure.givelively.org https://fonts.googleapis.com; img-src 'self' data: blob: https://secure.givelively.org; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://sibforms.com https://*.sibforms.com https://cloudflareinsights.com https://secure.givelively.org https://notebook.litbible.net https://notebook-preview.litbible.net; frame-src https://challenges.cloudflare.com https://embed.podcasts.apple.com https://www.youtube.com https://open.spotify.com https://secure.givelively.org; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://sibforms.com https://*.sibforms.com; frame-ancestors 'none'; report-uri https://litbible.net/csp-report; report-to csp
+  # WHERE THE POLICY REPORTS (step 4i, 2026-11): a browser that blocks
+  # something posts a report to /csp-report, a Worker of our own that keeps
+  # counts and nothing about the reader (workers/csp-reports/). A page's own
+  # policy sends no report (browsers ignore report-uri there), so a blocked
+  # inline script isn't counted; everything else is. Both directives are
+  # there on purpose: `report-to` names the endpoint declared in
+  # Reporting-Endpoints (Chrome and Edge 96, Safari 16.4, Firefox 149), and a
+  # browser that knows it ignores `report-uri`, which every older one still
+  # uses. The endpoint is NOT named `default`: Safari doesn't take that name.
+  # The address is written out in full because MDN doesn't say a path alone
+  # is allowed here, and it is the site's own origin so no browser has to ask
+  # permission to post. All three addresses must be the Worker's route:
+  # test/csp-reporting.test.js fails when they differ.
   Reporting-Endpoints: csp="https://litbible.net/csp-report"
   # Agent discovery (RFC 8288) — advertise the API catalog and machine-readable docs.
   Link: </.well-known/api-catalog>; rel="api-catalog"; type="application/linkset+json"
@@ -61,12 +66,15 @@
 #     it does on every HTML page, this path's 404 included (seen 2026-11-30
 #     with a browser's user agent; Cloudflare's Web Analytics FAQ names
 #     no-transform as what stops it). The rest is Pages' default for HTML.
-#   - The site's two policies are detached and replaced by one that allows
-#     the page's own stylesheet, fonts and emblem and nothing else: no
-#     script, no fetch, no frame, no form. 'unsafe-inline' is for styles
-#     only, because Astro writes a stylesheet under 4 kB into the page as a
-#     <style>. It names no report address on purpose (public/CLAUDE.md): a
-#     report is a request, and this page makes none.
+#   - The site's policy is detached (and a report-only one too, should one
+#     ever return to `/*`) and replaced by one that allows the page's own
+#     stylesheet, fonts and emblem and nothing else: no script, no fetch, no
+#     frame, no form. 'unsafe-inline' is for styles only, because Astro
+#     writes a stylesheet under 4 kB into the page as a <style>. It names no
+#     report address on purpose (public/CLAUDE.md): a report is a request,
+#     and this page makes none. The build still writes the page a script
+#     policy of its own, as it does every page; with no script allowed here,
+#     it changes nothing.
 #   - no-referrer, so a link followed from the page tells nobody where the
 #     reader came from (a referrer never carries the `#` part, but the page
 #     needn't be named either).

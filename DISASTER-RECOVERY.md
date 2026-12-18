@@ -766,9 +766,10 @@ how to make it again from nothing.
   no resource. **No secret, and no token.**
 - **What it holds**: counts of reports by day, rule, blocked origin, page
   path, and browser family, each deleted after 30 days. Nothing about a
-  reader. **Losing it loses nothing that matters**: the counts are a
-  working list for one decision (enforcing the policy), and they start
-  again from the next report.
+  reader. **Losing it loses nothing that matters**: the counts were a
+  working list for enforcing the policy (step 4i), and since then they
+  show what the enforced policy blocked; they start again from the next
+  report.
 - **If it is down or gone**: no page breaks. The static site answers at
   the address and refuses each report (405), and nothing is counted until
   it is redeployed.

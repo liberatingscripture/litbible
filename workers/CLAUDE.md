@@ -56,7 +56,10 @@ week, stopping it).
   counts stay by day.
 - **The address is in five places**, and `KEEP_DAYS` is the privacy page's
   "30 days": the root's `test/csp-reporting.test.js` holds both, and holds
-  the policy to reporting both ways (`public/CLAUDE.md`).
+  the policy, enforced whole since step 4i, to reporting both ways
+  (`public/CLAUDE.md`). Each page's own script policy, written into the
+  page by the build, can't report, so a blocked inline script never
+  reaches this Worker.
 - **It deploys by hand** (`npm run deploy`, the owner's), with no workflow,
   and must be live before or with a site change that renames its address.
 

@@ -3,8 +3,10 @@
 A small Cloudflare Worker with a D1 database that counts the reports
 browsers send about litbible.net's content security policy. It is step 4i of
 the Study Desk's plan (`STUDY-DESK.md`, "Order of work," 4): the full policy
-is to be enforced before sign-in ships, and a week of these reports is how
-the policy's list is checked first.
+was to be enforced before sign-in ships, and a week of these reports was how
+the policy's list was checked first. That week (2026-11-25 to 2026-12-01)
+was read on 2026-12-17, and the policy is enforced whole from the change
+that followed (`public/CLAUDE.md`, "Security headers / CSP").
 
 **Status: deployed 2026-11-25**, on BVJ's go-ahead that day, and checked at
 its real address (see "One-time setup," which is now the record of what was
@@ -15,14 +17,18 @@ directives, so the first day of counts is 2026-11-25.
 ## What it is for
 
 Every page of the site is sent with a list of the places it may load
-scripts, images, fonts, and frames from (`public/_headers`). Most of that
-list is "report-only": a browser checks each page against it and blocks
-nothing. When a page reaches outside the list, the browser posts a report to
-`https://litbible.net/csp-report`, and this Worker adds one to a count.
+scripts, images, fonts, and frames from (`public/_headers`). The browser
+enforces that list: when a page reaches outside it, the browser blocks the
+request and posts a report to `https://litbible.net/csp-report`, and this
+Worker adds one to a count. (Until step 4i most of the list was
+"report-only," checked and never enforced, which is why the counts carry
+`enforce` or `report`.) A blocked inline script is not reported: each page
+allows its inline scripts by their hashes in a policy written into the
+page, and browsers send no report for one of those.
 
 Nobody is emailed and nothing is an alarm. `npm run summary` prints a week of
-the counts as a page to read, and that page is the list of what would break
-if the policy were enforced.
+the counts as a page to read, and that page is the list of what the policy
+broke for a reader, or what something else tried to put on a page.
 
 ## What it keeps, and what it never does
 
@@ -182,9 +188,14 @@ hour no longer blanks a day. A flood from one sender also skews what the
 hour's list shows, so read a capped hour's lines with that in mind.
 
 The page has three parts: what would be blocked if the whole policy were
-enforced (the list to work through), what the enforced part already blocks,
-and what browser extensions cause (not the site's to fix). Its last lines
-say how to tell an extension from a gap.
+enforced, what the enforced part already blocks, and what browser
+extensions cause (not the site's to fix). Its last lines say how to tell an
+extension from a gap. **Since step 4i enforces the whole policy, the first
+part stays empty for any day after the change went live, and the list to
+work through is the second**: each line there was refused in a reader's
+browser, so it is a gap that broke a page, or something that shouldn't be
+on the page (step 4i's reading of the week, in `STUDY-DESK.md`, has two of
+those, kept out on purpose).
 
 **Any line can be forged** (Study Desk Audit 9, SEC9-5). Anyone can post to
 the address, and the Worker can't tell a browser's report from a made-up
