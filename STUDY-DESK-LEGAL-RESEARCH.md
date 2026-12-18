@@ -5,6 +5,18 @@ for BVJ, for step SK5, and for BDR.** It answers the list in
 `STUDY-DESK.md`, “Order of work,” 4, “The lawyer questions, for Fable,” by
 the same numbers, and adds one question found on the way (18).
 
+**Added 2026-12-17, by Claude (Fable 5.2), for BDR's questions on what
+iOS 2.3 tells App Store Connect** (`STUDY-DESK-FOR-THE-APPS.md`, the entry
+of that date, “what iOS 2.3 will tell App Store Connect about accounts”):
+**19**, United States export rules for the encryption (BDR's question 3);
+an addition to **17**, what counts as “collected,” item by item (question
+2); and **20**, found on the way, what Cloudflare keeps of each request
+that LIT Bible can read (it bears on question 1). Each says what was read
+that day. In these three, “LSC” is the Liberating Scripture Collective,
+“LIT Bible” is the site and what keeps a reader's data, and “LIT” is the
+translation (BVJ, 2026-12-14); the sections written in November use “LIT”
+more loosely.
+
 **This is research, not legal advice.** No lawyer has read it. BVJ decided
 on 2026-11-26 that no lawyer is consulted for now, that Fable researches
 each question, and that its recommendation is followed, “acknowledging we
@@ -160,8 +172,10 @@ range** (questions 6 and 13).
 | 14 | Apple's license, Play's audience | Stay on Apple's standard license; declare 13 and over on Play; LSC as the developer of record, or named |
 | 15 | Legal demands | A warrant or court order only, only what it requires, a notice on the reader's devices unless a court forbids it, a yearly count; it refuses or narrows a demand and looks for legal help to contest one in court (**A; BVJ said yes, 2026-11-30**) |
 | 16 | What the pages may promise | Ten rules and a table: every sentence names its setting or is true at both |
-| 17 | The stores' forms | Answer for the default: the notebook is collected; don't claim Play's end-to-end exemption |
+| 17 | The stores' forms | Answer for the default: the notebook is collected; don't claim Play's end-to-end exemption. **Added 2026-12-17**: everything the service keeps sits under the three types but its record of when and how an account is used, so add a fourth (Apple's “Other Usage Data,” Google's “Other actions”) |
 | 18 | A breach (new) | Promise to tell readers on their devices and on the site, whatever the statute requires |
+| 19 | U.S. export rules (new, 2026-12-17) | No filing is owed: no yearly report, no classification request, no email notice. Keep a one-page note of why. On iOS, answer that the app uses only the encryption in Apple's operating system, and set `ITSAppUsesNonExemptEncryption` to `NO`; Google Play asks nothing about encryption |
+| 20 | What Cloudflare keeps (new, found 2026-12-17) | Cloudflare's documents say a Free zone's owner can read a sample of every request for up to 31 days. BVJ looks at the dashboard; if it is so, `/privacy` says it, in place of “that count is all” |
 
 ## 1. The minimum age's wording
 
@@ -1209,6 +1223,132 @@ encrypted”), as the spare key's record said it would.
 High on the definitions; the choice of “Device ID” and of leaving out
 “Sensitive Info” is a judgment.
 
+### Added 2026-12-17: what counts as “collected,” item by item
+
+**The question** (BDR, 2026-12-17, for iOS 2.3's first TestFlight build
+with accounts: `STUDY-DESK-FOR-THE-APPS.md`, the entry “what iOS 2.3 will
+tell App Store Connect about accounts,” question 2). iOS plans to declare
+the three types above. `/privacy` lists more than three things under “What
+the service keeps, and can read”: sessions, a record of sign-ins with the
+kind of device, a joining device's model, requests that wait, notices and
+their marks, a suspension. Does each sit under one of the three types, or
+outside the forms, or does the label need more?
+
+**What the sources say** (both pages read again on 2026-12-17).
+- **Apple.** “You need to identify all of the data you or your third-party
+  partners collect, unless the data meets all of the criteria for optional
+  disclosure.” Under “Additional guidance”: “‘Collect’ refers to
+  transmitting data off the device and storing it in a readable form for
+  longer than the time it takes you and/or your third-party partners to
+  service the request. For example, if an authentication token or IP
+  address is sent on a server call and not retained, or if data is sent to
+  your servers then immediately discarded after servicing the request, you
+  do not need to disclose this.” On free text: “Mark ‘Other User Content’
+  to represent generic free form text fields ... You’re not responsible
+  for disclosing all possible data that users may manually enter in the
+  app through free-form fields or voice recordings.” On addresses: “You collect and store IP address from your users.
+  Declare the relevant data types based on how you use IP address, such as
+  precise location, coarse location, device ID, or diagnostics.” Three
+  types the first pass didn't need: “Product Interaction: Such as app
+  launches, taps, clicks, scrolling information ... or other information
+  about how the user interacts with the app”; “Other Usage Data: Any other
+  data about user activity in the app”; and “Other Data Types: Any other
+  data types not mentioned.” The purpose App Functionality is “Such as to
+  authenticate the user, enable features, prevent fraud, implement
+  security measures, ensure server up-time.”
+- **Google.** “‘Collect’ means transmitting data from your app off a
+  user’s device,” with no length of time in it. The one exception by time
+  is narrower than Apple's: “Processing data ‘ephemerally’ means accessing
+  and using it while the data is only stored in memory and retained for no
+  longer than necessary to service the specific request in real-time.”
+  “User data collected pseudonymously must be disclosed.” Two types the
+  first pass didn't need: “App interactions: Information about how a user
+  interacts with the app. For example, the number of times they visit a
+  page, screenshots taken, or sections they tap on,” and “Other actions:
+  Any other user activity or actions in-app not listed here such as
+  gameplay, likes, and dialog options.” On identifiers: “an identifier
+  related to a specific in-app event, but that does not reasonably relate
+  to an individual device, browser or app, would not need to be disclosed
+  as ‘Device or other identifiers.’” On addresses: “you should disclose
+  your collection, use and sharing of IP addresses based on their
+  particular usage and practices.” Two purposes: “Account management: Used
+  for the setup or management of a user’s account with the developer,” and
+  “Fraud prevention, security, and compliance ... For example, monitoring
+  failed login attempts to identify possible fraudulent activity.” An
+  example of optional collection: “User data that is only collected when a
+  user signs in where users have the ability to engage with the app
+  without being signed-in.”
+
+**What follows.** Two tests, in order. Is the thing collected: sent off
+the device and kept, readable, past the request it came with? If so, which
+type names it? A form names types of data, not tables, so several things
+the service keeps can sit under one type. Checked against `/privacy`'s
+list, the spec's “What the service holds,” and the six migrations:
+
+| What the service keeps | Collected? | Apple | Google |
+|---|---|---|---|
+| The account's id; for a passkey, its public key, its id, whether it syncs, its use count, and the handle the account's passkeys are made under; the account id Apple or Google gives; Apple's token | Yes | User ID | User IDs |
+| The fingerprint of a session's token, while it lives and for 90 days after some sessions end | Yes | User ID: it names one sign-in to one account | User IDs |
+| Each device entry's id, wherever it is kept: the device list, a session, the record of sign-ins, “which device added each” | Yes | Device ID | Device or other IDs |
+| The notebook's records, sealed, with each one's id and size | Yes, under the default (17, above) | Other User Content | Other user-generated content |
+| The devices' names, sealed the same way | Yes, under the default: the key that opens the notebook opens them too (the card key comes from the notebook's key) | Other User Content: free text a reader may type | Other user-generated content |
+| The sealed copies of the notebook's key | They are how the notebook is kept, and say nothing about a reader | With Other User Content | With Other user-generated content |
+| **When and how an account is used**: for a session, how it signed in, when, when it ends, and when it first opened the notebook; for a device, when it was added and how, and when it last synced; for a record, when it changed or was deleted; the record of sign-ins that were given the key (the kind of device, how it signed in, when; the newest 20, for 90 days); when the notebook was last replaced, and from what; a request to delete or to replace, while it waits; when a device first showed a notice; whether end-to-end encryption is on, and what else opens the notebook | Yes: each is sent or made by a device's request and kept, readable, for days to years | **None of the three. “Other Usage Data”** | **None of the three. “Other actions”** |
+| A joining device's kind and model, for up to ten minutes | Apple: no. It is kept only while the request it came with waits for an answer, then deleted. Google: yes. It is written to the database, so it isn't “only stored in memory” | None. If Apple ever reads it otherwise, it is a fact about a device and sits with Device ID | Device or other IDs: a fact kept beside the device's id |
+| A notice's words and when it was written; whether the account is suspended, and since when | No. LIT Bible writes these. Nothing is sent off a device | None | None |
+| The address a request comes from, in the service: a count for one minute, in Cloudflare's limiter | No. Never stored, and nobody can read the count | None | None (ephemeral) |
+| The address, in Cloudflare's own record of requests | Probably, for up to 31 days: question 20 | Device ID, by Apple's own guidance on a stored address | Device or other IDs |
+| The age range an app reads from its store | No. It never leaves the device (question 6) | None | None |
+
+**So one thing on `/privacy`'s list has no home in the three types: the
+record of when and how an account is used.** A session's times, a
+device's last sync, and the record of sign-ins are not identifiers and
+not what a reader wrote. They are, in Apple's words, “data about user
+activity in the app,” tied to an account and kept for days, for months,
+or for as long as the account lasts. Apple wants “all of the data”
+identified, and its optional disclosure needs
+collection “only in infrequent cases that are not part of your app’s
+primary functionality,” which syncing isn't.
+
+A narrower reading is possible: that a time kept beside an id or a record
+is part of that id's or record's type, so the three are enough. Neither
+store says which reading is right. The stricter one adds a line to each
+label and can't be wrong. The narrower one saves a line and could be.
+`/privacy` already tells a reader about every item, so the stricter label
+is also the one that matches the page.
+
+**Recommendation.**
+- **Keep the three types as 17 gives them**, with what the table puts
+  under each.
+- **Add a fourth type on each form for the record of when and how an
+  account is used.**
+  - *App Store*: *Usage Data, Other Usage Data*. Linked to the reader, for
+    App Functionality, not used for tracking. Not “Product Interaction”:
+    the service never learns what a reader taps or opens, only that a
+    device signed in or synced. Not “Other Data Types”: that is for data
+    no type describes, and one does.
+  - *Google Play*: *App activity, Other actions*. Collected, not shared,
+    optional, for App functionality, Account management, and Fraud
+    prevention, security, and compliance.
+- **On Google Play, add “Fraud prevention, security, and compliance” to
+  User IDs and to Device or other IDs** as well. The record of sign-ins,
+  the note that keeps a returning device from being treated as new, and
+  the seven days' wait exist so that a stolen sign-in is noticed and
+  slowed. Apple's App Functionality already covers “prevent fraud,
+  implement security measures.”
+- **Add nothing else.** Not Location (LIT Bible never uses an address to
+  place a reader; question 20), not Diagnostics (the apps send none), not
+  Contact Info (no name or email address is kept, even when Apple or
+  Google sends one), and not Sensitive Info (17, above).
+- **`/privacy` needs no change for the forms.** It already lists each of
+  these. Question 20 asks for one sentence about Cloudflare.
+
+**For BDR.** Ask 42, in `STUDY-DESK-FOR-THE-APPS.md`. **How sure.** High
+that each item is or isn't collected, on the definitions quoted. Medium
+on the fourth type: it is the stricter of two readings the stores leave
+open, chosen because it can't understate. Medium on the ten minutes: the
+two stores' definitions differ, and the table follows each.
+
 ## 18. A breach, now that a spare key exists (new, found 2026-11-29)
 
 **The question.** Under the default, someone who took both the database
@@ -1241,6 +1381,310 @@ spec's “The service’s holder” says how).
 **For SK5.** The sentence. **How sure.** High on the statute; the promise
 is a choice, not a duty.
 
+## 19. United States export rules for the encryption (new, 2026-12-17; BDR's)
+
+**The question** (BDR, 2026-12-17: `STUDY-DESK-FOR-THE-APPS.md`, the entry
+“what iOS 2.3 will tell App Store Connect about accounts,” question 3).
+The apps and the website encrypt a reader's notebook. Does LSC owe the
+United States government a filing for that, such as the yearly
+self-classification report Apple's documentation mentions? How should App
+Store Connect's export questions be answered, and does Google Play ask
+anything like them?
+
+**The facts it assumes** (`STUDY-DESK-ENCRYPTION.md`, “Building blocks”).
+Every algorithm is published and in wide use: HPKE (RFC 9180) with P-256,
+HKDF-SHA256, and AES-256-GCM; P-256 signatures; SHA-256 and HMAC; and
+HTTPS. iOS calls Apple's CryptoKit for all of it, HPKE included. The
+website calls the browser's WebCrypto and puts HPKE together from those
+calls in its own code. Android calls the platform's libraries and either
+does the same or takes Google's Tink. The apps are free, for anyone, on
+the App Store and Google Play. The website's code, this spec, and the
+notebook service's code are in a public repository (checked 2026-12-17).
+
+**What the sources say** (read 2026-12-17; the eCFR showed Title 15 “up to
+date as of 12/16/2026”).
+- **The stores say the law applies.** Apple: “When you submit your app to
+  TestFlight or the App Store, you upload your app to a server in the
+  United States. If you distribute your app outside the U.S. or Canada,
+  your app is subject to U.S. export laws, regardless of where your legal
+  entity is based.” Google: “the United States government considers it an
+  export when someone outside the US downloads software from our servers.”
+- **What the rules control.** The Export Administration Regulations (EAR)
+  list encryption items in Category 5, Part 2. The main entry, 5A002.a
+  (5D002.c.1 for software), covers items “Designed or modified to use
+  ‘cryptography for data confidentiality’ having a ‘described security
+  algorithm’” that are one of: “Items having ‘information security’ as a
+  primary function”; “Digital communication or networking systems”;
+  “Computers, other items having information storage or processing as a
+  primary function”; or items whose encryption “supports a non-primary
+  function” and “is performed by incorporated equipment or ‘software’ that
+  would, as a standalone item, be specified” there. The Bureau of Industry
+  and Security (BIS) gives this example in its guidance: “an app designed
+  for your local car shop to securely communicate between you and your
+  mechanic about the status of your vehicle repair or maintenance would be
+  considered outside of Cat. 5, Part 2, 5A002 a.1 – a.4. The app is using
+  communications only in the context of vehicle repair.” The primary
+  function is “the obvious or main purpose of the item.”
+- **The mass market note.** Note 3 to Category 5, Part 2 takes out of
+  5A002 and 5D002 an item that is “Generally available to the public by
+  being sold, without restriction, from stock at retail selling points by
+  means of ... Electronic transactions,” whose “cryptographic
+  functionality cannot be easily changed by the user,” that is “Designed
+  for installation by the user without further substantial support by the
+  supplier,” and whose details “will be provided, upon request, to the
+  appropriate authority.” Such software is 5D992.c, “‘Software’ classified
+  as mass market encryption software in accordance with § 740.17(b) of the
+  EAR,” controlled for anti-terrorism reasons only. The note to 740.17(b)
+  speaks of “Mass market encryption software that would be considered
+  publicly available,” so software given away to the public is within it.
+- **The yearly report.** Section 740.17(e)(3), as it reads today: “this
+  reporting requirement applies to ‘mass market’ encryption components and
+  ‘executable software’ that meet the criteria of the Cryptography Note
+  ... and are classified under ECCN 5A992 or 5D992 following
+  self-classification, as well as to non-‘mass market’ encryption
+  commodities and software that remain classified in ECCN 5A002, 5B002, or
+  5D002 following self-classification.” Its note: “‘executable software’
+  means ‘software’ in executable form, from an existing hardware component
+  excluded from ECCN 5A002 by the Cryptography Note. ‘Executable software’
+  does not include complete binary images of the ‘software’ running on an
+  end item.” So among mass market items, only chips and other hardware
+  components, and the software taken from them, are reported. An app is
+  neither.
+- **The 2021 change.** The rule of March 29, 2021 (86 FR 16482) made it
+  so: “Under these revisions, ‘mass market’ encryption items that fall
+  under § 740.17(b)(1) no longer require classification by BIS or
+  submission of a self-classification report except as noted above.” BIS's
+  own table of that rule's changes has the row “5x992.c –mass market items
+  described in 740.17(b)(1)”: before, “Required self-classification report
+  or classification”; after, “No self-classification report or
+  classification required.” Note 3's N.B. now ends: “For mass market
+  commodities and software that do not require a self-classification
+  report ... such items are also released from ‘EI’ and ‘NS’ controls and
+  controlled under ECCN 5A992 or 5D992.” Section 740.17 has been amended
+  three times since (2022, 2023, and 2024), and none of them brought the
+  report back: today's text is the one quoted.
+- **Where the old rule still shows.** BIS's how-to pages were not all
+  brought up to date, and one still says “If an exporter chooses to
+  self-classify an item under 740.17(b)(1), they must submit an annual
+  self-classification report.” Apple's documentation says “If your app uses exempt forms of
+  encryption, you might alternatively be required to submit a year-end
+  self-classification report to the U.S. government.” That “might” is true
+  of an app that is not mass market. The regulation's text and BIS's table
+  are what govern.
+- **“Non-standard cryptography”** is what keeps the older duties: “any
+  implementation of ‘cryptography’ involving the incorporation or use of
+  proprietary or unpublished cryptographic functionality, including
+  encryption algorithms or protocols that have not been adopted or approved
+  by a duly recognized international standards body (e.g., IEEE, IETF, ISO,
+  ITU, ETSI, 3GPP, TIA, and GSMA) and have not otherwise been published”
+  (section 772.1). An item with it needs a classification by BIS, mass
+  market or not. The definition needs both halves: not adopted by a
+  standards body and not otherwise published. LIT Bible's cryptography
+  has none. AES-GCM, P-256, SHA-256, HMAC, and HKDF are NIST's and the
+  IETF's standards, HPKE is published as RFC 9180, and the way they are
+  put together is published in this repository.
+- **Public source code.** Section 742.15(b)(1): “publicly available ...
+  encryption source code classified under ECCN 5D002 is not subject to the
+  EAR.” Since 2021 the email to BIS and the NSA is owed only “For publicly
+  available encryption source code classified under ECCN 5D002 that
+  provides or performs ‘non-standard cryptography’” (742.15(b)(2)).
+- **Records.** Section 740.17 reminds exporters of items “excluded from
+  paragraph (e) reporting requirements” of “the recordkeeping requirements
+  in part 762 of the EAR and that they may be required to make such
+  records available upon request.” Part 762 itself was not read for this.
+- **Apple's questions.** Apple's table of what App Store Connect asks for:
+  “Your app uses encryption limited to that within the Apple operating
+  system”: “No documentation required in App Store Connect.” “Your app
+  uses an industry standard algorithm, not provided within the Apple
+  operating system”: “Upload your French encryption declaration,” which
+  “is only required if you’re distributing your app on the App Store in
+  France.” “Your app uses proprietary encryption algorithms not accepted
+  by international standard bodies”: a classification from BIS, and the
+  French declaration. The key: “Set the value to NO if your app—including
+  any third-party libraries it links against—doesn’t use encryption, or if
+  it only uses forms of encryption that are exempt from export compliance
+  documentation requirements,” and “Typically, the use of encryption
+  that’s built into the operating system ... is exempt.” The questions
+  themselves are inside App Store Connect and were not seen.
+- **Google Play asks one thing, once, and nothing about encryption.**
+  Creating an app in Play Console includes a step to “Acknowledge the
+  ‘Developer Program Policies’ and ‘US export laws’ declarations,” which
+  was done when the Android app was made. Google's page on the subject
+  says the law may apply, that “it's up to you to determine your
+  compliance requirements,” that “Even if your application doesn't
+  contain a crypto library, it may call up crypto functionality in
+  another program,” and that “Google Play applications may be prohibited
+  from transfers to embargoed countries. Accordingly, Google blocks
+  downloads to these countries.” No page found describes a form about an
+  app's encryption, as Apple has.
+
+**What follows.** There are two ways to read where the apps sit, and both
+end in the same place.
+- *Outside Category 5, Part 2 altogether.* The apps' main purpose is
+  reading and studying a Bible translation. The encryption serves one
+  feature, keeping a reader's own notes in step, as the car shop app's
+  encryption serves repair. On that reading the encryption rules ask
+  nothing.
+- *Mass market, 5D992.c.* If keeping notes in step makes the apps items
+  of “information storage,” they still meet Note 3: offered to everyone
+  through the stores, installed by the user, with encryption a user can't
+  change, and with the details published. They are finished apps, not
+  components, and use no non-standard cryptography, so they fall under
+  740.17(b)(1) and are classified by LSC itself, with no request to BIS
+  and no report.
+- The only reading that would owe a report is that the apps are within
+  5A002.a and are not mass market. That is hard to hold of a free app
+  offered to everyone in two public stores.
+
+The website's code is public source that uses standard cryptography, so
+742.15(b) asks for no email.
+
+**Recommendation.**
+1. **File nothing.** No yearly self-classification report, no
+   classification request, and no email notice, for the apps, the website,
+   or the service.
+2. **Keep a one-page note in LSC's records** saying so: what the apps and
+   the website use (the “facts it assumes,” above), that every algorithm
+   is published and in wide use, that the apps are free to the public in the
+   stores, that LSC therefore classes them as mass market (5D992.c) at
+   most, the date, and who decided. A printed copy of this section with a
+   date and BVJ's name does it. That is the “self-classification” the rule
+   speaks of, and it is what LSC would show if BIS ever asked.
+3. **On iOS, answer that the app uses encryption, and only the encryption
+   within Apple's operating system**: whichever choice in App Store
+   Connect matches the table's first row. No document is uploaded. Set
+   `ITSAppUsesNonExemptEncryption` to `NO` in the app's `Info.plist`, so
+   the questions aren't asked with every build. **This holds only while
+   nothing in the app brings its own implementation of an algorithm.** BDR
+   checks the libraries the app links, as Apple's wording asks.
+4. **On Google Play, there is nothing new to answer or file.** The
+   declaration made when the app was created stays true: the app may be
+   exported under the rules above.
+5. **Look again if the cryptography changes**: an algorithm that no
+   standards body has adopted and that isn't published; on iOS, an
+   algorithm implemented in the app or brought by a library and not
+   provided by the system (Apple then asks for a French declaration where
+   the app is offered in France); or a library or kit of LSC's own offered
+   to other developers.
+
+**What this doesn't cover.** Sanctions are a different body of law (the
+Treasury's, not the EAR), and were not researched: where the apps are
+offered is set in each store, and Google says it blocks embargoed
+countries itself. For Russia and Belarus, where the EAR asks for a license
+for listed items, a license exception read for this covers “Consumer
+‘software’ ... classified under ECCNs 4D994, 5D991, or 5D992.c or
+designated EAR99” to individuals (740.19(b)(8)). France's own rules on
+encryption were not read: Apple, which enforces them for the App Store,
+asks for nothing when an app uses only the system's encryption.
+
+**For BDR.** Recommendations 3 and 4, and the check in 3 (ask 42). **For
+BVJ.** Recommendation 2. **How sure.** High that no report is owed: the
+regulation's current text, the rule that changed it, and BIS's table say
+the same thing. Medium on which of the two readings a regulator would
+take, which doesn't change the answer. High on Apple's table; the exact
+words of App Store Connect's questions were not seen.
+
+## 20. What Cloudflare keeps of each request, and what LIT Bible can read of it (new, found 2026-12-17)
+
+**The question** (found while answering BDR's question 1 of 2026-12-17:
+“Can BVJ, or anyone on LIT's Cloudflare account, read request data tied
+to an account, and for how long?”). The notebook service keeps and logs
+no address. Does Cloudflare, which runs it, keep anything about a request
+that LIT Bible's own account can read?
+
+**What the pages say now.** `/privacy`, under “What we never have”: “The
+service doesn’t keep or log the address your requests come from:
+Cloudflare counts requests by address for one minute, to slow down floods,
+and that count is all.” Under “What can still be seen”: “Like any website,
+Cloudflare sees the address and time of each request as it passes.” For
+the whole site: “Cloudflare, the hosting provider, may log basic request
+data at the network level for security and performance.” For the security
+reports, the page says a reader's IP address is “used only in the moment”
+and that “we do not store or log it.”
+
+**What the sources say** (Cloudflare's documentation, read 2026-12-17).
+- **The service's own lines are not stored.** Workers Logs is off
+  (`workers/notebook-service/wrangler.jsonc`), and “Real-time logs does
+  not store Workers Logs.” A live line, while someone watches with
+  `wrangler tail`, carries the request's `url`, `method`, `headers`, and
+  `cf`.
+- **The domain's Security Analytics is another matter.** “Security
+  Analytics displays information about all incoming HTTP requests for your
+  domain, including requests not handled by Cloudflare security products.”
+  “Zone/domain-level analytics are included with all plans,” and for Free
+  the table's “Historical time (data retention)” is “Up to the last 31
+  days.” It shows
+  “detailed log information for individual (sampled) requests,” with the
+  status, the cache status, and “Request properties,” and its filters
+  include “Source IP.” It counts a request answered by a Worker on the
+  domain. The page says “displayed statistics, and filter options vary by
+  plan” and doesn't list what a Free domain shows.
+- **The same record can be queried.** “Adaptive datasets, such as
+  `httpRequestsAdaptiveGroups` and `firewallEventsAdaptive`, retain at
+  least 31 days of data on every plan,” and both “are available on all
+  plans.”
+- **Through a summarizing reader, not checked word for word**: the older
+  traffic page gives a Free domain requests, bandwidth, visitors, and
+  countries, with path and address filters from Pro up; Security Events
+  lists requests a security product acted on, with address, path, and
+  user agent, for 31 days; a Worker's metrics are totals with no single
+  request; the limiter's counts are “not currently visible in the
+  Cloudflare dashboard”; and D1's query record keeps a query's text but
+  “Bound parameters are not captured.”
+
+**What follows.** What `/privacy` says of the service is true: it keeps no
+address. But the service answers on a name inside LIT Bible's domain, and
+for every request to that domain Cloudflare keeps its own record, of
+which the account's owner can read a sample for up to 31 days. On a
+domain with little traffic a sample may be most of it. If a line there
+shows the address a request came from and the address it asked for, then:
+- “that count is all” is not all;
+- four of the service's routes put an id in the address
+  (`/devices/:id`, `/approvals/:id`, `/ways/:id`, and `?device=`), which
+  is why stored Workers Logs were turned off (BVJ, 2026-11-26, Audit 9's
+  decision 4). This record would hold the same address, with the caller's
+  beside it, and this pass found no setting that turns it off;
+- the same is true of every page of the site, the forms, and the security
+  reports, where the page's general sentence about Cloudflare is the only
+  one that covers it.
+
+**LIT Bible's own dashboard was not seen.** Only the preview exists, with
+test data, so no reader's request is in it yet.
+
+**Recommendation.**
+1. **BVJ looks, which takes two minutes**: in Cloudflare's dashboard, the
+   domain's Security Analytics, filtered to the host
+   `notebook-preview.litbible.net`; open one line under “Sampled logs”;
+   note whether it shows the source address, the path, and the user agent,
+   and how far back the time picker goes.
+2. **If it shows them, `/privacy` says so before accounts open**, by
+   question 16's rule that no sentence promises more than is true. A
+   draft, in place of the sentence that ends “that count is all”: “The
+   service doesn’t keep or log the address your requests come from.
+   Cloudflare, which runs it, counts requests by address for one minute,
+   to slow down floods. Cloudflare also keeps its own record of requests
+   to this site and to the service, and for about a month we can see a
+   sample of it: the address each request came from, what it asked for,
+   and when. We look at it only to deal with an attack or a fault, never
+   to learn who a reader is.” “What can still be seen” and the site's
+   general sentence take the same fact. The words are BVJ's.
+3. **The forms need nothing more for it.** Apple's guidance for a stored
+   address is to declare “device ID” where that is how it serves, and
+   Device ID is declared, with Other Usage Data for the request beside it
+   (17, added 2026-12-17). No Location: LIT Bible never uses an address to
+   place a reader.
+4. **One thing to decide while the interface can still change** (it
+   freezes with the record format, tentatively on 2026-12-24): whether the
+   four ids move out of the address and into the request's body, so that
+   this record can't tie a caller's address to a device entry. It is a
+   design question for BVJ and BDR, not a legal one, and it is named here
+   because the freeze would close it.
+
+**For BVJ.** 1, 2, and 4. **For BDR.** 3, and 4 with BVJ. **How sure.**
+High on what Cloudflare's two pages say, read word for word. Medium on
+what a Free domain's view actually shows, which is why the first step is
+to look.
+
 ## What this asks to be built
 
 Words alone can't make these true. Each is small, and none changes the
@@ -1260,9 +1704,20 @@ record format.
 - **A signed note on who owns the published text** (7): BVJ's. BVJ chose
   “Version C” on 2026-11-30; it is drafted and not signed.
 
+Added 2026-12-17, none of it code yet:
+- **A fourth type on each store's form** (17's addition): BDR's, with the
+  first build that offers accounts.
+- **A dated one-page note in LSC's records** that the apps and the
+  website are mass market at most and use only standard cryptography
+  (19): BVJ's.
+- **A look at Cloudflare's dashboard, and then a sentence on `/privacy`**
+  (20): BVJ's, before accounts open. And a decision, before the interface
+  freezes, on whether the four ids leave the service's addresses.
+
 ## Sources
 
-Read on 2026-11-29. Official text unless marked.
+Read on 2026-11-29. Official text unless marked. What was read on
+2026-12-17, for 19, 20, and 17's addition, is at the end.
 
 **Oregon.** ORS chapter 646A (646A.570 to 646A.589, the Consumer Privacy
 Act; 646A.600 to 646A.604, breaches), chapter 15 (15.320 to 15.360),
@@ -1366,3 +1821,68 @@ https://www.brevo.com/legal/privacypolicy/.
 repo, in that session's shared notes). Where the two differ, this file is
 the later one: Texas's, Utah's, and Oregon's acts and California's AB 1856
 were read directly for it.
+
+### Read on 2026-12-17, for 19, 20, and 17's addition
+
+Word for word from the page itself, unless marked. A date in parentheses
+is the page's own “last updated.”
+
+**The Export Administration Regulations** (the eCFR, which showed Title 15
+“up to date as of 12/16/2026,” last amended 12/15/2026). 15 CFR 740.17:
+https://www.ecfr.gov/current/title-15/subtitle-B/chapter-VII/subchapter-C/part-740/section-740.17.
+In the same place: 742.15, 734.3, 734.7, 734.17, and 740.19, whole; 772.1,
+the definitions of “non-standard cryptography,” “encryption object code,”
+“encryption source code,” and “open cryptographic interface”; 746.8, its
+exclusion for mass market software and its list of license exceptions
+only; and from Supplement No. 1 to part 774, Category 5, Part 2: Note 3
+with its N.B., 5A002.a with its notes, 5D002, and 5D992. Not read: part
+762 (recordkeeping).
+
+**The rule of March 29, 2021**, 86 FR 16482, its preamble on Category 5,
+Part 2:
+https://www.federalregister.gov/documents/2021/03/29/2021-05481/export-administration-regulations-implementation-of-wassenaar-arrangement-2019-plenary-decisions.
+
+**BIS's guidance.** “Encryption controls”:
+https://www.bis.gov/learn-support/encryption-controls, and four of its
+pages: `/mass-market`, `/license-exception-enc-740.17-b-1`,
+`/annual-self-classification`, and `/5a002-a.1-a.5`. Its table of the 2021
+rule's changes (two pages; the file is dated 2021-05-28):
+https://www.bis.gov/media/documents/table-changes-enc-wa2019-rule-final-version.pdf.
+Its “Encryption FAQs” (“Last Updated: March 2017”; it has nothing on apps
+or free software):
+https://www.bis.gov/media/documents/encryption-faqs.pdf.
+
+**Apple, on export.** “Complying with Encryption Export Regulations”:
+https://developer.apple.com/documentation/security/complying-with-encryption-export-regulations.
+`ITSAppUsesNonExemptEncryption`:
+https://developer.apple.com/documentation/bundleresources/information-property-list/itsappusesnonexemptencryption.
+“Overview of export compliance”:
+https://developer.apple.com/help/app-store-connect/manage-app-information/overview-of-export-compliance.
+“Determine and upload app encryption documentation”:
+https://developer.apple.com/help/app-store-connect/manage-app-information/determine-and-upload-app-encryption-documentation.
+“Export compliance documentation for encryption”:
+https://developer.apple.com/help/app-store-connect/reference/app-information/export-compliance-documentation-for-encryption.
+Not seen: the questions inside App Store Connect.
+
+**Google, on export.** “Export compliance”:
+https://support.google.com/googleplay/android-developer/answer/113770.
+“Create and set up your app”:
+https://support.google.com/googleplay/android-developer/answer/9859152.
+
+**The stores' forms, again.** Apple's app privacy details and Google's
+Data safety page, at the addresses above.
+
+**Cloudflare.** “Security Analytics” (Oct 27, 2026):
+https://developers.cloudflare.com/waf/analytics/security-analytics/.
+GraphQL Analytics API, “Limits” (Nov 23, 2026):
+https://developers.cloudflare.com/analytics/graphql-api/limits/.
+“Real-time logs” (Nov 30, 2026):
+https://developers.cloudflare.com/workers/observability/logs/real-time-logs/.
+*(Through a summarizing reader: a Sonnet subagent's report, with quotes
+its fetch tool relayed)*: Workers Logs, Workers metrics, zone analytics,
+Security Events, the rate limiting binding, D1's metrics, Logpush, and
+Instant Logs, each under `developers.cloudflare.com`. Not seen: LIT
+Bible's own Cloudflare dashboard.
+
+**Not researched.** The Treasury's sanctions rules, and France's rules on
+encryption.

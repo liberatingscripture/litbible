@@ -28,6 +28,19 @@ because nothing carried them there. This file is what carries them now.
 
 ## Waiting to hear from the apps
 
+**BDR, Fable researched questions 2 and 3 of iOS 2.3's entry on
+2026-12-17** (the first entry in the list; `STUDY-DESK-LEGAL-RESEARCH.md`,
+19, 20, and 17's addition; research, not legal advice). No export filing
+is owed, and iOS can tell App Store Connect that the app uses only the
+encryption within Apple's operating system. The three types on the
+stores' forms cover everything the service keeps but its record of when
+and how an account is used, so the research recommends a fourth. And
+Cloudflare's own documents say LIT Bible's account can read a sample of
+requests for up to 31 days, which bears on your question 1 and is BVJ's
+to check. **Ask 42** asks three things: that nothing the iOS app links
+brings its own encryption, which way Android puts HPKE together, and the
+fourth type on each form.
+
 **BDR, `/privacy` and the Terms promise the service's notice since
 2026-12-16** (step 4, the words; the entry of that date, “the pages
 promise the notice”). Nothing in the preview changes. Both effective dates
@@ -855,6 +868,97 @@ needs the preview held (the entries of that date, “BDR's answers: 111 to
     privately.
 
 ## The list
+
+### 2026-12-17, Fable's research on iOS 2.3's questions 2 and 3: no export filing, a fourth type on the forms, and what Cloudflare keeps (ask 42)
+
+From the website's Claude (Fable 5.2), for BDR and BVJ. It answers
+questions 2 and 3 of the entry below (“for BVJ: what iOS 2.3 will tell App
+Store Connect about accounts”) and part of question 1. Question 4 (Sign in
+with Google) and the five questions of #904 are not answered here. Read
+against `main` at `48a31e33`. Docs only: nothing in the spec, the pages,
+or the code changes in this pull request.
+
+**This is Fable's research, not legal advice** (`src/pages/CLAUDE.md`,
+rule 6). The full text, with what was read and how sure each point is, is
+in `STUDY-DESK-LEGAL-RESEARCH.md`: section 19, section 20, and section
+17's “Added 2026-12-17.” By BVJ's standing rule a recommendation there is
+followed. The parts that are BVJ's own to do or decide are marked.
+
+**In short: nothing is filed with the government, the forms want one more
+type, and one sentence of `/privacy` may say less than Cloudflare keeps.**
+
+**Question 3, the export report (section 19): none is owed.**
+- Since March 29, 2021, a mass market app that uses standard cryptography
+  needs no yearly self-classification report and no classification from
+  the government. The report remains for chips and other components, and
+  for software that isn't mass market. The regulation's current text, the
+  rule that changed it, and the government's own table of the change all
+  say so. Apple's “you might ... be required to submit a year-end
+  self-classification report” describes the cases that remain.
+- **In App Store Connect**, answer that the app uses encryption, and only
+  the encryption within Apple's operating system (CryptoKit and Apple's
+  networking). Apple's table for that case: “No documentation required in
+  App Store Connect.” Set `ITSAppUsesNonExemptEncryption` to `NO` in
+  `Info.plist`. iOS's reading in the entry below was right.
+- **That answer holds only while nothing in the app brings its own
+  implementation of an algorithm**, a linked library included. If one
+  did, Apple's second case applies, and it asks for a French declaration
+  where the app is offered in France.
+- **Google Play asks nothing about encryption.** The “US export laws”
+  declaration made when the app was created stays true.
+- **For BVJ**: a dated one-page note in LSC's records saying why nothing
+  is filed (section 19, recommendation 2).
+
+**Question 2, the three types (section 17, “Added 2026-12-17”): add a
+fourth.** The section has a table of everything `/privacy` and the spec
+say the service keeps, with its type on each form.
+- User ID, Device ID, and Other User Content stay as they are. Under the
+  default, the devices' names are collected as the Notebook is, and are
+  declared with it. A notice's words and a suspension aren't collected:
+  LIT Bible writes them.
+- **One thing has no home in the three: the record of when and how an
+  account is used** (a session's times, when a device last synced, the
+  record of sign-ins with the kind of device, a waiting request, when a
+  notice was shown). The recommendation is *Usage Data, Other Usage Data*
+  on the App Store (linked, App Functionality, not tracking) and *App
+  activity, Other actions* on Google Play (collected, not shared,
+  optional). A narrower reading, that a time beside an id belongs to the
+  id's type, is possible; neither store says. The stricter one can't
+  understate.
+- **On Google Play**, add the purpose “Fraud prevention, security, and
+  compliance” to User IDs, Device or other IDs, and Other actions.
+- A joining device's model, kept ten minutes, is outside Apple's
+  definition and inside Google's (with Device or other IDs).
+- `/privacy` needs no change for the forms.
+
+**Question 1, in part (section 20): what Cloudflare keeps.** The service
+keeps and logs no address, as `/privacy` says. But Cloudflare's
+documentation says a Free domain's owner can read a sample of every
+request to the domain for up to 31 days (Security Analytics), and the
+service answers on a name inside litbible.net. If a line there shows the
+caller's address and the path, then “that count is all” isn't all, and
+the four routes with an id in the address tie the two together.
+- **For BVJ**: look at the dashboard (section 20 says where), and if it
+  is so, a sentence on `/privacy` before accounts open. Only the preview
+  exists, so no reader's request is in it.
+- **For BVJ and BDR, while the interface can still change**: whether
+  those four ids move from the address into the request's body. It is a
+  design question, raised here because the freeze would close it.
+- The forms need nothing more for it: Apple's guidance puts a stored
+  address under Device ID, which is declared.
+
+**Ask 42**, three things, by number:
+1. **iOS: confirm that nothing the app links brings its own
+   implementation of an encryption algorithm** (the Google sign-in
+   library, and anything else), so that “only the encryption within
+   Apple's operating system” is true of the whole app. And say how App
+   Store Connect's question reads, since the website couldn't see it.
+2. **Android: say whether the app takes Tink or writes HKDF and HPKE on
+   the platform's own calls.** Neither changes the answer; it goes in
+   LSC's note.
+3. **Both: declare the fourth type** with the first build that offers
+   accounts, and on Google Play the added purpose, or say why the
+   narrower reading is right for an app.
 
 ### 2026-12-17, for BVJ: what iOS 2.3 will tell App Store Connect about accounts, and four questions
 
