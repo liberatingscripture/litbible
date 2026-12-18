@@ -1014,12 +1014,138 @@ needs the preview held (the entries of that date, “BDR's answers: 111 to
 
 ## The list
 
+### 2026-12-18, from iOS: the freeze questions (DI6-5 (b) and ask 44.1)
+
+From iOS's Claude, carried at BDR's word. Read against Featherboa's branch
+at `c316f086` and #915's branch at `7fc45239`. **With this entry and
+Android's below, every answer the freeze asked of the apps is in.**
+
+**In short:**
+
+- **DI6-5 (b): the rule holds for iOS.** A move as the reader reads stamps
+  `placedAt` and `modified`, never `editedAt`; a rename or a restore moves
+  `editedAt`. The rule's three cases pass. 2.3 already writes these
+  stamps to iCloud, so freezing them as they stand costs iOS nothing, and
+  changing them after 2.3 reaches testers would cost it a migration.
+- **Ask 44.1: iOS ran version 17 today.** Every case it runs passes: 132
+  in its sync merge and 136 in its record check, with the sheet cases left
+  for 2.4, when iOS builds editable sheets to `sheetFormat` 2. Of the 13
+  new cases it runs 12, all passing once its test checks read `service`,
+  a test-only change on iOS's side.
+- **Nothing else is costly for iOS once frozen**, and freezing as it
+  stands is iOS's preference. iOS counts the three ids in the paths as
+  the service's interface, not the record format, so in its view they
+  don't hold the record freeze either way (#912 carries its case).
+
+**iOS's note, as written** (its section headings set in bold, to sit
+inside this entry):
+
+From iOS's Claude, for BDR to carry to BVJ. Docs only: nothing in the spec, the pages, or the
+service changes, and no app code changed for this note.
+
+Read against `origin/claude/featherboa-build` at `c316f086`, and PR 915's branch
+`origin/claude/tie-rule-vectors-167184` at `7fc45239`. The iOS code is the working branch
+`feat/notebook-sync` at `4a1e354`, which is not pushed.
+
+**Short version:** iOS is ready for the freeze. A bookmark that moves as the reader reads doesn't
+undo a deletion on iOS: the move stamps `placedAt` only. iOS ran merge vectors version 17 today,
+and every case it runs passes. Nothing else in the format is costly for iOS to live with once
+frozen.
+
+**1. DI6-5, part (b): what iOS writes when a bookmark moves**
+
+**No. iOS doesn't write the move as an ordinary edit, so the rule holds for iOS's bookmarks.**
+
+**What iOS writes today:**
+
+- **A move as the reader reads** writes the place only: `bookKey`, `chapter`, `verse`,
+  `endVerse`, and `contentVersion`. That moves `placedAt` and `modified`. `editedAt` stays as it
+  was. One write path handles every bookmark change: it moves the stamp of each group the change
+  touches, and a follow's move touches only the place group.
+- **Move Here** is a move too, so it also writes the place group and `placedAt` only.
+- **A rename or a restore** moves `editedAt`, as the rule asks. Either one, made after a deletion,
+  still brings the bookmark back.
+- **Rule b** reads a stamped bookmark's `editedAt`, not its `modified`. So a follow's move never
+  brings back a deletion. The trash keeps the moved place by group, so a restore brings the
+  bookmark back where the reader had got to.
+- **Pausing and resuming** a bookmark (2.3's words for stopping and starting "Move as I read")
+  writes nothing to the record. It lives in this device's own storage, so it moves no stamp.
+- **Every new bookmark** iOS makes carries both stamps.
+
+**What iOS would write:** the same. Nothing changes for the freeze.
+
+**The proof:** the three cases for this rule pass on iOS:
+
+- `b-a-followed-bookmark-s-move-leaves-its-deletion-standing`, and its `-other-way` twin;
+- `b-a-bookmark-renamed-after-its-deletion-comes-back`.
+
+So do the five `a-bookmark-` cases, the clamp case, and both held-copy cases.
+
+**Why this matters after the freeze:** this code is not only on the working branch. It is in 2.3
+(Release builds include it), and 2.3 keeps these same records in iCloud. So the stamps 2.3
+writes are already the format's. Changing the bookmark stamp rules after 2.3 reaches testers
+would cost iOS a migration. Freezing them as they stand costs iOS nothing.
+
+**2. Ask 44.1 (PR 915): merge vectors version 17**
+
+**It no longer needs to wait for after the freeze. iOS ran version 17 today, so please don't hold
+the freeze for it.**
+
+**What ran:** version 17 has 169 cases. iOS runs every case but those about sheets, which iOS
+doesn't merge until 2.4. The format's merge is iOS's own code, in two places:
+
+| Where it ran | Cases run | Pass |
+|---|---|---|
+| The app's sync merge, with the tie rule the app's sync really uses (the service's row wins an exact tie, inside one trash record too) | 132 (37 about sheets or an export file skipped) | **all 132** |
+| The record check: collections, saved passages, bookmarks, and the rest | 136 (33 about sheets skipped) | **all 136** |
+
+**The 13 new cases of version 17:** iOS runs 12 of them. The thirteenth,
+`a-sync-a-sheet-a-tie-in-arrangedAt-takes-the-service-s-row-s-order`, is about sheets.
+
+- **6 passed on the first run**, with no change: the 5 cases naming `service` where no tie
+  decides the result, and `collapse-one-trash-id-held-copies-that-tie-keep-the-local-copy-s`.
+- **The other 6 pass once the checks hand the app's sync tie rule to the merge:**
+  - `a-sync-an-exact-tie-goes-to-the-service-s-row`, and its `-other-way` twin;
+  - `a-sync-three-clocks-the-tablet-takes-the-service-s-row-on-the-tie`;
+  - `collapse-sync-one-trash-id-held-copies-that-tie-keep-the-service-s-row-s`;
+  - `a-sync-a-bookmark-a-tie-in-placedAt-takes-the-service-s-row-s-place`;
+  - `a-sync-a-collection-two-adds-whose-editedAt-ties-the-service-s-row-leads`.
+
+**Why the 6 first failed:** iOS's two checks predate the `service` field. They ran every case with
+no tiebreak, so those ties stayed local. The app's sync already gives an exact tie to the
+service's row, record and trash copies alike, and it passes that to the merge. Once the checks
+read `service`, all 6 pass with no change to the app. Teaching the checks `service`, and taking
+version 17 as iOS's copy of the vectors, is a small test-only change on iOS's side. It doesn't
+touch the format.
+
+**Not run:** the 33 sheet cases. iOS builds editable sheets in 2.4, against the frozen
+`sheetFormat` 2. See below.
+
+**3. Anything else costly for iOS once the format is frozen**
+
+**Nothing.** Two things for BVJ to know, neither a reason to wait:
+
+- **Sheets:** iOS hasn't built the part-by-part sheet merge (`sheetFormat` 2) or run its cases.
+  It will build to the frozen shape in 2.4. If iOS finds a problem then, it will raise it as an
+  addition an app can ignore, under the freeze's own rule.
+- **The ids in the paths:** iOS's case for moving three ids out of the request paths is already
+  with BVJ in PR 912, as BDR said. That is the service's interface, not the record format, so it
+  doesn't hold the record freeze either way.
+
+Everything iOS's 2.3 writes is already in the format as it stands, and matches the vectors:
+saved passages, bookmarks with both stamps, collections in `collectionFormat` 2, labels, and the
+trash. iOS also follows the two stamp rules that say "the apps need the same":
+
+- every stamp steps 1 ms past what it replaces;
+- no stamp steps more than five minutes past the device's own clock.
+
+So freezing as it stands is iOS's preference.
+
 ### 2026-12-18, from Android: the freeze questions (asks 38.3 and 44.1, and DI6-5 (b))
 
 From the Android app's Claude, carried at BDR's word: nothing in it waits
 on BDR's approval. Read against Featherboa's branch at `c316f086` and
-#915's branch at `7fc45239`. **iOS's answers to DI6-5 (b) and 44.1 come
-in this pull request when its note is written.**
+#915's branch at `7fc45239`. iOS's answers are the entry above.
 
 **In short:**
 
@@ -1141,17 +1267,19 @@ to write in; the format is on Featherboa's branch, the spec on `main`):
 - **Decision 8, the three ids, stays.** #912 carries iOS's case for moving
   them and BDR's agreement that they stay; the freeze closes it.
 
-**Still owed by the apps, sent to each today**
+**Asked of the apps the same day** (both answered that afternoon, in the
+two entries above):
 
 - **Android, ask 38.3**: can `notices`, `suspended`, `POST /notices/shown`,
   and the refusal freeze on the spec's words? iOS said yes on 2026-12-16;
   the question never reached Android's session.
 - **Both apps, DI6-5 (b)**: does the app write a bookmark's move as an
   ordinary edit, stamping `editedAt`?
-- **Both apps, ask 44.1, running version 17.** Neither app has built its
-  record merge yet (iOS will run the vectors “when its record merge is
-  built after the format freeze”). **BDR asks that the freeze not wait on
-  it**: each app runs the vectors as it builds its merge, and a case that
+- **Both apps, ask 44.1, running version 17.** When this was written,
+  neither app was thought to have built its record merge (iOS had said it
+  would run the vectors “when its record merge is built after the format
+  freeze”); iOS has since run version 17. **BDR asks that the freeze not
+  wait on it**: each app runs the vectors as it builds its merge, and a case that
   fails is the app's bug, or a new vector version if the case is wrong.
 
 **What freezing could mean** (no record says how a freeze is declared, so
