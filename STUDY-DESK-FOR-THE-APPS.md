@@ -1061,8 +1061,12 @@ the website's beta.**
 write in, Android's sentence on canonical JSON, and the plan's lines that
 still say December 24 come in the change that declares the freeze, for
 BVJ to merge before leaving: the format and the vectors on this branch,
-the spec on `main`. How a freeze is declared is your proposal, put to BVJ
-with that change. An entry here will say when it's done.
+the spec on `main`. **BVJ said yes to your proposal for how the freeze is
+declared** (“What freezing could mean” in your entry): a dated entry under
+“Decisions” naming what froze, the format's title and Status saying it is
+frozen, only additions the apps can ignore from then on, and `main`'s copy
+of the format staying behind until #736 merges. An entry here will say
+when it's done.
 
 **Ask 46, for BDR: a review of the launch's words.** In BVJ's words: “I'd
 like to add a substantial request for BDR. I'd like to do a full review of

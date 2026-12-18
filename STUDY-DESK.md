@@ -9928,9 +9928,15 @@ entry “for BVJ: BDR asks to freeze the record format”). BVJ: “I agree to
 freeze: what that entry lists as answered but still marked open in the
 format and the spec (iOS's reinstall guard, the open half of Audit 9's
 decision 10, among them), Android's request for a sentence on canonical
-JSON, and the plan's lines that still say December 24. What freezes, and
-what declaring it changes, are BDR's proposal in that entry, put to BVJ
-with that change.
+JSON, and the plan's lines that still say December 24. **How the freeze is
+declared is BDR's proposal in that entry** (BVJ, the same day, “yes,” to
+Claude's summary of it): a dated entry here naming what froze (the record
+format at `schema` 1, the merge vectors at version 17, and the encryption
+spec with the service's interface); the format's title and Status line
+saying it is frozen, not a draft; from then on only additions the apps
+can ignore, with the anchor and merge vectors as the apps' contract; and
+`main`'s copy of the format staying behind Featherboa's until #736
+merges.
 
 **A review of the launch's words, for BDR (ask 46).** BVJ, the same day:
 “I'd like to add a substantial request for BDR. I'd like to do a full
