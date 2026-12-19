@@ -18,7 +18,8 @@ The plan's step 4h (`STUDY-DESK.md`, "Order of work," 4), built 2026-11-24
 and 25. **The pages are built, and open where a notebook service accepts
 the page** (rule 11): the private beta's address, `beta2027.litbible.net`,
 and litbible.net once Featherboa merges, both signing in to production;
-closed on a branch's `pages.dev` preview. What was and was
+a branch's `pages.dev` preview shows their look with `?account=preview`
+and signs in nowhere. What was and was
 not seen in a real browser is under step 4h in `STUDY-DESK.md`. **A
 request that waits and a device that joined are also said on the page
 being read** (BVJ, 2026-11-25), by the sync's own code:
@@ -206,13 +207,21 @@ where accounts are closed (rule 11). The announcement popover stays off all thre
     one browser opened them with `?account=preview`). `OPEN_HOSTS`
     (`desk-account-words.mjs`) are litbible.net and the beta address,
     `beta2027.litbible.net`, and both sign in to production
-    (`pageService`). Anywhere else (a branch's `pages.dev` preview) no
-    service takes the page, so accounts are closed and the header offers
-    no “Sign in.” **On a page served from this computer the old switch
+    (`pageService`). Anywhere else no service takes the page, so accounts
+    are closed and the header offers no “Sign in.” **A branch's preview
+    shows the pages' look** (BVJ, 2026-12-18, so that a pull request that
+    changes them can be seen before it merges): on an address ending in
+    `PREVIEW_HOST` (`.litbible.pages.dev`; `litbible.pages.dev` itself,
+    `main`'s, stays closed), `?account=preview` alone is kept, and
+    `pageService` answers "look." `page.js` then draws the pages from
+    `lookFetch`, a stand-in for the service that turns every way to sign
+    in on and refuses every step with `WORDS.lookOnly`, so nothing is sent
+    anywhere; the screens after signing in can't be seen there. **On a
+    page served from this computer the old switch
     stays, for development**: `?account=preview` points it at the
     preview's service, `?account=local` at `wrangler dev`, and
     `?account=off` closes accounts again. It is one stored value,
-    `localStorage['lit-desk-account']`, which every other page removes
+    `localStorage['lit-desk-account']`, which every page but these removes
     (`/privacy` names it as an older note). `Layout.astro`'s pre-paint
     script decides on every page, from the host and, on this computer,
     the parameter, which it reads, stores or clears, and takes out of the
@@ -232,7 +241,8 @@ where accounts are closed (rule 11). The announcement popover stays off all thre
     testers before anyone but BVJ and BDR signs in on the beta address.
     **At the launch the beta address comes out** of `OPEN_HOSTS`, the
     gate, the pre-paint script, and `public/_headers` (its noindex rule),
-    with its two entries in the service. The one-line notes on the account
+    with its two entries in the service; the preview's look isn't the beta
+    address's, and stays. The one-line notes on the account
     pages and `/delete-account/`'s `data-account-closed` parts stay, for
     an address where accounts are closed. **Step 4j's words go with the
     merge**

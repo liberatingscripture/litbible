@@ -137,7 +137,8 @@ test("the switch reads “preview,” “local,” and “off,” and nothing el
 
 // Accounts are open wherever a notebook service accepts the page (the private beta's decision
 // 2, BVJ 2026-12-18): litbible.net and the beta address sign in to production, a page served
-// from this computer keeps the switch for development, and anywhere else is closed. The gate
+// from this computer keeps the switch for development, a branch's preview shows the pages' look
+// (BVJ, the same day), and anywhere else is closed. The gate
 // (src/scripts/account-gate.js) repeats the rule, since shared reader code can't import this
 // module, so the two are held to one table here.
 test("which service a page signs in to, by its address: the words module and the gate agree", async () => {
@@ -147,7 +148,11 @@ test("which service a page signs in to, by its address: the words module and the
     ["https://beta2027.litbible.net/account/", null, "production"],
     ["https://beta2027.litbible.net/account/", "preview", "production"],
     ["https://claude-featherboa-build.litbible.pages.dev/account/", null, null],
-    ["https://claude-featherboa-build.litbible.pages.dev/account/", "preview", null],
+    ["https://claude-featherboa-build.litbible.pages.dev/account/", "preview", "look"],
+    ["https://9c3e97d1.litbible.pages.dev/account/", "preview", "look"],
+    ["https://claude-featherboa-build.litbible.pages.dev/account/", "local", null],
+    ["https://litbible.pages.dev/account/", "preview", null],
+    ["https://xlitbible.pages.dev/account/", "preview", null],
     ["https://www.litbible.net/account/", null, null],
     ["https://beta.litbible.net/account/", null, null],
     ["http://localhost:4321/account/", null, null],
@@ -169,7 +174,7 @@ test("which service a page signs in to, by its address: the words module and the
   }
 });
 
-test("the gate stores ?account= only on this computer's pages, takes it out of any address, and removes the old key elsewhere", async () => {
+test("the gate stores ?account= only on this computer's pages and a preview's, takes it out of any address, and removes the old key elsewhere", async () => {
   const { readSwitch } = await import("../src/scripts/account-gate.js");
   const visit = (href, stored = {}) => {
     const store = new Map(Object.entries(stored));
@@ -185,7 +190,10 @@ test("the gate stores ?account= only on this computer's pages, takes it out of a
   assert.deepEqual(visit("http://localhost:4321/account/?account=off", { [SWITCH_KEY]: "preview" }), { open: null, stored: {}, replaced: ["/account/"] });
   assert.deepEqual(visit("https://litbible.net/account/?account=preview", { [SWITCH_KEY]: "preview" }), { open: "production", stored: {}, replaced: ["/account/"] });
   assert.deepEqual(visit("https://beta2027.litbible.net/delete-account/", { [SWITCH_KEY]: "local" }), { open: "production", stored: {}, replaced: [] });
-  assert.deepEqual(visit("https://claude-featherboa-build.litbible.pages.dev/account/?account=preview"), { open: null, stored: {}, replaced: ["/account/"] });
+  assert.deepEqual(visit("https://claude-featherboa-build.litbible.pages.dev/account/?account=preview"), { open: "look", stored: { [SWITCH_KEY]: "preview" }, replaced: ["/account/"] });
+  assert.deepEqual(visit("https://claude-featherboa-build.litbible.pages.dev/account/?account=local"), { open: null, stored: {}, replaced: ["/account/"] });
+  assert.deepEqual(visit("https://claude-featherboa-build.litbible.pages.dev/account/", { [SWITCH_KEY]: "local" }), { open: null, stored: {}, replaced: [] });
+  assert.deepEqual(visit("https://litbible.pages.dev/account/?account=preview"), { open: null, stored: {}, replaced: ["/account/"] });
 });
 
 test("AC9-3: the sign-out sentence adds how to come back only where the key does not follow the account", () => {

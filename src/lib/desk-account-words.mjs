@@ -39,15 +39,22 @@
  * 2026-12-18, the private beta's decision 2, which took the reader's switch
  * out of Featherboa's branch). OPEN_HOSTS sign in to production: the
  * website, once Featherboa merges, and the beta address before that. Any
- * other address (a branch's `pages.dev` preview, say) has no service that
- * takes it, so accounts stay closed there and the header offers no “Sign in.”
+ * other address has no service that takes it, so accounts stay closed there
+ * and the header offers no “Sign in.”
+ *
+ * A branch's preview shows the pages' look (BVJ, 2026-12-18): on an address
+ * ending in PREVIEW_HOST (a branch's alias or one build's own address on
+ * Cloudflare Pages), `?account=preview` opens them as a "look": drawn as if
+ * the service had answered, with every way to sign in on, and every step
+ * refused with WORDS.lookOnly. Nothing is sent to any service there; none
+ * would take the address, and passkeys belong to litbible.net.
  *
  * A page served from this computer keeps the old switch, for development
  * only: `?account=preview` points it at the preview's service and
  * `?account=local` at `wrangler dev`, and `?account=off` closes accounts
  * again. The choice is kept under SWITCH_KEY on this computer's own pages
- * alone; every other page removes the key, which /privacy names as an older
- * note. Layout.astro's pre-paint script and src/scripts/account-gate.js
+ * and a preview's ("preview" alone there); every other page removes the key,
+ * which /privacy names as an older note. Layout.astro's pre-paint script and src/scripts/account-gate.js
  * repeat these values, since shared reader code never imports a desk module
  * statically; test/desk-account-page.test.js holds them together.
  */
@@ -57,11 +64,15 @@ export const SWITCH_KEY = "lit-desk-account";
 export const SWITCH_PARAM = "account";
 /** The switch's values on this computer's pages, and the service each one names (a key of SERVICES in desk-sync-link.mjs). */
 export const SWITCH_VALUES = Object.freeze(["preview", "local"]);
+/** The end of a branch preview's address on Cloudflare Pages; `litbible.pages.dev` itself is `main`'s, and stays closed. */
+export const PREVIEW_HOST = ".litbible.pages.dev";
 
 /**
  * The service a page at `href` signs in to, as a key of SERVICES in
  * desk-sync-link.mjs: "production" on OPEN_HOSTS, the stored switch's value
- * on this computer's pages, and null anywhere else (accounts closed).
+ * on this computer's pages, "look" on a preview whose switch is "preview"
+ * (no service: the page's own stand-in, account/page.js), and null anywhere
+ * else (accounts closed).
  */
 export function pageService(href, stored = null) {
   let host = "";
@@ -72,6 +83,7 @@ export function pageService(href, stored = null) {
   }
   if (OPEN_HOSTS.includes(host)) return "production";
   if (LOCAL_HOSTS.includes(host) && SWITCH_VALUES.includes(stored)) return stored;
+  if (host.endsWith(PREVIEW_HOST) && stored === "preview") return "look";
   return null;
 }
 
@@ -220,6 +232,8 @@ export const WORDS = Object.freeze({
   createNote:
     "Creating an account makes a passkey, which your browser or password manager keeps for you. There is no password, and we don’t ask for your name or email address.",
   noPasskeys: "This browser can’t use passkeys, so it can’t sign in here. Try a current version of Chrome, Edge, Safari, or Firefox.",
+  /** A branch's preview, which shows the pages' look and signs in nowhere (pageService, "look"). */
+  lookOnly: "This is a preview of how the page looks, so signing in doesn’t work here. Nothing was sent.",
   noAccountTitle: "You don’t need an account",
   noAccountBody:
     "Your Notebook works without one. It stays in this browser, and you keep it safe by backing it up to a file, which you can merge into the Notebook on any computer.",
@@ -602,6 +616,7 @@ export function failureWords(error) {
   }
   if (name === "AccountRefusal") {
     const is = (word, about) => (typeof error.is === "function" ? error.is(word, about) : error.word === word);
+    if (is("not_allowed", "look_only")) return WORDS.lookOnly;
     if (is("passkey_refused", "unknown")) return "That passkey doesn’t belong to an account here. If you’re new, choose “Create account.”";
     if (is("passkey_refused")) return "The passkey wasn’t accepted, and nothing was changed. Try again.";
     if (is("not_allowed", "turnstile")) return "The check that you’re a person didn’t pass. Try again.";
