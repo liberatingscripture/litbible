@@ -223,12 +223,12 @@ workers/             # Cloudflare Workers, deployed separately, each with its ow
 |-------|------|---------|
 | `/<book>-<chapter>` | `[slug].astro` | A chapter, reading on through its book: the Read page |
 | `/<book>-intro` | `[book]-intro.astro` | Book introduction |
-| `/read` | `read.astro` | The Read page with the books: a chapter's header and place line, with the passage picker at full size where the chapter would be; the header's Read > Scripture |
+| `/read` | `read.astro` | The Read page with the books: the passage picker where a chapter would be (`src/layouts/CLAUDE.md`) |
 | `/read/<book>` | `read/[book].astro` | Read View's old address (noindex): forwards to the chapter's page, keeping its place |
 | `/articles`, `/articles/<slug>` | `articles.astro`, `articles/[...slug].astro` | Articles |
 | `/glossary` | `glossary.astro` | Glossary |
 | `/search` | `search.astro` | Full search UI (verse index + Pagefind) |
-| `/study`, `/notebook`, `/sheets`, `/collections` | `study.astro`, `notebook.astro`, `sheets.astro`, `collections.astro` | Study's pages, on a computer (noindex, out of the sitemap and Pagefind; where Study isn't, /study is its sentence and the stores; `/desk`, Study's old address, is the 404 page; `/notebook`, the Notebook's old page, forwards to its place, `/study/?notebook`, and `/sheets` and `/collections` to their lists' and records' places, /sheets keeping the presenter's window and a shared sheet where Study isn't; `src/scripts/desk/CLAUDE.md`, "Routes") |
+| `/study`, `/notebook`, `/sheets`, `/collections` | `study.astro`, `notebook.astro`, `sheets.astro`, `collections.astro` | Study's pages, on a computer (noindex, out of the sitemap and Pagefind). The last three are old addresses that forward to Study's places, and `/desk` is the 404 page (`src/scripts/desk/CLAUDE.md`, "Routes") |
 | `/account`, `/account/connect` | `account.astro`, `account/connect.astro` | The account pages (noindex, out of the sitemap and Pagefind, one line where accounts are closed; `src/scripts/desk/account/CLAUDE.md`, "Routes") |
 | `/release-notes` | `release-notes.astro` | The release notes by month, filterable; `/translation-updates.xml` is the same record as RSS |
 | `/whats-new` | `whats-new.astro` | News that isn't a change to the text (site and app updates, launches), written by hand in `src/lib/whats-new.mjs`, with no feed; in no menu, linked from the footer (`src/pages/CLAUDE.md`) |
@@ -321,6 +321,12 @@ the sitemap filter live in `astro.config.mjs`.
   check locally, and push once the branch likely holds the whole change;
   group follow-up fixes into one push. Push sooner only when someone needs
   the branch. Why: `.github/CLAUDE.md`, "What CI runs, and when."
+- **A change BVJ wants to see on its preview stays unmerged** until BVJ
+  has seen it (BVJ, 2026-12-18): give BVJ the branch's Cloudflare Pages
+  address (the PR's bot comment) and leave the merge. A merge publishes
+  the site. The notebook service's preview deploys only from `main`, so a
+  service change is seen there only once merged; production still waits
+  for BVJ.
 - **Pick the merge method per PR yourself, state it, and proceed**; the owner
   performs the merge and will say if they prefer otherwise. Reason from the
   branch's shape, not from recent history (`main` used merge commits for most

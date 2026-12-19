@@ -120,7 +120,15 @@ with instructions, to the person who also holds the legal authority to act.
   Workspace, and GitHub, and how to stop the notebook service
   (`workers/notebook-service/RUNBOOK.md`, 10).
 - **One standing setting**: a successor named on the GitHub account, which
-  gives that person nothing while the owner is active.
+  gives that person nothing while the owner is active. **BDR, named on
+  2026-12-18**, waiting on BDR's acceptance (`STUDY-DESK-FOR-THE-APPS.md`,
+  ask 52). Once a death is shown to GitHub Support (a death certificate
+  and 7 days, or an obituary and 21 days), the successor can archive the
+  account's public repositories or move them to an account or organization
+  of their own. They never sign in as the owner or reach a private
+  repository, and nothing passes to them while the owner lives, even
+  unable to act (the instructions cover that). A repository that goes private,
+  or moves into the Collective's organization (below), leaves its reach.
 - **An offline copy of production's service key** (the notebook service's
   secret `SERVICE_KEY_<sk>`, the spare key's; `STUDY-DESK-ENCRYPTION.md`,
   "Still open," 95) goes in the sealed instructions and nowhere else.
@@ -159,23 +167,46 @@ a legal demand.
 for the apps, and for the accounts BDR manages, if BDR can't
 (`STUDY-DESK-FOR-THE-APPS.md`, ask 27; "The mobile apps," below).
 
-**Not done yet** (2026-11-30): the instructions are not written, no
-successor is named, and the dry run has not been held. The three together
-are a gate under "Before accounts open" in `STUDY-DESK.md`. When each is
-done, say so here with its date, and note where the instructions are in the
-private "Accounts & Recovery" doc.
+**Where the three stand.** The successor is named (BDR, 2026-12-18,
+above). The instructions as a whole and the dry run are not recorded as
+done (last checked 2026-11-30), though production's offline key went into
+the instructions on 2026-12-18. The three together are a gate under
+"Before accounts open" in `STUDY-DESK.md`. When each is done, say so here
+with its date, and note where the instructions are in the private
+"Accounts & Recovery" doc.
 
-**GitHub: a Collective organization, planned** (BVJ, 2026-12-04; not
-started). After the format freezes on December 24, as a task of its own:
+**Two-step sign-in on Cloudflare** is on for every member and enforced for
+anyone added (2026-12-18). Its backup codes are kept with the other
+two-step recovery codes, so the instructions find them.
+
+**GitHub: a Collective organization, planned** (BVJ, 2026-12-04).
+**Started 2026-12-18**: BVJ made the organization,
+`LiberatingScriptureCollective`, as belonging to “a business or
+institution,” the Collective (so GitHub's Corporate Terms govern it, not
+the owner's personal account); nothing has moved into it. Its domain,
+`liberatingscripture.org`, is verified the same day (a TXT record,
+`_gh-LiberatingScriptureCollective-o`, in that zone at Cloudflare). After the format freezes (2026-12-22, moved up from December
+24), as a task of its own:
 
 - **A new organization for the Collective**, named apart from
   `liberatingscripture` (which stays the owner's personal account and its
   sign-in; it isn't converted, since that would end the sign-in and every
   token it owns).
+- **The order** (BVJ, 2026-12-18): create the organization, which starts
+  on GitHub Free; apply for the nonprofit plan (below), which waits until
+  the Collective's site has moved in, since GitHub's checks look for an
+  established repository with the applicant's activity in it (BVJ,
+  2026-12-18, on seeing them); move the
+  repositories, in the order that follows; and make `litbible` private
+  later, apart from the move (decided the same day, below). While every repository is
+  public, Free has everything this setup uses (the ruleset, environments
+  with a required reviewer, Actions at no cost), so the move doesn't wait
+  for the nonprofit plan.
 - **What moves, in order**: the liberatingscripture.org site
   (`liberatingscripture/liberatingscripture.github.io`, served by GitHub
   Pages: its custom domain is set again on the moved repository, the
-  `www` record checked, and the domain verified for the organization);
+  `www` record checked; the domain is verified for the organization
+  since 2026-12-18);
   then the two app repositories, BDR's call, moved once and straight in;
   then `litbible`, last, since it needs the most rework (Cloudflare's
   GitHub connection and each Pages project, `RELEASE_NOTES_PAT` and
@@ -192,10 +223,71 @@ started). After the format freezes on December 24, as a task of its own:
   environment's branch limit, which is what keeps the notebook service's
   deploy token on `main` (`.github/workflows/notebook-service-deploy.yml`),
   so ownership reaches further than review does.
-- **`litbible` stays public for now.** Whether it goes private is decided
-  during the move: the nonprofit Team plan includes 3,000 Actions minutes a
+- **`litbible` will go private, on Team** (BVJ, 2026-12-18; until then
+  it was to be decided during the move). It stays public until it is in
+  the organization and the nonprofit plan is approved. A usual month's
+  minutes say whether Team's allowance covers CI: the nonprofit Team plan
+  includes 3,000 Actions minutes a
   month for private repositories, and CI used about 9,800 in the 30 days to
-  2026-12-04.
+  2026-12-04. **That month was not a usual one** (BVJ, 2026-12-18): it
+  fell in the run of building the Study Desk, then Site 2.0, then
+  Featherboa, far more building than usual, so it overstates an ordinary
+  month, and the plan's minutes may be enough once that pace ends. The
+  same 30 days also came before CI began running only what a change can
+  affect (2026-12-04; `.github/CLAUDE.md`, "What CI runs, and when"),
+  which cut a docs-only change to one test.
+  **Going private costs more than minutes.** On Free, Pro, and Team, an
+  environment's required reviewers, its wait timers, and the choice of
+  letting administrators bypass its rules work only in public repositories
+  (GitHub's docs, read 2026-12-18). A private `litbible` on Team would
+  lose the rule that a production deploy waits for BVJ
+  (`notebook-production`, SV9-2; `.github/CLAUDE.md`, "Workflows that
+  touch Cloudflare"). Keeping it needs Enterprise Cloud, 25% off for a
+  verified nonprofit, or another way to approve production deploys. What
+  does work in a private repository on Team: rulesets, environment
+  secrets, deployment branch limits, and GitHub Pages published from it.
+  **The plan: a check in the workflow replaces the approval step** (BVJ,
+  2026-12-18), built and merged before the repository goes private. The
+  production deploy job runs only when BVJ started the run: its
+  `github.actor` and, for a re-run, its `github.triggering_actor` must
+  both be BVJ's own account (`liberatingscripture`), or it fails. The
+  rollback job has no such check, so BDR still rolls back alone. The
+  service's `test/config.test.js` fails if the check goes, as it fails if
+  either production job gains a `push` condition, and changing it takes a
+  reviewed pull request, which Team keeps in a private repository. What
+  it gives up: no one else can start a deploy for BVJ to approve; every
+  production deploy is started by BVJ. Like the reviewer, it can't stop
+  someone holding BVJ's own sign-in. Until the repository goes private,
+  the environment's required reviewer stays.
+  **Also before it goes private**: both apps fetch the committed test
+  vectors (`test/fixtures/anchor-vectors.json` and
+  `notebook-crypto-vectors.json`) from this repository
+  (`STUDY-DESK-ENCRYPTION.md`, its files), so a private repository needs
+  a token on the apps' side, or another home for the files, worked out
+  with BDR.
+- **The nonprofit plan is applied for from the organization** (GitHub
+  for Nonprofits, read 2026-12-18): a registered 501(c)(3), which the
+  Collective is, gets the Team plan free, with unlimited private
+  repositories and users, **if it is also non-governmental,
+  non-academic, non-commercial, non-political, and “has no religious
+  affiliation,”** which the application asks the applicant to confirm
+  (its getting-started page; the FAQ leaves the last out). **Whether the
+  Collective meets that last condition is open, and BVJ's to answer.** If
+  it doesn't, Team costs $4 a member a month. The program also asks for
+  the organization's domain to be verified first (the organization's
+  settings, “Verified and approved domains”), the registered name, a
+  summary of the Collective's work, and the 501(c)(3) letter. **Its
+  checks, as BVJ found them on 2026-12-18**: a verified organization
+  (met), an established account (met), and three not met yet: an email
+  on the applicant's account at the organization's verified domain (the
+  Collective-domain address, added and verified in the account's email
+  settings, would meet it), an established organization with at least
+  one established repository, and the applicant's activity in one. The
+  Collective's site, moved in with its history, should answer the last
+  two. Team's Actions allowance is $18 of compute a month,
+  3,000 minutes on a standard Linux runner at $0.006 a minute, each job
+  rounded up to the minute; public repositories' Actions on standard
+  runners cost nothing on any plan.
 
 ### The Android app, if BDR can't act
 
@@ -524,7 +616,8 @@ preserve records, about a reader's account or notebook.
 **Someone got into the service** in a way that could have exposed a
 notebook or an account:
 
-1. **Stop it** (the notebook service's README, "Switch the service off").
+1. **Stop it** (the notebook service's `RUNBOOK.md`, 10, "Switch the
+   service off").
 2. **Replace the service key** (the encryption spec's "Replacing the
    service key"), so every default notebook's spare key moves to a new
    secret, and remove the old secret once nothing names it.
@@ -830,6 +923,29 @@ links and read the content API from `www`. Without the rule, a reader on
 `https://litbible.net`) and the contact and app-support forms answer 405
 (their Worker is routed on `litbible.net` alone).
 
+**The private beta's address (a Pages custom domain on a branch)**, added
+2026-12-18 by BVJ and **Proxied** (`STUDY-DESK.md`, the private beta's
+decisions of 2026-12-18, "What the address takes"). It is a custom domain
+of the `litbible` Pages project whose record points at Featherboa's
+branch alias, so the address always shows that branch's latest build.
+**It must stay proxied**: Cloudflare's "Add a custom domain to a branch"
+says any other record sends the address to `main`'s production build.
+To make it again, add `beta2027.litbible.net` under the project's Custom
+domains (Set up a custom domain, Continue, Activate domain), then edit
+the CNAME the dashboard made, from `litbible.pages.dev` to the alias
+below.
+
+```
+beta2027.litbible.net  CNAME  claude-featherboa-build.litbible.pages.dev
+```
+
+**It comes down at the launch**, all of it together: the custom domain
+in the Pages project and this record; its two entries in the notebook
+service's production `ALLOWED_ORIGINS` and `PASSKEY_ORIGINS`
+(`workers/notebook-service/wrangler.jsonc`); and, from the website's code,
+its host in the account gate and its noindex rule in `public/_headers`
+(Featherboa's branch, PR #933).
+
 **The notebook service's preview (a Worker Custom Domain)**, added
 2026-11-23 and **Proxied**. The Worker manages it (the dashboard lists it
 as a record of type "Worker"), so it is never rebuilt by hand:
@@ -1002,8 +1118,9 @@ git-connected Pages project builds and deploys itself.** Only if the Pages
 project itself was lost do you recreate it in the Cloudflare dashboard and
 reconnect it to the GitHub repo (build command `npm run build`, output
 directory `dist`), then attach the `litbible.net` and `www.litbible.net`
-custom domains, and remake `www`'s Redirect Rule if the zone lost it (the
-DNS inventory below has it whole).
+custom domains (and, until the launch, `beta2027.litbible.net` on
+Featherboa's branch), and remake `www`'s Redirect Rule if the zone lost it
+(the DNS inventory below has both whole).
 `public/_headers` ships in the build, so security headers, caching rules,
 and the API `no-store` rules need no dashboard configuration. Redirects and
 the sitemap live in `astro.config.mjs` — also no dashboard config.
