@@ -9,7 +9,7 @@ is time to read this page. Don't hurry a fix into production.
 
 | | Preview | Production |
 |---|---|---|
-| Address | `https://notebook-preview.litbible.net` | `https://notebook.litbible.net` (**not deployed yet**) |
+| Address | `https://notebook-preview.litbible.net` | `https://notebook.litbible.net` (deployed 2026-12-18) |
 | Worker | `litbible-notebook-preview` | `litbible-notebook-production` |
 | Holds | test data only | readers' notebooks, sealed |
 | `--env` | `preview` | `production` |

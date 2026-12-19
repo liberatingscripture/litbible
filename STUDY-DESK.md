@@ -6506,9 +6506,16 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
      from the workflow (under “Decisions”). **Answering by 2026-12-21**
      (BVJ, 2026-12-18, ask 49.1: “Unless something unexpected happens,
      yes”), which iOS's testers' build needs for invites by 2026-12-31.
+     **Done 2026-12-18**: live at `https://notebook.litbible.net`, with
+     its database (id committed, `us` jurisdiction), its own service key
+     (its offline copy sealed), Free, and both environments; deployed by
+     hand, then from the workflow with BVJ approving, and all four of the
+     production check's checks passed (the service's README,
+     “Production”).
    - **Turnstile in production** (BVJ; the same section). The site key in
      `wrangler.jsonc` and its secret, as the preview has had since
-     2026-11-25 (LP9b-5). Not set.
+     2026-11-25 (LP9b-5). **Done 2026-12-18**: the secret set, and the
+     site key written since 2026-12-17.
    - **The emergency stop, tried once on the preview** (BVJ, telling BDR
      first; the runbook's “Switch the service off,” decision 8). Not yet
      tried.

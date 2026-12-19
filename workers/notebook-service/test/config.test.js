@@ -75,8 +75,8 @@ describe("production", () => {
     expect(production.secrets.required).not.toContain("PREVIEW_SECRET");
   });
 
-  it("requires Turnstile's secret and Apple's key to deploy, as the preview does (BVJ, 2026-12-17)", () => {
-    expect(production.secrets).toEqual({ required: ["TURNSTILE_SECRET", "APPLE_PRIVATE_KEY"] });
+  it("requires Turnstile's secret, Apple's key, and its service key to deploy, as the preview does (BVJ, 2026-12-17 and 2026-12-18)", () => {
+    expect(production.secrets).toEqual({ required: ["TURNSTILE_SECRET", "APPLE_PRIVATE_KEY", "SERVICE_KEY_1"] });
   });
 
   it("names itself production, answers at its own address, and lets the website and the beta address call it", () => {
@@ -100,6 +100,8 @@ describe("production", () => {
     expect(db.binding).toBe("DB");
     expect(db.database_name).toBe("litbible-notebook");
     expect(db.database_id).not.toBe(preview.d1_databases[0].database_id);
+    // The one BVJ made on 2026-12-18, held to the United States: the placeholder of zeros is gone.
+    expect(db.database_id).toBe("4478034d-c84c-400f-a6d9-f4754cff45ea");
     expect(db.migrations_dir).toBe("migrations");
   });
 
@@ -183,24 +185,28 @@ describe("the preview", () => {
 describe("the service key (the spare key; src/spare.js)", () => {
   const privateNames = (vars) => Object.keys(vars).filter((name) => /^SERVICE_KEY_[0-9]+$/.test(name));
 
-  it("names the preview's current key, gives its public half, and requires its private half as a secret", () => {
-    const sk = preview.vars.SERVICE_KEY_CURRENT;
-    expect(sk).toMatch(/^[1-9][0-9]{0,8}$/);
-    expect(isPointText(preview.vars[`SERVICE_KEY_PUBLIC_${sk}`])).toBe(true);
-    expect(preview.secrets.required).toContain(`SERVICE_KEY_${sk}`);
-    // With a secret set, the configuration is one the service takes as its current key.
-    expect(currentServiceKey({ ...preview.vars, [`SERVICE_KEY_${sk}`]: "set, and never read by this test" })).toEqual({
-      sk: Number(sk),
-      public: preview.vars[`SERVICE_KEY_PUBLIC_${sk}`],
-    });
+  it("names each environment's current key, gives its public half, and requires its private half as a secret", () => {
+    for (const [name, env] of Object.entries({ preview, production })) {
+      const sk = env.vars.SERVICE_KEY_CURRENT;
+      expect(sk, name).toMatch(/^[1-9][0-9]{0,8}$/);
+      expect(isPointText(env.vars[`SERVICE_KEY_PUBLIC_${sk}`]), name).toBe(true);
+      expect(env.secrets.required, name).toContain(`SERVICE_KEY_${sk}`);
+      // With a secret set, the configuration is one the service takes as its current key.
+      expect(currentServiceKey({ ...env.vars, [`SERVICE_KEY_${sk}`]: "set, and never read by this test" }), name).toEqual({
+        sk: Number(sk),
+        public: env.vars[`SERVICE_KEY_PUBLIC_${sk}`],
+      });
+    }
   });
 
-  it("requires a secret for every key the preview gives a public half for, so no stored holder is dead by an oversight", () => {
-    const publics = Object.keys(preview.vars).filter((name) => name.startsWith("SERVICE_KEY_PUBLIC_"));
-    expect(publics.length).toBeGreaterThanOrEqual(1);
-    for (const name of publics) {
-      expect(isPointText(preview.vars[name]), name).toBe(true);
-      expect(preview.secrets.required, name).toContain(name.replace("_PUBLIC", ""));
+  it("requires a secret for every key either environment gives a public half for, so no stored holder is dead by an oversight", () => {
+    for (const env of [preview, production]) {
+      const publics = Object.keys(env.vars).filter((name) => name.startsWith("SERVICE_KEY_PUBLIC_"));
+      expect(publics.length).toBeGreaterThanOrEqual(1);
+      for (const name of publics) {
+        expect(isPointText(env.vars[name]), name).toBe(true);
+        expect(env.secrets.required, name).toContain(name.replace("_PUBLIC", ""));
+      }
     }
   });
 
@@ -211,10 +217,12 @@ describe("the service key (the spare key; src/spare.js)", () => {
     expect(values.filter((value) => /^[A-Za-z0-9_-]{43}$/.test(value))).toEqual([]);
   });
 
-  it("gives production none of it yet, and never the preview's key: it is made when production is", () => {
-    expect(Object.keys(production.vars).filter((name) => name.startsWith("SERVICE_KEY"))).toEqual([]);
-    expect(currentServiceKey(production.vars)).toBeNull();
-    expect(JSON.stringify(production)).not.toContain(preview.vars.SERVICE_KEY_PUBLIC_1);
+  it("gives production a key of its own, made 2026-12-18, and never the preview's", () => {
+    expect(production.vars.SERVICE_KEY_CURRENT).toBe("1");
+    expect(production.vars.SERVICE_KEY_PUBLIC_1).toBe("BKuPXjziqdZxOjmqo9g7SgdnKx07-ZO2T5T2mpZlhflxkODaHSaDCsRIlrfq7B_UfV5CGrxkU0vYSfXW4Ki9mio");
+    for (const name of Object.keys(preview.vars).filter((n) => n.startsWith("SERVICE_KEY_PUBLIC_"))) {
+      expect(JSON.stringify(production)).not.toContain(preview.vars[name]);
+    }
   });
 
   it("gives a local run the test vectors' key 1, both halves, in .dev.vars.example, and nothing else that looks like a key", () => {
@@ -232,8 +240,10 @@ describe("the service key (the spare key; src/spare.js)", () => {
   });
 
   it("is not the test vectors' key: that one is published, and is for the tests and a local run alone", () => {
-    for (const name of Object.keys(preview.vars).filter((n) => n.startsWith("SERVICE_KEY_PUBLIC_"))) {
-      for (const key of vectors.serviceHolder.serviceKeys) expect(preview.vars[name]).not.toBe(Buffer.from(key.public, "hex").toString("base64url"));
+    for (const env of [preview, production]) {
+      for (const name of Object.keys(env.vars).filter((n) => n.startsWith("SERVICE_KEY_PUBLIC_"))) {
+        for (const key of vectors.serviceHolder.serviceKeys) expect(env.vars[name]).not.toBe(Buffer.from(key.public, "hex").toString("base64url"));
+      }
     }
   });
 });

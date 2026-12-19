@@ -93,13 +93,15 @@ jobs are skipped unless the repository variable `NOTEBOOK_PREVIEW_DEPLOYS` is
 environment limited to `main` (`notebook-preview`), never in plain repository
 secrets, so that a workflow pushed on another branch can't read the
 Cloudflare token. **Since step 4f (2026-11-24) the same file holds two
-production jobs, off and never run**: they run only from "Run workflow" with
-environment `production`, never on a push, only while
-`NOTEBOOK_PRODUCTION_DEPLOYS` is `on` (it is not set), and from
-environments of their own, which BVJ has not made: `notebook-production`
+production jobs, on since 2026-12-18**: they run only from "Run workflow"
+with environment `production`, never on a push, only while
+`NOTEBOOK_PRODUCTION_DEPLOYS` is `on` (a repository variable, never an
+environment's: the job reads it before it enters one), and from
+environments of their own, both limited to `main`: `notebook-production`
 for the deploy, with BVJ as a required reviewer, and
 `notebook-production-rollback` for the rollback, with none, so BDR can roll
-back alone (BVJ, 2026-11-26; Study Desk Audit 9, SV9-2). **Tests and the
+back alone (BVJ, 2026-11-26; Study Desk Audit 9, SV9-2). The first
+production deploy from the workflow passed on 2026-12-18. **Tests and the
 Cloudflare token never share a job** (SEC9-2): the `test` job has no
 secret, and every job holding the token starts fresh, installs with
 `npm ci --ignore-scripts`, and runs only wrangler and the repository's own
