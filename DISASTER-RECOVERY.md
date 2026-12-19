@@ -121,8 +121,9 @@ with instructions, to the person who also holds the legal authority to act.
   (`workers/notebook-service/RUNBOOK.md`, 10).
 - **One standing setting**: a successor named on the GitHub account, which
   gives that person nothing while the owner is active. **BDR, named on
-  2026-12-18**, waiting on BDR's acceptance (`STUDY-DESK-FOR-THE-APPS.md`,
-  ask 52). Once a death is shown to GitHub Support (a death certificate
+  2026-12-18**, accepted the same day, and no longer pending in the
+  owner's "Successor settings" (`STUDY-DESK-FOR-THE-APPS.md`, ask 52).
+  Once a death is shown to GitHub Support (a death certificate
   and 7 days, or an obituary and 21 days), the successor can archive the
   account's public repositories or move them to an account or organization
   of their own. They never sign in as the owner or reach a private
@@ -183,7 +184,9 @@ two-step recovery codes, so the instructions find them.
 **Started 2026-12-18**: BVJ made the organization,
 `LiberatingScriptureCollective`, as belonging to “a business or
 institution,” the Collective (so GitHub's Corporate Terms govern it, not
-the owner's personal account); nothing has moved into it. Its domain,
+the owner's personal account); nothing has moved into it. BVJ invited
+BDR to it the same day, and BDR's acceptance is ask 53
+(`STUDY-DESK-FOR-THE-APPS.md`). Its domain,
 `liberatingscripture.org`, is verified the same day (a TXT record,
 `_gh-LiberatingScriptureCollective-o`, in that zone at Cloudflare). After the format freezes (2026-12-22, moved up from December
 24), as a task of its own:
@@ -298,7 +301,8 @@ Sign-in addresses, recovery contacts and passwords stay in the private
 "Accounts & Recovery" doc, as the website's do.
 
 **Today only BDR can act on most of this.** The Play account has a second
-person, BVJ, since 2026-12-11 (below); every other line below is reached
+person, BVJ, since 2026-12-11, and so does the source, since 2026-12-18
+(below); every other line below is reached
 through BDR's own sign-ins or BDR's Mac. Who would hold the way in, and
 who would do the work, is not decided yet.
 
@@ -309,7 +313,7 @@ who would do the work, is not decided yet.
 | Google Play developer account | The app's listing (`com.litbible.app`), every release, the testing tracks, the testers, the store's notes | An **organization** account in the Collective's name, signed in with a Google account made for publishing the app (outside the litbible.net mail chain) | **BVJ**, since 2026-12-11 (below); Play Console, "Users and permissions," shows anyone else |
 | The app signing key | The key every copy readers install is signed with (Play App Signing) | **Google** holds it; no one at LIT has it | Nothing to do: it can't be lost by us and doesn't lapse |
 | The upload key | Proves to Play that a new release comes from us | A key file on **BDR's Mac**, outside the repository; its certificate is in the **Collective's** name. Its passwords are in a git-ignored `keystore.properties` on the same Mac | No one. If it's lost, the Play account's owner can ask Google for a new one (below) |
-| The source | The app's code, docs and tools: GitHub `BDRhodes/Android-LIT` | A **private** repository under **BDR's personal** GitHub account | No one: BDR is its only member |
+| The source | The app's code, docs and tools: GitHub `BDRhodes/Android-LIT` | A **private** repository under **BDR's personal** GitHub account | **BVJ** (`liberatingscripture`), a collaborator with write access since 2026-12-18 (below) |
 | The build and release | Done by hand: Android Studio and Gradle on BDR's Mac, the bundle uploaded in Play Console | BDR | No one. There is no automated build |
 | Google Cloud project "LIT-Bible" | Sign in with Google for the notebook: the consent screen and five sign-in clients (website, iOS, and Android's three) | The same publishing Google account as Play | No one else is known; its "IAM" page shows it |
 | Apple developer account | The notebook's Sign in with Apple, for Android too: the Services ID `com.litbible.web`, its return addresses, and the key the service holds | See the iOS app's part | See the iOS app's part |
@@ -390,8 +394,8 @@ a yearly fee: Play's registration was paid once.
 
 **Not done yet** (2026-12-04): who holds the way in and who does the
 work for BDR's side; whether the upload key and its passwords go in the
-sealed instructions; a second person on the Cloud project and the
-repository. (The Play account has its second person: below.)
+sealed instructions; a second person on the Cloud project. (The Play
+account and the repository have their second person: below.)
 
 **Decided 2026-12-04 (BVJ):** BVJ becomes the second person on the Play
 account (Play Console, "Users and permissions"), signed in with the
@@ -400,7 +404,12 @@ the litbible.net chain ("The dependency chain," above). The repository can
 move into the Collective's GitHub organization once it exists (under "If
 the owner can't act"), BDR's call; until then it stays where it is.
 **Done 2026-12-11** for the Play account: BDR invited BVJ, and BVJ
-accepted.
+accepted. **Done 2026-12-18** for the repository: BDR invited
+`liberatingscripture` as a collaborator with write access, and BVJ
+accepted, so BVJ can reach the code if BDR can't. A successor named on
+BDR's account wouldn't, since the repository is private. The
+organization exists since 2026-12-18; moving the repository into it is
+still BDR's call, after the Collective's site moves in.
 
 ### The iOS app, if BDR can't act
 
@@ -451,8 +460,8 @@ either.
   https://console.cloud.google.com/iam-admin/iam with the project
   selected. Whether it belongs to an organization is shown at
   https://console.cloud.google.com/cloud-resource-manager.
-- **Source repository**: no one else. It has one person with access,
-  its owner.
+- **Source repository**: BVJ (`liberatingscripture`), a collaborator
+  with write access since 2026-12-18 ("If BDR can't act," below).
 - **CloudKit**: anyone the Apple team gives access, at
   https://icloud.developer.apple.com.
 
@@ -479,8 +488,9 @@ either.
    (https://developer.apple.com/help/account/access/transfer-the-account-holder-role,
    https://developer.apple.com/contact/); the Collective, as the
    organization, asks.
-2. **Get the source.** Today it needs BDR's GitHub account (the
-   successor setting, below, or its owner's papers).
+2. **Get the source.** BVJ can clone it (a collaborator since
+   2026-12-18, below), or add the person who does the work. Otherwise
+   it needs BDR's GitHub account.
 3. **A Mac with the released Xcode** (27.1 today) and XcodeGen
    (`brew install xcodegen`). Clone, run `xcodegen generate`, open
    `LITBible.xcodeproj`, sign in to Xcode with the Apple account, and pick
@@ -519,21 +529,21 @@ uploaded for review. Two things still need more:
   Account Holder.** If BDR can't act, the Collective asks Apple
   Developer Support to move that role to BVJ (section 4, step 1).
 
-**Still open**: the code is in BDR's personal GitHub account. A
-successor named on that account, or moving the repository to the
-Collective's GitHub organization, would keep it reachable. BDR to choose.
-The organization doesn't exist yet: it is planned for after the format
-freeze (under "If the owner can't act"), and `liberatingscripture` is the
-owner's personal account, not the Collective's. So if BDR chooses to move
-it, it waits and moves once, straight into the organization.
+**Settled 2026-12-18: the code is reachable.** It is still in BDR's
+personal GitHub account, private, and BDR invited `liberatingscripture`
+as a collaborator with write access the same day; BVJ accepted. A
+successor named on BDR's account wouldn't have reached it, since the
+repository is private. Moving it into the Collective's GitHub
+organization, `LiberatingScriptureCollective` (made 2026-12-18; under "If
+the owner can't act"), is still BDR's call, once and straight in, after
+the Collective's site moves in.
 
 **Done 2026-12-11**: BDR invited BVJ to the Apple team as an Admin, and
 BVJ accepted. Still to confirm at Users and Access: whether the role has
 "Access to Certificates, Identifiers & Profiles" and the cloud-managed
 distribution certificate, which releasing needs (section 4, step 1).
 
-**Not done yet** (2026-12-04): the GitHub question is open. When it is
-done, say so here with its date.
+**Done 2026-12-18**: the GitHub question, as above.
 
 ## When a legal demand arrives, or someone gets into the notebook service
 
