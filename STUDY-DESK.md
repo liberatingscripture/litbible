@@ -6518,8 +6518,9 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
      expects the interfaces this weekend (2026-12-18, under “Decisions”).
      **Both are designed** (2026-12-18; the spec's “The apps prove they
      are the apps”), and **BVJ took all twelve picks the same day**
-     (“Still open,” 161 to 172; under “Decisions”). For BDR to confirm
-     (ask 50). Not built.
+     (“Still open,” 161 to 172; under “Decisions”). BDR confirmed them
+     (asks 50 and 51), and BVJ kept 162 after ask 51 (under
+     “Decisions”). Not built.
    - **Both stores' privacy forms** (BDR; decision 9, and
      `STUDY-DESK-FOR-THE-APPS.md`, ask 25.3): the plain fields and the
      notebook declared as collected, answered for the default, where LIT
@@ -9758,6 +9759,22 @@ split itself is still a proposal BVJ worked within but hasn't confirmed.
   values, so themes, print and contrast decide how they look, and a
   reader's accessibility font still wins on screen. Left out: images and
   tables. The set can grow later but never shrink.
+
+### 2026-12-18 (162 kept after ask 51)
+
+Both apps answered ask 51 with yes to all seven notes
+(`STUDY-DESK-FOR-THE-APPS.md`, “from the apps: ask 51”), and left one
+choice to BVJ: a proof that comes back and fails still leaves a passkey
+with no account in the reader's password manager, which only 162's
+other way (judging the proof before the passkey is made) would prevent.
+The website recommended keeping 162, and BVJ said to go with the
+recommendation. **162 stays as taken.** Why: failures after the passkey
+sheet (a dropped connection, `gone`, `exists`) leave a passkey anyway,
+and each app reports any of them to the password manager as unknown;
+such a failure should be rare; and both apps now make the proof before
+the sheet, so the other way's wait is mostly theirs already, while it
+would still add a third request and reopen the design days before the
+freeze. The spec's 162, and its “A device that can't attest,” say so.
 
 ### 2026-12-18 (the apps' attestation: all twelve picks, as written)
 

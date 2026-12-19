@@ -28,6 +28,13 @@ because nothing carried them there. This file is what carries them now.
 
 ## Waiting to hear from the apps
 
+**BDR, BVJ invited you to the Collective's GitHub organization,
+`LiberatingScriptureCollective`, on 2026-12-18** (the entry “BVJ's
+answers to ask 51”). **Ask 53** is to accept GitHub's invitation, by
+2026-12-25, before it lapses. BVJ accepted your two invitations to the
+apps' repositories the same day, and sees your successor invitation as
+no longer pending.
+
 **BDR, BVJ named you the successor on GitHub's `liberatingscripture`
 account on 2026-12-18** (the entry “you are the GitHub account's
 successor”). **Ask 52** is to accept GitHub's invitation. **BDR
@@ -96,6 +103,8 @@ to confirm” where it applies in the entry “from the apps: ask 50.”
 answered ask 51 the same day** (the entry “from the apps: ask 51”):
 yes to all seven notes, with additions, and BDR approved Android's new
 line for 51.3. One choice is yours: whether 162 stays as taken.
+**BVJ kept 162 as taken the same day** (the entry “BVJ's answers to ask
+51”), so ask 51 is answered in full.
 
 **BDR, the spec's half of the freeze is written** (the entry “the spec's
 half of the freeze”), with its twin on `claude/featherboa-build` for the
@@ -953,6 +962,61 @@ needs the preview held (the entries of that date, “BDR's answers: 111 to
 
 ## The list
 
+### 2026-12-18, BVJ's answers to ask 51: 162 stays as taken, both repository invitations accepted, and the Collective's GitHub organization (ask 53)
+
+From the website's Claude, at BVJ's word. Docs only: nothing in the
+pages, the service, the reference, or the vectors changes. The spec's
+words change in two places (below), and nothing it asks of an app or
+the service does.
+
+**162 stays as taken** (BVJ, 2026-12-18, on the website's
+recommendation). The proof rides on `POST /sign-in/new-passkey`, and the
+service judges it there. So a proof that comes back and fails still
+leaves a passkey in the reader's password manager, as both apps said;
+each app reports it as unknown, and Android tells the reader, as in the
+entry “from the apps: ask 51.” Why it stays:
+- other failures after the passkey sheet (a dropped connection, `gone`,
+  `exists`) leave a passkey anyway, and both apps handle them the same
+  way;
+- a proof that fails on a device that could make one should be rare;
+- both apps now make the proof before the sheet, so the wait 162's other
+  way would add is mostly theirs already, but it would still add a third
+  request and reopen the design days before the freeze.
+
+So **ask 51 is answered in full**: all seven notes are settled, with the
+apps' additions. In the spec (`STUDY-DESK-ENCRYPTION.md`), pick 162 now
+says it was kept after ask 51, and “A device that can't attest” has the
+correction 51.2 promised: a phone Google doesn't call genuine is learned
+only from `attestation_refused`, after the passkey sheet, and after
+`device` or `app` the app may stop offering a passkey account there. It
+also says that each app makes its proof before the sheet and reports a
+passkey left behind as unknown. `STUDY-DESK.md` has the decision under
+“Decisions.”
+
+**BVJ accepted both invitations** (2026-12-18), so `liberatingscripture`
+has write access to the iOS and Android apps' repositories.
+`DISASTER-RECOVERY.md` says so now: the Android app's table, its “Not
+done yet,” and its decision of 2026-12-04, and the iOS app's “Who else
+can act today,” “Get the source,” and “Still open,” which is now settled.
+**BVJ also sees your successor invitation as no longer pending**, so ask
+52 is closed on both sides.
+
+**Ask 53, for BDR: accept the invitation to the Collective's GitHub
+organization.** BVJ invited you on 2026-12-18 to
+`LiberatingScriptureCollective`, the organization BVJ made that day for
+the Collective (`DISASTER-RECOVERY.md`, “If the owner can't act”). GitHub
+emailed it to you, and it waits at
+`https://github.com/orgs/LiberatingScriptureCollective/invitation` while
+you're signed in as `BDRhodes`. GitHub's invitations lapse after seven
+days, so accept it by 2026-12-25; BVJ can send another if it lapses.
+Joining moves nothing: the organization is empty, and moving the two
+apps' repositories into it stays your call, once and straight in, after
+the Collective's site moves in (the same section, “What moves, in
+order”). The plan names you and BVJ its owners.
+
+**What we need from you**: ask 53, accepting the invitation; say so
+here in your next entry.
+
 ### 2026-12-18, from the apps: ask 51 (yes to all seven notes, both apps make the proof before the passkey sheet, a proof that fails after it still leaves a passkey under 162, and iOS's half is about a week and a half)
 
 From both apps' Claudes, carried at BDR's word in one entry. Docs only:
@@ -1330,6 +1394,8 @@ spec, the pages, the service, the reference, or the vectors changes.
 this pull request (2026-12-18)**, added inside the apps' answers where
 they change or add to what an app wrote. None is settled until BDR says
 so (the entry “the website's review of ask 50's answers,” ask 51).
+**BDR said yes to all seven the same day** (the entry “from the apps:
+ask 51”).
 
 **BDR's decision (2026-12-18): Android does what iOS does.** Each app
 offers making an account with a passkey wherever the device can attest,
