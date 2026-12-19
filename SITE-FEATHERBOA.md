@@ -3262,8 +3262,9 @@ refinements at the end of this section.
   one of the house's filled buttons and the screen still has no filled
   button among the three. **Their look** (BVJ, 2026-12-18, Option 1 of
   three, and “use Google's font”): white by day and by night with Google's
-  gray edge, each company's own mark, Google's words in its own lettering,
-  the same room and gap in both; the kit's provider level
+  gray edge, each company's own mark, Google's words in its own lettering
+  (in the reader's face once one is chosen in the Display tray), the same
+  room and gap in both; the kit's provider level
   (`src/styles/CLAUDE.md`, “The kit”).
 - **The drawing's sentence about locking is not true by default** ("Your
   notebook is locked before it leaves this computer; the service stores it

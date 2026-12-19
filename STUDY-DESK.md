@@ -6600,7 +6600,8 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
         “use Google's font”): white by day and by night with Google's gray
         edge, “Sign in with Apple” and “Sign in with Google,” each
         company's own mark (Apple's logo beside the page's words, Google's
-        G and words in Google's lettering), the same room before each mark
+        G and words in Google's lettering, or in the reader's face once
+        one is chosen in the Display tray), the same room before each mark
         and the same gap to the words, one above the other at one width,
         and nothing leaving them at 320px (`src/styles/CLAUDE.md`, “The
         kit”). How Safari draws Google's G, a gradient, is still to see.

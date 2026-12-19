@@ -183,7 +183,9 @@
      its name under 900px, a button's words wrapping),
      `pages/release-notes.css` (a month's count under it),
      `pages/about.css` and `pages/license.css` (a question's padding and the
-     gap before its caret under 360px, Q478), and
+     gap before its caret under 360px, Q478), `pages/account.css` (a
+     button's words wrapping inside it, as “Sign in with a passkey” must
+     at 320px), and
      `pages/apps-site.css` (the hero's title, a button's words). Prefer
      **buying back space over shrinking type** — an accessibility font is the
      last thing that should be made smaller. The header keeps the menu button
@@ -767,7 +769,11 @@
   colors. The marks are the companies' own (`IMAGE-CREDITS.md`): Apple's
   logo inline in the words' color beside the page's words, and Google's
   picture of its G and its words in Google's lettering, the words heard
-  from a hidden span (`providerButton` in `desk/account/ui.js`). **Both
+  from a hidden span (`providerButton` in `desk/account/ui.js`). **A face
+  chosen in the Display tray reaches Google's words too** (BVJ,
+  2026-12-18: “unless Google prohibits it”; its guidelines name Google
+  Sans Medium and forbid no other): the picture is cut to its G and gap
+  (`object-fit`), and the hidden words are drawn in that face. **Both
   buttons have the same room before the mark and the same gap to the
   words** (Apple's file's room, Google's gap, in em of the words' size),
   are as wide as the wider in their list (`.account__providers`), and

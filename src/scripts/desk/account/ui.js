@@ -134,7 +134,9 @@ const APPLE_LOGO =
  * Google's (14 to the em). Before each glyph, the room Apple's file has (9.77), so Google's
  * picture starts 8.29 of its units left of its G (12); between each glyph's edge and its words,
  * Google's (the G's 31.57 to the words' 42.41, 0.7741em), so Apple's file, 39 wide with its glyph
- * ending at 29.29, is drawn 42.062 wide. kit.css sizes both from these.
+ * ending at 29.29, is drawn 42.062 wide. kit.css sizes both from these. With a face chosen in the
+ * Display tray, Google's picture is cut to its G and that gap (3.710 to 42.41, 2.7643em), and the
+ * words beside it are drawn in the reader's face, as Apple's are.
  */
 export const PROVIDER_MARKS = Object.freeze({ appleViewBox: "0 0 42.062 44", googleViewBox: "3.710 10 163.080 20" });
 
@@ -153,12 +155,14 @@ function appleMark() {
  * Sign in with Apple or with Google (`provider`), in the company's own mark and colors (kit.css,
  * "Sign in with Apple and with Google"; BVJ, 2026-12-18, Option 1): a button that runs a step
  * through `ui.run`, as `button` does. Its words are the page's, in a span: drawn beside Apple's
- * logo, and only heard beside Google's picture, which draws them in Google's lettering.
+ * logo, and beside Google's picture heard only, the picture drawing them in Google's lettering,
+ * until the reader chooses a face in the Display tray (BVJ, 2026-12-18: Google's words follow it,
+ * since Google's guidelines name its font but forbid no other); then they are drawn too.
  */
 export function providerButton(ui, provider, label, step) {
   const google = provider === "google";
   const mark = google ? h("img", { class: "kit-provider__google", src: GOOGLE_PICTURE, alt: "", width: 163, height: 20 }) : appleMark();
-  const words = h("span", { class: google ? "kit-provider__words sr-only" : "kit-provider__words", text: label });
+  const words = h("span", { class: google ? "kit-provider__words kit-provider__heard" : "kit-provider__words", text: label });
   const b = h("button", { type: "button", class: `account__button account__provider kit-btn kit-btn--provider kit-provider--${provider}`, "data-provider": provider }, mark, words);
   b.addEventListener("click", () => ui.run(b, () => step(b)));
   return b;

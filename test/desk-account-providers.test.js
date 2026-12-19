@@ -216,7 +216,17 @@ test("each button is drawn by its company's rules: Apple's logo beside the page'
     assert.equal(picture.getAttribute("alt"), "", "the words beside it name the button");
     const words = google.querySelector(".kit-provider__words");
     assert.equal(words.textContent, WORDS.signInGoogle);
-    assert.equal(words.classList.contains("sr-only"), true, "heard, while the picture draws them in Google's lettering");
+    assert.equal(words.classList.contains("kit-provider__heard"), true, "heard, while the picture draws them in Google's lettering");
+    // A face the reader chose in the Display tray reaches Google's words: the picture is cut to its G
+    // and gap, and the words are drawn. happy-dom draws no cascade, so the rules themselves are read.
+    const kit = readFileSync(new URL("../src/styles/kit.css", import.meta.url), "utf8");
+    const rule = (selector) => {
+      const at = kit.indexOf(`\n${selector} {`);
+      return at < 0 ? "" : kit.slice(at, kit.indexOf("}", at));
+    };
+    assert.match(rule("html[data-font] .kit-provider__google"), /object-fit: cover;[\s\S]*object-position: 0 50%;/, "cut to its G");
+    assert.match(rule("html[data-font] .kit-provider__google"), /inline-size: 2\.7643em;/, "the G and its gap, 38.70 of the picture's 14 to the em");
+    assert.match(rule("html[data-font] .kit-provider__heard"), /position: static;[\s\S]*clip-path: none;/, "the words drawn in the reader's face");
     assert.equal(readFileSync(new URL("../public/images/google-sign-in.svg", import.meta.url), "utf8").includes('viewBox="3.710 10 163.080 20"'), true, "the picture is cut to the room ui.js and kit.css expect");
   } finally {
     idp.restore();

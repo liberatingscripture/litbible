@@ -133,6 +133,15 @@ html:not([data-account="open"]) [data-account-opened] {
   align-items: flex-start;
 }
 
+/* In OpenDyslexic a button's words wrap inside it where a narrow screen
+   can't hold them on one line ("Sign in with a passkey" at 320px), rather
+   than run past its edge or shrink (src/styles/CLAUDE.md, the Display
+   tray, rule 3). Apple's and Google's wrap already (kit.css). */
+html[data-font="dyslexic"] .account__button:not(.account__provider) {
+  white-space: normal;
+  padding-block: var(--space-1);
+}
+
 /* Sign in with Apple and with Google, one above the other and as wide as
    the wider (kit.css draws them, by their companies' rules). The list is
    their container, so their words step down to fit a narrow screen

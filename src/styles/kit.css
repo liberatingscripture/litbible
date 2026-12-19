@@ -407,6 +407,38 @@ button.kit-chip::after {
   min-width: 0;
 }
 
+/* Beside Google's picture its words are heard, not drawn, since the
+   picture draws them in Google's lettering. */
+.kit-provider__heard {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* A face the reader chose in the Display tray reaches Google's words too
+   (BVJ, 2026-12-18: unless Google forbids it, and its guidelines name
+   its font, Google Sans, but forbid no other): the picture is cut to its
+   G and the gap after it (ui.js, PROVIDER_MARKS), and the words are drawn
+   beside it in that face, as Apple's are, so the two buttons still match. */
+html[data-font] .kit-provider__google {
+  inline-size: 2.7643em;
+  block-size: 1.4286em;
+  object-fit: cover;
+  object-position: 0 50%;
+}
+
+html[data-font] .kit-provider__heard {
+  position: static;
+  inline-size: auto;
+  block-size: auto;
+  overflow: visible;
+  clip-path: none;
+  white-space: normal;
+}
+
 /* Every checkbox and radio button the site draws, and a range's thumb,
    take the deep green ("Color": what can be pressed). */
 :root {
