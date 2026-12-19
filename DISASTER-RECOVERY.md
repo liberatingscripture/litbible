@@ -524,7 +524,8 @@ preserve records, about a reader's account or notebook.
 **Someone got into the service** in a way that could have exposed a
 notebook or an account:
 
-1. **Stop it** (the notebook service's README, "Switch the service off").
+1. **Stop it** (the notebook service's `RUNBOOK.md`, 10, "Switch the
+   service off").
 2. **Replace the service key** (the encryption spec's "Replacing the
    service key"), so every default notebook's spare key moves to a new
    secret, and remove the old secret once nothing names it.
