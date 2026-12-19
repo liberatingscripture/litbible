@@ -4084,7 +4084,12 @@ must be told to add.
   that can have an account can attest** (169).
 - **An Android phone without Google Play** (no Play Store, or no Play services: Play Integrity
   answers `PLAY_STORE_NOT_FOUND` or `PLAY_SERVICES_NOT_FOUND`), or one Google doesn’t call genuine:
-  rooted, an unlocked bootloader on Android 13 or later, or an emulator (166).
+  rooted, an unlocked bootloader on Android 13 or later, or an emulator (166). **Only the first is
+  known before the app offers a passkey account.** The verdict is sealed to the service’s keys
+  (167) and the app never opens it, so a phone Google doesn’t call genuine is learned from
+  `attestation_refused`, after the passkey sheet, and the app then shows its words for a device
+  that can’t attest. After `device` or `app`, which don’t change from one try to the next, it may stop
+  offering a passkey account on that phone.
 - **Where the proof is required, neither makes a passkey account from the app.** Reading
   `attest.required`, the app doesn’t offer one there, and offers Sign in with Apple or Google
   instead, where the device can use them, or making the account on litbible.net. One that tries
@@ -4094,6 +4099,12 @@ must be told to add.
 - **Apple’s server out of reach** (`DCError.serverUnavailable`), or a Play Integrity error on a
   phone that has Play: the challenge runs out in five minutes, so the app starts the sign-up again
   later, or offers the same other ways. What it says is the app’s.
+- **A proof that fails after the passkey sheet leaves a passkey with no account** in the reader’s
+  password manager, as any failure after the sheet does (162). Each app makes its proof before the
+  sheet wherever it sends one, so a proof that can’t be made leaves none. After
+  `attestation_refused`, or any later failure, each app reports the new passkey to the password
+  manager as unknown (iOS with `ASCredentialDataManager`, Android with Credential Manager’s
+  `SignalUnknownCredentialRequest`). What it says is the app’s.
 
 #### The refusals
 
@@ -6888,8 +6899,9 @@ are the apps,” and “Designed for the apps’ attestation”). Each is a choi
 pick and the other way, and each was put to BVJ in plain words, written for a reader who has never
 met attestation (“What attestation is”). **BVJ took all twelve as written on 2026-12-18**: asked
 “Take the twelve attestation picks (161 to 172) as recommended?”, BVJ answered “Yes, all twelve”
-(`STUDY-DESK.md`, “Decisions,” 2026-12-18, the apps’ attestation). **Each waits on BDR**
-(`STUDY-DESK-FOR-THE-APPS.md`, ask 50), and the service has none of it yet.
+(`STUDY-DESK.md`, “Decisions,” 2026-12-18, the apps’ attestation). **BDR said all twelve work for
+both apps** (`STUDY-DESK-FOR-THE-APPS.md`, asks 50 and 51, 2026-12-18), and the service has none of
+it yet.
 
 161. **Only an app’s new passkey account asks for the proof** (“Which request carries it”). Three
      requests can make an account: a new passkey, and a first Sign in with Apple or with Google.
@@ -6912,7 +6924,14 @@ met attestation (“What attestation is”). **BVJ took all twelve as written on
      few seconds), and the proof belongs to the very request that makes the account. The other way
      puts it on the options request, where Turnstile is, over a challenge of its own from a new
      request: three requests where there were two, and the wait before the passkey sheet appears.
-     **For BDR**: the member and the request’s hash.
+     **For BDR**: the member and the request’s hash. **Kept after ask 51** (BVJ, 2026-12-18, on
+     the website’s recommendation). Both apps make the proof before the sheet wherever they send
+     one, so the wait the other way adds is mostly theirs already. A proof that comes back and
+     fails still leaves a passkey with no account, which only the other way would prevent; each
+     app reports it to the password manager as unknown, as after any failure past the sheet (a
+     dropped connection, `gone`, `exists`), which leaves one anyway. Such a failure should be rare,
+     and the other way would still add a third request and reopen the design days before the
+     freeze.
 163. **Required from the launch, and checked whenever it is sent before then** (“Which requests
      need one”). BVJ wants the proof before the apps’ public release and not before the beta
      (2026-12-17). **The pick**: a deployment setting, `ATTESTATION_REQUIRED`, turned on in

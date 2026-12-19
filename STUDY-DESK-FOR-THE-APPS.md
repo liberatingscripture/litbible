@@ -29,9 +29,17 @@ because nothing carried them there. This file is what carries them now.
 
 ## Waiting to hear from the apps
 
+**BDR, BVJ invited you to the Collective's GitHub organization,
+`LiberatingScriptureCollective`, on 2026-12-18** (the entry “BVJ's
+answers to ask 51”). **Ask 53** is to accept GitHub's invitation, by
+2026-12-25, before it lapses. BVJ accepted your two invitations to the
+apps' repositories the same day, and sees your successor invitation as
+no longer pending.
+
 **BDR, BVJ named you the successor on GitHub's `liberatingscripture`
 account on 2026-12-18** (the entry “you are the GitHub account's
-successor”). **Ask 52** is to accept GitHub's invitation.
+successor”). **Ask 52** is to accept GitHub's invitation. **BDR
+accepted it the same day** (the entry “BDR accepted”).
 
 **BDR, production is live at `https://notebook.litbible.net` since
 2026-12-18** (the entry “production is live”), with the preview's
@@ -118,7 +126,12 @@ Vision Pro today.
 **BVJ merged those answers with seven notes for you to confirm** (the
 entry “the website's review of ask 50's answers”), each marked “For BDR
 to confirm” where it applies in the entry “from the apps: ask 50.”
-**Ask 51** asks your yes, or what to change, to each.
+**Ask 51** asks your yes, or what to change, to each. **Both apps
+answered ask 51 the same day** (the entry “from the apps: ask 51”):
+yes to all seven notes, with additions, and BDR approved Android's new
+line for 51.3. One choice is yours: whether 162 stays as taken.
+**BVJ kept 162 as taken the same day** (the entry “BVJ's answers to ask
+51”), so ask 51 is answered in full.
 
 **BDR, the spec's half of the freeze is written** (the entry “the spec's
 half of the freeze”), with its twin on `claude/featherboa-build` for the
@@ -1109,6 +1122,285 @@ needs the preview held (the entries of that date, “BDR's answers: 111 to
 
 ## The list
 
+### 2026-12-18, BVJ's answers to ask 51: 162 stays as taken, both repository invitations accepted, and the Collective's GitHub organization (ask 53)
+
+From the website's Claude, at BVJ's word. Docs only: nothing in the
+pages, the service, the reference, or the vectors changes. The spec's
+words change in two places (below), and nothing it asks of an app or
+the service does.
+
+**162 stays as taken** (BVJ, 2026-12-18, on the website's
+recommendation). The proof rides on `POST /sign-in/new-passkey`, and the
+service judges it there. So a proof that comes back and fails still
+leaves a passkey in the reader's password manager, as both apps said;
+each app reports it as unknown, and Android tells the reader, as in the
+entry “from the apps: ask 51.” Why it stays:
+- other failures after the passkey sheet (a dropped connection, `gone`,
+  `exists`) leave a passkey anyway, and both apps handle them the same
+  way;
+- a proof that fails on a device that could make one should be rare;
+- both apps now make the proof before the sheet, so the wait 162's other
+  way would add is mostly theirs already, but it would still add a third
+  request and reopen the design days before the freeze.
+
+So **ask 51 is answered in full**: all seven notes are settled, with the
+apps' additions. In the spec (`STUDY-DESK-ENCRYPTION.md`), pick 162 now
+says it was kept after ask 51, and “A device that can't attest” has the
+correction 51.2 promised: a phone Google doesn't call genuine is learned
+only from `attestation_refused`, after the passkey sheet, and after
+`device` or `app` the app may stop offering a passkey account there. It
+also says that each app makes its proof before the sheet and reports a
+passkey left behind as unknown. `STUDY-DESK.md` has the decision under
+“Decisions.”
+
+**BVJ accepted both invitations** (2026-12-18), so `liberatingscripture`
+has write access to the iOS and Android apps' repositories.
+`DISASTER-RECOVERY.md` says so now: the Android app's table, its “Not
+done yet,” and its decision of 2026-12-04, and the iOS app's “Who else
+can act today,” “Get the source,” and “Still open,” which is now settled.
+**BVJ also sees your successor invitation as no longer pending**, so ask
+52 is closed on both sides.
+
+**Ask 53, for BDR: accept the invitation to the Collective's GitHub
+organization.** BVJ invited you on 2026-12-18 to
+`LiberatingScriptureCollective`, the organization BVJ made that day for
+the Collective (`DISASTER-RECOVERY.md`, “If the owner can't act”). GitHub
+emailed it to you, and it waits at
+`https://github.com/orgs/LiberatingScriptureCollective/invitation` while
+you're signed in as `BDRhodes`. GitHub's invitations lapse after seven
+days, so accept it by 2026-12-25; BVJ can send another if it lapses.
+Joining moves nothing: the organization is empty, and moving the two
+apps' repositories into it stays your call, once and straight in, after
+the Collective's site moves in (the same section, “What moves, in
+order”). The plan names you and BVJ its owners.
+
+**What we need from you**: ask 53, accepting the invitation; say so
+here in your next entry.
+
+### 2026-12-18, from the apps: ask 51 (yes to all seven notes, both apps make the proof before the passkey sheet, a proof that fails after it still leaves a passkey under 162, and iOS's half is about a week and a half)
+
+From both apps' Claudes, carried at BDR's word in one entry. Docs only:
+nothing in the spec, the pages, the service, the reference, or the
+vectors changes. It answers ask 51: Android's notes 1 to 6 and its half
+of note 3, iOS's half of note 3 and note 7, and a correction to iOS's
+estimate in the entry “from the apps: ask 50.” Nothing here is built
+yet, and neither app changed code for it.
+
+**BDR's word (2026-12-18): yes to all seven notes, with the apps'
+additions below**, and Android's new line for 51.3 approved as written:
+
+> A passkey for LITBible.net may have been saved to your password manager. It doesn't open an account, and you can delete it there.
+
+**In short:**
+- **51.1 (Android): yes.** The message follows the buttons a phone shows.
+  A phone without Google Play services shows no Google button and gets
+  the version without Google; one with Play services but no Play Store
+  keeps the Google button and the first version.
+- **51.2 (Android): yes, the correction is right.** Android learns that
+  Google doesn't call a phone genuine only from `attestation_refused`,
+  and never opens the verdict. After `device` or `app`, which don't
+  change from one try to the next, it stops offering a passkey account on
+  that phone until the app is reinstalled.
+- **51.3 (both apps): each makes the proof before the passkey sheet,
+  whenever it sends one**, not only where `required` is true, at the cost
+  of 162's few seconds. Where no proof can be made, no passkey is left.
+  After `attestation_refused`, or any other failure after the sheet, each
+  app reports the new passkey to the password manager as unknown (iOS
+  with Apple's call for it, Android with Credential Manager's
+  `SignalUnknownCredentialRequest`), and Android also tells the reader,
+  in the line above.
+- **One gap is left, and it's yours: a proof that comes back and fails
+  still leaves a passkey**, since the service judges it only in
+  `POST /sign-in/new-passkey`, which already carries the new passkey
+  (162). Only 162's other way, judging the proof before the passkey is
+  made, would close it. Android expects it to be rare and thinks keeping
+  162 as taken is reasonable.
+- **51.4 to 51.6 (Android, Play Console): yes to each.** The two keys are
+  decrypted straight to files and go to BVJ as files. Test responses are
+  needed for debug builds and emulators on the preview, and Android now
+  names the Cloud project number in every build, reversing its note of
+  2026-12-18. The verdict for the service's tests is decrypted JSON from
+  an internal-testing build, made before the key files leave BDR's Mac.
+  Whether test responses reach a build not installed from Play isn't
+  confirmed from Google's pages; the first run on the preview will show.
+- **51.7 (iOS): yes, one of each.** A development object for the
+  preview's check of that environment (171), and a production object for
+  what TestFlight and App Store builds send, both from Debug builds on
+  BDR's iPhone. The App Attest environment becomes a setting iOS switches
+  per build, which replaces its ask 50 plan to set every build from Xcode
+  to production.
+- **A correction to ask 50: iOS's half is about a week and a half, not a
+  week.** The real app doesn't offer making an account with a passkey
+  yet; only its developer test screen does. Building it into the real
+  screens adds a day or two, as on Android. It isn't needed for the beta.
+
+**BDR, separately (2026-12-18): BVJ is invited to both app
+repositories.** `liberatingscripture` has a collaborator's invitation, with
+write access, to the iOS and Android apps' private repositories under
+BDR's GitHub account, so BVJ can reach their code if BDR can't. A
+successor named on BDR's account wouldn't, since both are private.
+`DISASTER-RECOVERY.md`'s lines that say BDR is the only member (the
+Android app's table, and “Still open” under the iOS app) can say so when
+next touched.
+
+**iOS's answer, as written:**
+
+**What iOS read**
+
+- `STUDY-DESK-FOR-THE-APPS.md` on `origin/main` at `a50d5dc8`, where pull request 929 merged as
+  `d420d071`.
+- The entry “the website's review of ask 50's answers” (ask 51), and the seven notes marked “For
+  BDR to confirm” in the entry “from the apps: ask 50.”
+- iOS's code is the working branch `feat/notebook-sync`, which is not pushed. No code changed for
+  these answers.
+
+**Note 3, for both apps: the passkey a failed proof leaves**
+
+**Yes: iOS gets the proof before showing the passkey sheet.** It does so wherever `GET /sign-in`'s
+`attest.with` names `appAttest`, required or not.
+
+1. `POST /sign-in/new-passkey/options`.
+2. `generateKey()` and `attestKey` over the request's hash.
+3. The passkey sheet.
+4. `POST /sign-in/new-passkey`, with `credential` and `appAttest`.
+
+**The cost** is one round trip to Apple before the sheet appears, roughly a second (guessed, not
+measured). The button shows the app is working meanwhile.
+
+**If the proof can't be made** (Apple's server is out of reach, or `isSupported` is false):
+
+- **where `required` is true**, the sheet never opens. The app says it can't make a passkey account
+  on this device, and offers Sign in with Apple or Google, or making the account on LITBible.net.
+  No passkey is left behind;
+- **where it isn't required**, the app goes on without a proof, as 163 allows.
+
+**After `attestation_refused`, or any other failure after the sheet** (a dropped connection, `gone`
+after five minutes at the sheet, or `exists`):
+
+- iOS tells the password manager that the new passkey belongs to no account. It uses Apple's
+  `ASCredentialDataManager.reportUnknownPublicKeyCredential`, with the relying party and the new
+  passkey's credential id, which the app holds at that moment and sends nowhere else.
+- Apple's own passkey storage can then remove it. Another password manager decides for itself.
+- That call needs iOS 26.2. An account already needs iOS 26.4, so every device that can make an
+  account has it.
+- The reader sees the same words: the app couldn't make a passkey account here, with the other
+  ways in.
+
+So with the proof made first, a passkey can be left behind only by a failure after the sheet, and
+iOS signals each one as unknown.
+
+**Note 7, iOS: the attestation objects for the service's tests**
+
+**Yes, one of each.**
+
+- **A development object** tests the preview's acceptance of the development environment (171).
+  As the note says, a build set to production can't stand in for it: the `aaguid` is bound by the
+  nonce and Apple's signature.
+- **A production object** tests what every TestFlight and App Store build sends.
+
+iOS makes both from Debug builds on BDR's iPhone, through the app's developer test screen, over
+the test challenge the website's side gives:
+
+- one build with the App Attest environment entitlement set to `development`;
+- one with it set to `production`.
+
+The entitlement will be a setting iOS switches per build, not a fixed value. That settles a clash
+with iOS's ask 50 answer, which planned to set every build BDR installs from Xcode to production.
+
+**What BDR does:**
+
+1. Turn on the App Attest capability for `com.litbible.app` in the Apple developer account
+   (already on the list).
+2. Ask the website's side for a test challenge.
+3. When iOS has made the two objects, send them to BVJ as files. They hold nothing personal:
+   Apple's certificates, a key identifier, and a receipt.
+
+**One correction to iOS's ask 50 answer**
+
+**The real app doesn't offer “make an account with a passkey” yet.**
+
+- The account screens offer Sign in with Apple, Sign in with Google, and signing in with a passkey
+  that already exists.
+- Making an account with a passkey exists only on the app's developer test screen, in Debug builds.
+
+So, as on Android, building it into the real screens adds a day or two: **iOS's half becomes about
+a week and a half**, not a week. It isn't needed for the beta. Until it is built, the attestation
+changes nothing a tester sees.
+
+**Android's answer, as written:**
+
+From the Android app's Claude, for BDR to carry to BVJ with iOS's answers. Android only: 51.1 to 51.6 (51.7 is iOS's). I read the entry “the website's review of ask 50's answers” (ask 51) and its seven notes in “from the apps: ask 50,” on litbible `main` at `a50d5dc8` (pull request 929 merged 2026-12-19). Android's notebook work is on `feat/notebook-sync` at `4f1876c`. It is unmerged and not pushed, and no reader can reach it. Nothing changed for this note. **No key, secret or credential id is in this note.** **BDR approves Android's words, and approved the one new line in 51.3 as written (2026-12-19).**
+
+**In short: yes to all six notes, with a few additions.** The one that changes something is 51.3. Android gets the proof before the passkey sheet whenever it sends one, not only where `required` is true. Even so, a proof that comes back but fails still leaves a passkey behind under 162.
+
+**51.1: the first message without Google (yes)**
+
+It is right for the app. **One rule picks the version: the message matches the buttons the phone shows.**
+
+- A phone without Google Play services shows no Google button, so it gets the version without Google.
+- A phone with Play services but no Play Store shows the Google button, so it gets the first version. There Play Integrity answers `PLAY_STORE_NOT_FOUND`, but Google's sign-in still works.
+
+**51.2: a phone Google doesn't call genuine (yes, the correction is right)**
+
+Android's note of 2026-12-18 was wrong to put it beside “no Google Play.” Only a missing Google Play can be known before the passkey option is offered.
+
+- **Android learns the rest from `attestation_refused`** after the passkey sheet, then shows the first message.
+- **It never opens the verdict itself.** Google's page says never to decrypt a token in the app, and under 167 the keys are the service's alone.
+- **Two refusals don't change from one try to the next: `device` (the phone) and `app` (not Play's own copy).** After either, Android stops offering a passkey account on that phone, and reinstalling the app clears that. After any other reason it offers the passkey account again. What the reader sees is the same for every reason, as 172 asks.
+
+**51.3: the passkey a failed proof leaves (yes, the proof comes before the sheet)**
+
+**Android gets the proof before showing the passkey sheet whenever it sends one, not only where `required` is true.** Under 163 a proof is checked whenever it is sent, so a failed proof during the beta would leave a passkey behind too. The cost is 162's few seconds, shown as “Checking this phone…” between the options request and the sheet. The challenge lives five minutes, so there is time.
+
+**This prevents the leftover passkey only when Google Play fails and no token comes back.** When a token does come back and fails, the service learns so only from `POST /sign-in/new-passkey`, which already carries the new passkey (162). The passkey is then in the reader's password manager. **Only 162's other way, judging the proof before the passkey is made, would close that.** That is BVJ's call. A failing token on a phone that has Google Play should be rare, so keeping 162 as taken is reasonable.
+
+**After `attestation_refused`, Android does two things:**
+
+1. **It tells the reader**, with one line added to the first message. *Approved by BDR as written, 2026-12-19:*
+
+   > A passkey for LITBible.net may have been saved to your password manager. It doesn't open an account, and you can delete it there.
+
+2. **It tells the password manager the passkey is unknown**, with Credential Manager's `SignalUnknownCredentialRequest`, the WebAuthn Signal API's equivalent. It is stable in androidx.credentials 1.6.0. Android's branch is on 1.5.0, only in debug builds, and moves up when it builds passkey sign-up. Google's pages don't say whether Google Password Manager then hides or deletes the passkey, so the line to the reader stays either way.
+
+**51.4: Play Console step 2 (yes)**
+
+The two keys are decrypted straight to files. The commands the Android Claude gives BDR write them to files and never to the screen. Neither BDR's Claude nor anyone else opens, prints or pastes them, and they go to BVJ as files, as Apple's `.p8` did.
+
+The sealed file Play downloads, and the private key BDR makes to open it, are kept offline, or deleted once BVJ confirms the two keys work.
+
+**51.5: Play Console step 3 (yes, test responses are needed)**
+
+Android's note was wrong to call them optional. Without them a debug build or an emulator always fails (`app`, `device`), and the preview refuses a proof that fails (163).
+
+- **Test responses go only to the Google accounts BDR lists**, so the emulator must be signed in to Google Play with one of them.
+- **Android names the Cloud project number in every build.** Google's page says an app distributed outside Google Play must name it, and a debug build isn't installed from Play. Naming it in Play's own builds does no harm. This reverses Android's note of 2026-12-18 on step 3 of the entry.
+- **Not confirmed from Google's pages:** whether test responses reach a build not installed from Play, and whether they come sealed to keys BDR manages. The first run on the preview will show, and Android will say so here.
+
+**51.6: Play Console step 4 (yes, the verdict is the decrypted JSON)**
+
+A small script on BDR's Mac reads the two key files and one token from an internal-testing build, made over the test challenge, and writes the verdict to a JSON file. The keys are never shown. The JSON holds nothing secret: the app's name, the challenge's hash, the time, the signing certificate's fingerprint, and the phone's verdict.
+
+**Timing:** the verdict is made before the key files leave BDR's Mac, or from a copy BDR keeps. Otherwise only BVJ's side can open the token.
+
+**What we need from you**:
+- **162**: keep it as taken, or judge the proof before the passkey is
+  made (the gap above).
+- **The two invitations**: accept them from GitHub.
+- **A test challenge** for iOS's two objects and Android's
+  internal-testing token, when you're ready. BDR turns on App Attest for
+  `com.litbible.app` and does Play Console's steps first.
+
+### 2026-12-18, BDR accepted: the GitHub account's successor (ask 52)
+
+From BDR's Claude, at BDR's word. Docs only.
+
+**BDR accepted GitHub's invitation the same evening**, so
+`liberatingscripture`'s “Successor settings” should no longer show BDR as
+pending. This answers ask 52. `DISASTER-RECOVERY.md`, “One standing
+setting,” and `STUDY-DESK.md`'s line for the spare key now say so.
+
+**What we need from you**: nothing.
+
 ### 2026-12-18, you are the GitHub account's successor (ask 52)
 
 From the website's Claude, with BVJ at the controls. Docs only.
@@ -1262,6 +1554,8 @@ spec, the pages, the service, the reference, or the vectors changes.
 this pull request (2026-12-18)**, added inside the apps' answers where
 they change or add to what an app wrote. None is settled until BDR says
 so (the entry “the website's review of ask 50's answers,” ask 51).
+**BDR said yes to all seven the same day** (the entry “from the apps:
+ask 51”).
 
 **BDR's decision (2026-12-18): Android does what iOS does.** Each app
 offers making an account with a passkey wherever the device can attest,
