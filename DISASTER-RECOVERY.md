@@ -179,8 +179,9 @@ with its date, and note where the instructions are in the private
 anyone added (2026-12-18). Its backup codes are kept with the other
 two-step recovery codes, so the instructions find them.
 
-**GitHub: a Collective organization, planned** (BVJ, 2026-12-04; not
-started). After the format freezes (2026-12-22, moved up from December
+**GitHub: a Collective organization, planned** (BVJ, 2026-12-04).
+**Started 2026-12-18**: BVJ made the organization,
+`LiberatingScriptureCollective`; nothing has moved into it. After the format freezes (2026-12-22, moved up from December
 24), as a task of its own:
 
 - **A new organization for the Collective**, named apart from
@@ -260,10 +261,15 @@ started). After the format freezes (2026-12-22, moved up from December
 - **The nonprofit plan is applied for from the organization** (GitHub
   for Nonprofits, read 2026-12-18): a registered 501(c)(3), which the
   Collective is, gets the Team plan free, with unlimited private
-  repositories and users. Sign in to the organization's account at the
-  program's portal; if its automatic check doesn't find the Collective,
-  send the country of registration, the registration ID, and the
-  501(c)(3) letter. Team's Actions allowance is $18 of compute a month,
+  repositories and users, **if it is also non-governmental,
+  non-academic, non-commercial, non-political, and “has no religious
+  affiliation,”** which the application asks the applicant to confirm
+  (its getting-started page; the FAQ leaves the last out). **Whether the
+  Collective meets that last condition is open, and BVJ's to answer.** If
+  it doesn't, Team costs $4 a member a month. The program also asks for
+  the organization's domain to be verified first (the organization's
+  settings, “Verified and approved domains”), the registered name, a
+  summary of the Collective's work, and the 501(c)(3) letter. Team's Actions allowance is $18 of compute a month,
   3,000 minutes on a standard Linux runner at $0.006 a minute, each job
   rounded up to the minute; public repositories' Actions on standard
   runners cost nothing on any plan.
