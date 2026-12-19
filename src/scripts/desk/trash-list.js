@@ -9,10 +9,9 @@
 //
 // A restore is an ordinary change: it is remembered for Ctrl+Z and offers the
 // undo bar, and undoing it puts the same trash record back (desk-history.mjs).
-// "Empty the trash now" is not here; it stays under Delete in bulk, since
-// it is the opposite act.
+// "Empty trash…" is not here: it is the Trash pane's own button
+// (trash-pane.js), since it is the opposite act.
 
-import { MAX_FOLLOWING } from "../../lib/desk-bookmarks.mjs";
 import { labelMap } from "../../lib/desk-labels.mjs";
 import {
   daysLeft,
@@ -28,25 +27,30 @@ import { showUndo } from "./undo-bar.js";
 import { el } from "./dom.js";
 import { busy, isBusy } from "./focus-keep.js";
 import { plural } from "./desk-text.js";
+import { TRASH_DAYS } from "../../lib/desk-records.mjs";
 
+
+/** The sentence that opens the Trash, on the notebook page and in Study's Trash pane. */
+export function trashLede() {
+  return `What you delete waits here for ${TRASH_DAYS} days. Restore an item to put it back where it was; after ${TRASH_DAYS} days only a record that it was deleted remains, and a backup is the only way back.`;
+}
 
 /** Why a restore was refused, as a sentence. */
 const REFUSED = {
   missing: "That item isn’t in the trash any more.",
   emptied: "Its words are gone, so it can’t be restored.",
-  exists: "That item is already back in your notebook.",
-  bookmark: "That verse already has a bookmark of the same kind, so this one stays in the trash.",
+  exists: "That item is already back in your Notebook.",
+  bookmark: "That verse already has a bookmark, so this one stays in the trash.",
+  saved: "Those verses are saved already, so this one stays in the trash.",
   label: "You already have a label with that name, so this one stays in the trash.",
 };
 
-const MOVES_NO_MORE = `It doesn’t move as you read, because ${MAX_FOLLOWING} bookmarks already do.`;
-
-/** "Deleted Oct 28, 21 days left": when it went and how long its words stay. */
+// "Deleted Oct 28, 21 days left": when it went and how long its words stay.
 export function whenLine(trash, now = new Date().toISOString()) {
   const day = new Date(trash.deletedAt);
   const date = Number.isNaN(day.getTime()) ? "" : day.toLocaleDateString(undefined, { dateStyle: "medium" });
   const left = daysLeft(trash, now);
-  const stays = left > 0 ? `${plural(left, "day", "days")} left` : "its words go the next time the notebook opens";
+  const stays = left > 0 ? `${plural(left, "day", "days")} left` : "its words go the next time the Notebook opens";
   return date ? `Deleted ${date}, ${stays}` : `Deleted ${stays}`;
 }
 
@@ -54,9 +58,11 @@ export function whenLine(trash, now = new Date().toISOString()) {
 export function skippedLine(skipped) {
   const count = (reason) => skipped.filter((s) => s.reason === reason).length;
   const bookmarks = count("bookmark");
+  const saved = count("saved");
   const labels = count("label");
   const parts = [];
-  if (bookmarks) parts.push(`${plural(bookmarks, "bookmark", "bookmarks")} stayed in the trash because ${bookmarks === 1 ? "its verse already has" : "their verses already have"} one of the same kind`);
+  if (bookmarks) parts.push(`${plural(bookmarks, "bookmark", "bookmarks")} stayed in the trash because ${bookmarks === 1 ? "its verse already has" : "their verses already have"} one`);
+  if (saved) parts.push(`${plural(saved, "saved passage", "saved passages")} stayed because ${saved === 1 ? "its verses are" : "their verses are"} saved already`);
   if (labels) parts.push(`${plural(labels, "label", "labels")} stayed because ${labels === 1 ? "its name is" : "their names are"} already in use`);
   return parts.length ? `${parts.join("; ")}.` : "";
 }
@@ -142,7 +148,7 @@ export function createTrashList({ store, ctx, announce, onChange = () => {} }) {
     try {
       made = await write((records) => planRestore(records, trashId, ctx()));
     } catch (err) {
-      console.error("Study Desk: the item wasn't restored", err);
+      console.error("Study: the item wasn't restored", err);
       say("That item couldn’t be restored in this browser, so it is still in the trash. Try again.");
       return;
     }
@@ -154,7 +160,7 @@ export function createTrashList({ store, ctx, announce, onChange = () => {} }) {
     }
     const entry = store.lastEntry();
     const sentence = entry ? describeEntry(entry) : "Restored.";
-    await finish(entry, made.movesNoMore ? `${sentence} ${MOVES_NO_MORE}` : sentence, index);
+    await finish(entry, sentence, index);
   }
 
   async function restoreAll() {
@@ -165,7 +171,7 @@ export function createTrashList({ store, ctx, announce, onChange = () => {} }) {
     try {
       made = await write((records) => planRestoreAll(records, ctx()));
     } catch (err) {
-      console.error("Study Desk: the trash wasn't restored", err);
+      console.error("Study: the trash wasn't restored", err);
       say("The trash couldn’t be restored in this browser, so everything is still in it. Try again.");
       return;
     } finally {
@@ -177,7 +183,6 @@ export function createTrashList({ store, ctx, announce, onChange = () => {} }) {
     }
     const entry = store.lastEntry();
     const parts = [`Restored ${plural(made.restored, "item", "items")}.`, skippedLine(made.skipped)];
-    if (made.movesNoMore) parts.push(MOVES_NO_MORE);
     await finish(entry, parts.filter(Boolean).join(" "), 0);
   }
 

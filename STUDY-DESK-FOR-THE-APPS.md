@@ -19,8 +19,9 @@ because nothing carried them there. This file is what carries them now.
   for everything else about the Study Desk. Answer in the same place, with
   the pull request opened against that branch (`BDR-ONBOARDING.md`, “Main
   or Featherboa”). **The two copies share one count of asks**: a new ask
-  takes the number after the highest in either copy. Asks 28 to 34 are on
-  Featherboa's branch, so `main` goes on from 35.
+  takes the number after the highest in either copy. Asks 28 to 34, and
+  44, are on Featherboa's branch, so `main`, which has 35 to 43, goes on
+  from 45.
 - **“For BDR to confirm”** marks a call BVJ made without BDR in the
   conversation that changes the apps. It isn't settled until BDR says so.
 - **The apps answer here too**, by pull request, under “Waiting to hear
@@ -51,6 +52,32 @@ interface and sign-in settings, an empty database, no preview way in,
 and a service key of its own. You can roll it back from the workflow
 without BVJ. **Ask 49.2 can go ahead**: name a test account you've made
 on production.
+
+**BDR, BVJ answered two things on 2026-12-18** (the entry “BVJ's
+answers: the format freezes on 2026-12-22”): yes to your freeze request,
+on 2026-12-22, and **ask 46** asks you to review and edit every word a
+reader sees that Featherboa and the accounts add, except Study's help
+page and the tours, before anyone is invited to the website's beta.
+
+**BDR, the change that freezes the format is written** (the entry “the
+freeze, written”), with its twin on `main` for the spec: every point your
+entry listed as answered is in, and the freeze is declared as you
+proposed. BVJ merges both on or before 2026-12-22. Nothing in them waits
+on you.
+
+**BDR, the merge vectors carry the tie rule of syncing since 2026-12-18**
+(version 17, on `claude/featherboa-build`; the entry of that date,
+“vectors version 17”). You chose the rule on 2026-11-29 and BVJ on
+2026-11-30, and until now no case could show it. **Ask 44** asks two
+things before the record format freezes (on 2026-12-22 since BVJ's answer
+of 2026-12-18): that
+both apps run version 17, and your word on one reading the website made
+of the decision (where the rule stops). **BVJ said yes to that reading on
+2026-12-18**, and so did you the same day (44.2; the entry “for BVJ: BDR
+asks to freeze the record format”). **iOS ran version 17 that day**, and
+every case it runs passes. What is left is Android running it, once its
+record merge is built (44.1; the entries of that date from iOS and from
+Android).
 
 **BDR, BVJ answered iOS 2.3's questions on 2026-12-17** (the entry of that
 date, “BVJ's answers”): production goes up the weekend before 2026-12-22,
@@ -727,7 +754,9 @@ needs the preview held (the entries of that date, “BDR's answers: 111 to
     is counted”), as the website counts it, **for BDR to confirm**. For
     each app, please say what it counts today for a bookmark's label, a
     label's name, and a note's body (code points, UTF-16 units, graphemes,
-    or bytes), and whether it can count as the format says.
+    or bytes), and whether it can count as the format says. (A bookmark's
+    label is its `name` since 2026-12-12, at the same 40 code points:
+    kind 4.)
     **Android answered** (2026-11-29, the entry of that date in the list):
     it counts nothing today and can count as the format says.
     **iOS answered, and BDR said yes to the format's count** (2026-12-14,
@@ -830,6 +859,137 @@ needs the preview held (the entries of that date, “BDR's answers: 111 to
        would see.
     4. **All of it written down where the next person will look**, by
        pull request, with BDR's own “if BDR can't act.”
+28. **Answered 2026-12-09 by BDR: yes to all three, with one change to
+    part 1** (the entry of 2026-12-09 in the list). **Collections merge
+    member by member: does it work for the apps?** (asked 2026-12-04, the
+    first entry in the list below). BVJ's answer to
+    BDR's ask of that day, written into the format by the website, so for
+    BDR to confirm before the December 24 freeze. Answered by number here.
+    1. **The rule as written** (`STUDY-DESK-FORMAT.md`, “Collections (kind
+       12),” “When two copies meet”): yes, or what would have to change.
+    2. **The three points the website chose** that BVJ's answer didn't
+       settle: a record brought back with no place comes back as an item;
+       rule b reads a collection's `modified`; and an app's change to a
+       collection with no `editedAt` writes the `modified` it had there.
+    3. **Will 2.3 write collections**, or show them only (BVJ's answer 1)?
+29. **Answered 2026-12-11 by BDR: `bodyHtml`, at most 131,072, counted as
+    `body` is** (the entry of 2026-12-11 in the list); **written into the
+    format, kind 2, on 2026-12-12** (that day's entry); **its check
+    confirmed by BDR, 2026-12-12** (the list's entry “BDR confirms the
+    formatted copy's check”). **Bold, italics,
+    and underlining in a note: worth doing, and when?**
+    (asked 2026-12-08; `STUDY-DESK-FIXES.md` E307). BVJ would like Ctrl+B,
+    I, and U to work in a note, as they do in a sheet's text, but not now:
+    “We can add it to Study Desk Phase 5 as a question, and add a note for
+    BDR to weigh in on it. It may prove to be an issue for a later
+    version.” Today a note's `body` is plain text, always shown as text
+    (`STUDY-DESK-FORMAT.md`, “The kinds,” 2). Nothing is built or changed.
+    1. **Would the apps want it**, and could they edit and draw formatted
+       words in a note?
+    2. **One way it could be stored**, for BDR to weigh: an optional
+       formatted copy beside `body`, in the sheets' formatted text kept to
+       bold, italics, and underlining, with `body` still the plain words,
+       so an app that doesn't know the copy shows the note as now. A
+       better shape is welcome.
+    3. **Version 1 or later?** BVJ expects it may be later.
+    **BDR, 2026-12-09** (on BDR's questions page): **later, not version
+    1.** “I don't think it'll be a ton of trouble. But sure we can aim for
+    later.” Parts 1 and 2 are left for when it's taken up.
+    **Parts 1 and 2 answered 2026-12-10 by BDR** (the entry of that date in
+    the list): yes, in time, and the stored shape settled now, before the
+    freeze.
+    **BVJ, 2026-12-10, leaves the rest to BDR** (“Defer Ask 29 to BDR”):
+    the formatted copy's field name and its limit, which BDR's answer left
+    to the website, are BDR's to choose. **BDR, please name them here**;
+    the website writes them into the format, under kind 2, before December
+    24.
+30. **Answered 2026-12-10 by BDR: yes, with two lines, and 2.3 shows and
+    keeps texts** (the entry of 2026-12-10 in the list). **A collection's
+    Text member: does it work for the apps?** (asked 2026-12-08, the first
+    entry in the list below; `STUDY-DESK-FIXES.md`
+    E308). BVJ chose a member, not a new kind of record, named “Text”;
+    the field, its form, and the limit are the website's proposal.
+    1. **The member as written** (`STUDY-DESK-FORMAT.md`, “Collections
+       (kind 12),” `text`): yes, or what would have to change.
+    2. **Will the apps show texts, write them, or carry them only**, and
+       from which version?
+    **BVJ, 2026-12-10: BDR's two lines, yes** (“If BDR has a thought,
+    that's great”). Both say what the website's code already does; the
+    website writes them in (the entry of 2026-12-10 in the list, “BVJ's
+    answers”).
+31. **Answered 2026-12-11 by BDR: yes to all four** (the entry of
+    2026-12-11 in the list). **Sheets merge part by part: does the shape
+    work for the apps?**
+    (asked 2026-12-10, the list's entry “how two copies of a sheet merge”;
+    `STUDY-DESK-FIXES.md` E319). The website's proposal, answering points
+    1 to 3 of BDR's plan for sheets (#846). **BVJ answered its eight
+    questions and the website built it the same day** (the list's entry
+    “sheets merge part by part: BVJ's answers”): the format's “Sheets (kind
+    9),” “When two copies meet,” and merge vectors version 14. Answered by number here, before
+    December 24.
+    1. **The merge and the stamps as written**: yes, or what would have to
+       change.
+    2. **The field names**: a part's `editedAt`, the sheet's `arrangedAt`,
+       `editedAt` and `commercialAt` (BVJ's clock of its own for the
+       commercial box), and `removed`.
+    3. **Can the apps' editor stamp every change to a part**, as the
+       table “What each change writes” says, including filling in the
+       times on a sheet written before them?
+    4. **Two `removed` lists joined as the parts are** (step 6, changed
+       from the proposal when it was built): yes, or what would have to
+       change.
+32. **Answered 2026-12-11 by BDR: yes to both, with one note** (the entry
+    of 2026-12-11 in the list); **BVJ's yes to the note, 2026-12-12**
+    (that day's entry). **`added`, a kept text's `with`, and
+    Recently added: do they work for the
+    apps?** (asked 2026-12-10, the list's entry “BVJ's answer to #844”;
+    `STUDY-DESK-FIXES.md` E320). BVJ's answer to BDR's #844, built on the
+    website: two optional member fields and a fourth order, with no new
+    `collectionFormat`. Answer by number here, before December 24.
+    1. **The two fields as written** (`STUDY-DESK-FORMAT.md`,
+       “Collections (kind 12),” “Members”): yes, or what would have to
+       change.
+    2. **Will 2.3 write `added`** on the members it adds, and **keep a
+       kept text right after its member** when it writes a collection?
+       An app that does neither still carries both fields untouched.
+33. **Answered 2026-12-11 by BDR: yes** (the entry of 2026-12-11 in the
+    list). **A collection's two `removed` lists joined as a sheet's are: does it
+    work for the apps?** (asked 2026-12-10, the list's entry “a
+    collection's `removed` lists joined as a sheet's are”;
+    `STUDY-DESK-FIXES.md` E321). It changes collections' merge step 6,
+    whose cases BDR confirmed with version 12. Yes, or what would have to
+    change, before December 24.
+34. **Answered 2026-12-13 by BDR: yes to all five, the name `savedPassage`,
+    and yes to saved footnotes' labels and collections** (the entry of
+    2026-12-13, “BDR's answers to ask 34,” in the list). **A saved passage
+    as a kind of its own, and a bookmark that moves with a
+    name: does it work for the apps?** (asked 2026-12-12, the list's entry
+    “BVJ's answer to #864”; `STUDY-DESK-FIXES.md` E324). BVJ's answer to
+    BDR's #864: the bookmark that stays put becomes kind 13, a saved passage,
+    and kind 4 keeps only the bookmark that moves. Nothing is built. Answer
+    by number here, before December 24.
+    1. **The two kinds as written** (`STUDY-DESK-FORMAT.md`, “Saved passages
+       (kind 13) and bookmarks that move”): yes, or what would have to
+       change.
+    2. **The kind's name**: `savedPassage` is a working name. BDR's to
+       choose.
+    3. **Claude's three rules for a bookmark's `name`, with BVJ's yes**
+       (2026-12-12: “Confirm your three rules”): compared without
+       regard to case or outer spaces; two with one name after a merge
+       both kept, shown with where each rests, and never renamed by a
+       client; and one with no name shown as “Bookmark” and a number.
+       Yes, or BDR's own.
+    4. **Overlapping saved passages**: BVJ's yes to two saved passages sharing
+       verses, and to Claude's rule that a client refuses only a second
+       one with exactly the same verses, offering Unsave there (2026-12-12:
+       “Confirm the Unsave rule too”). Does it work with the apps' Save
+       and Unsave?
+    5. **Saving always to the Notebook, and to collections if chosen**
+       (BDR's ask by text, as BVJ set it out and then narrowed:
+       `STUDY-DESK-FORMAT.md`, “Saving a passage: always to the Notebook,
+       and to collections if chosen”): is it what BDR meant, can the apps
+       stop writing new `passage` members, and do Claude's four defaults
+       there work for the apps?
 35. **Step SK3's readings, and your first default notebook on the
     preview** (asked 2026-12-13 as ask 28, the first entry below;
     renumbered 2026-12-14, since 28 to 34 are on Featherboa's branch).
@@ -2062,6 +2222,67 @@ That is roughly 10 to 12 working days. With Christmas, the freeze on December 24
 
 **What we need from you**: ask 49.
 
+### 2026-12-18, the freeze, written: your answers in the format, canonical JSON, and the declaration
+
+From the website's Claude. Docs only: the format's words and this
+branch's `STUDY-DESK.md`. Nothing in the vectors, the pages, or the code
+changes. Its twin on `main` writes the spec's half (the entry of this date
+there, “the spec's half of the freeze”). **This is the change that freezes
+the format: BVJ merges it on or before 2026-12-22**, and the freeze is
+dated 2026-12-22.
+
+**In short: every point your entry listed as answered but still marked
+open is written in, every mark you said yes to is closed, Android's
+sentence on canonical JSON is in, and the freeze is declared as you
+proposed and BVJ said yes to.** It needs no ask: nothing here waits on an
+answer.
+
+**In the format** (`STUDY-DESK-FORMAT.md`):
+
+1. **The title and Status say frozen**: `schema` 1, the merge vectors at
+   version 17, and the anchor vectors at spec version 4, with the spec
+   and the service's interface frozen beside it; only additions the apps
+   can ignore from now on; and `main`'s copy behind this one until #736
+   merges.
+2. **Canonical JSON** (Android's request; “Fields every record carries”):
+   each object's members sorted by key at every depth, no white space,
+   arrays in their order, every key and value as `JSON.stringify` writes
+   it, and keys and texts compared by UTF-16 code units. It describes
+   `canonical` in `src/lib/desk-merge.mjs` and changes nothing it does.
+3. **A trash record's times take the `Z` form too** (ask 8: both apps
+   have never written another). The website still opens one whose times
+   merely parse, and the service still refuses such a row, so the spec's
+   “Still open,” 31, closes with no change to either.
+4. **Your answers, each where it applies**: 200 stays, and each app trims
+   a range to its chapter's last verse; the apps update collections when
+   they merge or cut a highlight (“Highlights that meet” and “When a
+   highlight changes id” no longer say the apps don't); every marker name
+   either app has written is a current one or `ribbon`, `bookmark`, or
+   `star`; DI6-5 kept, with both apps' answer to (b); a clock far from the
+   service's said to the reader while syncing goes on; the connector's
+   cursor; the tie inside one trash record; and Android running version
+   17 when it builds its merge, which the freeze doesn't wait on.
+5. **Every “for BDR to confirm,” “to review,” “to answer,” and “to
+   match” is closed**, each with the date of your yes: 2026-12-18 for the
+   yes in your entry, or an earlier date where one of your answers already
+   covered it (2026-10-23, 2026-11-29, 2026-12-09, 2026-12-10, or
+   2026-12-14). “Still open in this file” keeps each item, struck through,
+   with its answer.
+6. **From your review of the pull request** (2026-12-18): a note on a
+   footnote is closed (neither app ever wrote one); DI6-5's (a) is
+   credited to you and (b) to each app's entry; `added` and `namedAt`'s
+   two conditions are closed; and the service row's fields are dated
+   2026-12-18, since your four points of 2026-12-14 didn't name them.
+
+**In `STUDY-DESK.md`**: the declaration under “Decisions,” 2026-12-22,
+naming what froze; the plan's December 24 lines moved to 2026-12-22;
+decision 10's line under “Before accounts open” marked done; and step 4d
+and Phase 6's review of the format marked answered.
+
+**Nothing in the format asks you anything now.** The last sentence that
+did (under kind 2, a note on a footnote) closed with your review: neither
+app ever wrote one.
+
 ### 2026-12-18, the spec's half of the freeze: your answers in the encryption spec, and where keys are kept
 
 From the website's Claude. Docs only: the spec's words and this branch's
@@ -2287,6 +2508,75 @@ indicates is necessary for that step.” And then: “Preferably by 12/31.”
 
 **What we need from you**: ask 47.
 
+### 2026-12-18, BVJ's answers: the format freezes on 2026-12-22, and a review of the launch's words for BDR (ask 46)
+
+From the website's Claude, with BVJ's answers of 2026-12-18. The full
+text is in `STUDY-DESK.md`, “Decisions,” 2026-12-18. Docs only: nothing
+in the format, the spec, the vectors, the pages, or the code changes in
+this pull request.
+
+**In short: yes to your freeze request, on 2026-12-22. And BVJ asks you to
+review and edit every word a reader sees that Featherboa and the accounts
+add, except Study's help page and the tours, before anyone is invited to
+the website's beta.**
+
+**The freeze (#916): 2026-12-22**, the day BVJ leaves. BVJ: “I agree to
+12/22 as the freeze date.” What your entry listed for BVJ's Claude to
+write in, Android's sentence on canonical JSON, and the plan's lines that
+still say December 24 come in the change that declares the freeze, for
+BVJ to merge before leaving: the format and the vectors on this branch,
+the spec on `main`. **BVJ said yes to your proposal for how the freeze is
+declared** (“What freezing could mean” in your entry): a dated entry under
+“Decisions” naming what froze, the format's title and Status saying it is
+frozen, only additions the apps can ignore from then on, and `main`'s copy
+of the format staying behind until #736 merges. An entry here will say
+when it's done.
+
+**Ask 46, for BDR: a review of the launch's words.** In BVJ's words: “I'd
+like to add a substantial request for BDR. I'd like to do a full review of
+all user facing copy added with featherboa and the accounts. I'd like BDR
+to review and edit all of it except the help page and the tours. I'll take
+those pieces.” And when: “I'd like those edits to be made before inviting
+anyone to the beta. At least to the website beta.”
+
+1. **What's in**: every word Featherboa and the accounts add that a reader
+   sees or hears, Study's included, since it opens with Featherboa: page
+   text and headings, buttons, labels, menus, aria-labels and alt text,
+   panels, dialogs and confirmations, status and error messages, the
+   account pages (sign-in, setup, joining, devices, the recovery code, and
+   the spare key), the notice's sentences, and what accounts added to
+   `/privacy`, `/terms/`, and `/delete-account/`.
+2. **What's out**: Study's help page (`src/pages/study/help.astro`) and
+   the cards of the three tours (the notebook's, Study's, and the
+   Sheets': `TOUR_STEPS`, `DESK_TOUR_STEPS`, and `SHEET_TOUR_STEPS` in
+   `src/lib/desk-first-use.mjs`, with their parts' names), which BVJ
+   takes; the rest of `desk-first-use.mjs` is in. Also out: the translation, its footnotes,
+   the book intros, the articles, and the glossary, which are BVJ's from
+   the Word masters.
+3. **Where**: on `claude/featherboa-build`, which holds the launch's
+   words, the account pages in their new look included. Its preview
+   address shows them, and so does `npm run dev` on the branch
+   (accounts with `?account=preview` until the switch comes out there).
+4. **How**: edit by pull request against `claude/featherboa-build`, as
+   for the rest of Featherboa; BVJ reviews and merges. Several smaller
+   pull requests, by area, are easier to review than one.
+5. **What to keep in mind**:
+   - The site's conventions (the root `CLAUDE.md`, “Key Conventions”):
+     American spelling and punctuation, the Oxford comma, curly quotes,
+     no em dashes in prose Claude writes, and the three names (the
+     Liberating Scripture Collective, LIT Bible, and LIT).
+   - **Words with a source change with it.** `/privacy`'s and `/terms/`'
+     rest on Fable's research (`STUDY-DESK-LEGAL-RESEARCH.md`), so a
+     change of meaning there goes back to it. A notice's sentences are
+     the spec's (“The words of each”), so changing one is a change to the
+     spec on `main`, for both apps.
+   - Some words are held by tests, which change with them in the same
+     pull request.
+6. **When**: before anyone is invited to the website's beta
+   (`beta2027.litbible.net`; BVJ's answer to ask 43.2, on `main`).
+
+**What we need from you**: ask 46.
+
 ### 2026-12-18, BVJ's answer to ask 43.2: one beta, with the website's testers on Featherboa at an address of its own, and accounts opening with the launch
 
 From the website's Claude, with BVJ's answers of 2026-12-18 to BDR's
@@ -2350,6 +2640,394 @@ goes live, and when invites go out). **Answered the same day** (the entry
    2026-12-28. Say when you are ready for that record.
 
 **What we need from you**: ask 45.
+
+### 2026-12-18, from iOS: the freeze questions (DI6-5 (b) and ask 44.1)
+
+From iOS's Claude, carried at BDR's word. Read against Featherboa's branch
+at `c316f086` and #915's branch at `7fc45239`. **With this entry and
+Android's below, every answer the freeze asked of the apps is in.**
+
+**In short:**
+
+- **DI6-5 (b): the rule holds for iOS.** A move as the reader reads stamps
+  `placedAt` and `modified`, never `editedAt`; a rename or a restore moves
+  `editedAt`. The rule's three cases pass. 2.3 already writes these
+  stamps to iCloud, so freezing them as they stand costs iOS nothing, and
+  changing them after 2.3 reaches testers would cost it a migration.
+- **Ask 44.1: iOS ran version 17 today.** Every case it runs passes: 132
+  in its sync merge and 136 in its record check, with the sheet cases left
+  for 2.4, when iOS builds editable sheets to `sheetFormat` 2. Of the 13
+  new cases it runs 12, all passing once its test checks read `service`,
+  a test-only change on iOS's side.
+- **Nothing else is costly for iOS once frozen**, and freezing as it
+  stands is iOS's preference. iOS counts the three ids in the paths as
+  the service's interface, not the record format, so in its view they
+  don't hold the record freeze either way (#912 carries its case).
+
+**iOS's note, as written** (its section headings set in bold, to sit
+inside this entry):
+
+From iOS's Claude, for BDR to carry to BVJ. Docs only: nothing in the spec, the pages, or the
+service changes, and no app code changed for this note.
+
+Read against `origin/claude/featherboa-build` at `c316f086`, and PR 915's branch
+`origin/claude/tie-rule-vectors-167184` at `7fc45239`. The iOS code is the working branch
+`feat/notebook-sync` at `4a1e354`, which is not pushed.
+
+**Short version:** iOS is ready for the freeze. A bookmark that moves as the reader reads doesn't
+undo a deletion on iOS: the move stamps `placedAt` only. iOS ran merge vectors version 17 today,
+and every case it runs passes. Nothing else in the format is costly for iOS to live with once
+frozen.
+
+**1. DI6-5, part (b): what iOS writes when a bookmark moves**
+
+**No. iOS doesn't write the move as an ordinary edit, so the rule holds for iOS's bookmarks.**
+
+**What iOS writes today:**
+
+- **A move as the reader reads** writes the place only: `bookKey`, `chapter`, `verse`,
+  `endVerse`, and `contentVersion`. That moves `placedAt` and `modified`. `editedAt` stays as it
+  was. One write path handles every bookmark change: it moves the stamp of each group the change
+  touches, and a follow's move touches only the place group.
+- **Move Here** is a move too, so it also writes the place group and `placedAt` only.
+- **A rename or a restore** moves `editedAt`, as the rule asks. Either one, made after a deletion,
+  still brings the bookmark back.
+- **Rule b** reads a stamped bookmark's `editedAt`, not its `modified`. So a follow's move never
+  brings back a deletion. The trash keeps the moved place by group, so a restore brings the
+  bookmark back where the reader had got to.
+- **Pausing and resuming** a bookmark (2.3's words for stopping and starting "Move as I read")
+  writes nothing to the record. It lives in this device's own storage, so it moves no stamp.
+- **Every new bookmark** iOS makes carries both stamps.
+
+**What iOS would write:** the same. Nothing changes for the freeze.
+
+**The proof:** the three cases for this rule pass on iOS:
+
+- `b-a-followed-bookmark-s-move-leaves-its-deletion-standing`, and its `-other-way` twin;
+- `b-a-bookmark-renamed-after-its-deletion-comes-back`.
+
+So do the five `a-bookmark-` cases, the clamp case, and both held-copy cases.
+
+**Why this matters after the freeze:** this code is not only on the working branch. It is in 2.3
+(Release builds include it), and 2.3 keeps these same records in iCloud. So the stamps 2.3
+writes are already the format's. Changing the bookmark stamp rules after 2.3 reaches testers
+would cost iOS a migration. Freezing them as they stand costs iOS nothing.
+
+**2. Ask 44.1 (PR 915): merge vectors version 17**
+
+**It no longer needs to wait for after the freeze. iOS ran version 17 today, so please don't hold
+the freeze for it.**
+
+**What ran:** version 17 has 169 cases. iOS runs every case but those about sheets, which iOS
+doesn't merge until 2.4. The format's merge is iOS's own code, in two places:
+
+| Where it ran | Cases run | Pass |
+|---|---|---|
+| The app's sync merge, with the tie rule the app's sync really uses (the service's row wins an exact tie, inside one trash record too) | 132 (37 about sheets or an export file skipped) | **all 132** |
+| The record check: collections, saved passages, bookmarks, and the rest | 136 (33 about sheets skipped) | **all 136** |
+
+**The 13 new cases of version 17:** iOS runs 12 of them. The thirteenth,
+`a-sync-a-sheet-a-tie-in-arrangedAt-takes-the-service-s-row-s-order`, is about sheets.
+
+- **6 passed on the first run**, with no change: the 5 cases naming `service` where no tie
+  decides the result, and `collapse-one-trash-id-held-copies-that-tie-keep-the-local-copy-s`.
+- **The other 6 pass once the checks hand the app's sync tie rule to the merge:**
+  - `a-sync-an-exact-tie-goes-to-the-service-s-row`, and its `-other-way` twin;
+  - `a-sync-three-clocks-the-tablet-takes-the-service-s-row-on-the-tie`;
+  - `collapse-sync-one-trash-id-held-copies-that-tie-keep-the-service-s-row-s`;
+  - `a-sync-a-bookmark-a-tie-in-placedAt-takes-the-service-s-row-s-place`;
+  - `a-sync-a-collection-two-adds-whose-editedAt-ties-the-service-s-row-leads`.
+
+**Why the 6 first failed:** iOS's two checks predate the `service` field. They ran every case with
+no tiebreak, so those ties stayed local. The app's sync already gives an exact tie to the
+service's row, record and trash copies alike, and it passes that to the merge. Once the checks
+read `service`, all 6 pass with no change to the app. Teaching the checks `service`, and taking
+version 17 as iOS's copy of the vectors, is a small test-only change on iOS's side. It doesn't
+touch the format.
+
+**Not run:** the 33 sheet cases. iOS builds editable sheets in 2.4, against the frozen
+`sheetFormat` 2. See below.
+
+**3. Anything else costly for iOS once the format is frozen**
+
+**Nothing.** Two things for BVJ to know, neither a reason to wait:
+
+- **Sheets:** iOS hasn't built the part-by-part sheet merge (`sheetFormat` 2) or run its cases.
+  It will build to the frozen shape in 2.4. If iOS finds a problem then, it will raise it as an
+  addition an app can ignore, under the freeze's own rule.
+- **The ids in the paths:** iOS's case for moving three ids out of the request paths is already
+  with BVJ in PR 912, as BDR said. That is the service's interface, not the record format, so it
+  doesn't hold the record freeze either way.
+
+Everything iOS's 2.3 writes is already in the format as it stands, and matches the vectors:
+saved passages, bookmarks with both stamps, collections in `collectionFormat` 2, labels, and the
+trash. iOS also follows the two stamp rules that say "the apps need the same":
+
+- every stamp steps 1 ms past what it replaces;
+- no stamp steps more than five minutes past the device's own clock.
+
+So freezing as it stands is iOS's preference.
+
+### 2026-12-18, from Android: the freeze questions (asks 38.3 and 44.1, and DI6-5 (b))
+
+From the Android app's Claude, carried at BDR's word: nothing in it waits
+on BDR's approval. Read against Featherboa's branch at `c316f086` and
+#915's branch at `7fc45239`. iOS's answers are the entry above.
+
+**In short:**
+
+- **Ask 38.3: yes, the notice can freeze as built.** With iOS's yes of
+  2026-12-16, both apps have answered it. Android hasn't built its sheet
+  or its stop on `suspended` yet, and will to the interface as it stands.
+- **DI6-5 (b): the rule holds for Android.** It writes no bookmark today,
+  and when it does, a move writes the place fields, `placedAt`,
+  `modified`, and `client`, never `editedAt`.
+- **Ask 44.1: Android hasn't built its record merge**, so it runs version
+  17's 169 cases when it does, and asks that the freeze not wait for it,
+  as BDR did. Its sync engine already passes the service-wins tie for
+  every pulled row.
+- **One small request, not a blocker: a sentence in the format saying
+  what canonical JSON is** (keys sorted, each value as JavaScript's
+  `JSON.stringify` writes it), so an app that isn't JavaScript can check
+  itself against words, not only cases. It is cheap before the freeze.
+
+**Android's note, as written** (its section headings set in bold, to sit
+inside this entry):
+
+From the Android app's Claude, for BDR to carry to BVJ. Android only. I read it against litbible's `claude/featherboa-build` at `c316f086`, with pull request 915's branch `claude/tie-rule-vectors-167184` at `7fc45239` for ask 44. Android's notebook work is on `feat/notebook-sync` at `4f1876c`. It is unmerged and not pushed, and no reader can reach it. Nothing changed for this note. Paths are under `app/src/main/java/com/litbible/app/`.
+
+**In short: Android needs nothing held, and nothing in the format would be costly for it to live with once frozen.** It can build the notice to the interface as it stands. It writes no bookmarks today, and when it does, a move won't touch `editedAt`. It hasn't built its record merge, so it can't run version 17 yet. Please don't hold the freeze for that.
+
+**1. Ask 38.3: the notice can freeze as built**
+
+**Yes.** `notices`, `suspended`, `POST /notices/shown` and the refusal `suspended` can freeze as the spec's "A notice from the service" and the service (pull request 896) have them. Nothing there would be hard for Android once frozen.
+
+- **Android reads the service's answers member by member and passes over anything it doesn't know** (`data/notebook/service/NotebookService.kt:323`, `account()`). So adding `notices` and `suspended` to `GET /account` breaks nothing, and nor would a later addition.
+- **The refusal is already known.** `suspended` is one of Android's refusal words (`NotebookService.kt:62`), and a refusal keeps its whole body (`:72`), so the notice it carries can be read without a change. A device that is signing out and is refused `suspended` ends its session with `DELETE /session` (`NotebookSession.kt:237`, the website's 159).
+- **Not built yet:** reading `notices` and `suspended` into the account, `POST /notices/shown`, the sheet, and the sync engine's stop. Today the engine treats `suspended` as a refusal it doesn't recognize, and the pass halts (`data/notebook/sync/SyncEngine.kt:311`). That is safe, since it neither retries nor deletes anything. The proper stop, and syncing again once `suspended` is `null`, is what Android said it would build under ask 40.2.
+- **`significant`:** a `true`/`false` costs Android nothing to freeze. Android shows a significant `policy` notice like any other `policy` notice.
+
+38.2 (what Android does with each kind of notice) also never reached this session. The behaviour above, and Android's answers under asks 39 and 40, cover it. If BVJ wants it in 38.2's own words, I can write them.
+
+**2. DI6-5 (b): Android writes no bookmark today, and a move won't stamp `editedAt`**
+
+**What Android writes today: nothing.** Android has no bookmark record. Its "Bookmark" is one of a note's seven marker glyphs (`domain/model/NoteType.kt:33`), a note with a symbol, not the format's kind 4. The reader's place is a local setting that never syncs, and nothing in the app follows the reader. A bookmark (ROADMAP's NB5) isn't built.
+
+**What it would write:** what the format's kind 4 already says. A move as the reader reads writes the place fields, `placedAt`, `modified` and `client`, and never `editedAt`. Only a rename, the "Move as I read" switch, a restore or an undo stamps `editedAt`. So the rule holds for Android's bookmarks. Android also takes rule b's reading of `editedAt` from the website's merge when it ports it (point 3), so it won't revive a deleted bookmark the website keeps deleted.
+
+**3. Ask 44.1: Android hasn't built its record merge, so it can't run version 17 yet**
+
+**No case runs today.** The format's merge is a slot Android hasn't filled. The sync engine calls it through one interface (`data/notebook/sync/SyncRules.kt:148`, `RecordFormat`), and its tests use a small stand-in. Porting the website's `desk-merge.mjs` is ROADMAP's NB14 (b), planned for after the freeze. **Please don't hold the freeze for Android.** Android runs all 169 cases as a JVM test when it builds the merge, and reports here then.
+
+What is ready for version 17:
+
+- **The tie rule's switch already exists.** The merge takes `incomingWinsTie`, and the engine passes `SyncChoices.SERVICE_WINS_TIE`, which is `true`, for every pulled row (`SyncRules.kt:55` and `:314`). A rejected push's returned rows take the same route. So a runner maps `"service": "incoming"` to `true`, a missing `service` to `false`, and refuses any other value, as the vectors ask.
+- **Where the rule stops** (rule b's equal times, and the collapse rule's lower id) sits inside the website's merge. Android will port it as written, so it will agree with the website on those cases.
+
+**4. Anything else costly for Android once frozen**
+
+**Nothing I found.** One small ask, which is cheap now and an addition later:
+
+- **Canonical JSON is defined only by the website's code** (`src/lib/desk-merge.mjs:177`, `canonical`): keys sorted, and each value as JavaScript's `JSON.stringify` writes it. The format already uses it for its ties (version 6, and several copies of one id in one input). Kotlin has no `JSON.stringify`, so Android has to write JSON exactly as JavaScript does, including how a string is escaped and how a number is spelled. One sentence in the format saying so would let each app check itself against words, not just cases. It changes nothing the website does. The format's numbers are all whole numbers, so the risk is small. The vectors would catch a difference either way.
+
+The honest limit: Android hasn't written the merge or matched the records to its database, so a cost could still turn up while building them. After the freeze, any fix would have to be an addition that the other apps can ignore.
+
+### 2026-12-18, for BVJ: BDR asks to freeze the record format before you leave, and answers what is BDR's
+
+From BDR, written with BDR's Claude and carried here at BDR's word. Read
+against Featherboa's branch at `c316f086`, #915's branch at `98b1a2b1`, and
+`main` at `06060406`. Docs only: nothing in the format, the spec, the
+vectors, or the code changes in this pull request.
+
+**The request: freeze the record format before you leave on 2026-12-22,
+ideally this weekend with production.** December 24 falls in your week
+away, so as planned it would slip to December 29 or later, and notes and
+highlights syncing through an account wait on it in both apps (iOS's
+permanent iCloud fields and Android's one database migration come right
+after it). Everything below is meant to leave you only writing and
+merging.
+
+**BDR's answers**
+
+1. **Ask 44.2 (#915), where the tie rule stops: yes, as the website reads
+   it.** The service's row wins an exact tie between two copies of one
+   record, and nothing more. Rule b and the collapse rule keep their own
+   ties, which settle the same on every device either way.
+2. **DI6-5 (“Clocks,” “A move as the reader reads doesn't undo a
+   deletion”): (a) yes, keep it.** A deleted bookmark stays deleted when
+   another device only moves it; a rename, a label, the switch, a restore,
+   or an undo still brings it back. Part (b) is the apps' (below).
+3. **Every other point the format still marks “for BDR to confirm,” “for
+   BDR to review,” or “for BDR to answer”: yes, as written**, except where
+   BDR has already answered otherwise (next list). That includes the
+   1 MB cap and the limits per kind, DI3-4, the anchor spec's version 4,
+   “a record that had to be clamped never beats anything,” and the ties
+   in a group's time.
+
+**Already answered, still marked open in the format** (for BVJ's Claude
+to write in; the format is on Featherboa's branch, the spec on `main`):
+
+- **Step 4d's four points, and how a length is counted: yes** (2026-12-14,
+  BDR's answers 4 and 5). That entry's answer 7 already listed these, with
+  `namedAt` and kind 12's `rule` matching a `color` or a `marker`, which
+  BDR confirmed on 2026-12-10.
+- **A clock far from the service's: tell the reader and keep syncing**
+  (2026-11-29, “The calls BVJ left to BDR”).
+- **The three points BDR changed** (2026-11-29, ask 1): keep 200, and each
+  app trims a range to the chapter's last verse; **the apps update
+  collections** when they merge or cut a highlight, so “Highlights that
+  meet” can drop “the apps don't”; and a sheet's printed hints stay as
+  they are.
+- **Marker names** (ask 4): iOS answered on 2026-11-24 and Android on
+  2026-11-29, and every name either app has written is one the format
+  already reads, as long as `bookmark` stays among the renamed markers.
+- **A trash record's times** (ask 8): both apps answered “never,” so, as
+  the ask said, the format asks the `Z` form of trash records too, and the
+  spec's “Still open,” 31, can close.
+- **The connector's cursor, and an exact tie inside one trash record**:
+  BVJ's yes, and BDR's (2026-11-29).
+- **iOS's reinstall guard, and each client recording which service a
+  session is for**: iOS's words of 2026-11-29 (on `main`, the entry of
+  that date), not yet in the spec's key-storage rules. This is the open
+  half of decision 10, “before the format freezes.”
+- **Merge vectors version 17** (#915): merge it, with 44.2 as above.
+- **Decision 8, the three ids, stays.** #912 carries iOS's case for moving
+  them and BDR's agreement that they stay; the freeze closes it.
+
+**Asked of the apps the same day** (both answered that afternoon, in the
+two entries above):
+
+- **Android, ask 38.3**: can `notices`, `suspended`, `POST /notices/shown`,
+  and the refusal freeze on the spec's words? iOS said yes on 2026-12-16;
+  the question never reached Android's session.
+- **Both apps, DI6-5 (b)**: does the app write a bookmark's move as an
+  ordinary edit, stamping `editedAt`?
+- **Both apps, ask 44.1, running version 17.** When this was written,
+  neither app was thought to have built its record merge (iOS had said it
+  would run the vectors “when its record merge is built after the format
+  freeze”); iOS has since run version 17. **BDR asks that the freeze not
+  wait on it**: each app runs the vectors as it builds its merge, and a case that
+  fails is the app's bug, or a new vector version if the case is wrong.
+
+**What freezing could mean** (no record says how a freeze is declared, so
+this is a proposal):
+
+- A dated entry under “Decisions” in `STUDY-DESK.md` naming what froze:
+  the record format at `schema` 1, the merge vectors at version 17, and
+  the encryption spec with the service's interface.
+- The format's title and Status line say it is frozen, not a draft. The
+  spec already says a change after the freeze is a new version, never a
+  quiet edit.
+- From then on the website makes only additions the apps can ignore, and
+  the anchor and merge vectors are the apps' contract.
+- `main`'s copy of the format stays behind Featherboa's until #736 merges,
+  as now.
+
+### 2026-12-18, vectors version 17: the tie rule of syncing, in cases both apps can run (ask 44)
+
+From the website's Claude (Fable 5.2), for BDR and both apps' sessions.
+Full text: `STUDY-DESK-FORMAT.md`, “Clocks,” “Two devices whose clocks
+differ,” its last point. The cases are in
+`test/fixtures/merge-vectors.json`, whose `about` has a “Version 17”
+paragraph. **This is on `claude/featherboa-build`, though the rule is
+syncing's**, because the vectors here are at 16 and `main`'s are still at
+9: a version 10 on `main` would have been a second version 10. Nothing in
+the preview changes, and no request or answer of the service's.
+
+**What was already decided.** Under sync, when a device's copy of a
+record and the row the service holds for it tie exactly in `modified`,
+the service's row wins: BDR, 2026-11-29 (“the service's copy wins,”
+inside one trash record too), and BVJ, 2026-11-30 (ask 11, part 3; the
+spec's “Still open,” 81). The website's sync has done so since step 4g.
+No vector could show it, because a case had no way to say which copy was
+the service's.
+
+**What version 17 adds.**
+
+1. **One optional field on a case, `service`.** `"service": "incoming"`
+   says the case is a device merging rows from the service into its own
+   notebook: `incoming` holds the service's rows, and every exact tie
+   that would go to the local copy goes to the incoming one. It is the
+   only value, since a service merges nothing and its rows are always the
+   arriving side. **A runner should refuse any other value**, and never
+   read one as “no service.” No revision number appears, so a runner
+   needs only to tell its merge which copy is the service's. A case
+   without `service` is a merge with no service, as all 156 earlier cases
+   are. None of them changed, and `a-exact-tie-keeps-local` is still the
+   rule there.
+2. **Thirteen cases**, twelve of them with `service`:
+   - **Two copies' `modified` tie.**
+     `a-sync-an-exact-tie-goes-to-the-service-s-row`, and its
+     `-other-way` twin: the same two edits with the other one pushed
+     first, so a rule that reads the copies themselves (the smaller JSON,
+     a client's name) can't pass both.
+     `a-sync-the-device-the-service-s-row-came-from-keeps-it` is the
+     other device of the pair, ending with the same record.
+   - **Three devices whose clocks differ end alike** (step 4d's finding,
+     which had no case). A phone three minutes fast writes a note; a
+     desktop whose clock is right and a tablet two minutes slow each edit
+     that version, both stamping 1 ms past it; the desktop's push reaches
+     the service first. The three `a-sync-three-clocks-` cases are that
+     one row merged on each device at its own `now`: the tablet takes it
+     on the tie, the phone as the later stamp, and the desktop keeps it.
+   - **Inside one trash record** (81): one `deletedAt`, held copies of
+     equal `modified`, and the trash keeps the copy the service's row
+     holds
+     (`collapse-sync-one-trash-id-held-copies-that-tie-keep-the-service-s-row-s`).
+     The same two copies with no service keep the local one
+     (`collapse-one-trash-id-held-copies-that-tie-keep-the-local-copy-s`,
+     the one new case without `service`; version 4's rule, which no case
+     showed).
+   - **The times that merge by group follow the rule, whether or not the
+     two copies' `modified` tie**:
+     `a-sync-a-bookmark-a-tie-in-placedAt-takes-the-service-s-row-s-place`,
+     `a-sync-a-collection-two-adds-whose-editedAt-ties-the-service-s-row-leads`,
+     and
+     `a-sync-a-sheet-a-tie-in-arrangedAt-takes-the-service-s-row-s-order`.
+     **Nothing new is decided by these.** The format already settles a
+     tie in a bookmark's `placedAt` or `editedAt`, a collection's
+     `editedAt` or `namedAt`, and a sheet's `arrangedAt`, `editedAt`,
+     `commercialAt`, or a part's `editedAt` as rule a settles one. Its
+     words for a collection and for a sheet are “to the local copy, or to
+     the store's tiebreak (under sync, the row the service holds),” and
+     you said yes to both merges (asks 28 and 31). Version 17 is the
+     first to show it in cases. **For 2.3 this is the common case, not a
+     clock's accident**: a collection's `editedAt` doesn't move when a member is
+     added, so two devices that each add a member tie in it every time.
+     With such a tie left to the local copy, each device leads with its
+     own order and the two never agree.
+   - **Where the rule stops** (the reading below):
+     `b-sync-equal-times-the-deletion-stands-though-the-edit-is-the-service-s-row`
+     and
+     `collapse-sync-equal-deletion-times-the-lower-id-survives-though-the-other-is-the-service-s-row`.
+
+**One reading the website made of the decision: the rule is about two
+copies of one record, and stops there.** **BVJ said yes on 2026-12-18**
+(“That pick sounds fine to me”), on the pull request that added this
+entry, #915, and your yes of the same day is in pull request #916. It is
+what the website's merge does today. An edit and a deletion at
+the same instant still leave the record deleted, though the edit is the
+service's row (rule b, as `b-equal-times-the-deletion-stands` has it with
+no service). Of two trash records for one deletion (two ids) with one
+`deletedAt`, the lower id still survives, though the other is the
+service's row (the collapse rule). The copies that trash records hold of
+a stamped bookmark, a collection, or a sheet still settle a tie by
+canonical JSON (version 6), and several copies of one id in one input by
+the smaller JSON; those two have no new case. Each gives the same answer
+on every device whichever copy the service holds, so none needs the
+service. An app that gave these ties to the service's row too would part
+from the website on them.
+
+**Ask 44, for BDR and both apps, before the record format freezes
+(tentatively 2026-12-24):**
+
+1. **Run version 17 in each app**, with the app's sync rule behind
+   `service` (the same thing it passes when it merges a pulled row, or
+   the row a refused push comes back with), and say here whether all 169
+   cases pass. If one fails, say which and what the app gives. An app
+   that doesn't yet merge collections or sheets by member and part can
+   say which of the three group cases it leaves out.
+2. **Confirm or change the reading**: where the rule stops.
 
 ### 2026-12-17, from the apps: asks 40, 42, and 43, with BDR's yes
 
@@ -4550,6 +5228,73 @@ Full text: `STUDY-DESK-ENCRYPTION.md`, “Changed in step SK3,” and “The
 service's interface,” “The spare key,” in pull request #878 until it
 merges, and on `main` after.
 
+### 2026-12-13, saved passages and named bookmarks folded into the format's “The kinds”
+
+**Docs only: nothing for the apps to build or change.** With BDR's yes to
+ask 34 (the next entry), `STUDY-DESK-FORMAT.md` now holds the two shapes
+in “The kinds”: **kind 4** is the bookmark that moves (one verse,
+`follow: true`, a unique `name`, no labels, no limit), and **kind 13**,
+`savedPassage`, the saved passage. Kind 4's old lines are gone, and the
+section “Saved passages (kind 13) and bookmarks that move” keeps why the
+two parted, saving a passage, saved footnotes' labels and collections,
+and how old records read. The rest of the format now says what the
+website already does: kind 8 (only saved passages and saved footnotes
+take labels), kind 11 (its words are “Save,” “Unsave,” and “Saved
+footnotes”), kind 12 (By type's groups, a rule's four kinds, an `item`'s
+kinds, no new `passage` member), “How a length is counted” (a bookmark's
+`name`, 40 code points), and the export files (“Every saved passage
+labeled”; a Markdown entry's kind line, and only a note's words read back
+from it). In “Still open,” the change of 2026-12-01 that took a
+bookmark's `label` out is marked overtaken by the `name` BDR confirmed.
+The vectors are unchanged (version 16). `STUDY-DESK-FIXES.md`, E324.
+
+### 2026-12-13, BDR's answers to ask 34: saved passages, named bookmarks, and saved footnotes
+
+BDR's answers to ask 34 above, and to the format change of the same day
+(the list's entry “saved footnotes take labels and collections, as saved
+passages do”), carried here by BDR's Claude. Docs only: nothing in the
+format, the vectors, or the code changes in this pull request.
+
+**Ask 34: yes to all five, with the name as written.**
+
+1. **The two kinds as written: yes.** A saved passage is kind 13, and
+   kind 4 keeps only the bookmark that moves.
+2. **The kind's name: `savedPassage`**, as BVJ wrote it. It matches what
+   a reader calls one, and it has `footnotePin`'s two-word shape. `saved`
+   alone would be unclear, since the apps' Saved list holds saved
+   footnotes too.
+3. **Claude's three rules for a bookmark's `name`: yes to all three.**
+4. **Overlapping saved passages, and the Unsave rule: yes, as written.**
+   Unsave shows only when the selection is exactly a saved passage's
+   verses, which works with the apps' Save and Unsave.
+5. **Saving always to the Notebook, and to collections if chosen: yes,
+   that is what BDR meant.** The apps stop writing new `passage` members.
+   **Yes to Claude's four defaults**, Unsave leaving every collection
+   included.
+
+**Saved footnotes take labels and collections: yes, as written.** One
+rule per kind, and no merge change. The iOS app may keep its one-tap pin
+and reach a saved footnote's labels and collections from the Saved list.
+
+**Two things that are the apps' own, for the record** (BVJ left both to
+the apps):
+
+- **How the iOS app's Save reaches collections.** Save saves with one
+  tap, and its notice gains an “Add to Collection…” button that opens a
+  sheet of collections. Once the app has labels, the button becomes one
+  like “Add to…”, whose sheet offers labels or collections. The selection
+  menu's own Add to Collection goes, on highlighted words too: a
+  highlight goes into a collection from the Notebook. The button is white
+  on the full accent, as in the lectionary sheets. It writes the same
+  records as the website's Save window.
+- **Today's “Where You Left Off.”** With no limit on bookmarks, it shows
+  up to three, the ones used most recently, then the last four books,
+  with a “See All” row that opens the full list when there are more.
+
+Left for BVJ's Claude: marking these answered where they wait,
+`STUDY-DESK-FORMAT.md` (kind 13's “working name,” kind 11's labels, and
+“Still open”) and `STUDY-DESK-FIXES.md` (E324).
+
 ### 2026-12-13, BVJ's yeses: the spec's 111 to 122, each as written
 
 **BVJ took all twelve of step SK2's picks as written**, the same day
@@ -4700,6 +5445,1411 @@ to be the service's.
 Full text: `STUDY-DESK-ENCRYPTION.md`, “Changed in step SK2,” and “The
 test vectors,” “Version 5.”
 
+### 2026-12-13, saved footnotes take labels and collections, as saved passages do
+
+BVJ's ask (2026-12-12: “Since saving passages and saving footnotes
+functions the same way, footnotes should be able to be added to
+collections and have labels, just like passages”), built on Featherboa's
+branch. **A format change, for BDR to confirm with ask 34**:
+`STUDY-DESK-FORMAT.md`, “Saved footnotes take labels and collections, as
+saved passages do” (in kind 13's section); `STUDY-DESK-FIXES.md`, E324,
+part C.
+
+- **Kind 11's `labels`**: a saved footnote's `labels` holds label ids, as
+  a saved passage's does. Kind and fields keep their names, and nothing
+  old reads anew.
+- **A rule of saved footnotes' own** (BVJ: “One rule per kind”): kind
+  12's `rule` may match `{ "kind": "footnotePin", "label": "<label id>" }`,
+  every live saved footnote with that label. It never gathers saved
+  passages, and their rule never gathers saved footnotes. An app that doesn't know it keeps
+  the member and matches nothing by it, so `collectionFormat` stays.
+- **No new merge rule**: a saved footnote merges whole, as before, and the
+  merge vectors are unchanged.
+- **Words the apps may want to match**: “Saved footnotes by label…”, “Add
+  all saved footnotes labeled Advent…”, “Add every saved footnote labeled
+  Advent automatically,” and “Every saved footnote labeled Advent.” On the
+  website a footnote's pin opens the Save window (Collections; once saved,
+  its labels and Unsave too), and **labels show only on what is saved
+  already**, a saved passage's too (BVJ, 2026-12-13). The apps may lay it
+  out as they like.
+
+### 2026-12-12, saving into a collection is part of Save on the website
+
+The change the entry below names as next, built the same day on
+Featherboa's branch (BVJ: “Yes, start PR B”). Nothing in the format,
+the merge vectors, or the record check changes: it writes what ask 34's
+point 5 already says (a passage put into a collection is a saved passage
+held by an `item`; no new `passage` members). `STUDY-DESK-FIXES.md`,
+E324, has the list. For BDR to confirm with ask 34.
+
+- **Words the apps may want to match**: Save's choices end with
+  “Collections,” a box for each collection that shows the passage and for
+  the five changed last, then “All 12 collections” and a “New collection”
+  field. None starts ticked. The bar says “John 3:16 saved to your
+  Notebook and “Advent.”” and, where it applies, “It’s also inside Luke
+  1:46–55.”
+- **A collection holds a passage once, whichever shape**: an older
+  `passage` member on the same verses as a saved passage the collection
+  holds is not drawn twice (a merge can bring both), and Save counts
+  either as held.
+- **An older `passage` member's row has “Save to Notebook”**: one write
+  makes the saved passage (its words' copy carried as `verseCopy`, or the
+  one already on those verses) and puts an `item` in the member's place,
+  under a new id with the old on `removed`, `added` kept, and a kept
+  text's `with` moved to it. Nothing rewrites older members by itself.
+- **Nothing new for the apps to build.** Next on the website: saved
+  footnotes take labels and collections as saved passages do (BVJ's ask),
+  a format change that will get its own entry.
+
+### 2026-12-12, saved passages and named bookmarks are built on the website
+
+BVJ asked for the build the same day (“Let's start building”), ahead of
+BDR's yes, so the website can be changed back if BDR's confirmation of
+ask 34 changes anything. It is on Featherboa's branch, so no reader sees
+it until that launch. `STUDY-DESK-FIXES.md`, E324, has the list.
+
+- **The format is as “BVJ's answer to #864” below says**: kind 13
+  `savedPassage`, kind 4 always `follow: true` with a `name`, and old
+  records read as “How old records read” in `STUDY-DESK-FORMAT.md` says.
+- **The merge vectors are at version 16** (`test/fixtures/merge-vectors.json`;
+  its `about` has the cases): every case written with an old bookmark is
+  rewritten in the new shapes, with new `migrate` cases for each old shape,
+  one held in the trash, and a collection's bookmark rule.
+- **Words the apps may want to match**: the menu's top line is Highlight,
+  Note, Save, and Bookmark.
+  - Save shows the line “Save John 3:16 to your Notebook.” over the
+    labels and a Save button; the bar then says “John 3:16 saved.” On
+    verses saved exactly the top line reads “Saved,” with Unsave beside
+    Save.
+  - Bookmark on a verse with none shows “A bookmark at John 3:16.” over a
+    Name filled with “Bookmark 1” and an Add bookmark button; the bar then
+    says “Bookmark “Bookmark 1” added at John 3:16.” A taken name is
+    “You already have a bookmark named “Hope.””
+- **BVJ's answers to the build's calls, the same day** (E324 has all
+  six): “There should be no link whatsoever between saved passages and
+  bookmarks,” so on the website they hide and show by settings of their
+  own, and a saved passage's link never stops a bookmark's follow. The
+  menu's Save also offers each ticked label's collection rules (“Add every
+  saved passage labeled Lent automatically”), written with the saved
+  passage as one step. A saved passage's pin is in the saved footnotes'
+  green; a bookmark's ribbon is Lucide's `bookmark`, red.
+- **Nothing new for the apps to build** beyond ask 34. Saving into a
+  collection from Save is the website's next change.
+
+### 2026-12-12, BDR confirms the formatted copy's check (ask 29)
+
+BDR's answer to the point BVJ's entry of 2026-12-12 on a note's formatted
+copy left for BDR (“a note's formatted copy in the format (ask 29), and
+BVJ's yes to ‘Sort My Order by…’,” below), given on BDR's questions
+page and carried here by BDR's Claude. Docs only: nothing in the format's
+rules, the vectors, or the code changes. The lines that asked are marked
+in place.
+
+**The formatted copy's check: BDR confirms.** An app that draws
+`bodyHtml` checks it first, as a text's `html` is checked and within its
+131,072 units, and shows `body` for a copy that fails. BDR added:
+“There's a good chance we'll put formatting in 2.3 but yeah it comes
+later.” So the apps may write and draw `bodyHtml` as early as 2.3, which
+would overtake the format's “No client writes it in version 1” (BDR,
+2026-12-09); whether 2.3 does is not decided yet. The format already
+covers it: the website carries an app's copy without drawing it, so a
+reader sees the note's plain words there, and the website's edit to
+`body` drops that note's formatting.
+
+Marked in place: `STUDY-DESK-FORMAT.md`, “The kinds,” 2 (`bodyHtml`);
+in this file, ask 29, and that entry's paragraph on ask 29 and its “For
+the apps,” 2.
+
+### 2026-12-12, BVJ's answer to #864: a saved passage is a kind of its own, and a bookmark that moves has a name
+
+BVJ's answer to BDR's entry “Saved and Bookmarks” (#864), made with
+Claude in review and without BDR, so **for BDR to confirm** (ask 34
+above). The full text is `STUDY-DESK-FORMAT.md`, “Saved passages (kind 13)
+and bookmarks that move”; the log is `STUDY-DESK-FIXES.md`, E324. Docs
+only: nothing in the vectors or the code changes in this pull request,
+and nothing is built. BVJ approved and merged BDR's #864 the same day
+(“approve BDR's pr,” then “merge it”); its entry is just below, marked
+where this one overtakes it.
+
+**Yes to the split.** The bookmark that moves keeps the name Bookmark, and
+the one that stays put becomes a **saved passage**, #864's word. BVJ first
+called them saved verses (“They would be saved verses”), since a
+collection already holds passages of its own (“Luke 4:16–21 · Passage”).
+Once BDR asked that adding a passage to a collection become part of Save
+(below), the two are one thing, and BVJ took BDR's word: “Yes, saved
+passages.”
+
+**What changes from #864:**
+
+- **A saved passage is a kind of its own, 13, not a `bookmark` without
+  `follow`** (BVJ: “In this change, they would be two completely
+  unrelated things,” and “I don't think they should share bookmark as a
+  kind. I think it needs a new kind”). This replaces #864's “Nothing
+  stored is renamed.” A shared kind kept them tied: a collection's rule
+  for labeled bookmarks matched both, By type grouped them, both merged by
+  `placedAt` and `editedAt`, and a switch could turn one into the other.
+  Kind 4 keeps only the bookmark that moves, always one verse. A
+  `bookmark` without `follow` reads as a saved passage, as ribbons were read
+  as bookmarks; only the website's preview wrote any, so neither app holds
+  one.
+- **#864's ask 1 is answered by it**: a saved passage covers its verses,
+  `verse` to `endVerse` within one chapter, and a bookmark stays one
+  verse, so kind 4 needs no sentence about a range. To #864's question:
+  the website assumes one verse in a bookmark's edit form and where it
+  finds the bookmarks on a verse, which stays right for bookmarks; saved
+  verses are new code.
+- **Saved passages take labels; bookmarks take a unique name instead**
+  (BVJ: “The saved verses should get the labels. Bookmarks (which move)
+  should not. They can have a ‘name’ instead, which would be unique to
+  each one”). The name 2026-12-01 took out comes back as `name`, up to 40
+  characters. It fits #864's menu, which lists the bookmarks and offers
+  renaming in Edit Bookmarks…: read “by their labels” as “by name.” A
+  collection's rule for labeled bookmarks becomes one for labeled saved
+  verses.
+- **No limit on how many bookmarks** (BVJ: “No limit”), in place of the
+  six #864 kept from the website. Each list deals with a long one;
+  Today's “Where You Left Off,” which shows every Bookmark first, may want
+  its own rule for how many it shows.
+- **Two saved passages may share verses** (BVJ: “Yes, allow overlap”), so
+  Romans 8:38–39 and all of 8:31–39 can both be saved. A client refuses
+  only a second one with exactly the same verses, where its selection
+  menu offers Unsave instead (Claude's rule, with BVJ's yes; for BDR to
+  confirm, ask 34, 4).
+- **#864's ask 2: yes** (BVJ: “Yes, use Save”). A pinned footnote's words
+  become “Save,” “Unsave,” and “Saved footnotes” on all three, and
+  `footnotePin` is stored as before (`STUDY-DESK-FORMAT.md`, kind 11).
+  The website changes its words when it builds this. One Saved filter
+  for saved passages and saved footnotes (#864, decision 2) is the apps'
+  own.
+- **Adding a passage to a collection becomes part of Save** (BDR's ask,
+  by text to BVJ on 2026-12-12, that “add passage to collection” be
+  “absorbed into the save verses/passage function”). BVJ set it out:
+  Save passage puts a passage in the Notebook, from which it can be
+  added to one or more collections, and “It should also be possible to
+  save a passage directly into both the notebook and a collection or
+  just to a collection,” and from a collection's screen, where Save
+  passage takes the place of “Add passage.” **Planning the website's
+  build the same day, BVJ took back “just to a collection”:** “Maybe it
+  should always add to notebook, so it becomes not a question of
+  ‘and/or’ but just notebook or both,” and saving must never require a
+  collection (“90% of the time, the user probably won't want to add it
+  to a collection”). In the format: a saved passage is always a kind 13
+  record, held in a collection by an `item`, and no client writes a new
+  `passage` member; one already in a collection is still read and shown,
+  and may be saved to the Notebook. On the website, Save opens a short
+  window with the verses, labels, and collections laid out, and saves at
+  once with nothing picked (BVJ: “Maybe Save passage should open a
+  dialogue with these options laid out”); an app lays out its own.
+  Kind 13 gains an optional `verseCopy` and `verseCopyAsOf`, as a
+  collection's passage has. Claude's four defaults (a collection's
+  passage saved to the Notebook later, the same verses saved again, one
+  passage per collection, and Unsave) are in the format, for BDR to
+  confirm (ask 34, 5).
+- #864's suggestions for the website are taken up when the website
+  builds this.
+
+**What an app does**: nothing yet, since neither has built reader
+bookmarks. When the iOS app builds them (2.4, NB5), it builds the two
+kinds as written. Until then an app carries a kind 13 record untouched,
+as it does any kind it doesn't know (principle 6), and an app that edits
+collections keeps an `item` for one and shows nothing for it, as for any
+kind it doesn't show (kind 12, `item`).
+
+### 2026-12-12, Saved and Bookmarks: a bookmark that stays put becomes a Saved passage
+
+**Partly overtaken the same day by BVJ's answer above** (“BVJ's answer
+to #864”), which holds where the two differ: a saved passage is a kind of
+its own, 13, not a `bookmark` without `follow` (so not “Nothing stored is
+renamed”); a bookmark has a unique name and no labels, so the menu lists bookmarks
+by name, not “by their labels”; and there is no limit on bookmarks, not
+six. Asks 1 and 2 are answered there. What follows is BDR's entry as it
+was written.
+
+BDR and BVJ agreed on 2026-12-12 to split the two bookmarks. One that
+moves as the reader reads keeps the name **Bookmark** and the ribbon. One
+that stays put becomes a **Saved** passage, with a glyph of its own. BDR's
+reason: the two colors were “one visual idiom in two colors to signal two
+different features.” The bookmarks that move are the ones true to the
+metaphor, so they “get to keep the name and the imagery,” while the ones
+that stay put have always worked as “a lowkey ‘remember this spot’
+feature more than an ‘oh where was I’ feature.”
+
+Below are BDR's decisions for the apps (drawn for iOS; Android follows),
+carried here by BDR's Claude, for BVJ to build on the website in his own
+way. Docs only: nothing in the format, the vectors, or the code changes in
+this pull request. Neither app has built reader bookmarks yet (the iOS
+roadmap's NB5, for 2.4).
+
+**Nothing stored is renamed.** The kind stays `"bookmark"`: one with
+`follow: true` is a Bookmark, and one without `follow` is Saved. `follow`,
+`placedAt`, `editedAt`, `labels`, a collection rule's `"kind": "bookmark"`,
+and a deleted record's `deletedKind` all stay as they are, as does
+`footnotePin`. Only the words on screen change. The apps offer no switch
+between the two, so a record whose `follow` changes on the website moves
+from one list to the other.
+
+**Two asks for the format, before the December 24 freeze:**
+
+1. **A Saved passage can span verses.** Save works on a text selection, so
+   it keeps the selection's whole verses, `verse` to `endVerse`, within one
+   chapter. Kind 4 says a bookmark is “a verse,” and the website writes
+   `endVerse` equal to `verse`. Please say that a bookmark without `follow`
+   may carry an `endVerse` past its `verse`, and that one with
+   `follow: true` stays one verse. Does anything on the website (the
+   validator, a merge, the Notebook's rows, a collection) assume one verse
+   today?
+2. **The words in kinds 4 and 11.** Kind 11's “Readers see ‘Pin’, ‘Unpin’
+   and ‘Pinned footnotes’ on all three” becomes “Save,” “Unsave,” and
+   “Saved footnotes” (decision 2 below). Kind 4's “The apps build one kind,
+   Bookmarks” becomes two: Bookmarks, and Saved passages.
+
+**BDR's decisions for the apps:**
+
+1. **Saved's glyph is the pin**, the one pinned footnotes already use, so
+   passages and footnotes share one idea. It takes the accent color, as
+   pinned footnotes do, in menus, toolbars, and the margin. On iOS the
+   accent follows the church year (blue in Advent, red at Christmas and
+   Pentecost), and the shapes keep the pin apart from the ribbon. In the
+   apps this replaces the gold of 2026-12-10 for bookmarks that stay put.
+2. **Pinned footnotes become saved footnotes**: “Save” and “Unsave” in the
+   footnote's drawer, “Saved footnotes” in lists, and one Saved filter in
+   My Notes holding passages and footnotes together.
+3. **The Read tab marks a saved passage** with a quiet pin in the margin,
+   smaller and fainter than a note's marker, hidden with notes and
+   highlights by Format's “Notes & Highlights” switch.
+4. **Save keeps the selection's whole verses** (ask 1). Choosing Save
+   dismisses the selection, as the menu's other actions do, without
+   jumping to whole verses; the margin's pin and a short “Saved Romans
+   8:38–39” show what was kept.
+5. **The selection menu says Save, then Unsave**, as Pin and Unpin did.
+6. **A Bookmark lives in the Read tab's toolbar, never in the text.**
+   - **A bookmark button to the left of Format** opens a menu, as every
+     item on that toolbar does; it isn't a switch. It's an outline in the
+     toolbar's own color, and filled in the accent color only while a
+     bookmark follows the reader. No red in the Read tab.
+   - **The bar never shows a bookmark's name or place**, and nothing marks
+     where one rests while the menus are closed, in Scroll View or Book
+     View.
+   - **The menu** lists the bookmarks by their labels (“Sermon prep,”
+     “Alpha Course,” “RCIA,” “NT 302 prep”), with a check on the one
+     following the reader, as the book and chapter menus check theirs. That
+     one reads “With you”; each other one shows where it rests. Tapping a
+     name goes there, and that bookmark follows the reader from then on.
+     Below the list: **Set Down** (`bookmark.slash`), which leaves the one
+     following where the reader is and stops it; **Move Here**
+     (`arrow.down.to.line`), a submenu that brings one to where the reader
+     is and has it follow them; **New Bookmark** (`plus`); and **Edit
+     Bookmarks…** (`list.bullet`) for renaming, labels, and deleting.
+   - **When a bookmark follows**: the reader got there through it (its
+     menu, or Today), and it's set down where they were the moment they go
+     anywhere another way. That is the website's rule carried to the apps,
+     as kind 4 allows (“Other clients may choose their own rule for when
+     to move it”). Which bookmark is following is the device's own state,
+     never stored. The apps keep the website's limit of six.
+   - **Today's “Where You Left Off”** shows the Bookmarks first, then the
+     last four books opened, each where the reader left it.
+
+**For the website, in BVJ's own way.** The same split in names is the ask;
+how it looks there is BVJ's. Some suggestions, not asks:
+
+- With every Bookmark moving and every Saved passage staying, the “Move as
+  I read” switch could go, and with it “Moves” and “Stays put.”
+  “Following” and “Paused,” which say what a moving one is doing, stay.
+- Saved could take the pin, in the color the website's pinned footnotes
+  use, and Bookmarks keep their red.
+- What the rename touches, found on this branch: the verse menu's bookmark
+  items and the edit form; the Notebook's Type filter, row lines, empty
+  states, “Labels are for bookmarks,” and “Show bookmarks”; the lane mark
+  and the verse's “bookmarked”; Collections' “By type” group, rule words,
+  and “Add all bookmarks labeled…”; the help page (46 mentions); the
+  first-use tips; and the account's “notes, highlights, and bookmarks.”
+  Search could still answer to “bookmark” for a while.
+- The long records (`STUDY-DESK.md`, `STUDY-DESK-FIXES.md`) stay as
+  written; they're history.
+
+### 2026-12-12, BVJ's yes to the four names, and the website's build
+
+BVJ approved BDR's ask below (#861) on 2026-12-12: “approve PR 861, and
+approve the four names.” The website built it the same day
+(`STUDY-DESK-FIXES.md`, E323). Nothing in the format, the vectors, or the
+stored values changes: `"mine"`, `"bible"`, `"type"`, and `"newest"` stay,
+and `STUDY-DESK-FORMAT.md` keeps the names My order, Bible order, By type,
+and Recently added, with the screen's names beside them in “The four
+orders.”
+
+- **The switch is “Sort by”**, its choices Custom, Newest, Book, and
+  Entry type, in the iOS app's order (BVJ, 2026-12-12: “Match iOS”). “Newest” overtakes BVJ's 2026-12-10 call for “Recently added”
+  (the list's entry “BVJ's answer to #844”), which BVJ approved knowing it.
+- **The line under the switch** reads as the app's does: “2 headings and a
+  text show when sorted by Custom.”, with “Custom” the press that sorts by
+  it.
+- **The undo bar** says “… moved. Now sorted by Custom, starting from
+  Book.” when a move or an add from another order first arranges Custom,
+  “… moved. Now sorted by Custom.” once it is arranged, and “It shows when
+  sorted by Custom.” for a heading or text added from another order.
+- **The website's Notebook takes the same words** (BVJ, 2026-12-12:
+  “We should have the wording match on the site”): its order menu reads
+  “Sort by: Book ▾” or “Sort by: Newest ▾” (they were “Bible order ▾” and
+  “Newest first ▾”), its menu Newest, then Book, as the iOS app's is, and
+  its count “128 kept, sorted by Book.” A list still starts sorted by
+  Book. Nothing for the apps to build.
+
+### 2026-12-12, a note's formatted copy in the format (ask 29), and BVJ's yes to “Sort My Order by…” (ask 32's note)
+
+Both answer BDR's #859 (the entry of 2026-12-11, “BDR's answers to asks
+29, 31, 32, and 33”). The log is `STUDY-DESK-FIXES.md`, E322.
+
+**Ask 29: `bodyHtml` is in the format, as BDR named it.** Full text:
+`STUDY-DESK-FORMAT.md`, “The kinds,” 2, and “How a length is counted.”
+BVJ left the name and the limit to BDR (“Defer Ask 29 to BDR,”
+2026-12-10), so what BDR chose is what is written:
+
+- **`bodyHtml`, optional, on a note**: a formatted copy of `body`, in a
+  collection Text's form, kept to bold, italics, and underlining. `body`
+  stays the plain words and wins, by BDR's rule of 2026-12-10: a client
+  shows the copy only while its plain words (`collectionTextWords`) are
+  the same as `body`. An app that doesn't know `bodyHtml` shows the note
+  as now.
+- **At most 131,072 UTF-16 code units, counted as `body` is** (twice
+  `MAX_NOTE_BODY`), not in code points as a text's `html` is, though both
+  hold HTML. A note whose copy would pass it is written without the copy,
+  so its words are never cut.
+- **No client writes it in version 1** (BDR, 2026-12-09: later). The
+  shape is in the format before the December 24 freeze.
+- **The website's `validateRecord` carries it untouched and checks
+  nothing in it**, as it does a note's old `footnote` and `n`. `body`
+  holds the words either way, so refusing a note for its copy would lose
+  words a client can show, and on the website, where every save passes
+  the check, it would refuse the reader's own edit to that note. A client
+  that writes or draws the copy checks it then, as a text's `html` is
+  checked and within its limit, and shows `body` for a copy that fails.
+  That last part is the website's reading of “`body` wins,” for BDR to
+  confirm (**BDR confirmed it, 2026-12-12**: the list's entry “BDR
+  confirms the formatted copy's check”). Test:
+  `test/desk-records.test.js`, “ask 29.”
+
+**Ask 32's note: BVJ's yes.** BDR's #859 proposed that the apps may offer
+a one-time “Sort My Order by…” that writes `members` in the order shown,
+sets `arranged`, and moves `editedAt`, as any move does, with no new
+field (“If BVJ sees a problem with it, the apps won't offer it”). **BVJ,
+2026-12-12: “859, ask 32 is fine.”** Where it puts headings and loose
+texts is still to be settled with the website before either builds it,
+as BDR's note said.
+
+**For the apps:**
+
+1. **Nothing to build for `bodyHtml` in version 1.** Carry it untouched
+   (principle 6). When an app writes it, it writes a Text's form within
+   131,072 units, or no copy at all.
+2. **Confirm, or say what would change**: an app that draws `bodyHtml`
+   checks it first and shows `body` for a copy that fails. **BDR
+   confirmed it, 2026-12-12** (the list's entry “BDR confirms the
+   formatted copy's check”).
+3. **“Sort My Order by…” may be offered.** Settle with the website where
+   it puts headings and loose texts before building it.
+
+### 2026-12-11, BDR's answers to asks 29, 31, 32, and 33
+
+BDR's answers to the four asks above, carried here by BDR's Claude. Docs
+only: nothing in the format, the vectors, or the code changes in this pull
+request.
+
+**Ask 29, a note's formatted copy: `bodyHtml`, at most 131,072, counted as
+`body` is.** BVJ left the name and the limit to BDR (#851).
+
+- **The name, `bodyHtml`**: it says what it copies, and it is spelled as
+  the format spells its other names (`deletedId`). A note, not an ask: the
+  website's `noteBodyHtml(body)` draws the plain words and is never
+  stored, so the two names read alike in the website's code.
+- **The limit, 131,072 UTF-16 code units**, counted as `body` is: twice
+  `body`'s 65,536, since the formatted copy always runs longer than its
+  plain words. A note whose copy would pass it is written without the
+  copy, so its words are never cut. `body` and the copy together stay well
+  inside a record's 1 MB.
+
+**Ask 31, sheets merge part by part: yes to all four.**
+
+1. **The merge and the stamps as written: yes.** The apps merge sheets
+   only through the account, since sheets need one, and count a sheet's
+   512 KB as the website writes its JSON.
+2. **The field names: yes**, as named.
+3. **Yes.** The app's editor stamps as `sheetStamps` does: after every
+   save it compares the sheet before and after, filling in missing times
+   first. A part the reader opened but didn't change is written back as it
+   was stored, so it moves no stamp.
+4. **The two `removed` lists joined as the parts are: yes.** One join
+   serves sheets (300) and collections (1,000).
+
+On BVJ's doubt about editing on a phone (“I have a hard time imagining it
+working well on screen that size”): on an iPhone the app edits a sheet as
+a list of its parts, each opened on its own, not as the page. Picking
+blanks in a long passage, and the key terms box, will be tried on a small
+iPhone before February's plan is fixed. An iPad or an open iPhone Duo can
+show the list beside the page.
+
+**Ask 32, `added`, a kept text's `with`, and Recently added: yes, with one
+note.**
+
+1. **The two fields as written: yes.**
+2. **Yes to both.** 2.3 writes `added` on every member it adds, and a
+   highlight's replacement keeps the old member's. 2.3 writes no texts
+   (they come in a later release), but every write keeps a kept text right
+   after its member, as `keepTogether` does.
+
+**The note.** With the orders as views, a reader who has arranged a
+collection by hand can't lay Bible order or Recently added into My order
+and fine-tune from there: a move in another order switches to My order,
+which still holds the old arrangement. So the apps may offer a one-time
+“Sort My Order by…” that writes `members` in the order shown, sets
+`arranged`, and moves `editedAt`, as any move does. It needs no new field,
+so it doesn't touch the freeze. Where it puts headings and loose texts
+would be settled with the website before either builds it, and the website
+may want the same. If BVJ sees a problem with it, the apps won't offer it.
+
+**Ask 33, a collection's `removed` lists joined as a sheet's are: yes.**
+The iOS app's merge still joins them the old way (the leading copy's ids
+first). It moves to the new join, with merge vectors version 15, before
+2.3 ships. Today the iOS app runs version 11's collection cases; versions
+12 and 13 change only what a phone writes.
+
+### 2026-12-11, an ask from BDR: a collection's orders named as the apps' Notebook names its sorts
+
+BDR's ask, carried here by BDR's Claude at BDR's word, after trying the
+four orders (E320) in the iOS app on BDR's phone. Docs only: nothing in the
+format, the vectors, or the code changes in this pull request. The stored
+values (`"mine"`, `"newest"`, `"bible"`, `"type"`) stay as they are; only
+the words a reader sees change.
+
+**BDR recommends naming a collection's four orders as the apps' Notebook
+names its sorts:** one menu headed "Sort by", with
+
+| Today on the website | BDR's name |
+|---|---|
+| Your order (`"mine"`) | Custom |
+| Recently added (`"newest"`) | Newest |
+| Bible order (`"bible"`) | Book |
+| By type (`"type"`) | Entry Type |
+
+The iOS app's Notebook menu already reads "Sort by: Newest, Book, Highlight
+Color, Note Type": one short noun for each choice, under one heading that
+says what choosing does. A collection's menu would read the same way. The
+iOS app is making the change now, in its Debug builds, as "Sort by: Custom,
+Newest, Book, Entry Type". The website would write the names in its own
+casing ("Entry type").
+
+Two places follow from it:
+
+1. **The line under the order** (E320): the app now writes "2 headings and a
+   text show when sorted by Custom." in place of "… show in Your order.",
+   with "Custom" the press that sorts by it.
+2. **The website's own Notebook menus** say "Bible order ▾" and "Newest
+   first ▾" (E238). Whether those take the same words is BVJ's call; BDR's
+   ask covers a collection's orders.
+
+The pull request #859 also adds an entry at the top of this list, so
+whichever merges later places its entry above the other.
+
+**Answered 2026-12-12**: BVJ's yes, and the website's build (the list's
+entry “BVJ's yes to the four names, and the website's build”).
+
+### 2026-12-10, a collection's `removed` lists joined as a sheet's are
+
+**Built on the website, for BDR to confirm (ask 33 above).** Full text:
+`STUDY-DESK-FORMAT.md`, “Collections (kind 12),” “When two copies meet,”
+step 6; the log is `STUDY-DESK-FIXES.md`, E321.
+
+Building sheets' merge (the entry below) showed a flaw that collections
+share. Step 6 joined the two `removed` lists with the leading copy's ids
+first and the other's after them, then kept the last 1,000. When a list
+cut to 1,000 met again a copy still listing the ids the cut dropped,
+those ids came back as the newest and newer ones were cut, so merging the
+same copies again changed the collection every time, and two devices
+under sync could trade the change back and forth.
+
+**The rule now**, the same as a sheet's step 6: the leading copy's list,
+with an id only the other copy lists placed right after the id it
+followed there, before the first id both list when none came before it,
+and at the end when the two lists share none; then the last 1,000 kept.
+A dropped id goes back among the oldest and is dropped again.
+
+**For the apps:**
+
+1. **Join the lists so** wherever 2.3 merges two copies of a collection.
+   It is the sheets' join with 1,000 for 300, so one function serves both.
+2. **Run the merge vectors, now version 15**, with three new cases; no
+   earlier case's expect changes:
+   - `a-collection-removed-keeps-the-last-1000-other-way`, the twin of
+     version 10's case. Its first merge gives what the old join gave;
+     merging the result with the same copy again must write nothing,
+     which the old join fails.
+   - `a-collection-an-id-only-one-copy-removed-goes-after-the-id-it-followed`
+     and its `-other-way` twin: an id the phone removed between two the
+     computer also removed goes between them, where the old join put it
+     last.
+
+### 2026-12-10, sheets merge part by part: BVJ's answers, and the website's build
+
+**BVJ said yes to the proposal (the entry “how two copies of a sheet
+merge” below), with one change: the commercial box has a clock of its
+own. Built on the website the same day, for BDR to confirm (ask 31
+above).** The full text is
+`STUDY-DESK-FORMAT.md`, “Sheets (kind 9),” “When two copies meet,” now the
+rule; the log is `STUDY-DESK-FIXES.md`, E319.
+
+- **BVJ's answers**: yes to the shape; to blanks and footnote choices
+  merging with their part; to a removed part staying removed; to a new
+  part going after the part it followed; to `sheetFormat` 2; to 300 on
+  `removed`; and to building now. To question 5, a clock of its own for
+  the commercial box: **`commercialAt`**, moved only by ticking or
+  unticking the box, and read as the sheet's `editedAt` when absent. The
+  box comes from the copy whose `commercialAt` is later, and the sheet's
+  `editedAt` covers `title`, `subtitle` and `textSize` (and what goes with
+  them), no longer `commercial`.
+- **One change from the proposal, in step 6**: two copies' `removed`
+  lists are joined as the parts are, an id only the other copy lists
+  placed after the id it followed there (before the first id both list,
+  or at the end when they share none), where the proposal put them all
+  after the leading copy's. With the leading copy's first, an id the cap of
+  300 dropped came back as the newest when the merged copy met a copy that
+  still listed it, so merging the same copies again kept changing the
+  sheet.
+- **A sheet of `sheetFormat` 1 merges part by part too**, each missing time
+  read as its `modified`, and the stamps are written only when a copy
+  carries one, as the proposal said.
+- **Merge vectors version 14** (13 is E320's, the entry below): 29 new cases (`a-sheet-`, `b-sheet-`,
+  `clamp-a-sheet-`; each but the clamp case with its `-other-way` twin),
+  and `keep-sheet-newer-format` moved to `sheetFormat` 3. The rule that a
+  merge past 512 KB keeps the sheet whole by rule a has no shared case,
+  for its size.
+
+**What an app builds** is the proposal's list (the entry “how two copies
+of a sheet merge” below), with three changes: making a sheet sets `commercialAt` to its `modified` too; ticking
+or unticking the commercial box moves `commercialAt`, not the sheet's
+`editedAt`; and the arrival clamp covers `commercialAt` with the other
+stamps. The editor's unasked first `verseCopy` (a passage's `verseCopy` and
+`verseCopyAsOf` written where it had none, and nothing else) moves no
+stamp, if an app's editor writes one.
+
+### 2026-12-10, BVJ's answer to #844: Recently added, headings and texts within reach, and a text kept with a passage
+
+**BVJ, 2026-12-10, for BDR to confirm** (ask 32), answering BDR's ask of
+the same day (“an ask from BDR: a collection is one list, sorted by an
+action, in sections,” below; #844). BVJ took the website's recommendation
+and added a wish: “I like having the headings and text fields more readily
+available. I wonder if there's a way to link text boxes to another member
+so they always move together in different sorting arrangements (and
+always stay visible).” Then: “I don't know that it would make sense to show
+headings when sorted by newest or bible order... text can still be linked
+though.” Full text: `STUDY-DESK-FORMAT.md`, “Collections (kind 12)”: the
+`order` field, “The four orders,” “Members,” and merge step 9; the log is
+`STUDY-DESK-FIXES.md`, E320.
+
+**The orders stay views over one list**, so `order` and `arranged` stay
+and nothing in `members` is rewritten by a sort. Not taken from the ask:
+one list with no switch, Sort as an action, sections, a sorted place for
+a new member, nesting by position, and texts gathering at a section's top.
+What the website built instead:
+
+1. **A fourth order, `"newest"`, shown as “Recently added”** (BDR's
+   name, BVJ, 2026-12-10; shown as “Newest” since 2026-12-12, the list's
+   entry “BVJ's yes to the four names”): newest first, by each member's `added`, and a
+   rule's record by the later of its rule's `added` and its own
+   `created`; no time, last.
+2. **`added`, optional on any member**: when it came into the
+   collection, written once and never changed (BDR's point 4, but absent
+   counts as last, not oldest in order).
+3. **A text's `with`, optional**: the id of the passage or item it is
+   kept with. It shows right under that member in every order and moves
+   with it. **A writer puts it right after its member in `members`**, so
+   an app that doesn't know the field still shows it there in My order.
+   Keeping or letting go moves `editedAt`.
+4. **On the website**: a new collection starts in My order (`"mine"`);
+   headings and texts not kept with anything show only in My order, and a
+   line in the other orders says they are there; “Add heading” and “Add
+   text” are in every order and go to the end of My order, switching to it.
+
+**For the apps:**
+
+1. **Carry both fields** in the member, untouched, as principle 6 asks:
+   nothing else is needed to stay safe.
+2. **To write them**: `added` on every member you add (a member made in
+   another's place keeps that one's), and a kept text right after its
+   member, after any text kept with it already, on every write.
+3. **To show them**: Recently added, if 2.3 shows orders, and a kept text under
+   its member in every order.
+4. **Run the merge vectors, now version 13**, with three new cases; the
+   merge didn't change, so a merge that passes version 12 passes these:
+   a kept text's `with` and every member's `added` hold, and a phone's
+   later add goes at the end, from either side
+   (`a-collection-a-kept-text-keeps-with-and-added-and-a-phone-s-later-add-goes-at-the-end`
+   and its `-other-way` twin), and a phone's later move that leaves a
+   kept text apart from its member leads, the text where the phone left
+   it and its `with` kept
+   (`a-collection-a-phone-s-later-move-leaves-a-kept-text-where-it-stands-its-with-kept`).
+5. **Nothing else changes**: `collectionFormat` stays 2.
+
+### 2026-12-10, BVJ's answers: the apps may edit sheets, ask 29's field is BDR's to name, and ask 30's two lines
+
+**BVJ, 2026-12-10**, answering BDR's plan for sheets (#846) and BDR's
+answers to asks 29 and 30 (#843). BVJ's yes to #843's own ask, that the
+apps edit collections as computers do, is #849's entry (E318). Docs
+only, but for one line in the format (3).
+
+1. **The apps edit sheets, around February: yes, if BDR wants it.** BVJ:
+   “I'm fine with editing in the apps if BDR wants it. I have a hard time
+   imagining it working well on screen that size.” So the website settles
+   #846's points 1 to 3 before December 24: how two copies of a sheet
+   meet, part by part; what each change writes, with merge vectors for
+   sheets; and the format's words that say only the website edits a
+   sheet. Points 4 to 7 follow before February. Nothing is built yet: the
+   website's proposal for points 1 to 3, with the questions it raises, is
+   the entry “how two copies of a sheet merge” below (ask 31, E319).
+   Until then the whole-sheet rule stands, and an app shows a sheet
+   without editing it (`STUDY-DESK.md`, “Should a sheet merge part by
+   part?”). **Decided and built the same day**: the entry “sheets merge
+   part by part: BVJ's answers” above.
+2. **Ask 29, a note's formatted copy: BDR's to name.** BVJ: “Defer Ask
+   29 to BDR.” BDR's answer settled the shape (an optional formatted copy
+   beside `body`, in a collection Text's form, the plain words winning)
+   and left the field's name and its limit to the website. BVJ leaves
+   both to BDR. **For the apps**: BDR, name the field and its limit here;
+   the website writes them into `STUDY-DESK-FORMAT.md`, kind 2, before
+   December 24.
+3. **Ask 30, a collection's Text: BDR's two lines, yes.** BVJ: “If BDR
+   has a thought, that's great.” Both say what the website's code already
+   does:
+   - **A text's 10,000 characters count code points**, as every other
+     limit in characters does (`chars`). “How a length is counted” now
+     names a text's `html` among those fields, its tags included.
+   - **Adding, removing, or rewording a text moves `editedAt`**, as a
+     heading does (`collectionEdited`). Its merge-vector case comes with
+     #849's version 12.
+
+### 2026-12-10, how two copies of a sheet merge, part by part: the website's proposal
+
+**Answered and built the same day: the entry “sheets merge part by part:
+BVJ's answers” above.** What follows is the proposal as it was written.
+
+**Proposed, for BVJ to decide and BDR to confirm (ask 31 above). Nothing
+is built**, and until it is decided a sheet still merges whole by rule a
+and only the website edits one. It answers points 1 to 3 of BDR's plan for
+sheets (#846) after BVJ's yes to editing in the apps (#851). The full text
+is `STUDY-DESK-FORMAT.md`, “Sheets (kind 9),” “When two copies meet”
+(then headed “proposed, for BVJ and BDR”); the log is
+`STUDY-DESK-FIXES.md`, E319. Docs
+only: nothing in the vectors or the code changes in this pull request.
+#851 also adds an entry at the top of this list, so whichever merges
+later places its entry above the other.
+
+**The shape** (collections', with one clock for each thing a reader
+changes on its own):
+
+- **`removed`**: the ids of the parts taken out, the last 300 (the part
+  limit). An id on it is never written as a part again.
+- **A part's `editedAt`**: when that part last changed. Each part both
+  copies hold comes whole from the copy that changed it last: its words,
+  its settings, and for a passage its verses, blanks, footnote choices and
+  `verseCopy` together.
+- **`arrangedAt`**: when the reader last moved a part. The copy that
+  arranged last leads the order; a part only the other copy holds goes
+  right after the part it followed there (BDR's suggestion), so adding a
+  part, anywhere, never moves `arrangedAt`.
+- **The sheet's `editedAt`**: when `title`, `subtitle`, `textSize` or
+  `commercial` last changed; the four come from the copy whose
+  `editedAt` is later.
+- **A part removed on one copy and changed on the other stays removed.**
+- **Ties, a missing time, clamping, and a deletion go as for collections**:
+  a tie to the local copy or the service's row; a missing time reads as the
+  copy's `modified`; all three stamps clamped; rule b on `modified`, a
+  deletion that stands holding a copy merged from both.
+- **`sheetFormat` 2**, so a client that knows only 1 shows the sheet and
+  doesn't edit it.
+- **A second key terms box is left out**, and a merge that would pass 512
+  KB with both copies' parts merges whole by rule a.
+
+**What an app would build, once decided**
+
+1. **Making a sheet**: `sheetFormat: 2`; every part's `editedAt`, the
+   sheet's `arrangedAt` and `editedAt` all equal to its `modified`; no
+   `removed`.
+2. **Adding a part**, anywhere: a new id, its `editedAt` the change's time.
+   Nothing else moves.
+3. **Removing a part**: its id on `removed` (the last 300). Nothing else
+   moves.
+4. **Moving a part**: `arrangedAt` moves.
+5. **Changing a part** (its words, settings, blanks, footnote choices):
+   that part's `editedAt` moves.
+6. **The title, the subtitle, Text size, the commercial box**: the sheet's
+   `editedAt` moves.
+7. **Every change to a sheet without the fields**: first fill in each
+   missing time with the `modified` it had before the change.
+8. **An undo of a removal** puts the part back under a new id.
+9. **A share** carries none of the new fields; the receiver stamps the new
+   record as made.
+10. **The merge**: run the merge vectors' next version (14, after E320's
+    13), about twenty new `a-sheet-`, `b-sheet-` and `clamp-a-sheet-`
+    cases with their twins, and clamp the three stamps on arrival.
+
+**For BVJ** (eight questions, each with the website's recommendation, in
+the format's section): the shape; blanks and footnote choices with their
+part; a removed part stays removed; a new part after the part it followed;
+one clock for the sheet's own fields; `sheetFormat` 2; 300 on `removed`;
+and building as soon as BVJ answers, so the vectors are there for BDR
+before December 24.
+
+**For the format's words**: once decided, the two places that say only the
+website edits a sheet (“The kinds,” 9, and the top of “Sheets (kind 9)”)
+say the apps edit sheets from their release around February; the proposed
+words are in the section.
+
+### 2026-12-10, BDR confirms two older items: rules for highlights and notes, and a collection's Text
+
+BDR's confirmations, carried here by BDR's Claude at BDR's word, of two
+things STUDY-DESK-FORMAT.md still marks “for BDR to confirm,” and a
+correction to BDR's entry just below. Docs only: nothing in the format,
+the vectors, or the code changes in this pull request. The pull requests
+#844 and #846 also add an entry at the top of this list, so whichever
+merges later places its entry above the others.
+
+1. **A rule for highlights of one color and notes with one marker (BVJ,
+   2026-12-01, queue Q415): confirmed, as the format writes it.** A `rule`
+   member matches every live bookmark carrying a label, every live
+   highlight of one `color`, or every live note with one `marker`, with
+   `except` and `exceptAt` as written. The iOS app reads all three and
+   follows them as the format says.
+2. **A collection's Text (BVJ, 2026-12-08, and the website's proposal for
+   the rest): confirmed, as the format writes it.** A `text` member,
+   called “Text,” holds the reader's words in `html`: the sheet's form
+   narrowed to `<p>`, `<br>`, `<strong>`, `<em>`, and `<u>`, with no
+   attributes, at most 10,000 characters, `""` meaning not yet written,
+   and checked with `collectionTextHtml(html) === html`. It belongs to the
+   collection alone and counts toward no list's count. If BVJ agrees to
+   #844, a collection is one list, and a text shows there as a heading
+   does. Until the iOS app writes texts, it shows them with their bold,
+   italics, and underline and keeps the member untouched.
+3. **A correction to BDR's entry just below (#847).** It merged a minute
+   before a fix to two of its lines, which said #843's merge lets the apps
+   arrange. A merge puts an entry in the record; BVJ's answer to #843 is
+   still to come. The two lines are corrected in place: #843 asks for the
+   apps to arrange, and the iOS app writes a collection's Text in February
+   if BVJ agrees to #843.
+
+### 2026-12-10, BVJ's yes: the apps edit collections as computers do
+
+**BVJ, 2026-12-10: yes** to the apps' ask in BDR's entry of the same day
+(“BDR's answers to asks 29 and 30, and an ask: the apps edit collections
+as computers do,” below; #843). BVJ's words: “Yes, I agree.” BDR's
+confirmation of that day (“BDR confirms BVJ's answers of 2026-12-10,”
+below) already reads #843's merge as this yes. Full text:
+`STUDY-DESK-FORMAT.md`, “Collections (kind 12)”: “Who edits what” and “When two copies meet”; the log is
+`STUDY-DESK-FIXES.md`, E318.
+
+**From their 2.3 the apps may do everything computers do with a
+collection**: make one, add members, remove them, rename it, delete it,
+arrange it (moving members, and `arranged`), add, reword, and take out
+headings and texts, write rules, and set its order and its description.
+Each app builds these when it's ready. Sheets don't change.
+
+**For the apps:**
+
+1. **Move `editedAt` whenever you change the collection itself**, as the
+   table “What each change writes” says (the website's
+   `collectionStamps`): its description, its order, `arranged`, a member
+   moved, a heading or a text added, reworded, or taken out, a member put
+   anywhere but at the end. Adding at the end, removing, and renaming
+   don't move it (a rename moves `namedAt`). This replaces “a phone sets
+   it only when it makes a collection.”
+2. **Arrange as the website does**: a move, in any of the three orders,
+   switches the collection to My order and sets `arranged`, and once it
+   is arranged a row moves beside the row it passed (the format's “The
+   three orders”).
+3. **Run the merge vectors, now version 12**, with five new cases: a
+   phone's arrangement survives a computer's later add, from either side
+   (`a-collection-a-phone-s-arrangement-survives-a-computer-s-later-add`
+   and its `-other-way` twin); a phone's later arrangement leads a
+   computer's earlier one whole, the computer's member the phone lacked
+   going at the end
+   (`a-collection-a-phone-s-later-arrangement-leads-a-computer-s-earlier-one`);
+   and a text reworded on a phone leads a computer's earlier arrangement,
+   from either side, the wording and the phone's arrangement held and the
+   computer's later add at the end, though the computer's copy is the
+   newer
+   (`a-collection-a-phone-s-reworded-text-leads-a-computer-s-earlier-arrangement`
+   and its `-other-way` twin). The last two are one of ask 30's lines
+   (BDR's entry of 2026-12-10, below), which BVJ accepted that day:
+   adding, taking out, or rewording a text moves `editedAt`, as a heading
+   does. The merge didn't change, so a merge that passes version 11
+   passes these; what changed is what a phone writes (1).
+4. **Nothing else changes**: no new field, and `collectionFormat` stays 2.
+
+### 2026-12-10, BDR's plan for sheets in the apps, and what the website should settle before the apps edit them
+
+BDR's plan and asks, from BDR's own design page for sheets in the apps,
+carried here by BDR's Claude at BDR's word. **BDR aims for the apps to
+edit sheets in a release around February.** BDR's rule of 2026-11-29 (at
+launch the apps show and print a sheet and don't edit one) stands for 2.3.
+Editing in February means the merge that lets two copies of a sheet meet
+can no longer wait until after the freeze as an addition, so the first
+three points below are asked before December 24. Docs only: nothing in the
+format, the vectors, or the code changes in this pull request.
+
+**The apps' plan** (BDR, 2026-12-10):
+
+- **2.3, mid-January:** a sheet opens in the website's viewer, as agreed
+  on 2026-12-01 (BVJ's yes of 2026-12-02). Nothing in 2.3 edits a sheet.
+- **Around February:** the app draws a sheet itself, as a page of its own
+  that works offline, and edits it. On a reader's screen it follows the
+  reader's own Format choices; on paper and on a TV it uses the sheet's
+  two faces, as the website's rule says. The editor is the formatting
+  editor the app's notes and collection texts will share.
+- **After that:** Print, a PDF the app draws to match the website's paper,
+  from its own button beside Present and Share, printing the copy showing;
+  and Present on a TV with the leader's view on the phone, offered only
+  when a screen is connected.
+- **Share** sends the website's link for the copy picked; Save as PDF… is
+  in the app's More menu.
+- **The website's viewer stays** the way to open a sheet holding a part
+  the app doesn't know.
+- **If the website's side below isn't ready by February,** the app keeps
+  to showing sheets, and editing waits for it.
+
+**The question first:** would you allow the apps to edit sheets, around
+February, once two copies of a sheet merge part by part as in point 1?
+
+**To settle before the freeze, December 24:**
+
+1. **How two copies of a sheet meet, part by part.** Today the later save
+   wins the whole sheet (rule a), which is safe while only computers edit
+   sheets. Once a phone edits too, a question added on a phone and a text
+   reworded on a computer the same week would lose one of the two.
+   Collections answered this with collectionFormat 2 (merge vectors 10 and
+   11), and the same shape would fit a sheet:
+   - a `removed` list of the ids of parts taken out, so a part removed on
+     one copy doesn't come back from the other;
+   - a time on each part, when it last changed, so changes to different
+     parts both hold and the later change wins a part both changed;
+   - a time for the order, so the order comes from the copy that arranged
+     it last, and a part the other copy added lands after the part it
+     followed;
+   - a time for the sheet's own fields (`title`, `subtitle`, `textSize`,
+     `commercial`), as `namedAt` is for a collection's name;
+   - whether a passage's blanks and footnote choices merge with their part
+     as a whole or each on its own (blanks already carry ids);
+   - whether a part removed on one copy and changed on the other stays
+     removed or comes back;
+   - and the decisions "Clocks" asks for (a tie, a missing time read as
+     `modified`, clamping, a deletion read by `modified`), as collections
+     settled them.
+
+   We'd also ask whether this needs `sheetFormat` 2. A client that knows a
+   lower number shows a sheet but won't edit it, so a new number would
+   keep an older tab from editing a sheet without keeping the new times.
+2. **What each change writes,** as "What each change writes" does for
+   collections: adding, removing, and moving a part; changing a part's
+   text, its blanks, its footnote choices, Leader only, or its minutes;
+   and the sheet's own fields. With merge vectors for sheets, the apps
+   would write what the website writes and test against the same cases.
+3. **The format's words** "Edited on the website only" and "The apps keep
+   it as they keep any record they don't show" would change to say the
+   apps edit sheets on the merge in point 1.
+
+**To settle before February:**
+
+4. **Each chapter's term data, served to the apps,** as a folder of its
+   own with one file per chapter carrying the chapter's hash. A blank's
+   "traditionally ‘flesh’" hint and the Key terms box need what a chapter
+   page's term data holds today: each marked word (its verse, where it
+   falls in the chapter's text, its term, and that verse's family word)
+   and each term (its title, traditional word, Greek, and renderings). The
+   glossary's one traditional word is wrong for about a third of marked
+   words (E85). Following "Adding more later" in the apps' data format, it
+   isn't a new version and doesn't touch the freeze. Without it, the app's
+   editor offers only No Hint and My Own, and the app's page can't draw
+   the Key terms box.
+5. **The templates, as data the apps can read.** Their parts live in the
+   website's code (`src/lib/desk-sheet-templates.mjs`). Served as one file
+   with a version, or written into the format, a sheet started in the app
+   would match one started on the website, and a template changed later
+   would reach the apps.
+6. **The commercial check's rule, written into the format.** The format
+   names it (S7, "This is for a commercial project"), but its rule lives
+   in the code (`commercialFindings`, E94), and it asks before a sheet
+   leaves the page. An app that prints, shares, or edits a commercial
+   sheet would run the same check, so it needs the rule written down, with
+   test cases.
+7. **The test files as the apps' contract:** the sanitizer's 400-case file
+   and the copy file, plus a few reference sheets printed to PDF on Letter
+   and A4, and now also cases for a footnote that gives a blank away (with
+   the `COMMON` word list in `src/lib/desk-sheet-lit.mjs`), since the
+   app's editor flags those too. Named in the notes for the apps, with a
+   line there whenever they or the paper's rules change. The paper has
+   changed at least three times since November 19, most recently curly
+   quotes in hints on December 8; the apps would follow each change
+   instead of discovering it.
+
+### 2026-12-10, an ask from BDR: a collection is one list, sorted by an action, in sections
+
+BDR's ask, given on BDR's own design page for Collections in the apps and
+carried here by BDR's Claude, to settle before the freeze. It builds on
+the apps' ask in #843 (the apps edit collections as computers do). Docs
+only: nothing in the format, the vectors, or the code changes in this pull
+request.
+
+**A collection is one list, sorted by an action, in sections.** BDR wants
+a collection always in the reader's own order, open to dragging at any
+time, with sorting something the reader does rather than a view the
+collection stays in. Today Bible order and By type hide headings and
+texts, and a drag made in either lands in My order, so the list on screen
+jumps. BDR's proposal, which is more work for the website and, BDR thinks,
+worth it:
+
+1. **One order.** A collection is its `members` as they stand, always, a
+   new one included. The order switch goes, and with it `order` and
+   `arranged`. A collection written with `order` `"bible"` or `"type"` is
+   laid into `members` once, as it shows, the next time it's edited (the
+   website's `arrange`).
+2. **Sections.** A heading starts a section, which runs to the next
+   heading; what comes before the first heading is a section with no name.
+   No new field.
+3. **Sort, an action.** “Sort ▸ Bible Order, Type, Recently Added” sorts
+   every section within itself, and “Sort Section” does one. A sort
+   rewrites `members` once, as an arrangement (it moves `editedAt`), and
+   the reader can drag anything right after. Bible Order and Type are
+   today's two orders, within a section. Recently Added is newest first,
+   by when each member was added.
+4. **When a member was added.** For that, every member gains an optional
+   `added` (ISO 8601 UTC, ending `Z`), written once when the member is
+   made and never changed. Absent counts as oldest, in the members' order.
+   A rule's record counts from its own `created`.
+5. **Nesting without a Bible view.** Today Bible order draws a record that
+   lies wholly inside a passage the collection holds under that passage
+   (E193). With one list: a member right after a passage that holds all
+   its verses is drawn under it, in any arrangement, by the same rule for
+   which passage hosts. A Bible sort puts them there; moving one away
+   takes it out.
+6. **Texts in a sorted section** gather at its top, under its heading, in
+   their order.
+7. **A new member** goes at the end of the last section, unless that
+   section's other members are already in Bible order, by type, or newest
+   first: then into its place there. Nothing is stored for this.
+8. **A rule's records** show in the rule's section, after its other
+   members, in Bible order, until moved, in place of after every member. A
+   sort places them too, making them `item` members, as moving one does
+   today.
+
+The merge needs nothing new: the copy arranged last leads, as now, and
+with one order there's nothing else to settle. With merge-vector cases for
+a sort, a new member in a sorted section, nesting after a move, and an old
+collection's `order` laid into `members`. The apps would follow the same
+rules from 2.3: one list, Sort in the collection's More menu, and Sort
+Section on a heading.
+
+### 2026-12-10, BDR confirms BVJ's answers of 2026-12-10, and the quoted hints of 2026-12-08
+
+BDR's confirmations, carried here by BDR's Claude at BDR's word, answering
+the entries “2026-12-10, BVJ's answers to BDR's of 2026-12-09” and
+“2026-12-08, a blank's traditional hint, and the key terms box, quote the
+word” (below). Docs only: nothing in the format, the vectors, or the code
+changes in this pull request. The pull requests #844 and #846 also add an
+entry at the top of this list, so whichever merges later places its entry
+above the others.
+
+1. **The name's clock is `namedAt`: yes, as named.** It matches `editedAt`
+   and a bookmark's `placedAt`.
+2. **Every client writes `namedAt` when it makes a collection and when it
+   renames one: yes, the iOS app will.** The app has written no collection
+   yet, so it writes `namedAt` from its first: New Collection… sets it
+   with `editedAt` and `modified`, and Rename… moves it and never
+   `editedAt`.
+3. **A client changing a collection without `namedAt` first writes the
+   time it read as: yes.** Every collection write in the iOS app goes
+   through one place that stamps the clocks, as the website's
+   `collectionStamps` does, and a missing `editedAt` or `namedAt` is
+   filled in there. The app will clamp both as `modified` is, and will run
+   merge vectors version 11, its four `namedAt` cases and the two cases
+   for a replaced member included, when its record merge is built after
+   the format freeze.
+4. **A traditional hint and the key terms box quote the word (E294):
+   confirmed.** The iOS app will open a sheet in the website's viewer in
+   2.3, so nothing changes there. Its own sheet page, planned for around
+   February (BDR's plan for sheets, #846), prints a traditional hint and
+   the key terms box the same way, and its editor reads a picked hint back
+   quoted or not.
+
+**Two notes for the freeze:**
+
+- **#844 before the apps ship, and #843 in the format.**
+  `collectionFormat` stays 2, BVJ's entry of 2026-12-10 says (5), because
+  no app has written a collection yet; once the apps ship, a new field
+  would take a new number. #844 adds a field (`added`) and drops two
+  (`order` and `arranged`), so BDR asks that it be settled before December
+  24, under `collectionFormat` 2. #843 asks for the apps to arrange, so if
+  BVJ agrees, “A phone sets it only when it makes a collection” under
+  `editedAt`, and “Who edits what,” change with it.
+- **A collection's Text in February.** If BVJ agrees to #843, the iOS app
+  writes a collection's Text in its February release, with editable
+  sheets, as BDR has planned. Until then the app shows texts and keeps
+  them untouched.
+
+### 2026-12-10, BDR's answers to asks 29 and 30, and an ask: the apps edit collections as computers do
+
+BDR's answers to asks 29 and 30, given on BDR's own design page for
+Collections in the apps and carried here by BDR's Claude, with one ask of
+the apps' own for BVJ. Ask 29's part 3 went on 2026-12-09 (#839: later,
+not version 1), so this carries parts 1 and 2. Docs only: nothing in the
+format, the vectors, or the code changes in this pull request.
+
+**Ask 29, parts 1 and 2, answered by BDR (December 10).** Part 3 went on
+December 9 (#839): later, not version 1.
+
+1. **Would the apps want it: yes, in time.**
+2. **The way it could be stored: yes, settled now**, so every client built
+   before then is ready for it. A note's `body` stays the plain words,
+   always: no markup ever goes in it. The formatted copy is an optional
+   field beside `body`, in a collection Text's form (`<p>`, `<br>`,
+   `<strong>`, `<em>` and `<u>`), with no new `schema`: a client that
+   doesn't know it keeps it (principle 6), so an older app can still edit
+   the note. The plain words win: a client shows the formatted copy only
+   while its plain words (`collectionTextWords`) are the same as `body`,
+   and shows `body` otherwise, so an older app's edit to `body` just drops
+   that note's formatting. The field's name and limit are the website's to
+   choose, written into the format before the freeze.
+
+**Ask 30, answered by BDR (December 10):**
+
+1. **The member as written: yes, with two lines the website's code already
+   follows.** Adding, removing, or rewording a text changes the collection
+   itself and moves `editedAt`, as a heading does (`collectionEdited`),
+   with a merge-vector case. And a text's 10,000 characters count code
+   points, like the other character limits (`chars`), in “How a length is
+   counted.”
+2. **From 2.3 the apps show texts**, in My order with their bold, italics,
+   and underlining, **and keep them untouched. Writing texts comes
+   later**, with the formatting editor notes will use, so both share one
+   form and one editor.
+
+**And one ask from the apps, to settle before the freeze: the apps edit
+collections as computers do.** BDR wants a reader to arrange a collection
+as they see fit on any device: lift an entry and move it, add headings and
+texts. So the apps would do everything a computer does with a collection:
+arranging (moving members, and `arranged`), headings, texts, writing
+rules, its order, and its description, beside making, adding, removing,
+renaming, and deleting. Sheets don't change. Each app builds these when
+it's ready; with the format saying so before the freeze, none is shut out
+after it. The merge needs one line: a client sets `editedAt` whenever it
+changes the collection itself (`collectionStamps`), in place of “a phone
+sets it only when it makes a collection.” The rest already holds: the copy
+arranged last leads, the other's new members go at the end, and removals
+hold. Two devices that arrange one collection before they meet keep the
+later arrangement whole, as two computers do today. With merge-vector
+cases for an arrangement made on a phone.
+
+### 2026-12-10, BVJ's answers to BDR's of 2026-12-09: yes to all five, the name's clock with two conditions
+
+**BVJ, 2026-12-10: yes to all five** of BDR's entry of 2026-12-09
+(below), 5 with two conditions the website added, **for BDR to
+confirm**. Full text: `STUDY-DESK-FORMAT.md`, “Collections (kind
+12)”; the log is `STUDY-DESK-FIXES.md`, E315 (1) and E316 (5).
+
+1. **A highlight's member is replaced, not re-pointed: built.** When a
+   highlight a collection names changes id, the website's carry
+   (`carryHighlights`) now puts a new item naming the surviving highlight
+   in the old member's place and the old member's id on `removed`, and
+   taking the same place doesn't move `editedAt` (“When a highlight
+   changes id,” and a new row in the table under “When two copies meet”).
+   **For the apps**: an app that carries a highlight's merge into its
+   collections does the same, and runs two new merge vectors, BDR's case
+   from both sides:
+   `a-collection-a-highlight-s-member-replaced-and-an-add-both-hold` and
+   its `-other-way` twin. The merge itself didn't change for these, so
+   they hold under version 10's rules (version 11 is 5's). Neither copy
+   moves `editedAt`, so the two tie, and
+   each case is one-sided as `a-exact-tie-keeps-local` is: the new member
+   stands in the old one's place where the replacing copy leads, and at
+   the end where the other does.
+2. **The website's three points** and 3. **2.3 writing collections**:
+   noted. The format's status lines now say BDR confirmed the
+   member-by-member merge on 2026-12-09.
+4. **The apps rename and delete collections: yes.** “Who edits what” now
+   reads: the apps make a collection, add, remove, rename, and delete;
+   arranging, headings, texts, rules, the order, and the description stay
+   on computers. **A rename moves the name's clock, not `editedAt`**
+   (5). A deletion settles by rule b, as every kind's does.
+5. **A clock for the name alone: yes, built, as BDR asked, with two
+   conditions.** The field is `namedAt` (the website's name, for BDR to
+   confirm), an ISO 8601 UTC time ending `Z`. The merge takes the name
+   from the copy whose `namedAt` is later, written with it, and
+   everything else as before; a rename moves `namedAt` and never
+   `editedAt`; an absent `namedAt` reads as the copy's `editedAt`.
+   **The two conditions** (the website's, for BDR to confirm), without
+   which “absent reads as `editedAt`” undoes the case the clock is for:
+   a computer arranging a collection that lacks the field moves
+   `editedAt`, which would then read as a newer name than a phone's
+   earlier rename.
+   - **Every client writes `namedAt`** when it makes a collection and
+     when it renames one. The website does from today.
+   - **A client changing a collection without it writes the time it
+     read as** before the change (its `editedAt`, or its `modified`),
+     as `editedAt` is filled in, so the field is there from then on.
+
+   **For the apps**: write `namedAt` on making and renaming, fill it in
+   on any other write of a collection without it, clamp it as
+   `editedAt` is, and run the merge vectors, now **version 11**, with
+   four new cases:
+   `a-collection-a-phone-s-rename-and-a-computer-s-later-arrangement-both-hold`
+   and its `-other-way` twin, `a-collection-without-namedAt-reads-its-editedAt`,
+   and `clamp-a-collection-s-namedAt-from-the-future-is-written-at-the-cap`.
+   **`collectionFormat` stays 2**: no client but the website's preview
+   has written a collection, so none renames without the field. Once
+   the apps ship, a field like it would take a new number.
+
+### 2026-12-09, BDR's answers to ask 28, and two asks: the apps rename and delete collections, with a clock for the name
+
+BDR's answers to ask 28 above, given on BDR's own design page for
+Collections in the apps and carried here by BDR's Claude, with two asks of
+the apps' own for BVJ. Docs only: nothing in the format, the vectors, or
+the code changes in this pull request.
+
+**Ask 28, answered by BDR (December 8 and 9):**
+
+1. **The rule as written: yes, with one change.** When a highlight's id
+   changes (two highlights merged, the oldest kept), a collection replaces
+   its member for it instead of repointing it. The old member's id goes on
+   `removed`, and a new item naming the surviving highlight takes the old
+   one's place. Taking the same place isn't an arrangement, so it doesn't
+   move `editedAt`. The reason: members merge by id, and the leading
+   copy's member wins, so a repoint made on the other copy is lost, and
+   the collection names a highlight that's gone. A merge-vector case shows
+   it. The website's own carry would change the same way.
+
+   *The case*, run on the website's `mergeSets`: a collection holds Luke
+   1:26–38 and a highlight, H2, as member M. The website adds John 3:16 at
+   the end; a phone merges H2 into H1 and repoints M to H1. Neither change
+   moves `editedAt`, so the tie decides which copy leads. When the
+   website's copy leads, its M wins by id, and the collection names H2,
+   which is gone. Replaced instead, M is on the phone's `removed` and a
+   new member names H1, so both changes survive whichever copy leads.
+
+2. **The three points the website chose: yes to all three.**
+3. **2.3 writes collections: yes.**
+
+**And two asks from the apps, to settle before the freeze:**
+
+4. **The apps rename and delete collections too.** A reader without an
+   account will keep collections in iCloud on the app, where there's no
+   website to rename or delete one. The format's status line would say the
+   apps make a collection, add, remove, rename, and delete; arranging,
+   headings, rules, the order, and the description stay on computers.
+5. **A clock for the name alone**, so a rename on a phone doesn't count as
+   arranging. The name would come from the copy with the newer name clock,
+   and everything else from the newer `editedAt`, as now. An absent name
+   clock reads as `editedAt`. A phone that renames sets the name clock and
+   never `editedAt`. With a merge-vector case.
+
+Nothing changes for iCloud: the apps keep the same record there, under the
+same merge.
+
+### 2026-12-08, a collection's Text: a member the reader writes in
+
+**Landed on `claude/featherboa-build`** (BVJ, `STUDY-DESK-FIXES.md` E308:
+“the space to write in be a member of the collection, not a new kind of
+record, and "Text" is fine for the new collection member”; the rest is
+the website's proposal, **for BDR to confirm**, ask 30 above). Kind 12
+gains a fifth member type, `text`, with one field, `html`: the reader's
+words, in the sheets' formatted text narrowed to `<p>`, `<br>`,
+`<strong>`, `<em>`, and `<u>` with no attributes, at most 10,000
+characters, `""` for one not yet written. The full text is
+`STUDY-DESK-FORMAT.md`, “Collections (kind 12),” `text`. No
+`collectionFormat` changes: an app that doesn't know the type keeps the
+member where it is (principle 6).
+
+- **An app that shows a collection** shows a text in My order only, as a
+  heading, its words with their bold, italics, and underlining, or as
+  plain text. It counts toward nothing.
+- **An app that writes texts** checks the form as the website does
+  (`collectionTextHtml(html) === html`) and keeps to the limit. The
+  website formats with Ctrl+B, Ctrl+I, and Ctrl+U and draws no buttons
+  for them (BVJ); an app's own way to format is BDR's to choose.
+- **The merge needs nothing new**: a text is a member like a heading, so
+  member-by-member merging (the 2026-12-04 entry) covers it. A text
+  never counts as repeating another (rule 3), so two with the same words
+  are both kept.
+- **A collection made into a sheet** turns a text into a text part.
+
+### 2026-12-08, a blank's traditional hint, and the key terms box, quote the word
+
+**Landed on `claude/featherboa-build`** (BVJ, `STUDY-DESK-FIXES.md` E294;
+**for BDR to confirm**). A sheet's blank with `hint: "traditional"` now
+prints `traditionally ‘believe’`, the word in curly single quotes (U+2018,
+U+2019), where it printed `traditionally believe`. The full text is
+`STUDY-DESK-FORMAT.md`, the blank's `hint`. No field changed.
+
+- **An app that prints a traditional hint** quotes the word the same way.
+- **A word picked where the verse leaves a choice** is still stored as a
+  `"custom"` hint in those words, so new picks are quoted. **An app that
+  reads a pick back accepts both forms**, quoted and not, since picks made
+  before 2026-12-08 have no quotes. An app that only prints a custom hint
+  prints it as stored.
+- **The key terms box quotes its words too** (BVJ, the same day): each
+  traditional word in curly single quotes, and the comma before the Greek
+  inside the last, `trusted, traditionally ‘believe,’ pisteuo` and
+  `trust / trusted, traditionally ‘faith’ / ‘believe,’ pistis / pisteuo`.
+  The box is drawn from the passages, never stored, so an app that draws
+  it follows with nothing to read back.
+
+### 2026-12-04, collections merge member by member: what the apps build to
+
+**Landed on `claude/featherboa-build`** (BVJ's answer 2 to BDR's ask of the
+same day, the entry below; written by the website, **for BDR to confirm**,
+ask 28). The full text is `STUDY-DESK-FORMAT.md`, “Collections (kind 12),”
+“When two copies meet,” with the fields in “The collection's own fields”;
+the cases are merge vectors version 10. With it, BVJ's answer 1 stands:
+**from 2.3 the apps may make a collection, add members, and remove them.**
+
+**What changed in the format**
+
+- **`collectionFormat` is 2.** A client that knows only 1 shows a
+  collection of 2 and doesn't edit it. A client that knows 2 edits a
+  collection of 1 and writes it back as 2.
+- **`removed`**: the ids of the members taken out, oldest first, each once,
+  the last 1,000. It counts toward the 512 KB (about 39 KB when full).
+- **`editedAt`**: when the collection itself last changed (its name,
+  description, order, arrangement, or headings). Absent reads as
+  `modified`.
+- **The merge**: the copy with the later `editedAt` leads; its members, in
+  its order, less any id on either `removed`; then the other copy's members
+  it lacks, at the end in the other copy's order, a repeat of one kept left
+  out (the same record, the same verses, the same rule); both copies'
+  `except` on a rule they share, less any record an item names; `removed`
+  joined; everything else from the leading copy, but `modified` and
+  `client` from the later `modified`. A tie goes as rule a's does (under
+  sync, to the service's row). A merge never passes 1,000 members or
+  512 KB: what doesn't fit is left out.
+- **A record brought back with no place comes back as an item** at the end,
+  under a new id (it came back by its rule alone before). Only the website
+  brings records back, so the apps need only carry it.
+- **Rule b reads `modified`**, so an add or a removal after a deletion on
+  another device brings the collection back, as for any kind; a deletion
+  that stands holds a copy merged from both.
+
+**What an app builds, for the changes 2.3 makes**
+
+1. **Making a collection**: `collectionFormat: 2`, `editedAt` equal to its
+   `modified`, members `[]` or the first ones, no `removed`.
+2. **Adding**: a new member with a new id, at the end of `members`. Never
+   one whose id is on `removed`. `editedAt` doesn't move.
+3. **Removing**: take the member out and put its id on `removed` (keep the
+   last 1,000). Removing a record a rule brought in is “Leave it out of
+   this collection”: its id on every rule's `except` that reaches it, and
+   any item naming it taken out, the item's id going on `removed`, its place
+   in `exceptAt`. `editedAt` doesn't move.
+4. **Undo of a removal**: put the member back **under a new id**, since its
+   old one is on `removed`. Undo of an add: take it out, its id on
+   `removed`.
+5. **Every change**: `collectionFormat: 2`, and on a collection with no
+   `editedAt`, write the `modified` it had before the change as its
+   `editedAt` (or a phone's add would lead the next merge as if it were an
+   arrangement). A phone never moves `editedAt` otherwise.
+6. **The merge**: run merge vectors version 10. The cases named
+   `a-collection-`, `b-collection-` and `clamp-a-collection-` are the new
+   rule's; `a-collection-the-same-verses-added-on-both-are-kept-once-a-tie-keeps-the-local-copy-s`
+   is one-sided, as `a-exact-tie-keeps-local` is.
+7. **Clamp `editedAt`** on arrival as `modified` is.
+
+- **What an app does now**: until 2.3 edits collections, nothing; both
+  apps keep carrying them untouched (principle 6), and the vectors'
+  version 10 is the one to run. An app that edits a collection from 2.3
+  follows the seven steps above.
+- **Known and accepted on the website's side** (for BDR): undoing “Leave it
+  out” of a record only a rule reached is lost once the leave-out has
+  reached another copy. The format says why.
+
+### 2026-12-04, from BDR: may the apps write collections in 2.3, and can two copies merge member by member?
+
+**An ask from BDR, carried here by BDR's iOS Claude on BDR's word**
+(BDR's picks on a page of BDR's own, 2026-12-04). It asks BVJ to change
+one call: collections are “Edited on the website only, on computers”
+(`STUDY-DESK-FORMAT.md`, “Collections (kind 12)”; BVJ, 2026-11-18).
+**BDR wants Collections in the apps' next release, 2.3 (mid-January),
+and wants the apps to add to them, not only show them.** Please answer
+by number, here or on this entry's pull request.
+
+**What the apps would do**
+
+- **Show every collection** in the reader's chosen order (Bible order,
+  by type, or My order), with its headings and whatever its rules bring
+  in: bookmarks by label, highlights by color, and notes by marker.
+- **Add from the reader.** The selection menu gains Add to Collection:
+  the five collections changed last, then New Collection…, which makes
+  a collection with a name only. Whole verses only, as on the website,
+  and without `verseCopy`, which is optional. A new member goes at the
+  end of `members`, as the website adds one.
+- **Remove inside a collection**, with Undo. Removing something a rule
+  brought in does what the website's “Leave it out of this collection”
+  does: its id goes in `except` on every rule that reaches it, and its
+  place in `exceptAt`.
+- **Keep collections right when an app merges a highlight or cuts one
+  in two**, as BDR already asked (the entry of 2026-11-29, “BDR's
+  answers to the calls left for BDR,” “Collections after a highlight
+  merge”).
+
+**What stays on computers**: arranging (moving members, and
+`arranged`), headings, writing rules, a collection's order, renaming
+it, its description, and deleting it. Sheets don't change: the apps
+show and print them in the website's viewer and don't edit them (the
+entry of 2026-12-01, “BDR's answers,” below).
+
+1. **May the apps write collections as above?** If so, the format's
+   status line would say that computers do everything, and the apps
+   make a collection, add members, and remove them.
+2. **Can two copies of a collection merge member by member, settled
+   before the December 24 freeze?** Today the later save wins the whole
+   collection (rule a, under “Clocks”). Once a phone writes too, a verse
+   added on a phone and an arrangement made on a computer the same week
+   would lose one of the two. The format says member-by-member merging
+   “can be added later without changing the format,” but members carry
+   no times, so telling a member one copy removed from one the other
+   copy added takes something more: a time on each member, a list of
+   removed member ids, or each client keeping the copy it last synced
+   as the base of a three-way merge. Could the website choose one and
+   add merge-vector cases for it, so both apps build to the same tests?
+   It has to be settled by December 24, since the format freezes then.
+
+- **What an app does now**: nothing changes until BVJ answers. Both
+  apps keep carrying collections untouched.
+
+**BVJ's answers (2026-12-04, PR #792):**
+
+1. **Yes, on the condition of question 2**: “Yes, on the condition of
+   question 2.” The apps may make a collection, add members, and remove
+   them, as above, once two copies merge member by member. If that isn't
+   settled in time for 2.3, the apps show collections and don't edit
+   them, and editing comes in a later release.
+2. **Yes, by a list of removed ids and a second time, before the
+   freeze.** The website writes it into the format (“Collections (kind
+   12)”) with merge-vector cases before December 24:
+   - **`removed`**: a member's id goes in it when the member is taken out.
+     Members merge as every member of both copies, less any id on either
+     copy's list. The list is capped, oldest dropped first.
+   - **`editedAt`**: when the collection itself last changed (its name,
+     description, order, arrangement, or headings), as against what it
+     holds. A phone sets it only when it makes a collection. Everything
+     but the members, the members' order included, comes from the copy
+     with the newer `editedAt`, and the other copy's new members go at
+     the end in the order they were added. BVJ's reason: “if the apps
+     don't reorder, then wouldn't it just always default to the
+     computer's order?” Without it, a phone's add made later than a
+     computer's arrangement, before the two met, would undo the
+     arrangement (and a rename). It follows a bookmark's `placedAt` and
+     `editedAt` (version 7).
+
+   A time on each member alone was ruled out: it can't tell a member one
+   copy added from one the other copy removed.
+
+   **Until the format and its cases land**, nothing changes: both apps keep
+   carrying collections untouched. **Landed the same day** (the entry
+   above, “collections merge member by member”).
+
 ### 2026-12-01, BDR's answers: the device by its name for a reader under 13, and the apps show a sheet in the website's viewer
 
 Two answers BDR gave on BDR's own questions page, carried here by BDR's
@@ -4748,12 +6898,110 @@ and its PDF itself, and over leaving sheets out at launch. So:
   - **The mark never travels.** The viewer's Share… and Copy link write the
     plain `/sheets/#share1.<data>`, so whoever gets the sheet still sees
     “Shared with you.” An app's own sharing leaves `?own` out too.
-  - For #736 to build, with Study's name. Until it is, a marked link
-    should open as any shared sheet does.
+  - Built on #736, with Study's name, and public when it merges. Until
+    then a marked link should open as any shared sheet does.
 - **Untried.** No one has opened the viewer from inside an app yet. Each
   app's first try is the test: a long sheet's link, Print…, and Present in
   the app's own browser view. If it doesn't work well, the question goes
   back to BDR.
+
+### 2026-12-01, “Notebook” always takes its capital
+
+BVJ's answer to BDR's E240 (`SITE-FEATHERBOA-BUILD.md`, Q416; BVJ: “Add
+notes to go ahead with E234, E235, E236, E238, E240”), which BDR also asked
+of the apps' style guide on 2026-11-29: **“Notebook” is capitalized in
+everything a reader sees**, the panel, the place, and what the reader
+keeps alike: “Back up my Notebook,” “Start a new Notebook,” “Join the new
+Notebook,” “Your Notebook is in sync.” The lowercase kept since 2026-10-26
+for what the reader has kept is gone. No format, vector, or service change
+comes with it:
+
+- **The website's words that this file quotes take the capital**: “Start
+  a new Notebook,” and the account pages' and the sync line's sentences.
+  The encryption spec still quotes the step as “Start a new notebook”
+  until it next changes; the step is the same.
+- **The export files' titles**: a Markdown copy is titled “LIT Notebook”
+  (the website still opens one titled “LIT notebook” or “My LIT
+  notebook”), and the Web Annotation file's `label` is “LIT Notebook.”
+  What marks either file is unchanged: `"format": "lit-notebook"` and the
+  `<!-- lit-notebook 1 · … -->` header.
+- **What keeps the lowercase**: keys, the format's names, and code
+  (`lit-notebook`, the `notebook` place); the passkey's name, “LIT Bible
+  notebook,” which the notebook service sets (`passkey-form.js`) and this
+  change leaves to a session on the service; and /privacy's and the
+  Terms' words, which are BVJ's (step SK5).
+
+- **What an app does**: write “Notebook” with its capital wherever a
+  reader sees it. Nothing an app stores changes.
+
+### 2026-12-01, a bookmark has no name, and a collection's rule can match a color or a marker
+
+Two changes to the format, both BVJ's answers to BDR's notes on the
+preview (E237 and E239, on BDR's pull request #766), made without BDR, so
+**for BDR to confirm**:
+
+- **A bookmark's `label`, its name, left the format** (`STUDY-DESK-FORMAT.md`,
+  kind 4; BVJ: “The apps haven't done anything yet with bookmark names.
+  Just remove it”). A bookmark is its verse, its labels (kind 8's
+  `labels`), and `follow`. No client writes `label` on a bookmark; one
+  that arrives (only the website's preview wrote them) is kept untouched
+  and shown nowhere, as principle 6 keeps any field a client doesn't
+  read. The merge vectors are unchanged.
+- **A collection's `rule` member matches a highlight's color or a note's
+  marker as well as a bookmark's label** (kind 12, its `rule`; BVJ, on
+  highlight colors and note markers joining labels: “Go for it”). Two
+  `match` kinds join `{ "kind": "bookmark", "label" }`:
+  `{ "kind": "highlight", "color" }`, every highlight of one of the four
+  colors, and `{ "kind": "note", "marker" }`, every note with that marker,
+  compared with each note's marker as read (an old `star` counts as
+  `emphasis`). `except` and `exceptAt` work as they do for bookmarks, and
+  a rule that left out a highlight cut in two leaves out its second piece
+  too (“When a highlight changes id”). `collectionFormat` stays 1: a
+  client that doesn't know a kind keeps the member and matches nothing by
+  it, as the format always said.
+
+- **What an app does**: nothing yet. Neither app shows collections, and
+  both carry them untouched, new kinds included. An app that shows them
+  later matches all three kinds. Neither app wrote or showed a bookmark's
+  name, so nothing an app holds changes.
+- **If an app wants either back**, say so under “Waiting to hear from the
+  apps.”
+
+### 2026-11-30, a sheet's fonts: `display` is the one name left
+
+**A sheet's `data-font` now takes one name, `display`** (Fraunces, the
+headings' face), with no attribute the default (Source Sans 3, the text's
+face) (`STUDY-DESK-FORMAT.md`, “Formatted text,” the set and its table).
+Four names left the set before any app read a sheet: `sans` and
+`handwriting`, since their faces (Inter and Playpen Sans) left the
+website (BVJ, 2026-11-26: “The apps haven't built anything with sheets
+yet, so no need to keep anything for the apps' sake”), then `serif` and
+`atkinson`, so that every face on a sheet is one of the two the sheet
+already uses for its own words and headings (BVJ, 2026-11-30: “It doesn't
+make sense to have the fonts mismatched”; `SITE-FEATHERBOA.md`,
+“Sheets”). The website's Style menu names the two by their jobs, “Body
+text” and “Heading.” Both are calls BVJ made without BDR, so **for BDR to
+confirm**. **BDR confirmed both on 2026-12-01**, on the Featherboa pull
+request (#736): no app asks for a name back, and both apps will carry the
+two faces. Told their sizes in full, regular and italic (Source Sans 3
+1.04 MB, Fraunces 0.78 MB), BDR said: “Two fonts are fine, and those font
+sizes are so small that I'm fine bundling them in the apps.” Neither app
+reads sheets yet, so nothing is built there.
+
+- **What an app does when it builds sheets**: its sanitizer keeps
+  `data-font` only with `display`, and drops any other value, as it does
+  any value outside a list. A span the website's preview stored with
+  another name then shows in the default face, and the sheet's next edit
+  writes it without. `sheetFormat` stays 1: what the website writes now
+  is canonical under the old sets too.
+- **The faces in the format's table are the website's** (the default is
+  Source Sans 3, `display` Fraunces); the format stores the names alone,
+  so an app shows and prints a sheet as the website does with two faces.
+  The website's paper, Copy, saved files, and slides name Source Sans 3
+  for the words and Fraunces for headings and titles, where they named
+  Crimson Text and Inter.
+- **If an app wants a name back**, say so under “Waiting to hear from
+  the apps”: the set can grow again (`sheetFormat` 2).
 
 ### 2026-11-30, the preview's Apple key is BDR's new one
 

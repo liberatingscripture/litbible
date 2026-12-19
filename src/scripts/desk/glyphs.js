@@ -15,6 +15,8 @@
 // with an arrow leaving it, for a link that opens a passage's own page in a
 // new tab (the LIT pane's bar, the Search pane's rows; E34, E35).
 
+import { icon, iconNode } from "../../lib/icons.mjs";
+
 const PATHS = {
   note: `<g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 6h13M3 11h10M3 16h6"/><path d="M14.5 20.5l1-3.6 5.4-5.4a1.8 1.8 0 0 1 2.6 2.6l-5.4 5.4z" stroke-linejoin="round"/></g>`,
   emphasis: `<circle cx="12" cy="12" r="11" fill="#D93025"/><path d="M12 6v8" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="12" cy="17.6" r="1.6" fill="#fff"/>`,
@@ -23,41 +25,42 @@ const PATHS = {
   lightbulb: `<path d="M12 2a7 7 0 0 0-4.2 12.6c.8.6 1.2 1.4 1.2 2.4h6c0-1 .4-1.8 1.2-2.4A7 7 0 0 0 12 2z" fill="#7B3FD1"/><rect x="9" y="18.4" width="6" height="2" rx="1" fill="#7B3FD1"/><rect x="10" y="21.2" width="4" height="1.8" rx=".9" fill="#7B3FD1"/>`,
   flame: `<path d="M12 1.8c.6 3.4 5.7 6 5.7 11.4A5.7 5.7 0 0 1 6.3 13.2c0-2.6 1.3-4.3 2.6-5.6.2 1.9 1 3 2.2 3.4-.3-3.5.2-6.4.9-9.2z" fill="#E8590C"/><path d="M12 22.2a3 3 0 0 1-3-3c0-1.8 1.6-2.8 2.2-4.6 1.6 1.3 3.8 2.6 3.8 4.6a3 3 0 0 1-3 3z" fill="#FFD08A"/>`,
 };
-// A bookmark's mark (the kind, drawn red by desk.css's .desk-bookmark-mark__glyph).
-// Not a note marker: the marker that once had this shape (named `bookmark`,
-// then `ribbon`, redrawn in E42) left the format on 2026-11-23, and
-// migrateRecord reads either name as `note` before a note is drawn.
-PATHS.bookmark = `<path d="M6 2.5h12a1 1 0 0 1 1 1v18l-7-4.6-7 4.6v-18a1 1 0 0 1 1-1z" fill="#1E7A46"/>`;
-
-/** A marker's glyph as SVG markup; an unknown marker gets the plain note's. */
+/**
+ * A marker's glyph as SVG markup; an unknown marker gets the plain note's.
+ * "bookmark" is a bookmark's mark, not a marker: Lucide's `bookmark`, the
+ * menu's Bookmark icon (BVJ, 2026-12-12: “the glyph used for … bookmarks
+ * (the red ribbon) is the one from Lucide”), drawn red by desk.css
+ * (.desk-bookmark-mark__glyph, .desk-bookmark-glyph--…). The note marker
+ * that once had a ribbon's shape (named `bookmark`, then `ribbon`) left the
+ * format on 2026-11-23, and migrateRecord reads either name as `note` before
+ * a note is drawn.
+ */
 export function glyph(marker, cls = "desk-glyph") {
+  if (marker === "bookmark") return icon("bookmark", { size: 14, className: cls });
   // An own, string-named entry only: a record from a newer schema may carry any
   // value here, and `PATHS["constructor"]` is a function, not a drawing (SEC Q2).
   const inner = typeof marker === "string" && Object.hasOwn(PATHS, marker) ? PATHS[marker] : PATHS.note;
   return `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${inner}</svg>`;
 }
 
-/**
- * The footnote Pin's thumbtack (E67), drawn as strokes in the text's color: the
- * stylesheet fills `.desk-pin__head` while a footnote is pinned. Shared by the
- * Pin button (pins.js) and a pinned footnote's kind line.
- */
-export const THUMBTACK_INNER = `<path class="desk-pin__head" d="M8 3h8l-1 6 3 4H6l3-4z" /><path d="M12 17v5" />`;
-
 /** A sheet of paper: a page with a folded corner, two full lines of text and a shorter one. */
 export const SHEET_INNER = `<path d="M6 2.5h8l4.5 4.5v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-17.5a1 1 0 0 1 1-1z" /><path d="M13.5 2.5V7h5" /><path d="M8.5 11.5h7M8.5 15h7M8.5 18.5h4" />`;
 
-const KIND_GLYPHS = { thumbtack: THUMBTACK_INNER, sheet: SHEET_INNER };
+const KIND_GLYPHS = { sheet: SHEET_INNER };
 
 /**
  * A kind line's mark for a record kind with one (a pinned footnote's thumbtack,
  * a sheet's page), as a decorative, aria-hidden svg element in the text's
- * color. The line's words say the kind, so this is never its only cue.
+ * color. The line's words say the kind, so this is never its only cue. The
+ * thumbtack is Lucide's pin, the Pin button's own (BVJ, 2026-12-04, Q474).
  *
  * @param {"thumbtack" | "sheet"} name
  * @returns {SVGElement}
  */
 export function kindGlyph(name) {
+  if (name === "thumbtack") {
+    return iconNode("pin", { size: 14, className: "desk-glyph desk-kind-glyph desk-kind-glyph--thumbtack" });
+  }
   const wrap = document.createElement("span");
   wrap.innerHTML = `<svg class="desk-glyph desk-kind-glyph desk-kind-glyph--${name}" viewBox="0 0 24 24" fill="none" stroke="currentColor"
   stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${KIND_GLYPHS[name]}</svg>`;
@@ -66,13 +69,14 @@ export function kindGlyph(name) {
 
 /** Put a kind's glyph before the words already in a kind line, when the kind has one. */
 export function addKindGlyph(el, kind) {
-  const name = kind === "footnotePin" ? "thumbtack" : kind === "sheet" ? "sheet" : null;
+  const name = kind === "footnotePin" || kind === "savedPassage" ? "thumbtack" : kind === "sheet" ? "sheet" : null;
   if (name) el.prepend(kindGlyph(name));
 }
 
 /**
  * A link's "open on its page in a new tab" icon (E35), drawn in the text colour. Decorative: the link names itself.
- * Its class tells restyle.css's new-tab mark (E71) that the link already shows one (E135).
+ * Its class tells the site-wide new-tab mark (kit.css; BVJ, Checkpoint A, Q6) that the link
+ * already shows one (E135).
  */
 export const OPEN_PAGE_ICON = `<svg class="desk-open-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor"
   stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
@@ -97,8 +101,5 @@ export function newTabMark() {
  * names its step.
  */
 export function chevronIcons(size = 16) {
-  const svg = (d) => `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor"
-  stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
-  <path d="${d}" /></svg>`;
-  return { prev: svg("M15 6l-6 6 6 6"), next: svg("M9 6l6 6-6 6") };
+  return { prev: icon("back", { size }), next: icon("forward", { size }) };
 }

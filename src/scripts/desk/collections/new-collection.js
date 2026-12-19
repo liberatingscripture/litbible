@@ -9,11 +9,11 @@
 //   Sheets pane's "New sheet" opens its templates in place. The command row's
 //   "New collection…" opens the same card in its pane.
 // - `openNewCollection`, the name window (name-window.js), for the ways in
-//   that have no list to open on: "Add to collection ▸ / New collection…"
-//   opens it from a passage with `firstMember` (the passage as a member, or
-//   an item) and a `lead` saying what the new collection will start with
-//   ("Luke 2:10 will be its first passage."), and the pick window's and My
-//   Notebook's lines open it too.
+//   that have no list to open on: the pick window's and the Notebook's
+//   "New collection…" open it with `members`, and `firstMember` (one member)
+//   with a `lead` saying what the new collection will start with ("Luke 2:10
+//   will be its first passage.") stays for one, though since E324 a passage
+//   starts a collection through Save's "New collection" field instead.
 //
 // Both draw their fields with `nameForm` (name-window.js): Name, which is
 // required, and an optional Description (E174). The module knows nothing of
@@ -54,7 +54,7 @@ async function writeNew({ store, ctx, name, description = "", members = [], onCr
     });
   } catch (err) {
     if (collectionTooBig(err)) return "That collection is too big to keep.";
-    console.error("Study Desk: the collection couldn’t be made", err);
+    console.error("Study: the collection couldn’t be made", err);
     return FAILED;
   }
   onCreated(made, store.lastEntry?.() ?? null);
@@ -64,11 +64,11 @@ async function writeNew({ store, ctx, name, description = "", members = [], onCr
 /**
  * Open the window. `ctx` is what a record is stamped with ({ client,
  * contentVersion }). `firstMember` becomes the collection's first member; `members`
- * (step 5: "Add these 12 to a collection…" and a label's shortcut) start it
+ * (step 5: "Add to collection…" on rows chosen, and a label's shortcut) start it
  * with several, or with a rule.
  * `onCreated(collection, entry)` is called after the write, with the history
  * entry that undoes it. `heading` names where the window was opened from:
- * from a passage it is "Add to collection".
+ * by default "Add to collection", the rows' command.
  *
  * @param {{ store: object, ctx: () => object,
  *   near?: { left: number, top: number } | null,
@@ -183,6 +183,15 @@ export function newCollectionForm({ store, ctx, opener, idSuffix = "", state, ke
     if (focus) name.focus();
   };
   box.toggle = () => (box.hidden ? box.show() : close());
+  // Put away with no word lost, where focus is elsewhere: rows chosen in the
+  // list take its opener's place (NB-11). Not Cancel: what was typed waits in
+  // `state` for the next "New collection…".
+  box.shut = () => {
+    if (box.hidden) return;
+    state.open = false;
+    box.hidden = true;
+    showState(false);
+  };
   box.hidden = !state.open;
   showState(state.open);
   return box;

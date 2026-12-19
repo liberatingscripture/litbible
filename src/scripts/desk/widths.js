@@ -3,9 +3,11 @@
 // Widths the reader can drag (BVJ, 2026-10-08; "Decisions", the Greek tab,
 // item 13, with the recommended details): on a Chapter View chapter with the
 // notebook open in the margin, two handles trade width between neighbours,
-// one between the notes' margin and the LIT, one between the LIT and the
-// notebook. src/lib/desk-margin.mjs holds the rules (placeWithWidths and the
-// two drags); margin.js asks this module where things go and places them.
+// one between the margin left of the LIT (bookmarks, a footnote's Pin) and the
+// LIT, one between the LIT and the notebook. The reader's notes are right of
+// the text since Featherboa's Phase 5 (notes-margin.js).
+// src/lib/desk-margin.mjs holds the rules (placeWithWidths and the two
+// drags); margin.js asks this module where things go and places them.
 //
 // Nothing shows between the columns at rest (BVJ: a line there distracts).
 // The pointer in a gap gets the resize cursor and a small grip beside it,
@@ -27,22 +29,32 @@
 // opening with them never jumps. Where the window is too narrow for them,
 // placeWithWidths gives way in order and this writes what fits over the
 // stamped values, keeping what the reader chose for a wider window.
-// "Reset widths" forgets them.
+// "Reset widths," the last line of each line's menu (DI-25; the Display tray's
+// and the Notebook's buttons went in Featherboa's Phase 4), forgets them.
+//
+// Until the reader drags, the column is the one the chapter opens at,
+// Featherboa's three columns' text (660px held to 45 to 75 of the face's
+// characters), and the first drag starts from it as it stands, measured.
+//
+// The text drags only within 45 to 75 characters a line (SZ-17, DI-24), in
+// the reader's face (measureRange), and its line steps and reads out in that
+// face's characters, not in --ch's "0"s: "Text 74 characters wide."
 
 import {
-  MIN_MEASURE,
   MIN_WIDTH,
   KEEP_LEFT,
   TEXT_HANDLE,
   dragNotebookEdge,
   dragTextEdge,
+  measureChars,
+  measureRange,
   placeWithWidths,
   widestMeasure,
   widthsFromLayout,
 } from "../../lib/desk-margin.mjs";
 import { clampSplit } from "../../lib/desk-greek-split.mjs";
 import { keepReadingPlace } from "../keep-reading-place.js";
-import { closeLineMenu, wireLine } from "./line-menu.js";
+import { closeLineMenu, openWidthsMenu, wireLine } from "./line-menu.js";
 
 const MEASURE_KEY = "lit-desk-measure";
 const WIDTH_KEY = "lit-desk-width";
@@ -118,21 +130,23 @@ export function keptAny() {
 }
 
 /**
- * A "Reset widths" button that shows only while widths are kept. `className`
- * is the host's own button style (the panel's foot, the Display tray).
+ * Put a placement's widths on the page (what fits, which may be less than
+ * what's kept). margin.js draws a column's give-way the same way (giveWay,
+ * desk-margin.mjs; Q146), which keeps nothing.
  */
-export function resetWidthsButton(className) {
-  const b = document.createElement("button");
-  b.type = "button";
-  b.className = className;
-  b.textContent = "Reset widths";
-  const sync = () => {
-    b.hidden = !keptAny();
-  };
-  sync();
-  document.addEventListener(WIDTHS_EVENT, sync);
-  b.addEventListener("click", () => keepReadingPlace(resetWidths));
-  return b;
+export function applyWidths(lay) {
+  const root = document.documentElement;
+  root.setAttribute("data-desk-widths", "");
+  root.style.setProperty("--desk-measure", String(lay.measure));
+  root.style.setProperty("--desk-width", `${lay.width}px`);
+}
+
+export function clearWidths() {
+  const root = document.documentElement;
+  if (!root.hasAttribute("data-desk-widths")) return;
+  root.removeAttribute("data-desk-widths");
+  root.style.removeProperty("--desk-measure");
+  root.style.removeProperty("--desk-width");
 }
 
 /**
@@ -154,13 +168,21 @@ export function createWidths({ column, panel, onChange }) {
     const cs = getComputedStyle(column);
     const parent = column.parentElement;
     const ps = getComputedStyle(parent);
+    const face = root.getAttribute("data-font") || "";
+    const ch = probe.getBoundingClientRect().width / 100 || 10;
     return {
       viewport: root.clientWidth,
       parentLeft: parent.getBoundingClientRect().left + parseFloat(ps.paddingLeft || "0"),
       // Room for a footnote's Pin, which the widths never take (E81).
       keepLeft: KEEP_LEFT,
-      ch: probe.getBoundingClientRect().width / 100 || 10,
+      ch,
+      // One of the face's characters, in px: a step of either line.
+      char: ch / measureChars(1, face),
       pad: parseFloat(cs.paddingLeft || "0") + parseFloat(cs.paddingRight || "0"),
+      // The text's range in this face, read at each use, since the Display
+      // tray can change the face under a kept measure.
+      face,
+      range: measureRange(face),
     };
   };
 
@@ -170,33 +192,19 @@ export function createWidths({ column, panel, onChange }) {
     return kept ? placeWithWidths({ ...measures(), ...kept }) : null;
   }
 
-  /** Put a placement's widths on the page (what fits, which may be less than what's kept). */
-  function apply(lay) {
-    root.setAttribute("data-desk-widths", "");
-    root.style.setProperty("--desk-measure", String(lay.measure));
-    root.style.setProperty("--desk-width", `${lay.width}px`);
-  }
-
-  function clear() {
-    if (!root.hasAttribute("data-desk-widths")) return;
-    root.removeAttribute("data-desk-widths");
-    root.style.removeProperty("--desk-measure");
-    root.style.removeProperty("--desk-width");
-  }
-
   /* ── The handles ─────────────────────────────────────────────────── */
 
   const gutters = document.createElement("div");
   gutters.className = "desk-gutters";
   gutters.hidden = true;
   gutters.setAttribute("data-desk-dock", "");
-  const textEdge = handle("text", "Resize the text and your notes’ margin");
+  const textEdge = handle("text", "Resize the text");
   const bookEdge = handle("book", "Resize the text and the Notebook");
   gutters.append(textEdge, bookEdge);
   document.body.append(gutters);
 
-  // Site 2.0 paints the sheet the text lies on as the column's ::before
-  // (v2/scripture.css), reaching past the column's box on both sides. Its
+  // A stylesheet may paint a sheet the text lies on as the column's ::before,
+  // reaching past the column's box on both sides. Its
   // edges in the window, given the column's box, or null where none is drawn.
   function sheetEdges(box) {
     const sheet = getComputedStyle(column, "::before");
@@ -218,6 +226,12 @@ export function createWidths({ column, panel, onChange }) {
     return h;
   }
 
+  // The text's measure as the column stands, in --ch: its box less its
+  // padding. Until the reader drags, that is the column the chapter opens
+  // at, Featherboa's (openingColumn, desk-margin.mjs), measured rather than
+  // worked out, so a first drag starts from what is on the page.
+  const measureOf = (box, m = measures()) => (box.width - m.pad) / m.ch;
+
   // The widths a drag or a key starts from: the kept ones, or the page as it
   // stands.
   function startingWidths() {
@@ -226,7 +240,7 @@ export function createWidths({ column, panel, onChange }) {
       const lay = layout();
       return lay && !lay.over ? { measure: lay.measure, width: lay.width } : kept;
     }
-    const measure = parseFloat(getComputedStyle(root).getPropertyValue("--reading-measure")) || 48;
+    const measure = measureOf(column.getBoundingClientRect());
     return widthsFromLayout({ viewport: root.clientWidth, measure, panelLeft: panel.getBoundingClientRect().left });
   }
 
@@ -234,9 +248,27 @@ export function createWidths({ column, panel, onChange }) {
     const m = measures();
     if (which === "text") {
       const maxMeasure = widestMeasure({ ...m, width: start.width });
-      return { measure: dragTextEdge({ measure: start.measure, dx, ch: m.ch, maxMeasure }), width: start.width };
+      return { measure: dragTextEdge({ measure: start.measure, dx, ch: m.ch, range: m.range, maxMeasure }), width: start.width };
     }
-    return dragNotebookEdge({ measure: start.measure, width: start.width, dx, ch: m.ch });
+    return dragNotebookEdge({ measure: start.measure, width: start.width, dx, ch: m.ch, range: m.range });
+  }
+
+  // A step of the text's line, in whole characters of the face: the column
+  // needn't hold a whole number of them (the opening one is about 74.4), so a
+  // step from where it stands could round to the count already spoken. This
+  // goes from the spoken count (aria-valuetext) to the one `by` away, so one
+  // press changes what is heard by exactly `by`. The range stops it at the
+  // ends, as a drag does.
+  function stepText(start, by) {
+    const m = measures();
+    const perMeasure = measureChars(1, m.face);
+    const spoken = Math.round(measureChars(start.measure, m.face));
+    const target = (spoken + by) / perMeasure;
+    const maxMeasure = widestMeasure({ ...m, width: start.width });
+    return {
+      measure: dragTextEdge({ measure: start.measure, dx: (start.measure - target) * m.ch, ch: m.ch, range: m.range, maxMeasure }),
+      width: start.width,
+    };
   }
 
   let frame = 0;
@@ -250,14 +282,21 @@ export function createWidths({ column, panel, onChange }) {
   }
 
   // Each line as every draggable line is (line-menu.js): a character a step
-  // with the arrow keys, ten with Shift, and Home and End as far as it goes.
+  // with the arrow keys (one of the face's, measures().char), ten with Shift,
+  // and Home and End as far as it goes.
   for (const h of [textEdge, bookEdge]) {
     const which = h === textEdge ? "text" : "book";
     wireLine(h, {
       draggingClass: "desk-gutter--dragging",
       begin: (e) => ({ widths: startingWidths(), x0: e.clientX }),
       drag: (s, ev) => set(next(which, s.widths, ev.clientX - s.x0)),
-      nudge: (dir, big) => set(next(which, startingWidths(), dir * (big ? 10 : 1) * measures().ch)),
+      // The text's line steps whole characters (stepText); the Notebook's, in pixels.
+      nudge: (dir, big) =>
+        set(
+          which === "text"
+            ? stepText(startingWidths(), -dir * (big ? 10 : 1))
+            : next(which, startingWidths(), dir * (big ? 10 : 1) * measures().char),
+        ),
       // The whole window's width is past either end; the rules stop it there.
       toEnd: (dir) => set(next(which, startingWidths(), dir * root.clientWidth)),
       menu: () => menuFor(which),
@@ -278,11 +317,12 @@ export function createWidths({ column, panel, onChange }) {
   const NEAR = "desk-gutter--near";
   let pointer = null;
 
-  // Where the margin begins: where the sheet's left edge is with no notes in
-  // the margin, at most 49px out from the column (nearer where the window is
-  // narrow), or those 49px where no sheet is drawn. A sheet that reaches out
-  // under margin notes doesn't take the grip's area with it (E150; BVJ,
-  // 2026-11-17: “It should stay the same area where the sheet USED to be”).
+  // Where the margin begins: where the sheet's left edge is (it once reached
+  // out under notes on this side), at most 49px out from the column (nearer
+  // where the window is narrow), or those 49px where no sheet is drawn. A
+  // sheet that reaches out under margin notes doesn't take the grip's area
+  // with it (E150; BVJ, 2026-11-17: “It should stay the same area where the
+  // sheet USED to be”).
   function marginLeft(box) {
     const sheet = sheetEdges(box);
     return Math.max(0, box.left - 49, sheet ? sheet.left : 0);
@@ -337,8 +377,8 @@ export function createWidths({ column, panel, onChange }) {
       more: text ? "Wider text" : "Wider Notebook",
       less: text ? "Narrower text" : "Narrower Notebook",
       step: (dir) => {
-        const { ch } = measures();
-        set(next(which, startingWidths(), -dir * MENU_STEP * ch));
+        const { char } = measures();
+        set(text ? stepText(startingWidths(), dir * MENU_STEP) : next(which, startingWidths(), -dir * MENU_STEP * char));
       },
       reset: { label: "Reset widths", run: () => keepReadingPlace(resetWidths), shown: keptAny },
     };
@@ -354,7 +394,7 @@ export function createWidths({ column, panel, onChange }) {
     gutters.style.top = `${top}px`;
     gutters.style.height = `${Math.max(0, height)}px`;
     const sx = window.scrollX;
-    // Inside the column's padding: right of the margin notes, which end 8px
+    // Inside the column's padding: right of a bookmark's mark, which ends 8px
     // left of the column's box, and of a footnote's Pin, which ends 2px
     // inside it (E83), and left of the text, which starts 16px inside it.
     textEdge.style.left = `${col.left + sx + TEXT_HANDLE.inset}px`;
@@ -363,34 +403,28 @@ export function createWidths({ column, panel, onChange }) {
     const bookWidth = Math.max(12, panelLeft - col.right + 6);
     bookEdge.style.left = `${col.right + sx - 6}px`;
     bookEdge.style.width = `${bookWidth}px`;
-    // Its grip and hairline are drawn in the narrow space between the sheet
-    // and the Notebook, not at the middle of the line's own reach, which
-    // begins inside the sheet (BVJ, 2026-11-17: "the field of where the mouse
-    // is located when it becomes active is good, but the location of the
-    // adjuster itself should be in that narrow space between the sheet and
-    // the notebook panel"). With no sheet drawn they keep the middle.
-    const sheet = sheetEdges(col);
-    if (sheet && panelLeft > sheet.right) {
-      const mid = (sheet.right + panelLeft) / 2 - (col.right - 6);
-      bookEdge.style.setProperty("--grip-x", `${Math.min(bookWidth - 3, Math.max(3, mid))}px`);
-    } else {
-      bookEdge.style.removeProperty("--grip-x");
-    }
+    // Its grip lies against the right pane's line, the Notebook's left edge
+    // (BVJ, 2026-11-29: the panes are parted by lines; desk.css), just left
+    // of it, since the pane lies over the handles; the line's reach is
+    // unchanged (BVJ, 2026-11-17: "the field of where the mouse is located
+    // when it becomes active is good"). The pane's own line moves with a
+    // drag, so this handle draws no second one (desk.css).
+    bookEdge.style.setProperty("--grip-x", `${Math.max(3, bookWidth - 4)}px`);
 
     const m = measures();
     const now = keptWidths() ? layout() : null;
-    const measure =
-      now && !now.over
-        ? now.measure
-        : parseFloat(getComputedStyle(root).getPropertyValue("--reading-measure")) || 48;
+    const measure = now && !now.over ? now.measure : measureOf({ width: col.right - col.left }, m);
     const width = Math.round(now && !now.over ? now.width : root.clientWidth - 16 - panelLeft);
     const widest = widestMeasure({ ...m, width });
-    textEdge.setAttribute("aria-valuemin", String(MIN_MEASURE));
-    textEdge.setAttribute("aria-valuemax", String(Math.max(MIN_MEASURE, Math.floor(widest))));
-    textEdge.setAttribute("aria-valuenow", String(Math.round(measure)));
-    textEdge.setAttribute("aria-valuetext", `Text ${Math.round(measure)} characters wide`);
+    // The text's line counts in the face's characters, the unit of its 45 to
+    // 75, each value rounded the same way so the menu's steps stop at the ends.
+    const chars = (v) => Math.round(measureChars(v, m.face));
+    textEdge.setAttribute("aria-valuemin", String(chars(m.range.min)));
+    textEdge.setAttribute("aria-valuemax", String(chars(Math.max(m.range.min, widest))));
+    textEdge.setAttribute("aria-valuenow", String(chars(measure)));
+    textEdge.setAttribute("aria-valuetext", `Text ${chars(measure)} characters wide`);
     bookEdge.setAttribute("aria-valuemin", String(MIN_WIDTH));
-    bookEdge.setAttribute("aria-valuemax", String(Math.round(width + (measure - MIN_MEASURE) * m.ch)));
+    bookEdge.setAttribute("aria-valuemax", String(Math.round(width + Math.max(0, measure - m.range.min) * m.ch)));
     bookEdge.setAttribute("aria-valuenow", String(width));
     bookEdge.setAttribute("aria-valuetext", `Notebook ${width} pixels wide`);
   }
@@ -402,5 +436,18 @@ export function createWidths({ column, panel, onChange }) {
     closeLineMenu(bookEdge);
   }
 
-  return { layout, apply, clear, placeHandles, hideHandles };
+  return {
+    layout,
+    placeHandles,
+    hideHandles,
+    /** Whether the lines are there to move. */
+    shown: () => !gutters.hidden,
+    /** Both lines' steps in one menu, under the button that asked (Q436). */
+    openMenu: (opener) =>
+      openWidthsMenu(opener, {
+        label: "Column widths",
+        lines: [{ line: textEdge, ...menuFor("text") }, { line: bookEdge, ...menuFor("book") }],
+        reset: menuFor("text").reset,
+      }),
+  };
 }

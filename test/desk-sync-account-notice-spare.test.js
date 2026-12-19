@@ -99,7 +99,7 @@ test("another computer signs in and opens the notebook: the first says who, when
   await until(() => chapter.bars().length === 1, "the bar on the chapter");
   const said = chapter.bars()[0];
   // The bar keeps a date on one line (a no-break space), so the spaces are read as plain ones here.
-  assert.equal(said.message.replace(/\s/g, " "), `“Safari on Mac” opened your notebook on ${day(new Date().toISOString())}, signed in with a passkey. ${WORDS.handedWhereAway}`);
+  assert.equal(said.message.replace(/\s/g, " "), `“Safari on Mac” opened your Notebook on ${day(new Date().toISOString())}, signed in with a passkey. ${WORDS.handedWhereAway}`);
   assert.deepEqual(said.choices.map((c) => c.label), [REVIEW_WORDS, WORDS.ok]);
   assert.equal(html().getAttribute(ACCOUNT_ATTR), "news");
   assert.equal(says(chapter.account), NEWS_WORDS);
@@ -113,7 +113,7 @@ test("another computer signs in and opens the notebook: the first says who, when
   assert.deepEqual(first.b.went, ["/account/"]);
   const home = await openPage(first.b);
   await synced(home);
-  await home.shows("“Safari on Mac” opened your notebook");
+  await home.shows("“Safari on Mac” opened your Notebook");
   assert.ok(home.has(WORDS.handedWhere));
   await home.press(WORDS.ok);
 

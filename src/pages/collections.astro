@@ -1,37 +1,34 @@
 ---
-import Layout from "../layouts/Layout.astro";
-import "../styles/pages/collections.css";
-import "../styles/v2/sheets.css";
-import "../styles/v2/collections.css";
-
-/**
- * The collections page (STUDY-DESK.md, D13, step 2): the reader's collections
- * as a list, and one collection's own view. `/collections/` is the list;
- * `/collections/?id=<collection id>` shows one. Everything on it is drawn in
- * the browser by src/scripts/desk/collections/collection-page.js, which
- * desk-gate.js loads only when the Study Desk preview is switched on
- * (?desk=on), on a computer. For everyone else, and with JS off, this is the
- * whole page: a note. noindex, out of the sitemap (astro.config.mjs) and out
- * of Pagefind (Layout's default).
- */
+// /collections: the collections page's old address. Since Featherboa's Phase
+// 11d the list of collections and each collection are places of Study
+// (`/study/?collections`, `/study/?collection=<id>`; ST-14, HD-18), so this
+// page forwards there as early as a script can run: `?id=<id>` to the
+// collection's place (an id Study can name, desk-study.mjs's RECORD_ID),
+// and anything else to the list, keeping the address's
+// other parameters and its fragment. Inline on purpose, as
+// /notebook's forwarding is (notebook.astro). Without scripts a meta refresh
+// goes to the list, which can't carry the id. noindex, out of the sitemap
+// (astro.config.mjs), and out of Pagefind (no Layout, no indexed body).
+// test/featherboa-old-addresses.test.js runs the script at each address.
+const place = "/study/?collections";
+const forward = `try{var p=new URLSearchParams(location.search),id=p.get("id"),s=location.search.slice(1).split("&").filter(function(x){return x&&!/^id(=|$)/.test(x)}).join("&");location.replace("/study/?"+(id&&/^[A-Za-z0-9_-]{1,80}$/.test(id)?"collection="+encodeURIComponent(id):"collections")+(s?"&"+s:"")+location.hash)}catch(_){}`;
 ---
 
-<Layout
-  title="My collections | Liberation and Inclusion Translation"
-  description="Your collections from the Study Desk."
-  robotsNoindex={true}
->
-  <div class="collections-page">
-    <div id="hbq-description" hidden>Formatted as Hebrew and Semitic poetry with indented parallel lines</div>
-    <div data-collections-page>
-      <h1 class="sheets-page__title">Collections</h1>
-      <!-- With the preview on, the page says it is loading rather than that the
-           preview is off, until the desk's code replaces both (BA153). -->
-      <p class="collections-page__loading">Loading the Study Desk…</p>
-      <p class="collections-page__off">
-        Collections are part of the Study Desk preview, which isn’t switched on
-        in this browser, so there is nothing to show here yet.
-      </p>
-    </div>
-  </div>
-</Layout>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="robots" content="noindex" />
+    <title>Collections | Liberation and Inclusion Translation</title>
+    <script is:inline set:html={forward} />
+    <noscript><meta http-equiv="refresh" content={`0; url=${place}`} /></noscript>
+  </head>
+  <body>
+    <main>
+      <p>Collections are now in Study.</p>
+      <p><a href={place}>Open Collections</a></p>
+    </main>
+  </body>
+</html>

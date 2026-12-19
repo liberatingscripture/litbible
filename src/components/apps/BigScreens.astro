@@ -90,26 +90,23 @@ const { tablet, foldable, duo } = section.devices;
   }
   .bigscreens__eyebrow {
     display: inline-block;
-    font-size: var(--text-xs);
-    text-transform: uppercase;
-    letter-spacing: var(--tracking-caps);
-    color: var(--accent);
-    font-weight: 600;
+    font: var(--apps-type-small);
+    text-transform: var(--apps-case-small);
+    letter-spacing: var(--apps-track-small);
+    color: var(--apps-accent);
     margin-bottom: var(--space-3);
   }
   .bigscreens__title {
-    font-family: var(--font-serif);
-    font-size: var(--text-3xl);
-    letter-spacing: -0.025em;
-    line-height: var(--leading-tight);
+    font: var(--apps-type-section);
+    font-variation-settings: var(--apps-axes-display);
+    letter-spacing: var(--apps-track-section);
   }
   .bigscreens__body {
     margin-top: var(--space-4);
     margin-inline: auto;
-    max-width: 52ch;
-    font-size: var(--text-lg);
-    line-height: var(--leading-loose);
-    color: var(--text-soft);
+    max-width: calc(52 * var(--apps-ch));
+    font: var(--apps-type-body);
+    color: var(--apps-text-2);
   }
 
   /* ---- Device stage ----
@@ -158,13 +155,13 @@ const { tablet, foldable, duo } = section.devices;
     margin-left: calc(var(--pad-h) * -0.15);
   }
 
+  /* The corners are the pictures' own, the devices' outline; what a device
+     casts behind it is the site's. */
   .bigscreens__shot {
     display: block;
     width: auto;
     border-radius: 18px;
-    filter:
-      drop-shadow(0 22px 34px rgba(0, 0, 0, 0.22))
-      drop-shadow(0 8px 14px rgba(0, 0, 0, 0.12));
+    filter: var(--apps-device-filter);
   }
   .bigscreens__shot--pad {
     height: var(--pad-h);

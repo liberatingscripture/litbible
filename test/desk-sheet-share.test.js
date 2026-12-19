@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 
 import { createSheet, makeModule } from "../src/lib/desk-sheets.mjs";
 import {
+  MAILTO_LIMIT,
   QR_LINK_LIMIT,
   SHARE_PREFIX,
   ShareError,
@@ -13,6 +14,7 @@ import {
   markdownLine,
   plainText,
   shareFile,
+  shareEmail,
   shareFileName,
   shareFragment,
   shareLink,
@@ -92,8 +94,8 @@ test("a link round-trips to a valid sheet with fresh ids", async () => {
   assert.equal(sheet.title, original.title);
   assert.equal(sheet.contentVersion, original.contentVersion);
   assert.deepEqual(
-    sheet.modules.map(({ id, ...m }) => m),
-    original.modules.map(({ id, verseCopy, verseCopyAsOf, ...m }) => m),
+    sheet.modules.map(({ id, editedAt, ...m }) => m),
+    original.modules.map(({ id, editedAt, verseCopy, verseCopyAsOf, ...m }) => m),
   );
   const ids = sheet.modules.map((m) => m.id);
   assert.equal(new Set(ids).size, ids.length);
@@ -358,4 +360,51 @@ test("E122: a sheet file carries the same answerKey in its data line", async () 
   const file = await shareFile(sample(), { scope: "participant", answerKey: true });
   assert.equal((await openShare(fragmentInFile(file), ctx)).answerKey, true);
   assert.equal((await openShare(fragmentInFile(await shareFile(sample(), { scope: "participant" })), ctx)).answerKey, false);
+});
+
+/* E301: an email holding the link, opened in the reader's own email program. */
+
+/** What a `mailto:` address holds, read back: its recipient, subject and body. */
+function readMailto(href) {
+  const [to, query] = href.slice("mailto:".length).split("?");
+  const fields = Object.fromEntries(query.split("&").map((kv) => kv.split("=").map(decodeURIComponent)));
+  return { to, ...fields };
+}
+
+test("E301: the email names no one, and its subject and message carry the sheet's name and the link", async () => {
+  const link = await shareLink(sample(), { origin: "https://litbible.net", scope: "participant" });
+  const mail = shareEmail(sample(), link);
+  assert.equal(mail.subject, "A study sheet: “Freedom and the Life-breath”");
+  assert.equal(mail.body, `Here’s a study sheet from the LIT Bible, “Freedom and the Life-breath.” Open this link to see it:\n\n${link}\n`);
+  assert.equal(mail.fits, true);
+  assert.ok(mail.href.startsWith("mailto:?subject="), "no recipient: the reader picks one");
+  // The link's # is written as %23, so the whole link stays in the body.
+  assert.equal(mail.href.includes("#"), false);
+  const read = readMailto(mail.href);
+  assert.equal(read.to, "");
+  assert.equal(read.subject, mail.subject);
+  assert.equal(read.body, mail.body.replace(/\n/g, "\r\n"), "a mailto body's lines end in CRLF");
+  // The link read back from the email opens the same sheet.
+  const inMail = read.body.split("\r\n").find((l) => l.startsWith("https://"));
+  assert.equal(inMail, link);
+  const opened = await openShare(inMail.slice(inMail.indexOf("#") + 1), ctx);
+  assert.equal(opened.sheet.title, "Freedom and the Life-breath");
+});
+
+test("E301: a name that ends a sentence takes no second period, and an untitled sheet is named", () => {
+  const link = "https://litbible.net/sheets/#share1.abc";
+  assert.match(shareEmail({ title: "Who is my neighbor?" }, link).body, /“Who is my neighbor\?” Open/);
+  assert.match(shareEmail({ title: "  " }, link).body, /“Untitled sheet\.” Open/);
+  assert.equal(shareEmail({ title: "" }, link).subject, "A study sheet: “Untitled sheet”");
+});
+
+test("E301: an email is offered only while its address is within MAILTO_LIMIT", () => {
+  assert.equal(MAILTO_LIMIT, 2000);
+  const base = "https://litbible.net/sheets/#share1.";
+  const length = (n) => shareEmail({ title: "T" }, base + "a".repeat(n)).href.length;
+  // The longest data that still fits, found from the address's own length.
+  const room = MAILTO_LIMIT - length(0);
+  assert.equal(length(room), MAILTO_LIMIT);
+  assert.equal(shareEmail({ title: "T" }, base + "a".repeat(room)).fits, true);
+  assert.equal(shareEmail({ title: "T" }, base + "a".repeat(room + 1)).fits, false);
 });

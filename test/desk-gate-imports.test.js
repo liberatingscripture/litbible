@@ -12,7 +12,7 @@
 //
 // Roots that are excluded, and why:
 // - src/scripts/desk/ (the desk itself): it is the desk, not shared code.
-// - src/pages/desk*, src/pages/notebook* (including desk/help.astro, which
+// - src/pages/study*, src/pages/notebook* (including study/help.astro, which
 //   imports desk-bookmarks.mjs for its constants), src/pages/sheets*, src/pages/collections*: the
 //   desk's own pages. They are reached only by their own URL, never by a
 //   shared import. A shared page (index, [slug], read/, search, privacy) is a
@@ -56,7 +56,7 @@ const GREEK_EDGE_FROM = new Set(["src/lib/greek-commands-ui.mjs"]);
 
 const isDesk = (f) =>
   f.startsWith("src/scripts/desk/") || /^src\/scripts\/desk-[^/]*$/.test(f) || /^src\/lib\/desk-[^/]*$/.test(f);
-const isDeskPage = (f) => /^src\/pages\/(desk|notebook|sheets|collections)/.test(f);
+const isDeskPage = (f) => /^src\/pages\/(study|notebook|sheets|collections)/.test(f);
 
 const toRel = (file) => relative(root, file).replaceAll("\\", "/");
 
@@ -141,7 +141,7 @@ test("the walk covers the shared code and follows real imports", () => {
   assert.ok(WALK.reached.has("src/scripts/searchbar.js"), "searchbar.js is a root");
   assert.ok(WALK.reached.has("src/scripts/search-core.js"), "searchbar.js reaches search-core.js");
   assert.ok(WALK.reached.has("src/lib/desk-margin.mjs"), "Layout.astro's import of desk-margin.mjs is followed");
-  assert.ok(!WALK.reached.has("src/pages/desk.astro"), "desk pages are not roots");
+  assert.ok(!WALK.reached.has("src/pages/study.astro"), "desk pages are not roots");
 });
 
 test("every allowed desk edge is still reached, so none goes stale", () => {

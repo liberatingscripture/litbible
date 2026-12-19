@@ -9,6 +9,7 @@ import assert from "node:assert/strict";
 
 import { glyph } from "../src/scripts/desk/glyphs.js";
 import { MARKERS } from "../src/lib/desk-records.mjs";
+import { ICONS } from "../src/lib/icons.mjs";
 
 test("every note marker has its own drawing, in the 24-unit box", () => {
   const drawn = MARKERS.map((m) => glyph(m));
@@ -23,11 +24,15 @@ test("4d: the retired ribbon marker draws as the plain note, like any marker thi
   assert.equal(glyph(undefined), glyph("note"));
 });
 
-test("the bookmark's mark keeps the flag, and is no note marker", () => {
-  const bookmark = glyph("bookmark");
+// BVJ, 2026-12-12: "make sure the glyph used for what is being used as
+// bookmarks (the red ribbon) is the one from Lucide."
+test("the bookmark's mark is Lucide's bookmark, and is no note marker", () => {
+  const bookmark = glyph("bookmark", "desk-bookmark-mark__glyph");
   assert.match(bookmark, /viewBox="0 0 24 24"/);
-  assert.equal((bookmark.match(/<path /g) ?? []).length, 1);
-  assert.match(bookmark, /M6 2\.5h12/);
+  assert.match(bookmark, /data-icon="bookmark"/);
+  assert.ok(bookmark.includes(ICONS.bookmark), "Lucide's drawing, as the menu's Bookmark button has it");
+  assert.match(bookmark, /class="desk-bookmark-mark__glyph"/);
+  assert.match(bookmark, /aria-hidden="true"/);
   assert.notEqual(bookmark, glyph("note"));
   assert.ok(!MARKERS.includes("bookmark"));
 });

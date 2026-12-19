@@ -15,16 +15,20 @@
 ## Where it stands
 
 The plan's step 4h (`STUDY-DESK.md`, "Order of work," 4), built 2026-11-24
-and 25. **The pages are built and closed**: no reader sees an account until
-one browser opens them with `?account=preview` (rule 11). What was and was
+and 25. **The pages are built, and open where a notebook service accepts
+the page** (rule 11): the private beta's address, `beta2027.litbible.net`,
+and litbible.net once Featherboa merges, both signing in to production;
+a branch's `pages.dev` preview shows their look with `?account=preview`
+and signs in nowhere. What was and was
 not seen in a real browser is under step 4h in `STUDY-DESK.md`. **A
 request that waits and a device that joined are also said on the page
 being read** (BVJ, 2026-11-25), by the sync's own code:
 `src/scripts/desk/sync/CLAUDE.md`, rule 11. Not built: the final words of
-the first-time choice (step 4j). Sign in with Apple and with Google are built
-and off (rule 19). **The choices Claude made while building are BVJ's
+the first-time choice (step 4j). Sign in with Apple and with Google are on,
+each button drawn by its company's rules, and neither is yet tried against
+the real provider (rule 19). **The choices Claude made while building are BVJ's
 now** (2026-11-25, “yes” to each of the eight listed under step 4h): the
-header's tiles, its “Sign out,” and “Account” in the phone menu (rule
+header's tiles, its “Sign out,” and “Account” in the menu sheet (rule
 17), a heading not drawn twice (rule 18), no announcement here
 (“Routes”), “approved from this browser,” the one press of rule 20,
 and rule 21's three seconds. **The Turnstile check is on in the
@@ -47,7 +51,8 @@ is built** (BVJ's decision of 2026-11-26, BDR's level 2; step SK4,
 and wasn't seen): setup that asks nothing and makes no recovery code, a
 browser that opens the notebook by signing in, "End-to-end encryption"
 on and off on the home, and Apple and Google first on the sign-in page
-with "Sign in with a passkey" a quieter third (rules 24 to 29). It is
+with "Sign in with a passkey" a quieter third, tinted, and no filled
+button (rules 18 and 24 to 29; Featherboa's Phase 13, AC-06). It is
 built to the spec's draft 3 ("The spare key, and 'End-to-end
 encryption'"), and the readings it made are the spec's "Still open," 131
 to 138, which BVJ took as written (2026-12-14) and BDR has yet to see.
@@ -81,7 +86,7 @@ on the header's button now shows on every page but these (rule 17).
 
 `/account/` and `/account/connect/` are noindex, out of the sitemap (an
 `account` rule in `astro.config.mjs`) and Pagefind, and show one line
-without the switch. The announcement popover stays off all three
+where accounts are closed (rule 11). The announcement popover stays off all three
 (`src/components/CLAUDE.md`, "The announcement popover").
 
 ## Where the code is
@@ -101,6 +106,16 @@ without the switch. The announcement popover stays off all three
 - `src/lib/desk-account-words.mjs`: **every word the pages say**, the
   switch's key and values, what a device is first called (`deviceName`),
   and the sentence for each failure (`failureWords`). It imports nothing.
+  Its labels drop the article after their verb (Featherboa's CT-05):
+  “Create account,” “Show code for new device instead,” and “Make new
+  recovery code” since 2026-12-15 (BVJ; `SITE-FEATHERBOA-BUILD.md`, queue
+  Q379). `/privacy` and the help page quote the first, so they change
+  with it; the encryption spec and the apps' file name the steps in their
+  own words (“Make a new recovery code”), which stay. “Start a new
+  Notebook” keeps its article, being a heading (`ALLOWED_TEXTS` in
+  `test/featherboa-labels.test.js`). **It is “Create account,” not
+  “Sign up”** (BVJ, 2026-12-15): beside “Sign in” the two differ by two
+  letters, and “Sign up” is the site's word for the email list.
   `test/desk-account-words.test.js` holds every sentence to the site's
   conventions, so a new sentence goes in `WORDS` or a function there,
   never in a page. **A device is named by the browser's brand first**
@@ -110,13 +125,14 @@ without the switch. The announcement popover stays off all three
 - `src/lib/desk-account-providers.mjs`: the website's half of Sign in with
   Apple and with Google (rule 19). It imports nothing.
 - `src/scripts/account-gate.js`: shared reader code, the three pages' only
-  static script. It reads the switch and imports the page dynamically.
+  static script. It says whether accounts are open from the page's address
+  (`readSwitch`, rule 11) and imports the page dynamically.
 - `src/scripts/desk/account/page.js`: what works on any device and holds no
   key (signing in, making an account, the basics, the request that waits,
   deleting, signing out, the providers). **It imports no encryption.**
   `ui.js` is what its screens are built from; `turnstile.js` loads
   Cloudflare's widget only when the service names a site key and the reader
-  has pressed "Create an account."
+  has pressed "Create account."
 - `src/scripts/desk/account/notebook.js`: everything with the key (setup,
   the recovery code, opening the notebook, the home and its sections,
   linking the sync). `page.js` imports it dynamically, only with
@@ -186,54 +202,78 @@ without the switch. The announcement popover stays off all three
    it is about (`error.is("exists", "waiting")`). `AccountStop` is the
    device's own (`wrongCode`, `approvalForged`, `holderNeeded`, …). A page
    words each; neither carries a sentence.
-11. **Accounts are closed for everyone until opened in one browser** (BVJ,
-    2026-11-24, of Claude's picks: “Yes, your picks”). `?account=preview`
-    opens them, `?account=off` closes them, and `?account=local` points a
-    page served from this computer at `wrangler dev`. It is one stored
-    value, `localStorage['lit-desk-account']`, named on `/privacy`.
-    **The parameter works on every page, as `?desk=` does** (E230; BVJ
-    typed it on the home page, where nothing read it): `Layout.astro`'s
-    pre-paint script reads it, stores or clears the value, takes it out of
-    the address (once, where `?desk=` is there too), and stamps
-    `<html data-account="open">` from the key, on every device
-    (`test/desk-prepaint.test.js`). So the header's way in is drawn on the
-    visit that opens accounts, whatever page that is. `account-gate.js`
-    reads the stored choice on the account pages and keeps its own
-    `readSwitch` for a value the script doesn't know. `page.js` sets the
-    stamp itself for a linked browser, which is open whatever the switch
-    says. **Opening accounts to everyone** is its
-    own change, apart from the Study Desk's launch, and the last line of
-    `STUDY-DESK.md`'s “Before accounts open” list (“Order of work,” 4),
-    which holds every gate before it: the switch and its key
-    (`account-gate.js`, `SWITCH_KEY`, the pre-paint line, `/privacy`'s list
-    item), the one-line notes on the two pages, `data-account-opened` on
-    `/delete-account/` and its rule in `account.css`, the header's rule
-    (`html[data-desk][data-account="open"] .site-header__account` in
-    `global.css`), whether `/account/` stays noindex, and the production
-    service's origin in `SERVICES`. **Step 4j's words go with it**
+11. **Accounts are open wherever a notebook service accepts the page**
+    (BVJ, 2026-12-18, the private beta's decisions 2 and 3 in
+    `STUDY-DESK.md`; from 2026-11-24 they were closed for everyone until
+    one browser opened them with `?account=preview`). `OPEN_HOSTS`
+    (`desk-account-words.mjs`) are litbible.net and the beta address,
+    `beta2027.litbible.net`, and both sign in to production
+    (`pageService`). Anywhere else no service takes the page, so accounts
+    are closed and the header offers no “Sign in.” **A branch's preview
+    shows the pages' look** (BVJ, 2026-12-18, so that a pull request that
+    changes them can be seen before it merges): on an address ending in
+    `PREVIEW_HOST` (`.litbible.pages.dev`; `litbible.pages.dev` itself,
+    `main`'s, stays closed), `?account=preview` alone is kept, and
+    `pageService` answers "look." `page.js` then draws the pages from
+    `lookFetch`, a stand-in for the service that turns every way to sign
+    in on and refuses every step with `WORDS.lookOnly`, so nothing is sent
+    anywhere; the screens after signing in can't be seen there. **On a
+    page served from this computer the old switch
+    stays, for development**: `?account=preview` points it at the
+    preview's service, `?account=local` at `wrangler dev`, and
+    `?account=off` closes accounts again. It is one stored value,
+    `localStorage['lit-desk-account']`, which every page but these removes
+    (`/privacy` names it as an older note). `Layout.astro`'s pre-paint
+    script decides on every page, from the host and, on this computer,
+    the parameter, which it reads, stores or clears, and takes out of the
+    address on any host (E230: BVJ typed it on the home page, where
+    nothing read it), and stamps `<html data-account="open">` on every
+    device (`test/desk-prepaint.test.js`), so the header's way in is
+    there from first paint. `account-gate.js` repeats the hosts and the
+    values on the account pages (`readSwitch`, which hands `page.js` the
+    service's key; `test/desk-account-words.test.js` holds the two to one
+    table), and `page.js` sets the stamp itself for a linked browser,
+    which uses its link's service whatever the address says. **`main`
+    keeps its switch until Featherboa merges** (decision 2), and
+    **accounts open on litbible.net with that merge** (decision 3, which
+    replaced “accounts open by their own change”), the beta address having
+    tested them live. `STUDY-DESK.md`'s “Before accounts open” list
+    (“Order of work,” 4) still comes first, and its lines for outside
+    testers before anyone but BVJ and BDR signs in on the beta address.
+    **At the launch the beta address comes out** of `OPEN_HOSTS`, the
+    gate, the pre-paint script, and `public/_headers` (its noindex rule),
+    with its two entries in the service; the preview's look isn't the beta
+    address's, and stays. The one-line notes on the account
+    pages and `/delete-account/`'s `data-account-closed` parts stay, for
+    an address where accounts are closed. **Step 4j's words go with the
+    merge**
     (2026-11-25): `/privacy`'s “Accounts are not open yet.” paragraph
     under “Accounts and sync” and its “Until accounts open…” sentence,
     `/terms/`' “Accounts are not open yet;” in “Accounts,” the help page's
     “(being tested, and not open to everyone yet)” in three places and
-    “Accounts are being tested…” opening “An account,” the first-time
-    card's closed form (`CARD_WORDS.closed`, which says an account “is
-    coming”), and both pages' effective dates. **Step SK5's words go with
-    it too** (2026-12-14): both pages' “Once accounts are open, …”
-    paragraphs lose that opening, and `/privacy`'s “When the apps offer
-    accounts:” under “Children” stays until an app does. **The card's open form
-    reads the same stamp** (`accountsOpen()` in `first-use.js`), so
-    whatever replaces the switch must still stamp `data-account="open"`
-    for every reader, or that function must change with it.
+    “Accounts are being tested…” opening “An account,” and both pages'
+    effective dates. **Step SK5's words go with it too** (2026-12-14): both
+    pages' “Once accounts are open, …” paragraphs lose that opening, and
+    `/privacy`'s “When the apps offer accounts:” under “Children” stays
+    until an app does. **Study's empty state reads the same stamp** (its
+    foot to /account/, AC-04: `accountsOpen()` in `first-use.js`), as does
+    the Back up window's account line (`export-import.js`), so whatever
+    opens accounts must still stamp `data-account="open"` for every
+    reader, or that function must change with it.
 12. **Split by the key, and a phone gets the basics** (BVJ, the same day).
     `page.js` runs on every device and holds no key. `notebook.js` loads
     only with `data-desk="on"`. So a phone or tablet can sign in, see or
     cancel a request, delete the account, and sign out, and is offered
     nothing that touches a key; the page says where the notebook can be
-    opened. It never opens the notebook's database there.
+    opened, in Study's sentence for a phone or tablet (`phoneHasNotebook`,
+    `phoneNoNotebook`; `SMALL_SCREEN_LINE` in `src/lib/app-platform.mjs`;
+    `SITE-FEATHERBOA.md`, "Small screens," SM-09). It never opens the
+    notebook's database there.
 13. **What the page keeps is in `lit-desk-sync`, and `/privacy` says each**:
     `account` (a sign-in that isn't the sync's yet: mid-setup, or a phone
     that may come back to cancel), with `setup` inside it while a setup's
-    request is out and `join` while a join by the spare key is (rule 25);
+    request is out and `join` while a join by the spare key is (rule 25),
+    and `created` where that sign-in made the account (rule 32);
     `code` (a new recovery code sealed to this device's
     key, until two groups are typed back); `seen` (which devices, ways,
     and sign-ins that opened the notebook this browser has told its reader
@@ -258,12 +298,12 @@ without the switch. The announcement popover stays off all three
     - **`clear`** (up to date, nothing pending, stuck, or blocked):
       `signOutRemovesAsk(where)` with a red button (`kind: "danger"`; BVJ:
       “red button but not a third press”), and, with the key on “this
-      device only,” “Keep notebook here and sign out” beside it, since
+      device only,” “Keep Notebook here and sign out” beside it, since
       coming back there takes the recovery code or another device. So it
       is while the lists that say where the key lives haven’t come, and
       the question is drawn again when they do.
     - **`unsent`** (anything else while the sync runs, offline included):
-      only “Keep notebook here and sign out” and a “Back up…” link
+      only “Keep Notebook here and sign out” and a “Back up…” link
       (`BACKUP_HREF`). No choice loses what hasn't reached the account. A
       count of 0 is said without a number.
     - **`stop`** (a stop stands): the old question, `signOutAsk`, and the
@@ -284,22 +324,25 @@ without the switch. The announcement popover stays off all three
     back to the same where the service answers `own_device` (COH9-1).
     “Stop syncing” sends `DELETE /session` first and stops whatever that
     answers (SY9b-2), so no session is left behind on the service.
-15. **`replace: true` has one way to be said**: “Join the new notebook,” on
+15. **`replace: true` has one way to be said**: “Join the new Notebook,” on
     a stop of `otherNotebook`. Nothing else sets `S.replace`, and it is
     cleared when a link is made or the reader leaves. The old browser's
     notebook is untouched until then and goes into the new one after.
 16. **“Reconnect” keeps its word and opens this page** (BVJ, the same day;
     `src/scripts/desk/sync/CLAUDE.md`, “What the account pages supply”).
     The home's first block names the real step for the stop: “Sign in
-    again,” “Join again,” or “Join the new notebook,” each beside “Stop
+    again,” “Join again,” or “Join the new Notebook,” each beside “Stop
     syncing in this browser.” While a stop stands, nothing that needs the
     key is offered.
 17. **The header's entry** (BVJ, 2026-11-24): “Sign in” at the end of the
     header's tools, only with the Study Desk on, on a computer, with
-    accounts open; once the browser is linked, a small account button whose
+    accounts open (AC-23); once the browser is linked, “Account ▾,” whose
     menu holds the sync's status (the status line's own slot), “Account and
-    devices,” and “Sign out.” “Study Desk ▾” is unchanged. Under 760px it
-    is “Account” in the phone menu's Study group. Five things to keep:
+    devices,” and “Sign out.” “Study ▾” is unchanged. Below the full
+    header's width (700px), with accounts open, it is an “Account” row at
+    the foot of the menu sheet (`MenuSheet.astro`, `header.css`), on /study
+    too since Phase 9c put Study under the site's header.
+    Five things to keep:
     - **It reads only the link** (`peekLink`), so it brings no encryption
       and starts no sync, and `test/desk-sync-gate.test.js` holds its two
       imports. A reader signed in but not yet linked still sees “Sign in.”
@@ -310,74 +353,104 @@ without the switch. The announcement popover stays off all three
       `sync/CLAUDE.md`, rule 11), loading the painter only where a reason
       stands. The gate test holds that dynamic import and what the painter
       brings.
-    - **It is in the markup twice** (`SiteHeader.astro`: the nav's tools
-      and the actions), as the search button is, and hidden by one rule in
-      `global.css`. Until its state is known it keeps its room and shows
-      nothing, so the row never moves.
+    - **It is in the markup once**, at the end of the header's tools
+      (`SiteHeader.astro`), and shown by one rule in `header.css` from
+      the full header's width. Until
+      its state is known it keeps its room and shows nothing, so the row
+      never moves.
     - **It is as wide as what it shows, and the room is right from the
       first paint** (E231; BVJ, 2026-11-25: the button keeping the words'
       width left a gap, and “the rest of the header scoots over to stay
-      next to it”). The button is narrower than “Sign in,” and which of
-      the two a browser gets is read after the page has painted. So
+      next to it”). The button and “Sign in” are not one width, and which
+      of the two a browser gets is read after the page has painted. So
       `header-entry.js` keeps a note of what it showed
       (`localStorage['lit-desk-account-last']`, "in" or absent; the note
       is Claude's choice of means), `Layout.astro`'s pre-paint script
-      stamps it as `data-account-last="in"`, and `global.css` holds the
+      stamps it as `data-account-last="in"`, and `header.css` holds the
       button's room where it says so and the words' otherwise. **The note
       is a hint: what shows always comes from the notebook.** Where the
       two differ (linked, or signed out, in another tab), the tools move
-      once, the note is put right, and `lit:header-tools` on `document`
-      has the title fitted again (`src/components/CLAUDE.md`, “The
-      header's title swap”); `desk-gate.js` sends the same when the
-      entry's script fails to load and the plain link shows. Two of the
-      four files can't import, so `test/desk-account-header.test.js`
-      holds the key, the stamp, and the event to one name each. Never fix
-      a width on the entry. The title-fit script counts the entry's room,
-      which costs the long title some widths: measured 5px apart
-      (2026-11-25, down to 1105px), `/` and a chapter show “LIT Bible” up
-      to 1215px with “Sign in” and up to 1180px with the button
-      (`/about/`: 1260 and 1225px).
+      once and the note is put right; where the entry's script fails to
+      load, `desk-gate.js` shows the plain link. The pre-paint script
+      can't import, so `test/desk-account-header.test.js` holds the key
+      and the stamp to one name each. Never fix a width on the entry.
     - **`start()` can be called again**, and the account page does: when
       it links the browser or stops syncing, and on a visit whose stamp
       wasn't there before paint, so `desk-gate.js` never drew the entry (a
       linked browser with the switch off).
-    - **Both buttons are tiles**, as the search and Aa buttons are, and
-      joined to `restyle.css`'s ordinary list (Claude's choice, which BVJ
-      kept, 2026-11-25: green text beside the green “Read” read as a
-      second primary).
+    - **Both are the kit's plain buttons**, as Aa is: “Sign in,” and
+      “Account” with the ▾ the places' menus have, since an icon alone is
+      only for the six that may stand alone (CT-19; `src/styles/CLAUDE.md`,
+      “The kit”). Its tooltip (`setTip`) repeats the word for now, and
+      `test/desk-sync-gate.test.js` lists `tip.js` among the module's
+      imports.
 18. **One screen at a time, and its heading takes focus** (`screens` in
     `ui.js`), except the page's first, which leaves focus alone: taking it
     on load scrolled `/delete-account/` to its box. A heading that repeats
     the page's own h1 is kept for a screen reader and not drawn. A button
-    is busy (`aria-disabled`), never `disabled`, while its step runs. A
+    is busy (`aria-disabled`), never `disabled`, while its step runs.
+    **Its look is the kit's** (Featherboa): the scripts give each button
+    `kit-btn` with `--filled`, `--tinted`, `--danger`, or `--plain` by
+    its kind (`KIT_KIND` in `ui.js`), and the field `kit-field`, beside
+    the old `account__` names, which stay as hooks; `account.css` says only
+    where each sits. **Signing in has no filled button** (AC-06, AC-07):
+    Apple and Google come first once on, then "Sign in with a passkey,"
+    tinted, one column at one width and the site's button size (BVJ,
+    2026-12-18, layout B: `.account__ways-in`), and under it, on one
+    line after "Don't have an account?", "Create account," tinted too
+    (BVJ, 2026-12-19: plain was too easy to miss), with its note. A
     step that waited checks `ui.live()` before it draws. **An “Are you
     sure” is `confirmBox`, shown with `focusConfirm`** (Audit 9, AC9-1):
     focus goes to its question, never to the button that does it; the
     group is named by the question and that button described by it;
     Escape is Cancel, and neither cancels while the step runs. Cancel
     puts focus back where the reader asked.
-19. **Sign in with Apple and with Google are built and off**
-    (`desk-account-providers.mjs`'s header is the account of it). A
-    provider is offered only when the service lists it **and**
-    `PROVIDER_CLIENTS` has the website's client id for it; both are null,
-    none is guessed, and **neither has been tried from the website** (the
-    service takes both in the preview from the iOS app; its README,
-    "Apple and Google"). With
-    none set the page asks the service nothing more and draws no button.
+19. **Sign in with Apple and with Google are on** (2026-12-18, for the
+    private beta; `desk-account-providers.mjs`'s header is the account of
+    it). A provider is offered only when the service lists it **and**
+    `PROVIDER_CLIENTS` has the website's client id for it (BDR's two,
+    which the service's `*_CLIENT_IDS` list); with none set the page asks
+    the service nothing more and draws no button. **Neither has been
+    tried from the website against the real provider yet**
+    (`STUDY-DESK.md`, "Before accounts open," "Apple and Google": Google
+    from the dev server with `?account=preview`, Apple from the beta
+    address, which alone has its return address registered).
     The flow is a navigation to the provider's page and back with the
     identity token after the `#`: no script of theirs and no new origin in
     the CSP. The page keeps the service's challenge and a random `state`
     for five minutes, takes the answer out of the address before anything
     else runs, and sends the token on only when the state is the one it
-    kept. **Turning one on** means: the id in `PROVIDER_CLIENTS` and among
-    the service's `*_CLIENT_IDS`; both of `RETURN_PATHS` registered with
-    the provider; a try against the real provider in a real browser,
-    including a canceled sign-in and Apple's code exchange; each
-    provider's own rules for its button (they are plain buttons today);
-    and `/privacy`'s sentence, which says “it is not yet.” **With one on,
+    kept; a note a sign-in abandoned on the provider's page left is
+    dropped by the next visit once its five minutes are past
+    (`keptLapsed`). **Each button is drawn by its company's rules**
+    (`providerButton` in `ui.js`, the kit's provider level;
+    `src/styles/CLAUDE.md`, "The kit"; BVJ, 2026-12-18, Option 1, at the
+    site's button size in one column with the passkey, layout B). Either
+    makes an account on its first sign-in, so “Create account” is for a
+    passkey alone (`providerSignIn` in the service's `signin.js`).
+    **“Don’t have an account?” and “Create account” are one line**, the
+    button tinted and beside the question, under it where the line can't
+    hold both (`.account__create`; BVJ, 2026-12-19, from a mock of the
+    two lines and of an outlined button, which would have been a new
+    level of the kit). The question has no “yet,” since the page says an
+    account isn't needed (`createLead`; BVJ's idea, 2026-12-18), and
+    **where Apple or Google shows, the note
+    under it says that either makes an account the first time**
+    (`createNoteWays`, else `createNote`), so a reader who means to use
+    one doesn't make a passkey account first and a second account later.
+    The note's words and the dropped “yet” were Claude's, and BVJ kept
+    them (2026-12-19: “The note's words are fine, keep them”). The
+    home's “Add Sign in with Apple” and “Add Sign in with Google”
+    (`notebook.js`) are still the kit's plain buttons. `/privacy`'s
+    storage paragraph names the note and when it goes (BVJ approved the
+    words, 2026-12-18), so a change to `keptLapsed` or to what the note
+    holds changes that sentence too. **With one on,
     the sign-in screen leads with Apple and Google, and the passkey and
-    “Create an account” are plain links beneath** (BVJ, 2026-11-26; the
-    spec's 108); with none, the passkey is the primary button, as before.
+    “Create account” come beneath** (BVJ, 2026-11-26; the spec's 108),
+    drawn as rule 18 says, with one on or none: the passkey and
+    “Create account” tinted, no filled button (AC-06, AC-07; on `main`,
+    before Featherboa, they were plain links, and the passkey filled with
+    none on).
     The screen draws its buttons only once the service has said which
     ways it offers, so nothing moves under a reader's pointer (BVJ kept
     it, 2026-12-14).
@@ -417,7 +490,7 @@ without the switch. The announcement popover stays off all three
     is kept or syncs (two browsers on one computer hold two notebooks),
     **“this computer”** only for a saved file or the hardware (“a file on
     your computer,” a clock), and **“device”** only in “This device only”
-    and for the account's set (“your devices,” “Add a device,” a device
+    and for the account's set (“your devices,” “Adding a device,” a device
     card). A new sentence follows it.
 23. **An approval is said in full, and a link never asks it** (BVJ,
     2026-11-26, Audit 9 decision 5, SEC9-1). The question
@@ -539,7 +612,7 @@ without the switch. The announcement popover stays off all three
     that is going on to setup or a join to `showNext` (`notebook.js`),
     which counts the kinds in `HELD_KINDS` (`heldHere`; labels, places,
     and settings alone ask nothing) and, where any is there, asks
-    `alreadyAsk(counts)`: “Yes, add them to my notebook” goes on
+    `alreadyAsk(counts)`: “Yes, add them to my Notebook” goes on
     (`S.adding`, so it isn't asked twice) and “No, sign out” ends the
     sign-in (`endSignIn`), links nothing, and leaves the notebook as it
     was. A rejoin after a stop (`S.connector`) asks nothing, since what it
@@ -549,6 +622,30 @@ without the switch. The announcement popover stays off all three
     (2026-12-19: “Yes, keep them”).
     `test/desk-account-page-already.test.js` is two people in one browser,
     end to end.
+32. **A sign-in with Apple or Google that made a new account offers “I
+    already have an account”** (BVJ, 2026-12-19). The service links two
+    ways in only when the reader adds one from the home: it can't tell
+    that a Google sign-in and a passkey are one person's, and matching by
+    email would be unsafe even if it kept one. So a reader with a passkey
+    account who signs in with Google for the first time is in a new,
+    empty account. The service's answer says so (`created`), which
+    `took` keeps with the sign-in, so a reload still knows it, and
+    `madeNewPart` (`page.js`) draws a box under the heading: a sentence
+    (`madeNewWords`) and “I already have an account,” tinted (a plain
+    one was too easy to miss, as with “Create account”). It shows on
+    setup (both screens, `notebook.js`) and on a phone's basics, never on
+    `/delete-account/`'s box, which is about deleting already, and only
+    while the account holds no notebook. A press deletes the account at
+    once (an account with no notebook is deleted at once, Apple's token
+    revoked first: the service's `DELETE /account`), forgets the
+    sign-in, and goes back to sign in, saying to sign in the way the
+    reader did before and to add Apple or Google from the account's page
+    (`madeNewGoneWords`). It asks nothing first, since nothing is lost:
+    signing in with Google again makes the account again. A passkey's
+    “Create account” is pressed on purpose, so it is offered nothing.
+    A browser whose own link stopped keeps that link. **The words are
+    Claude's**, waiting for BVJ's look. The apps have no such step; the
+    website asks nothing new of the service or the spec.
 
 ## Testing
 
@@ -618,14 +715,18 @@ without the switch. The announcement popover stays off all three
   can be driven: say plainly what was not seen.
 - **The same rig runs against the deployed preview** with
   `?account=preview` in place of `?account=local`, and only on BVJ's
-  go-ahead, each time. Two things differ there. **Delete the account the
+  go-ahead, each time. On this branch that is a page served from this
+  computer (`localhost:4321`, which the preview's `ALLOWED_ORIGINS`
+  names), since its pages on litbible.net and the beta address sign in to
+  production (rule 11). Two things differ there. **Delete the account the
   run made, in a `finally` too** (`DELETE /account?platform=web` with the
   session the page kept), since the virtual passkey is gone when Chrome
   closes and nothing else could sign in to delete it. **Wait for the
   home's lists, not only for “in sync”**: the three sections that need
   their own requests are drawn a moment later over a network.
 - **And from `litbible.net` itself**, the same way and on the same
-  go-ahead: the pages at `https://litbible.net` with `?account=preview`,
+  go-ahead, while `main` serves it with its switch: the pages at
+  `https://litbible.net` with `?account=preview`,
   and `litbible.net` as the relying party wherever the rig names one.
   It is the only run in which the site's headers meet these pages.
   **Keep the run out of the site's numbers**: block

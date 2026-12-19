@@ -37,21 +37,17 @@ const away = section.link ? leavesSite(section.link.href) : false;
     max-width: var(--measure-prose);
   }
   .about__title {
-    font-size: var(--text-3xl);
-    letter-spacing: -0.025em;
+    font: var(--apps-type-section);
+    font-variation-settings: var(--apps-axes-display);
+    letter-spacing: var(--apps-track-section);
     margin-bottom: var(--space-5);
   }
   .about__lede {
-    font-family: var(--font-serif);
-    font-size: var(--text-xl);
-    line-height: var(--leading-snug);
-    color: var(--text-soft);
+    font: var(--apps-type-lede);
+    color: var(--apps-text-2);
   }
   .about__more {
     margin-top: var(--space-6);
-    font-size: var(--text-base);
-  }
-  .about__more a {
-    color: var(--accent);
+    font: var(--apps-type-body);
   }
 </style>

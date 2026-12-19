@@ -366,15 +366,15 @@ longer matches are reported before being dropped. That's also why
 source (same precedent as `build:favicons`). A website asset, NOT part of the
 app contract; it must never move under `public/api/`.
 
-**Rendering** is the "Where it appears" block on `/glossary` (see
-`glossary.astro` + the OCCURRENCES section of `pages/glossary.css`): an outer
-`<details>` holding the whole list, then one `<details>` per rendering. It is
-`data-pagefind-ignore`d so verse lists don't swamp the glossary's index.
-Featherboa moves it into the margin beside its entry, showing the total and
-each rendering's count, with "Every place →" opening the full list under the
-entry, and under the entry entirely where there is no margin
-(`SITE-FEATHERBOA.md`, "The glossary and articles"); the rules below still
-govern the list. Until it is built, this holds.
+**Rendering** is the "Where it appears" note on `/glossary` (`glossary.astro`
+and the "Where it appears" section of `pages/glossary.css`; `SITE-FEATHERBOA.md`,
+"The glossary and articles"): an `aside.entry-occ` in the margin beside its
+entry from an 1100px window, Study on or off, and under the entry otherwise,
+with the total and each rendering's count. Its "Every place →" opens the full
+list under the entry, `div.entry-places` at `#places-<id>`, by `:target`
+without JavaScript and by the script's `data-open` with it; the list holds one
+`<details>` per rendering. Both are `data-pagefind-ignore`d so verse lists
+don't swamp the glossary's index.
 
 Four rules there, all forced by the size of the finished dataset (~3,600
 verses across ~210 renderings on one page):
@@ -433,17 +433,19 @@ corpus-wide fold. It has two readers, /glossary's list and the term lens
 below, so neither can publish a claim the other doesn't. Any new surface that
 shows where a term appears reads it too, rather than restating the table above.
 
-### The term lens (Chapter View)
+### The term lens (the Read page)
 
-Every use of a glossary term in a Chapter View chapter carries a quiet dotted
+Every use of a glossary term on the Read page (in every chapter it reads on
+into) carries a quiet dotted
 underline, and hovering one with a mouse (350 ms) or tapping it opens a card
 in the shared panel: the word as printed, "Traditionally *flesh* · Greek
 *sarx*" (the mark's own Greek word and its traditional word, rule 7), up to
 four other renderings with their corpus counts, and a link to
 the glossary entry. Four owner decisions (2026-09-28): **every use**, not just
 the first of each term; **on by default**, with a **Key terms** box in the
-Display tray to turn it off; **Chapter View only**, never Read View, which is
-for immersion; and **no tab stops** (rule 4). The pieces are
+Display tray to turn it off; **the chapter's page only** (it stayed out of
+Read View, which was for immersion, until Read View retired into the Read
+page); and **no tab stops** (rule 4). The pieces are
 `src/lib/term-lens.mjs` (pure, unit-tested), `term-lens-data.mjs` (its fs
 shell), `term-words.mjs` (rule 7) and `src/scripts/term-lens.js`. Seven rules:
 

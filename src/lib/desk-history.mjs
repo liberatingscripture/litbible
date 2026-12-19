@@ -48,6 +48,8 @@
 //     verses, colours and every other field still count; a stamp alone
 //     isn't a change anyone made.
 
+import { COLLECTION_FORMAT, addRemoved, memberIds, namedTime } from "./desk-collection-format.mjs";
+import { cleanSheetText, sheetStamps } from "./desk-sheet-format.mjs";
 import { canEdit, laterThanAll, newId as freshId, trashRecord } from "./desk-records.mjs";
 import { deepEqual, kindName, takeOff, liveRecords, recordReference, touched } from "./desk-store-core.mjs";
 
@@ -73,8 +75,26 @@ function content(record) {
     delete rest.placedAt;
     delete rest.editedAt;
   }
+  // A collection put back carries its stamp, its `removed`, and new ids for
+  // members it had taken out (`revived`), none of which the reader changed.
+  if (record.kind === "collection") {
+    delete rest.editedAt;
+    delete rest.namedAt;
+    delete rest.removed;
+    delete rest.collectionFormat;
+    if (Array.isArray(rest.members)) rest.members = rest.members.map((m) => (m && typeof m === "object" ? withoutId(m) : m));
+  }
+  // So does a sheet: its clocks, its `removed`, a time on each part, and new
+  // ids for parts it had taken out (`revivedSheet`).
+  if (record.kind === "sheet") {
+    for (const f of ["editedAt", "arrangedAt", "commercialAt", "removed", "sheetFormat"]) delete rest[f];
+    if (Array.isArray(rest.modules)) rest.modules = rest.modules.map((m) => (m && typeof m === "object" ? withoutStamp(m) : m));
+  }
   return rest;
 }
+
+const withoutId = ({ id: _id, ...rest }) => rest;
+const withoutStamp = ({ id: _id, editedAt: _e, ...rest }) => rest;
 
 /** Whether two records hold the same thing, a stamp apart or not. */
 const sameRecord = (a, b) => deepEqual(content(a), content(b));
@@ -138,7 +158,7 @@ export function pushEntry(stack, entry, limit = HISTORY_LIMIT) {
 /* ── Taking a change back, or doing it again ─────────────────────────── */
 
 /** Every time a record carries that a stamp over it must step past (see the top of this file). */
-const timesOf = (r) => (r ? [r.modified, r.deletedAt, r.placedAt, r.editedAt, r.record?.modified] : []);
+const timesOf = (r) => (r ? [r.modified, r.deletedAt, r.placedAt, r.editedAt, r.namedAt, r.arrangedAt, r.commercialAt, r.record?.modified] : []);
 
 /**
  * A record put back by an undo or a redo: stamped with the reader's act (only
@@ -155,7 +175,56 @@ function restamped(record, replaced, { now, client } = {}) {
   if (!canEdit(record)) return { ...snapshot(record), modified: at, ...by };
   // An undo puts the whole bookmark back, so both of its group stamps move with it.
   const stamps = record.kind === "bookmark" ? { placedAt: at, editedAt: at } : {};
-  return { ...snapshot(record), modified: at, ...by, ...stamps };
+  // A sheet's "before" may hold span fonts since narrowed; what is written back is cleaned as an edit is (DI3-6).
+  const out = { ...snapshot(cleanSheetText(record)), modified: at, ...by, ...stamps };
+  if (record.kind === "collection") return revived(out, replaced[0], at);
+  if (record.kind === "sheet") return revivedSheet(out, replaced[0], at);
+  return out;
+}
+
+/**
+ * A sheet put back over `current` (sheetFormat 2), stamped as a change made
+ * now would be (sheetStamps, from `current`): a part it puts back that
+ * differs from the one it goes over moves to `at`, and so do the order and
+ * the own fields and the commercial box, each only where it differs, so an
+ * undo of a rewording doesn't outrank an arrangement made on another copy.
+ * What it takes out goes on `removed`, and a part it brings back whose id is
+ * on `removed` gets a new one, since another copy's `removed` would take that
+ * id out again when the copies merge. With no sheet to go over (a deletion
+ * undone), every time is `at`, and the sheet keeps its `removed`, so a copy
+ * from before its removals can't bring them back.
+ */
+function revivedSheet(sheet, current, at) {
+  const was = current?.kind === "sheet" ? current : null;
+  const taken = new Set([...(Array.isArray(sheet.removed) ? sheet.removed : []), ...(Array.isArray(was?.removed) ? was.removed : [])]);
+  const modules = Array.isArray(sheet.modules)
+    ? sheet.modules.map((m) => (m && typeof m === "object" && taken.has(m.id) ? { ...m, id: freshId() } : m))
+    : sheet.modules;
+  const next = { ...sheet, modules, ...(taken.size ? { removed: [...taken] } : {}) };
+  return { ...next, ...sheetStamps(was, next, at) };
+}
+
+/**
+ * A collection put back over `current` (collectionFormat 2): the whole
+ * collection as it was, stamped as changed now (`editedAt`), so its order
+ * outranks the one it goes back over. What it takes out goes on `removed`, as
+ * any change's does, and a member it brings back whose id is on `removed`
+ * gets a new one, since another copy's `removed` would take that id out
+ * again when the copies merge. Its `namedAt` moves only when the name it
+ * puts back differs from the current one, so an undo of an arrangement
+ * doesn't outrank a rename made on another copy.
+ */
+function revived(collection, current, at) {
+  const has = new Set(memberIds(collection.members));
+  const was = current?.kind === "collection" ? current : null;
+  const gone = was ? memberIds(was.members).filter((id) => !has.has(id)) : [];
+  const taken = new Set([...(Array.isArray(collection.removed) ? collection.removed : []), ...(Array.isArray(was?.removed) ? was.removed : [])]);
+  const members = Array.isArray(collection.members)
+    ? collection.members.map((m) => (m && typeof m === "object" && taken.has(m.id) ? { ...m, id: freshId() } : m))
+    : collection.members;
+  const removed = addRemoved([...taken], gone);
+  const named = was && collection.name === was.name ? namedTime(was) : at;
+  return { ...collection, collectionFormat: COLLECTION_FORMAT, members, editedAt: at, namedAt: named, ...(removed.length ? { removed } : {}) };
 }
 
 /**
@@ -166,6 +235,10 @@ function restamped(record, replaced, { now, client } = {}) {
  */
 function planFor(states, over, ctx) {
   const was = lookup(over);
+  // What the notebook holds now, where the caller read it (ctx.current): a
+  // collection put back lists what it takes out of that, ids an undo minted
+  // since the entry was made included, or a copy holding them brings them back.
+  const live = ctx.current ? lookup(ctx.current) : null;
   const trashOver = new Map();
   for (const { record } of over) if (record?.kind === "trash" && record.deletedId) trashOver.set(record.deletedId, record);
   const put = [];
@@ -176,7 +249,9 @@ function planFor(states, over, ctx) {
       continue;
     }
     const other = record.kind === "trash" ? was(record.deletedId) : trashOver.get(id);
-    put.push(restamped(record, [was(id), other], ctx));
+    const replaced = [live?.(id) ?? was(id), other];
+    if (live) replaced.push(was(id));
+    put.push(restamped(record, replaced, ctx));
   }
   return { put, remove };
 }
@@ -191,7 +266,9 @@ function planFor(states, over, ctx) {
  * @param {{ before: { id: string, record: object | null }[],
  *   after: { id: string, record: object | null }[],
  *   undoTrash?: { id: string, trashId: string }[] }} entry
- * @param {{ now?: string, client?: string, contentVersion?: string }} [ctx]
+ * @param {{ now?: string, client?: string, contentVersion?: string,
+ *   current?: Map<string, object | null> | object }} [ctx] `current`: what the
+ *   notebook holds now under the entry's ids, as stillCurrent takes it
  * @returns {{ put: object[], remove: string[] }}
  */
 export function inversePlan(entry, ctx = {}) {

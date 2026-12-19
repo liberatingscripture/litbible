@@ -122,8 +122,13 @@ export async function openPage(b, { kind = "account", open = "preview", hash = "
     has: (words) => root.textContent.includes(words),
     button: (label) => [...root.querySelectorAll("button")].find((el) => el.textContent.trim() === label) ?? null,
     labels: () => [...root.querySelectorAll("button")].map((el) => el.textContent.trim()),
-    /** Presses a button and waits for its step to end (it is busy until then). */
+    /**
+     * Presses a button and waits for its step to end (it is busy until then). A button not yet drawn
+     * is waited for a moment: with the website's Apple and Google ids set, the sign-in screen draws
+     * its buttons once the service has said which ways it offers (rule 19).
+     */
     async press(label) {
+      for (let i = 0; i < 100 && !page.button(label); i++) await new Promise((r) => setTimeout(r, 5));
       const el = page.button(label);
       if (!el) throw new Error(`no button “${label}” on the page; it has: ${page.labels().join(" | ")}`);
       el.click();

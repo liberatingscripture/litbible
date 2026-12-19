@@ -1,185 +1,111 @@
 ---
-import Layout from "../layouts/Layout.astro";
-import "../styles/pages/home.css";
-import "../styles/v2/home.css";
-import LscMark from "../components/LscMark.astro";
-import ContinueReading from "../components/ContinueReading.astro";
-import ReadMenu from "../components/ReadMenu.astro";
-import EmblemMark from "../components/EmblemMark.astro";
-import frauncesLatin500Url from "@fontsource/fraunces/files/fraunces-latin-500-normal.woff2";
+// Home, the front page (SITE-FEATHERBOA.md, "The front page"; FR-01 to FR-19).
+// Top to bottom: the first screen (BVJ's claim and question on a gray band,
+// the full name, and the way in), the letter, twelve Greek words as the
+// glossary draws them (a row that moves on by itself on a computer, Q487), two cards (three where Study runs), and the four
+// questions, drawn as cards too (E263). No green band; a launch's band is built off (LAUNCH_BAND). The
+// words are BVJ's, as the old page had them. A link that stands alone ends in
+// an arrow (Q396); a card's way on is a tinted button (E263). John 1:1 to 5 and its note left the first screen at BVJ's
+// word (Q460), so no scripture is on Home (src/pages/CLAUDE.md, "The front
+// page").
 import { getCollection } from "astro:content";
+import Layout from "../layouts/Layout.astro";
+import Icon from "../components/Icon.astro";
+import ContinueReading from "../components/ContinueReading.astro";
+import GlossaryPair from "../components/GlossaryPair.astro";
+import GlossaryGreek from "../components/GlossaryGreek.astro";
 import releaseNotes from "../data/release-notes.json";
 import { entryIds } from "../lib/release-notes-view.mjs";
-import { termLensFor } from "../lib/term-lens-data.mjs";
-import { markOrigin } from "../lib/term-words.mjs";
-import { htmlToPlainText, splitChapterVerses } from "../../scripts/lib/verse-text.mjs";
-import luke3 from "../data/chapters/luke-3.json";
+import { STUDY_HREF } from "../lib/places.mjs";
+import { LAUNCH, launchLive } from "../lib/launch.mjs";
+import { dayOf } from "../lib/news.mjs";
+import "../styles/pages/home.css";
 
-// ── Site 2.0 only (data-v2; SITE-2.0.md, "Home") ─────────────────────────
-// Everything below is built from the site's own data, so it stays true when
-// the translation, the glossary or the release notes change.
+// A launch's band under the first screen, for its set time (FR-15, NX-31):
+// its words and its last day are the launch's (src/lib/launch.mjs), none
+// yet. A build after its last day leaves it out, and the script below takes
+// it away in a browser whose day has passed it, since the page is built
+// once and read for days.
+const LAUNCH_BAND = LAUNCH?.band && launchLive(LAUNCH, dayOf()) ? { ...LAUNCH.band, until: LAUNCH.until } : null;
+// The band gone before it paints where the reader's day is past its last
+// (news.mjs's dayOf, repeated, since an inline script can't import).
+const BAND_DAY = `(function(){var b=document.querySelector("[data-launch-until]"),d=new Date(),p=function(n){return String(n).padStart(2,"0")};if(b&&b.getAttribute("data-launch-until")<d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate()))b.remove()})()`;
 
-// "Latest change": the newest release-notes entry, its date without the year
-// and the places it names (a description's label before " — "), then a link
-// to /release-notes. More than two places would crowd the line, so then only
-// the date shows.
-const latestNote = (releaseNotes as any[])[0];
-const latestId = latestNote ? entryIds(releaseNotes)[0] : "";
-const latestDate = latestNote ? String(latestNote.label).replace(/,\s*\d{4}$/, "") : "";
-const latestPlaces: string[] = latestNote
-  ? [...new Set<string>(latestNote.changes.map((c: any) => String(c.description).split(" — ")[0].trim()))]
+// The twelve pairs (FR-11, Q487): each is its glossary entry's own words, in
+// four sets of three, BVJ's three first. On a computer the row shows a set at
+// a time and moves on by itself (src/scripts/home-terms.js); on a phone it is
+// a row the reader swipes. BVJ chose agathos and kakos; the rest were
+// Claude's, with Atonement and Spirit in place of Submit and Hell (BVJ,
+// 2026-12-05).
+const PAIR_IDS = [
+  "faith-trust", "salvation-liberation", "righteousness-justness",
+  "good-beneficial", "bad-harmful", "sin-deviation",
+  "repentance-reorient-mind", "forgiveness-letting-go", "grace-generosity",
+  "church-called-community", "atonement-reconciliation", "spirit-life-breath",
+];
+// Home's word where the glossary's heading tells two entries apart
+// ("Good [2]" is agathos, beside kalos's "Good [1]"); the entry is unchanged.
+const HOME_WORD: Record<string, string> = { "good-beneficial": "Good" };
+const SETS = PAIR_IDS.length / 3;
+// A dot for each set of two, the most there can be (a tablet held upright;
+// Q489): sets of three, a computer's, show the first four, and the script
+// names each for its set.
+const DOTS = PAIR_IDS.length / 2;
+const entries = await getCollection("glossary");
+const pairs = PAIR_IDS.map((id) => {
+  const entry = entries.find((e) => e.data.id === id && !e.data.draft);
+  if (!entry) throw new Error(`Home's pair "${id}" has no glossary entry`);
+  return entry.data;
+});
+
+// "Latest change," quiet, under the buttons, as today (FR-08): the newest
+// release note's date without the year and the places it names (a
+// description's label before " — "), then "Release Notes," which opens that
+// note. More than two places would crowd the line, so then only the date.
+const latest = releaseNotes[0];
+const latestId = latest ? entryIds(releaseNotes)[0] : "";
+const latestDate = latest ? String(latest.label).replace(/,\s*\d{4}$/, "") : "";
+const latestPlaces: string[] = latest
+  ? [...new Set<string>(latest.changes.map((c) => String(c.description).split(" — ")[0].trim()))]
   : [];
 const latestLine = [latestDate, ...(latestPlaces.length <= 2 ? latestPlaces : [])]
   .filter(Boolean)
   .join(" · ");
 
-// The passage the chat lands on: the poetry block of Luke 3 that holds verse
-// 6, "all humanity will see the liberation of God," as published, with its
-// footnote letters and ids left off. Its key terms are the term lens's own
-// marks (term-lens-data.mjs), and the one the chat names ("liberation")
-// carries the lens's card, written out here.
-const PASSAGE_BOOK = "luke";
-const PASSAGE_CHAPTER = 3;
-const PASSAGE_VERSE = 6;
-const LANDING_WORD = "liberation";
-const passageParas: string[] = (luke3 as any).paragraphs ?? [];
-const blockAt = passageParas.findIndex(
-  (p) => /^<blockquote\b/.test(p) && new RegExp(`<sup\\b[^>]*\\bid="v${PASSAGE_VERSE}"`).test(p),
-);
-const verseIdsIn = (html: string) => [...html.matchAll(/<sup\b[^>]*\bid="v(\d+)"/g)].map((m) => Number(m[1]));
-
-type PassageCard = {
-  id: string;
-  word: string;
-  traditional: string[];
-  greek: string[];
-  same: boolean;
-  also: string;
-  title: string;
-};
-
-let passageHtml = "";
-let passageRef = "";
-let passageCard: PassageCard | null = null;
-
-if (blockAt >= 0) {
-  const block = passageParas[blockAt];
-  const before = passageParas.slice(0, blockAt).join(" ");
-  const ownIds = verseIdsIn(block);
-  // A block that opens mid-verse continues the last verse before it.
-  const opensMidVerse = !/^<blockquote\b[^>]*>(?:<p\b[^>]*>)?(?:<span class="vglue">)?<sup\b[^>]*\bid="v\d+"/.test(block);
-  const priorIds = verseIdsIn(before);
-  const firstVerse = opensMidVerse ? priorIds[priorIds.length - 1] : ownIds[0];
-  const lastVerse = ownIds[ownIds.length - 1];
-  passageRef = `Luke ${PASSAGE_CHAPTER}:${firstVerse}${lastVerse !== firstVerse ? `–${lastVerse}` : ""}`;
-
-  const html = block
-    .replace(/<sup\b[^>]*class="fn-ref"[^>]*>[\s\S]*?<\/sup>/g, "")
-    .replace(/\s+id="[^"]*"/g, "")
-    .replace(/&nbsp;/g, " ");
-
-  // The block as tags and text, each text piece knowing its verse.
-  const segs: { tag: boolean; s: string; v: number }[] = [];
-  let verse = firstVerse;
-  let inVn = false;
-  for (const s of html.split(/(<[^>]+>)/)) {
-    if (!s) continue;
-    if (s.startsWith("<")) {
-      if (/^<sup\b[^>]*\bclass="vn"/.test(s)) inVn = true;
-      else if (s === "</sup>") inVn = false;
-      segs.push({ tag: true, s, v: verse });
-    } else {
-      if (inVn) verse = Number(s.trim()) || verse;
-      segs.push({ tag: inVn, s, v: verse });
-    }
-  }
-
-  const countIn = (hay: string, needle: string) => {
-    let n = 0;
-    for (let i = hay.indexOf(needle); i !== -1; i = hay.indexOf(needle, i + 1)) n++;
-    return n;
-  };
-
-  const entries = new Map(
-    (await getCollection("glossary"))
-      .filter((e) => !e.data.draft)
-      .map((e) => [e.data.id, e.data]),
-  );
-  const lens = termLensFor(PASSAGE_BOOK, PASSAGE_CHAPTER, passageParas, entries as any);
-  const verses = splitChapterVerses(passageParas);
-  const wraps: { seg: number; at: number; len: number; open: boolean }[] = [];
-  let landing: any = null;
-
-  for (const mark of lens.marks as any[]) {
-    if (mark.v < firstVerse || mark.v > lastVerse) continue;
-    const needle = String(mark.text).replace(/\s+/g, " ").toLowerCase();
-    // Occurrences of this verse that fall before the block.
-    let prior = 0;
-    if (mark.v === firstVerse && opensMidVerse) {
-      const from = before.lastIndexOf(`id="v${mark.v}"`);
-      const head = htmlToPlainText(before.slice(from).replace(/^[^>]*>\d+<\/sup>/, "")).toLowerCase();
-      prior = countIn(head, needle);
-      if (!verses.has(mark.v)) continue;
-    }
-    let want = mark.k - prior;
-    if (want < 0) continue;
-    for (let i = 0; i < segs.length && want >= 0; i++) {
-      const sg = segs[i];
-      if (sg.tag || sg.v !== mark.v) continue;
-      const low = sg.s.toLowerCase();
-      for (let at = low.indexOf(needle); at !== -1; at = low.indexOf(needle, at + 1)) {
-        if (want-- > 0) continue;
-        const clash = wraps.some((w) => w.seg === i && at < w.at + w.len && w.at < at + needle.length);
-        if (!clash) {
-          const open = !landing && needle === LANDING_WORD;
-          if (open) landing = { mark, word: sg.s.slice(at, at + needle.length) };
-          wraps.push({ seg: i, at, len: needle.length, open });
-        }
-        break;
-      }
-    }
-  }
-
-  // Wrap from the end, so an earlier position in a piece never moves.
-  wraps.sort((a, b) => b.seg - a.seg || b.at - a.at);
-  for (const w of wraps) {
-    const s = segs[w.seg].s;
-    const cls = w.open ? "v2-home__term v2-home__term--open" : "v2-home__term";
-    segs[w.seg].s = `${s.slice(0, w.at)}<span class="${cls}">${s.slice(w.at, w.at + w.len)}</span>${s.slice(w.at + w.len)}`;
-  }
-  passageHtml = segs.map((sg) => sg.s).join("");
-
-  if (landing) {
-    const term = (lens.terms as any)[landing.mark.id];
-    const from = markOrigin(term, landing.mark);
-    const others = (term.renderings ?? [])
-      .filter((r: any) => r.form.toLowerCase() !== String(landing.mark.form).toLowerCase())
-      .slice(0, 4);
-    passageCard = {
-      id: landing.mark.id,
-      word: landing.word,
-      traditional: from.traditional,
-      greek: from.greek,
-      same: from.traditional.length === 1 && from.traditional[0].toLowerCase() === landing.word.toLowerCase(),
-      also: others.map((r: any) => `${r.form} (${r.count})`).join(", "),
-      title: term.title,
-    };
-  }
-}
-
-// "faith or believe", as the term lens's card lists more than one word.
-const listJoin = (words: string[], i: number) =>
-  i === 0 ? "" : words.length === 2 ? " or " : i === words.length - 1 ? ", or " : ", ";
+const QUESTIONS = [
+  {
+    q: "What values guide this effort?",
+    a: "Faithfulness to the Greek, reading with the damned, sidestepping religious jargon, trusting that God is always like Jesus, and more.",
+    href: "/translation-commitments",
+    go: "Read the Commitments",
+  },
+  {
+    q: "Who created the LIT and why?",
+    a: "Like most adventures, mine started with things going wrong.",
+    href: "/about",
+    go: "Read my story",
+  },
+  {
+    q: "Who keeps all this going?",
+    a: "I started the Liberating Scripture Collective, a nonprofit, to sustain the LIT and grow the teaching and care around it.",
+    href: "/liberating-scripture-collective",
+    go: "Meet the Collective",
+  },
+  {
+    q: "Can you show your work?",
+    a: "I write up the thorny translation calls, the Greek, and the ideas behind the LIT as articles you can dig into.",
+    href: "/articles",
+    go: "Read the articles",
+  },
+];
 ---
 
 <Layout
   title="Liberation and Inclusion Translation"
   description="A trauma-informed, justice-oriented translation of the Bible from the original languages."
   canonical="https://litbible.net/"
-  bg="green"
 >
   <Fragment slot="head">
-    <link rel="preload" href={frauncesLatin500Url} as="font" type="font/woff2" crossorigin="anonymous" />
     <script type="application/ld+json" set:html={JSON.stringify({
       "@context": "https://schema.org",
       "@type": "WebSite",
@@ -202,516 +128,168 @@ const listJoin = (words: string[], i: number) =>
       }
     })} />
   </Fragment>
-  {/* HERO */}
-  <section class="hero">
-    <div class="hero-wrap container">
-      <svg
-        class="hero-shape"
-        viewBox="0 0 1000 520"
-        preserveAspectRatio="none"
-        aria-hidden="true"
-      >
-        <path
-          fill="var(--page-bg)"
-          d="
-            M 80 0
-            L 920 0
 
-            C 960 60, 960 160, 920 260
-            C 880 360, 880 460, 920 520
-
-            L 80 520
-
-            C 40 460, 40 360, 80 260
-            C 120 160, 120 60, 80 0
-            Z
-          "
-        ></path>
-      </svg>
-
-      <EmblemMark class="v2-home__emblem" />
-
-      <div class="hero-content">
-        <div class="hero-inner">
-          <p class="hero-lead">
-            The Bible is a library of sacred literature from <span class="v2-home__hl">oppressed &amp;
-            marginalized communities.</span>
-          </p>
-
-          <p class="hero-question">
-            <em>
-              So why do we translate it to justify more trauma,
-              authoritarianism, and exclusion?
-            </em>
-          </p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  {/* TITLE + READ MENU */}
-  <section
-    class="title-block title-block--with-menu"
-    aria-labelledby="lit-title"
-  >
-    <div class="title-block__inner container">
-      <p class="title-small">Introducing</p>
-
-      <h1 id="lit-title" class="title-stack">
-        <span class="title-medium">The</span>
-        <span class="title-large">Liberation</span>
-        <span class="title-medium">and</span>
-        <span class="title-large">Inclusion</span>
-        <span class="title-large">Translation</span>
-      </h1>
-
-      <p class="title-small title-sub">of the Christian Scriptures</p>
-
-      <ContinueReading class="title-continue" />
-
-      {/* Site 2.0: the card's one row (BVJ: "Home card row: 1 row"): the
-          passage picker, the search field, and the Study Desk. The picker
-          waits in a template and the field is the header's own SearchBar
-          (one per page; its ids are fixed), both put in place by the script
-          below, with the stamp only. The Study Desk link shows only while
-          the desk runs (ReadMenu's rule for .read-menu__desk), as on /read. */}
-      <div class="v2-home__actions" data-v2 data-v2-home-row>
-        <div class="v2-home__picker" data-v2-home-picker-slot>
-          <template data-v2-home-picker><ReadMenu /></template>
-        </div>
-        <div class="v2-home__search" data-v2-home-search-slot></div>
-        <a class="read-menu__desk v2-home__desk" href="/desk/">
-          <svg class="read-menu__icon" viewBox="0 0 24 24" width="1em" height="1em" fill="none"
-               stroke="currentColor" stroke-width="2" stroke-linecap="round"
-               stroke-linejoin="round" aria-hidden="true" focusable="false">
-            <path d="M4 21h9M8.5 21V8a4 4 0 0 1 4-4h2" />
-            <path d="M14.5 4h3l2.5 6h-8z" />
-            <path d="M16 13.5v2" />
-          </svg>
-          <span>Study Desk</span>
-        </a>
-      </div>
-
-      {latestLine && (
-        <p class="v2-home__latest" data-v2 data-pagefind-ignore>
-          Latest change: {latestLine} · <a href="/release-notes/">Release Notes</a>
+  <div class="home">
+    {/* THE FIRST SCREEN: the claim and question, the name, and the way in */}
+    <section class="home-first" aria-labelledby="home-name">
+      <div class="home-first__claim">
+        <p class="home-claim">
+          The Bible is a library of sacred literature from oppressed &amp;
+          marginalized communities.
         </p>
-      )}
+        <p class="home-question">
+          So why do we translate it to justify more trauma, authoritarianism,
+          and exclusion?
+        </p>
+      </div>
 
-      {/* Site 2.0, with the stamp only (Layout.astro sets it before first
-          paint, so this runs before the row is drawn): the picker is made
-          from its template, and the header's SearchBar moves into the row.
-          The header's search buttons are hidden with the stamp (v2/home.css),
-          since the page now has its own field, and "/" (the
-          lit:search-open event) is answered here by focusing that field
-          rather than opening the header's emptied strip. Without the stamp
-          this does nothing at all. */}
-      <script is:inline>
-        (() => {
-          if (!document.documentElement.hasAttribute("data-restyle")) return;
-          const row = document.querySelector("[data-v2-home-row]");
-          if (!row) return;
-          const tpl = row.querySelector("template[data-v2-home-picker]");
-          const pickerSlot = row.querySelector("[data-v2-home-picker-slot]");
-          if (tpl && pickerSlot) pickerSlot.append(tpl.content.cloneNode(true));
-          const bar = document.querySelector("#headerSearch [data-searchbar]");
-          const searchSlot = row.querySelector("[data-v2-home-search-slot]");
-          if (!bar || !searchSlot) return;
-          searchSlot.append(bar);
-          const input = bar.querySelector("input[type='search']");
-          window.addEventListener(
-            "lit:search-open",
-            (event) => {
-              event.stopImmediatePropagation();
-              input?.focus({ preventScroll: true });
-              input?.scrollIntoView({ block: "nearest" });
-            },
-            true,
-          );
-        })();
-      </script>
-    </div>
-  </section>
+      <div class="home-first__way">
+        {/* One sentence in three parts, the middle one large (Q162), in three
+            lines of its own, "&" with "Inclusion" (Q460). The spaces between
+            the parts and the lines are kept, so it reads and copies whole. */}
+        <h1 id="home-name" class="home-name">
+          <span class="home-name__first">Introducing the</span>
+          <span class="home-name__lit"><span class="home-name__line">Liberation</span> <span class="home-name__line">&amp;&nbsp;Inclusion</span> <span class="home-name__line">Translation</span></span>
+          <span class="home-name__last">of the Christian Scriptures</span>
+        </h1>
+        <p class="home-for"><span class="home-for__words">A Bible that’s <em>for</em> everyone</span></p>
 
-  {/* INTRO */}
-  <section class="intro" aria-labelledby="intro-title">
-    <div class="intro-inner container">
-      <h2 id="intro-title" class="intro-eyebrow">Hi there. I’m Brandon.</h2>
+        <div class="home-actions">
+          <a class="kit-btn kit-btn--filled kit-btn--large" href="/john-1/">Read John 1</a>
+          <a class="kit-btn kit-btn--tinted kit-btn--large" href="/read/" data-picker-open="chapters">
+            Choose a passage
+            <Icon name="down" />
+          </a>
+          <ContinueReading large />
+        </div>
 
-      <p class="intro-lead">
-        No, I don’t want my kids near most Bibles, either.
-      </p>
+        {latestLine && (
+          <p class="home-latest" data-pagefind-ignore>
+            Latest change: {latestLine} · <a href={`/release-notes/#${latestId}`}>Release Notes</a>
+          </p>
+        )}
+      </div>
+    </section>
 
-      <p class="intro-lead">I don’t want it to hurt them like it hurt me.</p>
+    {
+      LAUNCH_BAND && (
+        <>
+          <section class="home-launch" aria-label="Announcement" data-launch-until={LAUNCH_BAND.until}>
+            <p>{LAUNCH_BAND.text}</p>
+            <a class="kit-btn kit-btn--filled" href={LAUNCH_BAND.href}>{LAUNCH_BAND.label}</a>
+          </section>
+          <script is:inline set:html={BAND_DAY} />
+        </>
+      )
+    }
 
-      <p class="intro-lead">
-        That’s why I’ve been translating it for them since 2020.
-      </p>
-
-      <p class="intro-body">
+    {/* THE LETTER, whole */}
+    <section class="home-letter" aria-labelledby="home-letter-title">
+      <h2 id="home-letter-title" class="home-letter__eyebrow">Hi there. I’m Brandon.</h2>
+      <p class="home-letter__open">No, I don’t want my kids near most Bibles, either.</p>
+      <p class="home-letter__line">I don’t want it to hurt them like it hurt me.</p>
+      <p class="home-letter__line">That’s why I’ve been translating it for them since 2020.</p>
+      <p class="home-letter__body">
         All from a trauma-informed, cringe-mindful, liberationist lens.
       </p>
+      <p class="home-letter__body">One Greek word at a time.</p>
+    </section>
 
-      <p class="intro-body">One Greek word at a time.</p>
-    </div>
-  </section>
-
-  {/* CALLOUT */}
-  <section class="callout" data-animate="underline">
-    <div class="callout-inner container">
-      <div class="callout-panel">
-        <h2 class="callout-head">
-          Turns out there’s some
-          <span class="callout-underline">
-            really
-            <svg
-              class="callout-underline-svg"
-              viewBox="0 0 220 26"
-              aria-hidden="true"
-              focusable="false"
-            >
-              <path
-                class="callout-underline-path"
-                d="M6 18 C 55 6, 120 6, 214 16"></path>
-            </svg>
-          </span>
-          good stuff in there.
-        </h2>
-
-        {/* Today's look only: 2.0 has no button here (BVJ, 2026-11-17; SITE-2.0.md). */}
-        <a
-          class="callout-cta footer-cta"
-          href="/read"
-          aria-label="Read the Liberation and Inclusion Translation now"
-          data-v1
-        >
-          <span>Read Now</span>
-        </a>
-      </div>
-    </div>
-
-    <div class="callout-diagonal" aria-hidden="true"></div>
-  </section>
-
-  {/* Underline animation */}
-  <script type="module">
-    (() => {
-      const sections = document.querySelectorAll('[data-animate="underline"]');
-      if (sections.length === 0) return;
-
-      const observer = new IntersectionObserver(
-        (entries, obs) => {
-          for (const entry of entries) {
-            if (entry.isIntersecting) {
-              entry.target.classList.add("is-visible");
-              obs.unobserve(entry.target);
-            }
+    {/* TWELVE PAIRS: each is its glossary entry's head, and opens it. One
+        list that scrolls sideways; home-terms.js moves it on a computer and
+        draws its Pause and dots (Q487). */}
+    <section class="home-pairs" aria-labelledby="home-pairs-title" data-home-terms>
+      <h2 id="home-pairs-title" class="sr-only">Twelve words in the LIT</h2>
+      <ul class="home-pairs__list" aria-labelledby="home-pairs-title" tabindex="0" data-home-terms-row>
+        {
+          pairs.map((p) => (
+            <li class="home-pair">
+              <h3 class="home-pair__title">
+                <a class="home-pair__link" href={`/glossary/#${p.id}`}>
+                  <GlossaryPair traditional={HOME_WORD[p.id] ?? p.traditional} lit={p.lit} note={p.note} />
+                </a>
+              </h3>
+              <GlossaryGreek id={p.id} greek={p.greek} class="home-pair__greek" />
+            </li>
+          ))
+        }
+      </ul>
+      <span class="home-pairs__probe" aria-hidden="true" data-home-terms-probe></span>
+      <div class="home-pairs__controls">
+        {/* Its word beside its icon, as every icon but six has ("Icons") */}
+        <button class="kit-btn kit-btn--plain home-pairs__pause" type="button" data-home-terms-pause>
+          <Icon name="pause" class="icon home-pairs__when-moving" />
+          <Icon name="play" class="icon home-pairs__when-stopped" />
+          <span data-home-terms-word>Pause</span>
+        </button>
+        <div class="home-pairs__dots">
+          {
+            Array.from({ length: DOTS }, (_, i) => (
+              <button class="home-pairs__dot" type="button" aria-label={i < SETS ? `Words ${i * 3 + 1} to ${i * 3 + 3}` : undefined} aria-current={i === 0 ? "true" : undefined} hidden={i >= SETS} data-home-terms-dot>
+                <span><i></i></span>
+              </button>
+            ))
           }
-        },
-        { threshold: 0.35 },
-      );
-
-      sections.forEach((s) => observer.observe(s));
-    })();
-  </script>
-
-  {/* CHAT */}
-  <section class="chat-block" aria-labelledby="chat-block-title">
-    <div class="chat-block__inner container">
-      <h2 id="chat-block-title" class="sr-only">
-        A conversation about salvation and liberation
-      </h2>
-
-      <div class="chat-thread">
-        <div class="chat-bubble chat-bubble--left" data-animate="in">
-          <p>Tell me more of this <em>good stuff</em>…</p>
-        </div>
-
-        <div class="chat-bubble chat-bubble--right" data-animate="in">
-          <p>
-            “Salvation” was one of the first words I worked through. I picture
-            floating on clouds, being rescued from hell. The sinner’s prayer,
-            and all that.
-          </p>
-        </div>
-
-        <div class="chat-bubble chat-bubble--left" data-animate="in">
-          <p>That’s not what salvation is about?</p>
-        </div>
-
-        <div class="chat-bubble chat-bubble--right" data-animate="in">
-          <p>
-            Well, to a lot of Christians it is. But that word traps them in the
-            wrong story. Jesus freed the oppressed and cast down the mighty.
-            That sounds less like salvation and more like…
-          </p>
-        </div>
-
-        <div
-          class="chat-bubble chat-bubble--left chat-bubble--center"
-          data-animate="in"
-        >
-          <p>Liberation</p>
-        </div>
-
-        <div class="chat-bubble chat-bubble--right" data-animate="in">
-          <p>Exactly! Did you scroll ahead or something?</p>
         </div>
       </div>
+      <a class="kit-btn kit-btn--plain kit-go home-pairs__all" href="/glossary/">Read the glossary</a>
+    </section>
 
-      {/* Site 2.0: the passage the chat lands on, beside it (built above). */}
-      {passageHtml && (
-        <div class="v2-home__sample" data-v2 data-pagefind-ignore>
-          <div class="v2-home__sample-head">
-            <p class="v2-label">From the LIT · {passageRef}</p>
-            <a class="v2-home__arrow" href={`/${PASSAGE_BOOK}-${PASSAGE_CHAPTER}`}>Read Luke {PASSAGE_CHAPTER} →</a>
-          </div>
-          <div class="v2-home__passage" set:html={passageHtml} />
-          {passageCard && (
-            <div class="v2-home__card" role="group" aria-label={`Key term: ${passageCard.word}`}>
-              <p class="v2-home__card-word">{passageCard.word}</p>
-              <p class="v2-home__card-origin">
-                {passageCard.traditional.length > 0 && !passageCard.same && (
-                  <>Traditionally {passageCard.traditional.map((w, i) => (<>{listJoin(passageCard!.traditional, i)}<em>{w}</em></>))} · </>
-                )}Greek {passageCard.greek.map((w, i) => (<>{listJoin(passageCard!.greek, i)}<em>{w}</em></>))}
-              </p>
-              {passageCard.also && (
-                <p class="v2-home__card-also">Also rendered: {passageCard.also}</p>
-              )}
-              <a class="v2-home__arrow v2-home__card-jump" href={`/glossary/#${passageCard.id}`}>{passageCard.title} in the glossary →</a>
-            </div>
-          )}
+    {/* CARDS, as the site's other cards are drawn (Q395): apps, Study, podcast (E250) */}
+    <section class="home-cards" aria-labelledby="home-cards-title">
+      <h2 id="home-cards-title" class="sr-only">Ways in</h2>
+      <div class="home-cards__grid">
+        <div class="home-card">
+          <h3 class="home-card__title">What if I’d rather read on my phone?</h3>
+          <p>
+            The whole translation lives in free iPhone and Android apps,
+            offline, with notes, highlights, and daily and Lectionary readings.
+          </p>
+          <a class="kit-btn kit-btn--tinted" href="/apps">Get the app</a>
         </div>
-      )}
-    </div>
-  </section>
 
-  {/* Chat animation */}
-  <script type="module">
-    (() => {
-      const reduceMotion = window.matchMedia(
-        "(prefers-reduced-motion: reduce)",
-      ).matches;
-      if (reduceMotion) return;
-
-      const els = document.querySelectorAll('[data-animate="in"]');
-      if (!("IntersectionObserver" in window) || els.length === 0) return;
-
-      const io = new IntersectionObserver(
-        (entries) => {
-          for (const entry of entries) {
-            if (entry.isIntersecting) {
-              entry.target.classList.add("is-in");
-              io.unobserve(entry.target);
-            }
-          }
-        },
-        { threshold: 0.15 },
-      );
-
-      els.forEach((el, i) => {
-        if (!(el instanceof HTMLElement)) return;
-        el.style.setProperty("--stagger", `${i * 70}ms`);
-        io.observe(el);
-      });
-    })();
-  </script>
-
-  {/* QUESTIONS */}
-  <section class="questions-block" aria-labelledby="questions-title">
-    <div class="questions-block__inner container">
-      <h2 id="questions-title" class="questions-block__title">
-        I’ve got more questions…
-      </h2>
-
-      <div class="questions-grid">
-        {/* Card 1 */}
-        <article class="question-card">
-          <div class="question-card__media">
-            <img
-              src="/images/open-bible.webp"
-              alt="A Bible open to Matthew with handwritten study notes and a reference book"
-              width="600"
-              height="400"
-              loading="lazy"
-              decoding="async"
-            />
-          </div>
-
-          <h3 class="question-card__question">
-            What values guide this effort?
-          </h3>
-
-          <p class="question-card__answer">
-            Faithfulness to the Greek, reading with the damned, sidestepping
-            religious jargon, trusting that God is always like Jesus, and more.
+        <div class="home-card home-card--study" data-home-study>
+          <h3 class="home-card__title">What if I’m <em>also</em> a Bible nerd?</h3>
+          <p>
+            The whole New Testament in one scroll, with your notes and the
+            Greek alongside when you want them.
           </p>
-
-          <a
-            class="question-cta"
-            href="/translation-commitments"
-            aria-label="Read the translation commitments"
-          >
-            <span>More about Commitments</span>
-          </a>
-        </article>
-
-        {/* Card 2 */}
-        <article class="question-card">
-          <div class="question-card__media">
-            <img
-              src="/images/upside-down.webp"
-              alt="A hand holding a glass sphere reflecting a city skyline at sunset"
-              width="600"
-              height="450"
-              loading="lazy"
-              decoding="async"
-            />
+          <div class="home-card__actions">
+            <a class="kit-btn kit-btn--tinted" href={`${STUDY_HREF}?place=john-1`}>Study John 1</a>
+            <a class="kit-btn kit-btn--plain" href="/john-3/?desk-tour" data-tour-offer hidden>Take the tour</a>
           </div>
+        </div>
 
-          <h3 class="question-card__question">
-            Who are you, to translate the Bible?!
-          </h3>
-
-          <p class="question-card__answer">
-            Let’s start with the first three words of that question…
+        <div class="home-card">
+          <h3 class="home-card__title">What if I’m more of an auditory learner?</h3>
+          <p>
+            I cohost a podcast where we work through the LIT one chapter or big
+            idea at a time. It’s called “Found in Translation.”
           </p>
-
-          <a
-            class="question-cta"
-            href="/about"
-            aria-label="Learn about Brandon and the project background"
-          >
-            <span>I’m just a person</span>
-          </a>
-        </article>
-
-        {/* Card 3 */}
-        <article class="question-card v2-home__q--thumb v2-home__q--framed">
-          <div class="question-card__text">
-            <div class="question-card__media">
-              <img
-                src="/images/fit-cover.webp"
-                alt="Found in Translation podcast cover"
-                width="600"
-                height="600"
-                loading="lazy"
-                decoding="async"
-              />
-            </div>
-
-            <h3 class="question-card__question">
-              What if I’m more of an auditory learner?
-            </h3>
-
-            <p class="question-card__answer">
-              I cohost a podcast where we work through the LIT one chapter or big
-              idea at a time. It’s called “Found in Translation.”
-            </p>
-          </div>
-
-          <a
-            class="question-cta"
-            href="/podcast"
-            aria-label="Listen to the Found in Translation podcast"
-          >
-            <span>Listen now</span>
-          </a>
-        </article>
-
-        {/* Card 4 */}
-        <article class="question-card v2-home__q--thumb">
-          <div class="question-card__text">
-            <div class="question-card__media question-card__media--mark">
-              <LscMark
-                size={600}
-                title="The Liberating Scripture Collective logo: a dove taking flight"
-              />
-            </div>
-
-            <h3 class="question-card__question">
-              Who keeps all this going?
-            </h3>
-
-            <p class="question-card__answer">
-              I started the Liberating Scripture Collective, a nonprofit, to
-              sustain the LIT and grow the teaching and care around it.
-            </p>
-          </div>
-
-          <a
-            class="question-cta"
-            href="/liberating-scripture-collective"
-            aria-label="Meet the Liberating Scripture Collective"
-          >
-            <span>Meet the Collective</span>
-          </a>
-        </article>
-
-        {/* Card 5 */}
-        <article class="question-card">
-          <div class="question-card__media">
-            <img
-              src="/images/articles/stars-and-sand.webp"
-              alt="Silhouetted figures atop a glowing orange sand dune under a star-filled night sky"
-              width="600"
-              height="600"
-              loading="lazy"
-              decoding="async"
-            />
-          </div>
-
-          <h3 class="question-card__question">
-            Can you show your work?
-          </h3>
-
-          <p class="question-card__answer">
-            I write up the thorny translation calls, the Greek, and the ideas
-            behind the LIT as articles you can dig into.
-          </p>
-
-          <a
-            class="question-cta"
-            href="/articles"
-            aria-label="Read articles about the translation"
-          >
-            <span>Read the articles</span>
-          </a>
-        </article>
-
-        {/* Card 6 */}
-        <article class="question-card v2-home__q--thumb">
-          <div class="question-card__text">
-            <div class="question-card__media">
-              <img
-                src="/assets/images/lit-app-icon-ios.webp"
-                alt="The LIT Bible app icon: a glowing multicolor mark over a book with a red bookmark"
-                width="600"
-                height="600"
-                loading="lazy"
-                decoding="async"
-              />
-            </div>
-
-            <h3 class="question-card__question">
-              What if I’d rather read on my phone?
-            </h3>
-
-            <p class="question-card__answer">
-              The whole translation lives in free iPhone and Android apps,
-              offline, with notes, highlights, and daily and Lectionary readings.
-            </p>
-          </div>
-
-          <a
-            class="question-cta"
-            href="/apps"
-            aria-label="Get the LIT Bible apps"
-          >
-            <span>Get the apps</span>
-          </a>
-        </article>
+          <a class="kit-btn kit-btn--tinted" href="/found-in-translation-podcast">Listen now</a>
+        </div>
       </div>
-    </div>
-  </section>
+    </section>
+
+    {/* THE FOUR QUESTIONS, a list of cards drawn as the cards above are (E263) */}
+    <section class="home-questions" aria-labelledby="home-questions-title">
+      <h2 id="home-questions-title" class="home-questions__title">I’ve got more questions…</h2>
+      <ul class="home-questions__list">
+        {
+          QUESTIONS.map((item) => (
+            <li class="home-card">
+              <h3 class="home-card__title">{item.q}</h3>
+              <p>{item.a}</p>
+              <a class="kit-btn kit-btn--tinted" href={item.href}>{item.go}</a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+  </div>
+
+  <script>
+    import { startHomeTerms } from "../scripts/home-terms.js";
+    startHomeTerms();
+  </script>
 </Layout>

@@ -148,7 +148,7 @@ test("passageFromVerses: with no chapter there are no verseCopy keys at all", ()
   assert.deepEqual(p, { bookKey: "john", chapter: 1, verse: 1, endVerse: 2 });
 });
 
-/* ── passageForReference ("+ Passage", BA127) ─────────────────────────── */
+/* ── passageForReference ("Passage…", BA127) ─────────────────────────── */
 
 // Romans 8 has 39 verses; Matthew 17 has no verse 21 (a gap the LIT keeps).
 const versesTo = (n, skip = []) =>

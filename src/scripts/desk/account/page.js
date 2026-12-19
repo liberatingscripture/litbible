@@ -27,7 +27,7 @@
 // buttons wherever they show, with the Terms of Use and the Privacy Policy
 // as links (Fable's research, STUDY-DESK-LEGAL-RESEARCH.md, question 4).
 
-import { ACCOUNT_PATH, HELP_COPIES, HELP_KEPT, PRIVACY_HREF, TERMS_HREF, WORDS, signedInWords, waitingWords } from "../../../lib/desk-account-words.mjs";
+import { ACCOUNT_PATH, HELP_COPIES, HELP_KEPT, PRIVACY_HREF, TERMS_HREF, WORDS, madeNewGoneWords, madeNewWords, signedInWords, waitingWords } from "../../../lib/desk-account-words.mjs";
 import {
   AccountRefusal,
   addProviderWay,
@@ -43,13 +43,13 @@ import {
   signInWithProvider,
   signUpWithPasskey,
 } from "../../../lib/desk-account-session.mjs";
-import { PROVIDER_CLIENTS, answersKept, anyClient, authorizeAddress, offered, readReturn, returnAddress } from "../../../lib/desk-account-providers.mjs";
+import { PROVIDERS, PROVIDER_CLIENTS, answersKept, anyClient, authorizeAddress, keptLapsed, offered, readReturn, returnAddress } from "../../../lib/desk-account-providers.mjs";
 import { passkeysHere } from "../../../lib/desk-passkey.mjs";
 import { SERVICES, allowedService, peekLink } from "../../../lib/desk-sync-link.mjs";
 import { createApi } from "../sync/service.js";
 import { openSyncDb } from "../sync/sync-db.js";
 import { keptShown, noticesBox, noticesList } from "./notices.js";
-import { button, confirmBox, focusConfirm, h, screens } from "./ui.js";
+import { button, confirmBox, focusConfirm, h, providerButton, screens } from "./ui.js";
 
 /** The code a scanned or followed link carries after its `#` (`#a=<16 characters>`), or null. Nothing after a `#` is ever sent. */
 export function codeInHash(hash) {
@@ -61,12 +61,24 @@ export function codeInHash(hash) {
  * Starts the page in `root`. Resolves to null where accounts aren't open
  * (the page's own note stays), else to the page's context, which tests read.
  *
- * @param {{ root?: Element, open?: "preview" | "local" | null, env?: object }} [options]
- *   `open` is the switch's value (account-gate.js reads it). `env` replaces
+ * @param {{ root?: Element, open?: "production" | "preview" | "local" | null, env?: object }} [options]
+ *   `open` is the service this page's address signs in to, a key of SERVICES
+ *   (account-gate.js reads it), or null where accounts are closed there. `env` replaces
  *   the browser's parts in tests: fetch, credentials, idb, pageOrigin,
  *   userAgent, setTimer, clearTimer, random, turnstile, and `sync` (handed
  *   to ../sync/start.js).
  */
+/**
+ * The service as a branch's preview draws it (pageService's "look"): every way to sign in on, no
+ * check that a reader is a person, and every other step refused with `look_only`, which
+ * failureWords says as WORDS.lookOnly. It answers in place of fetch, so nothing is sent anywhere.
+ */
+export async function lookFetch(url, init = {}) {
+  const ways = `${init.method ?? "GET"} ${new URL(url).pathname}` === "GET /sign-in";
+  const body = ways ? { ways: [...PROVIDERS], turnstile: null } : { error: "not_allowed", reason: "look_only" };
+  return new Response(JSON.stringify(body), { status: ways ? 200 : 403, headers: { "Content-Type": "application/json" } });
+}
+
 export async function start({ root = document.querySelector("[data-account-page]"), open = null, env = {} } = {}) {
   if (!root) return null;
   const win = env.win ?? window;
@@ -79,8 +91,12 @@ export async function start({ root = document.querySelector("[data-account-page]
 
   // A browser that is linked uses its link's service, whatever the switch says.
   const link = desk ? await peekLink({ idb }) : null;
-  const service = allowedService(link ? link.service : open ? SERVICES[open] : null, pageOrigin);
+  // A branch's preview shows the look (BVJ, 2026-12-18): no service takes that address, so lookFetch
+  // stands in for one and nothing leaves the page.
+  const look = open === "look" && !link;
+  const service = look ? SERVICES.preview : allowedService(link ? link.service : open ? SERVICES[open] : null, pageOrigin);
   if (!service) return null;
+  const send = look ? lookFetch : env.fetch;
 
   // A link that carries a code: read it and take it out of the address before anything else runs.
   let pendingCode = null;
@@ -123,11 +139,11 @@ export async function start({ root = document.querySelector("[data-account-page]
   ui.show(h("p", { class: "account__loading", text: WORDS.loading }));
 
   const db = await openSyncDb({ idb });
-  const door = createApi({ service, signIn: true, fetch: env.fetch, pageOrigin }).call;
+  const door = createApi({ service, signIn: true, fetch: send, pageOrigin }).call;
 
   /** What the page knows. `passkey` holds a PRF output for one step and is never stored. */
   const S = { kind, desk, service, link, session: null, join: null, passkey: null, account: null, ways: null, connector: null, store: null, nb: null, pendingCode };
-  const sessionCall = createApi({ service, token: () => S.session?.token ?? null, fetch: env.fetch, pageOrigin }).call;
+  const sessionCall = createApi({ service, token: () => S.session?.token ?? null, fetch: send, pageOrigin }).call;
   /** The service, with this browser's sign-in: the page's own while it has one, else the sync's. */
   const call = (method, path, body) => (S.session || !S.connector ? sessionCall(method, path, body) : S.connector.call(method, path, body));
   const credentials = () => env.credentials ?? win.navigator.credentials;
@@ -139,7 +155,7 @@ export async function start({ root = document.querySelector("[data-account-page]
   const pageTitle = doc.querySelector(".account-page__title")?.textContent.trim() ?? null;
   const title = (text) => h(kind === "delete" ? "h3" : "h2", { class: text === pageTitle ? "account__title sr-only" : "account__title", text });
 
-  const ctx = { S, ui, db, door, call, env, win, doc, credentials, locale, title, refresh, route, signIn, showSignedOut, basicsParts, forget, providers, leaveFor, header };
+  const ctx = { S, ui, db, door, call, env, win, doc, credentials, locale, title, refresh, route, signIn, showSignedOut, basicsParts, madeNewPart, forget, providers, leaveFor, header };
 
   /* ── The account, read ─────────────────────────────────────────────── */
 
@@ -196,6 +212,9 @@ export async function start({ root = document.querySelector("[data-account-page]
   async function took(got) {
     S.passkey = got.passkey ?? null;
     S.session = { v: 1, service, token: got.token, expires: got.expires ?? null, way: got.way ?? null, rpId: got.passkey?.rpId ?? null };
+    // A sign-in with Apple or Google that made the account says so, kept with it so a reload still offers
+    // "I already have an account" (madeNewPart).
+    if (got.created === true) S.session.created = true;
     if (S.connector && S.nb.takesSession(ctx)) {
       // The same browser, signed in again: the sync takes the session and carries on.
       await S.connector.setSession(got.token);
@@ -301,18 +320,24 @@ export async function start({ root = document.querySelector("[data-account-page]
           ),
         );
       }
-      // Apple and Google first; they need no passkey. The passkey's buttons are the quieter ones beside them.
-      if (list.length) parts.push(h("div", { class: "account__actions" }, list.map((provider) => button(ui, SIGN_IN_WITH[provider], () => leaveFor(provider, "signIn")))));
+      // Apple and Google first; they need no passkey, each drawn by its company's own rules (rule 19).
+      // "Sign in with a passkey" is the quieter one after them, tinted, so signing in has no filled
+      // button, with Apple and Google on or not (Featherboa, AC-06 and AC-07). The ways in are one
+      // column at one width and the site's button size (BVJ, 2026-12-18, layout B); "Create account,"
+      // which makes a passkey, goes under them on one line after "Don't have an account?", with its note,
+      // which says that Apple and Google make an account themselves wherever they show.
+      const providers = list.map((provider) => providerButton(ui, provider, SIGN_IN_WITH[provider], () => leaveFor(provider, "signIn")));
+      const passkey = can ? button(ui, WORDS.signInPasskey, signIn, { kind: "tinted" }) : null;
+      if (providers.length || passkey) parts.push(h("div", { class: "account__ways-in" }, providers, passkey));
       if (can) {
-        parts.push(
-          h(
-            "div",
-            { class: "account__actions" },
-            button(ui, WORDS.signInPasskey, signIn, { kind: list.length ? "plain" : "primary" }),
-            kind === "delete" ? null : button(ui, WORDS.create, () => signUp(check), { kind: list.length ? "plain" : "quiet" }),
-          ),
-        );
-        if (kind !== "delete") parts.push(check, h("p", { class: "account__hint", text: WORDS.createNote }));
+        if (kind !== "delete") {
+          // One line, the question and a tinted button beside it (BVJ, 2026-12-19: plain was too easy to miss).
+          parts.push(
+            h("div", { class: "account__create" }, h("span", { class: "account__lead", text: WORDS.createLead }), button(ui, WORDS.create, () => signUp(check), { kind: "tinted" })),
+            check,
+            h("p", { class: "account__hint", text: providers.length ? WORDS.createNoteWays : WORDS.createNote }),
+          );
+        }
       } else {
         parts.push(h("p", { class: "account__note", text: WORDS.noPasskeys }));
       }
@@ -370,7 +395,7 @@ export async function start({ root = document.querySelector("[data-account-page]
   function deletePart(after) {
     if (S.account?.waiting?.what === "delete") return null;
     const holder = h("div", { class: "account__delete" });
-    const opener = h("button", { type: "button", class: "account__button account__button--danger", text: WORDS.deleteOpen });
+    const opener = h("button", { type: "button", class: "account__button account__button--danger kit-btn kit-btn--danger", text: WORDS.deleteOpen });
     opener.addEventListener("click", () => {
       if (holder.querySelector(".account__confirm")) return;
       const atOnce = deletesAtOnce(S.account);
@@ -416,6 +441,48 @@ export async function start({ root = document.querySelector("[data-account-page]
     });
   }
 
+  /**
+   * Where this sign-in, with Apple or Google, made the account it is signed in to, and the account
+   * holds no notebook yet: a line saying so, and "I already have an account" (BVJ, 2026-12-19). The
+   * service can't tell that two ways in are one person's, so a reader who has an account and signs in
+   * with Google for the first time is in a new one. Deleting it is at once and loses nothing, since an
+   * account with no notebook holds nothing (the service's DELETE /account), and the reader goes back to
+   * sign in the way they did before, then adds Google from the account's page. On setup (notebook.js)
+   * and on a phone's basics; never on /delete-account/'s box. A passkey's "Create account" is a choice
+   * made on purpose, so it is offered nothing.
+   */
+  function madeNewPart() {
+    const provider = S.session?.way?.kind;
+    if (kind === "delete" || !S.session?.created || !PROVIDERS.includes(provider) || !S.account || S.account.notebook) return null;
+    if (!deletesAtOnce(S.account)) return null;
+    return h(
+      "div",
+      { class: "account__made" },
+      h("p", { text: madeNewWords(provider) }),
+      h(
+        "div",
+        { class: "account__actions" },
+        // Tinted, so it reads as a way on beside setup's own button (BVJ, 2026-12-19: a plain one was too easy to miss).
+        button(ui, WORDS.madeNewYes, async () => {
+          const answer = await deleteAccount(call);
+          if (!answer.deleted) {
+            await refresh();
+            return route();
+          }
+          await forget();
+          S.account = null;
+          S.joining = false;
+          S.replace = false;
+          S.adding = false;
+          const said = madeNewGoneWords(provider);
+          // A browser whose own link stopped keeps it: the account deleted was this sign-in's, not the link's.
+          if (S.connector) return S.nb.showHome(ctx, said);
+          return showSignedOut(said);
+        }, { kind: "tinted" }),
+      ),
+    );
+  }
+
   function basicsParts(after) {
     return { waiting: waitingPart(after), remove: deletePart(after) };
   }
@@ -435,9 +502,11 @@ export async function start({ root = document.querySelector("[data-account-page]
       nodes.push(noticesBox(ctx, { listed: a.notices, kept, after: () => refresh().then(again) }));
       read = noticesList(ctx, { listed: a.notices, kept });
     }
+    nodes.push(madeNewPart());
     if (way) nodes.push(h("p", { text: signedInWords(way) }));
     if (kind !== "delete") {
-      nodes.push(h("p", { text: a.notebook ? (desk ? WORDS.deskOffHasNotebook : WORDS.phoneHasNotebook) : WORDS.phoneNoNotebook }));
+      // Drawn only where notebook.js isn't (route): a phone or tablet, since a computer has Study.
+      nodes.push(h("p", { text: a.notebook ? WORDS.phoneHasNotebook : WORDS.phoneNoNotebook }));
     }
     nodes.push(waiting, remove, read);
     if (S.connector && !S.session) {
@@ -463,6 +532,8 @@ export async function start({ root = document.querySelector("[data-account-page]
     if (back) {
       await comeBack();
     } else {
+      // A sign-in abandoned on Apple's or Google's page left its note; one past its five minutes goes.
+      if (keptLapsed(await db.get("provider"))) await db.set({ provider: undefined });
       await refresh();
       await route();
     }

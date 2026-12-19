@@ -5,6 +5,12 @@
 // process, so the globals set here don't leak.
 import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
+import { register } from "node:module";
+
+// record-rows.js links a sheet through sheets/sheet-link.js, which reads
+// Vite's `import.meta.env`; the hooks give a module under src/ one in Node,
+// as test/helpers/browser-env.mjs registers them for the DOM tests.
+register("./helpers/vite-hooks.mjs", import.meta.url);
 
 // ---- Stubs ---------------------------------------------------------------
 
@@ -47,13 +53,22 @@ class StubElement extends StubNode {
     this.children = [];
     this.attrs = {};
     this.listeners = {};
-    this.style = {};
+    this.style = {
+      setProperty(name, value) { this[name] = value; },
+    };
     this.dataset = {};
     this.classes = new Set();
     this.classList = {
       add: (c) => this.classes.add(c),
       remove: (c) => this.classes.delete(c),
       contains: (c) => this.classes.has(c),
+      // lit-panel.js marks the side a panel opened on with toggle(c, force).
+      toggle: (c, force) => {
+        const on = force === undefined ? !this.classes.has(c) : Boolean(force);
+        if (on) this.classes.add(c);
+        else this.classes.delete(c);
+        return on;
+      },
     };
     this.innerHTML = "";
     this.textContent = "";
@@ -65,7 +80,11 @@ class StubElement extends StubNode {
   set className(v) { this.classes = new Set(String(v).split(/\s+/).filter(Boolean)); }
   get className() { return [...this.classes].join(" "); }
   setAttribute(k, v) { this.attrs[k] = String(v); }
+  removeAttribute(k) { delete this.attrs[k]; }
   append(...kids) { for (const k of kids) { if (k instanceof StubElement) k.parentElement = this; this.children.push(k); } }
+  // A phone's sheet puts its handle first (lit-panel.js, sheetHandle).
+  prepend(...kids) { for (const k of kids) { if (k instanceof StubElement) k.parentElement = this; this.children.unshift(k); } }
+  querySelector() { return null; }
   appendChild(k) { this.append(k); return k; }
   remove() {}
   addEventListener(type, fn) { (this.listeners[type] ??= []).push(fn); }
@@ -95,6 +114,7 @@ globalThis.innerWidth = 1000;
 globalThis.innerHeight = 800;
 globalThis.matchMedia = () => ({ matches: false });
 globalThis.getComputedStyle = () => ({ getPropertyValue: () => "" });
+globalThis.addEventListener = () => {};
 globalThis.document = {
   documentElement,
   get body() { return body; },

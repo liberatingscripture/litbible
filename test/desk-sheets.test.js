@@ -74,7 +74,7 @@ const CANONICAL = [
   "<p>line one<br>line two</p>",
   "<p><br></p>",
   "<p>a &amp; b &lt;c&gt; “quoted” — dash…</p>",
-  '<p><span data-font="handwriting" data-size="large" data-color="red" data-mark="yellow">All four</span> and <span data-color="blue">one</span></p>',
+  '<p><span data-font="display" data-size="large" data-color="red" data-mark="yellow">All four</span> and <span data-color="blue">one</span></p>',
   '<p><span data-size="small">a <em>b</em></span> <a href="/x"><span data-mark="pink">c</span></a></p>',
   "<p>é is not canonical, é is</p>".replace("é", "é"),
 ];
@@ -103,7 +103,7 @@ test("a value that isn't a string is empty text", () => {
 });
 
 test("the constants are what the format names", () => {
-  assert.equal(SHEET_FORMAT, 1);
+  assert.equal(SHEET_FORMAT, 2);
   assert.deepEqual([...MODULE_TYPES], ["passage", "text", "question", "space", "keyTerms", "pageBreak"]);
   assert.deepEqual([...HINTS], ["none", "traditional", "custom"]);
   assert.deepEqual([...ALIGNMENTS], ["center", "right", "justify"]);
@@ -230,7 +230,7 @@ test("the named styles are the format's lists, frozen", () => {
   assert.deepEqual(
     { font: [...SPAN_STYLES.font], size: [...SPAN_STYLES.size], color: [...SPAN_STYLES.color], mark: [...SPAN_STYLES.mark] },
     {
-      font: ["sans", "serif", "display", "handwriting", "atkinson"],
+      font: ["display"],
       size: ["small", "large", "larger"],
       color: ["red", "blue", "green", "purple", "gray"],
       mark: ["yellow", "green", "blue", "pink"],
@@ -244,8 +244,8 @@ test("a span keeps its valid names, written in the order font, size, color, mark
     for (const v of list) assert.equal(clean(`<p>a<span data-${k}="${v}">b</span></p>`), `<p>a<span data-${k}="${v}">b</span></p>`, `${k}=${v}`);
   }
   assert.equal(
-    clean('<p><span data-mark="pink" data-color="blue" data-size="small" data-font="atkinson">x</span></p>'),
-    '<p><span data-font="atkinson" data-size="small" data-color="blue" data-mark="pink">x</span></p>',
+    clean('<p><span data-mark="pink" data-color="blue" data-size="small" data-font="display">x</span></p>'),
+    '<p><span data-font="display" data-size="small" data-color="blue" data-mark="pink">x</span></p>',
   );
   assert.equal(clean('<p><span data-color=" RED ">x</span></p>'), '<p><span data-color="red">x</span></p>');
   assert.equal(clean('<span data-color="red">loose</span>'), '<p><span data-color="red">loose</span></p>');
@@ -281,8 +281,8 @@ test("nested spans with nothing between them become one, however deep, the inner
     '<p><span data-size="large" data-color="blue">x</span></p>',
   );
   assert.equal(
-    clean('<p><span data-font="serif"><span data-color="red"><span data-color="green" data-mark="yellow"><span data-size="small">x</span></span></span></span></p>'),
-    '<p><span data-font="serif" data-size="small" data-color="green" data-mark="yellow">x</span></p>',
+    clean('<p><span data-font="display"><span data-color="red"><span data-color="green" data-mark="yellow"><span data-size="small">x</span></span></span></span></p>'),
+    '<p><span data-font="display" data-size="small" data-color="green" data-mark="yellow">x</span></p>',
   );
   assert.equal(clean('<p><span data-color="red"><span style="x"><span data-mark="pink">x</span></span></span></p>'), '<p><span data-color="red" data-mark="pink">x</span></p>');
   assert.equal(
@@ -358,21 +358,21 @@ test("the inline depth cap still applies to spans", () => {
 });
 
 test("validateSheet accepts canonical span html in text, question and answer, and refuses the rest", () => {
-  const canonical = '<p><span data-font="serif" data-color="red">Read</span> slowly.</p>';
+  const canonical = '<p><span data-font="display" data-color="red">Read</span> slowly.</p>';
   assert.deepEqual(validateRecord(withModule({ id: "t", type: "text", html: canonical })), []);
   assert.deepEqual(validateRecord(withModule({ id: "q", type: "question", html: canonical, answer: canonical, lines: 2 })), []);
   for (const html of [
     '<p><span style="color:red">x</span></p>',
     '<p><span data-color="orange">x</span></p>',
-    '<p><span data-color="red" data-font="serif">x</span></p>',
+    '<p><span data-color="red" data-font="display">x</span></p>',
     '<p><span data-color="red"><span data-mark="pink">x</span></span></p>',
     "<p><span>x</span></p>",
   ]) {
     assert.ok(hasProblem(withModule({ id: "t", type: "text", html }), /formatted-text form/), html);
     assert.ok(hasProblem(withModule({ id: "q", type: "question", html: canonical, answer: html, lines: 0 }), /answer is not in the sheet's/), html);
   }
-  const made = makeModule("text", { html: '<p><span data-mark="pink" data-font="serif">x</span></p>' }, { id: "t" });
-  assert.equal(made.html, '<p><span data-font="serif" data-mark="pink">x</span></p>');
+  const made = makeModule("text", { html: '<p><span data-mark="pink" data-font="display">x</span></p>' }, { id: "t" });
+  assert.equal(made.html, '<p><span data-font="display" data-mark="pink">x</span></p>');
 });
 
 /* ── Alignment ───────────────────────────────────────────────────────── */
@@ -638,9 +638,9 @@ const ATTRS = [
   "", "", "", ' onclick="alert(1)"', ' style="text-align:center;color:red"', ' style="text-align: right"', ' class="x"', ' id="y"',
   ' href="https://example.org/a?b=1&c=2"', ' href="/romans-8/#v3"', ' href="javascript:alert(1)"', ' href="jav&#x61;script:alert(1)"',
   ' href="//evil.example"', ' href="mailto:a@b.org"', ' href=/x', ' align="right"', ' align=center', ' data-align="justify"',
-  ' data-align="left"', ' data-font="serif"', ' data-font="comic"', ' data-size="large"', ' data-size="huge"', ' data-color="red"',
-  ' data-color="#ff0000"', ' data-color="RED "', ' data-mark="yellow"', ' data-mark="red"', ' data-font="sans" data-font="serif"',
-  ' data-mark="pink" data-color="blue" data-size="small" data-font="atkinson"', ' color="red"', ' onerror=alert(1)', ' src="x"', ' style="background:url(javascript:alert(1))"', " href='/q'", ' href',
+  ' data-align="left"', ' data-font="display"', ' data-font="comic"', ' data-size="large"', ' data-size="huge"', ' data-color="red"',
+  ' data-color="#ff0000"', ' data-color="RED "', ' data-mark="yellow"', ' data-mark="red"', ' data-font="sans" data-font="display"',
+  ' data-mark="pink" data-color="blue" data-size="small" data-font="display"', ' color="red"', ' onerror=alert(1)', ' src="x"', ' style="background:url(javascript:alert(1))"', " href='/q'", ' href',
 ];
 const WORDS = [
   "alpha", "beta", " ", "  ", "\n", "\t", "one two", "Liberation", "ἀγάπη", "é", " ", "“quoted”", "x < y", "a > b", "5 & 6",
@@ -796,11 +796,12 @@ const passage = (over = {}) => ({
   ...over,
 });
 
+// The overrides go on after createRecord, which stamps a new sheet as its own (E319).
 function goodSheet(over = {}) {
-  return createRecord(
+  const made = createRecord(
     "sheet",
     {
-      sheetFormat: 1,
+      sheetFormat: SHEET_FORMAT,
       title: "Freedom and the Life-breath",
       subtitle: "Thursday group",
       template: "bible-study",
@@ -813,10 +814,10 @@ function goodSheet(over = {}) {
         { id: "m-terms", type: "keyTerms", omit: ["flesh-body"] },
         { id: "m-break", type: "pageBreak" },
       ],
-      ...over,
     },
     { ...ctx, now: T0, id: nextId() },
   );
+  return { ...made, ...over };
 }
 
 const withModule = (m) => goodSheet({ modules: [m] });
@@ -1024,7 +1025,7 @@ test("problems read as plain sentences naming where they are", () => {
 });
 
 test("a sheet in a newer sheet format is checked for the common fields only, and can't be edited", () => {
-  const newer = { ...goodSheet(), sheetFormat: 2, title: 17, modules: "something new", futureField: { kept: true } };
+  const newer = { ...goodSheet(), sheetFormat: 3, title: 17, modules: "something new", futureField: { kept: true } };
   assert.deepEqual(validateRecord(newer), []);
   assert.equal(canEdit(newer), false);
   assert.equal(canEdit(goodSheet()), true);
@@ -1039,7 +1040,7 @@ test("cleanSheetText sanitizes a sheet's formatted fields whatever its format (B
   const hostile = '<p>Hi<img src=x onerror="alert(1)"></p><script>alert(2)</script>';
   const newer = {
     ...goodSheet(),
-    sheetFormat: 2,
+    sheetFormat: 3,
     modules: [
       { id: "t", type: "text", html: hostile },
       { id: "q", type: "question", html: hostile, answer: `<p onclick="x()">A</p>`, lines: 2 },
@@ -1054,7 +1055,7 @@ test("cleanSheetText sanitizes a sheet's formatted fields whatever its format (B
   assert.equal(out.modules[1].answer, "<p>A</p>");
   assert.equal(out.modules[2], newer.modules[2], "a module type this code doesn't know is carried untouched");
   assert.deepEqual(out.futureField, { kept: true });
-  assert.equal(out.sheetFormat, 2);
+  assert.equal(out.sheetFormat, 3);
   assert.equal(newer.modules[0].html, hostile, "the record passed in isn't changed");
 
   const good = goodSheet();
@@ -1186,7 +1187,8 @@ test("updateModule merges fields, sanitizes html and answer, and returns the she
   assert.equal(a.modified, T1);
   assert.equal(s.modules[0].html, "<p>one</p>");
   const q = updateModule(s, "q", { answer: "<i>A</i>", lines: 5, leaderOnly: true }, at(T1));
-  assert.deepEqual({ ...q.modules[1], id: undefined }, { id: undefined, type: "question", html: "<p>Q</p>", answer: "<p><em>A</em></p>", lines: 5, leaderOnly: true });
+  assert.deepEqual({ ...q.modules[1], id: undefined }, { id: undefined, type: "question", html: "<p>Q</p>", answer: "<p><em>A</em></p>", lines: 5, leaderOnly: true, editedAt: T1 });
+  assert.equal(q.modules[0].editedAt, T0, "a part the change didn't touch keeps its time");
   assert.equal(updateModule(s, "t", { html: "<p>one</p>" }, at(T1)), s);
   assert.equal(updateModule(s, "t", { html: "<div>one</div>" }, at(T1)), s, "the same after sanitizing");
   assert.equal(updateModule(s, "t", {}, at(T1)), s);
@@ -1238,21 +1240,24 @@ test("a change moves `modified` (principle 4), and a refused or empty one doesn'
 
 test("unknown module types are kept in place by add, move and remove, whole", () => {
   const unknown = { id: "u", type: "mapPin", coordinates: { lat: 31.7, lng: 35.2 }, extra: [1, null, { a: true }] };
+  // Every part carries the sheet's time for the merge, a type this code doesn't know too (E319): the made sheet's, T0.
+  const stamped = { ...unknown, editedAt: T0 };
   const s = sheetOf(makeModule("text", {}, { id: "a" }), unknown, makeModule("text", {}, { id: "b" }));
+  assert.deepEqual(s.modules[1], stamped);
   const added = addModule(s, makeModule("pageBreak", {}, { id: "c" }), 1, at(T1));
-  assert.deepEqual(added.modules[2], unknown);
+  assert.deepEqual(added.modules[2], stamped);
   const moved = moveModule(added, "a", 3, at(T1));
-  assert.deepEqual(moved.modules.find((m) => m.id === "u"), unknown);
+  assert.deepEqual(moved.modules.find((m) => m.id === "u"), stamped);
   const moveUnknown = moveModule(s, "u", 0, at(T1));
-  assert.deepEqual(moveUnknown.modules[0], unknown);
+  assert.deepEqual(moveUnknown.modules[0], stamped);
   const removed = removeModule(s, "a", at(T1));
-  assert.deepEqual(removed.modules[0], unknown);
+  assert.deepEqual(removed.modules[0], stamped);
   assert.deepEqual(removeModule(s, "u", at(T1)).modules.map((m) => m.id), ["a", "b"]);
   assert.deepEqual(validateRecord(moved), []);
 });
 
 test("every operation refuses a sheet this version can't edit, and anything that isn't a sheet", () => {
-  const newer = { ...sheetOf(makeModule("text", {}, { id: "a" })), sheetFormat: 2 };
+  const newer = { ...sheetOf(makeModule("text", {}, { id: "a" })), sheetFormat: 3 };
   assert.throws(() => addModule(newer, makeModule("pageBreak"), 0, at(T1)), /can't be edited/);
   assert.throws(() => moveModule(newer, "a", 0, at(T1)), /can't be edited/);
   assert.throws(() => removeModule(newer, "a", at(T1)), /can't be edited/);
@@ -1272,7 +1277,7 @@ test("planSave puts a good sheet and refuses a malformed one", () => {
   assert.throws(() => planSave({ ...s, modules: [{ id: "s", type: "space", lines: 0 }] }), /lines/);
   assert.throws(() => planSave({ ...s, title: "x".repeat(201) }), /title/);
   assert.throws(() => planWrite({ put: [{ ...s, template: "" }], remove: [] }), /template/);
-  assert.doesNotThrow(() => planSave({ ...s, sheetFormat: 2, modules: "newer" }), "a newer format is the newer client's to judge");
+  assert.doesNotThrow(() => planSave({ ...s, sheetFormat: 3, modules: "newer" }), "a newer format is the newer client's to judge");
 });
 
 test("a sheet is deleted to the trash and brought back whole, and an undo outlasts the deletion", () => {
@@ -1288,7 +1293,7 @@ test("a sheet is deleted to the trash and brought back whole, and an undo outlas
   assert.doesNotThrow(() => planWrite(undo));
   // A sheet of a newer format comes back as it was deleted, with only the
   // fields every client reads restamped, so the restore outranks the deletion (DI8-2).
-  const newer = { ...s, sheetFormat: 2, futureField: 1 };
+  const newer = { ...s, sheetFormat: 3, futureField: 1 };
   const back = planUndo(planDelete(newer, { ...ctx, now: T1, id: nextId() }).trash, { now: T2, client: "web/2026.11" });
   assert.deepEqual(back.record, { ...newer, modified: T2, client: "web/2026.11" });
 });
@@ -1463,6 +1468,22 @@ test("DI3-6: planSheetChange makes its change over the sheet's text in today's c
   assert.equal(htmlOf(same.sheet, "y"), "<p>Y0 <strong>bold</strong></p>");
 });
 
+test("SH-17, SH-18, Q391: a font that left the set (sans, handwriting, serif, atkinson) is dropped, so it shows in the default face, and the sheet's next edit writes it without", () => {
+  // The preview's sheets alone can hold one. Shown, the text is sanitized
+  // again (sheetHtmlForShow), so the span is gone there too.
+  assert.equal(clean('<p><span data-font="sans">a</span></p>'), "<p>a</p>");
+  assert.equal(clean('<p><span data-font="handwriting" data-color="red">a</span></p>'), '<p><span data-color="red">a</span></p>');
+  assert.equal(clean('<p><span data-font="serif">a</span></p>'), "<p>a</p>");
+  assert.equal(clean('<p><span data-font="atkinson" data-size="large">a</span></p>'), '<p><span data-size="large">a</span></p>');
+  const s = twoTexts();
+  const stored = { ...s, modules: s.modules.map((m) => (m.id === "y" ? { ...m, html: '<p>Y0 <span data-font="handwriting">by hand</span></p>' } : m)) };
+  assert.ok(validateRecord(stored).some((p) => /formatted-text form/.test(p)), "as it stands, it is not in today's form");
+  const out = planSheetChange(stored, (cur) => updateModule(cur, "x", { html: "<p>X1</p>" }, at(T1)));
+  assert.equal(out.changed, true);
+  assert.equal(htmlOf(out.sheet, "y"), "<p>Y0 by hand</p>");
+  assert.deepEqual(validateRecord(out.sheet), []);
+});
+
 test("planSheetChange: a change comes back as a plan to put the new sheet", () => {
   const s = twoTexts();
   const out = planSheetChange(s, (cur) => updateModule(cur, "x", { html: "<p>X1</p>" }, at(T1)));
@@ -1505,8 +1526,10 @@ test("duplicateSheet: a new sheet with the same parts under fresh ids and a titl
   assert.equal(dup.modules.length, 2);
   for (const [i, m] of dup.modules.entries()) {
     assert.notEqual(m.id, src.modules[i].id);
-    const { id: _a, ...mine } = m;
-    const { id: _b, ...theirs } = src.modules[i];
+    // A copy is a new sheet, so its parts are stamped as made now (E319).
+    assert.equal(m.editedAt, T2);
+    const { id: _a, editedAt: _c, ...mine } = m;
+    const { id: _b, editedAt: _d, ...theirs } = src.modules[i];
     assert.deepEqual(mine, theirs);
   }
   assert.equal(new Set(dup.modules.map((m) => m.id)).size, dup.modules.length);

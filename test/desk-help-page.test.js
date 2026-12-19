@@ -1,11 +1,12 @@
-// The Study Desk's help page (src/pages/desk/help.astro; E125, BVJ 2026-11-12):
+// The Study Desk's help page (src/pages/study/help.astro, /desk/help until
+// Phase 9c; E125, BVJ 2026-11-12):
 // its contents list reaches every heading, and every address a link or a
 // record may cite still lands on its topic.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-const src = readFileSync(new URL("../src/pages/desk/help.astro", import.meta.url), "utf8");
+const src = readFileSync(new URL("../src/pages/study/help.astro", import.meta.url), "utf8");
 const [, front, body] = src.split(/^---\r?$/m);
 
 /** The ids the contents list names (`parts` in the frontmatter). */
@@ -28,7 +29,7 @@ test("every address the help page had before E125 is still a heading's", () => {
   ];
   for (const id of old) assert.ok(headings.includes(id), `#${id} is gone`);
   const firstUse = readFileSync(new URL("../src/lib/desk-first-use.mjs", import.meta.url), "utf8");
-  assert.ok(firstUse.includes('"/desk/help/#ways-to-keep"'), "WAYS_HREF still names the address checked here");
+  assert.ok(firstUse.includes('"/study/help/#ways-to-keep"'), "WAYS_HREF still names the address checked here");
 });
 
 test("every link within the help page lands on an id it has", () => {
@@ -36,14 +37,12 @@ test("every link within the help page lands on an id it has", () => {
   for (const [, id] of body.matchAll(/href="#([^"]+)"/g)) assert.ok(ids.has(id), `#${id} has no target`);
 });
 
-// The one script is Site 2.0's contents marker (v2-frame.js): it marks where
-// the reader is in the contents and does nothing without the restyle's stamp.
-// The page reads whole without it (BVJ agreed to the page frame, 2026-11-17).
+// The page reads whole without any script of its own.
 const scripts = [...body.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1].trim());
 
-test("the help page folds nothing away, and its one script is the contents' marker", () => {
+test("the help page folds nothing away and loads no script", () => {
   assert.doesNotMatch(body, /<details/);
-  assert.deepEqual(scripts, ['import "../../scripts/v2-frame.js";']);
+  assert.deepEqual(scripts, []);
 });
 
 test("the help page's copy keeps the site's conventions", () => {

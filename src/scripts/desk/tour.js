@@ -10,11 +10,12 @@
 // 2026-10-13: "more thorough in walking through how to use the features",
 // with steps that act).
 //
-// It never starts by itself. It starts when the reader asks: "Yes" on the
-// quiet offer made right after the first-time choice (first-use.js), "Take
-// the tour" at the panel's foot, the search box's `tour` command (a
-// `lit:desk-command` event on `document`), or `?desk-tour` on a chapter's
-// address, which the help page links to. Anywhere the reader is mid-reading
+// It never starts by itself. It starts when the reader asks: "Start here:
+// Take the tour" at the Notebook's head, "Show me how" under a chapter with
+// nothing kept, "Take the tour" in the Notebook's title menu, "New here? Take
+// the tour" in the line a first mark brings (first-use.js), the search box's
+// `tour` command (each a `lit:desk-command` event on `document`), or
+// `?desk-tour` on a chapter's address, which the help page links to. Anywhere the reader is mid-reading
 // it is therefore their own doing, never over scripture unasked (CLAUDE.md,
 // "One announcement popover at a time", whose spirit this keeps; the tour is
 // not an announcement and doesn't use that slot).
@@ -24,11 +25,12 @@
 //   - The note editor opens in its example mode (note-editor.js's
 //     setEditorPreview): read-only words, and Save does nothing.
 //   - The example note is drawn by the tour, outside the notebook (a
-//     `desk-tour-demo` element), and removed with the step.
+//     `desk-tour-demo` element), and removed with the step: on the three
+//     panes, its circle in the left pane; elsewhere, the note in the margin.
 //   - Menus, the footnote popover and any selection it made are closed.
-//   - The Notebook goes back as it was, shown, minimized or closed, on the
-//     same tab, with the keys that remember those unchanged (panel.js's
-//     snapshot and restore).
+//   - The Notebook goes back as it was, shown or folded, on the same tab,
+//     with the key that remembers the tab unchanged (panel.js's snapshot and
+//     restore).
 //   - The search box gets its words back and its tray closes.
 //   - The page scrolls back to where the reader was, and while the tour runs
 //     `data-desk-tour` on <html> keeps "Continue reading" (and a bookmark that
@@ -52,12 +54,13 @@ import { closePanel, currentPanel } from "../lit-panel.js";
 import { createTourRunner } from "./tour-runner.js";
 import { readingSurface } from "../desk-frame.js";
 import { WAYS_HREF, parseTourState, planTour, withSeen, TOUR_STEPS } from "../../lib/desk-first-use.mjs";
-import { NOTE_GAP, NOTE_LINES, marginMode, noteWidth } from "../../lib/desk-notes.mjs";
+import { NOTE_GAP, NOTE_LINES, freeBeside, layoutCircles, marginMode, noteHeading, noteWidth, paneIcons } from "../../lib/desk-notes.mjs";
 import { COMMAND_EVENT, getTourRaw, saveTourList } from "./first-use.js";
 import { SYNC_META, readLink } from "../../lib/desk-sync-link.mjs";
-import { glyph } from "./glyphs.js";
 import { editorHolds, setEditorPreview } from "./note-editor.js";
 import { pageChapter } from "./page.js";
+import { glyph } from "./glyphs.js";
+import { targetSize } from "./notes-margin.js";
 import { prosePage } from "./note-sources.js";
 
 const SETTLE_MS = 450; // a selection panel opens 200ms after the selection settles
@@ -67,27 +70,27 @@ const EXAMPLE_MARGIN =
   "An example note. Yours sit here in the margin, beside the words they’re on. A long one shows three lines until you hover over it or select it, and then the rest of it appears, the way this one does.";
 
 const visible = (e) => Boolean(e && e.getClientRects().length && e.getBoundingClientRect().width > 4);
+// Every chapter's words the page holds: its own, and each it reads on into
+// (read-on.js's `.read-on__chapter`; WB-14), as page.js's
+// `readingChapterBoxes` reads them, so a tour taken further down the book
+// acts where the reader is.
+const CHAPTER_TEXT = [
+  "article.chapter > .chapter-paragraphs",
+  ".read-on__chapter[data-book][data-chapter] > .chapter-paragraphs",
+];
+const inChapters = (sel) => CHAPTER_TEXT.map((text) => `${text} ${sel}`).join(", ");
 const frame = () => new Promise((r) => requestAnimationFrame(() => r()));
-
-/** The scripture toolbar holding `input` when its search is closed behind the
-    round button (a phone, or OpenDyslexic in the 2.0 look), else null. */
-function searchRow(input) {
-  const row = input?.closest(".scripture-tools[data-compact]");
-  if (!row || row.hasAttribute("data-search-open")) return null;
-  return visible(row.querySelector(".tools-search-toggle")) ? row : null;
-}
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
-/** "study" (a chapter), "read" (Read View) or "prose" (an article or the glossary). */
+/** "study" (a chapter) or "prose" (an article or the glossary). */
 function viewOfPage() {
-  if (document.querySelector("[data-rm-root]")) return "read";
   return pageChapter() ? "study" : "prose";
 }
 
 /**
  * @param {{ panel: { el: HTMLElement, open: Function, close: Function,
  *   isOpen: () => boolean, showTab: (id: string, opts?: object) => boolean,
- *   showGreekWord: Function | null, snapshot: () => object, restore: (s: object) => void },
+ *   snapshot: () => object, restore: (s: object) => void },
  *   canKeep?: boolean, store?: object | null }} options
  *   `canKeep` is false where this browser keeps no notebook: the steps about
  *   marking the text and keeping it are left out, since there they don't work
@@ -128,27 +131,23 @@ export function createTour({ panel, canKeep = true, store = null }) {
     return r.top >= 90 && r.bottom <= window.innerHeight - 40;
   };
 
-  // The text a selection is made in: Chapter View's or Read View's paragraphs,
-  // or an article's or a glossary entry's own words.
+  // The text a selection is made in: a chapter's paragraphs, or an article's
+  // or a glossary entry's own words.
   const textParagraphs = () => {
     if (view === "prose") {
       const page = prosePage();
       return page ? page.targets.flatMap((t) => Array.from(t.root.querySelectorAll("p"))) : [];
     }
-    const root = view === "read" ? document.querySelector(".rm-reader") : document.querySelector(".chapter-paragraphs");
-    return root ? Array.from(root.querySelectorAll("p")) : [];
+    return Array.from(document.querySelectorAll(inChapters("p")));
   };
 
-  // The verse every Chapter View step uses, chosen once per run: the first
-  // verse number in view, else the chapter's first.
+  // The verse every step on a chapter uses, chosen once per run: the first
+  // verse number in view, in whichever chapter the reader has read on to,
+  // else the page's first.
   const pickVerse = () => {
-    const numbers = Array.from(document.querySelectorAll(".chapter-paragraphs sup.vn")).filter(visible);
+    const numbers = Array.from(document.querySelectorAll(inChapters("sup.vn"))).filter(visible);
     return numbers.find(inView) ?? numbers[0] ?? null;
   };
-  const verseNumber = () => Number.parseInt(state.verse?.id?.slice(1) ?? "", 10) || 1;
-
-  const byText = (root, ...texts) =>
-    Array.from(root?.querySelectorAll("button, a") ?? []).find((b) => texts.some((t) => b.textContent.trim().startsWith(t)));
 
   // Instant, not the stylesheet's smooth scroll, so the step measures where
   // things are once they're there.
@@ -222,31 +221,72 @@ export function createTour({ panel, canKeep = true, store = null }) {
     return live() ? currentPanel()?.el ?? null : null;
   }
 
-  // An example note in the margin, drawn by the tour beside `line` where the
-  // margin holds notes in full; null where it doesn't.
+  // An example note in the margin, drawn by the tour beside `line` as
+  // notes-margin.js draws one: right of the text, its heading level with the
+  // line, where the margin holds notes in full; null where it doesn't.
   function exampleNote(line) {
-    const box = (view === "prose" ? prosePage()?.box : document.querySelector(".chapter-paragraphs"))?.getBoundingClientRect();
-    if (!box || !line || marginMode(box.left) !== "full") return null;
-    const width = noteWidth(box.left, box.width);
+    const col = view === "prose" ? prosePage()?.box : line?.closest(".chapter-paragraphs");
+    const box = col?.getBoundingClientRect();
+    if (!box || !line) return null;
+    const root = document.documentElement;
+    const free = freeBeside({
+      right: box.right,
+      viewport: root.clientWidth || window.innerWidth,
+      // The minimized Notebook's tab takes its share of the margin.
+      tab: root.hasAttribute("data-desk-panel") && !root.hasAttribute("data-desk-shown"),
+    });
+    if (marginMode(free) !== "full") return null;
     const wrap = document.createElement("div");
     wrap.className = "desk-notes desk-tour-demo";
     wrap.setAttribute("aria-hidden", "true");
     const note = document.createElement("div");
     note.className = "desk-note";
-    note.style.left = `${box.left + window.scrollX - NOTE_GAP - width}px`;
-    note.style.top = `${line.getBoundingClientRect().top + window.scrollY - 3}px`;
-    note.style.width = `${width}px`;
-    note.innerHTML = `<span class="desk-note__toggle">${glyph("note", "desk-glyph desk-note__glyph")}<span class="desk-note__text"></span></span>`;
+    note.style.left = `${box.right + window.scrollX + NOTE_GAP}px`;
+    note.style.width = `${noteWidth(free)}px`;
+    note.innerHTML = `<div class="desk-note__toggle"><span class="desk-note__head"></span><span class="desk-note__text"></span></div>`;
+    // "Your note · verse 16" beside a verse's number, "Your note" beside a paragraph.
+    const verse = line.matches("sup.vn") ? parseInt(line.textContent, 10) : NaN;
+    note.querySelector(".desk-note__head").textContent = noteHeading({ verse });
     note.querySelector(".desk-note__text").textContent = EXAMPLE_MARGIN;
     wrap.append(note);
     document.body.append(wrap);
-    const lh = parseFloat(getComputedStyle(note).lineHeight) || 23;
-    if (note.querySelector(".desk-note__toggle").scrollHeight > NOTE_LINES * lh + 0.5) {
+    const toggle = note.querySelector(".desk-note__toggle");
+    const pad = parseFloat(getComputedStyle(toggle).paddingTop) || 8;
+    const head = pad + (note.querySelector(".desk-note__head").offsetHeight || 17.5);
+    const noteLine = parseFloat(getComputedStyle(note.querySelector(".desk-note__text")).lineHeight) || 22;
+    const lineHeight = parseFloat(getComputedStyle(col).lineHeight) || 30;
+    // The heading's line, with the padding above and below it, is level with the line's.
+    note.style.top = `${line.getBoundingClientRect().top + window.scrollY + (lineHeight - (head + pad)) / 2}px`;
+    if (toggle.scrollHeight > head + NOTE_LINES * noteLine + 0.5) {
       note.classList.add("desk-note--cut");
-      note.style.setProperty("--desk-note-max", `${NOTE_LINES * lh + 3}px`);
+      note.style.setProperty("--desk-note-max", `${head + NOTE_LINES * noteLine}px`);
     }
     later(() => wrap.remove());
     return note;
+  }
+
+  // An example note on the three panes (html[data-desk-panes]), drawn as
+  // notes-margin.js draws one there: its marker's glyph alone, the kit's icon
+  // button, in the left pane beside `line`, nearest the text (paneIcons).
+  function exampleCircle(line) {
+    const col = line?.closest(".chapter-paragraphs");
+    const box = col?.getBoundingClientRect();
+    if (!box || !line) return null;
+    const size = targetSize();
+    const lineHeight = parseFloat(getComputedStyle(col).lineHeight) || 30;
+    const [{ y }] = layoutCircles([{ id: "demo", top: line.getBoundingClientRect().top + window.scrollY, lineHeight }], { size });
+    const wrap = document.createElement("div");
+    wrap.className = "desk-notes desk-tour-demo";
+    wrap.setAttribute("aria-hidden", "true");
+    const circle = document.createElement("span");
+    circle.className = "kit-icon desk-circle";
+    circle.innerHTML = glyph("note");
+    circle.style.top = `${y}px`;
+    circle.style.left = `${window.scrollX + paneIcons({ textLeft: box.left, size }).circleLeft}px`;
+    wrap.append(circle);
+    document.body.append(wrap);
+    later(() => wrap.remove());
+    return circle;
   }
 
   // Each step's act: what it opens or draws, and what its card points at.
@@ -266,7 +306,7 @@ export function createTour({ panel, canKeep = true, store = null }) {
     async note(live) {
       const menu = view === "study" ? await openVerseMenu(live) : await selectWords(live);
       if (!live()) return null;
-      const add = byText(menu, "Add a note");
+      const add = menu?.querySelector('[data-action="note"]:not([hidden])');
       if (!add) return menu ? { el: menu, side: "right" } : null;
       setEditorPreview(EXAMPLE_NOTE);
       try {
@@ -282,19 +322,30 @@ export function createTour({ panel, canKeep = true, store = null }) {
 
     async margin(live) {
       closePanel();
-      const real = Array.from(document.querySelectorAll("aside.desk-notes .desk-note")).find((e) => visible(e) && inView(e));
-      if (real) return { el: real, side: "left" };
+      // On the three panes a note is its circle in the left pane, the text's
+      // own margin (BVJ, 2026-11-29), and the card stays in that pane, beside
+      // the circle or above it, off the words the note is on (`tight: "left"`).
+      const panes = document.documentElement.hasAttribute("data-desk-panes");
+      const inPane = (el) => ({ el, side: "left", tight: "left" });
+      const real = Array.from(document.querySelectorAll(`aside.desk-notes ${panes ? ".desk-circle" : ".desk-note"}`)).find(
+        (e) => visible(e) && inView(e),
+      );
+      // Elsewhere the notes are right of the text: the card goes on past the
+      // note where the window has room for it there, and over the text where
+      // it doesn't.
+      if (real) return panes ? inPane(real) : { el: real, side: "right" };
       const line = view === "study" ? state.verse : textParagraphs().find(inView) ?? textParagraphs()[0];
       await bringIntoView(line);
       if (!live()) return null;
-      const demo = exampleNote(line);
+      const demo = panes ? exampleCircle(line) : exampleNote(line);
+      if (demo && panes) return inPane(demo);
       // Below the note, in the margin, rather than beside it over the text.
       return demo ? { el: demo } : column() && { el: column(), side: "right" };
     },
 
     async pin(live) {
       closePanel();
-      const refs = Array.from(document.querySelectorAll(".chapter-paragraphs .fn-ref a")).filter(visible);
+      const refs = Array.from(document.querySelectorAll(inChapters(".fn-ref a"))).filter(visible);
       const after = refs.find((a) => state.verse && state.verse.compareDocumentPosition(a) & Node.DOCUMENT_POSITION_FOLLOWING);
       const ref = refs.find(inView) ?? after ?? refs[0];
       if (!ref) return null;
@@ -313,8 +364,10 @@ export function createTour({ panel, canKeep = true, store = null }) {
     async panel() {
       closePanel();
       panel.showTab("mine", { focus: false, remember: false });
-      const marks = [".desk-panel__collapse"].map((s) => panel.el.querySelector(s)).filter(visible);
-      return { el: panel.el, side: "left", marks };
+      // The Notebook tab, which the step is about. It marked the title's menu,
+      // which the card names after it (BVJ, 2026-12-03: "The step introducing
+      // the notebook tab highlights the notebook menu instead"; Q462).
+      return { el: panel.el, side: "left", marks: tabButton("mine") };
     },
 
     async verse() {
@@ -323,44 +376,45 @@ export function createTour({ panel, canKeep = true, store = null }) {
       return { el: panel.el, side: "left", marks: tabButton("verse") };
     },
 
-    async greek() {
+    // The chapter's footnotes, each whole, in the place of the Greek tab,
+    // which left the Notebook for Study (Featherboa's Phase 5).
+    async footnotes() {
       closePanel();
-      if (panel.showGreekWord) {
-        await panel.showGreekWord(verseNumber(), firstWord(), { focus: false, remember: false });
-        // The word it chose is let go again, so the tab reads as it did before
-        // the tour (LV8-6): the entry's own close button.
-        later(() => panel.el.querySelector(".desk-greek__close")?.click());
-      } else panel.showTab("greek", { focus: false, remember: false });
-      return { el: panel.el, side: "left", marks: tabButton("greek") };
+      panel.showTab("footnotes", { focus: false, remember: false });
+      return { el: panel.el, side: "left", marks: tabButton("footnotes") };
     },
 
     async undo() {
       closePanel();
-      panel.showTab("settings", { focus: false, remember: false });
-      const hide = panel.el.querySelector('input[data-desk-hide-check]')?.closest("label");
-      return { el: panel.el, side: "left", marks: visible(hide) ? [hide] : [] };
+      // "Your marks" is the Display tray's since Featherboa's Phase 4, so the
+      // step marks the "Aa" button that opens it, the one showing.
+      const aa = [...document.querySelectorAll("button[data-font-toggle]")].find(visible);
+      return { el: panel.el, side: "left", marks: aa ? [aa] : [] };
     },
 
     async search(live) {
       closePanel();
       const input = document.getElementById("site-search-input");
-      // In OpenDyslexic the toolbar keeps search behind its round button
-      // (v2/scripture.css). Open the row as the button does, but leave focus
-      // on the card, and close it again after.
-      const row = searchRow(input);
-      if (row) {
-        row.setAttribute("data-search-open", "");
-        later(() => row.removeAttribute("data-search-open"));
-      }
-      if (!visible(input)) return null;
-      const root = input.closest("[data-searchbar]");
-      const before = input.value;
+      // On a chapter the field waits behind the place line's Search, which
+      // the step presses and puts back (place-line.js). A phone's waits behind its bar's Search, but the desk is
+      // off under 768px.
+      const lineSearch = document.querySelector("[data-line-search]");
+      if (!visible(input) && !visible(lineSearch)) return null;
+      const root = input?.closest("[data-searchbar]");
+      const before = input?.value ?? "";
       // The click on the card that brought the tour here is still bubbling,
       // and the tray closes on any click outside itself (searchbar.js), so
       // the tray is opened only once that click is over; opened within it,
       // it shut at once and the step showed an empty box.
       await frame();
       if (!live()) return null;
+      if (!visible(input) && lineSearch?.getAttribute("aria-expanded") === "false") {
+        lineSearch.click();
+        later(() => {
+          if (lineSearch.getAttribute("aria-expanded") === "true") lineSearch.click();
+        });
+      }
+      if (!visible(input)) return null;
       // ">" lists the box's commands, the one thing a reader with an empty
       // notebook can be shown. The commands are the box's desk part, loaded
       // on its first focus (searchbar.js listens for focusin), and once it
@@ -380,13 +434,14 @@ export function createTour({ panel, canKeep = true, store = null }) {
       return { el: input, side: "right", marks: [input] };
     },
 
-    // The notebook page's link and the foot that says where it's kept.
+    // The title, whose menu has "Whole notebook," and the foot line that
+    // says where the notebook is kept.
     async kept() {
       closePanel();
-      panel.showTab("settings", { focus: false, remember: false });
-      const link = panel.el.querySelector(".desk-panel__page a");
-      const foot = panel.el.querySelector(".desk-home");
-      return { el: panel.el, side: "left", marks: [link, foot].filter(visible) };
+      panel.showTab("mine", { focus: false, remember: false });
+      const title = panel.el.querySelector(".desk-panel__title-button");
+      const foot = panel.el.querySelector(".desk-panel__foot");
+      return { el: panel.el, side: "left", marks: [title, foot].filter(visible) };
     },
   };
 
@@ -395,18 +450,14 @@ export function createTour({ panel, canKeep = true, store = null }) {
     return visible(b) ? [b] : [];
   };
 
-  // The verse's first Greek word, in MorphGNT's numbering: 1 in every verse
-  // the Greek has.
-  const firstWord = () => 1;
-
   // Whether a step can be shown on this page at all. The rest are judged
   // when the step is reached, and fall back to a card in the middle.
   const available = () => {
     const ids = new Set(TOUR_STEPS.filter((s) => s.views.includes(view)).map((s) => s.id));
     const field = document.getElementById("site-search-input");
-    if (!visible(field) && !searchRow(field)) ids.delete("search");
-    if (!document.querySelector(".chapter-paragraphs .fn-ref a")) ids.delete("pin");
-    if (!document.querySelector('#deskPanel [role="tab"][data-tab="greek"]')) ids.delete("greek");
+    if (!visible(field) && !visible(document.querySelector("[data-line-search]"))) ids.delete("search");
+    if (!document.querySelector(inChapters(".fn-ref a"))) ids.delete("pin");
+    if (!document.querySelector('#deskPanel [role="tab"][data-tab="footnotes"]')) ids.delete("footnotes");
     if (!document.querySelector('#deskPanel [role="tab"][data-tab="verse"]')) ids.delete("verse");
     if (view !== "study" ? !textParagraphs().length : !pickVerse()) {
       for (const id of ["actions", "note", "margin"]) ids.delete(id);
@@ -432,17 +483,17 @@ export function createTour({ panel, canKeep = true, store = null }) {
       view,
       linked,
       act: (step, { live = () => true } = {}) => STEPS[step.id]?.(live) ?? null,
-      more: (step) => (step.id === "kept" ? { href: WAYS_HREF, text: "Ways to keep your notebook" } : null),
+      more: (step) => (step.id === "kept" ? { href: WAYS_HREF, text: "Ways to keep your Notebook" } : null),
       afterUndo: () => {
         closePanel();
         setEditorPreview(null);
       },
-      // The Notebook back as it was, shown, minimized or closed.
+      // The Notebook back as it was, shown or folded.
       finish: () => panel.restore(state.snap),
-      // Where the tour was started from (a button in the offer window, which
-      // the tour closes, or in a panel it folds away) may be gone: the
-      // Notebook's tab when it is folded, the panel when it is open, else
-      // the page's heading (LV3-4).
+      // Where the tour was started from ("Start here," which the tour takes
+      // away, a row of the title menu, which closes, or a panel it folds
+      // away) may be gone: the Notebook's tab when it is folded, the panel
+      // when it is open, else the page's heading (LV3-4).
       returnFallback: () => {
         const tab = document.querySelector(".desk-tab");
         if (tab && tab.getClientRects().length) return tab;

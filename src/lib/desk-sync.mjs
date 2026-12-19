@@ -114,7 +114,8 @@ export async function summarize(record) {
 /**
  * The latest time a record carries that the merge's clamp reads (desk-merge:
  * `modified`; a trash record's `deletedAt` and its held copy's `modified`; a
- * bookmark's two stamps), as milliseconds.
+ * bookmark's two stamps; a collection's `editedAt` and `namedAt`), as
+ * milliseconds.
  */
 export function latestStamp(record) {
   let at = instant(record?.modified);
@@ -128,6 +129,10 @@ export function latestStamp(record) {
   if (record?.kind === "bookmark") {
     take(record.placedAt);
     take(record.editedAt);
+  }
+  if (record?.kind === "collection") {
+    take(record.editedAt);
+    take(record.namedAt);
   }
   return at;
 }

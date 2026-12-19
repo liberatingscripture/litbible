@@ -119,8 +119,8 @@ test("by default setup asks nothing: one button, one quiet line about the option
   assert.equal(page.root.querySelector("input"), null, "nothing is asked");
   const quiet = page.root.querySelector(".account__hint");
   assert.equal(quiet.textContent, WORDS.setupOption, "one quiet line names the option");
-  assert.equal(page.button(WORDS.setupGo).className, "account__button account__button--primary");
-  assert.equal(page.button(WORDS.setupOptionGo).className, "account__button account__button--plain");
+  assert.equal(page.button(WORDS.setupGo).className, "account__button account__button--primary kit-btn kit-btn--filled");
+  assert.equal(page.button(WORDS.setupOptionGo).className, "account__button account__button--plain kit-btn kit-btn--plain");
 
   await page.press(WORDS.setupGo);
   await page.shows(WORDS.homeTitle);
@@ -255,7 +255,7 @@ test("a second computer signs in and its notebook opens, with nothing asked; the
   const added = page1.ctx.S.account ? new Date().toISOString() : null;
   const notice = page1.root.querySelector(".account__notice");
   assert.equal(notice.querySelectorAll("li").length, 1, "one notice for the hand-over and the join");
-  assert.equal(notice.querySelector("li").textContent, `“Safari on Mac” opened your notebook on ${dayOf(added)}, signed in with a passkey.`);
+  assert.equal(notice.querySelector("li").textContent, `“Safari on Mac” opened your Notebook on ${dayOf(added)}, signed in with a passkey.`);
   assert.equal(notice.querySelector("p").textContent, WORDS.handedWhere);
   await page1.press(WORDS.ok);
   assert.equal(page1.root.querySelector(".account__notice"), null);
@@ -453,7 +453,7 @@ test("turning the option on: the question, where the key lives, the recovery cod
   // The other computer catches up with the new key, and is told once, in the spec's sentence.
   let page2 = await reopen(second.b);
   const on = page2.root.querySelector(".account__notice");
-  assert.deepEqual([...on.querySelectorAll("li")].map((li) => li.textContent), [`End-to-end encryption was turned on for your notebook from “Chrome on Windows” on ${dayOf(new Date().toISOString())}.`]);
+  assert.deepEqual([...on.querySelectorAll("li")].map((li) => li.textContent), [`End-to-end encryption was turned on for your Notebook from “Chrome on Windows” on ${dayOf(new Date().toISOString())}.`]);
   assert.equal(on.querySelector("p"), null, "no sign-in is in it, so nothing is said of where to act on one");
   await page2.press(WORDS.ok);
   assert.ok(home().section(WORDS.e2eTitle).textContent.includes(WORDS.e2eOn));
@@ -482,7 +482,7 @@ test("turning the option on: the question, where the key lives, the recovery cod
   page2 = await reopen(second.b);
   assert.deepEqual(
     [...page2.root.querySelectorAll(".account__notice li")].map((li) => li.textContent),
-    [`End-to-end encryption was turned off for your notebook from “Chrome on Windows” on ${dayOf(new Date().toISOString())}. LIT Bible now keeps a spare key.`],
+    [`End-to-end encryption was turned off for your Notebook from “Chrome on Windows” on ${dayOf(new Date().toISOString())}. LIT Bible now keeps a spare key.`],
   );
 });
 
@@ -585,7 +585,7 @@ test("a browser the service doesn't know as the device it was can't open its old
   await page.press(WORDS.stopSignIn);
   await synced(page, "cantOpen");
   assert.equal(page.ctx.S.connector.status().reason, "ownEntry");
-  await page.shows("This browser can’t open your synced notebook, so it isn’t syncing.");
+  await page.shows("This browser can’t open your synced Notebook, so it isn’t syncing.");
   assert.deepEqual(page.labels().slice(0, 2), [WORDS.stopJoin, WORDS.stopLeave]);
 
   await page.press(WORDS.stopJoin);
@@ -658,6 +658,7 @@ test("the home replaces a spare key the service can no longer open, and says not
 test("the box on /delete-account/ carries the sentence above its sign-in button too", async () => {
   const w = world(VECTOR_KEY);
   const page = await openPage(browser(w), { kind: "delete" });
+  await until(() => page.button(WORDS.signInPasskey), "the box's sign-in button");
   assert.deepEqual(page.labels(), [WORDS.signInPasskey]);
   const agree = page.root.querySelector(".account__agree");
   assert.deepEqual([...agree.querySelectorAll("a")].map((a) => a.getAttribute("href")), ["/terms/", "/privacy/"]);

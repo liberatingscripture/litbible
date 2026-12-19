@@ -14,7 +14,7 @@ import {
   smartQuotes, textWarnings, validateModel, writeModel, fitCarouselFrame, imagePaths,
 } from "../scripts/apps-studio/core.mjs";
 import { buildBoardCss, SOURCES } from "../scripts/apps-studio/board-css.mjs";
-import { inline, band, leavesSite } from "../src/components/apps/render.ts";
+import { inline, band, leavesSite, DEFAULT_CLASSES } from "../src/components/apps/render.ts";
 import { inline as boardInline, band as boardBand, smartQuotes as boardQuotes, renderPage } from "../scripts/apps-studio/board/page.js";
 
 const repo = fileURLToPath(new URL("..", import.meta.url));
@@ -213,6 +213,19 @@ test("a link or store button takes only an address the page can safely use", () 
     assert.match(problems, /“about” section’s link has to start with https:\/\//, href);
     assert.match(problems, /“hero” section, button 1: its link has to start with https:\/\//, href);
   }
+});
+
+test("the closing section's help line needs its words and a safe link, and may be left out (Q284)", () => {
+  const m = readModel(repoFiles());
+  const getApp = m.sections.find((s) => s.kind === "get-app");
+  assert.deepEqual(validateModel(m), []);
+  getApp.help.text = " ";
+  getApp.help.link.href = "javascript:alert(1)";
+  const problems = validateModel(m).join("\n");
+  assert.match(problems, /“get-app” section’s help line needs its words/);
+  assert.match(problems, /“get-app” section’s help line’s link has to start with https:\/\//);
+  delete getApp.help;
+  assert.deepEqual(validateModel(m), [], "the line is optional");
 });
 
 test("the hero can't be hidden, since its title is the page's only <h1>; other sections can", () => {
@@ -426,12 +439,42 @@ test("the board draws the page with the components' own class names", () => {
   const components = readdirSync(join(repo, "src/components/apps")).filter((f) => f.endsWith(".astro"));
   const fromComponents = new Set();
   for (const f of components) for (const c of templateClasses(readFileSync(join(repo, "src/components/apps", f), "utf8"))) fromComponents.add(c);
+  // The site's controls take the class names a site passes (render.ts, `Classes`);
+  // the board writes the names the components fall back to when none is passed.
+  for (const names of Object.values(DEFAULT_CLASSES)) for (const c of names.split(/\s+/).filter(Boolean)) fromComponents.add(c);
   const html = renderPage(readModel(repoFiles()));
   const fromBoard = new Set([...html.matchAll(/\bclass="([^"]*)"/g)].flatMap((m) => m[1].split(/\s+/)).filter(Boolean));
   // Names the data decides at render time: a section's band, a callout's side, the carousel's live frame.
   const fromData = /^(band--|callout--image-|is-active$)/;
   assert.deepEqual([...fromComponents].filter((c) => !fromBoard.has(c)).sort(), [], "class names the components write and board/page.js doesn't");
   assert.deepEqual([...fromBoard].filter((c) => !fromComponents.has(c) && !fromData.test(c)).sort(), [], "class names board/page.js writes and the components don't");
+});
+
+test("the board writes the page's outline and the seasons' tabs as the components do (queue Q282)", () => {
+  for (const season of [0, 2]) {
+    const html = renderPage(readModel(repoFiles()), { season });
+    // One h1, then h2s; an h3 only for a comparison's reference, inside its section.
+    const headings = [...html.matchAll(/<h([1-6])\b([^>]*)>/g)].map((m) => [Number(m[1]), /class="([^"\s]*)/.exec(m[2])?.[1] ?? ""]);
+    assert.equal(headings.filter(([level]) => level === 1).length, 1, "one h1");
+    for (const [level, name] of headings) if (level > 2) assert.equal(name, "example__reference", `an h${level} for ${name}`);
+    for (const name of ["callout__title", "church-year__title"]) assert.ok(headings.some(([level, n]) => level === 2 && n === name), name);
+
+    // Each tab names its panel, which names it back; one selected and the
+    // row's one Tab stop; the other panels hidden from a screen reader.
+    assert.match(html, /<h2 class="church-year__title" id="church-year-title"/);
+    assert.match(html, /<div class="church-year__chips" role="tablist" aria-labelledby="church-year-title">/);
+    const tabs = [...html.matchAll(/<button class="church-year__chip[^"]*" role="tab" id="([^"]+)" aria-controls="([^"]+)" aria-selected="(true|false)" tabindex="(0|-1)"/g)];
+    const panels = new Map([...html.matchAll(/<div class="church-year__frame[^"]*" role="tabpanel" id="([^"]+)" aria-labelledby="([^"]+)"( aria-hidden="true")?/g)].map((m) => [m[1], { by: m[2], hidden: Boolean(m[3]) }]));
+    assert.ok(tabs.length > 1, "the seasons are tabs");
+    assert.equal(panels.size, tabs.length, "a panel for each");
+    for (const [, id, controls, selected, stop] of tabs) {
+      assert.equal(panels.get(controls)?.by, id, `${id}'s panel names it`);
+      assert.equal(stop, selected === "true" ? "0" : "-1", `${id}'s Tab stop`);
+      assert.equal(panels.get(controls).hidden, selected !== "true", `${id}'s panel hidden but when showing`);
+    }
+    assert.deepEqual(tabs.map((m) => m[3] === "true"), tabs.map((_, i) => i === season), "the board's season is the one selected");
+    assert.doesNotMatch(html, /aria-pressed/);
+  }
 });
 
 test("render.ts and the board draw the inline format identically", () => {

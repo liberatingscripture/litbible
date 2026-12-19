@@ -11,8 +11,9 @@
 // "How to delete your account" is the account page's own code
 // (src/scripts/desk/account/page.js, loaded by src/scripts/account-gate.js),
 // showing sign-in and "Delete account" and nothing else. It is drawn only
-// where accounts are open in a browser (?account=preview, until launch), so
-// for everyone else the page reads as before. Parts marked
+// where accounts are open on the page's address (litbible.net and the beta
+// address; src/scripts/account-gate.js has the rule), so elsewhere (a
+// branch's pages.dev preview) the page reads as before. Parts marked
 // data-account-closed show while accounts are closed and parts marked
 // data-account-opened once they are open (src/styles/pages/account.css); at
 // launch the closed parts are deleted.
@@ -36,7 +37,6 @@ import Layout from "../layouts/Layout.astro";
 // The privacy page's document column, used as it is. Nothing is added to
 // that stylesheet for this page.
 import "../styles/pages/privacy.css";
-import "../styles/v2/privacy.css";
 // The box that signs in and deletes: the account page's own styles.
 import "../styles/pages/account.css";
 ---
@@ -47,9 +47,9 @@ import "../styles/pages/account.css";
   canonical="https://litbible.net/delete-account/"
   robotsNoindex={true}
 >
-  <article class="privacy-page v2-frame" aria-labelledby="delete-title">
+  <article class="privacy-page" aria-labelledby="delete-title">
 
-    <header class="privacy-header v2-frame__head v2-bar">
+    <header class="privacy-header">
       <div class="privacy-header__inner">
         <h1 id="delete-title" class="privacy-title">Delete your account</h1>
         <p class="privacy-effective">
@@ -71,23 +71,23 @@ import "../styles/pages/account.css";
       </div>
     </header>
 
-    <div class="privacy-body v2-frame__text">
+    <div class="privacy-body">
 
       <section aria-labelledby="delete-what">
-        <h2 id="delete-what" class="v2-rule">What an account is</h2>
+        <h2 id="delete-what">What an account is</h2>
         <p>
-          A LIT Bible account keeps your notebook (your notes, highlights,
+          A LIT Bible account keeps your Notebook (your notes, highlights,
           bookmarks, and sheets) in step across your devices. The copy we
           hold is locked on your devices before it is sent. By default our
           service keeps a spare key, so that signing in on a new device
-          opens your notebook there, which means our service can open it;
+          opens your Notebook there, which means our service can open it;
           with end-to-end encryption on, only you can open it, not even LIT Bible.
           We don’t keep your name or your email address with it.
         </p>
       </section>
 
       <section aria-labelledby="delete-how">
-        <h2 id="delete-how" class="v2-rule">How to delete your account</h2>
+        <h2 id="delete-how">How to delete your account</h2>
         <p>You can delete your account from any place you are signed in.</p>
         <ul>
           <li>
@@ -108,7 +108,7 @@ import "../styles/pages/account.css";
             account,” with no app installed.
           </li>
         </ul>
-        <div class="account-sheet v2-sheet" data-account-page="delete" data-account-opened></div>
+        <div class="account-sheet" data-account-page="delete" data-account-opened></div>
         <p>
           We can’t delete an account for you from an email or a form. Because
           we don’t keep your name or email address, we have no way to tell
@@ -118,32 +118,32 @@ import "../styles/pages/account.css";
       </section>
 
       <section aria-labelledby="delete-when">
-        <h2 id="delete-when" class="v2-rule">How long it takes</h2>
+        <h2 id="delete-when">How long it takes</h2>
         <ul>
           <li>
-            <strong>From a device that holds your notebook’s key,</strong>
+            <strong>From a device that holds your Notebook’s key,</strong>
             the account is deleted at once.
           </li>
           <li>
             <strong>From a device that is signed in but has not opened your
-            notebook,</strong> the request waits seven days. So does one
-            from a device that joined your notebook by signing in less than
+            Notebook,</strong> the request waits seven days. So does one
+            from a device that joined your Notebook by signing in less than
             seven days ago, unless end-to-end encryption is on. During that
-            time every device that holds your notebook shows the request,
+            time every device that holds your Notebook shows the request,
             and any of them can cancel it. This is so that someone who gets
-            into your Apple or Google account can’t delete your notebook
+            into your Apple or Google account can’t delete your Notebook
             before you notice.
           </li>
         </ul>
       </section>
 
       <section aria-labelledby="delete-deleted">
-        <h2 id="delete-deleted" class="v2-rule">What is deleted</h2>
+        <h2 id="delete-deleted">What is deleted</h2>
         <p>Everything we hold for the account:</p>
         <ul>
-          <li>the synced copy of your notebook, with every note, highlight, bookmark, and sheet in it;</li>
-          <li>the locked copies of your notebook’s key: the spare key our service keeps by default, and your recovery code’s and your passkey’s, if you have them;</li>
-          <li>the list of your devices, and the record of sign-ins that opened your notebook;</li>
+          <li>the synced copy of your Notebook, with every note, highlight, bookmark, and sheet in it;</li>
+          <li>the locked copies of your Notebook’s key: the spare key our service keeps by default, and your recovery code’s and your passkey’s, if you have them;</li>
+          <li>the list of your devices, and the record of sign-ins that opened your Notebook;</li>
           <li>your ways to sign in (the link to your Apple or Google account, and your passkey’s public half);</li>
           <li>every notice we put on the account, and the note of which notices it was shown;</li>
           <li>every signed-in session, on every device.</li>
@@ -159,12 +159,12 @@ import "../styles/pages/account.css";
       </section>
 
       <section aria-labelledby="delete-kept">
-        <h2 id="delete-kept" class="v2-rule">What is not deleted</h2>
+        <h2 id="delete-kept">What is not deleted</h2>
         <ul>
           <li>
-            <strong>The notebook on each of your devices.</strong> Deleting
+            <strong>The Notebook on each of your devices.</strong> Deleting
             your account removes the copy we hold. Each device keeps its own
-            notebook until you erase it there.
+            Notebook until you erase it there.
           </li>
           <li>
             <strong>Your passkey.</strong> It lives in your password manager
@@ -175,7 +175,7 @@ import "../styles/pages/account.css";
             <strong>Backups, for up to 30 days.</strong> The service that
             runs our database keeps a history of it for up to 30 days, so
             that we can recover from a failure. Your deleted account can
-            remain in that history until it ages out. Your notebook in it is
+            remain in that history until it ages out. Your Notebook in it is
             still locked. With end-to-end encryption on, nothing we have
             opens it. Under the default, the spare key is in that history
             too, so until it ages out our service’s secret could still open
@@ -186,7 +186,7 @@ import "../styles/pages/account.css";
             which runs our service, keeps its own
             record of the requests your devices made: when, from which IP
             address, and what each asked for. It holds nothing that is in
-            your notebook, and deleting your account doesn’t reach it. We
+            your Notebook, and deleting your account doesn’t reach it. We
             can see it for about 30 days; our
             <a href="/privacy/#privacy-requests">Privacy Policy</a> says
             what it shows.
@@ -195,17 +195,17 @@ import "../styles/pages/account.css";
       </section>
 
       <section aria-labelledby="delete-after">
-        <h2 id="delete-after" class="v2-rule">Afterward</h2>
+        <h2 id="delete-after">Afterward</h2>
         <p>
           Deleting an account can’t be undone. If you sign in again later
           with the same Apple or Google account, you start a new, empty
-          account. Your devices still have their own notebooks, and you can
+          account. Your devices still have their own Notebooks, and you can
           send one of them up to the new account.
         </p>
       </section>
 
       <section aria-labelledby="delete-help">
-        <h2 id="delete-help" class="v2-rule">Questions</h2>
+        <h2 id="delete-help">Questions</h2>
         <p>
           For help, write to the LIT Bible team through
           <a href="/app-support/">app support</a> or the

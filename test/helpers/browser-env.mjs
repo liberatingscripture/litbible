@@ -9,7 +9,7 @@
 // `await import(...)` so the hooks are in place first.
 //
 //   import { settle, resetDom } from "./helpers/browser-env.mjs";
-//   const { createKeptList } = await import("../src/scripts/desk/kept-list.js");
+//   const { createNotebookList } = await import("../src/scripts/desk/notebook-list.js");
 //
 // It is not a full browser: no layout (sizes are 0), no IndexedDB (use
 // fake-indexeddb, or a fake store), and focus moves only by `.focus()`.

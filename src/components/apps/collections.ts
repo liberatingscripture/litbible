@@ -166,6 +166,8 @@ const appsSections = defineCollection({
       title: z.string(),
       text: z.string(),
       buttons: z.array(button).length(2),
+      /** The line under the store buttons, the way to App support: its words, then its link. */
+      help: z.object({ text: z.string(), link }).optional(),
     }),
   ]),
 });

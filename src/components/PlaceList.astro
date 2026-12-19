@@ -1,0 +1,60 @@
+---
+// The place's list in the line under the header (SITE-FEATHERBOA.md, "Four
+// places: the header"; BVJ, 2026-11-29; HD-38 to HD-41): on a page in Read,
+// Learn, or About, the place's name in the line is a menu of the place's
+// pages, "About ▾ / License," "Learn ▾ / Articles" over an article, "Read ▾ /
+// Scripture" on /read (since Read has a menu; BVJ, 2026-12-02), so a reader
+// moves among them from where they are. Its rows are the header menu's,
+// from src/lib/places.mjs in its order, the page's own marked (and under an
+// article, Articles'), `separate` drawn as the header draws it. No news
+// marks: those stay the header's and the menu sheet's (header-menus.js).
+//
+// It is the contents line's native <details>, never Study's floating menu,
+// so its links work without JavaScript; src/scripts/place-list.js adds the
+// header menus' keys and closes it as theirs close. Its hook is
+// data-place-list, never data-line-list: contents-line.js takes the line's
+// first [data-line-list] as the page's parts. On /about and /glossary the
+// page's own list shares its `name`, so the browser keeps one open at a
+// time. header.css draws it (.line-list).
+//
+// PlaceLine.astro's plain line and its line on /read, AboutLine.astro, and
+// GlossaryLine.astro draw it where they drew the place's name, when
+// placeOf() says `list`.
+//
+// place: the place (src/lib/places.mjs); where: placeOf()'s answer.
+import Icon from "./Icon.astro";
+import type { PLACES, placeOf } from "../lib/places.mjs";
+
+type Place = (typeof PLACES)[number];
+type Row = Place["rows"][number];
+interface Props {
+  place: Place;
+  where: ReturnType<typeof placeOf>;
+}
+
+const { place, where } = Astro.props;
+// aria-current: "page" on the page's own row, "true" on the row a page is
+// inside (an article, under Articles), as the header's menu marks them.
+const currentOf = (row: Row) =>
+  where.place === place.key && where.row === row.key ? (where.current ?? undefined) : undefined;
+---
+
+<details class="line-list" name="place-line-lists" data-place-list>
+  <summary class="kit-btn kit-btn--plain line-list__button">
+    {place.label}<Icon name="down" />
+  </summary>
+  <div class="line-list__panel">
+    <ul class="line-list__rows" aria-label={place.label}>
+      {place.rows.map((row) => (
+        <>
+          {row.separate && <li class="site-nav__menu-sep" role="separator"></li>}
+          <li><a class="kit-row" href={row.href} aria-current={currentOf(row)}>{row.label}</a></li>
+        </>
+      ))}
+    </ul>
+  </div>
+</details>
+
+<script>
+  import "../scripts/place-list.js";
+</script>

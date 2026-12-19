@@ -42,7 +42,7 @@ export function insertItems(hasTerms) {
     line("Question", "question"),
     line("Space to write", "space"),
     line("Page break", "pageBreak"),
-    line("Key terms box", "keyTerms", !!hasTerms, hasTerms ? "already on the sheet" : null),
+    line("Key terms", "keyTerms", !!hasTerms, hasTerms ? "already on the sheet" : null),
   ];
 }
 
@@ -53,7 +53,7 @@ export function openInsertMenu({ button, id, name, hasTerms, onPick, onClose }) 
   return openButtonMenu({
     button,
     id,
-    label: `Add a part after ${name}`,
+    label: `Add after ${name}`,
     items: insertItems(hasTerms),
     className: "desk-sheet__insert-menu",
     onPick,

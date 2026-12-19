@@ -1,445 +1,188 @@
 /* =========================================================
-   About page — full-bleed cream, essay mode
+   About page: an essay in the reading column, drawn with Featherboa's
+   tokens. Its title is the page's one flourish ("The dares," viii:
+   Fraunces's italic, large, once on a page). The disclosures take the
+   kit's plain look by name (`.faq-q`), so this file says where they sit,
+   and how big a disclosure's question is: the Text size, following the
+   Display tray as its answer does, as /license's are. The line under the
+   header that lists the sections, and Back to top, are the contents line's
+   (src/styles/contents-line.css; AboutLine.astro).
    ========================================================= */
 
-/* This page follows the Display tray's text size and line spacing through
-   --reading-scale and --reading-leading-extra (see src/styles/CLAUDE.md). */
+/* The page follows the Display tray's text size and line spacing through
+   --reading-scale and --reading-leading-extra (src/styles/CLAUDE.md). */
 .about-page {
-  background-color: var(--page-bg);
+  background-color: var(--color-page);
   min-height: 100vh;
   font-size: calc(1em * var(--reading-scale, 1));
+  line-height: calc(var(--leading-text) + var(--reading-leading-extra, 0));
+  padding-block: var(--space-8);
+  padding-inline: var(--space-5);
+}
 
-  /* vertical rhythm */
-  padding-block: clamp(3.5rem, 8vw, 6rem);
-
-  /* global content gutter */
-  padding-inline: clamp(1.25rem, 4vw, 2.5rem);
+/* The rail of what is on the page stands beside it on a computer
+   (src/styles/contents-rail.css), and the page gets a column as wide as
+   itself: its essay column, at the page's text size, and its sides. */
+@media screen and (min-width: 1100px) {
+  html {
+    --rail: flex;
+    --rail-shell: grid;
+    --rail-page: calc(60 * var(--ch) * var(--reading-scale, 1) + 2 * var(--space-5));
+  }
 }
 
 /* =========================================================
-   HERO: Question + answer
+   Hero: the question, set in Fraunces's italic, and its answer
    ========================================================= */
 
 .about-hero {
   width: 100%;
-  margin-bottom: clamp(3.5rem, 7vw, 5rem);
+  margin-bottom: var(--space-8);
 }
 
 .about-hero__inner {
   max-width: calc(60 * var(--ch));
   margin: 0 auto;
-  position: relative;
 }
 
-/* Title */
 .about-hero__title {
-  font-family: var(--serif, serif);
-  font-size: calc(clamp(2.45rem, 4.2vw, 3.25rem) * var(--heading-scale, 1));
-  line-height: 1.1;
-  margin: 0 0 1.75rem 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 400;
+  font-size: calc(var(--size-title) * var(--heading-scale, 1));
+  line-height: var(--leading-title);
+  margin: 0 0 var(--space-5);
   text-align: center;
 }
 
-/* Answer block */
-.about-hero__answer {
-  font-size: calc(clamp(1.2rem, 0.6vw + 1.05rem, 1.35rem) * var(--reading-scale, 1));
-  line-height: calc(1.78 + var(--reading-leading-extra, 0));
+.about-hero__answer p:last-child {
+  margin-bottom: 0;
 }
 
-
-
 /* =========================================================
-   BODY SECTIONS (stacked, readable)
+   Body sections: stacked, readable
    ========================================================= */
 
 .about-body {
   max-width: calc(60 * var(--ch));
-  margin: 0 auto clamp(3.5rem, 7vw, 5rem);
-
-  font-size: calc(clamp(1.1rem, 0.55vw + 1rem, 1.3rem) * var(--reading-scale, 1));
-  line-height: calc(1.75 + var(--reading-leading-extra, 0));
+  margin: 0 auto var(--space-8);
 }
 
-/* Paragraph rhythm */
 .about-body p + p {
-  margin-top: 1.75rem;
+  margin-top: var(--space-5);
 }
 
-/* =========================================================
-   Headings hierarchy
-   ========================================================= */
-
-/* H2: Major sections */
+/* H2: major sections */
 .about-body > h2 {
-  font-family: var(--serif, serif);
-  font-size: calc(clamp(1.75rem, 3vw, 2.15rem) * var(--heading-scale, 1));
-  line-height: 1.25;
-
-  margin-top: clamp(3.5rem, 7vw, 5rem);
-  margin-bottom: 1.5rem;
+  font-size: calc(var(--size-heading) * var(--heading-scale, 1));
+  line-height: var(--leading-heading);
+  margin-top: var(--space-8);
+  margin-bottom: var(--space-4);
 }
 
-/* First H2 shouldn’t push down */
+/* The first one doesn't push down. */
 .about-body > h2:first-child {
   margin-top: 0;
 }
 
-/* H3: Subsections */
+/* H3: subsections */
 .about-body h3 {
-  font-family: var(--serif, serif);
-  font-size: calc(clamp(1.35rem, 1.1vw + 1.05rem, 1.6rem) * var(--reading-scale, 1));
-  line-height: 1.25;
-
-  margin-top: 2.75rem;
-  margin-bottom: 1rem;
+  font-size: calc(var(--size-subhead) * var(--heading-scale, 1));
+  line-height: var(--leading-subhead);
+  margin-top: var(--space-7);
+  margin-bottom: var(--space-3);
 }
 
-
-/* =========================================================
-   Lists
-   ========================================================= */
-
 .about-body ul {
-  margin: 1.5rem 0 1.75rem 1.25rem;
+  margin: var(--space-4) 0 var(--space-5) var(--space-5);
   padding: 0;
 }
 
 .about-body li {
-  margin-bottom: 0.65rem;
+  margin-bottom: var(--space-2);
 }
 
 /* =========================================================
-   FAQ accordion (details/summary)
+   FAQ disclosures
    ========================================================= */
 
 .faq {
-  margin-top: 1.5rem;
+  margin-top: var(--space-4);
   display: grid;
-  gap: 12px;
+  gap: var(--space-3);
 }
 
 .faq-item {
-  border: 1px solid rgba(var(--ink-rgb), 0.12);
-  border-radius: 16px;
-  background: rgba(var(--surface-rgb), 0.65);
-  backdrop-filter: blur(10px);
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.05);
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-float);
   overflow: hidden;
 }
 
 .faq-q {
   list-style: none;
-  cursor: pointer;
-
-  font-family: var(--serif, serif);
-  font-size: calc(clamp(1.15rem, 0.55vw + 1.05rem, 1.35rem) * var(--reading-scale, 1));
-  line-height: 1.25;
-
-  padding: 16px 16px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
+  font-size: calc(var(--size-text) * var(--reading-scale, 1));
+  line-height: calc(var(--leading-text) + var(--reading-leading-extra, 0));
+  width: 100%;
+  min-height: 0;
+  padding: var(--space-4) var(--space-5);
+  /* The question's words, then its caret at the right edge, in the middle
+     of the question's last line (BVJ, 2026-12-04, Q478), never trailing the
+     words or alone on a line of its own. */
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  column-gap: var(--space-3);
+  text-align: left;
+  white-space: normal;
+  user-select: none;
 }
 
 .faq-q::-webkit-details-marker {
   display: none;
 }
 
-.faq-q::after {
-  content: "＋";
-  font-size: calc(1.15rem * var(--reading-scale, 1));
-  line-height: 1;
-  color: rgba(var(--ink-rgb), 0.75);
-  transform-origin: center;
-  transition: transform 180ms ease, opacity 180ms ease;
+/* OpenDyslexic on a narrow phone: its longest word and the caret beside it
+   need more of the line than the padding leaves, so the padding and the
+   gap give way rather than the caret leaving the card (Q478). */
+@media (max-width: 359px) {
+  :root[data-font="dyslexic"] .faq-q {
+    padding-inline: var(--space-4) var(--space-3);
+    column-gap: var(--space-2);
+  }
 }
 
-.faq-item[open] .faq-q::after {
-  content: "–";
-  transform: translateY(-1px);
-  opacity: 0.8;
+.faq-q .icon {
+  width: 1.15rem;
+  height: 1.15rem;
+  /* One line tall, so the drawing, which keeps its width, sits in the
+     middle of the last line. */
+  height: 1lh;
 }
 
-.faq-q:focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 2px;
-  border-radius: 12px;
+.faq-item[open] .faq-q .icon {
+  transform: rotate(180deg);
 }
 
 .faq-a {
-  padding: 0 16px 16px;
+  padding: 0 var(--space-4) var(--space-4);
 }
 
 .faq-a p + p {
-  margin-top: 1.25rem;
+  margin-top: var(--space-4);
 }
-
 
 /* =========================================================
-   Section spacing refinements
+   Section spacing
    ========================================================= */
 
-.about-translation {
-  margin-top: clamp(4.5rem, 9vw, 6.5rem);
-}
-
+.about-translation,
 .about-site {
-  margin-top: clamp(4.5rem, 9vw, 6.5rem);
+  margin-top: var(--space-9);
 }
 
-.about-faq .about-back {
-  margin-top: 3rem;
+/* A link to a section or a heading lands this far below the header and
+   the line (the page's scroll padding, header.css), as the glossary's
+   entries do. */
+.about-page :is(h2, h3)[id] {
+  scroll-margin-top: var(--space-6);
 }
-
-.about-page > .about-back {
-  line-height: calc(1.6 + var(--reading-leading-extra, 0));
-}
-
-
-/* =========================================================
-   Reduced motion
-   ========================================================= */
-
-@media (prefers-reduced-motion: reduce) {
-  .about-hero__answer::before {
-    display: none;
-  }
-}
-
-/* =========================================================
-   About TOC (sticky)
-   Desktop (>= 901): tray always visible, no toggle
-   Mobile (<= 900): compact bar + hamburger opens tray
-   + Anchor offset so headings aren't covered
-   ========================================================= */
-
-.about-toc {
-  position: sticky;
-  top: 16px;
-  z-index: 10;
-
-  margin: 26px auto 18px;
-  max-width: var(--content-width, 72ch);
-  padding: 0 16px; /* breathing room on small screens */
-
-  /* Anchor math: keep jump targets below the sticky TOC */
-  --toc-top-gap: 16px;
-  --toc-outer-pad: 12px; /* bar padding */
-  --toc-border: 1px;
-  --toc-bar-height: 44px; /* approximate; tray closed on mobile */
-}
-
-/* Desktop: make TOC wider than the text column */
-@media (min-width: 901px) {
-  .about-toc {
-    max-width: calc(var(--content-width, 72ch) + 5 * var(--ch));
-  }
-}
-
-
-/* Inner frosted panel */
-.about-toc__inner {
-  background: rgba(var(--surface-rgb), 0.78);
-  backdrop-filter: blur(12px);
-
-  border: 1px solid rgba(var(--ink-rgb), 0.10);
-  border-radius: 16px;
-
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.06);
-  overflow: hidden; /* keeps tray edges clean */
-}
-
-/* Top bar */
-.about-toc__bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-
-  padding: 12px;
-}
-
-.about-toc__label {
-  margin: 0;
-  font-size: calc(0.82rem * var(--reading-scale, 1));
-  letter-spacing: 0.10em;
-  text-transform: uppercase;
-  color: rgba(var(--ink-rgb), 0.65);
-}
-
-/* Toggle button (mobile only) */
-.about-toc__toggle {
-  width: 44px;
-  height: 44px;
-
-  border: 1px solid rgba(var(--ink-rgb), 0.12);
-  border-radius: 12px;
-  background: rgba(var(--surface-rgb), 0.65);
-
-  display: none; /* shown on mobile */
-  align-items: center;
-  justify-content: center;
-
-  cursor: pointer;
-  transition: transform 180ms ease, opacity 180ms ease;
-}
-
-.about-toc__toggle:hover,
-.about-toc__toggle:focus-visible {
-  transform: translateY(-1px);
-}
-
-/* Hamburger icon, morphs into X via .is-open */
-.about-toc__icon {
-  position: relative;
-  width: 20px;
-  height: 14px;
-
-  /* Middle bar (no extra span needed) */
-  background:
-    linear-gradient(rgba(var(--ink-rgb), 0.85), rgba(var(--ink-rgb), 0.85)) center / 100% 2px no-repeat;
-  transition: background-size 220ms ease;
-}
-
-.about-toc__icon::before,
-.about-toc__icon::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 2px;
-  border-radius: 2px;
-  background: rgba(var(--ink-rgb), 0.85);
-  transition:
-    transform 220ms ease,
-    top 220ms ease,
-    bottom 220ms ease,
-    opacity 220ms ease;
-}
-
-.about-toc__icon::before { top: 2px; }
-.about-toc__icon::after  { bottom: 2px; }
-
-/* Open state: X */
-.about-toc.is-open .about-toc__icon {
-  background-size: 0 2px; /* hide middle bar */
-}
-
-.about-toc.is-open .about-toc__icon::before {
-  top: 6px;
-  transform: rotate(45deg);
-}
-
-.about-toc.is-open .about-toc__icon::after {
-  bottom: 6px;
-  transform: rotate(-45deg);
-}
-
-/* Tray + list */
-.about-toc__tray {
-  padding: 0 12px 12px;
-}
-
-.about-toc__list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-/* Calm TOC CTA treatment (uses footer-cta styling, but no curtain) */
-.about-toc a.footer-cta.about-toc__cta {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-
-  font-size: 0.85rem;
-  font-weight: 600;
-  text-transform: none;
-  padding: 10px 16px;
-  letter-spacing: 0.04em;
-  white-space: nowrap;
-
-  transition: opacity 180ms ease-in-out, transform 180ms ease-in-out;
-}
-
-/* Disable curtain in this context */
-.about-toc a.footer-cta.about-toc__cta::before {
-  content: none !important;
-}
-
-.about-toc a.footer-cta.about-toc__cta:hover,
-.about-toc a.footer-cta.about-toc__cta:focus-visible {
-  opacity: 0.86;
-  transform: translateY(-1px);
-}
-
-/* ---------------------------------------------------------
-   Desktop behavior (>= 901px)
-   Tray always visible (even if [hidden] is present)
-   --------------------------------------------------------- */
-@media (min-width: 901px) {
-  .about-toc__toggle {
-    display: none;
-  }
-
-  /* Always show tray on desktop, regardless of the hidden attribute */
-  .about-toc__tray {
-    display: block !important;
-  }
-}
-
-/* ---------------------------------------------------------
-   Mobile behavior (<= 900px)
-   Compact bar, tray toggled
-   --------------------------------------------------------- */
-@media (max-width: 900px) {
-  .about-toc {
-    top: 10px;
-    margin: 16px auto 14px;
-
-    --toc-top-gap: 10px;
-  }
-
-  .about-toc__toggle {
-    display: inline-flex;
-  }
-
-  .about-toc__tray {
-    border-top: 1px solid rgba(var(--ink-rgb), 0.08);
-  }
-
-  .about-toc__list {
-    flex-direction: column; /* reduces crowding */
-  }
-
-  .about-toc a.footer-cta.about-toc__cta {
-    width: 100%;
-    justify-content: center;
-  }
-}
-
-/* =========================================================
-   Anchor offset so sticky TOC doesn't cover section headings
-   ========================================================= */
-
-/* Default (desktop): sticky panel is taller */
-:root {
-  --about-anchor-offset: 160px;
-}
-
-.about-page h2[id] {
-  scroll-margin-top: var(--about-anchor-offset);
-}
-
-/* Mobile: bar is shorter, but still needs clearance */
-@media (max-width: 900px) {
-  :root {
-    --about-anchor-offset: 132px;
-  }
-}
-

@@ -2,7 +2,7 @@
 //   GK8-3  only Greek runs of an apparatus note carry lang="grc", not the whole note
 //   GK8-4  Shift+Arrow is not taken, so a reader can extend a selection of the
 //          Greek by keyboard; the plain arrows still move between words
-//   GK8-1  a word's Strong's button names the word's own number
+//   GK8-1  a word's Strong's search, in Find this word, names the word's own number
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -25,7 +25,7 @@ const GREEK = /[Ͱ-Ͽἀ-῿]/;
 async function tab() {
   resetDom();
   document.body.innerHTML = `<div class="chapter-paragraphs"></div>`;
-  const t = createGreekTab({ here: { bookKey: "john", chapter: 3, label: "John 3" }, visible: () => true, openVerse: () => {} });
+  const t = createGreekTab({ here: { bookKey: "john", chapter: 3, label: "John 3" }, visible: () => true });
   document.body.append(t.el);
   await t.render();
   await settle(30);
@@ -73,12 +73,19 @@ test("GK8-4: Shift+Arrow is left to the browser; the plain arrow moves to the ne
   assert.notEqual(document.activeElement, first, "and moves to another word");
 });
 
-test("GK8-1: a word's Strong's button names the word's own number, else its lemma's", async () => {
+test("GK8-1: a word's Strong's search names the word's own number, else its lemma's", async () => {
   const t = await tab();
+  const find = t.el.querySelector(".desk-greek__find");
+  const menuOpen = () => document.querySelector('[role="menu"][aria-label="Find this word"]');
   const strongOf = async (verse, wordT) => {
     assert.equal(await t.selectWord(verse, wordT), true);
     await settle(10);
-    return t.el.querySelector(".desk-greek__strong")?.textContent;
+    find.click();
+    assert.ok(menuOpen(), "Find this word opens its menu");
+    const words = menuOpen().querySelector('[data-key="strong"] .desk-tabmenu__label')?.textContent;
+    find.click();
+    assert.ok(!menuOpen(), "and a second press closes it");
+    return words;
   };
   // John 3:1's Ἦν is εἰμί (G2076), which MACULA tags G2258.
   assert.equal(await strongOf(1, 1), "Strong’s G2258");

@@ -153,7 +153,7 @@ test("a deployment that names no service key sets up as before, and a spare key 
   const read = await account.readLists({ call: first.call, held: made.held });
   assert.equal(read.endToEnd, true);
   await stops(() => account.turnOffEndToEnd({ call: first.call, held: made.held, lists: read, serviceKey: null }), "noSpareKey");
-  assert.equal(failureWords(new AccountStop("noSpareKey")), "LIT Bible can’t keep a spare key for your notebook just now, so nothing was changed. Try again later.");
+  assert.equal(failureWords(new AccountStop("noSpareKey")), "LIT Bible can’t keep a spare key for your Notebook just now, so nothing was changed. Try again later.");
 });
 
 test("a service key that was replaced a moment ago: the refusal names the current one, and the holder is made again for it", async () => {
@@ -195,7 +195,7 @@ test("a second device signs in and is handed the key: it joins with no question,
   assert.deepEqual(items.map(({ what, how, through, name }) => ({ what, how, through, name })), [{ what: "device", how: "service", through: "passkey", name: "Firefox on a Mac" }]);
   assert.ok(isSignInNews(items[0]));
   const day = new Intl.DateTimeFormat("en-US", { year: "numeric", month: "long", day: "numeric" }).format(new Date(entry.added));
-  assert.equal(newsWords(items[0], "en-US"), `“Firefox on a Mac” opened your notebook on ${day}, signed in with a passkey.`);
+  assert.equal(newsWords(items[0], "en-US"), `“Firefox on a Mac” opened your Notebook on ${day}, signed in with a passkey.`);
   assert.deepEqual(account.news({ lists: read, seen: account.seenIn(read), own: reader.device.id }), [], "and once seen, it is said no more");
 
   // The device that was handed the key announces nothing of itself, and lists its own line.
@@ -214,7 +214,7 @@ test("the keyring handed over is checked before anything is kept: one that isn't
   const device = await account.newDevice({ name: "Firefox on a Mac" });
   await stops(() => account.joinBySpareKey({ call: second.call, device, notebook: crypto.randomUUID() }), "handOverBroken");
   assert.equal(w.sent.some((request) => request.path === "/devices" && request.method === "POST"), false, "it never joined");
-  assert.equal(failureWords(new AccountStop("handOverBroken")), "What the service sent to open your notebook didn’t pass this browser’s checks, so nothing was kept. Try again, or use one of the other ways.");
+  assert.equal(failureWords(new AccountStop("handOverBroken")), "What the service sent to open your Notebook didn’t pass this browser’s checks, so nothing was kept. Try again, or use one of the other ways.");
 
   // A browser that already holds a keyring for the notebook checks the new one against it: a key it has accepted never changes.
   const forged = { ...reader.held, keys: reader.held.keys.map((entry) => ({ ...entry, key: ref.randomBytes(32) })) };
@@ -288,7 +288,7 @@ test("a session that came in by the spare key is new to the notebook for seven d
   const day = new Intl.DateTimeFormat("en-US", { year: "numeric", month: "long", day: "numeric" }).format(new Date(until));
   assert.equal(
     newSessionWords(until, "en-US"),
-    `You signed in here recently. To protect your notebook, you can do this here after ${day}, or now on a device you signed in on earlier.`,
+    `You signed in here recently. To protect your Notebook, you can do this here after ${day}, or now on a device you signed in on earlier.`,
   );
 
   // What it can do: read the lists, rename itself, and remove a device (a change of key that adds no holder).
@@ -335,7 +335,7 @@ test("turning the option on: the spare key goes, a recovery code is always made,
   const items = account.news({ lists: theirs, seen: seenBySecond, own: second.device.id });
   assert.deepEqual(items.map(({ what, on: turned, byName }) => ({ what, on: turned, byName })), [{ what: "setting", on: true, byName: "Chrome on Windows" }]);
   const day = new Intl.DateTimeFormat("en-US", { year: "numeric", month: "long", day: "numeric" }).format(new Date(items[0].added));
-  assert.equal(newsWords(items[0], "en-US"), `End-to-end encryption was turned on for your notebook from “Chrome on Windows” on ${day}.`);
+  assert.equal(newsWords(items[0], "en-US"), `End-to-end encryption was turned on for your Notebook from “Chrome on Windows” on ${day}.`);
   assert.deepEqual(account.news({ lists: theirs, seen: account.seenIn(theirs), own: second.device.id }), []);
 
   // With the option on, signing in opens nothing: no spare key is there to ask for.
@@ -367,7 +367,7 @@ test("turning the option on with “Follows my account” makes a passkey holder
   assert.deepEqual([read.endToEnd, read.kid], [false, 2]);
   assert.deepEqual(read.holders.map((holder) => holder.kind).sort(), ["passkey", "recovery", "service"]);
   await refused(async () => account.turnOffEndToEnd({ call: now.call, held: now.held, lists: read, serviceKey: (await session.readAccount(now.call)).serviceKey }), "exists", "service");
-  assert.equal(failureWords(refusal("exists", { what: "service" })), "Your notebook already has a spare key, so nothing was changed.");
+  assert.equal(failureWords(refusal("exists", { what: "service" })), "Your Notebook already has a spare key, so nothing was changed.");
 
   // On again, "This device only": the passkey holder it had goes in the same request, and the old code with it.
   const oldCode = read.holders.find((holder) => holder.kind === "recovery").id;
@@ -406,7 +406,7 @@ test("turning the option off is told on the other device, and a passkey left car
   const items = account.news({ lists: read, seen: oldSeen, own: second.device.id });
   assert.deepEqual(items.map(({ what, kind, byName }) => ({ what, kind, byName })), [{ what: "holder", kind: "service", byName: "Chrome on Windows" }]);
   const day = new Intl.DateTimeFormat("en-US", { year: "numeric", month: "long", day: "numeric" }).format(new Date(items[0].added));
-  assert.equal(newsWords(items[0], "en-US"), `End-to-end encryption was turned off for your notebook from “Chrome on Windows” on ${day}. LIT Bible now keeps a spare key.`);
+  assert.equal(newsWords(items[0], "en-US"), `End-to-end encryption was turned off for your Notebook from “Chrome on Windows” on ${day}. LIT Bible now keeps a spare key.`);
 
   // The passkey still carries the key. Stopping it under the default changes the key and makes no code.
   assert.equal(account.whereKeyLives(read), "account");
@@ -477,15 +477,15 @@ test("where the service names no key, a dead spare key stays and nothing is made
 test("the sign-out box and the question that removes a device have a form for the default", () => {
   assert.equal(
     signOutAsk("spare"),
-    "Signing out stops syncing here and takes this browser off your notebook’s devices. Your notebook stays in this browser. To sync here again, just sign in. For the first seven days after that, a few changes to your account can’t be made from this browser.",
+    "Signing out stops syncing here and takes this browser off your Notebook’s devices. Your Notebook stays in this browser. To sync here again, just sign in. For the first seven days after that, a few changes to your account can’t be made from this browser.",
   );
   assert.notEqual(signOutAsk("device"), signOutAsk("spare"));
   // The spec's sentence ("What removing a device means, under each choice").
   assert.equal(
     removeAsk("Firefox on a Mac", { spare: true }),
-    "Remove “Firefox on a Mac”? It will be signed out, and it won’t be able to open your notebook again unless someone signs in to your account on it. If it’s lost or stolen, remove it from your Apple or Google account too, or from the password manager that keeps your passkey. Anything already on it stays there.",
+    "Remove “Firefox on a Mac”? It will be signed out, and it won’t be able to open your Notebook again unless someone signs in to your account on it. If it’s lost or stolen, remove it from your Apple or Google account too, or from the password manager that keeps your passkey. Anything already on it stays there.",
   );
-  assert.ok(removeAsk("Firefox on a Mac").includes("your notebook’s key is changed so that it can’t open anything new"), "with the option on, the old sentence stands");
+  assert.ok(removeAsk("Firefox on a Mac").includes("your Notebook’s key is changed so that it can’t open anything new"), "with the option on, the old sentence stands");
 });
 
 test("a hand-over whose device never joined, or has left, is told as a device no longer on the list", () => {
@@ -498,7 +498,7 @@ test("a hand-over whose device never joined, or has left, is told as a device no
   const gone = { ...base, handed: [{ device: "left", when, through: "google", platform: "android" }] };
   const [item] = account.news({ lists: gone, seen, own: "me" });
   assert.deepEqual({ what: item.what, name: item.name, through: item.through }, { what: "handed", name: null, through: "google" });
-  assert.equal(newsWords(item, "en-US"), `A device that is no longer on your list opened your notebook on ${day}, signed in with Google.`);
+  assert.equal(newsWords(item, "en-US"), `A device that is no longer on your list opened your Notebook on ${day}, signed in with Google.`);
   assert.ok(isSignInNews(item));
   assert.deepEqual(account.news({ lists: gone, seen: account.seenIn(gone), own: "me" }), []);
 
@@ -514,12 +514,12 @@ test("a hand-over whose device never joined, or has left, is told as a device no
   const twice = { ...base, devices: [mine, back], handed: [{ device: "back", when: earlier, through: "passkey", platform: "web" }, { device: "back", when, through: "google", platform: "web" }] };
   const again = account.news({ lists: twice, seen: [...seen, "back", `handed:back:${earlier}`], own: "me" });
   assert.deepEqual(again.map((entry) => [entry.what, entry.name, entry.through]), [["handed", "Safari on Mac", "google"]]);
-  assert.equal(newsWords(again[0], "en-US"), `“Safari on Mac” opened your notebook on ${day}, signed in with Google.`);
+  assert.equal(newsWords(again[0], "en-US"), `“Safari on Mac” opened your Notebook on ${day}, signed in with Google.`);
   // One it hasn't told of is one notice, whatever lines the record holds for it.
   assert.deepEqual(account.news({ lists: twice, seen, own: "me" }).map((entry) => [entry.what, entry.through]), [["device", "google"]]);
   assert.deepEqual(account.news({ lists: twice, seen: account.seenIn(twice), own: "me" }), []);
 
   // How the reader signed in may be unknown: the sentence says so without naming a provider.
   const unknown = { ...base, handed: [{ device: "left", when, through: null, platform: "web" }] };
-  assert.equal(newsWords(account.news({ lists: unknown, seen, own: "me" })[0], "en-US"), `A device that is no longer on your list opened your notebook on ${day} by signing in.`);
+  assert.equal(newsWords(account.news({ lists: unknown, seen, own: "me" })[0], "en-US"), `A device that is no longer on your list opened your Notebook on ${day} by signing in.`);
 });

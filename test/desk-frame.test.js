@@ -12,7 +12,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 import {
-  ALL_SURFACES, MIN_PANEL_ROOM, PROSE_NOTES, READING_SURFACES, hasPanel, panelRoom, readingSurface, shiftClearOfDock, standDown,
+  ALL_SURFACES, DOWN_ATTR, MIN_PANEL_ROOM, PROSE_NOTES, READING_SURFACES, cantStart, hasPanel, panelRoom, readingSurface, shiftClearOfDock, standDown,
 } from "../src/scripts/desk-frame.js";
 import { PROSE_NOTES as NOTES_SWITCH } from "../src/scripts/desk/page-kind.js";
 import { MOVE_PROP } from "../src/lib/desk-margin.mjs";
@@ -50,9 +50,10 @@ const INTRO = ".scripture-layout--intro .scripture-main";
 const ARTICLE = ".article__card";
 const GLOSSARY = ".glossary-entries .entries-wrap";
 
-test("readingSurface finds Chapter View and Read View, and nothing else", () => {
+test("readingSurface finds a chapter's page, and nothing else", () => {
   assert.equal(readingSurface(docWith(".scripture-layout--scripture .scripture-main")), READING_SURFACES[0]);
-  assert.equal(readingSurface(docWith(".rm-page .rm-reader")).title, ".rm-page .rm-title");
+  // Read View retired in Featherboa's Phase 4: its old addresses forward.
+  assert.equal(readingSurface(docWith(".rm-page .rm-reader")), null);
   // /search uses .scripture-main inside its own layout type, and the home
   // page and the articles list have no reading column at all.
   assert.equal(readingSurface(docWith(".scripture-layout--search .scripture-main")), null);
@@ -70,11 +71,11 @@ test("book introductions, articles and the glossary have no Notebook panel while
     assert.ok(!rule[1].includes(column), `global.css hides the Notebook buttons on a ${kind}`);
   }
   assert.equal(hasPanel("chapter"), true);
-  assert.equal(hasPanel("read"), true);
+  assert.equal(hasPanel("read"), false, "Read View retired");
   assert.equal(hasPanel(undefined), false, "a page that names no surface");
   // Chapter View stays first: margin.js tells it by its place.
   assert.equal(READING_SURFACES[0].kind, "chapter");
-  assert.deepEqual(READING_SURFACES.map((s) => s.kind), ["chapter", "read"]);
+  assert.deepEqual(READING_SURFACES.map((s) => s.kind), ["chapter"]);
 });
 
 // Version 2 turns PROSE_NOTES on; their entries are kept whole for it, and are
@@ -93,18 +94,29 @@ test("each page names the elements that make up its column, and never a full-wid
   for (const s of ALL_SURFACES) {
     assert.ok(Array.isArray(s.move) && s.move.length > 0, s.column[0]);
     for (const sel of s.move) {
-      assert.doesNotMatch(sel, /scripture-disclaimer|entries-panel|entries-top|glossary-entries$/, `${sel} would move a band`);
+      assert.doesNotMatch(sel, /site-footer|entries-panel|entries-top|glossary-entries$/, `${sel} would move a band`);
     }
   }
 });
 
-test("each page names where its reading area ends; the license band counts as footer", () => {
+test("each page names where its reading area ends; a scripture page's is the footer's own line", () => {
   const ends = Object.fromEntries(ALL_SURFACES.map((s) => [s.column[0], s.end]));
-  for (const page of [".scripture-layout--scripture .scripture-main", ".scripture-layout--intro .scripture-main", ".rm-page .rm-reader"]) {
-    assert.deepEqual(ends[page], { selector: ".scripture-disclaimer", at: "top", gap: 16 }, page);
-  }
+  // A chapter's right pane runs down to the line (BVJ, 2026-11-29), the
+  // footer's since the source-text notice above it went (Q285).
+  assert.deepEqual(ends[".scripture-layout--scripture .scripture-main"], { selector: ".site-footer", at: "top", gap: 0 });
+  assert.deepEqual(ends[".scripture-layout--intro .scripture-main"], { selector: ".site-footer", at: "top", gap: 16 });
   assert.deepEqual(ends[".article__card"], { selector: ".article__card", at: "bottom", gap: 0 });
   assert.equal(ends[".glossary-entries .entries-wrap"].at, "bottom");
+});
+
+// BVJ, 2026-11-29: picked from the passage picker, John 3 had no Notebook
+// beside chapters 1 and 2 once they were read on into above it, since the
+// rail started at the page's own heading. It starts at the top of <main>,
+// right under the place line, whose progress line the pane's line meets.
+test("a chapter's Notebook starts at the top of <main>, above every chapter read on into", () => {
+  const chapter = ALL_SURFACES.find((s) => s.kind === "chapter");
+  assert.equal(chapter.start, "main");
+  assert.equal(chapter.title, undefined, "no heading to line up with: the page's own may not be the first");
 });
 
 // How much window a floating panel (the verse menu, a footnote popover) may use
@@ -178,9 +190,9 @@ test("the Notebook's Escape asks currentPanel(), not whether anything wears the 
  * attributes and properties on <html>, a rail and width handles, and the
  * column moved left. `surface` is the column's selector, if the page has one.
  */
-function deskPage(surface = ".scripture-layout--scripture .scripture-main") {
+function deskPage(surface = ".scripture-layout--scripture .scripture-main", { on = true } = {}) {
   const attrs = new Map([
-    ["data-desk", "on"], ["data-desk-panel", "open"], ["data-desk-expanded", ""], ["data-desk-widths", ""],
+    ...(on ? [["data-desk", "on"]] : []), ["data-desk-panel", "open"], ["data-desk-panes", ""], ["data-desk-expanded", ""], ["data-desk-widths", ""],
     ["data-desk-no-notebook", ""], ["data-theme", "dark"], ["data-size", "lg"],
   ]);
   const props = new Map([
@@ -192,15 +204,15 @@ function deskPage(surface = ".scripture-layout--scripture .scripture-main") {
   const el = (name) => ({ name, style: { translate: "-40px 0" }, remove: () => removed.push(name) });
   const column = el("column");
   const extras = [el("rail"), el("gutters")];
-  const trayRows = [el("tray row"), el("tray key line")];
-  let described = true;
+  const trayRows = [el("tray row")];
   const doc = {
     documentElement: {
+      getAttribute: (k) => attrs.get(k) ?? null,
+      setAttribute: (k, v) => void attrs.set(k, String(v)),
       removeAttribute: (k) => attrs.delete(k),
       style: { removeProperty: (k) => props.delete(k) },
     },
     querySelector: (sel) => {
-      if (sel === "#fontTray [aria-describedby='deskVerseNumbersHint']") return { removeAttribute: () => { described = false; } };
       return sel === surface ? column : null;
     },
     querySelectorAll: (sel) => {
@@ -209,24 +221,41 @@ function deskPage(surface = ".scripture-layout--scripture .scripture-main") {
       return sel === surface ? [column] : [];
     },
   };
-  return { doc, attrs, props, removed, column, described: () => described };
+  return { doc, attrs, props, removed, column };
 }
 
 test("standDown puts the page back as it is without the desk", () => {
   const page = deskPage();
   standDown(page.doc);
-  assert.deepEqual([...page.attrs.keys()], ["data-theme", "data-size"], "only the desk's own attributes go");
+  assert.deepEqual([...page.attrs.keys()], ["data-theme", "data-size", DOWN_ATTR], "only the desk's own attributes go, and Study's pages say it couldn't start (Q388)");
   assert.deepEqual([...page.props.keys()], ["color-scheme"], "only the desk's own properties go");
-  assert.deepEqual(page.removed, ["rail", "gutters", "tray row", "tray key line"], "the tray's Notebook rows go too (NB6-2)");
-  assert.equal(page.described(), false, "and the verse-numbers box stops pointing at the removed hint");
+  assert.deepEqual(page.removed, ["rail", "gutters", "tray row"], "the tray's Your marks goes too (NB6-2)");
   assert.equal(page.column.style.translate, "", "the column moves back");
 });
 
 test("standDown works on a page with no reading column", () => {
   const page = deskPage(null);
   standDown(page.doc);
-  assert.deepEqual([...page.attrs.keys()], ["data-theme", "data-size"]);
+  assert.deepEqual([...page.attrs.keys()], ["data-theme", "data-size", DOWN_ATTR]);
   assert.equal(page.column.style.translate, "-40px 0");
+});
+
+test("standDown says Study couldn't start only where Study had been stamped on (Q388)", () => {
+  const page = deskPage(null, { on: false });
+  standDown(page.doc);
+  assert.deepEqual([...page.attrs.keys()], ["data-theme", "data-size"]);
+});
+
+test("cantStart marks a computer where Study wasn't stamped on, and leaves a phone or tablet its sentence (Q388)", () => {
+  const COMPUTER = { userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/142.0.0.0 Safari/537.36", maxTouchPoints: 0 };
+  const PHONE = { userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1", maxTouchPoints: 5 };
+  const IPAD = { userAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15", maxTouchPoints: 5 };
+  for (const [name, nav, marked] of [["a computer", COMPUTER, true], ["a phone", PHONE, false], ["an iPad passing for a Mac", IPAD, false]]) {
+    const page = deskPage(null, { on: false });
+    cantStart(page.doc, nav);
+    assert.equal(page.attrs.has(DOWN_ATTR), marked, name);
+  }
+  assert.equal(DOWN_ATTR, "data-desk-down", "the stamp desk-page.css and sheets-page.css name");
 });
 
 // The gate runs as it is imported, so it is given a page where the desk is

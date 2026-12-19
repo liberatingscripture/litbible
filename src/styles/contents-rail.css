@@ -1,0 +1,87 @@
+/* =========================================================
+   The rail of what is on a page (ContentsRail.astro; BVJ, 2026-12-01,
+   Q305): About's sections, the podcast's seasons, and the glossary's
+   entries, one row for each part, at the page's left on a computer.
+
+   A page says when its rail is drawn, and how wide the page beside it is,
+   in its own stylesheet: from its width on, `--rail: flex` and
+   `--rail-shell: grid` on <html>, with `--rail-page` for the page's own
+   widest column, and `--rail-top` where the rail's first row doesn't start
+   64px down. Until then, on paper, and in a narrower window, the rail
+   isn't drawn and the shell is a plain block, so phones, tablets, and narrow
+   windows get the page exactly as it is without one.
+
+   The shell is three columns: the rail's, at least the reading page's 220
+   quiet side; the page's, as wide as the page itself; and the rest. The two
+   outer columns share what is left, so the page stays centered while there
+   is room, and moves right only as far as the rail needs when there isn't;
+   narrower still, the page gives up its own width. The glossary, whose
+   column isn't centered, has columns of its own (pages/glossary.css).
+
+   The rail hugs the page's left edge and stays in view under the header and
+   the line, at the header's speeds. What stands over its rows (the
+   glossary's order) stays put, and the rows scroll under it where the
+   window is shorter than they are, fading where they are cut off
+   (scroll-fade.js). A wheel past either end scrolls the page (BVJ,
+   2026-12-01, of Study's sidebar).
+   ========================================================= */
+
+.contents-rail {
+  display: var(--rail, none);
+  flex-direction: column;
+  grid-column: 1;
+  justify-self: end;
+  position: sticky;
+  top: calc(var(--header-shown) + var(--stuck-line) + var(--space-5));
+  box-sizing: border-box;
+  width: var(--col-side);
+  max-height: calc(100dvh - var(--header-shown) - var(--stuck-line) - 2 * var(--space-5));
+  margin-top: var(--rail-top, var(--space-8));
+  padding-inline-end: var(--space-4);
+  font-family: var(--font-control);
+  transition: top var(--dur-settled) var(--ease);
+}
+
+:root[data-top~="away"] .contents-rail {
+  transition: top var(--dur-settled-out) var(--ease);
+}
+
+.rail-shell {
+  display: var(--rail-shell, block);
+  grid-template-columns:
+    minmax(var(--col-side), 1fr)
+    minmax(0, var(--rail-page, var(--col-text)))
+    minmax(0, 1fr);
+  align-items: start;
+}
+
+.rail-shell__page {
+  grid-column: 2;
+  min-width: 0;
+}
+
+.contents-rail__box {
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.contents-rail__rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.contents-rail__rows[hidden] {
+  display: none;
+}
+
+/* A part's own parts stand a step in under it. */
+.contents-rail__rows--in {
+  padding-inline-start: var(--space-3);
+}
+
+@media print {
+  .contents-rail {
+    display: none;
+  }
+}

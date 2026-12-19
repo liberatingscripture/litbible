@@ -1,16 +1,18 @@
 // E189 (BVJ, 2026-11-19: "they use different approaches. Probably best to
 // consolidate them"): every line the desk lets a reader drag answers the same
 // way, through `wireLine` (line-menu.js). The margin lines, the floating
-// Notebook's edge, the Greek tab's line and /desk's pane lines all use it.
-// Driven in a browser DOM, with the pane lines' pure rules (`lineWords`,
-// `lineBounds`, `isEven`) tested beside it.
+// Notebook's edge, the Greek tab's line and the lines between Study's panes
+// (pane-lines.js, Featherboa's Phase 9b) all use it. Driven in a browser
+// DOM, with the pane lines' rules (`lineBounds`, `dragLine`, `resetLine`,
+// desk-study.mjs) tested beside it.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { settle, resetDom, window } from "./helpers/browser-env.mjs";
 
 const { wireLine, CLICK_SLOP } = await import("../src/scripts/desk/line-menu.js");
-const { HANDLE, isEven, lineBounds, lineWords, originalLayout, resize } = await import("../src/lib/desk-layout.mjs");
+const { HANDLE, MIN_WIDTH, columnWidths, dragLine, freshState, lineBounds, lineIsDefault, resetLine, setCount } = await import("../src/lib/desk-study.mjs");
+const { createPaneLine, lineWords } = await import("../src/scripts/desk/pane-lines.js");
 
 const PointerEvent = window.PointerEvent ?? window.MouseEvent;
 
@@ -164,60 +166,136 @@ test("the floating Notebook's edge: Home widens it to the most, End narrows it t
   assert.deepEqual(items, ["Wider Notebook", "Narrower Notebook", "Reset widths"]);
 });
 
-// ---- the pane lines' rules -------------------------------------------------
+// ---- the lines between Study's panes (SD-35, SD-36) -------------------------
 
-const leaf = (id, kind) => ({ pane: { id, kind, pin: null } });
-const cols = (sizes, ...children) => ({ split: "columns", sizes, children });
-const rows = (sizes, ...children) => ({ split: "rows", sizes, children });
+const SCRIPTURE = { kind: "scripture" };
 
-test("lineWords names each step by what grows", () => {
-  assert.deepEqual(lineWords(cols([0.6, 0.4], leaf("a", "lit"), leaf("b", "mine")), 0), {
+test("lineWords names each line by the panes beside it", () => {
+  const { name, label, more, less, reset } = lineWords(2, 0);
+  assert.deepEqual({ name, label, more, less, reset }, {
+    name: "Resize left and right panes",
     label: "Pane widths",
-    more: "Make the LIT wider",
-    less: "Make My Notes wider",
-    reset: "Make the columns the same width",
+    more: "Widen left pane",
+    less: "Widen right pane",
+    reset: "Reset widths",
   });
-  // A stack is named by all it holds.
-  const stack = cols([0.5, 0.5], leaf("a", "lit"), rows([0.5, 0.5], leaf("b", "mine"), leaf("c", "greek")));
-  assert.equal(lineWords(stack, 0).less, "Make My Notes and Greek wider");
-  // Rows grow taller.
-  const two = rows([0.5, 0.5], leaf("a", "verse"), leaf("b", "footnotes"));
-  assert.deepEqual(lineWords(two, 0), {
-    label: "Pane heights",
-    more: "Make This verse taller",
-    less: "Make Footnotes taller",
-    reset: "Make the rows the same height",
+  assert.equal(lineWords(3, 0).name, "Resize left and middle panes");
+  assert.equal(lineWords(3, 1).more, "Widen middle pane");
+  assert.equal(lineWords(3, 1).less, "Widen right pane");
+});
+
+test("lineBounds is where dragLine stops the line: no pane under 280px", () => {
+  const s = freshState();
+  const available = 1000 + HANDLE;
+  assert.deepEqual(lineBounds(s, SCRIPTURE, 0, available), { min: MIN_WIDTH, max: 1000 - MIN_WIDTH, value: 500 });
+  const after = (dx) => columnWidths(dragLine(s, SCRIPTURE, 0, dx, available), SCRIPTURE, available);
+  assert.deepEqual(after(-1e6), [MIN_WIDTH, 1000 - MIN_WIDTH]);
+  assert.deepEqual(after(1e6), [1000 - MIN_WIDTH, MIN_WIDTH]);
+  // Too little room for both: no line to move. No line there, or nothing measured.
+  assert.equal(lineBounds(s, SCRIPTURE, 0, 2 * MIN_WIDTH - 1 + HANDLE), null);
+  assert.equal(lineBounds(s, SCRIPTURE, 1, available), null);
+  assert.equal(lineBounds(s, SCRIPTURE, 0, 0), null);
+});
+
+test("resetLine shares the two panes' room evenly again, and lineIsDefault says when there's nothing to reset", () => {
+  const available = 1000 + HANDLE;
+  let s = freshState();
+  assert.equal(lineIsDefault(s, SCRIPTURE, 0), true);
+  assert.equal(resetLine(s, SCRIPTURE, 0), s, "nothing to do");
+  s = dragLine(s, SCRIPTURE, 0, 120, available);
+  assert.equal(lineIsDefault(s, SCRIPTURE, 0), false);
+  s = resetLine(s, SCRIPTURE, 0);
+  assert.equal(lineIsDefault(s, SCRIPTURE, 0), true);
+  assert.deepEqual(columnWidths(s, SCRIPTURE, available), [500, 500]);
+});
+
+test("SD-36: each pane count keeps its own widths, so three panes to two and back returns the three-pane sizes", () => {
+  const available = 1200;
+  let s = dragLine(freshState(), SCRIPTURE, 0, 100, available);
+  const two = columnWidths(s, SCRIPTURE, available);
+  s = setCount(s, SCRIPTURE, 3, { available });
+  s = dragLine(s, SCRIPTURE, 1, -60, available);
+  const three = columnWidths(s, SCRIPTURE, available);
+  assert.notDeepEqual(three, columnWidths(setCount(freshState(), SCRIPTURE, 3, { available }), SCRIPTURE, available), "the three-pane sizes are the reader's");
+  s = setCount(s, SCRIPTURE, 2, { available });
+  assert.deepEqual(columnWidths(s, SCRIPTURE, available), two);
+  s = setCount(s, SCRIPTURE, 3, { available });
+  assert.deepEqual(columnWidths(s, SCRIPTURE, available), three);
+});
+
+/** A line between two panes, wired as desk-page.js wires it, over a state of its own. */
+function paneLine(available = 1000 + HANDLE) {
+  let s = freshState();
+  const saved = [];
+  const line = createPaneLine({
+    index: 0,
+    count: () => 2,
+    bounds: () => {
+      const b = lineBounds(s, SCRIPTURE, 0, available);
+      if (!b) return null;
+      const px = columnWidths(s, SCRIPTURE, available);
+      return { ...b, next: px[1], room: px[0] + px[1] };
+    },
+    begin: () => s,
+    drag: (base, dx) => { s = dragLine(base, SCRIPTURE, 0, dx, available); },
+    end: (_, moved) => { if (moved) saved.push("drag"); },
+    step: (px) => { s = dragLine(s, SCRIPTURE, 0, px, available); saved.push("step"); },
+    reset: () => { s = resetLine(s, SCRIPTURE, 0); saved.push("reset"); },
+    isDefault: () => lineIsDefault(s, SCRIPTURE, 0),
   });
+  document.body.append(line.el);
+  line.update();
+  return { h: line.el, saved, widths: () => columnWidths(s, SCRIPTURE, available) };
+}
+
+const menuItems = (h) => [...menuOf(h).querySelectorAll('[role="menuitem"]')].map((b) => b.textContent);
+
+test("a pane line says its panes' widths, and its arrow keys, Home and End move it within them", () => {
+  resetDom();
+  const { h, saved, widths } = paneLine();
+  assert.equal(h.getAttribute("role"), "separator");
+  assert.equal(h.getAttribute("aria-orientation"), "vertical");
+  assert.equal(h.getAttribute("aria-label"), "Resize left and right panes");
+  assert.equal(h.getAttribute("aria-valuemin"), "280");
+  assert.equal(h.getAttribute("aria-valuemax"), "720");
+  assert.equal(h.getAttribute("aria-valuenow"), "500");
+  assert.equal(h.getAttribute("aria-valuetext"), "Left pane 50 percent, right pane 50 percent");
+  key(h, "ArrowRight");
+  assert.equal(h.getAttribute("aria-valuenow"), "520", "a small step");
+  key(h, "ArrowLeft", { shiftKey: true });
+  assert.equal(h.getAttribute("aria-valuenow"), "420", "Shift for a bigger one");
+  key(h, "End");
+  assert.deepEqual(widths(), [720, 280]);
+  key(h, "Home");
+  assert.deepEqual(widths(), [280, 720]);
+  assert.equal(h.getAttribute("aria-valuetext"), "Left pane 28 percent, right pane 72 percent");
+  assert.deepEqual(saved, ["step", "step", "step", "step"], "each step is kept");
 });
 
-test("lineWords names the sides where both hold the same kinds", () => {
-  const twins = cols([0.5, 0.5], leaf("a", "lit"), leaf("b", "lit"));
-  assert.equal(lineWords(twins, 0).more, "Make the left side wider");
-  assert.equal(lineWords(twins, 0).less, "Make the right side wider");
-  const stacked = rows([0.5, 0.5], leaf("a", "lit"), leaf("b", "lit"));
-  assert.equal(lineWords(stacked, 0).more, "Make the top taller");
-  assert.equal(lineWords(stacked, 0).less, "Make the bottom taller");
-});
+test("a pane line's menu steps it and offers its reset only once it has moved; a drag is kept once, at its end", () => {
+  resetDom();
+  const { h, saved, widths } = paneLine();
+  key(h, "Enter");
+  assert.equal(menuOf(h)?.getAttribute("aria-label"), "Pane widths");
+  assert.deepEqual(menuItems(h), ["Widen left pane", "Widen right pane"], "even: nothing to reset");
+  menuOf(h).querySelector('[role="menuitem"]').click();
+  assert.deepEqual(widths(), [600, 400]);
+  key(h, "Enter");
+  key(h, "Enter");
+  assert.deepEqual(menuItems(h), ["Widen left pane", "Widen right pane", "Reset widths"]);
+  [...menuOf(h).querySelectorAll('[role="menuitem"]')].find((b) => b.textContent === "Reset widths").click();
+  assert.deepEqual(widths(), [500, 500]);
+  assert.equal(h.getAttribute("aria-valuenow"), "500");
+  key(h, "Enter");
 
-test("lineBounds is where resize stops the line", () => {
-  const l = originalLayout();
-  const length = 1000 + HANDLE;
-  const b = lineBounds(l.root, 0, length);
-  assert.ok(Math.abs(b.min - 0.28) < 1e-9 && Math.abs(b.max - 0.72) < 1e-9);
-  assert.ok(Math.abs(resize(l, [], 0, -1e6, length).root.sizes[0] - b.min) < 1e-9);
-  assert.ok(Math.abs(resize(l, [], 0, 1e6, length).root.sizes[0] - b.max) < 1e-9);
-  // Too little room for both minimums: the line has nowhere to go.
-  const tight = lineBounds(l.root, 0, 400 + HANDLE);
-  assert.equal(tight.min, tight.max);
-  // No line there, or nothing measured.
-  assert.equal(lineBounds(l.root, 1, length), null);
-  assert.equal(lineBounds(l.root, 0, 0), null);
-  assert.equal(lineBounds(leaf("a", "lit"), 0, length), null);
-});
-
-test("isEven tells a split already shared evenly", () => {
-  assert.equal(isEven(cols([0.5, 0.5], leaf("a", "lit"), leaf("b", "mine"))), true);
-  assert.equal(isEven(cols([1 / 3, 1 / 3, 1 / 3], leaf("a", "lit"), leaf("b", "mine"), leaf("c", "verse"))), true);
-  assert.equal(isEven(cols([0.6, 0.4], leaf("a", "lit"), leaf("b", "mine"))), false);
-  assert.equal(isEven(leaf("a", "lit")), true);
+  saved.length = 0;
+  pointer(h, "pointerdown", 100, 100);
+  pointer(h, "pointermove", 130, 100);
+  assert.ok(document.documentElement.classList.contains("desk-ws--resizing"), "the page shows it is resizing");
+  pointer(h, "pointermove", 160, 100);
+  pointer(h, "pointerup", 160, 100);
+  assert.deepEqual(widths(), [560, 440]);
+  assert.equal(h.getAttribute("aria-valuenow"), "560");
+  assert.deepEqual(saved, ["drag"]);
+  assert.equal(document.documentElement.classList.contains("desk-ws--resizing"), false);
 });

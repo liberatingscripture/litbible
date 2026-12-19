@@ -1,0 +1,71 @@
+---
+// The rail of what is on a page (BVJ, 2026-12-01, Q305: “I think the rail
+// should show the page's contents, not the other pages under About. I know
+// that's changing a decision”): on a computer, at the page's left, where the
+// reading page's 220 quiet side lies, one row for each part, the part in view
+// marked as a menu marks its page. About (/about) lists its sections and
+// their parts, the podcast page its seasons, beside the episodes, and the
+// glossary its entries, under the switch that orders them. It stays in view
+// under the header and the line, and where it is taller than the window its
+// rows scroll inside it. It took the place of About's rail of pages (HD-42 to
+// HD-45), whose pages the line lists ("About ▾", PlaceList.astro).
+//
+// A page draws it in Layout.astro's `rail` slot, so it comes before <main>,
+// outside it: the skip link passes it. The podcast's stands in its episodes
+// (PodcastEpisodesFlat.astro). Plain links, so it needs no script;
+// src/scripts/contents-rail.js marks the part in view.
+// src/styles/contents-rail.css places it, and each page's stylesheet says
+// from which width and how wide the page beside it is; narrower, and on
+// paper, it isn't drawn, and the line's list (or the podcast's row of
+// seasons) is the way.
+//
+// label: what a screen reader calls it ("On this page," "Seasons").
+// lists: its lists, in order. Each: `parts` ({ id, label, parts }, one more
+//   level inside a part), `label` for a list that isn't the only one, and
+//   for the glossary's two orders `key` and `hidden`.
+// The slot: what stands over the rows and doesn't scroll with them.
+//
+// A name of two words joined by a slash ("Trespass/Transgression") may break
+// after it, since in OpenDyslexic it is wider than the rail.
+import "../styles/contents-rail.css";
+
+interface Part {
+  id: string;
+  label: string;
+  parts?: readonly Part[];
+}
+
+interface Props {
+  label: string;
+  lists: readonly { parts: readonly Part[]; label?: string; key?: string; hidden?: boolean }[];
+}
+
+const { label, lists } = Astro.props;
+const pieces = (name: string) => name.split(/(?<=\/)(?=\S)/);
+---
+
+<nav class="contents-rail" aria-label={label} data-contents-rail data-pagefind-ignore>
+  <slot />
+  <div class="contents-rail__box" data-rail-box>
+    {lists.map((list) => (
+      <ul class="contents-rail__rows" aria-label={list.label} data-gloss-list={list.key} hidden={list.hidden}>
+        {list.parts.map((part) => (
+          <li>
+            <a class="kit-row" href={`#${part.id}`} data-rail-target={part.id}><span>{pieces(part.label).map((piece, i) => <Fragment>{i > 0 && <wbr />}{piece}</Fragment>)}</span></a>
+            {part.parts && part.parts.length > 0 && (
+              <ul class="contents-rail__rows contents-rail__rows--in">
+                {part.parts.map((inside) => (
+                  <li><a class="kit-row" href={`#${inside.id}`} data-rail-target={inside.id}>{inside.label}</a></li>
+                ))}
+              </ul>
+            )}
+          </li>
+        ))}
+      </ul>
+    ))}
+  </div>
+</nav>
+
+<script>
+  import "../scripts/contents-rail.js";
+</script>

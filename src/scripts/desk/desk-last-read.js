@@ -4,7 +4,7 @@
 // Audit 8 decision 11), the same record Chapter View writes (last-read.js's
 // saveLastRead, `view: "study"`), so a reader who read Romans 8 on the desk is
 // offered Romans 8 on the home page, not the last chapter page they happened
-// on. desk-page.js hands this the leading LIT pane's place whenever it changes,
+// on. desk-lead.js hands this the place of the LIT tab last moved in whenever it changes,
 // and it is saved once the reader has stayed 500 ms, as Chapter View's scroll
 // handler does. A draft chapter is never recorded.
 

@@ -1,7 +1,12 @@
-// "Collections…" on a row (D13, step 4, decision 24): the button on each kind
-// of row and its place after Labels…, and its popover (collections-popover.js):
-// a checkbox per collection that writes the collection alone, an inline New
-// collection. Over the real store on fake-indexeddb.
+// A row's "Add to collection…" (D13, step 4, decision 24; "Collections…"
+// until Featherboa's Checkpoint B): its popover (collections-popover.js), a
+// checkbox per collection that writes the collection alone and an inline New
+// collection. A record's row (record-rows.js) has no Label… or Add to
+// collection… of its own since
+// Featherboa's Phase 11e, when Study's lists came to choose rows, then act
+// (NB-11), and one collection's rows in Study's Collections pane have none
+// either; /sheets' own cards, whose button opened it too, went in Phase 13
+// (SH-40). Over the real store on fake-indexeddb.
 
 import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
@@ -26,7 +31,7 @@ const { openStore } = await import("../src/scripts/desk/store.js");
 const { createHistory } = await import("../src/scripts/desk/history.js");
 const { recordRow } = await import("../src/scripts/desk/record-rows.js");
 const { openCollectionsPopover, collectionsSubject } = await import("../src/scripts/desk/collections/collections-popover.js");
-const { mountCollectionsPage } = await import("../src/scripts/desk/collections/collection-page.js");
+const { createCollectionPane } = await import("../src/scripts/desk/collections/collection-pane.js");
 const { closePanel } = await import("../src/scripts/lit-panel.js");
 
 let n = 0;
@@ -65,7 +70,7 @@ beforeEach(() => {
   closePanel({ force: true });
   document.body.replaceChildren();
   trigger = document.createElement("button");
-  trigger.textContent = "Collections…";
+  trigger.textContent = "Add to collection…";
   document.body.append(trigger);
 });
 
@@ -73,52 +78,83 @@ const buttonsOf = (li) => [...li.querySelectorAll(".desk-np-row__buttons button"
 const boxes = (panel) => [...panel.querySelectorAll("input[type=checkbox]")];
 const rowsText = (panel) => boxes(panel).map((b) => b.parentElement.textContent);
 
-test("a row has Collections… after Labels… and before Delete: bookmark, note, highlight, pinned footnote, sheet", () => {
-  const actions = { labels: new Map(), onEdit() {}, onLabels() {}, onCollections() {}, onDelete() {} };
-  const labelAt = (li) => buttonsOf(li).indexOf("Labels…");
-  const collAt = (li) => buttonsOf(li).indexOf("Collections…");
-  const bm = recordRow(bookmark, actions);
-  assert.ok(labelAt(bm) >= 0 && collAt(bm) === labelAt(bm) + 1, "after Labels…");
-  assert.equal(collAt(bm), buttonsOf(bm).length - 2, "and before Delete");
-  for (const r of [note, highlight, pin, sheet]) {
-    const li = recordRow(r, actions);
-    assert.ok(collAt(li) >= 0, `${r.kind} has Collections…`);
-    assert.equal(labelAt(li), -1, `${r.kind} has no Labels…`);
-    assert.equal(collAt(li), buttonsOf(li).length - 2, `${r.kind}: before Delete`);
+test("a record's row has no Edit, Label…, Add to collection…, or Delete of its own: the lists choose rows, then act (NB-11)", () => {
+  for (const r of [bookmark, note, highlight, pin, sheet]) {
+    assert.deepEqual(buttonsOf(recordRow(r, { labels: new Map() })), [], `${r.kind}'s row`);
   }
+  // The Trash's rows keep Restore, which names its subject.
+  const trashed = recordRow(note, { labels: new Map(), trash: { when: "Deleted today", onRestore() {} } });
+  assert.deepEqual(buttonsOf(trashed), ["Restore"]);
+  assert.equal(trashed.querySelector(".desk-item__restore").getAttribute("aria-label"), "Restore note on John 3:16");
 });
 
-test("the row names its subject in its label, as Labels… does, and carries the class and no handler no button", () => {
-  const li = recordRow(note, { labels: new Map(), onLabels() {}, onCollections() {}, onDelete() {} });
-  const b = li.querySelector(".desk-item__collections");
-  assert.equal(b.className, "desk-item__edit desk-item__collections");
-  assert.equal(b.getAttribute("aria-label"), "Collections for note on John 3:16");
-  assert.equal(recordRow(sheet, { labels: new Map(), onLabels() {}, onCollections() {}, onDelete() {} }).querySelector(".desk-item__collections").getAttribute("aria-label"), "Collections for sheet “Sunday handout”");
-  // A list that gives no handler (a collection's own page, the Trash) has none.
-  const none = recordRow(note, { labels: new Map(), onLabels() {}, onDelete() {} });
-  assert.ok(!none.querySelector(".desk-item__collections"));
-});
-
-test("the collection page's rows still have no buttons", async () => {
+test("a collection's rows in the pane still have no buttons", async () => {
   const c = await aCollection("Advent series", [itemMember(note.id), itemMember(bookmark.id)]);
-  history.replaceState(null, "", `/collections/?id=${encodeURIComponent(c.id)}`);
-  const root = document.createElement("div");
-  document.body.append(root);
-  const page = await mountCollectionsPage(root, {
+  const page = createCollectionPane({
     store,
     ctx,
-    base: "/",
+    paneId: "pr",
+    getCollection: () => c.id,
+    setCollection: () => {},
     chapterText: async () => null,
     passageText: async () => "",
     parse: () => null,
   });
+  const root = page.el;
+  document.body.append(root);
   await until(() => root.querySelectorAll(".desk-np-row").length >= 2, 3000, "the rows");
-  assert.ok(!root.querySelector(".desk-item__collections"), "no Collections…");
-  assert.ok(!root.querySelector(".desk-item__labels"), "no Labels…");
+  assert.ok(!root.querySelector(".desk-item__collections"), "no Add to collection…");
+  assert.ok(!root.querySelector(".desk-item__labels"), "no Label…");
   for (const li of root.querySelectorAll(".desk-np-row")) {
-    assert.ok(![...li.querySelectorAll("button")].some((b) => ["Edit", "Labels…", "Collections…"].includes(b.textContent)));
+    assert.ok(![...li.querySelectorAll("button")].some((b) => ["Edit", "Label…", "Add to collection…"].includes(b.textContent)));
   }
   page.destroy();
+});
+
+test("a label's chip in a collection asks for the Notebook tab at the bookmark's chapter, where Study hands it a way (E255)", async () => {
+  const advent = await store.save(make("label", { name: "Advent" }));
+  const marked = await store.save(make("bookmark", { bookKey: "luke", chapter: 2, verse: 14, labels: [advent.id] }));
+  const c = await aCollection("Labeled", [itemMember(marked.id)]);
+  const asked = [];
+  const mounted = (extra) => {
+    const page = createCollectionPane({
+      store,
+      ctx,
+      paneId: `pl${Object.keys(extra).length}`,
+      getCollection: () => c.id,
+      setCollection: () => {},
+      chapterText: async () => null,
+      passageText: async () => "",
+      parse: () => null,
+      ...extra,
+    });
+    document.body.append(page.el);
+    return page;
+  };
+  const menuOf = async (page) => {
+    const chip = () => page.el.querySelector(".desk-np-row .kit-chip");
+    await until(chip, 3000, "the label's chip");
+    chip().click();
+    return [...document.querySelectorAll("#deskChipMenu [role=menuitem]")];
+  };
+  const words = (lines) => lines.map((l) => l.textContent.trim());
+
+  const page = mounted({ showLabel: (passage, labelId) => asked.push([passage, labelId]) });
+  let lines = await menuOf(page);
+  assert.deepEqual(words(lines), ["Show only Advent", "Remove this label"]);
+  lines[0].click();
+  assert.deepEqual(asked, [[{ bookKey: "luke", chapter: 2, verse: 14 }, advent.id]]);
+  assert.equal(document.querySelector("#deskChipMenu"), null);
+  page.destroy();
+  page.el.remove();
+
+  // With no Study around it there is nowhere to open one.
+  const alone = mounted({});
+  lines = await menuOf(alone);
+  assert.deepEqual(words(lines), ["Remove this label"]);
+  document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+  alone.destroy();
+  alone.el.remove();
 });
 
 test("it opens focused, names the record, lists the collections, and ticks those that hold it", async () => {
@@ -217,23 +253,4 @@ test("the list is by name, so ticking a box leaves the order alone", async () =>
   await until(async () => (await store.all()).some((r) => r.name === "Zeta list" && holdsItem(r, note.id)), 3000, "the tick");
   await settle(50);
   assert.equal(names(), "Alpha list|Zeta list");
-});
-
-test("a sheet's row in a list of sheets has Collections… before Delete, and it opens the popover", async () => {
-  const { sheetRow } = await import("../src/scripts/desk/sheets/my-sheets.js");
-  const host = { store, opCtx, idSuffix: "t", say() {}, content: document.body, sheetHref: (s) => `/sheets/?id=${s.id}` };
-  const ul = document.createElement("ul");
-  const li = sheetRow(host, sheet, ul);
-  ul.append(li);
-  document.body.append(ul);
-  const names = [...li.querySelectorAll("button")].map((b) => b.textContent);
-  assert.deepEqual(names, ["Edit", "Duplicate", "Collections…", "Delete"]);
-  const b = li.querySelector('[data-focus-key^="collections-"]');
-  assert.equal(b.getAttribute("aria-label"), "Collections for sheet “Sunday handout”");
-  b.click();
-  await until(() => document.querySelector(".desk-labels"), 3000, "the popover");
-  assert.equal(document.querySelector(".desk-labels__for").textContent, "sheet “Sunday handout”");
-  // A list with no store (a page that cannot write) has none.
-  const bare = sheetRow({ ...host, store: null }, sheet, ul);
-  assert.ok(![...bare.querySelectorAll("button")].some((x) => x.textContent === "Collections…"));
 });

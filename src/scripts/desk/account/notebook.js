@@ -403,6 +403,8 @@ export async function showSetup(ctx) {
   if (!S.account?.serviceKey) return showSetupOn(ctx, { back: false });
   ui.show([
     ctx.title(WORDS.setupTitle),
+    // A sign-in with Apple or Google that just made this account: "I already have an account" first (page.js).
+    ctx.madeNewPart(),
     h("p", { text: WORDS.setupSpare }),
     h("div", { class: "account__actions" }, button(ui, WORDS.setupGo, () => runSetup(ctx, "spare"), { kind: "primary" }), signOutLink(ctx)),
     h("p", { class: "account__hint", text: WORDS.setupOption }),
@@ -419,6 +421,7 @@ function showSetupOn(ctx, { back }) {
   const go = button(ui, WORDS.setupContinue, () => runSetup(ctx, choices.where()), { kind: "primary" });
   ui.show([
     ctx.title(WORDS.setupTitle),
+    ctx.madeNewPart(),
     back ? h("p", { text: WORDS.setupOn }) : null,
     h("p", { text: WORDS.setupLede }),
     choices.form,
@@ -591,10 +594,13 @@ function poll(ctx, step, onStop) {
   };
 }
 
-/** An approval code as the page shows it: its characters, and a QR code of the link that carries it after a `#`. */
-function codeFigure(code) {
+/**
+ * An approval code as the page shows it: its characters, and a QR code of the link that carries it after a `#`.
+ * The link is on the page's own address (`origin`), so a code shown on the beta address opens the beta's page.
+ */
+function codeFigure(code, origin) {
   const text = formatApprovalCode(code);
-  const link = `https://litbible.net${CONNECT_PATH}#a=${text.replaceAll("-", "")}`;
+  const link = `${origin}${CONNECT_PATH}#a=${text.replaceAll("-", "")}`;
   const qr = h("div", { class: "account__qr" });
   qr.innerHTML = qrSvg(link, { title: "A QR code that carries this code" });
   return h("div", { class: "account__figure" }, h("p", { class: "account__code account__code--short", translate: "no", text }), qr);
@@ -853,7 +859,7 @@ async function startApproval(ctx, J, typed = null) {
     const entry = field(WORDS.joinTypeLabel, { id: "account-join-code", maxlength: "24" });
     parts.push(
       h("p", { text: WORDS.joinApproveLede }),
-      codeFigure(code),
+      codeFigure(code, ctx.win.location.origin),
       h("p", { class: "account__wait", text: WORDS.joinWaiting }),
       h(
         "details",
@@ -1051,7 +1057,7 @@ export async function showHome(ctx, note) {
     waiting.replaceChildren(...(parts.waiting ? [parts.waiting] : []));
     drawNotices().catch((error) => ui.fail(error));
     const out = h("div", { class: "account__delete" });
-    const opener = h("button", { type: "button", class: "account__button account__button--quiet", text: WORDS.signOut, "data-account-signout": true });
+    const opener = h("button", { type: "button", class: "account__button account__button--quiet kit-btn kit-btn--plain", text: WORDS.signOut, "data-account-signout": true });
     /**
      * Signs out: off the account's devices, the sync stopped, and the notebook taken off this browser
      * where `clear` (rule 14). `said` is what the signed-out screen says.
@@ -1115,7 +1121,7 @@ export async function showHome(ctx, note) {
               ask: signOutUnsentAsk(leaves.unsent),
               yes: WORDS.signOutKeep,
               onYes: () => signOutNow({ clear: false, said: WORDS.signedOutKept }),
-              also: [h("a", { class: "account__button account__button--plain", href: BACKUP_HREF, text: WORDS.signOutBackUp })],
+              also: [h("a", { class: "account__button account__button--plain kit-btn kit-btn--plain", href: BACKUP_HREF, text: WORDS.signOutBackUp })],
               onCancel: () => opener.focus(),
             });
       out.append(box);
@@ -1174,7 +1180,7 @@ export async function showHome(ctx, note) {
   const keyBox = () => {
     const where = whereKeyLives(H.lists);
     const box = h("div", { class: "account__row" }, h("p", { text: where === "account" ? WORDS.keyAccount : WORDS.keyDevice }));
-    const opener = h("button", { type: "button", class: "account__button account__button--quiet", text: where === "account" ? WORDS.keyToDevice : WORDS.keyToAccount });
+    const opener = h("button", { type: "button", class: "account__button account__button--quiet kit-btn kit-btn--plain", text: where === "account" ? WORDS.keyToDevice : WORDS.keyToAccount });
     opener.addEventListener("click", () =>
       where === "account"
         ? ask(box, opener, { ask: WORDS.keyToDeviceAsk, yes: WORDS.keyToDeviceYes, onYes: () => changeWithCode(switchToDeviceOnly, WORDS.keyChanged) })
@@ -1239,7 +1245,7 @@ export async function showHome(ctx, note) {
       parts.push(h("h3", { class: "account__subhead", text: WORDS.keyTitle }), keyBox());
       // Turning it off seals a spare key to the service's key: a deployment that names none can keep none.
       if (S.account?.serviceKey) {
-        const opener = h("button", { type: "button", class: "account__button account__button--quiet", text: WORDS.e2eTurnOff });
+        const opener = h("button", { type: "button", class: "account__button account__button--quiet kit-btn kit-btn--plain", text: WORDS.e2eTurnOff });
         opener.addEventListener("click", () => ask(row, opener, { ask: WORDS.e2eOffAsk, yes: WORDS.e2eOffYes, onYes: turnOff }));
         row.append(opener);
         parts.push(row);
@@ -1250,7 +1256,7 @@ export async function showHome(ctx, note) {
       // A session that is new to the notebook can't turn it on yet, and is told when it can.
       else if (until) row.append(h("p", { class: "account__hint", text: newSessionWords(until, ctx.locale) }));
       else {
-        const opener = h("button", { type: "button", class: "account__button account__button--quiet", text: WORDS.e2eTurnOn, "data-account-e2e-on": true });
+        const opener = h("button", { type: "button", class: "account__button account__button--quiet kit-btn kit-btn--plain", text: WORDS.e2eTurnOn, "data-account-e2e-on": true });
         opener.addEventListener("click", () => askTurnOn(row, opener));
         row.append(opener);
       }
@@ -1258,7 +1264,7 @@ export async function showHome(ctx, note) {
       // A passkey left carrying the key from a time the option was on still opens the notebook, so it is said.
       if (whereKeyLives(H.lists) === "account" && !H.lists.unknownKinds) {
         const left = h("div", { class: "account__row" }, h("p", { text: WORDS.leftPasskey }));
-        const opener = h("button", { type: "button", class: "account__button account__button--quiet", text: WORDS.leftPasskeyStop });
+        const opener = h("button", { type: "button", class: "account__button account__button--quiet kit-btn kit-btn--plain", text: WORDS.leftPasskeyStop });
         opener.addEventListener("click", () => ask(left, opener, { ask: WORDS.leftPasskeyAsk, yes: WORDS.leftPasskeyYes, onYes: () => changeWithCode(switchToDeviceOnly, WORDS.keyChanged) }));
         left.append(opener);
         parts.push(left);
@@ -1279,7 +1285,7 @@ export async function showHome(ctx, note) {
       }
       row.append(h("p", { class: "account__item-name", text: entry.name }), h("p", { class: "account__hint", text: deviceLine({ platform: entry.platform, added: entry.added, own, locale: ctx.locale }) }));
       if (own) {
-        const opener = h("button", { type: "button", class: "account__button account__button--quiet", text: WORDS.rename });
+        const opener = h("button", { type: "button", class: "account__button account__button--quiet kit-btn kit-btn--plain", text: WORDS.rename });
         opener.addEventListener("click", () => {
           if (row.querySelector(".account__field")) return;
           const name = field(WORDS.renameLabel, { id: "account-device-name", maxlength: "60", value: entry.name });
@@ -1294,7 +1300,7 @@ export async function showHome(ctx, note) {
         });
         row.append(opener);
       } else {
-        const opener = h("button", { type: "button", class: "account__button account__button--quiet", text: WORDS.remove, "aria-label": `${WORDS.remove} ${entry.name}` });
+        const opener = h("button", { type: "button", class: "account__button account__button--quiet kit-btn kit-btn--plain", text: WORDS.remove, "aria-label": `${WORDS.remove} ${entry.name}` });
         opener.addEventListener("click", () => {
           // By default a removed device comes back by signing in, so the question says so, and offers the
           // option that keeps it out (the spec's "What removing a device means, under each choice").
@@ -1335,7 +1341,7 @@ export async function showHome(ctx, note) {
 
   /** Beside the question that removes a device: turning the option on instead, which opens its own question above. */
   const turnOnOffer = (row) => {
-    const go = h("button", { type: "button", class: "account__button account__button--plain", text: WORDS.e2eTurnOn });
+    const go = h("button", { type: "button", class: "account__button account__button--plain kit-btn kit-btn--plain", text: WORDS.e2eTurnOn });
     go.addEventListener("click", () => {
       row.querySelector(".account__confirm")?.remove();
       const opener = e2e.querySelector("[data-account-e2e-on]");
@@ -1396,7 +1402,7 @@ export async function showHome(ctx, note) {
     });
     const show = button(ui, WORDS.showCode, async () => {
       const code = random(ctx)(10);
-      add.replaceChildren(h("p", { text: WORDS.showCodeLede }), codeFigure(code), h("p", { class: "account__wait", text: WORDS.joinWaiting }), button(ui, WORDS.cancel, reset));
+      add.replaceChildren(h("p", { text: WORDS.showCodeLede }), codeFigure(code, ctx.win.location.origin), h("p", { class: "account__wait", text: WORDS.joinWaiting }), button(ui, WORDS.cancel, reset));
       stopShown = poll(
         ctx,
         async () => {
@@ -1442,7 +1448,7 @@ export async function showHome(ctx, note) {
       recovery.replaceChildren(recovery.firstChild, box);
       return;
     }
-    const opener = h("button", { type: "button", class: "account__button account__button--quiet", text: has ? WORDS.recoveryNew : WORDS.recoveryFirst });
+    const opener = h("button", { type: "button", class: "account__button account__button--quiet kit-btn kit-btn--plain", text: has ? WORDS.recoveryNew : WORDS.recoveryFirst });
     opener.addEventListener("click", () => {
       if (has) return ask(box, opener, { ask: WORDS.recoveryNewAsk, yes: WORDS.recoveryNewYes, onYes: () => changeWithCode(newRecoveryCode, WORDS.keyChanged) });
       // A first code needs no change of key: a holder is added under the key there is.

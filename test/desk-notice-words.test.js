@@ -9,6 +9,8 @@
 // service and a syncing browser newly keep, and moved both effective dates.
 // The runbook that keeps the promises (DISASTER-RECOVERY.md) changes with
 // the page (src/pages/CLAUDE.md, rule 2), so it is held here too.
+// On Featherboa the pages use the site's names (src/pages/CLAUDE.md, rule 8),
+// so a quoted "Notebook" takes its capital.
 //
 // This reads source text, as test/desk-spare-key-words.test.js does: the
 // thing held is the wording of static pages.
@@ -62,7 +64,7 @@ test("/privacy promises to tell a reader of a legal demand by a notice, and no l
 test("/privacy promises a notice after a break-in, beside the word at the top of the page", () => {
   assert.match(
     privacy,
-    /If someone gets in\. If we learn that anyone got into the service in a way that could have exposed your notebook or your account, we will say so at the top of this page, and say what we know, within days and not weeks\. We will also put a notice on your devices as soon as the service is safe to run\./,
+    /If someone gets in\. If we learn that anyone got into the service in a way that could have exposed your Notebook or your account, we will say so at the top of this page, and say what we know, within days and not weeks\. We will also put a notice on your devices as soon as the service is safe to run\./,
   );
 });
 
@@ -76,7 +78,7 @@ test("/privacy says a notice is the one way LIT Bible tells one reader something
   // A notice asks a reader for nothing, and opens one address at most, on this site (the spec's "What a notice is").
   assert.match(accounts, /It never asks you to type anything, sign in, or pay, and it never opens a page off this site\./);
   // The paragraph stands between "Getting your notebook back" and "If someone gets in."
-  const order = ["Getting your notebook back.", "A notice from us.", "If someone gets in."].map((s) => accounts.indexOf(s));
+  const order = ["Getting your Notebook back.", "A notice from us.", "If someone gets in."].map((s) => accounts.indexOf(s));
   assert.ok(order.every((i) => i > -1) && order[0] < order[1] && order[1] < order[2], "the paragraph is in its place");
 });
 
@@ -94,7 +96,7 @@ test("/privacy names what the service newly keeps: a notice, the suspension, and
 test("/privacy's paragraph on lit-desk-sync names what a syncing browser keeps of the notices it showed", () => {
   const collect = section(PAGES["/privacy"], "privacy-collect", "privacy-accounts");
   const storage = collect.slice(collect.indexOf("lit-desk-sync"));
-  assert.match(storage, /when a request is waiting on your account, when a device joins your notebook, or that we have put a notice on your account, that database also keeps when it last checked and what it has already told you: times, the account’s own ids for them, and how the notebook’s encryption was set when it last looked, never a device’s name or a notice’s words\./);
+  assert.match(storage, /when a request is waiting on your account, when a device joins your Notebook, or that we have put a notice on your account, that database also keeps when it last checked and what it has already told you: times, the account’s own ids for them, and how the Notebook’s encryption was set when it last looked, never a device’s name or a notice’s words\./);
   assert.match(storage, /It also keeps the ids of the notices this browser has shown you and not yet been able to tell our service it did, so that it shows each once; an id is dropped once the service lists that notice as shown\./);
 });
 
@@ -102,7 +104,7 @@ test("/terms/ says a suspended account's devices say so, and that we close one o
   const fair = section(PAGES["/terms/"], "terms-fair", "terms-ends");
   assert.match(
     fair,
-    /We may suspend or close an account used in these ways\. We never open a notebook to decide; we decide only from how the service is being used\. If we suspend an account, your devices will say so the next time they try to sync, with the reason in a few words and how to write to us\. If you think we got it wrong, write to us and we will look again\. We close an account only after it has been suspended for 30 days, unless a court or the law requires it sooner\. Your notebook stays on each of your devices\./,
+    /We may suspend or close an account used in these ways\. We never open a Notebook to decide; we decide only from how the service is being used\. If we suspend an account, your devices will say so the next time they try to sync, with the reason in a few words and how to write to us\. If you think we got it wrong, write to us and we will look again\. We close an account only after it has been suspended for 30 days, unless a court or the law requires it sooner\. Your Notebook stays on each of your devices\./,
   );
   // The carve-out for the service ending is untouched by this step (the spec's "Not changed by it").
   assert.match(terms, /at least 90 days before it ends, unless a security problem, a court, or the law requires us to act sooner/);
