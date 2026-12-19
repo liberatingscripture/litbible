@@ -98,8 +98,10 @@ keeps the default** (step SK3, 2026-12-13; the rules are in "The spare key's
 rules" in this section).
 **It is a preview only**, live at `https://notebook-preview.litbible.net`
 since 2026-11-23 and holding test data alone. **Production is prepared and
-not deployed** (step 4f, 2026-11-24: `env.production` in `wrangler.jsonc`
-with a placeholder database id, and two workflow jobs that are off).
+not deployed yet** (step 4f, 2026-11-24: `env.production` in
+`wrangler.jsonc`, and two workflow jobs that are off). On 2026-12-18 BVJ
+made its Worker, three secrets, database (`--jurisdiction=us`), and service
+key; its first deploy is BVJ's.
 **The website's connector is built (step 4g, 2026-11-24;
 `src/scripts/desk/sync/CLAUDE.md`)** and changed nothing here. **The root suite also runs this package's own code**
 (step 4h; `test/helpers/real-notebook-service.mjs`): `src/` in Node on
@@ -126,8 +128,9 @@ iOS app to test (2026-11-27), and Sign in with Google too (2026-11-28).
 hourly run, and limits by address. **The spare key is built (step SK3,
 2026-12-13) and live on the preview (2026-12-14)**: the service's holder,
 `POST /keyring/service`, and the session that is new to the notebook. The preview's secret `SERVICE_KEY_1`
-is set (BVJ, that day, with no offline copy); production has no service
-key. **A notice from the service is built (2026-12-15), in the service
+is set (BVJ, that day, with no offline copy); production's, a key of its
+own, was set on 2026-12-18 with one offline copy in BVJ's sealed
+instructions. **A notice from the service is built (2026-12-15), in the service
 alone**: `notices` and `suspended` in `GET /account`,
 `POST /notices/shown`, the refusal `suspended`, and the script BVJ writes
 a notice with (migration `0006`; the rules are in "The notice's rules" in
@@ -201,8 +204,8 @@ notice or suspending an account (its 12).
     `APPLE_PRIVATE_KEY`, required there. Google's were set in the preview
     (2026-11-28: the iOS app's client id and the website's), and
     need no secret. **Production takes the same identifiers** (written
-    2026-12-17, with `APPLE_PRIVATE_KEY` required there too, set when it
-    is first deployed); `test/config.test.js` holds the two equal. **Apple's first key was temporary** (BVJ), and BDR's
+    2026-12-17, with `APPLE_PRIVATE_KEY` required there too, set on
+    2026-12-18); `test/config.test.js` holds the two equal. **Apple's first key was temporary** (BVJ), and BDR's
     second replaced it on 2026-11-30 and is the one production takes
     (BVJ; README, "Apple and Google"). A `.p8` file is set from the
     file by path (README, "Apple and Google"), never opened, pasted, or
@@ -215,8 +218,8 @@ notice or suspending an account (its 12).
     "Still open," 86). **Both are set on the preview since 2026-11-25**
     (BVJ's widget, for `litbible.net` alone), and the secret is in its
     `secrets.required`. Production takes the same widget: its site key is
-    written and its secret required (2026-12-17), and the secret is set
-    when production is first deployed. No secret goes in the
+    written and its secret required (2026-12-17), and the secret was set
+    on 2026-12-18. No secret goes in the
     repo: the site key is public, and the tests use Cloudflare's published
     dummy keys. The check runs before a challenge is written. A "no" from
     siteverify for the deployment's own reason (a secret it doesn't know)

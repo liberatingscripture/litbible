@@ -147,8 +147,9 @@
       "secrets": { "required": ["PREVIEW_SECRET", "TURNSTILE_SECRET", "APPLE_PRIVATE_KEY", "SERVICE_KEY_1"] }
     },
 
-    // Deploys as the Worker "litbible-notebook-production". NOT DEPLOYED, and
-    // not to be until BVJ says so (README, "Production").
+    // Deploys as the Worker "litbible-notebook-production", which BVJ made on
+    // 2026-12-18 with its secrets and its database, ahead of its first deploy.
+    // Every deploy of it is BVJ's (README, "Production").
     "production": {
       "routes": [{ "pattern": "notebook.litbible.net", "custom_domain": true }],
       "vars": {
@@ -184,24 +185,30 @@
         "APPLE_CLIENT_IDS": "com.litbible.app,com.litbible.web",
         "APPLE_TEAM_ID": "9KL9F7A3CR",
         "APPLE_KEY_ID": "GAFMB7BPZC",
-        "GOOGLE_CLIENT_IDS": "1077802480171-dmm6co1mbb3ilil8nbr37hv42911avnv.apps.googleusercontent.com,1077802480171-od1iajkj8auoqvh4h1k2a1ge2j8g7jm3.apps.googleusercontent.com"
+        "GOOGLE_CLIENT_IDS": "1077802480171-dmm6co1mbb3ilil8nbr37hv42911avnv.apps.googleusercontent.com,1077802480171-od1iajkj8auoqvh4h1k2a1ge2j8g7jm3.apps.googleusercontent.com",
+
+        // The service key, production's own and never the preview's (as the
+        // preview's above; README, "The service key"). BVJ made this pair on
+        // 2026-12-18 with scripts/make-service-key.mjs, alone at a terminal:
+        // the private half is the Wrangler secret SERVICE_KEY_1, and its one
+        // offline copy is in BVJ's sealed instructions (DISASTER-RECOVERY.md,
+        // "If the owner can't act"). Replacing it is RUNBOOK.md, "The
+        // service key."
+        "SERVICE_KEY_CURRENT": "1",
+        "SERVICE_KEY_PUBLIC_1": "BKuPXjziqdZxOjmqo9g7SgdnKx07-ZO2T5T2mpZlhflxkODaHSaDCsRIlrfq7B_UfV5CGrxkU0vYSfXW4Ki9mio"
 
         // Never here: PREVIEW_SIGN_IN, PREVIEW_SECRET, PASSKEY_LOCAL_ORIGINS.
-        // No service key yet, and never the preview's: production gets a
-        // pair of its own when it is first deployed, with an offline copy in
-        // BVJ's sealed instructions (README, "Production"). Until then no
-        // notebook here can be at the default.
       },
       "d1_databases": [
         {
           "binding": "DB",
           "database_name": "litbible-notebook",
-          // A PLACEHOLDER. The database doesn't exist. BVJ makes it with
-          // `npx wrangler d1 create litbible-notebook` and puts the id it
-          // prints here (README, "Production," step 2). Until then no
-          // migration and no deploy of production can succeed, and the
-          // workflow's production job refuses to start.
-          "database_id": "00000000-0000-0000-0000-000000000000",
+          // Made 2026-12-18 with `npx wrangler d1 create litbible-notebook
+          // --jurisdiction=us` (README, "Production," step 2): it runs and
+          // stores its data only in the United States, which keeps /privacy's
+          // "North America" true, and the jurisdiction can never change. An
+          // id is not a secret.
+          "database_id": "4478034d-c84c-400f-a6d9-f4754cff45ea",
           "migrations_dir": "migrations"
         }
       ],
@@ -212,9 +219,8 @@
         { "name": "PUSH_LIMIT", "namespace_id": "4113", "simple": { "limit": 120, "period": 60 } }
       ],
       // `wrangler deploy` refuses to deploy production until these secrets
-      // are set. SERVICE_KEY_1 joins them with the service key's public half,
-      // the day production is first deployed (README, "Production").
-      "secrets": { "required": ["TURNSTILE_SECRET", "APPLE_PRIVATE_KEY"] }
+      // are set. All three were set on 2026-12-18 (README, "Production").
+      "secrets": { "required": ["TURNSTILE_SECRET", "APPLE_PRIVATE_KEY", "SERVICE_KEY_1"] }
     }
   }
 }
