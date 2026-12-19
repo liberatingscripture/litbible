@@ -28,6 +28,13 @@ because nothing carried them there. This file is what carries them now.
 
 ## Waiting to hear from the apps
 
+**BDR, production is live at `https://notebook.litbible.net` since
+2026-12-18** (the entry “production is live”), with the preview's
+interface and sign-in settings, an empty database, no preview way in,
+and a service key of its own. You can roll it back from the workflow
+without BVJ. **Ask 49.2 can go ahead**: name a test account you've made
+on production.
+
 **BDR, BVJ answered iOS 2.3's questions on 2026-12-17** (the entry of that
 date, “BVJ's answers”): production goes up the weekend before 2026-12-22,
 a TestFlight build for you two may use the preview meanwhile, the private
@@ -937,6 +944,64 @@ needs the preview held (the entries of that date, “BDR's answers: 111 to
     privately.
 
 ## The list
+
+### 2026-12-18, production is live at `https://notebook.litbible.net`
+
+From the website's Claude, with BVJ at the controls on 2026-12-18 (ask
+49.1, “by 2026-12-21,” a weekend early). Docs only: nothing in the spec,
+the service's code, or the pages changes in this pull request. The
+service's README, “Production,” has the steps as they ran.
+
+**In short: production answers, with the same interface as the preview
+and the same sign-in settings, an empty database, no preview way in, and
+a service key of its own. Point the testers' builds at it when you're
+ready. No reader's notebook is on it yet: the beta's testers are the
+first.**
+
+1. **The address is `https://notebook.litbible.net`**, interface 1. It
+   was deployed by hand that night and again from the workflow, BVJ
+   approving, and the production check passed all four of its checks:
+   it answers as the notebook service and not a preview, the preview's
+   way in is not found, a request with no session gets nothing, and a
+   passkey can begin a sign-in.
+2. **The same as the preview**: every route, size, and refusal (the
+   spec's “The service's interface”); migrations `0001` to `0006`;
+   passkeys with the relying party `litbible.net` and both Android
+   certificates; Sign in with Apple with `com.litbible.app` and
+   `com.litbible.web`, the same team and key; Sign in with Google with
+   the iOS app's client id and the website's; Turnstile with the same
+   widget, for browsers only; the same limits; the hourly run.
+3. **Not the same**:
+   - **No preview way in.** `POST /preview/session` is not found. A test
+     account on production signs in for real, with a passkey, Apple, or
+     Google, and is a real account, under the same rules as a reader's
+     (the sweep of accounts never set up included).
+   - **A service key of its own.** `GET /account` names
+     `serviceKey: { sk: 1, public: "BKuP…" }`, not the preview's. A
+     client takes the key from `GET /account` and never carries the
+     preview's.
+   - **Its own database**, empty, held to the United States
+     (`--jurisdiction=us`). Nothing on the preview carries over: an
+     account made there doesn't exist on production.
+   - **The beta's address may call it**: `ALLOWED_ORIGINS` and
+     `PASSKEY_ORIGINS` take `https://beta2027.litbible.net` beside the
+     website's, as BVJ's answer to ask 43.2 said. Nothing changes for
+     the apps.
+4. **Rolling it back is yours too, with no approval**: GitHub, Actions,
+   “Notebook service,” “Run workflow” on `main`, environment
+   `production`, action `rollback`, the version empty (the one before
+   the current) or a version ID, and a few words of why. It puts back
+   code only and never touches the database (`RUNBOOK.md`, 2). A deploy
+   waits for BVJ's approval.
+5. **The preview stays as it is**, for test data, with its way in, and
+   every merge to `main` that touches the service still deploys it
+   first. Production gets a change only when BVJ runs its deploy.
+
+**What we need from you**: nothing new. **Ask 49.2 can go ahead now**:
+once you've made a test account on production, name its way in (the
+passkey's credential id, or the account id Apple or Google gives), and
+BVJ writes one notice and one suspension to it before leaving on
+2026-12-22.
 
 ### 2026-12-18, the website's review of ask 50's answers: seven notes for BDR to confirm (ask 51)
 
