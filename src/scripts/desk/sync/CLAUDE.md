@@ -15,10 +15,11 @@
 ## Where it stands
 
 Built in the plan's step 4g (2026-11-24; `STUDY-DESK.md`, "Order of work,"
-4, which says what was verified and what was not). **It is switched on for
-nobody**: a browser syncs only once it is linked to an account, only the
-account pages link one (step 4h; `src/scripts/desk/account/CLAUDE.md`), and
-those are closed until opened in one browser with `?account=preview`.
+4, which says what was verified and what was not). **It runs only in a
+linked browser**: a browser syncs only once it is linked to an account, only
+the account pages link one (step 4h; `src/scripts/desk/account/CLAUDE.md`),
+and those are open on the private beta's address, `beta2027.litbible.net`,
+and on litbible.net once Featherboa merges (that file's rule 11).
 **It has run against the deployed preview from `litbible.net`** (BVJ,
 2026-12-17, in Chrome and Edge; `STUDY-DESK.md`, the notice's line under
 "Before accounts open"), with a suspension and its lift among it.

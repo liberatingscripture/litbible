@@ -13,7 +13,7 @@ import assert from "node:assert/strict";
 import "./helpers/browser-env.mjs";
 
 const { CHROME, PHONE, SAFARI_MAC, browser, openPage, saveCode, synced, until, use, world } = await import("./helpers/account-page.mjs");
-const { WORDS, SWITCH_KEY, SWITCH_VALUES, renamedWords, signOutAsk } = await import("../src/lib/desk-account-words.mjs");
+const { WORDS, LOCAL_HOSTS, OPEN_HOSTS, SWITCH_KEY, SWITCH_VALUES, renamedWords, signOutAsk } = await import("../src/lib/desk-account-words.mjs");
 const { peekLink } = await import("../src/lib/desk-sync-link.mjs");
 const { openSyncDb } = await import("../src/scripts/desk/sync/sync-db.js");
 const { openStore } = await import("../src/scripts/desk/store.js");
@@ -71,11 +71,14 @@ test("accounts are closed: with no switch and no link the page stays as it was s
   assert.deepEqual(w.sent, [], "and nothing was asked of the service");
 });
 
-test("the gate's key and values are the words module's", async () => {
+test("the gate's hosts, key, and values are the words module's", async () => {
   const { readFileSync } = await import("node:fs");
   const gate = readFileSync(new URL("../src/scripts/account-gate.js", import.meta.url), "utf8");
+  const list = (values) => JSON.stringify([...values]).replaceAll(",", ", ");
   assert.ok(gate.includes(`const KEY = "${SWITCH_KEY}";`));
-  assert.ok(gate.includes(`const VALUES = ${JSON.stringify([...SWITCH_VALUES]).replaceAll(",", ", ")};`));
+  assert.ok(gate.includes(`const VALUES = ${list(SWITCH_VALUES)};`));
+  assert.ok(gate.includes(`const OPEN = ${list(OPEN_HOSTS)};`));
+  assert.ok(gate.includes(`const LOCAL = ${list(LOCAL_HOSTS)};`));
 });
 
 /* ── Signed out ─────────────────────────────────────────────────────────── */

@@ -7468,9 +7468,11 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
      desk's public beta (stage 2), which Featherboa's Phase 14 builds into
      it, so the merge needs no other step of BVJ's. The desk opens whenever
      BVJ times the merge, not on the sync's day.
-   - **Accounts open by their own change** (rule 11 of
-     `src/scripts/desk/account/CLAUDE.md`, after "Before accounts open"
-     above), with the merge or after it.
+   - **Accounts open with the merge** (BVJ, the private beta's decision 3, 2026-12-18, which replaced
+     "by their own change, with the merge or after it"; rule 11 of
+     `src/scripts/desk/account/CLAUDE.md`), after "Before accounts open"
+     above: Featherboa's branch has no account switch, so the merge opens
+     them on litbible.net, the beta address having tested them live.
    - **Another staging stays BVJ's to choose later**: the new site shortly
      before the desk and accounts, all three at the same time, or three
      stages, each launching separately. Holding the desk back is the revert
@@ -7695,7 +7697,7 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
 
    **At launch** (Featherboa's merge, which by default opens the new site
    and the desk's public beta together, BVJ, 2026-11-30, that evening,
-   above; accounts by their own change, with it or after. **Featherboa's
+   above; accounts with it, the private beta's decision 3, 2026-12-18. **Featherboa's
    Phase 14 builds every step below into the merge**, the desk's list
    brought back from here that evening, and built (Featherboa's b181c26c
    and 9a2057bc; `src/scripts/desk/CLAUDE.md`, "The opening," says what
@@ -10214,7 +10216,17 @@ code, 2026-12-18):
   the switch; and a `_headers` rule that keeps the address out of search
   engines, since Cloudflare's docs promise `X-Robots-Tag: noindex` only on
   `pages.dev`. `SITE-FEATHERBOA-BUILD.md` (Q373 and Q375) and Phase 6's
-  “Accounts open by their own change” take up decision 3 there.
+  “Accounts open by their own change” take up decision 3 there. **Built
+  2026-12-18** (a pull request against Featherboa's branch): accounts open
+  by the page's host (`OPEN_HOSTS`), with the old switch kept on a page
+  served from this computer for development and its key removed
+  everywhere else; the joining code's link and QR code on the page's own
+  origin; `/privacy` naming `lit-desk-account` as an older note that is
+  removed; an absolute `https://beta2027.litbible.net/*` rule in
+  `_headers`, the form Cloudflare's “Headers” page documents; and the
+  launch-order lines (that build plan's, Phase 6's, `SITE-FEATHERBOA.md`'s,
+  the desk's) moved to decision 3. Not seen on the address until BVJ's
+  step in Cloudflare is done and the branch's next build is live there.
 - **Nothing** for the Turnstile widget (its hostnames take in their
   subdomains) or for passkeys, whose relying party stays `litbible.net`:
   one made on the beta address works on litbible.net after the launch. A
