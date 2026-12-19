@@ -18,7 +18,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 import { CARD_WORDS, TOUR_STEPS, backupLede, keptLine, notebookIntro, nudgeLine, stepBody } from "../src/lib/desk-first-use.mjs";
-import { WORDS, removeAsk, signOutAsk } from "../src/lib/desk-account-words.mjs";
+import { WORDS, removeAsk, signOutAsk, signOutRemovesAsk, signOutUnsentAsk } from "../src/lib/desk-account-words.mjs";
 
 const page = (name) => readFileSync(new URL(`../src/pages/${name}`, import.meta.url), "utf8");
 
@@ -127,7 +127,7 @@ test("the card, the tour, and My Notebook's first line are true at either settin
 });
 
 test("the account pages' sentences name the setting too, and setup says the service can open the notebook", () => {
-  const said = [...Object.values(WORDS), signOutAsk("device"), signOutAsk("account"), signOutAsk("spare"), removeAsk("Chrome on Windows"), removeAsk("Chrome on Windows", { spare: true })];
+  const said = [...Object.values(WORDS), signOutAsk("device"), signOutAsk("account"), signOutAsk("spare"), signOutRemovesAsk("device"), signOutRemovesAsk("spare"), signOutUnsentAsk(2), removeAsk("Chrome on Windows"), removeAsk("Chrome on Windows", { spare: true })];
   // The one sentence that stands under its own heading, "End-to-end encryption," and shows only while the option is on.
   for (const text of said) held("the account pages", text, { allow: ["Only you can open your notes, not even LIT Bible."] });
   assert.equal(WORDS.e2eOn, "On. Only you can open your notes, not even LIT Bible.");
