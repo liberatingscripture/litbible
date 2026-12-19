@@ -70,6 +70,20 @@ here when found (a stock site's download history is the quickest place).
 | `articles/woman-shh` | A woman with a finger to her lips |
 | `campaigns/4cc4802d5087cea649dc713bf6faa623.jpg` | A raised fist made of words (the Pentecost 2026 email) |
 
+## Apple's and Google's marks
+
+On the account pages' Sign in with Apple and Sign in with Google buttons
+(`src/styles/kit.css`, "Sign in with Apple and with Google"; BVJ,
+2026-12-18). Neither company allows a logo of one's own drawing, so each is
+the company's own artwork, its shapes unaltered, downloaded with BVJ's yes
+on 2026-12-18. Each is used only on its company's sign-in button and under
+that company's rules for it.
+
+| Where | What it is | Source | Terms |
+|---|---|---|---|
+| `public/images/google-sign-in.svg` | Google's "G" and the words "Sign in with Google" in Google's lettering | Google's Sign in with Google branding assets (`signin-assets.zip`, from the "Sign in with Google branding guidelines" on developers.google.com): the light theme's button drawing, with the button's own fill and edge dropped and the picture cut to the G and the words | Google's [Sign in with Google branding guidelines](https://developers.google.com/identity/branding-guidelines) |
+| `APPLE_LOGO` in `src/scripts/desk/account/ui.js`, drawn inline | The Apple logo | Apple Design Resources' Sign in with Apple logo files (`Logo-Sign-in-with-Apple.dmg`): the large, left-aligned black logo, with its white ground dropped and its glyph drawn in the button's words' color | Apple's [Human Interface Guidelines for Sign in with Apple](https://developer.apple.com/design/human-interface-guidelines/sign-in-with-apple) |
+
 ## The project's own
 
 The emblem and wordmark (`lit-logo-2026*`, `lit-wordmark.png`), the app

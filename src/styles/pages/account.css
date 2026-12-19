@@ -133,6 +133,18 @@ html:not([data-account="open"]) [data-account-opened] {
   align-items: flex-start;
 }
 
+/* Sign in with Apple and with Google, one above the other and as wide as
+   the wider (kit.css draws them, by their companies' rules). The list is
+   their container, so their words step down to fit a narrow screen
+   (`cqi` in kit.css) rather than leave the button. */
+.account__providers {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, max-content);
+  gap: var(--space-3);
+  margin: var(--space-4) 0 0;
+}
+
 /* Busy while its step runs (aria-disabled, so it keeps focus), drawn as the
    kit's unavailable. */
 .account__button[aria-disabled="true"] {

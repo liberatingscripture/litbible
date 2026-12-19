@@ -108,6 +108,19 @@ export function readReturn(hash) {
 }
 
 /**
+ * Whether the note kept for a provider's answer can be dropped unused: not
+ * in the page's shape, or past `RETURN_MS` (or dated ahead of a clock that
+ * has since gone back). A sign-in the reader abandoned on the provider's
+ * page leaves one behind, which the next visit with no answer removes. A
+ * note still in time is left, since another tab may be mid-sign-in.
+ */
+export function keptLapsed(kept, now = Date.now()) {
+  if (kept === undefined || kept === null) return false;
+  if (typeof kept !== "object" || kept.v !== 1 || typeof kept.at !== "number") return true;
+  return now - kept.at > RETURN_MS || now - kept.at < 0;
+}
+
+/**
  * Whether what came back answers what the page kept when it sent the reader
  * off: the same `state`, the same service, and in time. `kept` is
  * { v, provider, purpose, challenge, state, redirect, service, at }.

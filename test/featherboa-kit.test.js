@@ -243,6 +243,7 @@ test("kit.css draws each of the eleven controls", () => {
     ".kit-btn--tinted",
     ".kit-btn--plain",
     ".kit-btn--danger",
+    ".kit-btn--provider",
     ".kit-icon",
     ".kit-field",
     ".kit-check",
@@ -335,6 +336,7 @@ test("each level has a rule for each state a reader can meet", () => {
     tinted: ["rest", "hover", "press", "off"],
     plain: ["rest", "hover", "press", "off"],
     danger: ["rest", "hover", "press", "off"],
+    provider: ["rest", "hover", "press", "off"],
     row: ["rest", "hover", "press", "on", "off"],
     tab: ["rest", "hover", "on", "off"],
     inline: ["rest", "hover", "press", "off"],
@@ -584,7 +586,7 @@ const SEGMENTS = (() => {
 test("every state stands out: words at 4.5:1, edges and tracks at 3:1, by day and by night", () => {
   const T = themes();
   const S = Object.fromEntries(
-    ["filled", "tinted", "plain", "danger", "row", "tab", "inline", "field", "dot"].map((l) => [l, statesOf(l)]),
+    ["filled", "tinted", "plain", "danger", "provider", "row", "tab", "inline", "field", "dot"].map((l) => [l, statesOf(l)]),
   );
   const fails = [];
   for (const [name, theme] of Object.entries(T)) {
@@ -607,6 +609,18 @@ test("every state stands out: words at 4.5:1, edges and tracks at 3:1, by day an
           check(`${level} ${state} words`, c(words), c(fill), 4.5);
         }
       }
+      // Sign in with Apple and with Google (BVJ, 2026-12-18, Option 1): the
+      // companies' words on their white in every state, and the button told
+      // from the surface by its edge (by day) or its fill (by night).
+      const P = S.provider;
+      for (const state of ["rest", "hover", "press", "off"]) {
+        const fill = P[state].background ?? P.rest.background;
+        check(`provider ${state} words`, c(P.rest.color), c(fill), 4.5);
+        check(`provider ${state} Apple's words`, c("var(--color-on-apple)"), c(fill), 4.5);
+      }
+      const edge = contrast(over(c(P.rest.border.replace(/^1px solid /, "")), surface), surface);
+      const fill = contrast(over(c(P.rest.background), surface), surface);
+      if (Math.max(edge, fill) < 3) fails.push(`${at}: provider edge ${edge.toFixed(2)} and fill ${fill.toFixed(2)} < 3`);
       // A tab that is on: its underline.
       const underline = /inset 0 -2px 0 (var\(--[\w-]+\))/.exec(S.tab.on["box-shadow"] || "");
       assert.ok(underline, "a tab that is on has no underline");

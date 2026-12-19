@@ -124,6 +124,19 @@ test("an answer is taken only for what this browser kept: the same state, the sa
   assert.equal(ok(back, keptOne, at - 1), false, "a clock that went back");
 });
 
+test("a note kept for an answer lapses with its five minutes, or when it isn't the page's", () => {
+  const at = 1_000_000;
+  const keptOne = { v: 1, provider: "apple", purpose: "signIn", challenge: "c", state: "s".repeat(32), redirect: "r", service: "https://svc", at };
+  assert.equal(P.keptLapsed(undefined, at), false, "nothing kept, nothing to drop");
+  assert.equal(P.keptLapsed(null, at), false);
+  assert.equal(P.keptLapsed(keptOne, at + P.RETURN_MS), false, "still in time: another tab may be mid-sign-in");
+  assert.equal(P.keptLapsed(keptOne, at + P.RETURN_MS + 1), true, "past its five minutes");
+  assert.equal(P.keptLapsed(keptOne, at - 1), true, "dated ahead of a clock that went back");
+  assert.equal(P.keptLapsed({ ...keptOne, v: 2 }, at), true, "not the page's shape");
+  assert.equal(P.keptLapsed({ ...keptOne, at: "now" }, at), true);
+  assert.equal(P.keptLapsed("a string", at), true);
+});
+
 /* ── The page, with both on ─────────────────────────────────────────────── */
 
 /** A world with both providers on, and what a page in it is handed. */
@@ -172,6 +185,65 @@ test("Sign in with Google: the page leaves with the service's challenge, and com
     await page.shows(WORDS.homeTitle);
     await synced(page);
     assert.deepEqual(w.service.failures, []);
+  } finally {
+    idp.restore();
+  }
+});
+
+test("each button is drawn by its company's rules: Apple's logo beside the page's words, Google's own picture of its G and words", async () => {
+  const { idp, w, env } = await on();
+  try {
+    const page = await openPage(browser(w), { env });
+    await until(() => page.button(WORDS.signInGoogle), "the providers' buttons");
+    const list = page.root.querySelector(".account__providers");
+    assert.ok(list, "the two have a list of their own, which kit.css's sizes measure");
+    assert.deepEqual([...list.children].map((b) => b.dataset.provider), ["apple", "google"]);
+    for (const b of list.children) {
+      assert.equal(b.classList.contains("kit-btn"), true);
+      assert.equal(b.classList.contains("kit-btn--provider"), true, "the kit's provider level, not one of the site's own");
+      assert.equal(b.type, "button");
+    }
+    const apple = page.button(WORDS.signInApple);
+    const logo = apple.querySelector("svg.kit-provider__apple");
+    assert.ok(logo, "Apple's logo, drawn inline in the words' color");
+    assert.equal(logo.getAttribute("aria-hidden"), "true");
+    assert.equal(logo.getAttribute("viewBox"), "0 0 42.062 44", "Apple's file, widened to Google's gap");
+    assert.equal(logo.querySelector("path").getAttribute("fill"), "currentColor");
+    assert.equal(apple.querySelector(".kit-provider__words").classList.contains("sr-only"), false, "Apple's words are the page's, drawn");
+    const google = page.button(WORDS.signInGoogle);
+    const picture = google.querySelector("img.kit-provider__google");
+    assert.equal(picture.getAttribute("src"), "/images/google-sign-in.svg");
+    assert.equal(picture.getAttribute("alt"), "", "the words beside it name the button");
+    const words = google.querySelector(".kit-provider__words");
+    assert.equal(words.textContent, WORDS.signInGoogle);
+    assert.equal(words.classList.contains("sr-only"), true, "heard, while the picture draws them in Google's lettering");
+    assert.equal(readFileSync(new URL("../public/images/google-sign-in.svg", import.meta.url), "utf8").includes('viewBox="3.710 10 163.080 20"'), true, "the picture is cut to the room ui.js and kit.css expect");
+  } finally {
+    idp.restore();
+  }
+});
+
+test("a note left by a sign-in abandoned on the provider's page goes on the next visit once its five minutes are past", async () => {
+  const { idp, w, env } = await on();
+  try {
+    const b = browser(w);
+    const note = (at) => ({ v: 1, provider: "apple", purpose: "signIn", challenge: "c", state: "s".repeat(32), redirect: "https://litbible.net/account/", service: "https://svc", at });
+    const write = async (value) => {
+      const db = await openSyncDb({ idb: b.idb });
+      try {
+        await db.set({ provider: value });
+      } finally {
+        db.close();
+      }
+    };
+    await write(note(Date.now() - 60 * 1000));
+    let page = await openPage(b, { env });
+    await until(() => page.button(WORDS.signInApple), "the providers' buttons");
+    assert.ok(await kept(b, "provider"), "a note still in time stays: another tab may be mid-sign-in");
+    await write(note(Date.now() - P.RETURN_MS - 1000));
+    page = await openPage(b, { env });
+    await until(() => page.button(WORDS.signInApple), "the providers' buttons");
+    assert.equal(await kept(b, "provider"), undefined, "past its five minutes, it goes");
   } finally {
     idp.restore();
   }

@@ -5,9 +5,10 @@
    a design conversation before it is a line of code.
 
    Eleven controls: filled, tinted, plain, destructive, icon alone, field,
-   checkbox, switch, tabs (and a row of choices), list row, and chip. Five
-   states: at rest, pointed at, pressed or on, keyboard focus, and
-   unavailable.
+   checkbox, switch, tabs (and a row of choices), list row, and chip, with
+   Sign in with Apple and with Google beside them, in their companies'
+   colors (AC-07). Five states: at rest, pointed at, pressed or on,
+   keyboard focus, and unavailable.
 
    - Emphasis is a ladder: filled (deep green) is the one main action, and
      a view uses it once; tinted is the usual next step; plain (words and an
@@ -29,7 +30,8 @@
 
    Words on what can be pressed are deep green (--color-press), but a tab
    and a list row, whose words are names, keep the ink and take green only
-   for "on"; a chip, a name too, keeps the second ink.
+   for "on"; a chip, a name too, keeps the second ink; and Apple's and
+   Google's buttons keep their companies' near-black.
 
    THE KIT'S OTHER NAMES. Until each surface's phase redraws its markup
    with the kit's classes, today's names draw from the kit here. Each level
@@ -362,6 +364,49 @@ button.kit-chip::after {
   font-size: var(--size-text);
 }
 
+/* Sign in with Apple and with Google (BVJ, 2026-12-18; AC-07): each
+   company's own mark, the two buttons drawn alike, their look the level
+   below. Everything is measured in the words' size (the Text size), so
+   the two match at any size: Apple's logo file as tall as the button
+   inside its edge (Apple's rule; 48px at the Text size), Google's G and
+   words one picture, its words in Google's lettering as Google drew them
+   (BVJ: "use Google's font"), and each mark carrying its own room, so the
+   button's side room stays on the scale. That room is the same in both
+   (ui.js, providerButton, has the numbers): before each glyph, the room
+   Apple's file has; between each glyph and its words, Google's. On a
+   narrow screen the words' size gives way and the marks with it, so
+   nothing leaves the button (account.css makes the buttons' list a size
+   container); Apple's words wrap only if a face the Display tray chose is
+   too wide even then. */
+.kit-btn.kit-btn--provider {
+  justify-content: flex-start;
+  gap: 0;
+  min-height: max(var(--target-touch), calc(2.6667em + 2px));
+  padding: 0 var(--space-4) 0 var(--space-1);
+  font-size: min(var(--size-text), 7.4cqi);
+  line-height: 1.2;
+  white-space: normal;
+  text-align: start;
+}
+
+.kit-provider__apple {
+  flex: none;
+  inline-size: 2.5492em;
+  block-size: 2.6667em;
+}
+
+.kit-provider__google {
+  flex: none;
+  display: block;
+  inline-size: 11.6485em;
+  max-inline-size: 100%;
+  block-size: auto;
+}
+
+.kit-provider__words {
+  min-width: 0;
+}
+
 /* Every checkbox and radio button the site draws, and a range's thumb,
    take the deep green ("Color": what can be pressed). */
 :root {
@@ -512,6 +557,39 @@ button.kit-chip::after {
 
 :is(.kit-btn--danger, :where(.desk-item__delete, .desk-verse__remove, .desk-notice__delete, .desk-editor__delete, .desk-editor__discard, .desk-sheet__btn[data-focus-key^="delete"], .desk-item__stop[data-focus-key^="rule-remove"])):is(:disabled, [aria-disabled="true"]) {
   color: rgba(var(--color-text-rgb), var(--text-3-alpha));
+  cursor: not-allowed;
+}
+
+/* ---------- Sign in with Apple and with Google: the companies' colors ----------
+   White with Google's gray edge, by day and by night (BVJ, 2026-12-18,
+   Option 1; tokens.css), Google's near-black words and Apple's black ones.
+   Pointed at and pressed lay Google's state layer on the white (its words'
+   color at 8% and 12%); unavailable, while its step runs, keeps the look,
+   since Google's words are a picture that can't be grayed. */
+:is(.kit-btn--provider) {
+  border: 1px solid var(--color-provider-edge);
+  border-radius: var(--radius-press);
+  background: var(--color-provider);
+  color: var(--color-on-provider);
+  font-family: var(--font-control);
+  font-weight: 600;
+}
+
+.kit-btn--provider.kit-provider--apple {
+  color: var(--color-on-apple);
+}
+
+@media (hover: hover) {
+  :is(.kit-btn--provider):hover:not(:disabled, [aria-disabled="true"]) {
+    background: color-mix(in srgb, var(--color-on-provider) 8%, var(--color-provider));
+  }
+}
+
+:is(.kit-btn--provider):is(:active, [aria-pressed="true"], [aria-expanded="true"]):not(:disabled, [aria-disabled="true"]) {
+  background: color-mix(in srgb, var(--color-on-provider) 12%, var(--color-provider));
+}
+
+:is(.kit-btn--provider):is(:disabled, [aria-disabled="true"]) {
   cursor: not-allowed;
 }
 
@@ -1001,5 +1079,16 @@ button.kit-chip:is(:disabled, [aria-disabled="true"]) {
 
   .kit-switch[aria-checked="true"]::before {
     background: radial-gradient(circle at 26px 50%, Canvas 0 7px, transparent 7.5px), Highlight;
+  }
+
+  /* Apple's and Google's buttons keep their companies' colors, since
+     Google's words are a picture forced colors can't recolor; the focus
+     ring takes the system's. */
+  :is(.kit-btn--provider) {
+    forced-color-adjust: none;
+  }
+
+  :is(.kit-btn--provider):focus-visible {
+    outline-color: Highlight;
   }
 }

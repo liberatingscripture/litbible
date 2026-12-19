@@ -758,6 +758,24 @@
   words at the Text size, beside a level's class (`kit-btn kit-btn--filled
   kit-btn--large`). /apps' store buttons take it (`apps.astro`), and
   Home's buttons (BVJ, for E258; Q460); a new use is BVJ's to choose.
+- **Sign in with Apple and with Google are the kit's one level in other
+  companies' colors, `.kit-btn--provider`** (BVJ, 2026-12-18, Option 1;
+  AC-07): white by day and by night, Google's gray edge, Google's
+  near-black words and Apple's black (`--color-provider*` and
+  `--color-on-apple` in `tokens.css`), since Apple allows no black button
+  on a dark page and neither company allows its button in the site's
+  colors. The marks are the companies' own (`IMAGE-CREDITS.md`): Apple's
+  logo inline in the words' color beside the page's words, and Google's
+  picture of its G and its words in Google's lettering, the words heard
+  from a hidden span (`providerButton` in `desk/account/ui.js`). **Both
+  buttons have the same room before the mark and the same gap to the
+  words** (Apple's file's room, Google's gap, in em of the words' size),
+  are as wide as the wider in their list (`.account__providers`), and
+  step their size down with that list's width (`7.4cqi`), so nothing
+  leaves them at 320px; in OpenDyslexic Apple's words wrap inside the
+  button rather than shrink. Forced colors leave their colors alone,
+  Google's words being a picture. A new place for them is BVJ's to
+  choose.
 - **Words on a button are deep green; a tab's and a row's are the ink**,
   green only when on (queue Q14).
 - **A row of choices in settings is one outlined row, `.kit-segments`**

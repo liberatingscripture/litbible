@@ -13,6 +13,7 @@ export const LEVELS = Object.freeze({
   tinted: ".kit-btn--tinted",
   plain: ".kit-btn--plain",
   danger: ".kit-btn--danger",
+  provider: ".kit-btn--provider",
   row: ".kit-row",
   "row-on": ".kit-row--on",
   tab: ".kit-tab",

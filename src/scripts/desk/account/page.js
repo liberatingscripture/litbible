@@ -43,13 +43,13 @@ import {
   signInWithProvider,
   signUpWithPasskey,
 } from "../../../lib/desk-account-session.mjs";
-import { PROVIDER_CLIENTS, answersKept, anyClient, authorizeAddress, offered, readReturn, returnAddress } from "../../../lib/desk-account-providers.mjs";
+import { PROVIDER_CLIENTS, answersKept, anyClient, authorizeAddress, keptLapsed, offered, readReturn, returnAddress } from "../../../lib/desk-account-providers.mjs";
 import { passkeysHere } from "../../../lib/desk-passkey.mjs";
 import { SERVICES, allowedService, peekLink } from "../../../lib/desk-sync-link.mjs";
 import { createApi } from "../sync/service.js";
 import { openSyncDb } from "../sync/sync-db.js";
 import { keptShown, noticesBox, noticesList } from "./notices.js";
-import { button, confirmBox, focusConfirm, h, screens } from "./ui.js";
+import { button, confirmBox, focusConfirm, h, providerButton, screens } from "./ui.js";
 
 /** The code a scanned or followed link carries after its `#` (`#a=<16 characters>`), or null. Nothing after a `#` is ever sent. */
 export function codeInHash(hash) {
@@ -304,8 +304,8 @@ export async function start({ root = document.querySelector("[data-account-page]
       }
       // Apple and Google first; they need no passkey. "Sign in with a passkey" is the quieter one after
       // them, tinted, so signing in has no filled button, with Apple and Google on or not (Featherboa,
-      // AC-06 and AC-07). Each provider's own rules for its button come with turning it on (rule 19).
-      if (list.length) parts.push(h("div", { class: "account__actions" }, list.map((provider) => button(ui, SIGN_IN_WITH[provider], () => leaveFor(provider, "signIn")))));
+      // AC-06 and AC-07). Each is drawn by its company's own rules, one above the other (rule 19).
+      if (list.length) parts.push(h("div", { class: "account__providers" }, list.map((provider) => providerButton(ui, provider, SIGN_IN_WITH[provider], () => leaveFor(provider, "signIn")))));
       if (can) {
         parts.push(
           h(
@@ -467,6 +467,8 @@ export async function start({ root = document.querySelector("[data-account-page]
     if (back) {
       await comeBack();
     } else {
+      // A sign-in abandoned on Apple's or Google's page left its note; one past its five minutes goes.
+      if (keptLapsed(await db.get("provider"))) await db.set({ provider: undefined });
       await refresh();
       await route();
     }
