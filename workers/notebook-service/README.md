@@ -22,9 +22,10 @@ data only).** A passkey signs in (step 4e, 2026-11-24). Sign in with Apple
 is on in the preview since 2026-11-27, for the iOS app to test, and Sign in
 with Google is built and off ("Apple and Google" below). Deleting an account, the requests that wait
 seven days, the hourly run, and the limits are built (step 4f, 2026-11-24;
-"The account work" below). **Production is not deployed yet**: its
-Worker, secrets, database, and service key were made on 2026-12-18
-("Production" below). No reader's notebook is on any service yet. The
+"The account work" below). **Production is live at
+`https://notebook.litbible.net` since 2026-12-18** ("Production" below),
+holding no reader's notebook yet: the private beta's testers are the
+first. The
 website's connector (step 4g) and account pages (step 4h) call it, and the
 check before a new account (Turnstile) is on here since 2026-11-25. **The
 spare key is built (step SK3, 2026-12-13)**: the service's holder, the
@@ -1307,9 +1308,12 @@ node scripts/notice.mjs remove  --env preview --ref 3F9A-27C1
 
 ## Production
 
-**Prepared in step 4f. Begun 2026-12-18: the Worker, its three secrets,
-the database (step 2), and the service key (step 2a) are made; the first
-deploy is next, and every deploy is BVJ's.** No
+**Prepared in step 4f. Deployed 2026-12-18**, by the steps below: the
+Worker, its three secrets, the database (step 2), and the service key (step
+2a) were made that day, the first deploy was by hand, and the workflow's
+first production deploy (step 4) passed the same night with BVJ approving.
+All four checks of step 5 passed against `https://notebook.litbible.net`.
+**Every deploy is BVJ's**, and BDR can roll it back from the workflow. No
 session creates anything on Cloudflare without BVJ's word in that session
 (`workers/CLAUDE.md`). **BVJ set the day on 2026-12-17**: the weekend
 before 2026-12-22, with the database under the `us` jurisdiction (step 2)
@@ -1443,10 +1447,12 @@ something on Cloudflare or GitHub.
    `SERVICE_KEY_CURRENT` and `SERVICE_KEY_PUBLIC_1` into
    `env.production.vars`, and `SERVICE_KEY_1` into its `secrets.required`
    (`test/config.test.js` holds production to having none today: change
-   it in the same pull request). **Not known**: whether Wrangler will set a
-   secret, from this script, on a Worker that doesn't exist yet. If it
-   refuses, make the first deploy (step 4) without the three lines, then
-   make the key, then add them.
+   it in the same pull request). **Answered 2026-12-18**: with
+   `TURNSTILE_SECRET` set first, the Worker existed and the script set its
+   secret at once. (Before that it was not known whether Wrangler would
+   set a secret, from this script, on a Worker that doesn't exist yet. If
+   it had refused, the way round was to make the first deploy (step 4)
+   without the three lines, then make the key, then add them.)
 3. **Confirm the address.** `notebook.litbible.net` is written into
    `env.production.routes`. The first deploy makes it, as a Custom Domain
    with its DNS record and certificate. Add the record to the DNS inventory
@@ -1490,6 +1496,24 @@ something on Cloudflare or GitHub.
    table, the DNS inventory), and the address in
    `STUDY-DESK-FOR-THE-APPS.md`.
 
+**What the first deploy taught (2026-12-18)**, for doing it again from
+nothing:
+- **Make the database from a folder with no Wrangler config** (the
+  repository's root), with `--no-update-config`, so Wrangler doesn't
+  offer to write the binding into `wrangler.jsonc` itself. The top level
+  must stay empty (`test/config.test.js`). Wrangler's own words then say
+  "region WNAM"; `npx wrangler d1 list --json` shows `"jurisdiction":
+  "us"`, which is the line to check.
+- **The migrations need no answer at a prompt** when run where nothing can
+  answer one: Wrangler takes yes. All six went in one run.
+- **The session's own GitHub token can't make environments or set
+  variables** (GitHub answers 403), so step 4's GitHub half is BVJ's, in
+  the browser. The two variables are **repository** variables, under
+  Settings, "Secrets and variables," "Actions," never an environment's:
+  the jobs read the switch before they enter one.
+- **Whether the token could make a Custom Domain from nothing is still
+  not known**: the first deploy, by hand, made it.
+
 **Before any reader's notebook goes there**, these are still owed, and none
 is this step's: a real passkey from each platform against the preview; the
 website's connector and account pages (4g, 4h), with the Content Security
@@ -1515,9 +1539,8 @@ Nothing below changes a request that exists; each adds beside it.
   stays off in production.
 
 **Step 4f, the account work, is built** (2026-11-24). What it left:
-- **Production is not deployed yet** ("Production" above). BVJ began on
-  2026-12-18 (its Worker, secrets, database, and service key); the deploy
-  is BVJ's.
+- **Production is deployed** (2026-12-18; "Production" above), and holds
+  no reader's notebook yet.
 - **Four things to see on the preview** once it is deployed there ("What to
   check on the preview after step 4f" above).
 - **Bot protection at sign-up**: the service's Turnstile check is on in

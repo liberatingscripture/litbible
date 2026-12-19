@@ -96,12 +96,13 @@ signed-in reader's notebook sealed (the plan's step 4c in `STUDY-DESK.md`,
 "Order of work," 4). **It can open nothing but the spare key of a reader who
 keeps the default** (step SK3, 2026-12-13; the rules are in "The spare key's
 rules" in this section).
-**It is a preview only**, live at `https://notebook-preview.litbible.net`
-since 2026-11-23 and holding test data alone. **Production is prepared and
-not deployed yet** (step 4f, 2026-11-24: `env.production` in
-`wrangler.jsonc`, and two workflow jobs that are off). On 2026-12-18 BVJ
-made its Worker, three secrets, database (`--jurisdiction=us`), and service
-key; its first deploy is BVJ's.
+**The preview** is live at `https://notebook-preview.litbible.net` since
+2026-11-23 and holds test data alone. **Production is live at
+`https://notebook.litbible.net` since 2026-12-18** (prepared in step 4f;
+its database under `--jurisdiction=us`, its own service key), holding no
+reader's notebook yet: the private beta's testers are the first. **A
+migration that merges is applied to the preview at once and to production
+at BVJ's next deploy**, for good in both.
 **The website's connector is built (step 4g, 2026-11-24;
 `src/scripts/desk/sync/CLAUDE.md`)** and changed nothing here. **The root suite also runs this package's own code**
 (step 4h; `test/helpers/real-notebook-service.mjs`): `src/` in Node on
@@ -364,8 +365,10 @@ notice or suspending an account (its 12).
   never undoes one**, so each must work with the code already deployed. Never
   edit one that has been applied; add the next numbered file.
 - **`.github/workflows/notebook-service-deploy.yml` is ON for the preview
-  (since 2026-11-23), and off for production. A merge to `main` that
-  touches this package deploys the preview**: tests (in a job with no
+  (since 2026-11-23) and for production (since 2026-12-18). A merge to
+  `main` that touches this package deploys the preview; production deploys
+  only from "Run workflow," and waits for BVJ's approval** (its rollback
+  waits for no one, so BDR can roll back alone). The preview's: tests (in a job with no
   secret), then, from an install that runs no scripts, migrations, deploy,
   then the walkthrough against it. So
   a change here is live minutes after it merges, and a migration in it is

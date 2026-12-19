@@ -124,10 +124,12 @@ with instructions, to the person who also holds the legal authority to act.
 - **An offline copy of production's service key** (the notebook service's
   secret `SERVICE_KEY_<sk>`, the spare key's; `STUDY-DESK-ENCRYPTION.md`,
   "Still open," 95) goes in the sealed instructions and nowhere else.
-  **None exists yet, because production's key doesn't.** BVJ, 2026-12-13
-  (step SK3): no copy of the preview's key, and one for the live version,
-  made as that key is made (`STUDY-DESK.md`, Phase 6, "Before launch";
-  `workers/notebook-service/README.md`, "Production," step 2a).
+  **BVJ made it on 2026-12-18**, with production's key (`SERVICE_KEY_1`),
+  as BVJ decided on 2026-12-13 (step SK3): no copy of the preview's key,
+  and one for the live version, made as that key is made (`STUDY-DESK.md`,
+  Phase 6, "Before launch"; `workers/notebook-service/README.md`,
+  "Production," step 2a). A replacement key gets its own copy here, as it
+  is made (`workers/notebook-service/RUNBOOK.md`, 11).
 
 **What still works with no one signed in.** The site keeps serving and the
 notebook service keeps running until a renewal fails, and anyone with
@@ -608,8 +610,8 @@ dashboard.
 
 The Study Desk's sync service (`workers/notebook-service/`; the plan's step
 4c in `STUDY-DESK.md`). The preview was created and deployed on 2026-11-23
-by a session at BVJ's word, with BVJ typing the secret. Production is
-prepared and not deployed: its own entry follows this one. **When either
+by a session at BVJ's word, with BVJ typing the secret. Production was
+deployed on 2026-12-18: its own entry follows this one. **When either
 breaks, the one-page protocol is `workers/notebook-service/RUNBOOK.md`.**
 
 - **What it adds to the account**: a Worker, `litbible-notebook-preview`;
@@ -693,14 +695,17 @@ breaks, the one-page protocol is `workers/notebook-service/RUNBOOK.md`.**
   neither yet. If the widget is lost, make
   a new one, put its site key in `wrangler.jsonc`, and re-set the secret.
 
-### The notebook service's production (prepared 2026-11-24; its Worker, database, and secrets made 2026-12-18)
+### The notebook service's production (deployed 2026-12-18)
 
 Step 4f of the plan wrote everything production needs into the repository
-and created nothing. **On 2026-12-18 BVJ began the first deploy** (the
-weekend BVJ set on 2026-12-17), by the steps in
-`workers/notebook-service/README.md`, "Production": a session at BVJ's word
-made the database, and BVJ set the three secrets and made the service key.
-**No reader's notebook is on any service yet.** Every deploy is BVJ's.
+and created nothing. **On 2026-12-18 BVJ deployed it** (the weekend BVJ
+set on 2026-12-17), by the steps in `workers/notebook-service/README.md`,
+"Production": a session at BVJ's word made the database, applied the
+migrations, and made the first deploy by hand; BVJ set the three secrets,
+made the service key, and set up the workflow, whose first production
+deploy (BVJ approving) passed the same night. It answers at
+`https://notebook.litbible.net`. **No reader's notebook is on it yet**:
+the private beta's testers are the first. Every deploy is BVJ's.
 
 - **What it adds to the account**: a Worker,
   `litbible-notebook-production`, made 2026-12-18 by setting its first
@@ -709,11 +714,11 @@ made the database, and BVJ set the three secrets and made the service key.
   United States (`/privacy` says "North America"; a jurisdiction is fixed
   as a database is made and can never change, so a database made again
   from nothing must take the same flag). Its id is in `wrangler.jsonc`; an
-  id is not a secret. Still to come with the first deploy: a Custom
-  Domain, `notebook.litbible.net`, with one record in the zone; a cron
-  trigger, hourly; and three rate limit bindings, which are configuration
-  and no resource. It runs on Workers Free for now (BVJ, 2026-11-26;
-  above).
+  id is not a secret. The first deploy added a Custom Domain,
+  `notebook.litbible.net`, with one record in the zone (in the inventory
+  below); a cron trigger, hourly; and three rate limit bindings, which are
+  configuration and no resource. It runs on Workers Free for now (BVJ,
+  2026-11-26; above).
 - **What it will hold**: every signed-in reader's notebook, sealed on their
   devices, and the plain fields
   `STUDY-DESK-ENCRYPTION.md` lists under "What the service holds." **This
@@ -754,7 +759,10 @@ made the database, and BVJ set the three secrets and made the service key.
   deleted until it is back (`RUNBOOK.md`, 6).
 - **Roll back, and who answers**: as for the preview, with environment
   `production` in the workflow. The workflow's production jobs never run on
-  a merge, and stay skipped until BVJ sets `NOTEBOOK_PRODUCTION_DEPLOYS`.
+  a merge; they run only from "Run workflow" on `main`, and have since
+  2026-12-18, when BVJ set `NOTEBOOK_PRODUCTION_DEPLOYS` to `on`. A deploy
+  waits for BVJ's approval (`notebook-production`); a rollback waits for no
+  one (`notebook-production-rollback`), so BDR can roll back alone.
 - **The site serves one page for it**, `/delete-account/`, the address
   Google Play asks for. It is out of search and the sitemap until accounts
   open.
@@ -830,6 +838,14 @@ and its certificate again.
 
 ```
 notebook-preview.litbible.net  Worker  litbible-notebook-preview
+```
+
+**The notebook service's production (a Worker Custom Domain)**, added
+2026-12-18 by its first deploy, the same way: `npm run deploy:production`
+makes the record and its certificate again.
+
+```
+notebook.litbible.net  Worker  litbible-notebook-production
 ```
 
 **Mail: Google Workspace** (re-obtainable from the Google Admin console):
@@ -949,18 +965,19 @@ deploy workflow on; the rest are not set yet:
 | `CLOUDFLARE_API_TOKEN` | GitHub environment `notebook-preview` (limited to `main`) | A Cloudflare API token, named `litbible-notebook-preview-deploys` on the account's API tokens page, that can deploy and roll back Workers and run D1 migrations on this account, and nothing else (Workers Scripts, Workers Tail read, and D1 on the account; Workers Routes on the `litbible.net` zone). Never expires, like the two tokens above and for the same reason. Kill switch: Cloudflare dashboard, Account API tokens, "Roll" (then update this secret) or "Delete." Losing it stops the workflow and nothing else; deploys by hand still work. |
 | `CLOUDFLARE_ACCOUNT_ID` | the same environment | The account's ID. Not a secret in itself; kept beside the token. |
 | `NOTEBOOK_PREVIEW_SECRET` | the same environment, optional | The same value as `PREVIEW_SECRET`, so that a deploy can run its own check against the preview. Change the two together. |
-| `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | GitHub environments `notebook-production` (the deploy, BVJ as required reviewer) and `notebook-production-rollback` (the rollback, no reviewer; BVJ, 2026-11-26), **neither of which exists yet** | Production's own copy of the two above, for the workflow's production jobs. Made when BVJ decides to deploy production (the service's README, "Production," step 4): limit both environments to `main`, and add BVJ as a required reviewer of the deploy's alone. The token may be a second one with the same four permissions, or the preview's. Same kill switch. |
+| `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | GitHub environments `notebook-production` (the deploy, BVJ as required reviewer) and `notebook-production-rollback` (the rollback, no reviewer; BVJ, 2026-11-26), **both made by BVJ on 2026-12-18**, each limited to `main` | Production's own copy of the two above, for the workflow's production jobs. The token is a second one, named `litbible-notebook-production-deploys` on the account's API tokens page, with the preview's four permissions and no more (on the account: Workers Scripts, Workers Tail read, and D1; on the `litbible.net` zone: Workers Routes), no expiry, and every IP address allowed (GitHub's runners change). The same value is in both environments. Proved the night it was made by a production deploy from the workflow. Same kill switch: "Roll" (then update both environments' secret) or "Delete." |
 | `APPLE_PRIVATE_KEY` | Worker secret of the notebook service's preview, **set 2026-11-27**, and of its production, **set 2026-12-18** (by BVJ, read from the file by path); required in both | The Sign in with Apple key from BDR's Apple developer account: the whole text of its `.p8` file. Sign in with Apple is on where it and its three variables are set (the service's README, "Apple and Google"). BVJ set it from the file, `Get-Content -Raw "<path>" \| npx wrangler secret put APPLE_PRIVATE_KEY --env preview`. **The preview's first key was temporary** (BVJ, 2026-11-27): it reached a conversation with an assistant. **BDR's second key replaced it on 2026-11-30** (its id, `GAFMB7BPZC`, is `APPLE_KEY_ID`; BVJ pasted it at a prompt that hands it to Wrangler unseen), and the first is BDR's to revoke. Production takes the second too (BVJ, 2026-11-30), though 12 of its 32 secret bytes showed in a conversation while it was set (the service's README, "Apple and Google"). The service uses it to sign the short-lived token Apple asks for when it trades a sign-in's code or revokes a refresh token, and for nothing else. If it leaks: revoke the key in the Apple developer account (Certificates, Identifiers & Profiles, Keys), make a new one, and set the new key and its `APPLE_KEY_ID`. Apple lets a key be downloaded once, so a lost file means a new key. |
 | `SERVICE_KEY_1` | Worker secret of the notebook service's preview, **set 2026-12-13**, and required there; production's own, a different key of the same name, **set 2026-12-18** and required there | The spare key's secret: the private half of the service key (32 bytes, base64url), whose public half is the variable `SERVICE_KEY_PUBLIC_1`. With it the service's code opens the spare key of a reader who keeps the default; no person uses it. BVJ made it with `node scripts/make-service-key.mjs --env preview --sk 1` in `workers/notebook-service/`, which handed the private half to Wrangler and printed only the public half: it was never shown, typed, or copied, and **there is no offline copy of the preview's** (BVJ, 2026-12-13). A replacement takes the next number (`SERVICE_KEY_2`), and the old name stays until the service has moved every spare key off it. **Lost**: no notes are; the spare keys sealed to it are dead until a device remakes each. **Leaked**: replace it. Both are `workers/notebook-service/RUNBOOK.md`, 11. **Production's** was made by BVJ on 2026-12-18 with `--env production --yes-production --sk 1 --offline-copy`, alone at a terminal, and has **one offline copy, in the sealed instructions** ("If the owner can't act"); its public half is in `wrangler.jsonc`. |
-| `TURNSTILE_SECRET` | Worker secret of the notebook service's preview, **set 2026-11-25**, and of its production, **set 2026-12-18** (by BVJ, the same value); required in both | The secret key of the notebook service's own Turnstile widget (not the /contact form's secret of the same name, which belongs to the forms' Worker). With its public partner, the variable `TURNSTILE_SITE_KEY`, it turns on the check before a new account (the service's README, "Turnstile before a new account"). BVJ typed it at Wrangler's own prompt, `npx wrangler secret put TURNSTILE_SECRET --env preview`; production takes the same when it is deployed. If it leaks: rotate the secret in the widget's settings in the Turnstile dashboard and set the new one. |
+| `TURNSTILE_SECRET` | Worker secret of the notebook service's preview, **set 2026-11-25**, and of its production, **set 2026-12-18** (by BVJ, the same value); required in both | The secret key of the notebook service's own Turnstile widget (not the /contact form's secret of the same name, which belongs to the forms' Worker). With its public partner, the variable `TURNSTILE_SITE_KEY`, it turns on the check before a new account (the service's README, "Turnstile before a new account"). BVJ typed it at Wrangler's own prompt, `npx wrangler secret put TURNSTILE_SECRET --env preview`, and production's the same way on 2026-12-18. If it leaks, set the new one in both: rotate the secret in the widget's settings in the Turnstile dashboard and set the new one. |
 
 The workflow is switched by two repository **variables** (not secrets):
 `NOTEBOOK_PREVIEW_DEPLOYS` (`on` to enable it; absent, both of its jobs are
 skipped) and `NOTEBOOK_PREVIEW_URL` (the preview's address). Production's
-two jobs have their own pair, **neither set** (2026-11-24):
-`NOTEBOOK_PRODUCTION_DEPLOYS` and `NOTEBOOK_PRODUCTION_URL`. Production has
-no Worker secret of its own until Sign in with Apple or the Turnstile check
-is turned on there.
+two jobs have their own pair, **both set by BVJ on 2026-12-18**:
+`NOTEBOOK_PRODUCTION_DEPLOYS` (`on`) and `NOTEBOOK_PRODUCTION_URL`
+(`https://notebook.litbible.net`, which the deploy's check reads). Each is
+a repository variable, never an environment's: the jobs read the switch
+before they enter an environment.
 
 **The policy's report Worker has no secret**, in Cloudflare or in GitHub.
 Its counts are read with Wrangler's own login on the owner's machine.
