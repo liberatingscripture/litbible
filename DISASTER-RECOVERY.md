@@ -693,20 +693,27 @@ breaks, the one-page protocol is `workers/notebook-service/RUNBOOK.md`.**
   neither yet. If the widget is lost, make
   a new one, put its site key in `wrangler.jsonc`, and re-set the secret.
 
-### The notebook service's production (prepared 2026-11-24, NOT deployed)
+### The notebook service's production (prepared 2026-11-24; its Worker, database, and secrets made 2026-12-18)
 
 Step 4f of the plan wrote everything production needs into the repository
-and created nothing. **No reader's notebook is on any service yet.**
-Whether and when to deploy is BVJ's; the steps are in
-`workers/notebook-service/README.md`, "Production."
+and created nothing. **On 2026-12-18 BVJ began the first deploy** (the
+weekend BVJ set on 2026-12-17), by the steps in
+`workers/notebook-service/README.md`, "Production": a session at BVJ's word
+made the database, and BVJ set the three secrets and made the service key.
+**No reader's notebook is on any service yet.** Every deploy is BVJ's.
 
-- **What it will add to the account, when deployed**: a Worker,
-  `litbible-notebook-production`; a D1 database, `litbible-notebook`, made
-  by hand first (its id in `wrangler.jsonc` is a placeholder of zeros until
-  then, and nothing deploys with it); a Custom Domain,
-  `notebook.litbible.net`, with one record in the zone; a cron trigger,
-  hourly; and three rate limit bindings, which are configuration and no
-  resource. It runs on Workers Free for now (BVJ, 2026-11-26; above).
+- **What it adds to the account**: a Worker,
+  `litbible-notebook-production`, made 2026-12-18 by setting its first
+  secret; a D1 database, `litbible-notebook`, made 2026-12-18 with
+  **`--jurisdiction=us`**, so it runs and stores its data only in the
+  United States (`/privacy` says "North America"; a jurisdiction is fixed
+  as a database is made and can never change, so a database made again
+  from nothing must take the same flag). Its id is in `wrangler.jsonc`; an
+  id is not a secret. Still to come with the first deploy: a Custom
+  Domain, `notebook.litbible.net`, with one record in the zone; a cron
+  trigger, hourly; and three rate limit bindings, which are configuration
+  and no resource. It runs on Workers Free for now (BVJ, 2026-11-26;
+  above).
 - **What it will hold**: every signed-in reader's notebook, sealed on their
   devices, and the plain fields
   `STUDY-DESK-ENCRYPTION.md` lists under "What the service holds." **This
@@ -715,7 +722,7 @@ Whether and when to deploy is BVJ's; the steps are in
   reader who keeps the default it holds a spare key that its own code can
   open with the service key (next).
 - **Its service key, the spare key's secret** (step SK3, 2026-12-13;
-  **not made yet**). Production gets a key of its own, never the preview's:
+  **made by BVJ on 2026-12-18**, with its offline copy). Production has a key of its own, never the preview's:
   the Worker secret `SERVICE_KEY_1`, with its public half and its id as
   variables in `wrangler.jsonc`. **It is the one secret in this deployment
   whose loss costs readers something, and the one whose leak can expose
@@ -943,9 +950,9 @@ deploy workflow on; the rest are not set yet:
 | `CLOUDFLARE_ACCOUNT_ID` | the same environment | The account's ID. Not a secret in itself; kept beside the token. |
 | `NOTEBOOK_PREVIEW_SECRET` | the same environment, optional | The same value as `PREVIEW_SECRET`, so that a deploy can run its own check against the preview. Change the two together. |
 | `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | GitHub environments `notebook-production` (the deploy, BVJ as required reviewer) and `notebook-production-rollback` (the rollback, no reviewer; BVJ, 2026-11-26), **neither of which exists yet** | Production's own copy of the two above, for the workflow's production jobs. Made when BVJ decides to deploy production (the service's README, "Production," step 4): limit both environments to `main`, and add BVJ as a required reviewer of the deploy's alone. The token may be a second one with the same four permissions, or the preview's. Same kill switch. |
-| `APPLE_PRIVATE_KEY` | Worker secret of the notebook service's preview, **set 2026-11-27**, and required there; not set in production | The Sign in with Apple key from BDR's Apple developer account: the whole text of its `.p8` file. Sign in with Apple is on where it and its three variables are set (the service's README, "Apple and Google"). BVJ set it from the file, `Get-Content -Raw "<path>" \| npx wrangler secret put APPLE_PRIVATE_KEY --env preview`. **The preview's first key was temporary** (BVJ, 2026-11-27): it reached a conversation with an assistant. **BDR's second key replaced it on 2026-11-30** (its id, `GAFMB7BPZC`, is `APPLE_KEY_ID`; BVJ pasted it at a prompt that hands it to Wrangler unseen), and the first is BDR's to revoke. Production takes the second too (BVJ, 2026-11-30), though 12 of its 32 secret bytes showed in a conversation while it was set (the service's README, "Apple and Google"). The service uses it to sign the short-lived token Apple asks for when it trades a sign-in's code or revokes a refresh token, and for nothing else. If it leaks: revoke the key in the Apple developer account (Certificates, Identifiers & Profiles, Keys), make a new one, and set the new key and its `APPLE_KEY_ID`. Apple lets a key be downloaded once, so a lost file means a new key. |
-| `SERVICE_KEY_1` | Worker secret of the notebook service's preview, **set 2026-12-13**, and required there; production has none yet and gets its own | The spare key's secret: the private half of the service key (32 bytes, base64url), whose public half is the variable `SERVICE_KEY_PUBLIC_1`. With it the service's code opens the spare key of a reader who keeps the default; no person uses it. BVJ made it with `node scripts/make-service-key.mjs --env preview --sk 1` in `workers/notebook-service/`, which handed the private half to Wrangler and printed only the public half: it was never shown, typed, or copied, and **there is no offline copy of the preview's** (BVJ, 2026-12-13). A replacement takes the next number (`SERVICE_KEY_2`), and the old name stays until the service has moved every spare key off it. **Lost**: no notes are; the spare keys sealed to it are dead until a device remakes each. **Leaked**: replace it. Both are `workers/notebook-service/RUNBOOK.md`, 11. Production's will have one offline copy, in the sealed instructions ("If the owner can't act"). |
-| `TURNSTILE_SECRET` | Worker secret of the notebook service's preview, **set 2026-11-25**, and required there; not set in production | The secret key of the notebook service's own Turnstile widget (not the /contact form's secret of the same name, which belongs to the forms' Worker). With its public partner, the variable `TURNSTILE_SITE_KEY`, it turns on the check before a new account (the service's README, "Turnstile before a new account"). BVJ typed it at Wrangler's own prompt, `npx wrangler secret put TURNSTILE_SECRET --env preview`; production takes the same when it is deployed. If it leaks: rotate the secret in the widget's settings in the Turnstile dashboard and set the new one. |
+| `APPLE_PRIVATE_KEY` | Worker secret of the notebook service's preview, **set 2026-11-27**, and of its production, **set 2026-12-18** (by BVJ, read from the file by path); required in both | The Sign in with Apple key from BDR's Apple developer account: the whole text of its `.p8` file. Sign in with Apple is on where it and its three variables are set (the service's README, "Apple and Google"). BVJ set it from the file, `Get-Content -Raw "<path>" \| npx wrangler secret put APPLE_PRIVATE_KEY --env preview`. **The preview's first key was temporary** (BVJ, 2026-11-27): it reached a conversation with an assistant. **BDR's second key replaced it on 2026-11-30** (its id, `GAFMB7BPZC`, is `APPLE_KEY_ID`; BVJ pasted it at a prompt that hands it to Wrangler unseen), and the first is BDR's to revoke. Production takes the second too (BVJ, 2026-11-30), though 12 of its 32 secret bytes showed in a conversation while it was set (the service's README, "Apple and Google"). The service uses it to sign the short-lived token Apple asks for when it trades a sign-in's code or revokes a refresh token, and for nothing else. If it leaks: revoke the key in the Apple developer account (Certificates, Identifiers & Profiles, Keys), make a new one, and set the new key and its `APPLE_KEY_ID`. Apple lets a key be downloaded once, so a lost file means a new key. |
+| `SERVICE_KEY_1` | Worker secret of the notebook service's preview, **set 2026-12-13**, and required there; production's own, a different key of the same name, **set 2026-12-18** and required there | The spare key's secret: the private half of the service key (32 bytes, base64url), whose public half is the variable `SERVICE_KEY_PUBLIC_1`. With it the service's code opens the spare key of a reader who keeps the default; no person uses it. BVJ made it with `node scripts/make-service-key.mjs --env preview --sk 1` in `workers/notebook-service/`, which handed the private half to Wrangler and printed only the public half: it was never shown, typed, or copied, and **there is no offline copy of the preview's** (BVJ, 2026-12-13). A replacement takes the next number (`SERVICE_KEY_2`), and the old name stays until the service has moved every spare key off it. **Lost**: no notes are; the spare keys sealed to it are dead until a device remakes each. **Leaked**: replace it. Both are `workers/notebook-service/RUNBOOK.md`, 11. **Production's** was made by BVJ on 2026-12-18 with `--env production --yes-production --sk 1 --offline-copy`, alone at a terminal, and has **one offline copy, in the sealed instructions** ("If the owner can't act"); its public half is in `wrangler.jsonc`. |
+| `TURNSTILE_SECRET` | Worker secret of the notebook service's preview, **set 2026-11-25**, and of its production, **set 2026-12-18** (by BVJ, the same value); required in both | The secret key of the notebook service's own Turnstile widget (not the /contact form's secret of the same name, which belongs to the forms' Worker). With its public partner, the variable `TURNSTILE_SITE_KEY`, it turns on the check before a new account (the service's README, "Turnstile before a new account"). BVJ typed it at Wrangler's own prompt, `npx wrangler secret put TURNSTILE_SECRET --env preview`; production takes the same when it is deployed. If it leaks: rotate the secret in the widget's settings in the Turnstile dashboard and set the new one. |
 
 The workflow is switched by two repository **variables** (not secrets):
 `NOTEBOOK_PREVIEW_DEPLOYS` (`on` to enable it; absent, both of its jobs are

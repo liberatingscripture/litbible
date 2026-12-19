@@ -22,8 +22,9 @@ data only).** A passkey signs in (step 4e, 2026-11-24). Sign in with Apple
 is on in the preview since 2026-11-27, for the iOS app to test, and Sign in
 with Google is built and off ("Apple and Google" below). Deleting an account, the requests that wait
 seven days, the hourly run, and the limits are built (step 4f, 2026-11-24;
-"The account work" below). **Production is prepared and not deployed**
-("Production" below): no reader's notebook is on any service yet. The
+"The account work" below). **Production is not deployed yet**: its
+Worker, secrets, database, and service key were made on 2026-12-18
+("Production" below). No reader's notebook is on any service yet. The
 website's connector (step 4g) and account pages (step 4h) call it, and the
 check before a new account (Turnstile) is on here since 2026-11-25. **The
 spare key is built (step SK3, 2026-12-13)**: the service's holder, the
@@ -109,12 +110,12 @@ what each must and must not have.
 | `GOOGLE_CLIENT_IDS` | variable, **set in the preview** (2026-11-28); written for production too (2026-12-17), which takes them when it is first deployed | The OAuth client ids a Google identity token may be issued to, comma separated: the preview's are the iOS app's and the website's. Sign in with Google is off where it is unset. Google needs no secret |
 | `APPLE_CLIENT_IDS` | variable, **set in the preview** (2026-11-27); written for production too (2026-12-17), which takes them when it is first deployed | The client ids an Apple identity token may be issued to (a bundle id, a Services ID), comma separated. The preview's are the iOS app's bundle id and the Services ID `com.litbible.web` (2026-11-30), which Apple's web flow issues tokens to (Android, and the website once it offers Apple) |
 | `APPLE_TEAM_ID`, `APPLE_KEY_ID` | variables, **set in the preview** (2026-11-27); written for production too (2026-12-17), which takes them when it is first deployed | The Apple developer team, and the id of its Sign in with Apple key (the ten characters in the `.p8` file's name) |
-| `APPLE_PRIVATE_KEY` | Wrangler secret, **set in the preview** (2026-11-27) and required in both since 2026-12-17; production's is set when it is first deployed | That key, the text of the `.p8` file. Sign in with Apple is off until all four of Apple's are set. **Replaced 2026-11-30 by BDR's second key** ("Apple and Google" below) |
+| `APPLE_PRIVATE_KEY` | Wrangler secret, **set in the preview** (2026-11-27) and required in both since 2026-12-17; **set in production** (2026-12-18) | That key, the text of the `.p8` file. Sign in with Apple is off until all four of Apple's are set. **Replaced 2026-11-30 by BDR's second key** ("Apple and Google" below) |
 | `TURNSTILE_SITE_KEY` | variable, **set in the preview** (2026-11-25); written for production too (2026-12-17) | The site key of the notebook service's Turnstile widget. Public by design: `GET /sign-in` hands it to the website, which shows the widget with it ("Turnstile before a new account" below) |
-| `TURNSTILE_SECRET` | Wrangler secret, **set in the preview** (2026-11-25) and required in both since 2026-12-17; production's is set when it is first deployed | That widget's secret key. The check is off until both this and the site key are set |
-| `SERVICE_KEY_CURRENT` | variable, **set in the preview** (2026-12-13), not in production | The id (`sk`) of the service's current key, as digits: `1`. A notebook can be at the default only where this, the next, and the secret are all set ("The service key" below) |
-| `SERVICE_KEY_PUBLIC_<sk>` | variable, **`SERVICE_KEY_PUBLIC_1` set in the preview** (2026-12-13), not in production | That key's public half: the 65 bytes of a P-256 point, in base64url. Public by design: `GET /account` hands it to every client, which seals a spare key to it |
-| `SERVICE_KEY_<sk>` | Wrangler secret, **`SERVICE_KEY_1` set in the preview** (2026-12-13) and required there, not in production | That key's private half, 32 bytes in base64url. **The one secret here that can open a reader's notes** (those of a reader who keeps the default). No person uses it, it was never shown to anyone, and no copy of the preview's exists outside Cloudflare (BVJ, 2026-12-13) |
+| `TURNSTILE_SECRET` | Wrangler secret, **set in the preview** (2026-11-25) and required in both since 2026-12-17; **set in production** (2026-12-18) | That widget's secret key. The check is off until both this and the site key are set |
+| `SERVICE_KEY_CURRENT` | variable, **set in the preview** (2026-12-13) and **in production** (2026-12-18), each naming its own key | The id (`sk`) of the service's current key, as digits: `1`. A notebook can be at the default only where this, the next, and the secret are all set ("The service key" below) |
+| `SERVICE_KEY_PUBLIC_<sk>` | variable, **`SERVICE_KEY_PUBLIC_1` set in the preview** (2026-12-13) and **in production** (2026-12-18), two different keys | That key's public half: the 65 bytes of a P-256 point, in base64url. Public by design: `GET /account` hands it to every client, which seals a spare key to it |
+| `SERVICE_KEY_<sk>` | Wrangler secret, **`SERVICE_KEY_1` set in the preview** (2026-12-13) and **in production** (2026-12-18), required in both | That key's private half, 32 bytes in base64url. **The one secret here that can open a reader's notes** (those of a reader who keeps the default). No person uses it, and it was never shown to anyone. No copy of the preview's exists outside Cloudflare (BVJ, 2026-12-13); production's has one offline copy, in BVJ's sealed instructions |
 
 No value of a secret is written in this repository, in a pull request, or in a
 conversation with an assistant. `DISASTER-RECOVERY.md` records names only.
@@ -1306,7 +1307,9 @@ node scripts/notice.mjs remove  --env preview --ref 3F9A-27C1
 
 ## Production
 
-**Prepared in step 4f. Not deployed, and not to be until BVJ says so.** No
+**Prepared in step 4f. Begun 2026-12-18: the Worker, its three secrets,
+the database (step 2), and the service key (step 2a) are made; the first
+deploy is next, and every deploy is BVJ's.** No
 session creates anything on Cloudflare without BVJ's word in that session
 (`workers/CLAUDE.md`). **BVJ set the day on 2026-12-17**: the weekend
 before 2026-12-22, with the database under the `us` jurisdiction (step 2)
@@ -1323,10 +1326,10 @@ everything else that must be true before readers can make an account.
   `notebook.litbible.net`, `ENVIRONMENT` `production`, the website and the
   private beta's address as the allowed origins, the passkey settings, the
   cron trigger, the three limiters,
-  and a D1 binding whose id is a **placeholder of zeros**. It has no
-  `PREVIEW_` anything, no dev-server origin, and no required secret. **It
-  has no service key** (step SK3), so as it stands a notebook there could
-  not be at the default: `GET /account` would answer `serviceKey: null`.
+  the D1 binding of the database made on 2026-12-18 (step 2), the
+  service key's id and public half (step 2a, the same day), and three
+  required secrets. It has no `PREVIEW_` anything and no dev-server
+  origin.
 - `npm run migrate:production`, `npm run deploy:production`, and
   `npm run check:production -- https://notebook.litbible.net`.
 - Two jobs in `.github/workflows/notebook-service-deploy.yml`,
@@ -1512,8 +1515,9 @@ Nothing below changes a request that exists; each adds beside it.
   stays off in production.
 
 **Step 4f, the account work, is built** (2026-11-24). What it left:
-- **Production is not deployed** ("Production" above). Whether and when is
-  BVJ's.
+- **Production is not deployed yet** ("Production" above). BVJ began on
+  2026-12-18 (its Worker, secrets, database, and service key); the deploy
+  is BVJ's.
 - **Four things to see on the preview** once it is deployed there ("What to
   check on the preview after step 4f" above).
 - **Bot protection at sign-up**: the service's Turnstile check is on in
@@ -1540,7 +1544,9 @@ Nothing below changes a request that exists; each adds beside it.
   real key, the six spare-key steps among them. How much CPU a hand-over
   uses there is still not measured, only that those runs fit ("The tests"
   above).
-- **Production has no service key** ("Production," step 2a).
+- **Production's service key was made on 2026-12-18**, with its offline
+  copy ("Production," step 2a); it meets a reader once production is
+  deployed and a client makes a spare key.
 - **Replacing a key has never been done for real** (`RUNBOOK.md`, 11). The
   move is tested with the vectors' two keys.
 - **The spec's "Still open," 123 to 130**, are this step's readings. BVJ
