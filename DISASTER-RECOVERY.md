@@ -180,7 +180,8 @@ anyone added (2026-12-18). Its backup codes are kept with the other
 two-step recovery codes, so the instructions find them.
 
 **GitHub: a Collective organization, planned** (BVJ, 2026-12-04; not
-started). After the format freezes on December 24, as a task of its own:
+started). After the format freezes (2026-12-22, moved up from December
+24), as a task of its own:
 
 - **A new organization for the Collective**, named apart from
   `liberatingscripture` (which stays the owner's personal account and its
@@ -209,7 +210,13 @@ started). After the format freezes on December 24, as a task of its own:
 - **`litbible` stays public for now.** Whether it goes private is decided
   during the move: the nonprofit Team plan includes 3,000 Actions minutes a
   month for private repositories, and CI used about 9,800 in the 30 days to
-  2026-12-04.
+  2026-12-04. **That month was not a usual one** (BVJ, 2026-12-18): it
+  fell in the run of building the Study Desk, then Site 2.0, then
+  Featherboa, far more building than usual, so it overstates an ordinary
+  month, and the plan's minutes may be enough once that pace ends. The
+  same 30 days also came before CI began running only what a change can
+  affect (2026-12-04; `.github/CLAUDE.md`, "What CI runs, and when"),
+  which cut a docs-only change to one test.
 
 ### The Android app, if BDR can't act
 
