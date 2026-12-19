@@ -183,7 +183,9 @@ two-step recovery codes, so the instructions find them.
 **Started 2026-12-18**: BVJ made the organization,
 `LiberatingScriptureCollective`, as belonging to “a business or
 institution,” the Collective (so GitHub's Corporate Terms govern it, not
-the owner's personal account); nothing has moved into it. After the format freezes (2026-12-22, moved up from December
+the owner's personal account); nothing has moved into it. Its domain,
+`liberatingscripture.org`, is verified the same day (a TXT record,
+`_gh-LiberatingScriptureCollective-o`, in that zone at Cloudflare). After the format freezes (2026-12-22, moved up from December
 24), as a task of its own:
 
 - **A new organization for the Collective**, named apart from
@@ -191,8 +193,10 @@ the owner's personal account); nothing has moved into it. After the format freez
   sign-in; it isn't converted, since that would end the sign-in and every
   token it owns).
 - **The order** (BVJ, 2026-12-18): create the organization, which starts
-  on GitHub Free; apply for the nonprofit plan at once (below), since the
-  application is about the organization, not its repositories; move the
+  on GitHub Free; apply for the nonprofit plan (below), which waits until
+  the Collective's site has moved in, since GitHub's checks look for an
+  established repository with the applicant's activity in it (BVJ,
+  2026-12-18, on seeing them); move the
   repositories, in the order that follows; and make `litbible` private
   later, apart from the move (decided the same day, below). While every repository is
   public, Free has everything this setup uses (the ruleset, environments
@@ -201,7 +205,8 @@ the owner's personal account); nothing has moved into it. After the format freez
 - **What moves, in order**: the liberatingscripture.org site
   (`liberatingscripture/liberatingscripture.github.io`, served by GitHub
   Pages: its custom domain is set again on the moved repository, the
-  `www` record checked, and the domain verified for the organization);
+  `www` record checked; the domain is verified for the organization
+  since 2026-12-18);
   then the two app repositories, BDR's call, moved once and straight in;
   then `litbible`, last, since it needs the most rework (Cloudflare's
   GitHub connection and each Pages project, `RELEASE_NOTES_PAT` and
@@ -271,7 +276,15 @@ the owner's personal account); nothing has moved into it. After the format freez
   it doesn't, Team costs $4 a member a month. The program also asks for
   the organization's domain to be verified first (the organization's
   settings, “Verified and approved domains”), the registered name, a
-  summary of the Collective's work, and the 501(c)(3) letter. Team's Actions allowance is $18 of compute a month,
+  summary of the Collective's work, and the 501(c)(3) letter. **Its
+  checks, as BVJ found them on 2026-12-18**: a verified organization
+  (met), an established account (met), and three not met yet: an email
+  on the applicant's account at the organization's verified domain (the
+  Collective-domain address, added and verified in the account's email
+  settings, would meet it), an established organization with at least
+  one established repository, and the applicant's activity in one. The
+  Collective's site, moved in with its history, should answer the last
+  two. Team's Actions allowance is $18 of compute a month,
   3,000 minutes on a standard Linux runner at $0.006 a minute, each job
   rounded up to the minute; public repositories' Actions on standard
   runners cost nothing on any plan.
