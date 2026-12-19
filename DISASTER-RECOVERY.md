@@ -923,6 +923,29 @@ links and read the content API from `www`. Without the rule, a reader on
 `https://litbible.net`) and the contact and app-support forms answer 405
 (their Worker is routed on `litbible.net` alone).
 
+**The private beta's address (a Pages custom domain on a branch)**, added
+2026-12-18 by BVJ and **Proxied** (`STUDY-DESK.md`, the private beta's
+decisions of 2026-12-18, "What the address takes"). It is a custom domain
+of the `litbible` Pages project whose record points at Featherboa's
+branch alias, so the address always shows that branch's latest build.
+**It must stay proxied**: Cloudflare's "Add a custom domain to a branch"
+says any other record sends the address to `main`'s production build.
+To make it again, add `beta2027.litbible.net` under the project's Custom
+domains (Set up a custom domain, Continue, Activate domain), then edit
+the CNAME the dashboard made, from `litbible.pages.dev` to the alias
+below.
+
+```
+beta2027.litbible.net  CNAME  claude-featherboa-build.litbible.pages.dev
+```
+
+**It comes down at the launch**, all of it together: the custom domain
+in the Pages project and this record; its two entries in the notebook
+service's production `ALLOWED_ORIGINS` and `PASSKEY_ORIGINS`
+(`workers/notebook-service/wrangler.jsonc`); and, from the website's code,
+its host in the account gate and its noindex rule in `public/_headers`
+(Featherboa's branch, PR #933).
+
 **The notebook service's preview (a Worker Custom Domain)**, added
 2026-11-23 and **Proxied**. The Worker manages it (the dashboard lists it
 as a record of type "Worker"), so it is never rebuilt by hand:
@@ -1095,8 +1118,9 @@ git-connected Pages project builds and deploys itself.** Only if the Pages
 project itself was lost do you recreate it in the Cloudflare dashboard and
 reconnect it to the GitHub repo (build command `npm run build`, output
 directory `dist`), then attach the `litbible.net` and `www.litbible.net`
-custom domains, and remake `www`'s Redirect Rule if the zone lost it (the
-DNS inventory below has it whole).
+custom domains (and, until the launch, `beta2027.litbible.net` on
+Featherboa's branch), and remake `www`'s Redirect Rule if the zone lost it
+(the DNS inventory below has both whole).
 `public/_headers` ships in the build, so security headers, caching rules,
 and the API `no-store` rules need no dashboard configuration. Redirects and
 the sitemap live in `astro.config.mjs` — also no dashboard config.
