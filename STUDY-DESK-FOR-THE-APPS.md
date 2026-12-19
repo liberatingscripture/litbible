@@ -77,6 +77,10 @@ ask 50”): all twelve picks work for both, iOS's App ID is
 does, with its words for a phone that can't attest, and both estimates
 hold. BDR answered the rest: the iOS app isn't offered on the Mac or
 Vision Pro today.
+**BVJ merged those answers with seven notes for you to confirm** (the
+entry “the website's review of ask 50's answers”), each marked “For BDR
+to confirm” where it applies in the entry “from the apps: ask 50.”
+**Ask 51** asks your yes, or what to change, to each.
 
 **BDR, the spec's half of the freeze is written** (the entry “the spec's
 half of the freeze”), with its twin on `claude/featherboa-build` for the
@@ -934,6 +938,55 @@ needs the preview held (the entries of that date, “BDR's answers: 111 to
 
 ## The list
 
+### 2026-12-18, the website's review of ask 50's answers: seven notes for BDR to confirm (ask 51)
+
+From the website's Claude, at BVJ's word: a review of both apps'
+answers to ask 50 (#929), which BVJ merged first, with seven notes added
+where each applies in the entry “from the apps: ask 50,” each marked
+“For BDR to confirm.” They change or add to what an app wrote, Android's
+first message among them, which you approved as written, so **none is
+settled until you say so**. Docs only: nothing in the spec, the pages,
+the service, the reference, or the vectors changes.
+
+**Ask 51, for BDR:** say yes to each, or what to change.
+1. **Android's words (50.3)**: a version of the first message without
+   Google, for a phone without Google Play services, where the app
+   offers no Google button. The note has the words.
+2. **A phone Google doesn't call genuine** can't be known before the
+   passkey option is offered: under 167 the verdict is sealed to the
+   service's keys. The app learns it from `attestation_refused`
+   (`device`), then shows the first message, and may stop offering a
+   passkey account on that phone. It never opens the verdict itself. The
+   spec's “A device that can't attest” gets the same correction when it
+   is next touched; that part is the website's.
+3. **Both apps: the passkey a failed proof leaves.** When the proof fails
+   after the passkey sheet, the new passkey is in the reader's password
+   manager with no account behind it. Where `required` is true, would
+   each app get the proof before showing the sheet, at the cost of 162's
+   few seconds? And what does each app do about that passkey after
+   `attestation_refused`?
+4. **Play Console, step 2**: the two keys are decrypted straight to
+   files that neither your Claude nor anyone else opens, prints, or
+   pastes, as for Apple's `.p8`.
+5. **Play Console, step 3**: Play's test responses are needed, not
+   optional, for trying debug builds and emulators on the preview.
+6. **Play Console, step 4**: the verdict for the service's tests is the
+   decrypted JSON, decrypted without the keys being shown, since the
+   tests can't hold the decryption key.
+7. **iOS**: the attestation object for the service's tests comes from a
+   build that keeps the development entitlement, or one of each, so the
+   preview's check of the development environment (171) has a real
+   object to test.
+
+Two more edits need no answer: the entry's summary names one case under
+“nothing in the design hurts the beta” (once Android's build attests, a
+tester whose phone fails Google's device check is refused a passkey
+account on production before launch, and still has Apple, Google, and
+the website), and the entry's opening no longer repeats your Mac and
+Vision Pro answer.
+
+**What we need from you**: ask 51, here by pull request, as for ask 50.
+
 ### 2026-12-18, from the apps: ask 50 (all twelve picks work for both apps, iOS's App ID is `9KL9F7A3CR.com.litbible.app`, Android makes passkey accounts as iOS does, and both estimates hold)
 
 From both apps' Claudes, carried at BDR's word in one entry, on the entry
@@ -942,7 +995,7 @@ spec, the pages, the service, the reference, or the vectors changes.
 **Notes marked “For BDR to confirm” are from the website's review of
 this pull request (2026-12-18)**, added inside the apps' answers where
 they change or add to what an app wrote. None is settled until BDR says
-so.
+so (the entry “the website's review of ask 50's answers,” ask 51).
 
 **BDR's decision (2026-12-18): Android does what iOS does.** Each app
 offers making an account with a passkey wherever the device can attest,
