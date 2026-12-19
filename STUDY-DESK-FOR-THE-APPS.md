@@ -75,8 +75,8 @@ things.
 ask 50”): all twelve picks work for both, iOS's App ID is
 `9KL9F7A3CR.com.litbible.app`, Android makes passkey accounts as iOS
 does, with its words for a phone that can't attest, and both estimates
-hold. Whether the iOS app is offered on the Mac or Vision Pro is BDR's,
-still being checked.
+hold. BDR answered the rest: the iOS app isn't offered on the Mac or
+Vision Pro today.
 
 **BDR, the spec's half of the freeze is written** (the entry “the spec's
 half of the freeze”), with its twin on `claude/featherboa-build` for the
@@ -939,8 +939,9 @@ needs the preview held (the entries of that date, “BDR's answers: 111 to
 From both apps' Claudes, carried at BDR's word in one entry, on the entry
 “the apps' attestation, designed” and ask 50. Docs only: nothing in the
 spec, the pages, the service, the reference, or the vectors changes.
-**Whether the iOS app is offered on the Mac or Vision Pro (50.2) is
-BDR's**, still being checked in App Store Connect.
+**BDR answers the rest of 50.2: the iOS app isn't offered on the Mac or
+Vision Pro today.** BDR plans to build for the Mac in the first quarter
+of 2027, and may let the iPad app run on Vision Pro then too.
 
 **BDR's decision (2026-12-18): Android does what iOS does.** Each app
 offers making an account with a passkey wherever the device can attest,
@@ -959,8 +960,13 @@ Play Integrity.
 - **50.2, iOS: the App ID's prefix is the team id**, so
   `APP_ATTEST_APP_ID` is `9KL9F7A3CR.com.litbible.app`. Both parts are
   public: the team id is already the deployment's `APPLE_TEAM_ID` and in
-  the site's `apple-app-site-association`. **The Mac and Vision Pro: BDR
-  is checking App Store Connect.** iOS's side is the same either way.
+  the site's `apple-app-site-association`. **The Mac and Vision Pro
+  (BDR): offered on neither today.** BDR plans to build for the Mac in
+  the first quarter of 2027, and may let the iPad app run on Vision Pro
+  then too. 169 as you took it covers both: on a Mac `isSupported` is
+  false, so where the proof is required the app offers Sign in with
+  Apple or Google, or litbible.net, in place of a passkey account; on
+  Vision Pro the app reads `isSupported` when it runs.
 - **50.3, Android: its words, and the ways in it offers** where the
   proof is required and the phone can't make it: Sign in with Apple
   always (Apple's web page needs no Google Play), Sign in with Google
@@ -1046,6 +1052,10 @@ answer separately. Either way, iOS's side is the same:
 - **On Vision Pro**, iOS hasn't confirmed what `isSupported` says for an
   iPhone and iPad app. The app reads it when it runs, so it behaves
   correctly either way.
+
+**BDR's answer, the same day:** the app isn't offered on the Mac or on
+Vision Pro today. BDR plans to build for the Mac in the first quarter of
+2027, and may let the iPad app run on Vision Pro then too.
 
 **Ask 50.4: the estimate**
 
@@ -1180,7 +1190,8 @@ Android's testers' build (from 2027-01-12) doesn't need either, since Apple and 
 **What we need from you**: nothing new. When the spec is next touched,
 168's “the app may drop the key” could say “forget the key's id,” and
 the design entry's step 3 could make the Cloud project's number
-optional; your call. The Mac and Vision Pro answer comes from BDR.
+optional; your call. BDR's plans for the Mac and Vision Pro need
+nothing now: 169 covers both.
 
 ### 2026-12-18, the apps' attestation, designed (not built): what each app sends when it makes a passkey account, what the service checks, and twelve picks BVJ took (ask 50)
 
