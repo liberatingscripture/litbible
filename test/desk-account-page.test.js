@@ -13,7 +13,7 @@ import assert from "node:assert/strict";
 import "./helpers/browser-env.mjs";
 
 const { CHROME, PHONE, SAFARI_MAC, browser, openPage, saveCode, synced, until, use, world } = await import("./helpers/account-page.mjs");
-const { WORDS, LOCAL_HOSTS, OPEN_HOSTS, SWITCH_KEY, SWITCH_VALUES, renamedWords, signOutAsk } = await import("../src/lib/desk-account-words.mjs");
+const { WORDS, LOCAL_HOSTS, OPEN_HOSTS, PREVIEW_HOST, SWITCH_KEY, SWITCH_VALUES, renamedWords, signOutAsk } = await import("../src/lib/desk-account-words.mjs");
 const { peekLink } = await import("../src/lib/desk-sync-link.mjs");
 const { openSyncDb } = await import("../src/scripts/desk/sync/sync-db.js");
 const { openStore } = await import("../src/scripts/desk/store.js");
@@ -79,6 +79,25 @@ test("the gate's hosts, key, and values are the words module's", async () => {
   assert.ok(gate.includes(`const VALUES = ${list(SWITCH_VALUES)};`));
   assert.ok(gate.includes(`const OPEN = ${list(OPEN_HOSTS)};`));
   assert.ok(gate.includes(`const LOCAL = ${list(LOCAL_HOSTS)};`));
+  assert.ok(gate.includes(`const PREVIEW = "${PREVIEW_HOST}";`));
+});
+
+// A branch's preview (BVJ, 2026-12-18): no service takes its address, so the page draws its look
+// from a stand-in (lookFetch) and every step says it is only a look.
+test("a branch's preview shows the look: every way to sign in drawn, nothing sent, and each step says it is only a look", async () => {
+  const w = world();
+  const went = [];
+  const page = await openPage(browser(w), { open: "look", env: { providerClients: { apple: "com.example.web", google: "example.apps.googleusercontent.com" }, go: (href) => went.push(href) } });
+  await until(() => page.labels().length === 4, "the buttons");
+  assert.deepEqual(page.labels(), [WORDS.signInApple, WORDS.signInGoogle, WORDS.signInPasskey, WORDS.create]);
+  assert.equal(document.documentElement.getAttribute("data-account"), "open");
+  for (const label of [WORDS.signInPasskey, WORDS.signInApple, WORDS.create]) {
+    await page.press(label);
+    assert.equal(page.alert(), WORDS.lookOnly, label);
+  }
+  assert.equal(WORDS.lookOnly, "This is a preview of how the page looks, so signing in doesn’t work here. Nothing was sent.");
+  assert.deepEqual(went, [], "no provider's page was opened");
+  assert.deepEqual(w.sent, [], "and nothing was sent to the service");
 });
 
 /* ── Signed out ─────────────────────────────────────────────────────────── */

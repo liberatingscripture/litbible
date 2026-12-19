@@ -43,7 +43,7 @@ import {
   signInWithProvider,
   signUpWithPasskey,
 } from "../../../lib/desk-account-session.mjs";
-import { PROVIDER_CLIENTS, answersKept, anyClient, authorizeAddress, offered, readReturn, returnAddress } from "../../../lib/desk-account-providers.mjs";
+import { PROVIDERS, PROVIDER_CLIENTS, answersKept, anyClient, authorizeAddress, offered, readReturn, returnAddress } from "../../../lib/desk-account-providers.mjs";
 import { passkeysHere } from "../../../lib/desk-passkey.mjs";
 import { SERVICES, allowedService, peekLink } from "../../../lib/desk-sync-link.mjs";
 import { createApi } from "../sync/service.js";
@@ -68,6 +68,17 @@ export function codeInHash(hash) {
  *   userAgent, setTimer, clearTimer, random, turnstile, and `sync` (handed
  *   to ../sync/start.js).
  */
+/**
+ * The service as a branch's preview draws it (pageService's "look"): every way to sign in on, no
+ * check that a reader is a person, and every other step refused with `look_only`, which
+ * failureWords says as WORDS.lookOnly. It answers in place of fetch, so nothing is sent anywhere.
+ */
+export async function lookFetch(url, init = {}) {
+  const ways = `${init.method ?? "GET"} ${new URL(url).pathname}` === "GET /sign-in";
+  const body = ways ? { ways: [...PROVIDERS], turnstile: null } : { error: "not_allowed", reason: "look_only" };
+  return new Response(JSON.stringify(body), { status: ways ? 200 : 403, headers: { "Content-Type": "application/json" } });
+}
+
 export async function start({ root = document.querySelector("[data-account-page]"), open = null, env = {} } = {}) {
   if (!root) return null;
   const win = env.win ?? window;
@@ -80,8 +91,12 @@ export async function start({ root = document.querySelector("[data-account-page]
 
   // A browser that is linked uses its link's service, whatever the switch says.
   const link = desk ? await peekLink({ idb }) : null;
-  const service = allowedService(link ? link.service : open ? SERVICES[open] : null, pageOrigin);
+  // A branch's preview shows the look (BVJ, 2026-12-18): no service takes that address, so lookFetch
+  // stands in for one and nothing leaves the page.
+  const look = open === "look" && !link;
+  const service = look ? SERVICES.preview : allowedService(link ? link.service : open ? SERVICES[open] : null, pageOrigin);
   if (!service) return null;
+  const send = look ? lookFetch : env.fetch;
 
   // A link that carries a code: read it and take it out of the address before anything else runs.
   let pendingCode = null;
@@ -124,11 +139,11 @@ export async function start({ root = document.querySelector("[data-account-page]
   ui.show(h("p", { class: "account__loading", text: WORDS.loading }));
 
   const db = await openSyncDb({ idb });
-  const door = createApi({ service, signIn: true, fetch: env.fetch, pageOrigin }).call;
+  const door = createApi({ service, signIn: true, fetch: send, pageOrigin }).call;
 
   /** What the page knows. `passkey` holds a PRF output for one step and is never stored. */
   const S = { kind, desk, service, link, session: null, join: null, passkey: null, account: null, ways: null, connector: null, store: null, nb: null, pendingCode };
-  const sessionCall = createApi({ service, token: () => S.session?.token ?? null, fetch: env.fetch, pageOrigin }).call;
+  const sessionCall = createApi({ service, token: () => S.session?.token ?? null, fetch: send, pageOrigin }).call;
   /** The service, with this browser's sign-in: the page's own while it has one, else the sync's. */
   const call = (method, path, body) => (S.session || !S.connector ? sessionCall(method, path, body) : S.connector.call(method, path, body));
   const credentials = () => env.credentials ?? win.navigator.credentials;

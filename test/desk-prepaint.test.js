@@ -32,7 +32,7 @@ import {
   placeInMargin,
 } from "../src/lib/desk-margin.mjs";
 import { READING_SURFACES, hasPanel } from "../src/scripts/desk-frame.js";
-import { LOCAL_HOSTS, OPEN_HOSTS, SWITCH_KEY, SWITCH_PARAM, SWITCH_VALUES } from "../src/lib/desk-account-words.mjs";
+import { LOCAL_HOSTS, OPEN_HOSTS, PREVIEW_HOST, SWITCH_KEY, SWITCH_PARAM, SWITCH_VALUES } from "../src/lib/desk-account-words.mjs";
 
 const layout = readFileSync(new URL("../src/layouts/Layout.astro", import.meta.url), "utf8");
 const match = /define:vars=\{\{ appUa: APP_PLATFORM_UA\.source, appUaFlags: APP_PLATFORM_UA\.flags, deskFit, deskPanel, deskChapter \}\}>([\s\S]*?)<\/script>/.exec(layout);
@@ -50,9 +50,12 @@ const UA = {
   chromebook: "Mozilla/5.0 (X11; CrOS x86_64 14541.0.0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36",
 };
 
-// A branch's preview address, where no notebook service takes the page: accounts are closed
-// there, so what the script stamps is the desk's alone. The account tests name their hosts.
-const CLOSED = "https://claude-featherboa-build.litbible.pages.dev";
+// `main`'s own address on Cloudflare Pages, where no notebook service takes the page and no
+// switch is kept: accounts are closed there, so what the script stamps is the desk's alone. The
+// account tests name their hosts.
+const CLOSED = "https://litbible.pages.dev";
+// A branch's preview, where ?account=preview alone is kept, for the account pages' look.
+const PREVIEW = `https://claude-featherboa-build${PREVIEW_HOST}`;
 // A page served from this computer, where the old account switch stays for development.
 const LOCAL = "http://localhost:4321";
 
@@ -181,11 +184,12 @@ test("accounts are stamped open before paint on litbible.net and the beta addres
     assert.deepEqual(run({ href: `https://${host}/romans-8/`, ua: UA.iphone, touch: 5 }).attrs, { "data-account": "open" }, `${host}, a phone`);
     assert.deepEqual(run({ href: `https://${host}/romans-8/` }).attrs, { "data-account": "open", ...PANES }, `${host}, beside the panes on a chapter`);
   }
-  assert.equal("data-account" in run().attrs, false, "a branch's preview address");
-  for (const href of ["https://www.litbible.net/", "https://beta.litbible.net/", "https://litbible.net.example.com/", `${LOCAL}/`]) {
+  assert.equal("data-account" in run().attrs, false, "main's own pages.dev address");
+  for (const href of ["https://www.litbible.net/", "https://beta.litbible.net/", "https://litbible.net.example.com/", `${LOCAL}/`, `${PREVIEW}/`, "https://xlitbible.pages.dev/"]) {
     assert.equal("data-account" in run({ surface: "home", href }).attrs, false, href);
   }
-  assert.equal("data-account" in run({ stored: { [SWITCH_KEY]: "preview" } }).attrs, false, "the old switch opens nothing off this computer");
+  assert.equal("data-account" in run({ stored: { [SWITCH_KEY]: "preview" } }).attrs, false, "the old switch opens nothing on main's pages.dev address");
+  assert.equal("data-account" in run({ href: "https://xlitbible.pages.dev/", stored: { [SWITCH_KEY]: "preview" } }).attrs, false, "nor on an address that only looks like a preview's");
 });
 
 // The header's account button is narrower than "Sign in," and which of the two a browser gets
@@ -464,10 +468,34 @@ test("off this computer an old ?account= only leaves the address, and the old ke
 
   const closed = run({ surface: "home", href: `${CLOSED}/?account=preview`, stored: { [SWITCH_KEY]: "preview" } });
   assert.deepEqual(closed.stored, {});
-  assert.deepEqual(closed.attrs, { "data-desk": "on" }, "nor does it open them on a branch's preview");
+  assert.deepEqual(closed.attrs, { "data-desk": "on" }, "nor does it open them on main's pages.dev address");
   assert.deepEqual(closed.replaced, ["/"]);
 
   assert.deepEqual(run({ surface: "home", href: "https://litbible.net/about/", stored: { [SWITCH_KEY]: "preview", other: "1" } }).stored, { other: "1" }, "with no parameter too");
+});
+
+// A branch's preview shows the account pages' look (BVJ, 2026-12-18): ?account=preview alone is
+// kept there, and opens the pages, which sign in nowhere (account/page.js's lookFetch).
+test("a branch's preview keeps ?account=preview alone, which opens accounts for their look", () => {
+  const on = run({ surface: "home", href: `${PREVIEW}/?account=preview&x=1` });
+  assert.deepEqual(on.stored, { [SWITCH_KEY]: "preview" });
+  assert.deepEqual(on.attrs, { "data-account": "open", "data-desk": "on" });
+  assert.deepEqual(on.replaced, ["/?x=1"]);
+  assert.deepEqual(run({ href: `https://9c3e97d1${PREVIEW_HOST}/romans-8/`, stored: { [SWITCH_KEY]: "preview" } }).attrs["data-account"], "open", "one build's own address too, from what was kept");
+
+  const local = run({ surface: "home", href: `${PREVIEW}/?account=local` });
+  assert.deepEqual(local.stored, {}, "wrangler dev is this computer's alone");
+  assert.deepEqual(local.attrs, { "data-desk": "on" });
+  assert.deepEqual(local.replaced, ["/"]);
+
+  const old = run({ surface: "home", href: `${PREVIEW}/`, stored: { [SWITCH_KEY]: "local" } });
+  assert.deepEqual(old.stored, {}, "a kept value the preview doesn't take is removed");
+  assert.deepEqual(old.attrs, { "data-desk": "on" });
+
+  const off = run({ surface: "home", href: `${PREVIEW}/?account=off`, stored: { [SWITCH_KEY]: "preview" } });
+  assert.deepEqual(off.stored, {});
+  assert.deepEqual(off.attrs, { "data-desk": "on" });
+  assert.deepEqual(off.replaced, ["/"]);
 });
 
 /* ── Only where the window holds it (BA25, BA30) ─────────────────────── */
