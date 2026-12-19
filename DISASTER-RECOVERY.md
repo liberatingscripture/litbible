@@ -217,6 +217,16 @@ started). After the format freezes (2026-12-22, moved up from December
   same 30 days also came before CI began running only what a change can
   affect (2026-12-04; `.github/CLAUDE.md`, "What CI runs, and when"),
   which cut a docs-only change to one test.
+- **The nonprofit plan is applied for from the organization** (GitHub
+  for Nonprofits, read 2026-12-18): a registered 501(c)(3), which the
+  Collective is, gets the Team plan free, with unlimited private
+  repositories and users. Sign in to the organization's account at the
+  program's portal; if its automatic check doesn't find the Collective,
+  send the country of registration, the registration ID, and the
+  501(c)(3) letter. Team's Actions allowance is $18 of compute a month,
+  3,000 minutes on a standard Linux runner at $0.006 a minute, each job
+  rounded up to the minute; public repositories' Actions on standard
+  runners cost nothing on any plan.
 
 ### The Android app, if BDR can't act
 
