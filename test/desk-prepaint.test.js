@@ -32,7 +32,7 @@ import {
   placeInMargin,
 } from "../src/lib/desk-margin.mjs";
 import { READING_SURFACES, hasPanel } from "../src/scripts/desk-frame.js";
-import { SWITCH_KEY, SWITCH_PARAM, SWITCH_VALUES } from "../src/lib/desk-account-words.mjs";
+import { LOCAL_HOSTS, OPEN_HOSTS, SWITCH_KEY, SWITCH_PARAM, SWITCH_VALUES } from "../src/lib/desk-account-words.mjs";
 
 const layout = readFileSync(new URL("../src/layouts/Layout.astro", import.meta.url), "utf8");
 const match = /define:vars=\{\{ appUa: APP_PLATFORM_UA\.source, appUaFlags: APP_PLATFORM_UA\.flags, deskFit, deskPanel, deskChapter \}\}>([\s\S]*?)<\/script>/.exec(layout);
@@ -50,6 +50,12 @@ const UA = {
   chromebook: "Mozilla/5.0 (X11; CrOS x86_64 14541.0.0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36",
 };
 
+// A branch's preview address, where no notebook service takes the page: accounts are closed
+// there, so what the script stamps is the desk's alone. The account tests name their hosts.
+const CLOSED = "https://claude-featherboa-build.litbible.pages.dev";
+// A page served from this computer, where the old account switch stays for development.
+const LOCAL = "http://localhost:4321";
+
 /**
  * Run the script with a fake page; returns what it left behind. `session` is the
  * page's sessionStorage at load (the notebook's widths from this visit), and
@@ -63,7 +69,7 @@ const UA = {
  * View chapter.
  */
 function run({
-  href = "https://litbible.net/romans-8/", ua = UA.windows, touch = 0, uaData = undefined, stored = {}, session = {},
+  href = `${CLOSED}/romans-8/`, ua = UA.windows, touch = 0, uaData = undefined, stored = {}, session = {},
   viewport = 1440, scrollbar = 15, html = {}, rootPx = 16, surface = "chapter",
   deskPanel = hasPanel(surface), deskChapter = deskPanel && surface === READING_SURFACES[0].kind,
 } = {}) {
@@ -163,31 +169,36 @@ test("no switch: a computer gets the desk with nothing stored, a phone never, an
   assert.equal(/lit-desk-preview|searchParams\.get\('desk'\)/.test(match[1]), false, "the switch is gone from the script");
 });
 
-// Accounts (the plan's step 4h) are closed for everyone until one browser opens them with
-// ?account=preview, which this script stores on whatever page it is given ("?account=, on
-// every page," below). The stamp is on every device, since /delete-account/ shows its box
-// on a phone too; the header's way in also needs the desk's.
-test("accounts opened in this browser are stamped before paint, on every device, and nowhere else", () => {
-  assert.equal("data-account" in run().attrs, false);
-  for (const value of ["preview", "local"]) {
-    assert.deepEqual(run({ surface: "home", stored: { "lit-desk-account": value } }).attrs, { "data-account": "open", "data-desk": "on" }, value);
+// Accounts (the plan's step 4h) are open wherever a notebook service accepts the page (BVJ,
+// 2026-12-18, the private beta's decision 2): litbible.net and the beta address, and on this
+// computer's pages by the old switch ("?account=, on this computer's pages," below). The stamp
+// is on every device, since /delete-account/ shows its box on a phone too; the header's way in
+// also needs the desk's.
+test("accounts are stamped open before paint on litbible.net and the beta address, on every device, and nowhere else", () => {
+  assert.deepEqual([...OPEN_HOSTS], ["litbible.net", "beta2027.litbible.net"]);
+  for (const host of OPEN_HOSTS) {
+    assert.deepEqual(run({ surface: "home", href: `https://${host}/` }).attrs, { "data-account": "open", "data-desk": "on" }, host);
+    assert.deepEqual(run({ href: `https://${host}/romans-8/`, ua: UA.iphone, touch: 5 }).attrs, { "data-account": "open" }, `${host}, a phone`);
+    assert.deepEqual(run({ href: `https://${host}/romans-8/` }).attrs, { "data-account": "open", ...PANES }, `${host}, beside the panes on a chapter`);
   }
-  assert.deepEqual(run({ ua: UA.iphone, touch: 5, stored: { "lit-desk-account": "preview" } }).attrs, { "data-account": "open" });
-  assert.deepEqual(run({ stored: { "lit-desk-account": "preview" } }).attrs, { "data-account": "open", ...PANES }, "beside the panes on a chapter");
-  assert.deepEqual(run({ surface: "home", stored: { "lit-desk-account": "yes" } }).attrs, { "data-desk": "on" }, "only the two values the gate writes");
+  assert.equal("data-account" in run().attrs, false, "a branch's preview address");
+  for (const href of ["https://www.litbible.net/", "https://beta.litbible.net/", "https://litbible.net.example.com/", `${LOCAL}/`]) {
+    assert.equal("data-account" in run({ surface: "home", href }).attrs, false, href);
+  }
+  assert.equal("data-account" in run({ stored: { [SWITCH_KEY]: "preview" } }).attrs, false, "the old switch opens nothing off this computer");
 });
 
 // The header's account button is narrower than "Sign in," and which of the two a browser gets
 // is read from its notebook after the page has painted. The entry's script keeps a note of what
 // it showed (lit-desk-account-last), and this script stamps it, so the row holds the right room
 // from first paint and nothing in it moves (E231).
-test("what the header showed last is stamped with accounts open, and never without", () => {
-  const open = { "lit-desk-account": "preview" };
-  assert.deepEqual(run({ stored: { ...open, "lit-desk-account-last": "in" } }).attrs["data-account-last"], "in");
-  assert.equal("data-account-last" in run({ stored: open }).attrs, false, "no note: “Sign in”'s room");
-  assert.equal("data-account-last" in run({ stored: { ...open, "lit-desk-account-last": "out" } }).attrs, false, "only the one value the entry writes");
+test("what the header showed last is stamped where accounts are open, and never elsewhere", () => {
+  const open = "https://litbible.net/romans-8/";
+  assert.deepEqual(run({ href: open, stored: { "lit-desk-account-last": "in" } }).attrs["data-account-last"], "in");
+  assert.equal("data-account-last" in run({ href: open }).attrs, false, "no note: “Sign in”'s room");
+  assert.equal("data-account-last" in run({ href: open, stored: { "lit-desk-account-last": "out" } }).attrs, false, "only the one value the entry writes");
   assert.equal("data-account-last" in run({ stored: { "lit-desk-account-last": "in" } }).attrs, false, "accounts are closed here: no entry to hold room for");
-  assert.equal("data-account-last" in run({ href: "https://litbible.net/romans-8/?account=off", stored: { ...open, "lit-desk-account-last": "in" } }).attrs, false);
+  assert.equal("data-account-last" in run({ href: `${LOCAL}/romans-8/?account=off`, stored: { [SWITCH_KEY]: "preview", "lit-desk-account-last": "in" } }).attrs, false);
 });
 
 // Site 2.0's restyle stamp (E132) went with Site 2.0 (SITE-FEATHERBOA-BUILD.md,
@@ -196,7 +207,7 @@ test("nothing stamps data-restyle, on any device", () => {
   for (const [ua, touch] of [[UA.windows, 0], [UA.mac, 5], [UA.iphone, 5], [UA.android, 5], [UA.linuxChrome, 5]]) {
     assert.equal("data-restyle" in run({ ua, touch }).attrs, false, `${ua} ${touch}`);
   }
-  assert.deepEqual(run({ href: "https://litbible.net/romans-8/?desk=on", ua: UA.iphone, touch: 5 }).attrs, {});
+  assert.deepEqual(run({ href: `${CLOSED}/romans-8/?desk=on`, ua: UA.iphone, touch: 5 }).attrs, {});
 });
 
 // The Read page's three panes (BVJ, 2026-11-29): the Notebook is the right
@@ -255,7 +266,7 @@ test("a page without the Notebook panel gets data-desk alone, whatever the reade
     }
     // An old preview link there changes nothing: no flag stored, the address
     // left as it is, and the reader's panel keys as they were.
-    const old = run({ surface: kind, href: "https://litbible.net/glossary/?desk=on", stored: { "lit-desk-min": "0" } });
+    const old = run({ surface: kind, href: `${CLOSED}/glossary/?desk=on`, stored: { "lit-desk-min": "0" } });
     assert.deepEqual(old.attrs, { "data-desk": "on" });
     assert.deepEqual(old.stored, { "lit-desk-min": "0" });
     assert.deepEqual(old.replaced, []);
@@ -357,55 +368,58 @@ test("without the desk (a phone or tablet), a dragged width is not applied even 
 // ?desk=off is an unknown parameter now, so it is left in the address, stores
 // nothing, and clears nothing, and the device alone says whether the desk is on.
 test("an old ?desk=on or ?desk=off does nothing, address and storage both", () => {
-  const on = run({ href: "https://litbible.net/romans-8/?desk=on&x=1#v3" });
+  const on = run({ href: `${CLOSED}/romans-8/?desk=on&x=1#v3` });
   assert.deepEqual(on.stored, {});
   assert.deepEqual(on.attrs, PANES);
   assert.deepEqual(on.replaced, []);
 
   const kept = { "lit-desk-preview": "on", "lit-desk-panel": "open" };
-  const off = run({ href: "https://litbible.net/?desk=off", stored: kept });
+  const off = run({ href: `${CLOSED}/?desk=off`, stored: kept });
   assert.deepEqual(off.stored, kept, "nothing is cleared");
   assert.equal(off.attrs["data-desk"], "on", "a computer keeps the desk");
   assert.deepEqual(off.replaced, []);
 
-  assert.deepEqual(run({ href: "https://litbible.net/?desk=on", ua: UA.iphone, touch: 5 }).attrs, {}, "nor does it give a phone the desk");
+  assert.deepEqual(run({ href: `${CLOSED}/?desk=on`, ua: UA.iphone, touch: 5 }).attrs, {}, "nor does it give a phone the desk");
 });
 
-/* ── ?account=, on every page ───────────────────────────────────────────── */
+/* ── ?account=, on this computer's pages ──────────────────────────────── */
 
-// It was read only on the account pages at first, so on the home page it stayed in the
-// address and opened nothing (BVJ, 2026-11-25). The script reads it wherever it runs.
-test("?account=preview on any page opens accounts in this browser and leaves the address", () => {
-  // The home page, on a computer: what BVJ did.
-  const home = run({ surface: "home", href: "https://litbible.net/?account=preview" });
+// The old switch stays for development on a page served from this computer, where it points
+// the account pages at the preview's service or at `wrangler dev`. The script reads it on every
+// page (it was read only on the account pages at first, so on the home page it stayed in the
+// address and opened nothing; BVJ, 2026-11-25).
+test("?account=preview on any page served from this computer opens accounts and leaves the address", () => {
+  const home = run({ surface: "home", href: `${LOCAL}/?account=preview` });
   assert.equal(home.stored[SWITCH_KEY], "preview");
   assert.deepEqual(home.attrs, { "data-account": "open", "data-desk": "on" }, "so the header's “Sign in” is in the row from first paint");
   assert.deepEqual(home.replaced, ["/"]);
 
   // A chapter, keeping the rest of the address.
-  const chapter = run({ href: "https://litbible.net/romans-8/?account=preview&x=1#v3" });
+  const chapter = run({ href: `${LOCAL}/romans-8/?account=preview&x=1#v3` });
   assert.equal(chapter.stored[SWITCH_KEY], "preview");
   assert.deepEqual(chapter.attrs, { "data-account": "open", ...PANES });
   assert.deepEqual(chapter.replaced, ["/romans-8/?x=1#v3"]);
 
   // A phone: accounts open there too (its basics), with no desk.
-  const phone = run({ href: "https://litbible.net/about/?account=preview", ua: UA.iphone, touch: 5 });
+  const phone = run({ href: `${LOCAL}/about/?account=preview`, ua: UA.iphone, touch: 5 });
   assert.equal(phone.stored[SWITCH_KEY], "preview");
   assert.deepEqual(phone.attrs, { "data-account": "open" });
   assert.deepEqual(phone.replaced, ["/about/"]);
 });
 
-test("the script stores the switch under the words module's key, for each of its values", () => {
-  for (const value of SWITCH_VALUES) {
-    const r = run({ surface: "home", href: `https://litbible.net/?${SWITCH_PARAM}=${value}` });
-    assert.deepEqual(r.stored, { [SWITCH_KEY]: value }, value);
-    assert.deepEqual(r.attrs, { "data-account": "open", "data-desk": "on" }, value);
-    assert.deepEqual(r.replaced, ["/"], value);
+test("the script stores the switch under the words module's key, for each of its values, on each of this computer's hosts", () => {
+  for (const host of LOCAL_HOSTS) {
+    for (const value of SWITCH_VALUES) {
+      const r = run({ surface: "home", href: `http://${host}:4321/?${SWITCH_PARAM}=${value}` });
+      assert.deepEqual(r.stored, { [SWITCH_KEY]: value }, `${host} ${value}`);
+      assert.deepEqual(r.attrs, { "data-account": "open", "data-desk": "on" }, `${host} ${value}`);
+      assert.deepEqual(r.replaced, ["/"], `${host} ${value}`);
+    }
   }
 });
 
-test("?account=off closes accounts again, on any page", () => {
-  const r = run({ href: "https://litbible.net/glossary/?account=off", surface: "glossary", stored: { [SWITCH_KEY]: "preview" } });
+test("?account=off closes accounts again on this computer", () => {
+  const r = run({ href: `${LOCAL}/glossary/?account=off`, surface: "glossary", stored: { [SWITCH_KEY]: "preview" } });
   assert.equal(SWITCH_KEY in r.stored, false);
   assert.equal("data-account" in r.attrs, false);
   assert.equal(r.attrs["data-desk"], "on", "Study stays on: it has no switch");
@@ -413,26 +427,47 @@ test("?account=off closes accounts again, on any page", () => {
 });
 
 test("?account= beside an old ?desk= is read, and only it leaves the address", () => {
-  const r = run({ surface: "home", href: "https://litbible.net/?desk=on&account=preview&x=1" });
+  const r = run({ surface: "home", href: `${LOCAL}/?desk=on&account=preview&x=1` });
   assert.deepEqual(r.stored, { [SWITCH_KEY]: "preview" });
   assert.deepEqual(r.attrs, { "data-account": "open", "data-desk": "on" });
   assert.deepEqual(r.replaced, ["/?desk=on&x=1"]);
 
-  const off = run({ surface: "home", href: "https://litbible.net/?account=off&desk=off", stored: { [SWITCH_KEY]: "local" } });
+  const off = run({ surface: "home", href: `${LOCAL}/?account=off&desk=off`, stored: { [SWITCH_KEY]: "local" } });
   assert.deepEqual(off.stored, {});
   assert.deepEqual(off.attrs, { "data-desk": "on" });
   assert.deepEqual(off.replaced, ["/?desk=off"]);
 });
 
-test("an ?account= value the switch doesn't know is left alone, address and storage both", () => {
-  const r = run({ surface: "home", href: "https://litbible.net/?account=yes", stored: { [SWITCH_KEY]: "preview" } });
+test("an ?account= value the switch doesn't know is left alone on this computer, address and storage both", () => {
+  const r = run({ surface: "home", href: `${LOCAL}/?account=yes`, stored: { [SWITCH_KEY]: "preview" } });
   assert.deepEqual(r.stored, { [SWITCH_KEY]: "preview" });
   assert.deepEqual(r.replaced, []);
   assert.deepEqual(r.attrs, { "data-account": "open", "data-desk": "on" }, "what was stored before still stands");
 
-  const none = run({ href: "https://litbible.net/?account=" });
+  const none = run({ href: `${LOCAL}/?account=` });
   assert.deepEqual(none.stored, {});
   assert.deepEqual(none.replaced, []);
+});
+
+// Off this computer the switch is gone (the private beta's decision 2): an old link that
+// carries it is tidied, its key is removed (/privacy names it as an older note), and the host
+// alone says whether accounts are open.
+test("off this computer an old ?account= only leaves the address, and the old key is removed", () => {
+  const beta = run({ surface: "home", href: "https://beta2027.litbible.net/?account=preview&x=1", stored: { [SWITCH_KEY]: "local" } });
+  assert.deepEqual(beta.stored, {});
+  assert.deepEqual(beta.attrs, { "data-account": "open", "data-desk": "on" });
+  assert.deepEqual(beta.replaced, ["/?x=1"]);
+
+  const off = run({ surface: "home", href: "https://litbible.net/?account=off" });
+  assert.deepEqual(off.attrs, { "data-account": "open", "data-desk": "on" }, "there is no switch here to close");
+  assert.deepEqual(off.replaced, ["/"]);
+
+  const closed = run({ surface: "home", href: `${CLOSED}/?account=preview`, stored: { [SWITCH_KEY]: "preview" } });
+  assert.deepEqual(closed.stored, {});
+  assert.deepEqual(closed.attrs, { "data-desk": "on" }, "nor does it open them on a branch's preview");
+  assert.deepEqual(closed.replaced, ["/"]);
+
+  assert.deepEqual(run({ surface: "home", href: "https://litbible.net/about/", stored: { [SWITCH_KEY]: "preview", other: "1" } }).stored, { other: "1" }, "with no parameter too");
 });
 
 /* ── Only where the window holds it (BA25, BA30) ─────────────────────── */

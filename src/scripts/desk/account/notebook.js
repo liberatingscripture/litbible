@@ -502,10 +502,13 @@ function poll(ctx, step, onStop) {
   };
 }
 
-/** An approval code as the page shows it: its characters, and a QR code of the link that carries it after a `#`. */
-function codeFigure(code) {
+/**
+ * An approval code as the page shows it: its characters, and a QR code of the link that carries it after a `#`.
+ * The link is on the page's own address (`origin`), so a code shown on the beta address opens the beta's page.
+ */
+function codeFigure(code, origin) {
   const text = formatApprovalCode(code);
-  const link = `https://litbible.net${CONNECT_PATH}#a=${text.replaceAll("-", "")}`;
+  const link = `${origin}${CONNECT_PATH}#a=${text.replaceAll("-", "")}`;
   const qr = h("div", { class: "account__qr" });
   qr.innerHTML = qrSvg(link, { title: "A QR code that carries this code" });
   return h("div", { class: "account__figure" }, h("p", { class: "account__code account__code--short", translate: "no", text }), qr);
@@ -764,7 +767,7 @@ async function startApproval(ctx, J, typed = null) {
     const entry = field(WORDS.joinTypeLabel, { id: "account-join-code", maxlength: "24" });
     parts.push(
       h("p", { text: WORDS.joinApproveLede }),
-      codeFigure(code),
+      codeFigure(code, ctx.win.location.origin),
       h("p", { class: "account__wait", text: WORDS.joinWaiting }),
       h(
         "details",
@@ -1260,7 +1263,7 @@ export async function showHome(ctx, note) {
     });
     const show = button(ui, WORDS.showCode, async () => {
       const code = random(ctx)(10);
-      add.replaceChildren(h("p", { text: WORDS.showCodeLede }), codeFigure(code), h("p", { class: "account__wait", text: WORDS.joinWaiting }), button(ui, WORDS.cancel, reset));
+      add.replaceChildren(h("p", { text: WORDS.showCodeLede }), codeFigure(code, ctx.win.location.origin), h("p", { class: "account__wait", text: WORDS.joinWaiting }), button(ui, WORDS.cancel, reset));
       stopShown = poll(
         ctx,
         async () => {

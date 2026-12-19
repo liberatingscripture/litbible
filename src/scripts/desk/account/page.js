@@ -61,8 +61,9 @@ export function codeInHash(hash) {
  * Starts the page in `root`. Resolves to null where accounts aren't open
  * (the page's own note stays), else to the page's context, which tests read.
  *
- * @param {{ root?: Element, open?: "preview" | "local" | null, env?: object }} [options]
- *   `open` is the switch's value (account-gate.js reads it). `env` replaces
+ * @param {{ root?: Element, open?: "production" | "preview" | "local" | null, env?: object }} [options]
+ *   `open` is the service this page's address signs in to, a key of SERVICES
+ *   (account-gate.js reads it), or null where accounts are closed there. `env` replaces
  *   the browser's parts in tests: fetch, credentials, idb, pageOrigin,
  *   userAgent, setTimer, clearTimer, random, turnstile, and `sync` (handed
  *   to ../sync/start.js).

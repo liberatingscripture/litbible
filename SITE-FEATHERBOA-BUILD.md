@@ -23,8 +23,10 @@ foundations first, then the public site, then Study, then the launch:
 the new site and Study's public beta together by default** (BVJ,
 2026-11-30, that evening, answering Q373), so Phase 14 builds Study's
 opening into it and leaves `STUDY-DESK.md`'s Phase 6 only BVJ's words and
-the day. Accounts open by their own change, and another staging stays
-BVJ's to choose later (Q375). Each
+the day. Accounts open with the merge too, since the beta address tests
+them live first (BVJ, `STUDY-DESK.md`, the private beta's decision 3, 2026-12-18, which replaced "by
+their own change"), and another staging stays BVJ's to choose later
+(Q375). Each
 phase starts by merging `main` in, ends with every check green and the
 preview updated, and marks its rows in the ledger. Where the record doesn't settle something,
 the run takes the most reversible choice that follows the record's own
@@ -192,11 +194,13 @@ an earlier one.
   list moved to `STUDY-DESK.md`'s Phase 6: the list is Phase 14's again,
   and Phase 6 records the default and the stagings BVJ may still choose
   (the site shortly before Study and accounts, all three at once, or three
-  stages, each launching separately). Accounts open by their own change
-  (`src/scripts/desk/account/CLAUDE.md`, rule 11), with the merge or after
-  it. Phase 14 keeps a later staging cheap (Q375). Until Phase 14 the
-  branch keeps Study and accounts behind their preview switches, as `main`
-  does. The merge method is a merge commit, so each phase stays a unit for
+  stages, each launching separately). Accounts open with the merge
+  (`src/scripts/desk/account/CLAUDE.md`, rule 11; the private beta's decision 3, 2026-12-18, which
+  replaced "by their own change, with the merge or after it"). Phase 14
+  keeps a later staging cheap (Q375). Until Phase 14 the branch kept
+  Study and accounts behind their preview switches, as `main` does; since
+  2026-12-18 the branch has no account switch, and accounts are open where
+  the production service takes the page (the beta address now). The merge method is a merge commit, so each phase stays a unit for
   a later bisect. The merge commit touches
   `src/data/release-notes-skip.md` (a design isn't a text change) and logs
   why there. BVJ times the merge.
@@ -828,7 +832,8 @@ the front page's band (their words and set times are BVJ's, from Phase
 6: Q4 and Q5), and the check of "Before launch." **Study's opening is one
 commit, the phase's last** (Q375), so a later choice to open Study after
 the site is that commit's revert before the merge. Accounts aren't in it:
-they open by their own change. Until the launch the run keeps the branch
+they are open on the branch already wherever the production service takes
+the page, so the merge opens them on litbible.net (the private beta's decision 3, 2026-12-18). Until the launch the run keeps the branch
 current with `main`, merging it every week.
 
 **Built**: the launch's mark, band, and window, with no words and no set

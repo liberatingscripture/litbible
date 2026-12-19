@@ -11,8 +11,9 @@
 // "How to delete your account" is the account page's own code
 // (src/scripts/desk/account/page.js, loaded by src/scripts/account-gate.js),
 // showing sign-in and "Delete account" and nothing else. It is drawn only
-// where accounts are open in a browser (?account=preview, until launch), so
-// for everyone else the page reads as before. Parts marked
+// where accounts are open on the page's address (litbible.net and the beta
+// address; src/scripts/account-gate.js has the rule), so elsewhere (a
+// branch's pages.dev preview) the page reads as before. Parts marked
 // data-account-closed show while accounts are closed and parts marked
 // data-account-opened once they are open (src/styles/pages/account.css); at
 // launch the closed parts are deleted.

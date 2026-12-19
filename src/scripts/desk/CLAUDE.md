@@ -56,7 +56,7 @@ file as it ships; a bug or preference BVJ raises in daily use goes in
 (BVJ, 2026-11-30; `SITE-FEATHERBOA-BUILD.md`, Phase 14; `STUDY-DESK.md`,
 Phase 6, "At launch"), in one commit, the phase's last, so opening Study
 after the site would be that commit's revert before the merge. Accounts
-open by their own change (`account/CLAUDE.md`). The invited readers'
+open with the merge too (`account/CLAUDE.md`, rule 11). The invited readers'
 "preview" is "beta" (`DESK_STAGE`: the sidebar's badge and the feedback
 line), and the label comes off only when the apps can sync. What the
 opening changed:

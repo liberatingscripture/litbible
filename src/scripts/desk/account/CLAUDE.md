@@ -15,8 +15,10 @@
 ## Where it stands
 
 The plan's step 4h (`STUDY-DESK.md`, "Order of work," 4), built 2026-11-24
-and 25. **The pages are built and closed**: no reader sees an account until
-one browser opens them with `?account=preview` (rule 11). What was and was
+and 25. **The pages are built, and open where a notebook service accepts
+the page** (rule 11): the private beta's address, `beta2027.litbible.net`,
+and litbible.net once Featherboa merges, both signing in to production;
+closed on a branch's `pages.dev` preview. What was and was
 not seen in a real browser is under step 4h in `STUDY-DESK.md`. **A
 request that waits and a device that joined are also said on the page
 being read** (BVJ, 2026-11-25), by the sync's own code:
@@ -82,7 +84,7 @@ on the header's button now shows on every page but these (rule 17).
 
 `/account/` and `/account/connect/` are noindex, out of the sitemap (an
 `account` rule in `astro.config.mjs`) and Pagefind, and show one line
-without the switch. The announcement popover stays off all three
+where accounts are closed (rule 11). The announcement popover stays off all three
 (`src/components/CLAUDE.md`, "The announcement popover").
 
 ## Where the code is
@@ -121,7 +123,8 @@ without the switch. The announcement popover stays off all three
 - `src/lib/desk-account-providers.mjs`: the website's half of Sign in with
   Apple and with Google (rule 19). It imports nothing.
 - `src/scripts/account-gate.js`: shared reader code, the three pages' only
-  static script. It reads the switch and imports the page dynamically.
+  static script. It says whether accounts are open from the page's address
+  (`readSwitch`, rule 11) and imports the page dynamically.
 - `src/scripts/desk/account/page.js`: what works on any device and holds no
   key (signing in, making an account, the basics, the request that waits,
   deleting, signing out, the providers). **It imports no encryption.**
@@ -197,31 +200,42 @@ without the switch. The announcement popover stays off all three
    it is about (`error.is("exists", "waiting")`). `AccountStop` is the
    device's own (`wrongCode`, `approvalForged`, `holderNeeded`, …). A page
    words each; neither carries a sentence.
-11. **Accounts are closed for everyone until opened in one browser** (BVJ,
-    2026-11-24, of Claude's picks: “Yes, your picks”). `?account=preview`
-    opens them, `?account=off` closes them, and `?account=local` points a
-    page served from this computer at `wrangler dev`. It is one stored
-    value, `localStorage['lit-desk-account']`, named on `/privacy`.
-    **The parameter works on every page, as `?desk=` does** (E230; BVJ
-    typed it on the home page, where nothing read it): `Layout.astro`'s
-    pre-paint script reads it, stores or clears the value, takes it out of
-    the address (once, where `?desk=` is there too), and stamps
-    `<html data-account="open">` from the key, on every device
-    (`test/desk-prepaint.test.js`). So the header's way in is drawn on the
-    visit that opens accounts, whatever page that is. `account-gate.js`
-    reads the stored choice on the account pages and keeps its own
-    `readSwitch` for a value the script doesn't know. `page.js` sets the
-    stamp itself for a linked browser, which is open whatever the switch
-    says. **Opening accounts to everyone** is its
-    own change, apart from the Study Desk's launch, and the last line of
-    `STUDY-DESK.md`'s “Before accounts open” list (“Order of work,” 4),
-    which holds every gate before it: the switch and its key
-    (`account-gate.js`, `SWITCH_KEY`, the pre-paint line, `/privacy`'s list
-    item), the one-line notes on the two pages, `data-account-opened` on
-    `/delete-account/` and its rule in `account.css`, the header's rule
-    (`html[data-desk][data-account="open"] .site-header__account` in
-    `header.css`), whether `/account/` stays noindex, and the production
-    service's origin in `SERVICES`. **Step 4j's words go with it**
+11. **Accounts are open wherever a notebook service accepts the page**
+    (BVJ, 2026-12-18, the private beta's decisions 2 and 3 in
+    `STUDY-DESK.md`; from 2026-11-24 they were closed for everyone until
+    one browser opened them with `?account=preview`). `OPEN_HOSTS`
+    (`desk-account-words.mjs`) are litbible.net and the beta address,
+    `beta2027.litbible.net`, and both sign in to production
+    (`pageService`). Anywhere else (a branch's `pages.dev` preview) no
+    service takes the page, so accounts are closed and the header offers
+    no “Sign in.” **On a page served from this computer the old switch
+    stays, for development**: `?account=preview` points it at the
+    preview's service, `?account=local` at `wrangler dev`, and
+    `?account=off` closes accounts again. It is one stored value,
+    `localStorage['lit-desk-account']`, which every other page removes
+    (`/privacy` names it as an older note). `Layout.astro`'s pre-paint
+    script decides on every page, from the host and, on this computer,
+    the parameter, which it reads, stores or clears, and takes out of the
+    address on any host (E230: BVJ typed it on the home page, where
+    nothing read it), and stamps `<html data-account="open">` on every
+    device (`test/desk-prepaint.test.js`), so the header's way in is
+    there from first paint. `account-gate.js` repeats the hosts and the
+    values on the account pages (`readSwitch`, which hands `page.js` the
+    service's key; `test/desk-account-words.test.js` holds the two to one
+    table), and `page.js` sets the stamp itself for a linked browser,
+    which uses its link's service whatever the address says. **`main`
+    keeps its switch until Featherboa merges** (decision 2), and
+    **accounts open on litbible.net with that merge** (decision 3, which
+    replaced “accounts open by their own change”), the beta address having
+    tested them live. `STUDY-DESK.md`'s “Before accounts open” list
+    (“Order of work,” 4) still comes first, and its lines for outside
+    testers before anyone but BVJ and BDR signs in on the beta address.
+    **At the launch the beta address comes out** of `OPEN_HOSTS`, the
+    gate, the pre-paint script, and `public/_headers` (its noindex rule),
+    with its two entries in the service. The one-line notes on the account
+    pages and `/delete-account/`'s `data-account-closed` parts stay, for
+    an address where accounts are closed. **Step 4j's words go with the
+    merge**
     (2026-11-25): `/privacy`'s “Accounts are not open yet.” paragraph
     under “Accounts and sync” and its “Until accounts open…” sentence,
     `/terms/`' “Accounts are not open yet;” in “Accounts,” the help page's
@@ -233,7 +247,7 @@ without the switch. The announcement popover stays off all three
     until an app does. **Study's empty state reads the same stamp** (its
     foot to /account/, AC-04: `accountsOpen()` in `first-use.js`), as does
     the Back up window's account line (`export-import.js`), so whatever
-    replaces the switch must still stamp `data-account="open"` for every
+    opens accounts must still stamp `data-account="open"` for every
     reader, or that function must change with it.
 12. **Split by the key, and a phone gets the basics** (BVJ, the same day).
     `page.js` runs on every device and holds no key. `notebook.js` loads
@@ -602,14 +616,18 @@ without the switch. The announcement popover stays off all three
   can be driven: say plainly what was not seen.
 - **The same rig runs against the deployed preview** with
   `?account=preview` in place of `?account=local`, and only on BVJ's
-  go-ahead, each time. Two things differ there. **Delete the account the
+  go-ahead, each time. On this branch that is a page served from this
+  computer (`localhost:4321`, which the preview's `ALLOWED_ORIGINS`
+  names), since its pages on litbible.net and the beta address sign in to
+  production (rule 11). Two things differ there. **Delete the account the
   run made, in a `finally` too** (`DELETE /account?platform=web` with the
   session the page kept), since the virtual passkey is gone when Chrome
   closes and nothing else could sign in to delete it. **Wait for the
   home's lists, not only for “in sync”**: the three sections that need
   their own requests are drawn a moment later over a network.
 - **And from `litbible.net` itself**, the same way and on the same
-  go-ahead: the pages at `https://litbible.net` with `?account=preview`,
+  go-ahead, while `main` serves it with its switch: the pages at
+  `https://litbible.net` with `?account=preview`,
   and `litbible.net` as the relying party wherever the rig names one.
   It is the only run in which the site's headers meet these pages.
   **Keep the run out of the site's numbers**: block

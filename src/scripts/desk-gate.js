@@ -69,8 +69,8 @@ const syncsHere = shellHere || (document.documentElement.dataset.desk === "on" &
 
 // The header's way into an account (the plan's step 4h): “Sign in,” or the
 // account button once this browser's notebook is linked. Only where accounts
-// are open in this browser (data-account, stamped before paint from
-// lit-desk-account; closed for everyone until launch). The entry stays hidden,
+// are open on this page's address (data-account, stamped before paint;
+// src/scripts/desk/account/CLAUDE.md, rule 11). The entry stays hidden,
 // keeping the room of what it showed last (header-entry.js, LAST_KEY), until
 // this has read which of the two to show.
 if (document.documentElement.dataset.desk === "on" && document.documentElement.dataset.account === "open" && document.querySelector("[data-account-entry]")) {
