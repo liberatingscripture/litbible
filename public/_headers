@@ -155,3 +155,13 @@
 
 /api/data/*
   Cache-Control: no-store
+
+# THE PRIVATE BETA'S ADDRESS stays out of search engines (STUDY-DESK.md, the
+# private beta's decisions of 2026-12-18, "What the address takes"). It serves
+# Featherboa's branch, unlisted and with no sign-in, and Cloudflare promises
+# X-Robots-Tag: noindex only on pages.dev addresses, not on a custom domain.
+# An absolute rule matches only that host, so litbible.net is untouched. It
+# comes out at the launch, with the address and its two entries in the
+# notebook service.
+https://beta2027.litbible.net/*
+  X-Robots-Tag: noindex

@@ -3481,9 +3481,11 @@ section above, this one holds.
   again that evening** (BVJ): the pull request waits to merge until the
   launch, and the merge is the launch after all, of the new site and
   Study's public beta together by default (“without any extra step on my
-  part”), the build's Phase 14 building Study's opening into it; accounts
-  open by their own change, and another staging stays BVJ's to choose
-  later (`STUDY-DESK.md`, Phase 6; the build's Q373 and Q375).
+  part”), the build's Phase 14 building Study's opening into it; another
+  staging stays BVJ's to choose later (`STUDY-DESK.md`, Phase 6; the
+  build's Q373 and Q375). Accounts were to open by their own change, and
+  since the private beta's decision 3, 2026-12-18, open with the merge too, the beta address having tested
+  them live.
 - **Site 2.0's code is removed**, and `SITE-2.0.md` stays as the record.
 - **Search's tab for the reader's notes is "Notebook,"** not "My Notebook"
   ("Search"), by "Controls"' rule of no "My."

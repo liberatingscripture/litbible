@@ -32,20 +32,48 @@
 // key); and the sentences the encryption spec gives are used as it gives
 // them (what removing a device means, each notice).
 
-/* ── The switch ─────────────────────────────────────────────────────────── */
+/* ── Where accounts are open ────────────────────────────────────────────── */
 
 /**
- * Accounts are closed for every reader until launch. One browser opens them
- * with `?account=preview` (or `?account=local`, on a page served from this
- * computer, for `wrangler dev`), and `?account=off` closes them again. The
- * choice is kept in local storage under SWITCH_KEY, which /privacy names,
- * and retires when accounts open, as Study's own switch (`lit-desk-preview`)
- * did when Study opened (Featherboa's Phase 14).
+ * Accounts are open wherever a notebook service accepts the page (BVJ,
+ * 2026-12-18, the private beta's decision 2, which took the reader's switch
+ * out of Featherboa's branch). OPEN_HOSTS sign in to production: the
+ * website, once Featherboa merges, and the beta address before that. Any
+ * other address (a branch's `pages.dev` preview, say) has no service that
+ * takes it, so accounts stay closed there and the header offers no “Sign in.”
+ *
+ * A page served from this computer keeps the old switch, for development
+ * only: `?account=preview` points it at the preview's service and
+ * `?account=local` at `wrangler dev`, and `?account=off` closes accounts
+ * again. The choice is kept under SWITCH_KEY on this computer's own pages
+ * alone; every other page removes the key, which /privacy names as an older
+ * note. Layout.astro's pre-paint script and src/scripts/account-gate.js
+ * repeat these values, since shared reader code never imports a desk module
+ * statically; test/desk-account-page.test.js holds them together.
  */
+export const OPEN_HOSTS = Object.freeze(["litbible.net", "beta2027.litbible.net"]);
+export const LOCAL_HOSTS = Object.freeze(["localhost", "127.0.0.1", "[::1]"]);
 export const SWITCH_KEY = "lit-desk-account";
 export const SWITCH_PARAM = "account";
-/** The switch's values, and the service each one names (a key of SERVICES in desk-sync-link.mjs). */
+/** The switch's values on this computer's pages, and the service each one names (a key of SERVICES in desk-sync-link.mjs). */
 export const SWITCH_VALUES = Object.freeze(["preview", "local"]);
+
+/**
+ * The service a page at `href` signs in to, as a key of SERVICES in
+ * desk-sync-link.mjs: "production" on OPEN_HOSTS, the stored switch's value
+ * on this computer's pages, and null anywhere else (accounts closed).
+ */
+export function pageService(href, stored = null) {
+  let host = "";
+  try {
+    host = new URL(href).hostname;
+  } catch {
+    return null;
+  }
+  if (OPEN_HOSTS.includes(host)) return "production";
+  if (LOCAL_HOSTS.includes(host) && SWITCH_VALUES.includes(stored)) return stored;
+  return null;
+}
 
 /** What `?account=` asks for: "preview", "local", "off", or null when the address says nothing readable. */
 export function readSwitchParam(search) {
