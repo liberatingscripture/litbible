@@ -181,7 +181,9 @@ two-step recovery codes, so the instructions find them.
 
 **GitHub: a Collective organization, planned** (BVJ, 2026-12-04).
 **Started 2026-12-18**: BVJ made the organization,
-`LiberatingScriptureCollective`; nothing has moved into it. After the format freezes (2026-12-22, moved up from December
+`LiberatingScriptureCollective`, as belonging to “a business or
+institution,” the Collective (so GitHub's Corporate Terms govern it, not
+the owner's personal account); nothing has moved into it. After the format freezes (2026-12-22, moved up from December
 24), as a task of its own:
 
 - **A new organization for the Collective**, named apart from
