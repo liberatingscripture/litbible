@@ -83,6 +83,9 @@ test("the gate's key and values are the words module's", async () => {
 test("signed out on a computer: two buttons, and that no account is needed is said plainly", async () => {
   const w = world();
   const page = await openPage(browser(w));
+  // The website has Apple's and Google's ids, so the buttons wait for the service to say which ways it
+  // offers; this one offers neither, and the passkey's two stand alone.
+  await until(() => page.button(WORDS.signInPasskey), "the sign-in screen's buttons");
   assert.deepEqual(page.labels(), [WORDS.signInPasskey, WORDS.create]);
   // Signing in has no filled button (AC-07): the passkey's is tinted, the other plain.
   assert.equal(page.root.querySelector(".kit-btn--filled"), null);
@@ -210,7 +213,8 @@ test("reopening the page on a syncing computer shows the home, with no sign-in a
   await synced(page);
   await page.shows("Chrome on Windows");
   assert.equal(page.button(WORDS.signInPasskey), null);
-  assert.equal(w.sent.slice(before).some((r) => r.path.startsWith("/sign-in")), false);
+  // Reading which ways the service offers (GET /sign-in, for the home's “Add Sign in with …”) is no sign-in.
+  assert.equal(w.sent.slice(before).some((r) => r.path.startsWith("/sign-in") && r.method !== "GET"), false);
 });
 
 test("the home never prints “null” where “Adding a device” has no note", async () => {
@@ -954,6 +958,7 @@ test("the box on /delete-account/ signs in and deletes, and offers nothing else"
   // A browser that holds nothing: the request waits, as from a phone.
   const other = browser(w, { desk: false, userAgent: PHONE, creds: first.b.creds });
   const page = await openPage(other, { kind: "delete" });
+  await until(() => page.button(WORDS.signInPasskey), "the box's sign-in button");
   assert.deepEqual(page.labels(), [WORDS.signInPasskey], "no way to make an account from the page that deletes one");
   assert.ok(page.has(WORDS.deleteSignIn));
   assert.equal(page.root.querySelector("h2"), null, "its headings sit under the page's own");

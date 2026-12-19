@@ -658,6 +658,7 @@ test("the home replaces a spare key the service can no longer open, and says not
 test("the box on /delete-account/ carries the sentence above its sign-in button too", async () => {
   const w = world(VECTOR_KEY);
   const page = await openPage(browser(w), { kind: "delete" });
+  await until(() => page.button(WORDS.signInPasskey), "the box's sign-in button");
   assert.deepEqual(page.labels(), [WORDS.signInPasskey]);
   const agree = page.root.querySelector(".account__agree");
   assert.deepEqual([...agree.querySelectorAll("a")].map((a) => a.getAttribute("href")), ["/terms/", "/privacy/"]);

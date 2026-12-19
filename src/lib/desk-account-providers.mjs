@@ -1,17 +1,23 @@
 // src/lib/desk-account-providers.mjs
 //
 // The website's half of Sign in with Apple and with Google (the plan's step
-// 4h): pure, and it imports nothing. The service's half is built and off
-// (STUDY-DESK-ENCRYPTION.md, "Signing in"), and so is this one.
+// 4h): pure, and it imports nothing. The service's half is on in the preview
+// and in production (STUDY-DESK-ENCRYPTION.md, "Signing in").
 //
-// BOTH ARE OFF. A provider is offered only when the service lists it
-// (`GET /sign-in`) AND the website has a client id for it below. Neither id
-// exists yet: they come from BDR's Apple developer account and Google Cloud
-// project, none is configured, and none is guessed. So no reader sees a
-// button, the page asks the service nothing more than before, and NEITHER
-// PROVIDER HAS EVER BEEN TRIED from this page. It is tested against
-// stand-ins (test/desk-account-providers.test.js); the two addresses below
-// and the shape of what comes back are from each provider's documentation.
+// BOTH ARE ON (2026-12-18, for the private beta; STUDY-DESK.md, "Before
+// accounts open," "Apple and Google"). A provider is offered only when the
+// service lists it (`GET /sign-in`) AND the website has a client id for it
+// below. The two ids are BDR's, from the Apple developer account and the
+// Google Cloud project, and are the ones the service's APPLE_CLIENT_IDS and
+// GOOGLE_CLIENT_IDS already list (test/desk-account-providers.test.js holds
+// them to workers/notebook-service/wrangler.jsonc). Each provider has both
+// of `RETURN_PATHS` registered on `https://litbible.net` and on the beta's
+// `https://beta2027.litbible.net`; Google also on `http://localhost:4321`,
+// the dev server, and Apple on no address of a computer's own, so Apple's
+// button there leads to Apple's refusal. The page is tested against
+// stand-ins; the two addresses below and the shape of what comes back are
+// from each provider's documentation, and a try against the real providers
+// in a real browser is STUDY-DESK.md's step 5.
 //
 // THE FLOW, with no script of the provider's and no new origin in the CSP.
 // The page asks the service for a challenge, keeps it with a random `state`,
@@ -31,14 +37,18 @@
  * Google's OAuth client id of type "Web application". Null means off.
  * The same ids must be among the service's APPLE_CLIENT_IDS and
  * GOOGLE_CLIENT_IDS, and each provider must have every address in
- * `RETURN_PATHS` registered as a redirect.
+ * `RETURN_PATHS` registered as a redirect, on every origin the page is
+ * served from.
  */
-export const PROVIDER_CLIENTS = Object.freeze({ apple: null, google: null });
+export const PROVIDER_CLIENTS = Object.freeze({
+  apple: "com.litbible.web",
+  google: "1077802480171-od1iajkj8auoqvh4h1k2a1ge2j8g7jm3.apps.googleusercontent.com",
+});
 
 /** The providers, in the order they are shown. */
 export const PROVIDERS = Object.freeze(["apple", "google"]);
 
-/** The pages a provider may send a reader back to. Each is registered with the provider as `https://litbible.net<path>`. */
+/** The pages a provider may send a reader back to: the page's own origin and one of these paths, registered with each provider for every origin the page is served from. */
 export const RETURN_PATHS = Object.freeze(["/account/", "/delete-account/"]);
 
 /** How long a sign-in that left for a provider may take to come back. The service's challenge lasts five minutes. */

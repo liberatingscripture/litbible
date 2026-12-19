@@ -1,16 +1,18 @@
 // test/desk-account-providers.test.js
 //
 // The website's half of Sign in with Apple and with Google (the plan's step
-// 4h; src/lib/desk-account-providers.mjs). Both are OFF: the website has no
-// client id for either, so the first tests hold that no reader meets them.
-// The rest turn them on with made-up ids and drive the real page against the
-// service's own code, with both providers stood in for
-// (test/helpers/fake-providers.mjs). Neither provider itself has ever been
-// tried; what these tests prove is the page's side and that the two halves
-// fit each other.
+// 4h; src/lib/desk-account-providers.mjs). Both are ON since 2026-12-18: the
+// first tests hold the website's two client ids to the ones the service
+// accepts, and a page with none to offering neither. The rest drive the
+// real page with made-up ids against the service's own code, with both
+// providers stood in for (test/helpers/fake-providers.mjs). What these
+// tests prove is the page's side and that the two halves fit each other;
+// a try against the real providers is a real browser's (STUDY-DESK.md,
+// "Before accounts open," "Apple and Google," step 5).
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 
 import "./helpers/browser-env.mjs";
 
@@ -30,19 +32,26 @@ async function kept(b, key) {
   }
 }
 
-/* ── Off ────────────────────────────────────────────────────────────────── */
+/* ── The website's ids ──────────────────────────────────────────────────── */
 
-test("no client id is configured, and none is guessed", () => {
-  assert.deepEqual({ ...P.PROVIDER_CLIENTS }, { apple: null, google: null });
-  assert.equal(P.anyClient(), false);
-  assert.deepEqual(P.offered(["passkey", "apple", "google"]), [], "on at the service is not enough");
+test("the website's client ids are the ones both of the service's environments accept", () => {
+  const config = readFileSync(new URL("../workers/notebook-service/wrangler.jsonc", import.meta.url), "utf8");
+  for (const [provider, name] of [["apple", "APPLE_CLIENT_IDS"], ["google", "GOOGLE_CLIENT_IDS"]]) {
+    const lists = [...config.matchAll(new RegExp(`"${name}":\\s*"([^"]*)"`, "g"))].map((m) => m[1].split(",").map((id) => id.trim()));
+    assert.equal(lists.length, 2, `${name} in the preview and in production`);
+    for (const list of lists) assert.ok(list.includes(P.PROVIDER_CLIENTS[provider]), `${provider}'s web client among ${name}`);
+  }
+  assert.equal(P.PROVIDER_CLIENTS.apple, "com.litbible.web", "Apple's Services ID");
+  assert.match(P.PROVIDER_CLIENTS.google, /^\d+-[0-9a-z]+\.apps\.googleusercontent\.com$/, "Google's web client");
+  assert.deepEqual(P.offered(["passkey", "apple", "google"]), ["apple", "google"]);
+  assert.deepEqual(P.offered(["passkey"]), [], "a client id is not enough: the service must list it too");
 });
 
 test("with no client id the page offers neither, and asks the service nothing more than before", async () => {
   const idp = await fakeProviders();
   try {
     const w = world(idp.env); // on at the service
-    const page = await openPage(browser(w));
+    const page = await openPage(browser(w), { env: { providerClients: { apple: null, google: null } } });
     await page.shows(WORDS.signInPasskey);
     await new Promise((r) => setTimeout(r, 20));
     assert.deepEqual(page.labels(), [WORDS.signInPasskey, WORDS.create]);
@@ -67,6 +76,8 @@ test("a provider is offered only when the service lists it and the website has i
 test("a reader comes back to the page they left, and only an account page is such a page", () => {
   assert.equal(P.returnAddress({ origin: "https://litbible.net", pathname: "/account/" }), "https://litbible.net/account/");
   assert.equal(P.returnAddress({ origin: "https://litbible.net", pathname: "/delete-account/" }), "https://litbible.net/delete-account/");
+  assert.equal(P.returnAddress({ origin: "https://beta2027.litbible.net", pathname: "/account/" }), "https://beta2027.litbible.net/account/", "the beta's own address");
+  assert.equal(P.returnAddress({ origin: "http://localhost:4321", pathname: "/delete-account/" }), "http://localhost:4321/delete-account/", "the dev server's");
   assert.equal(P.returnAddress({ origin: "https://litbible.net", pathname: "/account/connect/" }), null);
   assert.equal(P.returnAddress({ origin: "https://litbible.net", pathname: "/john-3/" }), null);
 });
