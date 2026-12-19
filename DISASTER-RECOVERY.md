@@ -187,6 +187,14 @@ started). After the format freezes (2026-12-22, moved up from December
   `liberatingscripture` (which stays the owner's personal account and its
   sign-in; it isn't converted, since that would end the sign-in and every
   token it owns).
+- **The order** (BVJ, 2026-12-18): create the organization, which starts
+  on GitHub Free; apply for the nonprofit plan at once (below), since the
+  application is about the organization, not its repositories; move the
+  repositories, in the order that follows; and decide whether `litbible`
+  goes private later, apart from the move. While every repository is
+  public, Free has everything this setup uses (the ruleset, environments
+  with a required reviewer, Actions at no cost), so the move doesn't wait
+  for the nonprofit plan.
 - **What moves, in order**: the liberatingscripture.org site
   (`liberatingscripture/liberatingscripture.github.io`, served by GitHub
   Pages: its custom domain is set again on the moved repository, the
@@ -208,7 +216,9 @@ started). After the format freezes (2026-12-22, moved up from December
   deploy token on `main` (`.github/workflows/notebook-service-deploy.yml`),
   so ownership reaches further than review does.
 - **`litbible` stays public for now.** Whether it goes private is decided
-  during the move: the nonprofit Team plan includes 3,000 Actions minutes a
+  later, apart from the move (BVJ, 2026-12-18; until then it was to be
+  decided during the move), once a usual month's minutes can be measured:
+  the nonprofit Team plan includes 3,000 Actions minutes a
   month for private repositories, and CI used about 9,800 in the 30 days to
   2026-12-04. **That month was not a usual one** (BVJ, 2026-12-18): it
   fell in the run of building the Study Desk, then Site 2.0, then
@@ -217,6 +227,16 @@ started). After the format freezes (2026-12-22, moved up from December
   same 30 days also came before CI began running only what a change can
   affect (2026-12-04; `.github/CLAUDE.md`, "What CI runs, and when"),
   which cut a docs-only change to one test.
+  **Going private costs more than minutes.** On Free, Pro, and Team, an
+  environment's required reviewers, its wait timers, and the choice of
+  letting administrators bypass its rules work only in public repositories
+  (GitHub's docs, read 2026-12-18). A private `litbible` on Team would
+  lose the rule that a production deploy waits for BVJ
+  (`notebook-production`, SV9-2; `.github/CLAUDE.md`, "Workflows that
+  touch Cloudflare"). Keeping it needs Enterprise Cloud, 25% off for a
+  verified nonprofit, or another way to approve production deploys. What
+  does work in a private repository on Team: rulesets, environment
+  secrets, deployment branch limits, and GitHub Pages published from it.
 - **The nonprofit plan is applied for from the organization** (GitHub
   for Nonprofits, read 2026-12-18): a registered 501(c)(3), which the
   Collective is, gets the Team plan free, with unlimited private

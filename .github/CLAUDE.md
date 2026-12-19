@@ -100,7 +100,11 @@ environment's: the job reads it before it enters one), and from
 environments of their own, both limited to `main`: `notebook-production`
 for the deploy, with BVJ as a required reviewer, and
 `notebook-production-rollback` for the rollback, with none, so BDR can roll
-back alone (BVJ, 2026-11-26; Study Desk Audit 9, SV9-2). The first
+back alone (BVJ, 2026-11-26; Study Desk Audit 9, SV9-2). **The required
+reviewer works only while the repository is public**: on Free, Pro, and
+Team, GitHub offers required reviewers in public repositories alone, so
+making `litbible` private on Team loses it (`DISASTER-RECOVERY.md`, the
+Collective organization's plan). The first
 production deploy from the workflow passed on 2026-12-18. **Tests and the
 Cloudflare token never share a job** (SEC9-2): the `test` job has no
 secret, and every job holding the token starts fresh, installs with
