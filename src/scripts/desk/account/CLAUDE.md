@@ -544,8 +544,9 @@ without the switch. The announcement popover stays off all three
     sign-in (`endSignIn`), links nothing, and leaves the notebook as it
     was. A rejoin after a stop (`S.connector`) asks nothing, since what it
     holds came from the account. Under the spare key a join happens at
-    once, so the question comes before it. **Its words are Claude's second
-    draft**: BVJ said the first “need work” and hasn't seen these.
+    once, so the question comes before it. **Its words are BVJ's**: Claude's
+    second draft, after BVJ said the first “need work,” which BVJ kept
+    (2026-12-19: “Yes, keep them”).
     `test/desk-account-page-already.test.js` is two people in one browser,
     end to end.
 

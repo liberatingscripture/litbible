@@ -9797,7 +9797,8 @@ becomes part of how it works.
 
 BVJ took the sign-out's words as drafted (“Use them”). **The first-link
 question's words are Claude's second draft**, after BVJ said the first
-“need work,” and wait for BVJ. The spec's “Signing out” and “Still open,”
+“need work,” and **BVJ kept them on 2026-12-19** (“Yes, keep them”). The
+spec's “Signing out” and “Still open,”
 173, say what was built, and `STUDY-DESK-FOR-THE-APPS.md` asks BDR
 whether the apps have the same gap (ask 54).
 
