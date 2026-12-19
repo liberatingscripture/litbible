@@ -90,6 +90,16 @@ html:not([data-account="open"]) [data-account-opened] {
   margin: var(--space-4) 0 0;
 }
 
+/* "Don't have an account?" above "Create account": the page's own size and color, a step below the
+   ways to sign in and close over its button. */
+.account__lead {
+  margin: var(--space-5) 0 0;
+}
+
+.account__lead + .account__actions {
+  margin-top: var(--space-2);
+}
+
 /* An offer inside a question (turning on end-to-end encryption, beside removing a device). */
 .account__offer {
   margin: var(--space-2) 0 0;

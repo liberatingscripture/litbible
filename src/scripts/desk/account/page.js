@@ -321,12 +321,20 @@ export async function start({ root = document.querySelector("[data-account-page]
       // "Sign in with a passkey" is the quieter one after them, tinted, so signing in has no filled
       // button, with Apple and Google on or not (Featherboa, AC-06 and AC-07). The ways in are one
       // column at one width and the site's button size (BVJ, 2026-12-18, layout B); "Create account,"
-      // which makes a passkey, goes under them beside its note.
+      // which makes a passkey, goes under them after "Don't have an account?", with its note, which says
+      // that Apple and Google make an account themselves wherever they show.
       const providers = list.map((provider) => providerButton(ui, provider, SIGN_IN_WITH[provider], () => leaveFor(provider, "signIn")));
       const passkey = can ? button(ui, WORDS.signInPasskey, signIn, { kind: "tinted" }) : null;
       if (providers.length || passkey) parts.push(h("div", { class: "account__ways-in" }, providers, passkey));
       if (can) {
-        if (kind !== "delete") parts.push(h("div", { class: "account__actions" }, button(ui, WORDS.create, () => signUp(check))), check, h("p", { class: "account__hint", text: WORDS.createNote }));
+        if (kind !== "delete") {
+          parts.push(
+            h("p", { class: "account__lead", text: WORDS.createLead }),
+            h("div", { class: "account__actions" }, button(ui, WORDS.create, () => signUp(check))),
+            check,
+            h("p", { class: "account__hint", text: providers.length ? WORDS.createNoteWays : WORDS.createNote }),
+          );
+        }
       } else {
         parts.push(h("p", { class: "account__note", text: WORDS.noPasskeys }));
       }

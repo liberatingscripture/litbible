@@ -425,7 +425,15 @@ where accounts are closed (rule 11). The announcement popover stays off all thre
     `src/styles/CLAUDE.md`, "The kit"; BVJ, 2026-12-18, Option 1, at the
     site's button size in one column with the passkey, layout B). Either
     makes an account on its first sign-in, so “Create account” is for a
-    passkey alone (`providerSignIn` in the service's `signin.js`). The
+    passkey alone (`providerSignIn` in the service's `signin.js`).
+    **“Don’t have an account?” stands above “Create account,”** with no
+    “yet,” since the page says an account isn't needed (`createLead`;
+    BVJ's idea, 2026-12-18), and **where Apple or Google shows, the note
+    under it says that either makes an account the first time**
+    (`createNoteWays`, else `createNote`), so a reader who means to use
+    one doesn't make a passkey account first and a second account later.
+    The note's words and the dropped “yet” are Claude's, waiting for
+    BVJ's look. The
     home's “Add Sign in with Apple” and “Add Sign in with Google”
     (`notebook.js`) are still the kit's plain buttons. `/privacy`'s
     storage paragraph names the note and when it goes (BVJ approved the

@@ -229,8 +229,13 @@ export const WORDS = Object.freeze({
   signInGoogle: "Sign in with Google",
   providerStale: "That sign-in didn’t finish, so nothing was changed. Try again.",
   providerCanceled: "The sign-in was closed before it finished. Nothing was changed.",
+  /** The line above "Create account" (BVJ's idea, 2026-12-18), with no "yet": the page says an account isn't needed. */
+  createLead: "Don’t have an account?",
   createNote:
     "Creating an account makes a passkey, which your browser or password manager keeps for you. There is no password, and we don’t ask for your name or email address.",
+  /** createNote where Apple or Google is offered: either makes an account the first time, so "Create account" isn't a first step. */
+  createNoteWays:
+    "Signing in with Apple or Google makes an account the first time. “Create account” makes one with a passkey instead, which your browser or password manager keeps for you. There is no password, and we don’t ask for your name or email address.",
   noPasskeys: "This browser can’t use passkeys, so it can’t sign in here. Try a current version of Chrome, Edge, Safari, or Firefox.",
   /** A branch's preview, which shows the pages' look and signs in nowhere (pageService, "look"). */
   lookOnly: "This is a preview of how the page looks, so signing in doesn’t work here. Nothing was sent.",
