@@ -939,9 +939,10 @@ needs the preview held (the entries of that date, “BDR's answers: 111 to
 From both apps' Claudes, carried at BDR's word in one entry, on the entry
 “the apps' attestation, designed” and ask 50. Docs only: nothing in the
 spec, the pages, the service, the reference, or the vectors changes.
-**BDR answers the rest of 50.2: the iOS app isn't offered on the Mac or
-Vision Pro today.** BDR plans to build for the Mac in the first quarter
-of 2027, and may let the iPad app run on Vision Pro then too.
+**Notes marked “For BDR to confirm” are from the website's review of
+this pull request (2026-12-18)**, added inside the apps' answers where
+they change or add to what an app wrote. None is settled until BDR says
+so.
 
 **BDR's decision (2026-12-18): Android does what iOS does.** Each app
 offers making an account with a passkey wherever the device can attest,
@@ -981,14 +982,20 @@ Play Integrity.
   neither app can prove a real proof passes.
 - **Nothing in the design hurts the beta.** Testers' builds that don't
   attest are answered as today until launch, and TestFlight builds and
-  Play's testing tracks pass on production. Each app's own builds:
+  Play's testing tracks pass on production. One case to know: once
+  Android's build attests, a tester whose phone fails Google's device
+  check (rooted, or an unlocked bootloader) is refused a passkey account
+  on production even before launch, since a proof that is sent is
+  checked (163). That tester still has Apple, Google, and the website.
+  Each app's own builds:
   - **iOS** sets builds installed straight from Xcode to attest in
     Apple's production environment, so they aren't refused on production
     once the check is built.
   - **Android**'s debug builds and emulators never pass on production
     (a debug build isn't Play's copy, and an emulator fails the device
-    check), so they make accounts only against the preview. A real pass
-    on production needs a tester's phone.
+    check), so they make accounts only against the preview, and there
+    only with Play Console's test responses (step 3 of Android's 5). A
+    real pass on production needs a tester's phone.
 
 **iOS's answer, as written:**
 
@@ -1105,7 +1112,11 @@ a test challenge from the website's side (pick 170).
 - Confirm the prefix above. Done: it is the team id.
 - Later: ask the website's side for a test challenge, then send the one
   attestation object from a development build. It holds nothing
-  personal.
+  personal. *For BDR to confirm:* from a build that keeps the
+  development entitlement, or one of each. A build set to production
+  carries production's `aaguid`, which the nonce and Apple's signature
+  bind, so the preview's check of the development environment (171)
+  would have no real object to test.
 
 **Android's answer, as written:**
 
@@ -1125,6 +1136,7 @@ From the Android app's Claude. Android only: 50.1 and 50.4 for Android, and 50.3
 
 - **167 (classic requests, the service opening the verdict with two keys from Play Console): yes.**
   - A classic request takes a few seconds. Android starts it once the options request returns, while the reader is at the passkey sheet, as iOS does.
+  - *For BDR to confirm, for both apps:* when the proof fails after the passkey sheet, the new passkey is already in the reader's password manager with no account behind it, on every try. Where `required` is true, an app could get the proof before showing the sheet (the challenge is already known), at the cost of 162's few seconds, so a Play or Apple error never leaves one. And say what each app does about that passkey after `attestation_refused`: tell the reader, or signal it as unknown where the platform allows.
   - The request's hash, base64url, is 43 characters, inside Google's limit for a classic `nonce` (16 to 500, URL-safe, no line breaks).
   - Google limits classic requests to 5 a minute, which a sign-up never reaches.
   - Google's own page confirms 167's warning: switching back to Google-managed keys “immediately invalidates previously downloaded keys, even in production.” BDR won't switch back without telling BVJ first.
@@ -1168,11 +1180,17 @@ Android's testers' build (from 2027-01-12) doesn't need either, since Apple and 
 
 > This phone can't make a new account with a passkey. Sign in with Apple or Google instead, or make your account at LITBible.net and then sign in here. Your Notebook stays on this phone either way.
 
+*For BDR to confirm:* on a phone without Google Play services, where the app offers no Google button (below), the message leaves Google out:
+
+> This phone can't make a new account with a passkey. Sign in with Apple instead, or make your account at LITBible.net and then sign in here. Your Notebook stays on this phone either way.
+
 **Where Google Play fails for the moment** (the network, or Play busy):
 
 > Couldn't check this phone with Google Play just now. Try again, or sign in with Apple or Google instead.
 
 **`attestation_refused`, whatever its reason**, shows the first message, as 172 asks.
+
+*For BDR to confirm:* of the two cases above, only “no Google Play” can be known before the passkey option is offered. Under 167 the verdict is sealed to keys only the service holds, so the app learns that Google doesn't call a phone genuine only from `attestation_refused` (`device`), after the passkey sheet. It then shows the first message, and may stop offering a passkey account on that phone. The app never opens the verdict itself: that would put the decryption key in the app. The spec's “A device that can't attest” says the same as the heading, and is corrected when the spec is next touched.
 
 **The ways in it offers instead:**
 
@@ -1183,9 +1201,9 @@ Android's testers' build (from 2027-01-12) doesn't need either, since Apple and 
 **5. What BDR does in Play Console (the keys go to BVJ privately, as files)**
 
 1. **Link the Cloud project.** In Play Console, go to LIT Bible → **Protected with Play**. Next to **Play Integrity API**, choose **Get started** → **Link Cloud project**, then pick the project that holds Sign in with Google. The API turns on by itself.
-2. **Manage the two keys.** Go to **Protected with Play**, and next to **Play Integrity API** choose **Manage**. Under **Classic requests**, next to **Response encryption**, choose **Edit**. Pick **“Manage and download my response encryption keys”**, upload a public key, and choose **Save**. A sealed key file downloads, and the two keys come out of it on BDR's Mac. BDR does this step with the Android Claude, and the keys go to BVJ as files, the way Apple's key went.
-3. **Optional, for the preview:** under **Manage** → **Testing**, list test accounts to get Play's test responses. Production refuses them (171).
-4. **One verdict for the service's tests (optional, as the entry offers)**: Android can make one from an internal-testing build once there's a test challenge, like iOS's attestation object.
+2. **Manage the two keys.** Go to **Protected with Play**, and next to **Play Integrity API** choose **Manage**. Under **Classic requests**, next to **Response encryption**, choose **Edit**. Pick **“Manage and download my response encryption keys”**, upload a public key, and choose **Save**. A sealed key file downloads, and the two keys come out of it on BDR's Mac. BDR does this step with the Android Claude, and the keys go to BVJ as files, the way Apple's key went. *For BDR to confirm:* the decryption writes the two keys straight to files, which neither BDR's Claude nor anyone else opens, prints, or pastes, as for Apple's `.p8`.
+3. **Optional, for the preview:** under **Manage** → **Testing**, list test accounts to get Play's test responses. Production refuses them (171). *For BDR to confirm:* not optional for trying debug builds and emulators on the preview. Without test responses their real tokens fail (`app`, `device`), and the preview refuses a proof that fails (163).
+4. **One verdict for the service's tests (optional, as the entry offers)**: Android can make one from an internal-testing build once there's a test challenge, like iOS's attestation object. *For BDR to confirm:* the decrypted verdict, as JSON, decrypted on BDR's Mac without the keys being shown (step 2). The sealed token is no use to the service's tests, which can't hold the decryption key.
 
 **What we need from you**: nothing new. When the spec is next touched,
 168's “the app may drop the key” could say “forget the key's id,” and
