@@ -121,7 +121,7 @@ with instructions, to the person who also holds the legal authority to act.
   (`workers/notebook-service/RUNBOOK.md`, 10).
 - **One standing setting**: a successor named on the GitHub account, which
   gives that person nothing while the owner is active. **BDR, named on
-  2026-12-18**, waiting on BDR's acceptance (`STUDY-DESK-FOR-THE-APPS.md`,
+  2026-12-18**, accepted the same day (`STUDY-DESK-FOR-THE-APPS.md`,
   ask 52). Once a death is shown to GitHub Support (a death certificate
   and 7 days, or an obituary and 21 days), the successor can archive the
   account's public repositories or move them to an account or organization

@@ -6639,7 +6639,7 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
      in the instructions and nowhere else (BVJ, 2026-12-13, step SK3: no
      copy of the preview's, and one for the live version; Phase 6, “Before
      launch”). **The successor is named** (2026-12-18): BDR, on the
-     `liberatingscripture` account, waiting on BDR's acceptance
+     `liberatingscripture` account, accepted the same day
      (`STUDY-DESK-FOR-THE-APPS.md`, ask 52). **The offline copy is in the
      instructions** (2026-12-18). The instructions as a whole and the dry
      run are not recorded as done.

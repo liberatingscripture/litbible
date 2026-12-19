@@ -30,7 +30,8 @@ because nothing carried them there. This file is what carries them now.
 
 **BDR, BVJ named you the successor on GitHub's `liberatingscripture`
 account on 2026-12-18** (the entry “you are the GitHub account's
-successor”). **Ask 52** is to accept GitHub's invitation.
+successor”). **Ask 52** is to accept GitHub's invitation. **BDR
+accepted it the same day** (the entry “BDR accepted”).
 
 **BDR, production is live at `https://notebook.litbible.net` since
 2026-12-18** (the entry “production is live”), with the preview's
@@ -948,6 +949,17 @@ needs the preview held (the entries of that date, “BDR's answers: 111 to
     privately.
 
 ## The list
+
+### 2026-12-18, BDR accepted: the GitHub account's successor (ask 52)
+
+From BDR's Claude, at BDR's word. Docs only.
+
+**BDR accepted GitHub's invitation the same evening**, so
+`liberatingscripture`'s “Successor settings” should no longer show BDR as
+pending. This answers ask 52. `DISASTER-RECOVERY.md`, “One standing
+setting,” and `STUDY-DESK.md`'s line for the spare key now say so.
+
+**What we need from you**: nothing.
 
 ### 2026-12-18, you are the GitHub account's successor (ask 52)
 
