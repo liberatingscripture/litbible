@@ -322,6 +322,12 @@ the sitemap filter live in `astro.config.mjs`.
   check locally, and push once the branch likely holds the whole change;
   group follow-up fixes into one push. Push sooner only when someone needs
   the branch. Why: `.github/CLAUDE.md`, "What CI runs, and when."
+- **A change BVJ wants to see on its preview stays unmerged** until BVJ
+  has seen it (BVJ, 2026-12-18): give BVJ the branch's Cloudflare Pages
+  address (the PR's bot comment) and leave the merge. A merge publishes
+  the site. The notebook service's preview deploys only from `main`, so a
+  service change is seen there only once merged; production still waits
+  for BVJ.
 - **Pick the merge method per PR yourself, state it, and proceed**; the owner
   performs the merge and will say if they prefer otherwise. Reason from the
   branch's shape, not from recent history (`main` used merge commits for most

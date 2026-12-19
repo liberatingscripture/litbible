@@ -190,8 +190,8 @@ started). After the format freezes (2026-12-22, moved up from December
 - **The order** (BVJ, 2026-12-18): create the organization, which starts
   on GitHub Free; apply for the nonprofit plan at once (below), since the
   application is about the organization, not its repositories; move the
-  repositories, in the order that follows; and decide whether `litbible`
-  goes private later, apart from the move. While every repository is
+  repositories, in the order that follows; and make `litbible` private
+  later, apart from the move (decided the same day, below). While every repository is
   public, Free has everything this setup uses (the ruleset, environments
   with a required reviewer, Actions at no cost), so the move doesn't wait
   for the nonprofit plan.
@@ -215,10 +215,11 @@ started). After the format freezes (2026-12-22, moved up from December
   environment's branch limit, which is what keeps the notebook service's
   deploy token on `main` (`.github/workflows/notebook-service-deploy.yml`),
   so ownership reaches further than review does.
-- **`litbible` stays public for now.** Whether it goes private is decided
-  later, apart from the move (BVJ, 2026-12-18; until then it was to be
-  decided during the move), once a usual month's minutes can be measured:
-  the nonprofit Team plan includes 3,000 Actions minutes a
+- **`litbible` will go private, on Team** (BVJ, 2026-12-18; until then
+  it was to be decided during the move). It stays public until it is in
+  the organization and the nonprofit plan is approved. A usual month's
+  minutes say whether Team's allowance covers CI: the nonprofit Team plan
+  includes 3,000 Actions minutes a
   month for private repositories, and CI used about 9,800 in the 30 days to
   2026-12-04. **That month was not a usual one** (BVJ, 2026-12-18): it
   fell in the run of building the Study Desk, then Site 2.0, then
@@ -237,6 +238,25 @@ started). After the format freezes (2026-12-22, moved up from December
   verified nonprofit, or another way to approve production deploys. What
   does work in a private repository on Team: rulesets, environment
   secrets, deployment branch limits, and GitHub Pages published from it.
+  **The plan: a check in the workflow replaces the approval step** (BVJ,
+  2026-12-18), built and merged before the repository goes private. The
+  production deploy job runs only when BVJ started the run: its
+  `github.actor` and, for a re-run, its `github.triggering_actor` must
+  both be BVJ's own account (`liberatingscripture`), or it fails. The
+  rollback job has no such check, so BDR still rolls back alone. The
+  service's `test/config.test.js` fails if the check goes, as it fails if
+  either production job gains a `push` condition, and changing it takes a
+  reviewed pull request, which Team keeps in a private repository. What
+  it gives up: no one else can start a deploy for BVJ to approve; every
+  production deploy is started by BVJ. Like the reviewer, it can't stop
+  someone holding BVJ's own sign-in. Until the repository goes private,
+  the environment's required reviewer stays.
+  **Also before it goes private**: both apps fetch the committed test
+  vectors (`test/fixtures/anchor-vectors.json` and
+  `notebook-crypto-vectors.json`) from this repository
+  (`STUDY-DESK-ENCRYPTION.md`, its files), so a private repository needs
+  a token on the apps' side, or another home for the files, worked out
+  with BDR.
 - **The nonprofit plan is applied for from the organization** (GitHub
   for Nonprofits, read 2026-12-18): a registered 501(c)(3), which the
   Collective is, gets the Team plan free, with unlimited private
