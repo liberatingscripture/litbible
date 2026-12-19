@@ -643,9 +643,9 @@ where accounts are closed (rule 11). The announcement popover stays off all thre
     (`madeNewGoneWords`). It asks nothing first, since nothing is lost:
     signing in with Google again makes the account again. A passkey's
     “Create account” is pressed on purpose, so it is offered nothing.
-    A browser whose own link stopped keeps that link. **The words are
-    Claude's**, waiting for BVJ's look. The apps have no such step; the
-    website asks nothing new of the service or the spec.
+    A browser whose own link stopped keeps that link. **The words were
+    Claude's, and BVJ kept them** (2026-12-19: “it's fine”). The apps have
+    no such step; the website asks nothing new of the service or the spec.
 
 ## Testing
 
