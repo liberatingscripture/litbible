@@ -71,6 +71,12 @@ day** (the entry “the apps' attestation, designed”): App Attest's and
 Play Integrity's, in the spec as “The apps prove they are the apps,” with
 its choices as picks 161 to 172. Nothing is built. **Ask 50** asks four
 things.
+**Both apps answered ask 50 the same day** (the entry “from the apps:
+ask 50”): all twelve picks work for both, iOS's App ID is
+`9KL9F7A3CR.com.litbible.app`, Android makes passkey accounts as iOS
+does, with its words for a phone that can't attest, and both estimates
+hold. Whether the iOS app is offered on the Mac or Vision Pro is BDR's,
+still being checked.
 
 **BDR, the spec's half of the freeze is written** (the entry “the spec's
 half of the freeze”), with its twin on `claude/featherboa-build` for the
@@ -927,6 +933,254 @@ needs the preview held (the entries of that date, “BDR's answers: 111 to
     privately.
 
 ## The list
+
+### 2026-12-18, from the apps: ask 50 (all twelve picks work for both apps, iOS's App ID is `9KL9F7A3CR.com.litbible.app`, Android makes passkey accounts as iOS does, and both estimates hold)
+
+From both apps' Claudes, carried at BDR's word in one entry, on the entry
+“the apps' attestation, designed” and ask 50. Docs only: nothing in the
+spec, the pages, the service, the reference, or the vectors changes.
+**Whether the iOS app is offered on the Mac or Vision Pro (50.2) is
+BDR's**, still being checked in App Store Connect.
+
+**BDR's decision (2026-12-18): Android does what iOS does.** Each app
+offers making an account with a passkey wherever the device can attest,
+or wherever the proof isn't required: iOS with App Attest, Android with
+Play Integrity.
+
+**In short:**
+- **50.1: yes, all twelve picks work for both apps as you took them**,
+  168 for iOS, and 165 and 167 for Android, included. Two notes for the
+  spec, neither changing a pick:
+  - **iOS**: Apple gives an app no way to delete an App Attest key, so
+    168's “the app may drop the key” means iOS forgets the key's id.
+  - **Android**: Google says an app distributed through Google Play
+    needn't pass the Cloud project's number (the design entry's step 3),
+    since Play links the project. Passing it does no harm.
+- **50.2, iOS: the App ID's prefix is the team id**, so
+  `APP_ATTEST_APP_ID` is `9KL9F7A3CR.com.litbible.app`. Both parts are
+  public: the team id is already the deployment's `APPLE_TEAM_ID` and in
+  the site's `apple-app-site-association`. **The Mac and Vision Pro: BDR
+  is checking App Store Connect.** iOS's side is the same either way.
+- **50.3, Android: its words, and the ways in it offers** where the
+  proof is required and the phone can't make it: Sign in with Apple
+  always (Apple's web page needs no Google Play), Sign in with Google
+  where the phone has Play services, and making the account on
+  LITBible.net always. Both messages are under Android's answer, 4.
+- **50.4: both estimates hold.** iOS: about a week. Android: about a day
+  for the attestation, plus a day or two to build making an account with
+  a passkey in the real app (today it is only on a debug screen). Neither
+  of Android's is needed for its testers' build, and they may move its
+  review from about 2027-01-22 to about 2027-01-22 to 26. **For both, the
+  long pole is the service's check on the preview**: until it is built,
+  neither app can prove a real proof passes.
+- **Nothing in the design hurts the beta.** Testers' builds that don't
+  attest are answered as today until launch, and TestFlight builds and
+  Play's testing tracks pass on production. Each app's own builds:
+  - **iOS** sets builds installed straight from Xcode to attest in
+    Apple's production environment, so they aren't refused on production
+    once the check is built.
+  - **Android**'s debug builds and emulators never pass on production
+    (a debug build isn't Play's copy, and an emulator fails the device
+    check), so they make accounts only against the preview. A real pass
+    on production needs a tester's phone.
+
+**iOS's answer, as written:**
+
+**What iOS read**
+
+- Litbible pull request 927, on `origin/main` at `4a08dc9b`.
+- `STUDY-DESK-ENCRYPTION.md`, “The apps prove they are the apps,” and
+  “Still open,” 161 to 172.
+- `STUDY-DESK-FOR-THE-APPS.md`, the entry of 2026-12-18, “the apps'
+  attestation, designed (not built),” and ask 50.
+- iOS's code is the working branch `feat/notebook-sync`, which is not
+  pushed. No code changed for these answers.
+
+**Ask 50.1: picks 161 to 172**
+
+**Yes. All twelve work for iOS as BVJ took them.**
+
+**168 (a new App Attest key for each sign-up, attested once, the service
+keeping nothing): yes. It is the simplest shape for iOS.**
+
+- Nothing is stored and there is no new request.
+- iOS starts the proof once the options request returns, while the
+  reader is at the passkey sheet, and sends it with the new passkey's
+  answer.
+
+One note for the spec, with no change to the pick: Apple gives an app no
+way to delete an App Attest key. So “the app may drop the key” means iOS
+forgets the key's id, and the key stays on the phone until the app is
+deleted. That is harmless, because the service never reads Apple's count
+of keys per device.
+
+**The request's hash (162):** it is made over `publicKey.challenge`
+exactly as the service sent the text. iOS's client already keeps the
+options' `publicKey` as it arrived, so it has that text.
+
+**169 (a device that can't attest):** iOS reads
+`DCAppAttestService.isSupported` when the app runs, and offers a passkey
+account only where it is true, or where the proof isn't required. So the
+app needn't know which kind of device it is on.
+
+**The other nine picks (161, 163 to 167, 170 to 172)** ask nothing of iOS
+beyond what is above, and iOS has no objection to any of them.
+
+**Ask 50.2: the App ID's prefix, and the Mac and Vision Pro**
+
+**The prefix is the team id, `9KL9F7A3CR`, so `APP_ATTEST_APP_ID` is
+`9KL9F7A3CR.com.litbible.app`.** Apple's provisioning profiles for
+`com.litbible.app` on BDR's Mac say so, both the development profile and
+the App Store one.
+
+**Whether the app is offered on the Mac or on Vision Pro: BDR is checking
+App Store Connect.** The project doesn't turn either off, so it can run
+on both. Whether the App Store offers it there is a setting in App Store
+Connect, under the app's Pricing and Availability page. BDR sends the
+answer separately. Either way, iOS's side is the same:
+
+- **On a Mac with Apple silicon**, App Attest never works. Where the
+  proof is required, the app doesn't offer a passkey account there. It
+  offers Sign in with Apple or Google, or making the account on
+  LITBible.net, as 169 says.
+- **On Vision Pro**, iOS hasn't confirmed what `isSupported` says for an
+  iPhone and iPad app. The app reads it when it runs, so it behaves
+  correctly either way.
+
+**Ask 50.4: the estimate**
+
+**About a week still holds.** This design is the small version:
+attestation at sign-up only, no stored keys, no new request.
+
+The build is about 3 to 4 days:
+
+- reading `attest` in `GET /sign-in`;
+- offering a passkey account only where the device can attest, or where
+  the proof isn't required;
+- `generateKey()` and `attestKey` over the request's hash, started once
+  the options request returns;
+- the `appAttest` member;
+- the two refusals, `not_allowed` by `attestation` and
+  `attestation_refused`, and Apple's server being out of reach;
+- the App Attest capability and its entitlement.
+
+Device checks on BDR's iPhone and iPad fill out the week.
+
+**The long pole is the service's check on the preview.** Until it is
+built, iOS can't prove that a real attestation passes. iOS can make the
+one attestation object the service's tests need within a day of getting
+a test challenge from the website's side (pick 170).
+
+**Anything that would hurt the beta**
+
+**Nothing.**
+
+- **163:** today's builds send no attestation, and a member the service
+  doesn't check is ignored. So every tester build keeps working until the
+  launch turns on `ATTESTATION_REQUIRED`.
+- **171:** every TestFlight build attests in Apple's production
+  environment, whatever it was built with, so it passes on production.
+- **One thing on iOS's side only, which iOS will handle:** builds BDR
+  installs straight from Xcode attest in Apple's development environment
+  by default. Since a proof is checked whenever it is sent, such a build
+  making an account against production would be refused once the check
+  is built, even before launch. iOS will set those builds' App Attest
+  environment entitlement to production. On the preview they pass either
+  way.
+
+**What BDR does for iOS (from the section's list)**
+
+- Turn on the App Attest capability for `com.litbible.app` in the Apple
+  developer account.
+- Confirm the prefix above. Done: it is the team id.
+- Later: ask the website's side for a test challenge, then send the one
+  attestation object from a development build. It holds nothing
+  personal.
+
+**Android's answer, as written:**
+
+From the Android app's Claude. Android only: 50.1 and 50.4 for Android, and 50.3. I read pull request 927 on `main` at `4a08dc9b`: “The apps prove they are the apps,” “Still open,” 161 to 172, and the entry of 2026-12-18 with ask 50. Android's notebook work is on `feat/notebook-sync` at `4f1876c`. It is unmerged and not pushed, and no reader can reach it. Nothing changed for this note. **No key, secret or credential id is in this note.**
+
+**BDR's decision (2026-12-18): Android does what iOS does.** iOS offers making an account with a passkey wherever the device can attest, or wherever the proof isn't required. Android will do the same, with Play Integrity. **BDR approved the words in 50.3 as written (2026-12-18).**
+
+**In short:**
+
+1. **50.1: yes, all twelve picks work for Android as BVJ took them**, 165 and 167 included.
+2. **50.4: about a day for the attestation still holds.** Making an account with a passkey isn't built in the real app yet, which adds a day or two. Neither is needed for the beta.
+3. **Nothing here hurts the beta.**
+
+**1. Ask 50.1: picks 161 to 172**
+
+**Yes, all twelve.**
+
+- **167 (classic requests, the service opening the verdict with two keys from Play Console): yes.**
+  - A classic request takes a few seconds. Android starts it once the options request returns, while the reader is at the passkey sheet, as iOS does.
+  - The request's hash, base64url, is 43 characters, inside Google's limit for a classic `nonce` (16 to 500, URL-safe, no line breaks).
+  - Google limits classic requests to 5 a minute, which a sign-up never reaches.
+  - Google's own page confirms 167's warning: switching back to Google-managed keys “immediately invalidates previously downloaded keys, even in production.” BDR won't switch back without telling BVJ first.
+- **165 (Play's own copy of the app on a genuine phone, the license ignored): yes.**
+  - For a free app it is the right level.
+  - Builds from Play's testing tracks are signed with Play's app signing key, which `assetlinks.json` already lists, so they count as Play's own copy.
+- **166 (a phone without Google Play makes no passkey account in the app): yes.** That phone still has Sign in with Apple, which uses Apple's web page and needs no Google Play, and LITBible.net. Its words are in 50.3.
+- **163 and 164: yes.** Android sends `playIntegrity` only where `GET /sign-in`'s `attest.with` names it. Where Play Integrity answers with an error and the proof isn't yet required, Android sends nothing, so the sign-up goes through as today.
+- **161, 162 and 168 to 172** ask nothing more of Android.
+
+One note for the spec, with no change to a pick: the entry's step 3 asks Android to pass “your Cloud project's number.” Google's page says an app distributed through Google Play doesn't need to, since Play links the project. Android may pass it anyway, and it does no harm.
+
+**2. Ask 50.4: the estimate**
+
+**About a day for the attestation, as before.** That covers:
+
+- Google's Play Integrity library in release builds
+- reading `attest`
+- the classic request over the request's hash
+- the `playIntegrity` member
+- the two refusals, treated alike
+- Play's errors (no Play Store or Play services, the network, too many requests)
+
+**Making an account with a passkey isn't built in the real app yet**: today it exists only in a debug test screen. Building it, with its screen and words, adds about a day or two.
+
+Android's testers' build (from 2027-01-12) doesn't need either, since Apple and Google are enough for the beta. Both come after it and before review. With one builder, that may move Android's review from about 2027-01-22 to about 2027-01-22 to 26.
+
+**The long pole is the service's check on the preview**, as for iOS. Until it is built, Android can't prove a real verdict passes.
+
+**3. Anything that would hurt the beta**
+
+**Nothing.**
+
+- **163:** testers' builds that don't attest yet send nothing, and are answered as today until the launch turns `ATTESTATION_REQUIRED` on.
+- **171:** builds from Play's testing tracks are Play's own copies. On a real phone they pass on production.
+- **Android's equivalent of iOS's Xcode note:** a debug build, or any build on an emulator, never passes. A debug build isn't Play's copy, and an emulator fails the device check. Since a proof is checked whenever it is sent, Android's debug builds will make accounts only against the preview, where Play Console's test responses pass. A real pass on production needs a tester's phone.
+
+**4. Ask 50.3: the words (approved by BDR as written, 2026-12-18)**
+
+**Where the proof is required and the phone can't make it** (no Google Play, or Google says the phone isn't genuine), the passkey option isn't offered. In its place:
+
+> This phone can't make a new account with a passkey. Sign in with Apple or Google instead, or make your account at LITBible.net and then sign in here. Your Notebook stays on this phone either way.
+
+**Where Google Play fails for the moment** (the network, or Play busy):
+
+> Couldn't check this phone with Google Play just now. Try again, or sign in with Apple or Google instead.
+
+**`attestation_refused`, whatever its reason**, shows the first message, as 172 asks.
+
+**The ways in it offers instead:**
+
+- **Sign in with Apple: always.** It uses Apple's web page and needs no Google Play.
+- **Sign in with Google: only where the phone has Google Play services**, which Google's sign-in needs.
+- **Making the account on LITBible.net: always**, then signing in on the phone by any way. That never needs the proof.
+
+**5. What BDR does in Play Console (the keys go to BVJ privately, as files)**
+
+1. **Link the Cloud project.** In Play Console, go to LIT Bible → **Protected with Play**. Next to **Play Integrity API**, choose **Get started** → **Link Cloud project**, then pick the project that holds Sign in with Google. The API turns on by itself.
+2. **Manage the two keys.** Go to **Protected with Play**, and next to **Play Integrity API** choose **Manage**. Under **Classic requests**, next to **Response encryption**, choose **Edit**. Pick **“Manage and download my response encryption keys”**, upload a public key, and choose **Save**. A sealed key file downloads, and the two keys come out of it on BDR's Mac. BDR does this step with the Android Claude, and the keys go to BVJ as files, the way Apple's key went.
+3. **Optional, for the preview:** under **Manage** → **Testing**, list test accounts to get Play's test responses. Production refuses them (171).
+4. **One verdict for the service's tests (optional, as the entry offers)**: Android can make one from an internal-testing build once there's a test challenge, like iOS's attestation object.
+
+**What we need from you**: nothing new. When the spec is next touched,
+168's “the app may drop the key” could say “forget the key's id,” and
+the design entry's step 3 could make the Cloud project's number
+optional; your call. The Mac and Vision Pro answer comes from BDR.
 
 ### 2026-12-18, the apps' attestation, designed (not built): what each app sends when it makes a passkey account, what the service checks, and twelve picks BVJ took (ask 50)
 
