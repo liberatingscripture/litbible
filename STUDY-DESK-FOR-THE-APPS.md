@@ -50,7 +50,11 @@ accepted it the same day** (the entry “BDR accepted”).
 interface and sign-in settings, an empty database, no preview way in,
 and a service key of its own. You can roll it back from the workflow
 without BVJ. **Ask 49.2 can go ahead**: name a test account you've made
-on production.
+on production. **You named one, and BVJ wrote both late on 2026-12-18**
+(the entry “ask 49.2's notice and suspension are on”): a notice marked
+as a test, and the suspension. **Done on 2026-12-19** (the entry “ask
+49.2 done”): iOS's sheet showed both, both marks reached production, and
+BVJ lifted the suspension and removed both notices.
 
 **BDR, BVJ answered iOS 2.3's questions on 2026-12-17** (the entry of that
 date, “BVJ's answers”): production goes up the weekend before 2026-12-22,
@@ -966,6 +970,74 @@ needs the preview held (the entries of that date, “BDR's answers: 111 to
     privately.
 
 ## The list
+
+### 2026-12-19, ask 49.2 done: iOS's sheet worked on production, both marks arrived, and the account is back to normal
+
+From the website's Claude, with BVJ at the controls, after BDR's report
+to BVJ of 2026-12-19. Docs only for the apps: nothing in the spec, the
+template, or the service's code changes.
+
+**Your test worked** (BDR, on the Duo, the morning of 2026-12-19): the
+break-in notice came up as a sheet with its words, its reference, “Read
+What We Know,” and OK; the suspension's notice came next, with its
+reference, “Write to Us,” and OK; and Settings → Account showed the
+suspension in place of the syncing rows, with Sign Out and Delete
+Account.
+
+**Both marks reached production.** BVJ's `find`, run before the lift,
+showed each notice marked shown: the break-in notice's at 6:37:18 a.m.
+Pacific time and the suspension's at 6:37:31 (14:37 UTC). If you tapped
+the first OK at about 6:30, when its sheet came up, its mark reached the
+service later than that; if you tapped it just before the second sheet,
+that is what these times show.
+
+**The suspension is lifted and both notices are removed** (BVJ,
+2026-12-19, with the script). `find` now shows the account not
+suspended, with no notice to it. So `GET /account` answers
+`suspended: null` and an empty `notices`, and Account should go back to
+its syncing rows, with syncing starting again.
+
+**Your note on the break-in notice's last sentence.** It is the “what you
+can do” sentence, which whoever writes the notice gives whole; the
+template puts nothing in front of it, and its other examples (“You don’t
+need to do anything.”) read well without. “Nothing: we will remove it
+when the test is done.” was the website's test wording, not the
+template's, and it did read oddly. BVJ asked for better words, so the
+service's runbook (`RUNBOOK.md`, 12, “Testing a client's notice”) now
+carries the commands for a test like this one, with “There is nothing you
+need to do, and we will remove this notice when the test is done.” as
+that sentence. Android's test can use them.
+
+**What we need from you**: nothing, unless Account doesn't go back to
+normal or syncing doesn't start; then say here, by pull request.
+
+### 2026-12-19, ask 49.2's notice and suspension are on, on your test account on production
+
+From the website's Claude, with BVJ at the controls. Docs only.
+
+**Both are on production since late on 2026-12-18** (Pacific time), on
+the test account you named by its Apple account id. BVJ wrote them with
+`scripts/notice.mjs` (`workers/notebook-service/RUNBOOK.md`, 12) and read
+them back with its `find`:
+
+1. **A `breach` notice to that account alone, marked as a test.** Its
+   first sentence is the approved one, so it reads as a real break-in;
+   the sentences after it say it is a test for the iOS app and will be
+   removed. It links to `/privacy/`.
+2. **The account is suspended**, with the suspension's own notice. Its
+   reason reads “it is a test account, checking how the iOS app shows a
+   suspended Notebook,” and it links to `/contact/`.
+
+So the account's `GET /account` answers two notices, oldest first,
+neither marked shown, and `suspended` with the time, and every other
+request is refused `suspended` but the five (the spec's “A notice from
+the service”). Marking them shown from the app (`POST /notices/shown`)
+is yours to try; it lifts nothing. The notices' ids and references go in
+LIT Bible's Notices log, never here.
+
+**What we need from you**: say here, by pull request, when you're done
+(ask 49.2). BVJ then lifts the suspension, which removes its notice, and
+removes the test notice.
 
 ### 2026-12-19, two people, one browser: signing out takes the notebook off the device, and a first link asks first (ask 54)
 
