@@ -6852,11 +6852,16 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
      and the bar is unchanged.
      **And on production, late on 2026-12-18** (ask 49.2): BVJ wrote a
      `breach` notice marked as a test, and a suspension, to the test
-     account BDR named, for iOS's sheet and its stop on `suspended`, and
-     lifts the suspension and removes the notice when BDR is done
-     (`STUDY-DESK-FOR-THE-APPS.md`, “ask 49.2's notice and suspension are
-     on”). It is the script's first use on production, and its first on
-     an account BDR named; the ids go in the Notices log, never here.
+     account BDR named, for iOS's sheet and its stop on `suspended`: the
+     script's first use on production, and its first on an account BDR
+     named. **iOS's sheet showed both on 2026-12-19**, marked both shown,
+     and put the suspension in place of the syncing rows, and BVJ lifted
+     the suspension and removed both notices the same day
+     (`STUDY-DESK-FOR-THE-APPS.md`, “ask 49.2 done”). The ids go in the
+     Notices log, never here. The service's README and runbook now record
+     both uses and name the log, and the runbook carries the commands for
+     such a test, with a last sentence that reads better than the test's
+     (BDR's note; BVJ asked for better words, 2026-12-19).
    - **A changed policy, shown once to every signed-in reader** (BVJ,
      2026-11-30, C; both pages have promised it “once accounts are open”
      since step SK5). On the website's account page: **built,
