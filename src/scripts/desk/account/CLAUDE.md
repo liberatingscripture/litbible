@@ -247,9 +247,32 @@ without the switch. The announcement popover stays off all three
     The header's note of what it showed last (`lit-desk-account-last`,
     rule 17) is a key of its own, since the pre-paint script reads it,
     and `/privacy` names it too.
-14. **Signing out, deleting, and “Stop syncing in this browser” keep the
-    notebook in the browser, and say so** (BVJ, the same day: no “erase it
-    here too”). Signing out is asked first, in one place: the header's
+14. **Signing out takes the notebook off the browser once all of it is in
+    the account; deleting and “Stop syncing in this browser” keep it, and
+    say so** (BVJ, 2026-12-18, reversing 2026-11-24's “no ‘erase it here
+    too’”: two people in one browser merged their notebooks, since the
+    next account to link took in what the last one left). What signing out
+    does is `signOutLeaves(connector.status())` (`notebook.js`), read when
+    the question is drawn, drawn again if the sync's state changes while
+    it is open (`reask`, from `onStatus`), and read once more at the press:
+    - **`clear`** (up to date, nothing pending, stuck, or blocked):
+      `signOutRemovesAsk(where)` with a red button (`kind: "danger"`; BVJ:
+      “red button but not a third press”), and, with the key on “this
+      device only,” “Keep notebook here and sign out” beside it, since
+      coming back there takes the recovery code or another device. So it
+      is while the lists that say where the key lives haven’t come, and
+      the question is drawn again when they do.
+    - **`unsent`** (anything else while the sync runs, offline included):
+      only “Keep notebook here and sign out” and a “Back up…” link
+      (`BACKUP_HREF`). No choice loses what hasn't reached the account. A
+      count of 0 is said without a number.
+    - **`stop`** (a stop stands): the old question, `signOutAsk`, and the
+      notebook stays.
+    Clearing is `unlink({ store, forget: true })` (`sync/CLAUDE.md`, rule
+    12). A write made in another tab between the check and the clear can
+    be lost; that window is accepted. Without an account nothing ever
+    removes a notebook but the reader's own delete.
+    Signing out is asked first, in one place: the header's
     “Sign out” is a link to `/account/#sign-out`, which opens the question
     (the page hears `hashchange` too, since on the account page itself only
     the fragment changes). The page's sheet carries `id="sign-out"` for
@@ -510,6 +533,21 @@ without the switch. The announcement popover stays off all three
       the contact page.
     - Every word around a notice but the spec's is new for BVJ
       (`desk-notice.mjs`'s header lists them).
+
+31. **A browser that holds a notebook of its own asks before its first
+    link adds it** (BVJ, 2026-12-18). `route()` (`page.js`) hands a sign-in
+    that is going on to setup or a join to `showNext` (`notebook.js`),
+    which counts the kinds in `HELD_KINDS` (`heldHere`; labels, places,
+    and settings alone ask nothing) and, where any is there, asks
+    `alreadyAsk(counts)`: “Yes, add them to my notebook” goes on
+    (`S.adding`, so it isn't asked twice) and “No, sign out” ends the
+    sign-in (`endSignIn`), links nothing, and leaves the notebook as it
+    was. A rejoin after a stop (`S.connector`) asks nothing, since what it
+    holds came from the account. Under the spare key a join happens at
+    once, so the question comes before it. **Its words are Claude's second
+    draft**: BVJ said the first “need work” and hasn't seen these.
+    `test/desk-account-page-already.test.js` is two people in one browser,
+    end to end.
 
 ## Testing
 

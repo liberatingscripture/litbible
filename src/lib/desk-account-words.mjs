@@ -204,6 +204,18 @@ export const WORDS = Object.freeze({
   signOutDeviceOnly: "To sync here again, you’ll need your recovery code or approval from another of your devices.",
   signOutSpare: "To sync here again, just sign in. For the first seven days after that, a few changes to your account can’t be made from this browser.",
   signOutConfirm: "Sign out of this browser",
+  /* Signing out takes the notebook off this browser once all of it is in the account (BVJ, 2026-12-18) */
+  signOutRemoves:
+    "Signing out stops syncing here, takes this browser off your devices, and removes your notebook from this browser. It stays in your account: sign in again to bring it back.",
+  signOutRemovesDevice:
+    "Signing out stops syncing here, takes this browser off your devices, and removes your notebook from this browser. It stays in your account, locked: to open it here again, you’ll need your recovery code or approval from another of your devices.",
+  signOutNewDays: "For the first seven days after that, a few changes to your account can’t be made from this browser.",
+  signOutUnsynced:
+    "This browser hasn’t finished syncing. To sign out without losing anything, keep your notebook in this browser, or back it up first.",
+  signOutKeep: "Keep notebook here and sign out",
+  signOutBackUp: "Back up…",
+  signedOutRemoved: "You’re signed out. Your notebook is no longer in this browser. Sign in to bring it back.",
+  signedOutKept: "You’re signed out. Your notebook is still in this browser, and it no longer syncs.",
   cancel: "Cancel",
 
   /* Deleting */
@@ -279,9 +291,13 @@ export const WORDS = Object.freeze({
   joinOpen: "Open my notebook",
   joinGone: "That code ran out. Start again for a new one.",
   joinForged: "That approval didn’t come from a device that saw your code, so nothing was accepted. Start again.",
-  joinOther:
-    "The notebook in this browser was syncing with a different account’s notebook. If you go on, it joins this account’s notebook instead, and the notes in this browser are added to it.",
-  joinOtherYes: "Join this notebook",
+  /* A browser that already holds a notebook of its own, about to be linked to an account (BVJ, 2026-12-18) */
+  alreadyTitle: "Already in this browser",
+  alreadyYes: "Yes, add them to my notebook",
+  alreadyNo: "No, sign out",
+  alreadyNote: "If they aren’t yours, nothing is added to your account, and they stay in this browser.",
+  alreadyLeft:
+    "You’re signed out, and nothing was added to your account. To use your notebook on a shared computer, sign in from your own browser or your own computer account.",
   joined: "This browser has joined your notebook.",
   /* Starting a new notebook, for a reader with no way left to open the old one */
   joinCant: "I can’t do any of these",
@@ -401,6 +417,51 @@ export const codeGroupLabel = (group) => `Group ${group}`;
  */
 export const signOutAsk = (where) =>
   where === "device" ? `${WORDS.signOutLinked} ${WORDS.signOutDeviceOnly}` : where === "spare" ? `${WORDS.signOutLinked} ${WORDS.signOutSpare}` : WORDS.signOutLinked;
+
+/**
+ * The sign-out question where signing out takes the notebook off this
+ * browser, all of it being in the account (BVJ, 2026-12-18): what coming
+ * back takes, by where the key lives, as `signOutAsk` says it.
+ * @param {"account" | "device" | "spare" | null} [where]
+ */
+export const signOutRemovesAsk = (where) =>
+  where === "device" ? WORDS.signOutRemovesDevice : where === "spare" ? `${WORDS.signOutRemoves} ${WORDS.signOutNewDays}` : WORDS.signOutRemoves;
+
+/** The sign-out question where changes made here haven't reached the account: `count` of them, or an unknown number (0). */
+export const signOutUnsentAsk = (count) =>
+  count > 0
+    ? `${count === 1 ? "1 change" : `${count} changes`} made here ${count === 1 ? "hasn’t" : "haven’t"} reached your account yet. To sign out without losing ${count === 1 ? "it" : "them"}, keep your notebook in this browser, or back it up first.`
+    : WORDS.signOutUnsynced;
+
+/** What a browser holds that makes it ask before linking, by kind, in the order a reader thinks of them. */
+const HELD = [
+  ["note", "note", "notes"],
+  ["highlight", "highlight", "highlights"],
+  ["bookmark", "bookmark", "bookmarks"],
+  ["savedPassage", "saved passage", "saved passages"],
+  ["footnotePin", "saved footnote", "saved footnotes"],
+  ["sheet", "sheet", "sheets"],
+  ["collection", "collection", "collections"],
+];
+
+/** The kinds of record that make a browser ask before it is linked (a label or a mark rule alone doesn't). */
+export const HELD_KINDS = Object.freeze(HELD.map(([kind]) => kind));
+
+/**
+ * The question before a browser that already holds a notebook of its own is
+ * linked (BVJ, 2026-12-18): "This browser already has 12 notes, 5
+ * highlights, and 2 bookmarks. Are they yours?" `counts` is a count by
+ * kind, with at least one of `HELD_KINDS` above 0; other kinds aren't named.
+ * @param {Record<string, number>} counts
+ */
+export function alreadyAsk(counts) {
+  const held = HELD.filter(([kind]) => (counts[kind] ?? 0) > 0);
+  const parts = held.map(([kind, one, many]) => `${counts[kind]} ${counts[kind] === 1 ? one : many}`);
+  const list = parts.length < 3 ? parts.join(" and ") : `${parts.slice(0, -1).join(", ")}, and ${parts.at(-1)}`;
+  const single = held.length === 1 && counts[held[0][0]] === 1;
+  return `This browser already has ${list}. ${single ? "Is it yours?" : "Are they yours?"}`;
+}
+
 
 /**
  * What a session that is new to the notebook is told in place of a step it

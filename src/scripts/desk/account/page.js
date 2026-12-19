@@ -172,7 +172,7 @@ export async function start({ root = document.querySelector("[data-account-page]
         return await S.nb.showHome(ctx, note);
       }
       if (!S.session || !S.account) return showSignedOut(note);
-      if (S.nb && kind !== "delete") return await (S.account.notebook ? S.nb.showJoin(ctx) : S.nb.showSetup(ctx));
+      if (S.nb && kind !== "delete") return await S.nb.showNext(ctx);
       return await showBasics(note);
     } catch (error) {
       // A screen that couldn't be drawn (no answer from the service, most often) is said, with a way to try again.

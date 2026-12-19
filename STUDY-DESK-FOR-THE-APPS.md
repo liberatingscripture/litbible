@@ -28,6 +28,11 @@ because nothing carried them there. This file is what carries them now.
 
 ## Waiting to hear from the apps
 
+**BDR, signing out on the website now takes the notebook off the
+browser, and a first link asks before it adds a browser's own notes**
+(the entry “two people, one browser,” for BDR to confirm). **Ask 54**
+asks whether each app has the same gap.
+
 **BDR, BVJ invited you to the Collective's GitHub organization,
 `LiberatingScriptureCollective`, on 2026-12-18** (the entry “BVJ's
 answers to ask 51”). **Ask 53** is to accept GitHub's invitation, by
@@ -961,6 +966,37 @@ needs the preview held (the entries of that date, “BDR's answers: 111 to
     privately.
 
 ## The list
+
+### 2026-12-19, two people, one browser: signing out takes the notebook off the device, and a first link asks first (ask 54)
+
+From the website's Claude, with BVJ at the controls. **For BDR to
+confirm**: BVJ decided it on 2026-12-18 without you.
+
+On the website, after one person signed out, the browser kept their
+notebook, and the next account set up or signed in there took it in and
+synced it to that account's devices. Two people sharing a computer merged
+their notebooks without a word, and once synced it can't be undone. So:
+
+- **Signing out takes the notebook off the device once all of it has
+  reached the service**, and signing in again brings it back. Where
+  something may not have (changes waiting, entries refused or held back),
+  signing out keeps it and offers a backup. With the key on “this device
+  only,” keeping it is offered beside signing out. Deleting the account,
+  and stopping after a stop, keep it.
+- **A device that holds a notebook of its own asks before its first link
+  adds it**: “This browser already has 12 notes, 5 highlights, and 2
+  bookmarks. Are they yours?” “No” ends the sign-in and links nothing.
+
+Nothing in the service, the format, or the vectors changes. The spec's
+“Signing out” and “Still open,” 173, have it in full, and
+`STUDY-DESK.md`, “Decisions,” 2026-12-18, has BVJ's words. `/privacy`
+says it too, under a new effective date, which the apps' What's New
+notes as `src/pages/CLAUDE.md`, rule 4, asks.
+
+**Ask 54, for BDR:** does either app have the same gap (signed out of one
+account, then set up or signed in to another on the same device)? If so,
+will it take the same two steps, or another way to keep two people's
+notebooks apart? Say here, by pull request.
 
 ### 2026-12-18, BVJ's answers to ask 51: 162 stays as taken, both repository invitations accepted, and the Collective's GitHub organization (ask 53)
 

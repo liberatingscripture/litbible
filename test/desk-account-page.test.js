@@ -13,7 +13,8 @@ import assert from "node:assert/strict";
 import "./helpers/browser-env.mjs";
 
 const { CHROME, PHONE, SAFARI_MAC, browser, openPage, saveCode, synced, until, use, world } = await import("./helpers/account-page.mjs");
-const { WORDS, SWITCH_KEY, SWITCH_VALUES, renamedWords, signOutAsk } = await import("../src/lib/desk-account-words.mjs");
+const { WORDS, SWITCH_KEY, SWITCH_VALUES, renamedWords, signOutRemovesAsk, signOutUnsentAsk } = await import("../src/lib/desk-account-words.mjs");
+const { BACKUP_HREF } = await import("../src/lib/desk-first-use.mjs");
 const { peekLink } = await import("../src/lib/desk-sync-link.mjs");
 const { openSyncDb } = await import("../src/scripts/desk/sync/sync-db.js");
 const { openStore } = await import("../src/scripts/desk/store.js");
@@ -265,7 +266,7 @@ test("the header's entry follows the page: drawn on the visit that opens account
 
   await page.press(WORDS.signOut);
   await page.press(WORDS.signOutConfirm);
-  await page.shows(WORDS.signedOutNow);
+  await page.shows(WORDS.signedOutRemoved);
   await until(() => entry.getAttribute("data-account-state") === "out", "“Sign in” again");
   assert.deepEqual(shows(), ["out", false, true]);
 });
@@ -719,33 +720,68 @@ test("this browser can be renamed, and the name is cut to what a card keeps", as
   assert.ok(page.has(`Renamed to “${shown}.”`));
 });
 
-test("AC9-3: the sign-out question says what coming back takes only where the key does not follow the account", async () => {
+test("AC9-3: the sign-out question says what coming back takes, and offers to keep the notebook here only where the key is on this browser alone", async () => {
   const device = await setUpReader(world());
   await device.page.press(WORDS.signOut);
-  assert.ok(device.page.has(WORDS.signOutLinked));
-  assert.ok(device.page.has(WORDS.signOutDeviceOnly), "This device only: the recovery code or another device is how it comes back");
-  assert.ok(device.page.has("To sync here again, you’ll need your recovery code or approval from another of your devices."));
+  assert.ok(device.page.has(signOutRemovesAsk("device")), "This device only: the recovery code or another device is how it comes back");
+  assert.ok(device.page.has("you’ll need your recovery code or approval from another of your devices"));
+  assert.ok(device.page.button(WORDS.signOutKeep), "and keeping the notebook here is offered");
 
   const follows = await setUpReader(world(), { follows: true });
   await follows.page.press(WORDS.signOut);
-  assert.ok(follows.page.has(WORDS.signOutLinked));
-  assert.equal(follows.page.has(WORDS.signOutDeviceOnly), false, "the passkey carries the key: nothing is added");
+  assert.ok(follows.page.has(WORDS.signOutRemoves));
+  assert.equal(follows.page.button(WORDS.signOutKeep), null, "the passkey carries the key: signing in brings the notebook back");
 });
 
 /* ── Signing out, and deleting ──────────────────────────────────────────── */
 
-test("signing out takes this browser off the notebook and keeps the notebook in the browser", async () => {
+/** Saves a note in the page's notebook and waits for it to reach the account, and the page to say so. */
+async function noteSent(page, body) {
+  const { createRecord } = await import("../src/lib/desk-records.mjs");
+  const note = createRecord("note", { bookKey: "john", chapter: 3, verse: 16, body, marker: "note" }, { now: new Date(Date.now() - 5000).toISOString(), ...CTX() });
+  await page.ctx.S.store.save(note);
+  const service = page.b.w.service;
+  // A change is sent after a short wait, on a timer the test holds.
+  await until(async () => {
+    await page.b.timers.fire();
+    return service.sql.prepare("SELECT COUNT(*) AS n FROM rows WHERE id = ?").get(note.id).n === 1;
+  }, "the note to reach the account");
+  await until(() => page.ctx.S.connector.status().state === "upToDate" && page.ctx.S.connector.status().pending === 0, "the page to know it");
+  return note;
+}
+
+test("signing out with all of the notebook in the account takes this browser off it and the notebook off this browser, by the red button (BVJ, 2026-12-18)", async () => {
   const w = world();
   const { page, b } = await setUpReader(w);
-  const { createRecord } = await import("../src/lib/desk-records.mjs");
-  const note = createRecord("note", { bookKey: "john", chapter: 3, verse: 16, body: "kept through signing out", marker: "note" }, { now: new Date(Date.now() - 5000).toISOString(), ...CTX() });
-  await page.ctx.S.store.save(note);
+  await noteSent(page, "in the account");
   const token = await kept(b, "token");
 
   await page.press(WORDS.signOut);
-  assert.ok(page.has(WORDS.signOutLinked));
+  assert.ok(page.has(signOutRemovesAsk("device")));
+  assert.match(page.button(WORDS.signOutConfirm).className, /account__button--danger/, "the button that takes it away is the red one");
   await page.press(WORDS.signOutConfirm);
-  await page.shows(WORDS.signedOutNow);
+  await page.shows(WORDS.signedOutRemoved);
+  assert.deepEqual(page.labels(), [WORDS.signInPasskey, WORDS.create]);
+  assert.equal(await linkOf(b), null, "the browser is no longer linked");
+  assert.equal(await kept(b, "token"), undefined, "and its session and keys are gone");
+  assert.equal(await kept(b, "device"), undefined);
+  const res = await w.service.fetch(`${w.service.origin}/account`, { method: "GET", headers: { Authorization: `Bearer ${token}` } });
+  assert.equal(res.status, 401, "the service ended the session with the device");
+  await use(b);
+  const after = await openStore({ ctx: CTX });
+  assert.deepEqual(await after.all(), [], "the notebook is gone from the browser");
+  assert.equal(await after.getMeta("lastExport"), undefined);
+});
+
+test("“Keep notebook here and sign out” signs out and keeps the notebook in the browser", async () => {
+  const w = world();
+  const { page, b } = await setUpReader(w);
+  await noteSent(page, "kept through signing out");
+  const token = await kept(b, "token");
+
+  await page.press(WORDS.signOut);
+  await page.press(WORDS.signOutKeep);
+  await page.shows(WORDS.signedOutKept);
   assert.deepEqual(page.labels(), [WORDS.signInPasskey, WORDS.create]);
   assert.equal(await linkOf(b), null, "the browser is no longer linked");
   assert.equal(await kept(b, "token"), undefined, "and its session and keys are gone");
@@ -757,17 +793,45 @@ test("signing out takes this browser off the notebook and keeps the notebook in 
   assert.ok((await after.all()).some((record) => record.body === "kept through signing out"), "the notebook is still in the browser");
 });
 
+test("where some of the notebook may not be in the account, signing out offers only to keep it here or back it up, and a press checks again", async () => {
+  const w = world();
+  const { page, b } = await setUpReader(w);
+  await noteSent(page, "not sent yet, as far as the page knows");
+  const connector = page.ctx.S.connector;
+  const real = connector.status.bind(connector);
+  connector.status = () => ({ ...real(), state: "syncing", pending: 2 });
+
+  await page.press(WORDS.signOut);
+  assert.ok(page.has(signOutUnsentAsk(2)));
+  assert.equal(page.button(WORDS.signOutConfirm), null, "no choice loses what hasn't reached the account");
+  assert.ok(page.button(WORDS.signOutKeep));
+  assert.equal(page.root.querySelector(".account__confirm a").getAttribute("href"), BACKUP_HREF);
+  assert.equal(page.root.querySelector(".account__confirm a").textContent, WORDS.signOutBackUp);
+  assert.equal(signOutUnsentAsk(0), WORDS.signOutUnsynced, "a number not known is said without one");
+  page.root.querySelector(".account__confirm").querySelector("button:last-child").click();
+
+  // Drawn while all of it was in the account, then a change made: the press asks again, and nothing goes.
+  connector.status = real;
+  await page.press(WORDS.signOut);
+  assert.ok(page.button(WORDS.signOutConfirm));
+  connector.status = () => ({ ...real(), state: "syncing", pending: 1 });
+  await page.press(WORDS.signOutConfirm);
+  assert.ok(page.has(signOutUnsentAsk(1)));
+  assert.notEqual(await linkOf(b), null, "nothing was signed out");
+  connector.status = real;
+});
+
 test("the header's “Sign out” link opens the question on the account page, and nothing is signed out until the reader says yes", async () => {
   const w = world();
   const { b } = await setUpReader(w);
   const page = await openPage(b, { hash: "#sign-out" });
-  await page.shows(WORDS.signOutLinked);
+  await page.shows(signOutRemovesAsk("device"));
   assert.equal(window.location.hash, "", "the mark is taken out of the address");
   assert.ok(page.button(WORDS.signOutConfirm), "the question is open");
   assert.notEqual(await linkOf(b), null, "and the browser is still linked");
 
   await page.press(WORDS.signOutConfirm);
-  await page.shows(WORDS.signedOutNow);
+  await page.shows(WORDS.signedOutRemoved);
   assert.equal(await linkOf(b), null);
 });
 
@@ -783,7 +847,7 @@ test("pressed on the account page itself, the header's “Sign out” link only 
     window.dispatchEvent(new Event("hashchange"));
   };
   pressLink();
-  await page.shows(WORDS.signOutLinked);
+  await page.shows(signOutRemovesAsk("device"));
   assert.ok(page.button(WORDS.signOutConfirm));
   assert.equal(window.location.hash, "");
   // A second press while the question is open asks nothing twice.
@@ -885,6 +949,27 @@ test("the wait for the lists has an end: after three seconds the rest of the hom
   await until(() => !section(WORDS.devicesTitle).hidden, "the lists, late");
 });
 
+test("signing out before the lists have come offers to keep the notebook here, and asks again once they say where the key lives", async () => {
+  const w = world();
+  const lists = holdLists(w);
+  const { b } = await setUpReader(w, { follows: true });
+
+  const { opening } = await openHeld(b, lists);
+  const { root } = home();
+  await b.timers.fire((ms) => ms === REST_WAIT_MS);
+  const buttonIn = (label) => [...root.querySelectorAll("button")].find((el) => el.textContent === label) ?? null;
+  buttonIn(WORDS.signOut).click();
+  const question = () => root.querySelector(".account__confirm [id]")?.textContent;
+  await until(() => question() === WORDS.signOutRemoves, "the question for a notebook all in the account");
+  assert.ok(buttonIn(WORDS.signOutKeep), "where the key lives isn't known yet, so keeping the notebook here is offered");
+
+  lists.release();
+  await opening;
+  await until(() => buttonIn(WORDS.signOutKeep) === null, "the question drawn again once the lists say the key follows the account");
+  assert.equal(question(), WORDS.signOutRemoves);
+  assert.ok(buttonIn(WORDS.signOutConfirm));
+});
+
 test("the header's “Sign out” waits for the home to fill in before it asks", async () => {
   const w = world();
   const lists = holdLists(w);
@@ -898,7 +983,7 @@ test("the header's “Sign out” waits for the home to fill in before it asks",
 
   lists.release();
   const page = await opening;
-  await page.shows(WORDS.signOutLinked);
+  await page.shows(signOutRemovesAsk("device"));
   assert.equal(rest.hidden, false);
   assert.equal(page.labels().includes(WORDS.signOutConfirm), true, "the question opens once the page has stopped growing above it");
 });
@@ -922,7 +1007,7 @@ test("an “Are you sure” is named by its question, which takes focus before i
   const escape = (el) => el.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
   for (const [open, yes, ask] of [
     [WORDS.deleteOpen, WORDS.deleteNow, WORDS.deleteAtOnce],
-    [WORDS.signOut, WORDS.signOutConfirm, signOutAsk("device")],
+    [WORDS.signOut, WORDS.signOutConfirm, signOutRemovesAsk("device")],
   ]) {
     await page.press(open);
     const box = page.root.querySelector(".account__confirm");

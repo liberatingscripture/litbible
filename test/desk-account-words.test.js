@@ -12,6 +12,7 @@ import assert from "node:assert/strict";
 import {
   NAME_MAX, SWITCH_KEY, SWITCH_VALUES, WORDS, addAsk, addQuestion, askedWords, cleanName, deviceLine, deviceName, failureWords, newsWords, platformWords,
   readSwitchParam, removeAsk, renamedWords, signOutAsk, signedInWords, waitingWords, wayWords,
+  HELD_KINDS, alreadyAsk, signOutRemovesAsk, signOutUnsentAsk,
 } from "../src/lib/desk-account-words.mjs";
 
 const UA = {
@@ -30,6 +31,9 @@ const UA = {
 function everySentence() {
   const said = Object.values(WORDS);
   said.push(signOutAsk("device"), signOutAsk("account"), signOutAsk(null), renamedWords("Study laptop"));
+  said.push(signOutRemovesAsk("device"), signOutRemovesAsk("account"), signOutRemovesAsk("spare"), signOutRemovesAsk(null));
+  said.push(signOutUnsentAsk(0), signOutUnsentAsk(1), signOutUnsentAsk(3));
+  said.push(alreadyAsk({ note: 1 }), alreadyAsk({ note: 12, highlight: 5, bookmark: 2 }), alreadyAsk(Object.fromEntries(HELD_KINDS.map((kind) => [kind, 2]))));
   said.push(removeAsk("Chrome on Windows"), removeAsk(null), addAsk("Pixel 9", "android"), addAsk("", "web"));
   for (const through of ["passkey", "apple", "google", "preview", null]) {
     for (const created of ["2026-11-26T10:00:00Z", "2026-11-26T09:59:00Z", "2026-11-26T09:52:00Z"]) {
@@ -194,4 +198,23 @@ test("a notice on a reading page writes the day its own way, and the rest of the
   assert.equal(newsWords(item, "en-US", { day }), "“Chrome on a Mac” joined your notebook on the day of 2026-11-25, with your recovery code.");
   assert.equal(newsWords({ what: "holder", kind: "passkey", byName: null, added: "2026-11-25T18:00:00Z" }, "en-US", { day }), "A passkey that carries the key was added to your notebook on the day of 2026-11-25.");
   assert.equal(newsWords(item, "en-US"), "“Chrome on a Mac” joined your notebook on November 25, 2026, with your recovery code.", "the account page's own day is unchanged");
+});
+
+test("the question before a browser's own notebook is linked counts what is there, in a reader's words (BVJ, 2026-12-18)", () => {
+  assert.equal(alreadyAsk({ note: 1 }), "This browser already has 1 note. Is it yours?");
+  assert.equal(alreadyAsk({ note: 2, label: 4 }), "This browser already has 2 notes. Are they yours?", "a label isn't named");
+  assert.equal(alreadyAsk({ highlight: 1, note: 1 }), "This browser already has 1 note and 1 highlight. Are they yours?");
+  assert.equal(alreadyAsk({ note: 12, highlight: 5, bookmark: 2 }), "This browser already has 12 notes, 5 highlights, and 2 bookmarks. Are they yours?");
+  assert.equal(alreadyAsk({ sheet: 1, footnotePin: 3, collection: 2 }), "This browser already has 3 saved footnotes, 1 sheet, and 2 collections. Are they yours?");
+  assert.deepEqual(HELD_KINDS, ["note", "highlight", "bookmark", "savedPassage", "footnotePin", "sheet", "collection"]);
+});
+
+test("signing out says what it does with the notebook, by where the key lives and what has reached the account", () => {
+  assert.equal(signOutRemovesAsk("account"), WORDS.signOutRemoves);
+  assert.equal(signOutRemovesAsk(null), WORDS.signOutRemoves);
+  assert.equal(signOutRemovesAsk("spare"), `${WORDS.signOutRemoves} ${WORDS.signOutNewDays}`);
+  assert.equal(signOutRemovesAsk("device"), WORDS.signOutRemovesDevice);
+  assert.equal(signOutUnsentAsk(1), "1 change made here hasn’t reached your account yet. To sign out without losing it, keep your notebook in this browser, or back it up first.");
+  assert.equal(signOutUnsentAsk(3), "3 changes made here haven’t reached your account yet. To sign out without losing them, keep your notebook in this browser, or back it up first.");
+  assert.equal(signOutUnsentAsk(0), WORDS.signOutUnsynced);
 });

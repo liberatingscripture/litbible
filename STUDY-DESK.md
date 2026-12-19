@@ -5792,7 +5792,9 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
      8. A device's first name is its browser and system (“Chrome on
         Windows”), and the reader can change it.
      9. Signing out keeps the notebook in the browser and says so, with
-        no “erase it here too.”
+        no “erase it here too.” **Changed by BVJ on 2026-12-18**: signing
+        out takes it off the browser once all of it is in the account
+        (“Decisions,” 2026-12-18, “two people, one browser”).
      10. “Reconnect” keeps its word and opens the account page, which
          names the real step.
      11. A phone gets the account's basics only, and never holds a key.
@@ -9759,6 +9761,45 @@ split itself is still a proposal BVJ worked within but hasn't confirmed.
   values, so themes, print and contrast decide how they look, and a
   reader's accessibility font still wins on screen. Left out: images and
   tables. The set can grow later but never shrink.
+
+### 2026-12-18 (two people, one browser: signing out takes the notebook off it, and a first link asks first)
+
+BVJ asked whether two accounts could share one browser, each with its own
+passkey. The website's Claude found, with a test that drives the real
+pages over the service's own code, that they couldn't be kept apart: after
+one person signed out, the browser kept that notebook, and the next
+person's new account in the same browser took it in and synced it to their
+devices, with nothing said. BVJ: “plausible enough to need to be
+addressed,” and of the two fixes offered, “Yes, both.” Without an account,
+nothing removes a notebook but the reader (BVJ: “nothing should remove it
+without them explicitly initiating a delete”); with one, being signed in
+becomes part of how it works.
+
+1. **Signing out takes the notebook off the browser once all of it is in
+   the account**, and signing in again brings it back. Where something may
+   not be (changes waiting, entries refused or held back, a pass not
+   finished), the only choices are “Keep notebook here and sign out” and
+   “Back up…”, never removing. With the key on “this device only,” where
+   coming back takes the recovery code or another device, keeping it is
+   offered beside signing out. Deleting the account and “Stop syncing in
+   this browser” keep the notebook. This reverses item 9 of the call's
+   picks (2026-11-23).
+2. **The question stays one step, with a red button** (BVJ: “red button
+   but not a third press”). **No “shared computer” box** (BVJ's own
+   thought, answered by BVJ: once there's an account, a reader would always
+   want to be signed in, or changes are made offline until a sign-in they
+   may never think to make).
+3. **A browser that holds notes asks before a first link adds them**, with
+   a count (“This browser already has 12 notes, 5 highlights, and 2
+   bookmarks. Are they yours?”), “Yes, add them to my notebook,” and “No,
+   sign out,” which links nothing. Labels, places, and settings alone ask
+   nothing.
+
+BVJ took the sign-out's words as drafted (“Use them”). **The first-link
+question's words are Claude's second draft**, after BVJ said the first
+“need work,” and wait for BVJ. The spec's “Signing out” and “Still open,”
+173, say what was built, and `STUDY-DESK-FOR-THE-APPS.md` asks BDR
+whether the apps have the same gap (ask 54).
 
 ### 2026-12-18 (162 kept after ask 51)
 

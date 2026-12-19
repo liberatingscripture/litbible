@@ -2039,10 +2039,21 @@ protects, and what it doesn’t.” Losing a way to sign in doesn’t touch the 
   If they lose the passkey they can’t sign in, and the recovery code can’t help by itself. Under
   the default it matters more, since signing in is the reader’s only way back.
 - **Signing out** removes the device’s session, keyring, device key, and signing key, and its entry
-  and sealed copy on the service. The device’s own notebook stays. Signing back in means joining
-  again: by the spare key under the default, by passkey under “follows my account,” otherwise by
-  approval or the code. Signing out is the reader’s own act on a device they hold, so the key
-  doesn’t change.
+  and sealed copy on the service. **Where everything the device made has reached the service, it
+  takes the notebook off the device too** (BVJ, 2026-12-18; “Still open,” 173), so the next person
+  to sign in there neither finds it nor carries it into their own account. Where something may not
+  have reached the service (changes waiting, entries refused or held back, a pass not finished),
+  the device keeps its notebook and says why, offering a backup first; under “this device only”
+  the reader may keep it anyway, since coming back there takes approval or the code. Signing out
+  after a stop (the device removed, another notebook, no keys) keeps it, as before. Signing back
+  in means joining again: by the spare key under the default, by passkey under “follows my
+  account,” otherwise by approval or the code, and the notebook comes back from the service.
+  Signing out is the reader’s own act on a device they hold, so the key doesn’t change.
+- **A device that holds a notebook of its own asks before its first link** (BVJ, 2026-12-18;
+  “Still open,” 173). Setting up or joining adds every record the device holds to the account’s
+  notebook, so the reader is told how much is there and asked whether it is theirs; “no” ends the
+  sign-in, links nothing, and leaves the device’s notebook as it was. A device rejoining after a
+  stop asks nothing: what it holds came from the account.
 - **How sessions are kept** is under “The service’s interface,” “How a request is carried”: 30
   days from a sign-in, and an open session kept alive by use for up to a year. This file asks only
   that no session token is made from, or stands in for, any key here, and that a session is open
@@ -7042,3 +7053,23 @@ it yet.
      no `provider` refusal, since with 167’s pick nothing is called. The other way answers every
      failure `not_allowed` by `attestation`, one word with no reason, as Turnstile does. **For
      BDR**: the two words, treated alike in what a reader sees.
+
+**173 is what two people using one browser had to decide** (2026-12-18; “Signing out,” and the
+item after it, under “Sign-in”).
+
+173. **Signing out takes a synced notebook off the device, and a device asks before its first
+     link adds what it holds** (BVJ, 2026-12-18). Until then a device kept its notebook through
+     signing out, and the next account set up or signed in there took that notebook in and synced
+     it to the new account’s devices: two people sharing a computer merged their notebooks without
+     a word, and once synced it could not be undone. **The website, as built**: signing out clears
+     the browser’s notebook only where the sync is up to date with nothing waiting, refused, or
+     held back (asked when the question is drawn and again at the press), and only once no other
+     tab of the browser is syncing (or after ten seconds); otherwise “Keep notebook here and sign
+     out” and “Back up…” are the only choices. With the key on “this device only,” keeping it is
+     offered beside signing out. A browser holding notes, highlights, bookmarks, saved passages,
+     saved footnotes, sheets, or collections asks “Are they yours?” before a first setup or join;
+     labels, places, and settings alone ask nothing. Deleting the account and stopping after a stop
+     keep the notebook, and without an account nothing removes it but the reader. Nothing in the
+     service, the format, or the vectors changes. **For BDR**: whether each app has the same gap
+     (signed out of one account, then set up or signed in to another on the same device), and if
+     so whether it takes the same two steps.

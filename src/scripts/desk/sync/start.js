@@ -19,11 +19,13 @@
 //       The running connector, or null: status(), subscribe(), syncNow(),
 //       setSession(), call(), device(), keyring(), adopt()
 //       (./connector.js says what each does).
-//   unlink({ store })
+//   unlink({ store, forget })
 //       Signing this browser out of syncing: its keys, its session, and the
-//       sync's state go. The notebook stays in the browser, whole. It waits
-//       for a pass already running, so nothing comes in or goes out after it
-//       returns.
+//       sync's state go. The notebook stays in the browser, whole, unless
+//       `forget`: then it goes too, once no tab is syncing (signing out of
+//       an account whose notebook is all in it; the account pages' rule 14).
+//       It waits for a pass already running, so nothing comes in or goes out
+//       after it returns.
 //
 // ONE NOTEBOOK AT A TIME (the plan's C5). A browser is linked to one account
 // notebook or none. `linkNotebook` refuses a browser already linked to
@@ -34,7 +36,7 @@
 
 import { deskCtx } from "../desk-ctx.js";
 import { sealKeyring, toBase64url } from "../../../lib/desk-crypto.mjs";
-import { SYNC_META, allowedService, makeLink, readLink } from "../../../lib/desk-sync-link.mjs";
+import { SYNC_LOCK, SYNC_META, allowedService, makeLink, readLink } from "../../../lib/desk-sync-link.mjs";
 import { createConnector } from "./connector.js";
 import { mountStatusLines } from "./status-line.js";
 import { mountAccountNotice } from "./account-notice.js";
@@ -226,7 +228,7 @@ export function linkNotebook({ store, service, token, notebook, device, keyring,
  * signing out and "Stop syncing" both end the device's session there first
  * (../account/notebook.js), not here.
  */
-export function unlink({ store }) {
+export function unlink({ store, forget = false }) {
   return inTurn(async () => {
     await stopCurrent();
     // The link first: from here no tab starts a connector, whatever becomes of the rest.
@@ -237,5 +239,25 @@ export function unlink({ store }) {
     } finally {
       db.close();
     }
+    if (forget) await whenNoTabSyncs(() => store.forgetAll());
   });
+}
+
+/** How long taking the notebook away waits for another tab to stop syncing before it goes ahead. */
+export const FORGET_WAIT_MS = 10_000;
+
+/**
+ * Runs `work` once no tab is syncing. The leading tab holds the sync's lock
+ * while it leads and lets go once stopped, which every tab does on hearing
+ * the link go (store.js's `followLink`), so a merge another tab was running
+ * can't write into the notebook after it was taken away. A tab that never
+ * lets go (one the browser has frozen) is waited for `FORGET_WAIT_MS`.
+ */
+function whenNoTabSyncs(work) {
+  const locks = env.locks ?? globalThis.navigator?.locks;
+  if (!locks?.request) return work();
+  let ran = null;
+  const once = () => (ran ??= work());
+  const wait = new Promise((resolve) => (env.setTimer ?? setTimeout)(resolve, FORGET_WAIT_MS));
+  return Promise.race([locks.request(SYNC_LOCK, once), wait.then(once)]);
 }
