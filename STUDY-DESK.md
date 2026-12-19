@@ -6591,15 +6591,34 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
      2. **The website's client id** (Claude, a PR):
         `PROVIDER_CLIENTS.google` in `src/lib/desk-account-providers.mjs`
         is the web client, `1077802480171-od1i…7jm3`, already in the
-        service's `GOOGLE_CLIENT_IDS`.
+        service's `GOOGLE_CLIENT_IDS`. **Done for both** (2026-12-18, on
+        Featherboa's branch, in the sign-in buttons' PR, branch
+        `claude/web-sign-in-buttons-aeab18`), Apple's `com.litbible.web`
+        beside it; `main` keeps both `null`.
      3. **Google's rules for its button** (Claude proposes, BVJ decides):
         its mark, wording, and colors, where today's is a plain button.
+        **Done for both** (BVJ, 2026-12-18, Option 1 of three mocks, and
+        “use Google's font”): white by day and by night with Google's gray
+        edge, “Sign in with Apple” and “Sign in with Google,” each
+        company's own mark (Apple's logo beside the page's words, Google's
+        G and words in Google's lettering, or in the reader's face once
+        one is chosen in the Display tray), the same room before each mark
+        and the same gap to the words, one above the other at one width,
+        and nothing leaving them at 320px (`src/styles/CLAUDE.md`, “The
+        kit”). How Safari draws Google's G, a gradient, is still to see.
      4. **`/privacy`'s sentence** (Claude proposes, BVJ decides): it says
-        Google sign-in “is not yet.”
+        Google sign-in “is not yet.” **Done** (BVJ, 2026-12-18):
+        “(not offered yet)” is gone from /privacy's “Signing in,” the
+        help page's “An account” names both buttons, and the storage
+        paragraph says what the note left on the way to Apple or Google
+        holds and when it is removed.
      5. **A try in a real browser** (BVJ, with Claude): a first sign-in,
         a canceled one, adding Google as a way in to an account that has
         one, and both return addresses, `/account/` and
         `/delete-account/` (`src/scripts/desk/account/CLAUDE.md`, rule 19).
+        Google can be tried from the dev server, at
+        `localhost:4321/account/?account=preview`; Apple only from the beta
+        address, once the sign-in buttons' PR is on Featherboa's branch.
      6. **Before launch** (BDR, with BVJ for the domain): verify
         `litbible.net` in Google Search Console (a DNS record on BVJ's
         Cloudflare), add the consent screen's logo, pass Google's brand
@@ -6627,9 +6646,8 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
      addresses beside litbible.net's (`https://beta2027.litbible.net/account/`
      and `/delete-account/`), taken out after the launch. **Those are on
      both providers** (BDR, 2026-12-18, ask 45.2). What is left for the
-     buttons is the website's: steps 2 to 5, for each provider, on
-     Featherboa's branch (`PROVIDER_CLIENTS` is still `null` for both, there
-     and on `main`). **BDR's new Apple key** comes before production.
+     buttons is the website's: step 5, the try, for each provider; steps
+     2 to 4 are done for both on Featherboa's branch. **BDR's new Apple key** comes before production.
      **Android's Apple sign-in** (BVJ, 2026-11-30, under “Decisions”):
      a third return address on the Services ID,
      `https://litbible.net/app/sign-in/apple/` (BDR), and a small page at

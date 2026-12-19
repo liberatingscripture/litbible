@@ -126,7 +126,7 @@
                      #   key; desk-account-words, every word the account
                      #   pages say and the switch's key; and
                      #   desk-account-providers, the website's half of
-                     #   Sign in with Apple and with Google, off; see
+                     #   Sign in with Apple and with Google; see
                      #   src/scripts/desk/account/CLAUDE.md);
                      #   the scrub a fetched
                      #   page's parts get before a pane imports them

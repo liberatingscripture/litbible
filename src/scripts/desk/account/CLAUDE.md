@@ -24,8 +24,9 @@ not seen in a real browser is under step 4h in `STUDY-DESK.md`. **A
 request that waits and a device that joined are also said on the page
 being read** (BVJ, 2026-11-25), by the sync's own code:
 `src/scripts/desk/sync/CLAUDE.md`, rule 11. Not built: the final words of
-the first-time choice (step 4j). Sign in with Apple and with Google are built
-and off (rule 19). **The choices Claude made while building are BVJ's
+the first-time choice (step 4j). Sign in with Apple and with Google are on,
+each button drawn by its company's rules, and neither is yet tried against
+the real provider (rule 19). **The choices Claude made while building are BVJ's
 now** (2026-11-25, “yes” to each of the eight listed under step 4h): the
 header's tiles, its “Sign out,” and “Account” in the menu sheet (rule
 17), a heading not drawn twice (rule 18), no announcement here
@@ -370,32 +371,43 @@ where accounts are closed (rule 11). The announcement popover stays off all thre
     the old `account__` names, which stay as hooks; `account.css` says only
     where each sits. **Signing in has no filled button** (AC-06, AC-07):
     Apple and Google come first once on, then "Sign in with a passkey,"
-    tinted, and "Create account," plain. A
+    tinted, one column at one width and the site's button size (BVJ,
+    2026-12-18, layout B: `.account__ways-in`), and under it "Create
+    account," plain, beside its note, since it only makes a passkey. A
     step that waited checks `ui.live()` before it draws. **An “Are you
     sure” is `confirmBox`, shown with `focusConfirm`** (Audit 9, AC9-1):
     focus goes to its question, never to the button that does it; the
     group is named by the question and that button described by it;
     Escape is Cancel, and neither cancels while the step runs. Cancel
     puts focus back where the reader asked.
-19. **Sign in with Apple and with Google are built and off**
-    (`desk-account-providers.mjs`'s header is the account of it). A
-    provider is offered only when the service lists it **and**
-    `PROVIDER_CLIENTS` has the website's client id for it; both are null,
-    none is guessed, and **neither has been tried from the website** (the
-    service takes both in the preview from the iOS app; its README,
-    "Apple and Google"). With
-    none set the page asks the service nothing more and draws no button.
+19. **Sign in with Apple and with Google are on** (2026-12-18, for the
+    private beta; `desk-account-providers.mjs`'s header is the account of
+    it). A provider is offered only when the service lists it **and**
+    `PROVIDER_CLIENTS` has the website's client id for it (BDR's two,
+    which the service's `*_CLIENT_IDS` list); with none set the page asks
+    the service nothing more and draws no button. **Neither has been
+    tried from the website against the real provider yet**
+    (`STUDY-DESK.md`, "Before accounts open," "Apple and Google": Google
+    from the dev server with `?account=preview`, Apple from the beta
+    address, which alone has its return address registered).
     The flow is a navigation to the provider's page and back with the
     identity token after the `#`: no script of theirs and no new origin in
     the CSP. The page keeps the service's challenge and a random `state`
     for five minutes, takes the answer out of the address before anything
     else runs, and sends the token on only when the state is the one it
-    kept. **Turning one on** means: the id in `PROVIDER_CLIENTS` and among
-    the service's `*_CLIENT_IDS`; both of `RETURN_PATHS` registered with
-    the provider; a try against the real provider in a real browser,
-    including a canceled sign-in and Apple's code exchange; each
-    provider's own rules for its button (they are plain buttons today);
-    and `/privacy`'s sentence, which says “it is not yet.” **With one on,
+    kept; a note a sign-in abandoned on the provider's page left is
+    dropped by the next visit once its five minutes are past
+    (`keptLapsed`). **Each button is drawn by its company's rules**
+    (`providerButton` in `ui.js`, the kit's provider level;
+    `src/styles/CLAUDE.md`, "The kit"; BVJ, 2026-12-18, Option 1, at the
+    site's button size in one column with the passkey, layout B). Either
+    makes an account on its first sign-in, so “Create account” is for a
+    passkey alone (`providerSignIn` in the service's `signin.js`). The
+    home's “Add Sign in with Apple” and “Add Sign in with Google”
+    (`notebook.js`) are still the kit's plain buttons. `/privacy`'s
+    storage paragraph names the note and when it goes (BVJ approved the
+    words, 2026-12-18), so a change to `keptLapsed` or to what the note
+    holds changes that sentence too. **With one on,
     the sign-in screen leads with Apple and Google, and the passkey and
     “Create account” come beneath** (BVJ, 2026-11-26; the spec's 108),
     drawn as rule 18 says, with one on or none: the passkey tinted and

@@ -183,7 +183,9 @@
      its name under 900px, a button's words wrapping),
      `pages/release-notes.css` (a month's count under it),
      `pages/about.css` and `pages/license.css` (a question's padding and the
-     gap before its caret under 360px, Q478), and
+     gap before its caret under 360px, Q478), `pages/account.css` (a
+     button's words wrapping inside it, as “Sign in with a passkey” must
+     at 320px), and
      `pages/apps-site.css` (the hero's title, a button's words). Prefer
      **buying back space over shrinking type** — an accessibility font is the
      last thing that should be made smaller. The header keeps the menu button
@@ -758,6 +760,31 @@
   words at the Text size, beside a level's class (`kit-btn kit-btn--filled
   kit-btn--large`). /apps' store buttons take it (`apps.astro`), and
   Home's buttons (BVJ, for E258; Q460); a new use is BVJ's to choose.
+- **Sign in with Apple and with Google are the kit's one level in other
+  companies' colors, `.kit-btn--provider`** (BVJ, 2026-12-18, Option 1;
+  AC-07): white by day and by night, Google's gray edge, Google's
+  near-black words and Apple's black (`--color-provider*` and
+  `--color-on-apple` in `tokens.css`), since Apple allows no black button
+  on a dark page and neither company allows its button in the site's
+  colors. The marks are the companies' own (`IMAGE-CREDITS.md`): Apple's
+  logo inline in the words' color beside the page's words, and Google's
+  picture of its G and its words in Google's lettering, the words heard
+  from a hidden span (`providerButton` in `desk/account/ui.js`). **A face
+  chosen in the Display tray reaches Google's words too** (BVJ,
+  2026-12-18: “unless Google prohibits it”; its guidelines name Google
+  Sans Medium and forbid no other): the picture is cut to its G and gap
+  (`object-fit`), and the hidden words are drawn in that face. **Both
+  buttons have the same room before the mark and the same gap to the
+  words** (Apple's file's room, Google's gap, in em of the words' size).
+  **They are the site's button size** (BVJ, 2026-12-18, layout B): their
+  words at the label's size, about Google's own standard button, 40px
+  tall. On the sign-in screen they and “Sign in with a passkey” are one
+  column, one width and one height (`.account__ways-in`, `account.css`),
+  and step their size down with its width (`7.4cqi`), so nothing leaves
+  them at 320px; in OpenDyslexic the words wrap inside the button rather
+  than shrink. Forced colors leave their colors alone,
+  Google's words being a picture. A new place for them is BVJ's to
+  choose.
 - **Words on a button are deep green; a tab's and a row's are the ink**,
   green only when on (queue Q14).
 - **A row of choices in settings is one outlined row, `.kit-segments`**

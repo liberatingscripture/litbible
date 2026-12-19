@@ -81,6 +81,17 @@
      page's sheets and panel dim with it (queue Q46). */
   --color-scrim: rgba(0, 0, 0, 0.4);
 
+  /* Sign in with Apple and with Google, in the companies' own colors (BVJ,
+     2026-12-18, Option 1): white by day and by night, Google's gray edge
+     on both, Google's near-black words and Apple's black ones. Night keeps
+     them, since Apple allows no black button on a dark page and neither
+     company allows its button in the site's colors (kit.css, "Sign in
+     with Apple and with Google"). */
+  --color-provider: #FFFFFF;
+  --color-provider-edge: #747775;
+  --color-on-provider: #1F1F1F;
+  --color-on-apple: #000000;
+
   /* The four highlighter colors, unchanged by day ("Color"). */
   --hl-yellow: rgba(255, 210, 0, 0.36);
   --hl-green: rgba(160, 210, 40, 0.36);

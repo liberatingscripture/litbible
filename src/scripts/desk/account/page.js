@@ -43,13 +43,13 @@ import {
   signInWithProvider,
   signUpWithPasskey,
 } from "../../../lib/desk-account-session.mjs";
-import { PROVIDERS, PROVIDER_CLIENTS, answersKept, anyClient, authorizeAddress, offered, readReturn, returnAddress } from "../../../lib/desk-account-providers.mjs";
+import { PROVIDERS, PROVIDER_CLIENTS, answersKept, anyClient, authorizeAddress, keptLapsed, offered, readReturn, returnAddress } from "../../../lib/desk-account-providers.mjs";
 import { passkeysHere } from "../../../lib/desk-passkey.mjs";
 import { SERVICES, allowedService, peekLink } from "../../../lib/desk-sync-link.mjs";
 import { createApi } from "../sync/service.js";
 import { openSyncDb } from "../sync/sync-db.js";
 import { keptShown, noticesBox, noticesList } from "./notices.js";
-import { button, confirmBox, focusConfirm, h, screens } from "./ui.js";
+import { button, confirmBox, focusConfirm, h, providerButton, screens } from "./ui.js";
 
 /** The code a scanned or followed link carries after its `#` (`#a=<16 characters>`), or null. Nothing after a `#` is ever sent. */
 export function codeInHash(hash) {
@@ -317,20 +317,16 @@ export async function start({ root = document.querySelector("[data-account-page]
           ),
         );
       }
-      // Apple and Google first; they need no passkey. "Sign in with a passkey" is the quieter one after
-      // them, tinted, so signing in has no filled button, with Apple and Google on or not (Featherboa,
-      // AC-06 and AC-07). Each provider's own rules for its button come with turning it on (rule 19).
-      if (list.length) parts.push(h("div", { class: "account__actions" }, list.map((provider) => button(ui, SIGN_IN_WITH[provider], () => leaveFor(provider, "signIn")))));
+      // Apple and Google first; they need no passkey, each drawn by its company's own rules (rule 19).
+      // "Sign in with a passkey" is the quieter one after them, tinted, so signing in has no filled
+      // button, with Apple and Google on or not (Featherboa, AC-06 and AC-07). The ways in are one
+      // column at one width and the site's button size (BVJ, 2026-12-18, layout B); "Create account,"
+      // which makes a passkey, goes under them beside its note.
+      const providers = list.map((provider) => providerButton(ui, provider, SIGN_IN_WITH[provider], () => leaveFor(provider, "signIn")));
+      const passkey = can ? button(ui, WORDS.signInPasskey, signIn, { kind: "tinted" }) : null;
+      if (providers.length || passkey) parts.push(h("div", { class: "account__ways-in" }, providers, passkey));
       if (can) {
-        parts.push(
-          h(
-            "div",
-            { class: "account__actions" },
-            button(ui, WORDS.signInPasskey, signIn, { kind: "tinted" }),
-            kind === "delete" ? null : button(ui, WORDS.create, () => signUp(check)),
-          ),
-        );
-        if (kind !== "delete") parts.push(check, h("p", { class: "account__hint", text: WORDS.createNote }));
+        if (kind !== "delete") parts.push(h("div", { class: "account__actions" }, button(ui, WORDS.create, () => signUp(check))), check, h("p", { class: "account__hint", text: WORDS.createNote }));
       } else {
         parts.push(h("p", { class: "account__note", text: WORDS.noPasskeys }));
       }
@@ -482,6 +478,8 @@ export async function start({ root = document.querySelector("[data-account-page]
     if (back) {
       await comeBack();
     } else {
+      // A sign-in abandoned on Apple's or Google's page left its note; one past its five minutes goes.
+      if (keptLapsed(await db.get("provider"))) await db.set({ provider: undefined });
       await refresh();
       await route();
     }

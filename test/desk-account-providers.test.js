@@ -1,16 +1,18 @@
 // test/desk-account-providers.test.js
 //
 // The website's half of Sign in with Apple and with Google (the plan's step
-// 4h; src/lib/desk-account-providers.mjs). Both are OFF: the website has no
-// client id for either, so the first tests hold that no reader meets them.
-// The rest turn them on with made-up ids and drive the real page against the
-// service's own code, with both providers stood in for
-// (test/helpers/fake-providers.mjs). Neither provider itself has ever been
-// tried; what these tests prove is the page's side and that the two halves
-// fit each other.
+// 4h; src/lib/desk-account-providers.mjs). Both are ON since 2026-12-18: the
+// first tests hold the website's two client ids to the ones the service
+// accepts, and a page with none to offering neither. The rest drive the
+// real page with made-up ids against the service's own code, with both
+// providers stood in for (test/helpers/fake-providers.mjs). What these
+// tests prove is the page's side and that the two halves fit each other;
+// a try against the real providers is a real browser's (STUDY-DESK.md,
+// "Before accounts open," "Apple and Google," step 5).
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 
 import "./helpers/browser-env.mjs";
 
@@ -30,19 +32,26 @@ async function kept(b, key) {
   }
 }
 
-/* ── Off ────────────────────────────────────────────────────────────────── */
+/* ── The website's ids ──────────────────────────────────────────────────── */
 
-test("no client id is configured, and none is guessed", () => {
-  assert.deepEqual({ ...P.PROVIDER_CLIENTS }, { apple: null, google: null });
-  assert.equal(P.anyClient(), false);
-  assert.deepEqual(P.offered(["passkey", "apple", "google"]), [], "on at the service is not enough");
+test("the website's client ids are the ones both of the service's environments accept", () => {
+  const config = readFileSync(new URL("../workers/notebook-service/wrangler.jsonc", import.meta.url), "utf8");
+  for (const [provider, name] of [["apple", "APPLE_CLIENT_IDS"], ["google", "GOOGLE_CLIENT_IDS"]]) {
+    const lists = [...config.matchAll(new RegExp(`"${name}":\\s*"([^"]*)"`, "g"))].map((m) => m[1].split(",").map((id) => id.trim()));
+    assert.equal(lists.length, 2, `${name} in the preview and in production`);
+    for (const list of lists) assert.ok(list.includes(P.PROVIDER_CLIENTS[provider]), `${provider}'s web client among ${name}`);
+  }
+  assert.equal(P.PROVIDER_CLIENTS.apple, "com.litbible.web", "Apple's Services ID");
+  assert.match(P.PROVIDER_CLIENTS.google, /^\d+-[0-9a-z]+\.apps\.googleusercontent\.com$/, "Google's web client");
+  assert.deepEqual(P.offered(["passkey", "apple", "google"]), ["apple", "google"]);
+  assert.deepEqual(P.offered(["passkey"]), [], "a client id is not enough: the service must list it too");
 });
 
 test("with no client id the page offers neither, and asks the service nothing more than before", async () => {
   const idp = await fakeProviders();
   try {
     const w = world(idp.env); // on at the service
-    const page = await openPage(browser(w));
+    const page = await openPage(browser(w), { env: { providerClients: { apple: null, google: null } } });
     await page.shows(WORDS.signInPasskey);
     await new Promise((r) => setTimeout(r, 20));
     assert.deepEqual(page.labels(), [WORDS.signInPasskey, WORDS.create]);
@@ -67,6 +76,8 @@ test("a provider is offered only when the service lists it and the website has i
 test("a reader comes back to the page they left, and only an account page is such a page", () => {
   assert.equal(P.returnAddress({ origin: "https://litbible.net", pathname: "/account/" }), "https://litbible.net/account/");
   assert.equal(P.returnAddress({ origin: "https://litbible.net", pathname: "/delete-account/" }), "https://litbible.net/delete-account/");
+  assert.equal(P.returnAddress({ origin: "https://beta2027.litbible.net", pathname: "/account/" }), "https://beta2027.litbible.net/account/", "the beta's own address");
+  assert.equal(P.returnAddress({ origin: "http://localhost:4321", pathname: "/delete-account/" }), "http://localhost:4321/delete-account/", "the dev server's");
   assert.equal(P.returnAddress({ origin: "https://litbible.net", pathname: "/account/connect/" }), null);
   assert.equal(P.returnAddress({ origin: "https://litbible.net", pathname: "/john-3/" }), null);
 });
@@ -111,6 +122,19 @@ test("an answer is taken only for what this browser kept: the same state, the sa
   assert.equal(ok({ ...back, state: "short" }, { ...keptOne, state: "short" }), false);
   assert.equal(ok(back, keptOne, at + P.RETURN_MS + 1), false, "too late");
   assert.equal(ok(back, keptOne, at - 1), false, "a clock that went back");
+});
+
+test("a note kept for an answer lapses with its five minutes, or when it isn't the page's", () => {
+  const at = 1_000_000;
+  const keptOne = { v: 1, provider: "apple", purpose: "signIn", challenge: "c", state: "s".repeat(32), redirect: "r", service: "https://svc", at };
+  assert.equal(P.keptLapsed(undefined, at), false, "nothing kept, nothing to drop");
+  assert.equal(P.keptLapsed(null, at), false);
+  assert.equal(P.keptLapsed(keptOne, at + P.RETURN_MS), false, "still in time: another tab may be mid-sign-in");
+  assert.equal(P.keptLapsed(keptOne, at + P.RETURN_MS + 1), true, "past its five minutes");
+  assert.equal(P.keptLapsed(keptOne, at - 1), true, "dated ahead of a clock that went back");
+  assert.equal(P.keptLapsed({ ...keptOne, v: 2 }, at), true, "not the page's shape");
+  assert.equal(P.keptLapsed({ ...keptOne, at: "now" }, at), true);
+  assert.equal(P.keptLapsed("a string", at), true);
 });
 
 /* ── The page, with both on ─────────────────────────────────────────────── */
@@ -161,6 +185,78 @@ test("Sign in with Google: the page leaves with the service's challenge, and com
     await page.shows(WORDS.homeTitle);
     await synced(page);
     assert.deepEqual(w.service.failures, []);
+  } finally {
+    idp.restore();
+  }
+});
+
+test("each button is drawn by its company's rules: Apple's logo beside the page's words, Google's own picture of its G and words", async () => {
+  const { idp, w, env } = await on();
+  try {
+    const page = await openPage(browser(w), { env });
+    await until(() => page.button(WORDS.signInGoogle), "the providers' buttons");
+    const list = page.root.querySelector(".account__ways-in");
+    assert.ok(list, "the ways in are one column, which kit.css's sizes measure");
+    assert.deepEqual([...list.children].map((b) => b.dataset.provider ?? b.textContent), ["apple", "google", WORDS.signInPasskey], "Apple and Google, then the passkey, at one width (BVJ, layout B)");
+    const create = page.button(WORDS.create);
+    assert.equal(list.contains(create), false, "“Create account” is under the column, not one of the ways in");
+    assert.equal(list.nextElementSibling, create.parentElement, "and right after it, beside its note");
+    for (const b of [...list.children].filter((b) => b.dataset.provider)) {
+      assert.equal(b.classList.contains("kit-btn"), true);
+      assert.equal(b.classList.contains("kit-btn--provider"), true, "the kit's provider level, not one of the site's own");
+      assert.equal(b.type, "button");
+    }
+    const apple = page.button(WORDS.signInApple);
+    const logo = apple.querySelector("svg.kit-provider__apple");
+    assert.ok(logo, "Apple's logo, drawn inline in the words' color");
+    assert.equal(logo.getAttribute("aria-hidden"), "true");
+    assert.equal(logo.getAttribute("viewBox"), "0 0 42.062 44", "Apple's file, widened to Google's gap");
+    assert.equal(logo.querySelector("path").getAttribute("fill"), "currentColor");
+    assert.equal(apple.querySelector(".kit-provider__words").classList.contains("sr-only"), false, "Apple's words are the page's, drawn");
+    const google = page.button(WORDS.signInGoogle);
+    const picture = google.querySelector("img.kit-provider__google");
+    assert.equal(picture.getAttribute("src"), "/images/google-sign-in.svg");
+    assert.equal(picture.getAttribute("alt"), "", "the words beside it name the button");
+    const words = google.querySelector(".kit-provider__words");
+    assert.equal(words.textContent, WORDS.signInGoogle);
+    assert.equal(words.classList.contains("kit-provider__heard"), true, "heard, while the picture draws them in Google's lettering");
+    // A face the reader chose in the Display tray reaches Google's words: the picture is cut to its G
+    // and gap, and the words are drawn. happy-dom draws no cascade, so the rules themselves are read.
+    const kit = readFileSync(new URL("../src/styles/kit.css", import.meta.url), "utf8");
+    const rule = (selector) => {
+      const at = kit.indexOf(`\n${selector} {`);
+      return at < 0 ? "" : kit.slice(at, kit.indexOf("}", at));
+    };
+    assert.match(rule("html[data-font] .kit-provider__google"), /object-fit: cover;[\s\S]*object-position: 0 50%;/, "cut to its G");
+    assert.match(rule("html[data-font] .kit-provider__google"), /inline-size: 2\.7643em;/, "the G and its gap, 38.70 of the picture's 14 to the em");
+    assert.match(rule("html[data-font] .kit-provider__heard"), /position: static;[\s\S]*clip-path: none;/, "the words drawn in the reader's face");
+    assert.equal(readFileSync(new URL("../public/images/google-sign-in.svg", import.meta.url), "utf8").includes('viewBox="3.710 10 163.080 20"'), true, "the picture is cut to the room ui.js and kit.css expect");
+  } finally {
+    idp.restore();
+  }
+});
+
+test("a note left by a sign-in abandoned on the provider's page goes on the next visit once its five minutes are past", async () => {
+  const { idp, w, env } = await on();
+  try {
+    const b = browser(w);
+    const note = (at) => ({ v: 1, provider: "apple", purpose: "signIn", challenge: "c", state: "s".repeat(32), redirect: "https://litbible.net/account/", service: "https://svc", at });
+    const write = async (value) => {
+      const db = await openSyncDb({ idb: b.idb });
+      try {
+        await db.set({ provider: value });
+      } finally {
+        db.close();
+      }
+    };
+    await write(note(Date.now() - 60 * 1000));
+    let page = await openPage(b, { env });
+    await until(() => page.button(WORDS.signInApple), "the providers' buttons");
+    assert.ok(await kept(b, "provider"), "a note still in time stays: another tab may be mid-sign-in");
+    await write(note(Date.now() - P.RETURN_MS - 1000));
+    page = await openPage(b, { env });
+    await until(() => page.button(WORDS.signInApple), "the providers' buttons");
+    assert.equal(await kept(b, "provider"), undefined, "past its five minutes, it goes");
   } finally {
     idp.restore();
   }
