@@ -10295,8 +10295,12 @@ code, 2026-12-18):
   removed; an absolute `https://beta2027.litbible.net/*` rule in
   `_headers`, the form Cloudflare's “Headers” page documents; and the
   launch-order lines (that build plan's, Phase 6's, `SITE-FEATHERBOA.md`'s,
-  the desk's) moved to decision 3. Not seen on the address until BVJ's
-  step in Cloudflare is done and the branch's next build is live there.
+  the desk's) moved to decision 3. **Seen live the same day**, once BVJ's
+  step in Cloudflare was done and the pull request (#933) merged: “Sign
+  in” in the header and the sign-in screen at `/account/` on the address,
+  production answering its preflight for that origin, and the noindex
+  header there and not on litbible.net; the branch's `pages.dev` preview
+  said “Accounts are not open yet.” No account was made there.
 - **Nothing** for the Turnstile widget (its hostnames take in their
   subdomains) or for passkeys, whose relying party stays `litbible.net`:
   one made on the beta address works on litbible.net after the launch. A
@@ -10313,6 +10317,21 @@ protection of previews doesn't reach a custom domain): the branch's
 `pages.dev` preview address is already open to anyone who has it, and
 Access would make every tester enter a code sent by email before seeing
 the site. The `_headers` rule above keeps it out of search engines.
+
+**A branch's preview shows the account pages' look** (BVJ, the same day,
+“Show the look”). With the switch out, every `pages.dev` address was
+closed, so a pull request that changed the account pages (the Apple and
+Google buttons, #937) couldn't be seen on its preview before it merged,
+which BVJ's rule that a change stays unmerged until seen needs. An
+address ending in `.litbible.pages.dev` now keeps `?account=preview`
+alone, which opens the pages as a look: drawn as if the service had
+answered, every way to sign in on, and each step answered “This is a
+preview of how the page looks, so signing in doesn’t work here. Nothing
+was sent.” Nothing reaches a service (none takes the address, and
+passkeys belong to `litbible.net`), and `litbible.pages.dev`, `main`'s
+own, stays closed. Only the signed-out screens can be seen that way. It
+isn't the beta address's, so it doesn't come down with it at the launch
+(`src/scripts/desk/account/CLAUDE.md`, rule 11).
 
 **The timeline** (BVJ, the same day, to the timeline BDR asked for):
 “Featherboa launches with the accounts/apps, so whenever we decide we're
