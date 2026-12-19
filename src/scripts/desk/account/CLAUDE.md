@@ -361,7 +361,9 @@ where accounts are closed (rule 11). The announcement popover stays off all thre
     the old `account__` names, which stay as hooks; `account.css` says only
     where each sits. **Signing in has no filled button** (AC-06, AC-07):
     Apple and Google come first once on, then "Sign in with a passkey,"
-    tinted, and "Create account," plain. A
+    tinted, one column at one width and the site's button size (BVJ,
+    2026-12-18, layout B: `.account__ways-in`), and under it "Create
+    account," plain, beside its note, since it only makes a passkey. A
     step that waited checks `ui.live()` before it draws. **An “Are you
     sure” is `confirmBox`, shown with `focusConfirm`** (Audit 9, AC9-1):
     focus goes to its question, never to the button that does it; the
@@ -387,7 +389,10 @@ where accounts are closed (rule 11). The announcement popover stays off all thre
     dropped by the next visit once its five minutes are past
     (`keptLapsed`). **Each button is drawn by its company's rules**
     (`providerButton` in `ui.js`, the kit's provider level;
-    `src/styles/CLAUDE.md`, "The kit"; BVJ, 2026-12-18, Option 1). The
+    `src/styles/CLAUDE.md`, "The kit"; BVJ, 2026-12-18, Option 1, at the
+    site's button size in one column with the passkey, layout B). Either
+    makes an account on its first sign-in, so “Create account” is for a
+    passkey alone (`providerSignIn` in the service's `signin.js`). The
     home's “Add Sign in with Apple” and “Add Sign in with Google”
     (`notebook.js`) are still the kit's plain buttons. `/privacy`'s
     storage paragraph names the note and when it goes (BVJ approved the

@@ -195,10 +195,13 @@ test("each button is drawn by its company's rules: Apple's logo beside the page'
   try {
     const page = await openPage(browser(w), { env });
     await until(() => page.button(WORDS.signInGoogle), "the providers' buttons");
-    const list = page.root.querySelector(".account__providers");
-    assert.ok(list, "the two have a list of their own, which kit.css's sizes measure");
-    assert.deepEqual([...list.children].map((b) => b.dataset.provider), ["apple", "google"]);
-    for (const b of list.children) {
+    const list = page.root.querySelector(".account__ways-in");
+    assert.ok(list, "the ways in are one column, which kit.css's sizes measure");
+    assert.deepEqual([...list.children].map((b) => b.dataset.provider ?? b.textContent), ["apple", "google", WORDS.signInPasskey], "Apple and Google, then the passkey, at one width (BVJ, layout B)");
+    const create = page.button(WORDS.create);
+    assert.equal(list.contains(create), false, "“Create account” is under the column, not one of the ways in");
+    assert.equal(list.nextElementSibling, create.parentElement, "and right after it, beside its note");
+    for (const b of [...list.children].filter((b) => b.dataset.provider)) {
       assert.equal(b.classList.contains("kit-btn"), true);
       assert.equal(b.classList.contains("kit-btn--provider"), true, "the kit's provider level, not one of the site's own");
       assert.equal(b.type, "button");

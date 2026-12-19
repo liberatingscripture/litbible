@@ -3265,7 +3265,11 @@ refinements at the end of this section.
   gray edge, each company's own mark, Google's words in its own lettering
   (in the reader's face once one is chosen in the Display tray), the same
   room and gap in both; the kit's provider level
-  (`src/styles/CLAUDE.md`, “The kit”).
+  (`src/styles/CLAUDE.md`, “The kit”). **Their layout** (BVJ,
+  2026-12-18, B of two mocks): Apple, Google, and the passkey one column
+  at one width and the site's button size, the passkey still the quieter
+  third by its tint and its place; “Create account” under them beside its
+  note.
 - **The drawing's sentence about locking is not true by default** ("Your
   notebook is locked before it leaves this computer; the service stores it
   without being able to read it"): the service keeps a spare key and hands

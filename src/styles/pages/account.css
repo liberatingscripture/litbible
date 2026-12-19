@@ -142,16 +142,22 @@ html[data-font="dyslexic"] .account__button:not(.account__provider) {
   padding-block: var(--space-1);
 }
 
-/* Sign in with Apple and with Google, one above the other and as wide as
-   the wider (kit.css draws them, by their companies' rules). The list is
-   their container, so their words step down to fit a narrow screen
-   (`cqi` in kit.css) rather than leave the button. */
-.account__providers {
+/* The ways in, one above the other and as wide as the widest (BVJ,
+   2026-12-18, layout B): Sign in with Apple and with Google (kit.css draws
+   them, by their companies' rules), then "Sign in with a passkey," as tall
+   as they are. The column is their container, so Apple's and Google's
+   words step down to fit a narrow screen (`cqi` in kit.css) rather than
+   leave the button. "Create account" is under it, beside its note. */
+.account__ways-in {
   container-type: inline-size;
   display: grid;
   grid-template-columns: minmax(0, max-content);
   gap: var(--space-3);
   margin: var(--space-4) 0 0;
+}
+
+.account__ways-in .account__button:not(.account__provider) {
+  min-height: max(var(--target), calc(2.6667em + 2px));
 }
 
 /* Busy while its step runs (aria-disabled, so it keeps focus), drawn as the

@@ -366,9 +366,11 @@ button.kit-chip::after {
 
 /* Sign in with Apple and with Google (BVJ, 2026-12-18; AC-07): each
    company's own mark, the two buttons drawn alike, their look the level
-   below. Everything is measured in the words' size (the Text size), so
-   the two match at any size: Apple's logo file as tall as the button
-   inside its edge (Apple's rule; 48px at the Text size), Google's G and
+   below. Everything is measured in the words' size, the label's as every
+   button's (BVJ, 2026-12-18, layout B: Google's own standard size, 14px
+   words in a 40px button), so the two match at any size: Apple's logo
+   file as tall as the button inside its edge (Apple's rule; about 39px
+   at the label's size), Google's G and
    words one picture, its words in Google's lettering as Google drew them
    (BVJ: "use Google's font"), and each mark carrying its own room, so the
    button's side room stays on the scale. That room is the same in both
@@ -381,9 +383,9 @@ button.kit-chip::after {
 .kit-btn.kit-btn--provider {
   justify-content: flex-start;
   gap: 0;
-  min-height: max(var(--target-touch), calc(2.6667em + 2px));
+  min-height: max(var(--target), calc(2.6667em + 2px));
   padding: 0 var(--space-4) 0 var(--space-1);
-  font-size: min(var(--size-text), 7.4cqi);
+  font-size: min(var(--size-label), 7.4cqi);
   line-height: 1.2;
   white-space: normal;
   text-align: start;

@@ -775,11 +775,14 @@
   Sans Medium and forbid no other): the picture is cut to its G and gap
   (`object-fit`), and the hidden words are drawn in that face. **Both
   buttons have the same room before the mark and the same gap to the
-  words** (Apple's file's room, Google's gap, in em of the words' size),
-  are as wide as the wider in their list (`.account__providers`), and
-  step their size down with that list's width (`7.4cqi`), so nothing
-  leaves them at 320px; in OpenDyslexic Apple's words wrap inside the
-  button rather than shrink. Forced colors leave their colors alone,
+  words** (Apple's file's room, Google's gap, in em of the words' size).
+  **They are the site's button size** (BVJ, 2026-12-18, layout B): their
+  words at the label's size, about Google's own standard button, 40px
+  tall. On the sign-in screen they and “Sign in with a passkey” are one
+  column, one width and one height (`.account__ways-in`, `account.css`),
+  and step their size down with its width (`7.4cqi`), so nothing leaves
+  them at 320px; in OpenDyslexic the words wrap inside the button rather
+  than shrink. Forced colors leave their colors alone,
   Google's words being a picture. A new place for them is BVJ's to
   choose.
 - **Words on a button are deep green; a tab's and a row's are the ink**,
