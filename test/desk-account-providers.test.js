@@ -202,9 +202,11 @@ test("each button is drawn by its company's rules: Apple's logo beside the page'
     assert.deepEqual([...list.children].map((b) => b.dataset.provider ?? b.textContent), ["apple", "google", WORDS.signInPasskey], "Apple and Google, then the passkey, at one width (BVJ, layout B)");
     const create = page.button(WORDS.create);
     assert.equal(list.contains(create), false, "“Create account” is under the column, not one of the ways in");
-    const lead = list.nextElementSibling;
-    assert.equal(lead.textContent, WORDS.createLead, "“Don’t have an account?” right after the column (BVJ, 2026-12-18)");
-    assert.equal(lead.nextElementSibling, create.parentElement, "then “Create account,” beside its note");
+    const line = list.nextElementSibling;
+    assert.equal(line, create.parentElement, "right after the column, one line holds “Create account”");
+    assert.equal(line.querySelector(".account__lead").textContent, WORDS.createLead, "after “Don’t have an account?” (BVJ, 2026-12-18)");
+    assert.equal(line.lastElementChild, create, "the question first, then the button");
+    assert.equal(create.classList.contains("kit-btn--tinted"), true, "a tinted button, which reads as one (BVJ, 2026-12-19: plain was too easy to miss)");
     const note = page.root.querySelector(".account__hint");
     assert.equal(note.textContent, WORDS.createNoteWays, "which says Apple and Google make an account themselves");
     assert.match(note.textContent, /Apple or Google makes an account the first time/);

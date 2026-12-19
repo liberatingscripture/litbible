@@ -90,13 +90,18 @@ html:not([data-account="open"]) [data-account-opened] {
   margin: var(--space-4) 0 0;
 }
 
-/* "Don't have an account?" above "Create account": the page's own size and color, a step below the
-   ways to sign in and close over its button. */
-.account__lead {
+/* "Don't have an account?" and "Create account" on one line, a step below the ways to sign in; the
+   button goes under the question where the line can't hold both. Its note keeps a little room. */
+.account__create {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--space-3);
+  row-gap: var(--space-2);
   margin: var(--space-5) 0 0;
 }
 
-.account__lead + .account__actions {
+.account__create ~ .account__hint {
   margin-top: var(--space-2);
 }
 

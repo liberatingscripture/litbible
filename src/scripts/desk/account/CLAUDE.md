@@ -395,8 +395,9 @@ where accounts are closed (rule 11). The announcement popover stays off all thre
     where each sits. **Signing in has no filled button** (AC-06, AC-07):
     Apple and Google come first once on, then "Sign in with a passkey,"
     tinted, one column at one width and the site's button size (BVJ,
-    2026-12-18, layout B: `.account__ways-in`), and under it "Create
-    account," plain, beside its note, since it only makes a passkey. A
+    2026-12-18, layout B: `.account__ways-in`), and under it, on one
+    line after "Don't have an account?", "Create account," tinted too
+    (BVJ, 2026-12-19: plain was too easy to miss), with its note. A
     step that waited checks `ui.live()` before it draws. **An “Are you
     sure” is `confirmBox`, shown with `focusConfirm`** (Audit 9, AC9-1):
     focus goes to its question, never to the button that does it; the
@@ -426,9 +427,13 @@ where accounts are closed (rule 11). The announcement popover stays off all thre
     site's button size in one column with the passkey, layout B). Either
     makes an account on its first sign-in, so “Create account” is for a
     passkey alone (`providerSignIn` in the service's `signin.js`).
-    **“Don’t have an account?” stands above “Create account,”** with no
-    “yet,” since the page says an account isn't needed (`createLead`;
-    BVJ's idea, 2026-12-18), and **where Apple or Google shows, the note
+    **“Don’t have an account?” and “Create account” are one line**, the
+    button tinted and beside the question, under it where the line can't
+    hold both (`.account__create`; BVJ, 2026-12-19, from a mock of the
+    two lines and of an outlined button, which would have been a new
+    level of the kit). The question has no “yet,” since the page says an
+    account isn't needed (`createLead`; BVJ's idea, 2026-12-18), and
+    **where Apple or Google shows, the note
     under it says that either makes an account the first time**
     (`createNoteWays`, else `createNote`), so a reader who means to use
     one doesn't make a passkey account first and a second account later.
@@ -441,8 +446,8 @@ where accounts are closed (rule 11). The announcement popover stays off all thre
     holds changes that sentence too. **With one on,
     the sign-in screen leads with Apple and Google, and the passkey and
     “Create account” come beneath** (BVJ, 2026-11-26; the spec's 108),
-    drawn as rule 18 says, with one on or none: the passkey tinted and
-    “Create account” plain, no filled button (AC-06, AC-07; on `main`,
+    drawn as rule 18 says, with one on or none: the passkey and
+    “Create account” tinted, no filled button (AC-06, AC-07; on `main`,
     before Featherboa, they were plain links, and the passkey filled with
     none on).
     The screen draws its buttons only once the service has said which
