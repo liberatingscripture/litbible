@@ -272,7 +272,8 @@ where accounts are closed (rule 11). The announcement popover stays off all thre
 13. **What the page keeps is in `lit-desk-sync`, and `/privacy` says each**:
     `account` (a sign-in that isn't the sync's yet: mid-setup, or a phone
     that may come back to cancel), with `setup` inside it while a setup's
-    request is out and `join` while a join by the spare key is (rule 25);
+    request is out and `join` while a join by the spare key is (rule 25),
+    and `created` where that sign-in made the account (rule 32);
     `code` (a new recovery code sealed to this device's
     key, until two groups are typed back); `seen` (which devices, ways,
     and sign-ins that opened the notebook this browser has told its reader
@@ -437,8 +438,8 @@ where accounts are closed (rule 11). The announcement popover stays off all thre
     under it says that either makes an account the first time**
     (`createNoteWays`, else `createNote`), so a reader who means to use
     one doesn't make a passkey account first and a second account later.
-    The note's words and the dropped “yet” are Claude's, waiting for
-    BVJ's look. The
+    The note's words and the dropped “yet” were Claude's, and BVJ kept
+    them (2026-12-19: “The note's words are fine, keep them”). The
     home's “Add Sign in with Apple” and “Add Sign in with Google”
     (`notebook.js`) are still the kit's plain buttons. `/privacy`'s
     storage paragraph names the note and when it goes (BVJ approved the
@@ -621,6 +622,30 @@ where accounts are closed (rule 11). The announcement popover stays off all thre
     (2026-12-19: “Yes, keep them”).
     `test/desk-account-page-already.test.js` is two people in one browser,
     end to end.
+32. **A sign-in with Apple or Google that made a new account offers “I
+    already have an account”** (BVJ, 2026-12-19). The service links two
+    ways in only when the reader adds one from the home: it can't tell
+    that a Google sign-in and a passkey are one person's, and matching by
+    email would be unsafe even if it kept one. So a reader with a passkey
+    account who signs in with Google for the first time is in a new,
+    empty account. The service's answer says so (`created`), which
+    `took` keeps with the sign-in, so a reload still knows it, and
+    `madeNewPart` (`page.js`) draws a box under the heading: a sentence
+    (`madeNewWords`) and “I already have an account,” tinted (a plain
+    one was too easy to miss, as with “Create account”). It shows on
+    setup (both screens, `notebook.js`) and on a phone's basics, never on
+    `/delete-account/`'s box, which is about deleting already, and only
+    while the account holds no notebook. A press deletes the account at
+    once (an account with no notebook is deleted at once, Apple's token
+    revoked first: the service's `DELETE /account`), forgets the
+    sign-in, and goes back to sign in, saying to sign in the way the
+    reader did before and to add Apple or Google from the account's page
+    (`madeNewGoneWords`). It asks nothing first, since nothing is lost:
+    signing in with Google again makes the account again. A passkey's
+    “Create account” is pressed on purpose, so it is offered nothing.
+    A browser whose own link stopped keeps that link. **The words are
+    Claude's**, waiting for BVJ's look. The apps have no such step; the
+    website asks nothing new of the service or the spec.
 
 ## Testing
 
