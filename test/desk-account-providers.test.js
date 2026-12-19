@@ -55,6 +55,8 @@ test("with no client id the page offers neither, and asks the service nothing mo
     await page.shows(WORDS.signInPasskey);
     await new Promise((r) => setTimeout(r, 20));
     assert.deepEqual(page.labels(), [WORDS.signInPasskey, WORDS.create]);
+    assert.ok(page.root.querySelector(".account__lead")?.textContent === WORDS.createLead, "the line above “Create account” shows with no provider too");
+    assert.equal(page.root.querySelector(".account__hint").textContent, WORDS.createNote, "and the note names no provider");
     assert.deepEqual(w.sent.map((r) => r.path), [], "a signed-out page asks nothing until a button is pressed");
   } finally {
     idp.restore();
@@ -200,7 +202,14 @@ test("each button is drawn by its company's rules: Apple's logo beside the page'
     assert.deepEqual([...list.children].map((b) => b.dataset.provider ?? b.textContent), ["apple", "google", WORDS.signInPasskey], "Apple and Google, then the passkey, at one width (BVJ, layout B)");
     const create = page.button(WORDS.create);
     assert.equal(list.contains(create), false, "“Create account” is under the column, not one of the ways in");
-    assert.equal(list.nextElementSibling, create.parentElement, "and right after it, beside its note");
+    const line = list.nextElementSibling;
+    assert.equal(line, create.parentElement, "right after the column, one line holds “Create account”");
+    assert.equal(line.querySelector(".account__lead").textContent, WORDS.createLead, "after “Don’t have an account?” (BVJ, 2026-12-18)");
+    assert.equal(line.lastElementChild, create, "the question first, then the button");
+    assert.equal(create.classList.contains("kit-btn--tinted"), true, "a tinted button, which reads as one (BVJ, 2026-12-19: plain was too easy to miss)");
+    const note = page.root.querySelector(".account__hint");
+    assert.equal(note.textContent, WORDS.createNoteWays, "which says Apple and Google make an account themselves");
+    assert.match(note.textContent, /Apple or Google makes an account the first time/);
     for (const b of [...list.children].filter((b) => b.dataset.provider)) {
       assert.equal(b.classList.contains("kit-btn"), true);
       assert.equal(b.classList.contains("kit-btn--provider"), true, "the kit's provider level, not one of the site's own");

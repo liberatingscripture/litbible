@@ -110,10 +110,10 @@ test("signed out on a computer: two buttons, and that no account is needed is sa
   // offers; this one offers neither, and the passkey's two stand alone.
   await until(() => page.button(WORDS.signInPasskey), "the sign-in screen's buttons");
   assert.deepEqual(page.labels(), [WORDS.signInPasskey, WORDS.create]);
-  // Signing in has no filled button (AC-07): the passkey's is tinted, the other plain.
+  // Signing in has no filled button (AC-07): both are tinted, "Create account" on its own line (BVJ, 2026-12-19).
   assert.equal(page.root.querySelector(".kit-btn--filled"), null);
   assert.equal(page.button(WORDS.signInPasskey).classList.contains("kit-btn--tinted"), true);
-  assert.equal(page.button(WORDS.create).classList.contains("kit-btn--plain"), true);
+  assert.equal(page.button(WORDS.create).classList.contains("kit-btn--tinted"), true);
   assert.ok(page.has(WORDS.noAccountTitle));
   assert.ok(page.has(WORDS.noAccountBody));
   assert.deepEqual(
