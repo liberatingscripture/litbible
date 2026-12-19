@@ -1986,6 +1986,12 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
                   you signed in on earlier can. This keeps someone who gets
                   into your Apple or Google account from taking your Notebook
                   over.</li>
+                <li><strong>Notes already in this browser.</strong> Before
+                  a browser that already holds notes is set up or signed in,
+                  you’re asked whether they are yours. If they are, they’re
+                  added to your account’s Notebook and sync to your other
+                  devices; if not, nothing is added, you’re signed out, and
+                  they stay in this browser.</li>
                 <li><strong>Phones and tablets.</strong> Your Notebook syncs
                   with the LIT Bible apps as they add accounts. A phone’s or
                   tablet’s browser can sign in, see or cancel a request, delete
@@ -2012,11 +2018,17 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
               <h3 id="account-stop">Stopping, or deleting an account</h3>
               <ul>
                 <li><strong>Sign out:</strong> syncing stops here and this
-                  browser leaves your Notebook’s devices. The Notebook stays
-                  in this browser. To sync here again under the default, sign
-                  in; with end-to-end encryption on, it takes your passkey
-                  (under “Follows my account”), approval from another device,
-                  or your recovery code.</li>
+                  browser leaves your Notebook’s devices. Once everything
+                  made here has reached your account, your Notebook is
+                  removed from this browser too, so the next person to use
+                  it doesn’t find it. It stays in your account: to bring it
+                  back under the default, sign in; with end-to-end encryption
+                  on, it takes your passkey (under “Follows my account”),
+                  approval from another device, or your recovery code, and
+                  with the key on this device only you can choose to keep the
+                  Notebook here instead. If something hasn’t reached your
+                  account yet, signing out keeps your Notebook here, and you
+                  can back it up first.</li>
                 <li><strong>Stop syncing in this browser:</strong> offered when
                   this browser can no longer sync (signed out, removed, or on
                   another Notebook). The Notebook stays in this browser.</li>

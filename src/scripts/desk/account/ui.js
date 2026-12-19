@@ -185,7 +185,7 @@ let asked = 0;
  * yes step runs, since that step can't be called back. Show it with
  * `focusConfirm`, never by focusing its first button (Audit 9, AC9-1).
  */
-export function confirmBox(ui, { ask, yes, kind = "primary", onYes, onCancel, more = null }) {
+export function confirmBox(ui, { ask, yes, kind = "primary", onYes, onCancel, more = null, also = [] }) {
   const id = `account-confirm-${++asked}`;
   // `more` is what the question needs beside its words (a choice to make, an offer), between it and the buttons.
   const box = h("div", { class: "account__confirm", role: "group", "aria-labelledby": id }, h("p", { id, class: "account__confirm-ask", tabindex: "-1", text: ask }), more);
@@ -202,7 +202,8 @@ export function confirmBox(ui, { ask, yes, kind = "primary", onYes, onCancel, mo
     e.preventDefault();
     dismiss();
   });
-  box.append(h("div", { class: "account__actions" }, doIt, cancel));
+  // `also` is any other choice the question offers (a quieter way to do it, a link), between the two.
+  box.append(h("div", { class: "account__actions" }, doIt, ...also, cancel));
   return box;
 }
 

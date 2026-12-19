@@ -376,3 +376,32 @@ test("the purge at open drops trash past its 30 days and records no history", as
   assert.ok(!left || !left.record, "the record inside is emptied");
   assert.equal(second.lastEntry(), null);
 });
+
+test("forgetAll takes every record and meta value off the browser but whether it was asked to keep them, and every tab hears it (BVJ, 2026-12-18)", async () => {
+  await freshBrowser();
+  const a = await openStore({ ctx });
+  const b = await openStore({ ctx });
+  const one = note();
+  const two = note({ verse: 17 });
+  await a.save(one);
+  await a.save(two);
+  await a.setMeta("lastExport", "2026-11-04");
+  await a.setMeta("persistAsked", { at: "2026-11-04T00:00:00.000Z", granted: true });
+  await settle();
+  const heard = [];
+  b.subscribe((ids, origin) => heard.push([[...ids].sort(), origin]), { kinds: ["highlight"] });
+  const metas = [];
+  b.onMeta((key, origin) => metas.push([key, origin]));
+  const here = [];
+  a.subscribe((ids, origin) => here.push(origin));
+
+  assert.equal(await a.forgetAll(), 2);
+  await settle();
+  assert.deepEqual(await a.all(), []);
+  assert.deepEqual(await b.all(), []);
+  assert.equal(await a.getMeta("lastExport"), undefined);
+  assert.deepEqual(await a.getMeta("persistAsked"), { at: "2026-11-04T00:00:00.000Z", granted: true }, "a fact about the browser, not the notebook, stays");
+  assert.deepEqual(heard, [[[one.id, two.id].sort(), "other-tab"]], "heard even by a listener that asks for other kinds");
+  assert.deepEqual(metas, [["lastExport", "other-tab"]]);
+  assert.deepEqual(here, ["this-tab"]);
+});

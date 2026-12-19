@@ -236,6 +236,32 @@ export async function openStore({ ctx }) {
     notifyMeta(key, "this-tab");
   }
 
+  /**
+   * Takes the notebook off this browser: every record and every meta value
+   * but the browser's own (`persistAsked`), in one transaction. Signing out
+   * of an account does this once all of it is in the account (BVJ,
+   * 2026-12-18; `account/CLAUDE.md`, rule 14). Every listener hears it, here
+   * and in other tabs (a message naming no kinds is heard by all), so each
+   * view draws an empty notebook. Another tab's undo finds its record gone
+   * and refuses, as for any change it was overtaken by, and an open sheet's
+   * next save finds it gone (`planSheetChange`). Returns how many records went.
+   */
+  async function forgetAll() {
+    const tx = (db ?? (await reopen())).transaction([RECORDS, META], "readwrite");
+    const records = tx.objectStore(RECORDS);
+    const meta = tx.objectStore(META);
+    const ids = await request(records.getAllKeys());
+    const keys = (await request(meta.getAllKeys())).filter((key) => key !== "persistAsked");
+    records.clear();
+    for (const key of keys) meta.delete(key);
+    await committed(tx);
+    channel?.postMessage(changeMessage(ids));
+    for (const key of keys) channel?.postMessage(metaMessage(key));
+    notify(ids, "this-tab", null);
+    for (const key of keys) notifyMeta(String(key), "this-tab");
+    return ids.length;
+  }
+
   let entrySeq = 0;
   let latest = null;
   const entryListeners = new Set();
@@ -361,6 +387,7 @@ export async function openStore({ ctx }) {
      */
     getMeta,
     setMeta,
+    forgetAll,
 
     /** Save a new or edited record. */
     async save(record) {

@@ -233,8 +233,15 @@ each one cheap to change: one constant, one function, one place.
       screen reader's alone until the account page is opened.
 
 12. **A stop is final** (Audit 9, SY9b-2; BVJ approved the fix,
-    2026-11-26). `unlink`, and every `stopCurrent` in `start.js` (linking
-    anew, `setSyncEnv`), waits for the pass that is running, and once
+    2026-11-26). **`unlink({ store, forget: true })` also takes the
+    notebook off the browser** (signing out with all of it in the account:
+    the account file's rule 14), with `store.forgetAll()` (every record and
+    meta value but `persistAsked`, told to every tab), and only once no tab
+    of the browser holds `SYNC_LOCK`, or after `FORGET_WAIT_MS` (ten
+    seconds) for a tab that never lets go (`whenNoTabSyncs`), so another
+    tab's pass can't send or write after the clear. `unlink`, and every
+    `stopCurrent` in `start.js` (linking anew, `setSyncEnv`), waits for
+    the pass that is running, and once
     stopped that pass makes no request and no write: the engine's `stop()`
     sets a flag checked before and after each request, before each write of
     the sync's state, and inside the notebook's own transaction for a merge.

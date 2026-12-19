@@ -18,7 +18,7 @@ import assert from "node:assert/strict";
 import "./helpers/browser-env.mjs";
 
 const { SAFARI_MAC, browser, openPage, saveCode, synced, until, world } = await import("./helpers/account-page.mjs");
-const { WORDS, handedLine, newSessionWords, removeAsk, signOutAsk } = await import("../src/lib/desk-account-words.mjs");
+const { WORDS, handedLine, newSessionWords, removeAsk, signOutRemovesAsk } = await import("../src/lib/desk-account-words.mjs");
 const { newUntil } = await import("../src/lib/desk-account-session.mjs");
 const { peekLink } = await import("../src/lib/desk-sync-link.mjs");
 const { openSyncDb } = await import("../src/scripts/desk/sync/sync-db.js");
@@ -151,7 +151,7 @@ test("by default setup asks nothing: one button, one quiet line about the option
 
   // The sign-out question says what coming back takes under the default.
   page.root.querySelector("[data-account-signout]").click();
-  await page.shows(signOutAsk("spare"));
+  await page.shows(signOutRemovesAsk("spare"));
 });
 
 test("“Set up with end-to-end encryption” leads to the choice of where the key lives, and back", async () => {

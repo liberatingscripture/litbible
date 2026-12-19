@@ -7,8 +7,11 @@ import "../styles/pages/privacy.css";
 // and the service's notice moved it again (its fourth step, the words;
 // STUDY-DESK-ENCRYPTION.md, "What the pages will say"). Saying what
 // Cloudflare's record of requests shows us moved it a third time (rule 10;
-// STUDY-DESK-LEGAL-RESEARCH.md, question 20).
-const EFFECTIVE = { iso: "2026-12-18", words: "December 18, 2026" };
+// STUDY-DESK-LEGAL-RESEARCH.md, question 20). Signing out that takes the
+// notebook off the browser moved it a fourth time (STUDY-DESK.md, "Decisions,"
+// 2026-12-18, "two people, one browser"): if this merges on a later day, move
+// it to that day.
+const EFFECTIVE = { iso: "2026-12-19", words: "December 19, 2026" };
 // Every sentence here about who can open a synced notebook names its setting
 // (the default, where our service keeps a spare key, or "End-to-end
 // encryption") or is true at both: STUDY-DESK-LEGAL-RESEARCH.md, question 16.
@@ -53,13 +56,23 @@ const DESCRIPTION =
           Effective date: <time datetime={EFFECTIVE.iso}>{EFFECTIVE.words}</time>
         </p>
         {/* The "what changed" lines src/pages/CLAUDE.md rule 4 promises, each
-            for 30 days. The first (Cloudflare's record of requests) comes
-            off 30 days after EFFECTIVE; the service's notice after
-            2027-01-16; December 15's after 2027-01-14; November 25's and
-            26's after 2026-12-26. */}
+            for 30 days. The first (signing out) comes off 30 days after
+            EFFECTIVE; Cloudflare's record of requests after 2027-01-17; the
+            service's notice after 2027-01-16; December 15's after
+            2027-01-14; November 25's and 26's after 2026-12-26. */}
         <p class="privacy-effective privacy-changed">
           <strong>What changed</strong> on
-          <time datetime={EFFECTIVE.iso}>{EFFECTIVE.words}</time>: this
+          <time datetime={EFFECTIVE.iso}>{EFFECTIVE.words}</time>: signing
+          out of an account now removes your Notebook from that browser
+          once everything made there has reached your account, so the next
+          person to use the browser doesn’t find it. A browser that already
+          holds notes now asks whether they are yours before an account
+          takes them in. Accounts are still not open. See
+          <a href="#privacy-accounts">Accounts and sync</a>.
+        </p>
+        <p class="privacy-effective privacy-changed">
+          <strong>On</strong>
+          <time datetime="2026-12-18">December 18, 2026</time>: this
           policy now says what Cloudflare, which hosts this site, lets us
           see of the requests that reach it. Cloudflare keeps its own
           record of requests to this site and to the account service, and
@@ -702,9 +715,24 @@ const DESCRIPTION =
           for you from a message: only someone signed in to it can.
         </p>
         <p>
-          <strong>Stopping in one browser.</strong> Signing out, or “Stop
-          syncing in this browser,” stops syncing there and keeps the
+          <strong>Stopping in one browser.</strong> Signing out stops
+          syncing in that browser and, once everything made there has
+          reached your account, removes the Notebook from it, so the next
+          person to use the browser doesn’t find it. The Notebook stays in
+          your account and comes back when you open it there again, as
+          “Getting your Notebook back” says. Until everything has reached
+          your account, signing out keeps the Notebook in that browser, and
+          you can back it up first. With end-to-end encryption on and the
+          key kept on that device only, you can choose to keep it there
+          anyway. “Stop syncing in this browser” stops syncing and keeps the
           Notebook in that browser.
+        </p>
+        <p>
+          <strong>A browser that already holds notes.</strong> Setting up an
+          account or signing in adds the notes already in that browser to
+          your account’s Notebook, so first we say how many there are and
+          ask whether they are yours. If they aren’t, nothing is added, none
+          of them is sent, and you’re signed out.
         </p>
         <p>
           <strong>Getting your Notebook back.</strong> Under the default,

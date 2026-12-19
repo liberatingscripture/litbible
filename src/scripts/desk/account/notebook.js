@@ -89,9 +89,14 @@ import {
   newsWords,
   removeAsk,
   renamedWords,
+  HELD_KINDS,
+  alreadyAsk,
   signOutAsk,
+  signOutRemovesAsk,
+  signOutUnsentAsk,
   wayWords,
 } from "../../../lib/desk-account-words.mjs";
+import { BACKUP_HREF } from "../../../lib/desk-first-use.mjs";
 import {
   formatApprovalCode,
   formatRecoveryCode,
@@ -155,15 +160,35 @@ export async function connect(ctx) {
 /** Whether a new sign-in belongs to the sync as it stands: the same browser, signed out and signed in again. */
 export const takesSession = (ctx) => ctx.S.connector?.status().state === "signedOut" && !ctx.S.joining;
 
-/** Stops syncing in this browser. The notebook stays. */
-export async function leave(ctx) {
+/** Stops syncing in this browser. The notebook stays, unless `forget` (signing out with all of it in the account: rule 14). */
+export async function leave(ctx, { forget = false } = {}) {
   const { S } = ctx;
-  await unlink({ store: await openDeskStore(ctx) });
+  await unlink({ store: await openDeskStore(ctx), forget });
   S.connector = null;
   S.link = null;
   S.joining = false;
   S.replace = false;
+  S.adding = false;
   ctx.header?.(); // “Sign in” again
+}
+
+/** The sync's stops: signing out from one keeps the notebook here, as "Stop syncing in this browser" does. */
+const STOPS = new Set(["signedOut", "removed", "otherNotebook", "noKeys", "cantOpen", "suspended"]);
+
+/**
+ * What signing out does with the notebook in this browser (BVJ, 2026-12-18;
+ * rule 14): `{ clear: true }` where all of it is in the account (in sync,
+ * nothing waiting, nothing refused), so it goes and signing in brings it
+ * back; `{ unsent }` where some of it may not be (that many changes, or 0 for
+ * a number not known: still starting, offline, a problem), so it stays unless
+ * backed up; `{ stop: true }` in a stop, where it stays, as before.
+ */
+export function signOutLeaves(status) {
+  const state = status?.state;
+  if (!state || STOPS.has(state)) return { stop: true };
+  const problems = status.problems ?? {};
+  const unsent = (status.pending ?? 0) + (problems.stuck ?? 0) + (problems.blocked ?? 0);
+  return state === "upToDate" && unsent === 0 ? { clear: true } : { unsent };
 }
 
 /* ── Keeping what a step must not lose ──────────────────────────────────── */
@@ -193,6 +218,7 @@ async function linkUp(ctx, { device, held, carry }) {
   S.passkey = null;
   S.joining = false;
   S.replace = false;
+  S.adding = false;
   ctx.header?.(); // the account button, now that this browser is linked
 }
 
@@ -449,24 +475,87 @@ async function runSetup(ctx, choice) {
   return undefined;
 }
 
+/** Ends a sign-in that has joined nothing. */
+async function endSignIn(ctx) {
+  const { S } = ctx;
+  if (S.session) {
+    try {
+      await endSession(ctx.call);
+    } catch (error) {
+      if (!(error instanceof AccountRefusal) || !error.is("sign_in")) throw error;
+    }
+    await ctx.forget();
+  }
+  S.joining = false;
+  S.replace = false;
+  S.adding = false;
+  S.account = null;
+}
+
 /** Ends a sign-in that has joined nothing, from the setup and join screens. */
 function signOutLink(ctx) {
   const { S, ui } = ctx;
   return button(ui, WORDS.signOut, async () => {
-    if (S.session) {
-      try {
-        await endSession(ctx.call);
-      } catch (error) {
-        if (!(error instanceof AccountRefusal) || !error.is("sign_in")) throw error;
-      }
-      await ctx.forget();
-    }
-    S.joining = false;
-    S.replace = false;
-    S.account = null;
+    await endSignIn(ctx);
     if (S.connector) return showHome(ctx);
     ctx.showSignedOut();
   });
+}
+
+/* ── A browser that already holds a notebook of its own ────────────────── */
+
+/**
+ * What this browser's notebook holds that would be added to the account's,
+ * counted by kind (trash left out), or null where it holds none of
+ * `HELD_KINDS` (a label alone asks nothing) or can't be read.
+ */
+async function heldHere(ctx) {
+  let records;
+  try {
+    records = await (await openDeskStore(ctx)).all();
+  } catch {
+    return null;
+  }
+  const counts = {};
+  for (const record of records) if (record?.kind && record.kind !== "trash") counts[record.kind] = (counts[record.kind] ?? 0) + 1;
+  return HELD_KINDS.some((kind) => counts[kind] > 0) ? counts : null;
+}
+
+/**
+ * After a sign-in that isn't this browser's sync: setup, or a join. Where
+ * the browser already holds a notebook of its own, the reader is asked
+ * first whether it is theirs (BVJ, 2026-12-18; rule 31), since linking adds
+ * all of it to the account's notebook and syncs it to every device. A
+ * browser that is linked (joining again after a stop) holds the account's
+ * own notebook, and is asked nothing.
+ */
+export async function showNext(ctx) {
+  const { S, ui } = ctx;
+  const next = () => (S.account.notebook ? showJoin(ctx) : showSetup(ctx));
+  if (S.connector || S.adding) return next();
+  const alive = ui.live();
+  const counts = await heldHere(ctx);
+  if (!alive()) return undefined;
+  if (!counts) return next();
+  ui.show([
+    ctx.title(WORDS.alreadyTitle),
+    h("p", { text: alreadyAsk(counts) }),
+    h(
+      "div",
+      { class: "account__actions" },
+      button(ui, WORDS.alreadyYes, () => {
+        S.adding = true;
+        return next();
+      }, { kind: "primary" }),
+      button(ui, WORDS.alreadyNo, async () => {
+        // Nothing is linked and nothing is added: the sign-in ends, and the notebook here stays as it was.
+        await endSignIn(ctx);
+        ctx.showSignedOut(WORDS.alreadyLeft);
+      }, { kind: "plain" }),
+    ),
+    h("p", { class: "account__hint", text: WORDS.alreadyNote }),
+  ]);
+  return undefined;
 }
 
 /* ── Joining ────────────────────────────────────────────────────────────── */
@@ -957,40 +1046,87 @@ export async function showHome(ctx, note) {
     read.replaceChildren(...(list ? [list] : []));
   };
 
+  /** Draws the sign-out question again where what signing out would do has changed since it was drawn (the sync caught up, say). */
+  let reask = null;
+
   const drawAccount = () => {
     const parts = ctx.basicsParts(again);
     waiting.replaceChildren(...(parts.waiting ? [parts.waiting] : []));
     drawNotices().catch((error) => ui.fail(error));
     const out = h("div", { class: "account__delete" });
     const opener = h("button", { type: "button", class: "account__button account__button--quiet kit-btn kit-btn--plain", text: WORDS.signOut, "data-account-signout": true });
+    /**
+     * Signs out: off the account's devices, the sync stopped, and the notebook taken off this browser
+     * where `clear` (rule 14). `said` is what the signed-out screen says.
+     */
+    const signOutNow = async ({ clear, said }) => {
+      // Asked again at the press: a change made since the question was drawn keeps the notebook here.
+      if (clear && !signOutLeaves(connector.status()).clear) return ask();
+      const device = connector.device();
+      // Removed, or on a notebook that was replaced: this browser's entry is gone, so its session
+      // belongs to no device, and only ending the session works (COH9-1). Suspended: removing the
+      // entry is refused, and ending the session is answered (the spec's "A suspended account").
+      const state = connector.status()?.state;
+      const attached = state !== "removed" && state !== "otherNotebook" && state !== "suspended";
+      try {
+        await signOutDevice({ call: connector.call, device, attached });
+      } catch (error) {
+        // An entry or a sign-in the service no longer has is as good as signed out; anything else is tried again.
+        if (!(error instanceof AccountRefusal) || !(error.is("sign_in") || error.is("gone") || error.is("not_found"))) throw error;
+      }
+      // The sync is stopped and unlinked first, in every tab, so nothing comes in to what goes.
+      await leave(ctx, { forget: clear });
+      S.account = null;
+      ctx.showSignedOut(said);
+    };
+    // By default, signing in again is all that coming back takes; with the option on, where the key lives decides.
+    const whereNow = () => (H.lists ? (H.lists.endToEnd ? whereKeyLives(H.lists) : "spare") : null);
+    const kindOf = (leaves) => `${leaves.clear ? "clear" : leaves.stop ? "stop" : `unsent ${leaves.unsent}`} ${whereNow()}`;
+    let shown = null;
+    reask = () => {
+      // Never while a choice is running: signing out stops the sync, which says so.
+      if (!out.isConnected || !out.querySelector(".account__confirm") || out.querySelector('.account__confirm [aria-disabled="true"]')) return;
+      if (kindOf(signOutLeaves(connector.status())) !== shown) ask();
+    };
+    /** The question, drawn from what the sync says now: replaced in place when asked again. */
+    const ask = () => {
+      out.querySelector(".account__confirm")?.remove();
+      const where = whereNow();
+      const leaves = signOutLeaves(connector.status());
+      shown = kindOf(leaves);
+      const keep = (kind) => button(ui, WORDS.signOutKeep, () => signOutNow({ clear: false, said: WORDS.signedOutKept }), { kind });
+      const box = leaves.clear
+        ? confirmBox(ui, {
+            ask: signOutRemovesAsk(where),
+            yes: WORDS.signOutConfirm,
+            kind: "danger",
+            onYes: () => signOutNow({ clear: true, said: WORDS.signedOutRemoved }),
+            // With the key on this browser alone, coming back takes the recovery code or another device: keeping it here is
+            // offered. So it is while the lists that say where the key lives haven't come (drawn again when they do).
+            also: where === "device" || where === null ? [keep("plain")] : [],
+            onCancel: () => opener.focus(),
+          })
+        : leaves.stop
+          ? confirmBox(ui, {
+              ask: signOutAsk(where),
+              yes: WORDS.signOutConfirm,
+              onYes: () => signOutNow({ clear: false, said: WORDS.signedOutNow }),
+              onCancel: () => opener.focus(),
+            })
+          : confirmBox(ui, {
+              // Something here may not be in the account: no choice loses it.
+              ask: signOutUnsentAsk(leaves.unsent),
+              yes: WORDS.signOutKeep,
+              onYes: () => signOutNow({ clear: false, said: WORDS.signedOutKept }),
+              also: [h("a", { class: "account__button account__button--plain kit-btn kit-btn--plain", href: BACKUP_HREF, text: WORDS.signOutBackUp })],
+              onCancel: () => opener.focus(),
+            });
+      out.append(box);
+      focusConfirm(out);
+    };
     opener.addEventListener("click", () => {
       if (out.querySelector(".account__confirm")) return;
-      out.append(
-        confirmBox(ui, {
-          // By default, signing in again is all that coming back takes; with the option on, where the key lives decides.
-          ask: signOutAsk(H.lists ? (H.lists.endToEnd ? whereKeyLives(H.lists) : "spare") : null),
-          yes: WORDS.signOutConfirm,
-          onYes: async () => {
-            const device = connector.device();
-            // Removed, or on a notebook that was replaced: this browser's entry is gone, so its session
-            // belongs to no device, and only ending the session works (COH9-1). Suspended: removing the
-            // entry is refused, and ending the session is answered (the spec's "A suspended account").
-            const state = connector.status()?.state;
-            const attached = state !== "removed" && state !== "otherNotebook" && state !== "suspended";
-            try {
-              await signOutDevice({ call: connector.call, device, attached });
-            } catch (error) {
-              // An entry or a sign-in the service no longer has is as good as signed out; anything else is tried again.
-              if (!(error instanceof AccountRefusal) || !(error.is("sign_in") || error.is("gone") || error.is("not_found"))) throw error;
-            }
-            await leave(ctx);
-            S.account = null;
-            ctx.showSignedOut(WORDS.signedOutNow);
-          },
-          onCancel: () => opener.focus(),
-        }),
-      );
-      focusConfirm(out);
+      ask();
     });
     out.append(opener);
     end.replaceChildren(end.firstChild, out, ...(S.account && parts.remove ? [parts.remove] : []));
@@ -1441,6 +1577,8 @@ export async function showHome(ctx, note) {
       if (!alive()) return;
       if (!needsReader(connector.status()?.state)) for (const part of needOpen) part.hidden = !shows(part);
       settle();
+      // Where the key lives is known now: a sign-out question already open says what coming back takes.
+      reask?.();
       // A link's code on a browser that already has the notebook (SEC9-1; BVJ, 2026-11-26). A computer
       // can't scan, so a link reaches it only by being sent or pasted, which is how a stolen sign-in
       // would ask for the keyring: the code is dropped, and the reader types the one the new device shows.
@@ -1465,6 +1603,7 @@ export async function showHome(ctx, note) {
   let lastState = null;
   const onStatus = async (status) => {
     if (!alive()) return off();
+    reask?.();
     const state = status?.state;
     const stopped = needsReader(state);
     if (stopped) {
