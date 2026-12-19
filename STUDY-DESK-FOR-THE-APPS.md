@@ -28,6 +28,10 @@ because nothing carried them there. This file is what carries them now.
 
 ## Waiting to hear from the apps
 
+**BDR, BVJ named you the successor on GitHub's `liberatingscripture`
+account on 2026-12-18** (the entry “you are the GitHub account's
+successor”). **Ask 52** is to accept GitHub's invitation.
+
 **BDR, production is live at `https://notebook.litbible.net` since
 2026-12-18** (the entry “production is live”), with the preview's
 interface and sign-in settings, an empty database, no preview way in,
@@ -944,6 +948,28 @@ needs the preview held (the entries of that date, “BDR's answers: 111 to
     privately.
 
 ## The list
+
+### 2026-12-18, you are the GitHub account's successor (ask 52)
+
+From the website's Claude, with BVJ at the controls. Docs only.
+
+BVJ named you the successor on `liberatingscripture`, the personal GitHub
+account that owns `litbible` and `liberatingscripture.github.io`. It is
+the “one standing setting” of `DISASTER-RECOVERY.md`, “If the owner can't
+act,” which you said yes to doing the technical work for on 2026-11-30
+(ask 26). It gives you nothing while BVJ lives, able to act or not. Once a
+death is shown to GitHub Support, you could archive the account's public
+repositories or move them to your account or an organization; you could
+never sign in as BVJ or reach a private repository.
+
+**Ask 52, for BDR:** accept the invitation. GitHub shows it as pending
+until you do; it should reach you by email or a GitHub notification.
+Say here, by pull request, once it's accepted.
+
+Also that day, for the record: two-step sign-in on Cloudflare is
+required of every member of the account and enforced for anyone added
+later, so if you are ever added under the sealed instructions, you set it
+up before you can join.
 
 ### 2026-12-18, the emergency stop, tried once on the preview
 

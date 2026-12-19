@@ -120,7 +120,15 @@ with instructions, to the person who also holds the legal authority to act.
   Workspace, and GitHub, and how to stop the notebook service
   (`workers/notebook-service/RUNBOOK.md`, 10).
 - **One standing setting**: a successor named on the GitHub account, which
-  gives that person nothing while the owner is active.
+  gives that person nothing while the owner is active. **BDR, named on
+  2026-12-18**, waiting on BDR's acceptance (`STUDY-DESK-FOR-THE-APPS.md`,
+  ask 52). Once a death is shown to GitHub Support (a death certificate
+  and 7 days, or an obituary and 21 days), the successor can archive the
+  account's public repositories or move them to an account or organization
+  of their own. They never sign in as the owner or reach a private
+  repository, and nothing passes to them while the owner lives, even
+  unable to act (the instructions cover that). A repository that goes private,
+  or moves into the Collective's organization (below), leaves its reach.
 - **An offline copy of production's service key** (the notebook service's
   secret `SERVICE_KEY_<sk>`, the spare key's; `STUDY-DESK-ENCRYPTION.md`,
   "Still open," 95) goes in the sealed instructions and nowhere else.
@@ -159,11 +167,17 @@ a legal demand.
 for the apps, and for the accounts BDR manages, if BDR can't
 (`STUDY-DESK-FOR-THE-APPS.md`, ask 27; "The mobile apps," below).
 
-**Not done yet** (2026-11-30): the instructions are not written, no
-successor is named, and the dry run has not been held. The three together
-are a gate under "Before accounts open" in `STUDY-DESK.md`. When each is
-done, say so here with its date, and note where the instructions are in the
-private "Accounts & Recovery" doc.
+**Where the three stand.** The successor is named (BDR, 2026-12-18,
+above). The instructions as a whole and the dry run are not recorded as
+done (last checked 2026-11-30), though production's offline key went into
+the instructions on 2026-12-18. The three together are a gate under
+"Before accounts open" in `STUDY-DESK.md`. When each is done, say so here
+with its date, and note where the instructions are in the private
+"Accounts & Recovery" doc.
+
+**Two-step sign-in on Cloudflare** is on for every member and enforced for
+anyone added (2026-12-18). Its backup codes are kept with the other
+two-step recovery codes, so the instructions find them.
 
 **GitHub: a Collective organization, planned** (BVJ, 2026-12-04; not
 started). After the format freezes on December 24, as a task of its own:

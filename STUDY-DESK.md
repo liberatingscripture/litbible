@@ -6623,8 +6623,13 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
      **Production's service key is made** (2026-12-18), with its one
      offline copy in the sealed instructions, as BVJ asked (2026-12-13;
      Phase 6, “Before launch”; `DISASTER-RECOVERY.md`, “Secrets”), so the
-     secret is set in both environments. **Two-step sign-in for every
-     member of the Cloudflare account is not recorded as done.**
+     secret is set in both environments. **Two-step sign-in is required
+     of every member of the Cloudflare account** (2026-12-18): BVJ, the
+     only member, signs in with a passkey on Windows and an authenticator
+     app on a phone, its backup codes kept with the other two-step
+     recovery codes (`DISASTER-RECOVERY.md`, “If the owner can't act”),
+     and the account's enforcement is on, so anyone added later sets it
+     up before joining. **Done 2026-12-18**, every part of this line.
    - **Someone can act if BVJ can't** (BVJ, 2026-11-30, under “Decisions”;
      `DISASTER-RECOVERY.md`, “If the owner can't act”). Three things:
      sealed instructions in the hands of the person BVJ named to act for
@@ -6633,7 +6638,11 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
      up to the sign-in. The offline copy of production's service key goes
      in the instructions and nowhere else (BVJ, 2026-12-13, step SK3: no
      copy of the preview's, and one for the live version; Phase 6, “Before
-     launch”). Not started.
+     launch”). **The successor is named** (2026-12-18): BDR, on the
+     `liberatingscripture` account, waiting on BDR's acceptance
+     (`STUDY-DESK-FOR-THE-APPS.md`, ask 52). **The offline copy is in the
+     instructions** (2026-12-18). The instructions as a whole and the dry
+     run are not recorded as done.
    - **Fable's research on the lawyer questions**, its recommendations in
      the pages (BVJ, 2026-11-26; “The lawyer questions, for Fable,” below).
      **Researched** (2026-11-30, `STUDY-DESK-LEGAL-RESEARCH.md`): every
