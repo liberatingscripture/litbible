@@ -403,6 +403,8 @@ export async function showSetup(ctx) {
   if (!S.account?.serviceKey) return showSetupOn(ctx, { back: false });
   ui.show([
     ctx.title(WORDS.setupTitle),
+    // A sign-in with Apple or Google that just made this account: "I already have an account" first (page.js).
+    ctx.madeNewPart(),
     h("p", { text: WORDS.setupSpare }),
     h("div", { class: "account__actions" }, button(ui, WORDS.setupGo, () => runSetup(ctx, "spare"), { kind: "primary" }), signOutLink(ctx)),
     h("p", { class: "account__hint", text: WORDS.setupOption }),
@@ -419,6 +421,7 @@ function showSetupOn(ctx, { back }) {
   const go = button(ui, WORDS.setupContinue, () => runSetup(ctx, choices.where()), { kind: "primary" });
   ui.show([
     ctx.title(WORDS.setupTitle),
+    ctx.madeNewPart(),
     back ? h("p", { text: WORDS.setupOn }) : null,
     h("p", { text: WORDS.setupLede }),
     choices.form,

@@ -18,7 +18,8 @@ import "./helpers/browser-env.mjs";
 
 const { browser, openPage, saveCode, synced, until, world } = await import("./helpers/account-page.mjs");
 const { fakeProviders, APPLE_WEB_CLIENT, GOOGLE_WEB_CLIENT } = await import("./helpers/fake-providers.mjs");
-const { WORDS } = await import("../src/lib/desk-account-words.mjs");
+const M = await import("../src/lib/desk-account-words.mjs");
+const { WORDS } = M;
 const { openSyncDb } = await import("../src/scripts/desk/sync/sync-db.js");
 const P = await import("../src/lib/desk-account-providers.mjs");
 
@@ -281,7 +282,8 @@ test("Sign in with Apple sends the code and the way back with the token, and the
     assert.equal(new URL(went[0]).searchParams.get("client_id"), APPLE_WEB_CLIENT);
     page = await openPage(b, { env, hash: await idp.answer(went[0], { subject: "apple-reader" }) });
     await page.shows(WORDS.setupTitle);
-    const first = page.ctx.S.account.id ?? page.ctx.S.account.account;
+    const first = page.ctx.S.account.ways[0].id;
+    assert.ok(first);
     const sent = w.sent.find((r) => r.path === "/sign-in/apple").body;
     assert.deepEqual(Object.keys(sent).sort(), ["challenge", "code", "idToken", "redirect"]);
     assert.equal(sent.redirect, "https://litbible.net/account/");
@@ -296,7 +298,7 @@ test("Sign in with Apple sends the code and the way back with the token, and the
     await again.press(WORDS.signInApple);
     again = await openPage(other, { env, hash: await idp.answer(went[1], { subject: "apple-reader" }) });
     await again.shows(WORDS.setupTitle);
-    assert.equal(again.ctx.S.account.id ?? again.ctx.S.account.account, first);
+    assert.equal(again.ctx.S.account.ways[0].id, first, "the same account, by its one way in");
     assert.deepEqual(w.service.failures, []);
   } finally {
     idp.restore();
@@ -410,6 +412,122 @@ test("the box on /delete-account/ offers the providers too, for an account whose
     await box.press(WORDS.deleteOpen);
     await box.press(WORDS.deleteNow);
     await box.shows(WORDS.deletedNow);
+    assert.deepEqual(w.service.failures, []);
+  } finally {
+    idp.restore();
+  }
+});
+
+/* ── "I already have an account" (BVJ, 2026-12-19) ──────────────────────── */
+
+/** The vectors' service key 1 (workers/notebook-service/.dev.vars.example), for a deployment that keeps a spare key. */
+const VECTOR_KEY = {
+  SERVICE_KEY_CURRENT: "1",
+  SERVICE_KEY_1: "HVVr7GhtQIr6cq0oqduFn9qsprfkoZJWUpGJ74i80Uw",
+  SERVICE_KEY_PUBLIC_1: "BLRhtMXAXogqJI3D0g8rNU0Q9vb-cIiP59wOEbN28AtHukUmu41Mx2l3afPpWC0cH5Q49DSEhF36yGnSpLDBwdM",
+};
+
+/** Signs `b` in with `provider` as `subject`, from the sign-in screen and back. Returns the page it lands on. */
+async function signInWith({ idp, went, env }, b, provider, subject, more = {}) {
+  let page = await openPage(b, { env, ...more });
+  const label = provider === "apple" ? WORDS.signInApple : WORDS.signInGoogle;
+  await until(() => page.button(label), "the providers' buttons");
+  await page.press(label);
+  page = await openPage(b, { env, ...more, hash: await idp.answer(went.at(-1), { subject }) });
+  return page;
+}
+
+test("a sign-in with Google that made a new account offers “I already have an account,” which deletes it at once and goes back to sign in", async () => {
+  const idp = await fakeProviders();
+  const w = world({ ...idp.env, ...VECTOR_KEY });
+  const went = [];
+  const env = { providerClients: idp.clients, go: (href) => went.push(href) };
+  try {
+    const b = browser(w);
+    let page = await signInWith({ idp, went, env }, b, "google", "google-newcomer");
+    await page.shows(WORDS.setupTitle);
+    await page.shows(M.madeNewWords("google"));
+    const box = page.root.querySelector(".account__made");
+    assert.ok(box, "said in its own box");
+    assert.equal(page.root.querySelector(".account__title").nextElementSibling, box, "first, under the heading, before setup's own words");
+    assert.equal(page.button(WORDS.madeNewYes).classList.contains("kit-btn--tinted"), true, "tinted, so it reads as a button (BVJ, 2026-12-19)");
+    assert.ok(page.button(WORDS.setupGo), "setting up is still offered beside it");
+    // GET /account names no account id; the way in made with the account has one of its own.
+    const first = page.ctx.S.account.ways[0].id;
+    assert.ok(first);
+
+    // A reload on setup still offers it: the sign-in's answer is kept with it.
+    page = await openPage(b, { env });
+    await page.shows(WORDS.setupTitle);
+    await page.shows(M.madeNewWords("google"));
+
+    await page.press(WORDS.madeNewYes);
+    await page.shows(M.madeNewGoneWords("google"));
+    await page.shows(WORDS.signInTitle);
+    assert.ok(w.sent.some((r) => r.method === "DELETE" && r.path === "/account"), "the account was deleted");
+    assert.equal(await kept(b, "account"), undefined, "the sign-in is forgotten");
+    assert.equal(page.ctx.S.account, null);
+
+    // The same Google account signs in to a new account: the first one is gone, not waiting seven days.
+    page = await signInWith({ idp, went, env }, b, "google", "google-newcomer");
+    await page.shows(WORDS.setupTitle);
+    assert.notEqual(page.ctx.S.account.ways[0].id, first, "a new account, with a new way in");
+    assert.equal(page.ctx.S.account.waiting ?? null, null);
+    assert.deepEqual(w.service.failures, []);
+  } finally {
+    idp.restore();
+  }
+});
+
+test("“I already have an account” is offered only where the sign-in made the account, with Apple or Google, and nothing is in it yet", async () => {
+  const { idp, w, went, env } = await on();
+  try {
+    // Apple, on the option's setup (a deployment with no spare key).
+    const b = browser(w);
+    let page = await signInWith({ idp, went, env }, b, "apple", "apple-reader");
+    await page.shows(WORDS.setupTitle);
+    await page.shows(M.madeNewWords("apple"));
+
+    // The same Apple account from another browser signs in to the account that is there: nothing to offer.
+    const other = browser(w);
+    const again = await signInWith({ idp, went, env }, other, "apple", "apple-reader");
+    await again.shows(WORDS.setupTitle);
+    assert.equal(again.button(WORDS.madeNewYes), null, "a sign-in that made nothing");
+    assert.equal(again.root.querySelector(".account__made"), null);
+
+    // Set up from the first browser: once the account has a notebook, it is never offered.
+    await page.press(WORDS.setupContinue);
+    await page.shows(WORDS.codeTitle);
+    await saveCode(page);
+    await page.shows(WORDS.homeTitle);
+    assert.equal(page.button(WORDS.madeNewYes), null, "not on the home");
+
+    // "Create account" makes an account on purpose, so it is offered nothing.
+    const third = browser(w);
+    const made = await openPage(third, { env });
+    await until(() => made.button(WORDS.create), "the sign-in screen's buttons");
+    await made.press(WORDS.create);
+    await made.shows(WORDS.setupTitle);
+    assert.equal(made.button(WORDS.madeNewYes), null, "not after Create account");
+    assert.deepEqual(w.service.failures, []);
+  } finally {
+    idp.restore();
+  }
+});
+
+test("a phone that made an account with Google is offered it too, and the box on /delete-account/ is not", async () => {
+  const { idp, w, went, env } = await on();
+  try {
+    const phone = browser(w, { desk: false });
+    let page = await signInWith({ idp, went, env }, phone, "google", "phone-reader");
+    await page.shows(WORDS.signOut);
+    await page.shows(M.madeNewWords("google"));
+    await page.press(WORDS.madeNewYes);
+    await page.shows(M.madeNewGoneWords("google"));
+
+    const box = await signInWith({ idp, went, env }, browser(w, { desk: false }), "google", "box-reader", { kind: "delete" });
+    await box.shows(WORDS.deleteOpen);
+    assert.equal(box.button(WORDS.madeNewYes), null, "the box is about deleting already");
     assert.deepEqual(w.service.failures, []);
   } finally {
     idp.restore();

@@ -180,6 +180,23 @@ const SIGNED_IN_WITH = { passkey: "a passkey", apple: "Apple", google: "Google",
 /** "Signed in with a passkey." */
 export const signedInWords = (kind) => `Signed in with ${SIGNED_IN_WITH[kind] ?? "your account"}.`;
 
+const PROVIDER_NAMES = { apple: "Apple", google: "Google" };
+/**
+ * Where a sign-in with Apple or Google has just made an account, which has no
+ * notebook yet: said on setup, and on a phone's basics, beside “I already
+ * have an account” (`WORDS.madeNewYes`), so that a reader who has an account
+ * doesn't set up a second one (BVJ, 2026-12-19). The service links nothing by
+ * itself: it can't tell that two ways in are one person's.
+ */
+export const madeNewWords = (provider) =>
+  `Signing in with ${PROVIDER_NAMES[provider] ?? "that"} made a new account. If you already have an account, you can delete this new one and sign in to yours instead.`;
+/** The sign-in screen's note once that new account is deleted. */
+export const madeNewGoneWords = (provider) => {
+  const name = PROVIDER_NAMES[provider];
+  const next = name ? ` To sign in with ${name} next time, choose “Add Sign in with ${name}” on your account’s page.` : "";
+  return `The new account was deleted. Sign in to your account the way you did before.${next}`;
+};
+
 /** "November 24, 2026", in the reader's own language and time zone; "" for no date. */
 export function dayWords(iso, locale) {
   const date = new Date(iso);
@@ -229,6 +246,8 @@ export const WORDS = Object.freeze({
   signInGoogle: "Sign in with Google",
   providerStale: "That sign-in didn’t finish, so nothing was changed. Try again.",
   providerCanceled: "The sign-in was closed before it finished. Nothing was changed.",
+  /** Beside madeNewWords: deletes the account the sign-in just made, which holds nothing (BVJ, 2026-12-19). */
+  madeNewYes: "I already have an account",
   /** The line above "Create account" (BVJ's idea, 2026-12-18), with no "yet": the page says an account isn't needed. */
   createLead: "Don’t have an account?",
   createNote:

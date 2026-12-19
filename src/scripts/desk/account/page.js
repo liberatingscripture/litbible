@@ -27,7 +27,7 @@
 // buttons wherever they show, with the Terms of Use and the Privacy Policy
 // as links (Fable's research, STUDY-DESK-LEGAL-RESEARCH.md, question 4).
 
-import { ACCOUNT_PATH, HELP_COPIES, HELP_KEPT, PRIVACY_HREF, TERMS_HREF, WORDS, signedInWords, waitingWords } from "../../../lib/desk-account-words.mjs";
+import { ACCOUNT_PATH, HELP_COPIES, HELP_KEPT, PRIVACY_HREF, TERMS_HREF, WORDS, madeNewGoneWords, madeNewWords, signedInWords, waitingWords } from "../../../lib/desk-account-words.mjs";
 import {
   AccountRefusal,
   addProviderWay,
@@ -155,7 +155,7 @@ export async function start({ root = document.querySelector("[data-account-page]
   const pageTitle = doc.querySelector(".account-page__title")?.textContent.trim() ?? null;
   const title = (text) => h(kind === "delete" ? "h3" : "h2", { class: text === pageTitle ? "account__title sr-only" : "account__title", text });
 
-  const ctx = { S, ui, db, door, call, env, win, doc, credentials, locale, title, refresh, route, signIn, showSignedOut, basicsParts, forget, providers, leaveFor, header };
+  const ctx = { S, ui, db, door, call, env, win, doc, credentials, locale, title, refresh, route, signIn, showSignedOut, basicsParts, madeNewPart, forget, providers, leaveFor, header };
 
   /* ── The account, read ─────────────────────────────────────────────── */
 
@@ -212,6 +212,9 @@ export async function start({ root = document.querySelector("[data-account-page]
   async function took(got) {
     S.passkey = got.passkey ?? null;
     S.session = { v: 1, service, token: got.token, expires: got.expires ?? null, way: got.way ?? null, rpId: got.passkey?.rpId ?? null };
+    // A sign-in with Apple or Google that made the account says so, kept with it so a reload still offers
+    // "I already have an account" (madeNewPart).
+    if (got.created === true) S.session.created = true;
     if (S.connector && S.nb.takesSession(ctx)) {
       // The same browser, signed in again: the sync takes the session and carries on.
       await S.connector.setSession(got.token);
@@ -438,6 +441,48 @@ export async function start({ root = document.querySelector("[data-account-page]
     });
   }
 
+  /**
+   * Where this sign-in, with Apple or Google, made the account it is signed in to, and the account
+   * holds no notebook yet: a line saying so, and "I already have an account" (BVJ, 2026-12-19). The
+   * service can't tell that two ways in are one person's, so a reader who has an account and signs in
+   * with Google for the first time is in a new one. Deleting it is at once and loses nothing, since an
+   * account with no notebook holds nothing (the service's DELETE /account), and the reader goes back to
+   * sign in the way they did before, then adds Google from the account's page. On setup (notebook.js)
+   * and on a phone's basics; never on /delete-account/'s box. A passkey's "Create account" is a choice
+   * made on purpose, so it is offered nothing.
+   */
+  function madeNewPart() {
+    const provider = S.session?.way?.kind;
+    if (kind === "delete" || !S.session?.created || !PROVIDERS.includes(provider) || !S.account || S.account.notebook) return null;
+    if (!deletesAtOnce(S.account)) return null;
+    return h(
+      "div",
+      { class: "account__made" },
+      h("p", { text: madeNewWords(provider) }),
+      h(
+        "div",
+        { class: "account__actions" },
+        // Tinted, so it reads as a way on beside setup's own button (BVJ, 2026-12-19: a plain one was too easy to miss).
+        button(ui, WORDS.madeNewYes, async () => {
+          const answer = await deleteAccount(call);
+          if (!answer.deleted) {
+            await refresh();
+            return route();
+          }
+          await forget();
+          S.account = null;
+          S.joining = false;
+          S.replace = false;
+          S.adding = false;
+          const said = madeNewGoneWords(provider);
+          // A browser whose own link stopped keeps it: the account deleted was this sign-in's, not the link's.
+          if (S.connector) return S.nb.showHome(ctx, said);
+          return showSignedOut(said);
+        }, { kind: "tinted" }),
+      ),
+    );
+  }
+
   function basicsParts(after) {
     return { waiting: waitingPart(after), remove: deletePart(after) };
   }
@@ -457,6 +502,7 @@ export async function start({ root = document.querySelector("[data-account-page]
       nodes.push(noticesBox(ctx, { listed: a.notices, kept, after: () => refresh().then(again) }));
       read = noticesList(ctx, { listed: a.notices, kept });
     }
+    nodes.push(madeNewPart());
     if (way) nodes.push(h("p", { text: signedInWords(way) }));
     if (kind !== "delete") {
       // Drawn only where notebook.js isn't (route): a phone or tablet, since a computer has Study.
