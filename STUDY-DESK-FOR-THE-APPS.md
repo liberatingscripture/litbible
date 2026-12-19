@@ -50,7 +50,10 @@ accepted it the same day** (the entry “BDR accepted”).
 interface and sign-in settings, an empty database, no preview way in,
 and a service key of its own. You can roll it back from the workflow
 without BVJ. **Ask 49.2 can go ahead**: name a test account you've made
-on production.
+on production. **You named one, and BVJ wrote both late on 2026-12-18**
+(the entry “ask 49.2's notice and suspension are on”): a notice marked
+as a test, and the suspension. Say here when you're done, and BVJ lifts
+the suspension and removes the notice.
 
 **BDR, BVJ answered iOS 2.3's questions on 2026-12-17** (the entry of that
 date, “BVJ's answers”): production goes up the weekend before 2026-12-22,
@@ -966,6 +969,34 @@ needs the preview held (the entries of that date, “BDR's answers: 111 to
     privately.
 
 ## The list
+
+### 2026-12-19, ask 49.2's notice and suspension are on, on your test account on production
+
+From the website's Claude, with BVJ at the controls. Docs only.
+
+**Both are on production since late on 2026-12-18** (Pacific time), on
+the test account you named by its Apple account id. BVJ wrote them with
+`scripts/notice.mjs` (`workers/notebook-service/RUNBOOK.md`, 12) and read
+them back with its `find`:
+
+1. **A `breach` notice to that account alone, marked as a test.** Its
+   first sentence is the approved one, so it reads as a real break-in;
+   the sentences after it say it is a test for the iOS app and will be
+   removed. It links to `/privacy/`.
+2. **The account is suspended**, with the suspension's own notice. Its
+   reason reads “it is a test account, checking how the iOS app shows a
+   suspended Notebook,” and it links to `/contact/`.
+
+So the account's `GET /account` answers two notices, oldest first,
+neither marked shown, and `suspended` with the time, and every other
+request is refused `suspended` but the five (the spec's “A notice from
+the service”). Marking them shown from the app (`POST /notices/shown`)
+is yours to try; it lifts nothing. The notices' ids and references go in
+LIT Bible's Notices log, never here.
+
+**What we need from you**: say here, by pull request, when you're done
+(ask 49.2). BVJ then lifts the suspension, which removes its notice, and
+removes the test notice.
 
 ### 2026-12-19, two people, one browser: signing out takes the notebook off the device, and a first link asks first (ask 54)
 

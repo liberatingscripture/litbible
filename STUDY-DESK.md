@@ -6850,6 +6850,13 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
      day, from the try-out: under “Decisions”): a page that runs no sync
      shows the account button's dot from what the pages that sync kept,
      and the bar is unchanged.
+     **And on production, late on 2026-12-18** (ask 49.2): BVJ wrote a
+     `breach` notice marked as a test, and a suspension, to the test
+     account BDR named, for iOS's sheet and its stop on `suspended`, and
+     lifts the suspension and removes the notice when BDR is done
+     (`STUDY-DESK-FOR-THE-APPS.md`, “ask 49.2's notice and suspension are
+     on”). It is the script's first use on production, and its first on
+     an account BDR named; the ids go in the Notices log, never here.
    - **A changed policy, shown once to every signed-in reader** (BVJ,
      2026-11-30, C; both pages have promised it “once accounts are open”
      since step SK5). On the website's account page: **built,
