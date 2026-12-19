@@ -338,6 +338,15 @@ html[data-font="dyslexic"] .account__button:not(.account__provider) {
   margin-top: 0;
 }
 
+/* An account a sign-in just made: its sentence and its one button, no farther apart than the box's own padding. */
+.account__made p {
+  margin: 0;
+}
+
+.account__made .account__actions {
+  margin-top: var(--space-3);
+}
+
 .account__notice ul {
   margin: 0 0 var(--space-3);
   padding-left: var(--space-4);
