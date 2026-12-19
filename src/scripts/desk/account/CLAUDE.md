@@ -390,8 +390,9 @@ where accounts are closed (rule 11). The announcement popover stays off all thre
     `src/styles/CLAUDE.md`, "The kit"; BVJ, 2026-12-18, Option 1). The
     home's “Add Sign in with Apple” and “Add Sign in with Google”
     (`notebook.js`) are still the kit's plain buttons. `/privacy`'s
-    storage paragraph still says “it is not yet”: its new words wait on
-    BVJ. **With one on,
+    storage paragraph names the note and when it goes (BVJ approved the
+    words, 2026-12-18), so a change to `keptLapsed` or to what the note
+    holds changes that sentence too. **With one on,
     the sign-in screen leads with Apple and Google, and the passkey and
     “Create account” come beneath** (BVJ, 2026-11-26; the spec's 108),
     drawn as rule 18 says, with one on or none: the passkey tinted and

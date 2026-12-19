@@ -6588,11 +6588,11 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
         and nothing leaving them at 320px (`src/styles/CLAUDE.md`, “The
         kit”). How Safari draws Google's G, a gradient, is still to see.
      4. **`/privacy`'s sentence** (Claude proposes, BVJ decides): it says
-        Google sign-in “is not yet.” **Two of three done** (BVJ,
-        2026-12-18): “(not offered yet)” is gone from /privacy's “Signing
-        in,” and the help page's “An account” names both buttons. The
-        storage paragraph's sentence still says “it is not yet”: its new
-        words wait on BVJ (“let's work through it”).
+        Google sign-in “is not yet.” **Done** (BVJ, 2026-12-18):
+        “(not offered yet)” is gone from /privacy's “Signing in,” the
+        help page's “An account” names both buttons, and the storage
+        paragraph says what the note left on the way to Apple or Google
+        holds and when it is removed.
      5. **A try in a real browser** (BVJ, with Claude): a first sign-in,
         a canceled one, adding Google as a way in to an account that has
         one, and both return addresses, `/account/` and
@@ -6627,9 +6627,8 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
      addresses beside litbible.net's (`https://beta2027.litbible.net/account/`
      and `/delete-account/`), taken out after the launch. **Those are on
      both providers** (BDR, 2026-12-18, ask 45.2). What is left for the
-     buttons is the website's: step 5, the try, for each provider, and
-     step 4's storage paragraph; steps 2 and 3 are done for both on
-     Featherboa's branch. **BDR's new Apple key** comes before production.
+     buttons is the website's: step 5, the try, for each provider; steps
+     2 to 4 are done for both on Featherboa's branch. **BDR's new Apple key** comes before production.
      **Android's Apple sign-in** (BVJ, 2026-11-30, under “Decisions”):
      a third return address on the Services ID,
      `https://litbible.net/app/sign-in/apple/` (BDR), and a small page at
