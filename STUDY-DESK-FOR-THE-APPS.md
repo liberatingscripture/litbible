@@ -945,6 +945,21 @@ needs the preview held (the entries of that date, “BDR's answers: 111 to
 
 ## The list
 
+### 2026-12-18, the emergency stop, tried once on the preview
+
+From the website's Claude, with BVJ at the controls. Docs only: nothing
+in the spec, the service's code, or its data changed.
+
+BVJ took `notebook-preview.litbible.net` off the preview's Worker and put
+it back, as the service's `RUNBOOK.md`, 10, “Switch the service off,”
+says. It is a line `STUDY-DESK.md`'s “Before accounts open” puts before
+the private beta's outside testers sign in. The name stopped resolving
+for about two minutes (04:06 to 04:08 UTC on 2026-12-19), and the preview
+then answered as before, `GET /` saying `"preview": true`. Production was
+not touched. An app that tried to sync in those minutes got no answer at
+all, as when it is offline, not a refusal; in a real stop of production
+it would meet the same. **Nothing for the apps to do.**
+
 ### 2026-12-18, production is live at `https://notebook.litbible.net`
 
 From the website's Claude, with BVJ at the controls on 2026-12-18 (ask

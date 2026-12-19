@@ -6453,7 +6453,8 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
    screen in Production (the beta offers both buttons on the website,
    BVJ, 2026-12-18). **Google's consent screen is done**: BDR found it
    already in Production, its branding verified (2026-12-18, ask 47.4).
-   The rest come
+   **So are production, Turnstile in production, and the emergency stop**
+   (2026-12-18, their lines below). The rest come
    before the public opening, which for the website is Featherboa's merge
    (BVJ, 2026-12-18); the apps' attestation is the one BVJ moved there by
    name. The enforced policy, which comes before the website joins, is
@@ -6488,8 +6489,24 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
      2026-11-25 (LP9b-5). **Done 2026-12-18**: the secret set, and the
      site key written since 2026-12-17.
    - **The emergency stop, tried once on the preview** (BVJ, telling BDR
-     first; the runbook's “Switch the service off,” decision 8). Not yet
-     tried.
+     first; the runbook's “Switch the service off,” decision 8). **Done
+     2026-12-18** (04:06 to 04:08 UTC on 2026-12-19), by BVJ, telling BDR
+     first, with Claude checking from outside: preview deploys switched
+     off (`NOTEBOOK_PREVIEW_DEPLOYS`); the Custom Domain removed in the
+     dashboard, after which the address resolved to nothing while
+     production answered; the domain added back (“Enable for”:
+     Production); and the address answering again over HTTPS about two
+     minutes after it went, `GET /` saying `"preview": true`; then deploys
+     switched back on. Nothing in the service, its data, or its code
+     changed. **For the runbook's 10, with the service's next change**
+     (a change under `workers/notebook-service/` redeploys the preview):
+     Remove takes the address's DNS record too, so the name stops
+     resolving; Add asks “Enable for,” where **Production** is right
+     (Cloudflare's word for a Worker's live version, the preview Worker's
+     included; “Preview” would point the address at test versions, which
+     are off); `GET /` says `"preview": true` on the preview and `false`
+     on production, which checks that the right Worker came back; and its
+     closing “Try it once on the preview” becomes a record that it was.
    - **The apps prove they are the apps** (BDR; the spec's “Still open,”
      86): App Attest on iOS and Play Integrity on Android, which BVJ
      requires before accounts open in the apps (decision 2). Not built.
@@ -6603,8 +6620,11 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
      account pages' switch), **and SK5 is written** (2026-12-14, the
      pages' words at each setting); accounts are closed, so no reader can
      meet any of it.
-     **Production's service key is not made**: it is made with one offline
-     copy (BVJ, 2026-12-13; Phase 6, “Before launch”).
+     **Production's service key is made** (2026-12-18), with its one
+     offline copy in the sealed instructions, as BVJ asked (2026-12-13;
+     Phase 6, “Before launch”; `DISASTER-RECOVERY.md`, “Secrets”), so the
+     secret is set in both environments. **Two-step sign-in for every
+     member of the Cloudflare account is not recorded as done.**
    - **Someone can act if BVJ can't** (BVJ, 2026-11-30, under “Decisions”;
      `DISASTER-RECOVERY.md`, “If the owner can't act”). Three things:
      sealed instructions in the hands of the person BVJ named to act for
@@ -7488,7 +7508,9 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
      nowhere else (`DISASTER-RECOVERY.md`, “If the owner can't act”), and
      no assistant is shown it. It comes before any reader's account, so it
      is also a line of Phase 4's “Before accounts open” (“The spare key,
-     built”).
+     built”). **Done 2026-12-18**: made with `--offline-copy` as
+     production's key was made, the copy in the sealed instructions
+     (`DISASTER-RECOVERY.md`, “Secrets”).
    - **The announcement.** M12 decided on a line in the release notes and
      the newsletter at launch (the newsletter is written in Brevo). Decide
      whether the site's one announcement popover, now the apps' launch,
