@@ -10233,7 +10233,11 @@ code, 2026-12-18):
   `claude-featherboa-build.litbible.pages.dev`, proxied. Cloudflare's “Add
   a custom domain to a branch” says only a proxied record works; any other
   sends the address to `main`. The address then always shows the branch's
-  latest build.
+  latest build. **Done 2026-12-18** (`DISASTER-RECOVERY.md`, "DNS record
+  inventory"): the address served the branch alias's build that day, over
+  HTTPS, `/colophon/` (Featherboa's alone) answering there and not on
+  litbible.net. The branch's own part (the switch out, the noindex rule)
+  is PR #933, against Featherboa's branch.
 - **The service, on `main`**: the address in production's
   `ALLOWED_ORIGINS` and `PASSKEY_ORIGINS`. The check of a Turnstile
   token's host reads the first. Production's deploy is BVJ's. **Written
