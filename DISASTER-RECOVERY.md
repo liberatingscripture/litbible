@@ -186,8 +186,8 @@ two-step recovery codes, so the instructions find them.
 institution,” the Collective (so GitHub's Corporate Terms govern it, not
 the owner's personal account); nothing has moved into it. BVJ invited
 BDR to it the same day, and BDR accepted on 2026-12-19 (ask 53,
-`STUDY-DESK-FOR-THE-APPS.md`), as a member until BVJ raises the role to
-owner. Its domain,
+`STUDY-DESK-FOR-THE-APPS.md`). GitHub made BDR a member, and BVJ raised
+BDR to owner the same day, as the plan below says. Its domain,
 `liberatingscripture.org`, is verified the same day (a TXT record,
 `_gh-LiberatingScriptureCollective-o`, in that zone at Cloudflare). After the format freezes (2026-12-22, moved up from December
 24), as a task of its own:
@@ -221,7 +221,7 @@ owner. Its domain,
   while the owner keeps it, and may move it, goes in the signed permission
   note of the owner's papers, worded through Fable's research; the repo's
   docs point to it.
-- **Owners: BVJ and BDR.** `main`'s ruleset gives its bypass to a team
+- **Owners: BVJ and BDR** (both since 2026-12-19). `main`'s ruleset gives its bypass to a team
   holding only BVJ, not to the owner role, so no one else skips review by
   accident. To settle when it is set up: an owner can change an
   environment's branch limit, which is what keeps the notebook service's
