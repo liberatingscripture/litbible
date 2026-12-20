@@ -1170,19 +1170,20 @@ notebook”). It answers ask 59; `STUDY-DESK-FIXES.md`, E330, has the
 change.
 
 **1. Yes, in BVJ's words: “add or remove.”** BVJ: “Maybe the heading can
-stay the same, and have it say ‘add or remove’ instead of ‘add more.’” So
-“Ways to sign in” keeps its heading, and the sentence under it now reads:
+stay the same, and have it say ‘add or remove’ instead of ‘add more,’”
+then “add or remove them now” for the second half. So “Ways to sign in”
+keeps its heading, and the sentence under it now reads:
 
 > You signed in on this device for the first time within the past seven
 > days. To protect your Notebook, you can add or remove ways to sign in
-> after December 26, 2026, or you can add or remove ways now on a device
+> after December 26, 2026, or you can add or remove them now on a device
 > you used to sign in more than seven days ago.
 
 (`NEW_SESSION_STEPS.ways` in `src/lib/desk-account-words.mjs`.) The page
 already hid Remove from a session new to the notebook, so the words now
 say what it does. The other places' words are unchanged. Both apps said
 they match the website, so the ways' step is “add or remove ways to sign
-in” / “add or remove ways now” in each.
+in” / “add or remove them now” in each.
 
 **2. No change on the website: there the passkey's step never meets the
 rule.** “Let my passkey open my Notebook…” shows only while end-to-end

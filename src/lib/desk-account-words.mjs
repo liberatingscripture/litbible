@@ -549,7 +549,7 @@ export function alreadyAsk(counts) {
  * (`failureWords`), and says "do this."
  */
 const NEW_SESSION_STEPS = Object.freeze({
-  ways: ["add or remove ways to sign in", "add or remove ways now"],
+  ways: ["add or remove ways to sign in", "add or remove them now"],
   e2e: ["turn on end-to-end encryption", "do it now"],
   device: ["approve a new device", "approve it now"],
   recovery: ["make a new recovery code", "make one now"],

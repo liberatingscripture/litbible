@@ -8972,9 +8972,11 @@ word for word:
   `STUDY-DESK-FOR-THE-APPS.md`): a new sign-in can't remove a way to sign
   in either, and “Ways to sign in” already hides Remove then, so the ways'
   step reads “add or remove ways to sign in after [date], or you can add or
-  remove ways now”; the heading stays “Ways to sign in.” BVJ: “Maybe the
+  remove them now”; the heading stays “Ways to sign in.” BVJ: “Maybe the
   heading can stay the same, and have it say ‘add or remove’ instead of
-  ‘add more.’” The help page already said “change your ways to sign in.”
+  ‘add more,’” then, of the second half, “add or remove them now” in place
+  of “add or remove ways now.” The help page already said “change your
+  ways to sign in.”
   Status: done (PR #957, and the pull request answering ask 59).
 
 **Work sessions** (proposed by Claude, 2026-11-02; a grouping of the open
