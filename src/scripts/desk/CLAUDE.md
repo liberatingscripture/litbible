@@ -157,7 +157,8 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
      A failure after the Notebook is up is only logged. `createPanel` builds each tab on its
      own, so one that throws shows a line saying so and the rest work.
   2. **Where Study isn't, none of it is downloaded.** `desk-gate.js`
-     imports the desk only with `data-desk="on"`, and on a reading page
+     imports the desk only with `data-desk="on"` (the header's account
+     entry is account code: `account/CLAUDE.md`, rule 17), and on a reading page
      only its first stage ("Loading in two stages, and the tests," above). `boot.js` adds `desk.css` (and each lighter stage's
      own sheet) as a `<style>` (`?inline`): **a plain CSS import is
      gathered into every page's stylesheet by Astro even from a dynamic

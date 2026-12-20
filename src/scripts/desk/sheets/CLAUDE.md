@@ -532,14 +532,17 @@ inventory and that no desk rule paints a control.
    the LIT pane's way back (E168: queue Q19), whose arrow stays an
    arrow, since the bar's chevrons step a chapter, and the lists' other
    commands while rows are chosen (Duplicate, Add to collection…, Choose
-   all, Clear; E286), and **every second answer** (BVJ, 2026-12-19: plain
-   is for a tertiary button only): a Cancel beside its Save, Add, or yes,
+   all, Clear; E286), and **every answer as likely as the one beside it**
+   (BVJ, 2026-12-19: plain is for a tertiary button only, and likelihood
+   sets the level, never the place in a row; `SITE-FEATHERBOA.md`,
+   "Emphasis: four levels"): a Cancel beside its Save, Add, or yes,
    a window's or a bar's one answer, Try again, "Open a sheet file…," the
    commercial check's two, the Share dialog's Email… and "Save file."
-3. **Plain**: a third answer and the commands of a tool surface, words or
-   an icon with no box until pointed at (CT-23): the command row, a margin
-   note's Edit, a Cancel where a second way stands beside it (the Share
-   dialog's, the link editor's beside Remove), the Layout window's
+3. **Plain**: an answer a level less likely than the others, and the
+   commands of a tool surface, words or an icon with no box until pointed
+   at (CT-23): the command row, a margin note's Edit, a Cancel less likely
+   than the ways beside it (the Share dialog's, the link editor's beside
+   Remove), the Layout window's
    actions, the steppers, and every close. E159 holds for tinted and
    filled only (CT-26).
 4. **Danger**: every Delete, in red words, never filled.

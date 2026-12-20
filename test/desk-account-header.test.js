@@ -13,7 +13,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-import "./helpers/browser-env.mjs";
+import { resetDom } from "./helpers/browser-env.mjs";
 import { freshBrowser, moment, until } from "./helpers/sync-browser.mjs";
 import { join } from "./helpers/fake-notebook-service.mjs";
 import { firstDevice, testClock } from "./helpers/sync-rig.mjs";
@@ -35,13 +35,21 @@ function header() {
       <button type="button" class="kit-btn kit-btn--plain site-header__account-btn" aria-expanded="false" aria-controls="accountMenu" data-account-button hidden>Account<svg class="icon" aria-hidden="true"></svg></button>
       <div class="site-nav__menu site-header__account-menu" id="accountMenu" data-account-menu hidden>
         <div data-desk-sync-slot hidden></div>
-        <a class="kit-row" href="/account/">Account and devices</a>
+        <a class="kit-row" href="/account/" data-account-home="study">Account and devices</a>
+        <a class="kit-row" href="/account/" data-account-home="basics" hidden>Account settings</a>
         <a class="kit-row" href="/account/#sign-out">Sign out</a>
       </div>
-    </span></header><button id="elsewhere" type="button">Elsewhere</button>`;
+    </span></header><ul class="menu-sheet__foot">
+      <li class="menu-sheet__account" data-account-row="out"><a class="kit-row" href="/account/">Sign in</a></li>
+      <li class="menu-sheet__account" data-account-row="in" data-account-home="study" hidden><a class="kit-row" href="/account/">Account and devices</a></li>
+      <li class="menu-sheet__account" data-account-row="in" data-account-home="basics" hidden><a class="kit-row" href="/account/">Account settings</a></li>
+      <li class="menu-sheet__account" data-account-row="in" hidden><a class="kit-row" href="/account/#sign-out">Sign out</a></li>
+    </ul><button id="elsewhere" type="button">Elsewhere</button>`;
   // A new page in a browser that has never shown the account button: no note, and no stamp from it.
   localStorage.removeItem(LAST_KEY);
   document.documentElement.removeAttribute(LAST_ATTR);
+  // A computer, where Study runs, unless a test says otherwise.
+  document.documentElement.setAttribute("data-desk", "on");
   const el = document.querySelector("[data-account-entry]");
   return {
     entry: {
@@ -75,6 +83,19 @@ async function linked() {
 
 const key = (el, name) => el.dispatchEvent(new KeyboardEvent("keydown", { key: name, bubbles: true, cancelable: true }));
 
+/** The texts of the elements that match and show. */
+const shown = (selector, within = document) => [...within.querySelectorAll(selector)].filter((el) => !el.hidden).map((el) => el.textContent.trim());
+
+/** Keeps the account page's own sign-in as page.js does (`account` in the sync's database). */
+async function keepSignIn(account) {
+  const { openSyncDb } = await import("../src/scripts/desk/sync/sync-db.js");
+  const db = await openSyncDb({ idb: globalThis.indexedDB });
+  await db.set({ account });
+  db.close();
+}
+
+const SIGNED_IN = Object.freeze({ v: 1, service: SERVICES.production, token: "a-token", expires: new Date(Date.now() + 86_400_000).toISOString(), way: { kind: "passkey" }, rpId: "litbible.net" });
+
 test("a browser with no account shows “Sign in,” a plain link to the account page", async () => {
   freshBrowser();
   const { entry } = header();
@@ -101,6 +122,82 @@ test("a page with no entry does nothing", async () => {
   assert.equal(await start(), null);
 });
 
+/* ── Where Study isn't: the account page's own sign-in ─────────────────── */
+
+test("where Study isn't, the account page's own sign-in is “Account”: a phone or a tablet tells it is signed in (BVJ, 2026-12-19)", async () => {
+  freshBrowser();
+  const { entry } = header();
+  document.documentElement.removeAttribute("data-desk");
+  await keepSignIn(SIGNED_IN);
+  assert.equal(await start(), "in");
+  assert.equal(entry.el.getAttribute("data-account-state"), "in");
+  assert.equal(entry.link.hidden, true);
+  assert.equal(entry.button.hidden, false);
+  assert.deepEqual(shown("[data-account-home]", entry.menu), ["Account settings"], "the account page's row names the basics, as a phone's or a tablet's page is");
+  assert.deepEqual(shown("[data-account-row]"), ["Account settings", "Sign out"], "and the menu sheet's rows say the same");
+  assert.equal(localStorage.getItem(LAST_KEY), "in", "the next page's first paint keeps the button's room");
+  assert.equal(document.documentElement.getAttribute(LAST_ATTR), "in");
+  // The menu is wired, as a linked browser's is.
+  entry.button.click();
+  assert.equal(entry.menu.hidden, false);
+  assert.equal(entry.button.getAttribute("aria-expanded"), "true");
+});
+
+test("where Study isn't, no sign-in, one whose end has passed, a token missing, or one for a service this page may not use is “Sign in”", async () => {
+  const cases = [
+    ["none", null],
+    ["its end passed", { ...SIGNED_IN, expires: new Date(Date.now() - 1000).toISOString() }],
+    ["no token", { ...SIGNED_IN, token: "" }],
+    ["another service", { ...SIGNED_IN, service: "https://notebook.example.com" }],
+    ["the local service, on a page not served from this computer", { ...SIGNED_IN, service: SERVICES.local }],
+    ["a newer shape", { ...SIGNED_IN, v: 2 }],
+  ];
+  for (const [what, account] of cases) {
+    freshBrowser();
+    if (what.startsWith("the local")) resetDom("https://litbible.net/john-3/");
+    const { entry } = header();
+    document.documentElement.removeAttribute("data-desk");
+    if (account) await keepSignIn(account);
+    assert.equal(await start(), "out", what);
+    assert.equal(entry.link.hidden, false, what);
+    assert.deepEqual(shown("[data-account-row]"), ["Sign in"], what);
+  }
+});
+
+test("a sign-in with no end given is taken as one: the account page says otherwise once it asks", async () => {
+  freshBrowser();
+  header();
+  document.documentElement.removeAttribute("data-desk");
+  await keepSignIn({ ...SIGNED_IN, expires: null });
+  assert.equal(await start(), "in");
+});
+
+test("where Study runs, a sign-in with no notebook linked is mid-setup, and the header still says “Sign in”", async () => {
+  freshBrowser();
+  const { entry } = header();
+  await keepSignIn(SIGNED_IN);
+  assert.equal(await start(), "out");
+  assert.equal(entry.link.hidden, false);
+  assert.deepEqual(shown("[data-account-row]"), ["Sign in"]);
+});
+
+test("a look for the sign-in makes no database: a browser that never signed in keeps none", async () => {
+  freshBrowser();
+  header();
+  document.documentElement.removeAttribute("data-desk");
+  assert.equal(await start(), "out");
+  const names = (await indexedDB.databases()).map((db) => db.name);
+  assert.ok(!names.includes(SYNC_DB), `no ${SYNC_DB} was made: ${names.join(", ")}`);
+});
+
+test("a linked browser's rows: the account page's names the devices, in the menu and the menu sheet alike", async () => {
+  const { connector } = await linked();
+  assert.equal(await start(), "in");
+  assert.deepEqual(shown("[data-account-home]", document.querySelector("[data-account-menu]")), ["Account and devices"]);
+  assert.deepEqual(shown("[data-account-row]"), ["Account and devices", "Sign out"]);
+  await connector.stop();
+});
+
 test("a linked browser shows “Account,” and its menu holds the status, the account page, and “Sign out”", async () => {
   const { entry } = await linked();
   assert.equal(await start(), "in");
@@ -114,7 +211,7 @@ test("a linked browser shows “Account,” and its menu holds the status, the a
   assert.equal(entry.button.getAttribute("aria-expanded"), "true");
   assert.equal(entry.slot.hidden, false, "the status line took its slot");
   assert.equal(entry.slot.querySelector(".desk-sync__line").textContent, "Your Notebook is in sync.");
-  assert.deepEqual([...entry.menu.querySelectorAll("a")].map((a) => [a.textContent, a.getAttribute("href")]), [
+  assert.deepEqual([...entry.menu.querySelectorAll("a")].filter((a) => !a.hidden).map((a) => [a.textContent, a.getAttribute("href")]), [
     ["Account and devices", "/account/"],
     ["Sign out", "/account/#sign-out"],
   ]);
@@ -184,7 +281,9 @@ test("a browser that keeps no local storage still gets its entry", async () => {
 test("the menu's keys: the arrows open it and move among its items, Escape returns to the button, and a press elsewhere closes it", async () => {
   const { entry } = await linked();
   await start();
-  const links = [...entry.menu.querySelectorAll("a")];
+  // The basics' row is hidden for a linked notebook, so the keys pass over it.
+  const links = [...entry.menu.querySelectorAll("a")].filter((a) => !a.hidden);
+  assert.equal(links.length, 2);
 
   entry.button.focus();
   key(entry.button, "ArrowDown");
@@ -331,21 +430,35 @@ test("SiteHeader.astro's entry has the parts this module reads, once, and the me
     'aria-controls="accountMenu"',
     'id="accountMenu" data-account-menu hidden',
     "<div data-desk-sync-slot hidden></div>",
-    '<a class="kit-row" href="/account/">Account and devices</a>',
+    '<a class="kit-row" href="/account/" data-account-home="study">Account and devices</a>',
+    '<a class="kit-row" href="/account/" data-account-home="basics" hidden>Account settings</a>',
     '<a class="kit-row" href="/account/#sign-out">Sign out</a>',
   ]) {
     assert.equal(count(part), 1, `${part}: once, at the end of the header's tools`);
   }
   assert.match(source, />Account<Icon name="down" \/><\/button>/, "the button says its word, then the menu's ▾");
   const sheet = readFileSync(new URL("../src/components/MenuSheet.astro", import.meta.url), "utf8");
-  assert.equal(
-    sheet.split('<li class="menu-sheet__account"><a class="kit-row" href="/account/">Account</a></li>').length - 1,
-    1,
-    "and the menu sheet's own row, for a window too narrow for the entry",
-  );
+  for (const row of [
+    '<li class="menu-sheet__account" data-account-row="out"><a class="kit-row" href="/account/">Sign in</a></li>',
+    '<li class="menu-sheet__account" data-account-row="in" data-account-home="study" hidden><a class="kit-row" href="/account/">Account and devices</a></li>',
+    '<li class="menu-sheet__account" data-account-row="in" data-account-home="basics" hidden><a class="kit-row" href="/account/">Account settings</a></li>',
+    '<li class="menu-sheet__account" data-account-row="in" hidden><a class="kit-row" href="/account/#sign-out">Sign out</a></li>',
+  ]) {
+    assert.equal(sheet.split(row).length - 1, 1, `and the menu sheet's rows, for a window too narrow for the entry: ${row}`);
+  }
   // check:links holds a fragment to an element on the page it names, so the page's sheet carries the id.
   const page = readFileSync(new URL("../src/pages/account.astro", import.meta.url), "utf8");
   assert.equal(page.split('id="sign-out" data-account-page="account"').length - 1, 1, "“Sign out” lands on the account page's sheet");
+});
+
+test("the stylesheet shows the entry, and the menu sheet's row, wherever accounts are open, Study or not (BVJ, 2026-12-19)", () => {
+  const css = readFileSync(new URL("../src/styles/header.css", import.meta.url), "utf8");
+  assert.match(css, /@media \(min-width: 700px\) \{\s*html\[data-account="open"\] \.site-header__account \{\s*display: inline-flex;/, "the row's entry, from the full header's width");
+  assert.match(css, /@media \(max-width: 699px\) \{\s*html\[data-account="open"\] \.menu-sheet__account \{\s*display: block;/, "the menu sheet's row, narrower");
+  assert.doesNotMatch(css, /\[data-desk\][^{]*\.(site-header__account|menu-sheet__account)\b/, "no rule asks for Study before showing either");
+  // A row header-entry.js hides stays hidden: the kit's row and the sheet's shown row both set a display.
+  assert.match(css, /\.site-header__account-menu > \.kit-row\[hidden\] \{\s*display: none;/);
+  assert.match(css, /\.menu-sheet__foot > \.menu-sheet__account\[hidden\] \{\s*display: none;/);
 });
 
 test("the note is read before paint under the same name, and the stylesheet holds the button's room from it", () => {

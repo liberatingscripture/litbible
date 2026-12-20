@@ -122,11 +122,14 @@ export async function start({ root = document.querySelector("[data-account-page]
   doc.documentElement.setAttribute("data-account", "open");
   /**
    * Draws the header's account entry again. desk-gate.js draws it where the stamp was there before
-   * paint; where it wasn't (a linked browser with the switch off), the entry would keep its room and
-   * show nothing. notebook.js calls this too, when it links this browser or stops syncing in it.
+   * paint; where it wasn't (a linked browser with the switch off, or a preview's look opened just
+   * now), the entry would keep its room and show nothing. notebook.js calls this too, when it links
+   * this browser or stops syncing in it, and this page when its own sign-in is kept or dropped, which
+   * is what the header reads where Study isn't (BVJ, 2026-12-19: a phone or a tablet “should be able
+   * to tell if the device is signed in or not”).
    */
   const header = () => {
-    if (!desk || !doc.querySelector("[data-account-entry]")) return;
+    if (!doc.querySelector("[data-account-entry]")) return;
     import("./header-entry.js").then(
       (entry) => entry.start({ doc, idb }),
       () => {
@@ -177,6 +180,23 @@ export async function start({ root = document.querySelector("[data-account-page]
     S.session = null;
     S.passkey = null;
     await db.set({ account: undefined });
+    header();
+  }
+
+  /**
+   * The header's “Sign out” is a link to #sign-out (header-entry.js), which notebook.js answers with
+   * its question. Where it isn't (a phone, a tablet), signing out loses nothing, so the basics' own
+   * “Sign out” is the question: true once, for the screen to bring it into view with focus, and the
+   * address loses its mark.
+   */
+  function signOutAsked() {
+    if (S.nb || kind === "delete" || win.location.hash !== "#sign-out") return false;
+    try {
+      win.history.replaceState(win.history.state, "", win.location.pathname + win.location.search);
+    } catch {
+      /* the address keeps its mark; the button takes focus all the same */
+    }
+    return true;
   }
 
   /* ── Which screen ──────────────────────────────────────────────────── */
@@ -221,6 +241,7 @@ export async function start({ root = document.querySelector("[data-account-page]
       S.session = null;
     } else {
       await db.set({ account: S.session });
+      header();
     }
     await refresh();
     await route();
@@ -440,7 +461,7 @@ export async function start({ root = document.querySelector("[data-account-page]
       await forget();
       S.account = null;
       showSignedOut();
-    }, { kind: "tinted" }); // a screen's second answer, beside "Delete account…" (BVJ, 2026-12-19: plain is tertiary)
+    }, { kind: "tinted", "data-sign-out": "" }); // a screen's second answer, beside "Delete account…" (BVJ, 2026-12-19: plain is tertiary)
   }
 
   /**
@@ -511,6 +532,7 @@ export async function start({ root = document.querySelector("[data-account-page]
       nodes.push(h("p", { text: a.notebook ? WORDS.phoneHasNotebook : WORDS.phoneNoNotebook }));
     }
     nodes.push(waiting, remove, read);
+    let out = null;
     if (S.connector && !S.session) {
       // The box on /delete-account/ in a browser whose sync signs it in: the account's page is a link under
       // "Delete account…", with deleting's own links, or on a line of its own while a request waits.
@@ -519,13 +541,22 @@ export async function start({ root = document.querySelector("[data-account-page]
       if (links) links.append(home);
       else nodes.push(h("p", { class: "account__links" }, home));
     } else {
-      nodes.push(h("div", { class: "account__actions" }, signOutPart()), h("p", { class: "account__hint", text: WORDS.signOutBasics }));
+      out = signOutPart();
+      nodes.push(h("div", { class: "account__actions" }, out), h("p", { class: "account__hint", text: WORDS.signOutBasics }));
     }
-    ui.show(nodes);
+    ui.show(nodes, out && signOutAsked() ? { focus: out } : undefined);
     return undefined;
   }
 
   /* ── Start ─────────────────────────────────────────────────────────── */
+
+  if (!desk) {
+    // The header's “Sign out” pressed on this page only changes the address (signOutAsked).
+    win.addEventListener("hashchange", () => {
+      const out = root.querySelector("[data-sign-out]");
+      if (out?.isConnected && signOutAsked()) out.focus();
+    });
+  }
 
   try {
     if (desk) {

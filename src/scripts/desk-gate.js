@@ -68,17 +68,20 @@ export function loadShell(importer, stand = standDown) {
 const syncsHere = shellHere || (document.documentElement.dataset.desk === "on" && document.querySelector("[data-desk-page], [data-sheet-page]") != null);
 
 // The header's way into an account (the plan's step 4h): “Sign in,” or the
-// account button once this browser's notebook is linked. Only where accounts
-// are open on this page's address (data-account, stamped before paint;
-// src/scripts/desk/account/CLAUDE.md, rule 11). The entry stays hidden,
-// keeping the room of what it showed last (header-entry.js, LAST_KEY), until
-// this has read which of the two to show.
-if (document.documentElement.dataset.desk === "on" && document.documentElement.dataset.account === "open" && document.querySelector("[data-account-entry]")) {
+// account button once this browser is signed in. Wherever accounts are open on
+// this page's address (data-account, stamped before paint;
+// src/scripts/desk/account/CLAUDE.md, rule 11), Study or not: a phone or a
+// tablet signs in too, to the account page's basics, and its header says so
+// (BVJ, 2026-12-19). header-entry.js is account code, not the desk: two small
+// reads and a menu (test/desk-sync-gate.test.js holds what it imports). The
+// entry stays hidden, keeping the room of what it showed last (LAST_KEY),
+// until it has said which of the two to show.
+if (document.documentElement.dataset.account === "open" && document.querySelector("[data-account-entry]")) {
   import("./desk/account/header-entry.js")
     .then((m) => m.start({ dots: !syncsHere }))
     .catch((err) => {
       console.error("Study: the header’s account entry didn’t load", err);
-      // The plain link still works without the script, so it shows.
+      // The plain “Sign in” still works without the script, so it shows.
       for (const entry of document.querySelectorAll("[data-account-entry]")) entry.setAttribute("data-account-state", "out");
     });
 }

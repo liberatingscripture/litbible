@@ -84,7 +84,8 @@ silent or expensive.
   both attributes itself.
 - **The Study Desk is downloaded only with `data-desk="on"`** (every
   computer since Study's opening), save a shared sheet's link opened where
-  Study isn't (its viewer alone). Shared reader
+  Study isn't (its viewer alone); the header's account entry is account
+  code, loaded wherever accounts are open. Shared reader
   code never imports it statically: it dispatches events or makes a gated
   dynamic import. Read the desk file before touching a shared panel.
 - **`STUDY-DESK.md` (about 500 KB), `STUDY-DESK-FIXES.md` and the

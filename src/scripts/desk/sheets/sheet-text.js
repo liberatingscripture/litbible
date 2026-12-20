@@ -678,8 +678,8 @@ export function createSheetText({ html, label, placeholder, idPrefix, onChange }
     linkAnchor = closestIn(lastRange?.startContainer, "a");
     linkInput.value = linkAnchor?.getAttribute("href") ?? "";
     linkRemove.hidden = !linkAnchor;
-    // Beside Apply the second answer is tinted: Remove where the link stands, else Cancel, which is plain
-    // as a third (BVJ, 2026-12-19: plain is for tertiary buttons).
+    // Beside Apply: on a link that stands, Remove is the next most likely, tinted, and Cancel, less likely, plain;
+    // on new words Cancel is the one other answer, tinted (BVJ, 2026-12-19: likelihood sets the level, not the place).
     linkRemove.classList.toggle("desk-rich-link__button--tinted", Boolean(linkAnchor));
     linkCancel.classList.toggle("desk-rich-link__button--tinted", !linkAnchor);
     showLinkError(null);

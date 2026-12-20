@@ -209,8 +209,8 @@ const deskChapter = deskPanel && deskSurface === READING_SURFACES[0].kind;
          src/scripts/account-gate.js repeats them on the account pages, and
          test/desk-prepaint.test.js holds the three together.
          Where accounts are open, data-account="open" goes on, on every device: the header's
-         way in is then in the row from first paint (global.css shows it only beside
-         data-desk), and /delete-account/ shows its box.
+         way in is then in the row from first paint, or in the menu sheet under 700px, Study
+         or not (header.css), and /delete-account/ shows its box.
          With it goes data-account-last="in" where this browser's header showed the account
          button last (lit-desk-account-last, a note desk/account/header-entry.js keeps): the
          button is narrower than "Sign in," so the row holds the right room from first paint

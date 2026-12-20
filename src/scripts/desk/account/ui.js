@@ -185,14 +185,15 @@ let asked = 0;
  * yes step runs, since that step can't be called back. Show it with
  * `focusConfirm`, never by focusing its first button (Audit 9, AC9-1).
  */
-export function confirmBox(ui, { ask, yes, kind = "primary", onYes, onCancel, more = null, also = [] }) {
+export function confirmBox(ui, { ask, yes, kind = "primary", onYes, onCancel, more = null, also = [], cancel: level = "tinted" }) {
   const id = `account-confirm-${++asked}`;
   // `more` is what the question needs beside its words (a choice to make, an offer), between it and the buttons.
   const box = h("div", { class: "account__confirm", role: "group", "aria-labelledby": id }, h("p", { id, class: "account__confirm-ask", tabindex: "-1", text: ask }), more);
   const doIt = button(ui, yes, onYes, { kind, "aria-describedby": id });
-  // Cancel is the question's second answer, tinted, unless `also` brings one; then it is the third, plain
-  // (BVJ, 2026-12-19: plain is for a tertiary button only).
-  const cancel = h("button", { type: "button", class: `account__button account__button--quiet kit-btn kit-btn--${also.length ? "plain" : "tinted"}`, text: WORDS.cancel });
+  // Cancel is tinted, as likely as the question's yes, unless its caller says backing out is less likely than the
+  // other ways it offers: then "plain". Never counted from `also` (BVJ, 2026-12-19: “There might be multiple other
+  // actions that are equally likely or relevant and they would all be secondary buttons if they are weighted equally”).
+  const cancel = h("button", { type: "button", class: `account__button account__button--quiet kit-btn kit-btn--${level === "plain" ? "plain" : "tinted"}`, text: WORDS.cancel });
   const dismiss = () => {
     if (doIt.getAttribute("aria-disabled") === "true") return;
     box.remove();
