@@ -240,8 +240,10 @@ introduction on a phone has the phone's two bars instead
 - **News marks** (`src/lib/news.mjs`; NX-26, NX-27, NX-29, HD-31): a list,
   empty until there is news, of `{ id, place, row, until }`. SiteHeader draws
   a dot on the place, "New" beside the row, and "See what’s new →" at the
-  menu's foot, hidden, for each entry; `header-menus.js` shows what this
-  browser hasn't seen, and opening the menu sees it (the dot goes at once,
+  menu's foot, hidden, for each entry (to the What's New entry that shares
+  the newest such entry's id, else the page's top: `whatsNewHrefFor`,
+  `src/pages/CLAUDE.md`, "The What's New page"); `header-menus.js` shows
+  what this browser hasn't seen, and opening the menu sees it (the dot goes at once,
   the rest when the menu closes), kept in `localStorage['lit-news-seen']`.
   **An empty list draws nothing and reads no storage.** Before the first
   entry the What's New page must exist and `/privacy` must name the key
@@ -376,7 +378,8 @@ above; `SITE-FEATHERBOA.md`, "Nothing interrupts the reader").
   while `LAUNCH.window` holds words, and nothing in its place until then:
   the apps' window retired (BVJ, 2026-12-04, Q479: “It'll be replaced by a
   Study announcement before launch”). It announces Study's opening and the
-  What's New page in one: its own words, and always "See what’s new →."
+  What's New page in one: its own words, and always "See what’s new →,"
+  to the entry that shares the launch's id (`study-opening`).
   `src/scripts/launch-window.js`
   opens it under `shouldAnnounce`, with two rules of its own passed as
   `skip`: only where Study runs (`html[data-desk]`, so never on a phone

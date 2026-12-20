@@ -215,7 +215,7 @@ test("the drawing above is SiteHeader.astro's", () => {
     '<span class="site-nav__new" data-news-row={`${place.key}:${row.key}`} hidden><span class="sr-only">, </span>New</span>',
     '<li class="site-nav__menu-sep" role="separator" data-news-more={place.key} hidden></li>',
     '<li data-news-more={place.key} hidden>',
-    '<a class="kit-row" href={WHATS_NEW_HREF}>See what’s new →</a>',
+    '<a class="kit-row" href={whatsNewHrefFor(NEWS, place.key)}>See what’s new →</a>',
   ]) {
     assert.ok(header.includes(part), part);
   }
@@ -482,7 +482,7 @@ test("the drawing above is MenuSheet.astro's", () => {
     '<span class="site-nav__dot" data-news-dot={place.key} hidden><span class="sr-only">, new</span></span>',
     '<span class="site-nav__new" data-news-row={`${place.key}:${row.key}`} hidden><span class="sr-only">, </span>New</span>',
     '<li class="site-nav__menu-sep" role="separator" data-news-more={place.key} hidden></li>',
-    '<a class="kit-row" href={WHATS_NEW_HREF}>See what’s new →</a>',
+    '<a class="kit-row" href={whatsNewHrefFor(NEWS, place.key)}>See what’s new →</a>',
   ]) {
     assert.ok(sheetMarkup.includes(part), part);
   }

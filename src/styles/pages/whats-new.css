@@ -2,6 +2,13 @@
    What's New page (/whats-new): the site's and the apps' news, newest first,
    in the reading column. Drawn with Featherboa's tokens, following the Display
    tray's text size and spacing like the license page.
+
+   Each entry is an article: what it is about and its day over its title, its
+   summary a step larger, its pictures, what is in it (a name over a sentence
+   or two), each section under its heading, any closing paragraphs, and its
+   ways in. Space sets the entries apart, and a hairline over each, as
+   Release Notes' months are set apart. Its colors are the tokens'; night's
+   one rule of its own shows a picture's night copy in place of the day's.
    ========================================================= */
 
 .whats-new-page {
@@ -20,6 +27,8 @@
   overflow-wrap: break-word;
 }
 
+/* ---------- The page's head ---------- */
+
 .whats-new-title {
   font-family: var(--font-display);
   font-size: calc(var(--size-title) * var(--heading-scale, 1));
@@ -28,24 +37,51 @@
 }
 
 .whats-new-lede {
-  margin: 0 0 var(--space-7);
+  margin: 0;
 }
 
+/* ---------- An entry ---------- */
+
 .whats-new-entry {
-  margin: 0 0 var(--space-7);
+  margin-block-start: var(--space-7);
+  padding-block-start: var(--space-7);
+  border-block-start: 1px solid var(--color-hairline);
   /* A linked entry lands this far below the header (the page's scroll
      padding, header.css). */
   scroll-margin-top: var(--space-4);
 }
 
-.whats-new-date {
-  display: block;
+/* What it is about, then its day: Small label, a link to the entry itself
+   in the third ink until pointed at, as a Release Notes entry's day is. */
+.whats-new-entry__about {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-2);
   font-family: var(--font-control);
   font-size: calc(var(--size-small-label) * var(--reading-scale, 1));
   line-height: var(--leading-small-label);
   font-weight: 600;
   color: var(--color-text-3);
-  margin: 0 0 var(--space-1);
+}
+
+.whats-new-entry__kind {
+  color: var(--color-text-2);
+}
+
+.whats-new-entry__date {
+  color: var(--color-text-3);
+  text-decoration: none;
+}
+
+.whats-new-entry__date:hover,
+.whats-new-entry:target .whats-new-entry__date {
+  color: var(--color-press);
+}
+
+.whats-new-entry__date:hover {
+  text-decoration: underline;
 }
 
 .whats-new-entry__title {
@@ -56,6 +92,119 @@
   margin: 0 0 var(--space-3);
 }
 
-.whats-new-entry p {
-  margin: 0 0 var(--space-3);
+/* What it is, a step larger, so the summaries alone tell a skimming
+   reader the news. */
+.whats-new-entry__summary {
+  font-size: calc(var(--size-subhead) * var(--reading-scale, 1));
+  line-height: calc(var(--leading-margin) + var(--reading-leading-extra, 0));
+  margin: 0;
+}
+
+/* Side by side, each at most half the column and 11em wide, so two phones
+   fit a phone's column and grow with the text on a computer. */
+.whats-new-entry__pictures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-5);
+  margin: var(--space-5) 0 0;
+}
+
+.whats-new-entry__picture {
+  display: block;
+  width: min(11em, calc(50% - var(--space-5) / 2));
+  height: auto;
+  break-inside: avoid;
+}
+
+/* A picture wider than tall (a computer's screen) takes the column, its
+   edge a hairline at a card's corners, so a page's paper doesn't run into
+   the page's own. */
+.whats-new-entry__picture--wide {
+  width: 100%;
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-float);
+}
+
+/* A picture taken by day and by night: the reader's theme picks one, by
+   both of the site's ways (the OS's and the reader's choice), so a page
+   lit by day never lights up a dark one. The hidden copy is lazy and out
+   of the flow, so it isn't fetched. */
+.whats-new-entry__picture--night {
+  display: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .whats-new-entry__picture--day {
+    display: none;
+  }
+
+  :root:not([data-theme="light"]) .whats-new-entry__picture--night {
+    display: block;
+  }
+}
+
+:root[data-theme="dark"] .whats-new-entry__picture--day {
+  display: none;
+}
+
+:root[data-theme="dark"] .whats-new-entry__picture--night {
+  display: block;
+}
+
+/* What is in it: each part's name over its sentence or two. */
+.whats-new-parts {
+  display: grid;
+  gap: var(--space-4);
+  margin: var(--space-5) 0 0;
+}
+
+.whats-new-part__name {
+  font-weight: 600;
+  margin: 0;
+}
+
+.whats-new-part__text {
+  margin: 0;
+}
+
+/* A section: an entry that tells two things tells each under a heading,
+   with a step more space over it than between its parts. */
+.whats-new-section__heading {
+  font-family: var(--font-display);
+  font-size: calc(var(--size-subhead) * var(--reading-scale, 1));
+  line-height: var(--leading-subhead);
+  font-weight: 500;
+  margin: var(--space-6) 0 0;
+}
+
+.whats-new-section__text {
+  margin: var(--space-2) 0 0;
+}
+
+/* A section's next paragraph: the body's step between paragraphs. */
+.whats-new-section__text + .whats-new-section__text {
+  margin-top: var(--space-4);
+}
+
+.whats-new-entry__body {
+  margin: var(--space-4) 0 0;
+}
+
+/* The ways in: links that stand alone (the kit's arrow), in the label's
+   face, as a panel's way on is. */
+.whats-new-entry__ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  list-style: none;
+  margin: var(--space-5) 0 0;
+  padding: 0;
+  font-family: var(--font-control);
+  font-size: calc(var(--size-label) * var(--reading-scale, 1));
+  line-height: var(--leading-label);
+  font-weight: 600;
+}
+
+.whats-new-entry__ways a {
+  color: var(--color-press);
 }

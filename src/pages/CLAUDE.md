@@ -388,16 +388,68 @@ and all of this is undone together.
 
 `/whats-new` is news that is not a change to the text: site and app updates,
 feature releases, launches. **Its entries are written by hand in
-`src/lib/whats-new.mjs`** (newest first, each `{ id, date, title, body }`),
-and **nothing writes them automatically**: no feed carries the page and the
-apps don't read it. It is **not Release Notes**, which hold changes to the
-text and are drafted from pushes to `main`. The page has no row in any header
-menu (the footer links it, and a menu carrying a "New" mark ends with "See
-what's new"), so `places.mjs` names it as a page in no place. **`src/lib/news.mjs`
-says where a header mark goes, by an entry's `id`; `whats-new.mjs` says what
-the news is**, in the same id style, so a mark can name the entry it points
-at. Words: no design code name, "Study" never "Study Desk"
-(`test/whats-new.test.js`). Each entry's date is a draft until BVJ confirms it.
+`src/lib/whats-new.mjs`**, and **nothing writes them automatically**: no feed
+carries the page and the apps don't read it. It is **not Release Notes**,
+which hold changes to the text and are drafted from pushes to `main`. The
+page has no row in any header menu (the footer links it, and a menu carrying
+a "New" mark ends with "See what's new →"), so `places.mjs` names it as a page
+in no place. Five rules (`SITE-FEATHERBOA-BUILD.md`, queue Q493;
+`test/whats-new.test.js`):
+
+1. **An entry is data, and the page draws it whole**: its kind (`KINDS`:
+   the site, Study, the apps) and its day over its title, the day a link to
+   the entry, as a Release Notes entry's is; a summary a step larger, so the
+   summaries alone tell a skimming reader the news; then any of pictures,
+   its parts (a name over a sentence or two), its sections, closing
+   paragraphs, and its ways in, each a `.kit-go` link to a page here.
+   **An entry that tells several things tells each in a section** under
+   an `h3` (its paragraphs, pictures, and parts), as the launch's does:
+   **the new look, Study, and accounts are one announcement** (BVJ,
+   2026-12-19), since one merge opens all three (Q373, Q375; accounts by
+   `src/scripts/desk/account/CLAUDE.md`, rule 11). The new look opens
+   with how the site looks and how its pages are grouped (the four places,
+   their menus, the line under the header, the footer), not with the faces
+   or the Display tray (BVJ, the same day). `checkEntry` names what is wrong with
+   one; a new field is added there, in the page, and in the test together.
+   Space and a hairline part the entries. No rail (BVJ's Q305 answer names
+   Release Notes, its sibling, as without) and no script.
+2. **A picture is a WebP file in `public/` at the size the entry says**,
+   the test reading each with `sharp`. One taller than wide stands beside
+   the next (the apps' two phones, /apps' own screenshots from its hero);
+   one wider takes the column in a hairline at a card's corners. **A
+   picture of the site has a night copy** (`night`, the same size), and
+   the page draws both, CSS showing the one for the reader's theme by the
+   site's two ways, so a page lit by day never lights up a dark one; the
+   hidden copy is lazy and isn't fetched. **The launch's are made by
+   `npm run build:whats-new-shots`** (`scripts/CLAUDE.md`), the Read page
+   and Study (its sidebar folded; BVJ, 2026-12-19) as a computer shows a
+   reader who has met the tour; retake them when the look they show
+   changes, and from the launch's build. A new
+   picture follows `public/CLAUDE.md`'s images rules and, if it is by
+   others, `IMAGE-CREDITS.md`.
+3. **"See what's new →" opens the page at the entry the news is about**: a
+   header mark (`src/lib/news.mjs`) or the launch (`src/lib/launch.mjs`)
+   whose id is an entry's id links `/whats-new#<id>` (`whatsNewHrefFor` in
+   the header and the menu sheet, `whatsNewHref` in the launch's window),
+   and the page's top otherwise. So the launch's entry is `study-opening`,
+   the launch's id, which `/privacy`'s cookie fixes. Only `.astro` files import
+   `whats-new.mjs`, so its words never ride in a browser's script.
+4. **Words**: no design code name, "Study" never "Study Desk," curly quotes,
+   no em dashes. Each entry's words and date are drafts until BVJ confirms
+   them in Study Desk Phase 6 (`STUDY-DESK.md`).
+5. **The page's share card is the newest entry's, so a new entry needs a
+   new card** (BVJ, 2026-12-19: “have the repo remember that the share
+   card needs to be updated whenever there's a new entry”). The entry's
+   `card` holds it: a title of a few words, drawn large (three lines at
+   most), and optionally the `src` of one of its pictures. `build:og`
+   draws it as `/og/whats-new-<id>.png` (`cardHref`;
+   `scripts/CLAUDE.md`, "Build Pipeline," step 9), and the page names that
+   as its `og:image`, a name that changes with each entry so a link
+   preview never keeps an old card. **`test/whats-new.test.js` fails while
+   the newest entry has no `card`**, and the build throws on a title that
+   won't fit. So writing an entry means writing its card, then running
+   `npm run build:og` and looking at the file before the pull request.
+   An older entry may keep its `card`; only the newest is drawn.
 
 ## The podcast page (`found-in-translation-podcast.astro`)
 

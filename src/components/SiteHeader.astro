@@ -3,7 +3,8 @@ import SearchBar from "./SearchBar.astro";
 import Icon from "./Icon.astro";
 import MenuSheet from "./MenuSheet.astro";
 import { PLACES, STUDY_HREF, placeOf } from "../lib/places.mjs";
-import { NEWS, WHATS_NEW_HREF } from "../lib/news.mjs";
+import { NEWS } from "../lib/news.mjs";
+import { whatsNewHrefFor } from "../lib/whats-new.mjs";
 import { trayHtml } from "../lib/display-tray.mjs";
 
 // The header (SITE-FEATHERBOA.md, "Four places: the header"): "LIT Bible"
@@ -176,7 +177,7 @@ const returns = !studyPage;
                   <>
                     <li class="site-nav__menu-sep" role="separator" data-news-more={place.key} hidden></li>
                     <li data-news-more={place.key} hidden>
-                      <a class="kit-row" href={WHATS_NEW_HREF}>See what’s new →</a>
+                      <a class="kit-row" href={whatsNewHrefFor(NEWS, place.key)}>See what’s new →</a>
                     </li>
                   </>
                 )}

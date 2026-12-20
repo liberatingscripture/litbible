@@ -5,7 +5,8 @@
 // is marked on the place it is about: a dot on the header menu that holds
 // what changed, and "New" beside its row inside, both gone once the reader
 // has opened that menu. A menu carrying a mark ends with "See what's new →,"
-// to the What's New page. A launch (src/lib/launch.mjs) adds one entry of
+// to the What's New page, at the entry whose id is the newest such mark's
+// (whatsNewHrefFor, src/lib/whats-new.mjs), or its top. A launch (src/lib/launch.mjs) adds one entry of
 // its own while it runs: its mark spelled out on its place ("Study · New")
 // in the dot's stead, the window and the band being the launch's.
 //
@@ -14,7 +15,9 @@
 //
 //   {
 //     id: "sheets-share-2027-01", // unique and never reused: what a reader
-//                                 // has seen is kept by id
+//                                 // has seen is kept by id; the id of
+//                                 // the What's New entry it is about,
+//                                 // which "See what's new →" then opens
 //     place: "study",             // the menu it marks: "read," "study,"
 //                                 // "learn," or "about"
 //     row: "sheets",              // the row "New" stands beside, a row's key

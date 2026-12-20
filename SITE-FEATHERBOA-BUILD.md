@@ -7216,6 +7216,97 @@ From BVJ's messages after Checkpoint B (2026-12-01):
   console was clean. In the pane's phone (Android, 375×812) the tray ends
   at View. `npm test`, `npm run check`, and `npm run check:links` pass.
   Cost: none left.
+- **Q493. The What's New page, built for real** (`whats-new.astro`,
+  `whats-new.mjs`, `pages/whats-new.css`, `SiteHeader.astro`,
+  `MenuSheet.astro`, `LaunchPopover.astro`; BP-05, BP-06, NX-33). BVJ,
+  2026-12-19: “The current /whats-new page (featherboa) is a placeholder,
+  a quick build just to get an idea of what the page was about. Let's
+  build it for real now.” Phase 7 had drawn each entry as a date, a title,
+  and paragraphs. Now an entry is data the page draws whole: what it is
+  about (the site, Study, or the apps) and its day over its title, the day
+  a link to the entry itself, as a Release Notes entry's is; a summary a
+  step larger (Subhead), so the summaries alone tell a skimming reader the
+  news; then any of pictures side by side, its parts (a name over a
+  sentence or two), closing paragraphs, and its ways in, each a link that
+  stands alone (`.kit-go`). A hairline and space part the entries. The
+  three drafts took the shape with their words kept, split at their
+  sentences: the new site's five paragraphs are five parts, Study's four
+  features four parts under its first paragraph, and the apps' entry
+  shows the two phones from /apps' hero. **“See what's new →” opens the
+  page at the entry it is about**: a header mark or the launch whose id is
+  an entry's id links `/whats-new#<id>`, so Study's entry took the
+  launch's id, `study-opening`, and the launch's window and “Study · New”
+  open it there; anything else opens the page's top. Claude's calls, each
+  BVJ's to change: no rail, since BVJ's Q305 answer names Release Notes,
+  the page's sibling, as without; no filter by kind while there are so few
+  entries; the day is the third ink until pointed at, as Release Notes'
+  is; the parts' names are the text face at 600, with no icons, since the
+  Greek has none in Study to match.
+  **BVJ, the same day, on the preview: “Let's merge the new look and Study
+  as one announcement. Include screenshots.”** So the launch is one entry,
+  `study-opening`, since one merge opens both (Q373, Q375): a summary that
+  says both, then a section for each under a heading (`h3`), “A new look”
+  (“Here is what you may notice.” and its five parts) and “Study, in a
+  public beta” (its first paragraph and its four features), the beta's
+  paragraph after them, and four ways in: Read John 1, Open Study, Study
+  help, and How this site is made. Each section shows a computer's
+  screen: the Read page at John 1 with the Notebook beside the text, and
+  Study in three panes (John 1, the Greek, and the chapter's footnotes),
+  each with a night copy that the page shows in the reader's night (CSS,
+  by both of the site's ways), so a page lit by day never lights up a dark
+  one. They are 1200×750 WebP, about 100 KB each, taking the column in a
+  hairline at a card's corners. `npm run build:whats-new-shots` takes them
+  from a built site in headless Chrome, with Study's state made by its own
+  model, as a reader who has met the tour sees them, so they are retaken
+  from the launch's build. Claude's calls: the entry's kind is “The site”
+  (Study is a page of it); its title, “A new look for the site, and
+  Study”; the screenshots' corners, a card's (`--radius-float`).
+  **BVJ, the same evening, four more:** (1) “Remove the Three typefaces,
+  Display, How this site is made sections. Instead, start with a general
+  description of the look and way the site and pages are organized,
+  including the nav menus and page groupings.” So “A new look” opens with
+  three paragraphs (a section's text is now a list of paragraphs): the
+  look (space before boxes, green for what can be pressed and where you
+  are, type for long reading); the four places in the header, each a menu,
+  with the pages each holds; and the line under the header and the footer.
+  Its parts are the two left, the Read page that reads on and the phone,
+  whose menu the phone's part now names. The way in to the colophon went
+  with its part. (2) “use the same Study screenshot except have the
+  sidebar folded”: the script folds it with Study's own `setFolded`, and
+  takes `--only=<name>` so the Read page's pictures stayed as they were.
+  (3) “Include information about accounts and syncing with the apps”: a
+  third section, “Accounts, and syncing with the apps,” in the help page's
+  facts (signing in with Apple, Google, or a passkey; the spare key by
+  default, with the Collective's conduct, and end-to-end encryption), a way
+  in to the account page, and the title “A new look for the site, Study,
+  and accounts.” Accounts open with the launch's merge (the account doc's
+  rule 11), so the entry's old note that they stay out of it went. (4) “Give
+  the page a share card that features the newest entry … and have the repo
+  remember that the share card needs to be updated whenever there's a new
+  entry”: an entry's `card` (a title of a few words and one of its
+  pictures), drawn by `build:og` as `/og/whats-new-<id>.png`, the page's
+  `og:image`; the newest entry must have one, or `test/whats-new.test.js`
+  fails, and `src/pages/CLAUDE.md` says so (“The What's New page,” rule 5).
+  Claude's calls: the card's words, “A new look, Study, and accounts,” and
+  its picture, Study's three panes; “What’s new” and the title in Fraunces,
+  since the cards' Inter has no comma or curly apostrophe; the accounts
+  section's three parts and their names. Still open: every entry's words
+  and dates, which Study Desk Phase 6 reviews as before (Q3); whether both
+  apps sync by the launch (if not, the section says they sync as they add
+  accounts, as the help page does); and the pictures, retaken at the
+  launch, with the card looked at after.
+  On the built site at 1024 wide and in the pane's phone (375×812): each
+  entry draws whole, an entry linked by its address lands under the header
+  with its day in green, and the phones sit side by side in the column;
+  OpenDyslexic at Extra large by night left nothing past the window's edge
+  at 320 or 375; the console was clean. After the merge, in headless
+  Chrome at 1280 by day and by night, 375 by night, and 320 in
+  OpenDyslexic at Extra large: each theme shows its own copy of both
+  screenshots, the other copy unfetched on a first visit, nothing runs past
+  the window, and the screenshots fill the column (584px on a computer,
+  327 on a phone). `npm test`, `npm run check`, and `npm run check:links`
+  pass.
+  Cost: none left.
 
 ## Questions answered before the run
 
