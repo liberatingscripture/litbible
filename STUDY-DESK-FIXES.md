@@ -8966,8 +8966,9 @@ word for word:
   (`STUDY-DESK-FOR-THE-APPS.md`, 101's words), so the apps hear of the
   change. “This device” stands, though rule 22 of the account file keeps
   “this browser” for where the notebook is kept: the sentence is about
-  signing in, and the words are BVJ's.
-  Status: built on the website, for BVJ to see on the branch's preview.
+  signing in, and the words are BVJ's. **BVJ kept Claude's words for the
+  other places** (2026-12-19: “Yes, keep them”).
+  Status: done (PR #957).
 
 **Work sessions** (proposed by Claude, 2026-11-02; a grouping of the open
 items above, not a decision. E4 is folded into E9, E10 is done on the

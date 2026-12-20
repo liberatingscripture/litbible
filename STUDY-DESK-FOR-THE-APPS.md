@@ -1165,7 +1165,8 @@ then gave new words for it and said “Do it in all places”:
 
 Each place now says its own step in that sentence (`newSessionWords` and
 `NEW_SESSION_STEPS` in `src/lib/desk-account-words.mjs`). Only the first
-row's words are BVJ's; the others follow its pattern and are Claude's:
+row's words are BVJ's; the others follow its pattern and are Claude's,
+which BVJ kept the same day (“Yes, keep them”):
 
 | Where | “…you can ___ after [date], or you can ___ on a device…” |
 |---|---|
