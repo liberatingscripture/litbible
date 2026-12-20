@@ -746,7 +746,9 @@
   or the second beside a filled one, and a question's Cancel only where
   backing out is less likely than its other ways; BVJ, 2026-12-19; `SITE-FEATHERBOA.md`, "Emphasis: four levels"; and an
   icon alone), red words
-  (deleting, never filled), the list row, tabs and a row of choices, a
+  (deleting, never filled; `kit-btn--danger-tinted` puts them on a red
+  tint where the delete is as likely as the answers beside it, a
+  question's yes or the Trash's Empty trash, E327), the list row, tabs and a row of choices, a
   field, a checkbox (`:root`'s accent-color), a switch, and two the record
   doesn't list: a press inside a line of text ("inline") and a color dot
   (queue Q16). Five states: at rest, pointed at (one step stronger, never
@@ -790,6 +792,12 @@
   than shrink. Forced colors leave their colors alone,
   Google's words being a picture. A new place for them is BVJ's to
   choose.
+- **Words under a row of buttons stand clear of it** (BVJ, 2026-12-19;
+  E327): at least `--space-3` under a button's box, and `--space-4` (or a
+  group's `--space-5`) where the line starts something new, a hint or the
+  next option, rather than finishing the button's own thought. A margin
+  under a button row of the browser's 0 left the account's hints and the
+  Collective's line touching their buttons.
 - **Words on a button are deep green; a tab's and a row's are the ink**,
   green only when on (queue Q14).
 - **A row of choices in settings is one outlined row, `.kit-segments`**

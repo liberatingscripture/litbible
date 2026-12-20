@@ -45,7 +45,8 @@ export function createTrashPane({ store, storeError = null, ctx, announce }) {
     };
   }
 
-  const empty = el("button", "kit-btn kit-btn--danger desk-trash-pane__empty", "Empty trash…");
+  // As likely as Restore all, so a level up from plain red words: red on the red tint, never filled (BVJ, 2026-12-19; E327).
+  const empty = el("button", "kit-btn kit-btn--danger-tinted desk-trash-pane__empty", "Empty trash…");
   empty.type = "button";
   empty.hidden = true;
   head.append(empty);

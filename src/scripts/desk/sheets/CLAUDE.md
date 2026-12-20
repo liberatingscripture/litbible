@@ -523,8 +523,13 @@ inventory and that no desk rule paints a control.
    Sheets pane's New sheet, Add and Continue, /search's chooser's New sheet,
    the note editor's Save, the change notice's Keep, a tour's Next, "Start
    here" (the Notebook's and Study's sidebar's, NX-19), Study's empty
-   state's "Take the tour" (AC-01), and the lists' Open while rows are
-   chosen (E286), when New sheet… and New collection… are put away.
+   state's "Take the tour" (AC-01), the lists' Open while rows are
+   chosen (E286), when New sheet… and New collection… are put away, and
+   (E327: **a view with a likeliest action fills it**) the Trash's Restore
+   all, Manage labels' Add, and the Back up window's "Download full
+   backup," which steps down to plain while a merge asks
+   (`leadMerge`, `export-import.js`), so the merge's yes is the window's
+   one filled button.
 2. **Tinted**: the usual next step: the Search tab's “Add to sheet…” beside
    a sheet it names, every Pin (the reading pages' too), the Greek's Show sources, label
    and blank chips, the empty state's "Show me how," Study's empty state's
@@ -545,7 +550,11 @@ inventory and that no desk rule paints a control.
    Remove), the Layout window's
    actions, the steppers, and every close. E159 holds for tinted and
    filled only (CT-26).
-4. **Danger**: every Delete, in red words, never filled.
+4. **Danger**: every Delete, in red words, never filled; on the red tint
+   (`kit-btn--danger-tinted`) where it is as likely as the answers beside
+   it: a delete question's yes (`ask-in-place.js`), the lists' Delete…,
+   and the Trash's Empty trash… (E327). Plain red words where it is a level
+   less likely (the note editor's Delete, a row's Delete in Manage labels).
 Rows (a menu's, a list's, the Print menu's choices), tabs (the panel's),
 rows of choices (the Greek's Dictionary, a collection's order), fields,
 and the color dots are the kit's too. A disabled button keeps its fill and edge and says so in its words, never by fading.
@@ -663,8 +672,9 @@ and the layout, is in `src/scripts/desk/CLAUDE.md`.
   press, so more would fail unseen), Duplicate (one sheet), Add to collection… (sheets alone: `openAddRecords`), Delete…,
   Choose all (gone once every row is chosen), and Clear, an unavailable one
   `aria-disabled` with its reason described and said when pressed. **Open
-  is filled and the rest tinted, Delete… in red words** (BVJ, 2026-12-08;
-  `levelOf`, `choose-rows.js`): with New sheet… put away, Open is the
+  is filled and the rest tinted, Delete… in red words on the red tint**
+  (BVJ, 2026-12-08, and 2026-12-19, E327; `levelOf`, `choose-rows.js`):
+  with New sheet… put away, Open is the
   view's one filled button. Delete…,
   or the Delete key (Backspace too; the row with focus chosen first if none
   is, E275), asks just above the first row chosen (`askDelete`'s `list`,

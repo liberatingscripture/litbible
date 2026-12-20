@@ -428,10 +428,19 @@ where accounts are closed (rule 11). The announcement popover stays off all thre
     the page's own h1 is kept for a screen reader and not drawn. A button
     is busy (`aria-disabled`), never `disabled`, while its step runs.
     **Its look is the kit's** (Featherboa): the scripts give each button
-    `kit-btn` with `--filled`, `--tinted`, `--danger`, or `--plain` by
-    its kind (`KIT_KIND` in `ui.js`), and the field `kit-field`, beside
+    `kit-btn` with `--filled`, `--tinted`, `--danger-tinted`, or `--plain`
+    by its kind (`KIT_KIND` in `ui.js`: `danger` is red words on the red
+    tint, E327), and the field `kit-field`, beside
     the old `account__` names, which stay as hooks; `account.css` says only
-    where each sits. **Signing in has no filled button** (AC-06, AC-07):
+    where each sits. **The home's and the basics' “Sign out” is filled,
+    and “Delete account…” beside it red on the red tint** (BVJ,
+    2026-12-19: “There's no primary button anywhere on the account page,
+    so Sign out would be primary and delete would be secondary”; E327); on
+    `/delete-account/`'s box, which is for deleting, Sign out is tinted.
+    **Words under a row of buttons stand `--space-4` from it** (a hint,
+    the next option; `src/styles/CLAUDE.md`, "The kit"), and setup's two
+    choices are each a group (`.account__option`). **Signing in has no
+    filled button** (AC-06, AC-07):
     Apple and Google come first once on, then "Sign in with a passkey,"
     tinted, one column at one width and the site's button size (BVJ,
     2026-12-18, layout B: `.account__ways-in`), and under it, on one

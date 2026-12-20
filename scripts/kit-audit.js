@@ -26,7 +26,7 @@
 (() => {
   const LEVELS = {
     filled: ".kit-btn--filled", tinted: ".kit-btn--tinted", plain: ".kit-btn--plain",
-    danger: ".kit-btn--danger", provider: ".kit-btn--provider", row: ".kit-row", "row-on": ".kit-row--on", tab: ".kit-tab",
+    danger: ".kit-btn--danger", "danger-tinted": ".kit-btn--danger-tinted", provider: ".kit-btn--provider", row: ".kit-row", "row-on": ".kit-row--on", tab: ".kit-tab",
     "tab-on": ".kit-tab--on", inline: ".kit-inline", field: ".kit-field", dot: ".kit-dot",
   };
   const STANDALONE = ["search", "close", "back", "forward", "more", "sidebar-fold", "sidebar-open", "new"];

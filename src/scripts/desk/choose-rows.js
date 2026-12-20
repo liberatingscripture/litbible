@@ -233,8 +233,10 @@ export function chooseRows({ list, onChange = () => {}, open = null, choice: sta
  */
 // The kit's level of each command in the bar (BVJ, 2026-12-08): Open is the
 // one filled button, Delete… keeps the kit's red words, and every other
-// command, Choose all and Clear among them, is tinted.
-const levelOf = (key) => (key === "open" ? "kit-btn--filled" : key === "delete" ? "kit-btn--danger" : "kit-btn--tinted");
+// command, Choose all and Clear among them, is tinted. Delete… is as likely
+// as they are, so its red words lie on the red tint, a level up from plain
+// (BVJ, 2026-12-19: "delete would be secondary"; E327).
+const levelOf = (key) => (key === "open" ? "kit-btn--filled" : key === "delete" ? "kit-btn--danger-tinted" : "kit-btn--tinted");
 
 export function choiceBar({ id, commands, onRun, onAll, onClear, keys = null }) {
   const el = make("div", "desk-choice");

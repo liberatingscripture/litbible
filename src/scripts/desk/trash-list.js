@@ -77,6 +77,8 @@ export function createTrashList({ store, ctx, announce, onChange = () => {} }) {
   const root = el("div", "desk-trash");
   const count = el("p", "desk-np__count");
   count.setAttribute("aria-live", "polite");
+  // The Trash's main action, filled; "Empty trash…" beside it is its second (BVJ, 2026-12-19: a view's likeliest
+  // step is its one filled button; E327).
   const all = el("button", "desk-np__restore-all", "Restore all");
   all.type = "button";
   const error = el("p", "desk-np__error");

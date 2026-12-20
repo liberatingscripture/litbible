@@ -139,7 +139,7 @@ const key = (el, k, init = {}) => el.dispatchEvent(new KeyboardEvent("keydown", 
 const dblclick = (el, init = {}) => el.dispatchEvent(new MouseEvent("dblclick", { bubbles: true, cancelable: true, button: 0, ...init }));
 const focused = (el) => document.activeElement === el;
 /** A button's level in the kit, by its class. */
-const levelOf = (b) => ["filled", "tinted", "plain", "danger"].find((l) => b.classList.contains(`kit-btn--${l}`));
+const levelOf = (b) => ["filled", "tinted", "plain", "danger-tinted", "danger"].find((l) => b.classList.contains(`kit-btn--${l}`));
 /** The bar's buttons, each with its level: Open the one filled, Delete… red, the rest tinted (BVJ, 2026-12-08). */
 const barLevels = (root) => [...bar(root).querySelectorAll("button")].map((b) => [b.textContent, levelOf(b)]);
 
@@ -221,7 +221,7 @@ test("while rows are chosen the head row holds the count, the commands, Choose a
   assert.deepEqual([...bar(content).querySelectorAll("button")].map((b) => b.textContent), ["Open", "Duplicate", "Add to collection…", "Delete…", "Choose all", "Clear"]);
   assert.deepEqual(
     barLevels(content),
-    [["Open", "filled"], ["Duplicate", "tinted"], ["Add to collection…", "tinted"], ["Delete…", "danger"], ["Choose all", "tinted"], ["Clear", "tinted"]],
+    [["Open", "filled"], ["Duplicate", "tinted"], ["Add to collection…", "tinted"], ["Delete…", "danger-tinted"], ["Choose all", "tinted"], ["Clear", "tinted"]],
     "Open is the primary and the rest secondary, Delete… in the kit's red words",
   );
   const filled = [...content.querySelectorAll(".kit-btn--filled, .desk-sheet__btn--primary")].filter((b) => !b.closest("[hidden]"));
@@ -452,7 +452,7 @@ test("collections: a press chooses and Open opens; the choice outlives a redraw,
   assert.deepEqual(chosenNames(root), ["Lent"]);
   assert.equal(bar(root).hidden, false);
   assert.equal(bar(root).querySelector(".desk-choice__count").textContent, "1 chosen");
-  assert.deepEqual(barLevels(root), [["Open", "filled"], ["Delete…", "danger"], ["Choose all", "tinted"], ["Clear", "tinted"]], "Open is the primary, the rest secondary");
+  assert.deepEqual(barLevels(root), [["Open", "filled"], ["Delete…", "danger-tinted"], ["Choose all", "tinted"], ["Clear", "tinted"]], "Open is the primary, the rest secondary");
   // A press chooses it alone, and Open opens it; back on the list, nothing is chosen.
   click(rowNamed(root, "Lent"));
   assert.equal(field.value, null, "a press opens nothing");

@@ -134,8 +134,9 @@ html[data-font="dyslexic"] .lsc-actions .kit-btn {
   overflow-wrap: anywhere;
 }
 
+/* 16px under the buttons, never closer (BVJ, 2026-12-19; E327). */
 .lsc-actions__hint {
-  margin: var(--space-2) auto 0;
+  margin: var(--space-4) auto 0;
   padding-bottom: 0;
   max-width: calc(58 * var(--ch));
   font-size: calc(var(--size-margin) * var(--reading-scale, 1));

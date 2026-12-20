@@ -243,6 +243,7 @@ test("kit.css draws each of the eleven controls", () => {
     ".kit-btn--tinted",
     ".kit-btn--plain",
     ".kit-btn--danger",
+    ".kit-btn--danger-tinted",
     ".kit-btn--provider",
     ".kit-icon",
     ".kit-field",
@@ -336,6 +337,7 @@ test("each level has a rule for each state a reader can meet", () => {
     tinted: ["rest", "hover", "press", "off"],
     plain: ["rest", "hover", "press", "off"],
     danger: ["rest", "hover", "press", "off"],
+    "danger-tinted": ["rest", "hover", "press", "off"],
     provider: ["rest", "hover", "press", "off"],
     row: ["rest", "hover", "press", "on", "off"],
     tab: ["rest", "hover", "on", "off"],
@@ -586,7 +588,7 @@ const SEGMENTS = (() => {
 test("every state stands out: words at 4.5:1, edges and tracks at 3:1, by day and by night", () => {
   const T = themes();
   const S = Object.fromEntries(
-    ["filled", "tinted", "plain", "danger", "provider", "row", "tab", "inline", "field", "dot"].map((l) => [l, statesOf(l)]),
+    ["filled", "tinted", "plain", "danger", "danger-tinted", "provider", "row", "tab", "inline", "field", "dot"].map((l) => [l, statesOf(l)]),
   );
   const fails = [];
   for (const [name, theme] of Object.entries(T)) {
@@ -599,7 +601,7 @@ test("every state stands out: words at 4.5:1, edges and tracks at 3:1, by day an
         const ratio = contrast(over(fg, base), base);
         if (ratio < min) fails.push(`${at}: ${what} ${ratio.toFixed(2)} < ${min}`);
       };
-      for (const level of ["filled", "tinted", "plain", "danger", "row", "tab", "inline"]) {
+      for (const level of ["filled", "tinted", "plain", "danger", "danger-tinted", "row", "tab", "inline"]) {
         const s = S[level];
         for (const state of ["rest", "hover", "press", "on", "off"]) {
           if (!s[state]) continue;

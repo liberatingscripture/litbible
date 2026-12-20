@@ -452,7 +452,7 @@ html[data-font] .kit-provider__heard {
    ========================================================= */
 
 /* ---------- Filled: the one main action; a view uses it once ---------- */
-:is(.kit-btn--filled, :where(.welcome-cta-primary, .desk-sheet__btn--primary, .desk-undo__choice--primary, .desk-editor__save, .desk-notice__keep, .desk-tour__next, .desk-rich-link__button--primary, .desk-backup__import, .desk-gather__btn--primary:not(.desk-gather__go))) {
+:is(.kit-btn--filled, :where(.welcome-cta-primary, .desk-sheet__btn--primary, .desk-undo__choice--primary, .desk-editor__save, .desk-notice__keep, .desk-tour__next, .desk-rich-link__button--primary, .desk-backup__import, .desk-gather__btn--primary:not(.desk-gather__go), .desk-backup__backup, .desk-np__restore-all)) {
   border: 1px solid transparent;
   border-radius: var(--radius-press);
   background: var(--color-press);
@@ -462,21 +462,21 @@ html[data-font] .kit-provider__heard {
 }
 
 @media (hover: hover) {
-  :is(.kit-btn--filled, :where(.welcome-cta-primary, .desk-sheet__btn--primary, .desk-undo__choice--primary, .desk-editor__save, .desk-notice__keep, .desk-tour__next, .desk-rich-link__button--primary, .desk-backup__import, .desk-gather__btn--primary:not(.desk-gather__go))):hover:not(:disabled, [aria-disabled="true"]) {
+  :is(.kit-btn--filled, :where(.welcome-cta-primary, .desk-sheet__btn--primary, .desk-undo__choice--primary, .desk-editor__save, .desk-notice__keep, .desk-tour__next, .desk-rich-link__button--primary, .desk-backup__import, .desk-gather__btn--primary:not(.desk-gather__go), .desk-backup__backup, .desk-np__restore-all)):hover:not(:disabled, [aria-disabled="true"]) {
     background: color-mix(in srgb, var(--color-press) 86%, var(--color-text));
   }
 }
 
-:is(.kit-btn--filled, :where(.welcome-cta-primary, .desk-sheet__btn--primary, .desk-undo__choice--primary, .desk-editor__save, .desk-notice__keep, .desk-tour__next, .desk-rich-link__button--primary, .desk-backup__import, .desk-gather__btn--primary:not(.desk-gather__go))):is(:active, [aria-pressed="true"], [aria-expanded="true"]):not(:disabled, [aria-disabled="true"]) {
+:is(.kit-btn--filled, :where(.welcome-cta-primary, .desk-sheet__btn--primary, .desk-undo__choice--primary, .desk-editor__save, .desk-notice__keep, .desk-tour__next, .desk-rich-link__button--primary, .desk-backup__import, .desk-gather__btn--primary:not(.desk-gather__go), .desk-backup__backup, .desk-np__restore-all)):is(:active, [aria-pressed="true"], [aria-expanded="true"]):not(:disabled, [aria-disabled="true"]) {
   background: color-mix(in srgb, var(--color-press) 74%, var(--color-text));
 }
 
-:is(.kit-btn--filled, :where(.welcome-cta-primary, .desk-sheet__btn--primary, .desk-undo__choice--primary, .desk-editor__save, .desk-notice__keep, .desk-tour__next, .desk-rich-link__button--primary, .desk-backup__import, .desk-gather__btn--primary:not(.desk-gather__go)))[aria-pressed="true"] {
+:is(.kit-btn--filled, :where(.welcome-cta-primary, .desk-sheet__btn--primary, .desk-undo__choice--primary, .desk-editor__save, .desk-notice__keep, .desk-tour__next, .desk-rich-link__button--primary, .desk-backup__import, .desk-gather__btn--primary:not(.desk-gather__go), .desk-backup__backup, .desk-np__restore-all))[aria-pressed="true"] {
   font-weight: 700;
 }
 
 /* Unavailable, it keeps a light fill of its own green and says so in it. */
-:is(.kit-btn--filled, :where(.welcome-cta-primary, .desk-sheet__btn--primary, .desk-undo__choice--primary, .desk-editor__save, .desk-notice__keep, .desk-tour__next, .desk-rich-link__button--primary, .desk-backup__import, .desk-gather__btn--primary:not(.desk-gather__go))):is(:disabled, [aria-disabled="true"]) {
+:is(.kit-btn--filled, :where(.welcome-cta-primary, .desk-sheet__btn--primary, .desk-undo__choice--primary, .desk-editor__save, .desk-notice__keep, .desk-tour__next, .desk-rich-link__button--primary, .desk-backup__import, .desk-gather__btn--primary:not(.desk-gather__go), .desk-backup__backup, .desk-np__restore-all)):is(:disabled, [aria-disabled="true"]) {
   border-color: color-mix(in srgb, var(--color-press) 40%, transparent);
   background: color-mix(in srgb, var(--color-press) 10%, transparent);
   color: var(--color-press);
@@ -484,7 +484,7 @@ html[data-font] .kit-provider__heard {
 }
 
 /* ---------- Tinted: the usual next step, and a chip in a set ---------- */
-:is(.kit-btn--tinted, :where(.lit-panel--chips .lit-panel__btn, .greek-chip, .greek-builder__add, .greek-builder__again, .greek-lemma-btn, .desk-pin, .desk-gather__go, .desk-lit__back, .desk-undo__choice, .desk-undo__undo, .desk-np__restore-all, .desk-editor__cancel, .desk-dp__retry, .desk-tour__back, .desk-backup__file-button, .desk-backup__cancel, .desk-sync__again, .desk-sheet__btn--tinted, .desk-rich-link__button--tinted, .desk-gather__btn--tinted)) {
+:is(.kit-btn--tinted, :where(.lit-panel--chips .lit-panel__btn, .greek-chip, .greek-builder__add, .greek-builder__again, .greek-lemma-btn, .desk-pin, .desk-gather__go, .desk-lit__back, .desk-undo__choice, .desk-undo__undo, .desk-editor__cancel, .desk-dp__retry, .desk-tour__back, .desk-backup__file-button, .desk-backup__cancel, .desk-sync__again, .desk-sheet__btn--tinted, .desk-rich-link__button--tinted, .desk-gather__btn--tinted)) {
   border: 1px solid transparent;
   border-radius: var(--radius-press);
   background: color-mix(in srgb, var(--color-press) 10%, transparent);
@@ -494,20 +494,20 @@ html[data-font] .kit-provider__heard {
 }
 
 @media (hover: hover) {
-  :is(.kit-btn--tinted, :where(.lit-panel--chips .lit-panel__btn, .greek-chip, .greek-builder__add, .greek-builder__again, .greek-lemma-btn, .desk-pin, .desk-gather__go, .desk-lit__back, .desk-undo__choice, .desk-undo__undo, .desk-np__restore-all, .desk-editor__cancel, .desk-dp__retry, .desk-tour__back, .desk-backup__file-button, .desk-backup__cancel, .desk-sync__again, .desk-sheet__btn--tinted, .desk-rich-link__button--tinted, .desk-gather__btn--tinted)):hover:not(:disabled, [aria-disabled="true"]) {
+  :is(.kit-btn--tinted, :where(.lit-panel--chips .lit-panel__btn, .greek-chip, .greek-builder__add, .greek-builder__again, .greek-lemma-btn, .desk-pin, .desk-gather__go, .desk-lit__back, .desk-undo__choice, .desk-undo__undo, .desk-editor__cancel, .desk-dp__retry, .desk-tour__back, .desk-backup__file-button, .desk-backup__cancel, .desk-sync__again, .desk-sheet__btn--tinted, .desk-rich-link__button--tinted, .desk-gather__btn--tinted)):hover:not(:disabled, [aria-disabled="true"]) {
     background: color-mix(in srgb, var(--color-press) 16%, transparent);
   }
 }
 
-:is(.kit-btn--tinted, :where(.lit-panel--chips .lit-panel__btn, .greek-chip, .greek-builder__add, .greek-builder__again, .greek-lemma-btn, .desk-pin, .desk-gather__go, .desk-lit__back, .desk-undo__choice, .desk-undo__undo, .desk-np__restore-all, .desk-editor__cancel, .desk-dp__retry, .desk-tour__back, .desk-backup__file-button, .desk-backup__cancel, .desk-sync__again, .desk-sheet__btn--tinted, .desk-rich-link__button--tinted, .desk-gather__btn--tinted)):is(:active, [aria-pressed="true"], [aria-expanded="true"]):not(:disabled, [aria-disabled="true"]) {
+:is(.kit-btn--tinted, :where(.lit-panel--chips .lit-panel__btn, .greek-chip, .greek-builder__add, .greek-builder__again, .greek-lemma-btn, .desk-pin, .desk-gather__go, .desk-lit__back, .desk-undo__choice, .desk-undo__undo, .desk-editor__cancel, .desk-dp__retry, .desk-tour__back, .desk-backup__file-button, .desk-backup__cancel, .desk-sync__again, .desk-sheet__btn--tinted, .desk-rich-link__button--tinted, .desk-gather__btn--tinted)):is(:active, [aria-pressed="true"], [aria-expanded="true"]):not(:disabled, [aria-disabled="true"]) {
   background: color-mix(in srgb, var(--color-press) 22%, transparent);
 }
 
-:is(.kit-btn--tinted, :where(.lit-panel--chips .lit-panel__btn, .greek-chip, .greek-builder__add, .greek-builder__again, .greek-lemma-btn, .desk-pin, .desk-gather__go, .desk-lit__back, .desk-undo__choice, .desk-undo__undo, .desk-np__restore-all, .desk-editor__cancel, .desk-dp__retry, .desk-tour__back, .desk-backup__file-button, .desk-backup__cancel, .desk-sync__again, .desk-sheet__btn--tinted, .desk-rich-link__button--tinted, .desk-gather__btn--tinted))[aria-pressed="true"] {
+:is(.kit-btn--tinted, :where(.lit-panel--chips .lit-panel__btn, .greek-chip, .greek-builder__add, .greek-builder__again, .greek-lemma-btn, .desk-pin, .desk-gather__go, .desk-lit__back, .desk-undo__choice, .desk-undo__undo, .desk-editor__cancel, .desk-dp__retry, .desk-tour__back, .desk-backup__file-button, .desk-backup__cancel, .desk-sync__again, .desk-sheet__btn--tinted, .desk-rich-link__button--tinted, .desk-gather__btn--tinted))[aria-pressed="true"] {
   font-weight: 700;
 }
 
-:is(.kit-btn--tinted, :where(.lit-panel--chips .lit-panel__btn, .greek-chip, .greek-builder__add, .greek-builder__again, .greek-lemma-btn, .desk-pin, .desk-gather__go, .desk-lit__back, .desk-undo__choice, .desk-undo__undo, .desk-np__restore-all, .desk-editor__cancel, .desk-dp__retry, .desk-tour__back, .desk-backup__file-button, .desk-backup__cancel, .desk-sync__again, .desk-sheet__btn--tinted, .desk-rich-link__button--tinted, .desk-gather__btn--tinted)):is(:disabled, [aria-disabled="true"]) {
+:is(.kit-btn--tinted, :where(.lit-panel--chips .lit-panel__btn, .greek-chip, .greek-builder__add, .greek-builder__again, .greek-lemma-btn, .desk-pin, .desk-gather__go, .desk-lit__back, .desk-undo__choice, .desk-undo__undo, .desk-editor__cancel, .desk-dp__retry, .desk-tour__back, .desk-backup__file-button, .desk-backup__cancel, .desk-sync__again, .desk-sheet__btn--tinted, .desk-rich-link__button--tinted, .desk-gather__btn--tinted)):is(:disabled, [aria-disabled="true"]) {
   color: rgba(var(--color-text-rgb), var(--text-3-alpha));
   cursor: not-allowed;
 }
@@ -590,6 +590,38 @@ html[data-font] .kit-provider__heard {
 }
 
 :is(.kit-btn--danger, :where(.desk-item__delete, .desk-verse__remove, .desk-notice__delete, .desk-editor__delete, .desk-editor__discard, .desk-sheet__btn[data-focus-key^="delete"], .desk-item__stop[data-focus-key^="rule-remove"])):is(:disabled, [aria-disabled="true"]) {
+  color: rgba(var(--color-text-rgb), var(--text-3-alpha));
+  cursor: not-allowed;
+}
+
+/* ---------- Red words a level up: deleting as likely as the other answers ----------
+   A delete takes its level by how likely it is, as every button does, but
+   is never filled: where it is as likely as a view's other answers, or is
+   a question's yes, its red words lie on a light red tint, 18% at most,
+   where the words still hold 4.5:1 by day (BVJ, 2026-12-19: "Sign out
+   would be primary and delete would be secondary"; E327). Plain red
+   words, above, are a delete a level less likely: a list's command, a
+   row's. */
+:is(.kit-btn--danger-tinted) {
+  border: 1px solid transparent;
+  border-radius: var(--radius-press);
+  background: color-mix(in srgb, var(--color-danger) 8%, transparent);
+  color: var(--color-danger);
+  font-family: var(--font-control);
+  font-weight: 600;
+}
+
+@media (hover: hover) {
+  :is(.kit-btn--danger-tinted):hover:not(:disabled, [aria-disabled="true"]) {
+    background: color-mix(in srgb, var(--color-danger) 14%, transparent);
+  }
+}
+
+:is(.kit-btn--danger-tinted):is(:active, [aria-expanded="true"]):not(:disabled, [aria-disabled="true"]) {
+  background: color-mix(in srgb, var(--color-danger) 18%, transparent);
+}
+
+:is(.kit-btn--danger-tinted):is(:disabled, [aria-disabled="true"]) {
   color: rgba(var(--color-text-rgb), var(--text-3-alpha));
   cursor: not-allowed;
 }
@@ -1043,17 +1075,18 @@ button.kit-chip:is(:disabled, [aria-disabled="true"]) {
    said (BA149): every control a button's border, on and chosen ones
    Highlight, unavailable ones GrayText. */
 @media (forced-colors: active) {
-  :is(.kit-btn--filled, :where(.welcome-cta-primary, .desk-sheet__btn--primary, .desk-undo__choice--primary, .desk-editor__save, .desk-notice__keep, .desk-tour__next, .desk-rich-link__button--primary, .desk-backup__import, .desk-gather__btn--primary:not(.desk-gather__go))),
-  :is(.kit-btn--tinted, :where(.lit-panel--chips .lit-panel__btn, .greek-chip, .greek-builder__add, .greek-builder__again, .greek-lemma-btn, .desk-pin, .desk-gather__go, .desk-lit__back, .desk-undo__choice, .desk-undo__undo, .desk-np__restore-all, .desk-editor__cancel, .desk-dp__retry, .desk-tour__back, .desk-backup__file-button, .desk-backup__cancel, .desk-sync__again, .desk-sheet__btn--tinted, .desk-rich-link__button--tinted, .desk-gather__btn--tinted)),
+  :is(.kit-btn--filled, :where(.welcome-cta-primary, .desk-sheet__btn--primary, .desk-undo__choice--primary, .desk-editor__save, .desk-notice__keep, .desk-tour__next, .desk-rich-link__button--primary, .desk-backup__import, .desk-gather__btn--primary:not(.desk-gather__go), .desk-backup__backup, .desk-np__restore-all)),
+  :is(.kit-btn--tinted, :where(.lit-panel--chips .lit-panel__btn, .greek-chip, .greek-builder__add, .greek-builder__again, .greek-lemma-btn, .desk-pin, .desk-gather__go, .desk-lit__back, .desk-undo__choice, .desk-undo__undo, .desk-editor__cancel, .desk-dp__retry, .desk-tour__back, .desk-backup__file-button, .desk-backup__cancel, .desk-sync__again, .desk-sheet__btn--tinted, .desk-rich-link__button--tinted, .desk-gather__btn--tinted)),
   :is(.kit-btn--plain, .kit-icon, :where(.lit-panel__close, .greek-card__x, .greek-cmds__summary, .welcome-close, .welcome-cta-secondary, .see-more-btn, .searchbar__tip, .license-faq-q, .faq-q, .rn-month__summary, .desk-passage__step, .desk-item__edit, .desk-item__more, .desk-item__stop:not([data-focus-key^="rule-remove"]), .desk-item__tag, .desk-verse__step, .desk-mine__more-button, .desk-mine__add, .desk-notice__show, .desk-undo__quiet, .desk-undo__close, .desk-undo__link, .desk-sheet__icon, .desk-sheet__after-btn, .desk-tour__skip, .desk-sheet__tour, .desk-labels__add, .desk-rich-tool, .desk-backup__save, .desk-fns__verse, .desk-flag, .desk-tab, .account__more-ways summary, .desk-greek__comment summary, .desk-chapter__rows summary, .desk-sheet__notes-summary, .social-links a, .desk-editor__actions > button:not([class]), button.desk-bookmark-mark, .desk-sheet__btn:not(.desk-sheet__btn--primary, .desk-sheet__btn--tinted, [data-focus-key^="delete"]), .desk-rich-link__button:not(.desk-rich-link__button--primary, .desk-rich-link__button--tinted), .desk-gather__btn:not(.desk-gather__btn--primary, .desk-gather__btn--quiet, .desk-gather__btn--tinted))),
   :is(.kit-btn--danger, :where(.desk-item__delete, .desk-verse__remove, .desk-notice__delete, .desk-editor__delete, .desk-editor__discard, .desk-sheet__btn[data-focus-key^="delete"], .desk-item__stop[data-focus-key^="rule-remove"])),
+  :is(.kit-btn--danger-tinted),
   :is(.kit-row, :where(.lit-panel__btn:not(.lit-panel--chips .lit-panel__btn), button.greek-cmd, .greek-ex, .searchbar__link--button, .desk-pane__menu-item, .desk-rich-menu__item, .desk-pick__row, .desk-sheet__from-item, .desk-verse__go, .desk-item__go, .desk-print-menu__choices > :is(a, button), .desk-gather__sheet, .desk-cmds__row, .desk-command)),
   :is(.kit-tab, :where(.desk-seg__option, .desk-editor__marker)) {
     border-color: ButtonBorder;
   }
 
-  :is(.kit-btn--filled, :where(.welcome-cta-primary, .desk-sheet__btn--primary, .desk-undo__choice--primary, .desk-editor__save, .desk-notice__keep, .desk-tour__next, .desk-rich-link__button--primary, .desk-backup__import, .desk-gather__btn--primary:not(.desk-gather__go)))[aria-pressed="true"],
-  :is(.kit-btn--tinted, :where(.lit-panel--chips .lit-panel__btn, .greek-chip, .greek-builder__add, .greek-builder__again, .greek-lemma-btn, .desk-pin, .desk-gather__go, .desk-lit__back, .desk-undo__choice, .desk-undo__undo, .desk-np__restore-all, .desk-editor__cancel, .desk-dp__retry, .desk-tour__back, .desk-backup__file-button, .desk-backup__cancel, .desk-sync__again, .desk-sheet__btn--tinted, .desk-rich-link__button--tinted, .desk-gather__btn--tinted))[aria-pressed="true"],
+  :is(.kit-btn--filled, :where(.welcome-cta-primary, .desk-sheet__btn--primary, .desk-undo__choice--primary, .desk-editor__save, .desk-notice__keep, .desk-tour__next, .desk-rich-link__button--primary, .desk-backup__import, .desk-gather__btn--primary:not(.desk-gather__go), .desk-backup__backup, .desk-np__restore-all))[aria-pressed="true"],
+  :is(.kit-btn--tinted, :where(.lit-panel--chips .lit-panel__btn, .greek-chip, .greek-builder__add, .greek-builder__again, .greek-lemma-btn, .desk-pin, .desk-gather__go, .desk-lit__back, .desk-undo__choice, .desk-undo__undo, .desk-editor__cancel, .desk-dp__retry, .desk-tour__back, .desk-backup__file-button, .desk-backup__cancel, .desk-sync__again, .desk-sheet__btn--tinted, .desk-rich-link__button--tinted, .desk-gather__btn--tinted))[aria-pressed="true"],
   :is(.kit-btn--plain, .kit-icon, :where(.lit-panel__close, .greek-card__x, .greek-cmds__summary, .welcome-close, .welcome-cta-secondary, .see-more-btn, .searchbar__tip, .license-faq-q, .faq-q, .rn-month__summary, .desk-passage__step, .desk-item__edit, .desk-item__more, .desk-item__stop:not([data-focus-key^="rule-remove"]), .desk-item__tag, .desk-verse__step, .desk-mine__more-button, .desk-mine__add, .desk-notice__show, .desk-undo__quiet, .desk-undo__close, .desk-undo__link, .desk-sheet__icon, .desk-sheet__after-btn, .desk-tour__skip, .desk-sheet__tour, .desk-labels__add, .desk-rich-tool, .desk-backup__save, .desk-fns__verse, .desk-flag, .desk-tab, .account__more-ways summary, .desk-greek__comment summary, .desk-chapter__rows summary, .desk-sheet__notes-summary, .social-links a, .desk-editor__actions > button:not([class]), button.desk-bookmark-mark, .desk-sheet__btn:not(.desk-sheet__btn--primary, .desk-sheet__btn--tinted, [data-focus-key^="delete"]), .desk-rich-link__button:not(.desk-rich-link__button--primary, .desk-rich-link__button--tinted), .desk-gather__btn:not(.desk-gather__btn--primary, .desk-gather__btn--quiet, .desk-gather__btn--tinted))):is([aria-pressed="true"], [aria-expanded="true"]),
   :is(.kit-row, :where(.lit-panel__btn:not(.lit-panel--chips .lit-panel__btn), button.greek-cmd, .greek-ex, .searchbar__link--button, .desk-pane__menu-item, .desk-rich-menu__item, .desk-pick__row, .desk-sheet__from-item, .desk-verse__go, .desk-item__go, .desk-print-menu__choices > :is(a, button), .desk-gather__sheet, .desk-cmds__row, .desk-command)):is([aria-selected="true"], [aria-checked="true"], [aria-current]:not([aria-current="false"])),
   :is(.kit-row--on, :where(.greek-cmd.is-target, .desk-sheet__pick:has(:checked))),
@@ -1064,10 +1097,11 @@ button.kit-chip:is(:disabled, [aria-disabled="true"]) {
     border-width: 2px;
   }
 
-  :is(.kit-btn--filled, :where(.welcome-cta-primary, .desk-sheet__btn--primary, .desk-undo__choice--primary, .desk-editor__save, .desk-notice__keep, .desk-tour__next, .desk-rich-link__button--primary, .desk-backup__import, .desk-gather__btn--primary:not(.desk-gather__go))):is(:disabled, [aria-disabled="true"]),
-  :is(.kit-btn--tinted, :where(.lit-panel--chips .lit-panel__btn, .greek-chip, .greek-builder__add, .greek-builder__again, .greek-lemma-btn, .desk-pin, .desk-gather__go, .desk-lit__back, .desk-undo__choice, .desk-undo__undo, .desk-np__restore-all, .desk-editor__cancel, .desk-dp__retry, .desk-tour__back, .desk-backup__file-button, .desk-backup__cancel, .desk-sync__again, .desk-sheet__btn--tinted, .desk-rich-link__button--tinted, .desk-gather__btn--tinted)):is(:disabled, [aria-disabled="true"]),
+  :is(.kit-btn--filled, :where(.welcome-cta-primary, .desk-sheet__btn--primary, .desk-undo__choice--primary, .desk-editor__save, .desk-notice__keep, .desk-tour__next, .desk-rich-link__button--primary, .desk-backup__import, .desk-gather__btn--primary:not(.desk-gather__go), .desk-backup__backup, .desk-np__restore-all)):is(:disabled, [aria-disabled="true"]),
+  :is(.kit-btn--tinted, :where(.lit-panel--chips .lit-panel__btn, .greek-chip, .greek-builder__add, .greek-builder__again, .greek-lemma-btn, .desk-pin, .desk-gather__go, .desk-lit__back, .desk-undo__choice, .desk-undo__undo, .desk-editor__cancel, .desk-dp__retry, .desk-tour__back, .desk-backup__file-button, .desk-backup__cancel, .desk-sync__again, .desk-sheet__btn--tinted, .desk-rich-link__button--tinted, .desk-gather__btn--tinted)):is(:disabled, [aria-disabled="true"]),
   :is(.kit-btn--plain, .kit-icon, :where(.lit-panel__close, .greek-card__x, .greek-cmds__summary, .welcome-close, .welcome-cta-secondary, .see-more-btn, .searchbar__tip, .license-faq-q, .faq-q, .rn-month__summary, .desk-passage__step, .desk-item__edit, .desk-item__more, .desk-item__stop:not([data-focus-key^="rule-remove"]), .desk-item__tag, .desk-verse__step, .desk-mine__more-button, .desk-mine__add, .desk-notice__show, .desk-undo__quiet, .desk-undo__close, .desk-undo__link, .desk-sheet__icon, .desk-sheet__after-btn, .desk-tour__skip, .desk-sheet__tour, .desk-labels__add, .desk-rich-tool, .desk-backup__save, .desk-fns__verse, .desk-flag, .desk-tab, .account__more-ways summary, .desk-greek__comment summary, .desk-chapter__rows summary, .desk-sheet__notes-summary, .social-links a, .desk-editor__actions > button:not([class]), button.desk-bookmark-mark, .desk-sheet__btn:not(.desk-sheet__btn--primary, .desk-sheet__btn--tinted, [data-focus-key^="delete"]), .desk-rich-link__button:not(.desk-rich-link__button--primary, .desk-rich-link__button--tinted), .desk-gather__btn:not(.desk-gather__btn--primary, .desk-gather__btn--quiet, .desk-gather__btn--tinted))):is(:disabled, [aria-disabled="true"]),
   :is(.kit-btn--danger, :where(.desk-item__delete, .desk-verse__remove, .desk-notice__delete, .desk-editor__delete, .desk-editor__discard, .desk-sheet__btn[data-focus-key^="delete"], .desk-item__stop[data-focus-key^="rule-remove"])):is(:disabled, [aria-disabled="true"]),
+  :is(.kit-btn--danger-tinted):is(:disabled, [aria-disabled="true"]),
   :is(.kit-row, :where(.lit-panel__btn:not(.lit-panel--chips .lit-panel__btn), button.greek-cmd, .greek-ex, .searchbar__link--button, .desk-pane__menu-item, .desk-rich-menu__item, .desk-pick__row, .desk-sheet__from-item, .desk-verse__go, .desk-item__go, .desk-print-menu__choices > :is(a, button), .desk-gather__sheet, .desk-cmds__row, .desk-command)):is(:disabled, [aria-disabled="true"]),
   :is(.kit-tab, :where(.desk-seg__option, .desk-editor__marker)):is(:disabled, [aria-disabled="true"]) {
     border-color: GrayText;
@@ -1101,7 +1135,7 @@ button.kit-chip:is(:disabled, [aria-disabled="true"]) {
 
   /* The one main action keeps its weight where fills are forced away: a
      thicker edge (Audit 8, XA8-7). */
-  :is(.kit-btn--filled, :where(.welcome-cta-primary, .desk-sheet__btn--primary, .desk-undo__choice--primary, .desk-editor__save, .desk-notice__keep, .desk-tour__next, .desk-rich-link__button--primary, .desk-backup__import, .desk-gather__btn--primary:not(.desk-gather__go))) {
+  :is(.kit-btn--filled, :where(.welcome-cta-primary, .desk-sheet__btn--primary, .desk-undo__choice--primary, .desk-editor__save, .desk-notice__keep, .desk-tour__next, .desk-rich-link__button--primary, .desk-backup__import, .desk-gather__btn--primary:not(.desk-gather__go), .desk-backup__backup, .desk-np__restore-all)) {
     border-width: 2px;
   }
 

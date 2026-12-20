@@ -418,8 +418,13 @@ export async function showSetup(ctx) {
     ctx.madeNewPart(),
     h("p", { text: WORDS.setupSpare }),
     h("div", { class: "account__actions" }, button(ui, WORDS.setupGo, () => runSetup(ctx, "spare"), { kind: "primary" }), signOutLink(ctx, "tinted")),
-    h("p", { class: "account__hint", text: WORDS.setupOption }),
-    h("div", { class: "account__actions" }, button(ui, WORDS.setupOptionGo, () => showSetupOn(ctx, { back: true }), { kind: "plain" })),
+    // The other way's line and its button are one group, apart from the row above (E327).
+    h(
+      "div",
+      { class: "account__option" },
+      h("p", { class: "account__hint", text: WORDS.setupOption }),
+      h("div", { class: "account__actions" }, button(ui, WORDS.setupOptionGo, () => showSetupOn(ctx, { back: true }), { kind: "plain" })),
+    ),
   ]);
   return undefined;
 }
@@ -1084,7 +1089,8 @@ export async function showHome(ctx, note) {
     waiting.replaceChildren(...(parts.waiting ? [parts.waiting] : []));
     drawNotices().catch((error) => ui.fail(error));
     const out = h("div", { class: "account__delete" });
-    const opener = h("button", { type: "button", class: "account__button account__button--quiet kit-btn kit-btn--tinted", text: WORDS.signOut, "data-account-signout": true });
+    // The home's one filled button: signing out is its likeliest step, "Delete account…" its second (BVJ, 2026-12-19; E327).
+    const opener = h("button", { type: "button", class: "account__button account__button--primary kit-btn kit-btn--filled", text: WORDS.signOut, "data-account-signout": true });
     /**
      * Signs out: off the account's devices, the sync stopped, and the notebook taken off this browser
      * where `clear` (rule 14). `said` is what the signed-out screen says.

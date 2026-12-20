@@ -108,7 +108,9 @@ export async function openManageLabels({ store, ctx, trigger = null, announce = 
   box.id = newId;
   box.maxLength = 60;
   box.autocomplete = "off";
-  const add = el("button", "kit-btn kit-btn--tinted", "Add");
+  // Adding a label is the window's one main action, filled, as "New sheet…" is on the list of sheets; the rows'
+  // Rename and Delete are a list's commands (BVJ, 2026-12-19; E327).
+  const add = el("button", "kit-btn kit-btn--filled", "Add");
   add.type = "submit";
   form.append(newLabel, box, add);
   const labelError = el("p", "desk-manage-labels__error", null);

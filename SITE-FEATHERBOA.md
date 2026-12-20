@@ -397,7 +397,7 @@ while it stays, beside its word, “Follow” (BVJ, 2026-12-07: “Use Lucide
 | **Filled** (deep green) | The one main action. A view may use it once |
 | **Tinted** | The usual next step, and every answer as likely as it |
 | **Plain**: words and an icon, no box until pointed at | Tertiary only: an answer a level less likely than the others, and most commands on a tool surface, where filled or tinted would be wrong |
-| **Red words** | Deleting. Never filled |
+| **Red words** | Deleting. Never filled. Red words on a red tint (`kit-btn--danger-tinted`) where the delete is as likely as the answers beside it (a question's yes, the Trash's Empty trash, a list's Delete…, the account's Delete account…); plain red words where it is a level less likely |
 
 - **Plain is for a tertiary button only** (BVJ, 2026-12-19, from BDR's note
   that the account page's news “OK” “should be a button”). **A button's
@@ -416,6 +416,13 @@ while it stays, beside its word, “Follow” (BVJ, 2026-12-07: “Use Lucide
   is less likely than the other ways the question offers. A link is drawn as a link (its words,
   and on a line of its own the kit's arrow), never set in a row of
   buttons as one of them.
+- **A view with a likeliest action has a filled button** (BVJ,
+  2026-12-19: “There's no primary button anywhere on the account page, so
+  Sign out would be primary and delete would be secondary”; E327). Where
+  one action is plainly the one a reader came for, it is filled, and a
+  delete beside it takes the red tint, a level up from plain red words.
+  A view of equally likely choices (the sign-in screens' passkey and
+  email, a podcast's platforms) has none.
 - **A question asked in place takes the place of the button that asked
   it** (BVJ, 2026-12-19: “The notice should replace the sign out button,
   not just be added under it”): the button left above it looked like the

@@ -101,7 +101,26 @@ html:not([data-account="open"]) [data-account-opened] {
   margin: var(--space-5) 0 0;
 }
 
-.account__create ~ .account__hint {
+/* Words under a row of buttons stand 16px from them, never the 4px a hint
+   keeps under a field (BVJ, 2026-12-19: "not enough space ... under the
+   buttons"; E327). */
+.account__create ~ .account__hint,
+.account__actions + .account__hint {
+  margin-top: var(--space-4);
+}
+
+/* Setup's other way: its line and its button are one group, set apart from
+   the row above it and close over its own button, so the line reads as the
+   button's and not the row's (E327). */
+.account__option {
+  margin-top: var(--space-5);
+}
+
+.account__option > .account__hint {
+  margin-top: 0;
+}
+
+.account__option > .account__actions {
   margin-top: var(--space-2);
 }
 

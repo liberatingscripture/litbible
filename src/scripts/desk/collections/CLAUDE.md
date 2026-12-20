@@ -462,7 +462,8 @@ the pane's id as `idSuffix`, and keeps what only a pane has:
   collection…" gives its place to `choiceBar`'s "N chosen," Open (one at a
   time), Delete…,
   Choose all, and Clear (`desk-list-choice.mjs`; Q437): Open filled, the
-  rest tinted, Delete… in red words, as the sheets' list draws them.
+  rest tinted, Delete… in red words on the red tint (E327), as the
+  sheets' list draws them.
   Delete…, or the
   Delete key (Backspace too; the row with focus chosen first if none is,
   E275), asks just above the first row chosen (`askDelete`'s `list`,
