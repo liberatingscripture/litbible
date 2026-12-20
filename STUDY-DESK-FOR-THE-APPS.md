@@ -1127,7 +1127,7 @@ needs the preview held (the entries of that date, “BDR's answers: 111 to
 
 ## The list
 
-### 2026-12-19, for BVJ: a passkey “opens your Notebook,” not “carries the key” (ask 55)
+### 2026-12-19, for BVJ: a passkey “opens your Notebook,” not “carries the key” (ask 56)
 
 From iOS, with BDR's yes. Words only: nothing in the spec, the format,
 the vectors, or the service changes.
@@ -1141,7 +1141,7 @@ that opens your Notebook as well as signing you in, or one that only
 signs you in. “Unlocks” was passed over, because iOS's Require Face ID
 already locks and unlocks the Notebook.
 
-**Ask 55, for BVJ:** would you use the same words on the website, so the
+**Ask 56, for BVJ:** would you use the same words on the website, so the
 apps and the website say it one way? Each line in
 `src/lib/desk-account-words.mjs` (Featherboa's line numbers), as it
 reads now and as we'd suggest, in the website's own style:
