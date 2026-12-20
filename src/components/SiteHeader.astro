@@ -212,11 +212,13 @@ const returns = !studyPage;
           notebook is linked to an account, “Account” with a menu. In the markup for everyone
           and shown wherever accounts are open (data-account, stamped before paint; header.css),
           Study or not, so a phone or a tablet signs in too (BVJ, 2026-12-19), and the row never
-          moves. It is drawn hidden until desk-gate.js has said which of the two this browser
-          gets: desk/account/header-entry.js reads it where Study runs, and elsewhere it is
-          “Sign in.” */}
+          moves. Where Study isn't it is the plain word “Account,” as a phone's menu sheet has
+          it, so a phone and a tablet are alike (BVJ, 2026-12-19); header.css picks the word by
+          data-desk, before paint. It is drawn hidden until desk-gate.js has said which this
+          browser gets: desk/account/header-entry.js reads it where Study runs. */}
       <span class="site-header__account" data-account-entry>
         <a class="kit-btn kit-btn--plain site-header__account-link" href="/account/" data-account-signin>Sign in</a>
+        <a class="kit-btn kit-btn--plain site-header__account-plain" href="/account/" data-account-plain>Account</a>
         <button
           type="button"
           class="kit-btn kit-btn--plain site-header__account-btn"

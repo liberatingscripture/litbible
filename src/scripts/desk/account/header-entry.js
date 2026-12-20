@@ -7,7 +7,7 @@
 //
 // desk-gate.js loads this only on a computer with the Study Desk on and with
 // accounts opened in this browser. Where Study isn't (a phone, a tablet), the
-// entry shows too, as the plain “Sign in” without this module, since only
+// entry shows too, as the plain word “Account” without this module, since only
 // Study links a notebook (BVJ, 2026-12-19). It is one small read (does the
 // notebook carry a link?) and a disclosure. It brings no encryption and starts no
 // sync: test/desk-sync-gate.test.js holds what it may import.

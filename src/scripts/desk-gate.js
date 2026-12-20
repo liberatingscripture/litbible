@@ -73,9 +73,12 @@ const syncsHere = shellHere || (document.documentElement.dataset.desk === "on" &
 // src/scripts/desk/account/CLAUDE.md, rule 11), Study or not: a phone or a
 // tablet signs in too, to the account page's basics (BVJ, 2026-12-19). The
 // entry stays hidden, keeping the room of what it showed last
-// (header-entry.js, LAST_KEY), until this has said which of the two to show.
-/** Shows the plain “Sign in” link in each entry: the header's way in where nothing more is read. */
-const signInShown = () => {
+// (header-entry.js, LAST_KEY), until this has said which to show.
+/**
+ * Shows each entry's plain link, the header's way in where nothing more is read: “Sign in” where
+ * Study runs, and “Account” where it doesn't, as header.css picks by data-desk.
+ */
+const linkShown = () => {
   for (const entry of document.querySelectorAll("[data-account-entry]")) entry.setAttribute("data-account-state", "out");
 };
 if (document.documentElement.dataset.account === "open" && document.querySelector("[data-account-entry]")) {
@@ -85,12 +88,13 @@ if (document.documentElement.dataset.account === "open" && document.querySelecto
       .catch((err) => {
         console.error("Study: the header’s account entry didn’t load", err);
         // The plain link still works without the script, so it shows.
-        signInShown();
+        linkShown();
       });
   } else {
     // Where Study isn't, no notebook is ever linked (only Study links one), so the
-    // answer is “Sign in” without reading anything, and none of the desk is downloaded.
-    signInShown();
+    // entry is the plain “Account,” as a phone's menu sheet has it (BVJ, 2026-12-19:
+    // phones and tablets alike), without reading anything or downloading the desk.
+    linkShown();
   }
 }
 

@@ -345,11 +345,16 @@ where accounts are closed (rule 11). The announcement popover stays off all thre
     **A phone or a tablet has it too** (BVJ, 2026-12-19, from a phone at
     the beta's address: “Phones don't have Study, but they should have
     account stuff in the browser”; until then it showed only with Study
-    on). Where Study isn't, nothing is read and none of the desk is
-    downloaded: `desk-gate.js` marks the entry “out” at once, and `page.js`
-    the same, since only Study links a notebook (rule 12). So a tablet
-    signed in to the basics still shows “Sign in” in the row, and on a
-    phone the menu sheet's row says “Account” either way.
+    on). **Where Study isn't, the entry is the plain word “Account,”** a
+    link to /account/, as a phone's menu sheet has it, **so a phone and a
+    tablet are alike** (BVJ, 2026-12-19: “shouldn't phones and tablets
+    behave the same way? Make it so”): only Study links a notebook (rule
+    12), so nothing there could say “Sign in” truly. `header.css` picks the
+    word by `data-desk` before paint (`data-account-plain` in the markup),
+    and nothing is read and none of the desk downloaded: `desk-gate.js`
+    marks the entry “out” at once, and `page.js` the same. The room kept
+    for the account button (`data-account-last`) holds only where Study
+    runs.
     Five things to keep:
     - **It reads only the link** (`peekLink`), so it brings no encryption
       and starts no sync, and `test/desk-sync-gate.test.js` holds its two

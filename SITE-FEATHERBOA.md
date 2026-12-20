@@ -1374,8 +1374,11 @@ thumb. Claude recommended it with ten adjustments, and BVJ took them all
   in the controls' face, for BVJ to see on the preview.
 - **"Account" is there too wherever accounts are open** (BVJ, 2026-12-19:
   “Phones don't have Study, but they should have account stuff in the
-  browser”), under 700px; from the full header's width it is the header's
-  "Sign in."
+  browser”), under 700px; from the full header's width it is in the
+  header's row. **Where Study isn't, that is the same plain "Account"**,
+  so a phone and a tablet are alike (BVJ, 2026-12-19: “shouldn't phones
+  and tablets behave the same way? Make it so”); a computer keeps "Sign
+  in" and "Account ▾."
 - **Today's "Continue" button leaves it**: Continue reading is the picker's
   first row ("Finding a passage").
 - **A page without the bar keeps the header's menu button**, which opens the

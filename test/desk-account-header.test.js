@@ -327,6 +327,7 @@ test("SiteHeader.astro's entry has the parts this module reads, once, and the me
   for (const part of [
     "data-account-entry",
     'data-account-signin>Sign in</a>',
+    'href="/account/" data-account-plain>Account</a>',
     "data-account-button",
     'aria-controls="accountMenu"',
     'id="accountMenu" data-account-menu hidden',
@@ -352,7 +353,18 @@ test("the stylesheet shows the entry, and the menu sheet's row, wherever account
   const css = readFileSync(new URL("../src/styles/header.css", import.meta.url), "utf8");
   assert.match(css, /@media \(min-width: 700px\) \{\s*html\[data-account="open"\] \.site-header__account \{\s*display: inline-flex;/, "the row's entry, from the full header's width");
   assert.match(css, /@media \(max-width: 699px\) \{\s*html\[data-account="open"\] \.menu-sheet__account \{\s*display: block;/, "the menu sheet's row, narrower");
-  assert.doesNotMatch(css, /\[data-desk\][^{]*\.(site-header__account|menu-sheet__account)\b/, "no rule asks for Study before showing either");
+  assert.doesNotMatch(css, /html\[data-desk[^\]]*\][^{,]*\.(site-header__account|menu-sheet__account) \{/, "no rule asks for Study before showing either");
+});
+
+test("where Study isn't, the entry is the plain word “Account,” as a phone's menu sheet has it, picked before paint (BVJ, 2026-12-19)", () => {
+  const css = readFileSync(new URL("../src/styles/header.css", import.meta.url), "utf8");
+  assert.match(css, /\.site-header__account > \.site-header__account-plain \{\s*display: none;/, "hidden where Study runs");
+  assert.match(css, /html:not\(\[data-desk\]\) \.site-header__account > \.site-header__account-plain \{\s*display: inline-flex;/, "shown where it doesn't");
+  assert.match(
+    css,
+    /html:not\(\[data-desk\]\) \.site-header__account > :is\(\.site-header__account-link, \.site-header__account-btn\) \{\s*display: none;/,
+    "and there neither “Sign in” nor the account button",
+  );
 });
 
 test("the note is read before paint under the same name, and the stylesheet holds the button's room from it", () => {
@@ -360,7 +372,7 @@ test("the note is read before paint under the same name, and the stylesheet hold
   const layout = read("../src/layouts/Layout.astro");
   assert.ok(layout.includes(`s.getItem('${LAST_KEY}')==='in')d.setAttribute('${LAST_ATTR}','in')`), "Layout.astro's pre-paint script stamps the note");
   const css = read("../src/styles/header.css");
-  const before = `html[${LAST_ATTR}="in"] .site-header__account:not([data-account-state])`;
+  const before = `html[data-desk][${LAST_ATTR}="in"] .site-header__account:not([data-account-state])`;
   assert.match(css, new RegExp(`${before.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")} \\.site-header__account-link \\{\\s*display: none;`), "the words give up their room");
   assert.match(css, new RegExp(`${before.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")} \\.site-header__account-btn \\{\\s*display: inline-flex;`), "and the button, still hidden, takes its own");
   assert.doesNotMatch(read("../src/scripts/desk/account/header-entry.js"), /style\.minWidth/, "nothing fixes the entry's width");

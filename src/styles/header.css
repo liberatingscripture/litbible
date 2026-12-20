@@ -271,14 +271,13 @@
    before paint), Study or not: a phone or a tablet signs in too, to the
    account page's basics (BVJ, 2026-12-19). From the full header's width
    it is in the row; a narrower window has "Account" in the menu sheet.
-   It is drawn hidden until desk-gate.js has said which of the two this
-   browser gets (data-account-state): desk/account/header-entry.js reads
-   it where Study runs, and where Study doesn't the answer is "Sign in,"
-   since only Study links a notebook. It is as wide as
+   It is drawn hidden until desk-gate.js has said which this browser gets
+   (data-account-state): desk/account/header-entry.js reads it where
+   Study runs. It is as wide as
    what it shows (E231), and until it is drawn it holds the room of what
    this browser showed last: the button's where data-account-last says "in"
-   (stamped before paint from that module's note), the words' otherwise. So
-   nothing beside it moves when it is drawn. */
+   (stamped before paint from that module's note) and Study runs, the
+   words' otherwise. So nothing beside it moves when it is drawn. */
 .site-header__account {
   display: none;
   position: relative;
@@ -290,12 +289,31 @@
   visibility: hidden;
 }
 
-html[data-account-last="in"] .site-header__account:not([data-account-state]) .site-header__account-link {
+html[data-desk][data-account-last="in"] .site-header__account:not([data-account-state]) .site-header__account-link {
   display: none;
 }
 
-html[data-account-last="in"] .site-header__account:not([data-account-state]) .site-header__account-btn {
+html[data-desk][data-account-last="in"] .site-header__account:not([data-account-state]) .site-header__account-btn {
   display: inline-flex;
+}
+
+/* Where Study isn't (a phone, a tablet, or a computer where Study couldn't
+   start), the entry is the plain word "Account," a link to the account
+   page, as a phone's menu sheet has it, so a phone and a tablet are alike
+   (BVJ, 2026-12-19: “shouldn't phones and tablets behave the same way?
+   Make it so”). Only Study knows whether this browser's notebook is
+   linked, so nothing there could say "Sign in" truly. data-desk is stamped
+   before paint, so the word, and its room, are right from the first frame. */
+.site-header__account > .site-header__account-plain {
+  display: none;
+}
+
+html:not([data-desk]) .site-header__account > .site-header__account-plain {
+  display: inline-flex;
+}
+
+html:not([data-desk]) .site-header__account > :is(.site-header__account-link, .site-header__account-btn) {
+  display: none;
 }
 
 .site-header__account-link[hidden],

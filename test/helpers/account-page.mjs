@@ -105,7 +105,7 @@ export async function openPage(b, { kind = "account", open = "preview", hash = "
     // The header's account entry, as SiteHeader.astro draws it (test/desk-account-header.test.js holds the two together).
     const entry = document.createElement("span");
     entry.setAttribute("data-account-entry", "");
-    entry.innerHTML = '<a href="/account/" data-account-signin>Sign in</a><button type="button" aria-expanded="false" data-account-button hidden>Account</button><div data-account-menu hidden><div data-desk-sync-slot hidden></div><a href="/account/">Account and devices</a><a href="/account/#sign-out">Sign out</a></div>';
+    entry.innerHTML = '<a href="/account/" data-account-signin>Sign in</a><a href="/account/" data-account-plain>Account</a><button type="button" aria-expanded="false" data-account-button hidden>Account</button><div data-account-menu hidden><div data-desk-sync-slot hidden></div><a href="/account/">Account and devices</a><a href="/account/#sign-out">Sign out</a></div>';
     root.before(entry);
   }
   if (heading) {
