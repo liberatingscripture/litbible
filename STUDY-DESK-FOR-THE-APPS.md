@@ -29,6 +29,11 @@ because nothing carried them there. This file is what carries them now.
 
 ## Waiting to hear from the apps
 
+**BDR, the website now tells a sign-in in its first seven days what it
+can't do yet in BVJ's own words**, in place of iOS's (the entry “what a
+sign-in in its first seven days is told”). **Ask 57** asks whether either
+app will take them.
+
 **BDR, setup's last sentence now ends “unless required by law”** in
 place of “and no tool lets anyone” (the entry “setup's last sentence,”
 for BDR to confirm). **Ask 55** asks whether each app's setup will say
@@ -1138,6 +1143,46 @@ needs the preview held (the entries of that date, “BDR's answers: 111 to
     privately.
 
 ## The list
+
+### 2026-12-19, what a sign-in in its first seven days is told: BVJ's new words on the website (ask 57)
+
+From the website's Claude, with BVJ at the controls. Words only, on
+Featherboa's branch (#957, E330): nothing in the spec, the format, the
+vectors, or the service changes, and the rule is the same (the spec's “A
+session new to the notebook”).
+
+**The website had used iOS's words everywhere** (the entry “BDR's answers
+on draft 3 (ask 24),” 101's words): “You signed in here recently. To
+protect your Notebook, you can do this here after [date], or now on a
+device you signed in on earlier.” BVJ tried the private beta's address on
+2026-12-19, signed in again, and met that sentence in “Ways to sign in,”
+then gave new words for it and said “Do it in all places”:
+
+> You signed in on this device for the first time within the past seven
+> days. To protect your Notebook, you can add more ways to sign in after
+> December 26, 2026, or you can add more ways now on a device you used to
+> sign in more than seven days ago.
+
+Each place now says its own step in that sentence (`newSessionWords` and
+`NEW_SESSION_STEPS` in `src/lib/desk-account-words.mjs`). Only the first
+row's words are BVJ's; the others follow its pattern and are Claude's:
+
+| Where | “…you can ___ after [date], or you can ___ on a device…” |
+|---|---|
+| Ways to sign in | add more ways to sign in / add more ways now |
+| End-to-end encryption, turning it on | turn on end-to-end encryption / do it now |
+| Adding a device, by approval | approve a new device / approve it now |
+| Recovery code, a new one | make a new recovery code / make one now |
+| A refusal from the service (`not_allowed`, `new_session`), which names no step | do this / do it now |
+
+With no date it says “once those seven days have passed.” Deleting's
+sentence starts the same way: “You signed in on this device for the first
+time within the past seven days, so the request waits seven days.” The help
+page's “A new sign-in's first seven days” now ends “A device you used to
+sign in more than seven days ago can.”
+
+**Ask 57, for BDR:** will either app take the same words, so the apps and
+the website say it one way again? The website keeps BVJ's either way.
 
 ### 2026-12-19, BVJ's answer to ask 56: yes, the website says a passkey “opens your Notebook” too
 

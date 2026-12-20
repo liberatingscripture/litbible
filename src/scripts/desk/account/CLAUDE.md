@@ -25,8 +25,8 @@ request that waits and a device that joined are also said on the page
 being read** (BVJ, 2026-11-25), by the sync's own code:
 `src/scripts/desk/sync/CLAUDE.md`, rule 11. Not built: the final words of
 the first-time choice (step 4j). Sign in with Apple and with Google are on,
-each button drawn by its company's rules, and neither is yet tried against
-the real provider (rule 19). **The choices Claude made while building are BVJ's
+each button drawn by its company's rules, and BVJ tried both from the beta
+address against production on 2026-12-19 (rule 19). **The choices Claude made while building are BVJ's
 now** (2026-11-25, “yes” to each of the eight listed under step 4h): the
 header's tiles, its “Sign out,” and “Account” in the menu sheet (rule
 17), a heading not drawn twice (rule 18), no announcement here
@@ -479,11 +479,13 @@ where accounts are closed (rule 11). The announcement popover stays off all thre
     it). A provider is offered only when the service lists it **and**
     `PROVIDER_CLIENTS` has the website's client id for it (BDR's two,
     which the service's `*_CLIENT_IDS` list); with none set the page asks
-    the service nothing more and draws no button. **Neither has been
-    tried from the website against the real provider yet**
-    (`STUDY-DESK.md`, "Before accounts open," "Apple and Google": Google
-    from the dev server with `?account=preview`, Apple from the beta
-    address, which alone has its return address registered).
+    the service nothing more and draws no button. **BVJ tried both from
+    the beta address against production on 2026-12-19**, in Chrome
+    (`STUDY-DESK.md`, "Before accounts open," "Apple and Google," step
+    5): each signs in, a sign-in canceled on the provider's page comes
+    back, and both return addresses work. Adding Google to an account
+    made with a passkey worked; after signing in again, adding a way
+    waited its seven days, as rule 26 says (E330 came of it).
     The flow is a navigation to the provider's page and back with the
     identity token after the `#`: no script of theirs and no new origin in
     the CSP. The page keeps the service's challenge and a random `state`
