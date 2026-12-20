@@ -336,7 +336,7 @@ export function createGreekTab({
     addButton.setAttribute("aria-disabled", "true");
     addButton.setAttribute("aria-describedby", addWhy.id);
   }
-  const NO_WORD = "Select a word to see its dictionary entry. Left and Right move between words, Up and Down between verses.";
+  const NO_WORD = "Select a word to see its dictionary entry. Left and Right move between words, Up and Down move between verses.";
   title.textContent = `${here.label} in Greek`;
 
   // The Dictionary's two lexicons, a row of choices (GK-14) drawn as the

@@ -8935,6 +8935,13 @@ word for word:
   hold only its heading. The basics on a phone have no sections and were
   left as they were.
   Status: built on the website, for BVJ to see on the branch's preview.
+- **E329, wording: the Greek tab's line names both moves.** BVJ,
+  2026-12-19, with a screenshot of the line at the foot of the Greek tab
+  before a word is chosen: change “Up and Down between verses” to “Up and
+  Down move between verses.” **Built:** the line reads “Select a word to
+  see its dictionary entry. Left and Right move between words, Up and Down
+  move between verses.” (`NO_WORD`, `tab-greek.js`).
+  Status: built on the website, for BVJ to see on the branch's preview.
 
 **Work sessions** (proposed by Claude, 2026-11-02; a grouping of the open
 items above, not a decision. E4 is folded into E9, E10 is done on the
