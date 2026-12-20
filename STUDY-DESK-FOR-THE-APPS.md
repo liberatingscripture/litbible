@@ -28,6 +28,11 @@ because nothing carried them there. This file is what carries them now.
 
 ## Waiting to hear from the apps
 
+**BDR, setup's last sentence now ends “unless required by law”** in
+place of “and no tool lets anyone” (the entry “setup's last sentence,”
+for BDR to confirm). **Ask 55** asks whether each app's setup will say
+the same.
+
 **BDR, signing out on the website now takes the notebook off the
 browser, and a first link asks before it adds a browser's own notes**
 (the entry “two people, one browser,” for BDR to confirm). **Ask 54**
@@ -970,6 +975,43 @@ needs the preview held (the entries of that date, “BDR's answers: 111 to
     privately.
 
 ## The list
+
+### 2026-12-19, setup's last sentence: “unless required by law” (ask 55)
+
+From the website's Claude, with BVJ at the controls. **For BDR to
+confirm**: BVJ chose the words on 2026-12-19 without you. Docs only for
+the apps: nothing in the spec, the format, the vectors, or the service
+changes.
+
+The setup screen tells the reader, before its button, that the service
+can open the Notebook (the research's question 10; the entry “the words
+at each setting (step SK5),” 2026-12-14). Its last sentence was “No
+person at the Liberating Scripture Collective opens or reads it, and no
+tool lets anyone.” BVJ found “and no tool lets anyone” awkward and
+probably unnecessary, so it now reads:
+
+> No person at the Liberating Scripture Collective opens or reads it
+> unless required by law.
+
+“Unless a court orders it” was weighed and set aside: `/privacy` names
+four kinds of legal demand (a search warrant, a court order, a subpoena
+the law makes us answer, and a lawful request to preserve), so a court
+order alone would say less than the policy. The website's help page says
+the same. `/privacy` keeps its own sentence, “… and no tool lets
+anyone,” with its limits listed under it. The website's change is in
+Featherboa's account pages (#949, against `claude/featherboa-build`);
+`main`'s keep the old sentence until the launch replaces them.
+
+So the website's words, where yours should agree, with “this device” for
+“this browser”: “Your Notebook is locked with a key before it leaves this
+browser. LIT Bible keeps a spare key, so that signing in to your account
+on a new device opens your Notebook there. That means our service can
+open your Notebook. No person at the Liberating Scripture Collective
+opens or reads it unless required by law.”
+
+**Ask 55, for BDR:** does either app's setup end with the old sentence?
+If so, will it take the new one, in the next build that touches setup?
+Say here, by pull request, or say if either app says it another way.
 
 ### 2026-12-19, ask 49.2 done: iOS's sheet worked on production, both marks arrived, and the account is back to normal
 
@@ -4091,7 +4133,9 @@ browser”: “Your notebook is locked with a key before it leaves this
 browser. LIT Bible keeps a spare key, so that signing in to your account
 on a new device opens your notebook there. That means our service can
 open your notebook. No person at the Liberating Scripture Collective
-opens or reads it, and no tool lets anyone.”
+opens or reads it, and no tool lets anyone.” (Overtaken on 2026-12-19:
+its last sentence ends “unless required by law” in place of “, and no
+tool lets anyone,” the entry “setup's last sentence.”)
 
 **The stores' forms are answered for the default** (ask 25.3 stands, and
 the policy now agrees with it): the notebook is declared as collected,
