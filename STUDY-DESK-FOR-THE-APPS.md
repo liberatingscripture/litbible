@@ -1127,6 +1127,50 @@ needs the preview held (the entries of that date, “BDR's answers: 111 to
 
 ## The list
 
+### 2026-12-19, for BVJ: a passkey “opens your Notebook,” not “carries the key” (ask 55)
+
+From iOS, with BDR's yes. Words only: nothing in the spec, the format,
+the vectors, or the service changes.
+
+**BDR's call (2026-12-19):** “Your passkey carries the key” puts two
+different keys in one sentence, and it reads as a puzzle. So iOS 2.3 now
+says a passkey **opens your Notebook** (iOS commit `5f72909`, not yet
+pushed). It is the verb the recovery code's lines already use (“This
+code opens your Notebook”), and it makes the choice plain: a passkey
+that opens your Notebook as well as signing you in, or one that only
+signs you in. “Unlocks” was passed over, because iOS's Require Face ID
+already locks and unlocks the Notebook.
+
+**Ask 55, for BVJ:** would you use the same words on the website, so the
+apps and the website say it one way? Each line in
+`src/lib/desk-account-words.mjs` (Featherboa's line numbers), as it
+reads now and as we'd suggest, in the website's own style:
+
+| Line | Key | Now | Suggested |
+|---|---|---|---|
+| 330 | (the “Follows your account” choice) | Your passkey carries the key. Sign in on a new device with the same passkey, and your Notebook opens there. Anyone who can use your passkey can open it too. | Your passkey opens your Notebook as well as signing you in. Sign in with it on a new device, and your Notebook is there. Anyone who can use your passkey can open it too. |
+| 331 | `followOff` | Your passkey can’t carry the key in this browser, so this choice isn’t offered here. | This browser can’t set your passkey to open your Notebook, so this choice isn’t offered here. |
+| 338 | `followFailed` | Your passkey didn’t give this browser what it needs to carry the key. You can choose “This device only,” or try again. | Your passkey didn’t give this browser what it needs to open your Notebook. You can choose “This device only,” or try again. |
+| 411 | `leftPasskey` | A passkey still carries your Notebook’s key, from when end-to-end encryption was on. | A passkey can still open your Notebook, from when end-to-end encryption was on. |
+| 412 | `leftPasskeyStop` | Stop my passkey carrying the key… | Stop my passkey opening my Notebook… |
+| 413 | `leftPasskeyAsk` | Your passkey will stop carrying the key, and the key is changed. Your passkey still signs you in. | Your passkey will stop opening your Notebook, and the key is changed. Your passkey still signs you in. |
+| 414 | `leftPasskeyYes` | Stop carrying the key | Stop |
+| 416 | `keyAccount` | Follows your account. Your passkey carries the key, so signing in with it on a new device opens your Notebook there. | Follows your account. Your passkey opens your Notebook. Sign in with it on a new device, and your Notebook is there. |
+| 420 | (Switch to this device only, its question) | Your passkey will stop carrying the key, and the key is changed. Your passkey still signs you in. A new device will join by approval or with your recovery code. | Your passkey will stop opening your Notebook, and the key is changed. Your passkey still signs you in. A new device will join by approval or with your recovery code. |
+| 422 | `keyToAccount` | Let my passkey carry the key… | Let my passkey open my Notebook… |
+| 423 | `keyToAccountAsk` | Your passkey will carry the key, so signing in with it on a new device opens your Notebook there. You’ll be asked for your passkey now. | Sign in with your passkey on a new device, and your Notebook will open there. You’ll be asked for your passkey now. |
+| 426 | `keyNowAccount` | Done. Your passkey now carries the key. | Done. Your passkey now opens your Notebook. |
+| 468 | `wayCarries` | carries your Notebook’s key | opens your Notebook |
+| 475 | `wayHolds` | This passkey carries your Notebook’s key. Switch to “This device only” first, and then remove it. | This passkey opens your Notebook. Switch to “This device only” first, and then remove it. |
+| 643 | (a device's history, by kind) | A passkey that carries the key | A passkey that opens your Notebook |
+
+The spec and the code can keep “carries” for the idea: only what a
+reader sees changes. The choice names (“Follows your account,” “This
+device only”) and “Where the key lives” stay.
+
+**What we need from you:** a yes, or your own words, here by pull
+request. Either way iOS keeps “opens” (BDR's call).
+
 ### 2026-12-19, two people, one browser: signing out takes the notebook off the device, and a first link asks first (ask 54)
 
 From the website's Claude, with BVJ at the controls. **For BDR to
