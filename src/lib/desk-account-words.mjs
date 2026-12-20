@@ -316,7 +316,7 @@ export const WORDS = Object.freeze({
   /* Setup. By default the reader is asked nothing: one button, and one quiet line about the option. */
   setupTitle: "Set up your synced Notebook",
   setupSpare:
-    "Your Notebook is locked with a key before it leaves this browser. LIT Bible keeps a spare key, so that signing in to your account on a new device opens your Notebook there. That means our service can open your Notebook. No person at the Liberating Scripture Collective opens or reads it, and no tool lets anyone.",
+    "Your Notebook is locked with a key before it leaves this browser. LIT Bible keeps a spare key, so that signing in to your account on a new device opens your Notebook there. That means our service can open your Notebook. No person at the Liberating Scripture Collective opens or reads it unless required by law.",
   setupGo: "Set up my Notebook",
   setupOption: "With end-to-end encryption, only you can open your notes, not even LIT Bible. You can turn it on at any time on this page, or set up with it now.",
   setupOptionGo: "Set up with end-to-end encryption",

@@ -61,7 +61,12 @@ as written the same day. **Step SK5 wrote the pages' words** (2026-12-14;
 `src/pages/CLAUDE.md`, "The privacy page and the Terms of Use," rule 7)
 and changed two things here on BVJ's answers: setup's sentence says the
 service can open the notebook and that no person at the Liberating
-Scripture Collective opens or reads it, and every sentence that named
+Scripture Collective opens or reads it unless required by law (BVJ,
+2026-12-19, in place of "and no tool lets anyone": /privacy names four
+kinds of legal demand, a search warrant, a court order, a subpoena, and a
+request to preserve, so "a court order" would say less than the page;
+the help page says the same, and /privacy keeps its own sentence with its
+limits), and every sentence that named
 the site says "LIT Bible," the option's description among them ("Only
 you can open your notes, not even LIT Bible"). **The service's notice is
 read here since 2026-12-16** (the notice's third step; rule 30): the
