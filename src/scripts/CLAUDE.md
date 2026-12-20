@@ -882,7 +882,7 @@ notice there or nowhere.
     line's right end just over the results (`#search-status-row`; E284), puts
     boxes on Scripture's, Chapters', and the Greek's rows only while on, and a foot bar
     reads "3 chosen · Add to sheet… · Cancel" (`desk/sheets/search-sheet.js`),
-    "Add to another sheet…" (plain) and "Close" (filled) in their places once
+    "Add to another sheet…" (tinted) and "Close" (filled) in their places once
     an add lands, until a check changes (E299). A reference's hover preview
     never stays for a link the page has dropped (E298): `openPreview` skips a
     link gone while it waited, and the next pointer move off a hover's preview

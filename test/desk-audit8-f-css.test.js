@@ -93,7 +93,7 @@ test("the desk's fields, cards and controls stand apart from what they sit on (E
   // sidebar are the kit's by class (study-tabs.js, sidebar.js), with no
   // other name (Phases 9b and 9c).
   takes("row", [".desk-sheet__from-item"]);
-  takes("plain", [".desk-sheet__btn:not(.desk-sheet__btn--primary, [data-focus-key^=\"delete\"])"]);
+  takes("plain", [".desk-sheet__btn:not(.desk-sheet__btn--primary, .desk-sheet__btn--tinted, [data-focus-key^=\"delete\"])"]);
   takes("tinted", [".desk-pin"]);
   // The layers' dark values are declared in both of desk.css's dark blocks;
   // the buttons' own (--desk-control and the rest) went with the kinds.

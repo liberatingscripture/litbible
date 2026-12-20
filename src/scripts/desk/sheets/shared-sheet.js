@@ -79,7 +79,7 @@ export function createSharedSheet({ store, ctx, onImported, onName = () => {}, f
     const heading = make("h2", "desk-shared__title", "A shared sheet");
     box.append(heading, make("p", "desk-pane__later", text));
     if (canImportFile()) {
-      const file = button(IMPORT_LABEL);
+      const file = button(IMPORT_LABEL, "desk-sheet__btn desk-sheet__btn--tinted");
       // There before anything is said in it, so what it says is heard.
       const status = make("p", "desk-sheet__status desk-shared__status");
       status.setAttribute("role", "status");

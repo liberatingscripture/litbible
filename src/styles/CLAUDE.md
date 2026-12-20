@@ -740,7 +740,11 @@
 - **Every control is drawn once, in `kit.css`** (Featherboa, "Controls"
   and "The kit"), loaded after `global.css` on every page: filled (the one
   main action; a view uses it once), tinted (the usual next step, and a
-  chip in a set), plain (everything else, and an icon alone), red words
+  chip in a set), plain (**tertiary only**: a third answer, and commands
+  on a tool surface, never a box's one answer or the second beside a
+  filled one, and a question's Cancel only where it offers a third way;
+  BVJ, 2026-12-19; `SITE-FEATHERBOA.md`, "Emphasis: four levels"; and an
+  icon alone), red words
   (deleting, never filled), the list row, tabs and a row of choices, a
   field, a checkbox (`:root`'s accent-color), a switch, and two the record
   doesn't list: a press inside a line of text ("inline") and a color dot

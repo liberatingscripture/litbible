@@ -101,8 +101,8 @@ export function confirmCommercial(findings, opener, verb) {
     terms.setAttribute("aria-label", "Read the license terms (opens in a new tab)");
     note.append(contact, document.createTextNode(" about your project. "), terms, document.createTextNode("."));
 
-    const go = button(`${verb} anyway`);
-    const cancel = button("Cancel");
+    const go = button(`${verb} anyway`, "desk-sheet__btn desk-sheet__btn--tinted");
+    const cancel = button("Cancel", "desk-sheet__btn desk-sheet__btn--tinted");
     const x = button(iconNode("close"), "lit-panel__close sheets-page__dialog-x");
     x.setAttribute("aria-label", "Close");
     const row = make("div", "sheets-page__dialog-actions");

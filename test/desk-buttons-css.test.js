@@ -44,6 +44,19 @@ const TINTED = [
   ".desk-pin", // Pin, on when pinned (E159)
   ".desk-gather__go", // /search's head rows: one to a group, and a page shows several
   ".desk-lit__back", // E168's way back: quiet, the arrow alone was easy to miss (queue Q19)
+  ".desk-undo__choice", // a bar of choices' second answer, "OK" beside "Review" (BDR, BVJ 2026-12-19: plain is tertiary)
+  ".desk-undo__undo", // the bar's one answer: Undo, Redo, Move it here (the same day)
+  // A second answer, or a box's one (BVJ, 2026-12-19: plain is tertiary).
+  ".desk-editor__cancel", // a form's Cancel beside its Save
+  ".desk-dp__retry", // a pane's Try again
+  ".desk-tour__back", // the tours' Back
+  ".desk-sync__again", // the sync's Reconnect
+  ".desk-np__restore-all", // the Trash's Restore all
+  ".desk-backup__cancel", // the Back up window's Cancel and Close
+  ".desk-backup__file-button", // Merge backup…
+  ".desk-sheet__btn--tinted", // a sheet's second answer: a form's Cancel, Open a sheet file…, the Share dialog's Email… and Save file
+  ".desk-rich-link__button--tinted", // the link editor's Cancel
+  ".desk-gather__btn--tinted", // /search's Add-to-sheet window's Cancel
 ];
 const PLAIN = [
   // The sidebar's New… and Help, and a pane's row (study-tabs.js), carry
@@ -57,15 +70,11 @@ const PLAIN = [
   // carry the kit's classes in their markup since Featherboa's Phase 5
   // (notes-margin.js), so they are in no list.
   ".desk-mine__add",
-  ".desk-editor__cancel",
-  ".desk-dp__retry",
-  '.desk-sheet__btn:not(.desk-sheet__btn--primary, [data-focus-key^="delete"])', // E121's Cancel among them
-  ".desk-tour__back",
+  '.desk-sheet__btn:not(.desk-sheet__btn--primary, .desk-sheet__btn--tinted, [data-focus-key^="delete"])', // a third answer, E121's Cancel once among them
   ".desk-labels__add",
-  ".desk-rich-link__button:not(.desk-rich-link__button--primary)",
-  ".desk-gather__btn:not(.desk-gather__btn--primary, .desk-gather__btn--quiet)", // /search's Cancel and Undo
+  ".desk-rich-link__button:not(.desk-rich-link__button--primary, .desk-rich-link__button--tinted)",
+  ".desk-gather__btn:not(.desk-gather__btn--primary, .desk-gather__btn--quiet, .desk-gather__btn--tinted)", // /search's Cancel and Undo
   ".desk-tab", // the minimized Notebook (its panel's controls carry the kit's classes)
-  ".desk-sync__again", // the sync's Reconnect
 ];
 const DANGER = [
   ".desk-item__delete",

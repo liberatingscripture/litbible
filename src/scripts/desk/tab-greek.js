@@ -568,7 +568,7 @@ export function createGreekTab({
     box.setAttribute("role", "status");
     box.append(make("p", null, message));
     if (retry) {
-      const b = make("button", "kit-btn kit-btn--plain desk-greek__retry", "Try again");
+      const b = make("button", "kit-btn kit-btn--tinted desk-greek__retry", "Try again");
       b.type = "button";
       b.addEventListener("click", () => { ensure(true); });
       box.append(b);
@@ -1668,7 +1668,7 @@ export function createGreekTab({
   function lexError(retry) {
     const box = make("div", "desk-greek__lex-error");
     box.append(make("p", null, "The dictionary couldn’t be loaded."));
-    const b = make("button", "kit-btn kit-btn--plain desk-greek__retry", "Try again");
+    const b = make("button", "kit-btn kit-btn--tinted desk-greek__retry", "Try again");
     b.type = "button";
     b.addEventListener("click", retry);
     box.append(b);

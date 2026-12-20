@@ -119,7 +119,7 @@ import { qrSvg } from "../../../lib/qr-svg.mjs";
 import { deskCtx } from "../desk-ctx.js";
 import { linkNotebook, startSync, unlink } from "../sync/start.js";
 import { keptShown, noticesBox, noticesList } from "./notices.js";
-import { button, confirmBox, field, focusConfirm, h, section } from "./ui.js";
+import { askInPlace, button, confirmBox, field, focusConfirm, h, section } from "./ui.js";
 
 /** The fixed PRF input, as a passkey prompt takes it. */
 export const prfBytes = async () => (await prfInput()).bytes;
@@ -246,17 +246,28 @@ function showCode(ctx, { code, groups, after }) {
   const text = formatRecoveryCode(code);
 
   const shown = () => {
-    const copy = button(ui, WORDS.codeCopy, async () => {
-      await win.navigator.clipboard.writeText(text);
-      ui.say(WORDS.codeCopied);
-    });
-    const print = button(ui, WORDS.codePrint, () => {
-      const root = doc.documentElement;
-      root.setAttribute("data-account-print", "code");
-      const done = () => root.removeAttribute("data-account-print");
-      win.addEventListener("afterprint", done, { once: true });
-      win.print();
-    });
+    // The two ways to keep the code come before "I've saved it," so they are tinted (BVJ, 2026-12-19: plain is for tertiary buttons).
+    const copy = button(
+      ui,
+      WORDS.codeCopy,
+      async () => {
+        await win.navigator.clipboard.writeText(text);
+        ui.say(WORDS.codeCopied);
+      },
+      { kind: "tinted" },
+    );
+    const print = button(
+      ui,
+      WORDS.codePrint,
+      () => {
+        const root = doc.documentElement;
+        root.setAttribute("data-account-print", "code");
+        const done = () => root.removeAttribute("data-account-print");
+        win.addEventListener("afterprint", done, { once: true });
+        win.print();
+      },
+      { kind: "tinted" },
+    );
     ui.show([
       ctx.title(WORDS.codeTitle),
       h("p", { text: WORDS.codeLede }),
@@ -285,7 +296,7 @@ function showCode(ctx, { code, groups, after }) {
         ctx.title(WORDS.codeCheckTitle),
         h("p", { text: WORDS.codeCheckLede }),
         h("div", { class: "account__fields" }, a.row, b.row),
-        h("div", { class: "account__actions" }, finish, button(ui, WORDS.codeShowAgain, shown)),
+        h("div", { class: "account__actions" }, finish, button(ui, WORDS.codeShowAgain, shown, { kind: "tinted" })),
       ],
       { focus: a.input },
     );
@@ -406,7 +417,7 @@ export async function showSetup(ctx) {
     // A sign-in with Apple or Google that just made this account: "I already have an account" first (page.js).
     ctx.madeNewPart(),
     h("p", { text: WORDS.setupSpare }),
-    h("div", { class: "account__actions" }, button(ui, WORDS.setupGo, () => runSetup(ctx, "spare"), { kind: "primary" }), signOutLink(ctx)),
+    h("div", { class: "account__actions" }, button(ui, WORDS.setupGo, () => runSetup(ctx, "spare"), { kind: "primary" }), signOutLink(ctx, "tinted")),
     h("p", { class: "account__hint", text: WORDS.setupOption }),
     h("div", { class: "account__actions" }, button(ui, WORDS.setupOptionGo, () => showSetupOn(ctx, { back: true }), { kind: "plain" })),
   ]);
@@ -426,7 +437,7 @@ function showSetupOn(ctx, { back }) {
     h("p", { text: WORDS.setupLede }),
     choices.form,
     h("p", { class: "account__hint", text: WORDS.setupNext }),
-    h("div", { class: "account__actions" }, go, back ? button(ui, WORDS.setupOptionBack, () => showSetup(ctx)) : null, signOutLink(ctx)),
+    h("div", { class: "account__actions" }, go, back ? button(ui, WORDS.setupOptionBack, () => showSetup(ctx), { kind: "tinted" }) : null, signOutLink(ctx)),
   ]);
 }
 
@@ -495,14 +506,22 @@ async function endSignIn(ctx) {
   S.account = null;
 }
 
-/** Ends a sign-in that has joined nothing, from the setup and join screens. */
-function signOutLink(ctx) {
+/**
+ * Ends a sign-in that has joined nothing, from the setup and join screens. `kind` is "tinted" where it is a
+ * screen's second answer and plain where it is a third (BVJ, 2026-12-19: plain is for tertiary buttons).
+ */
+function signOutLink(ctx, kind = "quiet") {
   const { S, ui } = ctx;
-  return button(ui, WORDS.signOut, async () => {
-    await endSignIn(ctx);
-    if (S.connector) return showHome(ctx);
-    ctx.showSignedOut();
-  });
+  return button(
+    ui,
+    WORDS.signOut,
+    async () => {
+      await endSignIn(ctx);
+      if (S.connector) return showHome(ctx);
+      ctx.showSignedOut();
+    },
+    { kind },
+  );
 }
 
 /* ── A browser that already holds a notebook of its own ────────────────── */
@@ -554,7 +573,7 @@ export async function showNext(ctx) {
         // Nothing is linked and nothing is added: the sign-in ends, and the notebook here stays as it was.
         await endSignIn(ctx);
         ctx.showSignedOut(WORDS.alreadyLeft);
-      }, { kind: "plain" }),
+      }, { kind: "tinted" }),
     ),
     h("p", { class: "account__hint", text: WORDS.alreadyNote }),
   ]);
@@ -737,7 +756,7 @@ async function joinWithSpareKey(ctx, J) {
     // What was handed over didn't pass this browser's checks: nothing was kept, and the other ways are offered.
     if (error instanceof AccountStop && error.why === "handOverBroken") return { done: false, note: failureWords(error) };
     // No answer, most often. The device asked for is kept, so the next try asks for the same one.
-    ui.show([ctx.title(WORDS.joinTitle), h("div", { class: "account__actions" }, button(ui, WORDS.tryAgain, () => showJoin(ctx), { kind: "primary" }), signOutLink(ctx))]);
+    ui.show([ctx.title(WORDS.joinTitle), h("div", { class: "account__actions" }, button(ui, WORDS.tryAgain, () => showJoin(ctx), { kind: "primary" }), signOutLink(ctx, "tinted"))]);
     ui.fail(error);
     return { done: true };
   }
@@ -785,27 +804,24 @@ function drawJoin(ctx, J, note) {
   const { ui } = ctx;
   J.stop?.();
   J.area = h("div", { class: "account__step" });
-  const ways = [];
+  const steps = [];
   // The spare key is there and what it handed over didn't pass: asking again is the first way.
-  if (J.ways.spare) ways.push(button(ui, WORDS.tryAgain, () => showJoin(ctx), { kind: "primary" }));
-  const lead = J.ways.spare ? "quiet" : "primary";
+  if (J.ways.spare) steps.push([WORDS.tryAgain, () => showJoin(ctx)]);
   if (J.ways.passkeys.length) {
-    ways.push(
-      button(
-        ui,
-        WORDS.joinPasskey,
-        async () => {
-          const got = await passkeyOutput(ctx, J.ways.passkeys);
-          const opened = got ? await openWithPasskey({ call: ctx.call, notebook: J.notebook, credential: got.id, prf: got.output, holders: J.holders }) : null;
-          if (!opened) return ui.warn(WORDS.joinPasskeyNo);
-          await finishJoin(ctx, J, opened);
-        },
-        { kind: lead },
-      ),
-    );
+    steps.push([
+      WORDS.joinPasskey,
+      async () => {
+        const got = await passkeyOutput(ctx, J.ways.passkeys);
+        const opened = got ? await openWithPasskey({ call: ctx.call, notebook: J.notebook, credential: got.id, prf: got.output, holders: J.holders }) : null;
+        if (!opened) return ui.warn(WORDS.joinPasskeyNo);
+        await finishJoin(ctx, J, opened);
+      },
+    ]);
   }
-  ways.push(button(ui, WORDS.joinApprove, () => startApproval(ctx, J), { kind: J.ways.passkeys.length ? "quiet" : lead }));
-  if (J.ways.recovery) ways.push(button(ui, WORDS.joinRecovery, () => drawRecovery(ctx, J)));
+  steps.push([WORDS.joinApprove, () => startApproval(ctx, J)]);
+  if (J.ways.recovery) steps.push([WORDS.joinRecovery, () => drawRecovery(ctx, J)]);
+  // The first way filled, the next tinted, any after plain (BVJ, 2026-12-19: plain is for tertiary buttons).
+  const ways = steps.map(([label, step], i) => button(ui, label, step, { kind: ["primary", "tinted"][i] ?? "quiet" }));
   // A request that waits (to start a new notebook, or to delete the account) is said here too,
   // with its Cancel for the sign-in that asked.
   const { waiting } = ctx.basicsParts((said) => showJoin(ctx, said));
@@ -844,7 +860,7 @@ function cantPart(ctx, J) {
       await askToReplace(call);
       await ctx.refresh();
       await showJoin(ctx, WORDS.replaceAsked);
-    }),
+    }, { kind: "tinted" }), // its part's one answer: never plain (BVJ, 2026-12-19)
   );
 }
 
@@ -866,7 +882,7 @@ async function startApproval(ctx, J, typed = null) {
         { class: "account__more-ways" },
         h("summary", { text: WORDS.joinTypeInstead }),
         entry.row,
-        button(ui, WORDS.setupContinue, () => startApproval(ctx, J, readApprovalCode(entry.input.value))),
+        button(ui, WORDS.setupContinue, () => startApproval(ctx, J, readApprovalCode(entry.input.value)), { kind: "tinted" }),
       ),
     );
   } else {
@@ -883,7 +899,7 @@ async function startApproval(ctx, J, typed = null) {
       return true;
     },
     (error) => {
-      J.area.replaceChildren(h("p", { class: "account__note", text: failureWords(error) }), button(ui, WORDS.startAgain, () => startApproval(ctx, J)));
+      J.area.replaceChildren(h("p", { class: "account__note", text: failureWords(error) }), button(ui, WORDS.startAgain, () => startApproval(ctx, J), { kind: "tinted" }));
     },
   );
 }
@@ -951,7 +967,7 @@ function stopPart(ctx, status) {
     await leave(ctx);
     await ctx.forget();
     ctx.showSignedOut(WORDS.stopLeaveNote);
-  });
+  }, { kind: "tinted" }); // the stop's second answer, or a suspension's one (BVJ, 2026-12-19: plain is tertiary)
   // A suspended account (the service's notice): nothing to reconnect. The notice's own words, as they came,
   // its reference, its link ("Write to us"), and the way to stop syncing here; deleting the account is below.
   if (status.state === "suspended") {
@@ -963,7 +979,9 @@ function stopPart(ctx, status) {
       { class: "account__stop account__stop--suspended", role: "group" },
       ...paragraphs.map((text) => h("p", { text })),
       notice?.ref ? h("p", { class: "account__notice-meta", text: referenceWords(notice.ref) }) : null,
-      h("div", { class: "account__actions" }, h("a", { class: "account__more", href: notice?.link ?? SUSPENDED_LINK, text: noticeLinkLabel("suspended") }), leaveHere),
+      // "Write to us" is a link, on its line with the kit's arrow, not set beside the button as one (BVJ, 2026-12-19).
+      h("p", { class: "account__links" }, h("a", { class: "kit-go", href: notice?.link ?? SUSPENDED_LINK, text: noticeLinkLabel("suspended") })),
+      h("div", { class: "account__actions" }, leaveHere),
     );
   }
   if (status.state === "signedOut") actions.push(button(ui, WORDS.stopSignIn, signInHere, { kind: "primary" }));
@@ -1021,8 +1039,14 @@ export async function showHome(ctx, note) {
   let restTimer = null;
   const openSignOut = () => {
     const opener = end.querySelector("[data-account-signout]");
-    opener?.scrollIntoView?.({ block: "center" });
-    opener?.click();
+    if (!opener) return;
+    // Asked already: the question stands where the button was, and is brought into view.
+    if (opener.hidden) {
+      opener.parentElement.querySelector(".account__confirm")?.scrollIntoView?.({ block: "center" });
+      return focusConfirm(opener.parentElement);
+    }
+    opener.scrollIntoView?.({ block: "center" });
+    opener.click();
   };
   const settle = () => {
     if (settled) return;
@@ -1057,7 +1081,7 @@ export async function showHome(ctx, note) {
     waiting.replaceChildren(...(parts.waiting ? [parts.waiting] : []));
     drawNotices().catch((error) => ui.fail(error));
     const out = h("div", { class: "account__delete" });
-    const opener = h("button", { type: "button", class: "account__button account__button--quiet kit-btn kit-btn--plain", text: WORDS.signOut, "data-account-signout": true });
+    const opener = h("button", { type: "button", class: "account__button account__button--quiet kit-btn kit-btn--tinted", text: WORDS.signOut, "data-account-signout": true });
     /**
      * Signs out: off the account's devices, the sync stopped, and the notebook taken off this browser
      * where `clear` (rule 14). `said` is what the signed-out screen says.
@@ -1091,7 +1115,15 @@ export async function showHome(ctx, note) {
       if (!out.isConnected || !out.querySelector(".account__confirm") || out.querySelector('.account__confirm [aria-disabled="true"]')) return;
       if (kindOf(signOutLeaves(connector.status())) !== shown) ask();
     };
-    /** The question, drawn from what the sync says now: replaced in place when asked again. */
+    /** Cancel: the question goes, and "Sign out" comes back where it was. */
+    const back = () => {
+      opener.hidden = false;
+      opener.focus();
+    };
+    /**
+     * The question, drawn from what the sync says now, in the place of "Sign out" (BVJ, 2026-12-19: “The
+     * notice should replace the sign out button”): replaced in place when asked again.
+     */
     const ask = () => {
       out.querySelector(".account__confirm")?.remove();
       const where = whereNow();
@@ -1106,24 +1138,25 @@ export async function showHome(ctx, note) {
             onYes: () => signOutNow({ clear: true, said: WORDS.signedOutRemoved }),
             // With the key on this browser alone, coming back takes the recovery code or another device: keeping it here is
             // offered. So it is while the lists that say where the key lives haven't come (drawn again when they do).
-            also: where === "device" || where === null ? [keep("plain")] : [],
-            onCancel: () => opener.focus(),
+            also: where === "device" || where === null ? [keep("tinted")] : [],
+            onCancel: back,
           })
         : leaves.stop
           ? confirmBox(ui, {
               ask: signOutAsk(where),
               yes: WORDS.signOutConfirm,
               onYes: () => signOutNow({ clear: false, said: WORDS.signedOutNow }),
-              onCancel: () => opener.focus(),
+              onCancel: back,
             })
           : confirmBox(ui, {
               // Something here may not be in the account: no choice loses it.
               ask: signOutUnsentAsk(leaves.unsent),
               yes: WORDS.signOutKeep,
               onYes: () => signOutNow({ clear: false, said: WORDS.signedOutKept }),
-              also: [h("a", { class: "account__button account__button--plain kit-btn kit-btn--plain", href: BACKUP_HREF, text: WORDS.signOutBackUp })],
-              onCancel: () => opener.focus(),
+              also: [h("a", { class: "account__button account__button--plain kit-btn kit-btn--tinted", href: BACKUP_HREF, text: WORDS.signOutBackUp })],
+              onCancel: back,
             });
+      opener.hidden = true;
       out.append(box);
       focusConfirm(out);
     };
@@ -1170,17 +1203,14 @@ export async function showHome(ctx, note) {
     return again(done);
   };
 
-  const ask = (holder, opener, options) => {
-    if (holder.querySelector(".account__confirm")) return;
-    holder.append(confirmBox(ui, { ...options, onCancel: () => opener.focus() }));
-    focusConfirm(holder);
-  };
+  /** A question in the place of the button that asked it (`askInPlace`, ./ui.js). */
+  const ask = (holder, opener, options) => askInPlace(ui, holder, { ...options, opener });
 
   /** Where the key lives, inside the option: "Follows my account" or "This device only," and the switch between them. */
   const keyBox = () => {
     const where = whereKeyLives(H.lists);
     const box = h("div", { class: "account__row" }, h("p", { text: where === "account" ? WORDS.keyAccount : WORDS.keyDevice }));
-    const opener = h("button", { type: "button", class: "account__button account__button--quiet kit-btn kit-btn--plain", text: where === "account" ? WORDS.keyToDevice : WORDS.keyToAccount });
+    const opener = h("button", { type: "button", class: "account__button account__button--quiet kit-btn kit-btn--tinted", text: where === "account" ? WORDS.keyToDevice : WORDS.keyToAccount });
     opener.addEventListener("click", () =>
       where === "account"
         ? ask(box, opener, { ask: WORDS.keyToDeviceAsk, yes: WORDS.keyToDeviceYes, onYes: () => changeWithCode(switchToDeviceOnly, WORDS.keyChanged) })
@@ -1205,8 +1235,8 @@ export async function showHome(ctx, note) {
     if (box.querySelector(".account__confirm")) return;
     const carried = whereKeyLives(H.lists) === "account"; // a passkey carries the key already, and is kept
     const choices = keyChoices("account-e2e", { canFollow: carried || syncedPasskeys(S.account).length > 0 });
-    box.append(
-      confirmBox(ui, {
+    askInPlace(ui, box, {
+        opener,
         ask: WORDS.e2eOnAsk,
         more: choices.form,
         yes: WORDS.e2eOnYes,
@@ -1220,10 +1250,7 @@ export async function showHome(ctx, note) {
           }
           return changeWithCode((rest) => turnOnEndToEnd({ ...rest, where, passkey }), WORDS.e2eNowOn, { setting: { on: true }, codeDone: WORDS.e2eNowOn });
         },
-        onCancel: () => opener.focus(),
-      }),
-    );
-    focusConfirm(box);
+    });
   };
 
   /** Turning the option off: the service is given a spare key again. The key doesn't change. */
@@ -1245,7 +1272,7 @@ export async function showHome(ctx, note) {
       parts.push(h("h3", { class: "account__subhead", text: WORDS.keyTitle }), keyBox());
       // Turning it off seals a spare key to the service's key: a deployment that names none can keep none.
       if (S.account?.serviceKey) {
-        const opener = h("button", { type: "button", class: "account__button account__button--quiet kit-btn kit-btn--plain", text: WORDS.e2eTurnOff });
+        const opener = h("button", { type: "button", class: "account__button account__button--quiet kit-btn kit-btn--tinted", text: WORDS.e2eTurnOff });
         opener.addEventListener("click", () => ask(row, opener, { ask: WORDS.e2eOffAsk, yes: WORDS.e2eOffYes, onYes: turnOff }));
         row.append(opener);
         parts.push(row);
@@ -1256,7 +1283,7 @@ export async function showHome(ctx, note) {
       // A session that is new to the notebook can't turn it on yet, and is told when it can.
       else if (until) row.append(h("p", { class: "account__hint", text: newSessionWords(until, ctx.locale) }));
       else {
-        const opener = h("button", { type: "button", class: "account__button account__button--quiet kit-btn kit-btn--plain", text: WORDS.e2eTurnOn, "data-account-e2e-on": true });
+        const opener = h("button", { type: "button", class: "account__button account__button--quiet kit-btn kit-btn--tinted", text: WORDS.e2eTurnOn, "data-account-e2e-on": true });
         opener.addEventListener("click", () => askTurnOn(row, opener));
         row.append(opener);
       }
@@ -1264,7 +1291,7 @@ export async function showHome(ctx, note) {
       // A passkey left carrying the key from a time the option was on still opens the notebook, so it is said.
       if (whereKeyLives(H.lists) === "account" && !H.lists.unknownKinds) {
         const left = h("div", { class: "account__row" }, h("p", { text: WORDS.leftPasskey }));
-        const opener = h("button", { type: "button", class: "account__button account__button--quiet kit-btn kit-btn--plain", text: WORDS.leftPasskeyStop });
+        const opener = h("button", { type: "button", class: "account__button account__button--quiet kit-btn kit-btn--tinted", text: WORDS.leftPasskeyStop });
         opener.addEventListener("click", () => ask(left, opener, { ask: WORDS.leftPasskeyAsk, yes: WORDS.leftPasskeyYes, onYes: () => changeWithCode(switchToDeviceOnly, WORDS.keyChanged) }));
         left.append(opener);
         parts.push(left);
@@ -1289,12 +1316,13 @@ export async function showHome(ctx, note) {
         opener.addEventListener("click", () => {
           if (row.querySelector(".account__field")) return;
           const name = field(WORDS.renameLabel, { id: "account-device-name", maxlength: "60", value: entry.name });
+          // The field's one answer, tinted (BVJ, 2026-12-19: plain is for a tertiary button only).
           const save = button(ui, WORDS.save, async () => {
             const next = cleanName(name.input.value);
             if (!next || next === entry.name) return again();
             await renameDevice({ call: connector.call, device: H.device, held: H.held, lists: H.lists, name: next });
             await again(renamedWords(next));
-          });
+          }, { kind: "tinted" });
           row.append(name.row, h("div", { class: "account__actions" }, save));
           name.input.focus();
         });
@@ -1305,7 +1333,7 @@ export async function showHome(ctx, note) {
           // By default a removed device comes back by signing in, so the question says so, and offers the
           // option that keeps it out (the spec's "What removing a device means, under each choice").
           const spare = !H.lists.endToEnd;
-          const offer = spare && e2e.querySelector("[data-account-e2e-on]") ? turnOnOffer(row) : null;
+          const offer = spare && e2e.querySelector("[data-account-e2e-on]") ? turnOnOffer(row, opener) : null;
           ask(row, opener, {
             ask: removeAsk(entry.name, { spare }),
             more: offer,
@@ -1339,11 +1367,15 @@ export async function showHome(ctx, note) {
     devices.replaceChildren(devices.firstChild, list, add, ...(handed ? [handed] : []));
   };
 
-  /** Beside the question that removes a device: turning the option on instead, which opens its own question above. */
-  const turnOnOffer = (row) => {
-    const go = h("button", { type: "button", class: "account__button account__button--plain kit-btn kit-btn--plain", text: WORDS.e2eTurnOn });
+  /**
+   * Beside the question that removes a device: turning the option on instead, which opens its own question
+   * above. The question it leaves gives its row's Remove back.
+   */
+  const turnOnOffer = (row, remove) => {
+    const go = h("button", { type: "button", class: "account__button account__button--plain kit-btn kit-btn--tinted", text: WORDS.e2eTurnOn });
     go.addEventListener("click", () => {
       row.querySelector(".account__confirm")?.remove();
+      remove.hidden = false;
       const opener = e2e.querySelector("[data-account-e2e-on]");
       opener?.scrollIntoView?.({ block: "center" });
       opener?.click();
@@ -1399,10 +1431,10 @@ export async function showHome(ctx, note) {
         throw error;
       }
       confirm(found);
-    });
+    }, { kind: "tinted" });
     const show = button(ui, WORDS.showCode, async () => {
       const code = random(ctx)(10);
-      add.replaceChildren(h("p", { text: WORDS.showCodeLede }), codeFigure(code, ctx.win.location.origin), h("p", { class: "account__wait", text: WORDS.joinWaiting }), button(ui, WORDS.cancel, reset));
+      add.replaceChildren(h("p", { text: WORDS.showCodeLede }), codeFigure(code, ctx.win.location.origin), h("p", { class: "account__wait", text: WORDS.joinWaiting }), button(ui, WORDS.cancel, reset, { kind: "tinted" }));
       stopShown = poll(
         ctx,
         async () => {
@@ -1417,7 +1449,7 @@ export async function showHome(ctx, note) {
           return true;
         },
         (error) => {
-          add.replaceChildren(h("p", { class: "account__note", text: failureWords(error) }), button(ui, WORDS.startAgain, reset));
+          add.replaceChildren(h("p", { class: "account__note", text: failureWords(error) }), button(ui, WORDS.startAgain, reset, { kind: "tinted" }));
         },
       );
     });
@@ -1448,7 +1480,7 @@ export async function showHome(ctx, note) {
       recovery.replaceChildren(recovery.firstChild, box);
       return;
     }
-    const opener = h("button", { type: "button", class: "account__button account__button--quiet kit-btn kit-btn--plain", text: has ? WORDS.recoveryNew : WORDS.recoveryFirst });
+    const opener = h("button", { type: "button", class: "account__button account__button--quiet kit-btn kit-btn--tinted", text: has ? WORDS.recoveryNew : WORDS.recoveryFirst });
     opener.addEventListener("click", () => {
       if (has) return ask(box, opener, { ask: WORDS.recoveryNewAsk, yes: WORDS.recoveryNewYes, onYes: () => changeWithCode(newRecoveryCode, WORDS.keyChanged) });
       // A first code needs no change of key: a holder is added under the key there is.
@@ -1506,11 +1538,12 @@ export async function showHome(ctx, note) {
       ways.hidden = !S.account || suspended;
       return;
     }
+    // A passkey, Apple, and Google are three ways of one kind, each tinted (BVJ, 2026-12-19: plain is tertiary).
     const add = button(ui, WORDS.wayAdd, async () => {
       await addPasskeyWay({ call: connector.call, credentials: ctx.credentials(), prfInput: await prfBytes() });
       await ctx.refresh();
       await again(WORDS.wayAdded);
-    });
+    }, { kind: "tinted" });
     const actions = h("div", { class: "account__actions" }, add);
     ways.replaceChildren(ways.firstChild, list, actions);
     ways.hidden = !S.account;
@@ -1520,7 +1553,7 @@ export async function showHome(ctx, note) {
         if (!alive() || !actions.isConnected) return;
         const has = new Set((S.account?.ways ?? []).map((way) => way.kind));
         for (const provider of offered) {
-          if (!has.has(provider)) actions.append(button(ui, provider === "apple" ? WORDS.wayAddApple : WORDS.wayAddGoogle, () => ctx.leaveFor(provider, "way")));
+          if (!has.has(provider)) actions.append(button(ui, provider === "apple" ? WORDS.wayAddApple : WORDS.wayAddGoogle, () => ctx.leaveFor(provider, "way"), { kind: "tinted" }));
         }
       },
       () => {},
@@ -1548,11 +1581,17 @@ export async function showHome(ctx, note) {
       // A sign-in that opened the notebook is followed by where to act on it.
       items.some(isSignInNews) ? h("p", { text: WORDS.handedWhere }) : null,
     );
+    // Tinted, as the bar's "OK" beside "Review" is: a box's one answer is never plain (BVJ, 2026-12-19).
     box.append(
-      button(ui, WORDS.ok, async () => {
-        await db.set({ seen: all });
-        box.remove();
-      }),
+      button(
+        ui,
+        WORDS.ok,
+        async () => {
+          await db.set({ seen: all });
+          box.remove();
+        },
+        { kind: "tinted" },
+      ),
     );
     said.replaceChildren(box);
     return undefined;

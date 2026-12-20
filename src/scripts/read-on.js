@@ -245,7 +245,7 @@ export function readOn({
       h.append(link);
     } else h.textContent = unitHeading(unit);
     const retry = make("div", "read-on__retry");
-    const again = make("button", "kit-btn kit-btn--plain", "Try again");
+    const again = make("button", "kit-btn kit-btn--tinted", "Try again");
     again.type = "button";
     retry.append(again);
     box.append(make("p", "read-on__stub", "This chapter didn’t load."), retry);

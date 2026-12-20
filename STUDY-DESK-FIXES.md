@@ -8830,6 +8830,40 @@ word for word:
   `actions.js`).
   Status: fixed on the website; for BDR to confirm.
 
+- **E326, wish: a buttons audit; the bar of choices; a question in its
+  button's place.** BDR, passed on by BVJ, 2026-12-19, with two
+  screenshots (the account page's news “OK,” green words, and Study's
+  bar with a filled “Review” and a plain “OK”): “May want to do a
+  buttons audit. That green OK should be a button,” and “the Review-OK
+  buttons should be centered, and the OK button some kind of alt-color
+  button. And the banner should be both narrower+taller and slightly
+  larger font. Maybe 2/3 as tall” (read as two thirds as wide). **BVJ's
+  rule, the same day:** plain buttons are for tertiary buttons only,
+  used only where filled or tinted isn't right, checked throughout
+  Featherboa (`SITE-FEATHERBOA.md`, "Emphasis: four levels"). Later the
+  same day: “The notice should replace the sign out button, not just be
+  added under it. My instinct was to press that button to confirm, but
+  it doesn't do anything now that the confirmation notice is up,” and of
+  `/delete-account/`'s box, its buttons' formatting and “the words below
+  the box are too close.”
+  **Built:** the bar's second answer and its one-button Undo are tinted
+  (`kit.css`); in every bar its words are a size up (the Margin size),
+  and a bar of choices is narrower and taller (31rem at most, two thirds
+  of its 46), its buttons centered under its words (`desk.css`). Study's
+  other notification surfaces were surveyed: the undo bar is the only
+  one, so its four bars of choices take all of it and its one-line
+  bars the larger words and the tinted button. Two audits (Sonnet) listed
+  every plain button by surface; those that were a box's one answer, a
+  screen's second beside a filled one, or a question's Cancel beside its
+  yes became tinted, across the site, the Sheets, Study, and the account
+  pages. On the account pages a question takes its button's place
+  (`askInPlace`, `ui.js`) and Cancel brings it back, with focus; a link
+  there is a link with the kit's arrow on its own line, never in a row of
+  buttons; “Delete account…” lines its words up with the heading; and the
+  box on `/delete-account/` has room above and below. A scan of the
+  site's pages found no other box with text crowded against it.
+  Status: built on the website, for BVJ to see on the branch's preview.
+
 **Work sessions** (proposed by Claude, 2026-11-02; a grouping of the open
 items above, not a decision. E4 is folded into E9, E10 is done on the
 website, E3 is fixed.) `desk-page.js` is touched by E14, E15, E16, E17, E21

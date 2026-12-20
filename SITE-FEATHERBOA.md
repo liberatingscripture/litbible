@@ -396,8 +396,20 @@ while it stays, beside its word, “Follow” (BVJ, 2026-12-07: “Use Lucide
 |-------|-----|
 | **Filled** (deep green) | The one main action. A view may use it once |
 | **Tinted** | The usual next step |
-| **Plain**: words and an icon, no box until pointed at | Everything else; most commands on a tool surface |
+| **Plain**: words and an icon, no box until pointed at | Tertiary only: a third answer, and most commands on a tool surface, where filled or tinted would be wrong |
 | **Red words** | Deleting. Never filled |
+
+- **Plain is for a tertiary button only** (BVJ, 2026-12-19, from BDR's note
+  that the account page's news “OK” “should be a button”). A box's or a
+  bar's one answer, a screen's second answer beside a filled one, and a
+  question's Cancel beside its yes are tinted; Cancel is plain only where
+  the question offers a third way. A link is drawn as a link (its words,
+  and on a line of its own the kit's arrow), never set in a row of
+  buttons as one of them.
+- **A question asked in place takes the place of the button that asked
+  it** (BVJ, 2026-12-19: “The notice should replace the sign out button,
+  not just be added under it”): the button left above it looked like the
+  way to confirm and did nothing. Cancel brings the button back, with focus.
 
 Its reason: when every button is equally raised, the eye has to read all of
 them to find the one; a ladder lets a reader find the main thing without

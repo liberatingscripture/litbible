@@ -31,6 +31,10 @@ const USES = [
   ["src/scripts/desk/sheets/sheet-lit.js", /make\("a", "kit-go", "Release note"\)/],
   ["src/scripts/desk/sheets/sheet-beside.js", /make\("a", "kit-go desk-beside__open"\)/],
   ["src/scripts/desk/collections/collection-beside.js", /make\("a", "kit-go desk-beside__open"\)/],
+  // The account's links, each under its button rather than beside it as one (BVJ, 2026-12-19).
+  ["src/scripts/desk/account/page.js", /h\("a", \{ class: "kit-go", href: "\/delete-account\/", text: WORDS\.deleteMore \}\)/],
+  ["src/scripts/desk/account/page.js", /h\("a", \{ class: "kit-go", href: ACCOUNT_PATH, text: WORDS\.homeTitle \}\)/],
+  ["src/scripts/desk/account/notebook.js", /h\("a", \{ class: "kit-go", href: notice\?\.link \?\? SUSPENDED_LINK, text: noticeLinkLabel\("suspended"\) \}\)/],
 ];
 
 /** Every source file that could draw one. */

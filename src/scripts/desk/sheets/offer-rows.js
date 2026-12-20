@@ -163,7 +163,7 @@ export function offerRows({ list, id, here, offerOf, home, cannot = () => "" }) 
   bar.hidden = true;
   const barRow = make("div", "search-pickbar__row");
   const count = make("span", "search-pickbar__count");
-  const clearBtn = make("button", "kit-btn kit-btn--plain", "Clear");
+  const clearBtn = make("button", "kit-btn kit-btn--tinted", "Clear");
   clearBtn.type = "button";
   const add = make("button", "kit-btn kit-btn--filled", "Add to sheet");
   add.type = "button";

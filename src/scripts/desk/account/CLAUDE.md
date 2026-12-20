@@ -404,7 +404,20 @@ where accounts are closed (rule 11). The announcement popover stays off all thre
     focus goes to its question, never to the button that does it; the
     group is named by the question and that button described by it;
     Escape is Cancel, and neither cancels while the step runs. Cancel
-    puts focus back where the reader asked.
+    puts focus back where the reader asked. **The question takes the
+    place of the button that asked it** (`askInPlace` in `ui.js`; BVJ,
+    2026-12-19: “The notice should replace the sign out button, not just
+    be added under it”): the button is hidden while it shows
+    (`account.css`'s `.account__button[hidden]`, since a kit class
+    outranks `[hidden]`) and comes back with Cancel. **No button there is
+    plain but a third** (BVJ, 2026-12-19; `SITE-FEATHERBOA.md`,
+    "Emphasis: four levels"): a box's one answer and a screen's second are
+    tinted, a question's Cancel too unless it offers a third way (`also`),
+    and only a device row's Rename and Remove, `signOutLink`'s third
+    place, and setup's "Set up with end-to-end encryption" stay plain. A
+    link is a link with the kit's arrow on a line of its own, never in a
+    row of buttons (“What is deleted, and what stays,” “Your account” in
+    `/delete-account/`'s box, “Write to us”).
 19. **Sign in with Apple and with Google are on** (2026-12-18, for the
     private beta; `desk-account-providers.mjs`'s header is the account of
     it). A provider is offered only when the service lists it **and**
@@ -440,8 +453,9 @@ where accounts are closed (rule 11). The announcement popover stays off all thre
     one doesn't make a passkey account first and a second account later.
     The note's words and the dropped “yet” were Claude's, and BVJ kept
     them (2026-12-19: “The note's words are fine, keep them”). The
-    home's “Add Sign in with Apple” and “Add Sign in with Google”
-    (`notebook.js`) are still the kit's plain buttons. `/privacy`'s
+    home's “Add a passkey,” “Add Sign in with Apple,” and “Add Sign in
+    with Google” (`notebook.js`) are tinted, three ways of one kind (BVJ,
+    2026-12-19: plain is for a tertiary button only). `/privacy`'s
     storage paragraph names the note and when it goes (BVJ approved the
     words, 2026-12-18), so a change to `keptLapsed` or to what the note
     holds changes that sentence too. **With one on,

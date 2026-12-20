@@ -308,7 +308,7 @@ test("E284: /search's Select ends the status line, just over the results", () =>
   assert.equal(row.firstElementChild.id, "search-status", "after the status");
 });
 
-test("E299: once an add lands, the foot bar's buttons read Add to another sheet… (plain) and Close (filled), in their places, until a check changes", async () => {
+test("E299: once an add lands, the foot bar's buttons read Add to another sheet… (tinted) and Close (filled), in their places, until a check changes", async () => {
   const { row } = draw();
   toggle(row("Include John 3:16 in the sheet"), true);
   const add = pk(".search-pickbar__add");
@@ -321,8 +321,8 @@ test("E299: once an add lands, the foot bar's buttons read Add to another sheet�
   click([...panel.querySelectorAll(".desk-gather__actions button")].find((b) => b.textContent === "New sheet"));
   await until(() => pk(".desk-gather__done"));
   assert.deepEqual(looks(), ["Add to another sheet…", false, "Close", true], "after it");
-  assert.equal(add.classList.contains("kit-btn--plain"), true);
-  assert.equal(cancel.classList.contains("kit-btn--plain"), false);
+  assert.equal(add.classList.contains("kit-btn--tinted"), true);
+  assert.equal(cancel.classList.contains("kit-btn--tinted"), false);
   same(add.nextElementSibling, cancel, "the same places: Add, then Close");
   // A check changed is a new choice, so the bar offers the add again.
   toggle(row("Include John 3:17 in the sheet"), true);

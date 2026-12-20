@@ -422,6 +422,40 @@ html[data-font="dyslexic"] .account__button:not(.account__provider) {
   margin-top: var(--space-2);
 }
 
+/* A kit button sets display, which outranks [hidden] (src/styles/CLAUDE.md,
+   "The kit"): the button a question stands in place of (askInPlace, ui.js)
+   is hidden by this one. */
+.account__button[hidden] {
+  display: none;
+}
+
+/* "Delete account…" is red words with no edge, so its words line up with
+   the heading and the buttons' edges above it, its pointed-at tint reaching
+   into the margin (BVJ, 2026-12-19: the words sat in from everything else). */
+.account__delete > .kit-btn--danger {
+  margin-inline-start: calc(-1 * var(--space-2));
+}
+
+/* The links under it, each on its own line with the kit's arrow: what
+   deleting does, and on /delete-account/ the account's page. */
+.account__delete > .account__links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  margin: var(--space-2) 0 0;
+}
+
+.account__delete > .account__links:empty {
+  display: none;
+}
+
+/* The box on /delete-account/ stands apart from the paragraphs around it
+   (BVJ, 2026-12-19: “the words below the box are too close”). */
+.privacy-body .account-sheet {
+  margin: var(--space-5) 0;
+}
+
 .account__more {
   margin-left: var(--space-3);
 }
