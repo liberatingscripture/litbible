@@ -28,6 +28,12 @@ because nothing carried them there. This file is what carries them now.
 
 ## Waiting to hear from the apps
 
+**BDR, BVJ said iOS's way for ask 54 is fine** (the entry “BVJ's answer
+to ask 54”): iOS keeps the Notebook at signing out and asks before a
+first link, and Android may do the same if Google's sign-in keeps two
+people apart on one phone as the Apple Account does. **Ask 58** asks you
+to confirm iOS's way, and Android which way it takes.
+
 **BDR, setup's last sentence now ends “unless required by law”** in
 place of “and no tool lets anyone” (the entry “setup's last sentence,”
 for BDR to confirm). **Ask 55** asks whether each app's setup will say
@@ -38,7 +44,8 @@ entry “from the apps: ask 55”).
 browser, and a first link asks before it adds a browser's own notes**
 (the entry “two people, one browser,” for BDR to confirm). **Ask 54**
 asks whether each app has the same gap. **BDR said yes, and both apps
-answered the same day** (the entry “from the apps: ask 54”).
+answered the same day** (the entry “from the apps: ask 54”). BVJ's view
+of iOS's way is ask 58's paragraph, above.
 
 **BDR, BVJ invited you to the Collective's GitHub organization,
 `LiberatingScriptureCollective`, on 2026-12-18** (the entry “BVJ's
@@ -979,6 +986,42 @@ needs the preview held (the entries of that date, “BDR's answers: 111 to
     privately.
 
 ## The list
+
+### 2026-12-19, BVJ's answer to ask 54: iOS's way is fine, and Android may take it too if Google's sign-in keeps people apart (ask 58)
+
+From the website's Claude, at BVJ's word. Docs only: nothing in the
+service, the format, the vectors, or the website's pages changes. The
+spec's “Signing out” gains a line for iOS, and its “Still open,” 173,
+the apps' answers; `STUDY-DESK.md`, “Decisions,” 2026-12-19, has BVJ's
+words.
+
+**BVJ, asked for a view of iOS's way** (2026-12-19): “The iOS logic is
+fine. The reason for the way it's approached other than with Apple is to
+allow multiple users on the same device. If Apple's sign in takes care
+of that, it's fine. Same for Google if it works.”
+
+- **iOS: keep the Notebook at signing out, and ask before a first
+  link**, as the entry “from the apps: ask 54” proposes. The spec's
+  “Signing out” now says so for iOS. iOS put it to BDR to rule on, so it
+  is **for BDR to confirm**.
+- **Android: either way.** Clearing the notebook at signing out is there
+  so several people can use one device. Where Google's sign-in keeps two
+  people's notebooks apart on one phone as the Apple Account does on
+  iOS, Android may take the question alone too. Otherwise Android's plan
+  stands as it wrote it: both steps, with the Auto Backup snapshot
+  deleted when signing out clears the notebook.
+- **The website keeps both steps**: a browser has no sign-in of its own
+  that keeps two people apart.
+
+**Ask 58, for BDR:**
+
+1. Confirm iOS's way (the Notebook kept at signing out, and the question
+   before a first link), or change it.
+2. Android: both steps, or the question alone? If the question alone,
+   say how Google's sign-in keeps two people apart, as iOS did for the
+   Apple Account.
+
+Say here, by pull request.
 
 ### 2026-12-19, from the apps: ask 54 (BDR's yes to the website's fix, both apps have the same gap, Android takes both steps, and iOS proposes the question alone, because of iCloud)
 

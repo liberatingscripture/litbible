@@ -2049,6 +2049,13 @@ protects, and what it doesn’t.” Losing a way to sign in doesn’t touch the 
   in means joining again: by the spare key under the default, by passkey under “follows my
   account,” otherwise by approval or the code, and the notebook comes back from the service.
   Signing out is the reader’s own act on a device they hold, so the key doesn’t change.
+  **On iOS, signing out keeps the Notebook** (BVJ, 2026-12-19, of iOS’s proposal; for BDR to
+  confirm; “Still open,” 173). There the Notebook belongs to the Apple Account signed in to
+  iCloud, not to the device, so taking it off would take it off every Apple device on that Apple
+  Account, or iCloud would bring it straight back. The clearing above is there so several people
+  can use one device; on iOS the Apple Account keeps them apart, and the question below does the
+  rest. Android may do the same where Google’s sign-in keeps people apart as the Apple Account
+  does (BVJ: “Same for Google if it works”).
 - **A device that holds a notebook of its own asks before its first link** (BVJ, 2026-12-18;
   “Still open,” 173). Setting up or joining adds every record the device holds to the account’s
   notebook, so the reader is told how much is there and asked whether it is theirs; “no” ends the
@@ -7073,3 +7080,12 @@ item after it, under “Sign-in”).
      service, the format, or the vectors changes. **For BDR**: whether each app has the same gap
      (signed out of one account, then set up or signed in to another on the same device), and if
      so whether it takes the same two steps.
+     **Answered on 2026-12-19** (`STUDY-DESK-FOR-THE-APPS.md`, “from the apps: ask 54” and “BVJ’s
+     answer to ask 54”): BDR said yes to both steps. Android has the same gap and takes both, and
+     deletes its Auto Backup snapshot when signing out clears the notebook, or the notes would
+     come back at the next launch. iOS has it too and takes the question alone, since clearing the
+     Notebook would clear it on every Apple device on the Apple Account through iCloud. **BVJ,
+     2026-12-19**: “The iOS logic is fine. The reason for the way it’s approached other than with
+     Apple is to allow multiple users on the same device. If Apple’s sign in takes care of that,
+     it’s fine. Same for Google if it works.” So “Signing out” has a line for iOS. **For BDR**
+     (ask 58): confirm iOS’s way, and say whether Android takes both steps or the question alone.
