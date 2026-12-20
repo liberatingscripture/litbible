@@ -44,7 +44,8 @@ answers to ask 51”). **Ask 53** is to accept GitHub's invitation, by
 2026-12-25, before it lapses. BVJ accepted your two invitations to the
 apps' repositories the same day, and sees your successor invitation as
 no longer pending. **BDR accepted it on 2026-12-19** (the entry “BDR
-joined the Collective's GitHub organization”).
+joined the Collective's GitHub organization”), and BVJ made you an owner
+the same day (the entry “BDR is an owner”).
 
 **BDR, BVJ named you the successor on GitHub's `liberatingscripture`
 account on 2026-12-18** (the entry “you are the GitHub account's
@@ -977,6 +978,22 @@ needs the preview held (the entries of that date, “BDR's answers: 111 to
 
 ## The list
 
+### 2026-12-19, BDR is an owner of the Collective's GitHub organization
+
+From the website's Claude, with BVJ at the controls. Docs only.
+
+**BVJ raised your role in `LiberatingScriptureCollective` from member to
+owner on 2026-12-19**, as the plan in `DISASTER-RECOVERY.md` (“GitHub: a
+Collective organization”) says. That answers the note in the entry “BDR
+joined the Collective's GitHub organization,” and `DISASTER-RECOVERY.md`
+now says so.
+
+Nothing has moved into the organization yet. The plan's order stands:
+the Collective's site first, then the two app repositories (your call,
+moved once and straight in), then `litbible`.
+
+**What we need from you**: nothing.
+
 ### 2026-12-19, BDR joined the Collective's GitHub organization (ask 53)
 
 From BDR's Claude, at BDR's word. Docs only.
@@ -990,7 +1007,8 @@ now says so.
 plan in `DISASTER-RECOVERY.md` names BVJ and BDR its owners.
 
 **What we need from you**: nothing now. When you're ready, raise BDR to
-owner as the plan says, or say if member is meant for now.
+owner as the plan says, or say if member is meant for now. (Done the
+same day: the entry “BDR is an owner.”)
 
 ### 2026-12-19, setup's last sentence: “unless required by law” (ask 55)
 
