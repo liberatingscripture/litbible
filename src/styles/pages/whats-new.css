@@ -181,6 +181,11 @@
   margin: var(--space-2) 0 0;
 }
 
+/* A section's next paragraph: the body's step between paragraphs. */
+.whats-new-section__text + .whats-new-section__text {
+  margin-top: var(--space-4);
+}
+
 .whats-new-entry__body {
   margin: var(--space-4) 0 0;
 }

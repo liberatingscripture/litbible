@@ -73,6 +73,19 @@ test("no page promises that LIT can't open a notebook without naming end-to-end 
   held("/privacy's description", description);
 });
 
+test("What's New's entries hold to it too: the launch's says what accounts keep", async () => {
+  const { WHATS_NEW } = await import("../src/lib/whats-new.mjs");
+  for (const entry of WHATS_NEW) {
+    const parts = [entry.parts ?? [], ...(entry.sections ?? []).map((s) => s.parts ?? [])].flat();
+    const html = [entry.summary, ...(entry.sections ?? []).flatMap((s) => s.text ?? []), ...parts.map((p) => p.text), ...(entry.body ?? [])];
+    held(`What's New's ${entry.id}`, html.join(" ").replace(/<[^>]+>/g, " "));
+  }
+  const launch = WHATS_NEW.find((e) => e.id === "study-opening");
+  const words = JSON.stringify(launch);
+  assert.match(words, /by default LIT Bible keeps a spare key/, "the default first");
+  assert.match(words, /Turn on end-to-end encryption[^"]*only you can open it, not even LIT Bible/);
+});
+
 test("each page says what is true under the default: our service keeps a spare key", () => {
   for (const [name, source] of Object.entries(PAGES)) assert.match(prose(source), /spare key/, name);
   const privacy = prose(PAGES["/privacy"]);

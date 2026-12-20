@@ -9,13 +9,17 @@
 //
 //   npm run build:whats-new-shots -- --base=https://<branch>.litbible.pages.dev
 //
+// --only=<name> retakes one picture, by day and by night (--only=study-john-1),
+// and leaves the others as they are.
+//
 // Retake them whenever the look they show changes, and before the launch.
 // Each is what a computer shows a reader who has met the tour ("I know my way
 // around"), at 1200 by 750 with reduced motion. Study opens on Scripture with
-// three panes: the LIT at John 1, the Greek, and the Footnotes, its state
-// built with Study's own model (src/lib/desk-study.mjs), so it is the state a
-// reader could have made. The night copy is drawn in the reader's night
-// (whats-new.css swaps them), so a picture never lights up a dark page.
+// three panes, the LIT at John 1, the Greek, and the Footnotes, and the
+// sidebar folded to its icons. Its state is built with Study's own model
+// (src/lib/desk-study.mjs), so it is the state a reader could have made.
+// The night copy is drawn in the reader's night (whats-new.css swaps them),
+// so a picture never lights up a dark page.
 //
 // Chrome: CHROME=<path>, or where it installs on Windows, macOS, or Linux.
 
@@ -37,6 +41,7 @@ if (!base) {
   console.error("Usage: npm run build:whats-new-shots -- --base=<a built site's address>");
   process.exit(1);
 }
+const only = process.argv.find((a) => a.startsWith("--only="))?.slice(7);
 
 const CHROMES = [
   process.env.CHROME,
@@ -52,7 +57,7 @@ if (!chromePath) {
   process.exit(1);
 }
 
-/** Scripture in three panes: the LIT at John 1 | the Greek | the Footnotes (This verse and the Notebook behind it). */
+/** Scripture in three panes: the LIT at John 1 | the Greek | the Footnotes (This verse and the Notebook behind it), the sidebar folded to its icons. */
 async function studyState() {
   const m = await import(pathToFileURL(join(ROOT, "src", "lib", "desk-study.mjs")).href);
   const ref = { kind: "scripture" };
@@ -64,6 +69,7 @@ async function studyState() {
   s = m.selectTab(s, ref, tab("footnotes"));
   const place = m.getPlace(s, ref);
   s = m.withPlace(s, ref, { ...place, widths: { ...place.widths, 3: [0.38, 0.31, 0.31] } });
+  s = m.setFolded(s, true);
   return JSON.stringify(m.readState(JSON.stringify(s)));
 }
 
@@ -73,6 +79,10 @@ const SHOTS = [
   { name: "read-john-1", path: "/john-1/", setup: MET },
   { name: "study-john-1", path: "/study/", setup: `${MET} localStorage.setItem('lit-desk-layout', ${JSON.stringify(await studyState())});` },
 ];
+if (only && !SHOTS.some((s) => s.name === only)) {
+  console.error(`No picture is named ${only}: ${SHOTS.map((s) => s.name).join(", ")}`);
+  process.exit(1);
+}
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const profile = mkdtempSync(join(tmpdir(), "whats-new-shots-"));
@@ -120,7 +130,7 @@ try {
   await go(`${base}/robots.txt`);
   mkdirSync(OUT, { recursive: true });
 
-  for (const shot of SHOTS) {
+  for (const shot of SHOTS.filter((s) => !only || s.name === only)) {
     for (const [theme, time] of [["light", "day"], ["dark", "night"]]) {
       await run(`localStorage.clear(); sessionStorage.clear(); localStorage.setItem('lit-theme', '${theme}'); ${shot.setup} true`);
       await go(`${base}${shot.path}`);

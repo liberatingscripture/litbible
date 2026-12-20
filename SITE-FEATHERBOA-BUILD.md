@@ -7260,9 +7260,41 @@ From BVJ's messages after Checkpoint B (2026-12-01):
   model, as a reader who has met the tour sees them, so they are retaken
   from the launch's build. Claude's calls: the entry's kind is “The site”
   (Study is a page of it); its title, “A new look for the site, and
-  Study”; the screenshots' corners, a card's (`--radius-float`). Still
-  open: every entry's words and dates, which Study Desk Phase 6 reviews as
-  before (Q3), and the pictures, retaken at the launch.
+  Study”; the screenshots' corners, a card's (`--radius-float`).
+  **BVJ, the same evening, four more:** (1) “Remove the Three typefaces,
+  Display, How this site is made sections. Instead, start with a general
+  description of the look and way the site and pages are organized,
+  including the nav menus and page groupings.” So “A new look” opens with
+  three paragraphs (a section's text is now a list of paragraphs): the
+  look (space before boxes, green for what can be pressed and where you
+  are, type for long reading); the four places in the header, each a menu,
+  with the pages each holds; and the line under the header and the footer.
+  Its parts are the two left, the Read page that reads on and the phone,
+  whose menu the phone's part now names. The way in to the colophon went
+  with its part. (2) “use the same Study screenshot except have the
+  sidebar folded”: the script folds it with Study's own `setFolded`, and
+  takes `--only=<name>` so the Read page's pictures stayed as they were.
+  (3) “Include information about accounts and syncing with the apps”: a
+  third section, “Accounts, and syncing with the apps,” in the help page's
+  facts (signing in with Apple, Google, or a passkey; the spare key by
+  default, with the Collective's conduct, and end-to-end encryption), a way
+  in to the account page, and the title “A new look for the site, Study,
+  and accounts.” Accounts open with the launch's merge (the account doc's
+  rule 11), so the entry's old note that they stay out of it went. (4) “Give
+  the page a share card that features the newest entry … and have the repo
+  remember that the share card needs to be updated whenever there's a new
+  entry”: an entry's `card` (a title of a few words and one of its
+  pictures), drawn by `build:og` as `/og/whats-new-<id>.png`, the page's
+  `og:image`; the newest entry must have one, or `test/whats-new.test.js`
+  fails, and `src/pages/CLAUDE.md` says so (“The What's New page,” rule 5).
+  Claude's calls: the card's words, “A new look, Study, and accounts,” and
+  its picture, Study's three panes; “What’s new” and the title in Fraunces,
+  since the cards' Inter has no comma or curly apostrophe; the accounts
+  section's three parts and their names. Still open: every entry's words
+  and dates, which Study Desk Phase 6 reviews as before (Q3); whether both
+  apps sync by the launch (if not, the section says they sync as they add
+  accounts, as the help page does); and the pictures, retaken at the
+  launch, with the card looked at after.
   On the built site at 1024 wide and in the pane's phone (375×812): each
   entry draws whole, an entry linked by its address lands under the header
   with its day in green, and the phones sit side by side in the column;

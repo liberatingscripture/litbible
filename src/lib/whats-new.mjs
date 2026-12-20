@@ -37,22 +37,37 @@
 //     parts: [               // optional: what is in it, each a name and a
 //       { name, text },      // sentence or two
 //     ],
-//     sections: [            // optional: an entry that tells two things
-//       { heading, text?, pictures?, parts? },  // (the launch: the new
-//     ],                     // look and Study) tells each under a heading,
-//                            // after any pictures and parts of its own:
-//                            // a paragraph, pictures, and parts, as above
+//     sections: [            // optional: an entry that tells several
+//       { heading, text?, pictures?, parts? },  // things (the launch: the
+//     ],                     // new look, Study, and accounts) tells each
+//                            // under a heading, after any pictures and
+//                            // parts of its own: its text (paragraphs,
+//                            // ["...", "..."]), pictures, and parts, as
+//                            // above
 //     body: ["...", "..."],  // optional paragraphs after the parts and
 //                            // the sections
 //     links: [               // optional: the ways in, each drawn as a link
 //       { href, label },     // that stands alone (.kit-go), on this site
 //     ],
+//     card: {                // the page's share card while this entry is
+//       title: "...",        // the newest: a few words, drawn large in
+//       picture: "/...",     // Fraunces (three lines at most), and
+//     },                     // optional, the src of one of the entry's
+//                            // pictures, drawn beside them. The newest
+//                            // entry must have one (test/whats-new.test.js);
+//                            // older ones may keep theirs
 //   }
 //
-// The summary, a part's text, a section's text, and the body are
+// The summary, a part's text, a section's paragraphs, and the body are
 // hand-written HTML (a link to another site carries target="_blank"
 // rel="noopener noreferrer"); a name, a title, a heading, and a link's label
 // are plain words.
+//
+// The share card: `npm run build:og` draws the newest entry's card at
+// cardHref(entry), an address that changes with each new entry, so a link
+// preview never keeps an old one, and the page names it as its og:image. A
+// new entry is not done until its card is written and looked at
+// (src/pages/CLAUDE.md, "The What's New page," rule 5).
 //
 // Newest first. src/lib/news.mjs says only WHERE a header mark goes (a menu
 // and a row); this file says what the news IS. Words: American spelling, the
@@ -72,10 +87,11 @@ export const KINDS = Object.freeze({
 /**
  * @typedef {{ src: string, alt: string, width: number, height: number, night?: string }} Picture
  * @typedef {{ name: string, text: string }} Part
- * @typedef {{ heading: string, text?: string, pictures?: Picture[], parts?: Part[] }} Section
+ * @typedef {{ heading: string, text?: string[], pictures?: Picture[], parts?: Part[] }} Section
  * @typedef {{ href: string, label: string }} WayIn
+ * @typedef {{ title: string, picture?: string }} Card
  * @typedef {{ id: string, date: string, kind: keyof typeof KINDS, title: string, summary: string,
- *   pictures?: Picture[], parts?: Part[], sections?: Section[], body?: string[], links?: WayIn[] }} Entry
+ *   pictures?: Picture[], parts?: Part[], sections?: Section[], body?: string[], links?: WayIn[], card?: Card }} Entry
  */
 
 /** The entries, newest first.
@@ -88,19 +104,28 @@ export const WHATS_NEW = Object.freeze([
     // in the build's Phase 13 once Study was built. Its id is the launch's
     // (src/lib/launch.mjs: the id /privacy's cookie names), so the launch's
     // window and its mark on Study's menu open the page here.
+    // Accounts and syncing with the apps joined it at BVJ's word the same
+    // day: accounts open on litbible.net with the launch's merge
+    // (src/scripts/desk/account/CLAUDE.md, rule 11).
     // CHECK AT LAUNCH: the date (the session sets it when the site goes
-    // live); every feature it names; that accounts, which open by their own
-    // change, are still left out of it until they do; and the pictures,
-    // retaken from the launch's build (npm run build:whats-new-shots).
+    // live); every feature it names; that both apps sync by then (if one
+    // doesn't, the accounts section says the apps sync "as they add
+    // accounts," as Study's help page does); and the pictures, retaken from
+    // the launch's build (npm run build:whats-new-shots), with the share
+    // card (npm run build:og) looked at after.
     id: "study-opening",
     date: "2027-02-10",
     kind: "site",
-    title: "A new look for the site, and Study",
-    summary: "The site has been redrawn, and the words are the same. With the new look comes Study, a page for working with the LIT on a computer, open now in a public beta.",
+    title: "A new look for the site, Study, and accounts",
+    summary: "The site has been redrawn, and the words are the same. With it come Study, a page for working with the LIT on a computer, open now in a public beta, and accounts, which keep your notes, highlights, and bookmarks in step between this site and the LIT Bible apps.",
     sections: [
       {
         heading: "A new look",
-        text: "Here is what you may notice.",
+        text: [
+          "The site has been redrawn so that the text comes first. Pages are plain and quiet, set apart by space rather than boxes, and green marks only what you can press and where you are. The type is chosen for long stretches of reading, by day or by night.",
+          "The site’s pages are now gathered into four places, named across the top of every page: Read, Study, Learn, and About. Each opens a menu of its pages, and the place you’re in is underlined in green. Read holds Scripture, the apps, and the Release Notes. Study, on a computer, holds Scripture, your Notebook, Sheets, and Collections. Learn holds the Glossary, Articles, and the podcast. About holds the LIT itself, its commitments and license, the Collective, ways to support the work, and how to get in touch.",
+          "Under the header, one line names the page you’re on and its place, and on a page in Learn or About, the place’s name opens a list of its other pages. The footer lists the same four places, and the few pages outside them, such as Search, the privacy policy, and this one.",
+        ],
         pictures: [
           {
             src: "/images/whats-new/read-john-1-day.webp",
@@ -112,37 +137,27 @@ export const WHATS_NEW = Object.freeze([
         ],
         parts: [
           {
-            name: "Three typefaces, each with one job",
-            text: "Headings are set in Fraunces, a soft serif with some warmth to it. Everything you read is set in Source Sans 3, sized for long stretches of reading. Buttons and small labels are set in Atkinson Hyperlegible Next, which was designed so that letters people often confuse look different from one another.",
-          },
-          {
             name: "A Read page that reads on",
             text: "Its chapters read on into each other, so you can keep going through a whole book without turning a page. Footnotes sit beside the line they belong to, where you can see both at once.",
           },
-          // CHECK AT LAUNCH: these two describe Display and the phone's bar as
-          // Phases 3 and 4 build them.
-          {
-            name: "Display",
-            text: "The “Aa” in the header holds your reading settings: the typeface, the text size, the line spacing, and light or dark.",
-          },
+          // CHECK AT LAUNCH: this describes the phone's bar and menu as
+          // Phase 4 and "The phone" build them.
           {
             name: "On a phone",
-            text: "A bar at the bottom keeps the chapters, search, and the menu within reach of your thumb.",
-          },
-          {
-            name: "How this site is made",
-            text: "A new page says plainly how the site is built, which faces and colors it uses and why, and what we promise about contrast, motion, and reading without JavaScript.",
+            text: "A bar at the bottom keeps the chapters, search, and the menu within reach of your thumb. The menu holds Read, Learn, and About, each with its pages, since Study is for a computer.",
           },
         ],
       },
       {
         heading: "Study, in a public beta",
-        text: "Choose Study in the header, and the text sits beside your notes, its footnotes, and the Greek, in up to three panes you arrange as you like.",
+        text: [
+          "Choose Study in the header, and the text sits beside your notes, its footnotes, and the Greek, in up to three panes you arrange as you like. Fold the sidebar to its icons, and the panes take its room.",
+        ],
         pictures: [
           {
             src: "/images/whats-new/study-john-1-day.webp",
             night: "/images/whats-new/study-john-1-night.webp",
-            alt: "Study on a computer in three panes: John 1 in the LIT, the Greek text, and the chapter’s footnotes",
+            alt: "Study on a computer in three panes, its sidebar folded: John 1 in the LIT, the Greek text, and the chapter’s footnotes",
             width: 1200,
             height: 750,
           },
@@ -150,7 +165,7 @@ export const WHATS_NEW = Object.freeze([
         parts: [
           {
             name: "The Notebook",
-            text: "Mark the text as you read: highlight a verse, write a note, or bookmark your place. The Notebook gathers all of it, to search, filter, and print. It is kept in this browser, and you can back it up to a file.",
+            text: "Mark the text as you read: highlight a verse, write a note, or bookmark your place. The Notebook gathers all of it, to search, filter, and print. It is kept in your browser, and you can back it up to a file or sync it with an account.",
           },
           {
             name: "Sheets",
@@ -166,16 +181,40 @@ export const WHATS_NEW = Object.freeze([
           },
         ],
       },
+      {
+        heading: "Accounts, and syncing with the apps",
+        text: [
+          "You don’t need an account: the site and Study work without one, and your Notebook stays in your browser. With one, your notes, highlights, and bookmarks are kept in step across your computers and the free <a href=\"/apps\">LIT Bible apps</a> for iPhone, iPad, and Android.",
+        ],
+        parts: [
+          {
+            name: "Signing in",
+            text: "Sign in with Apple or Google, or create a passkey, which your browser or password manager keeps. There is no password, and we don’t ask your name or email address.",
+          },
+          {
+            name: "One Notebook, wherever you read",
+            text: "Highlight a verse in the app on your phone, and it’s there when you open Study on your computer. A note or a bookmark you make on the site is in the app the same way.",
+          },
+          {
+            name: "Who can open it",
+            text: "Your Notebook is locked with a key before it leaves your device, and by default LIT Bible keeps a spare key, so that signing in on a new device opens your Notebook there. No person at the Liberating Scripture Collective opens or reads it unless required by law. Turn on end-to-end encryption on the account page, and only you can open it, not even LIT Bible.",
+          },
+        ],
+      },
     ],
     body: [
-      "Study is in a public beta, so Help, at the foot of its sidebar, is where to tell us what works and what doesn’t. On a phone or tablet, the free <a href=\"/apps\">LIT Bible app</a> keeps your notes, highlights, and bookmarks.",
+      "Study and accounts are new, so Help, at the foot of Study’s sidebar, is where to tell us what works and what doesn’t.",
     ],
     links: [
       { href: "/john-1/", label: "Read John 1" },
       { href: "/study/", label: "Open Study" },
+      { href: "/account/", label: "Your account" },
       { href: "/study/help/", label: "Study help" },
-      { href: "/colophon", label: "How this site is made" },
     ],
+    card: {
+      title: "A new look, Study, and accounts",
+      picture: "/images/whats-new/study-john-1-day.webp",
+    },
   },
   {
     // The best-supported date in the repo (PR #27, which put the release
@@ -239,7 +278,8 @@ export function writtenDate(day) {
   return `${MONTHS[m - 1]} ${d}, ${y}`;
 }
 
-const FIELDS = ["id", "date", "kind", "title", "summary", "pictures", "parts", "sections", "body", "links"];
+const FIELDS = ["id", "date", "kind", "title", "summary", "pictures", "parts", "sections", "body", "links", "card"];
+const CARD_FIELDS = ["title", "picture"];
 const SECTION_FIELDS = ["heading", "text", "pictures", "parts"];
 const words = (value) => typeof value === "string" && value.trim() !== "";
 const onSite = (value) => words(value) && value.startsWith("/");
@@ -277,7 +317,9 @@ export function checkEntry(entry) {
   list(entry, "parts", name, part);
   list(entry, "sections", name, (s, at) => {
     if (!words(s.heading)) problems.push(`${at} has no heading`);
-    if (s.text !== undefined && !words(s.text)) problems.push(`${at} has a text with no words`);
+    list(s, "text", at, (p, a) => {
+      if (!words(p)) problems.push(`${a} has no words`);
+    });
     if (s.text === undefined && s.pictures === undefined && s.parts === undefined) problems.push(`${at} has nothing under its heading`);
     list(s, "pictures", at, picture);
     list(s, "parts", at, part);
@@ -291,6 +333,15 @@ export function checkEntry(entry) {
     if (!onSite(p.href)) problems.push(`${at} goes nowhere on this site`);
     if (!words(p.label)) problems.push(`${at} has no label`);
   });
+  if (entry?.card !== undefined) {
+    const card = entry.card ?? {};
+    if (!words(card.title)) problems.push(`${name}: card has no title`);
+    if (card.picture !== undefined && !picturesOf(entry).some((p) => p.src === card.picture)) {
+      problems.push(`${name}: card's picture is none of the entry's pictures`);
+    }
+    const others = Object.keys(card).filter((key) => !CARD_FIELDS.includes(key));
+    if (others.length) problems.push(`${name}: ${others.join(", ")} is not part of a card`);
+  }
   const extra = Object.keys(entry ?? {}).filter((key) => !FIELDS.includes(key));
   if (extra.length) problems.push(`${name}: ${extra.join(", ")} is not part of an entry`);
   return problems;
@@ -299,4 +350,10 @@ export function checkEntry(entry) {
 /** Every picture an entry shows, its sections' included. @param {Entry} entry */
 export function picturesOf(entry) {
   return [entry.pictures ?? [], ...(entry.sections ?? []).map((s) => s.pictures ?? [])].flat();
+}
+
+/** Where the build writes an entry's share card (public/og/), by its id, so
+ *  each new entry's card has an address of its own. @param {Entry} entry */
+export function cardHref(entry) {
+  return `/og/whats-new-${entry.id}.png`;
 }
