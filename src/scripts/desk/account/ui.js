@@ -190,7 +190,9 @@ export function confirmBox(ui, { ask, yes, kind = "primary", onYes, onCancel, mo
   // `more` is what the question needs beside its words (a choice to make, an offer), between it and the buttons.
   const box = h("div", { class: "account__confirm", role: "group", "aria-labelledby": id }, h("p", { id, class: "account__confirm-ask", tabindex: "-1", text: ask }), more);
   const doIt = button(ui, yes, onYes, { kind, "aria-describedby": id });
-  const cancel = h("button", { type: "button", class: "account__button account__button--quiet kit-btn kit-btn--plain", text: WORDS.cancel });
+  // Cancel is the question's second answer, tinted, unless `also` brings one; then it is the third, plain
+  // (BVJ, 2026-12-19: plain is for a tertiary button only).
+  const cancel = h("button", { type: "button", class: `account__button account__button--quiet kit-btn kit-btn--${also.length ? "plain" : "tinted"}`, text: WORDS.cancel });
   const dismiss = () => {
     if (doIt.getAttribute("aria-disabled") === "true") return;
     box.remove();
@@ -214,6 +216,31 @@ export function confirmBox(ui, { ask, yes, kind = "primary", onYes, onCancel, mo
  */
 export function focusConfirm(within) {
   within.querySelector(".account__confirm-ask")?.focus();
+}
+
+/**
+ * A confirm box shown in `holder` in place of the button that asked for it
+ * (BVJ, 2026-12-19: “The notice should replace the sign out button, not just
+ * be added under it”; a button left above its question looked like the way
+ * to confirm, and did nothing). `hide` (the opener, or the row it stands in)
+ * is hidden while the question shows and comes back with Cancel, focus on
+ * `opener`. Asked again while a question shows, it does nothing. `before`
+ * is what in `holder` the question stands above (links under the button).
+ */
+export function askInPlace(ui, holder, { opener, hide = opener, before = null, onCancel, ...options }) {
+  if (holder.querySelector(".account__confirm")) return null;
+  const box = confirmBox(ui, {
+    ...options,
+    onCancel: () => {
+      hide.hidden = false;
+      opener.focus();
+      onCancel?.();
+    },
+  });
+  hide.hidden = true;
+  holder.insertBefore(box, before);
+  focusConfirm(holder);
+  return box;
 }
 
 /** A section of the account's home: a heading, then its parts. */

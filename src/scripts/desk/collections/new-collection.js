@@ -95,7 +95,7 @@ export function openNewCollection({ store, ctx, near = null, firstMember = null,
  * template chooser opens under "New sheet" (my-sheets.js, `templateChooser`).
  * Hidden until asked for. The opener says what pressing it does now, as New
  * sheet's does (E121): its own name and the primary look while the form is
- * shut, "Cancel" in the ordinary look while it is open, so the form's Create
+ * shut, "Cancel," tinted, while it is open, so the form's Create
  * is the view's one primary button then (E126). Cancel, the opener and Escape
  * close it, giving focus back to the opener; Create closes it and hands the
  * new collection to `onCreated`.
@@ -118,6 +118,7 @@ export function newCollectionForm({ store, ctx, opener, idSuffix = "", state, ke
   const showState = (open) => {
     opener.textContent = open ? "Cancel" : shutName;
     opener.classList.toggle("desk-sheet__btn--primary", !open);
+    opener.classList.toggle("desk-sheet__btn--tinted", open);
     opener.setAttribute("aria-expanded", String(open));
   };
   const box = make("div", "desk-sheet__passage-form collection-page__new");

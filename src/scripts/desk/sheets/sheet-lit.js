@@ -493,7 +493,7 @@ function wordingNotice(view, mod, { readOnly, update }) {
   });
   box.append(make("p", "desk-sheet__changed-hint", "The sheet prints today’s wording. Check your blanks, questions, and notes against it."));
   if (!readOnly) {
-    const keep = button("Keep the new wording");
+    const keep = button("Keep the new wording", "desk-sheet__btn desk-sheet__btn--tinted");
     keep.dataset.focusKey = "keep-wording";
     keep.addEventListener("click", () => {
       const fields = freshCopy(view.chapter, mod, view.contentVersion);
@@ -981,7 +981,7 @@ export function createPassageBody({ m, readOnly, getSheet, update, say, fill = n
     if (left.length > 1) {
       acts.append(
         menuButton(`Blank ${left.length === 2 ? "both" : `all ${left.length}`}`, "tinted", "menu-blank-all", () => blankThese(left)),
-        menuButton("Blank this one", "plain", "menu-blank-one", () => blankThese(uses.filter((mk) => mk.start === s))),
+        menuButton("Blank this one", "tinted", "menu-blank-one", () => blankThese(uses.filter((mk) => mk.start === s))),
       );
     } else {
       acts.append(menuButton("Blank", "tinted", "menu-blank", () => blankThese(uses.filter((mk) => mk.start === s))));
@@ -1032,11 +1032,11 @@ export function createPassageBody({ m, readOnly, getSheet, update, say, fill = n
       const all = new Set(members.map((b) => b.blank.id));
       const many = members.length === 2 ? "both" : `all ${members.length}`;
       acts.append(
-        menuButton(`Remove ${many}`, "plain", "menu-remove-all", () => {
+        menuButton(`Remove ${many}`, "tinted", "menu-remove-all", () => {
           const left = termBlanksLeft(located, view.allMarks, view.terms, termId, all);
           remove(all, `${quoted(words)} unblanked, ${many}${left ? `; ${left} still blank` : ""}.`);
         }),
-        menuButton("Remove this one", "plain", "menu-remove-one", () => {
+        menuButton("Remove this one", "tinted", "menu-remove-one", () => {
           const one = new Set([at.blank.id]);
           const left = termBlanksLeft(located, view.allMarks, view.terms, termId, one);
           remove(one, `${quoted(words)} unblanked here; ${left} still blank.`);
@@ -1044,7 +1044,7 @@ export function createPassageBody({ m, readOnly, getSheet, update, say, fill = n
       );
     } else {
       acts.append(
-        menuButton("Remove blank", "plain", "menu-remove", () => {
+        menuButton("Remove blank", "tinted", "menu-remove", () => {
           const one = new Set([at.blank.id]);
           const left = termBlanksLeft(located, view.allMarks, view.terms, termId, one);
           remove(one, `${quoted(words)} unblanked${left ? `; ${left} still blank` : ""}.`);

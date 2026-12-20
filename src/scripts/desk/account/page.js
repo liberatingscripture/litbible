@@ -49,7 +49,7 @@ import { SERVICES, allowedService, peekLink } from "../../../lib/desk-sync-link.
 import { createApi } from "../sync/service.js";
 import { openSyncDb } from "../sync/sync-db.js";
 import { keptShown, noticesBox, noticesList } from "./notices.js";
-import { button, confirmBox, focusConfirm, h, providerButton, screens } from "./ui.js";
+import { askInPlace, button, h, providerButton, screens } from "./ui.js";
 
 /** The code a scanned or followed link carries after its `#` (`#a=<16 characters>`), or null. Nothing after a `#` is ever sent. */
 export function codeInHash(hash) {
@@ -407,44 +407,46 @@ export async function start({ root = document.querySelector("[data-account-page]
             S.connector?.syncNow?.();
             await refresh();
             await after(WORDS.canceled);
-          })
+          }, { kind: "tinted" }) // the box's one answer: never plain (BVJ, 2026-12-19)
         : null,
     );
   }
 
-  /** "Delete account…", and what it asks before it does anything. */
+  /**
+   * "Delete account…", and what it asks before it does anything, in its place. The links under it are
+   * links, each on its line with the kit's arrow, never set beside a button as one of its own (BVJ,
+   * 2026-12-19): what deleting does, and on /delete-account/ the account's page (showBasics).
+   */
   function deletePart(after) {
     if (S.account?.waiting?.what === "delete") return null;
     const holder = h("div", { class: "account__delete" });
     const opener = h("button", { type: "button", class: "account__button account__button--danger kit-btn kit-btn--danger", text: WORDS.deleteOpen });
+    const links = h("p", { class: "account__links" });
     opener.addEventListener("click", () => {
-      if (holder.querySelector(".account__confirm")) return;
       const atOnce = deletesAtOnce(S.account);
       // A session that has opened the notebook and is new to it waits as one that hasn't, and is told why.
       const waits = newUntil(S.account) ? WORDS.deleteWaitsNew : WORDS.deleteWaits;
-      holder.append(
-        confirmBox(ui, {
-          ask: atOnce ? WORDS.deleteAtOnce : waits,
-          yes: atOnce ? WORDS.deleteNow : WORDS.deleteAsk,
-          kind: "danger",
-          onYes: async () => {
-            const answer = await deleteAccount(call);
-            if (answer.deleted) {
-              if (S.connector) await S.nb.leave(ctx);
-              await forget();
-              S.account = null;
-              return showSignedOut(WORDS.deletedNow);
-            }
-            await refresh();
-            await after();
-          },
-          onCancel: () => opener.focus(),
-        }),
-      );
-      focusConfirm(holder);
+      askInPlace(ui, holder, {
+        opener,
+        before: links,
+        ask: atOnce ? WORDS.deleteAtOnce : waits,
+        yes: atOnce ? WORDS.deleteNow : WORDS.deleteAsk,
+        kind: "danger",
+        onYes: async () => {
+          const answer = await deleteAccount(call);
+          if (answer.deleted) {
+            if (S.connector) await S.nb.leave(ctx);
+            await forget();
+            S.account = null;
+            return showSignedOut(WORDS.deletedNow);
+          }
+          await refresh();
+          await after();
+        },
+      });
     });
-    holder.append(opener);
-    if (kind !== "delete") holder.append(" ", h("a", { class: "account__more", href: "/delete-account/", text: WORDS.deleteMore }));
+    if (kind !== "delete") links.append(h("a", { class: "kit-go", href: "/delete-account/", text: WORDS.deleteMore }));
+    holder.append(opener, links);
     return holder;
   }
 
@@ -459,7 +461,7 @@ export async function start({ root = document.querySelector("[data-account-page]
       await forget();
       S.account = null;
       showSignedOut();
-    }, { "data-sign-out": "" });
+    }, { kind: "tinted", "data-sign-out": "" }); // a screen's second answer, beside "Delete account…" (BVJ, 2026-12-19: plain is tertiary)
   }
 
   /**
@@ -532,7 +534,12 @@ export async function start({ root = document.querySelector("[data-account-page]
     nodes.push(waiting, remove, read);
     let out = null;
     if (S.connector && !S.session) {
-      nodes.push(h("p", { class: "account__links" }, h("a", { href: ACCOUNT_PATH, text: WORDS.homeTitle })));
+      // The box on /delete-account/ in a browser whose sync signs it in: the account's page is a link under
+      // "Delete account…", with deleting's own links, or on a line of its own while a request waits.
+      const home = h("a", { class: "kit-go", href: ACCOUNT_PATH, text: WORDS.homeTitle });
+      const links = remove?.querySelector(".account__links");
+      if (links) links.append(home);
+      else nodes.push(h("p", { class: "account__links" }, home));
     } else {
       out = signOutPart();
       nodes.push(h("div", { class: "account__actions" }, out), h("p", { class: "account__hint", text: WORDS.signOutBasics }));

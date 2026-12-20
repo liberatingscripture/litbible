@@ -67,7 +67,7 @@ export function nameForm({ id, lead = "", submit, fields, onSubmit, onCancel, on
   const problem = make("p", "desk-sheet__problem");
   problem.setAttribute("role", "alert");
   const actions = make("div", "desk-editor__actions");
-  const cancel = make("button", "", "Cancel");
+  const cancel = make("button", "kit-btn kit-btn--tinted", "Cancel");
   cancel.type = "button";
   const save = make("button", "desk-editor__save", submit);
   save.type = "submit";

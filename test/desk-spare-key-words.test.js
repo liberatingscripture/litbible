@@ -153,5 +153,5 @@ test("the account pages' sentences name the setting too, and setup says the serv
   assert.equal(WORDS.e2eOn, "On. Only you can open your notes, not even LIT Bible.");
   // Pressing the setup button is the reader's consent to a notebook the service can open (the research's question 10).
   assert.match(WORDS.setupSpare, /LIT Bible keeps a spare key/);
-  assert.match(WORDS.setupSpare, /That means our service can open your Notebook\. No person at the Liberating Scripture Collective opens or reads it, and no tool lets anyone\.$/);
+  assert.match(WORDS.setupSpare, /That means our service can open your Notebook\. No person at the Liberating Scripture Collective opens or reads it unless required by law\.$/);
 });

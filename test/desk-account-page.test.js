@@ -254,6 +254,39 @@ test("the home never prints “null” where “Adding a device” has no note",
   assert.doesNotMatch(page.text(), /null/);
 });
 
+test("a question takes the place of the button that asked it, and Cancel gives the button back with focus", async () => {
+  // BVJ, 2026-12-19: “The notice should replace the sign out button, not just be added under it. My instinct was
+  // to press that button to confirm, but it doesn't do anything now that the confirmation notice is up.”
+  const w = world();
+  const { page } = await setUpReader(w);
+  await synced(page);
+  const cancelIn = (box) => [...box.querySelectorAll("button")].find((el) => el.textContent.trim() === WORDS.cancel);
+  for (const label of [WORDS.signOut, WORDS.deleteOpen]) {
+    await page.shows(label);
+    const opener = page.button(label);
+    opener.click();
+    await until(() => opener.parentElement.querySelector(".account__confirm"), `the question “${label}” asks`);
+    const box = opener.parentElement.querySelector(".account__confirm");
+    assert.equal(opener.hidden, true, `“${label}” gives its place to its question`);
+    assert.ok(document.activeElement === box.querySelector(".account__confirm-ask"), "focus is on the question");
+    // Cancel is the question's second answer, tinted, or its third, plain, where it offers another way.
+    const answers = box.querySelectorAll(".account__actions > .kit-btn").length;
+    assert.ok(cancelIn(box).classList.contains(answers > 2 ? "kit-btn--plain" : "kit-btn--tinted"), `Cancel of ${answers} answers`);
+    opener.click();
+    assert.equal(opener.parentElement.querySelectorAll(".account__confirm").length, 1, "asked once");
+    cancelIn(box).click();
+    assert.equal(opener.hidden, false, `“${label}” comes back with Cancel`);
+    assert.equal(opener.parentElement.querySelector(".account__confirm"), null);
+    assert.ok(document.activeElement === opener, "focus goes back to it");
+  }
+  // "What is deleted, and what stays" is a link under "Delete account…", and stays under its question.
+  const remove = page.button(WORDS.deleteOpen).parentElement;
+  page.button(WORDS.deleteOpen).click();
+  const order = [...remove.children].map((el) => el.className.split(" ")[0]);
+  assert.deepEqual(order, ["account__button", "account__confirm", "account__links"]);
+  assert.equal(remove.querySelector(".account__links a.kit-go").textContent, WORDS.deleteMore);
+});
+
 test("a screen whose heading repeats the page's own is not drawn twice, and every other heading is", async () => {
   // Seen 2026-11-25: “Your account” twice, the page's h1 and the home's h2 under it.
   const headings = (page) => [...page.root.querySelectorAll(".account__title")].map((el) => [el.textContent.trim(), el.classList.contains("sr-only")]);

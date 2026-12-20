@@ -362,7 +362,7 @@ export async function collectionView(host, id) {
   add.setAttribute("aria-expanded", "false");
   // "Add to sheet…" makes a new sheet too, from its window's "New sheet" row,
   // so there is no "Make a sheet" beside it (D13, decision 36).
-  const toSheet = button("Add to sheet…");
+  const toSheet = button("Add to sheet…", "desk-sheet__btn desk-sheet__btn--tinted");
   toSheet.dataset.focusKey = key("add-to-sheet");
   toSheet.setAttribute("aria-haspopup", "dialog");
   // Rename…, Print…, and Delete wait in More (E309; BVJ, 2026-12-08, from
@@ -780,7 +780,7 @@ function gapPills(host, c, state, rows, records) {
     input.dataset.focusKey = focusKey(host, "gap-input");
     input.value = state.headingText;
     input.addEventListener("input", () => (state.headingText = input.value));
-    const go = button("Add");
+    const go = button("Add", "desk-sheet__btn desk-sheet__btn--tinted");
     go.type = "submit";
     f.append(input, go);
     f.addEventListener("submit", async (e) => {
@@ -998,7 +998,7 @@ function headingForm(host, c, state) {
   input.dataset.focusKey = focusKey(host, "heading-input");
   input.value = state.headingText;
   input.addEventListener("input", () => (state.headingText = input.value));
-  const go = button("Add");
+  const go = button("Add", "desk-sheet__btn desk-sheet__btn--tinted");
   go.type = "submit";
   form.append(input, go);
   form.addEventListener("submit", async (e) => {
