@@ -267,6 +267,13 @@ test("a question takes the place of the button that asked it, and Cancel gives t
   assert.ok(page.button(WORDS.signOut).classList.contains("kit-btn--filled"), "Sign out is the home's main action");
   assert.ok(page.button(WORDS.deleteOpen).classList.contains("kit-btn--danger-tinted"), "Delete account… is its second");
   assert.equal(page.root.querySelectorAll(".kit-btn--filled:not([hidden])").length, 1, "the home has one filled button");
+  // Each is a section of its own (BVJ, 2026-12-19: “Let's separate Sign out from delete, making them two different
+  // sections”), signing out's first.
+  const headingOf = (label) => page.button(label).closest(".account__section")?.querySelector("h2")?.textContent;
+  assert.equal(headingOf(WORDS.signOut), WORDS.signOutTitle);
+  assert.equal(headingOf(WORDS.deleteOpen), WORDS.deleteTitle);
+  const ends = [...page.root.querySelectorAll(".account__rest > .account__section")].map((el) => el.querySelector("h2").textContent);
+  assert.deepEqual(ends.slice(-2), [WORDS.signOutTitle, WORDS.deleteTitle], "the last two sections, signing out's first");
   for (const label of [WORDS.signOut, WORDS.deleteOpen]) {
     await page.shows(label);
     const opener = page.button(label);
@@ -1034,7 +1041,7 @@ test("the home fills from the top down: what lies under the lists shows with the
   assert.equal(section(WORDS.syncTitle).hidden, false, "the status is there from the start");
   for (const title of [WORDS.e2eTitle, WORDS.devicesTitle, WORDS.recoveryTitle]) assert.equal(section(title).hidden, true, `“${title}” waits for the lists`);
   assert.equal(rest.hidden, true, "and what is under them is held back, so nothing shown moves when they come");
-  assert.ok(rest.contains(section(WORDS.waysTitle)) && rest.contains(section(WORDS.endTitle)), "the ways to sign in and the end of the page");
+  assert.ok([WORDS.waysTitle, WORDS.signOutTitle, WORDS.deleteTitle].every((title) => rest.contains(section(title))), "the ways to sign in, signing out, and deleting");
   assert.equal(rest.querySelectorAll("[data-account-signout]").length, 1, "which are drawn and ready, only not shown");
 
   // The sections and what is under them are shown in one step: the rest never shows above a gap.
@@ -1220,6 +1227,10 @@ test("a phone gets the account's basics and never a key: asking to delete waits 
   await synced(home);
   await home.shows("Someone signed in to your account asked to delete your account.");
   assert.ok(home.button(WORDS.cancelRequest));
+  // While the request waits, deleting has nothing to offer, so its section is hidden; signing out's stays.
+  const titled = (title) => [...home.root.querySelectorAll(".account__section")].find((el) => el.querySelector("h2")?.textContent === title);
+  assert.equal(titled(WORDS.deleteTitle).hidden, true, "the delete section hides while a request to delete waits");
+  assert.equal(titled(WORDS.signOutTitle).hidden, false);
 
   // The phone, opened again later, is still the one that asked.
   const later = await openPage(phone);

@@ -8920,6 +8920,20 @@ word for word:
   the note editor's and the change notice's Delete and a row's Rename or
   Delete in Manage labels (a level less likely, so plain red words or
   plain).
+  Status: fixed (PR #954); the home's sections split in E328.
+- **E328, wish: Sign out and deleting, two sections of the account's
+  home.** BVJ, 2026-12-19, with a screenshot of E327's “Sign out or
+  delete” (a filled Sign out, Delete account… on the red tint, and “What
+  is deleted, and what stays”): “Let's separate Sign out from delete,
+  making them two different sections.”
+  **Built:** the home's last two sections are “Sign out” and “Delete your
+  account” (`WORDS.signOutTitle`, and `WORDS.deleteTitle`, the name
+  `/delete-account/`'s box already has), signing out's first, each a
+  section as “Ways to sign in” is (`notebook.js`, `showHome`). Deleting's
+  is hidden while a request to delete waits, since that request is said
+  above with the account's other waiting request and the section would
+  hold only its heading. The basics on a phone have no sections and were
+  left as they were.
   Status: built on the website, for BVJ to see on the branch's preview.
 
 **Work sessions** (proposed by Claude, 2026-11-02; a grouping of the open

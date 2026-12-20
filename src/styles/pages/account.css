@@ -437,6 +437,7 @@ html[data-font="dyslexic"] .account__button:not(.account__provider) {
 
 .account__item .account__button,
 .account__row .account__button,
+.account__signout .account__button,
 .account__delete .account__button {
   margin-top: var(--space-2);
 }

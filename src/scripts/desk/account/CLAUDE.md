@@ -433,9 +433,10 @@ where accounts are closed (rule 11). The announcement popover stays off all thre
     tint, E327), and the field `kit-field`, beside
     the old `account__` names, which stay as hooks; `account.css` says only
     where each sits. **The home's and the basics' “Sign out” is filled,
-    and “Delete account…” beside it red on the red tint** (BVJ,
-    2026-12-19: “There's no primary button anywhere on the account page,
-    so Sign out would be primary and delete would be secondary”; E327); on
+    and “Delete account…” red on the red tint** (BVJ, 2026-12-19:
+    “There's no primary button anywhere on the account page, so Sign out
+    would be primary and delete would be secondary”; E327), each in a
+    section of its own on the home (E328, rule 21); on
     `/delete-account/`'s box, which is for deleting, Sign out is tinted.
     **Words under a row of buttons stand `--space-4` from it** (a hint,
     the next option; `src/styles/CLAUDE.md`, "The kit"), and setup's two
@@ -533,7 +534,9 @@ where accounts are closed (rule 11). The announcement popover stays off all thre
     of the home shifting when its late sections arrive). Where the key
     lives, the devices, and the recovery code wait on requests of their own
     (`readLists`), so over a network they come after the status line. What
-    lies under them, “Ways to sign in” and “Sign out or delete,” is drawn
+    lies under them, “Ways to sign in,” “Sign out,” and “Delete your
+    account” (two sections since 2026-12-19, BVJ: “Let's separate Sign out
+    from delete”; E328; deleting's hidden while a request to delete waits), is drawn
     at once inside `.account__rest` and held back, then shown in the same
     step as the three (`settle` in `showHome`), so neither ever moves down
     the page under a reader. Four things to keep:
@@ -657,7 +660,7 @@ where accounts are closed (rule 11). The announcement popover stays off all thre
       id is kept (`keptShown`, `notices.shown` in `sync-db.js`) and the
       notice is listed instead; the sync's notice sends the mark later.
     - **Those put away are listed** under "Notices from LIT Bible"
-      (inside `.account__rest`, before "Sign out or delete"): the words,
+      (inside `.account__rest`, before "Sign out"): the words,
       "Posted December 16, 2026," the reference, the link. A notice is
       listed for as long as the service lists it, so a reader can read it
       again for 90 days.

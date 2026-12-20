@@ -1026,12 +1026,17 @@ export async function showHome(ctx, note) {
   const slot = h("div", { "data-desk-sync-slot": true, hidden: true });
   // The notices the reader has put away, listed while the service lists them (./notices.js).
   const read = h("div", { class: "account__notices-read" });
-  const end = section(WORDS.endTitle);
+  // Signing out and deleting are two sections (BVJ, 2026-12-19: “Let's separate Sign out from delete”).
+  // Deleting's is hidden while it has nothing to offer: a request to delete waits (deletePart, page.js),
+  // and is said above with the other waiting request.
+  const end = section(WORDS.signOutTitle);
+  const deleting = section(WORDS.deleteTitle);
+  deleting.hidden = true;
   // THE HOME FILLS FROM THE TOP DOWN (BVJ, 2026-11-25). The three sections above wait on the notebook's
   // lists, which are requests of their own, so over a network they arrive after the rest. What lies under
   // them is held back until they are drawn, or known not to be coming (`settle`), so nothing a reader can
   // already see, or is about to press, moves down the page.
-  const rest = h("div", { class: "account__rest", hidden: true }, ways, read, end);
+  const rest = h("div", { class: "account__rest", hidden: true }, ways, read, end, deleting);
 
   ui.show([ctx.title(WORDS.homeTitle), note ? h("p", { class: "account__note", text: note }) : null, stop, notices, said, section(WORDS.syncTitle, slot), waiting, e2e, devices, recovery, rest]);
   doc.dispatchEvent(new CustomEvent(SLOT_EVENT));
@@ -1088,7 +1093,7 @@ export async function showHome(ctx, note) {
     const parts = ctx.basicsParts(again);
     waiting.replaceChildren(...(parts.waiting ? [parts.waiting] : []));
     drawNotices().catch((error) => ui.fail(error));
-    const out = h("div", { class: "account__delete" });
+    const out = h("div", { class: "account__signout" });
     // The home's one filled button: signing out is its likeliest step, "Delete account…" its second (BVJ, 2026-12-19; E327).
     const opener = h("button", { type: "button", class: "account__button account__button--primary kit-btn kit-btn--filled", text: WORDS.signOut, "data-account-signout": true });
     /**
@@ -1178,7 +1183,10 @@ export async function showHome(ctx, note) {
       ask();
     });
     out.append(opener);
-    end.replaceChildren(end.firstChild, out, ...(S.account && parts.remove ? [parts.remove] : []));
+    end.replaceChildren(end.firstChild, out);
+    const offered = S.account && parts.remove;
+    deleting.replaceChildren(deleting.firstChild, ...(offered ? [parts.remove] : []));
+    deleting.hidden = !offered;
     drawWays();
     // What a session new to the notebook may do is the account's to say: drawn again once it is known.
     if (H.lists) drawE2e();
