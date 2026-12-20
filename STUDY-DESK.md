@@ -10152,6 +10152,29 @@ inviting anyone to the beta. At least to the website beta.” So:
   (`beta2027.litbible.net`; the entry of 2026-12-18 on `main`, “the
   beta”).
 
+### 2026-12-20 (ask 58: Android keeps the Notebook at signing out too, and asks first)
+
+Android answered ask 58's second part (`STUDY-DESK-FOR-THE-APPS.md`,
+“from the Android app: ask 58”). BDR ruled that Android takes iOS's way,
+the question alone, with Android's own finding in front of him: Google's
+sign-in doesn't keep two people apart on one phone, since the Notebook
+belongs to the phone, whichever Google account signs in. What keeps them
+apart there is the question before a first link, and the Notebook's lock
+for someone handed the phone unlocked. BVJ: “I think the two users on one
+device capacity is more important on a computer than on mobile. Most
+mobile devices are only used by one person, so matching iOS is fine if
+that's BDR's preference.”
+
+1. **Android keeps the Notebook at signing out and asks before a first
+   link**, as iOS does. Nothing is cleared, the Auto Backup copy
+   included, so Android's step one of 2026-12-19 is dropped.
+2. **Clearing at signing out matters most on a computer**, which two
+   people may share. The website keeps both steps.
+
+The spec's “Signing out” has a line for Android, and its “Still open,”
+173, the answer. Ask 58's first part, confirming iOS's way, is still
+BDR's.
+
 ### 2026-12-19 (ask 54: iOS keeps the Notebook at signing out and asks first, and Android may too)
 
 Both apps answered ask 54 the same day (`STUDY-DESK-FOR-THE-APPS.md`,
