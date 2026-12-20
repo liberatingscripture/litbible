@@ -6456,7 +6456,10 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
    BVJ, 2026-12-18). **Google's consent screen is done**: BDR found it
    already in Production, its branding verified (2026-12-18, ask 47.4).
    **So are production, Turnstile in production, and the emergency stop**
-   (2026-12-18, their lines below). The rest come
+   (2026-12-18, their lines below). **Sign in with Apple on production
+   works from the website** (BVJ, 2026-12-19, on the beta address: “Apple
+   and Google,” step 5, below); an app's own Apple sign-in on production
+   is still its own to see. The rest come
    before the public opening, which for the website is Featherboa's merge
    (BVJ, 2026-12-18); the apps' attestation is the one BVJ moved there by
    name. The enforced policy, which comes before the website joins, is
@@ -6592,6 +6595,19 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
         Google can be tried from the dev server, at
         `localhost:4321/account/?account=preview`; Apple only from the beta
         address, once the sign-in buttons' PR is on Featherboa's branch.
+        **Done for both** (BVJ, 2026-12-19, in Chrome on
+        `beta2027.litbible.net`, which signs in to production): Apple,
+        Google, and a passkey each signed in, a sign-in canceled on the
+        provider's page came back, and both return addresses worked (BVJ:
+        “Everything you wanted me to check seems to work”). Adding a way
+        was seen on an account made earlier: BVJ “did add Google to one
+        that started with a passkey.” In this try, adding a way was
+        refused, as designed. The script signed out and in again before
+        that step, which made the session new to the notebook, so adding a
+        way waited seven days (the spec's “A session new to the
+        notebook”). So each way made an account of its own. What the page
+        said there became E330, BVJ's own words for it, on Featherboa's
+        branch (#957).
      6. **Before launch** (BDR, with BVJ for the domain): verify
         `litbible.net` in Google Search Console (a DNS record on BVJ's
         Cloudflare), add the consent screen's logo, pass Google's brand
@@ -6618,9 +6634,12 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
      “Decisions”), step 6 included, with the beta address's two return
      addresses beside litbible.net's (`https://beta2027.litbible.net/account/`
      and `/delete-account/`), taken out after the launch. **Those are on
-     both providers** (BDR, 2026-12-18, ask 45.2). What is left for the
-     buttons is the website's: step 5, the try, for each provider; steps
-     2 to 4 are done for both on Featherboa's branch. **BDR's new Apple key** comes before production.
+     both providers** (BDR, 2026-12-18, ask 45.2). **Nothing is left for
+     the buttons**: steps 2 to 4 are done for both on Featherboa's branch,
+     and step 5, the try, for each provider (2026-12-19). **BDR's new
+     Apple key** came before production, and did: BDR's second key
+     replaced the first on 2026-11-30 and was set in production on
+     2026-12-18 (the service's README, `APPLE_PRIVATE_KEY`).
      **Android's Apple sign-in** (BVJ, 2026-11-30, under “Decisions”):
      a third return address on the Services ID,
      `https://litbible.net/app/sign-in/apple/` (BDR), and a small page at
