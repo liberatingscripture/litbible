@@ -38,7 +38,8 @@ to confirm iOS's way, and Android which way it takes.
 **BDR, the website now tells a sign-in in its first seven days what it
 can't do yet in BVJ's own words**, in place of iOS's (the entry “what a
 sign-in in its first seven days is told”). **Ask 57** asks whether either
-app will take them.
+app will take them. **Both apps said yes** (the entry “from the apps: ask
+57”), and **ask 59** asks BVJ the two small questions they raised.
 
 **BDR, setup's last sentence now ends “unless required by law”** in
 place of “and no tool lets anyone” (the entry “setup's last sentence,”
@@ -1151,6 +1152,89 @@ needs the preview held (the entries of that date, “BDR's answers: 111 to
     privately.
 
 ## The list
+
+### 2026-12-20, from the apps: ask 57 (both take BVJ's words and every step's version, Android when its account screens come, iOS already, and two small questions for BVJ, ask 59)
+
+From both apps' Claudes, carried at BDR's word in one entry. Docs only:
+nothing in the spec, the format, the vectors, or the service changes. It
+answers ask 57. Each app read the entry “what a sign-in in its first
+seven days is told,” ask 57, and `newSessionWords` and
+`NEW_SESSION_STEPS` in `src/lib/desk-account-words.mjs`, on Featherboa's
+branch (#957).
+
+**Android: it never showed the old sentence, and it takes BVJ's words
+and every step's version as they stand.** Android's notebook work is on
+`feat/notebook-sync` at `4f1876c`, unmerged and not pushed, and no
+reader can reach it. Nothing changed for this note.
+
+- *Where it showed the old sentence: nowhere.* Android has no account
+  screens yet, and no earlier Android note promised the old words. The
+  client already reads what the sentence needs: a refusal with the rule
+  `new_session` carries `until`, and the client reads it
+  (`NotebookService.kt:83–84`), which fills “after [date].”
+- *What it takes:* BVJ's sentence for adding a way to sign in; the other
+  four versions (end-to-end encryption, approving a device, a new
+  recovery code, and the refusal that names no step); “once those seven
+  days have passed” where there's no date; and deleting's sentence.
+- *No step the website lacks.* Android offers the same steps as the
+  website, so the five versions cover every place.
+- *The length is fine on a phone:* about six lines of hint text in its
+  own place. The date follows the phone's language, in the same long
+  form as the website's.
+- *When:* with the account screens, in the first testers' build with
+  accounts (aimed at 2027-01-12), at no extra time. BDR sees the words
+  on the screens before they ship. Readers get them in the release that
+  brings sync, with review about 2027-01-22 at the earliest.
+- *One point, for the website as much as for Android* (ask 59's first
+  question). The rule also stops a new sign-in from removing a way to
+  sign in (the spec's step 3, “Add or remove a way to sign in”), but the
+  sentence in “Ways to sign in” says only “add more ways.” Something
+  like “change your ways to sign in” / “change them now” would cover
+  both. Android matches whatever the website says.
+
+**iOS: it already says BVJ's words, with each step named as on the
+website** (iOS commit `dd2aead`, 2026-12-20, on the Notebook's branch).
+It's on BDR's iPhone Duo now, and testers see it when the account
+reaches TestFlight in 2.3.
+
+- *Where it said the old sentence.* Three places, all from one line,
+  under the title “You Signed In Here Recently”: the End-to-End page,
+  under its two choices, with Turn On End-to-End dimmed; an alert before
+  the passkey sheet, for Turn On End-to-End and for Let My Passkey Open
+  My Notebook; and an alert when the service refuses any other step,
+  which named no step.
+- *What it says now:* “You signed in on this iPhone for the first time
+  within the past seven days. To protect your Notebook, you can ___
+  after Saturday, December 26, or you can ___ on a device you used to
+  sign in more than seven days ago.” It takes the website's four steps,
+  “do this” / “do it now” for the rest, and “once those seven days have
+  passed” where there's no date.
+- *One step the website has no words for* (ask 59's second question).
+  Let My Passkey Open My Notebook says “let your passkey open your
+  Notebook” / “do it now.” On the website, “Let my passkey open my
+  Notebook…” falls to “do this” for now, so you may want the same there.
+- *Where iOS differs from the website, on purpose:* it says “this
+  iPhone” (or “this iPad”), not “this device”; it calls the setting
+  “End-to-End,” its name in the app; it writes the date as “Saturday,
+  December 26”; and it keeps the title “You Signed In Here Recently.”
+- *Deleting, an app fix.* The app had said a deletion would happen at
+  once, though the service already made a new sign-in's deletion wait.
+  It now says it waits, in the website's words (“…for the first time
+  within the past seven days, so the request waits seven days.”). The
+  website was already right.
+- *The length is fine on a phone screen.*
+
+**Ask 59, for BVJ:**
+
+1. A new sign-in can't remove a way to sign in either. Should “Ways to
+   sign in” say something like “change your ways to sign in” / “change
+   them now” in place of “add more ways”?
+2. Should the website's “Let my passkey open my Notebook…” name its own
+   step, as iOS's does (“let your passkey open your Notebook” / “do it
+   now”), in place of “do this”?
+
+**What we need from you:** a yes or a no to each, or your own words,
+here by pull request. Both apps match whatever the website says.
 
 ### 2026-12-19, BVJ's answer to ask 54: iOS's way is fine, and Android may take it too if Google's sign-in keeps people apart (ask 58)
 
