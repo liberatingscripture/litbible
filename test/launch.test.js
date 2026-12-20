@@ -74,7 +74,8 @@ test("one announcement at a time: the launch's window, only while it has words; 
   assert.ok(layout.includes("{LAUNCH?.window && <LaunchPopover />}"));
   assert.ok(!layout.includes("AppsLaunchPopover"), "the apps' window left the page (BVJ, 2026-12-04)");
   const popover = read("src/components/LaunchPopover.astro");
-  assert.ok(popover.includes('<a class="kit-btn kit-btn--tinted" href={WHATS_NEW_HREF}>See what’s new</a>'), "the window links the What's New page (NX-33)");
+  assert.ok(popover.includes('<a class="kit-btn kit-btn--tinted" href={whatsNew}>See what’s new</a>'), "the window links the What's New page (NX-33)");
+  assert.ok(popover.includes("const whatsNew = whatsNewHref(LAUNCH?.id);"), "at the entry that shares the launch's id");
   assert.ok(popover.includes('import "../scripts/launch-window.js";'));
 });
 

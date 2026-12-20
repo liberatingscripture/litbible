@@ -7216,6 +7216,44 @@ From BVJ's messages after Checkpoint B (2026-12-01):
   console was clean. In the pane's phone (Android, 375×812) the tray ends
   at View. `npm test`, `npm run check`, and `npm run check:links` pass.
   Cost: none left.
+- **Q493. The What's New page, built for real** (`whats-new.astro`,
+  `whats-new.mjs`, `pages/whats-new.css`, `SiteHeader.astro`,
+  `MenuSheet.astro`, `LaunchPopover.astro`; BP-05, BP-06, NX-33). BVJ,
+  2026-12-19: “The current /whats-new page (featherboa) is a placeholder,
+  a quick build just to get an idea of what the page was about. Let's
+  build it for real now.” Phase 7 had drawn each entry as a date, a title,
+  and paragraphs. Now an entry is data the page draws whole: what it is
+  about (the site, Study, or the apps) and its day over its title, the day
+  a link to the entry itself, as a Release Notes entry's is; a summary a
+  step larger (Subhead), so the summaries alone tell a skimming reader the
+  news; then any of pictures side by side, its parts (a name over a
+  sentence or two), closing paragraphs, and its ways in, each a link that
+  stands alone (`.kit-go`). A hairline and space part the entries. The
+  three drafts took the shape with their words kept, split at their
+  sentences: the new site's five paragraphs are five parts, Study's four
+  features four parts under its first paragraph, and the apps' entry
+  shows the two phones from /apps' hero. **“See what's new →” opens the
+  page at the entry it is about**: a header mark or the launch whose id is
+  an entry's id links `/whats-new#<id>`, so Study's entry took the
+  launch's id, `study-opening`, and the launch's window and “Study · New”
+  open it there; anything else opens the page's top. Claude's calls, each
+  BVJ's to change: no rail, since BVJ's Q305 answer names Release Notes,
+  the page's sibling, as without; no filter by kind while there are three
+  entries; the ways in are Read John 1 and How this site is made, Open
+  Study and Study help, and See the apps; the day is the third ink until
+  pointed at, as Release Notes' is; the parts' names are the text face at
+  600, with no icons, since the Greek has none in Study to match. Still
+  open: whether Study's entry and the new site's get pictures too (Claude
+  would take them from the preview, by day and by night, once Study's
+  look is settled), and every entry's words and dates, which Study Desk
+  Phase 6 reviews as before (Q3).
+  On the built site at 1024 wide and in the pane's phone (375×812): each
+  entry draws whole, an entry linked by its address lands under the header
+  with its day in green, and the phones sit side by side in the column;
+  OpenDyslexic at Extra large by night left nothing past the window's edge
+  at 320 or 375; the console was clean. `npm test`, `npm run check`, and
+  `npm run check:links` pass.
+  Cost: none left.
 
 ## Questions answered before the run
 

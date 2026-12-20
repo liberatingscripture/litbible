@@ -9,14 +9,17 @@
 //
 // Its words are the launch's; what it always carries is the way to the
 // What's New page (NX-33: the window announcing it is how readers learn it
-// exists). src/scripts/launch-window.js opens it, under the rules every
-// announcement shares and the launch's own: once per reader (its cookie,
+// exists), at the entry that shares the launch's id (whatsNewHref in
+// src/lib/whats-new.mjs; study-opening is Study's entry there).
+// src/scripts/launch-window.js opens it, under the rules every announcement
+// shares and the launch's own: once per reader (its cookie,
 // lit_launch_<id>), only where Study runs, and only through its last day.
 import Icon from "./Icon.astro";
 import { LAUNCH } from "../lib/launch.mjs";
-import { WHATS_NEW_HREF } from "../lib/news.mjs";
+import { whatsNewHref } from "../lib/whats-new.mjs";
 
 const words = LAUNCH?.window;
+const whatsNew = whatsNewHref(LAUNCH?.id);
 ---
 
 {
@@ -30,7 +33,7 @@ const words = LAUNCH?.window;
         <p class="launch-window__text">{words.text}</p>
         <p class="launch-window__ways">
           <a class="kit-btn kit-btn--filled" href={words.href}>{words.label}</a>
-          <a class="kit-btn kit-btn--tinted" href={WHATS_NEW_HREF}>See what’s new</a>
+          <a class="kit-btn kit-btn--tinted" href={whatsNew}>See what’s new</a>
         </p>
       </div>
     </dialog>

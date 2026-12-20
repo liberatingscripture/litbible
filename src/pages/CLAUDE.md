@@ -388,16 +388,38 @@ and all of this is undone together.
 
 `/whats-new` is news that is not a change to the text: site and app updates,
 feature releases, launches. **Its entries are written by hand in
-`src/lib/whats-new.mjs`** (newest first, each `{ id, date, title, body }`),
-and **nothing writes them automatically**: no feed carries the page and the
-apps don't read it. It is **not Release Notes**, which hold changes to the
-text and are drafted from pushes to `main`. The page has no row in any header
-menu (the footer links it, and a menu carrying a "New" mark ends with "See
-what's new"), so `places.mjs` names it as a page in no place. **`src/lib/news.mjs`
-says where a header mark goes, by an entry's `id`; `whats-new.mjs` says what
-the news is**, in the same id style, so a mark can name the entry it points
-at. Words: no design code name, "Study" never "Study Desk"
-(`test/whats-new.test.js`). Each entry's date is a draft until BVJ confirms it.
+`src/lib/whats-new.mjs`**, and **nothing writes them automatically**: no feed
+carries the page and the apps don't read it. It is **not Release Notes**,
+which hold changes to the text and are drafted from pushes to `main`. The
+page has no row in any header menu (the footer links it, and a menu carrying
+a "New" mark ends with "See what's new →"), so `places.mjs` names it as a page
+in no place. Four rules (`SITE-FEATHERBOA-BUILD.md`, queue Q493;
+`test/whats-new.test.js`):
+
+1. **An entry is data, and the page draws it whole**: its kind (`KINDS`:
+   the site, Study, the apps) and its day over its title, the day a link to
+   the entry, as a Release Notes entry's is; a summary a step larger, so the
+   summaries alone tell a skimming reader the news; then any of pictures
+   side by side, its parts (a name over a sentence or two), closing
+   paragraphs, and its ways in, each a `.kit-go` link to a page here.
+   `checkEntry` names what is wrong with one; a new field is added there,
+   in the page, and in the test together. Space and a hairline part the
+   entries. No rail (BVJ's Q305 answer names Release Notes, its sibling, as
+   without) and no script.
+2. **A picture is a file in `public/` at the size the entry says**, the test
+   reading each with `sharp`; the apps' are /apps' own screenshots (its
+   hero), so a new one follows `public/CLAUDE.md`'s images rules and, if it
+   is by others, `IMAGE-CREDITS.md`.
+3. **"See what's new →" opens the page at the entry the news is about**: a
+   header mark (`src/lib/news.mjs`) or the launch (`src/lib/launch.mjs`)
+   whose id is an entry's id links `/whats-new#<id>` (`whatsNewHrefFor` in
+   the header and the menu sheet, `whatsNewHref` in the launch's window),
+   and the page's top otherwise. So Study's entry is `study-opening`, the
+   launch's id, which `/privacy`'s cookie fixes. Only `.astro` files import
+   `whats-new.mjs`, so its words never ride in a browser's script.
+4. **Words**: no design code name, "Study" never "Study Desk," curly quotes,
+   no em dashes. Each entry's words and date are drafts until BVJ confirms
+   them in Study Desk Phase 6 (`STUDY-DESK.md`).
 
 ## The podcast page (`found-in-translation-podcast.astro`)
 

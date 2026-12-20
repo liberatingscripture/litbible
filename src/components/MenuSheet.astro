@@ -1,7 +1,8 @@
 ---
 import Icon from "./Icon.astro";
 import { PLACES, STUDY_HREF, placeOf } from "../lib/places.mjs";
-import { NEWS, WHATS_NEW_HREF } from "../lib/news.mjs";
+import { NEWS } from "../lib/news.mjs";
+import { whatsNewHrefFor } from "../lib/whats-new.mjs";
 
 // The menu sheet (SITE-FEATHERBOA.md, "The phone," "The menu," and "Four
 // places: the header," "The phone and the footer"; PH-11 to PH-15, HD-35):
@@ -102,7 +103,7 @@ const newsRows = new Set(NEWS.filter((entry) => entry.row !== undefined).map((en
                 <>
                   <li class="site-nav__menu-sep" role="separator" data-news-more={place.key} hidden></li>
                   <li data-news-more={place.key} hidden>
-                    <a class="kit-row" href={WHATS_NEW_HREF}>See what’s new →</a>
+                    <a class="kit-row" href={whatsNewHrefFor(NEWS, place.key)}>See what’s new →</a>
                   </li>
                 </>
               )}

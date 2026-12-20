@@ -15,7 +15,9 @@
 //
 //   {
 //     id: "study-opening",     // never reused: it names the window's cookie
-//                              // (launchCookie) and the mark's news id
+//                              // (launchCookie), the mark's news id, and
+//                              // the What's New entry the window and the
+//                              // mark open (src/lib/whats-new.mjs)
 //     until: "2027-03-10",     // the last day any of the three shows, in the
 //                              // reader's own time (YYYY-MM-DD)
 //     mark: "study",           // the place whose menu spells it out, or none
