@@ -8938,9 +8938,10 @@ word for word:
 - **E329, wording: the Greek tab's line names both moves.** BVJ,
   2026-12-19, with a screenshot of the line at the foot of the Greek tab
   before a word is chosen: change “Up and Down between verses” to “Up and
-  Down move between verses.” **Built:** the line reads “Select a word to
-  see its dictionary entry. Left and Right move between words, Up and Down
-  move between verses.” (`NO_WORD`, `tab-greek.js`).
+  Down move between verses,” then, the same day, the comma before “Up” to a
+  semicolon. **Built:** the line reads “Select a word to see its dictionary
+  entry. Left and Right move between words; Up and Down move between
+  verses.” (`NO_WORD`, `tab-greek.js`).
   Status: built on the website, for BVJ to see on the branch's preview.
 
 **Work sessions** (proposed by Claude, 2026-11-02; a grouping of the open
