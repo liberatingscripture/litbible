@@ -616,7 +616,8 @@ where accounts are closed (rule 11). The announcement popover stays off all thre
     a new recovery code, adding or removing a way to sign in, and
     approving a device would be; deleting says its request waits.
     **Its sentence is BVJ's** (E330, 2026-12-19, from the private beta's
-    first try, written for the ways to sign in, then “Do it in all places”):
+    first try, written for the ways to sign in, then “Do it in all places”;
+    the ways' step “add or remove” since 2026-12-20, ask 59):
     “You signed in on this device for the first time within the past
     seven days,” then the step named twice, when it can be done here and
     that it can be done now “on a device you used to sign in more than

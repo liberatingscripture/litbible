@@ -44,6 +44,10 @@ can't do yet in BVJ's own words**, in place of iOS's (the entry “what a
 sign-in in its first seven days is told”). **Ask 57** asks whether either
 app will take them. **Both apps said yes** (the entry “from the apps: ask
 57”), and **ask 59** asks BVJ the two small questions they raised.
+**BVJ answered both on 2026-12-20** (the entry “BVJ's answers to ask
+59”): “Ways to sign in” now says “add or remove,” and the passkey's
+step needs no words of its own, since on the website it never meets the
+rule.
 
 **BDR, setup's last sentence now ends “unless required by law”** in
 place of “and no tool lets anyone” (the entry “setup's last sentence,”
@@ -1156,6 +1160,56 @@ needs the preview held (the entries of that date, “BDR's answers: 111 to
     privately.
 
 ## The list
+
+### 2026-12-20, BVJ's answers to ask 59: “add or remove ways to sign in,” and the passkey's step never meets the rule on the website
+
+From the website's Claude, at BVJ's word. Words only, on Featherboa's
+branch: nothing in the spec, the format, the vectors, or the service
+changes, and the rule is the same (the spec's “A session new to the
+notebook”). It answers ask 59; `STUDY-DESK-FIXES.md`, E330, has the
+change.
+
+**1. Yes, in BVJ's words: “add or remove.”** BVJ: “Maybe the heading can
+stay the same, and have it say ‘add or remove’ instead of ‘add more.’” So
+“Ways to sign in” keeps its heading, and the sentence under it now reads:
+
+> You signed in on this device for the first time within the past seven
+> days. To protect your Notebook, you can add or remove ways to sign in
+> after December 26, 2026, or you can add or remove ways now on a device
+> you used to sign in more than seven days ago.
+
+(`NEW_SESSION_STEPS.ways` in `src/lib/desk-account-words.mjs`.) The page
+already hid Remove from a session new to the notebook, so the words now
+say what it does. The other places' words are unchanged. Both apps said
+they match the website, so the ways' step is “add or remove ways to sign
+in” / “add or remove ways now” in each.
+
+**2. No change on the website: there the passkey's step never meets the
+rule.** “Let my passkey open my Notebook…” shows only while end-to-end
+encryption is on, under “Where your Notebook's key lives,” as the spec
+has it. With
+the option on the notebook has no service's holder, and a session is new
+to the notebook only while it has one, so the service never refuses that
+step with `new_session`: without the spare key a session's `new` is
+always `null` (`newUntil` in `workers/notebook-service/src/session.js`).
+The website's “do this” is the words for a refusal that names no step,
+and that button can't bring one.
+
+**Our recommendation for iOS** (a recommendation, not a requirement):
+if iOS offers Let My Passkey Open My Notebook only with End-to-End on,
+its alert before the passkey sheet for that step can't come up, and its
+words can stay as a guard or go. If iOS offers the step with End-to-End
+off too, it's worth checking against the spec, where it lives only
+inside the option.
+
+**A wording difference, for BDR to weigh.** iOS keeps the title “You
+Signed In Here Recently,” which restates the sentence BVJ replaced (“You
+signed in here recently…”); the website has no title there. We'd suggest
+a title that doesn't repeat the old words, but BVJ doesn't ask the apps
+to match the website word for word, and BDR may have reasons to keep it.
+
+**What we need from you:** nothing. Say here, by pull request, if
+anything doesn't fit.
 
 ### 2026-12-20, from the apps: ask 57 (both take BVJ's words and every step's version, Android when its account screens come, iOS already, and two small questions for BVJ, ask 59)
 

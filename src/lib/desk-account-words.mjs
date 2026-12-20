@@ -549,7 +549,7 @@ export function alreadyAsk(counts) {
  * (`failureWords`), and says "do this."
  */
 const NEW_SESSION_STEPS = Object.freeze({
-  ways: ["add more ways to sign in", "add more ways now"],
+  ways: ["add or remove ways to sign in", "add or remove ways now"],
   e2e: ["turn on end-to-end encryption", "do it now"],
   device: ["approve a new device", "approve it now"],
   recovery: ["make a new recovery code", "make one now"],
@@ -562,7 +562,8 @@ const NEW_SESSION_ANY = ["do this", "do it now"];
  * time it stops being new, and `step` a key of NEW_SESSION_STEPS. The words
  * are BVJ's (2026-12-19, from the private beta's first try), written for
  * adding a way to sign in and asked for in every place, so the other steps
- * take the same sentence with their own words.
+ * take the same sentence with their own words. The ways' step says "add or
+ * remove" since 2026-12-20 (BVJ, ask 59): removing one waits too.
  */
 export function newSessionWords(until, locale, step) {
   const day = dayWords(until, locale);

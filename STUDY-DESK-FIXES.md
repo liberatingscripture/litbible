@@ -8968,7 +8968,14 @@ word for word:
   “this browser” for where the notebook is kept: the sentence is about
   signing in, and the words are BVJ's. **BVJ kept Claude's words for the
   other places** (2026-12-19: “Yes, keep them”).
-  Status: done (PR #957).
+  **Then “add or remove”** (BVJ, 2026-12-20, answering the apps' ask 59 in
+  `STUDY-DESK-FOR-THE-APPS.md`): a new sign-in can't remove a way to sign
+  in either, and “Ways to sign in” already hides Remove then, so the ways'
+  step reads “add or remove ways to sign in after [date], or you can add or
+  remove ways now”; the heading stays “Ways to sign in.” BVJ: “Maybe the
+  heading can stay the same, and have it say ‘add or remove’ instead of
+  ‘add more.’” The help page already said “change your ways to sign in.”
+  Status: done (PR #957, and the pull request answering ask 59).
 
 **Work sessions** (proposed by Claude, 2026-11-02; a grouping of the open
 items above, not a decision. E4 is folded into E9, E10 is done on the

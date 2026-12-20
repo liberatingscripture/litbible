@@ -286,15 +286,15 @@ test("a session that came in by the spare key is new to the notebook for seven d
   assert.equal(told.detail.until, until);
   assert.equal(failureWords(told), newSessionWords(until));
   const day = new Intl.DateTimeFormat("en-US", { year: "numeric", month: "long", day: "numeric" }).format(new Date(until));
-  // BVJ's words (2026-12-19), for adding a way to sign in; every other place takes the same sentence with its own step.
+  // BVJ's words (2026-12-19), for the ways to sign in, "add or remove" since 2026-12-20 (ask 59); every other place takes the same sentence with its own step.
   const opening = "You signed in on this device for the first time within the past seven days. To protect your Notebook, you can";
   const elsewhere = "on a device you used to sign in more than seven days ago.";
-  assert.equal(newSessionWords(until, "en-US", "ways"), `${opening} add more ways to sign in after ${day}, or you can add more ways now ${elsewhere}`);
+  assert.equal(newSessionWords(until, "en-US", "ways"), `${opening} add or remove ways to sign in after ${day}, or you can add or remove ways now ${elsewhere}`);
   assert.equal(newSessionWords(until, "en-US", "e2e"), `${opening} turn on end-to-end encryption after ${day}, or you can do it now ${elsewhere}`);
   assert.equal(newSessionWords(until, "en-US", "device"), `${opening} approve a new device after ${day}, or you can approve it now ${elsewhere}`);
   assert.equal(newSessionWords(until, "en-US", "recovery"), `${opening} make a new recovery code after ${day}, or you can make one now ${elsewhere}`);
   assert.equal(newSessionWords(until, "en-US"), `${opening} do this after ${day}, or you can do it now ${elsewhere}`);
-  assert.equal(newSessionWords(null, "en-US", "ways"), `${opening} add more ways to sign in once those seven days have passed, or you can add more ways now ${elsewhere}`);
+  assert.equal(newSessionWords(null, "en-US", "ways"), `${opening} add or remove ways to sign in once those seven days have passed, or you can add or remove ways now ${elsewhere}`);
 
   // What it can do: read the lists, rename itself, and remove a device (a change of key that adds no holder).
   await account.renameDevice({ call: second.call, device: second.device, held: second.held, lists: read, name: "The study’s Mac" });
