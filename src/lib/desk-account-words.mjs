@@ -473,7 +473,8 @@ export const WORDS = Object.freeze({
   wayRemoved: "Removed.",
   wayLast: "This is your only way to sign in, so it can’t be removed.",
   wayHolds: "This passkey opens your Notebook. Switch to “This device only” first, and then remove it.",
-  endTitle: "Sign out or delete",
+  // The home's last two sections, apart (BVJ, 2026-12-19): signing out, and deleting under WORDS.deleteTitle.
+  signOutTitle: "Sign out",
 
   /* A stop only the reader can settle */
   stopSignIn: "Sign in again",
