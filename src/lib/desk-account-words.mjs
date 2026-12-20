@@ -327,15 +327,15 @@ export const WORDS = Object.freeze({
   setupLede: "Your Notebook is locked with a key before it leaves this browser. Choose where that key lives.",
   followTitle: "Follows my account",
   followBody:
-    "Your passkey carries the key. Sign in on a new device with the same passkey, and your Notebook opens there. Anyone who can use your passkey can open it too.",
-  followOff: "Your passkey can’t carry the key in this browser, so this choice isn’t offered here.",
+    "Your passkey opens your Notebook as well as signing you in. Sign in with it on a new device, and your Notebook is there. Anyone who can use your passkey can open it too.",
+  followOff: "This browser can’t set your passkey to open your Notebook, so this choice isn’t offered here.",
   deviceTitle: "This device only",
   deviceBody:
     "The key stays on the devices you add. A new device joins when one you already use approves it, or with your recovery code. Your passkey only signs you in.",
   setupNext: "Either way, you’ll get a recovery code next.",
   setupContinue: "Continue",
   setupLegend: "Where the key lives",
-  followFailed: "Your passkey didn’t give this browser what it needs to carry the key. You can choose “This device only,” or try again.",
+  followFailed: "Your passkey didn’t give this browser what it needs to open your Notebook. You can choose “This device only,” or try again.",
 
   /* The recovery code */
   codeTitle: "Your recovery code",
@@ -408,22 +408,22 @@ export const WORDS = Object.freeze({
   e2eNowOff: "Done. End-to-end encryption is off, and LIT Bible keeps a spare key.",
   e2eUpdate: "This page needs an update before it can do that. Reload it, and try again.",
   /* A passkey left carrying the key from a time the option was on */
-  leftPasskey: "A passkey still carries your Notebook’s key, from when end-to-end encryption was on.",
-  leftPasskeyStop: "Stop my passkey carrying the key…",
-  leftPasskeyAsk: "Your passkey will stop carrying the key, and the key is changed. Your passkey still signs you in.",
-  leftPasskeyYes: "Stop carrying the key",
+  leftPasskey: "A passkey can still open your Notebook, from when end-to-end encryption was on.",
+  leftPasskeyStop: "Stop my passkey from opening my Notebook…",
+  leftPasskeyAsk: "Your passkey will stop opening your Notebook, and the key is changed. Your passkey still signs you in.",
+  leftPasskeyYes: "Stop opening my Notebook",
   keyTitle: "Where your Notebook’s key lives",
-  keyAccount: "Follows your account. Your passkey carries the key, so signing in with it on a new device opens your Notebook there.",
+  keyAccount: "Follows your account. Your passkey opens your Notebook. Sign in with it on a new device, and your Notebook is there.",
   keyDevice: "This device only. The key stays on your devices, and a new one joins by approval or with your recovery code.",
   keyToDevice: "Switch to this device only…",
   keyToDeviceAsk:
-    "Your passkey will stop carrying the key, and the key is changed. Your passkey still signs you in. A new device will join by approval or with your recovery code.",
+    "Your passkey will stop opening your Notebook, and the key is changed. Your passkey still signs you in. A new device will join by approval or with your recovery code.",
   keyToDeviceYes: "Switch to this device only",
-  keyToAccount: "Let my passkey carry the key…",
-  keyToAccountAsk: "Your passkey will carry the key, so signing in with it on a new device opens your Notebook there. You’ll be asked for your passkey now.",
+  keyToAccount: "Let my passkey open my Notebook…",
+  keyToAccountAsk: "Sign in with your passkey on a new device, and your Notebook will open there. You’ll be asked for your passkey now.",
   keyToAccountYes: "Use my passkey",
   keyChanged: "Done. Your Notebook’s key was changed.",
-  keyNowAccount: "Done. Your passkey now carries the key.",
+  keyNowAccount: "Done. Your passkey now opens your Notebook.",
   devicesTitle: "Devices",
   thisComputer: "This browser",
   rename: "Rename",
@@ -465,14 +465,14 @@ export const WORDS = Object.freeze({
   recoveryFirst: "Make recovery code",
   recoveryNewAsk: "The old code stops working, and your Notebook’s key is changed. You’ll see the new code once, and type two of its groups back.",
   waysTitle: "Ways to sign in",
-  wayCarries: "carries your Notebook’s key",
+  wayCarries: "opens your Notebook",
   wayAdd: "Add passkey",
   wayAddApple: "Add Sign in with Apple",
   wayAddGoogle: "Add Sign in with Google",
   wayAdded: "Added.",
   wayRemoved: "Removed.",
   wayLast: "This is your only way to sign in, so it can’t be removed.",
-  wayHolds: "This passkey carries your Notebook’s key. Switch to “This device only” first, and then remove it.",
+  wayHolds: "This passkey opens your Notebook. Switch to “This device only” first, and then remove it.",
   endTitle: "Sign out or delete",
 
   /* A stop only the reader can settle */
@@ -640,9 +640,10 @@ export function newsWords(item, locale, { own = null, day: write = null } = {}) 
   const from = item.byName ? ` from “${item.byName}”` : "";
   if (item.what === "setting") return `End-to-end encryption was turned on for your Notebook${from}${when}.`;
   if (item.kind === "service") return `End-to-end encryption was turned off for your Notebook${from}${when}. LIT Bible now keeps a spare key.`;
-  const kind = item.kind === "recovery" ? "A new recovery code" : "A passkey that carries the key";
+  // A passkey's kind names the Notebook already, so its sentence doesn't say "to your Notebook" again.
+  const kind = item.kind === "recovery" ? "A new recovery code was added to your Notebook" : "A passkey that opens your Notebook was added";
   const by = item.byName ? ` from “${item.byName}.”` : ".";
-  return `${kind} was added to your Notebook${when}${by}`;
+  return `${kind}${when}${by}`;
 }
 
 /** True for a notice of a sign-in that opened the notebook: the kind that is followed by where to act on it. */

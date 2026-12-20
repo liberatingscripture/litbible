@@ -68,7 +68,12 @@ request to preserve, so "a court order" would say less than the page;
 the help page says the same, and /privacy keeps its own sentence with its
 limits), and every sentence that named
 the site says "LIT Bible," the option's description among them ("Only
-you can open your notes, not even LIT Bible"). **The service's notice is
+you can open your notes, not even LIT Bible"). **A passkey "opens your
+Notebook" in all a reader sees, never "carries the key"** (BVJ,
+2026-12-19, ask 56 in `STUDY-DESK-FOR-THE-APPS.md`, so the website says
+it as iOS 2.3 does: "carries the key" put two keys in one sentence, and
+the recovery code's lines already say "opens"); the spec, the code, and
+these docs keep "carries" for the idea. **The service's notice is
 read here since 2026-12-16** (the notice's third step; rule 30): the
 account page is where a notice is put in front of the reader and marked
 shown, and where a suspended account is said in the notice's words. Its

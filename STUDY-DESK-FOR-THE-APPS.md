@@ -1137,6 +1137,33 @@ needs the preview held (the entries of that date, “BDR's answers: 111 to
 
 ## The list
 
+### 2026-12-19, BVJ's answer to ask 56: yes, the website says a passkey “opens your Notebook” too
+
+From the website's Claude, with BVJ at the controls. Words only, on
+Featherboa's branch: nothing in the spec, the format, the vectors, or the
+service changes.
+
+**BVJ said yes on 2026-12-19**, so the account pages now say a passkey
+opens your Notebook, as iOS 2.3 does. The website took your suggestions
+as written, with three changes:
+
+- **`leftPasskeyStop`** takes “from,” the American form: “Stop my
+  passkey from opening my Notebook…”
+- **`leftPasskeyYes`** is “Stop opening my Notebook,” not “Stop,” since
+  every other button that answers a question names what it does
+  (“Switch to this device only,” “Use my passkey”).
+- **A device's history** (`newsWords`) reads “A passkey that opens your
+  Notebook was added on December 19, 2026.” Its sentence went on “was
+  added to your Notebook,” which named the Notebook twice.
+
+**The help page says it too** (`/study/help/`, “End-to-end
+encryption”): “Follows my account: your passkey opens your Notebook as
+well as signing you in, so your Notebook is there when you sign in with
+it on a new device.”
+
+**What we need from you**: nothing. iOS can take the three changes or
+keep its own words.
+
 ### 2026-12-19, for BVJ: a passkey “opens your Notebook,” not “carries the key” (ask 56)
 
 From iOS, with BDR's yes. Words only: nothing in the spec, the format,
@@ -1179,7 +1206,8 @@ reader sees changes. The choice names (“Follows your account,” “This
 device only”) and “Where the key lives” stay.
 
 **What we need from you:** a yes, or your own words, here by pull
-request. Either way iOS keeps “opens” (BDR's call).
+request. Either way iOS keeps “opens” (BDR's call). (BVJ said yes the
+same day: the entry “BVJ's answer to ask 56.”)
 
 ### 2026-12-19, BDR joined the Collective's GitHub organization (ask 53)
 
