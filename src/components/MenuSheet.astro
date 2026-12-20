@@ -16,9 +16,10 @@ import { NEWS, WHATS_NEW_HREF } from "../lib/news.mjs";
 // The place the page is in has its name marked, and the page's own row is
 // on. Then the foot: Search where the header has no room for its magnifier
 // (under 360px, 380px in OpenDyslexic, on a page whose magnifier opens the
-// strip), Account where
+// strip), the account's rows where
 // the header has no room for its entry (under 700px, with accounts open,
-// a phone's sheet included: a phone signs in too, BVJ, 2026-12-19),
+// a phone's sheet included: a phone signs in too, and says so, BVJ,
+// 2026-12-19): "Sign in," or the account page and "Sign out,"
 // and "Get the app" (NX-11). Continue reading isn't here: it is the
 // picker's first row (PH-14).
 //
@@ -113,7 +114,13 @@ const newsRows = new Set(NEWS.filter((entry) => entry.row !== undefined).map((en
         {search === "strip" && (
           <li class="menu-sheet__search"><a class="kit-row" href="/search" data-search-toggle>Search</a></li>
         )}
-        <li class="menu-sheet__account"><a class="kit-row" href="/account/">Account</a></li>
+        {/* The header's account entry in rows (desk/account/header-entry.js shows the ones that
+            say which): “Sign in,” or once signed in the account page and “Sign out,” so a phone
+            tells too (BVJ, 2026-12-19). Before that script, “Sign in,” which reaches the page. */}
+        <li class="menu-sheet__account" data-account-row="out"><a class="kit-row" href="/account/">Sign in</a></li>
+        <li class="menu-sheet__account" data-account-row="in" data-account-home="study" hidden><a class="kit-row" href="/account/">Account and devices</a></li>
+        <li class="menu-sheet__account" data-account-row="in" data-account-home="basics" hidden><a class="kit-row" href="/account/">Account settings</a></li>
+        <li class="menu-sheet__account" data-account-row="in" hidden><a class="kit-row" href="/account/#sign-out">Sign out</a></li>
         <li><a class="kit-row" href="/apps">Get the app</a></li>
       </ul>
     </nav>

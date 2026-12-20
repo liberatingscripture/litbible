@@ -290,6 +290,7 @@ test("the header's entry follows the page: drawn on the visit that opens account
   await page.shows(WORDS.codeTitle);
   await until(() => entry.getAttribute("data-account-state") === "in", "the account button, once the browser is linked");
   assert.deepEqual(shows(), ["in", true, false]);
+  assert.deepEqual(shownRows(entry, "[data-account-home]"), ["Account and devices"], "its menu's row to the account page names the devices");
   await saveCode(page);
   await page.shows(WORDS.homeTitle);
   await synced(page);
@@ -301,14 +302,53 @@ test("the header's entry follows the page: drawn on the visit that opens account
   assert.deepEqual(shows(), ["out", false, true]);
 });
 
-test("a phone's page draws the header's entry as its plain link: a phone signs in too, though it has no Study (BVJ, 2026-12-19)", async () => {
+/** The texts of the elements under `within` that match and show. */
+const shownRows = (within, selector) => [...within.querySelectorAll(selector)].filter((el) => !el.hidden).map((el) => el.textContent.trim());
+
+test("a phone's header says whether it is signed in, though it has no Study: “Sign in,” then “Account” with “Account settings” and “Sign out,” the menu sheet alike (BVJ, 2026-12-19)", async () => {
   const w = world();
-  await openPage(browser(w, { desk: false, userAgent: PHONE }), { header: true });
-  await new Promise((r) => setTimeout(r, 20));
-  const entry = document.querySelector("[data-account-entry]");
-  assert.equal(entry.getAttribute("data-account-state"), "out");
-  assert.equal(entry.querySelector("[data-account-plain]").hidden, false, "the plain “Account” shows (header.css hides “Sign in” where Study isn't)");
-  assert.equal(entry.querySelector("[data-account-button]").hidden, true, "and never the account button: only Study links a notebook");
+  const first = await setUpReader(w);
+  const phone = browser(w, { desk: false, userAgent: PHONE, creds: first.b.creds });
+  const page = await openPage(phone, { header: true });
+  const entryNow = () => document.querySelector("[data-account-entry]");
+  const shows = () => [entryNow().getAttribute("data-account-state"), entryNow().querySelector("[data-account-signin]").hidden, entryNow().querySelector("[data-account-button]").hidden];
+  await until(() => entryNow().getAttribute("data-account-state") === "out", "the entry drawn");
+  assert.deepEqual(shows(), ["out", false, true], "“Sign in” before it signs in");
+  assert.deepEqual(shownRows(document, "[data-account-row]"), ["Sign in"]);
+
+  await page.press(WORDS.signInPasskey);
+  await page.shows(WORDS.phoneHasNotebook);
+  await until(() => entryNow().getAttribute("data-account-state") === "in", "the account button, once signed in");
+  assert.deepEqual(shows(), ["in", true, false]);
+  assert.deepEqual(shownRows(entryNow(), "[data-account-home]"), ["Account settings"], "its menu's row to the account page names the basics: a phone has no devices to show");
+  assert.deepEqual(shownRows(document, "[data-account-row]"), ["Account settings", "Sign out"], "and the menu sheet says the same, under the full header's width");
+  assert.equal(localStorage.getItem("lit-desk-account-last"), "in", "the next page keeps the button's room from the first paint");
+
+  // Another page knows it from what the browser keeps, and the header's “Sign out” comes to the page's own, in focus.
+  const again = await openPage(phone, { header: true, hash: "#sign-out" });
+  await again.shows(WORDS.phoneHasNotebook);
+  await until(() => entryNow().getAttribute("data-account-state") === "in", "the account button on the next page");
+  await until(() => document.activeElement === again.button(WORDS.signOut), "the page's “Sign out” in focus");
+  assert.equal(location.hash, "", "and the address loses its mark, so a redraw doesn't take focus again");
+
+  await again.press(WORDS.signOut);
+  await again.shows(WORDS.signInPasskey);
+  await until(() => entryNow().getAttribute("data-account-state") === "out", "“Sign in” again");
+  assert.deepEqual(shows(), ["out", false, true]);
+  assert.deepEqual(shownRows(document, "[data-account-row]"), ["Sign in"]);
+  assert.equal(localStorage.getItem("lit-desk-account-last"), null);
+});
+
+test("on a phone's basics, the header's “Sign out” pressed on the page itself (only the address changes) brings the page's own into focus", async () => {
+  const w = world();
+  const first = await setUpReader(w);
+  const phone = browser(w, { desk: false, userAgent: PHONE, creds: first.b.creds });
+  const page = await openPage(phone, { header: true });
+  await page.press(WORDS.signInPasskey);
+  await page.shows(WORDS.phoneHasNotebook);
+  location.hash = "#sign-out";
+  await until(() => document.activeElement === page.button(WORDS.signOut), "the page's “Sign out” in focus");
+  assert.equal(location.hash, "");
 });
 
 /* ── A second device ────────────────────────────────────────────────────── */

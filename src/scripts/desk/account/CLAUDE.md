@@ -263,8 +263,8 @@ where accounts are closed (rule 11). The announcement popover stays off all thre
 12. **Split by the key, and a phone gets the basics** (BVJ, the same day).
     `page.js` runs on every device and holds no key. `notebook.js` loads
     only with `data-desk="on"`. So a phone or tablet can sign in, see or
-    cancel a request, delete the account, and sign out, and is offered
-    nothing that touches a key; the page says where the notebook can be
+    cancel a request, delete the account, and sign out, its header saying
+    it is signed in (rule 17), and is offered nothing that touches a key; the page says where the notebook can be
     opened, in Study's sentence for a phone or tablet (`phoneHasNotebook`,
     `phoneNoNotebook`; `SMALL_SCREEN_LINE` in `src/lib/app-platform.mjs`;
     `SITE-FEATHERBOA.md`, "Small screens," SM-09). It never opens the
@@ -336,30 +336,38 @@ where accounts are closed (rule 11). The announcement popover stays off all thre
     key is offered.
 17. **The header's entry** (BVJ, 2026-11-24): “Sign in” at the end of the
     header's tools wherever accounts are open (AC-23); once the browser is
-    linked, “Account ▾,” whose
-    menu holds the sync's status (the status line's own slot), “Account and
-    devices,” and “Sign out.” “Study ▾” is unchanged. Below the full
-    header's width (700px), with accounts open, it is an “Account” row at
-    the foot of the menu sheet (`MenuSheet.astro`, `header.css`), on /study
-    too since Phase 9c put Study under the site's header.
-    **A phone or a tablet has it too** (BVJ, 2026-12-19, from a phone at
-    the beta's address: “Phones don't have Study, but they should have
-    account stuff in the browser”; until then it showed only with Study
-    on). **Where Study isn't, the entry is the plain word “Account,”** a
-    link to /account/, as a phone's menu sheet has it, **so a phone and a
-    tablet are alike** (BVJ, 2026-12-19: “shouldn't phones and tablets
-    behave the same way? Make it so”): only Study links a notebook (rule
-    12), so nothing there could say “Sign in” truly. `header.css` picks the
-    word by `data-desk` before paint (`data-account-plain` in the markup),
-    and nothing is read and none of the desk downloaded: `desk-gate.js`
-    marks the entry “out” at once, and `page.js` the same. The room kept
-    for the account button (`data-account-last`) holds only where Study
-    runs.
-    Five things to keep:
-    - **It reads only the link** (`peekLink`), so it brings no encryption
-      and starts no sync, and `test/desk-sync-gate.test.js` holds its two
-      imports. A reader signed in but not yet linked still sees “Sign in.”
-      **On a page that runs no sync it also shows the button's dot**
+    signed in, “Account ▾,” whose
+    menu holds the sync's status (the status line's own slot), the account
+    page, and “Sign out.” “Study ▾” is unchanged. Below the full header's
+    width (700px), with accounts open, the menu sheet's foot says the same
+    in rows (`data-account-row`; `MenuSheet.astro`, `header.css`): “Sign
+    in,” or the account page and “Sign out,” on /study too since Phase 9c
+    put Study under the site's header. Its one “Account” row, BVJ's of
+    2026-11-25, became these so a phone tells which (2026-12-19).
+    **A phone or a tablet has it too, and says whether it is signed in**
+    (BVJ, 2026-12-19, from a phone at the beta's address: “Phones don't have
+    Study, but they should have account stuff in the browser,” then of a
+    first build that showed “Sign in” or a plain “Account” either way: “they
+    should be able to tell if the device is signed in or not and give access
+    to the account settings, etc.”). **What “signed in” is differs by
+    device**: where Study runs, the notebook is linked (a computer signed in
+    and not yet linked is mid-setup, and still “Sign in”); where it isn't,
+    only Study links a notebook (rule 12), so it is the page's own sign-in,
+    `account` in the sync's database (rule 13), read by `peekSignedIn`
+    (`desk-sync-link.mjs`), whose end must not have passed (a session that
+    only signs in is never made longer: the spec's "How long a session
+    lasts"). **The menu's row to the account page names what is there**
+    (`data-account-home`): “Account and devices” for a linked notebook,
+    “Account settings” for a phone's or a tablet's basics (Claude's words,
+    from BVJ's; the page's heading is “Your account”). A phone has no dot:
+    only a page that syncs keeps its reasons.
+    Six things to keep:
+    - **It reads two small things** (`peekLink`, and where Study isn't
+      `peekSignedIn`), so it brings no encryption and starts no sync, and
+      `test/desk-sync-gate.test.js` holds its two imports. **It is account
+      code, not the desk**: `desk-gate.js` loads it wherever accounts are
+      open, a phone's and a tablet's pages included, and neither look makes
+      a database. **On a page that runs no sync it also shows the button's dot**
       (`dots`, which `desk-gate.js` passes where neither the first stage
       nor a desk page starts the sync; never on the account page; BVJ,
       2026-12-17), from what the pages that sync kept (`peekDots`;
@@ -384,13 +392,20 @@ where accounts are closed (rule 11). The announcement popover stays off all thre
       is a hint: what shows always comes from the notebook.** Where the
       two differ (linked, or signed out, in another tab), the tools move
       once and the note is put right; where the entry's script fails to
-      load, `desk-gate.js` shows the plain link. The pre-paint script
+      load, `desk-gate.js` shows the plain link. The note is kept on every
+      device that is signed in. The pre-paint script
       can't import, so `test/desk-account-header.test.js` holds the key
       and the stamp to one name each. Never fix a width on the entry.
     - **`start()` can be called again**, and the account page does: when
-      it links the browser or stops syncing, and on a visit whose stamp
-      wasn't there before paint, so `desk-gate.js` never drew the entry (a
-      linked browser with the switch off).
+      it links the browser or stops syncing, when its own sign-in is kept
+      or dropped (`took`, `forget`), and on a visit whose stamp wasn't
+      there before paint, so `desk-gate.js` never drew the entry (a linked
+      browser with the switch off).
+    - **“Sign out” is a link to `/account/#sign-out`** (rule 14). Where
+      `notebook.js` runs it opens the question; on a phone's or a tablet's
+      basics, where signing out loses nothing, the page's own “Sign out”
+      takes focus, and the address loses its mark (`signOutAsked`, which
+      `hashchange` reaches too, for the link pressed on the page itself).
     - **Both are the kit's plain buttons**, as Aa is: “Sign in,” and
       “Account” with the ▾ the places' menus have, since an icon alone is
       only for the six that may stand alone (CT-19; `src/styles/CLAUDE.md`,

@@ -183,11 +183,11 @@ test("accounts open with Study on: the header's entry module loads to read the l
   assert.deepEqual(r.asked, ["./desk/account/header-entry.js"]);
 });
 
-test("accounts open without Study (a phone, a tablet): “Sign in” shows at once, and nothing of the desk loads (BVJ, 2026-12-19)", async () => {
+test("accounts open without Study (a phone, a tablet): the same module loads, to read the account page's sign-in, and nothing of the desk (BVJ, 2026-12-19)", async () => {
   for (const desk of OFF) {
     const r = await gateOn({ desk, account: "open", entries: 1 });
-    assert.deepEqual(r.asked, [], `desk=${JSON.stringify(desk)}`);
-    assert.deepEqual(r.states, ["out"], `desk=${JSON.stringify(desk)}: the entry is drawn, as its plain link`);
+    assert.deepEqual(r.asked, ["./desk/account/header-entry.js"], `desk=${JSON.stringify(desk)}`);
+    assert.deepEqual(r.states, [null], `desk=${JSON.stringify(desk)}: the module draws it, holding its room until then`);
   }
 });
 

@@ -266,18 +266,18 @@
 }
 
 /* The account's way in (the plan's step 4h; BVJ, 2026-11-24; AC-23): "Sign
-   in," or "Account" with a menu once this browser's notebook is linked to an
-   account. It shows wherever accounts are open (data-account, stamped
-   before paint), Study or not: a phone or a tablet signs in too, to the
-   account page's basics (BVJ, 2026-12-19). From the full header's width
-   it is in the row; a narrower window has "Account" in the menu sheet.
-   It is drawn hidden until desk-gate.js has said which this browser gets
-   (data-account-state): desk/account/header-entry.js reads it where
-   Study runs. It is as wide as
+   in," or "Account" with a menu once this browser is signed in. It shows
+   wherever accounts are open (data-account, stamped before paint), Study
+   or not: a phone or a tablet signs in too, to the account page's basics,
+   and says so (BVJ, 2026-12-19). From the full header's width it is in the
+   row; a narrower window has the same in the menu sheet's rows. It is
+   drawn hidden until desk/account/header-entry.js has said which of the
+   two this browser gets (data-account-state): a linked notebook where
+   Study runs, the account page's own sign-in where it doesn't. It is as wide as
    what it shows (E231), and until it is drawn it holds the room of what
    this browser showed last: the button's where data-account-last says "in"
-   (stamped before paint from that module's note) and Study runs, the
-   words' otherwise. So nothing beside it moves when it is drawn. */
+   (stamped before paint from that module's note), the words' otherwise. So
+   nothing beside it moves when it is drawn. */
 .site-header__account {
   display: none;
   position: relative;
@@ -289,35 +289,17 @@
   visibility: hidden;
 }
 
-html[data-desk][data-account-last="in"] .site-header__account:not([data-account-state]) .site-header__account-link {
+html[data-account-last="in"] .site-header__account:not([data-account-state]) .site-header__account-link {
   display: none;
 }
 
-html[data-desk][data-account-last="in"] .site-header__account:not([data-account-state]) .site-header__account-btn {
+html[data-account-last="in"] .site-header__account:not([data-account-state]) .site-header__account-btn {
   display: inline-flex;
-}
-
-/* Where Study isn't (a phone, a tablet, or a computer where Study couldn't
-   start), the entry is the plain word "Account," a link to the account
-   page, as a phone's menu sheet has it, so a phone and a tablet are alike
-   (BVJ, 2026-12-19: “shouldn't phones and tablets behave the same way?
-   Make it so”). Only Study knows whether this browser's notebook is
-   linked, so nothing there could say "Sign in" truly. data-desk is stamped
-   before paint, so the word, and its room, are right from the first frame. */
-.site-header__account > .site-header__account-plain {
-  display: none;
-}
-
-html:not([data-desk]) .site-header__account > .site-header__account-plain {
-  display: inline-flex;
-}
-
-html:not([data-desk]) .site-header__account > :is(.site-header__account-link, .site-header__account-btn) {
-  display: none;
 }
 
 .site-header__account-link[hidden],
-.site-header__account-btn[hidden] {
+.site-header__account-btn[hidden],
+.site-header__account-menu > .kit-row[hidden] {
   display: none;
 }
 
@@ -365,7 +347,8 @@ html:is([data-desk-sync="stopped"], [data-desk-account]) .site-header__account-b
   }
 }
 
-/* So the menu sheet's Account row stands in for it under 700px. */
+/* So the menu sheet's account rows stand in for it under 700px, the ones
+   header-entry.js leaves hidden staying so. */
 .menu-sheet__account {
   display: none;
 }
@@ -374,6 +357,10 @@ html:is([data-desk-sync="stopped"], [data-desk-account]) .site-header__account-b
   html[data-account="open"] .menu-sheet__account {
     display: block;
   }
+}
+
+.menu-sheet__foot > .menu-sheet__account[hidden] {
+  display: none;
 }
 
 /* Under 360px the row has no room for the magnifier, so search moves into

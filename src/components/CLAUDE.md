@@ -120,8 +120,9 @@ introduction on a phone has the phone's two bars instead
   BVJ, 2026-12-19: “it's too hard to differentiate between headings and
   links here,” when only a lighter ink told them apart). Then Search
   (under 360px, 380px in OpenDyslexic, on a page whose magnifier opens the
-  strip), Account (under
-  700px with accounts open), and
+  strip), the account (under 700px with accounts open: “Sign in,” or
+  the account page and “Sign out,” as the header's entry has them;
+  `src/scripts/desk/account/CLAUDE.md`, rule 17), and
   "Get the app" (NX-11). Continue reading isn't there: it is the passage
   picker's first row (PH-14). Without a modal dialog or JavaScript it never opens,
   and the bar's Menu stays a link to the footer's links.

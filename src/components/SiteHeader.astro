@@ -208,17 +208,16 @@ const returns = !studyPage;
         <span aria-hidden="true">Aa</span>
         <span class="sr-only">Display</span>
       </button>
-      {/* The account (step 4h; BVJ, 2026-11-24; AC-23): “Sign in,” and once this browser's
-          notebook is linked to an account, “Account” with a menu. In the markup for everyone
-          and shown wherever accounts are open (data-account, stamped before paint; header.css),
-          Study or not, so a phone or a tablet signs in too (BVJ, 2026-12-19), and the row never
-          moves. Where Study isn't it is the plain word “Account,” as a phone's menu sheet has
-          it, so a phone and a tablet are alike (BVJ, 2026-12-19); header.css picks the word by
-          data-desk, before paint. It is drawn hidden until desk-gate.js has said which this
-          browser gets: desk/account/header-entry.js reads it where Study runs. */}
+      {/* The account (step 4h; BVJ, 2026-11-24; AC-23): “Sign in,” and once this browser is
+          signed in, “Account” with a menu. In the markup for everyone and shown wherever
+          accounts are open (data-account, stamped before paint; header.css), Study or not, so a
+          phone or a tablet signs in too and says so (BVJ, 2026-12-19), and the row never moves.
+          It is drawn hidden until desk/account/header-entry.js has said which of the two this
+          browser gets: a linked notebook where Study runs, the account page's own sign-in where
+          it doesn't. The menu's row to the account page names what is there (data-account-home):
+          the devices with a notebook, the basics on a phone or a tablet. */}
       <span class="site-header__account" data-account-entry>
         <a class="kit-btn kit-btn--plain site-header__account-link" href="/account/" data-account-signin>Sign in</a>
-        <a class="kit-btn kit-btn--plain site-header__account-plain" href="/account/" data-account-plain>Account</a>
         <button
           type="button"
           class="kit-btn kit-btn--plain site-header__account-btn"
@@ -229,7 +228,8 @@ const returns = !studyPage;
         >Account<Icon name="down" /></button>
         <div class="site-nav__menu site-header__account-menu" id="accountMenu" data-account-menu hidden>
           <div data-desk-sync-slot hidden></div>
-          <a class="kit-row" href="/account/">Account and devices</a>
+          <a class="kit-row" href="/account/" data-account-home="study">Account and devices</a>
+          <a class="kit-row" href="/account/" data-account-home="basics" hidden>Account settings</a>
           <a class="kit-row" href="/account/#sign-out">Sign out</a>
         </div>
       </span>

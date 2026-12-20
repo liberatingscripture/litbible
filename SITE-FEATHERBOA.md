@@ -1372,13 +1372,15 @@ thumb. Claude recommended it with ten adjustments, and BVJ took them all
   from a phone: “it's too hard to differentiate between headings and links
   here”). Built as the headings' face ("Type") at the Text size, over rows
   in the controls' face, for BVJ to see on the preview.
-- **"Account" is there too wherever accounts are open** (BVJ, 2026-12-19:
-  “Phones don't have Study, but they should have account stuff in the
-  browser”), under 700px; from the full header's width it is in the
-  header's row. **Where Study isn't, that is the same plain "Account"**,
-  so a phone and a tablet are alike (BVJ, 2026-12-19: “shouldn't phones
-  and tablets behave the same way? Make it so”); a computer keeps "Sign
-  in" and "Account ▾."
+- **The account is there too wherever accounts are open, and says whether
+  the device is signed in** (BVJ, 2026-12-19: “Phones don't have Study, but
+  they should have account stuff in the browser,” and then “they should be
+  able to tell if the device is signed in or not and give access to the
+  account settings”): under 700px, "Sign in," or "Account settings" and
+  "Sign out"; from the full header's width the header's "Sign in" or
+  "Account ▾" with the same two, so a phone and a tablet are alike. A
+  computer's row reads "Account and devices." Built for BVJ to see on the
+  preview.
 - **Today's "Continue" button leaves it**: Continue reading is the picker's
   first row ("Finding a passage").
 - **A page without the bar keeps the header's menu button**, which opens the
