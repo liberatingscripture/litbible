@@ -2054,8 +2054,12 @@ protects, and what it doesn’t.” Losing a way to sign in doesn’t touch the 
   iCloud, not to the device, so taking it off would take it off every Apple device on that Apple
   Account, or iCloud would bring it straight back. The clearing above is there so several people
   can use one device; on iOS the Apple Account keeps them apart, and the question below does the
-  rest. Android may do the same where Google’s sign-in keeps people apart as the Apple Account
-  does (BVJ: “Same for Google if it works”).
+  rest. **On Android, signing out keeps the Notebook too** (BDR, 2026-12-20; BVJ, the same day;
+  “Still open,” 173), though there Google’s sign-in doesn’t keep two people apart: the Notebook
+  belongs to the phone, whichever Google account signs in. Keeping two people apart on one device
+  matters more on a computer than on a phone, which is mostly one person’s (BVJ), so on Android
+  too the question below does the work, and the Notebook’s lock keeps it from someone handed the
+  phone unlocked. Nothing is cleared at signing out, the Auto Backup copy included.
 - **A device that holds a notebook of its own asks before its first link** (BVJ, 2026-12-18;
   “Still open,” 173). Setting up or joining adds every record the device holds to the account’s
   notebook, so the reader is told how much is there and asked whether it is theirs; “no” ends the
@@ -7089,3 +7093,11 @@ item after it, under “Sign-in”).
      Apple is to allow multiple users on the same device. If Apple’s sign in takes care of that,
      it’s fine. Same for Google if it works.” So “Signing out” has a line for iOS. **For BDR**
      (ask 58): confirm iOS’s way, and say whether Android takes both steps or the question alone.
+     **Android answered on 2026-12-20** (`STUDY-DESK-FOR-THE-APPS.md`, “from the Android app: ask
+     58” and “BVJ’s answer to ask 58”): the question alone, by BDR’s ruling, though Google’s
+     sign-in doesn’t keep two people apart on one phone; the Notebook’s lock, off until a reader
+     turns it on, keeps it from someone handed the phone unlocked. **BVJ, 2026-12-20**: “I think
+     the two users on one device capacity is more important on a computer than on mobile. Most
+     mobile devices are only used by one person, so matching iOS is fine if that’s BDR’s
+     preference.” So “Signing out” has a line for Android, and the website keeps both steps.
+     **For BDR** (ask 58, part 1): confirm iOS’s way.
