@@ -304,7 +304,8 @@ export async function openManageLabels({ store, ctx, trigger = null, announce = 
       group.setAttribute("aria-labelledby", text.id);
       const yes = el("button", "kit-btn kit-btn--tinted", held.total === 1 ? "Yes, keep it" : "Yes, keep them");
       yes.type = "button";
-      // The second answer is tinted and Cancel, the third, plain (BVJ, 2026-12-19: plain is for tertiary buttons).
+      // Keeping and deleting are as likely, so both are tinted; Cancel is less likely than either, so plain (BVJ,
+      // 2026-12-19: how likely a button is to be used sets its level, never its place in a row).
       const no = el("button", "kit-btn kit-btn--tinted", "No, just delete the label");
       no.type = "button";
       const cancel = el("button", "kit-btn kit-btn--plain", "Cancel");

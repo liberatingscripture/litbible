@@ -8862,6 +8862,21 @@ word for word:
   buttons; “Delete account…” lines its words up with the heading; and the
   box on `/delete-account/` has room above and below. A scan of the
   site's pages found no other box with text crowded against it.
+  **BVJ, later the same day, on what “tertiary” means** (the audit had
+  read it as a row's third button): “If there's a main action, that's primary. There might be multiple
+  other actions that are equally likely or relevant and they would all be
+  secondary buttons if they are weighted equally. The tertiary buttons come
+  into play when there is a third level of likelihood of use,” and “They
+  would be laid out to visually show that hierarchy, so they might look like
+  a row of primary, secondary, and tertiary, but that's not what decides it”. So a level is how likely a
+  button is to be used. On PR #947, `confirmBox` takes Cancel's level from
+  the question instead of counting its answers: signing out with the key on
+  this browser alone keeps it plain, and signing out with changes unsent
+  makes it tinted, waiting for them being as likely as backing up. The
+  comments that gave a button's place as its reason give its likelihood.
+  The other buttons the audit made plain by their place (the join
+  screen's recovery code, Manage labels' Cancel, the link editor's and the
+  Share dialog's) were judged again by likelihood and stay as built.
   Status: built on the website, for BVJ to see on the branch's preview.
 
 **Work sessions** (proposed by Claude, 2026-11-02; a grouping of the open

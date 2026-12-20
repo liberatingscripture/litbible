@@ -269,9 +269,10 @@ test("a question takes the place of the button that asked it, and Cancel gives t
     const box = opener.parentElement.querySelector(".account__confirm");
     assert.equal(opener.hidden, true, `“${label}” gives its place to its question`);
     assert.ok(document.activeElement === box.querySelector(".account__confirm-ask"), "focus is on the question");
-    // Cancel is the question's second answer, tinted, or its third, plain, where it offers another way.
-    const answers = box.querySelectorAll(".account__actions > .kit-btn").length;
-    assert.ok(cancelIn(box).classList.contains(answers > 2 ? "kit-btn--plain" : "kit-btn--tinted"), `Cancel of ${answers} answers`);
+    // Cancel's level is how likely backing out is (BVJ, 2026-12-19), never how many answers there are. This reader's
+    // key is on this browser alone, so signing out offers two ways to sign out, and backing out is less likely: plain.
+    const level = label === WORDS.signOut ? "kit-btn--plain" : "kit-btn--tinted";
+    assert.ok(cancelIn(box).classList.contains(level), `Cancel of “${label}”`);
     opener.click();
     assert.equal(opener.parentElement.querySelectorAll(".account__confirm").length, 1, "asked once");
     cancelIn(box).click();
@@ -832,11 +833,14 @@ test("AC9-3: the sign-out question says what coming back takes, and offers to ke
   assert.ok(device.page.has(signOutRemovesAsk("device")), "This device only: the recovery code or another device is how it comes back");
   assert.ok(device.page.has("you’ll need your recovery code or approval from another of your devices"));
   assert.ok(device.page.button(WORDS.signOutKeep), "and keeping the notebook here is offered");
+  const cancelOf = (page) => [...page.root.querySelectorAll(".account__confirm button")].find((el) => el.textContent.trim() === WORDS.cancel);
+  assert.ok(cancelOf(device.page).classList.contains("kit-btn--plain"), "with two ways to sign out, backing out is the less likely answer");
 
   const follows = await setUpReader(world(), { follows: true });
   await follows.page.press(WORDS.signOut);
   assert.ok(follows.page.has(WORDS.signOutRemoves));
   assert.equal(follows.page.button(WORDS.signOutKeep), null, "the passkey carries the key: signing in brings the notebook back");
+  assert.ok(cancelOf(follows.page).classList.contains("kit-btn--tinted"), "beside the yes alone, Cancel is as likely");
 });
 
 /* ── Signing out, and deleting ──────────────────────────────────────────── */
@@ -914,7 +918,10 @@ test("where some of the notebook may not be in the account, signing out offers o
   assert.equal(page.root.querySelector(".account__confirm a").getAttribute("href"), BACKUP_HREF);
   assert.equal(page.root.querySelector(".account__confirm a").textContent, WORDS.signOutBackUp);
   assert.equal(signOutUnsentAsk(0), WORDS.signOutUnsynced, "a number not known is said without one");
-  page.root.querySelector(".account__confirm").querySelector("button:last-child").click();
+  const cancel = page.root.querySelector(".account__confirm").querySelector("button:last-child");
+  assert.equal(cancel.textContent, WORDS.cancel);
+  assert.ok(cancel.classList.contains("kit-btn--tinted"), "waiting for the changes is as likely as backing up: three answers, and Cancel tinted");
+  cancel.click();
 
   // Drawn while all of it was in the account, then a change made: the press asks again, and nothing goes.
   connector.status = real;

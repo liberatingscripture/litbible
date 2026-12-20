@@ -443,11 +443,19 @@ where accounts are closed (rule 11). The announcement popover stays off all thre
     be added under it”): the button is hidden while it shows
     (`account.css`'s `.account__button[hidden]`, since a kit class
     outranks `[hidden]`) and comes back with Cancel. **No button there is
-    plain but a third** (BVJ, 2026-12-19; `SITE-FEATHERBOA.md`,
-    "Emphasis: four levels"): a box's one answer and a screen's second are
-    tinted, a question's Cancel too unless it offers a third way (`also`),
-    and only a device row's Rename and Remove, `signOutLink`'s third
-    place, and setup's "Set up with end-to-end encryption" stay plain. A
+    plain but a tertiary one** (BVJ, 2026-12-19; `SITE-FEATHERBOA.md`,
+    "Emphasis: four levels"), **and how likely a button is to be used sets
+    its level, never its place in the row** (BVJ, the same day): a box's
+    one answer and a screen's second are tinted, and so is a question's
+    Cancel, unless backing out is less likely than the question's other
+    ways. `confirmBox` takes that from its caller (`cancel`), never from
+    how many answers there are: signing out with the key on this browser
+    alone offers two ways to sign out, so its Cancel is plain; signing out
+    with changes unsent keeps it tinted, since waiting for them is as
+    likely as backing up. Only a device row's Rename and Remove (a list's
+    commands), `signOutLink` under the join screen's ways in, and setup's
+    "Set up with end-to-end encryption" (the one quiet line SK4 drew)
+    stay plain. A
     link is a link with the kit's arrow on a line of its own, never in a
     row of buttons (“What is deleted, and what stays,” “Your account” in
     `/delete-account/`'s box, “Write to us”).

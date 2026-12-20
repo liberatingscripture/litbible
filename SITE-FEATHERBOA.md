@@ -395,15 +395,25 @@ while it stays, beside its word, “Follow” (BVJ, 2026-12-07: “Use Lucide
 | Level | For |
 |-------|-----|
 | **Filled** (deep green) | The one main action. A view may use it once |
-| **Tinted** | The usual next step |
-| **Plain**: words and an icon, no box until pointed at | Tertiary only: a third answer, and most commands on a tool surface, where filled or tinted would be wrong |
+| **Tinted** | The usual next step, and every answer as likely as it |
+| **Plain**: words and an icon, no box until pointed at | Tertiary only: an answer a level less likely than the others, and most commands on a tool surface, where filled or tinted would be wrong |
 | **Red words** | Deleting. Never filled |
 
 - **Plain is for a tertiary button only** (BVJ, 2026-12-19, from BDR's note
-  that the account page's news “OK” “should be a button”). A box's or a
-  bar's one answer, a screen's second answer beside a filled one, and a
-  question's Cancel beside its yes are tinted; Cancel is plain only where
-  the question offers a third way. A link is drawn as a link (its words,
+  that the account page's news “OK” “should be a button”). **A button's
+  level is how likely it is to be used, never its place in a row** (BVJ,
+  the same day: “If there's a main action, that's primary. There might be multiple
+  other actions that are equally likely or relevant and they would all be
+  secondary buttons if they are weighted equally. The tertiary buttons come
+  into play when there is a third level of likelihood of use,” and “They
+  would be laid out to visually show that hierarchy, so they might look like
+  a row of primary, secondary, and tertiary, but that's not what decides it”). So the main action is filled, the answers as
+  likely as one another are all tinted however many there are, and plain
+  is for a third level of likelihood; the row is laid out in that order,
+  which shows the levels and doesn't set them. A box's or a bar's one
+  answer, a screen's second answer beside a filled one, and a question's
+  Cancel beside its yes are tinted; Cancel is plain only where backing out
+  is less likely than the other ways the question offers. A link is drawn as a link (its words,
   and on a line of its own the kit's arrow), never set in a row of
   buttons as one of them.
 - **A question asked in place takes the place of the button that asked

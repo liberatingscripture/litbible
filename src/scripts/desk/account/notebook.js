@@ -246,7 +246,7 @@ function showCode(ctx, { code, groups, after }) {
   const text = formatRecoveryCode(code);
 
   const shown = () => {
-    // The two ways to keep the code come before "I've saved it," so they are tinted (BVJ, 2026-12-19: plain is for tertiary buttons).
+    // The two ways to keep the code are as likely as each other, so both are tinted (BVJ, 2026-12-19: how likely a button is to be used sets its level).
     const copy = button(
       ui,
       WORDS.codeCopy,
@@ -507,8 +507,9 @@ async function endSignIn(ctx) {
 }
 
 /**
- * Ends a sign-in that has joined nothing, from the setup and join screens. `kind` is "tinted" where it is a
- * screen's second answer and plain where it is a third (BVJ, 2026-12-19: plain is for tertiary buttons).
+ * Ends a sign-in that has joined nothing, from the setup and join screens. `kind` is the caller's, by how likely
+ * leaving is there: tinted beside setup's one way on, plain under the join screen's ways to open the notebook, where
+ * it is the least likely answer (BVJ, 2026-12-19: likelihood sets a button's level, never its place in a row).
  */
 function signOutLink(ctx, kind = "quiet") {
   const { S, ui } = ctx;
@@ -820,7 +821,9 @@ function drawJoin(ctx, J, note) {
   }
   steps.push([WORDS.joinApprove, () => startApproval(ctx, J)]);
   if (J.ways.recovery) steps.push([WORDS.joinRecovery, () => drawRecovery(ctx, J)]);
-  // The first way filled, the next tinted, any after plain (BVJ, 2026-12-19: plain is for tertiary buttons).
+  // The ways come most likely first (a passkey that can open it, approval from another device, the recovery code, a
+  // last resort): the most likely filled, the next tinted, a third level plain. The order shows the levels; how likely
+  // each is sets them (BVJ, 2026-12-19).
   const ways = steps.map(([label, step], i) => button(ui, label, step, { kind: ["primary", "tinted"][i] ?? "quiet" }));
   // A request that waits (to start a new notebook, or to delete the account) is said here too,
   // with its Cancel for the sign-in that asked.
@@ -1139,6 +1142,8 @@ export async function showHome(ctx, note) {
             // With the key on this browser alone, coming back takes the recovery code or another device: keeping it here is
             // offered. So it is while the lists that say where the key lives haven't come (drawn again when they do).
             also: where === "device" || where === null ? [keep("tinted")] : [],
+            // With two ways to sign out offered, backing out is the less likely answer: plain. Alone beside the yes, tinted.
+            cancel: where === "device" || where === null ? "plain" : "tinted",
             onCancel: back,
           })
         : leaves.stop
@@ -1154,6 +1159,8 @@ export async function showHome(ctx, note) {
               yes: WORDS.signOutKeep,
               onYes: () => signOutNow({ clear: false, said: WORDS.signedOutKept }),
               also: [h("a", { class: "account__button account__button--plain kit-btn kit-btn--tinted", href: BACKUP_HREF, text: WORDS.signOutBackUp })],
+              // Waiting for the changes to reach the account is as likely as backing them up, so Cancel is tinted too.
+              cancel: "tinted",
               onCancel: back,
             });
       opener.hidden = true;
