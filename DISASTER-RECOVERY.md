@@ -185,8 +185,9 @@ two-step recovery codes, so the instructions find them.
 `LiberatingScriptureCollective`, as belonging to “a business or
 institution,” the Collective (so GitHub's Corporate Terms govern it, not
 the owner's personal account); nothing has moved into it. BVJ invited
-BDR to it the same day, and BDR's acceptance is ask 53
-(`STUDY-DESK-FOR-THE-APPS.md`). Its domain,
+BDR to it the same day, and BDR accepted on 2026-12-19 (ask 53,
+`STUDY-DESK-FOR-THE-APPS.md`), as a member until BVJ raises the role to
+owner. Its domain,
 `liberatingscripture.org`, is verified the same day (a TXT record,
 `_gh-LiberatingScriptureCollective-o`, in that zone at Cloudflare). After the format freezes (2026-12-22, moved up from December
 24), as a task of its own:
