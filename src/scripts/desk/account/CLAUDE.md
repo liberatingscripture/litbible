@@ -612,7 +612,16 @@ where accounts are closed (rule 11). The announcement popover stays off all thre
     (the spec's “A session new to the notebook”): `newUntil(S.account)`
     is the day, and `newSessionWords` stands where turning the option on,
     a new recovery code, adding or removing a way to sign in, and
-    approving a device would be; deleting says its request waits. Never
+    approving a device would be; deleting says its request waits.
+    **Its sentence is BVJ's** (E330, 2026-12-19, from the private beta's
+    first try, written for the ways to sign in, then “Do it in all places”):
+    “You signed in on this device for the first time within the past
+    seven days,” then the step named twice, when it can be done here and
+    that it can be done now “on a device you used to sign in more than
+    seven days ago” (`NEW_SESSION_STEPS`, the other steps' words
+    Claude's). A refusal names no step (“do this”), and `deleteWaitsNew`
+    and the help page open the same way. It replaced iOS's words, which
+    the website had taken everywhere (ask 24). Never
     draw one of those five for a reader to press and be refused: the
     service says whether a session is new only once it is open, so the
     home reads the account again before it draws them where its first

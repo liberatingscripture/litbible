@@ -1302,7 +1302,7 @@ export async function showHome(ctx, note) {
       const until = newUntil(S.account);
       if (H.lists.unknownKinds) row.append(h("p", { class: "account__hint", text: WORDS.e2eUpdate }));
       // A session that is new to the notebook can't turn it on yet, and is told when it can.
-      else if (until) row.append(h("p", { class: "account__hint", text: newSessionWords(until, ctx.locale) }));
+      else if (until) row.append(h("p", { class: "account__hint", text: newSessionWords(until, ctx.locale, "e2e") }));
       else {
         const opener = h("button", { type: "button", class: "account__button account__button--quiet kit-btn kit-btn--tinted", text: WORDS.e2eTurnOn, "data-account-e2e-on": true });
         opener.addEventListener("click", () => askTurnOn(row, opener));
@@ -1481,7 +1481,7 @@ export async function showHome(ctx, note) {
       return entry.input;
     }
     // A session that is new to the notebook approves no device, and is told when it can.
-    const inside = until ? [h("p", { class: "account__hint", text: newSessionWords(until, ctx.locale) })] : form;
+    const inside = until ? [h("p", { class: "account__hint", text: newSessionWords(until, ctx.locale, "device") })] : form;
     add.replaceChildren(
       head,
       h("p", { class: "account__hint", text: WORDS.addDeviceSpare }),
@@ -1497,7 +1497,7 @@ export async function showHome(ctx, note) {
     const until = newUntil(S.account);
     if (until) {
       // A new code is a new holder, which a session that is new to the notebook can't add yet.
-      box.append(h("p", { class: "account__hint", text: newSessionWords(until, ctx.locale) }));
+      box.append(h("p", { class: "account__hint", text: newSessionWords(until, ctx.locale, "recovery") }));
       recovery.replaceChildren(recovery.firstChild, box);
       return;
     }
@@ -1555,7 +1555,7 @@ export async function showHome(ctx, note) {
     // A suspended account is refused every change to its ways in, so none is offered (the stop says why).
     const suspended = connector.status()?.state === "suspended";
     if (until || suspended) {
-      ways.replaceChildren(ways.firstChild, list, until && !suspended ? h("p", { class: "account__hint", text: newSessionWords(until, ctx.locale) }) : null);
+      ways.replaceChildren(ways.firstChild, list, until && !suspended ? h("p", { class: "account__hint", text: newSessionWords(until, ctx.locale, "ways") }) : null);
       ways.hidden = !S.account || suspended;
       return;
     }

@@ -306,7 +306,7 @@ export const WORDS = Object.freeze({
   deleteWaits:
     "This sign-in hasn’t opened your Notebook, so the request waits seven days. Every device that holds your Notebook shows the request, and any of them can cancel it. After seven days your account and the synced copy of your Notebook are deleted.",
   deleteWaitsNew:
-    "You signed in here recently, so the request waits seven days. Every device that holds your Notebook shows the request, and any of them can cancel it. After seven days your account and the synced copy of your Notebook are deleted.",
+    "You signed in on this device for the first time within the past seven days, so the request waits seven days. Every device that holds your Notebook shows the request, and any of them can cancel it. After seven days your account and the synced copy of your Notebook are deleted.",
   deleteNow: "Delete my account",
   deleteAsk: "Ask to delete my account",
   deleteMore: "What is deleted, and what stays",
@@ -544,13 +544,30 @@ export function alreadyAsk(counts) {
 
 
 /**
- * What a session that is new to the notebook is told in place of a step it
- * can't take yet (the spec's "A session new to the notebook"; the sense of
- * the iOS app's words, ask 24). `until` is the time it stops being new.
+ * The step each place offers, said twice in newSessionWords: when it can be
+ * done here, and that it can be done now elsewhere. A refusal names no step
+ * (`failureWords`), and says "do this."
  */
-export function newSessionWords(until, locale) {
+const NEW_SESSION_STEPS = Object.freeze({
+  ways: ["add more ways to sign in", "add more ways now"],
+  e2e: ["turn on end-to-end encryption", "do it now"],
+  device: ["approve a new device", "approve it now"],
+  recovery: ["make a new recovery code", "make one now"],
+});
+const NEW_SESSION_ANY = ["do this", "do it now"];
+
+/**
+ * What a session that is new to the notebook is told in place of a step it
+ * can't take yet (the spec's "A session new to the notebook"). `until` is the
+ * time it stops being new, and `step` a key of NEW_SESSION_STEPS. The words
+ * are BVJ's (2026-12-19, from the private beta's first try), written for
+ * adding a way to sign in and asked for in every place, so the other steps
+ * take the same sentence with their own words.
+ */
+export function newSessionWords(until, locale, step) {
   const day = dayWords(until, locale);
-  return `You signed in here recently. To protect your Notebook, you can do this here ${day ? `after ${day}` : "in a few days"}, or now on a device you signed in on earlier.`;
+  const [later, now] = NEW_SESSION_STEPS[step] ?? NEW_SESSION_ANY;
+  return `You signed in on this device for the first time within the past seven days. To protect your Notebook, you can ${later} ${day ? `after ${day}` : "once those seven days have passed"}, or you can ${now} on a device you used to sign in more than seven days ago.`;
 }
 
 /** What Rename says once the name is kept (AC9-2): the name as it was cleaned and saved. */

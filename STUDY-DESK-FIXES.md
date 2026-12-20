@@ -8943,6 +8943,31 @@ word for word:
   entry. Left and Right move between words; Up and Down move between
   verses.” (`NO_WORD`, `tab-greek.js`).
   Status: built on the website, for BVJ to see on the branch's preview.
+- **E330, wording: what a sign-in in its first seven days is told.** BVJ,
+  2026-12-19, from the private beta's first try on `beta2027.litbible.net`,
+  with a screenshot of the account's “Ways to sign in” after signing in
+  again: change “You signed in here recently. To protect your Notebook, you
+  can do this here after December 26, 2026, or now on a device you signed
+  in on earlier.” to “You signed in on this device for the first time
+  within the past seven days. To protect your Notebook, you can add more
+  ways to sign in after December 26, 2026, or you can add more ways now on
+  a device you used to sign in more than seven days ago.” (the date is
+  worked out), then “Do it in all places.” **Built:** `newSessionWords`
+  takes the step (`NEW_SESSION_STEPS`, `desk-account-words.mjs`), so each
+  place says its own: the ways to sign in in BVJ's words, and on the same
+  pattern “turn on end-to-end encryption … or you can do it now,” “approve
+  a new device … or you can approve it now,” and “make a new recovery code
+  … or you can make one now” (Claude's). A refusal from the service names
+  no step (“do this … or you can do it now”); with no date the sentence
+  says “once those seven days have passed” (Claude's). Deleting's
+  `deleteWaitsNew` opens the same way, and the help page's “A new sign-in's
+  first seven days” ends “A device you used to sign in more than seven
+  days ago can.” The sentence was iOS's, taken by the website everywhere
+  (`STUDY-DESK-FOR-THE-APPS.md`, 101's words), so the apps hear of the
+  change. “This device” stands, though rule 22 of the account file keeps
+  “this browser” for where the notebook is kept: the sentence is about
+  signing in, and the words are BVJ's.
+  Status: built on the website, for BVJ to see on the branch's preview.
 
 **Work sessions** (proposed by Claude, 2026-11-02; a grouping of the open
 items above, not a decision. E4 is folded into E9, E10 is done on the

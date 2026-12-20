@@ -279,22 +279,23 @@ test("a browser that just signed in is new to the notebook: what waits seven day
   const page = second.page;
   const until7 = newUntil(page.ctx.S.account);
   assert.ok(until7, "the service says until when");
-  const told = newSessionWords(until7, "en-US");
+  // Each place names its own step in the same sentence.
+  const told = (step) => newSessionWords(until7, "en-US", step);
 
   const { section } = home();
   const e2e = section(WORDS.e2eTitle);
   assert.ok(e2e.textContent.includes(WORDS.e2eOff));
   assert.equal(page.button(WORDS.e2eTurnOn), null, "turning the option on waits");
-  assert.ok(e2e.textContent.includes(told));
+  assert.ok(e2e.textContent.includes(told("e2e")));
 
   const ways = section(WORDS.waysTitle);
   assert.equal(ways.querySelector("button"), null, "a way to sign in is neither added nor removed");
-  assert.ok(ways.textContent.includes(told));
+  assert.ok(ways.textContent.includes(told("ways")));
 
   const devices = section(WORDS.devicesTitle);
   devices.querySelector("details").open = true;
   assert.equal(devices.querySelector("details input"), null, "and no device is approved");
-  assert.ok(devices.querySelector("details").textContent.includes(told));
+  assert.ok(devices.querySelector("details").textContent.includes(told("device")));
   // Removing a device and renaming this one don't wait.
   assert.ok(page.button(WORDS.remove) && page.button(WORDS.rename));
 
@@ -567,7 +568,7 @@ test("a browser that was still new when its sign-in ran out is still new once it
   assert.ok(until7, "it takes the standing of the session it was, which is still new");
   const e2e = home().section(WORDS.e2eTitle);
   assert.equal(page.button(WORDS.e2eTurnOn), null);
-  assert.ok(e2e.textContent.includes(newSessionWords(until7, "en-US")));
+  assert.ok(e2e.textContent.includes(newSessionWords(until7, "en-US", "e2e")));
   assert.equal(home().section(WORDS.waysTitle).querySelector("button"), null);
 });
 
