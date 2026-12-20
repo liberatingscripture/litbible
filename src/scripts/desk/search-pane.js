@@ -430,7 +430,7 @@ export function createSearchPane({ paneId, env, getPlace, sheets = { addTarget, 
   const addBtn = make("button", "kit-btn kit-btn--filled search-pickbar__add", "Add to sheet…");
   addBtn.type = "button";
   addBtn.setAttribute("aria-haspopup", "dialog");
-  const cancelBtn = make("button", "kit-btn kit-btn--plain search-pickbar__cancel", "Cancel");
+  const cancelBtn = make("button", "kit-btn kit-btn--tinted search-pickbar__cancel", "Cancel");
   cancelBtn.type = "button";
   pickRow.append(pickCount, addNamed, addBtn, cancelBtn);
   pickbar.append(pickRow);
@@ -1312,7 +1312,7 @@ export function createSearchPane({ paneId, env, getPlace, sheets = { addTarget, 
     } catch (_) {
       if (n !== entrySeq) return;
       const fail = make("div", "desk-stab__failed");
-      const retry = button("Try again");
+      const retry = button("Try again", "kit-btn kit-btn--tinted");
       retry.addEventListener("click", () => openEntry(id));
       fail.append(make("p", null, "The glossary couldn’t be loaded."), retry);
       below(fail);

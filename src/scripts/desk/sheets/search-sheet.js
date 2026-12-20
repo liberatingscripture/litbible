@@ -283,7 +283,7 @@ let selectBtn = null;
 let foot = null;
 // What the last add put on a sheet, as its kind and its checks (E299; BVJ,
 // 2026-12-08): while the checks still stand as they were, the foot bar's
-// Add to sheet… is done, so it reads "Add to another sheet…" in the plain
+// Add to sheet… is done, so it reads "Add to another sheet…" in the tinted
 // look and Cancel, which can't take the add back, reads "Close" in the
 // filled one, each in its place. A check changed, another tab, Undo, or
 // Select ended puts them back.
@@ -339,7 +339,7 @@ function drawFoot() {
     count.setAttribute("role", "status");
     const add = button("Add to sheet…", "kit-btn kit-btn--filled search-pickbar__add");
     add.setAttribute("aria-haspopup", "dialog");
-    const cancel = button("Cancel", "kit-btn kit-btn--plain search-pickbar__cancel");
+    const cancel = button("Cancel", "kit-btn kit-btn--tinted search-pickbar__cancel");
     cancel.addEventListener("click", () => {
       setSelecting(false);
       selectBtn?.focus();
@@ -369,9 +369,9 @@ function drawFoot() {
   const done = Boolean(k) && addedSig !== null && addedSig === ticksSig(kind);
   setWords(foot.add, done ? "Add to another sheet…" : "Add to sheet…");
   foot.add.classList.toggle("kit-btn--filled", !done);
-  foot.add.classList.toggle("kit-btn--plain", done);
+  foot.add.classList.toggle("kit-btn--tinted", done);
   setWords(foot.cancel, done ? "Close" : "Cancel");
-  foot.cancel.classList.toggle("kit-btn--plain", !done);
+  foot.cancel.classList.toggle("kit-btn--tinted", !done);
   foot.cancel.classList.toggle("kit-btn--filled", done);
 }
 
@@ -546,7 +546,7 @@ async function openPanel(bar) {
   const intro = make("p", "desk-gather__note", "Or add them to one of your sheets:");
   const list = make("ul", "desk-gather__sheets");
   // An ordinary button (E126), as every Cancel is.
-  const cancel = button("Cancel");
+  const cancel = button("Cancel", "desk-gather__btn desk-gather__btn--tinted");
   const actions = make("div", "desk-gather__actions");
   actions.append(fresh, cancel);
   panel.append(heading, actions, intro, list);

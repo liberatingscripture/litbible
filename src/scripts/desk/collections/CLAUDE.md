@@ -409,8 +409,8 @@ the pane's id as `idSuffix`, and keeps what only a pane has:
   built (DK6-10).
 - **The list's "New collection…" opens its form in place** (E190; BVJ,
   2026-11-19, "like the sheets pane does"): a card under the button's row (the chooser's `desk-sheet__passage-form`), holding the name
-  window's form (`nameForm`). The opener reads "Cancel" in the ordinary
-  look while it is open (E121), so Create is the one primary. The list is
+  window's form (`nameForm`). The opener reads "Cancel," tinted, while
+  it is open (E121; tinted since 2026-12-19), so Create is the one primary. The list is
   drawn again at every change, so the form's words live in the host's
   `listState` (`viewHost`) and a redraw keeps it open with them; Cancel,
   Escape or the opener forget them. Choosing rows puts it away
@@ -949,7 +949,8 @@ second draft of the mocks takes from where:
   primary, now the kit's filled; BVJ, 2026-11-19, E169): "New collection…"
   on the list, as "New sheet…" is on the Sheets list, and "Add ▾" on one
   collection,
-  whose passage form's Add stays plain. Its menu is the desk's button
+  whose heading forms' Add is tinted (BVJ, 2026-12-19: plain is for a
+  tertiary button only), as is "Add to sheet…" beside it. Its menu is the desk's button
   menu (`desk/button-menu.js`, the sheet gap pill's, `desk-pane__menu`),
   its caret drawn small after the word (E177). The members are the
   desk's own rows (`record-rows.js`), each on a sheet (below), and group
@@ -1058,7 +1059,7 @@ second draft of the mocks takes from where:
 - **The undo bar** is `showUndo`'s, with its `link`.
 - **New collection, All collections, and the label's shortcut** are E154's
   pick window (`openPickWindow`, `desk-pick`), with `desk-editor__actions`
-  (Cancel plain, the save button filled). The list's New collection
+  (Cancel tinted, the save button filled). The list's New collection
   form (E190) is the Sheets chooser's card with the name window's fields
   inside, which take the size of the words around them on the field's fill.
   **Every field on the page is the kit's field**, the paper with a 3:1

@@ -657,7 +657,7 @@ export function createSheetText({ html, label, placeholder, idPrefix, onChange }
   linkApply.type = "submit";
   const linkRemove = make("button", "desk-rich-link__button", "Remove");
   linkRemove.type = "button";
-  const linkCancel = make("button", "desk-rich-link__button", "Cancel");
+  const linkCancel = make("button", "desk-rich-link__button desk-rich-link__button--tinted", "Cancel");
   linkCancel.type = "button";
   const linkError = make("p", "desk-rich-link__error");
   linkError.id = `${idPrefix}-link-error`;
@@ -678,6 +678,10 @@ export function createSheetText({ html, label, placeholder, idPrefix, onChange }
     linkAnchor = closestIn(lastRange?.startContainer, "a");
     linkInput.value = linkAnchor?.getAttribute("href") ?? "";
     linkRemove.hidden = !linkAnchor;
+    // Beside Apply the second answer is tinted: Remove where the link stands, else Cancel, which is plain
+    // as a third (BVJ, 2026-12-19: plain is for tertiary buttons).
+    linkRemove.classList.toggle("desk-rich-link__button--tinted", Boolean(linkAnchor));
+    linkCancel.classList.toggle("desk-rich-link__button--tinted", !linkAnchor);
     showLinkError(null);
     linkForm.hidden = false;
     showTools();

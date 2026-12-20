@@ -70,6 +70,7 @@ export function templateChooser({ opener, mine = [], idSuffix, onPick }) {
   const showState = (open) => {
     opener.textContent = open ? "Cancel" : shutName;
     opener.classList.toggle("desk-sheet__btn--primary", !open);
+    opener.classList.toggle("desk-sheet__btn--tinted", open);
     opener.setAttribute("aria-expanded", String(open));
   };
   const box = make("div", "desk-sheet__passage-form desk-sheet__templates");
@@ -174,7 +175,7 @@ export function mySheetsList(host, { sheets, mine }) {
   // A sheet file someone sent (SH-25) opens as their link would, in Study's
   // shared place; what was wrong with one shows under the head.
   if (canImportFile()) {
-    const file = button(IMPORT_LABEL);
+    const file = button(IMPORT_LABEL, "desk-sheet__btn desk-sheet__btn--tinted");
     file.dataset.focusKey = "import-file";
     file.addEventListener("click", () => importSheetFile({ problem: (text) => listProblem(host, text) }));
     acts.append(file, describe(file, IMPORT_HINT));

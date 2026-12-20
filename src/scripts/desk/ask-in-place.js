@@ -57,7 +57,7 @@ export function openAskInPlace({ slot, question, confirm, failed, onCancel, onCo
   failure.hidden = true;
   const yes = el("button", "kit-btn kit-btn--danger", confirm);
   yes.type = "button";
-  const no = el("button", "kit-btn kit-btn--plain", "Cancel");
+  const no = el("button", "kit-btn kit-btn--tinted", "Cancel");
   no.type = "button";
   const buttons = el("div", "desk-ask__buttons");
   buttons.append(yes, no);

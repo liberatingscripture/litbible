@@ -127,12 +127,12 @@ export function openShareDialog(sheet, opener) {
   // E301 (BVJ, 2026-12-09): a new email in the reader's own email program,
   // with the subject and a line before the link written, and no one in To.
   // Nothing passes through the site, and it goes from the reader's account.
-  const email = button(EMAIL_LABEL);
+  const email = button(EMAIL_LABEL, "desk-sheet__btn desk-sheet__btn--tinted");
   // Shown, and Email… described by it, only while the link is too long for it.
   const emailNote = make("p", "sheets-page__dialog-note sheets-page__dialog-note--after", EMAIL_TOO_LONG);
   emailNote.id = "sheet-share-email-note";
   emailNote.hidden = true;
-  const saveFile = button(EXPORT_LABEL);
+  const saveFile = button(EXPORT_LABEL, "desk-sheet__btn desk-sheet__btn--tinted");
   saveFile.title = `A sheet file (.md) of the sheet, which opens on another computer with “${IMPORT_LABEL}” in Study`;
   const saveFileHint = describe(saveFile, `A sheet file (.md) of the sheet, which opens on another computer with “${IMPORT_LABEL}” in Study.`);
   // Save as is the other kind of file (E37), and a PDF is there too: say where.

@@ -205,7 +205,7 @@ export async function openManageLabels({ store, ctx, trigger = null, announce = 
       input.setAttribute("aria-label", `New name for label ${label.name}`);
       const save = el("button", "kit-btn kit-btn--tinted", "Save");
       save.type = "submit";
-      const cancel = el("button", "kit-btn kit-btn--plain", "Cancel");
+      const cancel = el("button", "kit-btn kit-btn--tinted", "Cancel");
       cancel.type = "button";
       rform.append(input, save, cancel);
       li.replaceChildren(rform);
@@ -304,7 +304,8 @@ export async function openManageLabels({ store, ctx, trigger = null, announce = 
       group.setAttribute("aria-labelledby", text.id);
       const yes = el("button", "kit-btn kit-btn--tinted", held.total === 1 ? "Yes, keep it" : "Yes, keep them");
       yes.type = "button";
-      const no = el("button", "kit-btn kit-btn--plain", "No, just delete the label");
+      // The second answer is tinted and Cancel, the third, plain (BVJ, 2026-12-19: plain is for tertiary buttons).
+      const no = el("button", "kit-btn kit-btn--tinted", "No, just delete the label");
       no.type = "button";
       const cancel = el("button", "kit-btn kit-btn--plain", "Cancel");
       cancel.type = "button";

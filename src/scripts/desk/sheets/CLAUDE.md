@@ -532,11 +532,16 @@ inventory and that no desk rule paints a control.
    the LIT pane's way back (E168: queue Q19), whose arrow stays an
    arrow, since the bar's chevrons step a chapter, and the lists' other
    commands while rows are chosen (Duplicate, Add to collection…, Choose
-   all, Clear; E286).
-3. **Plain**: everything else, words or an icon with no box until pointed
-   at (CT-23): the command row, a margin note's Edit, Cancel, the Layout
-   window's actions, the steppers, and every close. E159 holds for tinted
-   and filled only (CT-26).
+   all, Clear; E286), and **every second answer** (BVJ, 2026-12-19: plain
+   is for a tertiary button only): a Cancel beside its Save, Add, or yes,
+   a window's or a bar's one answer, Try again, "Open a sheet file…," the
+   commercial check's two, the Share dialog's Email… and "Save file."
+3. **Plain**: a third answer and the commands of a tool surface, words or
+   an icon with no box until pointed at (CT-23): the command row, a margin
+   note's Edit, a Cancel where a second way stands beside it (the Share
+   dialog's, the link editor's beside Remove), the Layout window's
+   actions, the steppers, and every close. E159 holds for tinted and
+   filled only (CT-26).
 4. **Danger**: every Delete, in red words, never filled.
 Rows (a menu's, a list's, the Print menu's choices), tabs (the panel's),
 rows of choices (the Greek's Dictionary, a collection's order), fields,
@@ -635,8 +640,8 @@ and the layout, is in `src/scripts/desk/CLAUDE.md`.
   (SH-40). **"New sheet…" opens the template
   chooser** (`templateChooser`, which `mySheetsList` draws under the
   list's head). While the chooser is open
-  that button reads "Cancel" in the ordinary look, not the primary green
-  (E121; `showState` is its one state change). **The chooser holds no Cancel
+  that button reads "Cancel," tinted, not the primary green (E121; tinted,
+  not plain, since 2026-12-19; `showState` is its one state change). **The chooser holds no Cancel
   of its own** (E218; BVJ, 2026-11-21: "Pick one"; the top one stayed): that
   button is the only Cancel, and Escape closes the list too. **The editor's own list
   view is `my-sheets.js`** (Audit 6, LG6-2): `mySheetsList` and
@@ -1554,7 +1559,7 @@ M5, M9, S8 and "Order of work", 3k). Six things to know:
   to sheet… · Cancel," drives the head row of the tab showing, so the counts,
   the chooser and the write are as described. The chooser and its "Open
   sheet" line show in the foot bar (`#search-pickbar`). **Once an add lands
-  its buttons read "Add to another sheet…" (plain) and "Close" (filled)**,
+  its buttons read "Add to another sheet…" (tinted) and "Close" (filled)**,
   each in its place, while the checks stand as they were (E299; BVJ,
   2026-12-08: “same positions, but the styling flipped”; `addedSig`); a
   check changed, another tab, Undo, a new query, or Select ended puts

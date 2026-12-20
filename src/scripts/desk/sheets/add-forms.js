@@ -156,7 +156,7 @@ export async function openFromNotes(host, box, close) {
   const items = notebookItems(sheet, records);
   const hasPassages = sheet.modules.some((m) => m?.type === "passage");
   box.replaceChildren(make("p", "desk-sheet__from-title", hasPassages ? "From my notes on this sheet’s passages" : "From my notes"));
-  const cancel = button("Cancel", "desk-sheet__btn desk-sheet__btn--quiet");
+  const cancel = button("Cancel", "desk-sheet__btn desk-sheet__btn--tinted");
   cancel.addEventListener("click", () => close(true));
   const fromCollection = collectionChoice(host, records, box, close);
   if (!items.length) {
@@ -264,7 +264,7 @@ export async function openPassageForm(host, form, target = null, { focus = true 
   input.type = "text";
   input.placeholder = "A reference, such as John 3:16–18";
   input.setAttribute("aria-label", "Passage to add");
-  const go = make("button", "desk-sheet__btn", "Add");
+  const go = make("button", "desk-sheet__btn desk-sheet__btn--primary", "Add");
   go.type = "submit";
   const problem = make("p", "desk-sheet__problem");
   problem.setAttribute("role", "alert");
