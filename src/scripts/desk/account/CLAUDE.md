@@ -25,8 +25,8 @@ request that waits and a device that joined are also said on the page
 being read** (BVJ, 2026-11-25), by the sync's own code:
 `src/scripts/desk/sync/CLAUDE.md`, rule 11. Not built: the final words of
 the first-time choice (step 4j). Sign in with Apple and with Google are on,
-each button drawn by its company's rules, and neither is yet tried against
-the real provider (rule 19). **The choices Claude made while building are BVJ's
+each button drawn by its company's rules, and BVJ tried both from the beta
+address against production on 2026-12-19 (rule 19). **The choices Claude made while building are BVJ's
 now** (2026-11-25, “yes” to each of the eight listed under step 4h): the
 header's tiles, its “Sign out,” and “Account” in the menu sheet (rule
 17), a heading not drawn twice (rule 18), no announcement here
@@ -479,11 +479,13 @@ where accounts are closed (rule 11). The announcement popover stays off all thre
     it). A provider is offered only when the service lists it **and**
     `PROVIDER_CLIENTS` has the website's client id for it (BDR's two,
     which the service's `*_CLIENT_IDS` list); with none set the page asks
-    the service nothing more and draws no button. **Neither has been
-    tried from the website against the real provider yet**
-    (`STUDY-DESK.md`, "Before accounts open," "Apple and Google": Google
-    from the dev server with `?account=preview`, Apple from the beta
-    address, which alone has its return address registered).
+    the service nothing more and draws no button. **BVJ tried both from
+    the beta address against production on 2026-12-19**, in Chrome
+    (`STUDY-DESK.md`, "Before accounts open," "Apple and Google," step
+    5): each signs in, a sign-in canceled on the provider's page comes
+    back, and both return addresses work. Adding Google to an account
+    made with a passkey worked; after signing in again, adding a way
+    waited its seven days, as rule 26 says (E330 came of it).
     The flow is a navigation to the provider's page and back with the
     identity token after the `#`: no script of theirs and no new origin in
     the CSP. The page keeps the service's challenge and a random `state`
@@ -612,7 +614,16 @@ where accounts are closed (rule 11). The announcement popover stays off all thre
     (the spec's “A session new to the notebook”): `newUntil(S.account)`
     is the day, and `newSessionWords` stands where turning the option on,
     a new recovery code, adding or removing a way to sign in, and
-    approving a device would be; deleting says its request waits. Never
+    approving a device would be; deleting says its request waits.
+    **Its sentence is BVJ's** (E330, 2026-12-19, from the private beta's
+    first try, written for the ways to sign in, then “Do it in all places”):
+    “You signed in on this device for the first time within the past
+    seven days,” then the step named twice, when it can be done here and
+    that it can be done now “on a device you used to sign in more than
+    seven days ago” (`NEW_SESSION_STEPS`, the other steps' words
+    Claude's, which BVJ kept: “Yes, keep them”). A refusal names no step (“do this”), and `deleteWaitsNew`
+    and the help page open the same way. It replaced iOS's words, which
+    the website had taken everywhere (ask 24). Never
     draw one of those five for a reader to press and be refused: the
     service says whether a session is new only once it is open, so the
     home reads the account again before it draws them where its first
