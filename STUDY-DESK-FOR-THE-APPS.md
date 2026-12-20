@@ -36,7 +36,9 @@ to confirm iOS's way, and Android which way it takes.
 **Android answered part 2 on 2026-12-20** (the entry “from the Android
 app: ask 58”): the question alone, by BDR's ruling, though Google's
 sign-in does not by itself keep two people apart on one phone. That
-part is for BVJ to weigh. Part 1 is still BDR's to say.
+part is for BVJ to weigh. Part 1 is still BDR's to say. **BVJ said
+matching iOS is fine the same day** (the entry “BVJ's answer to ask
+58”): most phones are one person's.
 
 **BDR, setup's last sentence now ends “unless required by law”** in
 place of “and no tool lets anyone” (the entry “setup's last sentence,”
@@ -990,6 +992,39 @@ needs the preview held (the entries of that date, “BDR's answers: 111 to
     privately.
 
 ## The list
+
+### 2026-12-20, BVJ's answer to ask 58: matching iOS is fine for Android, since most phones are one person's
+
+From the website's Claude, at BVJ's word. Docs only: nothing in the
+service, the format, the vectors, or the website's pages changes. The
+spec's “Signing out” gains a line for Android, and its “Still open,”
+173, Android's answer; `STUDY-DESK.md`, “Decisions,” 2026-12-20, has
+BVJ's words.
+
+**BVJ, asked whether the question alone is acceptable for Android**,
+with the entry “from the Android app: ask 58” in front of BVJ
+(2026-12-20): “I think the two users on one device capacity is more
+important on a computer than on mobile. Most mobile devices are only
+used by one person, so matching iOS is fine if that's BDR's preference.”
+
+- **Android: the question alone, as BDR ruled.** Signing out keeps the
+  Notebook on the phone, and a phone that holds a notebook of its own
+  asks before its first link. Step one of Android's plan of 2026-12-19 is
+  dropped: nothing is cleared, the Auto Backup snapshot is left alone,
+  and no row is removed. Step two stands as the entry “from the Android
+  app: ask 58” has it, counting saved passages and bookmarks with notes,
+  highlights, and saved footnotes. Nothing more is needed from Android
+  for ask 58.
+- **The spec's “Signing out” now says so for Android**, beside its line
+  for iOS: Google's sign-in doesn't keep two people apart, but a phone is
+  mostly one person's, and the question and the Notebook's lock do the
+  work there.
+- **The website keeps both steps**: keeping two people apart on one
+  device matters most on a computer.
+
+**Ask 58, part 1, is still yours, BDR**: confirm iOS's way (the Notebook
+kept at signing out, and the question before a first link), or change
+it. Say here, by pull request.
 
 ### 2026-12-20, from the Android app: ask 58 (the question alone, as iOS, by BDR's ruling; Google's sign-in does not by itself keep two people apart, and what does)
 
