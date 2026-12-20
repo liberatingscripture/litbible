@@ -4,10 +4,11 @@
    tray's text size and spacing like the license page.
 
    Each entry is an article: what it is about and its day over its title, its
-   summary a step larger, its pictures side by side, what is in it (a name
-   over a sentence or two), any closing paragraphs, and its ways in. Space
-   sets the entries apart, and a hairline over each, as Release Notes' months
-   are set apart. Its colors are the tokens', so night needs nothing here.
+   summary a step larger, its pictures, what is in it (a name over a sentence
+   or two), each section under its heading, any closing paragraphs, and its
+   ways in. Space sets the entries apart, and a hairline over each, as
+   Release Notes' months are set apart. Its colors are the tokens'; night's
+   one rule of its own shows a picture's night copy in place of the day's.
    ========================================================= */
 
 .whats-new-page {
@@ -115,6 +116,41 @@
   break-inside: avoid;
 }
 
+/* A picture wider than tall (a computer's screen) takes the column, its
+   edge a hairline at a card's corners, so a page's paper doesn't run into
+   the page's own. */
+.whats-new-entry__picture--wide {
+  width: 100%;
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-float);
+}
+
+/* A picture taken by day and by night: the reader's theme picks one, by
+   both of the site's ways (the OS's and the reader's choice), so a page
+   lit by day never lights up a dark one. The hidden copy is lazy and out
+   of the flow, so it isn't fetched. */
+.whats-new-entry__picture--night {
+  display: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .whats-new-entry__picture--day {
+    display: none;
+  }
+
+  :root:not([data-theme="light"]) .whats-new-entry__picture--night {
+    display: block;
+  }
+}
+
+:root[data-theme="dark"] .whats-new-entry__picture--day {
+  display: none;
+}
+
+:root[data-theme="dark"] .whats-new-entry__picture--night {
+  display: block;
+}
+
 /* What is in it: each part's name over its sentence or two. */
 .whats-new-parts {
   display: grid;
@@ -129,6 +165,20 @@
 
 .whats-new-part__text {
   margin: 0;
+}
+
+/* A section: an entry that tells two things tells each under a heading,
+   with a step more space over it than between its parts. */
+.whats-new-section__heading {
+  font-family: var(--font-display);
+  font-size: calc(var(--size-subhead) * var(--reading-scale, 1));
+  line-height: var(--leading-subhead);
+  font-weight: 500;
+  margin: var(--space-6) 0 0;
+}
+
+.whats-new-section__text {
+  margin: var(--space-2) 0 0;
 }
 
 .whats-new-entry__body {

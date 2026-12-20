@@ -7238,21 +7238,42 @@ From BVJ's messages after Checkpoint B (2026-12-01):
   launch's id, `study-opening`, and the launch's window and “Study · New”
   open it there; anything else opens the page's top. Claude's calls, each
   BVJ's to change: no rail, since BVJ's Q305 answer names Release Notes,
-  the page's sibling, as without; no filter by kind while there are three
-  entries; the ways in are Read John 1 and How this site is made, Open
-  Study and Study help, and See the apps; the day is the third ink until
-  pointed at, as Release Notes' is; the parts' names are the text face at
-  600, with no icons, since the Greek has none in Study to match. Still
-  open: whether Study's entry and the new site's get pictures too (Claude
-  would take them from the preview, by day and by night, once Study's
-  look is settled), and every entry's words and dates, which Study Desk
-  Phase 6 reviews as before (Q3).
+  the page's sibling, as without; no filter by kind while there are so few
+  entries; the day is the third ink until pointed at, as Release Notes'
+  is; the parts' names are the text face at 600, with no icons, since the
+  Greek has none in Study to match.
+  **BVJ, the same day, on the preview: “Let's merge the new look and Study
+  as one announcement. Include screenshots.”** So the launch is one entry,
+  `study-opening`, since one merge opens both (Q373, Q375): a summary that
+  says both, then a section for each under a heading (`h3`), “A new look”
+  (“Here is what you may notice.” and its five parts) and “Study, in a
+  public beta” (its first paragraph and its four features), the beta's
+  paragraph after them, and four ways in: Read John 1, Open Study, Study
+  help, and How this site is made. Each section shows a computer's
+  screen: the Read page at John 1 with the Notebook beside the text, and
+  Study in three panes (John 1, the Greek, and the chapter's footnotes),
+  each with a night copy that the page shows in the reader's night (CSS,
+  by both of the site's ways), so a page lit by day never lights up a dark
+  one. They are 1200×750 WebP, about 100 KB each, taking the column in a
+  hairline at a card's corners. `npm run build:whats-new-shots` takes them
+  from a built site in headless Chrome, with Study's state made by its own
+  model, as a reader who has met the tour sees them, so they are retaken
+  from the launch's build. Claude's calls: the entry's kind is “The site”
+  (Study is a page of it); its title, “A new look for the site, and
+  Study”; the screenshots' corners, a card's (`--radius-float`). Still
+  open: every entry's words and dates, which Study Desk Phase 6 reviews as
+  before (Q3), and the pictures, retaken at the launch.
   On the built site at 1024 wide and in the pane's phone (375×812): each
   entry draws whole, an entry linked by its address lands under the header
   with its day in green, and the phones sit side by side in the column;
   OpenDyslexic at Extra large by night left nothing past the window's edge
-  at 320 or 375; the console was clean. `npm test`, `npm run check`, and
-  `npm run check:links` pass.
+  at 320 or 375; the console was clean. After the merge, in headless
+  Chrome at 1280 by day and by night, 375 by night, and 320 in
+  OpenDyslexic at Extra large: each theme shows its own copy of both
+  screenshots, the other copy unfetched on a first visit, nothing runs past
+  the window, and the screenshots fill the column (584px on a computer,
+  327 on a phone). `npm test`, `npm run check`, and `npm run check:links`
+  pass.
   Cost: none left.
 
 ## Questions answered before the run

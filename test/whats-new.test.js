@@ -11,6 +11,7 @@ import {
   KINDS,
   WHATS_NEW,
   checkEntry,
+  picturesOf,
   whatsNewHref,
   whatsNewHrefFor,
   writtenDate,
@@ -22,6 +23,23 @@ const read = (rel) => readFileSync(join(root, rel), "utf8");
 const page = read("src/pages/whats-new.astro");
 const data = read("src/lib/whats-new.mjs");
 const css = read("src/styles/pages/whats-new.css");
+
+/** An entry's parts, its sections' included. */
+const partsOf = (e) => [e.parts ?? [], ...(e.sections ?? []).map((s) => s.parts ?? [])].flat();
+/** The HTML an entry holds: its summary, sections' paragraphs, parts, and body. */
+const htmlOf = (e) => [e.summary, ...(e.sections ?? []).map((s) => s.text ?? ""), ...partsOf(e).map((p) => p.text), ...(e.body ?? [])];
+/** Every word a reader sees or hears of an entry, tags taken out. */
+const wordsOf = (e) =>
+  [
+    e.title,
+    ...htmlOf(e),
+    ...(e.sections ?? []).map((s) => s.heading),
+    ...partsOf(e).map((p) => p.name),
+    ...picturesOf(e).map((p) => p.alt),
+    ...(e.links ?? []).map((l) => l.label),
+  ]
+    .join(" ")
+    .replace(/<[^>]*>/g, "");
 
 test("every entry is whole, and the entries are newest first with unique ids", () => {
   const problems = WHATS_NEW.flatMap(checkEntry);
@@ -47,6 +65,25 @@ test("checkEntry names what is wrong with an entry", () => {
   assert.match(said({ ...good, parts: [{ name: "N" }] }), /parts\[0\] has no text/);
   assert.match(said({ ...good, body: "one paragraph" }), /body is a list/);
   assert.match(said({ ...good, color: "green" }), /color is not part of an entry/);
+  const shot = { src: "/a.webp", alt: "A", width: 2, height: 1 };
+  assert.deepEqual(checkEntry({ ...good, pictures: [{ ...shot, night: "/a-night.webp" }] }), []);
+  assert.match(said({ ...good, pictures: [{ ...shot, night: "a-night.webp" }] }), /night copy that is no file on this site/);
+  const section = { heading: "H", text: "T", pictures: [shot], parts: [{ name: "N", text: "T" }] };
+  assert.deepEqual(checkEntry({ ...good, sections: [section, { heading: "H2", text: "T" }] }), []);
+  assert.match(said({ ...good, sections: [] }), /sections is a list with something in it/);
+  assert.match(said({ ...good, sections: [{ ...section, heading: "" }] }), /sections\[0\] has no heading/);
+  assert.match(said({ ...good, sections: [{ heading: "H" }] }), /sections\[0\] has nothing under its heading/);
+  assert.match(said({ ...good, sections: [{ heading: "H", text: " " }] }), /has a text with no words/);
+  assert.match(said({ ...good, sections: [{ heading: "H", parts: [{ name: "N" }] }] }), /sections\[0\]: parts\[0\] has no text/);
+  assert.match(said({ ...good, sections: [{ heading: "H", pictures: [{ ...shot, alt: "" }] }] }), /sections\[0\]: pictures\[0\] has no alt text/);
+  assert.match(said({ ...good, sections: [{ ...section, links: [] }] }), /links is not part of a section/);
+});
+
+test("picturesOf gathers an entry's pictures and its sections'", () => {
+  const a = { src: "/a.webp" };
+  const b = { src: "/b.webp" };
+  assert.deepEqual(picturesOf({ pictures: [a], sections: [{ heading: "H", pictures: [b] }, { heading: "I", text: "T" }] }), [a, b]);
+  assert.deepEqual(picturesOf({}), []);
 });
 
 test("every kind is named, and every entry's kind is one of them", () => {
@@ -54,16 +91,32 @@ test("every kind is named, and every entry's kind is one of them", () => {
   for (const e of WHATS_NEW) assert.ok(Object.hasOwn(KINDS, e.kind), e.id);
 });
 
-test("a picture's file is in public/ at the size the entry says", async () => {
+test("a picture's file, and its night copy's, is in public/ at the size the entry says", async () => {
   const sharp = (await import("sharp")).default;
   for (const e of WHATS_NEW) {
-    for (const p of e.pictures ?? []) {
-      const file = join(root, "public", p.src);
-      assert.ok(existsSync(file), `${e.id}: ${p.src} is not in public/`);
-      const { width, height } = await sharp(file).metadata();
-      assert.deepEqual([width, height], [p.width, p.height], `${e.id}: ${p.src} is ${width}×${height}`);
+    for (const p of picturesOf(e)) {
+      for (const src of [p.src, p.night].filter(Boolean)) {
+        const file = join(root, "public", src);
+        assert.ok(existsSync(file), `${e.id}: ${src} is not in public/`);
+        const { width, height, format } = await sharp(file).metadata();
+        assert.equal(format, "webp", `${e.id}: ${src} is WebP (public/CLAUDE.md, images)`);
+        assert.deepEqual([width, height], [p.width, p.height], `${e.id}: ${src} is ${width}×${height}`);
+      }
     }
   }
+});
+
+test("the launch's pictures are the ones the screenshot script writes", () => {
+  const script = read("scripts/build-whats-new-shots.mjs");
+  const launch = WHATS_NEW.find((e) => e.id === "study-opening");
+  for (const p of picturesOf(launch)) {
+    for (const [src, time] of [[p.src, "day"], [p.night, "night"]]) {
+      const m = src.match(/^\/images\/whats-new\/(.+)-(day|night)\.webp$/);
+      assert.ok(m && m[2] === time, `${src} is a ${time} file of the script's`);
+      assert.ok(script.includes(`name: "${m[1]}"`), `the script takes ${m[1]}`);
+    }
+  }
+  assert.ok(read("package.json").includes('"build:whats-new-shots": "node scripts/build-whats-new-shots.mjs"'));
 });
 
 test("a way in goes to a page this site builds", () => {
@@ -91,9 +144,17 @@ test("the page draws every part of an entry from the data", () => {
     "entry.summary",
     "entry.pictures",
     "entry.parts",
+    "entry.sections",
+    "block.heading",
+    "block.text",
+    "block.pictures",
+    "block.parts",
+    "picture.night",
     "entry.body",
     "entry.links",
   ]) assert.ok(page.includes(part), part);
+  assert.match(page, /<h3 class="whats-new-section__heading">\{block\.heading\}<\/h3>/, "a section's heading is the level under the entry's title");
+  assert.match(page, /picture\.width > picture\.height && "whats-new-entry__picture--wide"/, "a picture wider than tall takes the column");
   assert.match(page, /<article class="whats-new-entry" id=\{entry\.id\}/, "each entry is an article with its id");
   assert.match(page, /<a class="whats-new-entry__date" href=\{`#\$\{entry\.id\}`\}>/, "its day links the entry itself");
   assert.match(page, /<a class="kit-go" href=\{link\.href\}>\{link\.label\}<\/a>/, "a way in stands alone, with the kit's arrow");
@@ -116,8 +177,11 @@ test("a header mark or a launch opens the page at the entry that shares its id",
   assert.equal(whatsNewHrefFor(news, "about", entries), "/whats-new");
 });
 
-test("Study's entry shares the launch's id, the one /privacy's cookie names", () => {
-  assert.ok(WHATS_NEW.some((e) => e.id === "study-opening" && e.kind === "study"));
+test("the launch's one entry, the new look and Study, shares the launch's id, the one /privacy's cookie names", () => {
+  const launch = WHATS_NEW.find((e) => e.id === "study-opening");
+  assert.ok(launch, "the launch has an entry");
+  assert.deepEqual(launch.sections?.map((s) => s.heading), ["A new look", "Study, in a public beta"], "one announcement tells both (BVJ, 2026-12-19)");
+  assert.equal(WHATS_NEW.filter((e) => e.date === launch.date).length, 1, "and no second entry for the launch's day");
   assert.match(read("src/pages/privacy.astro"), /lit_launch_study-opening/);
   if (LAUNCH) assert.equal(whatsNewHref(LAUNCH.id), `/whats-new#${LAUNCH.id}`, "the launch's window opens its entry");
 });
@@ -144,18 +208,12 @@ test("neither the page nor the data names the design's code name or the old desk
 
 test("no em dashes, and curly quotes in what a reader sees", () => {
   for (const text of [page, data]) assert.ok(!text.includes("—"));
-  for (const e of WHATS_NEW) {
-    const words = [e.title, e.summary, ...(e.body ?? []), ...(e.parts ?? []).flatMap((p) => [p.name, p.text]), ...(e.links ?? []).map((l) => l.label)]
-      .join(" ")
-      .replace(/<[^>]*>/g, "");
-    assert.doesNotMatch(words, /['"]/, `${e.id} has a straight quote`);
-  }
+  for (const e of WHATS_NEW) assert.doesNotMatch(wordsOf(e), /['"]/, `${e.id} has a straight quote`);
 });
 
 test("a link that leaves the site opens in a new tab", () => {
   for (const e of WHATS_NEW) {
-    const html = [e.summary, ...(e.body ?? []), ...(e.parts ?? []).map((p) => p.text)].join(" ");
-    for (const m of html.matchAll(/<a\s[^>]*href="(https?:[^"]+)"[^>]*>/g)) {
+    for (const m of htmlOf(e).join(" ").matchAll(/<a\s[^>]*href="(https?:[^"]+)"[^>]*>/g)) {
       assert.match(m[0], /target="_blank"/);
       assert.match(m[0], /rel="noopener noreferrer"/);
     }
@@ -166,4 +224,14 @@ test("the page follows the Display tray's size, and its column is in --ch", () =
   assert.match(css, /\.whats-new-page \{[^}]*font-size: calc\(1em \* var\(--reading-scale, 1\)\)/);
   assert.match(css, /max-width: calc\(65 \* var\(--ch\)\)/);
   assert.doesNotMatch(css.replace(/\/\*[\s\S]*?\*\//g, ""), /\d+ch\b/, "never the ch unit");
+});
+
+test("a night copy shows in the reader's night, by both of the site's ways", () => {
+  const flat = css.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, " ");
+  assert.match(flat, /\.whats-new-entry__picture--night \{ display: none; \}/, "hidden by day");
+  for (const root of [':root:not\\(\\[data-theme="light"\\]\\)', ':root\\[data-theme="dark"\\]']) {
+    assert.match(flat, new RegExp(`${root} \\.whats-new-entry__picture--day \\{ display: none; \\}`));
+    assert.match(flat, new RegExp(`${root} \\.whats-new-entry__picture--night \\{ display: block; \\}`));
+  }
+  assert.match(flat, /@media \(prefers-color-scheme: dark\) \{ :root:not\(\[data-theme="light"\]\) \.whats-new-entry__picture--day/);
 });

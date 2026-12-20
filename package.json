@@ -22,6 +22,7 @@
     "build:bracket-font": "node scripts/build-bracket-marker-font.mjs",
     "build:text-critical-font": "node scripts/build-text-critical-font.mjs",
     "build:apps-qr": "node scripts/build-apps-qr.mjs",
+    "build:whats-new-shots": "node scripts/build-whats-new-shots.mjs",
     "build:alignment": "node scripts/build-alignment.mjs",
     "build:anchor-vectors": "node scripts/build-anchor-vectors.mjs",
     "build:sheet-golden": "node scripts/build-sheet-text-golden.mjs",

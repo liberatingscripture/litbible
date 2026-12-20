@@ -10,12 +10,30 @@
 // Each entry, newest first, is one article in the reading column: what it is
 // about and its day (a link to the entry itself, as a Release Notes entry's
 // day is), its title, its summary said larger, its pictures, what is in it
-// (each part a name and a sentence or two), any closing paragraphs, and the
-// ways in, each a link that stands alone. A hairline and space part one
-// entry from the next. Nothing here needs JavaScript.
+// (each part a name and a sentence or two), then each section under its
+// heading (a paragraph, pictures, and parts), any closing paragraphs, and the
+// ways in, each a link that stands alone. A picture with a night copy is
+// drawn twice, and whats-new.css shows the one for the reader's theme. A
+// hairline and space part one entry from the next. Nothing here needs
+// JavaScript.
 import Layout from "../layouts/Layout.astro";
 import { KINDS, WHATS_NEW, writtenDate } from "../lib/whats-new.mjs";
 import "../styles/pages/whats-new.css";
+
+type Entry = (typeof WHATS_NEW)[number];
+type Section = NonNullable<Entry["sections"]>[number];
+type Picture = NonNullable<Entry["pictures"]>[number];
+
+/** The entry's own pictures and parts, then each section: one way to draw them all. */
+const blocksOf = (entry: Entry): Partial<Section>[] => [
+  { pictures: entry.pictures, parts: entry.parts },
+  ...(entry.sections ?? []),
+];
+/** Each picture's images: the day's, and its night copy's when it has one. */
+const imagesOf = (picture: Picture) => [
+  { src: picture.src, time: picture.night ? "day" : null },
+  ...(picture.night ? [{ src: picture.night, time: "night" }] : []),
+];
 
 const title = "What’s new | Liberation and Inclusion Translation";
 const description =
@@ -47,31 +65,41 @@ const description =
           </p>
           <h2 class="whats-new-entry__title" id={`${entry.id}-title`}>{entry.title}</h2>
           <p class="whats-new-entry__summary" set:html={entry.summary} />
-          {entry.pictures && (
-            <div class="whats-new-entry__pictures">
-              {entry.pictures.map((picture) => (
-                <img
-                  class="whats-new-entry__picture"
-                  src={picture.src}
-                  alt={picture.alt}
-                  width={picture.width}
-                  height={picture.height}
-                  loading="lazy"
-                  decoding="async"
-                />
-              ))}
-            </div>
-          )}
-          {entry.parts && (
-            <dl class="whats-new-parts">
-              {entry.parts.map((part) => (
-                <div class="whats-new-part">
-                  <dt class="whats-new-part__name">{part.name}</dt>
-                  <dd class="whats-new-part__text" set:html={part.text} />
+          {blocksOf(entry).map((block) => (
+            <Fragment>
+              {block.heading && <h3 class="whats-new-section__heading">{block.heading}</h3>}
+              {block.text && <p class="whats-new-section__text" set:html={block.text} />}
+              {block.pictures && (
+                <div class="whats-new-entry__pictures">
+                  {block.pictures.map((picture) => imagesOf(picture).map((image) => (
+                    <img
+                      class:list={[
+                        "whats-new-entry__picture",
+                        picture.width > picture.height && "whats-new-entry__picture--wide",
+                        image.time && `whats-new-entry__picture--${image.time}`,
+                      ]}
+                      src={image.src}
+                      alt={picture.alt}
+                      width={picture.width}
+                      height={picture.height}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  )))}
                 </div>
-              ))}
-            </dl>
-          )}
+              )}
+              {block.parts && (
+                <dl class="whats-new-parts">
+                  {block.parts.map((part) => (
+                    <div class="whats-new-part">
+                      <dt class="whats-new-part__name">{part.name}</dt>
+                      <dd class="whats-new-part__text" set:html={part.text} />
+                    </div>
+                  ))}
+                </dl>
+              )}
+            </Fragment>
+          ))}
           {entry.body?.map((paragraph) => (
             <p class="whats-new-entry__body" set:html={paragraph} />
           ))}

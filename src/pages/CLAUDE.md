@@ -399,23 +399,35 @@ in no place. Four rules (`SITE-FEATHERBOA-BUILD.md`, queue Q493;
 1. **An entry is data, and the page draws it whole**: its kind (`KINDS`:
    the site, Study, the apps) and its day over its title, the day a link to
    the entry, as a Release Notes entry's is; a summary a step larger, so the
-   summaries alone tell a skimming reader the news; then any of pictures
-   side by side, its parts (a name over a sentence or two), closing
+   summaries alone tell a skimming reader the news; then any of pictures,
+   its parts (a name over a sentence or two), its sections, closing
    paragraphs, and its ways in, each a `.kit-go` link to a page here.
-   `checkEntry` names what is wrong with one; a new field is added there,
-   in the page, and in the test together. Space and a hairline part the
-   entries. No rail (BVJ's Q305 answer names Release Notes, its sibling, as
-   without) and no script.
-2. **A picture is a file in `public/` at the size the entry says**, the test
-   reading each with `sharp`; the apps' are /apps' own screenshots (its
-   hero), so a new one follows `public/CLAUDE.md`'s images rules and, if it
-   is by others, `IMAGE-CREDITS.md`.
+   **An entry that tells two things tells each in a section** under an
+   `h3` (a paragraph, pictures, and parts), as the launch's does: **the
+   new look and Study are one announcement** (BVJ, 2026-12-19), since one
+   merge opens both (Q373, Q375). `checkEntry` names what is wrong with
+   one; a new field is added there, in the page, and in the test together.
+   Space and a hairline part the entries. No rail (BVJ's Q305 answer names
+   Release Notes, its sibling, as without) and no script.
+2. **A picture is a WebP file in `public/` at the size the entry says**,
+   the test reading each with `sharp`. One taller than wide stands beside
+   the next (the apps' two phones, /apps' own screenshots from its hero);
+   one wider takes the column in a hairline at a card's corners. **A
+   picture of the site has a night copy** (`night`, the same size), and
+   the page draws both, CSS showing the one for the reader's theme by the
+   site's two ways, so a page lit by day never lights up a dark one; the
+   hidden copy is lazy and isn't fetched. **The launch's are made by
+   `npm run build:whats-new-shots`** (`scripts/CLAUDE.md`), the Read page
+   and Study as a computer shows a reader who has met the tour; retake them
+   when the look they show changes, and from the launch's build. A new
+   picture follows `public/CLAUDE.md`'s images rules and, if it is by
+   others, `IMAGE-CREDITS.md`.
 3. **"See what's new →" opens the page at the entry the news is about**: a
    header mark (`src/lib/news.mjs`) or the launch (`src/lib/launch.mjs`)
    whose id is an entry's id links `/whats-new#<id>` (`whatsNewHrefFor` in
    the header and the menu sheet, `whatsNewHref` in the launch's window),
-   and the page's top otherwise. So Study's entry is `study-opening`, the
-   launch's id, which `/privacy`'s cookie fixes. Only `.astro` files import
+   and the page's top otherwise. So the launch's entry is `study-opening`,
+   the launch's id, which `/privacy`'s cookie fixes. Only `.astro` files import
    `whats-new.mjs`, so its words never ride in a browser's script.
 4. **Words**: no design code name, "Study" never "Study Desk," curly quotes,
    no em dashes. Each entry's words and date are drafts until BVJ confirms

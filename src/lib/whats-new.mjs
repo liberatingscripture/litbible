@@ -26,21 +26,33 @@
 //     summary: "...",        // one or two sentences: what it is, said
 //                            // first and larger, so a reader skimming
 //                            // the page gets each entry from it alone
-//     pictures: [            // optional: shown under the summary, side by
-//       { src, alt, width, height }, // side; files in public/, sized at
-//     ],                     // their own pixels (public/CLAUDE.md, images)
+//     pictures: [            // optional: shown under the summary; files in
+//       { src, alt, width, height, night? },  // public/, sized at their own
+//     ],                     // pixels (public/CLAUDE.md, images). A picture
+//                            // taller than wide stands beside the next, at
+//                            // most half the column (two phones); a wider
+//                            // one takes the column. `night` is the same
+//                            // picture taken by night, at the same size,
+//                            // shown in its place in the reader's night
 //     parts: [               // optional: what is in it, each a name and a
 //       { name, text },      // sentence or two
 //     ],
-//     body: ["...", "..."],  // optional paragraphs after the parts
+//     sections: [            // optional: an entry that tells two things
+//       { heading, text?, pictures?, parts? },  // (the launch: the new
+//     ],                     // look and Study) tells each under a heading,
+//                            // after any pictures and parts of its own:
+//                            // a paragraph, pictures, and parts, as above
+//     body: ["...", "..."],  // optional paragraphs after the parts and
+//                            // the sections
 //     links: [               // optional: the ways in, each drawn as a link
 //       { href, label },     // that stands alone (.kit-go), on this site
 //     ],
 //   }
 //
-// The summary, a part's text, and the body are hand-written HTML (a link to
-// another site carries target="_blank" rel="noopener noreferrer"); a name, a
-// title, and a link's label are plain words.
+// The summary, a part's text, a section's text, and the body are
+// hand-written HTML (a link to another site carries target="_blank"
+// rel="noopener noreferrer"); a name, a title, a heading, and a link's label
+// are plain words.
 //
 // Newest first. src/lib/news.mjs says only WHERE a header mark goes (a menu
 // and a row); this file says what the news IS. Words: American spelling, the
@@ -58,90 +70,111 @@ export const KINDS = Object.freeze({
 });
 
 /**
- * @typedef {{ src: string, alt: string, width: number, height: number }} Picture
+ * @typedef {{ src: string, alt: string, width: number, height: number, night?: string }} Picture
  * @typedef {{ name: string, text: string }} Part
+ * @typedef {{ heading: string, text?: string, pictures?: Picture[], parts?: Part[] }} Section
  * @typedef {{ href: string, label: string }} WayIn
  * @typedef {{ id: string, date: string, kind: keyof typeof KINDS, title: string, summary: string,
- *   pictures?: Picture[], parts?: Part[], body?: string[], links?: WayIn[] }} Entry
+ *   pictures?: Picture[], parts?: Part[], sections?: Section[], body?: string[], links?: WayIn[] }} Entry
  */
 
 /** The entries, newest first.
  *  @type {readonly Entry[]} */
 export const WHATS_NEW = Object.freeze([
   {
-    // LAUNCH DATE TO CONFIRM: the session sets this when the new site goes live.
-    id: "the-new-site-2027-02",
-    date: "2027-02-10",
-    kind: "site",
-    title: "A new look for the site",
-    summary: "The site has been redrawn, and the words are the same. Here is what you may notice.",
-    parts: [
-      {
-        name: "Three typefaces, each with one job",
-        text: "Headings are set in Fraunces, a soft serif with some warmth to it. Everything you read is set in Source Sans 3, sized for long stretches of reading. Buttons and small labels are set in Atkinson Hyperlegible Next, which was designed so that letters people often confuse look different from one another.",
-      },
-      {
-        name: "A Read page that reads on",
-        text: "Its chapters read on into each other, so you can keep going through a whole book without turning a page. Footnotes sit beside the line they belong to, where you can see both at once.",
-      },
-      // CHECK AT LAUNCH: these two describe Display and the phone's bar as
-      // Phases 3 and 4 build them.
-      {
-        name: "Display",
-        text: "The “Aa” in the header holds your reading settings: the typeface, the text size, the line spacing, and light or dark.",
-      },
-      {
-        name: "On a phone",
-        text: "A bar at the bottom keeps the chapters, search, and the menu within reach of your thumb.",
-      },
-      {
-        name: "How this site is made",
-        text: "A new page says plainly how the site is built, which faces and colors it uses and why, and what we promise about contrast, motion, and reading without JavaScript.",
-      },
-    ],
-    links: [
-      { href: "/john-1/", label: "Read John 1" },
-      { href: "/colophon", label: "How this site is made" },
-    ],
-  },
-  {
-    // A mock-up for BVJ's review (the design record, "Decided with the build
-    // plan"; BP-06; the build's queue, Q3), drafted in the build's Phase 13
-    // once Study was built, dated with the new site's: the merge opens both by
-    // default (Q373, Q375). Its id is the launch's (src/lib/launch.mjs: the
-    // id /privacy's cookie names), so the launch's window and its mark on
-    // Study's menu open the page here. CHECK AT LAUNCH: every feature it
-    // names, and that accounts, which open by their own change, are still
-    // left out of it until they do.
+    // The launch: the new site and Study's public beta, opened together by
+    // one merge (Q373, Q375), told in one announcement (BVJ, 2026-12-19). A mock-up for BVJ's review (the design record, "Decided
+    // with the build plan"; BP-06; the build's queue, Q3 and Q493), drafted
+    // in the build's Phase 13 once Study was built. Its id is the launch's
+    // (src/lib/launch.mjs: the id /privacy's cookie names), so the launch's
+    // window and its mark on Study's menu open the page here.
+    // CHECK AT LAUNCH: the date (the session sets it when the site goes
+    // live); every feature it names; that accounts, which open by their own
+    // change, are still left out of it until they do; and the pictures,
+    // retaken from the launch's build (npm run build:whats-new-shots).
     id: "study-opening",
     date: "2027-02-10",
-    kind: "study",
-    title: "Study, in a public beta",
-    summary: "Study is a page for working with the LIT on a computer. Choose Study in the header, and the text sits beside your notes, its footnotes, and the Greek, in up to three panes you arrange as you like.",
-    parts: [
+    kind: "site",
+    title: "A new look for the site, and Study",
+    summary: "The site has been redrawn, and the words are the same. With the new look comes Study, a page for working with the LIT on a computer, open now in a public beta.",
+    sections: [
       {
-        name: "The Notebook",
-        text: "Mark the text as you read: highlight a verse, write a note, or bookmark your place. The Notebook gathers all of it, to search, filter, and print. It is kept in this browser, and you can back it up to a file.",
+        heading: "A new look",
+        text: "Here is what you may notice.",
+        pictures: [
+          {
+            src: "/images/whats-new/read-john-1-day.webp",
+            night: "/images/whats-new/read-john-1-night.webp",
+            alt: "The Read page on a computer, open at John 1, with the Notebook beside the text",
+            width: 1200,
+            height: 750,
+          },
+        ],
+        parts: [
+          {
+            name: "Three typefaces, each with one job",
+            text: "Headings are set in Fraunces, a soft serif with some warmth to it. Everything you read is set in Source Sans 3, sized for long stretches of reading. Buttons and small labels are set in Atkinson Hyperlegible Next, which was designed so that letters people often confuse look different from one another.",
+          },
+          {
+            name: "A Read page that reads on",
+            text: "Its chapters read on into each other, so you can keep going through a whole book without turning a page. Footnotes sit beside the line they belong to, where you can see both at once.",
+          },
+          // CHECK AT LAUNCH: these two describe Display and the phone's bar as
+          // Phases 3 and 4 build them.
+          {
+            name: "Display",
+            text: "The “Aa” in the header holds your reading settings: the typeface, the text size, the line spacing, and light or dark.",
+          },
+          {
+            name: "On a phone",
+            text: "A bar at the bottom keeps the chapters, search, and the menu within reach of your thumb.",
+          },
+          {
+            name: "How this site is made",
+            text: "A new page says plainly how the site is built, which faces and colors it uses and why, and what we promise about contrast, motion, and reading without JavaScript.",
+          },
+        ],
       },
       {
-        name: "Sheets",
-        text: "Turn passages and your own words into a handout for a study, a class, or a sermon. Start from a template, add questions and blanks to fill in, then print it, present it to a room, or share it as a link.",
-      },
-      {
-        name: "Collections",
-        text: "Gather notes, sheets, and passages for one purpose, such as a sermon series.",
-      },
-      {
-        name: "The Greek",
-        text: "The Greek tab shows the Greek text beside the LIT. Choose any word for its dictionary form, its parsing, and every place it appears.",
+        heading: "Study, in a public beta",
+        text: "Choose Study in the header, and the text sits beside your notes, its footnotes, and the Greek, in up to three panes you arrange as you like.",
+        pictures: [
+          {
+            src: "/images/whats-new/study-john-1-day.webp",
+            night: "/images/whats-new/study-john-1-night.webp",
+            alt: "Study on a computer in three panes: John 1 in the LIT, the Greek text, and the chapter’s footnotes",
+            width: 1200,
+            height: 750,
+          },
+        ],
+        parts: [
+          {
+            name: "The Notebook",
+            text: "Mark the text as you read: highlight a verse, write a note, or bookmark your place. The Notebook gathers all of it, to search, filter, and print. It is kept in this browser, and you can back it up to a file.",
+          },
+          {
+            name: "Sheets",
+            text: "Turn passages and your own words into a handout for a study, a class, or a sermon. Start from a template, add questions and blanks to fill in, then print it, present it to a room, or share it as a link.",
+          },
+          {
+            name: "Collections",
+            text: "Gather notes, sheets, and passages for one purpose, such as a sermon series.",
+          },
+          {
+            name: "The Greek",
+            text: "The Greek tab shows the Greek text beside the LIT. Choose any word for its dictionary form, its parsing, and every place it appears.",
+          },
+        ],
       },
     ],
     body: [
       "Study is in a public beta, so Help, at the foot of its sidebar, is where to tell us what works and what doesn’t. On a phone or tablet, the free <a href=\"/apps\">LIT Bible app</a> keeps your notes, highlights, and bookmarks.",
     ],
     links: [
+      { href: "/john-1/", label: "Read John 1" },
       { href: "/study/", label: "Open Study" },
       { href: "/study/help/", label: "Study help" },
+      { href: "/colophon", label: "How this site is made" },
     ],
   },
   {
@@ -206,8 +239,10 @@ export function writtenDate(day) {
   return `${MONTHS[m - 1]} ${d}, ${y}`;
 }
 
-const FIELDS = ["id", "date", "kind", "title", "summary", "pictures", "parts", "body", "links"];
+const FIELDS = ["id", "date", "kind", "title", "summary", "pictures", "parts", "sections", "body", "links"];
+const SECTION_FIELDS = ["heading", "text", "pictures", "parts"];
 const words = (value) => typeof value === "string" && value.trim() !== "";
+const onSite = (value) => words(value) && value.startsWith("/");
 
 /** What is wrong with an entry: one sentence per problem, none for a good one. */
 export function checkEntry(entry) {
@@ -222,29 +257,46 @@ export function checkEntry(entry) {
   }
   if (!Object.hasOwn(KINDS, entry?.kind)) problems.push(`${name}: ${JSON.stringify(entry?.kind)} is not a kind (${Object.keys(KINDS).join(", ")})`);
   for (const field of ["title", "summary"]) if (!words(entry?.[field])) problems.push(`${name}: ${field} has no words`);
-  const list = (field, check) => {
-    const value = entry?.[field];
+  const list = (owner, field, at, check) => {
+    const value = owner?.[field];
     if (value === undefined) return;
-    if (!Array.isArray(value) || value.length === 0) problems.push(`${name}: ${field} is a list with something in it, or left out`);
-    else value.forEach((item, i) => check(item ?? {}, `${name}: ${field}[${i}]`));
+    if (!Array.isArray(value) || value.length === 0) problems.push(`${at}: ${field} is a list with something in it, or left out`);
+    else value.forEach((item, i) => check(item ?? {}, `${at}: ${field}[${i}]`));
   };
-  list("pictures", (p, at) => {
-    if (!words(p.src) || !p.src.startsWith("/")) problems.push(`${at} has no file on this site`);
+  const picture = (p, at) => {
+    if (!onSite(p.src)) problems.push(`${at} has no file on this site`);
+    if (p.night !== undefined && !onSite(p.night)) problems.push(`${at} has a night copy that is no file on this site`);
     if (!words(p.alt)) problems.push(`${at} has no alt text`);
     for (const side of ["width", "height"]) if (!Number.isInteger(p[side]) || p[side] <= 0) problems.push(`${at} has no ${side}`);
-  });
-  list("parts", (p, at) => {
+  };
+  const part = (p, at) => {
     if (!words(p.name)) problems.push(`${at} has no name`);
     if (!words(p.text)) problems.push(`${at} has no text`);
+  };
+  list(entry, "pictures", name, picture);
+  list(entry, "parts", name, part);
+  list(entry, "sections", name, (s, at) => {
+    if (!words(s.heading)) problems.push(`${at} has no heading`);
+    if (s.text !== undefined && !words(s.text)) problems.push(`${at} has a text with no words`);
+    if (s.text === undefined && s.pictures === undefined && s.parts === undefined) problems.push(`${at} has nothing under its heading`);
+    list(s, "pictures", at, picture);
+    list(s, "parts", at, part);
+    const extra = Object.keys(s).filter((key) => !SECTION_FIELDS.includes(key));
+    if (extra.length) problems.push(`${at}: ${extra.join(", ")} is not part of a section`);
   });
-  list("body", (p, at) => {
+  list(entry, "body", name, (p, at) => {
     if (!words(p)) problems.push(`${at} has no words`);
   });
-  list("links", (p, at) => {
-    if (!words(p.href) || !p.href.startsWith("/")) problems.push(`${at} goes nowhere on this site`);
+  list(entry, "links", name, (p, at) => {
+    if (!onSite(p.href)) problems.push(`${at} goes nowhere on this site`);
     if (!words(p.label)) problems.push(`${at} has no label`);
   });
   const extra = Object.keys(entry ?? {}).filter((key) => !FIELDS.includes(key));
   if (extra.length) problems.push(`${name}: ${extra.join(", ")} is not part of an entry`);
   return problems;
+}
+
+/** Every picture an entry shows, its sections' included. @param {Entry} entry */
+export function picturesOf(entry) {
+  return [entry.pictures ?? [], ...(entry.sections ?? []).map((s) => s.pictures ?? [])].flat();
 }
