@@ -10152,6 +10152,34 @@ inviting anyone to the beta. At least to the website beta.” So:
   (`beta2027.litbible.net`; the entry of 2026-12-18 on `main`, “the
   beta”).
 
+### 2026-12-19 (ask 54: iOS keeps the Notebook at signing out and asks first, and Android may too)
+
+Both apps answered ask 54 the same day (`STUDY-DESK-FOR-THE-APPS.md`,
+“from the apps: ask 54”). BDR said yes to both steps of the 2026-12-18
+fix (the entry below). Android has the same gap and takes both. iOS has
+it too and proposed the question alone: there the Notebook belongs to the
+Apple Account, so clearing it at signing out would clear it on every
+Apple device on that account through iCloud, or iCloud would bring it
+straight back. BVJ, asked for a view of iOS's way: “The iOS logic is
+fine. The reason for the way it's approached other than with Apple is to
+allow multiple users on the same device. If Apple's sign in takes care of
+that, it's fine. Same for Google if it works.”
+
+1. **iOS keeps the Notebook at signing out and asks before a first
+   link**, as iOS proposed. For BDR to confirm, since iOS put it to BDR
+   to rule on.
+2. **Clearing at signing out is there so several people can use one
+   device.** Where a platform's own sign-in keeps them apart, the question
+   alone is enough. The website keeps both steps.
+3. **Android may take iOS's way too, if Google's sign-in keeps people
+   apart as Apple's does.** Otherwise Android's plan stands: both steps,
+   with its Auto Backup snapshot deleted when signing out clears the
+   notebook.
+
+The spec's “Signing out” has a line for iOS, and its “Still open,” 173,
+the answers. Ask 58 asks BDR to confirm 1, and Android which way it
+takes.
+
 ### 2026-12-18 (two people, one browser: signing out takes the notebook off it, and a first link asks first)
 
 BVJ asked whether two accounts could share one browser, each with its own
