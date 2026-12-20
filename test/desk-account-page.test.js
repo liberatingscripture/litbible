@@ -261,6 +261,12 @@ test("a question takes the place of the button that asked it, and Cancel gives t
   const { page } = await setUpReader(w);
   await synced(page);
   const cancelIn = (box) => [...box.querySelectorAll("button")].find((el) => el.textContent.trim() === WORDS.cancel);
+  // The home's one filled button is "Sign out," its likeliest step, and "Delete account…" its second: red words on
+  // the red tint, since a delete is never filled (BVJ, 2026-12-19; E327).
+  await page.shows(WORDS.signOut);
+  assert.ok(page.button(WORDS.signOut).classList.contains("kit-btn--filled"), "Sign out is the home's main action");
+  assert.ok(page.button(WORDS.deleteOpen).classList.contains("kit-btn--danger-tinted"), "Delete account… is its second");
+  assert.equal(page.root.querySelectorAll(".kit-btn--filled:not([hidden])").length, 1, "the home has one filled button");
   for (const label of [WORDS.signOut, WORDS.deleteOpen]) {
     await page.shows(label);
     const opener = page.button(label);

@@ -420,7 +420,7 @@ export async function start({ root = document.querySelector("[data-account-page]
   function deletePart(after) {
     if (S.account?.waiting?.what === "delete") return null;
     const holder = h("div", { class: "account__delete" });
-    const opener = h("button", { type: "button", class: "account__button account__button--danger kit-btn kit-btn--danger", text: WORDS.deleteOpen });
+    const opener = h("button", { type: "button", class: "account__button account__button--danger kit-btn kit-btn--danger-tinted", text: WORDS.deleteOpen });
     const links = h("p", { class: "account__links" });
     opener.addEventListener("click", () => {
       const atOnce = deletesAtOnce(S.account);
@@ -461,7 +461,9 @@ export async function start({ root = document.querySelector("[data-account-page]
       await forget();
       S.account = null;
       showSignedOut();
-    }, { kind: "tinted", "data-sign-out": "" }); // a screen's second answer, beside "Delete account…" (BVJ, 2026-12-19: plain is tertiary)
+      // The basics' main action, "Delete account…" its second (BVJ, 2026-12-19; E327); on /delete-account/, whose
+      // box is about deleting, a second answer beside it.
+    }, { kind: kind === "delete" ? "tinted" : "primary", "data-sign-out": "" });
   }
 
   /**

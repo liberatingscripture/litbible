@@ -9,8 +9,9 @@
 //   node scripts/kit-names.mjs add <level> <selector> [<selector>...]
 //   node scripts/kit-names.mjs remove <level> <selector> [<selector>...]
 //
-// The levels: filled, tinted, plain (an icon alone too), danger, row, row-on,
-// tab, tab-on, inline (a press that reads as text), field, dot. A selector
+// The levels: filled, tinted, plain (an icon alone too), danger,
+// danger-tinted (red words a level up), provider, row, row-on, tab, tab-on,
+// inline (a press that reads as text), field, dot. A selector
 // with a space in it goes in quotes.
 
 import { mkdirSync, readFileSync, rmdirSync, writeFileSync } from "node:fs";

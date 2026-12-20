@@ -38,6 +38,8 @@ const FILLED = [
   ".desk-rich-link__button--primary",
   ".desk-undo__choice--primary",
   ".desk-backup__import",
+  ".desk-backup__backup", // Download full backup, the Back up window's main action (E327)
+  ".desk-np__restore-all", // the Trash's Restore all, its main action, Empty trash… its second (E327)
   ".desk-gather__btn--primary:not(.desk-gather__go)", // /search's chooser: New sheet
 ];
 const TINTED = [
@@ -51,7 +53,6 @@ const TINTED = [
   ".desk-dp__retry", // a pane's Try again
   ".desk-tour__back", // the tours' Back
   ".desk-sync__again", // the sync's Reconnect
-  ".desk-np__restore-all", // the Trash's Restore all
   ".desk-backup__cancel", // the Back up window's Cancel and Close
   ".desk-backup__file-button", // Merge backup…
   ".desk-sheet__btn--tinted", // a sheet's second answer: a form's Cancel, Open a sheet file…, the Share dialog's Email… and Save file

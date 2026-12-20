@@ -8879,6 +8879,49 @@ word for word:
   Share dialog's) were judged again by likelihood and stay as built.
   Status: built on the website, for BVJ to see on the branch's preview.
 
+- **E327, wish: room under buttons; a filled button where a view has a
+  likeliest action.** BVJ, 2026-12-19, with a screenshot of the account's
+  setup screen: “I found another place where there's not enough space,
+  similar to how it was under some of the boxes. This time it's under the
+  buttons. Check for that same issue featherboa-wide.” Then, with a
+  screenshot of the home's “Sign out or delete” (a tinted Sign out, red
+  words for Delete account…): “There's no primary button anywhere on the
+  account page, so Sign out would be primary and delete would be
+  secondary. Audit for this issue featherboa-wide.”
+  **Built, the room:** words under a row of buttons stand at least
+  `--space-3` from it, and `--space-4` where they start something new
+  (`src/styles/CLAUDE.md`, "The kit"). The account's hints under a button
+  row (`.account__create ~ .account__hint`, `.account__actions +
+  .account__hint`), setup's two choices each a group (`.account__option`,
+  `--space-5` apart), the Collective's line under its buttons
+  (`.lsc-actions__hint`), the lists' empty lines under their head row,
+  the Save choices' lead in a panel, and the Back up window's formats
+  (`--space-3` apart). A scan of Featherboa's pages and Study's windows
+  at 1024px found no other line under a button closer than 12px.
+  **Built, the levels:** a new kit level, `kit-btn--danger-tinted`, red
+  words on a red tint (8% at rest, 14% pointed at, 18% pressed, each
+  holding 4.5:1 by day and by night; forced colors give it a
+  `ButtonBorder` edge), for a delete as likely as the answers beside it,
+  never filled (`SITE-FEATHERBOA.md`, "Emphasis: four levels"). The
+  account's home and the basics: Sign out filled, Delete account… on the
+  red tint (`KIT_KIND`'s `danger`, so the sign-out question's red button
+  too); `/delete-account/`'s box keeps Sign out tinted, being for
+  deleting. The Trash: Restore all filled, Empty trash… on the red tint.
+  Manage labels: Add filled. The Back up window: “Download full backup”
+  filled, stepping down to plain while a merge asks (`leadMerge`), so
+  the merge's yes is the one filled button. Study's delete questions
+  (`ask-in-place.js`): the yes on the red tint. The lists' Delete… while
+  rows are chosen: on the red tint.
+  **Left as they are, each judged by likelihood:** the sign-in screens
+  (/account/ and /delete-account/'s box: AC-06 and AC-07, no filled
+  button, the ways in equally likely), the podcast page's three
+  platforms, the commercial check's two answers, the Notebook place (a
+  tool surface of commands, its choice bar's Open already filled), and
+  the note editor's and the change notice's Delete and a row's Rename or
+  Delete in Manage labels (a level less likely, so plain red words or
+  plain).
+  Status: built on the website, for BVJ to see on the branch's preview.
+
 **Work sessions** (proposed by Claude, 2026-11-02; a grouping of the open
 items above, not a decision. E4 is folded into E9, E10 is done on the
 website, E3 is fixed.) `desk-page.js` is touched by E14, E15, E16, E17, E21

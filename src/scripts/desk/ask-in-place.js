@@ -55,7 +55,8 @@ export function openAskInPlace({ slot, question, confirm, failed, onCancel, onCo
   const failure = el("p", "desk-ask__error");
   failure.setAttribute("role", "alert");
   failure.hidden = true;
-  const yes = el("button", "kit-btn kit-btn--danger", confirm);
+  // The question's yes is a delete, as likely as Cancel: red words a level up, never filled (BVJ, 2026-12-19; E327).
+  const yes = el("button", "kit-btn kit-btn--danger-tinted", confirm);
   yes.type = "button";
   const no = el("button", "kit-btn kit-btn--tinted", "Cancel");
   no.type = "button";

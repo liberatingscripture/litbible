@@ -109,8 +109,12 @@ export function screens(root, { log = (...args) => console.error("LIT Bible acco
   return api;
 }
 
-/** The kit's look for each kind of button: filled, tinted, the red words that delete, and plain. */
-const KIT_KIND = { primary: "filled", tinted: "tinted", danger: "danger", quiet: "plain", plain: "plain" };
+/**
+ * The kit's look for each kind of button: filled, tinted, plain, and the red words that delete, which here are
+ * always a level up (red words on a light red tint): every delete on these pages is a question's yes or as likely
+ * as the screen's other answers (BVJ, 2026-12-19: "delete would be secondary"; E327).
+ */
+const KIT_KIND = { primary: "filled", tinted: "tinted", danger: "danger-tinted", quiet: "plain", plain: "plain" };
 
 /**
  * A button that runs a step through `ui.run`. `kind` is "primary", "tinted", "quiet", "danger", or

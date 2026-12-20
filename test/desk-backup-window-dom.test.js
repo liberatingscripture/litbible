@@ -7,6 +7,8 @@ import { settle, window as happyWindow } from "./helpers/browser-env.mjs";
 
 import { BACK_UP } from "../src/lib/desk-first-use.mjs";
 import { SERVICES, SYNC_META, makeLink } from "../src/lib/desk-sync-link.mjs";
+import { createRecord } from "../src/lib/desk-records.mjs";
+import { toBackupJson } from "../src/lib/desk-export.mjs";
 
 const { createFootLine } = await import("../src/scripts/desk/first-use.js");
 const { openBackup } = await import("../src/scripts/desk/backup-window.js");
@@ -74,9 +76,33 @@ test("the window holds the backup, the other formats, and Merge a backup", async
   assert.ok(heads.includes("Other formats"));
   assert.ok(heads.includes("Merge a backup into this Notebook"));
   assert.ok(w.querySelector(".desk-backup__file-button").textContent.includes("Merge backup"));
-  assert.equal(w.querySelectorAll(".desk-backup__save").length, 3);
+  assert.equal(w.querySelectorAll(".desk-backup__backup").length, 1, "the full backup, the window's main action");
+  assert.equal(w.querySelectorAll(".desk-backup__save").length, 2, "the other two formats");
   assert.match(w.textContent, /Study can’t restore everything from them/);
   assert.doesNotMatch(w.textContent, /notebook page/i);
+});
+
+test("while Merge this backup asks, it is the window's one filled button, and the full backup steps down", async () => {
+  const { button } = await footWithButton();
+  await press(button);
+  const w = windows()[0];
+  const input = w.querySelector("[data-backup-file]");
+  const label = createRecord("label", { name: "Prayer" }, {
+    client: "web/2026.11",
+    contentVersion: "unversioned",
+    now: "2026-11-20T12:00:00.000Z",
+    id: "00000000-0000-4000-8000-000000000327",
+  });
+  const text = toBackupJson([label], { exported: "2026-11-21T12:00:00.000Z" });
+  Object.defineProperty(input, "files", { value: [new happyWindow.File([text], "notebook.json", { type: "application/json" })], configurable: true });
+  input.dispatchEvent(new happyWindow.Event("change"));
+  await settle(30);
+  assert.ok(w.querySelector(".desk-backup__import"), "Merge this backup asks");
+  assert.equal(w.querySelectorAll(".desk-backup__backup").length, 0, "the full backup is no longer filled");
+  assert.equal(w.querySelectorAll(".desk-backup__save").length, 3, "it is plain beside the other formats");
+  w.querySelector(".desk-backup__cancel").click();
+  await settle(10);
+  assert.equal(w.querySelectorAll(".desk-backup__backup").length, 1, "Cancel gives the full backup its level back");
 });
 
 test("a second press brings the open window forward; there is one at a time", async () => {

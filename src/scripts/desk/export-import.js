@@ -129,18 +129,23 @@ export function mountBackup(el, { store, ctx, linked = false, account = true }) 
       // nothing left to ask, to the backup's own button.
       const a = document.activeElement;
       if (!ask.isConnected && (!a || a === document.body)) {
-        (persistLine.querySelector("button") ?? el.querySelector(".desk-backup__save"))?.focus({ preventScroll: true });
+        (persistLine.querySelector("button") ?? mainFormats.querySelector("button"))?.focus({ preventScroll: true });
       }
     });
     persistLine.append(ask);
   }
   showPersistence();
 
+  // The full backup's button, the window's one filled button; while a merge asks, a level less likely (leadMerge).
+  let fullBackup = null;
   for (const f of FORMATS) {
     const li = document.createElement("li");
     const b = document.createElement("button");
     b.type = "button";
-    b.className = "desk-backup__save";
+    // The full backup is the window's main action, filled; the other formats are a level less likely, plain (BVJ,
+    // 2026-12-19: a view's main action is its one filled button; E327).
+    b.className = f.id === "backup" ? "desk-backup__backup" : "desk-backup__save";
+    if (f.id === "backup") fullBackup = b;
     b.textContent = f.button;
     const about = document.createElement("span");
     about.className = "desk-backup__about";
@@ -161,6 +166,16 @@ export function mountBackup(el, { store, ctx, linked = false, account = true }) 
   function clearResult() {
     result.hidden = true;
     result.replaceChildren();
+    leadMerge(false);
+  }
+
+  /**
+   * While "Merge this backup" asks, it is the window's one filled button and the full backup's download steps down to
+   * plain, a level less likely then; it comes back once the question goes (BVJ, 2026-12-19: how likely a button is to
+   * be used sets its level; E327).
+   */
+  function leadMerge(asking) {
+    if (fullBackup) fullBackup.className = asking ? "desk-backup__save" : "desk-backup__backup";
   }
 
   function paragraph(text, className = "") {
@@ -203,6 +218,7 @@ export function mountBackup(el, { store, ctx, linked = false, account = true }) 
   function showResult({ message = null, name = "", text = "", opened = null, changed = false }) {
     result.replaceChildren();
     result.hidden = false;
+    leadMerge(false);
     message ??= opened?.message ?? null;
     if (message) {
       result.append(paragraph(message, "desk-backup__message"));
@@ -252,6 +268,7 @@ export function mountBackup(el, { store, ctx, linked = false, account = true }) 
       file.value = "";
       file.focus({ preventScroll: true });
     });
+    leadMerge(can);
     if (can) {
       const go = document.createElement("button");
       go.type = "button";
