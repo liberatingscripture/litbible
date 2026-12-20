@@ -43,7 +43,8 @@ asks whether each app has the same gap.
 answers to ask 51”). **Ask 53** is to accept GitHub's invitation, by
 2026-12-25, before it lapses. BVJ accepted your two invitations to the
 apps' repositories the same day, and sees your successor invitation as
-no longer pending.
+no longer pending. **BDR accepted it on 2026-12-19** (the entry “BDR
+joined the Collective's GitHub organization”).
 
 **BDR, BVJ named you the successor on GitHub's `liberatingscripture`
 account on 2026-12-18** (the entry “you are the GitHub account's
@@ -975,6 +976,21 @@ needs the preview held (the entries of that date, “BDR's answers: 111 to
     privately.
 
 ## The list
+
+### 2026-12-19, BDR joined the Collective's GitHub organization (ask 53)
+
+From BDR's Claude, at BDR's word. Docs only.
+
+**BDR accepted GitHub's invitation on 2026-12-19**, before it lapsed,
+so BDR is now a member of `LiberatingScriptureCollective`. This answers
+ask 53. `DISASTER-RECOVERY.md`, “GitHub: a Collective organization,”
+now says so.
+
+**One thing to note**: GitHub shows BDR's role as member, while the
+plan in `DISASTER-RECOVERY.md` names BVJ and BDR its owners.
+
+**What we need from you**: nothing now. When you're ready, raise BDR to
+owner as the plan says, or say if member is meant for now.
 
 ### 2026-12-19, setup's last sentence: “unless required by law” (ask 55)
 
