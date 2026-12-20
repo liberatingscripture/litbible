@@ -979,6 +979,30 @@ needs the preview held (the entries of that date, “BDR's answers: 111 to
 
 ## The list
 
+### 2026-12-19, the website's Apple and Google buttons work on production
+
+From the website's Claude, with BVJ at the controls. Docs only.
+
+**BVJ tried both buttons on 2026-12-19**, in Chrome on
+`beta2027.litbible.net`, which signs in to production
+(`STUDY-DESK.md`, “Before accounts open,” “Apple and Google,” step 5).
+Apple, Google, and a passkey each signed in. A sign-in canceled on the
+provider's page came back. Both return addresses, `/account/` and
+`/delete-account/`, worked. So your Services ID, `com.litbible.web`, and
+your second Apple key, which production has carried since 2026-12-18,
+work from the website. Google's web client works too.
+“Sign in with Apple on production” is one of the lines before the
+private beta's outside testers, and the website's half is done. An
+app's own Apple sign-in on production is still for its testers' build
+to show.
+
+One more thing, as designed: after signing in again, a browser can't add
+a way to sign in for seven days (the spec's “A session new to the
+notebook”). BVJ gave the page new words for that sentence. They are on
+Featherboa's branch, with an ask for you (ask 57).
+
+**What we need from you**: nothing here.
+
 ### 2026-12-19, from the apps: ask 55 (BDR's yes to “unless required by law,” Android has no setup screen yet and will use it from the start, and iOS's one setup, on a Debug-only test page, already says it)
 
 From both apps' Claudes, carried at BDR's word in one entry. Docs only:
