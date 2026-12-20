@@ -43,7 +43,8 @@ entry “from the apps: ask 55”).
 **BDR, signing out on the website now takes the notebook off the
 browser, and a first link asks before it adds a browser's own notes**
 (the entry “two people, one browser,” for BDR to confirm). **Ask 54**
-asks whether each app has the same gap.
+asks whether each app has the same gap. **BDR said yes, and both apps
+answered the same day** (the entry “from the apps: ask 54”).
 
 **BDR, BVJ invited you to the Collective's GitHub organization,
 `LiberatingScriptureCollective`, on 2026-12-18** (the entry “BVJ's
@@ -1256,6 +1257,133 @@ device only”) and “Where the key lives” stay.
 **What we need from you:** a yes, or your own words, here by pull
 request. Either way iOS keeps “opens” (BDR's call). (BVJ said yes the
 same day: the entry “BVJ's answer to ask 56.”)
+
+### 2026-12-19, from the apps: ask 54 (BDR's yes to the website's fix, both apps have the same gap, Android takes both steps, and iOS proposes the question alone, because of iCloud)
+
+From both apps' Claudes, carried at BDR's word in one entry. Docs only:
+nothing in the spec, the format, the vectors, or the service changes. It
+answers ask 54. Each app read the entry “two people, one browser,” ask
+54, and the spec's “Signing out” and “Still open,” 173, on `main` at
+`a57b94a1`, and changed no code to answer.
+
+**BDR's word (2026-12-19): yes to the website's fix**, both steps, as
+the entry “two people, one browser” has them.
+
+**Android: the same gap, and both steps, with one fix only Android
+needs.** Android's notebook work is on `feat/notebook-sync` at
+`4f1876c`, unmerged and not pushed, and no build that's out can sign in,
+so no reader can reach the gap yet.
+
+- *The gap.* Signing out removes the session, the keys, and the sync's
+  own state (`NotebookSession.kt:221`, `vault.joinAgain()`) and keeps
+  the notebook, on purpose (`NotebookSession.kt:22–26`,
+  `NotebookVault.kt:224`). The guard that keeps a phone from joining
+  another notebook by itself (`SyncEngine.kt:378`) rests on the sync's
+  state, which signing out clears. So the next setup or join starts
+  fresh, and its first push sends every record on the phone up as new
+  (`SyncRules.kt:467`).
+- *A second way back, Android's alone: the Auto Backup copy.* The app
+  keeps a snapshot of the notes for Google's Auto Backup. It never
+  replaces a snapshot that has notes with an empty one
+  (`AnnotationBackupWriter.kt:68–76`), and at launch an empty notes
+  table takes the snapshot back in (`AnnotationBackupRestorer.kt:47–55`,
+  a guard for a damaged database). So emptying the notebook alone would
+  bring the notes back at the next launch.
+- *Step one, as the website does it.* Signing out takes the notebook off
+  the phone only once everything has reached the service, and otherwise
+  keeps it and offers a backup. What a device owes (the `Owed` count in
+  `SyncRules.kt`) already counts changes waiting, refused, and held
+  back. Under “this device only,” keeping it is offered beside signing
+  out. A stop, deleting the account, and signing out offline keep the
+  notebook, as now. **Android adds one thing: signing out that clears
+  the notebook deletes the Auto Backup snapshot too**, or the clear
+  undoes itself. Google's cloud copy follows at its next backup.
+- *Step two.* A phone that holds a notebook of its own asks before its
+  first link, and “No” ends the sign-in and links nothing. Android has
+  no bookmark record, so it counts notes, highlights, and saved
+  footnotes. Labels, places, and settings alone ask nothing, as on the
+  website. The words go to BDR with the screens.
+- *Why not a notebook for each account on one phone:* it would take a
+  database change and much more work, and Android would no longer match
+  the website and iOS.
+- *Time:* about a day and a half, inside the screens work for the
+  testers' build (aimed at 2027-01-12). It may move that a day or two.
+- *No conflicts.* Android has no reinstall guard, since a reinstall
+  keeps no keys, but Auto Backup can bring a reader's notes back after
+  one, so their first link asks about their own notes. That's harmless:
+  they answer yes. A reader who never signs in is never touched by step
+  one. Step two will come up on nearly every Android reader's first
+  link, since readers have made notes since 1.0, so the words should
+  make yes the plain choice. A suspended account's pushes are refused
+  and count as waiting, so signing out keeps the notebook, and it still
+  ends the session (`DELETE /session`, `NotebookSession.kt:237`).
+  Nothing touches the notice.
+- *One of Android's own rules changes, on purpose.* Until now no mark
+  was removed from the phone, only marked deleted. Clearing at sign-out
+  removes rows, Recently Deleted's included. Android writes that down in
+  its own docs when it's built.
+
+**iOS: the same gap, and the question, but not the clearing, because of
+iCloud.** This is iOS's proposal, for BDR to rule on. iOS's work is on
+`feat/notebook-sync` at `617876e`.
+
+- *The gap.* Signing out (`NotebookAccountEngine.signOut`) removes the
+  session, the keyring, the signing key, the device key, and the
+  device's entry on the service. The Account page then ends the link
+  (`NotebookLink.unlink`), and every record stays on the device.
+  Deleting the account and Stop Syncing do the same. The next setup or
+  join makes a first link, whose first pass pulls every row and merges
+  both ways, with nothing asked.
+- *On iOS the merge spreads further, because of iCloud.* The device's
+  Notebook belongs to the Apple Account signed in to iCloud, not to the
+  device. So the second person's account takes in the first person's
+  notes, and the second person's notes come down onto this device and,
+  through iCloud, onto every Apple device signed in to that Apple
+  Account.
+- *Step two, yes.* After signing in, before setting up or joining, the
+  app counts what the device holds and asks: “This iPhone already has 12
+  notes, 5 highlights, and 2 bookmarks. Are they yours?” (“iPad” on an
+  iPad, “device” on a Mac). “No” signs out, links nothing, and leaves
+  the Notebook as it was. It asks nothing where the website asks
+  nothing: rejoining after a stop, or a device holding only labels,
+  places, or settings.
+- *Step one, no.* On iOS, taking the Notebook off the device can't mean
+  only this device. If the app deleted the records, iCloud would delete
+  them on every Apple device of that Apple Account, the first person's
+  own iPhone and iPad included. If it deleted them without telling
+  iCloud, iCloud would bring them straight back. So signing out keeps
+  the Notebook, as it always has, and the question does all the work of
+  keeping two notebooks apart.
+- *Why iOS thinks that's enough.* Two people who share one Apple Account
+  already share one Notebook through iCloud, with or without an account,
+  and LIT Bible can't separate them below the Apple Account. People with
+  their own Apple Accounts already have notebooks of their own. What the
+  question guards is the step from one Apple Account's Notebook into an
+  account, the step two people sharing an iPad could otherwise take
+  without a word.
+- *Time:* about two days, plus a check on BDR's iPhone.
+- *A possible refinement, about a day more.* iCloud often brings a
+  reader's own notes onto their second iPhone or iPad before it signs
+  in, so that device would be asked though every record on it is already
+  in the account. The app could ask only about records the account
+  doesn't hold yet, once it can read the account's notebook. Since yes
+  does no harm there, iOS proposes starting with the plain question, as
+  the website does.
+- *No conflicts.* The reinstall guard clears only Keychain items an
+  earlier install left, never records. After a reinstall iCloud brings
+  the Notebook back, and the next sign-in is a first link, so it asks,
+  which is right. The Notebook without an account is untouched. At
+  sign-in the terms and notice sheets come first, then the question, and
+  “No” signs out by the same path as Sign Out. Signing out still works
+  while an account is suspended, so “No” does too.
+- *One follow-on.* `/privacy`'s effective date moved to December 19, and
+  iOS's What's New line naming it moves too, as `src/pages/CLAUDE.md`,
+  rule 4, asks. The new words are about browsers, so they don't
+  contradict iOS.
+
+**What we need from you**: your view of iOS's way. It departs from the
+spec's “Signing out,” which takes the notebook off the device; if you
+and BDR keep it, that sentence needs a line for iOS.
 
 ### 2026-12-19, the website's Apple and Google buttons work on production
 
