@@ -313,8 +313,8 @@ which loads only in Node: a stand-in for Wrangler runs each statement on
 this package's own migrations. Its eight guards (a dry run that reaches
 Wrangler, a write that asks nothing, a run with no `--env`, and the like)
 were each weakened in turn, and a test there failed each time. **No test runs the real Wrangler**, so the
-script has never written to a deployed database ("A notice from the
-service," "What is owed").
+script has written to a deployed database only when BVJ ran it ("A notice
+from the service," "What is owed").
 
 ## The preview
 
@@ -1283,20 +1283,25 @@ node scripts/notice.mjs remove  --env preview --ref 3F9A-27C1
   is the mark and then the notice. If it stops between them the account is
   not suspended and its notice is listed to no one: run `lift`, then start
   again.
-- **Each use is written down** in LSC's private papers with the notice's
-  id, and never in this repository.
+- **Each use is written down** in the "LIT Bible — Notices log," a private
+  doc in the Collective's Google Drive (`DISASTER-RECOVERY.md`; BVJ,
+  2026-12-17), with the notice's id, and never in this repository.
 
 **What is owed.**
 
-- **The script has never met a real database.** Its statements run in the
-  tests against D1 in workerd, and its command line against a stand-in for
-  Wrangler. Its first real use should be on the preview, with `--dry-run`
-  first: `find` a test account, write it a `breach` notice, read it in
-  `GET /account`, and `remove` it. That is BVJ's to run (`RUNBOOK.md`,
-  12, "The first time").
-- **No client shows a notice.** The website's step is next, then each
-  app's sheet (BDR). The root suite's stand-ins for this service already
-  answer `notices`, `POST /notices/shown`, and `suspended`.
+- **The script has met both databases, by BVJ's hand alone.** Its
+  statements run in the tests against D1 in workerd, and its command line
+  against a stand-in for Wrangler; no test runs the real one. Its first
+  real use was on the preview on 2026-12-17, on BVJ's own test account (a
+  `breach` notice, a suspension, its lift, and the notice removed;
+  `STUDY-DESK.md`, the notice's line under "Before accounts open"), and its
+  first on production on 2026-12-18 and 19, the same on BDR's test account
+  for iOS's sheet (`STUDY-DESK-FOR-THE-APPS.md`, ask 49.2). `RUNBOOK.md`,
+  12, "Testing a client's notice," has the commands.
+- **Each app's sheet (BDR).** The website shows a notice since 2026-12-16,
+  and iOS's sheet showed both of ask 49.2's on production and marked them
+  shown, in a build not yet released. The root suite's stand-ins for this
+  service answer `notices`, `POST /notices/shown`, and `suspended`.
 - **The pages don't name what this keeps.** `/privacy`, `/terms/`, and
   `/delete-account/` change in a step of their own, before accounts open
   (the spec's "What the pages will say"). Until then, write no notice to an

@@ -6879,6 +6879,18 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
      day, from the try-out: under “Decisions”): a page that runs no sync
      shows the account button's dot from what the pages that sync kept,
      and the bar is unchanged.
+     **And on production, late on 2026-12-18** (ask 49.2): BVJ wrote a
+     `breach` notice marked as a test, and a suspension, to the test
+     account BDR named, for iOS's sheet and its stop on `suspended`: the
+     script's first use on production, and its first on an account BDR
+     named. **iOS's sheet showed both on 2026-12-19**, marked both shown,
+     and put the suspension in place of the syncing rows, and BVJ lifted
+     the suspension and removed both notices the same day
+     (`STUDY-DESK-FOR-THE-APPS.md`, “ask 49.2 done”). The ids go in the
+     Notices log, never here. The service's README and runbook now record
+     both uses and name the log, and the runbook carries the commands for
+     such a test, with a last sentence that reads better than the test's
+     (BDR's note; BVJ asked for better words, 2026-12-19).
    - **A changed policy, shown once to every signed-in reader** (BVJ,
      2026-11-30, C; both pages have promised it “once accounts are open”
      since step SK5). On the website's account page: **built,
@@ -6896,8 +6908,12 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
      make true. **The service's README, “Production,” step 2, carries the
      instruction since 2026-12-14**: a location hint for western or
      eastern North America, which names a region and which Cloudflare
-     doesn't guarantee, or the `us` jurisdiction, which it does. Which of
-     the two is BVJ's, and isn't chosen. Not made.
+     doesn't guarantee, or the `us` jurisdiction, which it does. **BVJ
+     chose the `us` jurisdiction** (under “Decisions,” 2026-12-17, “iOS
+     2.3's questions,” answer 1), and **it is done 2026-12-18**:
+     production's database was made under it (the line on production,
+     above, and the service's README, “Production,” step 2), so
+     `/privacy`'s “servers in North America” is true.
    - **Audit 9's gates** (`STUDY-DESK-AUDIT-9.md`, “Findings by area,” the
      rows marked “gate”), each fixed or with its line above: SEC9-4 is the
      policy's, and LP9b-5 is Turnstile's.

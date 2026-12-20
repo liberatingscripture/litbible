@@ -377,8 +377,10 @@ for BVJ can run it. Claude runs it only with `--dry-run`.
 2. Run it again without `--dry-run`, with `--env production` (or
    `preview`). It finds the account, shows it and the notice, and asks for
    "yes." Then it writes, and reads back what it wrote.
-3. Write the use down in LSC's private papers, with the notice's id and
-   reference. Never in the repository, a pull request, or a message.
+3. Write the use down in the "LIT Bible — Notices log" (a private doc in
+   the Collective's Google Drive; `DISASTER-RECOVERY.md`), with the
+   notice's id and reference. Never in the repository, a pull request, or
+   a message.
 
 `node scripts/notice.mjs --help` lists every option. A date is
 `YYYY-MM-DD`. Words with spaces go in quotes. **Write "Notebook" with its
@@ -489,7 +491,28 @@ account. A reference shows only that its writer saw the notice: answer
 the decision asked about, and say no more about a demand than the notice
 itself said.
 
-**The first time** (owed; README, "What is owed"). On the preview, with a
-tester's account: `find` it, write it a `breach` notice to that account
-alone, see it in the app or in `GET /account`, and `remove` it. Tell BDR
-first.
+**Testing a client's notice**, and its stop on `suspended`: first done on
+the preview on 2026-12-17 with BVJ's own test account, and on production
+on 2026-12-18 with BDR's, for iOS's sheet (`STUDY-DESK-FOR-THE-APPS.md`,
+ask 49.2). Tell BDR first. The tester names the account by its way in;
+`find` shows the account's own id, which is what `--account` takes (never
+Apple's or Google's id). Then a `breach` notice to that account alone,
+and a suspension, with words that say it is a test:
+
+```bash
+node scripts/notice.mjs find    --env production --apple <Apple's account id>
+node scripts/notice.mjs breach  --env production --account <the id find shows> --learned <today> --exposed "Nothing was exposed: this is a test of how the app shows a notice." --done "We wrote it to one test account." --do "There is nothing you need to do, and we will remove this notice when the test is done."
+node scripts/notice.mjs suspend --env production --account <the id find shows> --reason "it is a test account, checking how the app shows a suspended Notebook"
+```
+
+A break-in notice's first sentence is the approved one and reads as a
+real break-in, so tell the tester it is a test before they open the app.
+**When they're done**, run `find` first: it shows whether each notice was
+marked shown, and lifting removes the suspension's notice and its mark.
+Then lift, and remove the test notice by the reference `find` showed:
+
+```bash
+node scripts/notice.mjs find   --env production --account <id>
+node scripts/notice.mjs lift   --env production --account <id>
+node scripts/notice.mjs remove --env production --ref <the breach notice's reference>
+```
