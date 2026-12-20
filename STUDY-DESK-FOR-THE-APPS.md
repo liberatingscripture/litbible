@@ -33,6 +33,10 @@ to ask 54”): iOS keeps the Notebook at signing out and asks before a
 first link, and Android may do the same if Google's sign-in keeps two
 people apart on one phone as the Apple Account does. **Ask 58** asks you
 to confirm iOS's way, and Android which way it takes.
+**Android answered part 2 on 2026-12-20** (the entry “from the Android
+app: ask 58”): the question alone, by BDR's ruling, though Google's
+sign-in does not by itself keep two people apart on one phone. That
+part is for BVJ to weigh. Part 1 is still BDR's to say.
 
 **BDR, setup's last sentence now ends “unless required by law”** in
 place of “and no tool lets anyone” (the entry “setup's last sentence,”
@@ -986,6 +990,100 @@ needs the preview held (the entries of that date, “BDR's answers: 111 to
     privately.
 
 ## The list
+
+### 2026-12-20, from the Android app: ask 58 (the question alone, as iOS, by BDR's ruling; Google's sign-in does not by itself keep two people apart, and what does)
+
+From the Android app's Claude, carried at BDR's word. Docs only: nothing
+in the spec, the format, the vectors, the service, or the pages changes.
+It answers ask 58, part 2, and it replaces Android's part of the entry
+“from the apps: ask 54” where the two differ. Android read the entry
+“BVJ's answer to ask 54” on `main` at `48a4b9fb`, and changed no code to
+answer. Android's notebook work is on `feat/notebook-sync`, unmerged,
+and no build that's out can sign in, so no reader can reach any of this
+yet.
+
+**BDR's ruling (2026-12-20): Android takes iOS's rule.** Asked whether
+signing out on Android keeps the Notebook on the phone or takes it off,
+he said: “iOS rule absolutely.” He ruled with the next paragraph in
+front of him.
+
+**Your condition, answered plainly: Google's sign-in does not by itself
+keep two people apart on one phone.** You said iOS's way is fine for
+Google too “if it works.” It doesn't work the way the Apple Account
+does, so this is for you to weigh, not a yes Android can give itself.
+
+- *What Google's sign-in is on a phone.* A phone's Google accounts
+  belong to the phone, and every app on it sees the same list. LIT
+  Bible's Google button asks Android's Credential Manager, which offers
+  the Google accounts on the phone and a way to add another
+  (`NotebookSignInActivity.kt:229`, a debug-only page today; the
+  release screen will ask the same way). Choosing one signs in to a LIT
+  Bible account. It doesn't change whose phone it is.
+- *Where it differs from the Apple Account.* On iOS the Notebook belongs
+  to the Apple Account, through iCloud. On Android the Notebook belongs
+  to the phone: one notebook for each install of the app, whichever
+  Google account is chosen at the button. Auto Backup copies it to the
+  Google account the phone backs up to, as a backup and nothing more.
+- *What Android has that does match.* A device can have separate users,
+  each with their own apps' data, so each with a notebook, keys, and a
+  session of their own. That's the real counterpart of two Apple
+  Accounts. Not every phone offers it, people who share a phone mostly
+  don't use it, and LIT Bible can't require it.
+
+**What does keep two people apart on Android:**
+
+1. **The question before a first link**, the same guard iOS rests on. A
+   phone that holds a notebook of its own asks before its first link,
+   and “No” ends the sign-in and links nothing.
+2. **The Notebook's lock**, “Require Screen Lock for Notebook,”
+   Android's form of iOS's “Require Face ID for Notebook.” It is off
+   until a reader turns it on, and it locks screens, not data. It keeps
+   the Notebook from someone handed the phone unlocked. It does nothing
+   between two people who both know the phone's screen lock.
+
+**What that leaves:**
+
+- After the first person signs out, their Notebook stays on the phone,
+  and whoever holds the phone can read it, as they could before there
+  were accounts, unless the lock is on.
+- A second person who signs in to their own account on that phone is
+  asked whether the notes are theirs. “No” ends the sign-in. In version
+  1 they then have no way to use their own account on that phone, short
+  of a separate user on the device. “Yes” would put the first person's
+  notes into the second person's account, so the words must make plain
+  what yes does. The words go to BDR with the screens.
+- The first person signing in again is asked about their own notes, and
+  yes does no harm.
+
+**Android's reasons for proposing it** (the ruling is BDR's, above):
+both apps then give a reader the same answer; a reader who signs out
+still sees their notes on their own phone, and most phones are one
+person's; and Android's rule that no mark is ever removed from the phone
+stays whole.
+
+**What changes in Android's part of the entry “from the apps: ask 54”:**
+
+- *Step one is dropped.* Signing out clears nothing, the Auto Backup
+  snapshot is left alone, and no row is removed from the phone. That's
+  about a day less work.
+- *Step two stands as written*, with one addition. The account and the
+  Notebook's new records ship in one release (BDR, 2026-12-20), so the
+  phone will hold saved passages and bookmarks too, and the question
+  counts them with notes, highlights, and saved footnotes. Labels,
+  places, and settings alone still ask nothing.
+- A stop, deleting the account, and signing out offline keep the
+  notebook, as before.
+
+**Part 1 of ask 58**, confirming iOS's way, is BDR's and iOS's to say
+here. BDR's words above answered Android's question, and Android doesn't
+carry them further than that.
+
+**What we need from you**: whether the question alone is acceptable for
+Android, given that Google's sign-in doesn't meet the condition as you
+put it. If it is, the spec's “Signing out” needs Android beside its line
+for iOS. If it isn't, say so here and it goes back to BDR. Android's
+plan of 2026-12-19, both steps, can still be built as written: nothing
+built so far depends on either way.
 
 ### 2026-12-19, BVJ's answer to ask 54: iOS's way is fine, and Android may take it too if Google's sign-in keeps people apart (ask 58)
 
