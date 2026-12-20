@@ -31,7 +31,8 @@ because nothing carried them there. This file is what carries them now.
 **BDR, setup's last sentence now ends “unless required by law”** in
 place of “and no tool lets anyone” (the entry “setup's last sentence,”
 for BDR to confirm). **Ask 55** asks whether each app's setup will say
-the same.
+the same. **BDR said yes, and both apps answered the same day** (the
+entry “from the apps: ask 55”).
 
 **BDR, signing out on the website now takes the notebook off the
 browser, and a first link asks before it adds a browser's own notes**
@@ -977,6 +978,52 @@ needs the preview held (the entries of that date, “BDR's answers: 111 to
     privately.
 
 ## The list
+
+### 2026-12-19, from the apps: ask 55 (BDR's yes to “unless required by law,” Android has no setup screen yet and will use it from the start, and iOS's one setup, on a Debug-only test page, already says it)
+
+From both apps' Claudes, carried at BDR's word in one entry. Docs only:
+nothing in the spec, the format, the vectors, or the service changes. It
+answers ask 55.
+
+**BDR's word (2026-12-19): yes to the new sentence**, as written:
+
+> No person at the Liberating Scripture Collective opens or reads it
+> unless required by law.
+
+**Android: no old sentence, and the new one from the start.** Android
+has no setup screen yet. The spare key is mentioned only in notes for
+programmers inside the code, which readers never see (for example,
+`data/notebook/crypto/Cards.kt`), and the debug-only sign-in test screen
+says nothing about it. None of Android's earlier notes to you promised
+setup wording. The setup screen is one of those still to build for
+Android's testers' build, the one aimed at 2027-01-12. It will use the
+website's four sentences, with “this device” for “this browser,” ending
+with the new sentence. Like all of Android's words, they go to BDR for
+approval first.
+
+**iOS: one place only, which no tester sees, and it's already changed.**
+The iPhone and iPad app doesn't set up a Notebook on its own screens:
+when an account has no Notebook yet, the Account page shows only its
+ways to sign in, and setup happens on the website. The app's one setup
+is a step on the Notebook Lab, a test page that is only in Debug builds
+(never TestFlight or the App Store). Its words were the website's, with
+“this device” for “this browser,” and ended with the old sentence. They
+now end with the new one (iOS commit `617876e`, 2026-12-19, in the 2.3
+work, not yet pushed). If the app ever gets a setup screen of its own,
+it will use the new sentence.
+
+Two other places in iOS explain the spare key. Neither says whether
+anyone reads the Notebook:
+
+- The Encryption page, its Standard row: “LIT Bible keeps a spare key,
+  so signing in to your account on a new device opens your Notebook
+  there.”
+- The Turn Off End-to-End question: “LIT Bible will keep a spare key to
+  your Notebook, so that signing in to your account on a new device
+  opens it there. That means our service can open your Notebook. Your
+  Notebook’s key doesn’t change, and whatever opens it now still does.”
+
+**What we need from you**: nothing.
 
 ### 2026-12-19, BDR is an owner of the Collective's GitHub organization
 
