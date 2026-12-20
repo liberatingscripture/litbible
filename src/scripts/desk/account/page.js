@@ -122,11 +122,17 @@ export async function start({ root = document.querySelector("[data-account-page]
   doc.documentElement.setAttribute("data-account", "open");
   /**
    * Draws the header's account entry again. desk-gate.js draws it where the stamp was there before
-   * paint; where it wasn't (a linked browser with the switch off), the entry would keep its room and
-   * show nothing. notebook.js calls this too, when it links this browser or stops syncing in it.
+   * paint; where it wasn't (a linked browser with the switch off, or a preview's look opened just
+   * now), the entry would keep its room and show nothing. notebook.js calls this too, when it links
+   * this browser or stops syncing in it. Where Study isn't, it is “Sign in” (BVJ, 2026-12-19: a phone
+   * signs in too), as desk-gate.js draws it there: only Study links a notebook.
    */
   const header = () => {
-    if (!desk || !doc.querySelector("[data-account-entry]")) return;
+    if (!doc.querySelector("[data-account-entry]")) return;
+    if (!desk) {
+      for (const entry of doc.querySelectorAll("[data-account-entry]:not([data-account-state])")) entry.setAttribute("data-account-state", "out");
+      return;
+    }
     import("./header-entry.js").then(
       (entry) => entry.start({ doc, idb }),
       () => {

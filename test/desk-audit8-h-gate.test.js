@@ -73,17 +73,28 @@ async function run(source, globals) {
 const MARKERS = { desk: "[data-desk-page]", sheet: "[data-sheet-page]", glossary: ".glossary-entries" };
 const gate = instrument(gateSource, [['import { cantStart, readingSurface, standDown } from "./desk-frame.js";', "const { cantStart, readingSurface, standDown } = globalThis.__gateFrame;"]]);
 
-/** Load desk-gate.js on a page with this data-desk value, reading surface, and marker; returns what it did. */
-async function gateOn({ desk, reading = false, marker = null, following = true }) {
+/**
+ * Load desk-gate.js on a page with this data-desk value, reading surface, and marker; returns what it did.
+ * `account` is the page's data-account, and `entries` how many header account entries it holds.
+ */
+async function gateOn({ desk, reading = false, marker = null, following = true, account, entries = 0 }) {
   const asked = [];
   const store = new Map(following ? [["lit-desk-follow", JSON.stringify({ paused: false, told: true })]] : []);
   let stood = 0;
   let downs = 0;
   let fits = 0;
+  const entryEls = Array.from({ length: entries }, () => {
+    const attrs = new Map();
+    return { attrs, setAttribute: (k, v) => void attrs.set(k, String(v)) };
+  });
+  const dataset = {};
+  if (desk !== undefined) dataset.desk = desk;
+  if (account !== undefined) dataset.account = account;
   await run(gate, {
     document: {
-      documentElement: { dataset: desk === undefined ? {} : { desk } },
-      querySelector: (sel) => (marker && sel === MARKERS[marker] ? {} : null),
+      documentElement: { dataset },
+      querySelector: (sel) => (marker && sel === MARKERS[marker] ? {} : sel === "[data-account-entry]" ? (entryEls[0] ?? null) : null),
+      querySelectorAll: (sel) => (sel === "[data-account-entry]" ? entryEls : []),
     },
     window: { sessionStorage: { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => void store.set(k, v) } },
     console: { error() {} },
@@ -94,7 +105,7 @@ async function gateOn({ desk, reading = false, marker = null, following = true }
     },
   });
   const flag = store.get("lit-desk-follow");
-  return { asked, stood, downs, fits, paused: flag ? JSON.parse(flag).paused === true : null };
+  return { asked, stood, downs, fits, paused: flag ? JSON.parse(flag).paused === true : null, states: entryEls.map((e) => e.attrs.get("data-account-state") ?? null) };
 }
 
 const OFF = [undefined, "off", "", "ON", "true"];
@@ -163,6 +174,29 @@ test("a page that is none of them loads nothing, with the desk on or off", async
 
 test("a reading surface takes the first stage, not a page branch, when both could apply", async () => {
   assert.deepEqual((await gateOn({ desk: "on", reading: true, marker: "desk" })).asked, ["./desk/first-stage.js"]);
+});
+
+/* ── The header's account entry ───────────────────────────────────────── */
+
+test("accounts open with Study on: the header's entry module loads to read the link", async () => {
+  const r = await gateOn({ desk: "on", account: "open", entries: 1 });
+  assert.deepEqual(r.asked, ["./desk/account/header-entry.js"]);
+});
+
+test("accounts open without Study (a phone, a tablet): “Sign in” shows at once, and nothing of the desk loads (BVJ, 2026-12-19)", async () => {
+  for (const desk of OFF) {
+    const r = await gateOn({ desk, account: "open", entries: 1 });
+    assert.deepEqual(r.asked, [], `desk=${JSON.stringify(desk)}`);
+    assert.deepEqual(r.states, ["out"], `desk=${JSON.stringify(desk)}: the entry is drawn, as its plain link`);
+  }
+});
+
+test("accounts closed: the entry is left undrawn, Study or not", async () => {
+  for (const desk of ["on", undefined]) {
+    const r = await gateOn({ desk, entries: 1 });
+    assert.deepEqual(r.asked, [], String(desk));
+    assert.deepEqual(r.states, [null], String(desk));
+  }
 });
 
 /* ── sheet-share-gate.js ──────────────────────────────────────────────── */

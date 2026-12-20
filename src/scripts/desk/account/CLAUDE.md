@@ -335,13 +335,21 @@ where accounts are closed (rule 11). The announcement popover stays off all thre
     syncing in this browser.” While a stop stands, nothing that needs the
     key is offered.
 17. **The header's entry** (BVJ, 2026-11-24): “Sign in” at the end of the
-    header's tools, only with the Study Desk on, on a computer, with
-    accounts open (AC-23); once the browser is linked, “Account ▾,” whose
+    header's tools wherever accounts are open (AC-23); once the browser is
+    linked, “Account ▾,” whose
     menu holds the sync's status (the status line's own slot), “Account and
     devices,” and “Sign out.” “Study ▾” is unchanged. Below the full
     header's width (700px), with accounts open, it is an “Account” row at
     the foot of the menu sheet (`MenuSheet.astro`, `header.css`), on /study
     too since Phase 9c put Study under the site's header.
+    **A phone or a tablet has it too** (BVJ, 2026-12-19, from a phone at
+    the beta's address: “Phones don't have Study, but they should have
+    account stuff in the browser”; until then it showed only with Study
+    on). Where Study isn't, nothing is read and none of the desk is
+    downloaded: `desk-gate.js` marks the entry “out” at once, and `page.js`
+    the same, since only Study links a notebook (rule 12). So a tablet
+    signed in to the basics still shows “Sign in” in the row, and on a
+    phone the menu sheet's row says “Account” either way.
     Five things to keep:
     - **It reads only the link** (`peekLink`), so it brings no encryption
       and starts no sync, and `test/desk-sync-gate.test.js` holds its two
@@ -355,7 +363,7 @@ where accounts are closed (rule 11). The announcement popover stays off all thre
       brings.
     - **It is in the markup once**, at the end of the header's tools
       (`SiteHeader.astro`), and shown by one rule in `header.css` from
-      the full header's width. Until
+      the full header's width, keyed on `data-account` alone. Until
       its state is known it keeps its room and shows nothing, so the row
       never moves.
     - **It is as wide as what it shows, and the room is right from the

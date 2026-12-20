@@ -348,6 +348,13 @@ test("SiteHeader.astro's entry has the parts this module reads, once, and the me
   assert.equal(page.split('id="sign-out" data-account-page="account"').length - 1, 1, "“Sign out” lands on the account page's sheet");
 });
 
+test("the stylesheet shows the entry, and the menu sheet's row, wherever accounts are open, Study or not (BVJ, 2026-12-19)", () => {
+  const css = readFileSync(new URL("../src/styles/header.css", import.meta.url), "utf8");
+  assert.match(css, /@media \(min-width: 700px\) \{\s*html\[data-account="open"\] \.site-header__account \{\s*display: inline-flex;/, "the row's entry, from the full header's width");
+  assert.match(css, /@media \(max-width: 699px\) \{\s*html\[data-account="open"\] \.menu-sheet__account \{\s*display: block;/, "the menu sheet's row, narrower");
+  assert.doesNotMatch(css, /\[data-desk\][^{]*\.(site-header__account|menu-sheet__account)\b/, "no rule asks for Study before showing either");
+});
+
 test("the note is read before paint under the same name, and the stylesheet holds the button's room from it", () => {
   const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
   const layout = read("../src/layouts/Layout.astro");

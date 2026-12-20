@@ -114,7 +114,11 @@ introduction on a phone has the phone's two bars instead
   closes it and gives focus back to the button that opened it. Its
   groups are the places, Read and Learn down the left and About down the
   right (Study a third column only where the header shows it), the place
-  the page is in underlined in LIT Green and the page's row on; then Search
+  the page is in underlined in LIT Green and the page's row on. **A
+  group's name is set as a heading**, in Fraunces at the Text size over
+  rows in the controls' face (700 in the two faces that replace Fraunces;
+  BVJ, 2026-12-19: “it's too hard to differentiate between headings and
+  links here,” when only a lighter ink told them apart). Then Search
   (under 360px, 380px in OpenDyslexic, on a page whose magnifier opens the
   strip), Account (under
   700px with accounts open), and

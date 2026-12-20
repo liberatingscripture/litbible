@@ -1368,6 +1368,14 @@ thumb. Claude recommended it with ten adjustments, and BVJ took them all
 - **Its rows are Read, Learn, and About, each with its own**, the current
   place marked ("Four places: the header"; Study stays off a phone), then
   "Get the app" ("Nothing interrupts the reader").
+- **Each group's name reads as a heading, not a row** (BVJ, 2026-12-19,
+  from a phone: “it's too hard to differentiate between headings and links
+  here”). Built as the headings' face ("Type") at the Text size, over rows
+  in the controls' face, for BVJ to see on the preview.
+- **"Account" is there too wherever accounts are open** (BVJ, 2026-12-19:
+  “Phones don't have Study, but they should have account stuff in the
+  browser”), under 700px; from the full header's width it is the header's
+  "Sign in."
 - **Today's "Continue" button leaves it**: Continue reading is the picker's
   first row ("Finding a passage").
 - **A page without the bar keeps the header's menu button**, which opens the

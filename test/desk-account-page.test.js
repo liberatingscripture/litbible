@@ -301,11 +301,14 @@ test("the header's entry follows the page: drawn on the visit that opens account
   assert.deepEqual(shows(), ["out", false, true]);
 });
 
-test("a phone's page draws no header entry: the header has none without the Study Desk", async () => {
+test("a phone's page draws the header's entry as “Sign in”: a phone signs in too, though it has no Study (BVJ, 2026-12-19)", async () => {
   const w = world();
   await openPage(browser(w, { desk: false, userAgent: PHONE }), { header: true });
   await new Promise((r) => setTimeout(r, 20));
-  assert.equal(document.querySelector("[data-account-entry]").hasAttribute("data-account-state"), false);
+  const entry = document.querySelector("[data-account-entry]");
+  assert.equal(entry.getAttribute("data-account-state"), "out");
+  assert.equal(entry.querySelector("[data-account-signin]").hidden, false, "the plain link shows");
+  assert.equal(entry.querySelector("[data-account-button]").hidden, true, "and never the account button: only Study links a notebook");
 });
 
 /* ── A second device ────────────────────────────────────────────────────── */
