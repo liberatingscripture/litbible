@@ -9836,7 +9836,10 @@ that's BDR's preference.”
 
 The spec's “Signing out” has a line for Android, and its “Still open,”
 173, the answer. Ask 58's first part, confirming iOS's way, is still
-BDR's.
+BDR's. **BDR confirmed it the same day** (`STUDY-DESK-FOR-THE-APPS.md`,
+“BDR's answer to ask 58”), so ask 58 is settled: both apps keep the
+Notebook at signing out and ask before a first link, and the website
+keeps both steps.
 
 ### 2026-12-19 (ask 54: iOS keeps the Notebook at signing out and asks first, and Android may too)
 
@@ -9853,7 +9856,7 @@ that, it's fine. Same for Google if it works.”
 
 1. **iOS keeps the Notebook at signing out and asks before a first
    link**, as iOS proposed. For BDR to confirm, since iOS put it to BDR
-   to rule on.
+   to rule on. **BDR confirmed it on 2026-12-20** (ask 58).
 2. **Clearing at signing out is there so several people can use one
    device.** Where a platform's own sign-in keeps them apart, the question
    alone is enough. The website keeps both steps.
