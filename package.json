@@ -51,22 +51,22 @@
     "@fontsource-variable/playpen-sans": "^5.3.1",
     "@fontsource/cardo": "^5.3.1",
     "@fontsource/crimson-text": "^5.3.1",
-    "@fontsource/fraunces": "^5.3.1",
-    "@fontsource/inter": "^5.3.1",
+    "@fontsource/fraunces": "^5.3.2",
+    "@fontsource/inter": "^5.3.2",
     "@fontsource/opendyslexic": "^5.3.1",
-    "astro": "^7.5.0",
+    "astro": "^7.5.2",
     "qrcode-generator": "^2.0.4",
-    "simple-icons": "^16.40.0"
+    "simple-icons": "^16.41.0"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@astrojs/markdown-remark": "7.4.0",
-    "@astrojs/sitemap": "^3.7.7",
+    "@astrojs/sitemap": "^3.7.8",
     "@fontsource/noto-sans-math": "^5.3.1",
     "fake-indexeddb": "^6.2.9",
     "happy-dom": "^21.0.4",
     "jsonc-parser": "^3.3.1",
-    "opentype.js": "^2.0.1",
+    "opentype.js": "^2.0.2",
     "pagefind": "^1.6.0",
     "sharp": "^0.35.6",
     "typescript": "^6.0.3"
