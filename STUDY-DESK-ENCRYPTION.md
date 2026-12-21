@@ -2049,8 +2049,8 @@ protects, and what it doesn’t.” Losing a way to sign in doesn’t touch the 
   in means joining again: by the spare key under the default, by passkey under “follows my
   account,” otherwise by approval or the code, and the notebook comes back from the service.
   Signing out is the reader’s own act on a device they hold, so the key doesn’t change.
-  **On iOS, signing out keeps the Notebook** (BVJ, 2026-12-19, of iOS’s proposal; for BDR to
-  confirm; “Still open,” 173). There the Notebook belongs to the Apple Account signed in to
+  **On iOS, signing out keeps the Notebook** (BVJ, 2026-12-19, of iOS’s proposal; BDR,
+  2026-12-20; “Still open,” 173). There the Notebook belongs to the Apple Account signed in to
   iCloud, not to the device, so taking it off would take it off every Apple device on that Apple
   Account, or iCloud would bring it straight back. The clearing above is there so several people
   can use one device; on iOS the Apple Account keeps them apart, and the question below does the
@@ -7101,3 +7101,6 @@ item after it, under “Sign-in”).
      mobile devices are only used by one person, so matching iOS is fine if that’s BDR’s
      preference.” So “Signing out” has a line for Android, and the website keeps both steps.
      **For BDR** (ask 58, part 1): confirm iOS’s way.
+     **BDR answered on 2026-12-20** (`STUDY-DESK-FOR-THE-APPS.md`, “BDR’s answer to ask 58”): yes
+     to iOS’s way, so 173 is settled. Both apps keep the Notebook at signing out and ask before a
+     first link, and the website keeps both steps.
