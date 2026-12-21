@@ -145,10 +145,13 @@ test("a reading page's read replaces a spare key the service can no longer open,
   await until(() => chapter.sent("POST", "/holders").length === 1, "the spare key to be made again");
   const [made] = chapter.sent("POST", "/holders");
   assert.deepEqual([made.body.holder.kind, made.body.holder.sk], ["service", 2]);
+  // The read goes on past the request (the lists read again, then `seen`, then `news` kept), so it is
+  // waited for, not timed: under a loaded machine 30 ms was sometimes short of `seen`.
+  await until(async () => (await kept(first.b, "seen"))?.includes(made.body.holder.id), "the new holder to be known, so the account's home says nothing of it either");
+  await until(async () => typeof (await kept(first.b, "news"))?.at === "number", "the read to be kept");
   await new Promise((resolve) => setTimeout(resolve, 30));
   assert.equal(chapter.bars().length, 0, "a spare key in a dead one's place is no change of setting");
   assert.equal(html().hasAttribute(ACCOUNT_ATTR), false);
-  assert.ok((await kept(first.b, "seen")).includes(made.body.holder.id), "and the new holder is known, so the account's home says nothing of it either");
 
   const home = await openPage(first.b);
   await synced(home);
