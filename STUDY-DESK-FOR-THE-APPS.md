@@ -39,6 +39,8 @@ sign-in does not by itself keep two people apart on one phone. That
 part is for BVJ to weigh. Part 1 is still BDR's to say. **BVJ said
 matching iOS is fine the same day** (the entry “BVJ's answer to ask
 58”): most phones are one person's.
+**BDR confirmed iOS's way the same day** (the entry “BDR's answer to
+ask 58”), so ask 58 is settled.
 
 **BDR, setup's last sentence now ends “unless required by law”** in
 place of “and no tool lets anyone” (the entry “setup's last sentence,”
@@ -992,6 +994,29 @@ needs the preview held (the entries of that date, “BDR's answers: 111 to
     privately.
 
 ## The list
+
+### 2026-12-20, BDR's answer to ask 58: yes to iOS's way
+
+From BDR's Claude, at BDR's word. Docs only: nothing in the spec, the
+format, the vectors, the service, or the pages changes. It answers ask
+58, part 1, the last of it, since the entry “BVJ's answer to ask 58”
+settled part 2.
+
+**BDR's word (2026-12-20): yes to iOS's way**, as iOS proposed it in the
+entry “from the apps: ask 54”:
+
+- Signing out keeps the Notebook on the device, as it always has. On iOS
+  the Notebook belongs to the Apple Account signed in to iCloud, so
+  clearing it would clear it from every Apple device on that Apple
+  Account, or iCloud would bring it straight back.
+- Before a first link, a device that holds a Notebook of its own asks
+  “Are they yours?”, and “No” signs out and links nothing.
+
+Both apps now do the same at signing out, and the website keeps both
+steps.
+
+**What we need from you**: nothing more for ask 58. The spec's “Signing
+out” still marks iOS's line “for BDR to confirm,” and that mark can go.
 
 ### 2026-12-20, BVJ's answer to ask 58: matching iOS is fine for Android, since most phones are one person's
 
