@@ -196,11 +196,11 @@ test("E127: a notice can carry a link that opens in a new tab, and the next noti
 
 test("D13, decision 27: a link with `open` acts in place on a plain click and says nothing of a tab; a modified click is the browser's", () => {
   const opened = [];
-  showUndo("John 3:16 added to Advent series.", () => {}, { link: { label: "Open the collection", href: "/collections/?id=c", open: () => opened.push("c") } });
+  showUndo("John 3:16 added to Advent series.", () => {}, { link: { label: "Open collection", href: "/collections/?id=c", open: () => opened.push("c") } });
   const a = document.querySelector(".desk-undo__link");
   assert.equal(a.getAttribute("href"), "/collections/?id=c");
   assert.equal(a.target, "");
-  assert.equal(a.textContent, "Open the collection");
+  assert.equal(a.textContent, "Open collection");
   const modified = new window.MouseEvent("click", { bubbles: true, cancelable: true, button: 0, ctrlKey: true });
   a.addEventListener("click", (e) => e.preventDefault(), { once: true }); // no navigation in the test
   a.dispatchEvent(modified);

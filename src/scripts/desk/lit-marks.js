@@ -36,8 +36,8 @@ export const highlightsShownIn = (node) =>
  * View's own switches off and kept a list of the ones it turned off under
  * this key, to turn them back on when it ended. A list left by a visit before
  * that is undone once, as leaving Reading would have, so the chapter pages
- * aren't left without their numbers; then the key is gone. (The saved Reading
- * layout keeps its look: desk-layout.mjs, checkLayout.) Named in /privacy
+ * aren't left without their numbers; then the key is gone. (A saved Reading
+ * layout keeps its look: desk-study.mjs, `migrateLayout`.) Named in /privacy
  * while this reads it.
  */
 const OLD_READING_KEY = "lit-desk-reading-off";

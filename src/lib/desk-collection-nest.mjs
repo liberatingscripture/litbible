@@ -1,8 +1,8 @@
 // src/lib/desk-collection-nest.mjs
 //
 // Bible order's nesting (STUDY-DESK.md, D13; BVJ, 2026-11-20, E193): a record
-// whose verses lie wholly inside a passage the collection holds is drawn on
-// that passage's sheet, indented under it, rather than on a sheet of its own.
+// whose verses lie wholly inside a passage the collection holds is drawn in
+// that passage's row, indented under it, rather than in a row of its own.
 // Pure: the rows `collectionRows` gives in Bible order go in, and the same
 // rows come out, with a host passage's nested rows as its `children` and gone
 // from the top level. collection-view.js draws them.
@@ -17,7 +17,7 @@
 //     verses (the same book and chapter, its first and last verse within the
 //     host's). Two passages that only partly overlap are both hosts, and a
 //     row inside both goes under the one that starts first.
-//   - A row that only partly overlaps a host stands on its own sheet. Sheets,
+//   - A row that only partly overlaps a host stands on its own. Sheets,
 //     and rows on no verse (a note on an article), never nest.
 //   - Two passages on the same verses aren't added, but one may arrive from
 //     elsewhere: the first is the host, and the second goes under it.

@@ -1,11 +1,11 @@
-// "+ From my notes…" (E62): what a sheet is offered from the notebook, and
+// "From my notes…" (E62): what a sheet is offered from the notebook, and
 // the parts the chosen records become (src/lib/desk-sheet-from-notes.mjs).
 // It took over from N6's "+ For discussion" on 2026-11-08, whose tests on
 // overlap, order, escaping and the limit continue here.
 
 import test from "node:test";
 import assert from "node:assert/strict";
-import { FROM_NOTES_MAX, fitModules, itemKind, itemWords, noteHtml, notAlreadyOn, notebookItems, partsFor } from "../src/lib/desk-sheet-from-notes.mjs";
+import { FROM_MY_NOTES, FROM_NOTES_MAX, fitModules, itemKind, itemWords, noteForms, noteHtml, notAlreadyOn, notebookItems, partsFor, textOnSheet } from "../src/lib/desk-sheet-from-notes.mjs";
 import { SHEET_LIMITS, sanitizeSheetHtml, validateSheet } from "../src/lib/desk-sheet-format.mjs";
 import { addModule, createSheet, makeModule } from "../src/lib/desk-sheets.mjs";
 
@@ -175,26 +175,48 @@ test("an item the sheet now holds is dropped again at Add (PC8B-1)", () => {
 
 /* ── The words a part gets ───────────────────────────────────────────── */
 
-test("a note's text is its reference in bold, then the words", () => {
-  assert.equal(noteHtml(note({ body: "Why does Paul say this?" })), "<p><strong>Romans 8:3</strong> Why does Paul say this?</p>");
-  assert.equal(noteHtml(note({ verse: 3, endVerse: 5, body: "Q" })), "<p><strong>Romans 8:3–5</strong> Q</p>");
-  assert.equal(noteHtml(note({ body: "" })), "<p><strong>Romans 8:3</strong></p>");
+test("a note's text is headed “From my notes” and its reference in bold, then the words (ST-47)", () => {
+  assert.equal(FROM_MY_NOTES, "From my notes");
+  assert.equal(noteHtml(note({ body: "Why does Paul say this?" })), "<p><strong>From my notes · Romans 8:3</strong> Why does Paul say this?</p>");
+  assert.equal(noteHtml(note({ verse: 3, endVerse: 5, body: "Q" })), "<p><strong>From my notes · Romans 8:3–5</strong> Q</p>");
+  assert.equal(noteHtml(note({ body: "" })), "<p><strong>From my notes · Romans 8:3</strong></p>");
+});
+
+test("a question's text keeps its reference alone in bold, as a handout's question reads", () => {
+  assert.equal(noteHtml(question({ body: "Why does Paul say this?" })), "<p><strong>Romans 8:3</strong> Why does Paul say this?</p>");
 });
 
 test("a pinned footnote's text is the footnote's words; a note left on a footnote (withdrawn by E79) is its own words alone", () => {
   assert.equal(noteHtml(pin({ footnote: "On “flesh.”" })), "<p><strong>Romans 8:3</strong> On “flesh.”</p>");
-  assert.equal(noteHtml(note({ footnote: "On “flesh.”", body: "Worth saying aloud." })), "<p><strong>Romans 8:3</strong> Worth saying aloud.</p>");
+  assert.equal(noteHtml(note({ footnote: "On “flesh.”", body: "Worth saying aloud." })), "<p><strong>From my notes · Romans 8:3</strong> Worth saying aloud.</p>");
+});
+
+test("a note put on a sheet before ST-47, its reference alone in bold, is still on the sheet", () => {
+  const n = note({ id: "n", body: "Worth saying aloud." });
+  const before = "<p><strong>Romans 8:3</strong> Worth saying aloud.</p>";
+  assert.deepEqual(noteForms(n), [noteHtml(n), before]);
+  assert.equal(textOnSheet(new Set([before]), n), true);
+  assert.equal(textOnSheet(new Set([noteHtml(n)]), n), true);
+  assert.equal(textOnSheet(new Set(["<p>Something else</p>"]), n), false);
+  // A question and a pinned footnote have one form.
+  assert.equal(noteForms(question({ body: "Why?" })).length, 1);
+  assert.equal(noteForms(pin({})).length, 1);
+  // The chooser shows it as there already, and Add leaves it out.
+  const sheet = sheetOf(passage("romans", 8, 1, 20), makeModule("text", { html: before }));
+  const items = notebookItems(sheet, [n]);
+  assert.equal(items[0].onSheet, true);
+  assert.deepEqual(notAlreadyOn(sheet, [n], items), []);
 });
 
 test("the body is escaped, never read as markup", () => {
   const html = noteHtml(note({ body: "Is a < b & <script>alert(1)</script> <b>bold</b>?" }));
-  assert.equal(html, "<p><strong>Romans 8:3</strong> Is a &lt; b &amp; &lt;script&gt;alert(1)&lt;/script&gt; &lt;b&gt;bold&lt;/b&gt;?</p>");
+  assert.equal(html, "<p><strong>From my notes · Romans 8:3</strong> Is a &lt; b &amp; &lt;script&gt;alert(1)&lt;/script&gt; &lt;b&gt;bold&lt;/b&gt;?</p>");
   assert.ok(!html.includes("<script"));
 });
 
 test("blank lines make paragraphs and single newlines make breaks", () => {
   const html = noteHtml(note({ body: "First line\nsecond line\n\nNext paragraph\r\n\r\n\r\nLast" }));
-  assert.equal(html, "<p><strong>Romans 8:3</strong> First line<br>second line</p><p>Next paragraph</p><p>Last</p>");
+  assert.equal(html, "<p><strong>From my notes · Romans 8:3</strong> First line<br>second line</p><p>Next paragraph</p><p>Last</p>");
 });
 
 test("noteHtml is always canonical", () => {
@@ -212,7 +234,7 @@ test("each kind becomes its part, in the order chosen, and the sheet stays valid
   const items = notebookItems(sheet, [question({ id: "q", verse: 9, body: "Second?" }), note({ id: "n", verse: 2, body: "First.\n\nMore" }), pin({ id: "p", verse: 4 }), highlight({ id: "h", verse: 5, endVerse: 6 })]);
   const made = partsFor(items, { contentVersion: "v1" });
   assert.deepEqual(made.map((m) => m.type), ["text", "text", "passage", "question"]);
-  assert.equal(made[0].html, "<p><strong>Romans 8:2</strong> First.</p><p>More</p>");
+  assert.equal(made[0].html, "<p><strong>From my notes · Romans 8:2</strong> First.</p><p>More</p>");
   assert.equal(made[1].html, "<p><strong>Romans 8:4</strong> On “flesh.”</p>");
   assert.deepEqual([made[2].bookKey, made[2].chapter, made[2].verse, made[2].endVerse], ["romans", 8, 5, 6]);
   assert.equal(made[3].html, "<p><strong>Romans 8:9</strong> Second?</p>");

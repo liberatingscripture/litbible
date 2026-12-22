@@ -1,0 +1,123 @@
+---
+// /whats-new: news that isn't a change to the text (site and app updates,
+// feature releases, launches). The entries are written by hand in
+// src/lib/whats-new.mjs; nothing writes this page and no feed carries it.
+// Text changes are the Release Notes'. The page has no row in any header
+// menu: the footer links it, and a menu carrying a "New" mark ends with
+// "See what's new →," which opens the page at the entry the mark is about
+// (whatsNewHrefFor), as the launch's window does (whatsNewHref).
+//
+// Each entry, newest first, is one article in the reading column: what it is
+// about and its day (a link to the entry itself, as a Release Notes entry's
+// day is), its title, its summary said larger, its pictures, what is in it
+// (each part a name and a sentence or two), then each section under its
+// heading (a paragraph, pictures, and parts), any closing paragraphs, and the
+// ways in, each a link that stands alone. A picture with a night copy is
+// drawn twice, and whats-new.css shows the one for the reader's theme. A
+// hairline and space part one entry from the next. Nothing here needs
+// JavaScript.
+import Layout from "../layouts/Layout.astro";
+import { KINDS, WHATS_NEW, cardHref, writtenDate } from "../lib/whats-new.mjs";
+import "../styles/pages/whats-new.css";
+
+type Entry = (typeof WHATS_NEW)[number];
+type Section = NonNullable<Entry["sections"]>[number];
+type Picture = NonNullable<Entry["pictures"]>[number];
+
+/** The entry's own pictures and parts, then each section: one way to draw them all. */
+const blocksOf = (entry: Entry): Partial<Section>[] => [
+  { pictures: entry.pictures, parts: entry.parts },
+  ...(entry.sections ?? []),
+];
+/** Each picture's images: the day's, and its night copy's when it has one. */
+const imagesOf = (picture: Picture) => [
+  { src: picture.src, time: picture.night ? "day" : null },
+  ...(picture.night ? [{ src: picture.night, time: "night" }] : []),
+];
+
+const title = "What’s new | Liberation and Inclusion Translation";
+// The share card is the newest entry's, which build:og draws (rule 5 of
+// src/pages/CLAUDE.md, "The What's New page").
+const origin = Astro.site ? Astro.site.origin : "https://litbible.net";
+const card = WHATS_NEW[0]?.card ? `${origin}${cardHref(WHATS_NEW[0])}` : undefined;
+const description =
+  "News about the LIT Bible site and apps: new features, updates, and launches. Changes to the text are in the Release Notes.";
+---
+
+<Layout
+  title={title}
+  description={description}
+  canonical="https://litbible.net/whats-new/"
+  ogImage={card}
+  twitterCard={card ? "summary_large_image" : "summary"}
+>
+  <div class="whats-new-page">
+    <div class="whats-new-page__inner">
+      <header class="whats-new-hero">
+        <h1 class="whats-new-title">What’s new</h1>
+        <p class="whats-new-lede">
+          News about the site and the apps: new features, updates, and
+          launches. Changes to the text itself are in the
+          <a href="/release-notes">Release Notes</a>.
+        </p>
+      </header>
+
+      {WHATS_NEW.map((entry) => (
+        <article class="whats-new-entry" id={entry.id} aria-labelledby={`${entry.id}-title`}>
+          <p class="whats-new-entry__about">
+            <span class="whats-new-entry__kind">{KINDS[entry.kind]}</span>
+            <span class="whats-new-entry__dot" aria-hidden="true">·</span>
+            <a class="whats-new-entry__date" href={`#${entry.id}`}><time datetime={entry.date}>{writtenDate(entry.date)}</time></a>
+          </p>
+          <h2 class="whats-new-entry__title" id={`${entry.id}-title`}>{entry.title}</h2>
+          <p class="whats-new-entry__summary" set:html={entry.summary} />
+          {blocksOf(entry).map((block) => (
+            <Fragment>
+              {block.heading && <h3 class="whats-new-section__heading">{block.heading}</h3>}
+              {block.text?.map((paragraph) => <p class="whats-new-section__text" set:html={paragraph} />)}
+              {block.pictures && (
+                <div class="whats-new-entry__pictures">
+                  {block.pictures.map((picture) => imagesOf(picture).map((image) => (
+                    <img
+                      class:list={[
+                        "whats-new-entry__picture",
+                        picture.width > picture.height && "whats-new-entry__picture--wide",
+                        image.time && `whats-new-entry__picture--${image.time}`,
+                      ]}
+                      src={image.src}
+                      alt={picture.alt}
+                      width={picture.width}
+                      height={picture.height}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  )))}
+                </div>
+              )}
+              {block.parts && (
+                <dl class="whats-new-parts">
+                  {block.parts.map((part) => (
+                    <div class="whats-new-part">
+                      <dt class="whats-new-part__name">{part.name}</dt>
+                      <dd class="whats-new-part__text" set:html={part.text} />
+                    </div>
+                  ))}
+                </dl>
+              )}
+            </Fragment>
+          ))}
+          {entry.body?.map((paragraph) => (
+            <p class="whats-new-entry__body" set:html={paragraph} />
+          ))}
+          {entry.links && (
+            <ul class="whats-new-entry__ways">
+              {entry.links.map((link) => (
+                <li><a class="kit-go" href={link.href}>{link.label}</a></li>
+              ))}
+            </ul>
+          )}
+        </article>
+      ))}
+    </div>
+  </div>
+</Layout>

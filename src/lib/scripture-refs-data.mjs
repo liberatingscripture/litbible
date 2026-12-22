@@ -18,7 +18,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { scanDraftChapters } from "./draft-chapters.mjs";
 import { linkScriptureRefs } from "./scripture-refs.mjs";
-import { openExternalLinks } from "./external-links.mjs";
+import { holdNewTabTails, openExternalLinks } from "./external-links.mjs";
 
 function resolveChaptersDir() {
   const fromCwd = path.resolve(process.cwd(), "src/data/chapters");
@@ -56,11 +56,13 @@ export const refLinkOptions = {
 
 /**
  * Links the NT references in a rendered HTML string (website only), then opens
- * every link that leaves the site in a new tab. This is the one call every
- * rendered body already passes through (footnotes, intros, articles, glossary,
- * release notes), which is why the new-tab rule lives here rather than in
- * each page; the Sefaria and eBible links the linker writes get it too.
+ * every link that leaves the site in a new tab, holding the punctuation after
+ * one with it for the new-tab mark (holdNewTabTails). This is the one call
+ * every rendered body already passes through (footnotes, intros, articles,
+ * glossary, release notes), which is why the new-tab rule lives here rather
+ * than in each page; the Sefaria and eBible links the linker writes get it
+ * too.
  */
 export function linkRefs(html) {
-  return openExternalLinks(linkScriptureRefs(html, refLinkOptions));
+  return holdNewTabTails(openExternalLinks(linkScriptureRefs(html, refLinkOptions)));
 }

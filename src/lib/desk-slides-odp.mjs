@@ -4,7 +4,8 @@
 // E37 phase B), for LibreOffice Impress, Keynote and Google Slides, from the
 // same deck desk-slides.mjs lays out for the .pptx. Hand-written ODF zipped by
 // desk-zip.mjs, `mimetype` first and stored, as the .odt is. Loaded by
-// sheet-page.js's "Save as" only when this format is chosen.
+// sheet-save.js (More's "Save as" on a sheet's row in Study) only when this
+// format is chosen.
 //
 // As in the .pptx: one dark master, a slide per slide of the deck with its
 // heading as the title (the slide is named for it too, which is what Impress's
@@ -13,9 +14,12 @@
 // the first and last slides and in meta.xml. One difference: a list's marks
 // are written into its paragraphs (a bullet or "1." and a tab) rather than as
 // an ODF list, since a slide's list items are flat paragraphs here and a
-// numbered ODF list would restart at every one.
+// numbered ODF list would restart at every one. The faces are the .pptx's:
+// Source Sans 3 for the words and Fraunces for the titles (SLIDE_FONTS);
+// Greek in the words' face, Hebrew in Noto Sans Hebrew, and both in Cardo in a
+// title.
 
-import { DOC_CREDIT, DOC_FONTS, docDate, docRuns, xmlEscape as x } from "./desk-sheet-doc.mjs";
+import { DOC_CREDIT, DOC_FONTS, docDate, docRuns, scriptFont, xmlEscape as x } from "./desk-sheet-doc.mjs";
 import { SLIDE, SLIDE_FONTS, SLIDE_LOOK, SLIDE_PT, bodyPoints, slideBoxes, slideParagraphs, slideRuns, titlePoints } from "./desk-slides.mjs";
 import { zipFiles } from "./desk-zip.mjs";
 
@@ -41,9 +45,10 @@ const NOTES_INK = "#1d231c";
 const FONT_FACES =
   "<office:font-face-decls>" +
   [
-    [DOC_FONTS.text, "roman"],
-    [DOC_FONTS.ancient, "roman"],
+    [SLIDE_FONTS.text, "swiss"],
     [SLIDE_FONTS.heading, "roman"],
+    [DOC_FONTS.hebrew, "swiss"],
+    [DOC_FONTS.headingScript, "roman"],
   ]
     .map(([name, generic]) => `<style:font-face style:name="${name}" svg:font-family="'${name}'" style:font-family-generic="${generic}" style:font-pitch="variable"/>`)
     .join("") +
@@ -56,12 +61,15 @@ function autoStyles() {
   const para = new Map();
   const frame = new Map();
   return {
-    /** A run's style. `look` is the paragraph's: { pt, color, font, b, i }. */
+    /**
+     * A run's style. `look` is the paragraph's: { pt, color, font, b, i }. Its
+     * Greek or Hebrew takes scriptFont's face, Cardo's in a title.
+     */
     text(run, look) {
-      const font = run.script ? DOC_FONTS.ancient : look.font;
+      const font = run.script ? scriptFont(run.script, look.font === SLIDE_FONTS.heading) : look.font;
       const props = [
         `style:font-name="${font}"`,
-        `style:font-name-complex="${run.script ? DOC_FONTS.ancient : font}"`,
+        `style:font-name-complex="${font}"`,
         `fo:font-size="${pt(look.pt * (run.size ?? 1))}"`,
         `style:font-size-complex="${pt(look.pt * (run.size ?? 1))}"`,
         `fo:color="${run.color ?? look.color}"`,
@@ -192,8 +200,8 @@ function picture(ctx, box, code) {
   );
 }
 
-const WORDS = { color: SLIDE_LOOK.words, font: DOC_FONTS.text };
-const QUIET = { color: SLIDE_LOOK.quiet, font: DOC_FONTS.text };
+const WORDS = { color: SLIDE_LOOK.words, font: SLIDE_FONTS.text };
+const QUIET = { color: SLIDE_LOOK.quiet, font: SLIDE_FONTS.text };
 
 function slideShapes(ctx, slide) {
   const boxes = slideBoxes(slide);
@@ -234,7 +242,7 @@ const NOTE_IMAGE = { x: 0.75, y: 0.75, w: 7, h: 3.94 };
 const NOTE_BODY = { x: 0.75, y: 5, w: 7, h: 5.25 };
 
 function notesXml(ctx, slide, n) {
-  const look = { pt: SLIDE_PT.notes, color: NOTES_INK, font: DOC_FONTS.text };
+  const look = { pt: SLIDE_PT.notes, color: NOTES_INK, font: SLIDE_FONTS.text };
   const body = slide.notes?.length ? blocksXml(ctx, slide.notes, look, { toRuns: docRuns, gap: 0.5 }) : "";
   return (
     `<presentation:notes><draw:page-thumbnail draw:style-name="gr0" draw:layer="layout" ${place(NOTE_IMAGE)} ` +
@@ -249,7 +257,8 @@ function stylesXml() {
     `${XML}<office:document-styles ${NS} office:version="1.2">${FONT_FACES}` +
     "<office:styles>" +
     `<style:default-style style:family="graphic"><style:paragraph-properties fo:line-height="100%"/>` +
-    `<style:text-properties style:font-name="${DOC_FONTS.text}" fo:font-size="18pt" fo:color="${SLIDE_LOOK.words}" fo:language="en" fo:country="US"/></style:default-style>` +
+    `<style:text-properties style:font-name="${SLIDE_FONTS.text}" fo:font-size="18pt" fo:color="${SLIDE_LOOK.words}" fo:language="en" fo:country="US" ` +
+    `style:font-name-complex="${DOC_FONTS.hebrew}"/></style:default-style>` +
     "</office:styles><office:automatic-styles>" +
     `<style:page-layout style:name="PM1"><style:page-layout-properties fo:margin-top="0in" fo:margin-bottom="0in" fo:margin-left="0in" fo:margin-right="0in" ` +
     `fo:page-width="${inch(SLIDE.inchWidth)}" fo:page-height="${inch(SLIDE.inchHeight)}" style:print-orientation="landscape"/></style:page-layout>` +
@@ -297,7 +306,7 @@ export function odpParts(deck, { title = deck.title ?? "", date = Date.now() } =
   const when = docDate(date).replace(/Z$/, "");
   const meta =
     `${XML}<office:document-meta ${NS} office:version="1.2"><office:meta>` +
-    `<meta:generator>LIT Bible Study Desk</meta:generator><dc:title>${x(title)}</dc:title><dc:subject>Slides</dc:subject>` +
+    `<meta:generator>LIT Bible Study</meta:generator><dc:title>${x(title)}</dc:title><dc:subject>Slides</dc:subject>` +
     `<dc:description>${x(DOC_CREDIT)}</dc:description><dc:language>en-US</dc:language>` +
     `<meta:creation-date>${when}</meta:creation-date><dc:date>${when}</dc:date>` +
     `<meta:user-defined meta:name="Rights">${x(DOC_CREDIT)}</meta:user-defined>` +

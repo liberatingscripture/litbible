@@ -20,7 +20,7 @@
 //
 // A participant share may also say `answerKey: true` (E122; BVJ, 2026-11-12):
 // the sharer chose "Include the answer key", so the page that opens the share
-// shows the key as the participant's version's last page. It is a display
+// shows the key as the participant's copy's last page. It is a display
 // instruction, never data: the key is still built from the passages' blanks,
 // whose words every share carries (a blank *is* its words, and they are the
 // LIT's own text, so no share could keep them back). It is never part of a
@@ -78,8 +78,12 @@ export const MAX_SHARE_FILE_BYTES = 4 * 1024 * 1024;
 /** The longest data line that could decompress within MAX_JSON_BYTES (base64 of it, with room for deflate's framing). */
 const MAX_FRAGMENT_LENGTH = SHARE_PREFIX.length + Math.ceil(((MAX_JSON_BYTES + 4096) * 4) / 3);
 
-/** Module fields that never travel. */
-const DROP = new Set(["id", "verseCopy", "verseCopyAsOf"]);
+/**
+ * Module fields that never travel: a part's id and its time (`editedAt`,
+ * sheetFormat 2's stamp for the merge), since a share starts a new sheet,
+ * and the verses' copy, which the reader's own text gives back.
+ */
+const DROP = new Set(["id", "editedAt", "verseCopy", "verseCopyAsOf"]);
 /**
  * Module fields a participant share leaves out besides: a part's planned
  * minutes (Audit 5, D #2) and the editor's prompts, which are for whoever
@@ -151,10 +155,10 @@ async function inflate(bytes, limit) {
 export const SHARE_ERRORS = Object.freeze({
   damaged: "This link or file is damaged, perhaps cut short when it was sent. Ask for it again.",
   "too-large": "This link or file holds more than a sheet can, so it wasn’t opened.",
-  "not-a-sheet": "This link or file doesn’t hold a sheet from the Study Desk.",
+  "not-a-sheet": "This link or file doesn’t hold a sheet from Study.",
   newer: "This sheet was shared from a newer version of the LIT. Reload the page to try again.",
   invalid: "This sheet couldn’t be read. Ask for it again.",
-  "no-data": "This file doesn’t hold a shared sheet. A shared sheet’s file is a sheet file (.md), one saved with “Export a sheet file (.md).”",
+  "no-data": "This file doesn’t hold a shared sheet. A shared sheet’s file is a sheet file (.md), one saved with “Export sheet file (.md).”",
 });
 
 export class ShareError extends Error {
@@ -222,6 +226,36 @@ export async function shareFragment(sheet, opts) {
 export async function shareLink(sheet, { origin, base = "/", ...opts } = {}) {
   const root = String(base).replace(/\/?$/, "/");
   return `${origin}${root}${SHARE_PATH}#${await shareFragment(sheet, opts)}`;
+}
+
+/* ── An email ────────────────────────────────────────────────────────── */
+
+/**
+ * The longest email address (`mailto:`) offered, in characters (E301).
+ * Chrome and Edge on Windows hand a longer one (past 2,048, its quotes
+ * counted) to no program at all and open nothing, with no error to catch, so
+ * one past this isn't offered on any computer: the same sheet behaves the
+ * same everywhere, and Copy link carries the rest.
+ */
+export const MAILTO_LIMIT = 2000;
+
+/**
+ * A new email holding the link (E301; BVJ, 2026-12-09): its subject and
+ * message, and the `mailto:` address that opens them in the reader's own
+ * email program. It names no recipient, since the reader picks one there from
+ * their own address book, and it is sent from their own account, so nothing
+ * passes through the site. `fits` is whether the address is short enough to
+ * offer (MAILTO_LIMIT). The message's lines end in CRLF, as a `mailto:` body's
+ * must (RFC 6068).
+ */
+export function shareEmail(sheet, link) {
+  const name = String(sheet?.title ?? "").trim() || "Untitled sheet";
+  // The period goes inside the quote, and none follows a name that ends a sentence itself.
+  const end = /[.?!…]$/.test(name) ? "" : ".";
+  const subject = `A study sheet: “${name}”`;
+  const body = `Here’s a study sheet from the LIT Bible, “${name}${end}” Open this link to see it:\n\n${link}\n`;
+  const href = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body.replace(/\n/g, "\r\n"))}`;
+  return { subject, body, href, fits: href.length <= MAILTO_LIMIT };
 }
 
 /* ── The file ────────────────────────────────────────────────────────── */
@@ -339,7 +373,7 @@ export async function shareFile(sheet, opts = {}) {
   const head = [`# ${markdownLine(shared.title.trim()) || "Untitled sheet"}`];
   if (shared.subtitle.trim()) head.push(markdownLine(shared.subtitle.trim()));
   const how =
-    "A sheet from the Study Desk on litbible.net. To open it, go to https://litbible.net/sheets/ on a computer and choose “Import a sheet file.” The passages are read from the LIT when it is opened, so they are named here, not quoted.";
+    "A sheet made in Study on litbible.net. To open it, go to https://litbible.net/study/?sheets on a computer and choose “Import sheet file.” The passages are read from the LIT when it is opened, so they are named here, not quoted.";
   return [...head, "", how, "", ...describeModules(shared.modules).flatMap((b) => [b, ""]), `<!-- lit-sheet ${fragment} -->`, ""].join("\n");
 }
 

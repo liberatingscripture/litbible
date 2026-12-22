@@ -1,0 +1,564 @@
+/* =========================================================
+   The reading page (Featherboa's Phase 4, part two; SITE-FEATHERBOA.md,
+   "The reading page" and "A whole book"): a chapter's page reads on into
+   the chapters around it. src/scripts/read-on.js loads them below and
+   above (src/layouts/CLAUDE.md); this sheet draws what it adds and how a
+   chapter's page looks around them. Imported by [slug].astro, and added
+   as text by Study's LIT tab (desk/lit-pane.js), which reads on with the
+   same module: only the rules not scoped to the page reach it (a
+   chapter's heading, a run of drafts, a chapter that didn't load, a
+   footnote in the margin). Held to the spacing scale
+   (test/featherboa-spacing.test.js). The three columns are
+   ScriptureLayout.astro's, beside the column's own width.
+   ========================================================= */
+
+/* While chapters load into the page, read-on.js holds the reader's line
+   itself when one arrives above (scripture never moves), so the browser's
+   scroll anchoring would correct a second time, as in Study's text pane.
+   Body takes it too: off on the root alone, Chrome kept a reader at the
+   page's very end at the new end as each chapter arrived below, so every
+   one called for the next (John 3 through 16 in two seconds). */
+html[data-read-on],
+html[data-read-on] body {
+  overflow-anchor: none;
+}
+
+/* ---------- A chapter's heading ----------
+   The chapter's name, and Go deeper at its right end (WB-23, WB-46), which
+   names its chapter by where it sits. The button's cell is no taller than
+   nothing, so the row is the heading's height and the button adds none. The
+   page's own heading is ScriptureHeader's h1 in this row; a loaded
+   chapter's is read-on.js's h2. */
+.chapter-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--space-4);
+}
+
+.chapter-head__go {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  height: 0;
+}
+
+/* Between chapters only the next one's heading, set close, as Study's text
+   pane sets it: Fraunces at the Subhead size, 32px above, no rule (WB-15). */
+.read-on__chapter > .chapter-head {
+  margin: var(--space-6) 0 var(--space-3);
+}
+
+/* The first chapter on the page sits under the line as the page's own
+   heading does before any loads above it (ScriptureHeader.astro), as the
+   text pane's first does. */
+html:not([data-vn="off"]) .read-on--before > .read-on__chapter:first-child > .chapter-head {
+  margin-top: var(--space-2);
+}
+
+.read-on__heading {
+  margin: 0;
+  font-size: calc(var(--size-subhead) * var(--reading-scale, 1));
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+/* Chapters run on: the text's own gap before the next heading, and no way
+   on at a chapter's foot while another follows (the book's end has one, from
+   the page's template). Without JavaScript none of this applies, and a page
+   is one chapter with its way on at its foot. */
+html[data-read-on] .scripture-layout--scripture .chapter-paragraphs {
+  margin-bottom: 0;
+}
+
+html[data-read-on-more] article.chapter > :is(.chapter-ctas, .chapter-ctas__note, .back-to-top) {
+  display: none;
+}
+
+/* Reading on, the page holds the chapters before the book's end, so the
+   way on there is Next alone: no Previous, and no note about drafts going
+   back (BVJ, 2026-12-04, Q480). The book's end from the template has
+   neither; this is a page opened at the book's last chapter. Without
+   JavaScript a page is one chapter, and both stay. */
+html[data-read-on] article.chapter [data-way-back] {
+  display: none;
+}
+
+/* ---------- "Introduction to Mark →" at the top of chapter 1 ---------- */
+.chapter-intro-link {
+  margin: 0 0 var(--space-4);
+  font-family: var(--font-control);
+  font-size: calc(var(--size-label) * var(--reading-scale, 1));
+  line-height: 1.4;
+}
+
+.chapter-intro-link a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.chapter-intro-link .icon {
+  width: 1em;
+  height: 1em;
+  flex: none;
+}
+
+/* ---------- A run of drafts, and a chapter that didn't load ----------
+   One entry for a run (WB-29, WB-31): its heading, a line saying it is
+   still being translated, and a link to its Greek in Study, shown only
+   where Study runs. */
+.read-on__stub {
+  margin: 0 0 var(--space-3);
+  font-size: calc(var(--size-text) * var(--reading-scale, 1));
+  line-height: calc(var(--leading-text) + var(--reading-leading-extra, 0));
+  color: rgba(var(--ink-rgb), var(--text-2-alpha));
+}
+
+html:not([data-desk]) .read-on__greek {
+  display: none;
+}
+
+.read-on__retry {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+/* ---------- A verse's first word on a narrow phone ----------
+   A verse number shares a line with its first word: .vglue never wraps
+   (global.css), and it can't be let wrap, since the number is an
+   inline-block and a line may always break after one, no-break space or
+   not. So that line must hold them, by room, never a broken or smaller
+   word (src/styles/CLAUDE.md, rule 4 of the font's list). In OpenDyslexic
+   at Extra large under 360px the column gives up 12px of each side, so
+   "10 Straightaway,ᵐ" (Mark 1:10, 310px) fits its 312. */
+@media screen and (max-width: 359px) {
+  html[data-font="dyslexic"][data-size="xl"] .scripture-layout--scripture .scripture-main {
+    padding-right: var(--space-1);
+    padding-left: var(--space-1);
+  }
+}
+
+/* ---------- Verse and chapter numbers off (WB-24 to WB-26) ----------
+   With the Display tray's verse numbers off the chapters run on as one
+   text, so each heading makes no break: out of the flow, adding no height,
+   still a heading for a screen reader, and Go deeper hides with it. A
+   keyboard reaching Go deeper shows the row over the start of its chapter,
+   as a hidden verse number comes back (src/styles/CLAUDE.md, "The Display
+   tray," rule 4; desk.css hides a text pane's headings the same way). */
+html[data-vn="off"] .scripture-layout--scripture .chapter-head {
+  position: absolute;
+  margin: 0;
+}
+
+html[data-vn="off"] .scripture-layout--scripture .chapter-head:not(:focus-within) {
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+html[data-vn="off"] .scripture-layout--scripture .chapter-head:focus-within {
+  z-index: 1;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--color-float-edge);
+  border-radius: var(--radius-press);
+  background: var(--color-float);
+  box-shadow: var(--shadow-float);
+}
+
+/* ---------- Justify (RP-36 to RP-39) ----------
+   The Display tray's Justify (html[data-justify], stamped before paint, off
+   by default) sets the prose as a page of a book: justified, with the
+   browser's own hyphenation keeping the word spaces even (E106's rule, and
+   Study's LIT panes take the same one, desk.css). Three limits:
+   - Poetry keeps its lines: a blockquote's paragraphs are left alone.
+   - The default face only. Atkinson and OpenDyslexic readers keep the
+     ragged edge and whole words, since uneven gaps and split words are what
+     those faces are chosen to avoid (src/styles/CLAUDE.md, the reader font).
+   - Only where a line holds about 45 characters or more: 22em at the
+     reading size, which each chapter's text measures as a query container,
+     so the text size is counted. Shorter lines justify badly, so a phone
+     keeps the ragged edge.
+   The container is drawn only with the switch on, since it contains its
+   text's layout and style. A word needs 6 letters to break, 3 on each side
+   of the hyphen; Safari reads the two prefixed limits. The hyphens are
+   drawn, never in the text, so copying, notes, highlights, and search read
+   the words whole. */
+@supports (container-type: inline-size) {
+  html[data-justify] .scripture-layout--scripture .chapter-paragraphs {
+    container: readText / inline-size;
+  }
+
+  @container readText (min-width: 22em) {
+    html[data-justify]:not([data-font]) .scripture-layout--scripture .chapter-paragraphs p:not(blockquote p) {
+      text-align: justify;
+      hyphens: auto;
+      hyphenate-limit-chars: 6 3 3;
+      -webkit-hyphenate-limit-before: 3;
+      -webkit-hyphenate-limit-after: 3;
+    }
+  }
+}
+
+/* ---------- Where the Notebook panel runs (WB-18) ----------
+   A computer with Study on, from 1100px, where the place line
+   shows the Notebook: the chapters' Go deeper and footnote lists leave the
+   reading flow, since This verse holds Go deeper ("This chapter") and the
+   footnote letters open their notes. They stay in the markup for paper, for
+   readers without JavaScript, and for the desk, which reads them from each
+   chapter's page. From 1100px without Study they stay in the flow;
+   under 1100 they are the sheet or the panel below. */
+@media screen and (min-width: 1100px) {
+  html[data-desk] .scripture-layout--scripture :is(.go-deeper, .footnotes-wrap) {
+    display: none;
+  }
+}
+
+/* ---------- Go deeper and the footnotes on a phone or a tablet ----------
+   PH-23 to PH-25, WB-21, WB-22, SZ-18, SZ-19. Under 1100px where Study
+   isn't (a phone or tablet; a computer has Study at any width, its
+   Notebook floating there), go-deeper-sheet.js stamps
+   html[data-deeper-sheet], and each
+   chapter's Go deeper section and the footnote list after it leave the
+   flow: the heading's Go deeper, a footnote's "See in footnotes →," or an
+   address naming either opens them as one sheet with two tabs, rising from
+   the window's foot on a phone and over the right edge on a tablet. A
+   chapter without a Go deeper section keeps its list where it is. With the
+   verse numbers off no heading is drawn (WB-24), so they stay in the flow,
+   as they do on paper and without JavaScript. On a phone the page's own
+   chapter draws no heading row until a chapter loads above it (PH-06), so
+   its Go deeper waits at the chapter's end, in the section's place. */
+@media screen and (max-width: 1099px) {
+  html[data-deeper-sheet]:not([data-vn="off"]) .scripture-layout--scripture :is(.go-deeper, .go-deeper ~ .footnotes-wrap) {
+    display: none;
+  }
+}
+
+.deeper-stand-in {
+  display: none;
+}
+
+@media screen and (max-width: 699px) {
+  html[data-deeper-sheet]:not([data-read-on-above], [data-vn="off"]) .deeper-stand-in {
+    display: block;
+    margin: var(--space-4) 0 0;
+  }
+}
+
+/* A modal <dialog>, as the menu sheet is (header.css): the page behind
+   dims and goes still, and the sheet travels its full height at the Large
+   speed, leaving at two thirds of it ("Motion"; MO-04); reduced motion
+   leaves it still (global.css). On a phone it stands as tall as the window
+   less 48px, or below the bar at its top where that is taller (--window-top,
+   window-room.js), whichever tab shows, so a tab never moves its top; a
+   finger drags it down by its handle or its head (bottom-sheet.js). */
+.deeper-sheet {
+  position: fixed;
+  inset: auto 0 0;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  height: calc(100dvh - max(var(--space-7), var(--window-top, 0px)));
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  overflow: visible;
+  transform: translateY(100%);
+  transition:
+    transform var(--dur-large-out) var(--ease),
+    overlay var(--dur-large-out) var(--ease) allow-discrete,
+    display var(--dur-large-out) var(--ease) allow-discrete;
+}
+
+.deeper-sheet[open] {
+  transform: none;
+  transition:
+    transform var(--dur-large) var(--ease),
+    overlay var(--dur-large) var(--ease) allow-discrete,
+    display var(--dur-large) var(--ease) allow-discrete;
+}
+
+@starting-style {
+  .deeper-sheet[open] {
+    transform: translateY(100%);
+  }
+}
+
+/* A finger on its handle moves it with no transition; let go past the
+   point of closing, it finishes its travel at the leaving speed. */
+.deeper-sheet.deeper-sheet--sliding {
+  transition: none;
+}
+
+.deeper-sheet.deeper-sheet--leaving {
+  transition: transform var(--dur-large-out) var(--ease);
+}
+
+.deeper-sheet::backdrop {
+  background: transparent;
+  transition:
+    background-color var(--dur-large-out) var(--ease),
+    overlay var(--dur-large-out) var(--ease) allow-discrete,
+    display var(--dur-large-out) var(--ease) allow-discrete;
+}
+
+.deeper-sheet[open]::backdrop {
+  background: var(--color-scrim);
+  transition:
+    background-color var(--dur-large) var(--ease),
+    overlay var(--dur-large) var(--ease) allow-discrete,
+    display var(--dur-large) var(--ease) allow-discrete;
+}
+
+@starting-style {
+  .deeper-sheet[open]::backdrop {
+    background: transparent;
+  }
+}
+
+/* The page behind stays where it is while it is open. */
+html:has(.deeper-sheet[open]) {
+  overflow: hidden;
+}
+
+.deeper-sheet__panel {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  height: 100%;
+  background: var(--color-float);
+  border: 1px solid var(--color-float-edge);
+  border-bottom: 0;
+  border-radius: var(--radius-float) var(--radius-float) 0 0;
+  box-shadow: var(--shadow-float);
+}
+
+/* On a tablet, a panel over the right edge (SZ-19), the margin column's
+   width at the reading size, never leaving less than 48px of the page, from
+   the foot of the header and the line to the window's (BVJ, 2026-12-02;
+   --window-top, window-room.js). */
+@media (min-width: 700px) {
+  .deeper-sheet {
+    inset: var(--window-top, 0px) 0 0 auto;
+    width: min(calc(var(--col-margin) * var(--reading-scale, 1)), calc(100vw - var(--space-7)));
+    height: calc(100dvh - var(--window-top, 0px));
+    transform: translateX(100%);
+  }
+
+  .deeper-sheet[open] {
+    transform: none;
+  }
+
+  @starting-style {
+    .deeper-sheet[open] {
+      transform: translateX(100%);
+    }
+  }
+
+  .deeper-sheet__panel {
+    border: 0;
+    border-top: 1px solid var(--color-float-edge);
+    border-left: 1px solid var(--color-float-edge);
+    border-radius: var(--radius-float) 0 0 var(--radius-float);
+  }
+
+  .deeper-sheet .sheet-handle {
+    display: none;
+  }
+}
+
+/* The handle (global.css's .sheet-handle) and the head a finger drags. */
+.deeper-sheet .sheet-handle {
+  flex: none;
+}
+
+.deeper-sheet__head {
+  flex: none;
+  touch-action: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: 0 var(--space-2) 0 var(--space-4);
+}
+
+@media (min-width: 700px) {
+  .deeper-sheet__head {
+    padding-top: var(--space-2);
+  }
+}
+
+.deeper-sheet__title {
+  min-width: 0;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: calc(var(--size-subhead) * var(--heading-scale, 1));
+  font-weight: 500;
+  line-height: var(--leading-subhead);
+}
+
+.deeper-sheet__tabs {
+  flex: none;
+  padding: var(--space-2) var(--space-4) 0;
+}
+
+.deeper-sheet__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-3) var(--space-4) var(--space-5);
+  font-size: calc(var(--size-text) * var(--reading-scale, 1));
+  line-height: calc(var(--leading-text) + var(--reading-leading-extra, 0));
+}
+
+/* The Go deeper tab: the chapter's section, its rows one column. */
+.deeper-sheet .go-deeper.go-deeper--sheet {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.deeper-sheet .go-deeper--sheet .go-deeper__row {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.deeper-sheet .go-deeper--sheet .go-deeper__row:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+/* The Footnotes tab: each note whole (footnote-item.js), its letter, then
+   "Verse 16," then its words, as Study's tab draws them; the one "In the
+   footnotes →" brought is marked with LIT Green's bar and the tint. */
+.deeper-notes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.deeper-notes__item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: var(--space-2);
+  margin: 0 0 var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  border-left: 3px solid transparent;
+}
+
+.deeper-notes__item[aria-current="true"] {
+  border-left-color: var(--color-mark);
+  background: var(--color-tint);
+}
+
+.deeper-notes__label {
+  font-weight: 700;
+}
+
+.deeper-notes__verse {
+  justify-self: start;
+}
+
+/* A raw web address in a note can't fit a line by itself
+   (src/styles/CLAUDE.md, rule 4 of the font's list). */
+.deeper-notes__body {
+  grid-column: 1 / -1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.deeper-notes__body :is(p, div) {
+  margin: 0 0 var(--space-1);
+}
+
+.deeper-notes__none {
+  margin: 0;
+  color: rgba(var(--ink-rgb), var(--text-2-alpha));
+}
+
+@media (forced-colors: active) {
+  .deeper-notes__item {
+    border-left-color: Canvas;
+  }
+
+  .deeper-notes__item[aria-current="true"] {
+    border-left-color: Highlight;
+  }
+}
+
+/* ---------- A footnote opened from its letter (RP-11 to RP-18, RP-26) ----------
+   margin-footnote.js opens it in the margin beside its line where the window
+   has one (.lit-panel--margin, as wide as the margin's 296, set there), and
+   as the popover where it doesn't. Either way it is the whole note: it stops
+   at the window's foot and the header and scrolls inside itself, as menus do
+   (E179; window-room.js), not at the popover's old 55% of the window. In the margin it slides in from
+   the text's side at the Settled speed, as a margin note opens; the popover
+   fades in and rises toward its letter at the Quick speed, as every panel
+   opened beside its trigger does ("Motion"; global.css, .lit-panel--rise);
+   reduced motion leaves both still (global.css). Both go at once, as every floating panel
+   does (lit-panel.js removes it). On a phone it is a bottom sheet instead,
+   as tall as its note up to about half the window (global.css,
+   .lit-panel--sheet; PH-21). */
+.lit-panel--fn:not(.lit-panel--sheet) {
+  max-height: var(--window-room, calc(100dvh - 2 * var(--space-3)));
+}
+
+.lit-panel--margin {
+  min-width: 0;
+  animation: lit-fn-in var(--dur-settled) var(--ease);
+}
+
+@keyframes lit-fn-in {
+  from {
+    opacity: 0;
+    translate: calc(-1 * var(--space-2)) 0;
+  }
+}
+
+/* Over the left pane of the Read page's three panes (margin-footnote.js's
+   leftSpot), the text's side is its right. */
+.lit-panel--margin.lit-panel--left {
+  animation-name: lit-fn-in-left;
+}
+
+@keyframes lit-fn-in-left {
+  from {
+    opacity: 0;
+    translate: var(--space-2) 0;
+  }
+}
+
+/* "See in footnotes →" at its foot (Study's Pin is in its header, before
+   the ×: E235). */
+.lit-panel--fn .lit-panel__jump {
+  margin-top: var(--space-2);
+}
+
+/* ---------- Paper ----------
+   A print is one chapter with its notes, the one in view (WB-37):
+   read-on.js marks it at beforeprint and takes the mark off after. */
+@media print {
+  .chapter-head__go,
+  .deeper-sheet,
+  .chapter-intro-link,
+  .read-on__end,
+  .read-on__chapter--draft,
+  .read-on__chapter--failed {
+    display: none !important;
+  }
+
+  html[data-read-on-print] :is([data-read-on-page], .read-on__chapter):not([data-read-on-printing]) {
+    display: none !important;
+  }
+}

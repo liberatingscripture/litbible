@@ -13,46 +13,47 @@ import { readFileSync } from "node:fs";
 import { TRASH_DAYS } from "../src/lib/desk-records.mjs";
 import { DESK_TOUR_STEPS, REMIND_AFTER_DAYS } from "../src/lib/desk-first-use.mjs";
 import { MAX_TERMS } from "../src/lib/greek-query.mjs";
-import { MAX_FOLLOWING } from "../src/lib/desk-bookmarks.mjs";
-import { MAX_PANES } from "../src/lib/desk-layout.mjs";
-import { FOLLOW_LIMIT_REACHED } from "../src/lib/desk-bookmark-change.mjs";
+import { MAX_PANES } from "../src/lib/desk-study.mjs";
+import * as bookmarks from "../src/lib/desk-bookmarks.mjs";
+import * as bookmarkChange from "../src/lib/desk-bookmark-change.mjs";
 import { numberWord } from "../src/lib/desk-wording.mjs";
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
 
 const WORDS = { 1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six", 7: "seven" };
 
-test("the notebook page builds the trash's days from TRASH_DAYS (CP3-7)", () => {
-  const src = read("src/scripts/desk/notebook-page.js");
-  assert.match(src, /import \{ TRASH_DAYS \} from "\.\.\/\.\.\/lib\/desk-records\.mjs"/);
-  const code = src.split("\n").filter((line) => !line.trimStart().startsWith("//")).join("\n");
-  assert.doesNotMatch(code, /\b\d+ days\b/, "no typed number of days in the code");
-  assert.ok(src.match(/\$\{TRASH_DAYS\} days/g).length >= 4, "every trash sentence reads TRASH_DAYS");
-});
+// The Trash's lines are its place's. Delete in bulk, which said the days on
+// All settings from Featherboa's Phase 4, left it with Q491 (BVJ, 2026-12-10).
+for (const [page, file, least] of [
+  ["the Trash lede (the notebook page and Study’s Trash pane)", "src/scripts/desk/trash-list.js", 2],
+]) {
+  test(`${page} builds the trash's days from TRASH_DAYS (CP3-7)`, () => {
+    const src = read(file);
+    assert.match(src, /import \{ TRASH_DAYS \} from "\.\.\/\.\.\/lib\/desk-records\.mjs"/);
+    const code = src.split("\n").filter((line) => !line.trimStart().startsWith("//")).join("\n");
+    assert.doesNotMatch(code, /\b\d+ days\b/, "no typed number of days in the code");
+    assert.ok(src.match(/\$\{TRASH_DAYS\} days/g).length >= least, "every trash sentence reads TRASH_DAYS");
+  });
+}
 
 test("the help page reads the trash's days from TRASH_DAYS (CP3-6)", () => {
-  const src = read("src/pages/desk/help.astro");
-  assert.match(src, /import \{ TRASH_DAYS \} from "\.\.\/\.\.\/lib\/desk-records\.mjs"/);
+  const src = read("src/pages/help.astro");
+  assert.match(src, /import \{ TRASH_DAYS \} from "\.\.\/lib\/desk-records\.mjs"/);
   assert.ok(src.match(/\{TRASH_DAYS\} days/g).length >= 2, "both trash sentences read TRASH_DAYS");
   assert.doesNotMatch(src, /\b\d+ days\b/, "no typed number of days");
 });
 
-test("the backup reminder's \"a week\" is REMIND_AFTER_DAYS", () => {
+test("the backup's \"a week\" is REMIND_AFTER_DAYS", () => {
   assert.equal(REMIND_AFTER_DAYS, 7);
-  // The first-time card's words live with its rules (CARD_WORDS, step 4j).
-  assert.match(read("src/lib/desk-first-use.mjs"), /been a week since your last backup/);
+  // The first-time card that said so went in Featherboa's Phase 5; the help
+  // page says when the Notebook's foot line calls a backup due.
+  assert.match(read("src/pages/help.astro"), /A week after your last\s+backup, or, if you have never made one, a week after your\s+oldest note or mark/);
 });
 
 test("the Greek command line's \"Up to four words\" is MAX_TERMS", () => {
   const m = read("src/lib/greek-query.mjs").match(/Up to (\w+) words/);
   assert.ok(m, "the comma command names its limit");
   assert.equal(m[1], WORDS[MAX_TERMS]);
-});
-
-test("copy that reads MAX_FOLLOWING does so, not a typed number", () => {
-  assert.ok(MAX_FOLLOWING >= 1);
-  assert.match(read("src/pages/desk/help.astro"), /\{MAX_FOLLOWING\}/);
-  assert.match(read("src/scripts/desk/trash-list.js"), /\$\{MAX_FOLLOWING\}/);
 });
 
 test("numberWord spells 1 to 10, capitalized when asked, and writes anything else in figures", () => {
@@ -67,26 +68,36 @@ test("numberWord spells 1 to 10, capitalized when asked, and writes anything els
   assert.equal(numberWord(2.5), "2.5");
 });
 
-test("the bookmark limit's sentences are built from MAX_FOLLOWING (CP3-2, CP3-3)", () => {
-  assert.equal(
-    FOLLOW_LIMIT_REACHED,
-    `${numberWord(MAX_FOLLOWING, { capital: true })} of your bookmarks already move as you read. Turn that off on one of them first.`,
-  );
-  const form = read("src/scripts/desk/bookmark-form.js");
-  assert.match(form, /numberWord\(MAX_FOLLOWING, \{ capital: true \}\)/);
-  assert.match(form, /Up to \$\{numberWord\(MAX_FOLLOWING\)\} of your bookmarks can move\./);
-  for (const file of ["src/lib/desk-bookmark-change.mjs", "src/scripts/desk/bookmark-form.js"]) {
-    assert.doesNotMatch(read(file), /Six of your|Up to six of your/, `${file} types no number`);
+// Every bookmark moves and any number may (E324; BVJ, 2026-12-12): the six,
+// MAX_FOLLOWING, and the sentences built from it (CP3-2, CP3-3) went, so no
+// copy may name a limit.
+test("no copy names a limit on bookmarks that move (E324)", () => {
+  assert.equal(bookmarks.MAX_FOLLOWING, undefined);
+  assert.equal(bookmarks.canFollowMore, undefined);
+  assert.equal(bookmarkChange.FOLLOW_LIMIT_REACHED, undefined);
+  for (const file of [
+    "src/pages/help.astro",
+    "src/scripts/desk/trash-list.js",
+    "src/scripts/desk/bookmark-form.js",
+    "src/lib/desk-bookmark-change.mjs",
+    "src/lib/desk-notebook.mjs",
+  ]) {
+    const src = read(file);
+    assert.doesNotMatch(src, /MAX_FOLLOWING|of your bookmarks (?:can|already) move/, `${file} names no limit`);
   }
 });
 
-test("the Add pane tour step's \"Four panes fit\" is built from MAX_PANES (CP3-5)", () => {
-  const add = DESK_TOUR_STEPS.find((s) => s.id === "add");
-  assert.ok(add, "the Study Desk tour has an Add pane step");
-  assert.ok(
-    add.body.default.includes(`${numberWord(MAX_PANES, { capital: true })} panes fit when the window has room.`),
-    "the step names MAX_PANES",
-  );
-  assert.match(read("src/lib/desk-first-use.mjs"), /import \{ MAX_PANES \} from "\.\/desk-layout\.mjs"/);
-  assert.doesNotMatch(read("src/lib/desk-first-use.mjs"), /Four panes fit/);
+// Add pane and its tour card went in Featherboa's Phase 9b; the commands card
+// names the pane count's choices instead.
+test("the commands card's \"Panes (one, two, or three)\" is built from MAX_PANES (CP3-5)", () => {
+  const card = DESK_TOUR_STEPS.find((s) => s.id === "title");
+  assert.ok(card, "the Study Desk tour has its commands card");
+  assert.equal(DESK_TOUR_STEPS.find((s) => s.id === "add"), undefined, "no Add pane card");
+  const words = Array.from({ length: MAX_PANES }, (_, i) => numberWord(i + 1));
+  const list = words.length < 3 ? words.join(" or ") : `${words.slice(0, -1).join(", ")}, or ${words.at(-1)}`;
+  assert.ok(card.body.default.includes(`Panes (${list})`), "the card names MAX_PANES");
+  const src = read("src/lib/desk-first-use.mjs");
+  assert.match(src, /import \{ MAX_PANES \} from "\.\/desk-study\.mjs"/);
+  const code = src.replace(/\/\*[\s\S]*?\*\//g, "").split("\n").filter((line) => !line.trimStart().startsWith("//")).join("\n");
+  assert.doesNotMatch(code, /Four panes fit|one, two, or three/, "no typed count");
 });

@@ -261,3 +261,29 @@ export function copyForWord(article) {
   const doc = readCopy(article);
   return { html: docHtml(doc), text: docText(doc) };
 }
+
+/**
+ * Put `{ html, text }` on the clipboard as both flavors, or as plain text
+ * where the browser takes only that. Whether anything was copied.
+ */
+export async function copyToClipboard({ html, text }) {
+  if (window.ClipboardItem && navigator.clipboard?.write) {
+    try {
+      await navigator.clipboard.write([
+        new ClipboardItem({
+          "text/html": new Blob([html], { type: "text/html" }),
+          "text/plain": new Blob([text], { type: "text/plain" }),
+        }),
+      ]);
+      return true;
+    } catch (_) {
+      /* a plain write below */
+    }
+  }
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch (_) {
+    return false;
+  }
+}

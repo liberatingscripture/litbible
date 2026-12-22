@@ -3,16 +3,20 @@
  * §5 — Closing CTA. The end-of-scroll "get the app" band: after the value
  * props, invite the download. Echoes the hero's two store buttons.
  *
- * Both apps are live: iOS on the App Store, Android on Google Play.
+ * Both apps are live: iOS on the App Store, Android on Google Play. Under
+ * them, the way to App support (BVJ, Q27 and Q284), the sentence's period
+ * after its link.
  */
 import PlatformIcon from './PlatformIcon.astro';
 import AppIcons from './AppIcons.astro';
-import { band, inline, type Section } from './render';
+import { band, inline, leavesSite, type Classes, type Section } from './render';
 
 interface Props {
   section: Section<'get-app'>;
+  classes: Classes;
 }
-const { section } = Astro.props;
+const { section, classes } = Astro.props;
+const helpAway = section.help ? leavesSite(section.help.link.href) : false;
 ---
 
 <section id="join" class:list={['get-app', band(section.background)]}>
@@ -22,9 +26,14 @@ const { section } = Astro.props;
     <p class="get-app__lede" set:html={inline(section.text)}></p>
     <div class="get-app__ctas">
       {section.buttons.map((b, i) => (
-        <a href={b.href} class={i === 0 ? 'btn btn-primary' : 'btn btn-secondary'} target="_blank" rel="external noopener noreferrer"><PlatformIcon platform={b.platform} />{b.label}</a>
+        <a href={b.href} class={i === 0 ? classes.primary : classes.secondary} target="_blank" rel="external noopener noreferrer"><PlatformIcon platform={b.platform} />{b.label}</a>
       ))}
     </div>
+    {section.help && (
+      <p class="get-app__help">
+        <span set:html={inline(section.help.text)}></span>{' '}<a href={section.help.link.href} target={helpAway ? '_blank' : undefined} rel={helpAway ? 'noopener noreferrer' : undefined}>{section.help.link.label}</a>.
+      </p>
+    )}
   </div>
 </section>
 
@@ -46,21 +55,18 @@ const { section } = Astro.props;
     text-align: center;
   }
   .get-app__title {
-    font-family: var(--font-serif);
-    font-size: var(--text-4xl);
-    letter-spacing: -0.025em;
-    line-height: var(--leading-tight);
+    font: var(--apps-type-closing);
+    font-variation-settings: var(--apps-axes-display);
+    letter-spacing: var(--apps-track-section);
   }
   .get-app__icons {
     margin-top: var(--space-4);
   }
   .get-app__lede {
     margin-top: var(--space-4);
-    max-width: 44ch;
-    font-family: var(--font-serif);
-    font-size: var(--text-xl);
-    line-height: var(--leading-snug);
-    color: var(--text-soft);
+    max-width: calc(44 * var(--apps-ch));
+    font: var(--apps-type-lede);
+    color: var(--apps-text-2);
   }
   .get-app__ctas {
     display: flex;
@@ -68,5 +74,10 @@ const { section } = Astro.props;
     justify-content: center;
     gap: var(--space-3);
     margin-top: var(--space-6);
+  }
+  .get-app__help {
+    margin-top: var(--space-5);
+    font: var(--apps-type-note);
+    color: var(--apps-text-2);
   }
 </style>

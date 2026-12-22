@@ -1,6 +1,6 @@
 // What a sheet shows beside its parts, driven in a browser DOM (Audit 8):
 // the license card's commercial check (sheet-lit.js), the formatting
-// toolbar's Paragraph style button (sheet-text.js), and the presenter view
+// bar's Paragraph style button (sheet-text.js), and the presenter view
 // (sheet-present.js). These replace the source checks that stood in
 // desk-audit8-b-writers.test.js.
 //
@@ -8,6 +8,8 @@
 // - GF8b-2: unticking the box while a count runs leaves the check empty.
 // - GF8b-13: a share just over half shows a tenth, so "over" has a reason.
 // - XA8-5: the Paragraph style button's name holds the style it shows.
+// - SH-16 to SH-18 (Featherboa): More formatting's fonts are the four faces,
+//   and a stored font that left the set shows as the default.
 // - SH8-6, XA8-9: the presenter view moves focus off a control it is about to disable.
 
 import { test } from "node:test";
@@ -132,10 +134,28 @@ test("the Paragraph style button's name follows the style its words show (XA8-5)
   };
   const text = ed.el.querySelector(".desk-rich");
   caretIn(text.querySelector("h2"));
-  assert.match(block.textContent, /Heading/);
+  // The name it shows, apart from the hidden copies that hold its width.
+  assert.equal(block.querySelector(".desk-rich-tool__text").textContent, "Heading");
   assert.equal(block.getAttribute("aria-label"), "Paragraph style: Heading");
   caretIn(text.querySelector("p"));
   assert.equal(block.getAttribute("aria-label"), "Paragraph style: Paragraph");
+  ed.destroy();
+});
+
+test("More formatting offers no font, since the Paragraph menu's headings do that job; a stored font that left the set shows as the default, and a stored Heading font is kept and drawn (SH-16 to SH-18, Q391, Q467)", async () => {
+  const html = '<p><span data-font="handwriting">By hand</span>, <span data-font="serif">a serif</span>, <span data-font="atkinson">Atkinson</span>, and <span data-font="display">the headings’ face</span></p>';
+  const ed = createSheetText({ html, label: "Your text", placeholder: "", idPrefix: "f", onChange: () => {} });
+  document.body.replaceChildren(ed.el);
+  const text = ed.el.querySelector(".desk-rich");
+  assert.deepEqual([...text.querySelectorAll("[data-font]")].map((s) => s.getAttribute("data-font")), ["display"], "the three that left are dropped, the headings' face kept");
+  const style = [...ed.el.querySelectorAll("button")].find((b) => b.textContent.trim() === "More formatting");
+  style.click();
+  const groups = [...ed.el.querySelectorAll('.desk-rich-menu [role="group"]')].map((g) => g.getAttribute("aria-label"));
+  assert.equal(groups.includes("Font"), false, "no Font group");
+  assert.equal(ed.el.querySelector(".desk-rich-menu [data-font]"), null, "no line drawn in a font");
+  const lines = [...ed.el.querySelectorAll(".desk-rich-menu .desk-rich-menu__text")].map((t) => t.textContent);
+  assert.equal(lines.includes("Body text"), false);
+  style.click();
   ed.destroy();
 });
 
@@ -149,8 +169,8 @@ test("the presenter view moves focus to Blank before it disables the focused Nex
   await showPresenterView({ root, sheet, store: null });
   const controls = root.querySelector(".present-presenter__controls");
   const named = (label) => [...controls.querySelectorAll("button")].find((b) => b.textContent === label);
-  const next = named("Next ›");
-  const prev = named("‹ Previous");
+  const next = named("Next");
+  const prev = named("Previous");
   const blank = named("Blank the room’s screen");
   next.focus();
   while (!next.disabled) next.click();

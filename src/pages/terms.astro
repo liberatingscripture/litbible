@@ -32,15 +32,13 @@
 //
 // AT LAUNCH, "Accounts are not open yet" comes out of "Accounts" and the
 // effective date moves (src/scripts/desk/account/CLAUDE.md, rule 11's list).
-// The license at /read#license-terms, not this page, governs copying the
+// The license at /license#license-terms, not this page, governs copying the
 // translation; keep the two from contradicting each other.
 //
 // The privacy page's document column, used as it is (as /delete-account/
 // does). Nothing is added to that stylesheet for this page.
 import Layout from "../layouts/Layout.astro";
 import "../styles/pages/privacy.css";
-import "../styles/v2/privacy.css";
-
 // The effective date: the day a material change reaches the site
 // (src/pages/CLAUDE.md, "The privacy page and the Terms of Use," rule 4).
 const EFFECTIVE = { iso: "2026-12-17", words: "December 17, 2026" };
@@ -48,7 +46,7 @@ const EFFECTIVE = { iso: "2026-12-17", words: "December 17, 2026" };
 
 <Layout
   title="Terms of Use | Liberation and Inclusion Translation"
-  description="The LIT Bible terms of use: the agreement for the website, the apps, and the optional account that syncs your notebook."
+  description="The LIT Bible terms of use: the agreement for the website, the apps, and the optional account that syncs your Notebook."
   canonical="https://litbible.net/terms/"
 >
   <Fragment slot="head">
@@ -58,7 +56,7 @@ const EFFECTIVE = { iso: "2026-12-17", words: "December 17, 2026" };
       "name": "LIT Bible Terms of Use",
       "url": "https://litbible.net/terms/",
       "dateModified": EFFECTIVE.iso,
-      "description": "The LIT Bible terms of use: the agreement for the website, the apps, and the optional account that syncs your notebook.",
+      "description": "The LIT Bible terms of use: the agreement for the website, the apps, and the optional account that syncs your Notebook.",
       "isPartOf": {
         "@type": "WebSite",
         "name": "LIT Bible",
@@ -72,9 +70,9 @@ const EFFECTIVE = { iso: "2026-12-17", words: "December 17, 2026" };
     })} />
   </Fragment>
 
-  <article class="privacy-page v2-frame" aria-labelledby="terms-title">
+  <article class="privacy-page" aria-labelledby="terms-title">
 
-    <header class="privacy-header v2-frame__head v2-bar">
+    <header class="privacy-header">
       <div class="privacy-header__inner">
         <h1 id="terms-title" class="privacy-title">Terms of Use</h1>
         <p class="privacy-effective">
@@ -96,7 +94,7 @@ const EFFECTIVE = { iso: "2026-12-17", words: "December 17, 2026" };
           <strong>Earlier,</strong> on
           <time datetime="2026-12-15">December 15, 2026</time>: by default an
           account began to keep a spare key, so that signing in opens your
-          notebook on a new device, with end-to-end encryption as your
+          Notebook on a new device, with end-to-end encryption as your
           option; the terms about what we can read and recover say so, by
           setting. We also said who licenses the LIT and who these terms
           cover, what our limit on liability doesn’t reach, that disputes
@@ -115,27 +113,10 @@ const EFFECTIVE = { iso: "2026-12-17", words: "December 17, 2026" };
       </div>
     </header>
 
-    <nav class="privacy-toc v2-frame__toc" data-v2 data-pagefind-ignore aria-label="On this page">
-      <p class="v2-label">On this page</p>
-      <ul>
-        <li><a href="#terms-who">Who we are</a></li>
-        <li><a href="#terms-reading">Reading and sharing the LIT</a></li>
-        <li><a href="#terms-notebook">Your notebook is yours</a></li>
-        <li><a href="#terms-accounts">Accounts</a></li>
-        <li><a href="#terms-fair">Using the service fairly</a></li>
-        <li><a href="#terms-ends">If the service changes or ends</a></li>
-        <li><a href="#terms-promises">No promises beyond these</a></li>
-        <li><a href="#terms-others">Other services</a></li>
-        <li><a href="#terms-law">The law that applies</a></li>
-        <li><a href="#terms-changes">Changes to these terms</a></li>
-        <li><a href="#terms-contact">Questions</a></li>
-      </ul>
-    </nav>
-
-    <div class="privacy-body v2-frame__text">
+    <div class="privacy-body">
 
       <section aria-labelledby="terms-who">
-        <h2 id="terms-who" class="v2-rule">Who we are</h2>
+        <h2 id="terms-who">Who we are</h2>
         <p>
           The LIT Bible is a project of the Liberating Scripture Collective
           (“we”), a 501(c)(3) nonprofit. The website, the apps, and the
@@ -145,12 +126,12 @@ const EFFECTIVE = { iso: "2026-12-17", words: "December 17, 2026" };
       </section>
 
       <section aria-labelledby="terms-reading">
-        <h2 id="terms-reading" class="v2-rule">Reading and sharing the LIT</h2>
+        <h2 id="terms-reading">Reading and sharing the LIT</h2>
         <p>
           Reading the LIT needs no account and has no age limit. The LIT text
           and footnotes are licensed under CC BY-NC-ND 4.0, with further
           permissions for church, study, and commercial use set out under
-          <a href="/read#license-terms">License and reuse</a>. Those terms,
+          <a href="/license#license-terms">License and reuse</a>. Those terms,
           not these, say how you may copy, print, and share the translation;
           the book introductions, glossary, and articles are under the same
           license. The LIT is © Brandon C. Vélez Johnson, who licenses it to
@@ -162,15 +143,15 @@ const EFFECTIVE = { iso: "2026-12-17", words: "December 17, 2026" };
       </section>
 
       <section aria-labelledby="terms-notebook">
-        <h2 id="terms-notebook" class="v2-rule">Your notebook is yours</h2>
+        <h2 id="terms-notebook">Your Notebook is yours</h2>
         <p>
-          What you write in the Study Desk or the apps (notes, highlights,
+          What you write in Study or the apps (notes, highlights,
           bookmarks, sheets, and collections) belongs to you, and we claim no
           rights to it. Without an account it stays on your device. With an
           account, we keep a locked copy only so that your devices can sync
           it, and we don’t use it for anything else. By default our service
           keeps a spare key to that copy, so that signing in on a new device
-          opens your notebook there. That means our service’s software can
+          opens your Notebook there. That means our service’s software can
           open it. No person at the Liberating Scripture Collective opens
           or reads it. If you turn on end-to-end encryption,
           only you can open your notes, not even LIT Bible. Our
@@ -184,11 +165,11 @@ const EFFECTIVE = { iso: "2026-12-17", words: "December 17, 2026" };
       </section>
 
       <section aria-labelledby="terms-accounts">
-        <h2 id="terms-accounts" class="v2-rule">Accounts</h2>
+        <h2 id="terms-accounts">Accounts</h2>
         <ul>
           <li>
             <strong>An account is optional.</strong> You need one only to sync
-            your notebook between devices. Accounts are not open yet; these
+            your Notebook between devices. Accounts are not open yet; these
             terms apply to them when they do, and to anyone testing them now.
           </li>
           <li>
@@ -200,18 +181,18 @@ const EFFECTIVE = { iso: "2026-12-17", words: "December 17, 2026" };
             <strong>An account is for one person.</strong> Keep safe what
             signs you in (your Apple account, your Google account, or your
             passkey), your devices, and your recovery code if you have one:
-            whoever has them may be able to open your notebook.
+            whoever has them may be able to open your Notebook.
           </li>
           <li>
-            <strong>Getting your notebook back depends on your
+            <strong>Getting your Notebook back depends on your
             setting.</strong> By default, signing in on a new device brings
-            your synced notebook back, so it rests on your keeping the Apple
+            your synced Notebook back, so it rests on your keeping the Apple
             account, Google account, or passkey you sign in with. With
-            end-to-end encryption on, we can’t open your notebook, so we
+            end-to-end encryption on, we can’t open your Notebook, so we
             can’t recover it: if you lose every device and have neither a
             passkey that opens it nor your recovery code, no one can get the
             synced copy back, including us. Either way, a backup file, or a
-            notebook still on one of your devices, is not affected.
+            Notebook still on one of your devices, is not affected.
           </li>
           <li>
             <strong>You can stop at any time:</strong> stop syncing in a
@@ -219,52 +200,52 @@ const EFFECTIVE = { iso: "2026-12-17", words: "December 17, 2026" };
             <a href="/delete-account/">Delete your account</a>). A request to
             delete waits seven days, during which any of your devices can
             cancel it, when it is made from a sign-in that hasn’t opened
-            your notebook or, by default, from a device that joined your
-            notebook by signing in less than seven days ago. Deleting can’t
+            your Notebook or, by default, from a device that joined your
+            Notebook by signing in less than seven days ago. Deleting can’t
             be undone.
           </li>
         </ul>
       </section>
 
       <section aria-labelledby="terms-fair">
-        <h2 id="terms-fair" class="v2-rule">Using the service fairly</h2>
+        <h2 id="terms-fair">Using the service fairly</h2>
         <p>
-          Please don’t try to get into anyone else’s account or notebook;
+          Please don’t try to get into anyone else’s account or Notebook;
           interfere with the website, the apps, or the account service, or
           overload them; create accounts by automated means; or use the
-          account service to store anything but a notebook kept by the LIT
+          account service to store anything but a Notebook kept by the LIT
           Bible apps or website. The service limits how often a device may
           ask, and slows one that asks too often. We may suspend or close an
-          account used in these ways. We never open a notebook to decide; we
+          account used in these ways. We never open a Notebook to decide; we
           decide only from how the service is being used. If we suspend an
           account, your devices will say so the next time they try to sync,
           with the reason in a few words and how to write to us. If you
           think we got it wrong, write to us and we will look again. We
           close an account only after it has been suspended for 30 days,
-          unless a court or the law requires it sooner. Your notebook stays
+          unless a court or the law requires it sooner. Your Notebook stays
           on each of your devices.
         </p>
       </section>
 
       <section aria-labelledby="terms-ends">
-        <h2 id="terms-ends" class="v2-rule">If the service changes or ends</h2>
+        <h2 id="terms-ends">If the service changes or ends</h2>
         <p>
           We may change the website, the apps, and the account service, and
           add or remove features. If we decide to end the account service, we
           will say so on the website and in the apps at least 90 days before
           it ends, unless a security problem, a court, or the law requires us
           to act sooner, and then we will say so as soon as we can. Your
-          notebook stays on each of your devices, where you can
+          Notebook stays on each of your devices, where you can
           keep using it and save it to a file. Since we keep no email address,
           the website and the apps are where we can tell you.
         </p>
       </section>
 
       <section aria-labelledby="terms-promises">
-        <h2 id="terms-promises" class="v2-rule">No promises beyond these</h2>
+        <h2 id="terms-promises">No promises beyond these</h2>
         <p>
           We offer the LIT Bible, the apps, and the account freely and as they
-          are. We work to keep your notebook safe and in step, but we can’t
+          are. We work to keep your Notebook safe and in step, but we can’t
           promise that the website, the apps, or the account will always be
           available or free of errors, or that nothing will ever be lost. Keep
           a backup of anything you wouldn’t want to lose. To the fullest
@@ -281,7 +262,7 @@ const EFFECTIVE = { iso: "2026-12-17", words: "December 17, 2026" };
       </section>
 
       <section aria-labelledby="terms-others">
-        <h2 id="terms-others" class="v2-rule">Other services</h2>
+        <h2 id="terms-others">Other services</h2>
         <p>
           Signing in with Apple or Google, a password manager that keeps your
           passkey, the App Store and Google Play, Give Lively (donations), and
@@ -292,7 +273,7 @@ const EFFECTIVE = { iso: "2026-12-17", words: "December 17, 2026" };
       </section>
 
       <section aria-labelledby="terms-law">
-        <h2 id="terms-law" class="v2-rule">The law that applies</h2>
+        <h2 id="terms-law">The law that applies</h2>
         <p>
           The Liberating Scripture Collective is based in Oregon. These terms
           are governed by the laws of the State of Oregon and of the United
@@ -306,7 +287,7 @@ const EFFECTIVE = { iso: "2026-12-17", words: "December 17, 2026" };
       </section>
 
       <section aria-labelledby="terms-changes">
-        <h2 id="terms-changes" class="v2-rule">Changes to these terms</h2>
+        <h2 id="terms-changes">Changes to these terms</h2>
         <p>
           If we change these terms in a way that matters, we will update the
           effective date, say what changed at the top of this page for at
@@ -331,7 +312,7 @@ const EFFECTIVE = { iso: "2026-12-17", words: "December 17, 2026" };
       </section>
 
       <section aria-labelledby="terms-contact">
-        <h2 id="terms-contact" class="v2-rule">Questions</h2>
+        <h2 id="terms-contact">Questions</h2>
         <p>
           Write to us at <a href="/contact/">litbible.net/contact</a>.
         </p>
@@ -340,9 +321,4 @@ const EFFECTIVE = { iso: "2026-12-17", words: "December 17, 2026" };
     </div>
   </article>
 
-  <script>
-    // Site 2.0: marks the contents rail's current section (only with the
-    // restyle's stamp; see the module's header).
-    import "../scripts/v2-frame.js";
-  </script>
 </Layout>

@@ -110,7 +110,7 @@ test("the words around a notice are the spec's, and the website's own follow the
   // The website's words for a suspension with no notice say where the notebook is, and that the account can still go (152).
   assert.match(SUSPENDED_WORDS, /still in this browser/);
   assert.match(SUSPENDED_WORDS, /still delete your account\.$/);
-  assert.match(SUSPENDED_WORDS, /^This account is suspended, so your notebook has stopped syncing\./);
+  assert.match(SUSPENDED_WORDS, /^This account is suspended, so your Notebook has stopped syncing\./);
 });
 
 test("a notice waits until it is marked shown, or shown here; after that it is only listed", () => {

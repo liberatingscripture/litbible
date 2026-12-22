@@ -148,6 +148,9 @@ test("what the reader is told", () => {
     `Added 2 passages to “Big.” 1 more passage didn’t fit, since a sheet holds at most ${SHEET_LIMITS.modules} parts.`,
   );
   assert.match(gatherMessage({ made: true, name: "A", added: 300, leftOut: 7 }), /7 more passages didn’t fit/);
+  // What the sheet held already goes on again, said (E302).
+  assert.equal(gatherMessage({ made: false, name: "Lent", added: 3, again: 1 }), "Added 3 passages to “Lent.” One of them was on the sheet already.");
+  assert.equal(gatherMessage({ made: false, name: "Lent", added: 1, again: 1 }), "Added 1 passage to “Lent.” It was on the sheet already.");
   for (const text of [gatherMessage({ made: true, name: "A", added: 1, leftOut: 2 })]) assert.equal(text.includes("—"), false);
 });
 

@@ -1,42 +1,15 @@
-// D13 step 6: the notebook search finding collections by name (kept-list.js, drawn on /notebook), the pure
-// helpers under it, and no "My collections" in /desk's title menu (E180). My Notebook's list and My Notes (tab-mine.js)
-// have no collection filter (E175: BVJ took it out, since a collection's page and the Collections pane show what
-// it holds), so those tests hold that it is gone.
+// The notebook's lists have no collection filter (E175: BVJ took it out, since a collection's page and the
+// Collections pane show what it holds), so these hold that it is gone from Notes (tab-mine.js) and the Notebook's
+// own list (notebook-list.js), and that Study has no "My collections" (E180; its sidebar since Featherboa's Phase
+// 9c). The notebook page's search that found collections by name (D13 step 6) went with the page in Phase 10.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { IDBFactory } from "fake-indexeddb";
-import { settle, resetDom, window } from "./helpers/browser-env.mjs";
+import { settle, resetDom } from "./helpers/browser-env.mjs";
 import { createRecord } from "../src/lib/desk-records.mjs";
-import { collectionsNamed, createCollection, filterableCollections, itemMember, passageMember, ruleMember } from "../src/lib/desk-collections.mjs";
-
-const RealChannel = globalThis.BroadcastChannel;
-globalThis.BroadcastChannel = class extends RealChannel {
-  constructor(name) {
-    super(name);
-    this.unref();
-  }
-};
-const hashListeners = [];
-const realAdd = window.addEventListener.bind(window);
-window.addEventListener = (type, fn, ...rest) => {
-  if (type === "hashchange") hashListeners.push(fn);
-  return realAdd(type, fn, ...rest);
-};
-
-const { initUndo } = await import("../src/scripts/desk/undo-bar.js");
-initUndo();
-const undoBar = document.querySelector(".desk-undo");
+import { createCollection, itemMember, passageMember, ruleMember } from "../src/lib/desk-collections.mjs";
 
 let n = 0;
-async function until(fn, tries = 150) {
-  for (let i = 0; i < tries; i++) {
-    const v = fn();
-    if (v) return v;
-    await settle(10);
-  }
-  throw new Error("timed out waiting for the page");
-}
 
 const ctx = () => ({ client: "web/test", contentVersion: "v1" });
 const opCtx = () => ({ now: new Date().toISOString(), ...ctx() });
@@ -63,77 +36,22 @@ function notebook({ collections = true } = {}) {
   return { label, marks, note, other, advent, gifts, records: [label, ...marks, note, other, ...(collections ? [advent, gifts] : [])] };
 }
 
-test("filterableCollections lists collections by name, and collectionsNamed finds them by the words of a search", () => {
-  const { records, advent, gifts } = notebook();
-  assert.deepEqual(filterableCollections(records).map((c) => c.id), [advent.id, gifts.id]);
-  assert.deepEqual(collectionsNamed(records, "  ADVENT ").map((c) => c.id), [advent.id]);
-  assert.deepEqual(collectionsNamed(records, "spirit gifts").map((c) => c.id), [gifts.id]);
-  assert.deepEqual(collectionsNamed(records, "advent gifts"), []);
-  assert.deepEqual(collectionsNamed(records, "   "), []);
-  assert.deepEqual(filterableCollections(notebook({ collections: false }).records), []);
-});
-
-async function openPage(options) {
-  globalThis.indexedDB = new IDBFactory();
-  const seeded = notebook(options);
-  const { openStore } = await import(`../src/scripts/desk/store.js?seed=${++n}`);
-  const store = await openStore({ ctx });
-  await store.commit({ put: seeded.records, remove: [] }, { record: false });
-  for (const fn of hashListeners.splice(0)) window.removeEventListener("hashchange", fn);
-  resetDom("http://localhost/notebook/");
-  document.documentElement.dataset.contentVersion = "v1";
-  document.body.innerHTML = `<h1 class="notebook-page__title">Notebook</h1><div data-notebook-page></div>`;
-  document.body.append(undoBar);
-  await import(`../src/scripts/desk/notebook-page.js?n=${++n}`);
-  await until(() => document.querySelector("[data-np-count]")?.textContent);
-  await settle(30);
-  return seeded;
-}
-
-const q = (sel) => document.querySelector(sel);
-const rowIds = () => [...document.querySelectorAll("[data-np-lists] .desk-list > .desk-item")].map((li) => li.dataset.id);
-const type = async (box, text) => {
-  box.value = text;
-  box.dispatchEvent(new window.Event("input", { bubbles: true }));
-  await settle(250);
-};
-
-test("My Notebook's list has no collection filter, and lists every record with collections kept", async () => {
-  const { marks, note, other } = await openPage();
-  assert.equal(q("#deskNpCollection"), null);
-  const labels = [...document.querySelectorAll("[data-notebook-page] label")].map((l) => l.textContent.trim());
-  assert.equal(labels.includes("Collection"), false);
-  assert.equal([...document.querySelectorAll("[data-notebook-page] option")].some((o) => o.textContent === "Any collection"), false);
-  const ids = rowIds();
+test("the Notebook's list has no collection filter, and lists every record but the collections themselves", async () => {
+  const { marks, note, other, advent, gifts, records } = notebook();
+  resetDom("http://localhost/study/?notebook");
+  const store = { all: async () => records, subscribe: () => () => {}, lastEntry: () => null, getMeta: async () => null };
+  const { createNotebookList } = await import("../src/scripts/desk/notebook-list.js");
+  const list = createNotebookList({ env: { store, ctx }, readLines: async () => null });
+  document.body.append(list.el);
+  await settle();
+  await settle();
+  const menus = [...list.el.querySelectorAll(".desk-nb__filters [data-filter]")].map((b) => b.dataset.name);
+  assert.deepEqual(menus, ["Kind", "Color", "Label"], "no Collection menu");
+  const ids = [...list.el.querySelectorAll('[role="option"]')].map((r) => r.dataset.id);
   for (const id of [note.id, other.id, ...marks.map((m) => m.id)]) assert.ok(ids.includes(id), "every record is listed");
-  assert.equal(/Showing/.test(q("[data-np-count]").textContent), false);
-});
-
-test("searching finds collections by name as links, never as rows or in the count", async () => {
-  const { advent, gifts, other } = await openPage();
-  const box = q("#deskNpQuery");
-  await type(box, "gifts");
-  const group = await until(() => q("[data-np-named]"));
-  assert.equal(group.querySelector("h3").textContent, "Collections");
-  const links = [...group.querySelectorAll("a.desk-item__ref")];
-  assert.deepEqual(links.map((a) => a.textContent), ["Gifts of the Spirit"]);
-  assert.equal(links[0].getAttribute("href"), `/collections/?id=${encodeURIComponent(gifts.id)}`);
-  assert.match(q("[data-np-count]").textContent, /^Nothing matches \(of \d+ kept\)\.$/);
-  // The collection comes first, and the line under it doesn't deny that it matched.
-  const lists = [...q("[data-np-lists]").children];
-  assert.equal(lists.indexOf(group), 0);
-  assert.equal(lists[1].textContent, "Nothing else matches. Clear the search or a filter to see more.");
-  // The group's rows are the only place a collection is drawn, and no record row is one.
-  assert.equal(rowIds().filter((id) => id === gifts.id || id === advent.id).length, 1);
-
-  await type(box, "advent");
-  const again = await until(() => q("[data-np-named]"));
-  assert.deepEqual([...again.querySelectorAll("a.desk-item__ref")].map((a) => a.textContent), ["Advent series"]);
-  assert.match(q("[data-np-count]").textContent, /^Showing 2 bookmarks \(of \d+ kept\)\.$/);
-
-  await type(box, "");
-  assert.equal(q("[data-np-named]"), null);
-  void other;
+  assert.equal(ids.includes(advent.id) || ids.includes(gifts.id), false, "a collection is no row");
+  list.destroy();
+  list.el.remove();
 });
 
 test("My Notes has no collection filter: no row of collections, and every record listed", async () => {
@@ -144,9 +62,9 @@ test("My Notes has no collection filter: no row of collections, and every record
     subscribe: () => () => {},
     lastEntry: () => null,
   };
-  resetDom("http://localhost/desk/");
+  resetDom("http://localhost/study/");
   const { createMineTab } = await import("../src/scripts/desk/tab-mine.js");
-  const tab = createMineTab({ store, storeError: null, inReadView: false, visible: () => true });
+  const tab = createMineTab({ store, storeError: null, visible: () => true });
   document.body.append(tab.el);
   await tab.render();
   const pressed = [...tab.el.querySelectorAll("button")].map((b) => b.textContent);
@@ -158,23 +76,13 @@ test("My Notes has no collection filter: no row of collections, and every record
   tab.el.remove();
 });
 
-test("/desk's title menu has no My collections, as it has no My sheets (E180)", async () => {
-  resetDom("http://localhost/desk/");
-  document.body.innerHTML = `<div class="desk-title"><button class="desk-title__button"><span>Study Desk</span></button></div>`;
-  const { createTitleMenu } = await import(`../src/scripts/desk/title-menu.js?n=${++n}`);
-  const wrap = document.querySelector(".desk-title");
-  const menu = createTitleMenu({
-    wrap,
-    titleButton: wrap.querySelector("button"),
-    announce: () => {},
-    getTour: () => null,
-    inTour: () => false,
-    layoutWindow: { close() {} },
-    printWindow: { close() {} },
-  });
-  const items = [...menu.el.querySelectorAll("a.desk-title__item")];
-  const labels = items.map((a) => a.querySelector(".desk-title__label").textContent);
-  assert.ok(labels.some((l) => l.startsWith("My Notebook")), "My Notebook stays");
-  assert.ok(!labels.some((l) => /My (collections|sheets)/.test(l)), "neither list page is in the title menu");
-  assert.ok(!items.some((a) => /^\/(collections|sheets)\//.test(a.getAttribute("href") ?? "")));
+test("Study has no My collections, as it has no My sheets: its sidebar names the places (E180, Phase 9c)", async () => {
+  resetDom("http://localhost/study/");
+  const { createSidebar } = await import(`../src/scripts/desk/sidebar.js?n=${++n}`);
+  const side = createSidebar({ store: null });
+  document.body.append(side.el);
+  const words = [...side.el.querySelectorAll(".desk-side__place .desk-side__word")].map((w) => w.textContent);
+  assert.deepEqual(words, ["Scripture", "Notebook", "Sheets", "Collections", "Trash"]);
+  assert.ok(!side.el.textContent.includes("My "), "no place, row, or command says “My”");
+  side.destroy();
 });

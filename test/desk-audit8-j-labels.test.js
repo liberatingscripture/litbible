@@ -31,15 +31,15 @@ const desktop = (now, id) => ({ client: "web/desktop", contentVersion: "v1", now
 const NOW = "2026-11-10T12:00:00.000Z";
 
 // The laptop made "Sermon prep" first; the desktop made "sermon Prep" an hour
-// later, before the two had met. Each put its own on a bookmark (labels are
+// later, before the two had met. Each put its own on a saved passage (labels are
 // for bookmarks alone since E149, BVJ 2026-11-17).
 const onLaptop = createRecord("label", { name: "Sermon prep" }, laptop("2026-11-10T09:00:00.000Z", ID(1)));
 const onDesktop = createRecord("label", { name: "sermon Prep" }, desktop("2026-11-10T10:00:00.000Z", ID(2)));
-const bookmark = (n, labels, ctx) =>
-  createRecord("bookmark", { bookKey: "john", chapter: 3, verse: n, labels }, ctx);
-const markA = bookmark(16, [onLaptop.id], laptop("2026-11-10T09:05:00.000Z", ID(11)));
-const markB = bookmark(17, [onDesktop.id], desktop("2026-11-10T10:05:00.000Z", ID(12)));
-const markBoth = bookmark(18, [onLaptop.id, onDesktop.id], laptop("2026-11-10T09:10:00.000Z", ID(13)));
+const saved = (n, labels, ctx) =>
+  createRecord("savedPassage", { bookKey: "john", chapter: 3, verse: n, endVerse: n, labels }, ctx);
+const markA = saved(16, [onLaptop.id], laptop("2026-11-10T09:05:00.000Z", ID(11)));
+const markB = saved(17, [onDesktop.id], desktop("2026-11-10T10:05:00.000Z", ID(12)));
+const markBoth = saved(18, [onLaptop.id, onDesktop.id], laptop("2026-11-10T09:10:00.000Z", ID(13)));
 
 const met = (first, second) => mergeSets(first, second, { now: NOW });
 const laptopSet = [onLaptop, markA, markBoth];
@@ -68,7 +68,7 @@ test("decision 3: an item shows the label once, counts once, and a filter by it 
   assert.deepEqual(labelsOf(both, map).map((l) => l.id), [onLaptop.id]);
   assert.deepEqual(labelsOf(merged.find((r) => r.id === markB.id), map).map((l) => l.name), ["sermon Prep"]);
   assert.deepEqual([...labelCounts(merged)], [[onLaptop.id, 3]]);
-  const marks = merged.filter((r) => r.kind === "bookmark");
+  const marks = merged.filter((r) => r.kind === "savedPassage");
   assert.deepEqual(filterRecords(marks, { labelId: onLaptop.id }, map).map((r) => r.id).sort(), [markA.id, markB.id, markBoth.id].sort());
   assert.equal(findLabel(merged, "SERMON PREP").id, onLaptop.id);
   assert.equal(findLabel(merged, "Sermon prep", onDesktop.id), null, "a name is free for its own label");

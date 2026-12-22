@@ -1,7 +1,25 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import "../styles/pages/apps.css";
+import "../styles/pages/apps-site.css";
 import AppsPage from "../components/apps/AppsPage.astro";
+import SameSiteLinks from "../components/SameSiteLinks.astro";
+
+// The page's controls are the kit's (src/styles/CLAUDE.md, "The kit"): a
+// pair of store buttons is one filled and one tinted, both the kit's large
+// size (BVJ, 2026-12-03, E261), and the carousel's seasons are tabs. The mirror writes these names and draws neither
+// (src/components/apps/render.ts, `Classes`).
+const classes = {
+  primary: "kit-btn kit-btn--filled kit-btn--large",
+  secondary: "kit-btn kit-btn--tinted kit-btn--large",
+  chip: "kit-tab",
+};
+// The way to App support, which the site's menus leave out (BVJ, Q27), is
+// the closing section's last line, in the mirror since Q284, so the LSC
+// site's page carries it too (src/content/apps-sections/get-app.json). The
+// mirror writes litbible.net's pages in full for that copy; here they are
+// the site's own, so SameSiteLinks keeps them on the site in view, a
+// preview's included (BVJ, 2026-12-03, Q471).
 ---
 
 <Layout
@@ -12,5 +30,5 @@ import AppsPage from "../components/apps/AppsPage.astro";
   twitterCard="summary_large_image"
   bg="white"
 >
-  <AppsPage />
+  <SameSiteLinks><AppsPage classes={classes} /></SameSiteLinks>
 </Layout>

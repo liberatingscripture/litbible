@@ -1,19 +1,23 @@
 // src/lib/desk-notebook.mjs
 //
-// What the notebook page (/notebook/, src/scripts/desk/notebook-page.js) shows
-// and does, apart from the page: how the records are grouped (Bible order,
-// under a book and chapter; then notes on glossary entries and on articles;
-// pinned footnotes as their own list; places have a section of their own), how a
-// filter narrows them, how the counts read in words, and the bulk deletions
-// at the page's foot. Pure: no storage, no DOM.
+// What the notebook's lists share, apart from any page: how the records are
+// grouped (Bible order, under a book and chapter; then notes on glossary
+// entries and on articles; saved footnotes as their own list; places have a
+// section of their own), how a filter narrows them, how the counts read in
+// words, a long list's pages, and the Trash's rows. Notes (tab-mine.js), the
+// Notebook's place (notebook-list.js, with desk-notebook-place.mjs), and the
+// Trash read it; the notebook page (/notebook/) it was first written for went
+// in Featherboa's Phase 10. Pure: no storage, no DOM.
 //
 // A collection (D13) is never a row in these lists: it holds records rather
-// than marking the text, and gets a section, a page and a filter of its own.
+// than marking the text, and is a place and a page of its own.
 //
-// "Delete all notes and marks", "Delete all sheets" (Delete everything until Audit 8
-// decision 8) and "Delete all collections" (D13) each trash their records in one plan, so each is one
-// undoable step and the 30 days of the trash still apply. "Empty the trash
-// now" is the shared-computer button: it drops the content of every trash
+// Deleting in bulk is each place's own (BVJ, 2026-12-10; queue Q491): its
+// list's "Choose all," then "Delete…," one undoable step whose records wait
+// in the trash for 30 days. All settings' boxes for it ("Delete all notes,
+// highlights, and bookmarks," "Delete all sheets," "Delete all collections")
+// left with Q491, and their plans with them. The Trash's "Empty trash…" is
+// the shared-computer button: it drops the content of every trash
 // record at once, as emptyTrashRecord does at 30 days, and keeps each
 // tombstone so a stale backup still can't bring a record back (A-F10). That
 // one is deliberately not undoable: undoing it would be the point it exists to
@@ -21,8 +25,7 @@
 
 import { BOOK_ORDER, bookKeyToLabel } from "../data/books.js";
 import { TRASH_DAYS, restoreFromTrash, trashRecord } from "./desk-records.mjs";
-import { bookmarksOn, kindName, recordReference } from "./desk-store-core.mjs";
-import { canFollowMore, isFollowing } from "./desk-bookmarks.mjs";
+import { bookmarksOn, kindName, recordReference, savedOn } from "./desk-store-core.mjs";
 import { findLabel, shownLabels, takesLabels } from "./desk-labels.mjs";
 
 /* ── Text matching ───────────────────────────────────────────────────── */
@@ -45,7 +48,6 @@ export function searchText(record, labels = new Map()) {
     record.body,
     record.note,
     record.name,
-    record.label,
     record.quote?.exact,
     record.footnote,
     record.targetTitle,
@@ -70,12 +72,52 @@ const byPlace = (a, b) =>
 
 const byCreated = (a, b) => String(a.created).localeCompare(String(b.created)) || (a.id < b.id ? -1 : 1);
 
+/* ── The order a list is in ──────────────────────────────────────────── */
+
+/**
+ * The two orders a list of what is kept takes (BDR's E238, BVJ 2026-12-01;
+ * Q414): Bible order, under each chapter's name, or newest first by when each
+ * was kept, one run of rows with no names over it, as /search's sort has its
+ * books' names in Bible order only. Their words are a collection's orders'
+ * and the apps' (BVJ, 2026-12-12, E323: "We should have the wording match on
+ * the site"): "Sort by" Newest or Book, in the iOS app's order (E323), though
+ * a list starts in Book. `line` is how a count says it ("128 kept, sorted by
+ * Newest"). The Notebook place and a chapter's Notes both offer them; neither
+ * is stored.
+ */
+export const BIBLE_ORDER = "bible";
+export const NEWEST_FIRST = "newest";
+export const SORTS = Object.freeze([
+  Object.freeze({ value: NEWEST_FIRST, label: "Newest", line: "sorted by Newest" }),
+  Object.freeze({ value: BIBLE_ORDER, label: "Book", line: "sorted by Book" }),
+]);
+
+/** The order `sort` names, from SORTS; one it doesn't name is Book, where a list starts. */
+export const sortOf = (sort) => SORTS.find((s) => s.value === sort) ?? SORTS.find((s) => s.value === BIBLE_ORDER);
+
+// When a record was kept, as a number, so a `created` written with an offset
+// or without its milliseconds (another client's) sorts by the moment it names.
+const keptAt = (r) => {
+  const t = Date.parse(r?.created ?? "");
+  return Number.isFinite(t) ? t : -Infinity;
+};
+
+/**
+ * `records` newest first, by when each was kept (`created`); one with no time
+ * last, and a tie (two kept in one write) in Bible order, then by id, so the
+ * order never changes between two drawings.
+ */
+export function newestFirst(records) {
+  return [...records].sort((a, b) => keptAt(b) - keptAt(a) || byPlace(a, b) || (a.id === b.id ? 0 : String(a.id) < String(b.id) ? -1 : 1));
+}
+
 /** Filter choices, in the order they are offered. */
 export const KIND_CHOICES = Object.freeze([
   { value: "note", plural: "Notes", one: "note", many: "notes" },
   { value: "highlight", plural: "Highlights", one: "highlight", many: "highlights" },
   { value: "bookmark", plural: "Bookmarks", one: "bookmark", many: "bookmarks" },
-  { value: "footnotePin", plural: "Pinned footnotes", one: "pinned footnote", many: "pinned footnotes" },
+  { value: "savedPassage", plural: "Saved passages", one: "saved passage", many: "saved passages" },
+  { value: "footnotePin", plural: "Saved footnotes", one: "saved footnote", many: "saved footnotes" },
 ]);
 
 /** Kinds the page never lists as rows: each has a section of its own, or is bookkeeping. */
@@ -92,8 +134,8 @@ export function listable(records) {
 }
 
 /**
- * What My Notes lists: not a sheet, which is a page of its own with a list on
- * /sheets and in the Sheets pane (LV3-3, BVJ 2026-11-07), and not a
+ * What My Notes lists: not a sheet, which has a list of its own in Study's
+ * Sheets place (LV3-3, BVJ 2026-11-07), and not a
  * collection, which has its own page too (D13). The notebook page's "What I've
  * kept" still lists sheets, under "Sheets" (S12).
  */
@@ -101,29 +143,19 @@ export function withoutSheets(records) {
   return records.filter((r) => r?.kind !== "sheet" && r?.kind !== "collection");
 }
 
-// Bookmarks split two more ways in the Show menu once a list holds both (BVJ,
-// 2026-11-04): the ones that move as the reader reads and the ones that stay put.
-export const BOOKMARK_MOVES = "bookmark:moves";
-export const BOOKMARK_STAYS = "bookmark:stays";
-const BOOKMARK_SPLITS = Object.freeze([
-  { value: BOOKMARK_MOVES, plural: "Bookmarks that move" },
-  { value: BOOKMARK_STAYS, plural: "Bookmarks that stay put" },
-]);
-
-/** Which of the filter's kinds have at least one record. */
-export function kindsPresent(records) {
-  const present = new Set(records.map((r) => r.kind));
-  const kinds = KIND_CHOICES.filter((k) => present.has(k.value));
-  const moving = records.filter((r) => r.kind === "bookmark" && r.follow === true).length;
-  const staying = records.filter((r) => r.kind === "bookmark").length - moving;
-  if (!moving || !staying) return kinds;
-  const at = kinds.findIndex((k) => k.value === "bookmark") + 1;
-  return [...kinds.slice(0, at), ...BOOKMARK_SPLITS, ...kinds.slice(at)];
+/** A Kind ▾ choice's words ("Notes," "Saved passages"), or null for a kind it never offers. */
+export function kindPlural(value) {
+  return KIND_CHOICES.find((k) => k.value === value)?.plural ?? null;
 }
 
-/** The highlight colours in use, in the format's order. */
-export function colorsPresent(records, colors) {
-  return colors.filter((c) => records.some((r) => r.kind === "highlight" && r.color === c));
+/**
+ * Which of the filter's kinds have at least one record. Bookmarks no longer
+ * split two ways (BVJ, 2026-11-04, until E324): a bookmark that stayed put is
+ * a saved passage, a kind of its own.
+ */
+export function kindsPresent(records) {
+  const present = new Set(records.map((r) => r.kind));
+  return KIND_CHOICES.filter((k) => present.has(k.value));
 }
 
 /**
@@ -134,11 +166,7 @@ export function colorsPresent(records, colors) {
 export function filterRecords(records, { query = "", kind = null, color = null, labelId = null } = {}, labels = new Map()) {
   const words = fold(query).split(" ").filter(Boolean);
   return records.filter((r) => {
-    if (kind === BOOKMARK_MOVES) {
-      if (!(r.kind === "bookmark" && r.follow === true)) return false;
-    } else if (kind === BOOKMARK_STAYS) {
-      if (!(r.kind === "bookmark" && r.follow !== true)) return false;
-    } else if (kind && r.kind !== kind) return false;
+    if (kind && r.kind !== kind) return false;
     if (color && !(r.kind === "highlight" && r.color === color)) return false;
     if (labelId && !(takesLabels(r) && (r.labels ?? []).some((id) => id === labelId || labels.get(id)?.id === labelId))) return false;
     if (!words.length) return true;
@@ -150,11 +178,11 @@ export function filterRecords(records, { query = "", kind = null, color = null, 
 /**
  * The page's groups for a (filtered) list of records:
  *   books      [{ bookKey, label, chapters: [{ chapter, label, records }] }]
- *              in Bible order: notes, highlights, bookmarks and anything else
+ *              in Bible order: notes, highlights, bookmarks, saved passages, and anything else
  *              on the text that has no list of its own below
  *   glossary   notes on glossary entries, by entry
  *   articles   notes on articles, by article
- *   pins       pinned footnotes, in Bible order
+ *   pins       saved footnotes, in Bible order
  *   other      records of a kind this code doesn't list in the groups above
  *              (a mark rule, a sheet, a kind from a newer version, and a
  *              `hidden` record, kind 3, which left the format on 2026-11-23:
@@ -170,7 +198,7 @@ export function groupRecords(records) {
     if (r.kind === "footnotePin") pins.push(r);
     else if (r.kind === "note" && typeof r.glossaryEntry === "string") glossary.push(r);
     else if (r.kind === "note" && typeof r.article === "string") articles.push(r);
-    else if (["note", "highlight", "bookmark"].includes(r.kind) && r.bookKey && r.chapter) {
+    else if (["note", "highlight", "bookmark", "savedPassage"].includes(r.kind) && r.bookKey && r.chapter) {
       if (!books.has(r.bookKey)) books.set(r.bookKey, new Map());
       const chapters = books.get(r.bookKey);
       if (!chapters.has(r.chapter)) chapters.set(r.chapter, []);
@@ -244,57 +272,7 @@ export function describeCounts(records) {
   return parts.join(", ");
 }
 
-/* ── Deleting in bulk ────────────────────────────────────────────────── */
-
-/** Which bulk deletion takes a record: "sheets", "collections", or "marks" for everything else. */
-function bulkGroup(r) {
-  if (r.kind === "sheet") return "sheets";
-  if (r.kind === "collection") return "collections";
-  return "marks";
-}
-
-/**
- * Every live record to the trash, in one plan: a trash record for each, and
- * each record removed. Labels go too. Records of any kind, including ones this
- * code doesn't know, are trashed whole (trashRecord keeps all their fields),
- * so one undo brings the lot back. `which` keeps it to one bulk deletion's
- * records ("marks", "sheets" or "collections"); "all" takes everything.
- */
-export function planDeleteEverything(records, ctx, { which = "all" } = {}) {
-  const put = [];
-  const remove = [];
-  for (const r of records) {
-    if (!r || r.kind === "trash" || typeof r.id !== "string") continue;
-    if (which !== "all" && bulkGroup(r) !== which) continue;
-    put.push(trashRecord(r, ctx));
-    remove.push(r.id);
-  }
-  return { put, remove };
-}
-
-/**
- * The notebook page's bulk deletions (Audit 8 decision 8; BVJ, 2026-11-10;
- * D13): "Delete all notes and marks" takes every record but sheets and
- * collections (notes, highlights, bookmarks, pinned footnotes, labels, and any
- * kind this code doesn't know), "Delete all sheets" takes the sheets and the
- * reader's own templates, which are sheets too, and "Delete all collections"
- * takes every collection and nothing in them, since a collection only points
- * at its records. Each kind of thing keeps a box of its own. Each is one
- * undoable step, as Delete everything was.
- */
-export const planDeleteMarks = (records, ctx) => planDeleteEverything(records, ctx, { which: "marks" });
-export const planDeleteSheets = (records, ctx) => planDeleteEverything(records, ctx, { which: "sheets" });
-export const planDeleteCollections = (records, ctx) => planDeleteEverything(records, ctx, { which: "collections" });
-
-/** How many records each bulk deletion would take: { marks, sheets, collections }. */
-export function bulkCounts(records) {
-  const counts = { marks: 0, sheets: 0, collections: 0 };
-  for (const r of records) {
-    if (!r || r.kind === "trash" || typeof r.id !== "string") continue;
-    counts[bulkGroup(r)]++;
-  }
-  return counts;
-}
+/* ── Emptying the trash ─────────────────────────────────────────────── */
 
 /**
  * A trash record without the record it holds, however recent it is: what
@@ -352,16 +330,16 @@ export function daysLeft(trash, now = new Date().toISOString()) {
  * (`records`, read in the same transaction as the write): the record, under
  * its own id with a fresh `modified` (restoreFromTrash), and its trash record
  * gone. Nothing else is edited: a label id on it that no longer names a label
- * is left, and is not drawn (labelsOf). Two cases are settled here, on BVJ's
- * calls of 2026-11-02:
- *   - a bookmark onto a verse that already holds one of its kind is refused
- *     (`bookmark`), so a restore never makes the second the rule forbids (a
- *     verse takes one that stays put and one that moves); a label whose name
- *     is kept already is refused too (`label`);
- *   - a bookmark that moved as the reader reads comes back still, unless
- *     six already move, and then comes back plain (`movesNoMore: true`).
+ * is left, and is not drawn (labelsOf). Refused, and left in the trash (BVJ's
+ * calls of 2026-11-02, as E324 left them):
+ *   - a bookmark onto a verse that already holds one (`bookmark`), so a
+ *     restore never makes the second the rule forbids;
+ *   - a saved passage onto exactly the verses a live one holds (`saved`);
+ *   - a label whose name is kept already (`label`).
+ * A bookmark whose name another live bookmark has taken meanwhile comes back
+ * with it, as a merge would bring it, until the reader renames one.
  *
- * @returns {{ ok: true, plan: { put: object[], remove: string[] }, record: object, movesNoMore: boolean }
+ * @returns {{ ok: true, plan: { put: object[], remove: string[] }, record: object }
  *   | { ok: false, reason: string }}
  */
 export function planRestore(records, trashId, ctx) {
@@ -371,25 +349,18 @@ export function planRestore(records, trashId, ctx) {
   const live = records.filter((r) => r && r.kind !== "trash");
   const held = trash.record;
   if (live.some((r) => r.id === held.id)) return { ok: false, reason: "exists" };
-  // A verse takes one bookmark of each kind, one that stays put and one that moves.
-  if (held.kind === "bookmark" && bookmarksOn(live, held).some((r) => isFollowing(r) === isFollowing(held))) {
-    return { ok: false, reason: "bookmark" };
-  }
+  // A verse takes one bookmark, and exactly the same verses one saved passage.
+  if (held.kind === "bookmark" && bookmarksOn(live, held).length) return { ok: false, reason: "bookmark" };
+  if (held.kind === "savedPassage" && savedOn(live, held).length) return { ok: false, reason: "saved" };
   if (held.kind === "label" && findLabel(live, held.name)) return { ok: false, reason: "label" };
-  let record = restoreFromTrash(trash, ctx);
-  let movesNoMore = false;
-  if (isFollowing(record) && !canFollowMore(live)) {
-    const { follow: _follow, ...plain } = record;
-    record = plain;
-    movesNoMore = true;
-  }
-  return { ok: true, plan: { put: [record], remove: [trash.id] }, record, movesNoMore };
+  const record = restoreFromTrash(trash, ctx);
+  return { ok: true, plan: { put: [record], remove: [trash.id] }, record };
 }
 
 /**
  * Every record in the trash that can come back, in one plan, each judged over
- * what the ones before it brought (two bookmarks on one verse bring one;
- * the seventh to move comes back plain). The latest deletion goes first, so it
+ * what the ones before it brought (two bookmarks on one verse bring one).
+ * The latest deletion goes first, so it
  * is the one that stays. `skipped` lists the trash records left in the trash
  * and why.
  */
@@ -397,7 +368,6 @@ export function planRestoreAll(records, ctx) {
   const put = [];
   const remove = [];
   const skipped = [];
-  let movesNoMore = 0;
   let held = records;
   for (const trash of trashItems(records)) {
     const done = planRestore(held, trash.id, ctx);
@@ -407,10 +377,9 @@ export function planRestoreAll(records, ctx) {
     }
     put.push(...done.plan.put);
     remove.push(...done.plan.remove);
-    if (done.movesNoMore) movesNoMore++;
     held = [...held.filter((r) => r.id !== trash.id), ...done.plan.put];
   }
-  return { plan: { put, remove }, restored: put.length, skipped, movesNoMore };
+  return { plan: { put, remove }, restored: put.length, skipped };
 }
 
 /* ── Paging a long list (Audit 8, LG8-2) ─────────────────────────────── */

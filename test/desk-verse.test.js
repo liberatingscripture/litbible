@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { adjacentVerse, bookmarkedVerses, highlightColors, noteCounts, recordsOnVerse, verseLabel } from "../src/lib/desk-verse.mjs";
+import { adjacentVerse, bookmarkedVerses, highlightColors, noteCounts, recordsOnVerse, savedVerses, verseLabel } from "../src/lib/desk-verse.mjs";
 
 const note = (id, verse, endVerse) => ({ id, kind: "note", bookKey: "romans", chapter: 8, verse, ...(endVerse ? { endVerse } : {}) });
 const bookmark = (id, verse, endVerse) => ({ id, kind: "bookmark", bookKey: "romans", chapter: 8, verse, ...(endVerse ? { endVerse } : {}) });
@@ -204,4 +204,14 @@ test("bookmarkedVerses holds the verses bookmarks sit on, and nothing else does"
   assert.equal(bookmarkedVerses([]).size, 0);
   assert.equal(bookmarkedVerses(null).size, 0);
   assert.equal(bookmarkedVerses([{ id: "x", kind: "bookmark" }]).size, 0, "a bookmark with no verse marks none");
+});
+
+test("E324: savedVerses holds every verse of each saved passage, however many overlap, and a verse says it is saved", () => {
+  const saved = (id, verse, endVerse) => ({ id, kind: "savedPassage", bookKey: "romans", chapter: 8, verse, ...(endVerse ? { endVerse } : {}) });
+  const verses = savedVerses([saved("a", 38, 39), saved("b", 39), saved("c", 1, 2), bookmark("d", 28), note("n", 9)]);
+  assert.deepEqual([...verses].sort((a, b) => a - b), [1, 2, 38, 39]);
+  assert.equal(savedVerses(null).size, 0);
+  assert.equal(bookmarkedVerses([saved("a", 3)]).size, 0, "a saved passage is no bookmark");
+  assert.equal(verseLabel(39, 0, [], 0, false, true), "Verse 39, saved");
+  assert.equal(verseLabel(28, 1, ["yellow"], 0, true, true), "Verse 28, bookmarked, saved, highlighted yellow, 1 note of mine");
 });

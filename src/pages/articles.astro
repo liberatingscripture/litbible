@@ -1,7 +1,6 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import "../styles/articles.css";
-import "../styles/v2/articles.css";
 
 import SearchBar from "../components/SearchBar.astro";
 import ArticlesHero from "../components/ArticlesHero.astro";
@@ -32,9 +31,7 @@ const rest: ArticleEntry[] = featured
   title="Articles | Liberation and Inclusion Translation"
   description="Articles on translation, liberation, trauma-informed faith, and the Jesus way."
   bg="cream"
-  headerClass="site-header--green"
   pageSearch
-  headerSearchLink
 >
   <Fragment slot="head">
     <script type="application/ld+json" set:html={JSON.stringify({
@@ -91,13 +88,15 @@ const rest: ArticleEntry[] = featured
   /* Keep the search bar visually anchored in the hero */
   .articles-hero-search {
     width: min(1100px, calc(100% - 32px));
-    margin: 22px auto 0;
+    margin: var(--space-5) auto 0;
   }
 
-  /* If your hero is tight on small screens, reduce the top margin */
+  /* If your hero is tight on small screens, reduce the top margin; the box
+     takes the page's whole column there */
   @media (max-width: 700px) {
     .articles-hero-search {
-      margin-top: 16px;
+      width: 100%;
+      margin-top: var(--space-4);
     }
   }
 </style>

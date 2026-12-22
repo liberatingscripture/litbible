@@ -1,12 +1,13 @@
 // src/scripts/desk/print-part.js
 //
-// "Print ▸" in the verse menu and the selection panel (STUDY-DESK-FIXES.md,
-// E40): just some verses, or just the words selected, on paper, plainly, with
-// the reader's notes on them, or with room to write. Whole chapters are
+// "Print…" among Share's choices in the verse menu and the selection panel
+// (STUDY-DESK-FIXES.md, E40; BS-07, Q149): just some verses, or just the words
+// selected, on paper, plainly, with the reader's notes on them, or with room
+// to write. Whole chapters are
 // print-notes.js's and print-room.js's; this reuses both looks and only
 // narrows what is printed. The rules are src/lib/desk-print-part.mjs.
 //
-//   - Verses (Chapter View's verse menu): the verses outside the range are
+//   - Verses (the verse menu): the verses outside the range are
 //     hidden for the one print, not removed: each block, verse span and
 //     footnote the print leaves out gets `data-desk-print-skip`, which
 //     desk.css hides on paper only. What stays is the real text, so the
@@ -21,6 +22,9 @@
 //
 // Either way a heading names the passage, the page's chrome is hidden under
 // `html[data-desk-part]`, and print.css's credit and notice print as ever.
+// Any chapter the page holds prints, its own or one it has read on into
+// (E270): `html[data-desk-print-chapter]` names it ("john-4"), and read-on.js
+// prints that chapter alone, with its own address and running head.
 // Everything is taken away again by print-look.js (afterprint, or the
 // reader's next move), and nothing is written or stored.
 
@@ -33,7 +37,7 @@ import {
   planVerses,
 } from "../../lib/desk-print-part.mjs";
 import { forChapter } from "../../lib/desk-store-core.mjs";
-import { noteElement, printFonts, surface } from "./print-notes.js";
+import { DESK_PRINT_CHAPTER, noteElement, printFonts, surface } from "./print-notes.js";
 import { printLook } from "./print-look.js";
 
 const SKIP = "data-desk-print-skip";
@@ -57,17 +61,28 @@ function heading(ref) {
   return h;
 }
 
+/** Names the chapter on <html> for read-on.js (E270), its undo added to `undo`. */
+function nameChapter(s, undo) {
+  const root = document.documentElement;
+  root.setAttribute(DESK_PRINT_CHAPTER, s.name);
+  undo.push(() => root.removeAttribute(DESK_PRINT_CHAPTER));
+}
+
+/** The chapter a part is of, as `surface` takes it: null for the page's own. */
+const chapterOf = ({ bookKey, chapter } = {}) => (bookKey && chapter ? { bookKey, chapter } : null);
+
 /**
  * @param {{ store: object | null,
  *   printNotes: { build(s: object, only?: object | null): Promise<{ noteText: string, undo(): void }> } | null }} options
- * @returns {{ can(): boolean,
- *   printVerses(kind: "plain" | "notes" | "room", part: { start: number, end: number, ref: string }): Promise<void>,
+ * @returns {{ can(where?: { bookKey: string, chapter: number } | null): boolean,
+ *   printVerses(kind: "plain" | "notes" | "room", part: { start: number, end: number, ref: string,
+ *     bookKey?: string, chapter?: number }): Promise<void>,
  *   printSelection(kind: "plain" | "notes" | "room", part: { start: number, end: number, ref: string,
  *     bookKey: string, chapter: number, richText: string }): Promise<void> }}
  */
 export function createPrintPart({ store, printNotes }) {
-  /** Whether this page can print a part: a Chapter View chapter, or Read View. */
-  const can = () => Boolean(surface()?.container);
+  /** Whether this page can print a part of the chapter `where` names (else its own): one it holds. */
+  const can = (where = null) => Boolean(surface(where)?.container);
 
   /** True when `kind` may go ahead; otherwise says why not. */
   function allowed(kind) {
@@ -77,8 +92,8 @@ export function createPrintPart({ store, printNotes }) {
     return Boolean(store && printNotes);
   }
 
-  async function printVerses(kind, { start, end, ref }) {
-    const s = surface();
+  async function printVerses(kind, { start, end, ref, bookKey, chapter }) {
+    const s = surface(chapterOf({ bookKey, chapter }));
     if (!s?.container || !allowed(kind)) return;
     await printLook(
       kind,
@@ -88,7 +103,7 @@ export function createPrintPart({ store, printNotes }) {
           const skip = skipper(undo);
           const root = document.documentElement;
           // The blocks and spans the verses don't need.
-          const blocks = Array.from(s.blocksOf(s.only ?? undefined));
+          const blocks = Array.from(s.blocksOf());
           const spans = blocks.map((b) => Array.from(b.querySelectorAll("[data-verse]")));
           const plan = planVerses(
             spans.map((list) => list.map((el) => Number(el.getAttribute("data-verse")))),
@@ -114,6 +129,7 @@ export function createPrintPart({ store, printNotes }) {
           if (!cited.size) for (const wrap of document.querySelectorAll(".footnotes-wrap")) skip(wrap);
           root.setAttribute(PART, "verses");
           undo.push(() => root.removeAttribute(PART));
+          nameChapter(s, undo);
 
           // The notes (M6) of just these verses, placed beside what is kept.
           let notes = null;
@@ -139,7 +155,7 @@ export function createPrintPart({ store, printNotes }) {
   }
 
   async function printSelection(kind, { start, end, ref, bookKey, chapter, richText }) {
-    const s = surface();
+    const s = surface(chapterOf({ bookKey, chapter }));
     if (!s?.container || !allowed(kind)) return;
     await printLook(
       kind,
@@ -190,6 +206,7 @@ export function createPrintPart({ store, printNotes }) {
           }
           s.container.append(excerpt);
           root.setAttribute(PART, "selection");
+          nameChapter(s, undo);
           return { noteText, undo: put };
         },
         ready: (built) => printFonts(built.noteText),

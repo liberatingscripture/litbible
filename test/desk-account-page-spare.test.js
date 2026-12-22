@@ -119,8 +119,8 @@ test("by default setup asks nothing: one button, one quiet line about the option
   assert.equal(page.root.querySelector("input"), null, "nothing is asked");
   const quiet = page.root.querySelector(".account__hint");
   assert.equal(quiet.textContent, WORDS.setupOption, "one quiet line names the option");
-  assert.equal(page.button(WORDS.setupGo).className, "account__button account__button--primary");
-  assert.equal(page.button(WORDS.setupOptionGo).className, "account__button account__button--plain");
+  assert.equal(page.button(WORDS.setupGo).className, "account__button account__button--primary kit-btn kit-btn--filled");
+  assert.equal(page.button(WORDS.setupOptionGo).className, "account__button account__button--plain kit-btn kit-btn--plain");
 
   await page.press(WORDS.setupGo);
   await page.shows(WORDS.homeTitle);
@@ -255,7 +255,7 @@ test("a second computer signs in and its notebook opens, with nothing asked; the
   const added = page1.ctx.S.account ? new Date().toISOString() : null;
   const notice = page1.root.querySelector(".account__notice");
   assert.equal(notice.querySelectorAll("li").length, 1, "one notice for the hand-over and the join");
-  assert.equal(notice.querySelector("li").textContent, `“Safari on Mac” opened your notebook on ${dayOf(added)}, signed in with a passkey.`);
+  assert.equal(notice.querySelector("li").textContent, `“Safari on Mac” opened your Notebook on ${dayOf(added)}, signed in with a passkey.`);
   assert.equal(notice.querySelector("p").textContent, WORDS.handedWhere);
   await page1.press(WORDS.ok);
   assert.equal(page1.root.querySelector(".account__notice"), null);
@@ -279,22 +279,23 @@ test("a browser that just signed in is new to the notebook: what waits seven day
   const page = second.page;
   const until7 = newUntil(page.ctx.S.account);
   assert.ok(until7, "the service says until when");
-  const told = newSessionWords(until7, "en-US");
+  // Each place names its own step in the same sentence.
+  const told = (step) => newSessionWords(until7, "en-US", step);
 
   const { section } = home();
   const e2e = section(WORDS.e2eTitle);
   assert.ok(e2e.textContent.includes(WORDS.e2eOff));
   assert.equal(page.button(WORDS.e2eTurnOn), null, "turning the option on waits");
-  assert.ok(e2e.textContent.includes(told));
+  assert.ok(e2e.textContent.includes(told("e2e")));
 
   const ways = section(WORDS.waysTitle);
   assert.equal(ways.querySelector("button"), null, "a way to sign in is neither added nor removed");
-  assert.ok(ways.textContent.includes(told));
+  assert.ok(ways.textContent.includes(told("ways")));
 
   const devices = section(WORDS.devicesTitle);
   devices.querySelector("details").open = true;
   assert.equal(devices.querySelector("details input"), null, "and no device is approved");
-  assert.ok(devices.querySelector("details").textContent.includes(told));
+  assert.ok(devices.querySelector("details").textContent.includes(told("device")));
   // Removing a device and renaming this one don't wait.
   assert.ok(page.button(WORDS.remove) && page.button(WORDS.rename));
 
@@ -453,7 +454,7 @@ test("turning the option on: the question, where the key lives, the recovery cod
   // The other computer catches up with the new key, and is told once, in the spec's sentence.
   let page2 = await reopen(second.b);
   const on = page2.root.querySelector(".account__notice");
-  assert.deepEqual([...on.querySelectorAll("li")].map((li) => li.textContent), [`End-to-end encryption was turned on for your notebook from “Chrome on Windows” on ${dayOf(new Date().toISOString())}.`]);
+  assert.deepEqual([...on.querySelectorAll("li")].map((li) => li.textContent), [`End-to-end encryption was turned on for your Notebook from “Chrome on Windows” on ${dayOf(new Date().toISOString())}.`]);
   assert.equal(on.querySelector("p"), null, "no sign-in is in it, so nothing is said of where to act on one");
   await page2.press(WORDS.ok);
   assert.ok(home().section(WORDS.e2eTitle).textContent.includes(WORDS.e2eOn));
@@ -482,7 +483,7 @@ test("turning the option on: the question, where the key lives, the recovery cod
   page2 = await reopen(second.b);
   assert.deepEqual(
     [...page2.root.querySelectorAll(".account__notice li")].map((li) => li.textContent),
-    [`End-to-end encryption was turned off for your notebook from “Chrome on Windows” on ${dayOf(new Date().toISOString())}. LIT Bible now keeps a spare key.`],
+    [`End-to-end encryption was turned off for your Notebook from “Chrome on Windows” on ${dayOf(new Date().toISOString())}. LIT Bible now keeps a spare key.`],
   );
 });
 
@@ -567,7 +568,7 @@ test("a browser that was still new when its sign-in ran out is still new once it
   assert.ok(until7, "it takes the standing of the session it was, which is still new");
   const e2e = home().section(WORDS.e2eTitle);
   assert.equal(page.button(WORDS.e2eTurnOn), null);
-  assert.ok(e2e.textContent.includes(newSessionWords(until7, "en-US")));
+  assert.ok(e2e.textContent.includes(newSessionWords(until7, "en-US", "e2e")));
   assert.equal(home().section(WORDS.waysTitle).querySelector("button"), null);
 });
 
@@ -585,7 +586,7 @@ test("a browser the service doesn't know as the device it was can't open its old
   await page.press(WORDS.stopSignIn);
   await synced(page, "cantOpen");
   assert.equal(page.ctx.S.connector.status().reason, "ownEntry");
-  await page.shows("This browser can’t open your synced notebook, so it isn’t syncing.");
+  await page.shows("This browser can’t open your synced Notebook, so it isn’t syncing.");
   assert.deepEqual(page.labels().slice(0, 2), [WORDS.stopJoin, WORDS.stopLeave]);
 
   await page.press(WORDS.stopJoin);
@@ -658,6 +659,7 @@ test("the home replaces a spare key the service can no longer open, and says not
 test("the box on /delete-account/ carries the sentence above its sign-in button too", async () => {
   const w = world(VECTOR_KEY);
   const page = await openPage(browser(w), { kind: "delete" });
+  await until(() => page.button(WORDS.signInPasskey), "the box's sign-in button");
   assert.deepEqual(page.labels(), [WORDS.signInPasskey]);
   const agree = page.root.querySelector(".account__agree");
   assert.deepEqual([...agree.querySelectorAll("a")].map((a) => a.getAttribute("href")), ["/terms/", "/privacy/"]);

@@ -2,18 +2,22 @@
 //
 // What the tours share (E24, BVJ 2026-11-02): the card, the way through its
 // steps, where it sits beside what a step points at, and how a tour ends. The
-// notebook tour (tour.js, on a chapter page), the Study Desk tour
-// (desk-tour.js, on /desk) and the Sheets tour (sheets/sheet-tour.js, on /desk
-// too; E63) each bring their own steps and their own acts; this does not know
-// what any of them opens.
+// notebook tour (tour.js, on a chapter page), the Study tour (desk-tour.js,
+// on /study) and the Sheets tour (sheets/sheet-tour.js, in Study's list of
+// sheets; E63) each bring their own steps and their own acts; this does not
+// know what any of them opens.
 //
 // A step's `act(step)` opens whatever the step shows and returns where its card
 // goes: `{ el, side?, tight?, marks? }`, or null for a card in the middle. `el`
 // places the card; `marks` are outlined (default: `el`, when small). `tight`
 // says where the card goes when neither side of `el` holds it whole: above `el`
-// (else below), its right edge at `el`'s, rather than over `el`'s side (the
-// Sheets page's column, which leaves too little room beside it; BVJ,
-// 2026-11-13). Without it the card is pushed over the target. What a step opens
+// (else below), its right edge at `el`'s, rather than over `el`'s side (a
+// sheet's page, which leaves too little room beside it; BVJ, 2026-11-13).
+// Without it the card is pushed over the target. `tight: "left"`
+// does the same whenever the left side can't hold it, however wide the right
+// is, and narrows the card to the room left of the target's right edge where
+// that is FIT_LEAST or more: a note's circle in the Read page's left pane,
+// whose right side is the text the note is on. What a step opens
 // is undone by a function it hands to `later`, which runs before the next step
 // and at the end. The tour ends by calling `finish`, where the caller puts its
 // own page back, then the scroll goes back and focus returns.
@@ -30,10 +34,17 @@
 // single-key shortcuts stand down while focus is in it.
 
 import { stepBody } from "../../lib/desk-first-use.mjs";
+import { watchRoom, windowRoom } from "../window-room.js";
 import { hideStandingBar } from "./undo-bar.js";
 
 const GAP = 12;
 const EDGE = 12;
+/**
+ * The narrowest a card kept left of its target (`tight: "left"`) gets, so as
+ * not to lie over what is right of the target; with less room it keeps its
+ * width and lies over that, as any card may.
+ */
+const FIT_LEAST = 260;
 
 const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const frame = () => new Promise((r) => requestAnimationFrame(() => r()));
@@ -143,6 +154,7 @@ export function createTourRunner() {
     document.addEventListener("keydown", onKey, true);
     window.addEventListener("resize", queuePlace);
     window.addEventListener("scroll", queuePlace, { passive: true });
+    run.stopWatching = watchRoom(queuePlace);
     go(0);
     return true;
   }
@@ -181,11 +193,12 @@ export function createTourRunner() {
 
   function end() {
     if (!run) return;
-    const { card, returnTo, returnFallback, scroll, finish } = run;
+    const { card, returnTo, returnFallback, scroll, finish, stopWatching } = run;
     run.token = ++tokens;
     document.removeEventListener("keydown", onKey, true);
     window.removeEventListener("resize", queuePlace);
     window.removeEventListener("scroll", queuePlace);
+    stopWatching?.();
     cancelAnimationFrame(run.placeFrame);
     undoStep();
     card.remove();
@@ -193,17 +206,17 @@ export function createTourRunner() {
     // Everything back as the tour found it: the caller's page first (the
     // Notebook's width can move the text), then the place on the page, then
     // focus.
-    // A `finish` that returns a promise (the Sheets page's, which redraws
-    // what its address names) is waited for, so focus lands on the view that
-    // stays, never on one about to be replaced (TR7-9).
+    // A `finish` that returns a promise (the Sheets tour's, which waits for
+    // the list of sheets drawn again) is waited for, so focus lands on the
+    // view that stays, never on one about to be replaced (TR7-9).
     let done;
     try {
       done = finish();
     } catch (err) {
-      console.error("Study Desk: the tour couldn’t put the page back", err);
+      console.error("Study: the tour couldn’t put the page back", err);
     }
     Promise.resolve(done).catch((err) => {
-      console.error("Study Desk: the tour couldn’t put the page back", err);
+      console.error("Study: the tour couldn’t put the page back", err);
     }).then(() => requestAnimationFrame(() => {
       window.scrollTo({ left: scroll.x, top: scroll.y, behavior: "instant" });
       // Back to where the reader was if that is still showing, else the
@@ -268,7 +281,7 @@ export function createTourRunner() {
     try {
       target = (await run.act(step, { live })) ?? null;
     } catch (err) {
-      console.error("Study Desk: a tour step couldn't show itself", err);
+      console.error("Study: a tour step couldn't show itself", err);
     }
     // The reader moved on while this step was opening.
     if (!run || token !== run.token) return;
@@ -301,7 +314,8 @@ export function createTourRunner() {
     if (run) run.marked = [];
   }
 
-  /* ── Placing the card beside its target ───────────────────────── */
+  /* ── Placing the card beside its target ─────────────────────────
+     Between the header's foot and the window's (window-room.js). */
 
   function queuePlace() {
     if (!run) return;
@@ -313,13 +327,25 @@ export function createTourRunner() {
     if (!run?.card) return;
     const card = run.card;
     const vw = document.documentElement.clientWidth;
-    const vh = window.innerHeight;
+    const room = windowRoom();
+    const vh = room.bottom;
+    const high = room.top + EDGE;
+    card.style.setProperty("--window-room", `${Math.max(0, room.height - 2 * EDGE)}px`);
+    const t = run.target;
+    // Kept left of its target, the card narrows to the room there, its right
+    // edge level with the target's, rather than lie over the first letters
+    // of the text beside a note's circle; first, since its width sets its
+    // height.
+    card.style.width = "";
+    if (t?.tight === "left" && t.el?.isConnected) {
+      const fit = Math.floor(t.el.getBoundingClientRect().right - EDGE);
+      if (fit < card.offsetWidth && fit >= FIT_LEAST) card.style.width = `${fit}px`;
+    }
     const cw = card.offsetWidth;
     const ch = card.offsetHeight;
     const clamp = (v, lo, hi) => Math.max(lo, Math.min(v, Math.max(lo, hi)));
     let x = (vw - cw) / 2;
-    let y = (vh - ch) / 2;
-    const t = run.target;
+    let y = Math.max(high, (room.top + vh - ch) / 2);
     if (t?.el?.isConnected) {
       const r = t.el.getBoundingClientRect();
       const tall = r.height > vh * 0.5 || r.width > vw * 0.5;
@@ -329,9 +355,9 @@ export function createTourRunner() {
         const wantRight = t.side === "right" ? roomRight >= cw + GAP || roomRight >= roomLeft : t.side === "left" ? roomLeft < cw + GAP && roomRight > roomLeft : roomRight >= roomLeft;
         return wantRight ? r.right + GAP : r.left - cw - GAP;
       };
-      const cramped = t.tight && roomRight < cw + GAP && roomLeft < cw + GAP;
+      const cramped = t.tight && roomLeft < cw + GAP && (t.tight === "left" || roomRight < cw + GAP);
       const endX = () => clamp(r.right - cw, EDGE, vw - cw - EDGE);
-      if (cramped && r.top - GAP - ch >= EDGE) {
+      if (cramped && r.top - GAP - ch >= high) {
         x = endX();
         y = r.top - GAP - ch;
       } else if (cramped && r.bottom + GAP + ch <= vh - EDGE) {
@@ -339,20 +365,21 @@ export function createTourRunner() {
         y = r.bottom + GAP;
       } else if (tall || t.side) {
         x = clamp(sideX(), EDGE, vw - cw - EDGE);
-        y = clamp(Math.max(r.top, 0) + 8, EDGE, vh - ch - EDGE);
+        y = clamp(Math.max(r.top, room.top) + 8, high, vh - ch - EDGE);
       } else if (r.bottom + GAP + ch <= vh - EDGE) {
         x = clamp(r.left, EDGE, vw - cw - EDGE);
         y = r.bottom + GAP;
-      } else if (r.top - GAP - ch >= EDGE) {
+      } else if (r.top - GAP - ch >= high) {
         x = clamp(r.left, EDGE, vw - cw - EDGE);
         y = r.top - GAP - ch;
       } else {
         x = clamp(sideX(), EDGE, vw - cw - EDGE);
-        y = clamp(r.top, EDGE, vh - ch - EDGE);
+        y = clamp(r.top, high, vh - ch - EDGE);
       }
     }
     card.style.left = `${Math.round(x)}px`;
-    card.style.top = `${Math.round(y)}px`;
+    // One whose target has gone under the header, or past the foot, stops there.
+    card.style.top = `${Math.round(clamp(y, high, vh - ch - EDGE))}px`;
   }
 
   return { start, end, later, running: () => Boolean(run) };

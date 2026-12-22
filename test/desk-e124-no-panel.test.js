@@ -24,7 +24,7 @@ const PAGES = {
     url: "http://localhost/matthew-intro/",
     html: `<main id="main-content"><div class="scripture-layout scripture-layout--intro"><div class="scripture-main">
       <h1 id="chapter-title">Matthew</h1><div class="intro"><p>An introduction.</p></div>
-    </div></div><div class="scripture-disclaimer"></div></main>`,
+    </div></div></main><footer class="site-footer"></footer>`,
   },
   article: {
     url: "http://localhost/articles/many-and-all/",
@@ -48,7 +48,7 @@ const PAGES = {
       <article class="chapter" data-last-read-book="romans" data-last-read-chapter="8">
         <div class="chapter-paragraphs"><p><sup class="vn" id="v1">1</sup> text</p></div>
       </article>
-    </div></div><div class="scripture-disclaimer"></div></main>`,
+    </div></div></main><footer class="site-footer"></footer>`,
   },
 };
 

@@ -124,18 +124,19 @@ test("a sheet nearer than 49px, in a narrow window, starts the margin at its own
   sheet = null;
 });
 
-test("the Notebook's line draws its grip between the sheet and the Notebook", () => {
+test("the Notebook's line draws its grip against the right pane's line, its reach unchanged (BVJ, 2026-11-29)", () => {
   const book = document.querySelector(".desk-gutter--book");
-  // Its reach is x 894 to 924; the sheet ends at 912, so the space between
-  // is 912 to 924 and its middle is 24px into the line.
+  // Its reach is x 894 to 924, the Notebook's left edge, where the pane's
+  // own line is drawn (desk.css): the grip lies 4px left of it, whatever the
+  // sheet behind the text reaches.
   sheet = { content: '""', left: "-49px", right: "-12px" };
   place();
   assert.equal(book.style.width, "30px");
-  assert.equal(book.style.getPropertyValue("--grip-x"), "24px");
+  assert.equal(book.style.getPropertyValue("--grip-x"), "26px");
 
   sheet = null;
   place();
-  assert.equal(book.style.getPropertyValue("--grip-x"), "", "with no sheet the grip keeps the middle");
+  assert.equal(book.style.getPropertyValue("--grip-x"), "26px", "with no sheet too");
 });
 
 test("with the handles hidden there is no grip", () => {

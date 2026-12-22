@@ -110,7 +110,7 @@ test("NB8-8: a failed Delete leaves the buttons pressable again, with focus wher
   assert.equal(keep.hasAttribute("aria-disabled"), false);
   assert.equal(document.activeElement, del);
   assert.equal(error.hidden, false);
-  assert.match(error.textContent, /so it is still in your notebook/);
+  assert.match(error.textContent, /so it is still in your Notebook/);
 });
 
 test("GF8b-10: a result closes only its own card; another panel opened meanwhile stays", async () => {
@@ -141,7 +141,7 @@ test("GF8b-10: a failure after the card has gone is told in the bar", async () =
   closePanel();
   store.held[0].reject(new Error("quota"));
   await settle(10);
-  assert.match(barText(), /so it is still in your notebook/);
+  assert.match(barText(), /so it is still in your Notebook/);
 });
 
 test("GF8b-10: Keep's version check is bounded, so a stalled request can't hold the buttons", async () => {

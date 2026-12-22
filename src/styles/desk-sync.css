@@ -15,8 +15,8 @@
   margin: 0 0 12px;
   padding: 8px 10px;
   border: 1px solid rgba(var(--ink-rgb), 0.16);
-  border-radius: 8px;
-  color: rgba(var(--ink-rgb), 0.86);
+  border-radius: var(--radius-float);
+  color: rgba(var(--ink-rgb), var(--text-2-alpha));
 }
 
 .desk-sync[data-state="ok"] {
@@ -52,30 +52,17 @@
   margin-top: 4px;
 }
 
+/* "Reconnect": a plain button, the kit's. While a pass it started runs it is
+   busy (aria-disabled, so it keeps focus), drawn as the kit's unavailable. */
 .desk-sync__again {
   margin: 8px 0 0;
   padding: 5px 12px;
-  border: 1px solid rgba(var(--ink-rgb), 0.35);
-  border-radius: 999px;
-  background: transparent;
-  color: inherit;
-  font: inherit;
   font-size: calc(0.8125rem * var(--desk-ui, 1));
-  font-weight: 600;
+  line-height: inherit;
   cursor: pointer;
 }
 
-.desk-sync__again:hover {
-  background: rgba(var(--ink-rgb), 0.06);
-}
-
-.desk-sync__again:focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 2px;
-}
-
 .desk-sync__again[aria-disabled="true"] {
-  opacity: 0.55;
   cursor: default;
 }
 
@@ -108,7 +95,7 @@
    waiting on the account page (data-desk-account="notice") or a device or a
    way in the reader hasn't been told of (data-desk-account="news") puts it on
    the header's account button alone (sync/account-notice.js). The account
-   button's dot, for every reason, is drawn by global.css, since a page that
+   button's dot, for every reason, is drawn by header.css, since a page that
    runs no sync shows it too. The minimized tab is positioned already. In
    forced colors, Highlight, since a background alone draws nothing there. */
 html:is([data-desk-sync="stopped"], [data-desk-account="waiting"]) :is([data-desk-toggle], .desk-panel__tabs [data-tab="settings"], .desk-title__button, [data-desk-notebook-item]) {
@@ -122,7 +109,7 @@ html:is([data-desk-sync="stopped"], [data-desk-account="waiting"]) :is(.desk-tab
   right: 5px;
   width: 8px;
   height: 8px;
-  border-radius: 50%;
+  border-radius: var(--radius-press); /* on 8px, round */
   background: var(--green-text);
 }
 

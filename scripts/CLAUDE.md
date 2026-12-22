@@ -34,6 +34,12 @@ npm run build:text-critical-font # public/fonts/text-critical-signs.otf (the SBL
 npm run build:greek        # public/greek/, from clones outside the repo (GREEK_SOURCES_DIR,
                            #   MORPHGNT_DIR); see public/greek/CLAUDE.md
 npm run build:apps-qr      # public/images/apps-qr.svg, the app announcement's QR code
+npm run build:whats-new-shots -- --base=<url>  # public/images/whats-new/, What's New's
+                           #   screenshots of the site, from a built site in headless Chrome
+npm run build:icons        # src/lib/icons.mjs, the icon set, from lucide-static
+node scripts/kit-names.mjs list|add|remove ...  # the kit's other names (src/styles/kit.css)
+# scripts/kit-audit.js is not run by Node: paste it into a page's console
+# (src/styles/CLAUDE.md, "The kit"; its header says how)
 npm run build:alignment    # rescan for glossary-term renderings (src/data/alignment/; carries review state)
 npm run review:alignment   # localhost review tool for that dataset (needs the MorphGNT clone)
 npm run review:words       # alignment phase 2: link SBLGNT words to LIT words (port 4501;
@@ -133,7 +139,14 @@ silence is its failure mode.
    is **both** platform icons (`public/images/lit-app-icon-ios.webp` and
    `lit-app-icon.svg`, the same pair the launch popover shows), stacked
    vertically in rounded tiles, with no site emblem so the two logos don't
-   compete. Text is converted to SVG paths with opentype.js using fonts
+   compete. **And the What's New page's card, `whats-new-<id>.png`, the
+   newest entry's** (`renderWhatsNewCard`; `src/pages/CLAUDE.md`, "The
+   What's New page," rule 5): the chapter cards' lockup and footer, "What’s
+   new" over the entry's `card.title` in Fraunces (no Inter, whose subset
+   has no comma or curly apostrophe), and the picture `card.picture` names
+   at the right. Its name changes with each new entry, so a link preview
+   never keeps an old card, and a title that doesn't fit three lines throws.
+   Text is converted to SVG paths with opentype.js using fonts
    committed in `scripts/og/fonts/` (no system-font dependency), then
    rasterized with sharp — deterministic output. **`inter-400.ttf` is
    character-subsetted** (no comma, colon, or dash), so new card copy is
@@ -153,14 +166,22 @@ silence is its failure mode.
     `check:links` fails a built site that still has either. The one rule is
     `src/lib/claude-docs-guard.mjs`, held by
     `test/claude-docs-guard.test.js`. The dev server is left alone, since
-    nothing it serves is published. **Then `cspHashes()` writes each
+    nothing it serves is published.
+    Then `readAhead()` (`src/lib/read-ahead.mjs`) writes into /read's page
+    the list of files a chapter's page needs, by their built names, which
+    /read fetches ahead (`src/layouts/CLAUDE.md`). It follows the scripts'
+    imports from `john-1`, and Study's by the names `first-stage` and
+    `shell`. A build that can't make the list warns and goes on, /read
+    fetching nothing ahead, and `check:links` fails it.
+    **Then `cspHashes()` writes each
     page's own script policy** (`src/lib/csp-hashes.mjs`): a
     `<meta http-equiv>` first in its `<head>` with the hashes of that
     page's inline scripts, from the built bytes, so the enforced policy
     allows no `'unsafe-inline'` (`public/CLAUDE.md`, "Security headers /
     CSP," rule 3). It takes the script sources from `dist/_headers`, and
     is registered after the guard, so a page the guard removes is never
-    written. `check:links` fails a page without its policy or missing a
+    written, and last, after `readAhead()`, so it hashes each page as
+    it is finally written. `check:links` fails a page without its policy or missing a
     hash.
 11. `pagefind --site dist` — indexes glossary + article + book-intro pages
    into `dist/pagefind/` (scripture chapter pages are deliberately not
@@ -189,9 +210,13 @@ silence is its failure mode.
 | `build-og-images.mjs` | `public/og/` — per-chapter/intro share cards (fonts in `scripts/og/fonts/`). |
 | `build-favicons.mjs` | Favicon/touch/manifest icons from the emblem SVGs. **Not** in the build — run by hand when the emblem changes. |
 | `build-bracket-marker-font.mjs` | `public/fonts/bracket-markers.otf` — subsets the ⟦/⟧ disputed-passage glyphs out of Noto Sans Math, since the site's own webfonts are Latin-only. **Not** in the build — run by hand if the source glyphs ever change. See `src/data/chapters/CLAUDE.md`, "Bracketed passages." |
-| `build-text-critical-font.mjs` | `public/fonts/text-critical-signs.otf` — the six SBLGNT text-critical signs (⸀ ⸁ ⸂ ⸃ ⸄ ⸅, U+2E00–2E05) subset from full Cardo (Google Fonts' TTF, OFL; Fontsource's Cardo subsets lack them), registered under Crimson Text and Inter in `greek-hebrew-fonts.css`. **Not** in the build. |
+| `build-text-critical-font.mjs` | `public/fonts/text-critical-signs.otf` — the six SBLGNT text-critical signs (⸀ ⸁ ⸂ ⸃ ⸄ ⸅, U+2E00–2E05) subset from full Cardo (Google Fonts' TTF, OFL; Fontsource's Cardo subsets lack them), registered under the text and reader faces in `greek-hebrew-fonts.css`. **Not** in the build. |
 | `build-greek.mjs` | `public/greek/` — the Study Desk's Greek tab data: one file per chapter (SBL's SBLGNT 1.2 text and paragraphs, MorphGNT's lemmas, parsing and word numbers, the apparatus, two borrowed passages) plus lexicon shards (UBS, STEPBible brief, full LSJ), and `search/`, the Greek search index (a lemma list, then occurrences sharded by lemma, each word with its parsing and, where MACULA tags it with another Strong's number than its lemma's, that number (GK8-1), and `parse/`, every word by its parsing, for searches with no word in them). Pure rules in `lib/greek-core.mjs` (unit-tested); the search index's folding comes from `src/lib/greek-search.mjs`, so build and query fold alike. **Not** in the build: CI has no copy of the sources, which live outside the repo (`GREEK_SOURCES_DIR`, `MORPHGNT_DIR`). See `public/greek/CLAUDE.md`, rule 14. |
+| `build-icons.mjs` | `src/lib/icons.mjs` — Featherboa's one icon set: the drawings it names, read from the `lucide-static` dev dependency (Lucide, ISC; the colophon credits it) and written with the set's stroke (1.5px, round ends) and a `data-icon` name on each SVG. **Not** in the build — run by hand when the list in the script changes; `test/featherboa-icons.test.js` fails when a drawing differs from the installed package's. |
+| `kit-names.mjs` | The kit's other names (`src/styles/kit.css`, "THE KIT'S OTHER NAMES"): adds a selector to every rule of a level, or takes one out, so a level's lists stay alike, under a lock (`kit.css.lock`) since two sessions may sweep at once. Pure rules in `lib/kit-lists.mjs`, which `test/featherboa-kit.test.js` reads too. Run by hand. |
+| `kit-audit.js` | The kit's browser audit, pasted into a page (or `import`ed with `?raw` on the dev server; its header says how): loads pages in iframes at a width and theme, or opens each menu, tray, and popover, and lists every control that takes no kit level or two, a face, weight, corner, shadow, fade, or capitals of its own, an icon alone it shouldn't have, a typed glyph, a link drawn as a button, and each page's filled buttons. Not run by Node or the build. |
 | `build-apps-qr.mjs` | `public/images/apps-qr.svg` — the QR code the app announcement shows on a computer, pointing at `https://litbible.net/apps/` with no tracking parameter. Draws through `src/lib/qr-svg.mjs`, the one QR drawing, which `/sheets/` also loads for its printed codes, so `qrcode-generator` (MIT, no dependencies) is a runtime dependency. **Not** in the build — run by hand if the address ever changes. |
+| `build-whats-new-shots.mjs` | `public/images/whats-new/` — the What's New page's screenshots of the site (the launch's entry, `src/lib/whats-new.mjs`): the Read page at John 1 and Study in three panes with its sidebar folded (its state made with `src/lib/desk-study.mjs`), each by day and by night, at 1200×750, taken over the DevTools protocol in headless Chrome (`CHROME=<path>`, or where it installs) from a built site named by `--base` (a branch's Pages preview, or `npm run preview`), and written as WebP with `sharp`; `--only=<name>` retakes one picture and leaves the rest. **Not** in the build: run by hand when the look they show changes, and from the launch's build. The script is their source, so no originals are archived in `_source-images/`. `test/whats-new.test.js` holds the entry's sizes and names to its files. |
 | `build-alignment.mjs` | `src/data/alignment/` — scans published chapters for glossary-term renderings, then checks each against MorphGNT. **Not** in the build; its output is committed and merges with prior human review (`src/data/alignment/CLAUDE.md`). |
 | `alignment-words/server.mjs` | `npm run review:words` — phase 2's localhost tool (`core.mjs` = pure format and rules, `store.mjs` = fs + corpus, `ui/` = vanilla HTML/CSS/JS, no shared code with the glossary tool's UI). Rules: `src/data/alignment/CLAUDE.md`, "Phase 2 tooling." |
 | `apps-studio/cli.mjs` | `npm run studio:apps` — the Apps Page Studio's scripts: `seed` (the /apps page as the board's model), `apply` (a request from the board, written back to the content files, pictures converted), `check`, `board-css`, `board-files`. Rules in `core.mjs` (pure, unit-tested, and imported by the board itself); see `src/components/apps/CLAUDE.md`. **Not** in the build. |

@@ -8,10 +8,10 @@
 // What matches, per kind of record:
 //   note          the body, and the title of the entry or article it is on
 //   highlight     the words highlighted
-//   bookmark      its label
+//   bookmark      its name (E324)
+//   savedPassage  the names of the labels it carries
 //   place         its name (a reading place another client kept)
-//   footnotePin   the pinned footnote's text
-//   anything      the names of the labels it carries
+//   footnotePin   the saved footnote's text, and its labels' names (E324)
 // A record of any other kind is never a result (a sheet has its own search;
 // a kind this code doesn't know, the dropped `hidden` among them, isn't
 // read). A trash record is never a result either.
@@ -105,7 +105,9 @@ function fieldsOf(record) {
     case "highlight":
       return [quote];
     case "bookmark":
-      return [record.label];
+      return [record.name];
+    case "savedPassage":
+      return [];
     case "place":
       return [record.name];
     case "footnotePin":
@@ -120,7 +122,7 @@ function labelFor(record) {
   return kindName(record.kind);
 }
 
-const KIND_ORDER = ["note", "highlight", "bookmark", "place", "footnotePin"];
+const KIND_ORDER = ["note", "highlight", "bookmark", "savedPassage", "place", "footnotePin"];
 const bookIndex = (key) => {
   const i = BOOK_ORDER.indexOf(key);
   return i === -1 ? Infinity : i;
@@ -171,7 +173,7 @@ export function searchNotebook(records, query, { bookKey = "" } = {}) {
     if (!r || !KIND_ORDER.includes(r.kind)) continue;
     if (bookKey && r.bookKey !== bookKey) continue;
 
-    // A bookmark's labels only (E149): a label another kind kept from before isn't searched.
+    // Labels of the kinds that take them only (E149, E324): a label another kind kept from before isn't searched.
     const names = (takesLabels(r) && Array.isArray(r.labels) ? r.labels : []).map((id) => labelNames.get(id)).filter(Boolean);
     const fields = fieldsOf(r).filter((f) => typeof f === "string" && f.trim());
     const pieces = [...fields, ...names];
@@ -197,13 +199,11 @@ export function searchNotebook(records, query, { bookKey = "" } = {}) {
       hit: {
         id: r.id,
         kind: r.kind,
-        // A bookmark's result says whether it moves, as its row does (BVJ,
-        // 2026-11-04), since opening it from here starts or stops following.
-        label: r.kind === "bookmark" ? `${labelFor(r)} · ${r.follow === true ? "Moves" : "Stays put"}` : labelFor(r),
+        label: labelFor(r),
         reference: recordReference(r) || (r.glossaryId ? `Glossary: ${r.glossaryId}` : labelFor(r)),
         href: recordHref(r) ?? (typeof r.glossaryId === "string" ? `/glossary/#${r.glossaryId}` : null),
-        // A bookmark's result opens it like its row does (follow or stop): see
-        // desk/notebook-search.js.
+        // A bookmark's result opens it like its row does, following the reader:
+        // see desk/notebook-search.js.
         ...(r.kind === "bookmark" ? { bookKey: r.bookKey, follow: r.follow === true } : {}),
         parts,
       },
@@ -216,7 +216,8 @@ const MATCH_NOUNS = {
   note: ["note match", "note matches"],
   highlight: ["highlight match", "highlight matches"],
   bookmark: ["bookmark match", "bookmark matches"],
-  footnotePin: ["pinned footnote match", "pinned footnote matches"],
+  savedPassage: ["saved passage match", "saved passage matches"],
+  footnotePin: ["saved footnote match", "saved footnote matches"],
 };
 
 /**
@@ -230,7 +231,7 @@ export function matchNouns(hits) {
     const nouns = MATCH_NOUNS[[...kinds][0]];
     if (nouns) return nouns;
   }
-  return ["notebook match", "notebook matches"];
+  return ["Notebook match", "Notebook matches"];
 }
 
 /**
@@ -238,15 +239,16 @@ export function matchNouns(hits) {
  * 2026-11-05). The shared reader pages (search.js, search.astro) carry the same
  * string literally, since they can't import desk code.
  */
-export const NOTEBOOK_GROUP_TITLE = "My Notebook";
+export const NOTEBOOK_GROUP_TITLE = "Notebook";
 
 /**
- * The notebook page's address for a query (D2's "N more in your notebook").
- * The words ride in the fragment, which a browser never sends to the server,
- * so a search of the reader's own notes leaves the device in no request
- * (SEC8-3); the page reads them there and strips them.
+ * The Notebook's place in Study for a query (D2's "N more in your
+ * notebook"; Phase 10, NB-30). The words ride in the fragment, which a
+ * browser never sends to the server, so a search of the reader's own notes
+ * leaves the device in no request (SEC8-3); the place reads them there and
+ * strips them (`notebookAnchor`, desk-notebook-place.mjs).
  */
 export function notebookSearchHref(query) {
   const q = String(query || "").trim();
-  return q ? `/notebook/#q=${encodeURIComponent(q)}` : "/notebook/";
+  return q ? `/study/?notebook#q=${encodeURIComponent(q)}` : "/study/?notebook";
 }

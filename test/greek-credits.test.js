@@ -45,7 +45,10 @@ test("the Greek tab, the search tray and /search draw from greek-credits.mjs", (
   assert.ok(!/const SOURCES\b/.test(tab), "no list of its own");
   assert.match(read("src/scripts/searchbar.js"), /\bgk\.creditHtml\(/);
   assert.match(read("src/scripts/search-greek.js"), /export\s*\{\s*creditHtml\s*\}\s*from\s*["'][^"']*greek-credits\.mjs["']/);
-  assert.match(read("src/pages/search.astro"), /import\s*\{[^}]*\bSEARCH_CREDIT\b[^}]*\}\s*from\s*["'][^"']*greek-credits\.mjs["']/);
+  // /search draws the same HTML the tray does, so the punctuation after a
+  // link stays with it for the new-tab mark (Q6).
+  assert.match(read("src/pages/search.astro"), /import\s*\{[^}]*\bcreditHtml\b[^}]*\}\s*from\s*["'][^"']*greek-credits\.mjs["']/);
+  assert.match(read("src/pages/search.astro"), /set:html=\{creditHtml\(/);
 });
 
 test("public/greek/LICENSE.txt is the LICENSE_TEXT build-greek.mjs writes", () => {

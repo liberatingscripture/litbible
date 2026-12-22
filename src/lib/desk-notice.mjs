@@ -64,7 +64,7 @@ export const NOTICE_DOT_WORDS = "A notice from LIT Bible";
  * notice (the spec's 152: only a database edited by hand makes one). The
  * suspended notice's own words say the same of the Notebook.
  */
-export const SUSPENDED_WORDS = "This account is suspended, so your notebook has stopped syncing. Your notebook is still in this browser, and you can still delete your account.";
+export const SUSPENDED_WORDS = "This account is suspended, so your Notebook has stopped syncing. Your Notebook is still in this browser, and you can still delete your account.";
 
 /** Where "Write to us" leads for a suspension with no notice: the suspended notice's own link. */
 export const SUSPENDED_LINK = "/contact/";

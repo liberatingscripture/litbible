@@ -4,8 +4,8 @@
 // screen-reader reader never lands on one, and the reason drawn beside it (for
 // example "Needs a larger window") would never be heard. This gives the menu
 // itself a description a screen reader reads on entering it: one short
-// sentence per disabled line that carries a reason, "Add pane is unavailable:
-// needs a larger window." It is a visually hidden element (`sr-only`) beside
+// sentence per disabled line that carries a reason, "Widen left pane is
+// unavailable: it goes no further." It is a visually hidden element (`sr-only`) beside
 // the menu, named by the menu's `aria-describedby`. Nothing changes on screen.
 //
 // A disabled line with no reason (a button busy for a moment) adds nothing, and

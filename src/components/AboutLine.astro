@@ -1,0 +1,64 @@
+---
+// The line under the header on /about (BVJ, Featherboa's Checkpoint A: “The
+// sticky TOC on the /about page wasn't updated. It should match the design
+// of the sticky line on /glossary, including the back to top button like on
+// /glossary.”): "About / The LIT ▾ / About this site", the third part naming
+// the section in view while the reader scrolls, and ‹ › stepping from
+// section to section. "The LIT ▾" lists the page's four sections, in place
+// of the contents panel the page had under its title ("On this page"), with
+// that panel's words. It is the contents line, as the glossary's is
+// (GlossaryLine.astro; src/scripts/contents-line.js, through about-line.js),
+// and its stylesheet is the page's to import (src/styles/contents-line.css,
+// about.astro), with the page's Back to top.
+//
+// "About ▾" lists About's pages (PlaceList.astro; HD-40), so the line has
+// both lists, one open at a time: the page's shares the place's `name`.
+//
+// Without JavaScript the list is a native disclosure that still reaches
+// every section; the section's name and ‹ › wait hidden. PlaceLine.astro
+// draws this for /about alone, and passes the place's and the page's names
+// from src/lib/places.mjs.
+//
+// Its sections are the rail's (src/lib/about-contents.mjs), each an <h2> on
+// the page by its id.
+import Icon from "./Icon.astro";
+import PlaceList from "./PlaceList.astro";
+import { ABOUT_CONTENTS } from "../lib/about-contents.mjs";
+import { placeBy, placeOf } from "../lib/places.mjs";
+
+const { place, name } = Astro.props;
+// The place's list, from the page's own answer (only /about draws this).
+const where = placeOf(Astro.url.pathname);
+const listed = where.list && where.place ? placeBy(where.place) : null;
+---
+
+<div class="place-line place-line--about place-line--contents place-line--sticky" data-place-line data-about-line data-pagefind-ignore>
+  <div class="place-line__inner">
+    <div class="place-line__trail">
+      {listed ? <PlaceList place={listed} where={where} /> : <span class="place-line__place">{place}</span>}<span
+        class="sr-only">, </span><span class="place-line__sep" aria-hidden="true">/</span>
+      <details class="line-list" name="place-line-lists" data-line-list>
+        <summary class="kit-btn kit-btn--plain line-list__button">
+          <span class="place-line__page">{name}</span><Icon name="down" />
+        </summary>
+        <div class="line-list__panel">
+          <ul class="line-list__rows" aria-label="On this page">
+            {ABOUT_CONTENTS.map((s) => (
+              <li><a class="kit-row" href={`#${s.id}`} data-line-target={s.id}>{s.label}</a></li>
+            ))}
+          </ul>
+        </div>
+      </details>
+      <span class="place-line__sep" aria-hidden="true" data-line-sep hidden>/</span>
+      <span class="place-line__page" data-line-current hidden></span>
+    </div>
+    <nav class="place-line__turn" aria-label="Sections" data-line-turn hidden>
+      <button class="kit-icon" type="button" aria-label="Previous section" data-line-step="-1"><Icon name="back" /></button>
+      <button class="kit-icon" type="button" aria-label="Next section" data-line-step="1"><Icon name="forward" /></button>
+    </nav>
+  </div>
+</div>
+
+<script>
+  import "../scripts/about-line.js";
+</script>
