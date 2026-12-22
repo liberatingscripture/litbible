@@ -113,7 +113,7 @@ test("with no collections the pane says what they are, offers New collection…,
   assert.ok(byText(root, "button", "New collection…"));
   assert.match(root.querySelector(".desk-np__intro").textContent, /^A collection gathers your notes, highlights, bookmarks, sheets, and passages for one purpose/);
   const link = [...root.querySelectorAll("a")].find((a) => a.textContent.startsWith("How collections work"));
-  assert.equal(link.getAttribute("href"), "/study/help/#collections");
+  assert.equal(link.getAttribute("href"), "/help/#collections");
   assert.equal(link.target, "_blank");
   assert.equal(link.rel, "noopener noreferrer");
   assert.equal(root.querySelectorAll('[role="option"]').length, 0);

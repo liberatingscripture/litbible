@@ -206,8 +206,8 @@ export function dayWords(iso, locale) {
 
 /* ── The sentences ──────────────────────────────────────────────────────── */
 
-export const HELP_KEPT = "/study/help/#ways-to-keep";
-export const HELP_COPIES = "/study/help/#copies";
+export const HELP_KEPT = "/help/#ways-to-keep";
+export const HELP_COPIES = "/help/#copies";
 /** The Terms of Use, named under "Create account" (step 4j). */
 export const TERMS_HREF = "/terms/";
 export const PRIVACY_HREF = "/privacy/";

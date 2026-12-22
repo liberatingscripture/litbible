@@ -63,7 +63,7 @@ function held(name, text, { allow = [] } = {}) {
   }
 }
 
-const PAGES = { "/privacy": page("privacy.astro"), "/terms/": page("terms.astro"), "the help page": page("study/help.astro"), "/delete-account/": page("delete-account.astro") };
+const PAGES = { "/privacy": page("privacy.astro"), "/terms/": page("terms.astro"), "the help page": page("help.astro"), "/delete-account/": page("delete-account.astro") };
 
 test("no page promises that LIT can't open a notebook without naming end-to-end encryption", () => {
   for (const [name, source] of Object.entries(PAGES)) held(name, prose(source));

@@ -14,8 +14,8 @@
 //     (#john-3-v16)
 //   - never on the pages BVJ named (2026-12-03; SUPPRESSED_PATHS): /whats-new,
 //     /support, /contact and /app-support with their thanks pages,
-//     /unsubscribe, Study's pages (/study, its help
-//     page, and its places' own addresses: /notebook, which forwards to the
+//     /unsubscribe, /help (Study's help page when BVJ named them), Study's
+//     pages (/study and its places' own addresses: /notebook, which forwards to the
 //     Notebook's place, /sheets, and /collections; E73, 2026-11-10, and
 //     Featherboa's Phases 9c and 10), which people open in the middle of a
 //     task, the account pages (/account, /account/connect, /delete-account;
@@ -39,7 +39,7 @@
 // with the Android banner, say) is passed in as `skip`, so nothing about one
 // announcement is written into the slot itself.
 
-const SUPPRESSED_PATHS = /^\/(whats-new|support|contact|contact\/thanks|app-support|app-support\/thanks|unsubscribe|delete-account|account|account\/connect|study|study\/help|notebook|sheets|collections)\/?$/;
+const SUPPRESSED_PATHS = /^\/(whats-new|support|contact|contact\/thanks|app-support|app-support\/thanks|unsubscribe|delete-account|account|account\/connect|help|study|notebook|sheets|collections)\/?$/;
 const VERSE_LINK = /^#(?:v\d+(?:-\d+)?|[0-9a-z]+-\d+-[pv]\d+)$/;
 const SCRIPTURE_SURFACES = ".scripture-layout--scripture, .scripture-layout--intro, .rm-page, [data-desk-page], [data-sheet-page]";
 

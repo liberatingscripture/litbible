@@ -557,7 +557,7 @@ retirement. The largest phase; `src/scripts/desk/` is some 47,000 lines and
 
 - **The Study page at /study**, `/desk` not forwarding; /notebook, /sheets
   (with `?id=`, present mode, and shared links), and /collections opening
-  their places; the help page at `/study/help`.
+  their places; the help page at `/study/help` (`/help` since Q494).
 - **The site's header** with Study underlined, and **the title row as the
   line**: "Fold sidebar," "Study / Sheets ▾ / Advent 2 handout," then
   "Panes 1 2 3" and Full screen. The desk's own header mode
@@ -7307,6 +7307,48 @@ From BVJ's messages after Checkpoint B (2026-12-01):
   327 on a phone). `npm test`, `npm run check`, and `npm run check:links`
   pass.
   Cost: none left.
+- **Q494. The help page is the site's, at /help under About** (`help.astro`,
+  `places.mjs`, `announcement-gate.js`, `whats-new.mjs`; HD-09, BP-20,
+  ST-13, Q25, Q245). BVJ, 2026-12-22, first asked for a link to /study/help
+  in the header's Study menu, then: “Maybe it should be framed as just the
+  site's help page instead of specific to Study. I think of Study as the
+  specific page. Users won't know that the notebook pane on the read pages
+  are part of it”; “it wouldn't be located after /study in the url and it
+  should be organized somewhere else in the nav”; and the H1 “shouldn't say
+  ‘Study Help.’” So its title is “Help,” the study tools are five (the
+  Notebook, Study, sheets, collections, and the Greek, where Study had been
+  the name for all of them), Study's part is “Study's places, panes, and tabs,”
+  and its opening, which a phone's reader now meets from the menu, ends with
+  the approved sentence on the apps. Claude's calls, each BVJ's to change:
+  the address, `/help`; its place, About's last row, so the footer and a
+  phone's menu have it and the line under its header reads “About ▾ / Help”;
+  no forwarding from /study/help, by ST-12's rule; the sidebar's “Help for
+  study tools” kept, since it says what the page has for a reader in Study;
+  and the site's announcement still never opening over it. No heading's
+  address changed.
+  **What a page for the whole site also needs** (BVJ, the same day: “think
+  through if there's anything else that would be worth adding to the page
+  since we're expanding it beyond just the Study features,” then, to
+  Claude's list, “Write them now”): it opens with a part for every reader on
+  any device, “Reading the LIT” (finding a passage; reading on and coming
+  back; Display; footnotes, key terms, references, and Go deeper; copying,
+  sharing, and printing; the keyboard shortcuts and how to turn them off; a
+  phone's bars and the app), before “Getting started with the study tools.”
+  Search starts with “Searching the site,” and “Send feedback” is “Get more
+  help,” with App support, the contact page, the colophon's promises on
+  accessibility, and About's questions. Left to their own pages: the
+  questions' answers and the license's terms. About's “How to use this
+  site” stays, since it is about how to approach the text. Claude's list had
+  said quotation marks find an exact phrase; two words or more do that
+  already, and the marks keep one word from finding its related forms
+  (`searchVerses`: 119 verses for “liberation,” 46 in quotation marks), so
+  the page says that.
+  On the built site at 1280 wide and in the pane's phone (375×812): About is
+  marked and Study isn't, Help is the row the page is on in the header's
+  menu and in the phone's, and it is in the footer; /notebook/help/ lands on
+  /help/; nothing runs past the window; the console was clean. `npm run
+  check` and `npm run check:links` pass.
+  Cost: none left.
 
 ## Questions answered before the run
 
@@ -7395,7 +7437,8 @@ recommendation, and BVJ's answers. The run follows them.
     buttons right under the claim and the name, and John 1 after them. BVJ:
     yes.
 18. **New addresses**: `/license`, `/colophon` (decided), `/settings` for
-    All settings, and `/study/help` for the help page. BVJ: yes.
+    All settings, and `/study/help` for the help page. BVJ: yes. (The help
+    page is at `/help` since 2026-12-22, Q494.)
     (`/whats-new`, for the page question 7 added, follows the same pattern.)
 
 ## Progress
