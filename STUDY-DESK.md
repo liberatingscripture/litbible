@@ -9815,6 +9815,38 @@ split itself is still a proposal BVJ worked within but hasn't confirmed.
   reader's accessibility font still wins on screen. Left out: images and
   tables. The set can grow later but never shrink.
 
+### 2026-12-21 (a passkey's counter, deleting while Apple can't be reached, and Apple's notices: 51, 65, and 73)
+
+Three of BDR's answers of 2026-11-29 were not what the notebook service
+does, and each waited on BVJ (the encryption spec's “Still open,” 51, 65,
+and 73). BVJ, after an explanation of each with a pick: “51, yes,” “65,
+yes,” and “73, yes, and notify BDR of the gap.” **None is built.**
+
+1. **51: a passkey whose counter didn't go forward is let in**, as BDR
+   said. One reason for it had changed since 2026-11-24, and BVJ was told:
+   under the default a copied passkey that signs in does open the
+   notebook, because of the spare key. The reader's other devices announce
+   the sign-in, and for seven days it can't change the ways in.
+2. **65: an account is deleted anyway about seven days past due** when
+   Apple still can't be reached, its token left unrevoked, as BDR said.
+   **And a request to delete at once is kept and given the same limit**,
+   once both apps say they can take it: today it is refused and nothing is
+   recorded, so the seven days would never start.
+3. **73: when Apple says a reader ended the connection, the sessions that
+   came in through Apple end, and Apple stays as a way in.** The spec had
+   read BDR's “Sign that connection out, keep the account” as removing the
+   way in, which would leave a reader with no other way in a notebook
+   nothing could reach.
+
+**Asked of BDR and both apps, ask 60** (`STUDY-DESK-FOR-THE-APPS.md`, the
+entry of this date): 3 as BVJ took it; a reader who deletes the Apple
+Account itself and has no other way in; whether Apple gives a returning
+reader the same id; and whether each app can take 2's second half.
+
+**Still open: when each is built.** Recommendation (Claude's, not
+decided): 51 and 65 together, before accounts open; 73 before then only if
+there is room, since Apple's page says “should.”
+
 ### 2026-12-20 (ask 58: Android keeps the Notebook at signing out too, and asks first)
 
 Android answered ask 58's second part (`STUDY-DESK-FOR-THE-APPS.md`,

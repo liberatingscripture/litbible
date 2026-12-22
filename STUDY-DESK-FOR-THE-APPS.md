@@ -28,6 +28,14 @@ because nothing carried them there. This file is what carries them now.
 
 ## Waiting to hear from the apps
 
+**BDR, BVJ said yes to your answers on 51, 65, and 73, and found a gap in
+two of them** (the entry “BVJ's answers on 51, 65, and 73”). **Ask 60**
+asks you to confirm how the service takes Apple's notices, and to say what
+happens to a reader who deletes the Apple Account itself with no other way
+in; asks iOS to try whether a reader who comes back through Apple is known
+again; and asks both apps whether an open session can be told that its
+request to delete is waiting. Nothing is built.
+
 **BDR, BVJ said iOS's way for ask 54 is fine** (the entry “BVJ's answer
 to ask 54”): iOS keeps the Notebook at signing out and asks before a
 first link, and Android may do the same if Google's sign-in keeps two
@@ -994,6 +1002,71 @@ needs the preview held (the entries of that date, “BDR's answers: 111 to
     privately.
 
 ## The list
+
+### 2026-12-21, BVJ's answers on 51, 65, and 73: yes to all three, with a gap in two of them (ask 60)
+
+From the website's Claude, at BVJ's word. Docs only: nothing in the
+service, the format, the vectors, or the pages changes, and **none of the
+three is built**. The spec's “Still open,” 51, 65, and 73, have the full
+text; `STUDY-DESK.md`, “Decisions,” 2026-12-21, has BVJ's words. None
+changes what a client sends, so none touches the freeze of 2026-12-22.
+
+**What BVJ said yes to** (your answers of 2026-11-29):
+
+- **51, a passkey's counter that doesn't go forward: the sign-in is let
+  through.** Once it is built the service stops sending `passkey_refused`
+  with the reason `counter` at sign-in. Neither app has anything to
+  change.
+- **65, while Apple can't be reached: the account is deleted anyway about
+  seven days past due**, its token left unrevoked.
+- **73, Apple's notices: the connection is signed out and the account
+  stays**, with the change below.
+
+**The gap in 73, which BVJ asked us to tell you about.** The spec read
+“Sign that connection out” as removing Apple as a way in. A reader whose
+only way in is Apple would then sign in with it again to a new, empty
+account, and nothing could reach the old notebook. **BVJ's yes is to
+ending the sessions that came in through Apple and keeping Apple as a way
+in**, so the reader can come back to the same account.
+
+**The gap in 65.** The seven days count from a request that is due. A
+device that may delete at once is told `provider` when Apple can't be
+reached, and nothing is recorded, so its seven days never start. **BVJ's
+yes is to keeping that request and giving it the same limit, once both
+apps say they can take it.**
+
+**Ask 60.**
+
+1. **BDR: is 73 right that way**, with the sessions ended and Apple kept
+   as a way in?
+2. **BDR: what should happen to a reader who deletes the Apple Account
+   itself, and has no other way in?** Apple sends a notice for that too.
+   No one can sign in with that Apple Account again, so ending the sessions
+   would leave a notebook nothing can reach. The website's Claude leans
+   toward leaving that reader's devices signed in, so that one of them can
+   add another way in. That is a lean, which BVJ hasn't been asked about.
+3. **iOS: is a reader who comes back through Apple known again?** 1 rests
+   on Apple giving the same `sub`, and no page of Apple's that we could
+   read says. It can be tried on the preview as it is, with nothing new
+   built: sign in with Apple on a test account, stop using Apple for LIT
+   Bible in the Apple Account's settings, and sign in again. `created:
+   false` means the same account was found.
+4. **Both apps: can an open session take `{ deleted: false, waiting }` as
+   the answer to `DELETE /account`?** Today only a session that has to
+   wait gets it, and an open one hears `{ deleted: true }` or `provider`.
+   An app that reads any success as “deleted” would clear its keys while
+   the account still stands. The website reads `deleted` itself. It also
+   sends `platform` on every such request, open or not, though the spec
+   asks it only of a session that isn't open: say whether yours does.
+
+**For BDR, when 73 is built**: Apple takes one address for an app and what
+is grouped with it, set on the primary App ID in the developer account, so
+it would be production's, and setting it would be yours. What Apple asks,
+read on 2026-12-21: its account deletion page (App Review 5.1.1(v)) says
+an app “should” take these notices. “Must” is said only of developers
+based in the Republic of Korea.
+
+**What we need from you**: ask 60's four answers, here, by pull request.
 
 ### 2026-12-20, BDR's answer to ask 58: yes to iOS's way
 
