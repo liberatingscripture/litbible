@@ -44,6 +44,33 @@ test("it is the site's help page, and Study is one of the tools it explains (BVJ
   assert.doesNotMatch(body, /Study help|Study has five parts/i);
 });
 
+// Q494: the page opens with reading, which works on any device with Study off,
+// before the study tools, and search starts with the whole site's.
+test("it opens with reading the LIT, then the study tools", () => {
+  assert.equal(listed[0], "reading");
+  assert.ok(listed.indexOf("on-a-phone") < listed.indexOf("start"));
+  assert.equal(listed[listed.indexOf("search-box") - 1], "search-site");
+  const more = body.slice(body.indexOf('id="missing"'));
+  for (const href of ["/app-support/", "/contact/", "/about/#faq", "/glossary/"]) assert.ok(more.includes(`href="${href}"`), href);
+});
+
+// The names it gives are the ones the site draws, so a control renamed in its
+// own module fails here until the page says the new name.
+test("reading's topics name the controls as the site does", async () => {
+  const [{ TRAY_FACES, TRAY_SIZES, TRAY_KEYS }, { COPY_CHOICES, SHARE_ITEMS }, { stemWord }] = await Promise.all([
+    import("../src/lib/display-tray.mjs"), import("../src/lib/verse-actions.mjs"), import("../src/lib/word-stem.mjs"),
+  ]);
+  const part = (from, to) => body.slice(body.indexOf(`id="${from}"`), body.indexOf(`id="${to}"`)).replace(/<[^>]+>/g, "").replace(/\s+/g, " ");
+  const look = part("display", "reading-notes");
+  for (const face of TRAY_FACES.slice(1)) assert.ok(look.includes(face.label), face.label);
+  assert.equal(TRAY_SIZES.length, 4, "“four sizes of text”");
+  const share = part("copy-share", "shortcuts");
+  for (const { label } of [...COPY_CHOICES, ...SHARE_ITEMS.filter((item) => !item.study)]) assert.ok(share.includes(`“${label}”`), label);
+  const keys = part("shortcuts", "on-a-phone");
+  for (const key of TRAY_KEYS.flatMap((row) => row.keys.flat())) assert.ok(keys.includes(key.length > 1 ? key : key.toUpperCase()), key);
+  assert.equal(stemWord("liberation"), stemWord("liberate"), "the search topic's example");
+});
+
 // The page reads whole without any script of its own.
 const scripts = [...body.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1].trim());
 

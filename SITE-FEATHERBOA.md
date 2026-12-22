@@ -1919,8 +1919,9 @@ at all) were not taken.
   located after /study in the url and it should be organized somewhere else
   in the nav,” and the H1 “shouldn't say ‘Study Help.’”). It is **"Help," at
   /help**, About's last row, so the footer and a phone's menu have it, which
-  Study's menu, a computer's alone, could not give it. On the page Study is
-  one tool among five. /study/help doesn't forward. The address and the
+  Study's menu, a computer's alone, could not give it. The page opens with
+  reading, on any device, and Study is one of the five study tools after it.
+  /study/help doesn't forward. The address and the
   place under About are Claude's proposals (Q494). This amends "The
   header"'s "Help for study tools," which keeps its place at the foot of
   Study's sidebar.

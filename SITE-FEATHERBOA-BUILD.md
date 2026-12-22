@@ -7315,9 +7315,9 @@ From BVJ's messages after Checkpoint B (2026-12-01):
   specific page. Users won't know that the notebook pane on the read pages
   are part of it”; “it wouldn't be located after /study in the url and it
   should be organized somewhere else in the nav”; and the H1 “shouldn't say
-  ‘Study Help.’” So its title is “Help,” its first part “The study tools”
-  (the Notebook, Study, sheets, collections, and the Greek, where Study had
-  been the name for all five), its third “Study's places, panes, and tabs,”
+  ‘Study Help.’” So its title is “Help,” the study tools are five (the
+  Notebook, Study, sheets, collections, and the Greek, where Study had been
+  the name for all of them), Study's part is “Study's places, panes, and tabs,”
   and its opening, which a phone's reader now meets from the menu, ends with
   the approved sentence on the apps. Claude's calls, each BVJ's to change:
   the address, `/help`; its place, About's last row, so the footer and a
@@ -7325,8 +7325,24 @@ From BVJ's messages after Checkpoint B (2026-12-01):
   no forwarding from /study/help, by ST-12's rule; the sidebar's “Help for
   study tools” kept, since it says what the page has for a reader in Study;
   and the site's announcement still never opening over it. No heading's
-  address changed. Still open: parts on reading, for a page that is the
-  whole site's.
+  address changed.
+  **What a page for the whole site also needs** (BVJ, the same day: “think
+  through if there's anything else that would be worth adding to the page
+  since we're expanding it beyond just the Study features,” then, to
+  Claude's list, “Write them now”): it opens with a part for every reader on
+  any device, “Reading the LIT” (finding a passage; reading on and coming
+  back; Display; footnotes, key terms, references, and Go deeper; copying,
+  sharing, and printing; the keyboard shortcuts and how to turn them off; a
+  phone's bars and the app), before “Getting started with the study tools.”
+  Search starts with “Searching the site,” and “Send feedback” is “Get more
+  help,” with App support, the contact page, the colophon's promises on
+  accessibility, and About's questions. Left to their own pages: the
+  questions' answers and the license's terms. About's “How to use this
+  site” stays, since it is about how to approach the text. Claude's list had
+  said quotation marks find an exact phrase; two words or more do that
+  already, and the marks keep one word from finding its related forms
+  (`searchVerses`: 119 verses for “liberation,” 46 in quotation marks), so
+  the page says that.
   On the built site at 1280 wide and in the pane's phone (375×812): About is
   marked and Study isn't, Help is the row the page is on in the header's
   menu and in the phone's, and it is in the footer; /notebook/help/ lands on
