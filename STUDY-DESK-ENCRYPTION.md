@@ -1,9 +1,10 @@
-# Encryption for the synced notebook (draft 3)
+# Encryption for the synced notebook (draft 3, frozen on 2026-12-22)
 
-**Status: draft 3, 2026-11-29, checked by BVJ (2026-11-29 and 11-30) and answered by BDR
-(2026-11-29), with the apps’ sentences and vectors written in on 2026-12-13 (step SK2). It adds
-the service’s holder: the spare key BVJ chose on 2026-11-26 (BDR’s level 2), with “End-to-end
-encryption” as each reader’s option. Of the spare key, the reference and the vectors are built
+**Status: frozen on 2026-12-22, as draft 3: written 2026-11-29, checked by BVJ (2026-11-29 and
+11-30) and answered by BDR (2026-11-29), with the apps’ sentences and vectors written in on
+2026-12-13 (step SK2). It adds the service’s holder: the spare key BVJ chose on 2026-11-26
+(BDR’s level 2), with “End-to-end encryption” as each reader’s option. Of the spare key, the
+reference and the vectors are built
 (version 5, step SK2, 2026-12-13), and so is the service (step SK3, 2026-12-13: the third kind of
 holder, the hand-over, and the session that is new; the preview takes it when its pull request
 merges), and so is the website (step SK4, 2026-12-14: its connector and its account pages, in a
@@ -35,7 +36,7 @@ the preview’s, and one is made for production’s** (95). BDR answered the sam
 asked for then are written in (step SK2), each as a pick under “Still open,” 111 to 122, which
 BVJ took as written on 2026-12-13 and BDR confirmed on 2026-12-14.
 
-**It freezes with the record format on 2026-12-22, with the service’s interface** (BVJ,
+**It froze with the record format on 2026-12-22, with the service’s interface** (BVJ,
 2026-12-18; `STUDY-DESK.md` on `claude/featherboa-build`, “Decisions,” 2026-12-22). A change after
 that is a new version (`/2` labels, `v` 2), never a quiet edit (“Order of work,” 4d). **BDR has
 answered every pick this file put to BDR**: BDR’s answers of 2026-11-29 to 1 to 93 (“OK as built”
@@ -4851,8 +4852,8 @@ and what BVJ said is written there, item by item.
    and, after a change of key, `GET /rows?old=1` and the resealed rows. **Pull always comes before
    push**, so a device never pushes over a row it hasn’t read.
 2. **Every row that arrives goes through “Opening” and then the format’s merge**, against this
-   device’s clock, with the service’s row as the winner of an exact tie (the format’s proposal of
-   step 4d, still unconfirmed; one constant on the website).
+   device’s clock, with the service’s row as the winner of an exact tie (the format’s rule of
+   step 4d, chosen by BDR on 2026-11-29 and by BVJ on 2026-11-30; one constant on the website).
 3. **`old_key` and `not_open`** each mean the session is behind: the device fetches its keyring,
    checks it against the one it holds (the same notebook, never backward, no held key changed),
    proves the new key, and starts the pass again, at most three times in a pass. A `kid` in an
