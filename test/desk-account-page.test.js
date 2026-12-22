@@ -118,7 +118,7 @@ test("signed out on a computer: two buttons, and that no account is needed is sa
   assert.ok(page.has(WORDS.noAccountBody));
   assert.deepEqual(
     [...page.root.querySelectorAll(".account__aside a")].map((a) => a.getAttribute("href")),
-    ["/study/help/#ways-to-keep", "/study/help/#copies"],
+    ["/help/#ways-to-keep", "/help/#copies"],
   );
   // Directly above the buttons, one sentence with the Terms of Use and the Privacy Policy as links (step SK4).
   const agree = page.root.querySelector(".account__agree");

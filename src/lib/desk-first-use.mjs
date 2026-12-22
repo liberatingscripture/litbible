@@ -30,8 +30,8 @@ export * from "./desk-reminder.mjs";
 
 /** The Notebook's Back up window, from a page outside Study (the account page's sign-out; desk-commands.mjs has the same address). */
 export const BACKUP_HREF = "/study/?notebook#backup";
-export const HELP_HREF = "/study/help/";
-export const WAYS_HREF = "/study/help/#ways-to-keep";
+export const HELP_HREF = "/help/";
+export const WAYS_HREF = "/help/#ways-to-keep";
 /**
  * The contact form, at litbible.net whatever the page's own address: its
  * Worker answers only there (workers/contact-form/wrangler.toml), so a

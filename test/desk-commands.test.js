@@ -59,7 +59,7 @@ test("links carry their address and the rest carry none", () => {
   const byId = Object.fromEntries(matchCommands(">", chapter).map((c) => [c.id, c]));
   assert.equal(byId["notebook-page"].href, "/study/?notebook");
   assert.equal(byId["notebook-backup"].href, "/study/?notebook#backup");
-  assert.equal(byId["notebook-help"].href, "/study/help/");
+  assert.equal(byId["notebook-help"].href, "/help/");
   assert.equal(byId["tour"].href, null);
 });
 

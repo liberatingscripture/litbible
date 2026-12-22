@@ -374,6 +374,19 @@ about who makes the site**: BVJ dropped the drafted sentences on AI and on
 who translates, with their section (`SITE-FEATHERBOA-BUILD.md`, Q2), so
 words of that kind are BVJ's to add.
 
+## The help page (`help.astro`)
+
+The site's, at `/help` under About (BVJ, 2026-12-22; Q494). Its first part,
+"Reading the LIT," and "Searching the site" are for every reader, on any
+device and with Study off; the rest is the study tools'
+(`src/scripts/desk/CLAUDE.md`, "Routes"). **A change to a reader's control
+(the picker, Display, a footnote or key term, the verse menu's Copy and
+Share, search, a shortcut, a phone's bars) changes its sentence there**:
+`test/desk-help-page.test.js` holds Display's faces, Copy's and Share's
+choices, and the shortcuts to their modules, and nothing holds the rest. It
+says how the site works, never why a word is translated as it is (the
+glossary and About's questions) or what the license allows (`/license`).
+
 ## Courses (`courses.astro`)
 
 **Hidden until a course opens** (BVJ, 2026-11-29: "courses should be kept
@@ -509,7 +522,8 @@ with a chapter it doesn't have (`/john-30`) gets "Did you mean John?"
 instead of a redirect; anything else, and no JS, leaves the page as it
 was. **`/desk` and `/desk/help`, Study's addresses until Featherboa's Phase
 9c, land here on purpose** (ST-12; only the preview's few readers knew
-them): nothing forwards them, and the guesser finds no scripture in them
+them), and so does `/study/help`, the help page's until it moved to `/help`
+(Q494): nothing forwards them, and the guesser finds no scripture in them
 (`test/featherboa-old-addresses.test.js`).
 
 ## Measuring the Read page

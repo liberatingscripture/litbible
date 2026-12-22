@@ -7367,7 +7367,7 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
        question 11); production's database and its location; and BVJ's
        signed note (question 7).
      - **For Featherboa** (#736): its own copies of the three pages, its
-       help page (`src/pages/study/help.astro`), and its
+       help page (`src/pages/help.astro`), and its
        `desk-first-use.mjs`, `desk-reminder.mjs`, and
        `desk-account-words.mjs` need the same sentences and the three
        names; its first visit, its status lines, and Study's empty state
@@ -10146,7 +10146,7 @@ inviting anyone to the beta. At least to the website beta.” So:
   Featherboa and the accounts add**, Study's included (it opens with
   Featherboa, and BVJ's two exceptions are parts of it). The ask lists
   what is in and out.
-- **Study's help page (`src/pages/study/help.astro`) and the three tours'
+- **Study's help page (`src/pages/help.astro`) and the three tours'
   cards are BVJ's.**
 - **The edits land before anyone is invited to the website's beta**
   (`beta2027.litbible.net`; the entry of 2026-12-18 on `main`, “the

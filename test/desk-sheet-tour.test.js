@@ -211,7 +211,7 @@ test("a template picked from the list during the tour becomes the tour's sheet, 
 
 test("the Study tour's Sheets card and the help page lead to the tour in Study", () => {
   assert.equal(SHEET_TOUR_LINK, "/study/?sheet-tour");
-  const help = readFileSync(new URL("../src/pages/study/help.astro", import.meta.url), "utf8");
+  const help = readFileSync(new URL("../src/pages/help.astro", import.meta.url), "utf8");
   assert.match(help, /href="\/study\/\?sheet-tour"/);
   assert.doesNotMatch(help, /\/sheets\/\?sheet-tour/);
 });

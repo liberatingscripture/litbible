@@ -8987,7 +8987,8 @@ word for word:
   a section of text, not if it means to press a button or link. ‘Choose’
   should only be used when it's about making a choice between options, not
   when it's just being used as a synonym for ‘press.’” **Built:**
-  1. *The verbs*, on `/study/help` and in the three tours' cards
+  1. *The verbs*, on the help page (`/help` now, Q494; `/study/help` then)
+     and in the three tours' cards
      (`desk-first-use.mjs`): a control, a key, a row, a word, a letter, or
      a verse number is pressed; words dragged over are selected, as Shift
      extends them; choosing is between options (a template, a color, the

@@ -26,7 +26,7 @@ test("each menu's rows are the record's names (HD-07, HD-23, BP-04)", () => {
   const rows = (key) => placeBy(key).rows.map((r) => r.label);
   assert.deepEqual(rows("study"), ["Scripture", "Notebook", "Sheets", "Collections"]);
   assert.deepEqual(rows("learn"), ["Glossary", "Articles", "Podcast"]);
-  assert.deepEqual(rows("about"), ["The LIT", "Commitments", "License", "The Collective", "Support", "Contact"]);
+  assert.deepEqual(rows("about"), ["The LIT", "Commitments", "License", "The Collective", "Support", "Contact", "Help"]);
   // BVJ, 2026-12-02: "It would have "Scripture"/"LIT"/"LIT Bible" then Apps,
   // then Release notes. The first one would take it to /read, like it does
   // now."
@@ -34,7 +34,10 @@ test("each menu's rows are the record's names (HD-07, HD-23, BP-04)", () => {
   assert.equal(rowOf("read", "scripture").href, "/read");
   assert.equal(rowOf("about", "license").href, LICENSE_HREF);
   assert.equal(rowOf("study", "scripture").href, STUDY_HREF);
-  assert.equal(rowOf("study", "help"), null, "Help left the menu for the sidebar's foot (HD-09, Q25)");
+  // BVJ, 2026-12-22: the site's help page, not Study's, so it is out of
+  // Study's menu and address (Q494).
+  assert.equal(rowOf("study", "help"), null);
+  assert.equal(rowOf("about", "help").href, "/help");
   assert.equal(STUDY_HREF, "/study/", "Study's address (ST-12)");
   for (const place of PLACES) {
     for (const row of place.rows) assert.doesNotMatch(row.label, /^My\b/, `${place.label} / ${row.label}: no "My" (HD-23)`);
@@ -127,7 +130,6 @@ const PAGES = {
   "read/[book].astro": { path: "/read/romans", place: "read", line: false },
   "read.astro": { path: "/read", place: "read", name: "Scripture", line: false, list: true },
   "study.astro": { path: "/study", place: "study", line: false },
-  "study/help.astro": { path: "/study/help", place: "study", line: false },
   "notebook.astro": { path: "/notebook", place: "study", line: false },
   "sheets.astro": { path: "/sheets", place: "study", line: false },
   "collections.astro": { path: "/collections", place: "study", line: false },
@@ -143,6 +145,7 @@ const PAGES = {
   "release-notes.astro": { path: "/release-notes", place: "read", name: "Release Notes", list: true },
   "support.astro": { path: "/support", place: "about", name: "Support", list: true },
   "contact.astro": { path: "/contact", place: "about", name: "Contact", list: true },
+  "help.astro": { path: "/help", place: "about", name: "Help", list: true },
   "contact/thanks.astro": { path: "/contact/thanks", place: "about", name: "Contact", up: "/contact", list: true },
   "privacy.astro": { path: "/privacy", place: null, name: "Privacy" },
   "terms.astro": { path: "/terms", place: null, name: "Terms of Use" },
@@ -218,13 +221,13 @@ test("a row's own page is the current page; a page inside it is current within i
     assert.equal(placeOf(old).place, "study", old);
   }
   assert.equal(placeOf("/study/").row, "scripture");
-  assert.equal(placeOf("/study/help/").row, null, "the help page is Study's, and no row (HD-09)");
+  assert.equal(placeOf("/help/").current, "page", "the help page is About's own row (Q494)");
   assert.equal(placeOf("/read/").row, "scripture");
   assert.equal(placeOf("/john-3/").current, "true", "a chapter, inside Read's Scripture");
 });
 
 test("an address the site doesn't know has no place and no line", () => {
-  for (const path of ["/nope", "/learn", "/read/nope", "/john-99", "/desk", "/desk/help"]) {
+  for (const path of ["/nope", "/learn", "/read/nope", "/john-99", "/desk", "/desk/help", "/study/help"]) {
     assert.deepEqual(placeOf(path), { place: null, row: null, current: null, name: null, up: null, line: false, list: false, readPage: false, home: false }, path);
   }
 });

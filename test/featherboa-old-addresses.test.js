@@ -97,24 +97,25 @@ test("nothing the site serves or links from still points at /read#license", () =
 
 // ---------- Study's address (Phase 9c, ST-12) ----------
 
-test("Study is built at /study and its help at /study/help; /desk and /desk/help are not", () => {
+test("Study is built at /study and the help page at /help; /desk, /desk/help, and /study/help are not", () => {
   assert.ok(existsSync(join(repo, "src/pages/study.astro")), "/study is built");
-  assert.ok(existsSync(join(repo, "src/pages/study/help.astro")), "/study/help is built");
-  for (const rel of ["src/pages/desk.astro", "src/pages/desk", "src/pages/desk/index.astro", "src/pages/desk/help.astro"]) {
+  assert.ok(existsSync(join(repo, "src/pages/help.astro")), "/help is built");
+  for (const rel of ["src/pages/desk.astro", "src/pages/desk", "src/pages/desk/index.astro", "src/pages/desk/help.astro", "src/pages/study/help.astro"]) {
     assert.ok(!existsSync(join(repo, rel)), `${rel} builds nothing`);
   }
 });
 
-test("/notebook/help forwards to /study/help; /desk and /desk/help forward nowhere", async () => {
+test("/notebook/help forwards to /help; /desk, /desk/help, and /study/help forward nowhere", async () => {
   const config = read("astro.config.mjs");
   const block = /redirects:\s*\{([^}]*)\}/.exec(config)?.[1];
   assert.ok(block, "astro.config.mjs has a redirects block");
-  assert.match(block, /'\/notebook\/help':\s*'\/study\/help\/'/, "the help page's first address lands on its own");
+  assert.match(block, /'\/notebook\/help':\s*'\/help\/'/, "the help page's first address lands on its own");
   assert.doesNotMatch(block, /['"]\/desk/, "no redirect from /desk (ST-12)");
+  assert.doesNotMatch(block, /['"]\/study/, "nor from /study/help, which only the preview had (Q494)");
   assert.ok(!existsSync(join(repo, "public/_redirects")), "and no _redirects file to hold one");
   // The 404 page guesses scripture addresses alone, so /desk lands on it.
   const { resolveMistypedPath } = await import(pathToFileURL(join(repo, "src/scripts/search-core.js")).href);
-  for (const path of ["/desk", "/desk/", "/desk/help", "/desk/help/"]) {
+  for (const path of ["/desk", "/desk/", "/desk/help", "/desk/help/", "/study/help", "/study/help/"]) {
     assert.equal(resolveMistypedPath(path), null, `${path} answers the 404 page`);
   }
 });

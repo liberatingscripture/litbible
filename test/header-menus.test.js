@@ -272,7 +272,7 @@ test("the keys: Arrow Down or Up on a place opens its menu at its first or last 
     key(about.summary, "ArrowUp");
     assert.equal(about.el.open, true);
     const aboutRows = about.rows();
-    assert.equal(aboutRows.at(-1).textContent, "Contact");
+    assert.equal(aboutRows.at(-1).textContent, "Help");
     assert.equal(document.activeElement === aboutRows.at(-1), true, "Arrow Up opens at the last row");
     assert.equal(learn.el.open, false);
     key(about.summary, "Escape");
@@ -310,7 +310,7 @@ test("Read's menu is like the others: Scripture, Apps, and Release Notes, one op
     assert.equal(document.activeElement === read.summary, true, "focus is back on Read");
   }));
 
-test("Study's rows are its four places, its help gone to the sidebar's foot (HD-07, HD-09, Q25), and the arrows reach the last", () =>
+test("Study's rows are its four places, with help under About (HD-07, Q494), and the arrows reach the last", () =>
   withHeader({}, ({ study }) => {
     const rows = study.rows();
     assert.deepEqual(rows.map((a) => a.textContent), ["Scripture", "Notebook", "Sheets", "Collections"]);

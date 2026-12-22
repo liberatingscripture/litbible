@@ -37,8 +37,8 @@ for (const [page, file, least] of [
 }
 
 test("the help page reads the trash's days from TRASH_DAYS (CP3-6)", () => {
-  const src = read("src/pages/study/help.astro");
-  assert.match(src, /import \{ TRASH_DAYS \} from "\.\.\/\.\.\/lib\/desk-records\.mjs"/);
+  const src = read("src/pages/help.astro");
+  assert.match(src, /import \{ TRASH_DAYS \} from "\.\.\/lib\/desk-records\.mjs"/);
   assert.ok(src.match(/\{TRASH_DAYS\} days/g).length >= 2, "both trash sentences read TRASH_DAYS");
   assert.doesNotMatch(src, /\b\d+ days\b/, "no typed number of days");
 });
@@ -47,7 +47,7 @@ test("the backup's \"a week\" is REMIND_AFTER_DAYS", () => {
   assert.equal(REMIND_AFTER_DAYS, 7);
   // The first-time card that said so went in Featherboa's Phase 5; the help
   // page says when the Notebook's foot line calls a backup due.
-  assert.match(read("src/pages/study/help.astro"), /A week after your last\s+backup, or, if you have never made one, a week after your\s+oldest note or mark/);
+  assert.match(read("src/pages/help.astro"), /A week after your last\s+backup, or, if you have never made one, a week after your\s+oldest note or mark/);
 });
 
 test("the Greek command line's \"Up to four words\" is MAX_TERMS", () => {
@@ -76,7 +76,7 @@ test("no copy names a limit on bookmarks that move (E324)", () => {
   assert.equal(bookmarks.canFollowMore, undefined);
   assert.equal(bookmarkChange.FOLLOW_LIMIT_REACHED, undefined);
   for (const file of [
-    "src/pages/study/help.astro",
+    "src/pages/help.astro",
     "src/scripts/desk/trash-list.js",
     "src/scripts/desk/bookmark-form.js",
     "src/lib/desk-bookmark-change.mjs",

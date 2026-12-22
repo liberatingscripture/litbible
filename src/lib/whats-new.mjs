@@ -110,7 +110,7 @@ export const WHATS_NEW = Object.freeze([
     // CHECK AT LAUNCH: the date (the session sets it when the site goes
     // live); every feature it names; that both apps sync by then (if one
     // doesn't, the accounts section says the apps sync "as they add
-    // accounts," as Study's help page does); and the pictures, retaken from
+    // accounts," as the help page does); and the pictures, retaken from
     // the launch's build (npm run build:whats-new-shots), with the share
     // card (npm run build:og) looked at after.
     id: "study-opening",
@@ -123,7 +123,7 @@ export const WHATS_NEW = Object.freeze([
         heading: "A new look",
         text: [
           "The site has been redrawn so that the text comes first. Pages are plain and quiet, set apart by space rather than boxes, and green marks only what you can press and where you are. The type is chosen for long stretches of reading, by day or by night.",
-          "The site’s pages are now gathered into four places, named across the top of every page: Read, Study, Learn, and About. Each opens a menu of its pages, and the place you’re in is underlined in green. Read holds Scripture, the apps, and the Release Notes. Study, on a computer, holds Scripture, your Notebook, Sheets, and Collections. Learn holds the Glossary, Articles, and the podcast. About holds the LIT itself, its commitments and license, the Collective, ways to support the work, and how to get in touch.",
+          "The site’s pages are now gathered into four places, named across the top of every page: Read, Study, Learn, and About. Each opens a menu of its pages, and the place you’re in is underlined in green. Read holds Scripture, the apps, and the Release Notes. Study, on a computer, holds Scripture, your Notebook, Sheets, and Collections. Learn holds the Glossary, Articles, and the podcast. About holds the LIT itself, its commitments and license, the Collective, ways to support the work, how to get in touch, and help.",
           "Under the header, one line names the page you’re on and its place, and on a page in Learn or About, the place’s name opens a list of its other pages. The footer lists the same four places, and the few pages outside them, such as Search, the privacy policy, and this one.",
         ],
         pictures: [
@@ -209,7 +209,7 @@ export const WHATS_NEW = Object.freeze([
       { href: "/john-1/", label: "Read John 1" },
       { href: "/study/", label: "Open Study" },
       { href: "/account/", label: "Your account" },
-      { href: "/study/help/", label: "Study help" },
+      { href: "/help/", label: "Help" },
     ],
     card: {
       title: "A new look, Study, and accounts",

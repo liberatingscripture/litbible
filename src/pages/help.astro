@@ -1,10 +1,16 @@
 ---
-// Help for Study, the study tools for reading on a computer, a public beta
-// since Featherboa's merge (Phase 14; STUDY-DESK.md M12, D6; Audit 3, NB3-4
-// and decision 5): one page for all of it, the Notebook, Study's places,
-// sheets, collections, and the Greek. It was /notebook/help/ (that address
-// redirects here), then /desk/help/ until Phase 9c (that one doesn't
-// forward). A static page that reads without Study, on a phone too: indexed
+// The site's help page, "Help" under About (BVJ, 2026-12-22: “just the
+// site's help page instead of specific to Study”; queue Q494). Study is the
+// page at /study; the Notebook, sheets, collections, and the Greek are named
+// beside it, never as parts of it, since a reader who meets the Notebook on a
+// chapter's page doesn't know it as Study's. It opens with reading (#reading:
+// what works on any device, Study or not), ahead of the parts counted below,
+// which explain those tools, a public beta since Featherboa's merge (Phase
+// 14; STUDY-DESK.md M12, D6; Audit 3, NB3-4 and decision 5). It was
+// /notebook/help/ (that address
+// redirects here), then /desk/help/ until Phase 9c and /study/help/ until
+// Q494 (those two don't forward: only the preview's readers had them). A
+// static page that reads without Study, on a phone too: indexed
 // and in the sitemap since the beta opened (queue Q386), and (as every
 // generic page) out of Pagefind. The Notebook's title menu, the tours, and
 // Study's sidebar foot link here.
@@ -25,20 +31,33 @@
 //   same test fails for a row with no heading, and a heading with no row.
 // - Nothing is folded away: no <details>, no script. Find-in-page and an
 //   anchor must reach every word.
-import { DESK_STAGE, FEEDBACK_HREF, FEEDBACK_LABEL } from "../../lib/desk-first-use.mjs";
-import { MAX_PANES } from "../../lib/desk-study.mjs";
-import { TRASH_DAYS } from "../../lib/desk-records.mjs";
-import Layout from "../../layouts/Layout.astro";
-import "../../styles/pages/desk-help.css";
+import { DESK_STAGE, FEEDBACK_HREF, FEEDBACK_LABEL } from "../lib/desk-first-use.mjs";
+import { MAX_PANES } from "../lib/desk-study.mjs";
+import { TRASH_DAYS } from "../lib/desk-records.mjs";
+import Layout from "../layouts/Layout.astro";
+import "../styles/pages/desk-help.css";
 
 // The contents: each part's heading (an h2) and its topics (each an h3).
 const parts = [
   {
-    id: "start",
-    title: "Getting started",
+    id: "reading",
+    title: "Reading the LIT",
     topics: [
-      { id: "what-it-is", title: "What Study is" },
-      { id: "where-things-are", title: "Where to find each part" },
+      { id: "find-passage", title: "Finding a passage" },
+      { id: "reading-on", title: "Reading on, and coming back" },
+      { id: "display", title: "Changing how the text looks" },
+      { id: "reading-notes", title: "Footnotes, key terms, and references" },
+      { id: "copy-share", title: "Copying, sharing, and printing" },
+      { id: "shortcuts", title: "Keyboard shortcuts" },
+      { id: "on-a-phone", title: "On a phone" },
+    ],
+  },
+  {
+    id: "start",
+    title: "Getting started with the study tools",
+    topics: [
+      { id: "what-it-is", title: "The study tools" },
+      { id: "where-things-are", title: "Where to find each tool" },
       { id: "tour", title: "Take a tour" },
     ],
   },
@@ -57,7 +76,7 @@ const parts = [
   },
   {
     id: "desk-page",
-    title: "Places, panes, and tabs",
+    title: "Study’s places, panes, and tabs",
     topics: [
       { id: "desk-open", title: "Opening Study" },
       { id: "study-places", title: "Places and the sidebar" },
@@ -112,7 +131,8 @@ const parts = [
     id: "search",
     title: "Search and commands",
     topics: [
-      { id: "search-box", title: "The search box" },
+      { id: "search-site", title: "Searching the site" },
+      { id: "search-box", title: "The search box on a computer" },
       { id: "search-pane", title: "The Search tab" },
       { id: "search-sheet", title: "Search results on a sheet" },
       { id: "commands", title: "Commands" },
@@ -131,20 +151,20 @@ const parts = [
   },
   {
     id: "missing",
-    title: "Send feedback",
+    title: "Get more help",
     topics: [],
   },
 ];
 
-// "Send feedback"'s first words: the stage while Study has one (queue Q261).
+// "Get more help"'s first words: the stage while Study has one (queue Q261).
 const stage = DESK_STAGE.trim();
 const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
 ---
 
 <Layout
-  title="Study help | Liberation and Inclusion Translation"
-  description="Help for Study, the LIT Bible’s study tools for reading on a computer: its places, panes, and tabs, the Notebook, sheets, collections, the Greek, where your notes are kept, and backing up your Notebook."
-  canonical="https://litbible.net/study/help/"
+  title="Help | Liberation and Inclusion Translation"
+  description="How to use LIT Bible: finding a passage, changing how the text looks, footnotes, sharing, and search, and the study tools: your Notebook, Study, sheets, collections, and the Greek."
+  canonical="https://litbible.net/help/"
 >
   <article class="nbhelp" aria-labelledby="nbhelp-title">
     <div class="nbhelp__layout">
@@ -153,11 +173,14 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
           screen reader meet the page's name before its list. On a wide
           window the grid puts the contents beside both (desk-help.css). */}
       <header class="nbhelp__header">
-        <h1 id="nbhelp-title" class="nbhelp__title">Study help</h1>
+        <h1 id="nbhelp-title" class="nbhelp__title">Help</h1>
         <p class="nbhelp__lede">
-          Study is a set of study tools for reading the LIT on a computer,
-          open to everyone as a beta. This page explains it, and you can read
-          it on any device.
+          This page explains how to use LIT Bible. It begins with reading,
+          which works on any device, and goes on to the study tools: your
+          Notebook, Study, sheets, collections, and the Greek. Those are made
+          for a computer, and open to everyone as a beta. On a phone or
+          tablet, the free <a href="/apps">LIT Bible app</a> keeps your notes,
+          highlights, and bookmarks.
         </p>
       </header>
 
@@ -181,20 +204,186 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
 
         <div class="nbhelp__body">
 
+          {/* ============ Reading the LIT ============
+              For every reader, on any device and with Study off. The study
+              tools' parts, numbered below, come after it. */}
+          <section class="nbhelp__part" aria-labelledby="reading">
+            <h2 id="reading">Reading the LIT</h2>
+
+            <section class="nbhelp__topic" aria-labelledby="find-passage">
+              <h3 id="find-passage">Finding a passage</h3>
+              <p>
+                Press the chapter’s name, in the line under the header or, on a
+                phone, at the top of the screen. It opens the books and their
+                chapters, and so does “Choose a passage” on the home page.
+                <a href="/read/">Scripture</a>, under “Read” in the site’s
+                menus, is the same list as a page of its own.
+              </p>
+              <ul>
+                <li><strong>Type where you want to go</strong> in the field at
+                  the top, as briefly as you like: “rom 8,” “jn 3 16,” or
+                  “Matthew intro” for that book’s introduction. Then press
+                  Enter, or the line that offers it. Words that aren’t a
+                  passage are offered as a search instead.</li>
+                <li><strong>Or choose a book, then a chapter.</strong> The
+                  book’s introduction is under its chapters.</li>
+                <li><strong>A dimmed book or chapter</strong> is still being
+                  translated, and is marked “in progress.”</li>
+              </ul>
+            </section>
+
+            <section class="nbhelp__topic" aria-labelledby="reading-on">
+              <h3 id="reading-on">Reading on, and coming back</h3>
+              <p>
+                Scroll past the end of a chapter and the next one follows, to
+                the end of the book, where a link leads on to the next book.
+                Scroll up from the start of a chapter and the one before it
+                comes in above. The arrows beside the chapter’s name (on a
+                phone, “Previous” and “Next” at the foot of the screen) go
+                straight to the chapter before or after. The address in your
+                browser changes to the chapter you are in, so a link you copy
+                from there opens at that chapter.
+              </p>
+              <p>
+                Your browser remembers where you stopped. “Continue,” with the
+                chapter’s name, takes you back there. It is on the home page,
+                and at the top of the list that opens from a chapter’s name.
+              </p>
+            </section>
+
+            <section class="nbhelp__topic" aria-labelledby="display">
+              <h3 id="display">Changing how the text looks</h3>
+              <p>
+                “Aa,” in the header, opens Display. What you set there applies
+                across the site, and is kept in this browser.
+              </p>
+              <ul>
+                <li><strong>Font:</strong> the site’s own, Atkinson, or
+                  OpenDyslexic.</li>
+                <li><strong>Size</strong> and <strong>Line spacing:</strong>
+                  four sizes of text, and lines closer together or farther
+                  apart.</li>
+                <li><strong>Justify:</strong> makes both edges of the
+                  translation’s text straight. It works with the site’s own
+                  font, where the column is wide enough.</li>
+                <li><strong>Theme:</strong> light, dark, or “Auto,” which
+                  follows your device.</li>
+                <li><strong>View,</strong> on a chapter’s page: turns the
+                  verse and chapter numbers, the footnote letters, and the
+                  underlines of key terms on or off. Turn all three off to
+                  read the text by itself. (In Study, each LIT tab has its
+                  own; see <a href="#desk-show">What the text shows</a>.)</li>
+                <li><strong>Keyboard:</strong> turns
+                  <a href="#shortcuts">keyboard shortcuts</a> on or off.</li>
+              </ul>
+            </section>
+
+            <section class="nbhelp__topic" aria-labelledby="reading-notes">
+              <h3 id="reading-notes">Footnotes, key terms, and references</h3>
+              <ul>
+                <li><strong>A small letter</strong> in the text is a footnote.
+                  Press it to read the note beside its line, or on a phone at
+                  the foot of the screen. “See in footnotes,” under the note,
+                  shows it among the rest of the chapter’s.</li>
+                <li><strong>A dotted underline</strong> marks a key term, a
+                  word the <a href="/glossary/">glossary</a> explains. Rest the
+                  pointer on it, or tap it, to see the traditional word, the
+                  Greek behind it, and other ways the LIT renders it, with a
+                  link to its glossary entry.</li>
+                <li><strong>A reference to another passage</strong> in the LIT
+                  shows its verses when you rest the pointer on it or tap it.
+                  Press it, or the link under the verses, to go there. A
+                  reference to the Hebrew Bible opens on Sefaria, and one to
+                  the Apocrypha on eBible.org, each in a new tab.</li>
+                <li><strong>“Go deeper,”</strong> beside a chapter’s heading or
+                  at its end, lists what goes with the chapter: podcast
+                  episodes, articles, its key terms, and the book’s
+                  introduction.</li>
+              </ul>
+            </section>
+
+            <section class="nbhelp__topic" aria-labelledby="copy-share">
+              <h3 id="copy-share">Copying, sharing, and printing</h3>
+              <p>
+                Press a verse’s number for its menu. While the menu is open,
+                press another number to take in every verse between them. For
+                only some of the words, select them, and the same choices
+                appear beside them.
+              </p>
+              <ul>
+                <li><strong>Copy:</strong> “Copy text” copies the words with
+                  their reference and a link, and “Copy link” the link alone.
+                  “Copy with footnotes” adds the notes those verses cite and
+                  the LIT’s notice, ready for a handout.</li>
+                <li><strong>Share:</strong> “Share text…” hands the words to
+                  another app, where your browser can. “Share image…” makes a
+                  picture of the passage, dark (“Ink”) or light (“Paper”),
+                  square or tall. On a computer, the picture is
+                  downloaded.</li>
+                <li><strong>Print:</strong> your browser’s own print command
+                  prints the chapter you are reading with its footnotes, and
+                  leaves out the site’s menus. (To print your notes too, see
+                  <a href="#print-part">Printing with your notes</a>.)</li>
+              </ul>
+              <p>
+                The <a href="/license/">license</a> says how the translation
+                may be quoted and shared.
+              </p>
+            </section>
+
+            <section class="nbhelp__topic" aria-labelledby="shortcuts">
+              <h3 id="shortcuts">Keyboard shortcuts</h3>
+              <p>On a computer, or a tablet with a keyboard:</p>
+              <ul>
+                <li><strong>/</strong> opens search.</li>
+                <li><strong>G</strong> opens the books and their chapters.</li>
+                <li><strong>← and →,</strong> or <strong>[ and ],</strong> go
+                  to the previous or next chapter.</li>
+                <li><strong>H</strong> hides or shows your marks, on a
+                  computer (see <a href="#marking">Marking what you
+                  read</a>).</li>
+              </ul>
+              <p>
+                They do nothing while you are typing. If you dictate to your
+                computer, a spoken word can set one off: turn off “Keyboard
+                shortcuts,” at the foot of Display (the “Aa” button). “The
+                keys,” under it, lists them.
+              </p>
+            </section>
+
+            <section class="nbhelp__topic" aria-labelledby="on-a-phone">
+              <h3 id="on-a-phone">On a phone</h3>
+              <p>
+                While you read, the chapter’s name and “Aa” are at the top of
+                the screen, and “Previous,” “Search,” “Menu,” and “Next” are at
+                the foot. They slide away as you scroll down, and come back as
+                soon as you scroll up. “Menu” opens a list of the site’s other
+                pages.
+              </p>
+              <p>
+                The free <a href="/apps">LIT Bible app</a>, for iPhone, iPad,
+                and Android, holds the whole translation, so you can read it
+                without a connection.
+              </p>
+            </section>
+
+            <p class="nbhelp__back"><a href="#contents">Back to contents</a></p>
+          </section>
+
           {/* ============ 1. Getting started ============ */}
           <section class="nbhelp__part" aria-labelledby="start">
-            <h2 id="start">Getting started</h2>
+            <h2 id="start">Getting started with the study tools</h2>
 
             <section class="nbhelp__topic" aria-labelledby="what-it-is">
-              <h3 id="what-it-is">What Study is</h3>
-              <p>Study has five parts:</p>
+              <h3 id="what-it-is">The study tools</h3>
+              <p>There are five:</p>
               <ul>
                 <li><strong>The Notebook</strong>, which holds your notes,
                   highlights, saved passages, bookmarks, and saved footnotes,
                   and stays with
                   you as you read.</li>
-                <li><strong>Study’s own page</strong>, where panes of tabs sit
-                  side by side: the text, your notes, the footnotes, the Greek,
+                <li><strong>Study</strong>, a page of its own, where panes of tabs
+                  sit side by side: the text, your notes, the footnotes, the Greek,
                   a search, and more.</li>
                 <li><strong>Sheets</strong>, handouts you can print, present, or
                   share.</li>
@@ -208,13 +397,13 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
                 Unless you sync it with an account (being tested, and not open
                 to everyone yet), nothing is sent to the LIT Bible team or
                 anywhere else, so
-                <a href="#copies">back up your Notebook</a> now and then. Study
-                is for computers.
+                <a href="#copies">back up your Notebook</a> now and then. These
+                tools are for computers.
               </p>
             </section>
 
             <section class="nbhelp__topic" aria-labelledby="where-things-are">
-              <h3 id="where-things-are">Where to find each part</h3>
+              <h3 id="where-things-are">Where to find each tool</h3>
               <ul>
                 <li><strong>On a chapter’s page</strong>,
                   <a href="#panel">the Notebook</a> sits beside the text, and
@@ -236,6 +425,8 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
                   (see <a href="#study-places">Places and the sidebar</a>).
                   “Help,” at its foot, has “Help for study tools,” which opens
                   this page.</li>
+                <li><strong>This page</strong> is “Help” in the header’s “About”
+                  menu, and in the footer.</li>
               </ul>
             </section>
 
@@ -630,7 +821,7 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
 
           {/* ============ 3. Places, panes, and tabs ============ */}
           <section class="nbhelp__part" aria-labelledby="desk-page">
-            <h2 id="desk-page">Places, panes, and tabs</h2>
+            <h2 id="desk-page">Study’s places, panes, and tabs</h2>
             <p>
               <a href="/study/">Study</a> shows one place at a time:
               Scripture, the Notebook, a sheet, a collection, or the Trash.
@@ -1841,8 +2032,38 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
           <section class="nbhelp__part" aria-labelledby="search">
             <h2 id="search">Search and commands</h2>
 
+            <section class="nbhelp__topic" aria-labelledby="search-site">
+              <h3 id="search-site">Searching the site</h3>
+              <p>
+                Search looks through the translation, the glossary, the
+                articles, and the book introductions. On a chapter’s page it is
+                “Search,” in the line under the header or, on a phone, at the
+                foot of the screen. On other pages it is the magnifier in the
+                header. Results show as you type, and “See all results” opens
+                them on the <a href="/search/">search page</a>.
+              </p>
+              <ul>
+                <li><strong>A reference,</strong> such as “rom 8,” offers to
+                  take you there.</li>
+                <li><strong>Two words or more</strong> find that exact phrase:
+                  “light of the world” finds only the verses with those words
+                  together, in that order. If a phrase finds nothing, try one
+                  word of it.</li>
+                <li><strong>One word</strong> of five letters or more finds its
+                  related forms too: “liberation” also finds “liberate.” Put
+                  the word in quotation marks to find it alone.</li>
+                <li><strong>A subject,</strong> such as “forgiveness,” finds
+                  chapters about it, listed under “Chapters.”</li>
+              </ul>
+              <p>
+                On the search page, each kind of result has a tab, the “All
+                books” menu keeps to one book, and verses can be sorted by
+                relevance or in Bible order.
+              </p>
+            </section>
+
             <section class="nbhelp__topic" aria-labelledby="search-box">
-              <h3 id="search-box">The search box</h3>
+              <h3 id="search-box">The search box on a computer</h3>
               <p>
                 On a computer, the site’s search box also looks in your
                 Notebook. A reference gives two choices: “Go to John 3:16,”
@@ -2188,7 +2409,7 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
 
           {/* ============ 9. Send feedback ============ */}
           <section class="nbhelp__part" aria-labelledby="missing">
-            <h2 id="missing">Send feedback</h2>
+            <h2 id="missing">Get more help</h2>
             <p>
               {feedbackLead} deliberately doesn’t
               measure who uses what, so we only hear what you tell us. If
@@ -2198,6 +2419,21 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
               “Help” at the foot of Study’s sidebar, and in the Notebook’s
               title menu.
             </p>
+            <p>For anything else:</p>
+            <ul>
+              <li><strong>The apps:</strong> write to
+                <a href="/app-support/">App support</a>.</li>
+              <li><strong>A mistake in the translation or its notes, or
+                something that keeps you from using the site:</strong> write
+                through the <a href="/contact/">contact page</a>.
+                <a href="/colophon/">How this site is made</a> says what we
+                promise about accessibility.</li>
+              <li><strong>Questions about the translation itself:</strong> the
+                <a href="/about/#faq">Frequently Asked Questions</a> on the
+                About page answer the most common ones, and the
+                <a href="/glossary/">glossary</a> explains why key words are
+                translated as they are.</li>
+            </ul>
             <p class="nbhelp__back"><a href="#contents">Back to contents</a></p>
           </section>
 

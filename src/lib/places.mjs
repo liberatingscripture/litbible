@@ -16,10 +16,11 @@
 //   2026-12-01, and Release Notes until 2026-12-02; it is at the foot of
 //   Read's picker too (HD-29). No page is listed in two places (BVJ: “It
 //   should only be under one”).
-// - Study's rows are the Study sidebar's places (HD-07). "Help for study
-//   tools" left the menu for the sidebar's foot in Phase 9c (HD-09; Q25), so
-//   the help page is Study's without being a row (STUDY_PAGES). Study shows
-//   only on a computer with Study on.
+// - Study's rows are the Study sidebar's places (HD-07). The help page is
+//   the site's, not Study's, so its row is About's last (BVJ, 2026-12-22;
+//   Q494), where a phone's menu and the footer have it too; Study's sidebar
+//   links it from its foot (HD-09). Study shows only on a computer with
+//   Study on.
 // - A page in no menu marks no place (HD-22): Home, Privacy, the Terms of
 //   Use, the account pages, the 404 page, and Courses until a course opens
 //   (HD-27). The line under the header names such a page alone.
@@ -121,6 +122,7 @@ export const PLACES = deepFreeze([
       { key: "collective", label: "The Collective", href: "/liberating-scripture-collective" },
       { key: "support", label: "Support", href: "/support" },
       { key: "contact", label: "Contact", href: "/contact" },
+      { key: "help", label: "Help", href: "/help" },
     ],
   },
 ]);
@@ -170,15 +172,15 @@ const NO_PLACE = deepFreeze({
   "/whats-new": { name: "What’s new" },
 });
 
-/** Study's pages that no menu lists: the help page, which the sidebar's
- *  foot opens (HD-09); /notebook, the Notebook's old page, which forwards to
- *  its place in Study since Phase 10 (NB-30) and draws no header of its own;
+/** Study's pages that no menu lists: /notebook, the Notebook's old page,
+ *  which forwards to its place in Study since Phase 10 (NB-30) and draws no
+ *  header of its own;
  *  and /sheets and /collections, whose lists and records are Study's places
  *  since Phase 11d and which forward there (/sheets keeps the presenter's
  *  window, the Sheets tour, and a phone's shared sheet). The header marks
  *  Study on them, and like Study's other pages they have no line naming
  *  them. */
-const STUDY_PAGES = deepFreeze(["/study/help", "/notebook", "/sheets", "/collections"]);
+const STUDY_PAGES = deepFreeze(["/notebook", "/sheets", "/collections"]);
 
 /** Pages inside a place's row: the row they belong to, which the line names
  *  as a link back to it. An article is under Articles. */
