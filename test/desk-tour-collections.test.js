@@ -122,7 +122,7 @@ test("the collection cards mark the sidebar's Collections, then the verse menu's
   assert.ok(link.classList.contains("desk-tour-target"));
   assert.ok(!sidebar.querySelector('[data-tour="place-sheets"]').classList.contains("desk-tour-target"));
   const more = card.querySelector(".desk-tour__more a");
-  assert.equal(more.getAttribute("href"), "/study/help/#collections");
+  assert.equal(more.getAttribute("href"), "/help/#collections");
   assert.equal(more.target, "_blank");
   assert.equal(more.rel, "noopener noreferrer");
 

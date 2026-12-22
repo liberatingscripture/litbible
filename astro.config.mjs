@@ -66,9 +66,9 @@ export default defineConfig({
   redirects: {
     '/read-now': '/read',
     '/podcast': '/found-in-translation-podcast',
-    // Study's help page was /notebook/help/ until it covered the whole desk, and
-    // /desk/help/ until Study moved to /study (Phase 9c; /desk itself doesn't forward).
-    '/notebook/help': '/study/help/',
+    // The help page was /notebook/help/ until it covered the whole desk. Its two
+    // addresses since, /desk/help/ and /study/help/, don't forward (queue Q494).
+    '/notebook/help': '/help/',
   },
   integrations: [
     sitemap({
@@ -90,7 +90,7 @@ export default defineConfig({
         // The Study Desk's notebook page and everything under it (noindex utility pages)
         if (slug === 'notebook' || slug.startsWith('notebook/')) return false;
         // Study, a page of its own (noindex: a tool, its words drawn in the browser).
-        // Its help page is in the sitemap since Study's public beta (Featherboa's Phase 14).
+        // The help page (/help) is in the sitemap since Study's public beta (Featherboa's Phase 14).
         if (slug === 'study') return false;
         // A sheet's old address (noindex: it forwards to Study, and holds only the reader's own sheets)
         if (slug === 'sheets' || slug.startsWith('sheets/')) return false;

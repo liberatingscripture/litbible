@@ -1910,8 +1910,20 @@ at all) were not taken.
 
 - **A menu's names match the pages they open.** Study: Notebook, Sheets,
   and Collections, without "My." About: The LIT, Commitments, License, The
-  Collective, Support, and Contact (Apps and Release Notes are Read's,
+  Collective, Support, Contact, and Help (Apps and Release Notes are Read's,
   below).
+- **The help page is the site's, not Study's** (BVJ, 2026-12-22: “Maybe it
+  should be framed as just the site's help page instead of specific to
+  Study. I think of Study as the specific page. Users won't know that the
+  notebook pane on the read pages are part of it.” Then: “it wouldn't be
+  located after /study in the url and it should be organized somewhere else
+  in the nav,” and the H1 “shouldn't say ‘Study Help.’”). It is **"Help," at
+  /help**, About's last row, so the footer and a phone's menu have it, which
+  Study's menu, a computer's alone, could not give it. On the page Study is
+  one tool among five. /study/help doesn't forward. The address and the
+  place under About are Claude's proposals (Q494). This amends "The
+  header"'s "Help for study tools," which keeps its place at the foot of
+  Study's sidebar.
 - **The apps' page is Read's** (BVJ, 2026-12-01: “The apps page should be
   under Read in the nav menus”), the apps being another way to read the
   LIT. On /apps the header's Read is marked, and About's menu and its line's
@@ -3593,7 +3605,7 @@ section above, this one holds.
   right under the claim and the name, John 1 after them.
 - **New addresses**: `/license`, `/colophon`, `/settings` for All
   settings (retired before the launch, Q492), `/study/help` for the help
-  page, and `/whats-new`.
+  page (`/help` since 2026-12-22, Q494), and `/whats-new`.
 
 Decided later, outside a checkpoint:
 

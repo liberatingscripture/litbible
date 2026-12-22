@@ -1618,7 +1618,7 @@ as written, with three changes:
   Notebook was added on December 19, 2026.” Its sentence went on “was
   added to your Notebook,” which named the Notebook twice.
 
-**The help page says it too** (`/study/help/`, “End-to-end
+**The help page says it too** (`/help/`, “End-to-end
 encryption”): “Follows my account: your passkey opens your Notebook as
 well as signing you in, so your Notebook is there when you sign in with
 it on a new device.”
@@ -3424,7 +3424,7 @@ anyone to the beta. At least to the website beta.”
    account pages (sign-in, setup, joining, devices, the recovery code, and
    the spare key), the notice's sentences, and what accounts added to
    `/privacy`, `/terms/`, and `/delete-account/`.
-2. **What's out**: Study's help page (`src/pages/study/help.astro`) and
+2. **What's out**: the help page (`src/pages/help.astro`) and
    the cards of the three tours (the notebook's, Study's, and the
    Sheets': `TOUR_STEPS`, `DESK_TOUR_STEPS`, and `SHEET_TOUR_STEPS` in
    `src/lib/desk-first-use.mjs`, with their parts' names), which BVJ

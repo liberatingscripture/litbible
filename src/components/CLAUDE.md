@@ -29,9 +29,10 @@ introduction on a phone has the phone's two bars instead
   led from Checkpoint A (Q169; before that it opened the passage picker's
   panel, FP-15). `placeOf` counts /read as a Read page (`readPage`, row and
   name "Scripture") and a chapter or an introduction as inside that row, so
-  the menus mark Scripture there. Study's menu has no Help row since Phase 9c
-  (HD-09, Q25): help is the sidebar's, and /study/help marks Study with no
-  row (`STUDY_PAGES`). Under its rows it offers "Take the tour," the
+  the menus mark Scripture there. **Help is About's last row, never
+  Study's** (BVJ, 2026-12-22; Q494): /help is the site's help page, and
+  Study's menu shows only on a computer. Under its rows Study's menu offers
+  "Take the tour," the
   notebook tour Home's Study panel offers, to a first-time visitor (NX-22,
   Q26): drawn hidden with `data-tour-offer` (an offer, not a place, so
   not in `places.mjs`), and shown by `src/scripts/tour-offer.js`, which
@@ -410,8 +411,8 @@ above; `SITE-FEATHERBOA.md`, "Nothing interrupts the reader").
      anchor `#john-8-p9`, a Read View verse `#john-3-v16`);
   3. never on the pages BVJ named (2026-12-03; `SUPPRESSED_PATHS`):
      `/whats-new`, `/support`, `/contact` and `/app-support` with their
-     thanks pages, `/unsubscribe`, Study's pages
-     (`/study`, `/study/help`, `/notebook`, `/sheets`, `/collections`; E73),
+     thanks pages, `/unsubscribe`, `/help` (Study's when BVJ named them),
+     Study's pages (`/study`, `/notebook`, `/sheets`, `/collections`; E73),
      and the account pages (`/account`,
      `/account/connect`, `/delete-account`), most of them opened mid-task.
      BVJ named the rest as yes: Home, `/read`, `/apps`, `/release-notes`,

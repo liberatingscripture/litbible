@@ -97,7 +97,7 @@ export const COMMANDS = Object.freeze([
     name: () => "Ways to keep your Notebook",
     keywords: ["sync", "help", "where"],
     needs: null,
-    href: "/study/help/",
+    href: "/help/",
   },
   {
     id: "tour",

@@ -1,10 +1,14 @@
 ---
-// Help for Study, the study tools for reading on a computer, a public beta
-// since Featherboa's merge (Phase 14; STUDY-DESK.md M12, D6; Audit 3, NB3-4
-// and decision 5): one page for all of it, the Notebook, Study's places,
-// sheets, collections, and the Greek. It was /notebook/help/ (that address
-// redirects here), then /desk/help/ until Phase 9c (that one doesn't
-// forward). A static page that reads without Study, on a phone too: indexed
+// The site's help page, "Help" under About (BVJ, 2026-12-22: “just the
+// site's help page instead of specific to Study”; queue Q494). Study is the
+// page at /study; the Notebook, sheets, collections, and the Greek are named
+// beside it, never as parts of it, since a reader who meets the Notebook on a
+// chapter's page doesn't know it as Study's. What it explains so far is those
+// tools, a public beta since Featherboa's merge (Phase 14; STUDY-DESK.md M12,
+// D6; Audit 3, NB3-4 and decision 5). It was /notebook/help/ (that address
+// redirects here), then /desk/help/ until Phase 9c and /study/help/ until
+// Q494 (those two don't forward: only the preview's readers had them). A
+// static page that reads without Study, on a phone too: indexed
 // and in the sitemap since the beta opened (queue Q386), and (as every
 // generic page) out of Pagefind. The Notebook's title menu, the tours, and
 // Study's sidebar foot link here.
@@ -25,11 +29,11 @@
 //   same test fails for a row with no heading, and a heading with no row.
 // - Nothing is folded away: no <details>, no script. Find-in-page and an
 //   anchor must reach every word.
-import { DESK_STAGE, FEEDBACK_HREF, FEEDBACK_LABEL } from "../../lib/desk-first-use.mjs";
-import { MAX_PANES } from "../../lib/desk-study.mjs";
-import { TRASH_DAYS } from "../../lib/desk-records.mjs";
-import Layout from "../../layouts/Layout.astro";
-import "../../styles/pages/desk-help.css";
+import { DESK_STAGE, FEEDBACK_HREF, FEEDBACK_LABEL } from "../lib/desk-first-use.mjs";
+import { MAX_PANES } from "../lib/desk-study.mjs";
+import { TRASH_DAYS } from "../lib/desk-records.mjs";
+import Layout from "../layouts/Layout.astro";
+import "../styles/pages/desk-help.css";
 
 // The contents: each part's heading (an h2) and its topics (each an h3).
 const parts = [
@@ -37,8 +41,8 @@ const parts = [
     id: "start",
     title: "Getting started",
     topics: [
-      { id: "what-it-is", title: "What Study is" },
-      { id: "where-things-are", title: "Where to find each part" },
+      { id: "what-it-is", title: "The study tools" },
+      { id: "where-things-are", title: "Where to find each tool" },
       { id: "tour", title: "Take a tour" },
     ],
   },
@@ -57,7 +61,7 @@ const parts = [
   },
   {
     id: "desk-page",
-    title: "Places, panes, and tabs",
+    title: "Study’s places, panes, and tabs",
     topics: [
       { id: "desk-open", title: "Opening Study" },
       { id: "study-places", title: "Places and the sidebar" },
@@ -130,9 +134,9 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
 ---
 
 <Layout
-  title="Study help | Liberation and Inclusion Translation"
-  description="Help for Study, the LIT Bible’s study tools for reading on a computer: its places, panes, and tabs, the Notebook, sheets, collections, the Greek, where your notes are kept, and backing up your Notebook."
-  canonical="https://litbible.net/study/help/"
+  title="Help | Liberation and Inclusion Translation"
+  description="Help for LIT Bible’s study tools: marking what you read, your Notebook, Study’s panes and tabs, sheets, collections, the Greek, where your notes are kept, and backing up your Notebook."
+  canonical="https://litbible.net/help/"
 >
   <article class="nbhelp" aria-labelledby="nbhelp-title">
     <div class="nbhelp__layout">
@@ -141,11 +145,13 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
           screen reader meet the page's name before its list. On a wide
           window the grid puts the contents beside both (desk-help.css). */}
       <header class="nbhelp__header">
-        <h1 id="nbhelp-title" class="nbhelp__title">Study help</h1>
+        <h1 id="nbhelp-title" class="nbhelp__title">Help</h1>
         <p class="nbhelp__lede">
-          Study is a set of study tools for reading the LIT on a computer,
-          open to everyone as a beta. This page explains it, and you can read
-          it on any device.
+          This page explains the site’s study tools: your Notebook, Study,
+          sheets, collections, and the Greek. They are made for a computer,
+          and open to everyone as a beta. On a phone or tablet, the free
+          <a href="/apps">LIT Bible app</a> keeps your notes, highlights, and
+          bookmarks.
         </p>
       </header>
 
@@ -174,15 +180,15 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
             <h2 id="start">Getting started</h2>
 
             <section class="nbhelp__topic" aria-labelledby="what-it-is">
-              <h3 id="what-it-is">What Study is</h3>
-              <p>Study has five parts:</p>
+              <h3 id="what-it-is">The study tools</h3>
+              <p>There are five:</p>
               <ul>
                 <li><strong>The Notebook</strong>, which holds your notes,
                   highlights, saved passages, bookmarks, and saved footnotes,
                   and stays with
                   you as you read.</li>
-                <li><strong>Study’s own page</strong>, where panes of tabs sit
-                  side by side: the text, your notes, the footnotes, the Greek,
+                <li><strong>Study</strong>, a page of its own, where panes of tabs
+                  sit side by side: the text, your notes, the footnotes, the Greek,
                   a search, and more.</li>
                 <li><strong>Sheets</strong>, handouts you can print, present, or
                   share.</li>
@@ -196,13 +202,13 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
                 Unless you sync it with an account (being tested, and not open
                 to everyone yet), nothing is sent to the LIT Bible team or
                 anywhere else, so
-                <a href="#copies">back up your Notebook</a> now and then. Study
-                is for computers.
+                <a href="#copies">back up your Notebook</a> now and then. These
+                tools are for computers.
               </p>
             </section>
 
             <section class="nbhelp__topic" aria-labelledby="where-things-are">
-              <h3 id="where-things-are">Where to find each part</h3>
+              <h3 id="where-things-are">Where to find each tool</h3>
               <ul>
                 <li><strong>On a chapter’s page</strong>,
                   <a href="#panel">the Notebook</a> sits beside the text, and
@@ -224,6 +230,8 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
                   (see <a href="#study-places">Places and the sidebar</a>).
                   “Help,” at its foot, has “Help for study tools,” which opens
                   this page.</li>
+                <li><strong>This page</strong> is “Help” in the header’s “About”
+                  menu, and in the footer.</li>
               </ul>
             </section>
 
@@ -611,7 +619,7 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
 
           {/* ============ 3. Places, panes, and tabs ============ */}
           <section class="nbhelp__part" aria-labelledby="desk-page">
-            <h2 id="desk-page">Places, panes, and tabs</h2>
+            <h2 id="desk-page">Study’s places, panes, and tabs</h2>
             <p>
               <a href="/study/">Study</a> shows one place at a time:
               Scripture, the Notebook, a sheet, a collection, or the Trash.

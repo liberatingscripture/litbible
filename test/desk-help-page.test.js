@@ -1,12 +1,12 @@
-// The Study Desk's help page (src/pages/study/help.astro, /desk/help until
-// Phase 9c; E125, BVJ 2026-11-12):
+// The site's help page (src/pages/help.astro, /study/help until Q494;
+// E125, BVJ 2026-11-12):
 // its contents list reaches every heading, and every address a link or a
 // record may cite still lands on its topic.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-const src = readFileSync(new URL("../src/pages/study/help.astro", import.meta.url), "utf8");
+const src = readFileSync(new URL("../src/pages/help.astro", import.meta.url), "utf8");
 const [, front, body] = src.split(/^---\r?$/m);
 
 /** The ids the contents list names (`parts` in the frontmatter). */
@@ -29,12 +29,19 @@ test("every address the help page had before E125 is still a heading's", () => {
   ];
   for (const id of old) assert.ok(headings.includes(id), `#${id} is gone`);
   const firstUse = readFileSync(new URL("../src/lib/desk-first-use.mjs", import.meta.url), "utf8");
-  assert.ok(firstUse.includes('"/study/help/#ways-to-keep"'), "WAYS_HREF still names the address checked here");
+  assert.ok(firstUse.includes('"/help/#ways-to-keep"'), "WAYS_HREF still names the address checked here");
 });
 
 test("every link within the help page lands on an id it has", () => {
   const ids = new Set([...body.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]));
   for (const [, id] of body.matchAll(/href="#([^"]+)"/g)) assert.ok(ids.has(id), `#${id} has no target`);
+});
+
+test("it is the site's help page, and Study is one of the tools it explains (BVJ, 2026-12-22; Q494)", () => {
+  assert.match(body, /<h1[^>]*>Help<\/h1>/);
+  assert.match(body, /title="Help \| /);
+  assert.match(body, /canonical="https:\/\/litbible\.net\/help\/"/);
+  assert.doesNotMatch(body, /Study help|Study has five parts/i);
 });
 
 // The page reads whole without any script of its own.
