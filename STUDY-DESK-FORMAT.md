@@ -2023,7 +2023,8 @@ or `lost` mark shows a notice. The two apps' wording for it is worth keeping:
 
 **The website's notice, proposed for draft 2** (built on its preview
 2026-10-10 and approved by BVJ the same day; `src/lib/desk-change.mjs`).
-The apps still have to agree it. Three refinements of the rule above:
+**Agreed**: BDR's yes of 2026-12-18 to every point this file still left to
+BDR covers it (BVJ, 2026-12-21). Three refinements of the rule above:
 - **A change of typography alone carries no notice.** Where the words a
   `changed` mark is carried to differ from its `exact` only in quotes,
   dashes and spacing (STUDY-DESK.md, N3 and C3; the August 2026 passes
@@ -2068,8 +2069,9 @@ the end such a mark falls to `verse`, with the notice:
 The vectors carry both numbers (`minContext`, `changedGrowth`) and five cases
 for them.
 
-**Spec version 3** (audit 2, FA2-f and FA2-g, DI-1 and DI-2; **proposed by
-Claude 2026-11-03, for BVJ's decision 4 and BDR's agreement**). Three
+**Spec version 3** (audit 2, FA2-f and FA2-g, DI-1 and DI-2; proposed by
+Claude 2026-11-03; **BVJ's decision 4, the same day, and BDR's yes of
+2026-12-18** to every point this file still left to BDR). Three
 changes to finding a mark again, all in `anchor-core.mjs`:
 - **The floor holds for one occurrence too.** A single occurrence of `exact`
   is taken only when `min(8, prefix + suffix length)` characters of context
