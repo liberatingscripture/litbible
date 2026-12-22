@@ -60,7 +60,7 @@ test("E146: Cancel with words asks, and the row becomes Discard changes, Cancel,
   assert.equal(panel.isConnected, true, "the editor stays");
   assert.deepEqual(row(panel), ["Discard changes", "Cancel", "Save"]);
   assert.equal(message.hidden, false);
-  assert.match(message.textContent, /^Your changes aren’t saved yet\. Save them, discard them, or choose Cancel to keep writing\.$/);
+  assert.match(message.textContent, /^Your changes aren’t saved yet\. Save them, discard them, or press Cancel to keep writing\.$/);
 });
 
 test("E146: Cancel while it asks keeps the editor and the words, and puts the row back", () => {

@@ -85,4 +85,9 @@ test("the rules' reader leaves comments out and keeps what a reader sees", () =>
   assert.deepEqual(find('"Switch to Read View"', "views"), ["Read View"]);
   assert.deepEqual(find('"Open the Scripture page"', "scripture-page"), ["Scripture page"]);
   assert.deepEqual(find('"on Scripture pages"', "scripture-page"), ["Scripture pages"]);
+  assert.deepEqual(find('"Click another verse number."', "click"), ["Click another"]);
+  assert.deepEqual(find('"with nothing to click or solve"', "click"), []);
+  const inLib = (line) => findLabels([{ rel: "src/lib/x.mjs", lines: [line] }]).filter((f) => f.rule === "choose-button").map((f) => f.text);
+  assert.deepEqual(inLib('"Choose “Review” to read it."'), ["Choose “Review”"]);
+  assert.deepEqual(inLib('"Opens Print. Choose “Save as PDF” there."'), []);
 });

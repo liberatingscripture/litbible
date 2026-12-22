@@ -1889,7 +1889,7 @@ export function createSearchPane({ paneId, env, getPlace, sheets = { addTarget, 
           "greek-readback",
           greekState.exact
             ? "This exact form doesn’t occur. Clear “Exact form only” to see every form."
-            : "No occurrences in the selected book.",
+            : "No occurrences in the chosen book.",
         ),
       );
       return "";

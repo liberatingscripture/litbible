@@ -596,7 +596,7 @@ export function createMineTab({ store, storeError, scope: pageScope = null, addA
       ? emptyWords(marks.length, { words: false })
       : scope === "chapter"
         ? typeof pageScope.empty === "function" ? pageScope.empty(following) : pageScope.empty
-        : "Nothing kept yet. On a chapter, select a verse number and choose “Note,” “Highlight,” or “Bookmark.”";
+        : "Nothing kept yet. On a chapter, press a verse number and choose “Note,” “Highlight,” or “Bookmark.”";
     // What the Notebook holds beyond this chapter, under its empty line.
     if (onward) {
       onward.hidden = empty.hidden || narrowedAway || scope !== "chapter" || lastTotal === 0;

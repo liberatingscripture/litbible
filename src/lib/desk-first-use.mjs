@@ -183,7 +183,7 @@ export const TOUR_STEPS = [
     title: "The verse menu",
     body: {
       study:
-        "Select a verse number to open its menu. “Highlight,” “Note,” “Save,” “Bookmark,” and “Copy” show their choices beneath. Select any words instead, and they work on just those words. “Add to sheet…” puts the verse on one of your sheets, and “Save” keeps it in your Notebook, and in your collections if you choose.",
+        "Press a verse number to open its menu. “Highlight” marks the verse at once, “Note” opens a note, and “Save,” “Bookmark,” “Copy,” and “Share” show their choices beneath. “Save” keeps the verse in your Notebook, and in your collections if you choose, and “Add to sheet…” puts it on one of your sheets. Select any words instead, and “Highlight,” “Note,” and “Copy” work on just those words.",
       prose: "Select any words. The panel that opens has a “Notebook” row with “Add a note.”",
     },
   },
@@ -196,7 +196,7 @@ export const TOUR_STEPS = [
     title: "Writing a note",
     body: {
       default:
-        "“Note” opens this. Choose a marker, write in your own words, and choose “Save.” During the tour saving is off, so nothing here is kept.",
+        "“Note” opens this. Choose a marker, write in your own words, and press “Save.” During the tour saving is off, so nothing here is kept.",
     },
   },
   {
@@ -208,9 +208,9 @@ export const TOUR_STEPS = [
     title: "Your notes in the margin",
     body: {
       study:
-        "A note shows in the margin beside the words it’s on. Select it to read it, then “Edit” to change or delete it. Nothing is added to the scripture.",
+        "A note shows in the margin beside the words it’s on, as its marker alone when the Notebook sits beside the text. Press it to read it, then “Edit” to change or delete it. Nothing is added to the scripture.",
       prose:
-        "A note shows in the margin beside the words it’s on. Select it to read it, then “Edit” to change or delete it. Nothing is added to the page’s own text.",
+        "A note shows in the margin beside the words it’s on. Press it to read it, then “Edit” to change or delete it. Nothing is added to the page’s own text.",
     },
   },
   {
@@ -221,9 +221,9 @@ export const TOUR_STEPS = [
     title: "The Notebook",
     body: {
       study:
-        "The Notebook tab lists what you’ve kept in the chapter you’re reading, with a link to the whole Notebook. Select one to go to it. The title above the tabs opens a menu of the rest: printing, Notebook actions, this tour, and help.",
+        "The Notebook tab lists what you’ve kept in the chapter you’re reading, with a link to the whole Notebook. Press one to go to it. The title above the tabs opens a menu of the rest: printing, Notebook actions, this tour, and help.",
       default:
-        "This lists what you’ve kept. Select one to go to it.",
+        "This lists what you’ve kept. Press one to go to it.",
     },
   },
   {
@@ -246,7 +246,7 @@ export const TOUR_STEPS = [
     title: "Save footnotes",
     body: {
       default:
-        "Select a footnote letter, then the pin button, “Save footnote” (it fills in once saved), to keep that footnote in the Notebook tab, under “Saved footnotes,” where it stays in reach as you read.",
+        "Press a footnote letter, then its pin. A small window opens, and “Save” there keeps that footnote in the Notebook tab, under “Saved footnotes,” where it stays in reach as you read. The pin fills in once the footnote is saved.",
     },
   },
   {
@@ -260,7 +260,7 @@ export const TOUR_STEPS = [
     title: "“Footnotes”",
     body: {
       default:
-        "Every footnote in the chapter you’re reading, each one whole, so you can read them beside the text. A footnote letter still opens its own footnote beside its line.",
+        "Every footnote in a chapter, each one whole, so you can read them beside the text. The tab opens at the chapter you’re reading and stays there as you read on, unless you open its lock. A footnote letter still opens its own footnote beside its line.",
     },
   },
   {
@@ -494,7 +494,7 @@ export const DESK_TOUR_STEPS = [
     title: "Your panes",
     body: {
       default:
-        "Each pane is a row of tabs, and each tab shows one thing: the LIT, the Greek, your notes, and more. More, at the end of a row, opens something else in the pane or moves the tab there; drag a tab along its row or onto another pane to move it, or to the right edge for a new pane (up to three), and × closes it. For the tour, Study shows the panes a new reader starts with, and yours come back at the end.",
+        "Each pane is a row of tabs, and each tab shows one thing: the LIT, the Greek, your notes, and more. More, at the end of a row, opens something else in the pane or moves the tab. You can also drag a tab along its row, onto another pane, or to the right edge for a new pane (up to three). × closes it. For the tour, Study shows the panes a new reader starts with, and yours come back at the end.",
     },
   },
   {
@@ -505,7 +505,7 @@ export const DESK_TOUR_STEPS = [
     title: "Notebook",
     body: {
       default:
-        "What you’ve kept in the chapter you’re reading: notes, highlights, bookmarks, saved passages, and saved footnotes, with a link to the whole Notebook. A bookmark moves as you read, so it keeps your place through a book.",
+        "What you’ve kept in the chapter you’re reading: notes, highlights, bookmarks, saved passages, and saved footnotes, with a link to the whole Notebook. While a bookmark follows you, it moves as you read, so it keeps your place through a book.",
     },
     more: "See how to make them: the Notebook tour",
   },
@@ -516,7 +516,7 @@ export const DESK_TOUR_STEPS = [
     title: "Reading in sync",
     body: {
       default:
-        "The Notebook, This verse, Greek, and Footnotes tabs follow the LIT. Move through the LIT, and they move with it. With two LIT tabs open, they follow the one marked “Lead.” Close a tab’s lock, at the end of its passage, and it stays where it is.",
+        "The Notebook, This verse, Greek, and Footnotes tabs follow the LIT. Move through the LIT, and they move with it. With two LIT tabs open, they follow the one marked “Lead.” Close the lock on This verse, Greek, or Footnotes, at the end of its passage, and that tab stays where it is.",
     },
   },
   // Sheets (E59; BVJ, 2026-11-08): what one is. Its link opens the Sheets
@@ -545,7 +545,7 @@ export const DESK_TOUR_STEPS = [
     title: "Collections",
     body: {
       default:
-        "A collection gathers notes, highlights, saved passages, sheets, and passages for one purpose, such as a class or a sermon series. Nothing is copied: change a note, and the collection shows the change. Collections, in the sidebar, lists your newest, and “New…” at its foot starts one.",
+        "A collection gathers notes, highlights, saved passages, bookmarks, saved footnotes, sheets, and passages for one purpose, such as a class or a sermon series. Nothing is copied: change a note, and the collection shows the change. Collections, in the sidebar, lists your newest, and “New…” at its foot starts one.",
     },
     more: "More on the help page: How collections work",
   },
@@ -557,7 +557,7 @@ export const DESK_TOUR_STEPS = [
     title: "Adding to a collection",
     body: {
       default:
-        "Select a verse number in the LIT to open its menu: “Save” keeps the verse in your Notebook, and its “Collections” put it in one of your collections, or a new one. In the Notebook tab, a row’s “Add to collection…” does the same for what you’ve kept, and a collection’s own “Add” brings in a sheet or a label’s saved passages. Nothing is saved here.",
+        "Press a verse number in the LIT to open its menu: “Save” keeps the verse in your Notebook, and its “Collections” puts it in one of your collections, or a new one. In the Notebook tab, a row’s “Add to collection…” does the same for what you’ve kept, and a collection’s own “Add” brings in a sheet or a label’s saved passages. Nothing is saved here.",
     },
   },
   // The commands moved out of the title menu into a row under the header
@@ -571,7 +571,7 @@ export const DESK_TOUR_STEPS = [
     title: "The commands",
     body: {
       default:
-        `Under the header: Panes (${countsInWords(MAX_PANES)}) and Full screen. The icon at the sidebar’s top folds it to icons, and opens it again. At its foot, “New…” starts a sheet or a collection, and Help has the help page, this tour, and feedback. To print a chapter, choose “Print…” in its LIT tab’s More.`,
+        `Under the header: Panes (${countsInWords(MAX_PANES)}) and Full screen. The icon at the sidebar’s top folds it to icons, and opens it again. At its foot, “New…” starts a sheet or a collection, and Help has the help page, this tour, and feedback. To print a chapter, press “Print…” in its LIT tab’s More.`,
     },
   },
 ];
@@ -610,7 +610,7 @@ export const SHEET_TOUR_STEPS = [
     title: "Sheets",
     body: {
       default:
-        "A sheet gathers passages and your own words into a handout for a study, a class, or a sermon. Yours are listed here: press one to open it, or hold Ctrl or ⌘ as you press to choose it instead, and “Duplicate,” “Add to collection…,” and “Delete…” take the place of the buttons at the top. “Import sheet file” opens a file someone sent you. What you had open comes back when the tour ends.",
+        "A sheet gathers passages and your own words into a handout for a study, a class, or a sermon. Yours are listed here. Press one to choose it (Ctrl or ⌘ adds more), and “Open,” “Duplicate,” “Add to collection…,” and “Delete…” take the place of the buttons at the top. “Import sheet file” opens a file someone sent you. What you had open comes back when the tour ends.",
     },
   },
   {
@@ -654,7 +654,7 @@ export const SHEET_TOUR_STEPS = [
     title: "Blanks and footnotes",
     body: {
       default:
-        "A passage shows today’s wording of the LIT, and the sheet says when it changes. Click any words in it to leave a blank for the group to fill in: a small menu shows what the Participant’s copy will print, and “Blank” makes it. Key terms are outlined, ready to blank in one press. “All blanks” lists the gaps with their hints, and “Footnotes” chooses which of the LIT’s notes print. A passage was added here for the tour.",
+        "A passage shows today’s wording of the LIT, and the sheet says when it changes. Press any word in it, or select several, to leave a blank for the group to fill in: a small menu shows what the participant’s copy will print, and “Blank” makes it. Key terms are outlined, ready to blank in one press. “All blanks” lists the gaps with their hints, and “Footnotes” chooses which of the LIT’s notes print. A passage was added here for the tour.",
     },
   },
   {

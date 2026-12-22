@@ -253,7 +253,7 @@ export function openNoteEditor({
   // discards, so asking never traps anyone.
   const discardButton = panel.querySelector(".desk-editor__discard");
   const deleteButton = panel.querySelector(".desk-editor__delete");
-  const ASKING = "Your changes aren’t saved yet. Save them, discard them, or choose Cancel to keep writing.";
+  const ASKING = "Your changes aren’t saved yet. Save them, discard them, or press Cancel to keep writing.";
   let asking = false;
   const ask = (on) => {
     asking = on;
@@ -363,7 +363,7 @@ export function openNoteEditor({
   });
   if (back) {
     error.hidden = false;
-    error.textContent = "Your unsaved words from earlier are back. Choose Save to keep them.";
+    error.textContent = "Your unsaved words from earlier are back. Press Save to keep them.";
   }
   body.focus({ preventScroll: true });
   // Opening words are followed by the cursor, ready for the reader's own.

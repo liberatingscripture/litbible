@@ -65,7 +65,7 @@ test("with no word chosen the card is the hint alone, and the tab's title is rea
   assert.ok(title.classList.contains("sr-only"));
   const hint = $(".desk-greek__hint");
   assert.equal(hint.hidden, false);
-  assert.match(hint.textContent, /^Select a word to see its dictionary entry\./);
+  assert.match(hint.textContent, /^Press a word to see its dictionary entry\./);
   for (const sel of [".desk-greek__more", ".desk-greek__dict", ".desk-greek__close", ".desk-greek__find", ".desk-greek__actions"]) {
     assert.equal($(sel).hidden, true, `${sel} waits for a word`);
   }

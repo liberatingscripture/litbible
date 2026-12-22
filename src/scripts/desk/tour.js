@@ -67,7 +67,7 @@ const SETTLE_MS = 450; // a selection panel opens 200ms after the selection sett
 const EXAMPLE_NOTE =
   "An example. Your own words go here: a question, a connection, something to come back to.";
 const EXAMPLE_MARGIN =
-  "An example note. Yours sit here in the margin, beside the words they’re on. A long one shows three lines until you hover over it or select it, and then the rest of it appears, the way this one does.";
+  "An example note. Yours sit here in the margin, beside the words they’re on. A long one shows three lines until you hover over it or press it, and then the rest of it appears, the way this one does.";
 
 const visible = (e) => Boolean(e && e.getClientRects().length && e.getBoundingClientRect().width > 4);
 // Every chapter's words the page holds: its own, and each it reads on into

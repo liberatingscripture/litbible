@@ -193,7 +193,7 @@ export const madeNewWords = (provider) =>
 /** The sign-in screen's note once that new account is deleted. */
 export const madeNewGoneWords = (provider) => {
   const name = PROVIDER_NAMES[provider];
-  const next = name ? ` To sign in with ${name} next time, choose “Add Sign in with ${name}” on your account’s page.` : "";
+  const next = name ? ` To sign in with ${name} next time, press “Add Sign in with ${name}” on your account’s page.` : "";
   return `The new account was deleted. Sign in to your account the way you did before.${next}`;
 };
 
@@ -299,7 +299,7 @@ export const WORDS = Object.freeze({
 
   /* Deleting */
   deleteTitle: "Delete your account",
-  deleteSignIn: "Sign in to the account you want to delete. Nothing is deleted until you choose “Delete account…” and confirm.",
+  deleteSignIn: "Sign in to the account you want to delete. Nothing is deleted until you press “Delete account…” and confirm.",
   deleteOpen: "Delete account…",
   deleteAtOnce:
     "This deletes your account and the synced copy of your Notebook now, for every device. It can’t be undone. The Notebook on each of your devices stays where it is.",
@@ -361,7 +361,7 @@ export const WORDS = Object.freeze({
   joinPasskeyNo: "That passkey can’t open your Notebook in this browser. Try one of the other ways.",
   joinApprove: "Approve from another device",
   joinApproveLede:
-    "On a device that already has your Notebook, open your account (in the app: Settings, then Account), choose “Add a device,” and enter this code or scan it. The code works for 10 minutes.",
+    "On a device that already has your Notebook, open your account (in the app: Settings, then Account), press “Add a device,” and enter this code or scan it. The code works for 10 minutes.",
   joinWaiting: "Waiting for the other device…",
   joinTypeInstead: "Enter a code from the other device instead",
   joinTypeLabel: "The code the other device shows",
@@ -455,7 +455,7 @@ export const WORDS = Object.freeze({
   removeOffer: "For a device you no longer trust, you can also turn on end-to-end encryption. After that, signing in alone opens nothing.",
   /* After a notice of a sign-in that opened the notebook: where to act on it */
   handedWhere: "If that wasn’t you, remove any device you don’t know under “Devices,” and turn on end-to-end encryption.",
-  handedWhereAway: "If that wasn’t you, choose “Review” to remove any device you don’t know and turn on end-to-end encryption.",
+  handedWhereAway: "If that wasn’t you, press “Review” to remove any device you don’t know and turn on end-to-end encryption.",
   recoveryTitle: "Recovery code",
   recoveryHave: "You have a recovery code. If you’ve lost it, or someone else may have seen it, make a new one. The old code stops working.",
   recoveryNone: "Your Notebook has no recovery code. Make one, so that you can open your Notebook if you lose your devices.",
@@ -688,7 +688,7 @@ export function failureWords(error) {
   if (name === "Offline") return "The Notebook service can’t be reached. Check your connection and try again. Nothing was changed.";
   if (name === "PasskeyStopped") {
     if (error.why === "canceled") return "The passkey prompt was closed, so nothing was changed.";
-    if (error.why === "exists") return "Your browser or password manager already has a passkey for this account. Choose “Sign in with a passkey” instead.";
+    if (error.why === "exists") return "Your browser or password manager already has a passkey for this account. Press “Sign in with a passkey” instead.";
     if (error.why === "unsupported") return WORDS.noPasskeys;
     return "The passkey didn’t work, and nothing was changed. Try again.";
   }
@@ -722,7 +722,7 @@ export function failureWords(error) {
   if (name === "AccountRefusal") {
     const is = (word, about) => (typeof error.is === "function" ? error.is(word, about) : error.word === word);
     if (is("not_allowed", "look_only")) return WORDS.lookOnly;
-    if (is("passkey_refused", "unknown")) return "That passkey doesn’t belong to an account here. If you’re new, choose “Create account.”";
+    if (is("passkey_refused", "unknown")) return "That passkey doesn’t belong to an account here. If you’re new, press “Create account.”";
     if (is("passkey_refused")) return "The passkey wasn’t accepted, and nothing was changed. Try again.";
     if (is("not_allowed", "turnstile")) return "The check that you’re a person didn’t pass. Try again.";
     if (is("not_allowed", "last_way")) return WORDS.wayLast;

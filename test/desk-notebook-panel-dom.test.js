@@ -139,7 +139,7 @@ test("the Notebook tab heads its list with the chapter in view and a link to the
 test("a chapter holding nothing says so in one sentence, with Show me how, which asks for the tour", async () => {
   const empty = await until(() => $$("#deskTabpanel-mine .desk-panel__empty").find((p) => !p.hidden), "the empty line");
   // "Nothing kept," since the tab holds more than notes (BVJ, 2026-12-01, Q418).
-  assert.equal(empty.textContent, "Nothing kept in John 3 yet. Select a verse number or any words, then choose Note, Highlight, or Bookmark.");
+  assert.equal(empty.textContent, "Nothing kept in John 3 yet. Press a verse number or select any words, then choose Note, Highlight, or Bookmark.");
   const how = $(".desk-mine__how");
   assert.equal(how.hidden, false);
   assert.equal(how.textContent, "Show me how");

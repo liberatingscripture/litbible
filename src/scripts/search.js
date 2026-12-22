@@ -836,7 +836,7 @@ function writeGreekStatus() {
   } else if (!greek.lemmas.length) {
     statusEl.textContent = `No Greek words match “${c.displayQ}.”`;
   } else if (!greek.total) {
-    statusEl.innerHTML = `No occurrences of ${word} in the selected book.`;
+    statusEl.innerHTML = `No occurrences of ${word} in the chosen book.`;
   } else {
     statusEl.innerHTML = `${greek.total} Greek occurrence${greek.total === 1 ? "" : "s"} of ${word}`;
   }

@@ -151,7 +151,7 @@ export const WHATS_NEW = Object.freeze([
       {
         heading: "Study, in a public beta",
         text: [
-          "Choose Study in the header, and the text sits beside your notes, its footnotes, and the Greek, in up to three panes you arrange as you like. Fold the sidebar to its icons, and the panes take its room.",
+          "Open Study from the header, and the text sits beside your notes, its footnotes, and the Greek, in up to three panes you arrange as you like. Fold the sidebar to its icons, and the panes take its room.",
         ],
         pictures: [
           {
@@ -177,7 +177,7 @@ export const WHATS_NEW = Object.freeze([
           },
           {
             name: "The Greek",
-            text: "The Greek tab shows the Greek text beside the LIT. Choose any word for its dictionary form, its parsing, and every place it appears.",
+            text: "The Greek tab shows the Greek text beside the LIT. Press any word for its dictionary form, its parsing, and a dictionary entry. “Find this word” then searches for every place it appears.",
           },
         ],
       },

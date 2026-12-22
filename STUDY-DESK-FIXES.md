@@ -8978,6 +8978,52 @@ word for word:
   of “add or remove ways now.” The help page already said “change your
   ways to sign in.”
   Status: done (PR #957, and the pull request answering ask 59).
+- **E331, wording: the help page and the tours, brought up to date, with
+  one verb each.** BVJ, 2026-12-21, on the review board of both: “Fix
+  anything that's out of date,” “Collections should be its own part,” and
+  “Press and click should be consolidated to press. If choose and select
+  are just being used to mean ‘press’, then they should be consolidated
+  too. ‘Select’ should be used if it means dragging to highlight and select
+  a section of text, not if it means to press a button or link. ‘Choose’
+  should only be used when it's about making a choice between options, not
+  when it's just being used as a synonym for ‘press.’” **Built:**
+  1. *The verbs*, on the help page (`/help` now, Q494; `/study/help` then)
+     and in the three tours' cards
+     (`desk-first-use.mjs`): a control, a key, a row, a word, a letter, or
+     a verse number is pressed; words dragged over are selected, as Shift
+     extends them; choosing is between options (a template, a color, the
+     rows to act on). “Click” and “pick” are gone from both
+     (`test/desk-help-page.test.js`). Quoted labels stay as the product
+     has them (“Select,” “Choose all”).
+  2. *Collections is a part of its own* (nine parts), after Sheets, in
+     seven topics. `#collections` is its heading now, with “How collections
+     work” right under it, so the links that say so still land there.
+  3. *What was out of date*, each checked in the code: among them, the
+     verse menu's “Add to collection…” (gone with E324), a press on a list's
+     row choosing it (E286), a footnote's letter, the page's own footnote
+     list (hidden where Study runs), what a print of selected words holds,
+     where “Continue” shows, which passage moves pause a bookmark, a
+     collection's things on sheets of their own, the Greek card's “Every
+     place it appears,” where “Select” stands (E284), and the merge in the
+     Back up window. The lines that say accounts are being tested wait for
+     the launch (`account/CLAUDE.md`, rule 11).
+  4. *Study's own messages* (BVJ, the same day, asked whether they should
+     follow the rule: “Yes, fix them too”): 39 sentences, among them the
+     verse menu's “Press another verse number to select a range” (a finger's
+     still says “Tap”), the Greek tab's empty line (E329's, now “Press a word
+     to see its dictionary entry”), the empty Notebook's “Press a verse number
+     or select any words, then choose Note, Highlight, or Bookmark” (NX-13's),
+     a passage's blanks, the Share dialog's, a backup's, and the account
+     pages' (“press “Review””), then `/delete-account`'s steps (BVJ: “Yes,
+     change it”). “Choose” stays where there is a choice: the
+     pick windows, rows, a file, “Save as PDF” in the browser's print window,
+     and where the key lives. The label checker holds it
+     (`test/helpers/featherboa-labels.mjs`: `click`, `choose-button`). What's
+     New's Greek line no longer promises “every place it appears” from the
+     word's card, which “Find this word” searches for. Entries above quote
+     the words as they were.
+  Status: built on the website, for BVJ to review on the board and the
+  branch's preview.
 
 **Work sessions** (proposed by Claude, 2026-11-02; a grouping of the open
 items above, not a decision. E4 is folded into E9, E10 is done on the

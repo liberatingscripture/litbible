@@ -121,7 +121,7 @@ test("Email… stands after Copy link, and a press opens an email holding the sa
   assert.ok(!share.sheet.modules.some((m) => (m.html ?? "").includes("Only the leader")));
   // The status line spoke of the copy last; press Email… again for its words.
   email.click();
-  assert.equal(statusOf(dialog), "Your email program should open with the link in a new message. If nothing opened, choose Copy link and paste it into an email.");
+  assert.equal(statusOf(dialog), "Your email program should open with the link in a new message. If nothing opened, press Copy link and paste it into an email.");
   // The anchor that carried the address is gone again.
   assert.equal(document.querySelectorAll('a[href^="mailto:"]').length, 0);
 });

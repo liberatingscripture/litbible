@@ -34,7 +34,7 @@ import { plural } from "./desk-text.js";
 const WRITE_FAILED = "That couldn’t be saved in this browser, so nothing changed. Try again.";
 
 export const MANAGE_LABELS_LEDE =
-  "Labels are your own tags for saved passages. Choose saved passages in the list, then Label… to put one on them. The Label filter shows the saved passages that carry one.";
+  "Labels are your own tags for saved passages. Choose saved passages in the list, then press Label… to put one on them. The Label filter shows the saved passages that carry one.";
 
 const labelMessages = {
   empty: "Type a name first.",
