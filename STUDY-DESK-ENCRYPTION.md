@@ -1,9 +1,10 @@
-# Encryption for the synced notebook (draft 3)
+# Encryption for the synced notebook (draft 3, frozen on 2026-12-22)
 
-**Status: draft 3, 2026-11-29, checked by BVJ (2026-11-29 and 11-30) and answered by BDR
-(2026-11-29), with the apps’ sentences and vectors written in on 2026-12-13 (step SK2). It adds
-the service’s holder: the spare key BVJ chose on 2026-11-26 (BDR’s level 2), with “End-to-end
-encryption” as each reader’s option. Of the spare key, the reference and the vectors are built
+**Status: frozen on 2026-12-22, as draft 3: written 2026-11-29, checked by BVJ (2026-11-29 and
+11-30) and answered by BDR (2026-11-29), with the apps’ sentences and vectors written in on
+2026-12-13 (step SK2). It adds the service’s holder: the spare key BVJ chose on 2026-11-26
+(BDR’s level 2), with “End-to-end encryption” as each reader’s option. Of the spare key, the
+reference and the vectors are built
 (version 5, step SK2, 2026-12-13), and so is the service (step SK3, 2026-12-13: the third kind of
 holder, the hand-over, and the session that is new; the preview takes it when its pull request
 merges), and so is the website (step SK4, 2026-12-14: its connector and its account pages, in a
@@ -35,16 +36,18 @@ the preview’s, and one is made for production’s** (95). BDR answered the sam
 asked for then are written in (step SK2), each as a pick under “Still open,” 111 to 122, which
 BVJ took as written on 2026-12-13 and BDR confirmed on 2026-12-14.
 
-**It freezes with the record format on 2026-12-22, with the service’s interface** (BVJ,
+**It froze with the record format on 2026-12-22, with the service’s interface** (BVJ,
 2026-12-18; `STUDY-DESK.md` on `claude/featherboa-build`, “Decisions,” 2026-12-22). A change after
 that is a new version (`/2` labels, `v` 2), never a quiet edit (“Order of work,” 4d). **BDR has
 answered every pick this file put to BDR**: BDR’s answers of 2026-11-29 to 1 to 93 (“OK as built”
 to most, and a choice for the rest; 17’s and 90’s came on 2026-12-18) and of later dates to 94 on
 are under each number in “Still open,” and what the freeze wrote in is under “Changed for the
-freeze.” Nothing in “Still open” waits on BDR. **Three of BDR’s answers
+freeze.” Nothing in “Still open” waits on BDR but what ask 60 asks (73). **Three of BDR’s answers
 are not what the service does**: 51 (a passkey’s counter), 65 (deleting while Apple can’t be
-reached), and 73 (Apple’s notices). Each is written under its number, and the service is
-unchanged, so each is a change to the service still to make, or to decline (BVJ’s).
+reached), and 73 (Apple’s notices). Each is written under its number. **BVJ said yes to all
+three on 2026-12-21**, 73 in a way that keeps Apple as a way in, and none is built: the service is
+unchanged. None changes what a client sends. What is left to settle is ask 60 of
+`STUDY-DESK-FOR-THE-APPS.md`.
 
 **The apps’ attestation is designed and not built** (2026-12-18; “The service’s interface,” “The
 apps prove they are the apps”): what the iOS app sends for App Attest and the Android app for
@@ -2223,7 +2226,8 @@ signed-in device:
   has opens it.
 - **If Apple can’t be reached, the account stays, whole.** A token is never dropped unrevoked. A
   device that asked to delete at once is told to try again (`provider`); a request that is due is
-  tried again every hour until Apple answers.
+  tried again every hour until Apple answers. **Decided, and not built** (BVJ, 2026-12-21): about
+  seven days past due the service deletes anyway, the token unrevoked (“Still open,” 65).
 - **The device that deletes it** removes its keyring, device key, signing key, and session at once.
   Its own notebook stays, unless the reader also chooses to erase it there.
 - **Every other device** finds out when it next reaches the service, removes its keys and session,
@@ -3825,6 +3829,8 @@ POST /sign-in/google        { "challenge": "<32 bytes>", "idToken": "<the token>
 - **The counter.** A passkey that keeps none sends 0 every time, as synced passkeys do, and that
   is accepted. One that counts must send a number higher than the last, checked and written as one
   step; one that doesn’t is refused (`counter`), which is what a copied authenticator looks like.
+  **Decided, and not built** (BVJ, 2026-12-21): it is let through, and `counter` is no longer sent
+  at sign-in (“Still open,” 51).
 - **`passkey_refused` (403) carries `reason`**, the check that failed: `client_data`, `type`,
   `cross_origin`, `origin`, `unknown` (no account has this passkey), `user` (the user handle isn’t
   the account’s), `attestation`, `authenticator_data`, `rp`, `presence`, `verification`, `backup`,
@@ -4851,8 +4857,8 @@ and what BVJ said is written there, item by item.
    and, after a change of key, `GET /rows?old=1` and the resealed rows. **Pull always comes before
    push**, so a device never pushes over a row it hasn’t read.
 2. **Every row that arrives goes through “Opening” and then the format’s merge**, against this
-   device’s clock, with the service’s row as the winner of an exact tie (the format’s proposal of
-   step 4d, still unconfirmed; one constant on the website).
+   device’s clock, with the service’s row as the winner of an exact tie (the format’s rule of
+   step 4d, chosen by BDR on 2026-11-29 and by BVJ on 2026-11-30; one constant on the website).
 3. **`old_key` and `not_open`** each mean the session is behind: the device fetches its keyring,
    checks it against the one it holds (the same notebook, never backward, no held key changed),
    proves the new key, and starts the pass again, at most three times in a pass. A `kid` in an
@@ -4935,7 +4941,8 @@ the service run locally, and then, on BVJ’s go-ahead, against the deployed pre
 `http://localhost:4321`, where the same was seen), and worth a client’s notice though nothing
 changed:
 
-- **A copy of a passkey that counts is refused, as 51 says it should be.** Chrome’s virtual
+- **A copy of a passkey that counts is refused, as 51 said it should be** (until BVJ’s yes of
+  2026-12-21 to letting it through, which isn’t built). Chrome’s virtual
   authenticator keeps a signature counter for each copy of a credential, so a credential copied
   to a second browser was answered `passkey_refused` (`counter`) until its counter was ahead. A
   passkey that syncs reports 0 and is never refused this way. **For step 4l**: try a password
@@ -5680,14 +5687,19 @@ test. Changing one before the freeze is cheap. The numbers go on from 40:
     is always accepted, which covers every synced passkey. The other reading only notes a counter
     that went backward and lets the sign-in through. **BVJ leans toward that other reading
     (2026-11-24: “I think no”) and asked what BDR thinks. BDR, 2026-11-29: let the sign-in
-    through, as BVJ leaned. Not built: the service still refuses such a counter**
-    (`workers/notebook-service/src/signin.js`), so letting it through is a change to the service,
-    still to make or to decline (BVJ’s). For letting it through: a false alarm, such as a count rolled back when a
-    device is restored, shuts a reader out of that passkey until its count passes the one the
-    service holds, which they can mend only by signing in another way and adding the passkey again;
+    through, as BVJ leaned. BVJ, 2026-12-21: “yes.” Not built: the service still refuses such a
+    counter** (`workers/notebook-service/src/signin.js`). For letting it through: a false alarm,
+    such as a count rolled back when a device is restored, shuts a reader out of that passkey until
+    its count passes the one the service holds, which they can mend only by signing in another way
+    and adding the passkey again;
     and a passkey that counts is, as far as the vendors’ pages say, one that doesn’t sync, which
     never holds the key (item 8), so a copy that signs in still can’t open the notebook. For
     refusing: it is the only sign of a copied security key the service ever gets.
+    **The spare key changed one of those reasons, and BVJ was told so before the yes**: under the
+    default a copy that signs in does open the notebook, since any sign-in does. With “End-to-end
+    encryption” on it still can’t. What stands under the default is that the reader’s other
+    devices announce the sign-in (“The record of hand-overs”), and that for its first seven days
+    it can neither add nor remove a way in.
 52. **How long a session lasts: 30 days from a sign-in, and an open session kept alive by use for
     up to 365 days.** Item 40’s flat 30 days would sign every device out monthly, and a phone that
     syncs in the background would stop until its reader noticed. Only an open session is
@@ -5758,9 +5770,15 @@ numbers go on from 58:
     third party’s outage, so **BVJ may want a point (some days past due) at which it deletes
     anyway and leaves a token unrevoked.** As built there is none, and the hourly log line
     counts what is held, so it is seen (the service’s `RUNBOOK.md`). **BVJ, 2026-11-24: “ask BDR.”** **BDR, 2026-11-29: delete
-    anyway after about seven days, leaving the token unrevoked. Not built**: the service still
-    keeps the account whole while Apple can’t be reached (“Deleting the account”), so this is a
-    change to the service, still to make or to decline (BVJ’s).
+    anyway after about seven days, leaving the token unrevoked. BVJ, 2026-12-21: “yes.” Not
+    built**: the service still keeps the account whole while Apple can’t be reached (“Deleting the
+    account”). What it costs: LIT Bible may stay on the list in that reader’s Apple Account until
+    they remove it there. The service’s copy of the token goes with the account.
+    **A gap the answer doesn’t reach, for the apps (ask 60)**: a device that may delete at once is
+    told `provider` and nothing is recorded, so there is no request for the seven days to count
+    from. BVJ’s yes covers keeping that request and giving it the same limit, once both apps say
+    they can take it: a session that is open would then be answered
+    `{ deleted: false, waiting }`, which today only one that has to wait is.
 66. **A replacement closes every session, keeps every way in, revokes nothing with Apple, and
     does not reset the revision counter.** A device of the old notebook sees `notebook` null and
     then a new id. **BVJ checked, 2026-11-24: “yes.”** **BDR, 2026-11-29: “OK as built.”**
@@ -5865,6 +5883,18 @@ numbers go on from 58:
     and keeps the account and its notebook, never deleting because of a notice. **Not built**, and
     what App Review expects was left for the iOS session to check. It would be an address the
     service gives Apple, not a request a client makes.
+    **BVJ, 2026-12-21: yes, with one change to that reading: the sessions end, and Apple stays as a
+    way in.** Were the way in removed, a reader whose only way in is Apple would sign in with it
+    again to a new, empty account, and nothing could reach the old notebook. The service already
+    refuses a reader’s own request to remove their last way in (`last_way`). Kept, the same Apple
+    Account signs in to the same account. **For BDR to confirm (ask 60), with two
+    things not known**: whether Apple gives a reader who comes back the same `sub`, which that rests
+    on, and what to do for a reader who deletes the Apple Account itself with no other way in.
+    **What Apple asks** (read 2026-12-21): its account deletion page (App Review 5.1.1(v)) says an
+    app “should” take these notices; its news of January 2026’s requirement says “must” of
+    developers based in the Republic of Korea, and doesn’t speak of others. One address can be
+    given for an app and what is grouped with it, on the primary App ID, so it would be
+    production’s.
 
 **From step 4g, for BDR to confirm and BVJ to check.** Building the website’s connector forced a
 choice in each of these, where this file and the format made none. **Every one was made by me
