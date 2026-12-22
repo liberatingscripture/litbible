@@ -9013,7 +9013,8 @@ word for word:
      to see its dictionary entry”), the empty Notebook's “Press a verse number
      or select any words, then choose Note, Highlight, or Bookmark” (NX-13's),
      a passage's blanks, the Share dialog's, a backup's, and the account
-     pages' (“press “Review””). “Choose” stays where there is a choice: the
+     pages' (“press “Review””), then `/delete-account`'s steps (BVJ: “Yes,
+     change it”). “Choose” stays where there is a choice: the
      pick windows, rows, a file, “Save as PDF” in the browser's print window,
      and where the key lives. The label checker holds it
      (`test/helpers/featherboa-labels.mjs`: `click`, `choose-button`). What's
