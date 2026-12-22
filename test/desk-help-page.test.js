@@ -25,7 +25,7 @@ test("every address the help page had before E125 is still a heading's", () => {
   const old = [
     "desk-page", "sheets", "making-marks", "panel", "footnote-pins", "print-part",
     "ways-to-keep", "copies", "delete-everything", "bookmarks", "labels", "greek",
-    "search", "tour", "sharing", "missing",
+    "search", "tour", "sharing", "missing", "collections",
   ];
   for (const id of old) assert.ok(headings.includes(id), `#${id} is gone`);
   const firstUse = readFileSync(new URL("../src/lib/desk-first-use.mjs", import.meta.url), "utf8");
@@ -50,4 +50,17 @@ test("the help page's copy keeps the site's conventions", () => {
   assert.doesNotMatch(prose, /\u2014/, "no em dash");
   assert.doesNotMatch(prose, /”[.,]/, "periods and commas go inside a closing quote");
   assert.doesNotMatch(prose.replace(/<[^>]+>|\{[^}]*\}/g, ""), /["']/, "curly quotes only");
+});
+
+// E331 (BVJ, 2026-12-21): a control is pressed, words are selected, and
+// choosing is between options. "Click" and "pick" are never the words.
+test("the help page and the tours say press, never click or pick", async () => {
+  const { TOUR_STEPS, DESK_TOUR_STEPS, SHEET_TOUR_STEPS } = await import("../src/lib/desk-first-use.mjs");
+  const tours = [...TOUR_STEPS, ...DESK_TOUR_STEPS, ...SHEET_TOUR_STEPS]
+    .flatMap((step) => [step.title, ...Object.values(step.body)]);
+  const words = [body.replace(/\{\/\*[\s\S]*?\*\/\}/g, "").replace(/<[^>]+>/g, " "), ...tours];
+  for (const text of words) {
+    assert.doesNotMatch(text, /\b(?:click|pick)(?:s|ed|ing)?\b/i);
+    assert.doesNotMatch(text, /\b(?:select|choose) (?:a|its|the) (?:verse number|footnote letter|button|link)/i);
+  }
 });

@@ -16,7 +16,7 @@
 // full desk, layouts). Each sentence says what the code does now, so a
 // change to a label or a behavior it names changes this page too.
 //
-// Its shape (E125; BVJ, 2026-11-12): eight parts in the order a reader meets
+// Its shape (E125; BVJ, 2026-11-12): nine parts in the order a reader meets
 // them, each a few topics, with a contents list (`parts`, below) that sits
 // beside the text on a wide window and above it on a narrow one. Three rules:
 // - Every id a link may cite stays on the heading that now holds its topic
@@ -82,7 +82,19 @@ const parts = [
       { id: "sheet-copies", title: "Leader’s and participant’s copies" },
       { id: "sheet-output", title: "Print, copy, save, present, share" },
       { id: "sharing", title: "Sharing what you write" },
-      { id: "collections", title: "How collections work" },
+    ],
+  },
+  {
+    id: "collections",
+    title: "Collections",
+    topics: [
+      { id: "collection-basics", title: "How collections work" },
+      { id: "collection-place", title: "A collection in Study" },
+      { id: "collection-add", title: "Adding to a collection" },
+      { id: "collection-rules", title: "Adding automatically" },
+      { id: "collection-order", title: "Order, headings, and texts" },
+      { id: "collection-beside", title: "Beside a sheet or the Notebook" },
+      { id: "collection-output", title: "Onto a sheet, printing, and deleting" },
     ],
   },
   {
@@ -239,19 +251,21 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
                 <li><strong>The Notebook tour</strong> walks through the Notebook
                   on a page of scripture, in three parts: marking the text, the
                   Notebook, and finding and keeping. Until you take it, or
-                  choose “I know my way around,” “Start here: Take the tour”
-                  heads the Notebook, and the Notebook’s title menu always
-                  has “Take the tour.”
-                  <a href="/john-3/?desk-tour">Take the Notebook tour</a> on
-                  John 3. It runs on a computer, as Study does.</li>
+                  press “I know my way around,” “Start here: Take the tour”
+                  heads the Notebook, and the Notebook’s title menu always has
+                  “Take the tour.” <a href="/john-3/?desk-tour">Take the
+                  Notebook tour</a> on John 3. It runs on a computer, as Study
+                  does.</li>
                 <li><strong>The Study tour</strong> runs in Study, in two
                   parts: what is in Study, then its commands. While it
                   runs it shows the panes a new reader starts with and opens a
                   verse’s menu, and it puts your own panes back when it ends.
-                  Until you take it, or choose “I know my way around,” “Start
-                  here: Take the tour” heads the sidebar, and “Start here,”
-                  under “Help” at the foot of the sidebar, always starts it.
-                  <a href="/study/?desk-tour">Take the Study tour</a>.</li>
+                  Until you take it, or press “I know my way around,” “Start
+                  here: Take the tour” heads the sidebar (while your Notebook
+                  is empty, the Notebook tab offers the tour instead), and
+                  “Start here,” under “Help” at the foot of the sidebar,
+                  always starts it. <a href="/study/?desk-tour">Take the Study
+                  tour</a>.</li>
                 <li><strong>The Sheets tour</strong> runs in Study, in your
                   list of sheets, in two parts: making a sheet (the list, the
                   templates, the parts, a passage and its blanks, your own
@@ -273,25 +287,27 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
             <section class="nbhelp__topic" aria-labelledby="making-marks">
               <h3 id="making-marks">Notes, highlights, saved passages, and bookmarks</h3>
               <p>
-                <strong>To mark a verse</strong>, select its number on a
+                <strong>To mark a verse</strong>, press its number on a
                 chapter’s page, or in a LIT tab in Study. At the top of the
-                menu that opens are
-                “Highlight,” “Note,” “Save,” and “Bookmark,” and under them
-                “Copy” and “Share.” “Highlight” marks the verse in the color
-                you used last and then offers the others; “Save,” “Bookmark,”
-                “Copy,” and “Share” show their choices beneath them (“Share”
-                holds “Print…”). Below them are “Add to sheet…,” “Add to
-                collection…,” and “Show in Notebook.”
+                menu that opens are “Highlight,” “Note,” “Save,” and
+                “Bookmark,” and under them “Copy” and “Share.” “Highlight”
+                marks the verse in the color you used last and then offers the
+                others; “Save,” “Bookmark,” “Copy,” and “Share” show their
+                choices beneath them. Below them, “Add to sheet…” puts the
+                verse on a sheet. A chapter’s page has two more: “Print…,”
+                among the choices under “Share,” and “Show in Notebook,” the
+                last line.
               </p>
               <p>
-                <strong>To mark only some words</strong>, select them instead.
-                The same choices appear beside the selection, and they appear
-                there with verse and chapter numbers turned off, too.
+                <strong>To mark only some words</strong>, drag across them to
+                select them. The same choices appear beside the selection, and
+                they appear there with verse and chapter numbers turned off,
+                too.
               </p>
               <ul>
                 <li>A <strong>note</strong> appears in the margin beside its
-                  words, as its marker, left of the text. Click it to read it
-                  in full; it folds again when you open another note or click
+                  words, as its marker, left of the text. Press it to read it
+                  in full; it folds again when you open another note or press
                   anywhere else. (Where the window is too narrow for the
                   Notebook to sit beside the text, notes appear in the margin
                   on the right.)</li>
@@ -304,7 +320,7 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
                   <a href="#bookmarks">Bookmarks that keep your place</a>).</li>
               </ul>
               <p>
-                Click a pin or a ribbon to find it in the Notebook tab. Notes
+                Press a pin or a ribbon to find it in the Notebook tab. Notes
                 go on a verse or on words you select, not on a footnote.
               </p>
               <p>
@@ -313,9 +329,9 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
                 note, “Remove” on a highlight or a bookmark, or “Unsave” on a
                 saved passage. That can be
                 undone with Ctrl+Z (⌘Z on a Mac), or with the Undo button that
-                appears for a few seconds. Ctrl+Y (⇧⌘Z on a Mac) does it again.
-                What you take away waits in
-                <a href="#delete-everything">the trash</a>.
+                appears for a few seconds. Ctrl+Y (⇧⌘Z on a Mac) redoes it.
+                What you take away waits in <a href="#delete-everything">the
+                trash</a>.
               </p>
             </section>
 
@@ -362,16 +378,18 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
                 bookmark, so it never rests on a verse that already has one: it
                 waits a verse back instead (a verse on, at a chapter’s start).
                 Reading on to the next
-                chapter carries it along. Looking something up, such as a note
-                in another chapter, pauses it where you left off, and a bar
-                offers to move it to where you are. In Study it follows the LIT
-                tab you started it in: reading in another LIT tab pauses it the
-                same way, and “Move it here” has it follow that tab instead.
+                chapter carries it along. Going more than a chapter away, or
+                to another book, pauses it where you left off, and a bar
+                offers to move it to where you are. In Study it follows the
+                LIT tab you started it in: reading in another LIT tab pauses
+                it the same way, and “Move it here” has it follow that tab
+                instead.
               </p>
               <p>
-                “Continue reading” is not a bookmark. It is the one place that
-                is always there, at the top of your list: where you stopped
-                last.
+                Where you stopped last is kept too, without a bookmark. The
+                home page offers it, as “Continue: Romans 8,” and so does the
+                first line of the list that opens from a chapter’s name, at
+                the top of its page.
               </p>
             </section>
 
@@ -389,9 +407,10 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
                 in the Notebook tab, or choose saved passages and saved
                 footnotes in
                 <a href="#notebook-place">the Notebook in Study</a> and press
-                “Label…” there. The Notebook filters by a label, and its
-                “Manage labels…” renames and deletes them. They belong to you;
-                they are not the topics the site uses for its own chapters.
+                “Label…” there. The Notebook filters by a label, and the
+                Notebook in Study has “Manage labels…,” which renames and
+                deletes them. They belong to you; they are not the topics the
+                site uses for its own chapters.
               </p>
               <p>
                 A saved passage’s or saved footnote’s labels stand under it,
@@ -409,11 +428,11 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
               <h3 id="footnote-pins">Saved footnotes</h3>
               <p>
                 Beside each footnote is a small pin to save it (“Save footnote
-                3”). Pressing it opens a small Save window: press “Save” to keep
-                the footnote in your Notebook, and tick any collections it
-                should go in too. The pin is filled and tinted green while the
-                footnote is saved, and pressing it then opens the same window
-                with its labels (see <a href="#labels">Labels</a>) and
+                a”). Pressing it opens a small Save window: press “Save” to
+                keep the footnote in your Notebook, and tick any collections
+                it should go in too. The pin is filled and tinted green while
+                the footnote is saved, and pressing it then opens the same
+                window with its labels (see <a href="#labels">Labels</a>) and
                 “Unsave.”
               </p>
               <p>
@@ -427,20 +446,15 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
               </p>
               <p>Where the pin is:</p>
               <ul>
-                <li><strong>In a chapter’s Footnotes list</strong>, it sits in
-                  the left margin beside the footnote when there is room, and
-                  stays out of sight until you point at a footnote or reach it
-                  with Tab. A saved footnote’s pin always shows. When
-                  there isn’t room, it sits on the footnote’s own line.</li>
-                <li><strong>In that list, the Notebook’s Footnotes and “This
-                  verse” tabs, and Study’s Footnotes tab</strong>, it carries
-                  the word “Save” too.</li>
+                <li><strong>In the Footnotes and This verse tabs</strong>, in the
+                  Notebook and in Study, it carries the word “Save” too.</li>
                 <li><strong>In the footnote a letter opens</strong> (beside
                   its line, over the margin on the left or over the Notebook,
                   or over the text where there is no room beside it), it is
                   the icon alone, at the right of its header beside the ×.
                   Pointing at it, or reaching it with Tab, shows what pressing
-                  it does (“Save footnote 3…” or “Edit saved footnote 3…”).</li>
+                  it does (“Save footnote a…” or “Edit saved footnote
+                  a…”).</li>
                 <li><strong>In the Notebook tab</strong>, on each saved
                   footnote, it is filled, and pressing it unsaves that
                   footnote.</li>
@@ -471,25 +485,25 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
                   highlight color, or one of the labels on its saved passages
                   and saved footnotes, and
                   “Sort by: Book ▾” can list the newest first; what you choose
-                  holds as you read on. A long note or saved footnote opens with its
-                  caret, one at a time. A chapter where you have kept nothing
-                  says how to begin, with “Show me how,” which takes the tour.
-                  Your notes are listed here, and their markers show in the
-                  margin beside their words. Where the Notebook lies over the
-                  text, the margin shows them only while it is folded to its
+                  holds as you read on. A long note or saved footnote opens
+                  with its caret. A chapter where you have kept nothing says
+                  how to begin, with “Show me how,” which takes the tour. Your
+                  notes are listed here, and their markers show in the margin
+                  beside their words. Where the Notebook lies over the text,
+                  the margin shows them only while it is folded to its
                   tab.</li>
                 <li><strong>Footnotes</strong> lists the footnotes of a
                   chapter, each in full, with its verse (“Verse 3” takes you
-                  there) and its Pin. It opens at the chapter you are reading
-                  and then stays where it is as you read: press a footnote
-                  letter while it shows, or “See in footnotes” under a
-                  footnote, and it goes to that note.</li>
+                  there) and its “Save” pin. It opens at the chapter you are
+                  reading and then stays where it is as you read: press a
+                  footnote letter while it shows, or “See in footnotes” under
+                  a footnote, and it goes to that note.</li>
                 <li><strong>This verse</strong> shows everything for the verse
                   you are on, its Greek included, and follows you as you read.
-                  Choose a verse (open its verse menu, or step with its arrows)
-                  and it stays there. A Greek word there opens
-                  <a href="#desk-page">Study</a> with its Greek tab at that
-                  word (see <a href="#greek">The Greek</a>).</li>
+                  Go to a verse (open its verse menu, or step with the tab’s
+                  arrows) and it stays there. A Greek word there opens <a
+                  href="#desk-page">Study</a> with its Greek tab at that word
+                  (see <a href="#greek">The Greek</a>).</li>
               </ul>
               <p>
                 <strong>Following your reading.</strong> This verse and
@@ -515,9 +529,9 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
                 <strong>Its foot</strong> says where your Notebook is kept,
                 “Kept in this browser only,” and once you have kept something
                 it has “Back up…” beside that, which opens the Back up
-                window. When a backup is due, it says instead how long it
-                has been since your last one (see
-                <a href="#copies">Backing up your Notebook</a>). In a browser
+                window. When a backup is due, it says instead how long it has
+                been since your last one, or “Not backed up yet” (see <a
+                href="#copies">Backing up your Notebook</a>). In a browser
                 that syncs with your account, it shows the sync. Its words
                 change, but it never moves.
               </p>
@@ -525,15 +539,15 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
                 Beside the text the Notebook is always open: nothing closes or
                 minimizes it. Where the window is too narrow for the three
                 panes, it lies over the line ends instead, folded to a tab at
-                the window’s edge until you select that tab or the “Notebook”
+                the window’s edge until you press that tab or the “Notebook”
                 button on the line under the header. There “Minimize the
                 Notebook,” at the end of its title bar, and Escape fold it
                 again, and widening the window puts it back beside the text.
                 “Study John 3,” at the end of the line under the header, opens
                 <a href="#desk-page">Study</a> at that chapter, where panes
-                sit side by side. The panel’s words follow the text size and line
-                spacing you choose in the Display settings (the “Aa” button),
-                as the text beside it does.
+                sit side by side. The panel’s words follow the text size and
+                line spacing you choose in the Display settings (the “Aa”
+                button), as the text beside it does.
               </p>
 
               <h4>Your marks</h4>
@@ -550,20 +564,22 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
                 On a chapter’s page, with the Notebook beside the text, you
                 can drag the lines between the three panes, the text’s left
                 edge and the edge between the text and the Notebook, to make
-                each wider or narrower. If dragging is hard, click an edge instead (or press
-                Enter on it), or choose “Column widths…” in the Notebook’s
-                menu: a small menu offers “Wider text” and “Narrower text” (or
-                the Notebook’s own), a step at a time. From the keyboard, the arrow keys move an edge
-                (Shift for larger steps), and Home and End take it as far as it
-                goes. Every line you can drag works this way: the Notebook’s
-                edge when it lies over the text, the line between the Greek and
-                a word’s entry, and the lines between Study’s panes.
-                The text stays between 45 and 75 characters a line. “Reset
-                widths,” the last choice in each edge’s menu, puts them back.
+                each wider or narrower. If dragging is hard, press an edge
+                without moving it (or press Enter on it), or press “Column
+                widths…” in the Notebook’s menu: a small menu offers “Wider
+                text” and “Narrower text” (or the Notebook’s own), a step at a
+                time. From the keyboard, the arrow keys move an edge (Shift
+                for larger steps), and Home and End take it as far as it goes.
+                Every line you can drag works this way: the Notebook’s edge
+                when it lies over the text, the line between the Greek and a
+                word’s entry, and the lines between Study’s panes. The text
+                stays between 45 and 75 characters a line. “Reset widths,” the
+                last line of each edge’s menu, puts them back. The Greek’s
+                line has “Let the entry size itself” there instead.
               </p>
               <p>
                 A small window, like Notebook actions, moves to the other side
-                of the screen when you click the dots at the left of its title
+                of the screen when you press the dots at the left of its title
                 bar.
               </p>
 
@@ -591,12 +607,15 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
               </ul>
               <p>
                 What prints is only those verses or words, headed with the
-                reference, with the footnotes they cite and the LIT’s notice.
-                “With my notes” leaves your notes and highlights on those
-                verses beside the text; “with room to write” adds a ruled
-                margin. “Your marks” changes only what is on the screen, so
-                “with my notes” prints them either way. The choice appears only
-                where the browser keeps a Notebook.
+                reference and followed by the LIT’s notice. Verses print with
+                the footnotes they cite; selected words print without them.
+                “With my notes” prints your notes beside the verses, with your
+                highlights; for selected words, it prints the notes on their
+                verses after them, under “Notes,” without highlights. “With
+                room to write” adds a ruled margin. “Your marks” changes only
+                what is on the screen, so “with my notes” prints them either
+                way. The choice appears only where the browser keeps a
+                Notebook.
               </p>
               <p>
                 <strong>A whole chapter.</strong> Use your browser’s print, or
@@ -688,9 +707,9 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
                 a sheet or a collection, “Sheets ▾” or “Collections ▾” comes
                 before its name, and it is the whole line on their lists: a
                 menu of the others you changed most recently, then “New
-                sheet…” and “All sheets” (or “New collection…” and “All
-                collections”). At the row’s right are
-                the pane count and “Full screen.”
+                sheet…” or “New collection…,” and, unless you are on the list
+                already, “All sheets” or “All collections.” At the row’s right
+                are the pane count and “Full screen.”
               </p>
             </section>
 
@@ -721,15 +740,17 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
               </p>
               <p>
                 <strong>What to do with them.</strong> While rows are chosen,
-                “Edit,” “Label…” (for saved passages), “Add to collection…,” and
-                “Delete…” sit at the top of the list, and one that can’t act on
-                what is chosen says why. The Delete key (Backspace too) does
-                what “Delete…” does, on the row you’re on if none is chosen.
-                Delete asks first, just above the first row chosen (“Remove”
-                for highlights and bookmarks, “Unsave” for saved passages and
-                saved footnotes), is one step to undo, and puts
-                what was chosen in the trash. “More” holds “Choose all” and
-                “Print…,” which prints the list as it is filtered.
+                “Edit,” “Label…” (for saved passages and saved footnotes),
+                “Add to collection…,” and “Delete…” sit at the top of the
+                list, and one that can’t act on what is chosen says why. In a
+                narrow pane, “Label…” and “Add to collection…” are in “More.”
+                The Delete key (Backspace too) does what “Delete…” does, on
+                the row you’re on if none is chosen. Delete asks first, just
+                above the first row chosen (“Remove” for highlights and
+                bookmarks, “Unsave” for saved passages and saved footnotes),
+                is one step to undo, and puts what was chosen in the trash.
+                “More” holds “Choose all,” “Clear choice” while rows are
+                chosen, and “Print…,” which prints the list as it is filtered.
               </p>
               <p>
                 <strong>Filtering and order.</strong> “Filter by words”
@@ -745,9 +766,9 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
                 <strong>When the text changes.</strong> If the translation
                 changes a verse after you marked it, a line at the top says
                 “Changed since you marked it,” with “Show,” which lists those
-                rows, and each one says “Text changed” with the day, a link to
-                that release note. The dot beside Notebook in the sidebar goes
-                once you have looked.
+                rows, and each one says “Text changed” or “Footnote changed”
+                with the day, a link to that release note. The dot beside
+                Notebook in the sidebar goes once you press “Show.”
               </p>
             </section>
 
@@ -764,7 +785,9 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
                 count moves the tabs of the panes that close into the last one
                 left, and going up adds a pane with a New tab. The Notebook, a sheet,
                 and a collection have “Panes 1 2”: their own pane alone, or
-                with one pane of tabs beside it. The Trash has no count.
+                with one pane of tabs beside it. The Trash, the lists of your
+                sheets and collections, and a sheet someone shared have no
+                count.
               </p>
               <p>
                 <strong>Tabs.</strong> Each pane is a row of tabs, named in
@@ -793,8 +816,8 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
                   verse. A verse the LIT leaves out, such as Matthew 17:21,
                   says so and shows the footnote that explains why.</li>
                 <li><strong>Footnotes</strong> lists the chapter’s footnotes,
-                  each in full with its verse, and its Pin at the right end of
-                  its letter’s line.</li>
+                  each in full with its verse, and its “Save” pin at the right
+                  end of its letter’s line.</li>
                 <li><strong>Greek</strong> is the chapter in Greek, the text
                   the LIT is translated from. Asked for a verse the Greek
                   doesn’t have, it shows the one before and says so under the
@@ -891,9 +914,8 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
               </p>
               <p>
                 <strong>Going back.</strong> When a LIT tab moves to a search
-                result, to a reference in the Notebook tab, a collection, or a
-                footnote, or to a passage you type or pick, its bar starts with
-                a way
+                result, to a reference in the Notebook, a collection, or a
+                footnote, or to a passage you type, its bar starts with a way
                 back, such as “← John 3:16” (the arrow alone where the bar is
                 narrow). Press it to return to where you were, and the tabs
                 that follow it come too. Scrolling around the new place keeps
@@ -907,19 +929,22 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
             <section class="nbhelp__topic" aria-labelledby="desk-arrange">
               <h3 id="desk-arrange">Opening, moving, and sizing</h3>
               <p>
-                <strong>Nothing is replaced.</strong> Opening something that is
-                already open brings its tab forward where it is. Anything else
-                opens as a new tab in the working pane, beside the tabs already
-                there.
+                <strong>Nothing is replaced.</strong> What you open from a
+                search, a link, or a passage comes forward where it is already
+                open. If it isn’t open, it gets a new tab in the working pane,
+                beside the tabs already there. “Open in this pane” and the +
+                always open a new tab, except that “Sheet…” and “Collection…”
+                bring forward one that is already open.
               </p>
               <ul>
-                <li>A passage you choose in a Search tab, or a reference you
+                <li>A result you press in a Search tab, or a reference you
                   press in the Notebook tab, moves the LIT tab the others
                   follow there, and shows it beside the list, not over it.
-                  With one pane, a
-                  second opens where the window has room.</li>
-                <li>“See in footnotes →,” in a footnote a letter opens, shows
-                  the Footnotes tab beside the LIT tab it came from.</li>
+                  With one pane, a second opens where the window has
+                  room.</li>
+                <li>“See in footnotes →,” in a footnote a letter opens in
+                  Scripture, shows the Footnotes tab beside the LIT tab it
+                  came from.</li>
               </ul>
               <p>
                 <strong>Moving a tab.</strong> Drag it along its row to put it
@@ -936,15 +961,17 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
               </p>
               <p>
                 <strong>Widths.</strong> Drag the line between two panes to
-                change their widths. Or click it (or press Enter on it), or
-                choose “Column widths…” in a pane’s More, for a menu
-                that widens one pane or the other a step at a time and
-                ends with “Reset widths,” which shares the two panes’ room
-                evenly again. From the keyboard, Tab to the line: the arrow
-                keys move it (Shift for larger steps), and Home and End take it
-                as far as it goes. No pane gets narrower than its smallest
-                width, and each count of panes keeps its own widths. Your panes
-                and their widths are kept in this browser.
+                change their widths. Or press it without moving it (or press
+                Enter on it), or press “Column widths…” in a pane’s More, for
+                a menu that widens one pane or the other a step at a time.
+                Once the widths differ, the menu ends with “Reset widths,”
+                which shares the two panes’ room evenly again, or beside a
+                sheet gives the side pane its first width back. From the
+                keyboard, Tab to the line: the arrow keys move it (Shift for
+                larger steps), and Home and End take it as far as it goes. No
+                pane gets narrower than its smallest width, and each count of
+                panes keeps its own widths. Your panes and their widths are
+                kept in this browser.
               </p>
             </section>
 
@@ -961,8 +988,8 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
                 a chapter’s page.
               </p>
               <p>
-                The font, theme, text size, and line spacing are for every
-                pane, in Display (the “Aa” button in the header).
+                The font, theme, text size, line spacing, and Justify are for
+                every pane, in Display (the “Aa” button in the header).
               </p>
             </section>
 
@@ -975,8 +1002,9 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
                 are in, as its ‹ and › do, or else in the LIT tab the others
                 follow. / brings a Search tab forward, or opens one in the
                 working pane, and so does the header’s magnifier. Beside the
-                Notebook, a sheet, or a collection, it opens in the pane beside
-                it, and from the Trash, in Scripture.
+                Notebook, a sheet, or a collection, it opens in the pane
+                beside it, and from the Trash, the lists of your sheets and
+                collections, and a sheet someone shared, in Scripture.
               </p>
               <p>
                 <strong>Print.</strong> “Print…,” in a LIT tab’s More, asks
@@ -1000,8 +1028,8 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
             <p>
               A sheet gathers passages and your own words into a handout for a
               study, a class, or a sermon.
-              <a href="/study/?sheet-tour">The Sheets tour</a> shows all of
-              this in a minute.
+              <a href="/study/?sheet-tour">The Sheets tour</a> shows the main
+              steps in a few minutes.
             </p>
 
             <section class="nbhelp__topic" aria-labelledby="sheet-make">
@@ -1023,23 +1051,25 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
                 sheets,” which lists every one in a place of its own, and
                 “Sheets ▾” in the title row lists them too. “Sheets,” in
                 the header’s “Study” menu, opens “All sheets” too. In the
-                list, press a sheet, or press Enter on it, to open it. A sheet
-                opens as a place of its own (see
-                <a href="#study-places">Places and the sidebar</a>).
+                list, press a sheet to choose it, then press “Open.” Enter, or
+                a quick double press, opens it too. A sheet opens as a place
+                of its own (see <a href="#study-places">Places and the
+                sidebar</a>).
               </p>
               <p>
-                <strong>Choosing sheets.</strong> Ctrl or ⌘ chooses a sheet
-                without opening it, or takes it away, and Shift reaches from
-                the last one chosen. With the keyboard, the arrow keys, Home,
-                and End move, Space adds or takes away, Ctrl+A (⌘A on a Mac)
-                chooses every sheet, and Escape clears the choice. Your
-                templates are chosen the same way. While any are chosen,
-                “Duplicate” (one sheet at a time), “Add to collection…,”
-                “Delete…,” “Choose all,” and “Clear” take the place of the
-                buttons at the top of the list, and one that can’t act on what is chosen says
-                why. “Delete…,” or the Delete key, asks first, just above the
-                first sheet chosen, is one step to undo, and puts what was
-                chosen in the trash, like a note.
+                <strong>Choosing sheets.</strong> A press chooses one sheet
+                alone. Ctrl or ⌘ adds a sheet or takes it away, and Shift
+                reaches from the last one chosen. With the keyboard, the arrow
+                keys, Home, and End move, Space adds or takes away, Ctrl+A (⌘A
+                on a Mac) chooses every sheet, and Escape clears the choice.
+                Your templates are chosen the same way. While any are chosen,
+                “Open” and “Duplicate” (one sheet at a time), “Add to
+                collection…,” “Delete…,” “Choose all,” and “Clear” take the
+                place of the buttons at the top of the list, and one that
+                can’t act on what is chosen says why. “Delete…,” or the Delete
+                key, asks first, just above the first sheet chosen, is one
+                step to undo, and puts what was chosen in the trash, like a
+                note.
               </p>
             </section>
 
@@ -1047,7 +1077,7 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
               <h3 id="sheet-parts">Adding passages and parts</h3>
               <p><strong>A passage</strong> can come from three places:</p>
               <ul>
-                <li><strong>The sheet itself:</strong> choose “Passage…” under
+                <li><strong>The sheet itself:</strong> press “Passage…” under
                   its parts and type a reference.</li>
                 <li><strong>A chapter’s page or a LIT tab:</strong> “Add to
                   sheet…” in the verse menu and a selection’s panel lists your
@@ -1083,7 +1113,7 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
                 already says so (“on the sheet already”); check it and it goes
                 on again, and the bar at the bottom says how many were there.
                 Under “Or add a whole collection” it also lists your
-                collections: choosing one brings everything in it on as parts
+                collections: pressing one brings everything in it on as parts
                 at once, in the collection’s order, with no need to press
                 “Add.”
               </p>
@@ -1156,31 +1186,30 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
                   after the last passage on the sheet.</li>
               </ul>
               <p>
-                <strong>Your own templates.</strong> “Save as template,” the
-                last line of a sheet’s “More,” keeps the sheet’s parts,
-                without its passages, as a template of your own (a sheet marked
-                “This is for a commercial project” passes that on). The sheet
-                stays open.
-                The template is listed with your own templates, under their own
-                heading, where New sheet offers it and where you can open it to
-                change it or delete it.
-                A sheet of passages alone has nothing to keep, so add a part of
-                your own first.
+                <strong>Your own templates.</strong> “Save as template,” in a
+                sheet’s “More,” keeps the sheet’s parts, without its passages,
+                as a template of your own (a sheet marked “This is for a
+                commercial project” passes that on). The sheet stays open. The
+                template is listed with your own templates, under their own
+                heading, where New sheet offers it and where you can open it
+                to change it or delete it. A sheet of passages alone has
+                nothing to keep, so add a part of your own first.
               </p>
             </section>
 
             <section class="nbhelp__topic" aria-labelledby="sheet-blanks">
               <h3 id="sheet-blanks">Fill-in-the-blank passages</h3>
               <p>
-                Click any words in a passage, or drag across them, and a small
-                menu opens over them showing what the Participant’s copy will
-                print; choose “Blank” to leave a gap for participants to fill
-                in. Key terms are outlined while the passage is chosen, and
-                clicking one offers to blank it everywhere it appears in the
-                passage at once. With the keyboard, Tab to the passage, move
-                by word with the arrow keys (Shift chooses more), and press
-                Enter for the menu. “All blanks” lists them with their hints,
-                and its switch turns the outlines off.
+                Press any word in a passage, or drag across several to select
+                them, and a small menu opens over them showing what the
+                participant’s copy will print; press “Blank” to leave a gap
+                for participants to fill in. Key terms are outlined while the
+                passage is chosen, and pressing one offers to blank it
+                everywhere it appears in the passage at once. With the
+                keyboard, Tab to the passage, move by word with the arrow keys
+                (Shift selects more), and press Enter for the menu. “All
+                blanks” lists them with their hints, and its switch turns the
+                outlines off.
               </p>
               <p>
                 <strong>Hints.</strong> Each blank can carry a hint beneath it:
@@ -1194,7 +1223,7 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
                   differently, choose your own hint in the blank’s menu and
                   change the word it starts from.</li>
                 <li>Where the verse leaves more than one word possible, the
-                  blank has no hint until you pick one from its menu.</li>
+                  blank has no hint until you choose one from its menu.</li>
                 <li>Where the LIT keeps the traditional word itself
                   (“faithful,” “demon”), a new blank starts with no hint, since
                   the hint would be the answer.</li>
@@ -1206,7 +1235,7 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
                 prints.
               </p>
               <p>
-                <strong>To change or remove a blank</strong>, click it in the
+                <strong>To change or remove a blank</strong>, press it in the
                 passage, or its words in “All blanks”: its menu holds its hint
                 and “Remove blank,” which puts the words back. The × beside it
                 in the list removes it too.
@@ -1268,9 +1297,10 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
               <h3 id="sheet-output">Print, copy, save, present, share</h3>
               <p>
                 In Study, “Print…,” “Share…,” and “Present” are beside a
-                sheet’s name, and its “More” holds Copy, Save as, “Show QR
-                codes,” the paper (US Letter or A4), “Text size,” and “Import
-                sheet file.” The paper is yours, for every sheet.
+                sheet’s name, and its “More” holds Copy, Save as, “Save as
+                template,” “Import sheet file,” “Show QR codes,” the paper (US
+                Letter or A4), and “Text size.” The paper is yours, for every
+                sheet.
               </p>
               <ul>
                 <li><strong>Print</strong> prints the copy on screen, on
@@ -1321,7 +1351,7 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
                       program with the link in it, for you to address and
                       send. Nothing passes through litbible.net. If a
                       sheet’s link is too long for that, the dialog says so:
-                      choose “Copy link” and paste it into an email
+                      press “Copy link” and paste it into an email
                       instead.</li>
                     <li>On a computer the link opens the sheet in Study, read
                       only, and “Import into my Notebook” keeps a copy to
@@ -1356,73 +1386,259 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
               </p>
             </section>
 
-            <section class="nbhelp__topic" aria-labelledby="collections">
-              <h3 id="collections">How collections work</h3>
+            <p class="nbhelp__back"><a href="#contents">Back to contents</a></p>
+          </section>
+
+          {/* ============ 5. Collections ============ */}
+          <section class="nbhelp__part" aria-labelledby="collections">
+            <h2 id="collections">Collections</h2>
+
+            <section class="nbhelp__topic" aria-labelledby="collection-basics">
+              <h3 id="collection-basics">How collections work</h3>
               <p>
-                A collection gathers things you have kept for one purpose, such
-                as a class, a sermon series, or a season: notes, highlights,
-                saved passages, bookmarks, sheets, and passages. Nothing is
-                copied. A
-                collection holds a pointer to each thing, so a note you edit
-                changes in every collection that shows it, and a thing you
-                delete leaves its collections.
+                A collection gathers things you have kept for one purpose,
+                such as a class, a sermon series, or a season: notes,
+                highlights, saved passages, bookmarks, saved footnotes,
+                sheets, and passages. Nothing is copied. A collection holds a
+                pointer to each thing, so a note you edit changes in every
+                collection that shows it, and a thing you delete leaves its
+                collections.
               </p>
               <p>
-                Your collections are in Study, in
-                <a href="/study/?collections">a place of their own</a>.
-                Start one there with “New collection…,” which asks for a name
-                and, if you like, a description, or from “New…,” at the foot
-                of Study’s sidebar. Open it to add to it,
-                rename it or change its description, and print it. Its “Add”
-                button lists what you can add: “Passage…” opens the Save
-                window with this collection ticked, so the passage is saved
-                to your Notebook and goes in here,
-                “Sheet…” one of your sheets, “Saved passages by label…” every
-                saved passage with one label, “Saved footnotes by label…” every
-                saved footnote with one, “Highlights by color…” every
-                highlight in one color, and “Notes by marker…” every note with
-                one marker. For those last four, choose only the ones there
-                are now, or those and any you make from now on. Its last line,
-                “From Notebook,” shows the Notebook tab beside it. Each thing lies on a sheet of its
-                own, as the parts of a sheet do: things of one kind touch, and
-                a new kind starts after a small gap. A passage shows its words as a chapter’s page does, with its
-                verse numbers and without footnote letters, and a highlight
-                keeps the lines of a poem. Past three lines a passage or a
-                saved footnote is cut, and its arrow shows the rest; a
-                printed collection always shows them whole. Each thing ends
-                its top line with an ×, “Remove from this collection,”
-                which takes it out of the collection and leaves it in your
-                Notebook.
+                Your collections are in Study, in <a
+                href="/study/?collections">a place of their own</a>. Start one
+                there with “New collection…,” which asks for a name and, if
+                you like, a description, or from “New…,” at the foot of
+                Study’s sidebar. Open it to add to it, rename it or change its
+                description, and print it.
+              </p>
+            </section>
+
+            <section class="nbhelp__topic" aria-labelledby="collection-place">
+              <h3 id="collection-place">A collection in Study</h3>
+              <p>
+                A collection opens as a place of its own: from “Collections”
+                in the sidebar, or from the menu in the title row. It opens
+                with the LIT and Search beside it. Press a reference in it to
+                take the LIT tab beside it there, or a sheet to open that
+                sheet’s place.
               </p>
               <p>
-                <strong>In Study</strong>, a collection opens as a place of its
-                own: from “Collections” in the sidebar, or from the menu in
-                the title row. It opens with the LIT and Search beside it. Its
-                buttons are “Add” and “Add to sheet…,” and its More (···)
-                holds “Rename…,” “Print…,” and “Delete.” “Print…” prints the collection alone: its name, its
-                description, and each thing in the order it shows.
-                “All collections,” at its top, shows the list of your
-                collections in the same pane, where a press opens one, and
-                Ctrl or ⌘, Shift, and Space choose them as they choose sheets
-                (see <a href="#sheets">Sheets</a>): “Delete…” then deletes
-                every one chosen, after asking, in one step to undo. In a
-                collection, select a reference to take the LIT tab beside it
-                there, or a sheet to open that sheet’s place.
+                <strong>Its buttons</strong> are “Add” and “Add to sheet…,”
+                and its More (⋯) holds “Rename…,” “Print…,” and “Delete.”
+              </p>
+              <p>
+                <strong>What it shows.</strong> A passage shows its words as a
+                chapter’s page does, with its verse numbers and without
+                footnote letters, and a highlight keeps the lines of a poem.
+                Past three lines a passage or a saved footnote is cut, and its
+                arrow shows the rest. Each thing’s reference and kind share a
+                line, such as “Luke 4:16–21 · Passage,” with its buttons at
+                the end, or on a line above where the pane is narrow. The ×
+                there, “Remove from this collection,” takes it out of the
+                collection and leaves it in your Notebook.
+              </p>
+              <p>
+                <strong>All your collections.</strong> “All collections,” at a
+                collection’s top, lists them in the same pane, and so do “All
+                collections,” under “Collections” in the sidebar, and
+                “Collections” in the header’s “Study” menu. In the list, press
+                a collection to choose it, then press “Open.” Enter, or a
+                quick double press, opens it too. Ctrl or ⌘, Shift, and Space
+                choose more, as they choose sheets (see <a
+                href="#sheets">Sheets</a>).
+              </p>
+            </section>
+
+            <section class="nbhelp__topic" aria-labelledby="collection-add">
+              <h3 id="collection-add">Adding to a collection</h3>
+              <p>
+                <strong>From the collection itself.</strong> Its “Add” button
+                lists what you can add:
+              </p>
+              <ul>
+                <li>“Passage…” opens the Save window with this collection
+                  ticked, so the passage is saved to your Notebook and goes in
+                  here.</li>
+                <li>“Sheet…” adds one of your sheets.</li>
+                <li>“Saved passages by label…,” “Saved footnotes by label…,”
+                  “Highlights by color…,” and “Notes by marker…” add every one
+                  with that label, color, or marker. For these, choose only
+                  the ones there are now, or those and any you make from now
+                  on (see <a href="#collection-rules">Adding
+                  automatically</a>).</li>
+                <li>“From Notebook” shows the Notebook tab beside it.</li>
+              </ul>
+              <p>
+                <strong>From a verse.</strong> A passage goes into a
+                collection by being saved, so it is always in your Notebook
+                too. “Save” in the verse menu, or beside a selection, on a
+                chapter’s page or in a LIT tab, and “Save…” in This verse,
+                show “Collections”: a box for each collection that holds the
+                passage and for the five you changed last, “All 12
+                collections” for the rest, and a “New collection” field. Tick
+                any you like, or none, and press “Save.” It always saves whole
+                verses, even when you select part of one, and the bar at the
+                bottom then says where it went, with “Undo.” A collection
+                holds a passage once, and one inside a passage it holds goes
+                in and the bar says so: “It’s also inside Luke 1:46–55.” A
+                passage put in a collection before passages were saved has
+                “Save to Notebook” on its row, which saves it and puts the
+                saved passage in its place.
+              </p>
+              <p>
+                <strong>From your Notebook.</strong> A note, highlight, saved
+                passage, bookmark, or saved footnote has “Add to collection…”
+                in its row, in the Notebook tab and in This verse. Tick the
+                collections it belongs in, untick one to take it out, or type
+                a name to start a new collection with it. The collections it
+                is in stand under its words, each a small button with the
+                collection’s name: press one to open it, or to take the item
+                out of it. In the Notebook in Study, or the list of sheets,
+                choose rows and press “Add to collection…” to add them all.
+              </p>
+              <p>
+                <strong>By dragging.</strong> In a collection’s place, drag a
+                result from the Search tab, or a row from the Notebook tab,
+                into the collection’s list. Sorted by Custom, it goes where
+                the green line shows; sorted by Book or Entry type, the line
+                shows where that order puts it, the order stays as it is, and
+                it is added at the end of Custom. Anything the collection
+                holds already isn’t added again, and the bar at the bottom
+                says what went in, with “Undo.” Or drop it on the collection’s
+                name in the sidebar, among the three most recent: it goes in
+                at the end without the collection opening. Words you select in
+                a LIT tab drag the same way, and bring the whole verses they
+                touch. A passage dropped in is saved to your Notebook too.
+              </p>
+              <p>
                 After you add to a collection, the bar’s “Open collection”
                 opens its place: right there when you are in Study, and in a
-                new tab from a chapter’s page. In a narrow pane each thing
-                takes three lines: its reference, then its kind with its
-                buttons, then its words.
+                new tab from a chapter’s page. In This verse, “Collections”
+                names the collections that hold the verse.
               </p>
+            </section>
+
+            <section class="nbhelp__topic" aria-labelledby="collection-rules">
+              <h3 id="collection-rules">Adding automatically</h3>
+              <p>
+                A collection can take in every highlight in one color, every
+                note with one marker, or every saved passage or saved footnote
+                with one label, now and from now on. That is a rule, and you
+                can make one in four places:
+              </p>
+              <ul>
+                <li>In the collection, from “Add,” with one of its lines “by
+                  label…,” “by color…,” or “by marker….”</li>
+                <li>In “Add to collection…” on a note, highlight, saved
+                  passage, or saved footnote, which offers, under your
+                  collections, to add every one with the same marker, color,
+                  or label. Tick a collection there and every one goes in;
+                  untick it and those already in stay, but new ones aren’t
+                  added.</li>
+                <li>In a saved passage’s or saved footnote’s Save window,
+                  which offers the same boxes under each of its labels (see <a
+                  href="#labels">Labels</a>).</li>
+                <li>In “Manage labels…,” where a label’s “Add all saved
+                  passages labeled Advent…” asks which you mean: “Only the 12
+                  labeled Advent now,” or “These 12, and any you label Advent
+                  from now on.” The second makes a rule. A label on saved
+                  footnotes has “Add all saved footnotes labeled Advent…” too,
+                  with its own rule.</li>
+              </ul>
+              <p>
+                To add what has a label once, without a rule, filter the
+                Notebook in Study by the label, press Ctrl+A (⌘A on a Mac),
+                which chooses every row the filter leaves, and press “Add to
+                collection….”
+              </p>
+              <p>
+                <strong>What a rule shows.</strong> It is a line at the top of
+                the collection, such as “Every saved passage labeled Advent,”
+                “Every yellow highlight,” or “Every note with the Question
+                marker,” with the number it brings in, and each thing it
+                brings in says how: “from Advent,” “by its color,” or “by its
+                Question marker.”
+              </p>
+              <p>
+                <strong>Changing or ending it.</strong> “Leave it out of this
+                collection” keeps one out, and the line then counts it under
+                “left out” and lets you bring it back, to the place it had.
+                “Stop adding new ones” keeps what the rule holds now and ends
+                the rule. “Remove” ends the rule and keeps only what you added
+                by hand. Deleting a label that a rule uses asks first whether
+                to keep its saved passages in the collection.
+              </p>
+            </section>
+
+            <section class="nbhelp__topic" aria-labelledby="collection-order">
+              <h3 id="collection-order">Order, headings, and texts</h3>
+              <p>
+                <strong>The order switch</strong> has four settings. Changing
+                the order never moves anything you arranged.
+              </p>
+              <ul>
+                <li>“Custom” is the order you arrange, and a new collection
+                  starts in it. Drag a row by the line at its top, use its
+                  arrows (Move to top, Move up, Move down, and Move to bottom,
+                  which show with its × when you point at the row or Tab into
+                  it), or press Alt+↑ or Alt+↓ anywhere in a row.</li>
+                <li>“Newest” puts the last things you added first.</li>
+                <li>“Book” puts your sheets first, then everything else by
+                  where it falls in the Bible. A note, highlight, saved
+                  passage, bookmark, or smaller passage that lies wholly
+                  inside a passage in the collection sits under that passage’s
+                  words, and one that runs past it stands on its own.</li>
+                <li>“Entry type” groups the collection by kind.</li>
+              </ul>
+              <p>
+                <strong>Moving a row in another order.</strong> You can move a
+                row in any order, and the collection is then sorted by Custom.
+                The first time, Custom starts from the order you were looking
+                at, with your move made. Once you have arranged it, the move
+                goes into your own arrangement, next to the row you moved it
+                past.
+              </p>
+              <p>
+                <strong>Headings and texts.</strong> Sorted by Custom, point
+                to the space between two rows, or Tab to it, for “Add,” as on
+                a sheet: a heading of your own to divide it, a text, a
+                passage, or a sheet, put right there. A text is a space for
+                your own words in the collection: how to use what follows,
+                what to ask, or anything to come back to. “Add heading” and
+                “Add text,” beside the order, put one at the end of Custom and
+                take you to it, from any order. Headings and texts show only
+                when sorted by Custom; in the others, a line under the switch
+                says how many there are, and its “Custom” shows them.
+              </p>
+              <p>
+                <strong>Writing in them.</strong> Press a text or a heading,
+                or Tab to it and press Enter. A text saves as you write;
+                Enter, or a press anywhere else, closes it, and Shift+Enter
+                starts a new paragraph. A heading saves on Enter or when you
+                press anywhere else, and Escape puts its words back.
+              </p>
+              <p>
+                <strong>A text kept with a passage.</strong> Sorted by Custom,
+                a text right under a passage or an item has “Keep with” and
+                that passage’s name. Press it, and the text stays right under
+                that passage in every order and moves with it wherever you
+                move it. Press it again to let it go: it stays where it is in
+                Custom. If the passage leaves the collection, the text stays.
+              </p>
+            </section>
+
+            <section class="nbhelp__topic" aria-labelledby="collection-beside">
+              <h3 id="collection-beside">Beside a sheet or the Notebook</h3>
               <p>
                 <strong>Beside a sheet</strong>, a collection is a tab for
                 using what it holds; its place is where you arrange it. A
                 sheet opens with the collection it is in beside it, and
                 “Collection…” in the pane beside a sheet opens any of yours
-                there. The tab’s first line says “The collection this sheet
-                is in” (or “A collection this sheet isn’t in”) over a link to
-                that place. Under it are the collection’s things in its order, each
-                cut at three lines, with the sheet itself shown but not
+                there. The tab’s first line says “The collection this sheet is
+                in” (or “A collection this sheet isn’t in”) over a link to
+                that place. Under it are the collection’s things in its order,
+                each cut at three lines, with the sheet itself shown but not
                 offered. Choose them as you choose rows in the Notebook (Ctrl
                 or Shift adds more), then press “Add to sheet” in the bar at
                 the pane’s foot: they go on after the part chosen on the page,
@@ -1434,173 +1650,50 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
               <p>
                 <strong>Beside the Notebook</strong>, a collection’s tab shows
                 what it holds, in its order, so you can read it beside
-                everything you have kept. There is nothing to choose or drag
-                there, and its link takes you back to its place. It comes
-                along when you open the Notebook from a collection (“All 128
-                in the Notebook” in the Notebook tab beside it), and
-                “Collection…” in the pane beside the Notebook opens any of
-                yours.
+                everything you have kept. Press a thing there that the
+                Notebook’s list shows, and the list goes to it; its link takes
+                you back to the collection’s place. The tab comes along when
+                you open the Notebook from a collection (“All 128 in the
+                Notebook” in the Notebook tab beside it), and “Collection…” in
+                the pane beside the Notebook opens any of yours.
               </p>
+            </section>
+
+            <section class="nbhelp__topic" aria-labelledby="collection-output">
+              <h3 id="collection-output">Onto a sheet, printing, and deleting</h3>
               <p>
-                <strong>From a verse:</strong> a passage goes into a
-                collection by being saved, so it is always in your Notebook
-                too. “Save” in the verse menu, or beside a selection, on a
-                chapter’s page or in a LIT tab, and “Save…” in This verse,
-                show “Collections”: a box for each
-                collection that holds the passage and for the five you
-                changed last, “All 12 collections” for the rest, and a “New
-                collection” field. Tick any you like, or none, and press
-                “Save.” It always saves whole verses, even when you select
-                part of one, and the bar at the bottom then says where it
-                went, with “Undo.” A collection holds a passage once, and one
-                inside a passage it holds goes in and the bar says so: “It’s
-                also inside Luke 1:46–55.” A passage put in a collection
-                before passages were saved has “Save to Notebook” on its row,
-                which saves it and puts the saved passage in its place.
-              </p>
-              <p>
-                The order switch has four settings. “Custom” is the order
-                you arrange, and a new collection starts in it: drag a
-                row by the line at its top, use its arrows (Move to top, Move
-                up, Move down, and Move to bottom, which show with its × when
-                you point at the row or Tab into it), or
-                press Alt+↑ or Alt+↓ anywhere in a row. “Newest” puts
-                the last things you added first. “Book” puts your
-                sheets first, then everything else by where it falls in the
-                Bible; a note, highlight, saved passage, bookmark, or smaller
-                passage that
-                lies wholly inside a passage in the collection sits on that
-                passage’s sheet, under its words, and one that runs past it
-                stands on its own, and “Entry type” groups the collection by
-                kind. You can
-                move a row in any order, and the collection is then sorted by
-                Custom. The first time, Custom starts from the order you
-                were looking at, with your move made; once you have arranged
-                it, a move made in another order goes into your own
-                arrangement, next to the row you moved it past. Sorted by
-                Custom, point to the space between two
-                rows, or Tab to it, for “Add,” as on a sheet: a heading of
-                your own to divide it, a text, a passage, or a sheet, put
-                right there. A text is a space for your own words in the
-                collection: how to use what follows, what to ask, or
-                anything to come back to. “Add heading” and “Add text,”
-                beside the order, put one at the end of Custom and
-                take you to it, from any order. Headings and texts show only
-                when sorted by Custom; in the others, a line under the switch
-                says how many there are, and its “Custom” shows them. To
-                write in a text or rename a heading, click its words, or Tab
-                to them and press Enter. A text saves as you write; Enter or
-                clicking away closes it, and Shift+Enter starts a new
-                paragraph. A heading saves on Enter or when you click away,
-                and Escape puts its words back. Changing the order never
-                moves anything you arranged.
-              </p>
-              <p>
-                <strong>A text kept with a passage:</strong> sorted by
-                Custom, a text right under a passage or an item has “Keep
-                with” and that passage’s name. Press it, and the text stays
-                right under that passage in every order and moves with it
-                wherever you move it. Press it again to let it go: it stays
-                where it is in Custom. If the passage leaves the
-                collection, the text stays.
-              </p>
-              <p>
-                <strong>Dragged in from beside it:</strong> in a collection’s
-                place, drag a result from the Search tab, or a row from the
-                Notebook tab, into the collection’s list. Sorted by Custom, it
-                goes where the green line shows; sorted by Book or Entry type,
-                the line shows where that order puts it, the order stays as it
-                is, and it is added at the end of Custom. Anything the collection
-                holds already isn’t added again, and the bar at the bottom
-                says what went in, with “Undo.” Or drop it on the collection’s
-                name in the sidebar, among the three most recent: it goes in
-                at the end without the collection opening. Words you select
-                in a LIT tab drag the same way, and bring the whole verses
-                they touch. A passage dropped in is saved to your Notebook
-                too.
-              </p>
-              <p>
-                <strong>From your Notebook:</strong> a note, highlight, saved
-                passage, bookmark, or saved footnote has “Add to collection…”
-                in its row, in
-                the Notebook tab and in This verse. Tick the collections it belongs
-                in, untick one to take it out, or type a name to start a new collection
-                with it. The collections it is in stand under its words, each
-                a small button with the collection’s name: press one to open
-                it, or to take the item out of it. “Add to collection…” also
-                offers, under your collections, to add every highlight in the
-                same color automatically, every note with the same marker, or
-                every saved passage or saved footnote with one of the same
-                labels. Tick a collection
-                there and every one goes in, now and
-                from now on; untick it and those already in stay, but new ones
-                aren’t added. A saved passage’s or saved footnote’s Save window
-                offers the same boxes under each of its labels (see
-                <a href="#labels">Labels</a>).
-                In the Notebook in Study, or the list of sheets, choose
-                rows and press “Add to collection…” to add them all. In This
-                verse, “Collections” names the collections that hold the verse,
-                and the “Save…” under it saves the whole verse, into any
-                collections you tick.
-              </p>
-              <p>
-                <strong>From a label:</strong> filter the Notebook by a
-                label, then Ctrl+A (⌘A on a Mac) chooses every row the filters
-                leave, and “Add to collection…” adds them. A label’s “Add all saved passages labeled Advent…,” in
-                “Manage labels…,” asks which you mean: “Only the 12 labeled Advent now,” or “These 12, and any you
-                label Advent from now on.” The second makes a rule. A label on
-                saved footnotes has “Add all saved footnotes labeled Advent…”
-                too, with its own rule.
-              </p>
-              <p>
-                <strong>Finding things:</strong> a collection’s place in Study
-                shows everything it holds. “All collections,” under
-                “Collections” in Study’s sidebar, lists them in a place of its
-                own, and so does “Collections” in the header’s “Study” menu.
-              </p>
-              <p>
-                A rule shows as a line at the top of the collection, such as
-                “Every saved passage labeled Advent,” “Every yellow highlight,” or
-                “Every note with the Question marker,” with the number it
-                brings in, and each thing it brings in says how: “from
-                Advent,” “by its color,” or “by its Question marker.” “Leave it
-                out of this collection” keeps one out, and the line then
-                counts it under “left out” and lets you bring it back, to the
-                place it had. “Stop adding new
-                ones” keeps what the rule holds now and ends the rule.
-                “Remove” ends the rule and keeps only what you added by hand.
-                Deleting a label that a rule uses asks first whether to keep its
-                saved passages in the collection.
-              </p>
-              <p>
-                <strong>Onto a sheet:</strong> “Add to sheet…” in a
-                collection’s place in Study opens a list of your sheets and
-                adds the
-                collection to the one you pick. “New sheet,” at the top of
+                <strong>Onto a sheet.</strong> “Add to sheet…” in a
+                collection’s place opens a list of your sheets and adds the
+                collection to the one you choose. “New sheet,” at the top of
                 the list, turns the whole collection into a new sheet named
-                after it. Each passage becomes a passage part, a saved passage, bookmark, or highlight
-                adds a line under its passage, a note becomes a Text or
-                Question part, and a heading becomes a heading. Anything the
-                sheet already holds goes on again, and the bar at the bottom
-                says how much was there already; a sheet in the collection
-                isn’t added, since sheets aren’t merged. The bar at
-                the bottom offers “Undo” and “Open sheet.” You can also
-                add a whole collection from “From my notes…” while editing a
-                sheet.
+                after it. Each passage becomes a passage part, a saved
+                passage, bookmark, or highlight adds a line under its passage,
+                a note becomes a Text or Question part, and a heading becomes
+                a heading. Anything the sheet already holds goes on again, and
+                the bar at the bottom says how much was there already; a sheet
+                in the collection isn’t added, since sheets aren’t merged. The
+                bar offers “Undo” and “Open sheet.” You can also add a whole
+                collection from “From my notes…” while editing a sheet.
               </p>
               <p>
-                Deleting a collection puts it in the trash with everything
-                else you delete, and “Undo” brings it back. It never deletes
-                what it gathered. In “All collections,” Ctrl+A (⌘A on a Mac)
-                chooses every collection, and “Delete…” puts them all in the
-                trash at once.
+                <strong>Printing.</strong> “Print…,” in a collection’s More,
+                prints the collection alone: its name, its description, and
+                each thing whole, in the order it shows.
+              </p>
+              <p>
+                <strong>Deleting.</strong> Deleting a collection puts it in
+                the trash with everything else you delete, and “Undo” brings
+                it back. It never deletes what it gathered. In “All
+                collections,” “Delete…” puts every collection chosen in the
+                trash at once, after asking; Ctrl+A (⌘A on a Mac) chooses them
+                all.
               </p>
             </section>
 
             <p class="nbhelp__back"><a href="#contents">Back to contents</a></p>
           </section>
 
-          {/* ============ 5. The Greek ============ */}
+          {/* ============ 6. The Greek ============ */}
           <section class="nbhelp__part" aria-labelledby="greek">
             <h2 id="greek">The Greek</h2>
 
@@ -1625,7 +1718,7 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
             <section class="nbhelp__topic" aria-labelledby="greek-word">
               <h3 id="greek-word">A word’s details</h3>
               <p>
-                Select a word, or move through the words with the arrow keys,
+                Press a word, or move through the words with the arrow keys,
                 to see its card at the foot of the tab. It shows:
               </p>
               <ul>
@@ -1666,14 +1759,15 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
             <section class="nbhelp__topic" aria-labelledby="greek-note">
               <h3 id="greek-note">A note from the Greek</h3>
               <p>
-                Select a word, and its card has “Add note,” beside “Find this
+                Press a word, and its card has “Add note,” beside “Find this
                 word” (in More, in a narrow pane). Its full name says where
-                the note goes: “Add note on verse 16 with this word.” Or select a run of the Greek with
-                the mouse (or Shift and the arrow keys), across verses if you
-                like, and the same button adds a note “with the selected
-                Greek.” A selection made with the mouse also gets a small menu
-                beside it, with “Add note on verse 16” as its one choice. Each
-                opens the ordinary note editor.
+                the note goes: “Add note on verse 16 with this word.” Or
+                select a run of the Greek with the mouse (or Shift and the
+                arrow keys), across verses if you like, and the same button
+                adds a note “with the selected Greek.” A selection made with
+                the mouse also gets a small menu beside it, with “Add note on
+                verse 16” as its one choice. Each opens the ordinary note
+                editor.
               </p>
               <p>
                 The note is on the verse or verses, like a note you make from
@@ -1702,23 +1796,22 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
                   finds every form of it. So does a Strong’s number such as
                   G4102. The search then shows the Greek alone.</li>
                 <li><strong>A transliteration</strong> such as pistis, or
-                  <strong>an English word</strong>: choose “Greek” in
-                  “English” and “Greek” under the field. An English word finds the Greek the LIT
-                  renders that way for the glossary’s terms, such as justness
-                  or self-preservation, then the Greek words a lexicon glosses
+                  <strong>an English word</strong>: choose “Greek” under the
+                  field. An English word finds the Greek the LIT renders that
+                  way for the glossary’s terms, such as justness or
+                  self-preservation, then the Greek words a lexicon glosses
                   that way, such as faith.</li>
                 <li><strong>From a word’s card</strong>, to see where else
                   it occurs: press the word for this form, its dictionary form
                   for every form, or its Strong’s number for that number.
                   “Find this word” searches for this form, every
                   form of its dictionary form, its Strong’s number, or words
-                  parsed the same, and “Every place it appears” searches every
-                  form. The results open in a Search tab right after the Greek
-                  tab, so the Greek stays where it was, and the next search
-                  uses the same Search tab. The search is in that tab’s field,
-                  where “Build a search…” can take it further. A result moves
-                  the LIT tab to its verse, and the Greek follows to the
-                  word.</li>
+                  parsed the same. The results open in a Search tab right
+                  after the Greek tab, so the Greek stays where it was, and
+                  the next search uses the same Search tab. The search is in
+                  that tab’s field, where “Build a search…” can take it
+                  further. A result moves the LIT tab to its verse, and the
+                  Greek follows to the word.</li>
               </ul>
             </section>
 
@@ -1744,7 +1837,7 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
             <p class="nbhelp__back"><a href="#contents">Back to contents</a></p>
           </section>
 
-          {/* ============ 6. Search and commands ============ */}
+          {/* ============ 7. Search and commands ============ */}
           <section class="nbhelp__part" aria-labelledby="search">
             <h2 id="search">Search and commands</h2>
 
@@ -1774,17 +1867,17 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
                 and the tab you chose, are still there after a reload.
               </p>
               <ul>
-                <li>A verse or a chapter you choose moves the LIT tab the
+                <li>A verse or a chapter you press moves the LIT tab the
                   others follow, beside the list, or opens one if there is
-                  none. A tab that moved offers
-                  <a href="#desk-following">a way back</a> on its bar.</li>
+                  none. A tab that moved offers <a href="#desk-following">a
+                  way back</a> on its bar.</li>
                 <li>A glossary result opens in the tab, with “Back to results”
                   and “Open in the glossary.”</li>
                 <li>An article or a book introduction, or a search such as
                   “Matthew intro,” opens on its own page, in a new tab.</li>
                 <li>A Greek result shows the word in a Greek tab, and moves
                   the LIT tab to its verse.</li>
-                <li>To open a result’s page instead, in a new tab, click it
+                <li>To open a result’s page instead, in a new tab, press it
                   with Ctrl or ⌘ held, or with the middle button.</li>
               </ul>
             </section>
@@ -1792,15 +1885,15 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
             <section class="nbhelp__topic" aria-labelledby="search-sheet">
               <h3 id="search-sheet">Search results on a sheet</h3>
               <p>
-                On the search page and in the Search tab, “Select,” beside
-                the sort, puts a box on each result under
-                Scripture and Chapters, and on the Greek’s, and a bar at the foot counts
-                what you choose: “3 chosen · Add to sheet… · Cancel.” Only what
-                you choose goes to a sheet, and a chapter found by topic goes
-                whole. Until you choose something, “Add to sheet…” only says
-                “Choose a result first.” Pressed after that, it lists your
-                sheets, with “New sheet” at the top. “Cancel” puts the boxes
-                away.
+                On the search page and in the Search tab, “Select,” at the
+                right end of the line just over the results, puts a box on
+                each result under Scripture and Chapters, and on the Greek’s,
+                and a bar at the foot counts what you choose: “3 chosen · Add
+                to sheet… · Cancel.” Only what you choose goes to a sheet, and
+                a chapter found by topic goes whole. Until you choose
+                something, “Add to sheet…” only says “Choose a result first.”
+                Pressed after that, it lists your sheets, with “New sheet” at
+                the top. “Cancel” puts the boxes away.
               </p>
               <ul>
                 <li><strong>On the search page</strong>, the line that says
@@ -1853,7 +1946,7 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
             <p class="nbhelp__back"><a href="#contents">Back to contents</a></p>
           </section>
 
-          {/* ============ 7. Keeping your Notebook ============ */}
+          {/* ============ 8. Keeping your Notebook ============ */}
           <section class="nbhelp__part" aria-labelledby="keeping">
             <h2 id="keeping">Keeping your Notebook</h2>
 
@@ -1916,10 +2009,10 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
                   format other annotation tools can read.</li>
               </ul>
               <p>
-                “Merge backup…” on the same page adds what a backup holds
+                “Merge backup…,” in the same window, adds what a backup holds
                 to the Notebook, keeping the newer version of anything that’s
-                in both. To restore your Notebook in a new browser,
-                merge your backup into it.
+                in both. To restore your Notebook in a new browser, merge your
+                backup into it.
               </p>
               <p>
                 <strong>When a backup is due.</strong> A week after your last
@@ -2093,7 +2186,7 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
             <p class="nbhelp__back"><a href="#contents">Back to contents</a></p>
           </section>
 
-          {/* ============ 8. Send feedback ============ */}
+          {/* ============ 9. Send feedback ============ */}
           <section class="nbhelp__part" aria-labelledby="missing">
             <h2 id="missing">Send feedback</h2>
             <p>
