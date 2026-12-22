@@ -96,7 +96,7 @@ test("it opens as a Notebook window named Manage labels, with the new words, the
   assert.equal(win.querySelector(".lit-panel__heading").textContent, "Notebook");
   assert.equal(win.querySelector(".lit-window__title").textContent, "Manage labels");
   assert.equal(q(".desk-manage-labels__lede").textContent, MANAGE_LABELS_LEDE);
-  assert.match(MANAGE_LABELS_LEDE, /Choose saved passages in the list, then Label… to put one on them\. The Label filter shows the saved passages that carry one\.$/);
+  assert.match(MANAGE_LABELS_LEDE, /Choose saved passages in the list, then press Label… to put one on them\. The Label filter shows the saved passages that carry one\.$/);
   assert.deepEqual(names(), ["Advent"]);
   assert.equal(rowOf("Advent").querySelector(".desk-manage-labels__used").textContent, "On 3 items");
 });

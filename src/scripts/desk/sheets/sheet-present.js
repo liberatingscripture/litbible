@@ -703,7 +703,7 @@ async function openPresenterWindow(stage, sheet, say) {
   // A window opens only on the click's moment, which the browser's question
   // about the screens may have used up; the second time it doesn't ask (BA85).
   say(asked
-    ? "The browser asked about your screens first, so the presenter view didn’t open. Choose Presenter view again."
+    ? "The browser asked about your screens first, so the presenter view didn’t open. Press Presenter view again."
     : "The browser blocked the presenter view’s window. Allow pop-ups for litbible.net and try again.");
 }
 
@@ -990,11 +990,11 @@ export async function showPresenterView({ root, sheet, store }) {
   keepScreenOn();
   window.addEventListener("pagehide", () => control.close());
 
-  status.textContent = "Waiting for the presentation. If it’s on another screen, it will follow this view; if not, drag its window to the room’s display and choose Full screen there.";
+  status.textContent = "Waiting for the presentation. If it’s on another screen, it will follow this view; if not, drag its window to the room’s display and press Full screen there.";
   await control.start();
   setTimeout(() => {
     if (!stageSeen && status.textContent.startsWith("Waiting")) {
-      status.textContent = "No presentation is open for this sheet yet. Choose Present on the sheet’s page, and it will follow this view.";
+      status.textContent = "No presentation is open for this sheet yet. Press Present on the sheet’s page, and it will follow this view.";
     }
   }, 2500);
 }

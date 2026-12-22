@@ -9006,6 +9006,20 @@ word for word:
      place it appears,” where “Select” stands (E284), and the merge in the
      Back up window. The lines that say accounts are being tested wait for
      the launch (`account/CLAUDE.md`, rule 11).
+  4. *Study's own messages* (BVJ, the same day, asked whether they should
+     follow the rule: “Yes, fix them too”): 39 sentences, among them the
+     verse menu's “Press another verse number to select a range” (a finger's
+     still says “Tap”), the Greek tab's empty line (E329's, now “Press a word
+     to see its dictionary entry”), the empty Notebook's “Press a verse number
+     or select any words, then choose Note, Highlight, or Bookmark” (NX-13's),
+     a passage's blanks, the Share dialog's, a backup's, and the account
+     pages' (“press “Review””). “Choose” stays where there is a choice: the
+     pick windows, rows, a file, “Save as PDF” in the browser's print window,
+     and where the key lives. The label checker holds it
+     (`test/helpers/featherboa-labels.mjs`: `click`, `choose-button`). What's
+     New's Greek line no longer promises “every place it appears” from the
+     word's card, which “Find this word” searches for. Entries above quote
+     the words as they were.
   Status: built on the website, for BVJ to review on the board and the
   branch's preview.
 

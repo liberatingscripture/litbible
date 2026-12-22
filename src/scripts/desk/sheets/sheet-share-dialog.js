@@ -27,7 +27,7 @@ export { IMPORT_LABEL };
 /** The Share dialog's button that opens a new email holding the link in the reader's own email program (E301). */
 export const EMAIL_LABEL = "Email…";
 /** Why Email… can't be used on a sheet whose link is too long for it (MAILTO_LIMIT, E301): shown under the buttons, and said on a press. */
-export const EMAIL_TOO_LONG = "This sheet’s link is too long to email from here. Choose Copy link and paste it into an email instead.";
+export const EMAIL_TOO_LONG = "This sheet’s link is too long to email from here. Press Copy link and paste it into an email instead.";
 
 /** A radio group of choices under its legend, one of the dialog's rows. */
 export function choices(name, legend, options, current, onChange) {
@@ -175,7 +175,7 @@ export function openShareDialog(sheet, opener) {
       mail = shareEmail(sheet, link);
     } catch (err) {
       console.error("Study: couldn't make the link", err);
-      status.textContent = `The link couldn’t be made in this browser. Choose ${EXPORT_LABEL} instead.`;
+      status.textContent = `The link couldn’t be made in this browser. Press ${EXPORT_LABEL} instead.`;
       return;
     }
     copyLink.disabled = false;
@@ -210,7 +210,7 @@ export function openShareDialog(sheet, opener) {
       await navigator.clipboard.writeText(link);
       status.textContent = `Link copied${withKey ? ", with the answer key" : ""}. Paste it into an email or a message.`;
     } catch (_) {
-      status.textContent = `Your browser didn’t allow the copy. Choose ${EXPORT_LABEL} instead.`;
+      status.textContent = `Your browser didn’t allow the copy. Press ${EXPORT_LABEL} instead.`;
     }
   });
   email.addEventListener("click", () => {
@@ -233,7 +233,7 @@ export function openShareDialog(sheet, opener) {
     a.remove();
     // The page can't tell whether a program opened, so it says what should have.
     const withKey = opts().answerKey;
-    status.textContent = `Your email program should open with the link in a new message${withKey ? ", with the answer key" : ""}. If nothing opened, choose Copy link and paste it into an email.`;
+    status.textContent = `Your email program should open with the link in a new message${withKey ? ", with the answer key" : ""}. If nothing opened, press Copy link and paste it into an email.`;
   });
   saveFile.addEventListener("click", async () => {
     const o = opts();
@@ -251,7 +251,7 @@ export function openShareDialog(sheet, opener) {
       console.error("Study: couldn't save the file", err);
       status.textContent = copyLink.disabled
         ? "The file couldn’t be made. The sheet is unchanged: try again in a moment."
-        : "The file couldn’t be made. The sheet is unchanged: choose Copy link instead.";
+        : "The file couldn’t be made. The sheet is unchanged: press Copy link instead.";
     }
   });
   for (const b of [x, cancel]) b.addEventListener("click", () => dialog.close());

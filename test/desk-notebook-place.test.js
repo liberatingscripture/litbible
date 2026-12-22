@@ -87,7 +87,7 @@ test("“128 kept, sorted by Book” heads the list, and a filter says how many 
   assert.equal(keptLine(12, 128), "12 of 128 kept, sorted by Book");
   assert.equal(keptLine(1, 1), "1 kept, sorted by Book");
   assert.equal(keptLine(0, 0), "Nothing kept yet.");
-  assert.match(emptyWords(0), /^Nothing kept yet\. Select a verse number/);
+  assert.match(emptyWords(0), /^Nothing kept yet\. Press a verse number/);
   assert.equal(emptyWords(5), "Nothing matches. Clear the words or a filter to see more.");
 });
 
@@ -122,11 +122,11 @@ test("newest first is by when each was kept: a tie in Bible order, one with no t
 
 test("a list with no words field says only “a filter” (a chapter's Notes, Q414)", () => {
   assert.equal(emptyWords(3, { words: false }), "Nothing matches. Clear a filter to see more.");
-  assert.match(emptyWords(0, { words: false }), /^Nothing kept yet. Select a verse number/);
+  assert.match(emptyWords(0, { words: false }), /^Nothing kept yet. Press a verse number/);
 });
 
 test("a chapter holding nothing says “Nothing kept in John 3 yet.” in the panel's Notebook tab and Study's (Q418)", () => {
-  assert.equal(chapterEmptyWords("John 3"), "Nothing kept in John 3 yet. Select a verse number or any words, then choose Note, Highlight, or Bookmark.");
+  assert.equal(chapterEmptyWords("John 3"), "Nothing kept in John 3 yet. Press a verse number or select any words, then choose Note, Highlight, or Bookmark.");
   assert.doesNotMatch(chapterEmptyWords("Romans 8"), /No notes/);
 });
 

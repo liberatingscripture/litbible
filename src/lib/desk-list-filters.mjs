@@ -23,7 +23,7 @@ import { COLORS } from "./desk-records.mjs";
  */
 export function emptyWords(total, { words = true } = {}) {
   if (total) return words ? "Nothing matches. Clear the words or a filter to see more." : "Nothing matches. Clear a filter to see more.";
-  return "Nothing kept yet. Select a verse number or any words in the LIT, then choose Note, Highlight, or Bookmark.";
+  return "Nothing kept yet. Press a verse number or select any words in the LIT, then choose Note, Highlight, or Bookmark.";
 }
 
 /**
@@ -33,7 +33,7 @@ export function emptyWords(total, { words = true } = {}) {
  * the tab holds more than notes).
  */
 export function chapterEmptyWords(label) {
-  return `Nothing kept in ${label} yet. Select a verse number or any words, then choose Note, Highlight, or Bookmark.`;
+  return `Nothing kept in ${label} yet. Press a verse number or select any words, then choose Note, Highlight, or Bookmark.`;
 }
 
 /** No filter on: every row. `changed` is "Changed since you marked it" (NB-16). */

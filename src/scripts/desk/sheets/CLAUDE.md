@@ -1488,7 +1488,7 @@ gives no note; a part with only a heading or a rule still shows
   Management API where it can (`openPresenterWindow`); without it, the
   leader drags the window. Asking for the screens can use up the click
   a window needs, so where the permission had to be asked and the
-  window is blocked, it says to choose Presenter view again (BA85).
+  window is blocked, it says to press Presenter view again (BA85).
 - **While it is open, everything behind it is `inert`**, and the stage
   is a `role="dialog"`, which is what keeps the site's single-key
   shortcuts (keyboard-shortcuts.js) out of its way. Its keys are heard

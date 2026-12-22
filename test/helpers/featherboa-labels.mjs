@@ -60,7 +60,8 @@ export function labelSources() {
   return out;
 }
 
-/** The label rules, each a pattern over a line and what it breaks. */
+/** The label rules, each a pattern over a line and what it breaks; `only`
+ *  keeps one to the files it names. */
 export const RULES = [
   { id: "my", pattern: /\bMy [A-Za-z]+/g, why: "no “My”: inside Study everything is the reader's (CT-04)" },
   { id: "study-desk", pattern: /\bStudy Desk\b/g, why: "“Study,” never “Study Desk” (CT-09, CT-16)" },
@@ -91,6 +92,21 @@ export const RULES = [
     pattern: /Show in the footnotes|Move to the other side|Merge a backup…|Move to the \$\{/g,
     why: "no article: “Show in footnotes,” “Move to other side,” “Move to right pane,” “Merge backup…” (Q405)",
   },
+  {
+    // A control, a word, or a verse number is pressed (BVJ, 2026-12-21).
+    id: "click",
+    pattern: /\b[Cc]lick (?:a|an|the|any|another|on|it|or drag)\b/g,
+    why: "“press,” never “click” (E331)",
+  },
+  {
+    // Choosing is between options, so a button's name follows “press.” The
+    // three kept are options: a printer in the print window, one of two
+    // places for the key, and the kinds of mark.
+    id: "choose-button",
+    only: /^src\/(?:scripts|lib)\//,
+    pattern: /\b[Cc]hoose “(?!Save as PDF|This device only|Note,”)[^”]{1,40}”/g,
+    why: "a button is pressed; “choose” is between options (E331)",
+  },
 ];
 
 /** Every place a rule finds, as { rel, line, rule, text }. */
@@ -99,6 +115,7 @@ export function findLabels(sources = labelSources()) {
   for (const { rel, lines } of sources) {
     lines.forEach((line, i) => {
       for (const rule of RULES) {
+        if (rule.only && !rule.only.test(rel)) continue;
         for (const m of line.matchAll(rule.pattern)) {
           found.push({ rel, line: i + 1, rule: rule.id, text: m[0].replace(/^(?:["'`>]|aria-label=["'`])/, "") });
         }

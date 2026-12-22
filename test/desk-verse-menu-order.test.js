@@ -108,7 +108,7 @@ test("BS-01, BS-07, BS-08, Q149: the verse menu is the list: Study's four (Save 
   const panel = await openVerse(16);
   assert.ok(panel, "the menu opened");
   assert.equal(panel.querySelector(".lit-panel__heading").textContent, "John 3:16 (LIT)");
-  assert.equal(panel.querySelector(".lit-panel__hint").textContent, "Click another verse number to select a range.");
+  assert.equal(panel.querySelector(".lit-panel__hint").textContent, "Press another verse number to select a range.");
   assert.equal(panel.querySelector(".lit-panel__close").classList.contains("kit-icon"), true, "the kit's × closes it");
 
   assert.deepEqual(topKeys(panel), TOP);

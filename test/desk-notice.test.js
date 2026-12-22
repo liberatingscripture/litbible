@@ -101,8 +101,8 @@ test("the words around a notice are the spec's, and the website's own follow the
   assert.equal(noticeLinkLabel("later"), "Read more", "a kind this client doesn't know");
   assert.equal(referenceWords("3F9A-27C1"), "Reference: 3F9A-27C1");
   assert.equal(SUSPENDED_LINK, "/contact/");
-  assert.equal(noticeLine(1), "LIT Bible has put a notice on your account. Choose “Review” to read it.");
-  assert.equal(noticeLine(2), "LIT Bible has put 2 notices on your account. Choose “Review” to read them.");
+  assert.equal(noticeLine(1), "LIT Bible has put a notice on your account. Press “Review” to read it.");
+  assert.equal(noticeLine(2), "LIT Bible has put 2 notices on your account. Press “Review” to read them.");
   for (const words of [NOTICE_TITLE, NOTICES_TITLE, NOTICE_DOT_WORDS, SUSPENDED_WORDS, noticeLine(1), noticeLine(3), ...["policy", "demand", "suspended", "breach", "x"].map(noticeLinkLabel)]) {
     assert.ok(words.length > 0);
     assert.doesNotMatch(words, /["'—]/, `${words}: curly quotes only, and no em dash`);

@@ -373,7 +373,7 @@ export async function shareFile(sheet, opts = {}) {
   const head = [`# ${markdownLine(shared.title.trim()) || "Untitled sheet"}`];
   if (shared.subtitle.trim()) head.push(markdownLine(shared.subtitle.trim()));
   const how =
-    "A sheet made in Study on litbible.net. To open it, go to https://litbible.net/study/?sheets on a computer and choose “Import sheet file.” The passages are read from the LIT when it is opened, so they are named here, not quoted.";
+    "A sheet made in Study on litbible.net. To open it, go to https://litbible.net/study/?sheets on a computer and press “Import sheet file.” The passages are read from the LIT when it is opened, so they are named here, not quoted.";
   return [...head, "", how, "", ...describeModules(shared.modules).flatMap((b) => [b, ""]), `<!-- lit-sheet ${fragment} -->`, ""].join("\n");
 }
 

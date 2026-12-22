@@ -646,7 +646,8 @@ announcement window, and the app banner on phones.
 
 The proposal's empty state, for a chapter with none of the reader's notes:
 "No notes on John 1 yet. Select a verse number or any words, then choose
-Note, Highlight, or Bookmark," with "Show me how." The foot line under it
+Note, Highlight, or Bookmark," with "Show me how" (since E331, "Press a
+verse number or select any words, then choose…"). The foot line under it
 reads "Kept on this computer only" with "Back up…", and in its other states
 "In sync," "Offline. Your changes are saved here.," and "Signed out. Your
 notebook is still here." with "Sign in" (four of the sync states the site

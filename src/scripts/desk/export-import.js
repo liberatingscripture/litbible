@@ -279,7 +279,7 @@ export function mountBackup(el, { store, ctx, linked = false, account = true }) 
     }
     actions.append(close);
     result.append(actions);
-    announce(`${changed ? `${since} ` : ""}${sentence}${can ? " Choose Merge this backup to go ahead." : ""}`);
+    announce(`${changed ? `${since} ` : ""}${sentence}${can ? " Press Merge this backup to go ahead." : ""}`);
     result.focus({ preventScroll: false });
   }
 
@@ -304,7 +304,7 @@ export function mountBackup(el, { store, ctx, linked = false, account = true }) 
     } catch (err) {
       console.error("Study: the backup wasn’t merged", err);
       go.disabled = false;
-      return announce("That couldn’t be saved in this browser. Nothing was changed. Choose Merge this backup to try again.");
+      return announce("That couldn’t be saved in this browser. Nothing was changed. Press Merge this backup to try again.");
     }
     if (differs) return showResult({ name: shown.name, text: shown.text, opened, changed: !opened.message });
     const { sentence } = opened;

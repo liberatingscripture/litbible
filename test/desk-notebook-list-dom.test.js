@@ -506,7 +506,7 @@ test("an empty notebook says how to start one and shows no filters; a browser th
   assert.equal(countText(el), "Nothing kept yet.");
   assert.equal(el.querySelector(".desk-nb__filters").hidden, true);
   assert.equal(el.querySelector('[role="listbox"]').hidden, true);
-  assert.match(el.querySelector(".desk-nb__empty").textContent, /^Nothing kept yet\. Select a verse number/);
+  assert.match(el.querySelector(".desk-nb__empty").textContent, /^Nothing kept yet\. Press a verse number/);
   assert.equal(el.querySelector(".desk-nb__notice").hidden, true);
 
   const none = createNotebookList({ env: { store: null, ctx } });
