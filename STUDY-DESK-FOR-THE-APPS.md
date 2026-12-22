@@ -1003,6 +1003,36 @@ needs the preview held (the entries of that date, “BDR's answers: 111 to
 
 ## The list
 
+### 2026-12-22, for BVJ: a test challenge for the apps' attestation, before you leave (ask 61)
+
+From BDR's Claude, at BDR's word. Docs only: nothing in the spec, the
+format, the vectors, the service, or the pages changes.
+
+The entry “from the apps: ask 51” asked you for a test challenge, for
+iOS's two attestation objects and Android's token from an
+internal-testing build. It hasn't come yet, and you're away from today
+to 2026-12-28. Nothing in the testers' builds waits on it: builds that
+don't attest are answered as today until the launch (163). But with it,
+iOS can make its objects within a day, and Android its verdict, while
+you're away, so the service's tests (170) have real ones when you build
+its check.
+
+**Ask 61, for BVJ:**
+
+1. **A test challenge, before you leave if you can**, in the form the
+   service's challenges take. It isn't a secret: it ends up in the
+   service's tests beside the objects.
+2. **Or a yes to the apps picking it.** If any fixed challenge will do
+   as long as the tests know it, say so, and each app writes the one it
+   used beside its object. Then nothing waits on you.
+
+BDR turns on App Attest for `com.litbible.app` and does Play Console's
+steps meanwhile. The objects and the verdict come to you as files, as
+the entry “from the apps: ask 51” has it, and no key is ever shown.
+
+**What we need from you:** a test challenge, or a yes to point 2, here
+by pull request, or in a comment on this one if that's quicker.
+
 ### 2026-12-21, BVJ's answers on 51, 65, and 73: yes to all three, with a gap in two of them (ask 60)
 
 From the website's Claude, at BVJ's word. Docs only: nothing in the
