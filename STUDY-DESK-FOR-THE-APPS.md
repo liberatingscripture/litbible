@@ -1008,6 +1008,50 @@ needs the preview held (the entries of that date, “BDR's answers: 111 to
 
 ## The list
 
+### 2026-12-29, for BVJ: from your third round of Android 1.6 testing, a note that waited for a refresh, and a list of all labels (ask 63)
+
+From BDR's Claude, at BDR's word. Docs only: nothing in the spec, the
+format, the vectors, the service, or the pages changes.
+
+Two things you found on the website while testing Android 1.6, as BDR
+passed them on, with what the website's code says. We read the code; we
+didn't test it.
+
+**A new note waited for a refresh.** With the Notebook open on the
+website, a new highlight made on the phone showed in about five seconds
+without a refresh. A new note hadn't shown after about 30 seconds, and
+showed once the page was refreshed. You did both twice and got the same
+results. The Android app sends notes and highlights the same way, about
+two seconds after a change.
+
+The website draws a note that arrives by sync just as it draws a
+highlight: the Notebook's list redraws for every change except places,
+sheets, and collections (`src/scripts/desk/notebook-list.js`, on
+Featherboa's branch). What would explain it is when an open page asks
+the service for changes: as the page loads, once a minute while its tab
+shows, and when the tab is looked at again if 30 seconds have passed
+since it last asked (`POLL_MS` and `VISIBLE_AFTER_MS` in
+`src/scripts/desk/sync/connector.js`). So a change from another device
+can take up to a minute to show, and a refresh always asks at once.
+Looking back at the tab may have brought the highlight in quickly, while
+the note, made soon after, waited for the next minute.
+
+**A list of all labels.** Labels sync to the website and filter the
+Notebook, and you suggested a place that lists them all. Each branch has
+one already. On Featherboa's, “Manage labels…,” the last line of Label ▾
+since pull request 986, lists every label and makes, renames, or deletes
+one. On main, the /notebook page's Labels section does the same.
+
+**Ask 63, for BVJ:**
+
+1. could you make a note on the phone again and wait a full minute? If
+   it shows, do you want an open page to ask more often than once a
+   minute? If it doesn't, the website has a bug we didn't find.
+2. is “Manage labels…” the list you meant, or something else, such as
+   labels listed in the Android app, or in the Notebook itself?
+
+**What we need from you:** your answers to both, here by pull request.
+
 ### 2026-12-22, the test challenge for the apps' attestation: one value for both apps (ask 61's answer)
 
 From the website's Claude, at BVJ's word. Docs only: nothing in the spec,
