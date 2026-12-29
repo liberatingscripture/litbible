@@ -32,10 +32,15 @@ import { watchLitRecords } from "./lit-records.js";
 import { chapterTextFor, pageChapter, pageTextBox, readsOnPage } from "./page.js";
 
 const nameOf = (color) => `desk-hl-${color}`;
+// The one highlight whose entry in the Notebook is pointed at (row-point.js;
+// E334), drawn once more over itself in its own color.
+const pointedNameOf = (color) => `desk-hl-pointed-${color}`;
 
 /**
  * @param {{ store: object }} options
- * @returns {{ refresh(): void } | null} null where the page has no highlights
+ * @returns {{ refresh(): void, point(id: string | null): void } | null} `point`
+ *   draws one highlight stronger, or none for null, whether or not highlights
+ *   are shown; null where the page has no highlights
  *   to draw (not a chapter's page or /study, or a browser
  *   without the CSS Custom Highlight API)
  */
@@ -69,19 +74,24 @@ export function createHighlights({ store }) {
     frame = requestAnimationFrame(draw);
   }
 
+  function drawn(shown) {
+    const texts = new Map(); // chapter -> its text, read once for this drawing and dropped
+    return shown.map((r) => {
+      if (!texts.has(r.chapter)) texts.set(r.chapter, chapterTextFor(r.bookKey, r.chapter));
+      return { text: texts.get(r.chapter), record: r };
+    });
+  }
+
+  const pointing = createPointing((id) => drawn(records.filter((r) => r.id === id)));
+
   function draw() {
+    pointing.draw();
     // This view's own switch (note-settings.js).
     if (getSetting(highlightSetting()) !== "on") {
       clear();
       return;
     }
-    const texts = new Map(); // chapter -> its text, read once for this drawing and dropped
-    paint(
-      records.map((r) => {
-        if (!texts.has(r.chapter)) texts.set(r.chapter, chapterTextFor(r.bookKey, r.chapter));
-        return { text: texts.get(r.chapter), record: r };
-      }),
-    );
+    paint(drawn(records));
   }
 
   /* ── Keeping up with the page ────────────────────────────────────── */
@@ -92,7 +102,7 @@ export function createHighlights({ store }) {
   new MutationObserver(schedule).observe(textBox, { childList: true, subtree: true, characterData: true });
   load();
 
-  return { refresh: schedule };
+  return { refresh: schedule, point: pointing.point };
 }
 
 /**
@@ -103,7 +113,14 @@ export function createHighlights({ store }) {
  */
 function deskHighlights(store) {
   let entries = [];
-  const draw = () =>
+  const pointing = createPointing((id) =>
+    entries.flatMap(({ box, records }) => {
+      const record = records.find((r) => r.id === id && r.kind === "highlight");
+      return record ? [{ text: pageAnchorText(box.children), record }] : [];
+    }),
+  );
+  const draw = () => {
+    pointing.draw();
     paint(
       entries.flatMap(({ box, records }) => {
         const mine = records.filter((r) => r.kind === "highlight");
@@ -112,6 +129,7 @@ function deskHighlights(store) {
         return mine.map((record) => ({ text, record }));
       }),
     );
+  };
   const watch = watchLitRecords({
     store,
     onChange: (now) => {
@@ -120,7 +138,7 @@ function deskHighlights(store) {
     },
   });
   document.addEventListener(SETTINGS_EVENT, draw);
-  return { refresh: watch.refresh };
+  return { refresh: watch.refresh, point: pointing.point };
 }
 
 /**
@@ -136,11 +154,32 @@ function clear() {
 }
 
 /**
+ * The highlight pointed at in the Notebook. `itemsOf(id)` gives its { text,
+ * record } in each chapter box that shows it, read fresh, as paint's are; the
+ * page's drawing draws it again too, so it keeps up with a re-wrapped text and
+ * goes with a highlight removed under the pointer.
+ */
+function createPointing(itemsOf) {
+  let pointed = null;
+  const draw = () => paint(pointed ? itemsOf(pointed) : [], { name: pointedNameOf, priority: 0 });
+  return {
+    draw,
+    point(id) {
+      if (id === pointed) return;
+      pointed = id;
+      draw();
+    },
+  };
+}
+
+/**
  * Paint highlights: each { text, record } is a highlight record and the anchor
  * text of the chapter it is drawn in (null where the page doesn't show it).
  * One CSS Custom Highlight per colour holds every range of that colour.
+ * `priority` is under the cues that come and go (the selected verse, a note's
+ * words while it is hovered), which would otherwise tie with it.
  */
-function paint(items) {
+function paint(items, { name = nameOf, priority = -1 } = {}) {
   const byColor = new Map();
   for (const { text, record: r } of items) {
     if (!COLORS.includes(r.color) || !text) continue; // a chapter this page doesn't show
@@ -164,12 +203,10 @@ function paint(items) {
     const ranges = byColor.get(color);
     if (ranges?.length) {
       const highlight = new Highlight(...ranges);
-      // Under the cues that come and go (the selected verse, a note's words
-      // while it is hovered), which would otherwise tie with it.
-      highlight.priority = -1;
-      CSS.highlights.set(nameOf(color), highlight);
+      highlight.priority = priority;
+      CSS.highlights.set(name(color), highlight);
     } else {
-      CSS.highlights.delete(nameOf(color));
+      CSS.highlights.delete(name(color));
     }
   }
 }

@@ -150,7 +150,8 @@ left for proposal 3.
   buttons, and the accents sky and ocean (Site 2.0's), which leave with the
   home page's chat bubbles.
 - **Unchanged**: the four highlighter colors and the six note markers (the
-  reader's own labels). Dark mode's page moves slightly, under "Night"
+  reader's own labels; the markers took the apps' drawings and shades on
+  2026-12-28, E333, below). Dark mode's page moves slightly, under "Night"
   below.
 - **The cream goes**, with proposal 3 ("Surfaces," below). Proposal 2
   retires it as a page color ("Paper: the page, everywhere"); it was left
@@ -158,7 +159,10 @@ left for proposal 3.
 - **Bookmarks stay red, and the note icons keep their own colors** (BVJ:
   “Bookmarks can stay red. The note icons have their own color scheme.”).
   The proposal makes red only for deleting and errors and gives the reader's
-  own things to sunshine; BVJ kept both as they are today.
+  own things to sunshine; BVJ kept both as they are today. **That scheme is
+  now the apps'** (BVJ, 2026-12-28; E333): the five colored markers are the
+  Android app's icons in its light and dark shades, and the plain note is
+  Lucide's `text-pen`, on the rows and on the Note button.
 - **Verse numbers and footnote letters are deep green, with no underline**
   (BVJ, “Deep green, no underline”), since both can be pressed (the verse
   menu, the footnote). This departs from the proposal, which draws verse
@@ -3621,7 +3625,8 @@ section above, this one holds.
   mirror writes them in full for the LSC site's copy; litbible.net writes
   them from the root.
 - **The icons are Lucide's** (ISC license) at a 1.5-pixel stroke, credited
-  in the colophon ("Controls").
+  in the colophon ("Controls"). The five colored note markers are Google's
+  Material Symbols (Apache License 2.0), credited there too (E333).
 - **Fraunces starts at the specimen's settings**: softness 50 and wonk on
   for headings, softness 100 for the paper's numeral, for BVJ to adjust on
   the preview.

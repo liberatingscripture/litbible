@@ -1362,7 +1362,7 @@ button.desk-bookmark-mark::after {
    so it is an outline until the follow ends. A row's mark
    (`.desk-bookmark-glyph--…`, from bookmarkLook: Notes, the Notebook and This
    verse) takes the same colors, so a bookmark looks alike wherever it shows
-   (E28). They hold in both themes, as the note markers' do. The gold of a
+   (E28). They hold in both themes. The gold of a
    bookmark that stayed put went with E324: that is a saved passage now. */
 
 .desk-bookmark-mark--resting .desk-bookmark-mark__glyph path,
@@ -1625,6 +1625,26 @@ a.desk-verse__mention-ref:hover {
   background-color: var(--desk-hl-pink);
 }
 
+/* The highlight whose entry in the Notebook is pointed at (E334; highlights.js,
+   `point`): its own tint once more over itself, so it is the same color,
+   stronger, in either theme. With highlights hidden this one tint shows
+   where it is. */
+::highlight(desk-hl-pointed-yellow) {
+  background-color: var(--desk-hl-yellow);
+}
+
+::highlight(desk-hl-pointed-green) {
+  background-color: var(--desk-hl-green);
+}
+
+::highlight(desk-hl-pointed-blue) {
+  background-color: var(--desk-hl-blue);
+}
+
+::highlight(desk-hl-pointed-pink) {
+  background-color: var(--desk-hl-pink);
+}
+
 /* The colour a color dot is filled with (kit.css's color dot): Highlight's
    choices in the verse menu and the selection panel. */
 .desk-hl-dot[data-color="yellow"] {
@@ -1658,6 +1678,17 @@ a.desk-verse__mention-ref:hover {
     text-decoration-thickness: 2px;
     text-underline-offset: 3px;
   }
+
+  /* The one pointed at from its entry (E334): the line whole. */
+  ::highlight(desk-hl-pointed-yellow),
+  ::highlight(desk-hl-pointed-green),
+  ::highlight(desk-hl-pointed-blue),
+  ::highlight(desk-hl-pointed-pink) {
+    text-decoration-line: underline;
+    text-decoration-style: solid;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+  }
 }
 
 /* The green verse numbers and footnote letters inside a highlight fell to 4.0
@@ -1666,7 +1697,11 @@ a.desk-verse__mention-ref:hover {
 ::highlight(desk-hl-yellow),
 ::highlight(desk-hl-green),
 ::highlight(desk-hl-blue),
-::highlight(desk-hl-pink) {
+::highlight(desk-hl-pink),
+::highlight(desk-hl-pointed-yellow),
+::highlight(desk-hl-pointed-green),
+::highlight(desk-hl-pointed-blue),
+::highlight(desk-hl-pointed-pink) {
   color: var(--text);
 }
 
@@ -1707,7 +1742,11 @@ a.desk-verse__mention-ref:hover {
   ::highlight(desk-hl-yellow),
   ::highlight(desk-hl-green),
   ::highlight(desk-hl-blue),
-  ::highlight(desk-hl-pink) {
+  ::highlight(desk-hl-pink),
+  ::highlight(desk-hl-pointed-yellow),
+  ::highlight(desk-hl-pointed-green),
+  ::highlight(desk-hl-pointed-blue),
+  ::highlight(desk-hl-pointed-pink) {
     background-color: transparent;
   }
 }
@@ -4966,6 +5005,48 @@ html[data-font="dyslexic"] .desk-passage__box:has(> .desk-follow--in-field) {
   --desk-pane-card: #262628;
   --desk-field: var(--surface);
   --desk-pick-tint: rgba(58, 191, 106, 0.1);
+}
+
+/* The colored markers in dark mode: the Android app's dark shades (E333).
+   The light ones are the drawings' own fill (glyphs.js), and paper's. */
+@media screen {
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --marker-emphasis: #f2655a;
+      --marker-question: #6f9be8;
+      --marker-heart: #f06292;
+      --marker-lightbulb: #a98ae6;
+      --marker-flame: #f0814a;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --marker-emphasis: #f2655a;
+    --marker-question: #6f9be8;
+    --marker-heart: #f06292;
+    --marker-lightbulb: #a98ae6;
+    --marker-flame: #f0814a;
+  }
+}
+
+.desk-marker--emphasis {
+  fill: var(--marker-emphasis, #c5281c);
+}
+
+.desk-marker--question {
+  fill: var(--marker-question, #1a4fa0);
+}
+
+.desk-marker--heart {
+  fill: var(--marker-heart, #c2185b);
+}
+
+.desk-marker--lightbulb {
+  fill: var(--marker-lightbulb, #6a3db5);
+}
+
+.desk-marker--flame {
+  fill: var(--marker-flame, #c2410c);
 }
 
 /* In the Sheets pane the cards take the pane's card color (E89), and the

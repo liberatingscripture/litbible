@@ -922,7 +922,7 @@ run's best reading, entered in the plan's queue with what was done.
 | CO-11 | No longer green: the round arrow buttons | 2, 4 | No round green arrow button on any page | built (f47df065, 246ab483): the round arrows are gone, the line's ‹ › plain icons; no `nav-button` left in `src` (tested) |
 | CO-12 | No longer green: the accents sky and ocean (Site 2.0's), which leave with the home page's chat bubbles | 0, 7 | Grep: no sky or ocean value left | built (63d07ac0): no sky or ocean left |
 | CO-13 | Unchanged: the four highlighter colors | 1 | Kept: the four highlights draw by day as on `main` | built (c1bb5383, kept) |
-| CO-14 | Unchanged: the six note markers (the reader's own labels) | 1 | Kept: the six markers' colors match `main` | built (c1bb5383, kept) |
+| CO-14 | Unchanged: the six note markers (the reader's own labels) | 1 | Kept: the six markers' colors match `main` | built (c1bb5383, kept); overtaken 2026-12-28 by E333: the Android app's icons and shades, and Lucide's `text-pen` for the plain note |
 | CO-15 | The cream goes as a page color, with “Surfaces” | 1 | Grep: no `#E1DFD9` left | built (c1bb5383); the verse image's cream went with 60952c32 (Q22); the link-preview cards, which no decision names, keep theirs |
 | CO-16 | Bookmarks stay red | 1 | Kept: a bookmark draws in red | built (c1bb5383, kept) |
 | CO-17 | The note icons keep their own colors | 1 | Kept: note icons' colors match `main` | built (c1bb5383, kept) |

@@ -398,6 +398,9 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
      drawing lacks, moves it to the verse number the note sat on, else the
      next note (`focusGone`); the note editor lands it on the verse number
      (`landFocus`).
+     **A row pointed at in the panel lights its words** (E334;
+     `row-point.js`): any `li[data-id]`, by mouse or keyboard, through the
+     margin's and the highlights' `point(id)`, the marks shown or not.
      **Highlights are a tint only** (BVJ, 2026-10-09: no underline or
      other second cue, which met the term lens's underline), one CSS
      Custom Highlight per colour (`desk/highlights.js`; colours in

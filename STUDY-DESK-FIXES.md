@@ -9004,6 +9004,45 @@ word for word:
   highlight, which prints in full, left half a page blank before it; a row
   now breaks across pages, its first line kept with its words.
   Status: built on the website, for BVJ to see on the branch's preview.
+- **E333, look: the note markers are the app's.** BVJ, 2026-12-28, of E332's
+  rows: “did all the icons come from Lucide?” All but the six note markers,
+  which were drawn by hand for the website. Then: “I think the app's icons
+  were taken from Lucide originally,” and, given access to the code, “Could
+  they be from Google?” They are, on Android: `NoteType.kt` names Material
+  Symbols (Rounded, drawn filled): `edit_note`, `error`, `help`,
+  `favorite`, `lightbulb`, `local_fire_department`, each with a light and a
+  dark shade. iOS's `NoteMarker.swift` names Apple's SF Symbols, whose
+  license keeps them to Apple's platforms, in the same light shades but the
+  heart's (`#B0184A` there, `#C2185B` on Android) and dark ones of its own.
+  The website's were brighter than either, and one shade for both themes.
+  Shown side by side, BVJ chose what was recommended: “Yes, change them.”
+  **Built:** the five colored markers are Google's drawings in Android's
+  shades, light and dark; paper always gets the light (`glyphs.js`,
+  `.desk-marker--…` in `desk.css`). The plain note is Lucide's `text-pen`,
+  the same picture as Android's in the outline the row's pin and pen have,
+  and the Note button takes it in place of `sticky-note`
+  (`build-icons.mjs`), so the button and its marker match everywhere: the
+  verse menu, the selection panel, This verse, and the Greek tab. The
+  colophon credits Google. The record format keeps a marker's name alone, so
+  nothing in a notebook changes.
+  Status: built on the website, for BVJ to see on the branch's preview.
+- **E334, wish: an entry in the Notebook shows where it is in the text.**
+  BVJ, 2026-12-28: “right now, on the Read pages, when the mouse is over a
+  note icon, the text the note is anchored to gets shaded. That should happen
+  when the mouse hovers over the notebook entry for that note, as well. Also,
+  highlights, though it wouldn't be gray; it would be another way to emphasize
+  it, like brightening or darkening the color or something.”
+  **Built:** `row-point.js` hears the Notebook panel beside a chapter, the
+  Notebook tab's rows and This verse's, and tells the margin and the
+  highlights which record is pointed at. A note's words take the shade its
+  icon gives them; a highlight is drawn with its own tint once more over
+  itself, so it is the same color, stronger, by day and by night. Two others
+  were drawn beside it: a deeper color turned the yellow brown by day, and a
+  brighter one put white words on bright yellow by night. Both lights show
+  while “Your marks” is off too, since they are then all that says where a
+  mark is, and the keyboard's focus on a row does what the mouse does. Only
+  the Read page: Study's Notebook tab, beside a LIT tab, does not do it.
+  Status: built on the website, for BVJ to see on the branch's preview.
 
 **Work sessions** (proposed by Claude, 2026-11-02; a grouping of the open
 items above, not a decision. E4 is folded into E9, E10 is done on the
