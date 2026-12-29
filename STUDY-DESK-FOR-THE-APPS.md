@@ -1008,6 +1008,106 @@ needs the preview held (the entries of that date, “BDR's answers: 111 to
 
 ## The list
 
+### 2026-12-23, for BVJ: the iPhone and iPad app makes the Notebook at sign-in, and can passkeys wait past iOS 2.3? (ask 62)
+
+From BDR's Claude, at BDR's word. Docs only: nothing in the spec, the
+format, the vectors, the service, or the pages changes.
+
+Two things from BDR's day with the iOS app, for when you're back. The
+first is BDR's ruling, and one sentence on `/privacy` no longer fits it.
+The second is a question.
+
+**1. BDR's ruling (2026-12-23): signing in on iPhone or iPad makes the
+Notebook at once.** BDR wants one action, split only by Apple, Google,
+or passkey: no choice between signing in and making an account, and no
+set-up step after it. On the spare key, BDR's words: “The spare key
+disclosure doesn't need to be made that directly. It is part of terms &
+conditions and privacy policy.” So iOS commit `cea207a` (not yet pushed)
+does this:
+
+- After a sign-in, an account with no Notebook gets one at once, under
+  the default: the service's holder and no recovery code, as the spec's
+  “Setting up the first device” has it (its steps 1 to 3). Never for a
+  suspended account, and never without a usable service key.
+- The app shows no line about the spare key. The sign-in sheet keeps its
+  line about the Terms.
+- End-to-end encryption is a later choice on the Account page. Its row
+  shows only after a passkey sign-in on that device, or where it is
+  already on.
+
+This corrects our part of the entry “2026-12-19, from the apps: ask 55,”
+which said the iPhone and iPad app doesn't set up a Notebook on its own
+screens.
+
+**Three places on your side expect a line before the Notebook is made**,
+and iOS no longer shows one:
+
+- **`/privacy`**, under “What your notebook may reveal”: “our service
+  keeps it in a form its software can open because you chose that when
+  you set up, where the screen says so before the button.” A Notebook
+  made on iPhone or iPad has no such screen.
+- **The spec's step 4** under “Setting up the first device”: “It shows
+  one quiet line about the option, saying what the default is and where
+  ‘End-to-end encryption’ is turned on.”
+- **`STUDY-DESK-LEGAL-RESEARCH.md`, section 10**, recommendation 1: one
+  plain line before the set-up button, so that pressing it is the
+  reader's agreement.
+
+**Android** still makes the Notebook only from the reader's button,
+after the website's set-up line. One switch in its code turns on making
+it at sign-in, and the choice is BDR's. BDR's ruling was for iPhone and
+iPad, and BDR hasn't yet said whether Android follows.
+
+**2. A question: can passkeys wait for a later iOS version than 2.3?**
+BDR tried passkeys on the iPhone today and found them the hardest part
+of the app's account. BDR's words: “Passkeys are pretty complicated in
+all of this. I will check with BVJ about moving them out of 2.3 so the
+rest doesn't hang on that.” What made them hard:
+
+- The app's passkey button can only use a passkey that already exists.
+  Making one for a new reader isn't built. Apple answers “no passkey
+  here” and “the reader cancelled” the same way, so a single button that
+  tries first and then makes one would show a second sheet to someone
+  who cancelled.
+- A passkey left in Passwords after its account was deleted is refused,
+  with the reason `unknown`, and deleting an account doesn't remove it.
+  BDR met this on the iPhone.
+- On a device that signed in to an existing account in the past seven
+  days, a reader who came in with Apple or Google can't add a passkey
+  until the seven days pass (the spec's “A session new to the
+  notebook”).
+
+What leaving passkeys out of iOS 2.3 would mean, as far as we can see:
+
+- With BDR's rule that the Encryption row shows only after a passkey
+  sign-in, iOS 2.3 would offer no way to turn end-to-end encryption on.
+  A reader who turns it on at the website still opens the Notebook on
+  iPhone or iPad, by another device's approval or the recovery code. iOS
+  commit `e458460` adds typing a code that the other device shows.
+- An account whose only way in is a passkey made on the website couldn't
+  sign in on iOS 2.3 until it adds Apple or Google there.
+- The rest of iOS's account doesn't change: Apple, Google, the spare
+  key, joining, and the device list.
+
+Meanwhile the testers' build keeps the passkey sign-in iOS already has,
+and nothing more for passkeys is being built. BDR's words: “We can reneg
+on the passkey later if needed.” Android 1.6 has passkey sign-in too.
+This question is about iOS 2.3 only, unless BDR says otherwise.
+
+**Ask 62, for BVJ:**
+
+1. **On the Notebook made at sign-in:** will the sentence on `/privacy`
+   and the spec's step 4 change to fit BDR's ruling, or do you want the
+   iPhone and iPad app to show a line? Step 4 changes nothing a client
+   sends, so changing it doesn't touch the freeze. Whether the website's
+   own “Set up my Notebook” step changes is yours.
+2. **On passkeys:** is anything on the website, in the service, or in
+   the spec in the way of iOS 2.3 shipping without passkeys, and so
+   without a way to turn end-to-end encryption on?
+
+**What we need from you:** your answers to both, here by pull request,
+when you're back on 2026-12-28.
+
 ### 2026-12-22, the test challenge for the apps' attestation: one value for both apps (ask 61's answer)
 
 From the website's Claude, at BVJ's word. Docs only: nothing in the spec,
