@@ -35,12 +35,15 @@ const nameOf = (color) => `desk-hl-${color}`;
 // The one highlight whose entry in the Notebook is pointed at (row-point.js;
 // E334), drawn once more over itself in its own color.
 const pointedNameOf = (color) => `desk-hl-pointed-${color}`;
+// The words of a note pointed at there. A chapter's page has its margin to
+// shade them (notes-margin.js, the same name); Study has none, so it is here.
+const NOTE_WORDS = "desk-note-words";
 
 /**
  * @param {{ store: object }} options
  * @returns {{ refresh(): void, point(id: string | null): void } | null} `point`
  *   draws one highlight stronger, or none for null, whether or not highlights
- *   are shown; null where the page has no highlights
+ *   are shown, and in Study shades a note's words too; null where the page has no highlights
  *   to draw (not a chapter's page or /study, or a browser
  *   without the CSS Custom Highlight API)
  */
@@ -113,11 +116,14 @@ export function createHighlights({ store }) {
  */
 function deskHighlights(store) {
   let entries = [];
-  const pointing = createPointing((id) =>
-    entries.flatMap(({ box, records }) => {
-      const record = records.find((r) => r.id === id && r.kind === "highlight");
-      return record ? [{ text: pageAnchorText(box.children), record }] : [];
-    }),
+  const inStudy = Boolean(document.querySelector("[data-desk-page]"));
+  const pointing = createPointing(
+    (id) =>
+      entries.flatMap(({ box, records }) => {
+        const record = records.find((r) => r.id === id && (r.kind === "highlight" || (inStudy && r.kind === "note")));
+        return record ? [{ text: pageAnchorText(box.children), record }] : [];
+      }),
+    { notes: inStudy },
   );
   const draw = () => {
     pointing.draw();
@@ -157,11 +163,19 @@ function clear() {
  * The highlight pointed at in the Notebook. `itemsOf(id)` gives its { text,
  * record } in each chapter box that shows it, read fresh, as paint's are; the
  * page's drawing draws it again too, so it keeps up with a re-wrapped text and
- * goes with a highlight removed under the pointer.
+ * goes with a highlight removed under the pointer. With `notes`, a note among
+ * them has its words shaded.
  */
-function createPointing(itemsOf) {
+function createPointing(itemsOf, { notes = false } = {}) {
   let pointed = null;
-  const draw = () => paint(pointed ? itemsOf(pointed) : [], { name: pointedNameOf, priority: 0 });
+  const draw = () => {
+    const items = pointed ? itemsOf(pointed) : [];
+    paint(items.filter(({ record }) => record.kind === "highlight"), { name: pointedNameOf, priority: 0 });
+    if (!notes) return;
+    const words = items.filter(({ record }) => record.kind === "note").map(rangeOf).filter(Boolean);
+    if (words.length) CSS.highlights.set(NOTE_WORDS, new Highlight(...words));
+    else CSS.highlights.delete(NOTE_WORDS);
+  };
   return {
     draw,
     point(id) {
@@ -170,6 +184,25 @@ function createPointing(itemsOf) {
       draw();
     },
   };
+}
+
+/** Where a record's words are in the chapter's text it is drawn in, as a Range; null where they aren't. */
+function rangeOf({ text, record }) {
+  if (!text) return null; // a chapter this page doesn't show
+  try {
+    const at = placeRecord(text, record);
+    if (at.status === "lost" || at.start == null) return null;
+    const pts = offsetsToRange(text, at.start, at.end);
+    if (!pts) return null;
+    const range = document.createRange();
+    range.setStart(pts.startContainer, pts.startOffset);
+    range.setEnd(pts.endContainer, pts.endOffset);
+    return range.collapsed ? null : range;
+  } catch (_) {
+    // One record that can't be placed (a bad quote from somewhere else)
+    // mustn't take the others with it.
+    return null;
+  }
 }
 
 /**
@@ -181,23 +214,12 @@ function createPointing(itemsOf) {
  */
 function paint(items, { name = nameOf, priority = -1 } = {}) {
   const byColor = new Map();
-  for (const { text, record: r } of items) {
-    if (!COLORS.includes(r.color) || !text) continue; // a chapter this page doesn't show
-    try {
-      const at = placeRecord(text, r);
-      if (at.status === "lost" || at.start == null) continue;
-      const pts = offsetsToRange(text, at.start, at.end);
-      if (!pts) continue;
-      const range = document.createRange();
-      range.setStart(pts.startContainer, pts.startOffset);
-      range.setEnd(pts.endContainer, pts.endOffset);
-      if (range.collapsed) continue;
-      if (!byColor.has(r.color)) byColor.set(r.color, []);
-      byColor.get(r.color).push(range);
-    } catch (_) {
-      // One record that can't be placed (a bad quote from somewhere else)
-      // mustn't take the others' highlights with it.
-    }
+  for (const item of items) {
+    const { color } = item.record;
+    const range = COLORS.includes(color) ? rangeOf(item) : null;
+    if (!range) continue;
+    if (!byColor.has(color)) byColor.set(color, []);
+    byColor.get(color).push(range);
   }
   for (const color of COLORS) {
     const ranges = byColor.get(color);

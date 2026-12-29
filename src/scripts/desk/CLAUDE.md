@@ -400,7 +400,8 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
      (`landFocus`).
      **A row pointed at in the panel lights its words** (E334;
      `row-point.js`): any `li[data-id]`, by mouse or keyboard, through the
-     margin's and the highlights' `point(id)`, the marks shown or not.
+     margin's and the highlights' `point(id)`, the marks shown or not; in
+     Study the Notebook's list too, `highlights.js` shading a note's words.
      **Highlights are a tint only** (BVJ, 2026-10-09: no underline or
      other second cue, which met the term lens's underline), one CSS
      Custom Highlight per colour (`desk/highlights.js`; colours in

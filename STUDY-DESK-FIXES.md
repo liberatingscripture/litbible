@@ -9040,8 +9040,11 @@ word for word:
   were drawn beside it: a deeper color turned the yellow brown by day, and a
   brighter one put white words on bright yellow by night. Both lights show
   while “Your marks” is off too, since they are then all that says where a
-  mark is, and the keyboard's focus on a row does what the mouse does. Only
-  the Read page: Study's Notebook tab, beside a LIT tab, does not do it.
+  mark is, and the keyboard's focus on a row does what the mouse does.
+  **In Study too** (BVJ, 2026-12-28: “Yes, Study too”): the Notebook tab's
+  rows, This verse's, and the Notebook's own list light their words in every
+  LIT tab that shows the chapter. Those tabs have no margin of notes, so
+  `highlights.js` shades a note's words there.
   Status: built on the website, for BVJ to see on the branch's preview.
 
 **Work sessions** (proposed by Claude, 2026-11-02; a grouping of the open

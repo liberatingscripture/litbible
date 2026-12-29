@@ -2,8 +2,9 @@
 //
 // E334 (BVJ, 2026-12-28): pointing at an entry in the Notebook beside a
 // chapter lights its words in the text, a note's as its icon does and a
-// highlight's in its own color, stronger. Driven on the real row-point.js,
-// notes-margin.js, and highlights.js; what the light looks like is CSS.
+// highlight's in its own color, stronger; in Study, in every LIT tab showing
+// the chapter. Driven on the real row-point.js, notes-margin.js, and
+// highlights.js; what the light looks like is CSS.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -134,6 +135,55 @@ test("a highlight pointed at is drawn once more in its own color over the rest, 
   highlights.point(pink.id);
   highlights.point(null);
   assert.ok(!CSS.highlights.has("desk-hl-pointed-pink"));
+});
+
+test("a row of the Notebook's own list in Study is a row, and a passage in a list of something else isn't", () => {
+  resetDom();
+  document.body.innerHTML = `<main id="study"><div role="listbox"><div class="kit-row desk-nb__row" data-id="n" role="option"><span>words</span></div></div>
+    <div class="desk-nb__row" id="collection"><button data-id="other">Show</button></div></main>`;
+  const told = [];
+  pointFromRows(document.getElementById("study"), (id) => told.push(id));
+  mouse(document.querySelector("[data-id=n] span"), "mouseover");
+  mouse(document.querySelector("#collection button"), "mouseover");
+  assert.deepEqual(told, ["n", null]);
+});
+
+test("in Study a note's words are shaded and a highlight drawn stronger, in every LIT tab showing the chapter", async () => {
+  resetDom();
+  CSS.highlights.clear();
+  const tab = `<div class="desk-lit"><section class="desk-lit__chapter" data-key="john 3" data-book="john" data-chapter="3">
+      <div class="chapter-paragraphs"><p><span data-verse="16"><sup class="vn">16</sup>For God so loved the world.</span> <span data-verse="17"><sup class="vn">17</sup>God sent the Son.</span></p></div>
+    </section></div>`;
+  document.body.innerHTML = `<main data-desk-page>${tab}${tab}</main>`;
+  const { addDeskText } = await import("../src/scripts/desk/page.js");
+  const offs = [...document.querySelectorAll(".desk-lit")].map((el) => addDeskText(el));
+  const words1 = on("note", { body: "loved", marker: "heart", quote: quote("so loved") });
+  const verse = on("note", { body: "sent", marker: "note", verse: 17, endVerse: 17 });
+  const pink = on("highlight", { color: "pink", quote: quote("the world") });
+  let kept = [words1, verse, pink];
+  const listeners = listenerSet();
+  const store = { subscribe: (fn, filter) => listeners.add(fn, filter), byChapter: async () => kept };
+  const highlights = createHighlights({ store });
+  await settle(60);
+  assert.ok(!CSS.highlights.has("desk-note-words"), "nothing is shaded until a row is pointed at");
+  highlights.point(words1.id);
+  assert.deepEqual(words("desk-note-words"), ["so loved", "so loved"]);
+  assert.ok(!CSS.highlights.has("desk-hl-pointed-pink"));
+  highlights.point(verse.id);
+  assert.deepEqual(words("desk-note-words").map((w) => w.trim()), ["God sent the Son.", "God sent the Son."], "a note on a whole verse shades the verse");
+  highlights.point(pink.id);
+  assert.ok(!CSS.highlights.has("desk-note-words"));
+  assert.deepEqual(words("desk-hl-pointed-pink"), ["the world", "the world"]);
+  // Deleted under the pointer.
+  highlights.point(words1.id);
+  kept = [verse, pink];
+  listeners.notify([words1.id], "local", ["note"]);
+  await settle(60);
+  assert.ok(!CSS.highlights.has("desk-note-words"));
+  highlights.point(verse.id);
+  highlights.point(null);
+  assert.ok(!CSS.highlights.has("desk-note-words"));
+  for (const off of offs) off();
 });
 
 test("the stronger color keeps the words at 4.5:1 and stands apart from the highlight at rest, by day and by night", () => {
