@@ -2558,9 +2558,9 @@ itself is in the queue (Q495).
 
 - Today every row carries Edit, Labels…, Collections…, and Delete. **Now
   clicking a row chooses it; Ctrl- or Shift-click adds more, and Space does
-  the same from the keyboard.** While anything is chosen, four commands sit
-  at the end of the pane's row: **Edit, Label…, Add to collection…, and
-  Delete…**. Edit acts on one row, and Label… only on bookmarks (below); a
+  the same from the keyboard.** While anything is chosen, five commands sit
+  at the end of the pane's row: **Edit, Label…, Add to collection…, Add to
+  sheet… (BVJ, 2026-12-28, E336), and Delete…**. Edit acts on one row, and Label… only on bookmarks (below); a
   command that can't act is dimmed with its reason ("The kit").
 - **In the Notebook a second click lets go of a chosen row, and while any is
   chosen every row has a tick box** (BVJ, 2026-12-28, E335: “Once one is
@@ -3128,7 +3128,8 @@ needs:
   pane it opens the second. The rule for a LIT tab sharing the list's
   pane goes.
 - **When the commands for what is chosen don't fit the pane**, the count
-  goes first, then "Add to collection…" and "Label…" move into More.
+  goes first, then "Add to sheet…" (E336), "Add to collection…," and
+  "Label…" move into More.
 
 ## The Greek (decided 2026-11-26)
 

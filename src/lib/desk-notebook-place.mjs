@@ -213,6 +213,7 @@ export const COMMANDS = Object.freeze([
   { key: "edit", label: "Edit" },
   { key: "label", label: "Label…" },
   { key: "collect", label: "Add to collection…" },
+  { key: "sheet", label: "Add to sheet…" },
   { key: "delete", label: "Delete…" },
 ]);
 
@@ -248,6 +249,7 @@ export function commandsFor(chosen) {
         ? NEWER
         : null,
     collect: !list.every((r) => ITEM_KINDS.includes(r.kind)) ? "A collection can’t hold one of these." : null,
+    sheet: !list.every((r) => ITEM_KINDS.includes(r.kind)) ? "One of these can’t go on a sheet." : null,
     delete: null,
   };
   return COMMANDS.map((c) => ({ ...c, ok: list.length > 0 && !reasons[c.key], reason: list.length ? reasons[c.key] : null }));
@@ -284,20 +286,21 @@ export function deleteWords(list, reference = "") {
 
 /**
  * Which of the pane's row's parts show in `room` pixels (ST-76): when the
- * commands don't fit, the count goes first, then "Add to collection…" and
- * "Label…" move into More. `widths` are each part's (`count`, `edit`,
- * `label`, `collect`, `delete`, `more`) and the `gap` between them. More is
+ * commands don't fit, the count goes first, then "Add to sheet…," "Add to
+ * collection…," and "Label…" move into More. `widths` are each part's
+ * (`count`, `edit`, `label`, `collect`, `sheet`, `delete`, `more`) and the
+ * `gap` between them. More is
  * always there (Print… is in it). Returns whether the count shows and the
  * commands now in More, in More's order.
  */
 export function foldRow(room, widths) {
-  const shown = new Set(["count", "edit", "label", "collect", "delete"]);
+  const shown = new Set(["count", "edit", "label", "collect", "sheet", "delete"]);
   const need = () => [...shown].reduce((sum, k) => sum + (widths[k] ?? 0) + (widths.gap ?? 0), widths.more ?? 0);
-  for (const k of ["count", "collect", "label"]) {
+  for (const k of ["count", "sheet", "collect", "label"]) {
     if (need() <= room) break;
     shown.delete(k);
   }
-  return { count: shown.has("count"), inMore: ["label", "collect"].filter((k) => !shown.has(k)) };
+  return { count: shown.has("count"), inMore: ["label", "collect", "sheet"].filter((k) => !shown.has(k)) };
 }
 
 /* ── Old addresses ───────────────────────────────────────────────────── */

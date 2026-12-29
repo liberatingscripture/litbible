@@ -289,12 +289,13 @@ test("the notice names the filter and how many, and its button turns it on and o
 
 test("each command says what it can do with what is chosen, and why not (NB-09, NB-10)", () => {
   const byKey = (list) => Object.fromEntries(commandsFor(list).map((c) => [c.key, c]));
-  assert.deepEqual(COMMANDS.map((c) => c.label), ["Edit", "Label…", "Add to collection…", "Delete…"]);
+  assert.deepEqual(COMMANDS.map((c) => c.label), ["Edit", "Label…", "Add to collection…", "Add to sheet…", "Delete…"]);
   const one = byKey([ROWS.find((r) => r.id === "n1")]);
   assert.equal(one.edit.ok, true);
   assert.equal(one.label.ok, false);
   assert.equal(one.label.reason, "Labels are for saved passages and footnotes.");
   assert.equal(one.collect.ok, true);
+  assert.equal(one.sheet.ok, true);
   assert.equal(one.delete.ok, true);
   const two = byKey(["n1", "b1"].map((id) => ROWS.find((r) => r.id === id)));
   assert.equal(two.edit.reason, "Edit works on one at a time.");
@@ -367,14 +368,15 @@ test("what a note is about is quoted in one pair of marks, the LIT's own inside 
   assert.equal(quotedWords("  "), "");
 });
 
-test("a narrow row drops the count first, then Add to collection…, then Label… (ST-76)", () => {
-  const widths = { count: 80, edit: 50, label: 70, collect: 150, delete: 70, more: 32, gap: 8 };
-  const full = 80 + 50 + 70 + 150 + 70 + 32 + 5 * 8;
+test("a narrow row drops the count first, then Add to sheet…, Add to collection…, and Label… (ST-76, E336)", () => {
+  const widths = { count: 80, edit: 50, label: 70, collect: 150, sheet: 120, delete: 70, more: 32, gap: 8 };
+  const full = 80 + 50 + 70 + 150 + 120 + 70 + 32 + 6 * 8;
   assert.deepEqual(foldRow(full, widths), { count: true, inMore: [] });
   assert.deepEqual(foldRow(full - 1, widths), { count: false, inMore: [] });
-  assert.deepEqual(foldRow(full - 88 - 1, widths), { count: false, inMore: ["collect"] });
-  assert.deepEqual(foldRow(full - 88 - 158 - 1, widths), { count: false, inMore: ["label", "collect"] });
-  assert.deepEqual(foldRow(0, widths), { count: false, inMore: ["label", "collect"] }, "Edit and Delete… stay, whatever the room");
+  assert.deepEqual(foldRow(full - 88 - 1, widths), { count: false, inMore: ["sheet"] });
+  assert.deepEqual(foldRow(full - 88 - 128 - 1, widths), { count: false, inMore: ["collect", "sheet"] });
+  assert.deepEqual(foldRow(full - 88 - 128 - 158 - 1, widths), { count: false, inMore: ["label", "collect", "sheet"] });
+  assert.deepEqual(foldRow(0, widths), { count: false, inMore: ["label", "collect", "sheet"] }, "Edit and Delete… stay, whatever the room");
 });
 
 test("every old /notebook anchor opens its thing (NB-30)", () => {

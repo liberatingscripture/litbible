@@ -9073,6 +9073,36 @@ word for word:
     and collections (E286), where a second click lets go of nothing and there
     are no boxes, but “Choose all” and “Clear” stand in view.
   Status: built on the website, for BVJ to see on the branch's preview.
+- **E336, wish: “Add to sheet…” for the entries chosen in the Notebook.**
+  BVJ, 2026-12-28, of why the Notebook's rows can be chosen together:
+  “Multiple notebook items need it so that they can be added to sheets and
+  collections en masse.” The Notebook had “Add to collection…” and no way to
+  a sheet: entries went on one by one, dragged, or from a sheet's “From my
+  notes….” Claude proposed the command, to add the entries to a sheet picked
+  or to a new one; BVJ: “Yes, add it.”
+  **Built:** “Add to sheet…” stands after “Add to collection…,” acts on
+  every kind the Notebook lists, and opens a window of the reader's sheets,
+  with “New sheet…” at its top. What is chosen goes on in one step, one undo
+  for all of it, and the bar at the foot offers “Open sheet.” An entry
+  becomes what it does when dragged onto a sheet (E302): a saved passage its
+  verses, a highlight the words it marks, a note a Text part. What the sheet
+  held already goes on again and the bar says so.
+  **Claude's choices, for BVJ to see:**
+  - *Order.* The entries go on in the list's order, not the order they were
+    pressed in, after the sheet's last passage, where every way of adding
+    from outside a sheet puts them.
+  - *A new sheet's title is asked for*, as a new collection's name is, since
+    a mix of entries has none of its own. One entry alone starts it as its
+    reference.
+  - *Where the row is narrow* “Add to sheet…” is the first command to move
+    into More, being the newest; at a 1440 window all five show and “3
+    chosen” gives way, as ST-76 has it. The count used to be squeezed to
+    “3…” first; it now leaves whole.
+  - *The entries stay chosen* after it, so the same ones can go into a
+    collection next.
+  Tick boxes in the lists that stand beside an open sheet were offered as a
+  later step and are not decided.
+  Status: built on the website, for BVJ to see on the branch's preview.
 
 **Work sessions** (proposed by Claude, 2026-11-02; a grouping of the open
 items above, not a decision. E4 is folded into E9, E10 is done on the

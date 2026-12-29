@@ -300,7 +300,8 @@ notice changes its words in place and hides the lines it no longer needs.
 `putParts(offer, { before })`** (Phase 11e; ST-45, ST-46; the Collection
 tab, `src/scripts/desk/collections/CLAUDE.md`, "The Collection tab beside
 a sheet," and the Sheet tab, this file's "The Sheet tab beside a sheet";
-and by a drag alone the Search tab's rows and the Notebook tab's, E302).
+and by a drag alone the Search tab's rows and the Notebook tab's, E302;
+the Notebook's "Add to sheet…" makes the same offer, below).
 An offer is `{ ready, parts(sheet, ready), said, none, done }`
 (`sheet-offers.js`); one may also carry `members`, `{ recordIds, passages
 }`, which a collection's list takes (`src/scripts/desk/collections/CLAUDE.md`,
@@ -348,13 +349,22 @@ can't be changed, passes by. A new tab that offers parts uses the same
 offer and token, never a drag of its own.
 **A sheet's name in Study's sidebar takes the Search tab's and the
 Notebook tab's offer too** (E302, step 2; `desk/sidebar-drop.js`), among
-the three most recent, without the sheet opening: `dropOnSheet` makes the
-offer's parts in one `store.change` over the sheet as saved and puts them
+the three most recent, without the sheet opening: `offerToSheet`
+(`offer-to-sheet.js`) makes the offer's parts in one `store.change` over the sheet as saved and puts them
 where Add to sheet puts a passage (`passageInsertIndex`), and the bar names
 the sheet (`said(result, name)`, `none(result, name)`) with Open sheet,
 asking the sheet to bring them into view (`askReveal`). It takes only an
 offer holding `members` as well, so a Collection or Sheet tab's offer,
 which is for the page's own sheet, passes by.
+**"Add to sheet…" on the rows chosen in the Notebook is that offer with
+no drag** (E336; BVJ, 2026-12-28; `openAddRecordsToSheet`,
+`offer-to-sheet.js`): a `dragOffer` of the entries in the list's order,
+whatever order they were chosen in, written by `offerToSheet` on the sheet
+picked in the pick window, so an entry goes on as a drag of it does and
+says the same. "New sheet…" at that window's top asks for a title
+(`openNameWindow`; `offerToNewSheet`), since entries chosen together have
+no name of their own, as a collection or a search has; one alone starts it
+as its reference. The rows stay chosen.
 **Words selected in a LIT tab drag as `selectionOffer`** (E302, step 3;
 `lit-pane.js`, the tab's text's `dragstart`), to the same three places.
 What drags is what the selection panel acts on (`selection()` from

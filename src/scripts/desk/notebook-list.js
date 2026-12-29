@@ -7,12 +7,12 @@
 //
 // - **The pane's row**: "128 kept, sorted by Book" (or "12 of 128 kept…"
 //   while a filter narrows it), then, while rows are chosen, "3 chosen" and
-//   the four commands, Edit, Label…, Add to collection…, and Delete…, each
-//   unavailable with its reason where it can't act; More at the end, with
-//   Choose all and Print…. While one row is chosen, "· Ctrl or Shift adds
-//   more" follows the count (Q437). Too narrow for them all, those words go
-//   first, then the count, then Add to collection… and Label… move into More
-//   (ST-76, `foldRow`).
+//   the five commands, Edit, Label…, Add to collection…, Add to sheet…
+//   (E336), and Delete…, each unavailable with its reason where it can't act;
+//   More at the end, with Choose all and Print…. While one row is chosen, "·
+//   Ctrl or Shift adds more" follows the count (Q437). Too narrow for them
+//   all, those words go first, then the count, then Add to sheet…, Add to
+//   collection…, and Label… move into More (ST-76, `foldRow`).
 // - **The filter row**: a field that filters by words, Kind ▾, Color ▾ (with
 //   highlights) and Label ▾, each a menu of choices with their counts, and
 //   the order, "Sort by: Book ▾" or "Sort by: Newest ▾" (BDR's E238, Q414,
@@ -101,6 +101,7 @@ import { printLook } from "./print-look.js";
 import { colorOf, highlightedWords, keepLines, readChapterLines } from "./record-words.js";
 import { loadReleaseNotes } from "./release-feed.js";
 import { rowChips } from "./row-chips.js";
+import { openAddRecordsToSheet } from "./sheets/offer-to-sheet.js";
 import { showUndo, undoModifier } from "./undo-bar.js";
 import { readPassage } from "./verse-words.js";
 
@@ -120,6 +121,9 @@ const PRINT_WAIT_MS = 4000;
 // How long a row asked for from beside stays ringed, and its fade: the Notebook tab's (tab-mine.js).
 const RING_MS = 1400;
 const RING_OUT_MS = 120;
+
+// The commands that open a window, which More can hold where the row has no room for them.
+const OPENS_WINDOW = new Set(["label", "collect", "sheet"]);
 
 let seq = 0; // keeps two lists' ids apart
 
@@ -164,7 +168,7 @@ export function createNotebookList({ env, announce = () => {}, readLines = readC
     const b = make("button", `kit-btn ${c.key === "delete" ? "kit-btn--danger" : "kit-btn--plain"} desk-nb__command`, c.label);
     b.type = "button";
     b.dataset.command = c.key;
-    if (c.key === "label" || c.key === "collect") b.setAttribute("aria-haspopup", "dialog");
+    if (OPENS_WINDOW.has(c.key)) b.setAttribute("aria-haspopup", "dialog");
     const why = make("span", null, "");
     why.id = `deskNbWhy${n}-${c.key}`;
     reasons.append(why);
@@ -636,7 +640,7 @@ export function createNotebookList({ env, announce = () => {}, readLines = readC
     if (moved && scroller) scroller.scrollTop += moved;
   }
 
-  /** ST-76: "Ctrl or Shift adds more," the count, then Add to collection… and Label…, give way when the row is too narrow for them all. */
+  /** ST-76: "Ctrl or Shift adds more," the count, then Add to sheet…, Add to collection…, and Label…, give way when the row is too narrow for them all. */
   function fit() {
     count.classList.remove("sr-only");
     for (const b of commandButtons.values()) b.hidden = false;
@@ -648,7 +652,8 @@ export function createNotebookList({ env, announce = () => {}, readLines = readC
     const room = head.clientWidth - (parseFloat(style.paddingLeft) || 0) - (parseFloat(style.paddingRight) || 0);
     const cut = (node) => node.scrollWidth > node.clientWidth;
     if (!adds.hidden && (cut(adds) || cut(count))) adds.hidden = true;
-    const widths = { gap: parseFloat(style.columnGap) || 0, more: more.offsetWidth, count: count.offsetWidth };
+    // The count gives way to the commands before anything folds, so its own words' width is what it needs, not the box it was left ("3…").
+    const widths = { gap: parseFloat(style.columnGap) || 0, more: more.offsetWidth, count: Math.max(count.offsetWidth, count.scrollWidth) };
     for (const [key, b] of commandButtons) widths[key] = b.offsetWidth;
     const { count: countShows, inMore } = foldRow(room, widths);
     count.classList.toggle("sr-only", !countShows);
@@ -771,9 +776,11 @@ export function createNotebookList({ env, announce = () => {}, readLines = readC
       openRecordForm({ trigger, store, ctx, ref, record, restoreFocus: trigger });
     } else if (key === "label") {
       openLabelsPopover({ trigger, store, ctx, recordIds: chosen.map((r) => r.id), name: chosenSubject(chosen, ref) });
-    } else if (key === "collect") {
+    } else if (key === "collect" || key === "sheet") {
       const at = trigger.getBoundingClientRect();
-      openAddRecords({ store, ctx, recordIds: chosen.map((r) => r.id), near: { left: at.left, top: at.bottom + 8 }, back: () => trigger });
+      const where = { near: { left: at.left, top: at.bottom + 8 }, back: () => trigger };
+      if (key === "collect") openAddRecords({ store, ctx, recordIds: chosen.map((r) => r.id), ...where });
+      else openAddRecordsToSheet({ store, ctx, records: chosen, ...where });
     } else if (key === "delete") {
       askDelete(chosen, trigger);
     }
@@ -873,7 +880,7 @@ export function createNotebookList({ env, announce = () => {}, readLines = readC
       label: "More",
       items,
       onPick: (type) => {
-        if (type === "label" || type === "collect") run(type, more);
+        if (OPENS_WINDOW.has(type)) run(type, more);
         else if (type === "release" && mark) window.open(mark.href, "_blank", "noopener");
         else if (type === "all" || type === "clear") {
           choice = type === "all" ? chooseAll(choice, order) : NOTHING;

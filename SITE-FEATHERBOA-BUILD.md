@@ -4449,6 +4449,8 @@ Entered by the run:
   never changes. Other choice: a window asking before Delete…; Print…
   beside the count. Cost: none. Recommendation: as built.
   Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
+  Since E336 (BVJ, 2026-12-28) Add to sheet… stands after Add to
+  collection…, and is the first command to move into More.
 - **Q336. “Changed since you marked it”** (Phase 10; NB-16, NB-17, NX-09,
   CT-10). The notice heads the list while any publish has touched a marked
   verse since it was marked: “Changed since you marked it: 3 · Show.” Show
