@@ -15,7 +15,7 @@
 import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import { IDBFactory, IDBKeyRange } from "fake-indexeddb";
-import { settle, window } from "./helpers/browser-env.mjs";
+import { settle, studyDrawn, window } from "./helpers/browser-env.mjs";
 import { createRecord } from "../src/lib/desk-records.mjs";
 
 globalThis.indexedDB = new IDBFactory();
@@ -62,7 +62,7 @@ async function boot(url = "http://localhost/study/") {
   if (bar) document.body.append(bar);
   run++;
   await import(`../src/scripts/desk/desk-page.js?first=${run}`);
-  await settle(80);
+  await studyDrawn();
 }
 
 /** Waits until `fn()` is truthy, or fails after `ms`. */

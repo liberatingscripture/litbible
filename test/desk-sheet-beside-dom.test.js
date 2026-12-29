@@ -257,6 +257,39 @@ test("Add to sheet hands the page the chosen parts, whole, under new ids, in the
   assert.equal(bar(t).hidden, true);
 });
 
+test("parts are ticked and let go as the Notebook's rows are; a part drawn again keeps its tick, and Add takes the boxes away (E337)", async () => {
+  const { page, other } = await setUp();
+  const ed = standIn(page);
+  const t = tab(other.id, { here: { id: page.id, editor: ed } });
+  await drawn(t);
+  const list = t.el.querySelector(".desk-beside__list");
+  const tick = (line) => rowLined(t, line).querySelector(".desk-nb__tick");
+  const ticked = () => rowsOf(t).filter((r) => r.querySelector(".kit-check")?.checked).map(lineOf);
+  click(rowLined(t, "Text"));
+  assert.equal(list.hasAttribute("data-choosing"), true);
+  click(rowLined(t, "Text"));
+  assert.equal(list.hasAttribute("data-choosing"), false, "a second click lets go");
+  assert.equal(rowLined(t, "Part").querySelector(".kit-check"), null, "a part that can't go on has no box");
+
+  click(rowLined(t, "Text"));
+  click(tick("Question · Leader only"));
+  click(rowLined(t, "Page break"));
+  assert.deepEqual(chosen(t), ["Text", "Question · Leader only", "Page break"]);
+  // The part changed in the other sheet: its row is drawn again, chosen and ticked still.
+  const before = rowLined(t, "Text");
+  await keep(later(other, { modules: other.modules.map((m, i) => (i === 0 ? { ...m, html: "<h2>Gathering</h2><p>Welcome everyone.</p>" } : m)) }));
+  await until(() => wordsOf(rowLined(t, "Text")) === "Gathering Welcome everyone.", 3000, "the part's new words");
+  assert.equal(rowLined(t, "Text") === before, false, "a new row");
+  assert.deepEqual(ticked(), ["Text", "Question · Leader only", "Page break"]);
+
+  click(buttonNamed(t, "Add to sheet"));
+  const made = ed.offers[0].parts(page, await ed.offers[0].ready);
+  assert.deepEqual(made.parts.map((m) => m.type), ["text", "question", "pageBreak"]);
+  ed.offers[0].done(made);
+  assert.deepEqual(ticked(), []);
+  assert.equal(list.hasAttribute("data-choosing"), false);
+});
+
 test("a part on the sheet already goes on again and a second Key terms box doesn't, and the reader sees both (E302)", async () => {
   const { page, other } = await setUp({
     pageModules: [makeModule("text", { html: "<h2>Gathering</h2><p>Welcome everyone, and pray.</p>" }), makeModule("keyTerms")],

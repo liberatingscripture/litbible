@@ -20,7 +20,7 @@
 import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import { IDBFactory } from "fake-indexeddb";
-import { settle, window } from "./helpers/browser-env.mjs";
+import { settle, studyDrawn, window } from "./helpers/browser-env.mjs";
 import { leavePage, LAST_READ_WAIT_MS } from "./helpers/leave-page.mjs";
 
 globalThis.indexedDB = new IDBFactory();
@@ -76,9 +76,7 @@ async function boot(url = "http://localhost/study/") {
   document.body.innerHTML = PAGE;
   run++;
   await import(`../src/scripts/desk/desk-page.js?run=${run}`);
-  // A busy machine is slower than the 80ms the page mostly needs.
-  for (let i = 0; i < 80 && document.querySelector(".desk-page__loading"); i++) await settle(25);
-  await settle(80);
+  await studyDrawn();
 }
 
 beforeEach(() => {

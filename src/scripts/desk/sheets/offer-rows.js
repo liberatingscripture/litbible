@@ -11,6 +11,8 @@
 // - **Rows are chosen as the Notebook's are** (NB-08, ../choose-rows.js): a
 //   click chooses a row, Ctrl (⌘) adds, Shift reaches; the arrows, Home,
 //   End, Space, Shift+Space, Enter, Ctrl+A, and Escape from the keyboard.
+//   While any is chosen every row that can be has a tick box, before its
+//   small line, and a second click lets go of a chosen one (E337).
 //   Choosing moves no other tab (the LIT tab may share this pane).
 // - **What is chosen goes onto the sheet two ways** (ST-45, ST-46): the foot
 //   bar's "Add to sheet," which lands after the part chosen on the page, else
@@ -28,7 +30,7 @@
 import { chosenWords } from "../../../lib/desk-choose.mjs";
 import { canEdit } from "../../../lib/desk-records.mjs";
 import { chooseRows } from "../choose-rows.js";
-import { make, setWords } from "../dom.js";
+import { make, rowTick, setWords } from "../dom.js";
 import { showNotice } from "../undo-bar.js";
 import { setTip } from "../../tip.js";
 import { OFFER_TYPE, holdOffer, releaseOffer } from "./sheet-offers.js";
@@ -55,7 +57,8 @@ export function plainWords(words) {
 /**
  * One row, empty: the tab adds its words and small line. `sig` is what it
  * shows, so a draw can tell whether its words changed. A row `offered` is
- * chosen and dragged; one that isn't shows but is unavailable.
+ * chosen and dragged, and holds the tick box it shows while any row is
+ * chosen (E337); one that isn't shows but is unavailable.
  */
 export function rowShell(key, sig, { offered = true } = {}) {
   const node = make("div", "kit-row desk-nb__row desk-beside__row");
@@ -64,8 +67,10 @@ export function rowShell(key, sig, { offered = true } = {}) {
   node.dataset.sig = sig;
   node.tabIndex = -1;
   node.setAttribute("aria-selected", "false");
-  if (offered) node.setAttribute("draggable", "true");
-  else node.setAttribute("aria-disabled", "true");
+  if (offered) {
+    node.setAttribute("draggable", "true");
+    node.append(rowTick());
+  } else node.setAttribute("aria-disabled", "true");
   return node;
 }
 
@@ -185,6 +190,7 @@ export function offerRows({ list, id, here, offerOf, home, cannot = () => "" }) 
   // The rows' state and the Tab stop are choose-rows.js's; the foot bar is drawn here.
   const rows = chooseRows({
     list,
+    ticks: true,
     onChange: (choice) => {
       const n = choice.chosen.length;
       if (bar.hidden !== (n === 0)) bar.hidden = n === 0;

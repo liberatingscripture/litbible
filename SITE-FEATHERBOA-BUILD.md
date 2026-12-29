@@ -4419,6 +4419,7 @@ Entered by the run:
   described (`notebook-list.js`, `desk-notebook-place.mjs`). Cost: none.
   Recommendation: as built.
   Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
+  (3) overtaken 2026-12-28 by E332 (Q495): the reference leads the row.
 - **Q334. Choosing rows** (Phase 10; NB-08, NB-13, ST-74;
   `desk-choose.mjs`). The list is a listbox, each row an option, so a link
   inside a row (a reference in a note's words, “Text changed”) is out of the
@@ -4435,6 +4436,8 @@ Entered by the run:
   would move it on a click meant to look. Cost: none. Recommendation: as
   built.
   Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
+  Since E335 (BVJ, 2026-12-28) a second click lets go of a chosen row, and
+  every row has a tick box while any is chosen.
 - **Q335. The commands for what is chosen** (Phase 10; NB-10, NB-28,
   NB-31, ST-76; and the ledger's “where Print… sits”). Edit acts on one note
   or bookmark, and Label… on bookmarks alone (E149); a command that can't
@@ -4446,6 +4449,8 @@ Entered by the run:
   never changes. Other choice: a window asking before Delete…; Print…
   beside the count. Cost: none. Recommendation: as built.
   Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
+  Since E336 (BVJ, 2026-12-28) Add to sheet… stands after Add to
+  collection…, and is the first command to move into More.
 - **Q336. “Changed since you marked it”** (Phase 10; NB-16, NB-17, NX-09,
   CT-10). The notice heads the list while any publish has touched a marked
   verse since it was marked: “Changed since you marked it: 3 · Show.” Show
@@ -6079,6 +6084,8 @@ From BVJ's messages after Checkpoint B (2026-12-01):
   place of an outline; a caret on each chip. Cost: the kit's one rule.
   Recommendation: as built, BVJ to look.
   **Approved** (BVJ, 2026-12-02: “yes”), as built.
+  (4) overtaken 2026-12-28 by E332 (Q495): the chips stand beside the
+  reference; → and ← are as they were.
 - **Q427. “Show only Advent” where a list has no label filter** (E255;
   2c4f5097). A label's chip opens “Show only Advent” where the list has a
   Label menu (the Notebook tab, the Notebook's place), and “Show all again”
@@ -7349,6 +7356,31 @@ From BVJ's messages after Checkpoint B (2026-12-01):
   /help/; nothing runs past the window; the console was clean. `npm run
   check` and `npm run check:links` pass.
   Cost: none left.
+- **Q495. The Notebook's rows, looked at again** (E332; NB-01, NB-06,
+  NB-07, NB-22, NB-35, SD-50; Q333 (3) and Q426 (4) overtaken). BVJ,
+  2026-12-28, to two bugs and seven changes with a picture: “Build it all.”
+  What the picture left to the build, as built: (1) a saved passage's words
+  are the LIT's as it reads now, read from the chapter's small file of
+  verses (`public/search/chapters/`, about 2 KB) as its row nears the pane;
+  a draft, or a browser offline, shows the first line alone; (2) **“Filter
+  by words” does not find a saved passage by those words**, only by its
+  reference and labels, since the notebook doesn't hold them, and the help
+  page says so; (3) Label ▾ shows with no label yet too, holding “Manage
+  labels…” alone, the one way to a first label there; (4) a saved footnote's
+  words are in the second ink, as a saved passage's are, being the LIT's;
+  (5) the LIT's own quotation marks inside a note's quoted words are single,
+  and a note's quoted words keep to one line; (6) where the first line
+  can't hold it all, the kind and day go under the reference, still at the
+  right; (7) on paper the rows are the same, the marks in gray (a note's
+  colored marker keeps its color), a saved passage's words run to the 240
+  characters its row holds, and a long highlight breaks across pages, where
+  it was held whole and left half a page blank; (8) the words
+  field gives way as far as its own “Filter by words,” so the filters keep
+  to one line in a pane of about 530px, a passage beside it on a 1440px
+  screen. Other choices: (2)
+  search the verses too, which reads every saved passage's chapter at the
+  first word typed; (3) hide Label ▾ until there is a label, as before.
+  Cost: (2) about 40 lines. Recommendation: as built, BVJ to look.
 
 ## Questions answered before the run
 

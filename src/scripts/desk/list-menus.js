@@ -66,15 +66,21 @@ export const sortChoices = () => SORTS.map((s) => ({ value: s.value, label: s.la
  * Open a button's menu of choices (`{ value, label, count? }`, a null value
  * for All), the one in force checked, which focus starts on. `onPick(value)`
  * hears the choice (null for All); `onClose(close)` is button-menu.js's.
+ * `command` (`{ label, popup?, run }`) is one line more, under a hairline
+ * after the choices: something to do rather than a choice, as the Notebook
+ * place's Label ▾ ends in "Manage labels…". With no choices it stands alone.
  * Returns the menu's handle (`{ close(refocus) }`).
  */
-export function openListMenu({ button, id, choices, value, onPick, onClose }) {
+export function openListMenu({ button, id, choices, value, command = null, onPick, onClose }) {
+  const items = choices.map((c) => ({ label: c.label, type: c.value ?? "", checked: (c.value ?? null) === (value ?? null), count: c.count }));
+  // The command is its own type, so no choice's value can be taken for it.
+  if (command) items.push({ label: command.label, type: command, apart: choices.length > 0, popup: command.popup });
   return openButtonMenu({
     button,
     id,
     label: button.dataset.name,
-    items: choices.map((c) => ({ label: c.label, type: c.value ?? "", checked: (c.value ?? null) === (value ?? null), count: c.count })),
-    onPick: (type) => onPick(type || null),
+    items,
+    onPick: (type) => (command && type === command ? command.run() : onPick(type || null)),
     onClose,
   });
 }

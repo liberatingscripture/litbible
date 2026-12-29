@@ -150,7 +150,8 @@ left for proposal 3.
   buttons, and the accents sky and ocean (Site 2.0's), which leave with the
   home page's chat bubbles.
 - **Unchanged**: the four highlighter colors and the six note markers (the
-  reader's own labels). Dark mode's page moves slightly, under "Night"
+  reader's own labels; the markers took the apps' drawings and shades on
+  2026-12-28, E333, below). Dark mode's page moves slightly, under "Night"
   below.
 - **The cream goes**, with proposal 3 ("Surfaces," below). Proposal 2
   retires it as a page color ("Paper: the page, everywhere"); it was left
@@ -158,7 +159,10 @@ left for proposal 3.
 - **Bookmarks stay red, and the note icons keep their own colors** (BVJ:
   “Bookmarks can stay red. The note icons have their own color scheme.”).
   The proposal makes red only for deleting and errors and gives the reader's
-  own things to sunshine; BVJ kept both as they are today.
+  own things to sunshine; BVJ kept both as they are today. **That scheme is
+  now the apps'** (BVJ, 2026-12-28; E333): the five colored markers are the
+  Android app's icons in its light and dark shades, and the plain note is
+  Lucide's `text-pen`, on the rows and on the Note button.
 - **Verse numbers and footnote letters are deep green, with no underline**
   (BVJ, “Deep green, no underline”), since both can be pressed (the verse
   menu, the footnote). This departs from the proposal, which draws verse
@@ -2414,7 +2418,7 @@ tools have a home).
 | Today on /notebook | In the Study Desk |
 |--------------------|-------------------|
 | The list and its filters (words, kind, color, label) | Notes on "Everything"; the sidebar's Notebook opens it there |
-| Labels: make, rename, delete | "Manage labels…" beside the filters |
+| Labels: make, rename, delete | "Manage labels…" beside the filters; the last line of Label ▾ since 2026-12-28 ("The Notebook," "The rows, looked at again") |
 | Delete all notes, all sheets, all collections, and Empty the trash now | Choosing rows, then Delete…, for what is chosen; the four bulk deletes, which reach labels and templates too, were All settings' last section ("The Notebook," which corrects this row) until Q491 made each its place's: Choose all, then Delete…, and the Trash's "Empty trash…" |
 | Back up, its "Other formats" (Markdown, and Web Annotation for other tools), and Merge a backup | The sidebar foot's "Back up…," one window holding all three (the other formats were in no line here until the docs audit of 2026-11-29 named them; they keep their home with the backup, as BVJ's “as long as the tools have a home” asks) |
 | Trash (30 days) | Trash in the sidebar, opening as a tab (not drawn yet) |
@@ -2478,7 +2482,7 @@ than the Notes tab on "Everything."
   order, as today.
 - **A row carries only the reader's words**, with a small line under them:
   the kind and the date. (A bookmark's label chips were on that line until
-  E255, below.)
+  E255, below.) **Changed 2026-12-28**: "The rows, looked at again," below.
 
 **Q414 adds an order and gives a chapter's Notes the menus** (BDR's E238;
 BVJ, 2026-12-01: “Add notes to go ahead with E234, E235, E236, E238,
@@ -2523,14 +2527,46 @@ does, since a link would “unexpectedly navigate away from the Read page”:
   and a collection's rows; plain chips on paper and in the Trash. What the
   build settled for itself is in the queue (Q426 to Q428, approved 2026-12-02).
 
+**The rows, looked at again** (E332). BVJ, 2026-12-28, with a picture of the
+app's Notebook and a recording of the website's, one synced notebook in both:
+“Recommendations for improving the look of the site?” Claude answered with
+two bugs, seven changes, and a picture of the list before and after; BVJ:
+“Build it all.” The seven, which overtake "A row carries only the reader's
+words" and, for the Notebook's own list, the chips' line under the words:
+
+- **A saved passage shows its words**, two lines of them in the second ink,
+  cut with "…". The rule against it was from before saved passages, whose
+  rows were a reference and nothing else.
+- **A row starts with its mark and its reference**, its kind and day at the
+  right end of that line.
+- **A note shows what it is about**: the words it was made on, quoted under
+  it in the second ink. The reader's own words come first.
+- **Labels and collections stand beside the reference**, on that first line.
+- **A chapter's name is a heading**: Fraunces at the Subhead size over a
+  hairline, on the line the rows' words start on, with the "you are here"
+  dot in the column of the marks.
+- **"Manage labels…" is the last line of Label ▾**, so the filters keep to
+  one line.
+- **A saved footnote is in its chapter**, at its verse, as in the app, not
+  in a "Saved footnotes" section at the end.
+
+Not taken from the app, as Claude advised: its gray cards (nothing in Study
+is a box), its red references (color is for what can be pressed), and its
+colored dots (a highlight's tint is its color). What the build settled for
+itself is in the queue (Q495).
+
 ### Select, then act
 
 - Today every row carries Edit, Labels…, Collections…, and Delete. **Now
   clicking a row chooses it; Ctrl- or Shift-click adds more, and Space does
-  the same from the keyboard.** While anything is chosen, four commands sit
-  at the end of the pane's row: **Edit, Label…, Add to collection…, and
-  Delete…**. Edit acts on one row, and Label… only on bookmarks (below); a
+  the same from the keyboard.** While anything is chosen, five commands sit
+  at the end of the pane's row: **Edit, Label…, Add to collection…, Add to
+  sheet… (BVJ, 2026-12-28, E336), and Delete…**. Edit acts on one row, and Label… only on bookmarks (below); a
   command that can't act is dimmed with its reason ("The kit").
+- **In the Notebook a second click lets go of a chosen row, and while any is
+  chosen every row has a tick box** (BVJ, 2026-12-28, E335: “Once one is
+  selected, they should all get tick boxes. Once none are selected, the tick
+  boxes should go away again.”).
 - **The pointer stays an arrow over a row** (BVJ, 2026-12-07, E274: “Keep
   the arrow”), since a press chooses it rather than going somewhere; a
   link or button inside the row keeps its hand.
@@ -2595,7 +2631,8 @@ does, since a link would “unexpectedly navigate away from the Read page”:
 The drawing puts "Advent" and "Sermon ideas" on notes. That would reverse
 **E149** (BVJ, 2026-11-17: “Labels are for bookmarks”), so it isn't taken:
 Label… acts on bookmarks, the Label filter's counts count bookmarks, and
-renaming and deleting stay in "Manage labels…" ("The Study Desk"). The
+renaming and deleting stay in "Manage labels…" ("The Study Desk"; in
+Label ▾ since E332). The
 format and the apps' sync are untouched, as the proposal says.
 
 ### All settings holds the rest
@@ -2995,7 +3032,10 @@ needs:
   shown but not offered. Choosing rows (Ctrl or Shift adds) brings a bar
   to the pane's foot, "2 chosen · Clear · Add to sheet," which adds them
   after the part chosen on the page; or a row drags onto the page, where a
-  green line shows where it lands. A note goes on as a text part headed
+  green line shows where it lands. **While any row is chosen every row has
+  a tick box, and a second click lets go of one** (BVJ, 2026-12-28, E337),
+  as in the Notebook ("Select, then act"); another sheet beside does the
+  same. A note goes on as a text part headed
   "From my notes · Luke 3:8." Ordering, removing, and renaming stay in the
   place. The bar is at the foot because in the tab row, at 320px, it cut
   off the open tab's name.
@@ -3092,7 +3132,8 @@ needs:
   pane it opens the second. The rule for a LIT tab sharing the list's
   pane goes.
 - **When the commands for what is chosen don't fit the pane**, the count
-  goes first, then "Add to collection…" and "Label…" move into More.
+  goes first, then "Add to sheet…" (E336), "Add to collection…," and
+  "Label…" move into More.
 
 ## The Greek (decided 2026-11-26)
 
@@ -3593,7 +3634,8 @@ section above, this one holds.
   mirror writes them in full for the LSC site's copy; litbible.net writes
   them from the root.
 - **The icons are Lucide's** (ISC license) at a 1.5-pixel stroke, credited
-  in the colophon ("Controls").
+  in the colophon ("Controls"). The five colored note markers are Google's
+  Material Symbols (Apache License 2.0), credited there too (E333).
 - **Fraunces starts at the specimen's settings**: softness 50 and wonk on
   for headings, softness 100 for the paper's numeral, for BVJ to adjust on
   the preview.

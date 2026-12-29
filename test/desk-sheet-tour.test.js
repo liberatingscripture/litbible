@@ -21,7 +21,7 @@ import { test, beforeEach, afterEach } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { IDBFactory, IDBKeyRange } from "fake-indexeddb";
-import { settle, window } from "./helpers/browser-env.mjs";
+import { settle, studyDrawn, window } from "./helpers/browser-env.mjs";
 import { createSheet, makeModule } from "../src/lib/desk-sheets.mjs";
 import { SHEET_TOUR_KEY, SHEET_TOUR_LINK, SHEET_TOUR_STEPS } from "../src/lib/desk-first-use.mjs";
 
@@ -70,7 +70,7 @@ async function boot(url) {
   if (bar) document.body.append(bar);
   run++;
   await import(`../src/scripts/desk/desk-page.js?sheet-tour=${run}`);
-  await settle(80);
+  await studyDrawn();
 }
 
 /** Waits until `fn()` is truthy, or fails after `ms`. */

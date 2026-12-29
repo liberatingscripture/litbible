@@ -147,7 +147,10 @@ function px(value, fallback) {
  *   needs (change-notice.js). `showVerse` opens the Notebook's This verse
  *   (panel.js), at a verse of the chapter given, and `showInNotebook` its
  *   Notebook tab at a bookmark's row, which a press on its mark asks for.
- * @returns {{ reveal(id: string): void, canReveal(record: object): boolean } | null}
+ * @returns {{ reveal(id: string): void, canReveal(record: object): boolean,
+ *   point(id: string | null): void } | null}
+ *   `point` shades the words of the note whose entry in the Notebook is
+ *   pointed at (row-point.js), as hovering its icon does; null for none.
  */
 export function createNotesMargin({ store, source, onEdit, ctx = null, showInText = null, showVerse = null, showInNotebook = null }) {
   if (!store || !source) return null;
@@ -170,6 +173,7 @@ export function createNotesMargin({ store, source, onEdit, ctx = null, showInTex
   const open = new Set(); // kept open by a click, for this visit
   const hover = new Set(); // hovered or focused
   const flash = new Set(); // briefly marked after "go to"
+  let pointed = null; // the note whose entry in the Notebook is pointed at (E334)
   let popId = null;
   let popBind = null; // points the open circle popover at its circle after a redraw
   let afterDraw = null; // focus to place once the next drawing is done
@@ -688,11 +692,12 @@ export function createNotesMargin({ store, source, onEdit, ctx = null, showInTex
   /* ── The words a note hangs on ───────────────────────────────────── */
 
   function syncLit() {
-    const ids = new Set([...hover, ...open, ...flash, ...(popId ? [popId] : [])]);
-    // A note gone to from the panel (`flash`) is marked even while the notes
-    // are hidden, since its words are then all that shows where it is (BA19).
+    const ids = new Set([...hover, ...open, ...flash, ...(popId ? [popId] : []), ...(pointed ? [pointed] : [])]);
+    // A note gone to from the panel (`flash`), or pointed at there, is marked
+    // even while the notes are hidden, since its words are then all that
+    // shows where it is (BA19).
     const notesOn = notesInMargin();
-    const lit = ids.size ? placed().filter((p) => ids.has(p.record.id) && (notesOn || flash.has(p.record.id))) : [];
+    const lit = ids.size ? placed().filter((p) => ids.has(p.record.id) && (notesOn || flash.has(p.record.id) || p.record.id === pointed)) : [];
     if (!supportsHighlight) return;
     const ranges = lit.map((p) => p.range);
     if (ranges.length) CSS.highlights.set(LIT, new Highlight(...ranges));
@@ -979,5 +984,11 @@ export function createNotesMargin({ store, source, onEdit, ctx = null, showInTex
   /** Whether `reveal` can take the reader to this record here: a note on this page. */
   const canReveal = (r) => source.owns(r);
 
-  return { reveal, canReveal };
+  const point = (id) => {
+    if (id === pointed) return;
+    pointed = id;
+    syncLit();
+  };
+
+  return { reveal, canReveal, point };
 }

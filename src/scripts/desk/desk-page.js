@@ -179,6 +179,7 @@ import { currentPanel } from "../lit-panel.js";
 import { windowRoom } from "../window-room.js";
 import { initActions } from "./actions.js";
 import { createHighlights } from "./highlights.js";
+import { pointFromRows } from "./row-point.js";
 import { createVerseLabels } from "./verse-labels.js";
 import { addDeskStyle, deskCtx as ctx } from "./boot.js";
 import { createDeskTour } from "./desk-tour.js";
@@ -285,8 +286,10 @@ async function start() {
   initPins({ store, ctx, desk: true });
   // The reader's highlights on the LIT tabs, and the verse numbers' names for them (3g).
   if (store) {
-    createHighlights({ store });
+    const highlights = createHighlights({ store });
     createVerseLabels({ store });
+    // An entry pointed at in any list here lights its words in the LIT tabs (E334).
+    if (highlights) pointFromRows(root, highlights.point);
   }
   const onEdit = store ? (record, trigger) => openRecordForm({ trigger, store, ctx, record, restoreFocus: trigger }) : null;
   // The draft chapters of each book, written at build (desk.astro), so the

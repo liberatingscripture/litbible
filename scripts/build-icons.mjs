@@ -33,7 +33,8 @@ const SET = [
   // A label, on its chip among what a record has (BDR's E254).
   ["tag", "tag"],
   ["highlight", "highlighter"],
-  ["note", "sticky-note"],
+  // The Note button, and the plain note's marker (BVJ, 2026-12-28; E333).
+  ["note", "text-pen"],
   ["bookmark", "bookmark"],
   ["copy", "copy"],
   ["share", "share"],

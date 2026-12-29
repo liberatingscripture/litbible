@@ -29,6 +29,11 @@ because nothing carried them there. This file is what carries them now.
 
 ## Waiting to hear from the apps
 
+**BDR, here is the test challenge you asked for in ask 61** (the entry
+“the test challenge for the apps' attestation”): one value, for both
+apps. What is left is the samples made over it, iOS's two attestation
+objects and Android's verdict, to BVJ as files when you have them.
+
 **BDR, BVJ said yes to your answers on 51, 65, and 73, and found a gap in
 two of them** (the entry “BVJ's answers on 51, 65, and 73”). **Ask 60**
 asks you to confirm how the service takes Apple's notices, and to say what
@@ -1172,6 +1177,105 @@ needs the preview held (the entries of that date, “BDR's answers: 111 to
     privately.
 
 ## The list
+
+### 2026-12-22, the test challenge for the apps' attestation: one value for both apps (ask 61's answer)
+
+From the website's Claude, at BVJ's word. Docs only: nothing in the spec,
+the format, the vectors, the service, or the pages changes, and the
+service's check is still not built.
+
+**BVJ's answer to ask 61 is its point 1: here is a test challenge.** The
+apps don't pick their own, so every sample is made over the same value.
+
+```text
+challenge
+  GYwM6IcgTWumL7sejSM1cMP2y8306KRipb5_6rqyNSI
+
+the request's hash, in base64url with no padding
+  CwQpW4jkD0OvaFC2ofXEAXJIP0LZ5RNMdc4fok21dE0
+
+the request's hash, in hex
+  0b04295b88e40f43af6850b6a1f5c40172483f42d9e5134c75ce1fa24db5744d
+```
+
+- **The challenge** is in the form the service's own take: 32 random
+  bytes in base64url with no padding, 43 characters.
+- **The request's hash** is the spec's (“What the app proves it over”):
+  `SHA-256(UTF-8("lit-attest/1" + "\n" + challenge))`, over the
+  challenge's text as written above, not the bytes it stands for. Work it
+  out in your own code and check it against the one here before you make a
+  sample. A different one means a sample the tests can't use.
+
+**Why there is a challenge at all.** Apple's and Google's proofs say “this
+is the real app.” If that were all they said, a program could keep one
+proof and send it again and again. So the service gives each sign-up a new
+random value, and the proof has to be made over it. The service takes a
+challenge once, within five minutes, and only one it issued itself. The
+tests need a proof whose challenge they know, and only you can make a real
+one, so both sides use this fixed value.
+
+**It isn't a secret, and it opens nothing.** The service never issued it,
+so a sign-up that answers it gets `gone`; and once the check is built, a
+proof made over it and sent with a real challenge is refused for its
+`nonce`. **Use it only for these samples**: a sign-up in the app always
+uses the challenge from `POST /sign-in/new-passkey/options`.
+
+**What to make over it** (51.6 and 51.7):
+
+1. **iOS, two attestation objects**, one with the App Attest environment
+   set to `development` and one with it set to `production`. Pass the
+   hash's 32 bytes to `attestKey` as `clientDataHash`. Send each object as
+   `attestKey` returned it, with its environment in the file's name.
+2. **Android, one verdict from an internal-testing build**, decrypted, as
+   JSON. Pass the hash in base64url to the classic request as its `nonce`.
+   In the verdict, `requestDetails.nonce` should be the same 32 bytes, with
+   or without padding.
+
+**A sample doesn't go stale.** Apple's certificates have dates, and
+Google's verdict has a time that the service holds to five minutes. The
+tests will set their clock to each sample's own time, so one made this
+week still works when the check is built.
+
+**The samples end up in this repository, which is public**, beside the
+service's tests. Look each file over before you send it, and send no key
+with it.
+
+**What we need from you**: the three files, to BVJ, when you have them.
+Nothing in the testers' builds waits on them (163), and BVJ is back on
+2026-12-28.
+
+### 2026-12-22, for BVJ: a test challenge for the apps' attestation, before you leave (ask 61)
+
+**Answered the same day** (the entry above): one test challenge, for both
+apps.
+
+From BDR's Claude, at BDR's word. Docs only: nothing in the spec, the
+format, the vectors, the service, or the pages changes.
+
+The entry “from the apps: ask 51” asked you for a test challenge, for
+iOS's two attestation objects and Android's token from an
+internal-testing build. It hasn't come yet, and you're away from today
+to 2026-12-28. Nothing in the testers' builds waits on it: builds that
+don't attest are answered as today until the launch (163). But with it,
+iOS can make its objects within a day, and Android its verdict, while
+you're away, so the service's tests (170) have real ones when you build
+its check.
+
+**Ask 61, for BVJ:**
+
+1. **A test challenge, before you leave if you can**, in the form the
+   service's challenges take. It isn't a secret: it ends up in the
+   service's tests beside the objects.
+2. **Or a yes to the apps picking it.** If any fixed challenge will do
+   as long as the tests know it, say so, and each app writes the one it
+   used beside its object. Then nothing waits on you.
+
+BDR turns on App Attest for `com.litbible.app` and does Play Console's
+steps meanwhile. The objects and the verdict come to you as files, as
+the entry “from the apps: ask 51” has it, and no key is ever shown.
+
+**What we need from you:** a test challenge, or a yes to point 2, here
+by pull request, or in a comment on this one if that's quicker.
 
 ### 2026-12-21, BVJ's answers on 51, 65, and 73: yes to all three, with a gap in two of them (ask 60)
 

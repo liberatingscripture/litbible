@@ -18,7 +18,7 @@ import { test, beforeEach, after } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { IDBFactory, IDBKeyRange } from "fake-indexeddb";
-import { settle, window } from "./helpers/browser-env.mjs";
+import { settle, studyDrawn, window } from "./helpers/browser-env.mjs";
 
 globalThis.indexedDB = new IDBFactory();
 globalThis.IDBKeyRange = IDBKeyRange;
@@ -89,7 +89,7 @@ async function boot(url = "http://localhost/study/", { how = null, at = 0 } = {}
   scrolls.length = 0;
   run++;
   await import(`../src/scripts/desk/desk-page.js?spot=${run}`);
-  await settle(80);
+  await studyDrawn();
 }
 
 beforeEach(() => {

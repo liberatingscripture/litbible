@@ -6554,7 +6554,9 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
      are the apps”), and **BVJ took all twelve picks the same day**
      (“Still open,” 161 to 172; under “Decisions”). BDR confirmed them
      (asks 50 and 51), and BVJ kept 162 after ask 51 (under
-     “Decisions”). Not built.
+     “Decisions”). Not built. The apps have a test challenge to make the
+     service's test samples over (2026-12-22, ask 61), and the samples
+     come from BDR.
    - **Both stores' privacy forms** (BDR; decision 9, and
      `STUDY-DESK-FOR-THE-APPS.md`, ask 25.3): the plain fields and the
      notebook declared as collected, answered for the default, where LIT
@@ -10151,6 +10153,19 @@ inviting anyone to the beta. At least to the website beta.” So:
 - **The edits land before anyone is invited to the website's beta**
   (`beta2027.litbible.net`; the entry of 2026-12-18 on `main`, “the
   beta”).
+
+### 2026-12-22 (ask 61: the website gives the apps one test challenge)
+
+BDR asked for a test challenge, so that iOS can make its two attestation
+objects and Android its verdict for the service's tests, or a yes to each
+app picking its own (`STUDY-DESK-FOR-THE-APPS.md`, ask 61). The website
+recommended giving one, and BVJ said to answer BDR with it and write it
+into these docs. **Both apps make their samples over the same value**,
+which is in that file with its hash (the entry of this date, “the test
+challenge for the apps' attestation”). It is not a secret: the service
+takes only a challenge it issued itself, and it never issued this one.
+The service's check is still not built, and its tests will use the value
+and the samples when it is.
 
 ### 2026-12-21 (a passkey's counter, deleting while Apple can't be reached, and Apple's notices: 51, 65, and 73)
 

@@ -20,6 +20,7 @@ import { openRecordForm } from "./record-form.js";
 import { openNoteEditor } from "./note-editor.js";
 import { createVerseLabels } from "./verse-labels.js";
 import { createHighlights } from "./highlights.js";
+import { pointFromRows } from "./row-point.js";
 import { proseSource, readingSource, studySource } from "./note-sources.js";
 import { chapterTextFor, pageChapter, readingChapterBoxes, verseNumber } from "./page.js";
 import { standDown } from "../desk-frame.js";
@@ -217,7 +218,14 @@ async function start({ handOver }) {
   if (store) tryStart("the verse labels", () => createVerseLabels({ store }));
   // Painted on a chapter's page; after initNoteSettings,
   // so the switches are already on <html>.
-  if (store) tryStart("the highlights", () => createHighlights({ store }));
+  const highlights = store ? tryStart("the highlights", () => createHighlights({ store })) : null;
+  // An entry pointed at in the Notebook lights its words in the text (E334).
+  tryStart("pointing from the Notebook", () =>
+    pointFromRows(panel.el, (id) => {
+      margin?.point(id);
+      highlights?.point(id);
+    }),
+  );
   // A chapter opened from /desk's Print menu prints itself (print-link.js).
   tryStart("print from a link", () => initPrintLink({ printNotes, printRoom }));
   return api;

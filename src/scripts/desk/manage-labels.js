@@ -1,8 +1,8 @@
 // src/scripts/desk/manage-labels.js
 //
 // "Manage labels…": make, rename, and delete a label, and add all the saved passages
-// that carry one to a collection (D13, step 5). It is the Notebook place's
-// filter row's window (SD-50, NB-22; labels stay on saved passages only, E149, E324) and
+// that carry one to a collection (D13, step 5). It opens from the last line of
+// the Notebook place's Label ▾ (SD-50, NB-22, E332; labels stay on saved passages only, E149, E324) and
 // the former /notebook page's Labels section, moved here with its behavior:
 // every write goes through the store, so Ctrl+Z undoes it, and a deletion
 // offers the undo bar. A reader's words are put on the page as text, never as

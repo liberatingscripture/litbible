@@ -27,7 +27,7 @@ import { test, beforeEach, afterEach } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { IDBFactory } from "fake-indexeddb";
-import { settle, window } from "./helpers/browser-env.mjs";
+import { settle, studyDrawn, window } from "./helpers/browser-env.mjs";
 import { leavePage } from "./helpers/leave-page.mjs";
 import { installLitLayout } from "./helpers/lit-tab-layout.mjs";
 import { bookKeyToLabel } from "../src/data/books.js";
@@ -118,7 +118,7 @@ async function boot({ drafts = {} } = {}) {
   run++;
   quietBefore(run);
   await import(`../src/scripts/desk/desk-page.js?run=${run}`);
-  await settle(80);
+  await studyDrawn();
 }
 
 beforeEach(() => {

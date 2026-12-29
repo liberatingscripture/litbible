@@ -299,14 +299,54 @@ test("a click chooses, Ctrl adds, Shift reaches; the bar at the foot counts them
   click(rowLined(t, "This sheet"));
   assert.equal(count(t), "2 chosen");
   assert.ok(document.activeElement === rowLined(t, "This sheet"));
-  // A plain click chooses that row alone; Shift reaches from it.
+  // Clear, and a plain click chooses that row alone; Shift reaches from it.
+  click(buttonNamed(t, "Clear"));
   click(rowLined(t, "Sheet"));
+  assert.deepEqual(chosen(t), ["Sheet"]);
   click(rowLined(t, "John 3:17 · Note"), { shiftKey: true });
   assert.deepEqual(chosen(t), ["Sheet", "John 3:16 · Passage", "John 3:17 · Note"]);
   click(buttonNamed(t, "Clear"));
   assert.deepEqual(chosen(t), []);
   assert.equal(bar(t).hidden, true);
   assert.ok(document.activeElement?.getAttribute("role") === "option", "focus goes back to a row");
+});
+
+test("while any row is chosen every row that can be has a tick box, and a second click lets go of one (E337)", async () => {
+  const { page, collection } = await setUp();
+  const t = tab(collection.id, { here: { id: page.id, editor: standIn(page) } });
+  await drawn(t);
+  const list = t.el.querySelector(".desk-beside__list");
+  const tick = (line) => rowLined(t, line).querySelector(".desk-nb__tick");
+  const ticked = () => rowsOf(t).filter((r) => r.querySelector(".kit-check")?.checked).map(lineOf);
+  const passage = "John 3:16 · Passage";
+  const note = "John 3:17 · Note";
+  assert.equal(list.hasAttribute("data-choosing"), false, "no boxes with nothing chosen");
+  assert.equal(rowLined(t, "This sheet").querySelector(".kit-check"), null, "the sheet's own row has none");
+  const box = tick(passage).querySelector(".kit-check");
+  assert.equal(box.inert, true, "a picture of the row's state, no control of its own");
+  assert.equal(tick(passage).getAttribute("aria-hidden"), "true");
+
+  click(rowLined(t, passage));
+  assert.equal(list.hasAttribute("data-choosing"), true);
+  assert.deepEqual(ticked(), [passage]);
+  // One chosen: a click on another chooses that one in its place, and on its box adds it.
+  click(rowLined(t, note));
+  assert.deepEqual(chosen(t), [note]);
+  click(tick(passage));
+  assert.deepEqual(chosen(t), [passage, note]);
+  // Several chosen: a click anywhere on a row adds it or takes it away.
+  click(rowLined(t, "Sheet"));
+  assert.deepEqual(chosen(t), ["Sheet", passage, note]);
+  click(rowLined(t, passage));
+  assert.deepEqual(chosen(t), ["Sheet", note]);
+  assert.deepEqual(ticked(), ["Sheet", note]);
+  assert.equal(count(t), "2 chosen");
+  // The last let go, the boxes go with it.
+  click(tick("Sheet"));
+  click(rowLined(t, note));
+  assert.deepEqual(chosen(t), []);
+  assert.equal(list.hasAttribute("data-choosing"), false);
+  assert.equal(bar(t).hidden, true);
 });
 
 test("from the keyboard: the arrows, Space, Shift, Ctrl+A, and Escape", async () => {
