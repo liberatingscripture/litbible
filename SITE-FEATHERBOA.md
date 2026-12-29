@@ -2413,7 +2413,7 @@ tools have a home).
 | Today on /notebook | In the Study Desk |
 |--------------------|-------------------|
 | The list and its filters (words, kind, color, label) | Notes on "Everything"; the sidebar's Notebook opens it there |
-| Labels: make, rename, delete | "Manage labels…" beside the filters |
+| Labels: make, rename, delete | "Manage labels…" beside the filters; the last line of Label ▾ since 2026-12-28 ("The Notebook," "The rows, looked at again") |
 | Delete all notes, all sheets, all collections, and Empty the trash now | Choosing rows, then Delete…, for what is chosen; the four bulk deletes, which reach labels and templates too, were All settings' last section ("The Notebook," which corrects this row) until Q491 made each its place's: Choose all, then Delete…, and the Trash's "Empty trash…" |
 | Back up, its "Other formats" (Markdown, and Web Annotation for other tools), and Merge a backup | The sidebar foot's "Back up…," one window holding all three (the other formats were in no line here until the docs audit of 2026-11-29 named them; they keep their home with the backup, as BVJ's “as long as the tools have a home” asks) |
 | Trash (30 days) | Trash in the sidebar, opening as a tab (not drawn yet) |
@@ -2477,7 +2477,7 @@ than the Notes tab on "Everything."
   order, as today.
 - **A row carries only the reader's words**, with a small line under them:
   the kind and the date. (A bookmark's label chips were on that line until
-  E255, below.)
+  E255, below.) **Changed 2026-12-28**: "The rows, looked at again," below.
 
 **Q414 adds an order and gives a chapter's Notes the menus** (BDR's E238;
 BVJ, 2026-12-01: “Add notes to go ahead with E234, E235, E236, E238,
@@ -2521,6 +2521,34 @@ does, since a link would “unexpectedly navigate away from the Read page”:
 - **The same look** in the Notebook tab, This verse, the Notebook's place,
   and a collection's rows; plain chips on paper and in the Trash. What the
   build settled for itself is in the queue (Q426 to Q428, approved 2026-12-02).
+
+**The rows, looked at again** (E332). BVJ, 2026-12-28, with a picture of the
+app's Notebook and a recording of the website's, one synced notebook in both:
+“Recommendations for improving the look of the site?” Claude answered with
+two bugs, seven changes, and a picture of the list before and after; BVJ:
+“Build it all.” The seven, which overtake "A row carries only the reader's
+words" and, for the Notebook's own list, the chips' line under the words:
+
+- **A saved passage shows its words**, two lines of them in the second ink,
+  cut with "…". The rule against it was from before saved passages, whose
+  rows were a reference and nothing else.
+- **A row starts with its mark and its reference**, its kind and day at the
+  right end of that line.
+- **A note shows what it is about**: the words it was made on, quoted under
+  it in the second ink. The reader's own words come first.
+- **Labels and collections stand beside the reference**, on that first line.
+- **A chapter's name is a heading**: Fraunces at the Subhead size over a
+  hairline, on the line the rows' words start on, with the "you are here"
+  dot in the column of the marks.
+- **"Manage labels…" is the last line of Label ▾**, so the filters keep to
+  one line.
+- **A saved footnote is in its chapter**, at its verse, as in the app, not
+  in a "Saved footnotes" section at the end.
+
+Not taken from the app, as Claude advised: its gray cards (nothing in Study
+is a box), its red references (color is for what can be pressed), and its
+colored dots (a highlight's tint is its color). What the build settled for
+itself is in the queue (Q495).
 
 ### Select, then act
 
@@ -2594,7 +2622,8 @@ does, since a link would “unexpectedly navigate away from the Read page”:
 The drawing puts "Advent" and "Sermon ideas" on notes. That would reverse
 **E149** (BVJ, 2026-11-17: “Labels are for bookmarks”), so it isn't taken:
 Label… acts on bookmarks, the Label filter's counts count bookmarks, and
-renaming and deleting stay in "Manage labels…" ("The Study Desk"). The
+renaming and deleting stay in "Manage labels…" ("The Study Desk"; in
+Label ▾ since E332). The
 format and the apps' sync are untouched, as the proposal says.
 
 ### All settings holds the rest

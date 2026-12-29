@@ -580,12 +580,14 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
                 in the Notebook tab, or choose saved passages and saved
                 footnotes in
                 <a href="#notebook-place">the Notebook in Study</a> and press
-                “Label…” there. The Notebook filters by a label, and its
-                “Manage labels…” renames and deletes them. They belong to you;
+                “Label…” there. The Notebook filters by a label, and the last
+                line of its Label ▾, “Manage labels…,” makes, renames, and
+                deletes them. They belong to you;
                 they are not the topics the site uses for its own chapters.
               </p>
               <p>
-                A saved passage’s or saved footnote’s labels stand under it,
+                A saved passage’s or saved footnote’s labels stand under it (in
+                the Notebook in Study, beside its reference),
                 each a small button with a tag. Press one for its menu: “Remove
                 this label” takes it off, and in the Notebook tab and the
                 Notebook in Study, “Show only Advent” lists only what has that
@@ -889,13 +891,14 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
               <h3 id="notebook-place">The Notebook in Study</h3>
               <p>
                 <strong>The Notebook</strong> lists everything you have kept
-                (notes, highlights, saved passages, and bookmarks) in Bible
-                order, under each chapter’s name, and your saved footnotes
-                last, with the count
-                at the top: “128 kept, sorted by Book.” Each row shows your words (a highlight’s are the words
-                it marks), and under them the reference, the kind, and the day
-                you kept it, then a saved passage’s or saved footnote’s labels
-                and the collections it is in.
+                (notes, highlights, saved passages, bookmarks, and saved
+                footnotes) in Bible order, under each chapter’s name, with the
+                count at the top: “128 kept, sorted by Book.” Each row starts
+                with its reference, the labels and collections it has, and at
+                the right its kind and the day you kept it. Under that are the
+                words: yours, with the words a note is about in gray below
+                them; a highlight’s; or, in gray, a saved footnote’s or the
+                start of a saved passage.
               </p>
               <p>
                 <strong>Choosing rows.</strong> Press a row to choose it alone,
@@ -929,8 +932,11 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
                 color, or one label, each choice with its count. “Sort by:
                 Book ▾” can sort by Newest instead, by the day you kept
                 each, with no chapter names over the rows (“128 kept, sorted
-                by Newest”). “Manage labels…” renames and deletes
-                your labels (see <a href="#labels">Labels</a>).
+                by Newest”). The words find a saved passage by its reference
+                and labels, not by its verses’ words, which the search box
+                finds. “Manage labels…,” the last line of Label ▾, makes,
+                renames, and deletes your labels (see
+                <a href="#labels">Labels</a>).
               </p>
               <p>
                 <strong>When the text changes.</strong> If the translation
@@ -2295,8 +2301,8 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
                   filters and search
                   first, since they leave rows out. “Choose all,” in “More,”
                   does the same as Ctrl+A.</li>
-                <li><strong>Labels</strong>: “Manage labels…” deletes them one
-                  at a time.</li>
+                <li><strong>Labels</strong>: “Manage labels…,” in the
+                  Notebook’s Label ▾, deletes them one at a time.</li>
                 <li><strong>All sheets</strong>: every sheet, and your own
                   templates.</li>
                 <li><strong>All collections</strong>: every collection. What’s

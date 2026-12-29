@@ -14,19 +14,23 @@
 //   first, then the count, then Add to collection… and Label… move into More
 //   (ST-76, `foldRow`).
 // - **The filter row**: a field that filters by words, Kind ▾, Color ▾ (with
-//   highlights) and Label ▾ (with labels), each a menu of choices with their
-//   counts, the order, "Sort by: Book ▾" or "Sort by: Newest ▾" (BDR's E238, Q414, E323),
-//   and Manage labels… (manage-labels.js). The menus are list-menus.js's,
-//   which a chapter's Notes shares.
+//   highlights) and Label ▾, each a menu of choices with their counts, and
+//   the order, "Sort by: Book ▾" or "Sort by: Newest ▾" (BDR's E238, Q414,
+//   E323). Label ▾ ends in "Manage labels…" (manage-labels.js), its one line
+//   while there is no label yet. The menus are list-menus.js's, which a
+//   chapter's Notes shares.
 // - **"Changed since you marked it: 3 · Show"**, while publishes have touched
 //   the reader's verses since each was marked (NB-16): Show narrows the list
 //   to them and counts as looking, which takes the sidebar's dot away. Each
 //   such row says "Text changed Nov 1," a link to that release note (NB-17).
 // - **The rows**, a listbox of options under each chapter's name, in Bible
-//   order, or newest first with no names over them (`headed`): the reader's
-//   words (a highlight's are the words it marks), then a
-//   small line, the reference, the kind, the day it was kept, a bookmark's
-//   labels. Rows page by 200 (LG8-2).
+//   order, or newest first with no names over them (`headed`). A row's mark
+//   stands at its left (BVJ, 2026-12-28); its first line is the reference, the
+//   labels and collections it has, and at the right its kind and the day it
+//   was kept; under that its words: the reader's, a highlight's, or, quieter,
+//   the LIT's (a saved passage's verses, two lines, read as the row nears the
+//   view, `readNear`; a saved footnote; what a note is about). Rows page by
+//   200 (LG8-2).
 //
 // **Choosing** (NB-08, desk-choose.mjs): a click chooses a row alone and
 // takes the LIT tab beside to its verse (ST-74; desk-page.js's `showPassage`
@@ -42,7 +46,7 @@
 // row chosen, and offers the undo bar. Printing prints the list as filtered,
 // every row of it, through a copy only paper sees (`printLook`).
 
-import { icon } from "../../lib/icons.mjs";
+import { icon, iconNode } from "../../lib/icons.mjs";
 import { NOTHING, addsMoreWords, chooseAll, chooseRow, chosenWords, focusAfter, isDeleteKey, keepChosen } from "../../lib/desk-choose.mjs";
 import { labelMap, liveLabels } from "../../lib/desk-labels.mjs";
 import { BIBLE_ORDER, LIST_PAGE_SIZE, moreRowsText, pageRows, pagedEntries, sortOf } from "../../lib/desk-notebook.mjs";
@@ -70,6 +74,7 @@ import {
   notebookAnchor,
   notebookRecords,
   notebookSections,
+  quotedWords,
 } from "../../lib/desk-notebook-place.mjs";
 import { MOVE_KIND, NO_CHAPTER_KINDS, planDelete, planWrite, recordReference } from "../../lib/desk-store-core.mjs";
 import { SEEN_KEY, hasVerseMarks, seenMark, seenValue } from "../../lib/desk-whats-new-view.mjs";
@@ -77,7 +82,7 @@ import { whatsNewForYou } from "../../lib/desk-whats-new.mjs";
 import { setTip } from "../tip.js";
 import { openAskInPlace, placeAsk } from "./ask-in-place.js";
 import { openBackup } from "./backup-window.js";
-import { drawBookmarkLine } from "./bookmark-follow.js";
+import { drawBookmarkLine, drawBookmarkMark } from "./bookmark-follow.js";
 import { openRecordForm } from "./record-form.js";
 import { shownName } from "../../lib/desk-bookmark-names.mjs";
 import { openButtonMenu } from "./button-menu.js";
@@ -94,6 +99,7 @@ import { colorOf, highlightedWords, keepLines, readChapterLines } from "./record
 import { loadReleaseNotes } from "./release-feed.js";
 import { rowChips } from "./row-chips.js";
 import { showUndo, undoModifier } from "./undo-bar.js";
+import { readPassage } from "./verse-words.js";
 
 const NO_NOTEBOOK =
   "This browser isn’t letting the site keep a Notebook. Private windows sometimes don’t. Open the site in a regular window to keep notes.";
@@ -102,6 +108,12 @@ const DELETE_FAILED = "That couldn’t be saved in this browser, so nothing was 
 // How long typing in the field waits for the next key before the list is redrawn (GF8b-8).
 const QUERY_DELAY_MS = 150;
 
+// How far outside the pane a saved passage's row is when its verses are read, so they are there when it comes into view.
+const NEAR = "600px 0px";
+
+// How long a print waits for the saved passages' verses before it goes on without the rest.
+const PRINT_WAIT_MS = 4000;
+
 // How long a row asked for from beside stays ringed, and its fade: the Notebook tab's (tab-mine.js).
 const RING_MS = 1400;
 const RING_OUT_MS = 120;
@@ -109,14 +121,15 @@ const RING_OUT_MS = 120;
 let seq = 0; // keeps two lists' ids apart
 
 /**
- * @param {{ env: object, announce?: (message: string) => void, readLines?: Function }} options
+ * @param {{ env: object, announce?: (message: string) => void, readLines?: Function, readVerses?: Function }} options
  *   `env` is desk-page.js's (store, storeError, ctx, showPassage); `readLines`
- *   reads a chapter's lines for a highlight's words (a test hands one).
+ *   reads a chapter's lines for a highlight's words, and `readVerses` a saved
+ *   passage's words (a test hands its own).
  * @returns {{ el: HTMLElement, focus: () => void, setPassage: (p: object | null) => void,
  *   open: (hash: string) => void, refresh: () => Promise<void>, showLabel: (labelId: string) => void,
  *   showRecord: (id: string) => Promise<boolean>, destroy: () => void }}
  */
-export function createNotebookList({ env, announce = () => {}, readLines = readChapterLines }) {
+export function createNotebookList({ env, announce = () => {}, readLines = readChapterLines, readVerses = readPassage }) {
   const n = ++seq;
   const { store, ctx } = env;
   const root = make("div", "desk-nb");
@@ -187,11 +200,8 @@ export function createNotebookList({ env, announce = () => {}, readLines = readC
   const labelButton = menuButton("labelId", "Label");
   // The order (Q414): Bible order under each chapter's name, or newest first.
   const sortButton = listMenuButton("sort", "Sort by", (b) => openSortMenu(b));
-  const manage = make("button", "kit-btn kit-btn--plain desk-nb__manage", "Manage labels…");
-  manage.type = "button";
-  manage.setAttribute("aria-haspopup", "dialog");
-  manage.addEventListener("click", () => openManageLabels({ store, ctx, trigger: manage, announce }));
-  filtersBox.append(field, kindButton, colorButton, labelButton, sortButton, manage);
+  filtersBox.append(field, kindButton, colorButton, labelButton, sortButton);
+  const manageLabels = () => openManageLabels({ store, ctx, trigger: labelButton, announce });
 
   /* ── "Changed since you marked it" ── */
   const notice = make("p", "desk-nb__notice");
@@ -237,6 +247,8 @@ export function createNotebookList({ env, announce = () => {}, readLines = readC
   let readSeq = 0;
   let gone = false;
   let headingSeq = 0;
+  let near = null; // watches for the saved passages' rows whose verses aren't read yet
+  const versesRead = new Map(); // a saved passage's verses → their words, so a redraw shows them at once
   const year = () => new Date().getFullYear();
 
   const chosenRecords = () => choice.chosen.map((id) => byId.get(id)).filter(Boolean);
@@ -327,10 +339,13 @@ export function createNotebookList({ env, announce = () => {}, readLines = readC
     const hasHighlights = all.some((r) => r.kind === "highlight");
     colorButton.hidden = !hasHighlights;
     if (hasHighlights) drawFilterButton(colorButton, colorChoices(all, filters, labelsById, changed), filters.color);
-    const hasLabels = liveLabels(records).length > 0;
-    labelButton.hidden = !hasLabels;
-    if (hasLabels) drawFilterButton(labelButton, labelChoices(records, all, filters, labelsById, changed), filters.labelId);
+    drawFilterButton(labelButton, labelMenu(), filters.labelId);
     drawSortButton(sortButton, sort);
+  }
+
+  /** Label ▾'s choices; none before there is a label, when its menu is Manage labels… alone. */
+  function labelMenu() {
+    return liveLabels(records).length ? labelChoices(records, all, filters, labelsById, changed) : [];
   }
 
   function drawNotice() {
@@ -358,7 +373,7 @@ export function createNotebookList({ env, announce = () => {}, readLines = readC
         const here = make("span", "desk-nb__dot");
         here.setAttribute("aria-hidden", "true");
         const title = make("div", "desk-nb__heading");
-        title.append(here, entry.title);
+        title.append(here, make("span", "desk-nb__title", entry.title));
         title.id = `deskNbH${n}-${++headingSeq}`;
         title.dataset.title = entry.title;
         title.setAttribute("role", "presentation");
@@ -375,7 +390,9 @@ export function createNotebookList({ env, announce = () => {}, readLines = readC
         out.push(rowFor(entry.record));
       }
     }
+    list.classList.toggle("desk-nb__list--run", !headed(sort));
     list.replaceChildren(...out);
+    readNear();
     if (asking) placeAsk(askSlot, list, askHome);
     askFocus?.focus({ preventScroll: true });
     list.hidden = order.length === 0;
@@ -390,9 +407,8 @@ export function createNotebookList({ env, announce = () => {}, readLines = readC
   }
 
   /**
-   * One row: the reader's words, its small line, and on a line of its own what
-   * it has, its labels and the collections it is in (E254). `paper` draws the
-   * chips as plain words.
+   * One row: its mark, then its first line, its words, what a note is about,
+   * and a change under it. `paper` draws the chips as plain words.
    */
   function rowFor(r, { paper = false } = {}) {
     const row = make("div", "kit-row desk-nb__row");
@@ -402,12 +418,45 @@ export function createNotebookList({ env, announce = () => {}, readLines = readC
     row.dataset.kind = r.kind;
     row.tabIndex = -1;
     row.setAttribute("aria-selected", "false");
-    const words = wordsFor(r);
-    if (words) row.append(words);
-    row.append(lineFor(r));
-    const chips = chipsFor(r, paper);
-    if (chips) row.append(chips);
+    const main = make("div", "desk-nb__main");
+    main.append(topFor(r, paper), ...[wordsFor(r), aboutFor(r), changeFor(r)].filter(Boolean));
+    row.append(markFor(r), main);
     return row;
+  }
+
+  /** A row's mark, at its left: a note's own, a highlight's pen, a bookmark's ribbon, or the pin of what is saved. Its kind is said in words beside it. */
+  function markFor(r) {
+    const mark = make("span", "desk-nb__mark");
+    mark.setAttribute("aria-hidden", "true");
+    if (r.kind === "note") mark.innerHTML = glyph(r.marker);
+    else if (r.kind === "bookmark") drawBookmarkMark(mark, r);
+    else if (r.kind === "highlight") mark.append(iconNode("highlight", { size: 16 }));
+    else if (r.kind === "savedPassage" || r.kind === "footnotePin") {
+      mark.classList.add("desk-nb__mark--saved");
+      mark.append(iconNode("pin", { size: 16 }));
+    }
+    return mark;
+  }
+
+  /** A row's first line: its reference, what it has (its labels and the collections it is in, E254), and at the right its kind and the day it was kept. */
+  function topFor(r, paper) {
+    const top = make("div", "desk-nb__top");
+    const ref = recordReference(r);
+    const meta = make("span", "desk-nb__meta");
+    if (ref) {
+      const kind = make("span", "desk-nb__kind");
+      if (r.kind === "bookmark") drawBookmarkLine(kind, r, "Bookmark", { mark: false });
+      else kind.textContent = kindWords(r);
+      meta.append(kind);
+    }
+    const day = keptDay(r);
+    if (day) meta.append(ref ? " · " : "", make("span", "desk-nb__date", dayWords(day, year())));
+    // The spaces between are heard, not seen: they part the words of the row's name.
+    top.append(make("span", "desk-nb__ref", ref || kindWords(r)), " ");
+    const chips = chipsFor(r, paper);
+    if (chips) top.append(chips, " ");
+    top.append(meta);
+    return top;
   }
 
   /** A row's chips: out of the Tab order, since a row is an option of the list; → goes to them from the row. */
@@ -429,7 +478,7 @@ export function createNotebookList({ env, announce = () => {}, readLines = readC
       },
       redraw: () => refresh(),
       root: () => list,
-      fallback: () => (labelButton.hidden ? kindButton : labelButton),
+      fallback: () => labelButton,
     });
   }
 
@@ -439,9 +488,6 @@ export function createNotebookList({ env, announce = () => {}, readLines = readC
       const text = make("span", "desk-nb__text");
       fillNoteWords(text, r.body, "(the marker only)");
       for (const a of text.querySelectorAll("a")) a.tabIndex = -1;
-      // Inside the words' own box, so it leads their first line: a line clamp's
-      // box stacks its children.
-      text.insertAdjacentHTML("afterbegin", glyph(r.marker, "desk-glyph desk-item__glyph"));
       p.append(text);
       return p;
     }
@@ -451,6 +497,11 @@ export function createNotebookList({ env, announce = () => {}, readLines = readC
       keepLines(p, r, r.quote.exact, readLines);
       return p;
     }
+    if (r.kind === "savedPassage") {
+      const p = make("p", "desk-nb__words desk-nb__words--verses", versesRead.get(versesKey(r)) ?? "");
+      p.hidden = !p.textContent;
+      return p;
+    }
     if (r.kind === "footnotePin") return make("p", "desk-nb__words desk-nb__words--pin", r.footnote ?? "");
     // A bookmark's words are its name, as the lists show it (E324).
     if (r.kind === "bookmark") return make("p", "desk-nb__words", shownName(r, records));
@@ -458,30 +509,68 @@ export function createNotebookList({ env, announce = () => {}, readLines = readC
     return typeof text === "string" && text ? make("p", "desk-nb__words", text) : null;
   }
 
-  /** The small line: the reference, the kind, the day kept, and a change under it. */
-  function lineFor(r) {
-    const line = make("div", "desk-nb__line");
-    const parts = [];
-    const ref = recordReference(r);
-    if (ref) parts.push(make("span", "desk-nb__ref", ref));
-    const kind = make("span", "desk-nb__kind");
-    if (r.kind === "bookmark") drawBookmarkLine(kind, r, "Bookmark");
-    else kind.textContent = kindWords(r);
-    parts.push(kind);
-    const day = keptDay(r);
-    if (day) parts.push(make("span", "desk-nb__date", dayWords(day, year())));
-    parts.forEach((part, i) => line.append(...(i ? [" · ", part] : [part])));
+  /** The words a note is about, quoted under it; null for a note on whole verses, an entry, or an article. */
+  function aboutFor(r) {
+    const words = r.kind === "note" ? quotedWords(r.quote?.exact) : "";
+    return words ? make("p", "desk-nb__about", words) : null;
+  }
+
+  /** "Text changed Nov 1," a link to that release note, under the row's words (NB-17); null where nothing has. */
+  function changeFor(r) {
     const mark = changed.get(r.id);
-    if (mark) {
-      const a = make("a", "desk-nb__changed", changedWords(mark, year()));
-      a.href = mark.href;
-      a.target = "_blank";
-      a.rel = "noopener";
-      a.tabIndex = -1;
-      a.append(newTabMark(), make("span", "sr-only", " (opens in a new tab)"));
-      line.append(a);
-    }
+    if (!mark) return null;
+    const line = make("div", "desk-nb__line");
+    const a = make("a", "desk-nb__changed", changedWords(mark, year()));
+    a.href = mark.href;
+    a.target = "_blank";
+    a.rel = "noopener";
+    a.tabIndex = -1;
+    a.append(newTabMark(), make("span", "sr-only", " (opens in a new tab)"));
+    line.append(a);
     return line;
+  }
+
+  /* ── The saved passages' verses ── */
+  const versesKey = (r) => `${r.bookKey} ${r.chapter}:${r.verse}-${r.endVerse ?? r.verse}`;
+
+  /** Read the verses of the saved passage `r`, and put them in its rows as drawn by then. */
+  async function readFor(r) {
+    const key = versesKey(r);
+    const words = versesRead.get(key) || (await readVerses(r));
+    if (!words) return; // a draft, or offline: the first line stands alone
+    versesRead.set(key, words);
+    const p = rowOf(r.id)?.querySelector(".desk-nb__words--verses");
+    if (!p?.hidden) return;
+    p.textContent = words;
+    p.hidden = false;
+  }
+
+  /** Each saved passage's row whose verses aren't read yet reads them as it nears the pane, or at once where nothing can watch for that. */
+  function readNear() {
+    near?.disconnect();
+    near = null;
+    const waiting = [...list.querySelectorAll(".desk-nb__words--verses[hidden]")].map((p) => p.closest('[role="option"]'));
+    const read = (row) => {
+      const r = byId.get(row.dataset.id);
+      if (r) readFor(r);
+    };
+    if (!waiting.length) return;
+    if (typeof IntersectionObserver !== "function") {
+      waiting.forEach(read);
+      return;
+    }
+    near = new IntersectionObserver(
+      (seen, watcher) => {
+        for (const e of seen) {
+          if (!e.isIntersecting) continue;
+          watcher.unobserve(e.target);
+          read(e.target);
+        }
+      },
+      // The pane scrolls, not the page, so the margin is the pane's.
+      { root: root.closest(".desk-pane__body"), rootMargin: NEAR },
+    );
+    for (const row of waiting) near.observe(row);
   }
 
   /** What is chosen, said and shown: the rows' state, the row's count and commands, the Tab stop. */
@@ -519,11 +608,11 @@ export function createNotebookList({ env, announce = () => {}, readLines = readC
     folded = [];
     adds.hidden = choice.chosen.length !== 1;
     if (commandsBox.hidden) return;
-    const room = head.clientWidth;
-    if (!room) return; // not laid out (a hidden pane, a test): nothing to measure
+    if (!head.clientWidth) return; // not laid out (a hidden pane, a test): nothing to measure
+    const style = getComputedStyle(head);
+    const room = head.clientWidth - (parseFloat(style.paddingLeft) || 0) - (parseFloat(style.paddingRight) || 0);
     const cut = (node) => node.scrollWidth > node.clientWidth;
     if (!adds.hidden && (cut(adds) || cut(count))) adds.hidden = true;
-    const style = getComputedStyle(head);
     const widths = { gap: parseFloat(style.columnGap) || 0, more: more.offsetWidth, count: count.offsetWidth };
     for (const [key, b] of commandButtons) widths[key] = b.offsetWidth;
     const { count: countShows, inMore } = foldRow(room, widths);
@@ -768,12 +857,13 @@ export function createNotebookList({ env, announce = () => {}, readLines = readC
         ? kindChoices(all, filters, labelsById, changed)
         : key === "color"
           ? colorChoices(all, filters, labelsById, changed)
-          : labelChoices(records, all, filters, labelsById, changed);
+          : labelMenu();
     const handle = openListMenu({
       button,
       id: `deskNbFilter${n}-${key}`,
       choices,
       value: filters[key] ?? null,
+      command: key === "labelId" ? { label: "Manage labels…", popup: "dialog", run: manageLabels } : null,
       onPick: (value) => {
         filters = chooseFilter(filters, key, value);
         revealed = LIST_PAGE_SIZE;
@@ -854,6 +944,9 @@ export function createNotebookList({ env, announce = () => {}, readLines = readC
       {
         what: "printing the Notebook",
         build: async () => {
+          // Every row prints, those not yet scrolled to among them.
+          const saved = shown.filter((r) => r.kind === "savedPassage");
+          await Promise.race([Promise.all(saved.map(readFor)), new Promise((go) => window.setTimeout(go, PRINT_WAIT_MS))]);
           const paper = make("div", "desk-nb-print");
           paper.setAttribute("aria-hidden", "true");
           paper.append(make("h1", "desk-nb-print__title", "Notebook"), make("p", "desk-nb-print__count", keptLine(shown.length, all.length, sort)));
@@ -885,7 +978,7 @@ export function createNotebookList({ env, announce = () => {}, readLines = readC
       draw();
     }
     if (what === "backup") openBackup({ store, ctx });
-    else if (what === "labels") openManageLabels({ store, ctx, trigger: manage, announce });
+    else if (what === "labels") manageLabels();
     else if (what === "changed") {
       // The changes are known once the release notes are read.
       if (changed.size) showChanged(true);
@@ -991,6 +1084,7 @@ export function createNotebookList({ env, announce = () => {}, readLines = readC
       gone = true;
       unsubscribe?.();
       observer?.disconnect();
+      near?.disconnect();
       for (const t of ringTimers) clearTimeout(t);
       window.clearTimeout(queryTimer);
       menu?.close(false);

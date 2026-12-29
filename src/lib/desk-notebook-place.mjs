@@ -3,7 +3,7 @@
 // The Notebook place's list (Featherboa's Phase 10; SITE-FEATHERBOA.md, "The
 // Notebook" and "Study and its places"; NB-01 to NB-30, ST-70, ST-74, ST-76):
 // what it lists and what heads it ("128 kept, sorted by Book"), what Kind ▾,
-// Color ▾, and Label ▾ offer with their counts, its two orders (Q414), a row's small line, the rows
+// Color ▾, and Label ▾ offer with their counts, its two orders (Q414), a row's words from the LIT, its kind and day, the rows
 // the text has changed under since they were marked ("Text changed Nov 1"),
 // what each command for the chosen rows can do, which of them fold into More
 // in a narrow pane, and what an old /notebook address's anchor opens.
@@ -34,8 +34,10 @@ export function notebookRecords(records) {
 
 /**
  * The list's sections, in the order they are drawn, each `{ title, records }`:
- * every chapter in Bible order under its name ("John 3"), then notes on
- * glossary entries and on articles, saved footnotes, and anything else
+ * every chapter in Bible order under its name ("John 3"), its saved footnotes
+ * among the rest at their verses (BVJ, 2026-12-28: they had a section of their
+ * own at the end), then notes on glossary entries and on articles, a saved
+ * footnote that names no chapter, and anything else
  * (desk-notebook.mjs's `groupRecords`). desk-notebook.mjs's `pagedEntries`
  * pages them, and the list and its print draw them. Newest first (`sort`,
  * Q414) is one section, every row by when it was kept, drawn with no name
@@ -43,7 +45,7 @@ export function notebookRecords(records) {
  */
 export function notebookSections(records, sort = BIBLE_ORDER) {
   if (sort === NEWEST_FIRST) return records.length ? [{ title: "Newest first", records: newestFirst(records) }] : [];
-  const g = groupRecords(records);
+  const g = groupRecords(records, { pinsInPlace: true });
   return [
     ...g.books.flatMap((b) => b.chapters.map((c) => ({ title: c.label, records: c.records }))),
     { title: "Notes on glossary entries", records: g.glossary },
@@ -89,7 +91,49 @@ export {
   narrow,
 } from "./desk-list-filters.mjs";
 
-/* ── A row's small line ──────────────────────────────────────────────── */
+/* ── A row's words from the LIT ──────────────────────────────────────── */
+
+// More than two lines of the list hold at its widest, in any face: a row
+// shows two, and its name to a screen reader is no longer than what it shows.
+const PASSAGE_CHARS = 240;
+
+/**
+ * A saved passage's words for its row: its verses run together, cut at a word
+ * past what two lines can hold. `verses` is a chapter's, the first at 0 (""
+ * for a verse the LIT leaves out), or null where they couldn't be read: "".
+ */
+export function passageWords(verses, verse, endVerse = verse) {
+  if (!Array.isArray(verses) || !Number.isInteger(verse) || verse < 1) return "";
+  const last = Math.max(verse, Number.isInteger(endVerse) ? endVerse : verse);
+  const words = verses
+    .slice(verse - 1, last)
+    .filter((v) => typeof v === "string" && v.trim())
+    .join(" ")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (words.length <= PASSAGE_CHARS) return words;
+  const cut = words.slice(0, PASSAGE_CHARS + 1);
+  return `${cut.slice(0, Math.max(cut.lastIndexOf(" "), 1)).replace(/[\s,;:—–-]+$/, "")}…`;
+}
+
+/**
+ * The words a note is about, in quotation marks, for the line under it; ""
+ * for a note on whole verses, whose reference says what it is about. The
+ * LIT's own marks inside become single ones; one at an end that the words cut
+ * off from its pair, or a pair around them all, gives way to these.
+ */
+export function quotedWords(exact) {
+  let words = typeof exact === "string" ? exact.replace(/\s+/g, " ").trim() : "";
+  if (!words) return "";
+  const opens = words.split("“").length - 1;
+  const closes = words.split("”").length - 1;
+  const around = opens === 1 && closes === 1 && words.startsWith("“") && words.endsWith("”");
+  if (around || (words.startsWith("“") && opens > closes)) words = words.slice(1);
+  if (around || (words.endsWith("”") && closes > opens)) words = words.slice(0, -1);
+  return `“${words.replaceAll("“", "‘").replaceAll("”", "’")}”`;
+}
+
+/* ── A row's kind and day ────────────────────────────────────────────── */
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
@@ -109,7 +153,7 @@ export function keptDay(record) {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
-/** A row's kind in words, for its small line: "Note," "Yellow highlight," "Bookmark," "Saved passage," "Saved footnote." */
+/** A row's kind in words, for its first line: "Note," "Yellow highlight," "Bookmark," "Saved passage," "Saved footnote." */
 export function kindWords(record) {
   if (record?.kind === "highlight" && COLORS.includes(record.color)) return `${record.color[0].toUpperCase()}${record.color.slice(1)} highlight`;
   return KIND_CHOICES.find((k) => k.value === record?.kind)?.one.replace(/^./, (c) => c.toUpperCase()) ?? "Item";

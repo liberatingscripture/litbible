@@ -23,12 +23,13 @@
 // - `id` the menu's element id (unique on the page).
 // - `label` the menu's accessible name.
 // - `items` its lines, in order: `{ label, type, disabled?, why?, href?,
-//   checked?, count? }`. A line with `href` is a link (a click closes the menu
+//   checked?, count?, apart?, popup? }`. A line with `href` is a link (a click closes the menu
 //   and the link goes); the others are buttons whose press closes the menu and
 //   calls `onPick(type)`. A line given `checked` is one of a set of choices
 //   (`menuitemradio`, the kit's "on" look for the checked one, which focus
 //   starts on), as the Notebook's Kind ▾, Color ▾, and Label ▾ are
-//   (notebook-list.js); `count` shows at its end, quiet.
+//   (notebook-list.js); `count` shows at its end, quiet. `apart` puts a
+//   hairline over the line, and `popup` ("dialog") says what it opens.
 // - `className` more classes for the menu.
 // - `onPick(type, event)` a line was chosen, after the menu closed; `event` is
 //   the press, which a caller that does a link's work in place prevents.
@@ -69,7 +70,7 @@ export function buttonMenuPlace(at, w, h, view) {
 /**
  * @param {{ button: HTMLElement, id: string, label: string,
  *   items: { label: string, type: string, disabled?: boolean, why?: string | null, href?: string,
- *     checked?: boolean, count?: number }[],
+ *     checked?: boolean, count?: number, apart?: boolean, popup?: string }[],
  *   className?: string, onPick: (type: string, event: Event) => void, onClose?: (close: (refocus?: boolean) => void) => void }} options
  * @returns {{ close: (refocus?: boolean) => void }}
  */
@@ -126,13 +127,19 @@ export function openButtonMenu({ button, id, label, items, className = "", onPic
   // The menu is placed once, so any scroll or resize leaves it floating
   // away from its button: close, as the pane menus do (DK6-2).
   const away = (e) => { if (!menu.contains(e.target)) close(false); };
-  items.forEach(({ label: words, type, disabled = false, why = null, href = null, checked = null, count = null }, i) => {
+  items.forEach(({ label: words, type, disabled = false, why = null, href = null, checked = null, count = null, apart = false, popup = null }, i) => {
+    if (apart) {
+      const rule = make("div", "desk-pane__menu-line");
+      rule.setAttribute("role", "separator");
+      menu.append(rule);
+    }
     const line = make(href && !disabled ? "a" : "button", "desk-pane__menu-item");
     if (line.tagName === "A") line.href = href;
     else line.type = "button";
     line.tabIndex = -1;
     line.setAttribute("role", checked == null ? "menuitem" : "menuitemradio");
     if (checked != null) line.setAttribute("aria-checked", String(Boolean(checked)));
+    if (popup) line.setAttribute("aria-haspopup", popup);
     line.append(make("span", "desk-title__label", words));
     if (count != null) line.append(make("span", "desk-pane__menu-count", String(count)));
     if (disabled) {

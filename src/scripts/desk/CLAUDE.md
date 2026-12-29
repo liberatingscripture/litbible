@@ -597,8 +597,10 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        beside; More's "Choose all," and, one chosen, "· Ctrl or Shift adds
        more," Q437). The Delete key is Delete…, which asks just above the
        first row chosen (`placeAsk`, E275). It prints as the list of what is kept, as filtered (BA152;
-       More's Print…). Manage labels… (`manage-labels.js`) is its filter
-       row's, the Back up window (`backup-window.js`) the foot line's. Its old
+       More's Print…). A row is its mark, its reference, chips, kind, and
+       day, then its words, the LIT's in gray (a saved passage's two lines
+       from `verse-words.js`; E332). Manage labels… (`manage-labels.js`) ends
+       its Label ▾, the Back up window (`backup-window.js`) the foot line's. Its old
        page, `/notebook`, forwards there with its query and anchor, which
        `notebookAnchor` opens (`#backup`, `#labels`, `#whats-new`, `#q=`).
        **/study/ and /sheets/ hide their note for where Study isn't under

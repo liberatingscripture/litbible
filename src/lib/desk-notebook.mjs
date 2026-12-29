@@ -187,18 +187,21 @@ export function filterRecords(records, { query = "", kind = null, color = null, 
  *              (a mark rule, a sheet, a kind from a newer version, and a
  *              `hidden` record, kind 3, which left the format on 2026-11-23:
  *              one arriving from a file shows as a plain row, "Item")
+ * `pinsInPlace` puts a saved footnote among its chapter's records instead, at
+ * its verse, as the Notebook place's list shows them (BVJ, 2026-12-28); only
+ * one that names no chapter is left in `pins`.
  */
-export function groupRecords(records) {
+export function groupRecords(records, { pinsInPlace = false } = {}) {
   const books = new Map();
   const glossary = [];
   const articles = [];
   const pins = [];
   const other = [];
   for (const r of listable(records)) {
-    if (r.kind === "footnotePin") pins.push(r);
+    if (r.kind === "footnotePin" && !(pinsInPlace && r.bookKey && r.chapter)) pins.push(r);
     else if (r.kind === "note" && typeof r.glossaryEntry === "string") glossary.push(r);
     else if (r.kind === "note" && typeof r.article === "string") articles.push(r);
-    else if (["note", "highlight", "bookmark", "savedPassage"].includes(r.kind) && r.bookKey && r.chapter) {
+    else if (["note", "highlight", "bookmark", "savedPassage", "footnotePin"].includes(r.kind) && r.bookKey && r.chapter) {
       if (!books.has(r.bookKey)) books.set(r.bookKey, new Map());
       const chapters = books.get(r.bookKey);
       if (!chapters.has(r.chapter)) chapters.set(r.chapter, []);

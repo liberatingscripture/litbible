@@ -8978,6 +8978,32 @@ word for word:
   of “add or remove ways now.” The help page already said “change your
   ways to sign in.”
   Status: done (PR #957, and the pull request answering ask 59).
+- **E332, look: the Notebook's list beside the app's.** BVJ, 2026-12-28,
+  with a picture of the app's Notebook and a recording of the website's on
+  `beta2027.litbible.net`, one synced notebook in both: “Recommendations for
+  improving the look of the site?”, then, of two bugs and seven changes
+  shown with a picture, “Build it all.” (E331 is the help page's, in pull
+  request #977.)
+  **The two bugs.** (1) A long highlight ran on whole (Matthew 13:2–24, about
+  36 lines) where every row's words stop at three: `highlightedWords`' swatch
+  is an inline flex box, which a line clamp takes as one line however tall it
+  is. The rule that made it inline named the Notebook tab's rows and This
+  verse's, not this list's, nor a collection's rows beside a sheet, which had
+  the same bug. (2) Rows showed over “43 kept, sorted by Book” as the list
+  scrolled: a sticky row stops at its scroller's padding, 12px down, so it
+  now carries that padding itself, as a panel's header does.
+  **The seven changes** are in `SITE-FEATHERBOA.md`, “The rows, looked at
+  again,” and what the build settled is in the queue (Q495).
+  **Built:** `notebook-list.js` (`markFor`, `topFor`, `aboutFor`, `readNear`),
+  `verse-words.js` (new: a saved passage's words from
+  `public/search/chapters/`), `groupRecords`' `pinsInPlace`, a `command` line
+  for `openListMenu`, and `drawBookmarkMark`, so a ribbon in the marks'
+  column follows a follow as the line does. The chapter's Notebook tab, This
+  verse, and the lists of sheets and collections look as they did.
+  Found on the way: a printed Notebook held each row whole, so a long
+  highlight, which prints in full, left half a page blank before it; a row
+  now breaks across pages, its first line kept with its words.
+  Status: built on the website, for BVJ to see on the branch's preview.
 
 **Work sessions** (proposed by Claude, 2026-11-02; a grouping of the open
 items above, not a decision. E4 is folded into E9, E10 is done on the

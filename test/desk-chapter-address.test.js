@@ -144,3 +144,25 @@ test("chapter-page.js builds its fetch address only through chapterPath, and ref
   assert.equal(fetches.length, 1);
   assert.match(src, /fetch\(href,/);
 });
+
+test("verse-words.js asks for no file for a saved passage whose book key is not a book (E332)", async () => {
+  await import("./helpers/browser-env.mjs");
+  const { readPassage } = await import("../src/scripts/desk/verse-words.js");
+  const asked = [];
+  const before = globalThis.fetch;
+  globalThis.fetch = async (url) => {
+    asked.push(String(url));
+    return { ok: true, status: 200, json: async () => ["The first verse.", "The second verse."] };
+  };
+  try {
+    for (const bookKey of BAD_BOOKS) {
+      assert.equal(await readPassage({ bookKey, chapter: 1, verse: 1, endVerse: 1 }), "", JSON.stringify(bookKey));
+    }
+    assert.equal(await readPassage({ bookKey: "john", chapter: 99, verse: 1, endVerse: 1 }), "", "a chapter John lacks");
+    assert.deepEqual(asked, []);
+    assert.equal(await readPassage({ bookKey: "john", chapter: 3, verse: 1, endVerse: 2 }), "The first verse. The second verse.");
+    assert.deepEqual(asked, ["/search/chapters/john-3.json"]);
+  } finally {
+    globalThis.fetch = before;
+  }
+});

@@ -413,7 +413,7 @@ export function createCollectionBeside({ store, ctx, paneId = "c", getCollection
       fillNoteWords(text, r.body, "(the marker only)");
       // A row being chosen keeps its links out of Tab, as the Notebook's; a row only shown has no other stop.
       if (using) for (const a of text.querySelectorAll("a")) a.tabIndex = -1;
-      // Inside the words' own box, as the Notebook's row has it (notebook-list.js).
+      // Inside the words' own box, so it leads their first line: a line clamp's box stacks its children.
       text.insertAdjacentHTML("afterbegin", glyph(r.marker, "desk-glyph desk-item__glyph"));
       p.append(text);
       return p;

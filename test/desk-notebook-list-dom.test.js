@@ -3,7 +3,8 @@
 // The Notebook place's list (src/scripts/desk/notebook-list.js; Featherboa's
 // Phase 10) driven in a browser DOM: what it lists and says (NB-01, NB-06),
 // choosing by mouse and keyboard (NB-08) and the LIT tab a plain choice moves
-// (NB-13), the commands' reasons (NB-09, NB-10), Delete… asking in place and
+// (NB-13), what a row shows and when a saved passage's verses are read (E332),
+// the commands' reasons (NB-09, NB-10), Delete… asking in place and
 // writing one change (NB-28), the filter menus and their counts (NB-03), the
 // words field, "Changed since you marked it" (NB-16, NB-17), the chapter in
 // view marked, More, and an old /notebook address's anchor (NB-30).
@@ -22,6 +23,8 @@ const FEED = [
   entry("2026-10-02", [change("Romans 8:28 — text updated"), change("John 3:5 — footnote c updated", "footnote_updated")]),
   entry("2026-07-01", [change("Matthew 5:3 — text updated")]),
 ];
+// happy-dom has an IntersectionObserver that never reports; without one a saved passage's verses are read at once.
+delete globalThis.IntersectionObserver;
 // The release notes, which release-feed.js fetches once for the page.
 globalThis.fetch = async () => ({ ok: true, json: async () => FEED });
 
@@ -48,8 +51,8 @@ const notebook = () => [
   rec("s1", "sheet", { title: "Advent 2" }),
   rec("L1", "label", { name: "Advent" }),
 ];
-// Bible order, the pinned footnote after the books.
-const ORDER = ["n3", "b2", "h2", "n1", "b1", "h1", "n2", "p1"];
+// Bible order, the saved footnote in its chapter, at its verse.
+const ORDER = ["n3", "b2", "h2", "p1", "n1", "b1", "h1", "n2"];
 
 /** A store over an array: change() runs the callback and applies the plan it returns, as the real one does. */
 function fakeStore(records) {
@@ -90,7 +93,7 @@ after(() => {
   hideUndo();
 });
 
-async function openList(records = notebook()) {
+async function openList(records = notebook(), { readVerses = async () => "" } = {}) {
   const store = fakeStore(records);
   const moves = [];
   const said = [];
@@ -98,6 +101,7 @@ async function openList(records = notebook()) {
     env: { store, ctx, showPassage: (p) => moves.push(p) },
     announce: (m) => said.push(m),
     readLines: async () => null,
+    readVerses,
   });
   document.body.append(list.el);
   open.push(list);
@@ -125,7 +129,7 @@ test("it says how many are kept and lists every chapter's rows under its name, i
   assert.equal(countText(el), "8 kept, sorted by Book");
   assert.deepEqual(
     [...el.querySelectorAll(".desk-nb__heading")].map((h) => h.textContent),
-    ["Matthew 5", "Luke 2", "John 1", "John 3", "Romans 8", "Saved footnotes"],
+    ["Matthew 5", "Luke 2", "John 1", "John 3", "Romans 8"],
   );
   assert.deepEqual(ids(el), ORDER, "no sheet or label is a row");
   assert.equal(el.querySelector('[role="listbox"]').getAttribute("aria-multiselectable"), "true");
@@ -135,9 +139,108 @@ test("it says how many are kept and lists every chapter's rows under its name, i
   assert.deepEqual(rowsOf(el).filter((r) => r.tabIndex === 0).map((r) => r.dataset.id), ["n3"], "one row takes Tab");
   assert.equal(el.querySelector(".desk-nb__commands").hidden, true, "no commands while nothing is chosen");
   assert.match(rowEl(el, "n1").querySelector(".desk-nb__words").textContent, /God's love/);
-  assert.match(rowEl(el, "n1").querySelector(".desk-nb__line").textContent, /^John 3:16 · Note · Aug 1/);
-  assert.match(rowEl(el, "h2").querySelector(".desk-nb__line").textContent, /^John 1:5 · Green highlight · Aug 1/);
+  const top = (id) => rowEl(el, id).querySelector(".desk-nb__top").textContent.replace(/\s+/g, " ").trim();
+  assert.match(top("n1"), /^John 3:16 Note · Aug 1/);
+  assert.match(top("h2"), /^John 1:5 Green highlight · Aug 1/);
+  assert.match(top("b1"), /^John 3:16 Advent Saved passage · Aug 1/, "what it has is on its first line, before its kind");
+  assert.match(top("p1"), /^John 3:5 Saved footnote · Aug 1/);
   assert.deepEqual([...rowEl(el, "b1").querySelectorAll(".kit-chip")].map((c) => c.textContent), ["Advent"], "a saved passage's labels are chips");
+});
+
+test("a row starts with its mark and reference; what a note is about is quoted under it, and the reader's own words stay first (E332)", async () => {
+  const about = { ...note("n4", "john", 3, 16, "Again!"), quote: { exact: "“For God loved the world" } };
+  const { el } = await openList([...notebook(), about]);
+  const row = rowEl(el, "n4");
+  assert.deepEqual([...row.children].map((c) => c.className), ["desk-nb__mark", "desk-nb__main"]);
+  assert.deepEqual([...row.querySelector(".desk-nb__main").children].map((c) => c.classList[0]), ["desk-nb__top", "desk-nb__words", "desk-nb__about", "desk-nb__line"], "the change is last");
+  assert.equal(row.querySelector(".desk-nb__words").textContent, "Again!", "no mark among the words");
+  assert.equal(row.querySelector(".desk-nb__about").textContent, "“For God loved the world”", "one pair of quotation marks");
+  assert.equal(rowEl(el, "n1").querySelector(".desk-nb__about"), null, "a note on whole verses quotes nothing");
+  const mark = (id) => rowEl(el, id).querySelector(".desk-nb__mark");
+  for (const id of ORDER) {
+    assert.equal(mark(id).getAttribute("aria-hidden"), "true", `${id}: the kind is said in words`);
+    assert.equal(mark(id).querySelectorAll("svg").length, 1, id);
+  }
+  assert.equal(mark("h1").firstElementChild.dataset.icon, "highlight");
+  assert.equal(mark("b1").firstElementChild.dataset.icon, "pin");
+  assert.equal(mark("p1").firstElementChild.dataset.icon, "pin");
+  assert.ok(mark("b2").querySelector(".desk-bookmark-glyph"));
+  assert.equal(rowEl(el, "b2").querySelectorAll("svg").length, 1, "its line draws no second ribbon");
+  assert.equal(rowEl(el, "b2").querySelector(".desk-nb__kind").textContent, "Bookmark");
+});
+
+test("a saved passage's verses are read for its row and kept through a redraw; with none to read the first line stands alone (E332)", async () => {
+  const asked = [];
+  const readVerses = async (r) => {
+    asked.push(`${r.bookKey} ${r.chapter}:${r.verse}`);
+    return r.bookKey === "acts" ? "" : "For God loved the world in this way.";
+  };
+  const { el, list } = await openList([...notebook(), sp("b3", "acts", 1, 1)], { readVerses });
+  const words = (id) => rowEl(el, id).querySelector(".desk-nb__words--verses");
+  assert.equal(words("b1").textContent, "For God loved the world in this way.");
+  assert.equal(words("b1").hidden, false);
+  assert.equal(words("b3").hidden, true, "a draft, or offline");
+  assert.deepEqual([...new Set(asked)].sort(), ["acts 1:1", "john 3:16"]);
+  const kept = asked.length;
+  await list.refresh();
+  assert.equal(words("b1").textContent, "For God loved the world in this way.", "there at once, not read again");
+  assert.equal(asked.slice(kept).includes("john 3:16"), false);
+});
+
+test("a bookmark's mark in the list follows its state, and its line keeps its words alone (E28, E332)", async () => {
+  const { drawBookmarkLine, drawBookmarkMark, syncBookmarkLines } = await import("../src/scripts/desk/bookmark-follow.js");
+  const box = document.createElement("div");
+  box.innerHTML = "<span></span><span></span><span></span>";
+  const [mark, alone, led] = box.children;
+  drawBookmarkMark(mark, { id: "b2" });
+  drawBookmarkLine(alone, { id: "b2" }, "Bookmark", { mark: false });
+  drawBookmarkLine(led, { id: "b2" }, "Bookmark");
+  const look = () => mark.querySelector("svg").getAttribute("class");
+  assert.match(look(), /desk-bookmark-glyph--moves/);
+  sessionStorage.setItem("lit-desk-follow", JSON.stringify({ id: "b2", bookKey: "luke", tab: "t" }));
+  try {
+    syncBookmarkLines(box);
+    assert.match(look(), /desk-bookmark-glyph--resting/, "drawn again with the lines");
+    assert.equal(alone.querySelector("svg"), null, "still no mark of its own");
+    assert.equal(alone.textContent, "Bookmark · Following");
+    assert.equal(led.querySelectorAll("svg").length, 1, "elsewhere the line leads with it, as ever");
+  } finally {
+    sessionStorage.removeItem("lit-desk-follow");
+  }
+});
+
+test("Label ▾ ends in “Manage labels…,” and holds it alone before there is a label; #labels opens the same window (E332)", async () => {
+  const winName = () => document.querySelector(".desk-manage-labels .lit-window__title")?.textContent;
+  const closeWindow = () => document.querySelector(".desk-manage-labels .lit-panel__close").click();
+  const { el, list } = await openList();
+  assert.equal([...el.querySelectorAll("button")].some((b) => b.textContent === "Manage labels…"), false, "no button of its own in the row");
+  const label = el.querySelector('[data-filter="labelId"]');
+  click(label);
+  const lines = [...menuOf(label).querySelectorAll('[role^="menuitem"]')];
+  assert.equal(lines.at(-1).textContent, "Manage labels…");
+  assert.equal(lines.at(-1).getAttribute("role"), "menuitem", "something to do, not a choice");
+  assert.equal(lines.at(-1).getAttribute("aria-haspopup"), "dialog");
+  assert.equal(lines.at(-1).previousElementSibling.getAttribute("role"), "separator");
+  click(lines.at(-1));
+  await settle();
+  assert.equal(winName(), "Manage labels");
+  assert.deepEqual(ids(el), ORDER, "it filters nothing");
+  closeWindow();
+  await settle();
+  assert.equal(winName(), undefined);
+  list.open("#labels");
+  await settle();
+  assert.equal(winName(), "Manage labels");
+  closeWindow();
+  await settle();
+
+  const none = await openList(notebook().filter((r) => r.kind !== "label"));
+  const button = none.el.querySelector('[data-filter="labelId"]');
+  assert.equal(button.hidden, false, "the way to a first label");
+  click(button);
+  assert.deepEqual([...menuOf(button).querySelectorAll('[role^="menuitem"]')].map((l) => l.textContent), ["Manage labels…"]);
+  assert.equal(menuOf(button).querySelector('[role="separator"]'), null);
+  click(button);
 });
 
 test("a click chooses a row alone and takes the LIT tab beside to its verse; Ctrl adds and Shift reaches, moving nothing (NB-08, NB-13)", async () => {
@@ -170,18 +273,18 @@ test("from the keyboard the arrows move, Space adds, Shift reaches, Enter choose
   assert.equal(document.activeElement, rowEl(el, "h2"));
   assert.deepEqual(moves, [], "adding and reaching move no LIT tab");
   press(rowEl(el, "h2"), "End");
-  assert.equal(document.activeElement, rowEl(el, "p1"));
-  press(rowEl(el, "p1"), "Enter");
-  assert.deepEqual(chosen(el), ["p1"], "Enter chooses it alone");
-  assert.deepEqual(moves, [{ bookKey: "john", chapter: 3, verse: 5 }]);
-  press(rowEl(el, "p1"), "a", { ctrlKey: true });
+  assert.equal(document.activeElement.dataset.id, "n2");
+  press(rowEl(el, "n2"), "Enter");
+  assert.deepEqual(chosen(el), ["n2"], "Enter chooses it alone");
+  assert.deepEqual(moves, [{ bookKey: "romans", chapter: 8, verse: 28 }]);
+  press(rowEl(el, "n2"), "a", { ctrlKey: true });
   assert.equal(countText(el), "8 chosen");
-  const escape = press(rowEl(el, "p1"), "Escape");
+  const escape = press(rowEl(el, "n2"), "Escape");
   assert.deepEqual(chosen(el), []);
   assert.equal(escape.defaultPrevented, true, "Escape lets go of the choice and goes no further");
   assert.equal(countText(el), "8 kept, sorted by Book");
-  assert.equal(press(rowEl(el, "p1"), "Escape").defaultPrevented, false, "with nothing chosen, Escape is the page's");
-  assert.deepEqual(rowsOf(el).filter((r) => r.tabIndex === 0).map((r) => r.dataset.id), ["p1"], "Tab comes back to the row the keyboard was on");
+  assert.equal(press(rowEl(el, "n2"), "Escape").defaultPrevented, false, "with nothing chosen, Escape is the page's");
+  assert.deepEqual(rowsOf(el).filter((r) => r.tabIndex === 0).map((r) => r.dataset.id), ["n2"], "Tab comes back to the row the keyboard was on");
 });
 
 test("a command that can't act with what is chosen is unavailable, with its reason (NB-09, NB-10)", async () => {
@@ -309,7 +412,7 @@ test("each filter is a menu of its choices with their counts, and a pick narrows
   assert.equal(kind.getAttribute("aria-label"), "Kind: Notes");
   assert.equal(document.activeElement, kind, "focus goes back to the menu's button");
   assert.equal(el.querySelector('[data-filter="color"]').hidden, false, "Color ▾ shows where there are highlights");
-  assert.equal(el.querySelector('[data-filter="labelId"]').hidden, false, "Label ▾ shows where there are labels");
+  assert.equal(el.querySelector('[data-filter="labelId"]').hidden, false);
 
   click(kind);
   assert.equal(menuOf(kind).querySelector('[aria-checked="true"] .desk-title__label').textContent, "Notes");
@@ -412,7 +515,7 @@ test("“Changed since you marked it” counts the rows the text changed under; 
   assert.equal(show.getAttribute("aria-label"), "Show 5 rows changed since you marked them");
   click(show);
   await settle();
-  assert.deepEqual(ids(el), ["n1", "b1", "h1", "n2", "p1"]);
+  assert.deepEqual(ids(el), ["p1", "n1", "b1", "h1", "n2"]);
   assert.ok(store.meta.get(SEEN_KEY), "looking is kept, so the sidebar's dot goes");
   assert.equal(notice.querySelector(".desk-nb__dot").hidden, true);
   assert.equal(show.textContent, "Show all");
@@ -433,7 +536,7 @@ test("an old /notebook address's anchor opens what it named, the changed rows on
   list.open("#whats-new"); // before the release notes are read
   await settle();
   await settle();
-  assert.deepEqual(ids(list.el), ["n1", "b1", "h1", "n2", "p1"]);
+  assert.deepEqual(ids(list.el), ["p1", "n1", "b1", "h1", "n2"]);
 });
 
 test("the chapter the LIT tab beside shows is marked, and the mark follows it", async () => {

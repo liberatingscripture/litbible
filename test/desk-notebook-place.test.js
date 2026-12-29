@@ -39,6 +39,8 @@ import {
   notebookAnchor,
   notebookRecords,
   notebookSections,
+  passageWords,
+  quotedWords,
   headed,
   labelsHere,
 } from "../src/lib/desk-notebook-place.mjs";
@@ -78,8 +80,8 @@ test("the Notebook lists notes, highlights, bookmarks, saved passages, and saved
   assert.deepEqual(ROWS.map((r) => r.id).sort(), ["b1", "b2", "h1", "h2", "n1", "n2", "n3", "p1"]);
 });
 
-test("the rows are drawn in Bible order, saved footnotes after the books", () => {
-  assert.deepEqual(drawnOrder(ROWS).map((r) => r.id), ["n3", "b2", "h2", "n1", "b1", "h1", "n2", "p1"], "a verse's rows in the order they were kept");
+test("the rows are drawn in Bible order, saved footnotes among them (E332)", () => {
+  assert.deepEqual(drawnOrder(ROWS).map((r) => r.id), ["n3", "b2", "h2", "p1", "n1", "b1", "h1", "n2"], "a verse's rows in the order they were kept");
 });
 
 test("“128 kept, sorted by Book” heads the list, and a filter says how many of them show (NB-06, NB-18)", () => {
@@ -325,20 +327,44 @@ test("Delete… asks with the kind's own verb, and says the rows wait in the Tra
   assert.deepEqual(deleteWords(pick("n1", "b1", "h1")), { question: `Delete the 3 items? ${wait(3)}`, confirm: "Delete", done: "3 items deleted." }, "a mix is deleted");
 });
 
-test("the list's sections are its chapters in Bible order, under their names, then saved footnotes; none is empty", () => {
+test("the list's sections are its chapters in Bible order, under their names, a saved footnote at its verse among the rest; none is empty (E332)", () => {
   assert.deepEqual(
     notebookSections(ROWS).map((s) => [s.title, s.records.map((r) => r.id)]),
     [
       ["Matthew 5", ["n3"]],
       ["Luke 2", ["b2"]],
       ["John 1", ["h2"]],
-      ["John 3", ["n1", "b1", "h1"]],
+      ["John 3", ["p1", "n1", "b1", "h1"]],
       ["Romans 8", ["n2"]],
-      ["Saved footnotes", ["p1"]],
     ],
   );
+  const lost = { ...ROWS.find((r) => r.id === "p1"), id: "p2", bookKey: undefined };
+  assert.deepEqual(notebookSections([lost]).map((s) => s.title), ["Saved footnotes"], "one that names no chapter still shows");
   assert.deepEqual(notebookSections([]), []);
   assert.deepEqual(drawnOrder(ROWS), notebookSections(ROWS).flatMap((s) => s.records), "the rows are drawn as the sections run");
+});
+
+test("a saved passage's words are its verses run together, cut at a word past two lines; none for what can't be read (E332)", () => {
+  const verses = ["One.", "Two  two.", "", "Four."];
+  assert.equal(passageWords(verses, 1), "One.");
+  assert.equal(passageWords(verses, 1, 4), "One. Two two. Four.", "a verse the LIT leaves out is passed over");
+  assert.equal(passageWords(verses, 4, 999), "Four.", "a span past the chapter's end stops there");
+  assert.equal(passageWords(verses, 9), "");
+  assert.equal(passageWords(null, 1), "");
+  assert.equal(passageWords(verses, "1"), "");
+  const long = passageWords(["word, ".repeat(100)], 1);
+  assert.ok(long.length <= 241 && long.endsWith("word…"), long.slice(-12));
+});
+
+test("what a note is about is quoted in one pair of marks, the LIT's own inside them single (E332)", () => {
+  assert.equal(quotedWords("son"), "“son”");
+  assert.equal(quotedWords("“Go in peace.”"), "“Go in peace.”");
+  assert.equal(quotedWords("“Go in"), "“Go in”");
+  assert.equal(quotedWords("in peace.”"), "“in peace.”");
+  assert.equal(quotedWords("Jesus said, “Go.” Then"), "“Jesus said, ‘Go.’ Then”");
+  assert.equal(quotedWords("“Go,” he said. “Now.”"), "“‘Go,’ he said. ‘Now.’”");
+  assert.equal(quotedWords(undefined), "");
+  assert.equal(quotedWords("  "), "");
 });
 
 test("a narrow row drops the count first, then Add to collection…, then Label… (ST-76)", () => {
