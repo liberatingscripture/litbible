@@ -2562,6 +2562,10 @@ itself is in the queue (Q495).
   at the end of the pane's row: **Edit, Label…, Add to collection…, and
   Delete…**. Edit acts on one row, and Label… only on bookmarks (below); a
   command that can't act is dimmed with its reason ("The kit").
+- **In the Notebook a second click lets go of a chosen row, and while any is
+  chosen every row has a tick box** (BVJ, 2026-12-28, E335: “Once one is
+  selected, they should all get tick boxes. Once none are selected, the tick
+  boxes should go away again.”).
 - **The pointer stays an arrow over a row** (BVJ, 2026-12-07, E274: “Keep
   the arrow”), since a press chooses it rather than going somewhere; a
   link or button inside the row keeps its hand.

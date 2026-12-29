@@ -4436,6 +4436,8 @@ Entered by the run:
   would move it on a click meant to look. Cost: none. Recommendation: as
   built.
   Approved at Checkpoint B (BVJ, 2026-12-01; “Built as recommended”).
+  Since E335 (BVJ, 2026-12-28) a second click lets go of a chosen row, and
+  every row has a tick box while any is chosen.
 - **Q335. The commands for what is chosen** (Phase 10; NB-10, NB-28,
   NB-31, ST-76; and the ledger's “where Print… sits”). Edit acts on one note
   or bookmark, and Label… on bookmarks alone (E149); a command that can't

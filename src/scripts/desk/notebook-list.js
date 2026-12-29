@@ -34,7 +34,10 @@
 //
 // **Choosing** (NB-08, desk-choose.mjs): a click chooses a row alone and
 // takes the LIT tab beside to its verse (ST-74; desk-page.js's `showPassage`
-// opens the second pane where one shows); Ctrl or ⌘ adds or takes away, and
+// opens the second pane where one shows), and a click on a chosen row lets go
+// of it. While anything is chosen every row has a tick box, which adds it or
+// takes it away, and once several are chosen a click anywhere on a row does
+// (BVJ, 2026-12-28; E335, `clickAdds`). Ctrl or ⌘ adds or takes away, and
 // Shift reaches from the row last chosen. From the keyboard the arrows,
 // Home, and End move, Space adds or takes away, Shift with an arrow or Space
 // reaches, Enter chooses alone, Ctrl+A chooses every row, and Escape lets go.
@@ -47,7 +50,7 @@
 // every row of it, through a copy only paper sees (`printLook`).
 
 import { icon, iconNode } from "../../lib/icons.mjs";
-import { NOTHING, addsMoreWords, chooseAll, chooseRow, chosenWords, focusAfter, isDeleteKey, keepChosen } from "../../lib/desk-choose.mjs";
+import { NOTHING, addsMoreWords, chooseAll, chooseRow, chosenWords, clickAdds, focusAfter, isDeleteKey, keepChosen } from "../../lib/desk-choose.mjs";
 import { labelMap, liveLabels } from "../../lib/desk-labels.mjs";
 import { BIBLE_ORDER, LIST_PAGE_SIZE, moreRowsText, pageRows, pagedEntries, sortOf } from "../../lib/desk-notebook.mjs";
 import {
@@ -420,8 +423,25 @@ export function createNotebookList({ env, announce = () => {}, readLines = readC
     row.setAttribute("aria-selected", "false");
     const main = make("div", "desk-nb__main");
     main.append(topFor(r, paper), ...[wordsFor(r), aboutFor(r), changeFor(r)].filter(Boolean));
-    row.append(markFor(r), main);
+    row.append(...(paper ? [] : [tickFor()]), markFor(r), main);
     return row;
+  }
+
+  /**
+   * A row's tick box, shown while anything is chosen (E335). It is a picture
+   * of the row's `aria-selected`: inert, so the press is the row's and an
+   * option holds no control of its own. The span is the box's whole column,
+   * so a press near the box is one on it.
+   */
+  function tickFor() {
+    const tick = make("span", "desk-nb__tick");
+    tick.setAttribute("aria-hidden", "true");
+    const box = make("input", "kit-check");
+    box.type = "checkbox";
+    box.tabIndex = -1;
+    box.inert = true;
+    tick.append(box);
+    return tick;
   }
 
   /** A row's mark, at its left: a note's own, a highlight's pen, a bookmark's ribbon, or the pin of what is saved. Its kind is said in words beside it. */
@@ -576,8 +596,13 @@ export function createNotebookList({ env, announce = () => {}, readLines = readC
   /** What is chosen, said and shown: the rows' state, the row's count and commands, the Tab stop. */
   function drawChoice() {
     const on = new Set(choice.chosen);
-    for (const row of rows()) row.setAttribute("aria-selected", String(on.has(row.dataset.id)));
+    for (const row of rows()) {
+      const is = on.has(row.dataset.id);
+      row.setAttribute("aria-selected", String(is));
+      row.querySelector(".kit-check").checked = is;
+    }
     const chosen = chosenRecords();
+    if (list.hasAttribute("data-choosing") !== chosen.length > 0) holdRow(() => list.toggleAttribute("data-choosing", chosen.length > 0));
     count.textContent = chosen.length ? chosenWords(chosen.length) : keptLine(shown.length, all.length, sort);
     commandsBox.hidden = chosen.length === 0;
     for (const c of commandsFor(chosen)) {
@@ -599,6 +624,16 @@ export function createNotebookList({ env, announce = () => {}, readLines = readC
     const all_ = rows();
     const stop = rowOf(focusId) ?? rowOf(choice.chosen[0]) ?? all_[0] ?? null;
     for (const row of all_) row.tabIndex = row === stop ? 0 : -1;
+  }
+
+  /** Runs `change`, which may wrap rows' first lines anew, and keeps the row last pressed where it was, under the pointer. */
+  function holdRow(change) {
+    const row = rowOf(focusId);
+    const before = row?.getBoundingClientRect().top;
+    change();
+    const moved = row ? row.getBoundingClientRect().top - before : 0;
+    const scroller = root.closest(".desk-pane__body");
+    if (moved && scroller) scroller.scrollTop += moved;
   }
 
   /** ST-76: "Ctrl or Shift adds more," the count, then Add to collection… and Label…, give way when the row is too narrow for them all. */
@@ -644,11 +679,15 @@ export function createNotebookList({ env, announce = () => {}, readLines = readC
     row.focus();
   }
 
-  // A press on a row chooses it; a link in it is the link's, and a chip its own.
+  // A press on a row chooses it, or lets go of a chosen one, and one on its
+  // tick box adds it or takes it away (E335); a link in it is the link's, and
+  // a chip its own.
   list.addEventListener("click", (e) => {
     const row = e.target instanceof Element ? e.target.closest('[role="option"]') : null;
     if (!row || e.target.closest("a, .kit-chip")) return;
-    press(row.dataset.id, { add: e.ctrlKey || e.metaKey, reach: e.shiftKey });
+    const onTick = Boolean(e.target.closest(".desk-nb__tick"));
+    const add = e.ctrlKey || e.metaKey || onTick || (!e.shiftKey && clickAdds(choice, row.dataset.id));
+    press(row.dataset.id, { add, reach: e.shiftKey });
     row.focus({ preventScroll: true });
   });
   // Shift-click reaches rather than selecting the words between.

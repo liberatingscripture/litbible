@@ -598,7 +598,8 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        `desk-notebook-place.mjs` decides (rows, counts, words, commands; the
        groups and filters are `desk-notebook.mjs`'s). Rows are chosen, then
        acted on (`desk-choose.mjs`; a plain click also moves the LIT tab
-       beside; More's "Choose all," and, one chosen, "· Ctrl or Shift adds
+       beside, or lets go of a chosen row; while any is chosen every row
+       has a tick box, `data-choosing`, E335; More's "Choose all," and, one chosen, "· Ctrl or Shift adds
        more," Q437). The Delete key is Delete…, which asks just above the
        first row chosen (`placeAsk`, E275). It prints as the list of what is kept, as filtered (BA152;
        More's Print…). A row is its mark, its reference, chips, kind, and

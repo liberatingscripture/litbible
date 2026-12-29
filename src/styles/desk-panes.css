@@ -1094,6 +1094,40 @@ html[data-font="dyslexic"] .desk-nb__field {
   color: inherit;
 }
 
+/* While anything is chosen, every row has a tick box (BVJ, 2026-12-28; E335).
+   It takes the marks' column, and the mark goes beside the reference, on the
+   first line alone, so no row's words move or wrap anew as the boxes come and
+   go. The box's column is all of it, to the row's edges, for the press. */
+.desk-nb__tick {
+  display: none;
+}
+
+.desk-nb__list[data-choosing] .desk-nb__tick {
+  display: grid;
+  grid-area: 1 / 1;
+  grid-auto-rows: max(24px, 1lh);
+  align-content: start;
+  place-items: center;
+  margin: calc(-1 * var(--space-2)) calc(-1 * var(--space-3));
+  padding: var(--space-2) var(--space-3);
+  font-size: calc(var(--size-label) * var(--desk-ui, 1));
+  line-height: var(--leading-label);
+  cursor: pointer;
+}
+
+.desk-nb__list[data-choosing] :is(.desk-nb__mark, .desk-nb__main) {
+  grid-area: 1 / 2;
+}
+
+.desk-nb__list[data-choosing] .desk-nb__mark {
+  place-self: start;
+  width: 18px;
+}
+
+.desk-nb__list[data-choosing] .desk-nb__top {
+  padding-inline-start: var(--space-5);
+}
+
 /* The pin of what is saved, in the margin's color for it. */
 .desk-nb__mark--saved {
   color: var(--color-press);

@@ -5,8 +5,11 @@
 // in place of a row's own buttons, a click chooses the row, Ctrl (⌘ on a
 // Mac) adds a row or takes it away, and Shift reaches from the row last
 // chosen to this one. From the keyboard, Space adds or takes away the row
-// with focus, Shift+Space reaches, and Enter chooses that row alone, as a
-// plain click does. The Notebook's list was the first to work this way; the
+// with focus, Shift+Space reaches, and Enter chooses that row alone. In the
+// Notebook's list a plain click chooses the row alone too, but on a chosen
+// row it takes it away, and once several are chosen it adds or takes away,
+// as the row's tick box does (`clickAdds`; E335). That list was the first to
+// work this way; the
 // sheets' and collections' lists followed in Phase 11e (NB-11;
 // src/scripts/desk/choose-rows.js), where a plain press, or Enter, opens
 // the row instead.
@@ -50,6 +53,15 @@ export function chooseRow(choice, id, { order, add = false, reach = false }) {
     return { chosen: inOrder(chosen, order), anchor: id };
   }
   return { chosen: [id], anchor: id };
+}
+
+/**
+ * Whether a plain click on the row `id` adds it or takes it away, rather than
+ * choosing it alone (E335): it is chosen already, so the click lets go of it,
+ * or several are, and a click that missed a tick box would lose them all.
+ */
+export function clickAdds(choice, id) {
+  return choice.chosen.length > 1 || choice.chosen.includes(id);
 }
 
 /** Every row in `order` chosen (Ctrl+A), the anchor kept where it is in the list. */

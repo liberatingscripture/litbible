@@ -151,7 +151,7 @@ test("a row starts with its mark and reference; what a note is about is quoted u
   const about = { ...note("n4", "john", 3, 16, "Again!"), quote: { exact: "“For God loved the world" } };
   const { el } = await openList([...notebook(), about]);
   const row = rowEl(el, "n4");
-  assert.deepEqual([...row.children].map((c) => c.className), ["desk-nb__mark", "desk-nb__main"]);
+  assert.deepEqual([...row.children].map((c) => c.className), ["desk-nb__tick", "desk-nb__mark", "desk-nb__main"], "the tick box shows only while something is chosen (E335)");
   assert.deepEqual([...row.querySelector(".desk-nb__main").children].map((c) => c.classList[0]), ["desk-nb__top", "desk-nb__words", "desk-nb__about", "desk-nb__line"], "the change is last");
   assert.equal(row.querySelector(".desk-nb__words").textContent, "Again!", "no mark among the words");
   assert.equal(row.querySelector(".desk-nb__about").textContent, "“For God loved the world”", "one pair of quotation marks");
@@ -260,6 +260,76 @@ test("a click chooses a row alone and takes the LIT tab beside to its verse; Ctr
   assert.equal(moves.length, 1, "only a plain click moves the LIT tab");
 });
 
+test("a second click lets go of a row, and moves no LIT tab; the row left alone is still chosen (E335)", async () => {
+  const { el, moves } = await openList();
+  click(rowEl(el, "n1"));
+  click(rowEl(el, "n1"));
+  assert.deepEqual(chosen(el), []);
+  assert.equal(countText(el), "8 kept, sorted by Book");
+  assert.equal(el.querySelector(".desk-nb__commands").hidden, true, "the commands go with the choice");
+  assert.equal(moves.length, 1, "letting go moves nothing");
+  assert.equal(document.activeElement, rowEl(el, "n1"), "the keyboard stays on the row");
+  click(rowEl(el, "n1"));
+  click(rowEl(el, "n3"));
+  assert.deepEqual(chosen(el), ["n3"], "one chosen: a click elsewhere still chooses that row alone");
+  assert.equal(moves.length, 3, "and takes the LIT tab to it");
+});
+
+test("while anything is chosen every row has a tick box, which adds the row or takes it away; the boxes go with the last (E335)", async () => {
+  const { el, moves } = await openList();
+  const listEl = el.querySelector(".desk-nb__list");
+  const showing = () => listEl.hasAttribute("data-choosing");
+  const tick = (id) => rowEl(el, id).querySelector(".desk-nb__tick");
+  const ticked = () => rowsOf(el).filter((r) => r.querySelector(".desk-nb__tick .kit-check").checked).map((r) => r.dataset.id);
+  assert.equal(showing(), false, "none at rest");
+  click(rowEl(el, "n1"));
+  assert.equal(showing(), true);
+  assert.equal(rowsOf(el).filter((r) => r.querySelector(".desk-nb__tick")).length, ORDER.length, "every row has one");
+  assert.deepEqual(ticked(), ["n1"]);
+  assert.equal(moves.length, 1);
+
+  click(tick("h1"));
+  assert.deepEqual(chosen(el), ["n1", "h1"].sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b)), "a box adds its row to what is chosen");
+  assert.deepEqual(ticked(), chosen(el), "the boxes say what the rows do");
+  click(rowEl(el, "n2"));
+  assert.equal(chosen(el).length, 3, "with several chosen, a click beside the box loses none");
+  click(rowEl(el, "n2"));
+  click(tick("h1"));
+  assert.deepEqual(chosen(el), ["n1"]);
+  assert.equal(moves.length, 1, "adding and taking away move no LIT tab");
+  assert.equal(showing(), true, "one is still chosen");
+  click(tick("n1"));
+  assert.deepEqual(chosen(el), []);
+  assert.equal(showing(), false, "the last one gone, so are the boxes");
+
+  press(rowEl(el, "n2"), " ");
+  assert.equal(showing(), true, "the keyboard's choice shows them too");
+  press(rowEl(el, "n2"), "Escape");
+  assert.equal(showing(), false);
+});
+
+test("Shift on a tick box adds the reach to what is chosen (E335)", async () => {
+  const { el } = await openList();
+  const [first, second, , fourth, fifth] = ORDER;
+  const tick = (id) => rowEl(el, id).querySelector(".desk-nb__tick");
+  click(rowEl(el, first));
+  click(tick(second));
+  click(tick(second));
+  click(tick(fifth));
+  click(tick(fourth), { shiftKey: true });
+  assert.deepEqual(chosen(el), [first, fourth, fifth]);
+});
+
+test("a tick box is a picture of the row's state: nothing to focus, nothing heard (E335)", async () => {
+  const { el } = await openList();
+  click(rowEl(el, "n1"));
+  for (const box of el.querySelectorAll(".desk-nb__tick .kit-check")) {
+    assert.equal(box.inert, true);
+    assert.equal(box.tabIndex, -1);
+    assert.equal(box.closest(".desk-nb__tick").getAttribute("aria-hidden"), "true");
+  }
+});
+
 test("from the keyboard the arrows move, Space adds, Shift reaches, Enter chooses alone, Ctrl+A takes all, and Escape lets go", async () => {
   const { el, moves } = await openList();
   rowEl(el, "n3").focus();
@@ -300,7 +370,7 @@ test("a command that can't act with what is chosen is unavailable, with its reas
   assert.equal(command(el, "delete").getAttribute("aria-disabled"), null);
   click(command(el, "edit"));
   assert.deepEqual(said, ["Edit works on one at a time."], "pressing it says why");
-  click(rowEl(el, "b1"));
+  press(rowEl(el, "b1"), "Enter");
   assert.equal(command(el, "label").getAttribute("aria-disabled"), null, "Label… acts on saved passages");
   assert.equal(command(el, "label").getAttribute("aria-describedby"), null);
   click(rowEl(el, "b2"), { ctrlKey: true });
@@ -450,6 +520,7 @@ test("the order is a menu, “Sort by: Book” or Newest; Newest is one run by w
       count: p.querySelector(".desk-nb-print__count").textContent,
       headings: p.querySelectorAll(".desk-nb-print__heading").length,
       rows: [...p.querySelectorAll("[data-id]")].map((r) => r.dataset.id),
+      boxes: p.querySelectorAll("input").length,
     };
   };
   try {
@@ -460,6 +531,7 @@ test("the order is a menu, “Sort by: Book” or Newest; Newest is one run by w
     assert.ok(paper, "it printed");
     assert.equal(paper.count, "8 kept, sorted by Newest");
     assert.equal(paper.headings, 0);
+    assert.equal(paper.boxes, 0, "no tick box on paper (E335)");
     assert.deepEqual(paper.rows, ["n1", "b1", "h1", "p1", "n2", "b2", "h2", "n3"]);
     window.dispatchEvent(new window.Event("afterprint"));
   } finally {

@@ -9046,6 +9046,33 @@ word for word:
   LIT tab that shows the chapter. Those tabs have no margin of notes, so
   `highlights.js` shades a note's words there.
   Status: built on the website, for BVJ to see on the branch's preview.
+- **E335, wish: a chosen row can be let go, and every row gets a tick box.**
+  BVJ, 2026-12-28, of Study's Notebook: “Right now, I can select an item in
+  the notebook by clicking on its card, but there's no way to unselect it. It
+  should unselect on a subsequent click. Also, there should be a clearer way
+  to select multiple. Right now a user has to find "select all" in the menu or
+  use ctrl or shift to add additional items. Once one is selected, they should
+  all get tick boxes. Once none are selected, the tick boxes should go away
+  again.”
+  **Built:** a click on a chosen row lets go of it and leaves the LIT tab
+  where it is. While anything is chosen, every row has a tick box, which adds
+  the row or takes it away; the last one gone, so are the boxes. Ctrl, Shift,
+  the keys, “Choose all,” and “Clear choice” work as before.
+  **Claude's choices, for BVJ to see:**
+  - *Where the box is.* In the column the row's mark had, the mark moving
+    beside the reference. A column of its own wrapped every row's words anew
+    at the first click, a box under the mark stacked two pictures, and a box
+    in the mark's place hid the markers. As built the words don't move; where
+    a pane is narrow enough that a first line wraps, the row pressed stays
+    under the pointer.
+  - *A click beside the box.* With one row chosen, a click on another chooses
+    that one in its place and takes the LIT tab to it, as before, since that
+    is how the list is read. With several chosen, a click anywhere on a row
+    adds it or takes it away, so one that misses a box loses none.
+  - *Left alone:* “· Ctrl or Shift adds more” (Q437), and the lists of sheets
+    and collections (E286), where a second click lets go of nothing and there
+    are no boxes, but “Choose all” and “Clear” stand in view.
+  Status: built on the website, for BVJ to see on the branch's preview.
 
 **Work sessions** (proposed by Claude, 2026-11-02; a grouping of the open
 items above, not a decision. E4 is folded into E9, E10 is done on the
