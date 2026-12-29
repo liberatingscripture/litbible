@@ -1285,7 +1285,10 @@ From the website's Claude, at BVJ's word. Docs only.
    exists; it's just not quite the same as it is handled in the app, where
    it is prominent. It's possible on the site, just more buried.” Nothing
    is asked of the apps. Whether the website makes labels easier to find is
-   the website's to settle, and isn't decided.
+   the website's to settle, and isn't decided. **Settled later the same
+   day** (E338, on Featherboa's branch): Study's sidebar gets a Labels row
+   with its count, opening a page of every label. Nothing changes in the
+   records, and nothing is asked of the apps.
 
 **What we need from you**: nothing.
 

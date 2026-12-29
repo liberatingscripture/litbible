@@ -155,10 +155,10 @@ its first home, forwards there since Phase 11d, and its code went in 11e.
   `openAddRecords` (the Notebook's "Add to collection…" on the rows chosen,
   `notebook-list.js`; the Notebook tab's "Add these N to a collection…,"
   E176's, went with its search and label filter at Featherboa's Checkpoint B, since the
-  Notebook's Ctrl+A and Add to collection… do the same) and `openAddLabel` (a label's "Add all
-  saved passages labeled Advent…" in Manage labels…, `manage-labels.js`, shown
-  only for a label in use, and beside it, for a label on a saved footnote,
-  "Add all saved footnotes labeled Advent…," the same window with `kind`
+  Notebook's Ctrl+A and Add to collection… do the same) and `openAddLabel` ("Add all
+  to collection…" on Study's page of labels, `labels-pane.js`, for a label in
+  use; one on saved passages and saved footnotes both asks which in a small
+  menu, "Add all saved footnotes labeled Advent…" the same window with `kind`
   "footnotePin"). Both are E154's pick window with its optional `action` ("New
   collection…", through `openNewCollection`'s `members`); the label's adds
   decision 23's two choices through the pick window's optional `choices` (a
@@ -200,11 +200,11 @@ its first home, forwards there since Phase 11d, and its code went in 11e.
   a rule whose label is gone says so and can only be removed. A record a
   rule brings in says how in its kind line (`ruleWords`' `from`: "· from
   Advent," "· by its color," "· by its Question marker") and has "Leave it
-  out of this collection" (`leaveOut`) in place of Remove. Deleting a label a rule uses asks first on its row in Manage
-  labels… (`manage-labels.js`: Yes, keep them; No, just delete the label;
-  Cancel); Yes adds `planLabelRulesToItems` to the deletion's own write, so one
-  undo restores both. Tests: `test/desk-collections-rule-page.test.js`,
-  `test/desk-manage-labels-dom.test.js`.
+  out of this collection" (`leaveOut`) in place of Remove. Deleting a label a rule uses asks first, on the page of
+  labels (`labels-pane.js`: Yes, keep them; No, just delete the label;
+  Cancel); Yes adds `planLabelRulesToItems` to the deletion's own write
+  (`planDeleteLabels`), so one undo restores both. Tests: `test/desk-collections-rule-page.test.js`,
+  `test/desk-label-list.test.js`, `test/desk-labels-pane-dom.test.js`.
 - **Step 6, search and the header:** the notebook page's search found
   collections by name (`collectionsNamed`) until the page went in Phase 10;
   the Notebook's words field filters its records alone. `/collections/` is "Collections" in header C's
@@ -448,7 +448,7 @@ the pane's id as `idSuffix`, and keeps what only a pane has:
   browser then does is checked in headless Chrome only.
 - **Its forms take the Sheets pane's card color** (E185; BVJ, 2026-11-19):
   `--desk-pane-card`, set by the one rule that sets it for the Sheets pane
-  (`.desk-pane :is(.desk-sheet, .desk-collections)`), so what is drawn from
+  (`.desk-pane :is(.desk-sheet, .desk-collections, .desk-label-list)`), so what is drawn from
   the same classes looks the same in both panes: the New collection form. **A collection's items have no fill** (BVJ,
   2026-12-02; this file's "Every look is one the site already has"), and the list's rows are the kit's, as
   the Notebook's are, since NB-11.

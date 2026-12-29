@@ -1,7 +1,8 @@
 // src/scripts/desk/place-pane.js
 //
 // The own pane of Study's Notebook, a sheet, a collection, the Trash, and
-// the lists of sheets and of collections (Featherboa's Phases 9d and 11d; SITE-FEATHERBOA.md, "The places" and "What each
+// the lists of sheets, of collections, and of labels (Featherboa's Phases 9d
+// and 11d, E338; SITE-FEATHERBOA.md, "The places" and "What each
 // place shows beside it"): the place's own work, left of the pane of tabs
 // beside it, which the Trash doesn't have. It is not a row of tabs: one
 // region (`section.desk-pane.desk-pane--own`, named for its place) holding
@@ -13,7 +14,8 @@
 //   the chapter that tab shows is marked as it moves. The address's
 //   anchor (`#backup`, `#whats-new`, `#labels`, `#q=`; an old /notebook
 //   address forwards with it) opens what it named there and is taken off
-//   (`open`), on arrival and on a hashchange while the place is open.
+//   (`open`), on arrival and on a hashchange while the place is open;
+//   `#labels` goes to the page of labels, which desk-page.js does on arrival.
 // - **a sheet**: the Sheets pane (sheets/sheet-pane.js), the editor at the
 //   sheet. Its list shows in place; a sheet opened from it, or a new one's
 //   first save, opens that sheet's place (`onRecord`), which keeps this pane
@@ -27,6 +29,9 @@
 //   sheet's own pane does, and `startNew` opens the list's templates or its
 //   New collection form (New sheet… and New collection…). A sheet's pane
 //   `present`s it once drawn (`&present` in the address).
+// - **Labels** (E338): labels-pane.js, the reader's labels, made, renamed,
+//   and deleted there. A label opened shows the Notebook's place with only
+//   what carries it (desk-page.js's `openLabel`).
 // - **the Trash**: trash-pane.js, its rows with Restore, and "Empty trash…"
 //   at its head's end, which asks first.
 // - **a sheet someone shared** (Phase 11d, `?shared`): sheets/shared-sheet.js,
@@ -42,12 +47,13 @@ import { createNotebookList } from "./notebook-list.js";
 import { createSheetPane } from "./sheets/sheet-pane.js";
 import { createSharedSheet } from "./sheets/shared-sheet.js";
 import { createCollectionPane } from "./collections/collection-pane.js";
+import { createLabelsPane } from "./labels-pane.js";
 import { createTrashPane } from "./trash-pane.js";
 import { make } from "./dom.js";
 import { LISTS } from "../../lib/desk-study.mjs";
 
 /** Each own pane's region name. */
-const LABELS = { notebook: "Notebook", sheet: "Sheet", collection: "Collection", trash: "Trash", "sheet-list": "Sheets", "collection-list": "Collections", shared: "Shared sheet" };
+const LABELS = { notebook: "Notebook", sheet: "Sheet", collection: "Collection", trash: "Trash", "sheet-list": "Sheets", "collection-list": "Collections", "label-list": "Labels", shared: "Shared sheet" };
 
 const FOCUSABLE = 'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [contenteditable="true"], [tabindex="0"]';
 
@@ -71,7 +77,7 @@ const FOCUSABLE = 'button:not([disabled]), a[href], input:not([disabled]), selec
  *   title: () => string | null, destroy: () => void }}
  *   `kind` is the place's, or for a list the kind it lists ("sheet");
  *   `shows` is the record the pane shows (a sheet's or a collection's id,
- *   null for its list and for the Notebook, the Trash, and a shared sheet);
+ *   null for its list and for the Notebook, Labels, the Trash, and a shared sheet);
  *   `rekey` makes it the pane of that record's place; `showLabel` narrows the
  *   Notebook's list to a label, and `showRecord` brings a record's row into
  *   view there and rings it (E309); `title` is a shared sheet's name, or null.
@@ -96,9 +102,11 @@ export function createOwnPane(ref, { env, announce, passage, onRecord = () => {}
     // and when a link to the place is followed while it is open, which only
     // changes the fragment (SEC8-3's later hashchange).
     const takeAnchor = () => {
-      if (!location.hash) return;
-      list.open(location.hash);
+      const { hash } = location;
+      if (!hash) return;
+      // Taken off first: `#labels` leaves this place, and Back must not find it here.
       history.replaceState(history.state, "", `${location.pathname}${location.search}`);
+      list.open(hash);
     };
     takeAnchor();
     window.addEventListener("hashchange", takeAnchor);
@@ -157,6 +165,10 @@ export function createOwnPane(ref, { env, announce, passage, onRecord = () => {}
       startNew: () => document.dispatchEvent(new CustomEvent("desk:collection-new", { detail: { paneId: "own" } })),
       destroy: () => view.destroy(),
     };
+  } else if (kind === "label-list") {
+    const labels = createLabelsPane({ store: env.store, ctx: env.ctx, announce, openLabel: env.openLabel });
+    body.append(labels.el);
+    inst = { destroy: () => labels.destroy() };
   } else if (kind === "trash") {
     const trash = createTrashPane({ store: env.store, storeError: env.storeError, ctx: env.ctx, announce });
     body.append(trash.el);

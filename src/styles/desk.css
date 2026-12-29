@@ -5051,8 +5051,9 @@ html[data-font="dyslexic"] .desk-passage__box:has(> .desk-follow--in-field) {
 
 /* In the Sheets pane the cards take the pane's card color (E89), and the
    Collections pane's forms take it too, since they are drawn from the same
-   classes (BVJ, 2026-11-19: "the collections pane should match it"). */
-.desk-pane :is(.desk-sheet, .desk-collections) {
+   classes (BVJ, 2026-11-19: "the collections pane should match it"), as the
+   page of labels' form is (E338). */
+.desk-pane :is(.desk-sheet, .desk-collections, .desk-label-list) {
   --desk-card: var(--desk-pane-card);
 }
 
@@ -5697,7 +5698,8 @@ html[data-font="dyslexic"] .desk-passage__box:has(> .desk-follow--in-field) {
   margin: 0;
 }
 
-/* "New collection…"'s form, opened in place under its button (E190), as New
+/* "New collection…"'s form, opened in place under its button (E190), and
+   "New label…"'s (E338; name-window.js, `formUnderButton`), as New
    sheet's templates are: the chooser's card (.desk-sheet__passage-form) at
    the chooser's place, under the list's title row. Its fields and buttons
    are the name window's (name-window.js, `nameForm`). */
@@ -7205,105 +7207,6 @@ mark.desk-print-mark {
 
 .desk-backup-window .lit-window__body {
   padding-bottom: var(--space-2);
-}
-
-/* ── Manage labels (src/scripts/desk/manage-labels.js) ──────────────────
-   The window the Notebook place's filter row opens: make, rename, and
-   delete a label. Its controls are the kit's; this block only lays them out
-   and sets the words' sizes. A float window is 300px by default. Its labels
-   scroll inside it, under its title (global.css, .lit-window). */
-.desk-manage-labels {
-  width: 440px;
-}
-
-.desk-manage-labels .lit-window__body {
-  padding-bottom: var(--space-2);
-}
-
-.desk-manage-labels__lede,
-.desk-manage-labels__empty,
-.desk-manage-labels__ask-text {
-  margin: 0 0 var(--space-3);
-  font-size: calc(var(--size-label) * var(--desk-ui, 1));
-  line-height: calc(1.45 + var(--desk-leading, 0));
-}
-
-.desk-manage-labels__new {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
-  margin: 0 0 var(--space-3);
-  font-size: calc(var(--size-label) * var(--desk-ui, 1));
-}
-
-.desk-manage-labels__new .kit-field,
-.desk-manage-labels__rename .kit-field {
-  flex: 1 1 10rem;
-  min-width: 0;
-}
-
-.desk-manage-labels__error {
-  margin: 0 0 var(--space-2);
-  color: var(--color-danger);
-  font-size: calc(var(--size-label) * var(--desk-ui, 1));
-  line-height: calc(1.45 + var(--desk-leading, 0));
-}
-
-.desk-manage-labels__error[hidden] {
-  display: none;
-}
-
-.desk-manage-labels__list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.desk-manage-labels__label {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-1) var(--space-2);
-  padding: var(--space-2) 0;
-  border-bottom: 1px solid var(--color-hairline);
-}
-
-.desk-manage-labels__name {
-  flex: 1 1 8rem;
-  font-size: calc(var(--size-label) * var(--desk-ui, 1));
-  font-weight: 600;
-  overflow-wrap: anywhere;
-}
-
-.desk-manage-labels__used {
-  color: var(--color-text-2);
-  font-size: calc(var(--size-small-label) * var(--desk-ui, 1));
-}
-
-.desk-manage-labels__rename {
-  display: flex;
-  flex: 1 1 100%;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-}
-
-/* The question asked in a label's row before it goes. */
-.desk-manage-labels__ask {
-  display: flex;
-  flex: 1 1 100%;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-3);
-  border: 1px solid var(--color-danger);
-  border-radius: var(--radius-float);
-}
-
-.desk-manage-labels__ask-text {
-  flex: 1 1 100%;
-  margin: 0;
-  font-weight: 600;
 }
 
 /* A choice's count at its end (button-menu.js's `count`: the Notebook's

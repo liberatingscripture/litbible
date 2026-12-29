@@ -15,10 +15,13 @@
 //   finds it as it found the title menu's "My Notebook."
 // - **Sheets** and **Collections**, each its count, the three most recent
 //   (newest change first), and "All sheets" or "All collections."
+// - **Labels**, its count (E338; BVJ, 2026-12-29: “build the Labels row in the
+//   sidebar”), a row alone as in the app: no names under it.
 // - **Trash**.
 // Phase 9d makes the Notebook, a sheet, a collection, and the Trash places
 // of this page, and Phase 11d the lists: the Sheets and Collections rows and
-// "All sheets" and "All collections" open them. Each such row links to its
+// "All sheets" and "All collections" open them, and Labels the list of
+// labels. Each such row links to its
 // place's own address (`placeAddress`: /study/?notebook, /study/?sheet=<id>,
 // /study/?sheets, …), and a plain press on one calls `onPlace(ref)` and keeps
 // the page from loading, so the page opens the place in its panes; a
@@ -66,6 +69,7 @@ import { listable, withoutSheets } from "../../lib/desk-notebook.mjs";
 import { sheetName, sortSheets } from "../../lib/desk-sheet-passages.mjs";
 import { isOwnTemplate } from "../../lib/desk-sheets.mjs";
 import { collectionName } from "../../lib/desk-collections.mjs";
+import { liveLabels } from "../../lib/desk-labels.mjs";
 import {
   DESK_STAGE, DESK_TOUR_KEY, DESK_TOUR_STEPS, FEEDBACK_HREF, feedbackLabel, HELP_HREF, notebookEmpty,
 } from "../../lib/desk-first-use.mjs";
@@ -99,13 +103,15 @@ const byChange = (a, b) =>
 /**
  * What the sidebar counts and lists, from the notebook's records: the
  * Notebook's count (Notes' own), and for sheets (not the reader's
- * templates) and collections, the count and the most recent.
+ * templates) and collections, the count and the most recent; and how many
+ * labels there are (two records with one name are one).
  *
  * @param {object[]} records
  * @param {number} [max] how many recent each lists: the sidebar's three, or the title row's menus' more
  * @returns {{ notebook: number,
  *   sheets: { count: number, recent: { id: string, name: string }[] },
- *   collections: { count: number, recent: { id: string, name: string }[] } }}
+ *   collections: { count: number, recent: { id: string, name: string }[] },
+ *   labels: number }}
  */
 export function sidebarLists(records, max = RECENT) {
   const all = Array.isArray(records) ? records : [];
@@ -116,6 +122,7 @@ export function sidebarLists(records, max = RECENT) {
     notebook: listable(withoutSheets(liveRecords(all))).length,
     sheets: { count: sheets.length, recent: recent(sheets, sheetName) },
     collections: { count: collections.length, recent: recent(collections, collectionName) },
+    labels: liveLabels(all).length,
   };
 }
 
@@ -154,6 +161,7 @@ const PLACES = Object.freeze([
   { key: "notebook", word: "Notebook", icon: "notebook", ref: { kind: "notebook" } },
   { key: "sheets", word: "Sheets", icon: "sheet", ref: { kind: "sheet-list" }, all: "All sheets", kind: "sheet" },
   { key: "collections", word: "Collections", icon: "collection", ref: { kind: "collection-list" }, all: "All collections", kind: "collection" },
+  { key: "labels", word: "Labels", icon: "tag", ref: { kind: "label-list" } },
   { key: "trash", word: "Trash", icon: "trash", ref: { kind: "trash" } },
 ]);
 
@@ -328,7 +336,7 @@ export function createSidebar({ store = null, startTour = () => {}, onPlace = nu
       }
       target ??= group.row;
     } else {
-      target = rows[kind]?.row ?? null;
+      target = (kind === "label-list" ? rows.labels : rows[kind])?.row ?? null;
     }
     target?.setAttribute("aria-current", "page");
   }
@@ -486,6 +494,7 @@ export function createSidebar({ store = null, startTour = () => {}, onPlace = nu
     setAside("notebook", lists.notebook || null);
     drawItems("sheets", lists.sheets);
     drawItems("collections", lists.collections);
+    setAside("labels", lists.labels || null);
     footLine.refresh();
     let line = null;
     try {

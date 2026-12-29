@@ -24,7 +24,7 @@ test("four places, in the header's order, each a menu of its rows (Read's since 
 
 test("each menu's rows are the record's names (HD-07, HD-23, BP-04)", () => {
   const rows = (key) => placeBy(key).rows.map((r) => r.label);
-  assert.deepEqual(rows("study"), ["Scripture", "Notebook", "Sheets", "Collections"]);
+  assert.deepEqual(rows("study"), ["Scripture", "Notebook", "Sheets", "Collections", "Labels"]);
   assert.deepEqual(rows("learn"), ["Glossary", "Articles", "Podcast"]);
   assert.deepEqual(rows("about"), ["The LIT", "Commitments", "License", "The Collective", "Support", "Contact", "Help"]);
   // BVJ, 2026-12-02: "It would have "Scripture"/"LIT"/"LIT Bible" then Apps,
@@ -216,6 +216,8 @@ test("a row's own page is the current page; a page inside it is current within i
   // pages forward there.
   assert.equal(rowOf("study", "sheets").href, "/study/?sheets");
   assert.equal(rowOf("study", "collections").href, "/study/?collections");
+  // And the page of labels (E338), which has no old page.
+  assert.equal(rowOf("study", "labels").href, "/study/?labels");
   for (const old of ["/sheets/", "/collections/"]) {
     assert.equal(placeOf(old).row, null, old);
     assert.equal(placeOf(old).place, "study", old);

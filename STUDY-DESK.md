@@ -10113,6 +10113,12 @@ until then.
 app, where it is prominent. It's possible on the site, just more buried.”
 A remark, not yet a request.
 
+**Decided the same day** (E338; `SITE-FEATHERBOA.md`, “Labels in the
+sidebar”): BVJ, shown pictures of four ways: “build the Labels row in the
+sidebar.” Labels is a place of Study's, after Collections, with its count,
+opening a page of every label; the Manage labels window is gone. On
+Featherboa's branch.
+
 ### 2026-12-22 (the record format freezes, with the encryption spec and the service's interface)
 
 **The record format froze on 2026-12-22**, the date BVJ agreed on

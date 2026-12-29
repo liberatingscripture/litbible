@@ -139,7 +139,8 @@
                      #   list says)
                      #   and choosing rows, then acting (desk-choose,
                      #   and desk-list-choice, the commands of Study's
-                     #   lists of sheets and collections),
+                     #   lists of sheets and collections, and
+                     #   desk-label-list, its page of labels),
                      #   bookmarks (desk-bookmarks,
                      #   desk-bookmark-change), the
                      #   notebook search and commands

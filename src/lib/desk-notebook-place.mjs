@@ -308,7 +308,7 @@ export function foldRow(room, widths) {
 /**
  * What an old /notebook address's anchor opens in the Notebook place (NB-30):
  * `#backup` the Back up window, `#whats-new` "Changed since you marked it,"
- * `#labels` Manage labels…, and `#q=` the list filtered by its words (search's
+ * `#labels` the page of labels (E338), and `#q=` the list filtered by its words (search's
  * link into the notebook); any other anchor, or none, the list.
  *
  * @returns {{ open: "backup" | "changed" | "labels" | null, query: string }}

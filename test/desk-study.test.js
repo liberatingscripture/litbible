@@ -18,6 +18,7 @@ const NOTEBOOK = { kind: "notebook" };
 const TRASH = { kind: "trash" };
 const SHEET_LIST = { kind: "sheet-list" };
 const COLLECTION_LIST = { kind: "collection-list" };
+const LABEL_LIST = { kind: "label-list" };
 const sheet = (id) => ({ kind: "sheet", id });
 const collection = (id) => ({ kind: "collection", id });
 
@@ -926,7 +927,7 @@ test("the header's search: Scripture, the Notebook, a sheet, a collection, the T
   s = openPlace(s, TRASH);
   s = searchFromHeader(s);
   assert.deepEqual(s.open, SCRIPTURE, "from the Trash, Search opens in Scripture");
-  for (const list of [SHEET_LIST, COLLECTION_LIST]) {
+  for (const list of [SHEET_LIST, COLLECTION_LIST, LABEL_LIST]) {
     s = searchFromHeader(openPlace(s, list));
     assert.deepEqual(s.open, SCRIPTURE, `from ${list.kind}, Search opens in Scripture`);
   }
@@ -1078,6 +1079,7 @@ test("an address names a place and an arrival", () => {
   assert.equal(parseAddress("/study/", "?present").start, null, "Scripture presents nothing");
   assert.deepEqual(parseAddress("/study", "?sheets").place, SHEET_LIST, "the list of sheets in Study (11d)");
   assert.deepEqual(parseAddress("/study/", "?collections&new"), { place: COLLECTION_LIST, at: null, greek: null, start: "new" });
+  assert.deepEqual(parseAddress("/study/", "?labels&new"), { place: LABEL_LIST, at: null, greek: null, start: null }, "the page of labels starts nothing (E338)");
   assert.deepEqual(parseAddress("/study", "?trash&sheets").place, TRASH, "the Trash comes before the lists");
   assert.equal(parseAddress("/study", "?new").start, null, "Scripture starts nothing");
   assert.equal(parseAddress("/study", "?sheet=s1").place.id, "s1");
@@ -1098,11 +1100,12 @@ test("each place has its own address in Study, which parseAddress reads back (9d
   assert.equal(placeAddress(collection("c_9")), "/study/?collection=c_9");
   assert.equal(placeAddress(SHEET_LIST), "/study/?sheets");
   assert.equal(placeAddress(COLLECTION_LIST), "/study/?collections");
+  assert.equal(placeAddress(LABEL_LIST), "/study/?labels");
   assert.equal(placeAddress(sheet("<x>")), "/study/", "not a place: Scripture's");
   assert.equal(placeAddress(null), "/study/");
   assert.equal(placeAddress({ kind: "nowhere" }), "/study/");
   assert.equal(placeAddress(NOTEBOOK, { studyPath: "/elsewhere/" }), "/elsewhere/?notebook", "the page's path is one argument");
-  for (const ref of [SCRIPTURE, NOTEBOOK, TRASH, SHEET_LIST, COLLECTION_LIST, sheet("s1"), collection("c1")]) {
+  for (const ref of [SCRIPTURE, NOTEBOOK, TRASH, SHEET_LIST, COLLECTION_LIST, LABEL_LIST, sheet("s1"), collection("c1")]) {
     const url = new URL(placeAddress(ref), "https://x.test");
     assert.deepEqual(parseAddress(url.pathname, url.search).place, ref, ref.kind);
   }
@@ -1579,12 +1582,13 @@ test("no function changes what it is given", () => {
 
 // ---- the lists (Phase 11d) ----------------------------------------------------------
 
-test("the lists of sheets and of collections are places of one pane that keep nothing (11d)", () => {
+test("the lists of sheets, of collections, and of labels are places of one pane that keep nothing (11d, E338)", () => {
   assert.deepEqual(LISTS, { "sheet-list": "sheet", "collection-list": "collection" });
   assert.equal(listOf("sheet"), "sheet-list");
   assert.equal(listOf("collection"), "collection-list");
   assert.equal(listOf("notebook"), null);
-  for (const list of [SHEET_LIST, COLLECTION_LIST]) {
+  assert.equal(listOf("label"), null, "a label is no place: opening one shows the Notebook");
+  for (const list of [SHEET_LIST, COLLECTION_LIST, LABEL_LIST]) {
     assert.ok(PLACES.includes(list.kind));
     assert.deepEqual(offers(list.kind), [], "no tabs to offer");
     assert.deepEqual(countsFor(list.kind), [], "no Panes control");

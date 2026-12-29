@@ -310,10 +310,10 @@ test("Read's menu is like the others: Scripture, Apps, and Release Notes, one op
     assert.equal(document.activeElement === read.summary, true, "focus is back on Read");
   }));
 
-test("Study's rows are its four places, with help under About (HD-07, Q494), and the arrows reach the last", () =>
+test("Study's rows are its places but the Trash, with help under About (HD-07, Q494), and the arrows reach the last", () =>
   withHeader({}, ({ study }) => {
     const rows = study.rows();
-    assert.deepEqual(rows.map((a) => a.textContent), ["Scripture", "Notebook", "Sheets", "Collections"]);
+    assert.deepEqual(rows.map((a) => a.textContent), ["Scripture", "Notebook", "Sheets", "Collections", "Labels"]);
     assert.equal(study.menu.querySelectorAll('[role="separator"]').length, 0);
     key(study.summary, "ArrowUp");
     assert.equal(document.activeElement === rows.at(-1), true);
