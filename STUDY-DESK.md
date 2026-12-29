@@ -9817,6 +9817,35 @@ split itself is still a proposal BVJ worked within but hasn't confirmed.
   reader's accessibility font still wins on screen. Left out: images and
   tables. The set can grow later but never shrink.
 
+### 2026-12-29 (asks 62 and 63: one line on iOS's sign-in sheet, passkeys may wait past iOS 2.3, and a note that arrives by itself)
+
+BDR asked BVJ two things on 2026-12-23 (`STUDY-DESK-FOR-THE-APPS.md`, ask
+62) and two on 2026-12-29 (ask 63). On ask 62 the website's Claude gave a
+recommendation for each, and BVJ said to put them to BDR “as my asks.”
+**Both are for BDR to confirm** (ask 64), and nothing is built or changed
+until then.
+
+1. **Signing in on iPhone or iPad may make the Notebook at once, as BDR
+   ruled, with one line about the spare key on the sign-in sheet.** BDR had
+   ruled the line out, as part of the Terms and the privacy policy. BVJ
+   asks for it because `/privacy` twice gives the reader's choice at setup
+   as the reason our service may keep a Notebook it can open, and the legal
+   research's section 10 asks for a line the reader sees before the button.
+   So `/privacy`, the spec's step 4, and the research stay as they are.
+2. **Passkeys may wait past iOS 2.3, if iOS 2.3 still lets every signed-in
+   reader turn end-to-end encryption on**, as “This device only” with a
+   recovery code, which needs no passkey. This loosens “passkeys at launch”
+   (2026-11-23) for iOS 2.3 alone. The cost: no way in there for a reader
+   who wants neither Apple nor Google. The spec's “Passkeys, at launch”
+   gets the exception once BDR says yes.
+3. **A new note shows on an open page by itself.** BVJ's second try took
+   about 25 seconds, and a page asks once a minute, so nothing is changed.
+
+**Still open: whether labels are easier to find on the website.** BVJ, on
+“Manage labels…”: “it's just not quite the same as it is handled in the
+app, where it is prominent. It's possible on the site, just more buried.”
+A remark, not yet a request.
+
 ### 2026-12-22 (ask 61: the website gives the apps one test challenge)
 
 BDR asked for a test challenge, so that iOS can make its two attestation
