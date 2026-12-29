@@ -398,6 +398,10 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
      drawing lacks, moves it to the verse number the note sat on, else the
      next note (`focusGone`); the note editor lands it on the verse number
      (`landFocus`).
+     **A row pointed at in the panel lights its words** (E334;
+     `row-point.js`): any `li[data-id]`, by mouse or keyboard, through the
+     margin's and the highlights' `point(id)`, the marks shown or not; in
+     Study the Notebook's list too, `highlights.js` shading a note's words.
      **Highlights are a tint only** (BVJ, 2026-10-09: no underline or
      other second cue, which met the term lens's underline), one CSS
      Custom Highlight per colour (`desk/highlights.js`; colours in
@@ -594,11 +598,14 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        `desk-notebook-place.mjs` decides (rows, counts, words, commands; the
        groups and filters are `desk-notebook.mjs`'s). Rows are chosen, then
        acted on (`desk-choose.mjs`; a plain click also moves the LIT tab
-       beside; More's "Choose all," and, one chosen, "· Ctrl or Shift adds
+       beside, or lets go of a chosen row; while any is chosen every row
+       has a tick box, `data-choosing`, E335; More's "Choose all," and, one chosen, "· Ctrl or Shift adds
        more," Q437). The Delete key is Delete…, which asks just above the
        first row chosen (`placeAsk`, E275). It prints as the list of what is kept, as filtered (BA152;
-       More's Print…). Manage labels… (`manage-labels.js`) is its filter
-       row's, the Back up window (`backup-window.js`) the foot line's. Its old
+       More's Print…). A row is its mark, its reference, chips, kind, and
+       day, then its words, the LIT's in gray (a saved passage's two lines
+       from `verse-words.js`; E332). Manage labels… (`manage-labels.js`) ends
+       its Label ▾, the Back up window (`backup-window.js`) the foot line's. Its old
        page, `/notebook`, forwards there with its query and anchor, which
        `notebookAnchor` opens (`#backup`, `#labels`, `#whats-new`, `#q=`).
        **/study/ and /sheets/ hide their note for where Study isn't under

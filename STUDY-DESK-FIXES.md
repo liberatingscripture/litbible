@@ -8978,6 +8978,156 @@ word for word:
   of “add or remove ways now.” The help page already said “change your
   ways to sign in.”
   Status: done (PR #957, and the pull request answering ask 59).
+- **E332, look: the Notebook's list beside the app's.** BVJ, 2026-12-28,
+  with a picture of the app's Notebook and a recording of the website's on
+  `beta2027.litbible.net`, one synced notebook in both: “Recommendations for
+  improving the look of the site?”, then, of two bugs and seven changes
+  shown with a picture, “Build it all.” (E331 is the help page's, in pull
+  request #977.)
+  **The two bugs.** (1) A long highlight ran on whole (Matthew 13:2–24, about
+  36 lines) where every row's words stop at three: `highlightedWords`' swatch
+  is an inline flex box, which a line clamp takes as one line however tall it
+  is. The rule that made it inline named the Notebook tab's rows and This
+  verse's, not this list's, nor a collection's rows beside a sheet, which had
+  the same bug. (2) Rows showed over “43 kept, sorted by Book” as the list
+  scrolled: a sticky row stops at its scroller's padding, 12px down, so it
+  now carries that padding itself, as a panel's header does.
+  **The seven changes** are in `SITE-FEATHERBOA.md`, “The rows, looked at
+  again,” and what the build settled is in the queue (Q495).
+  **Built:** `notebook-list.js` (`markFor`, `topFor`, `aboutFor`, `readNear`),
+  `verse-words.js` (new: a saved passage's words from
+  `public/search/chapters/`), `groupRecords`' `pinsInPlace`, a `command` line
+  for `openListMenu`, and `drawBookmarkMark`, so a ribbon in the marks'
+  column follows a follow as the line does. The chapter's Notebook tab, This
+  verse, and the lists of sheets and collections look as they did.
+  Found on the way: a printed Notebook held each row whole, so a long
+  highlight, which prints in full, left half a page blank before it; a row
+  now breaks across pages, its first line kept with its words.
+  Status: built on the website, for BVJ to see on the branch's preview.
+- **E333, look: the note markers are the app's.** BVJ, 2026-12-28, of E332's
+  rows: “did all the icons come from Lucide?” All but the six note markers,
+  which were drawn by hand for the website. Then: “I think the app's icons
+  were taken from Lucide originally,” and, given access to the code, “Could
+  they be from Google?” They are, on Android: `NoteType.kt` names Material
+  Symbols (Rounded, drawn filled): `edit_note`, `error`, `help`,
+  `favorite`, `lightbulb`, `local_fire_department`, each with a light and a
+  dark shade. iOS's `NoteMarker.swift` names Apple's SF Symbols, whose
+  license keeps them to Apple's platforms, in the same light shades but the
+  heart's (`#B0184A` there, `#C2185B` on Android) and dark ones of its own.
+  The website's were brighter than either, and one shade for both themes.
+  Shown side by side, BVJ chose what was recommended: “Yes, change them.”
+  **Built:** the five colored markers are Google's drawings in Android's
+  shades, light and dark; paper always gets the light (`glyphs.js`,
+  `.desk-marker--…` in `desk.css`). The plain note is Lucide's `text-pen`,
+  the same picture as Android's in the outline the row's pin and pen have,
+  and the Note button takes it in place of `sticky-note`
+  (`build-icons.mjs`), so the button and its marker match everywhere: the
+  verse menu, the selection panel, This verse, and the Greek tab. The
+  colophon credits Google. The record format keeps a marker's name alone, so
+  nothing in a notebook changes.
+  Status: built on the website, for BVJ to see on the branch's preview.
+- **E334, wish: an entry in the Notebook shows where it is in the text.**
+  BVJ, 2026-12-28: “right now, on the Read pages, when the mouse is over a
+  note icon, the text the note is anchored to gets shaded. That should happen
+  when the mouse hovers over the notebook entry for that note, as well. Also,
+  highlights, though it wouldn't be gray; it would be another way to emphasize
+  it, like brightening or darkening the color or something.”
+  **Built:** `row-point.js` hears the Notebook panel beside a chapter, the
+  Notebook tab's rows and This verse's, and tells the margin and the
+  highlights which record is pointed at. A note's words take the shade its
+  icon gives them; a highlight is drawn with its own tint once more over
+  itself, so it is the same color, stronger, by day and by night. Two others
+  were drawn beside it: a deeper color turned the yellow brown by day, and a
+  brighter one put white words on bright yellow by night. Both lights show
+  while “Your marks” is off too, since they are then all that says where a
+  mark is, and the keyboard's focus on a row does what the mouse does.
+  **In Study too** (BVJ, 2026-12-28: “Yes, Study too”): the Notebook tab's
+  rows, This verse's, and the Notebook's own list light their words in every
+  LIT tab that shows the chapter. Those tabs have no margin of notes, so
+  `highlights.js` shades a note's words there.
+  Status: built on the website, for BVJ to see on the branch's preview.
+- **E335, wish: a chosen row can be let go, and every row gets a tick box.**
+  BVJ, 2026-12-28, of Study's Notebook: “Right now, I can select an item in
+  the notebook by clicking on its card, but there's no way to unselect it. It
+  should unselect on a subsequent click. Also, there should be a clearer way
+  to select multiple. Right now a user has to find "select all" in the menu or
+  use ctrl or shift to add additional items. Once one is selected, they should
+  all get tick boxes. Once none are selected, the tick boxes should go away
+  again.”
+  **Built:** a click on a chosen row lets go of it and leaves the LIT tab
+  where it is. While anything is chosen, every row has a tick box, which adds
+  the row or takes it away; the last one gone, so are the boxes. Ctrl, Shift,
+  the keys, “Choose all,” and “Clear choice” work as before.
+  **Claude's choices, for BVJ to see:**
+  - *Where the box is.* In the column the row's mark had, the mark moving
+    beside the reference. A column of its own wrapped every row's words anew
+    at the first click, a box under the mark stacked two pictures, and a box
+    in the mark's place hid the markers. As built the words don't move; where
+    a pane is narrow enough that a first line wraps, the row pressed stays
+    under the pointer.
+  - *A click beside the box.* With one row chosen, a click on another chooses
+    that one in its place and takes the LIT tab to it, as before, since that
+    is how the list is read. With several chosen, a click anywhere on a row
+    adds it or takes it away, so one that misses a box loses none.
+  - *Left alone:* “· Ctrl or Shift adds more” (Q437), and the lists of sheets
+    and collections (E286), where a second click lets go of nothing and there
+    are no boxes, but “Choose all” and “Clear” stand in view.
+  Status: built on the website, for BVJ to see on the branch's preview.
+- **E336, wish: “Add to sheet…” for the entries chosen in the Notebook.**
+  BVJ, 2026-12-28, of why the Notebook's rows can be chosen together:
+  “Multiple notebook items need it so that they can be added to sheets and
+  collections en masse.” The Notebook had “Add to collection…” and no way to
+  a sheet: entries went on one by one, dragged, or from a sheet's “From my
+  notes….” Claude proposed the command, to add the entries to a sheet picked
+  or to a new one; BVJ: “Yes, add it.”
+  **Built:** “Add to sheet…” stands after “Add to collection…,” acts on
+  every kind the Notebook lists, and opens a window of the reader's sheets,
+  with “New sheet…” at its top. What is chosen goes on in one step, one undo
+  for all of it, and the bar at the foot offers “Open sheet.” An entry
+  becomes what it does when dragged onto a sheet (E302): a saved passage its
+  verses, a highlight the words it marks, a note a Text part. What the sheet
+  held already goes on again and the bar says so.
+  **Claude's choices, for BVJ to see:**
+  - *Order.* The entries go on in the list's order, not the order they were
+    pressed in, after the sheet's last passage, where every way of adding
+    from outside a sheet puts them.
+  - *A new sheet's title is asked for*, as a new collection's name is, since
+    a mix of entries has none of its own. One entry alone starts it as its
+    reference.
+  - *Where the row is narrow* “Add to sheet…” is the first command to move
+    into More, being the newest; at a 1440 window all five show and “3
+    chosen” gives way, as ST-76 has it. The count used to be squeezed to
+    “3…” first; it now leaves whole.
+  - *The entries stay chosen* after it, so the same ones can go into a
+    collection next.
+  Tick boxes in the lists that stand beside an open sheet, offered with this
+  as a later step, are E337.
+  Status: built on the website, for BVJ to see on the branch's preview.
+- **E337, wish: tick boxes in a collection or another sheet open beside a
+  sheet.** Claude had offered this after E336: “When you have a collection or
+  another sheet open beside the sheet you're working on, you can select
+  several items there to add, but only with Ctrl or Shift.” BVJ, 2026-12-28,
+  quoting it: “Don't forget about this.”
+  **Built:** the Notebook's way (E335), in both tabs. A click chooses an item
+  and a second lets go of it. While any is chosen, every item that can go on
+  the sheet has a tick box, and once several are chosen a click anywhere on
+  one adds it or takes it away. Ctrl, Shift, the keys, a drag of what is
+  chosen, “Clear,” and “Add to sheet” work as before; once they are added the
+  choice, and so the boxes, are gone.
+  **Claude's choices, for BVJ to see:**
+  - *Where the box is.* Before the small line under the words (“John 3:16 ·
+    Passage”), so it is beside the reference, as the Notebook's is. These rows
+    keep no column at their left; a box there wrapped the words anew and
+    made short rows a line taller at the first click. As built nothing moves.
+  - *The open sheet's own row* in its collection has no box, since it can't go
+    on itself.
+  - *Left alone:* a collection beside the Notebook, where there is nothing to
+    choose (E304), and the lists of all sheets and all collections (E286).
+  **Also:** the tests that open Study waited a fixed 80 milliseconds for it to
+  draw, and on a busy computer one read an empty page and failed (once, while
+  E336 was checked). They wait until Study has drawn (`studyDrawn`,
+  `test/helpers/browser-env.mjs`).
+  Status: built on the website, for BVJ to see on the branch's preview.
 
 **Work sessions** (proposed by Claude, 2026-11-02; a grouping of the open
 items above, not a decision. E4 is folded into E9, E10 is done on the

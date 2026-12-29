@@ -112,6 +112,15 @@ test("groupRecords sets apart prose notes and pins, leaves places to their own s
   assert.deepEqual(g.other.map((r) => r.kind).sort(), ["hidden", "sheet"]);
 });
 
+test("groupRecords puts a saved footnote in its chapter only where it is asked to (E332)", () => {
+  const n = note({ bookKey: "romans", chapter: 8, verse: 28 });
+  const pin = make("footnotePin", { bookKey: "romans", chapter: 8, verse: 3, footnote: "A note" });
+  const g = groupRecords([n, pin], { pinsInPlace: true });
+  assert.deepEqual(g.books[0].chapters[0].records.map((r) => r.kind), ["footnotePin", "note"]);
+  assert.equal(g.pins.length, 0);
+  assert.equal(groupRecords([n, pin]).pins.length, 1, "a chapter's own list keeps them apart");
+});
+
 test("describeCounts reads in words", () => {
   const notes = Array.from({ length: 12 }, (_, i) => note({ bookKey: "romans", chapter: 8, verse: i + 1 }));
   const hls = Array.from({ length: 4 }, (_, i) => hl({ bookKey: "john", chapter: 3, verse: i + 1 }));

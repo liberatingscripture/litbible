@@ -10,7 +10,7 @@
 // that chooses: the Notebook's, the sheets', and the collections').
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { NOTHING, addsMoreWords, chooseAll, chooseRow, chosenWords, focusAfter, isDeleteKey, keepChosen } from "../src/lib/desk-choose.mjs";
+import { NOTHING, addsMoreWords, chooseAll, chooseRow, chosenWords, clickAdds, focusAfter, isDeleteKey, keepChosen } from "../src/lib/desk-choose.mjs";
 
 const ORDER = ["a", "b", "c", "d", "e"];
 
@@ -55,6 +55,16 @@ test("a reach with no anchor in the list starts at the row itself", () => {
 test("a row not in the list changes nothing but drops what left it", () => {
   const c = chooseRow({ chosen: ["b", "gone"], anchor: "b" }, "zzz", { order: ORDER });
   assert.deepEqual(c, { chosen: ["b"], anchor: "b" });
+});
+
+test("a plain click adds or takes away only on a chosen row, or once several are chosen (E335)", () => {
+  assert.equal(clickAdds(NOTHING, "a"), false, "the first click chooses");
+  const one = { chosen: ["b"], anchor: "b" };
+  assert.equal(clickAdds(one, "b"), true, "a second click lets go");
+  assert.equal(clickAdds(one, "c"), false, "one chosen: another row is chosen in its place");
+  const two = { chosen: ["b", "d"], anchor: "d" };
+  assert.equal(clickAdds(two, "c"), true, "several chosen: none is lost to a click beside a box");
+  assert.equal(clickAdds(two, "d"), true);
 });
 
 test("Ctrl+A chooses every row, keeping an anchor still in the list", () => {

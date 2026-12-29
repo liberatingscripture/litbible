@@ -36,7 +36,7 @@ import { dateWords, plural } from "../desk-text.js";
 import { sheetLink } from "../sheets/sheet-link.js";
 
 /** The pick window's rows: each sheet's name, and when it was last changed. */
-const pickItems = (list) =>
+export const pickItems = (list) =>
   list.map((s) => ({ id: s.id, name: s.name, detail: s.modified && dateWords(s.modified) ? `Changed ${dateWords(s.modified)}` : "" }));
 
 /**

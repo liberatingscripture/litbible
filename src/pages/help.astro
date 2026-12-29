@@ -580,12 +580,14 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
                 in the Notebook tab, or choose saved passages and saved
                 footnotes in
                 <a href="#notebook-place">the Notebook in Study</a> and press
-                “Label…” there. The Notebook filters by a label, and its
-                “Manage labels…” renames and deletes them. They belong to you;
+                “Label…” there. The Notebook filters by a label, and the last
+                line of its Label ▾, “Manage labels…,” makes, renames, and
+                deletes them. They belong to you;
                 they are not the topics the site uses for its own chapters.
               </p>
               <p>
-                A saved passage’s or saved footnote’s labels stand under it,
+                A saved passage’s or saved footnote’s labels stand under it (in
+                the Notebook in Study, beside its reference),
                 each a small button with a tag. Press one for its menu: “Remove
                 this label” takes it off, and in the Notebook tab and the
                 Notebook in Study, “Show only Advent” lists only what has that
@@ -889,19 +891,23 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
               <h3 id="notebook-place">The Notebook in Study</h3>
               <p>
                 <strong>The Notebook</strong> lists everything you have kept
-                (notes, highlights, saved passages, and bookmarks) in Bible
-                order, under each chapter’s name, and your saved footnotes
-                last, with the count
-                at the top: “128 kept, sorted by Book.” Each row shows your words (a highlight’s are the words
-                it marks), and under them the reference, the kind, and the day
-                you kept it, then a saved passage’s or saved footnote’s labels
-                and the collections it is in.
+                (notes, highlights, saved passages, bookmarks, and saved
+                footnotes) in Bible order, under each chapter’s name, with the
+                count at the top: “128 kept, sorted by Book.” Each row starts
+                with its reference, the labels and collections it has, and at
+                the right its kind and the day you kept it. Under that are the
+                words: yours, with the words a note is about in gray below
+                them; a highlight’s; or, in gray, a saved footnote’s or the
+                start of a saved passage.
               </p>
               <p>
                 <strong>Choosing rows.</strong> Press a row to choose it alone,
                 and the LIT tab beside it goes to its verse; the chapter that
-                tab shows is marked in the list. Ctrl or ⌘ adds a row or takes
-                it away, and Shift reaches from the last row chosen. With the
+                tab shows is marked in the list. Press it again to let it go.
+                While any row is chosen, every row has a box to tick, which adds
+                it or takes it away, and once several are chosen a press anywhere
+                on a row does the same. Ctrl or ⌘ adds a row or takes it away
+                too, and Shift reaches from the last row chosen. With the
                 keyboard, the arrow keys, Home, and End move, Space adds or
                 takes away, Enter chooses one row alone, Ctrl+A (⌘A on a Mac),
                 or “Choose all” in More, chooses every row, and Escape clears
@@ -912,9 +918,14 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
               </p>
               <p>
                 <strong>What to do with them.</strong> While rows are chosen,
-                “Edit,” “Label…” (for saved passages), “Add to collection…,” and
+                “Edit,” “Label…” (for saved passages), “Add to collection…,”
+                “Add to sheet…,” and
                 “Delete…” sit at the top of the list, and one that can’t act on
-                what is chosen says why. The Delete key (Backspace too) does
+                what is chosen says why. In a narrow list, some of them are in
+                “More.” “Add to sheet…” puts what is chosen, in the list’s
+                order, on the sheet you pick, or on a new one: a passage goes on
+                as its verses, a highlight as the words it marks, and a note as
+                your own words. The Delete key (Backspace too) does
                 what “Delete…” does, on the row you’re on if none is chosen.
                 Delete asks first, just above the first row chosen (“Remove”
                 for highlights and bookmarks, “Unsave” for saved passages and
@@ -929,8 +940,11 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
                 color, or one label, each choice with its count. “Sort by:
                 Book ▾” can sort by Newest instead, by the day you kept
                 each, with no chapter names over the rows (“128 kept, sorted
-                by Newest”). “Manage labels…” renames and deletes
-                your labels (see <a href="#labels">Labels</a>).
+                by Newest”). The words find a saved passage by its reference
+                and labels, not by its verses’ words, which the search box
+                finds. “Manage labels…,” the last line of Label ▾, makes,
+                renames, and deletes your labels (see
+                <a href="#labels">Labels</a>).
               </p>
               <p>
                 <strong>When the text changes.</strong> If the translation
@@ -1283,9 +1297,9 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
                 with “Sheet…” in the pane beside it (see
                 <a href="#desk-panes">Panes and tabs</a>). Its tab says “A sheet
                 to copy from” over a link to that sheet, then lists its parts in
-                its order. Choose parts as you choose rows in the Notebook (Ctrl
-                or Shift adds more), then press “Add to sheet” in the bar at the
-                pane’s foot, or drag them onto the page: copies go on after the
+                its order. Choose parts as you choose rows in the Notebook (once
+                one is chosen, each has a box to tick), then press “Add to
+                sheet” in the bar at the pane’s foot, or drag them onto the page: copies go on after the
                 part chosen on the page, or where the green line shows. A part
                 already on this sheet word for word goes on again, and the bar
                 at the bottom says so; a sheet keeps one Key terms box. The other sheet never changes
@@ -1614,9 +1628,9 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
                 is in” (or “A collection this sheet isn’t in”) over a link to
                 that place. Under it are the collection’s things in its order, each
                 cut at three lines, with the sheet itself shown but not
-                offered. Choose them as you choose rows in the Notebook (Ctrl
-                or Shift adds more), then press “Add to sheet” in the bar at
-                the pane’s foot: they go on after the part chosen on the page,
+                offered. Choose them as you choose rows in the Notebook (once
+                one is chosen, each has a box to tick), then press “Add to
+                sheet” in the bar at the pane’s foot: they go on after the part chosen on the page,
                 or at its end. Or drag a row onto the page, where a green line
                 shows where it will land. A note goes on as a Text part that
                 opens “From my notes” and its reference, and another sheet as
@@ -2295,8 +2309,8 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
                   filters and search
                   first, since they leave rows out. “Choose all,” in “More,”
                   does the same as Ctrl+A.</li>
-                <li><strong>Labels</strong>: “Manage labels…” deletes them one
-                  at a time.</li>
+                <li><strong>Labels</strong>: “Manage labels…,” in the
+                  Notebook’s Label ▾, deletes them one at a time.</li>
                 <li><strong>All sheets</strong>: every sheet, and your own
                   templates.</li>
                 <li><strong>All collections</strong>: every collection. What’s

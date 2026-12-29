@@ -15,25 +15,18 @@
 //
 // Where it goes is where Add to sheet… and Save's Collections put it: on a
 // sheet after its last passage, else under its reading part
-// (`passageInsertIndex`), and in a collection at the end of My order, its
+// (`offerToSheet`, sheets/offer-to-sheet.js), and in a collection at the end of My order, its
 // order kept (`dropIntoCollection`). Each drop is one `store.change` over
 // the record as that transaction reads it, so one Ctrl+Z takes it back, and
 // the undo bar says what went in and where, with Open sheet or Open
 // collection. Focus stays in the tab the drag came from.
 
-import { canEdit } from "../../lib/desk-records.mjs";
-import { passageInsertIndex, sheetName } from "../../lib/desk-sheet-passages.mjs";
-import { addModule, planSheetChange, sheetTooBig } from "../../lib/desk-sheets.mjs";
 import { dropIntoCollection } from "./collections/collection-drop.js";
 import { readChapterText } from "./drag-offers.js";
-import { undoEntry } from "./history.js";
+import { offerToSheet } from "./sheets/offer-to-sheet.js";
 import { heldOffer, takeOffer } from "./sheets/sheet-offers.js";
-import { askReveal } from "./sheets/sheet-reveal.js";
-import { sheetHref, sheetLink } from "./sheets/sheet-link.js";
-import { showNotice, showUndo } from "./undo-bar.js";
 
 const ON = "kit-row--on";
-const FAILED = "That couldn’t be added. Nothing was changed. Try again in a moment.";
 
 /** Whether `offer` can go into a place of `kind`, "sheet" or "collection". */
 export function takesOffer(kind, offer) {
@@ -90,7 +83,7 @@ export function wireSidebarDrops(el, { store, ctx, chapterText = readChapterText
     if (a.dataset.placeKind === "collection") {
       await dropIntoCollection({ store, ctx, chapterText, collectionId: id, name, members: offer.members });
     } else {
-      await dropOnSheet({ store, ctx, offer, sheetId: id, name });
+      await offerToSheet({ store, ctx, offer, sheetId: id, name });
     }
   };
   // A drag that ends anywhere else leaves no row marked.
@@ -109,74 +102,4 @@ export function wireSidebarDrops(el, { store, ctx, chapterText = readChapterText
     el.removeEventListener("drop", drop);
     document.removeEventListener("dragend", ended);
   };
-}
-
-/**
- * Put a tab's offer on the sheet `sheetId` where a passage added from
- * outside goes, in one change over the sheet as saved, and say so. `name`
- * is the sheet's as the sidebar shows it, for a sheet gone meanwhile.
- * Resolves to "added", "nothing" or "failed".
- */
-export async function dropOnSheet({ store, ctx, offer, sheetId, name = "That sheet" }) {
-  let got = null;
-  try {
-    got = await offer.ready;
-  } catch (_) {
-    got = null;
-  }
-  let result = null;
-  let why = null;
-  let added = [];
-  let to = name;
-  try {
-    await store.change(async ({ get }) => {
-      const current = await get(sheetId);
-      if (current?.kind !== "sheet" || !canEdit(current)) {
-        why = "gone";
-        return null;
-      }
-      to = sheetName(current);
-      const opCtx = { now: new Date().toISOString(), ...ctx() };
-      const plan = planSheetChange(current, (s) => {
-        result = offer.parts(s, got);
-        if (!result.parts.length) return s;
-        let at = passageInsertIndex(s);
-        return result.parts.reduce((acc, m) => addModule(acc, m, at++, opCtx), s);
-      });
-      if (plan.gone) {
-        why = "gone";
-        return null;
-      }
-      if (plan.refused) {
-        why = sheetTooBig(plan.refused) ? "full" : "failed";
-        return null;
-      }
-      if (!plan.changed || !result?.parts.length) return null;
-      const had = new Set((current.modules ?? []).map((m) => m?.id));
-      added = (plan.sheet.modules ?? []).filter((m) => !had.has(m?.id)).map((m) => m.id);
-      return plan;
-    });
-  } catch (err) {
-    console.error("Study: the sheet couldn’t be written", err);
-    why = "failed";
-  }
-  if (why) {
-    showNotice(
-      why === "gone"
-        ? `“${to}” couldn’t be changed. It may have been deleted or made by a newer version of the LIT. Nothing was added.`
-        : why === "full"
-          ? `“${to}” is full, so nothing was added.`
-          : FAILED,
-    );
-    return "failed";
-  }
-  if (!added.length) {
-    showNotice(result ? offer.none(result, to) : FAILED, { link: sheetLink(sheetId) });
-    return result ? "nothing" : "failed";
-  }
-  // Opened within a few seconds, the sheet brings what went on into view (E298).
-  askReveal(sheetId, added);
-  const entry = store.lastEntry();
-  showUndo(offer.said(result, to), () => undoEntry(entry), { link: { ...sheetLink(sheetId), href: sheetHref(sheetId, { parts: added }) } });
-  return "added";
 }

@@ -64,6 +64,22 @@ export async function settle(ms = 0) {
   await new Promise((r) => setTimeout(r, 0));
 }
 
+/**
+ * Waits until Study (desk-page.js, just imported) has drawn: its "Loading
+ * Study…" line gone and a pane in its place, then `settle(80)` for what
+ * follows. It opens the notebook first, which a busy computer can take longer
+ * over than any fixed wait allows, and a test that went on then read an empty
+ * page.
+ */
+export async function studyDrawn(ms = 10000) {
+  const end = Date.now() + ms;
+  while (document.querySelector(".desk-page__loading") || !document.querySelector(".desk-ws__panes > .desk-pane")) {
+    if (Date.now() > end) throw new Error("timed out waiting for Study to draw");
+    await new Promise((r) => setTimeout(r, 10));
+  }
+  await settle(80);
+}
+
 /** An empty body and a fresh address, between tests. */
 export function resetDom(url = "http://localhost/") {
   document.body.innerHTML = "";

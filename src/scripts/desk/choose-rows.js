@@ -15,6 +15,12 @@
 //   sheets and collections open the row, as their Open command does (E286;
 //   BVJ, 2026-12-08: a press that opened left no way to choose without
 //   knowing to hold Ctrl).
+// - **With tick boxes** (`ticks`; E337, the Notebook's way, E335): the tabs
+//   beside a sheet. A click on a chosen row lets go of it, and while any row
+//   is chosen each has a tick box (`rowTick`, dom.js; `data-choosing` on the
+//   list), which adds it or takes it away; once several are chosen a click
+//   anywhere on a row does. The lists of sheets and collections have none:
+//   their bar has Choose all and Clear in view.
 // - **From the keyboard**: the arrows, Home, and End move; Space adds or
 //   takes away, Shift with an arrow or Space reaches, Ctrl+A chooses every
 //   row, and Escape takes the choice away. Where the list gives `remove`,
@@ -36,11 +42,11 @@
 // above the first row chosen (`placeAsk`, E275) and written in one change, as
 // the Notebook's is.
 
-import { NOTHING, addsMoreWords, chooseAll, chooseRow, chosenWords, isDeleteKey, keepChosen } from "../../lib/desk-choose.mjs";
+import { NOTHING, addsMoreWords, chooseAll, chooseRow, chosenWords, clickAdds, isDeleteKey, keepChosen } from "../../lib/desk-choose.mjs";
 import { DELETE_FAILED } from "../../lib/desk-list-choice.mjs";
 import { planDelete, planWrite } from "../../lib/desk-store-core.mjs";
 import { openAskInPlace, placeAsk } from "./ask-in-place.js";
-import { make, setWords } from "./dom.js";
+import { make, scroller, setWords } from "./dom.js";
 import { undoEntry } from "./history.js";
 import { showUndo, undoModifier } from "./undo-bar.js";
 import { setTip } from "../tip.js";
@@ -54,12 +60,14 @@ const rowIn = (e) => (e.target instanceof Element ? e.target.closest(OPTION) : n
  * Choosing `list`'s rows.
  *
  * @param {{ list: HTMLElement, onChange?: (choice: { chosen: string[], anchor: string | null }) => void,
- *   open?: ((key: string, e: Event) => boolean) | null,
+ *   open?: ((key: string, e: Event) => boolean) | null, ticks?: boolean,
  *   choice?: { chosen: readonly string[], anchor: string | null },
  *   remove?: ((row: HTMLElement) => void) | null }} options
  *   `onChange` hears every draw, so the list can show what is chosen; `open`
  *   is what Enter and a double-click do (with no Ctrl, ⌘, or Shift), which
- *   returns true when it acted, else Enter chooses the row alone;
+ *   returns true when it acted, else Enter chooses the row alone; `ticks`
+ *   gives a click the Notebook's way, for a list whose rows hold a tick box
+ *   (dom.js's `rowTick`);
  *   `choice` is a choice to start from (one kept over a list drawn again);
  *   `remove` is the Delete key's act, given the row the key was pressed on.
  * @returns {{ readonly choice: { chosen: string[], anchor: string | null },
@@ -69,7 +77,7 @@ const rowIn = (e) => (e.target instanceof Element ? e.target.closest(OPTION) : n
  *   what is still chosen; `draw` shows the choice; `refocus` puts focus on the
  *   row the keyboard was on, else the first.
  */
-export function chooseRows({ list, onChange = () => {}, open = null, choice: start = NOTHING, remove = null }) {
+export function chooseRows({ list, onChange = () => {}, open = null, ticks = false, choice: start = NOTHING, remove = null }) {
   let order = [];
   let choice = start;
   let focusAt = null; // the row the keyboard is on
@@ -84,9 +92,22 @@ export function chooseRows({ list, onChange = () => {}, open = null, choice: sta
     for (const node of drawn) {
       const sel = String(on.has(node.dataset.key));
       if (node.getAttribute("aria-selected") !== sel) node.setAttribute("aria-selected", sel);
+      const box = ticks ? node.querySelector(".kit-check") : null;
+      if (box) box.checked = on.has(node.dataset.key);
     }
+    if (ticks && list.hasAttribute("data-choosing") !== on.size > 0) holdRow(() => list.toggleAttribute("data-choosing", on.size > 0));
     tabStop(rowEl(focusAt) ?? rowEl(choice.chosen[0]) ?? drawn[0] ?? null);
     onChange(choice);
+  }
+
+  /** Runs `change`, which may wrap rows anew, and keeps the row last pressed where it was, under the pointer. */
+  function holdRow(change) {
+    const node = rowEl(focusAt);
+    const before = node?.getBoundingClientRect().top;
+    change();
+    const moved = node ? node.getBoundingClientRect().top - before : 0;
+    const box = moved ? scroller(node) : null;
+    if (box) box.scrollTop += moved;
   }
 
   function tabStop(stop) {
@@ -133,8 +154,10 @@ export function chooseRows({ list, onChange = () => {}, open = null, choice: sta
   list.addEventListener("click", (e) => {
     const node = rowIn(e);
     if (!node || e.target.closest("a")) return;
-    const add = e.ctrlKey || e.metaKey;
-    if (node.getAttribute("aria-disabled") !== "true") press(node.dataset.key, { add, reach: e.shiftKey });
+    const key = node.dataset.key;
+    const byTick = ticks && (Boolean(e.target.closest(".desk-nb__tick")) || (!e.shiftKey && clickAdds(choice, key)));
+    const add = e.ctrlKey || e.metaKey || byTick;
+    if (node.getAttribute("aria-disabled") !== "true") press(key, { add, reach: e.shiftKey });
     focusAt = node.dataset.key;
     node.focus({ preventScroll: true });
   });

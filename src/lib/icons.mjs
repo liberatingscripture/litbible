@@ -11,7 +11,7 @@
 // Both .astro files (src/components/Icon.astro) and client scripts import
 // this module.
 //
-// Lucide's drawing behind each name: read book-open, notebook notebook, sheet file-text, collection library, tag tag, highlight highlighter, note sticky-note, bookmark bookmark, copy copy, share share, print printer, new plus, search search, close x, back chevron-left, more ellipsis, forward chevron-right, down chevron-down, up chevron-up, trash trash-2, check check, menu menu, link link, image image, new-tab external-link, help circle-help, arrow-up arrow-up, arrow-down arrow-down, to-top arrow-up-to-line, to-bottom arrow-down-to-line, duplicate copy-plus, grip grip-vertical, lead circle-check, lead-off circle, sidebar-fold panel-left-close, sidebar-open panel-left-open, full-screen maximize, full-screen-exit minimize, panes-1 rectangle-horizontal, panes-2 columns-2, panes-3 columns-3, pin pin, pause pause, play play, follow lock-open, follow-off lock.
+// Lucide's drawing behind each name: read book-open, notebook notebook, sheet file-text, collection library, tag tag, highlight highlighter, note text-pen, bookmark bookmark, copy copy, share share, print printer, new plus, search search, close x, back chevron-left, more ellipsis, forward chevron-right, down chevron-down, up chevron-up, trash trash-2, check check, menu menu, link link, image image, new-tab external-link, help circle-help, arrow-up arrow-up, arrow-down arrow-down, to-top arrow-up-to-line, to-bottom arrow-down-to-line, duplicate copy-plus, grip grip-vertical, lead circle-check, lead-off circle, sidebar-fold panel-left-close, sidebar-open panel-left-open, full-screen maximize, full-screen-exit minimize, panes-1 rectangle-horizontal, panes-2 columns-2, panes-3 columns-3, pin pin, pause pause, play play, follow lock-open, follow-off lock.
 
 /** The drawing inside each icon's 24-pixel box, by name. */
 export const ICONS = Object.freeze({
@@ -21,7 +21,7 @@ export const ICONS = Object.freeze({
   "collection": "<path d=\"m16 6 4 14\"/><path d=\"M12 6v14\"/><path d=\"M8 8v12\"/><path d=\"M4 4v16\"/>",
   "tag": "<path d=\"M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z\"/><circle cx=\"7.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\"/>",
   "highlight": "<path d=\"m9 11-6 6v3h9l3-3\"/><path d=\"m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4\"/>",
-  "note": "<path d=\"M21 9a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 15 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2z\"/><path d=\"M15 3v5a1 1 0 0 0 1 1h5\"/>",
+  "note": "<path d=\"M12 12H3\"/><path d=\"M21 5H3\"/><path d=\"M21.377 14.626a1 1 0 10-3.004-3.004l-5.01 5.012a2 2 0 00-.506.854l-.837 2.87a.5.5 0 00.62.62l2.87-.837a2 2 0 00.854-.506z\"/><path d=\"M8 19H3\"/>",
   "bookmark": "<path d=\"M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z\"/>",
   "copy": "<rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\"/><path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\"/>",
   "share": "<path d=\"M12 2v13\"/><path d=\"m16 6-4-4-4 4\"/><path d=\"M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8\"/>",

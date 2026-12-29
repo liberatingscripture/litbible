@@ -170,14 +170,25 @@ export function bookmarkLook(bookmark) {
  * @param {HTMLElement} el the row's kind line
  * @param {{ id: string }} bookmark
  * @param {string} name what the row calls the kind ("Bookmark")
+ * @param {{ mark?: boolean }} [options] `mark: false` for a row that draws the
+ *   mark in a place of its own (`drawBookmarkMark`): the line is its words.
  */
-export function drawBookmarkLine(el, bookmark, name = "Bookmark") {
+export function drawBookmarkLine(el, bookmark, name = "Bookmark", { mark = true } = {}) {
   el.dataset.bookmark = bookmark.id;
   el.dataset.kindName = name;
+  if (!mark) el.dataset.wordsOnly = "";
   const { word, title } = bookmarkState({ id: bookmark.id, kind: "bookmark" });
-  el.innerHTML = glyph("bookmark", `desk-glyph desk-bookmark-glyph desk-bookmark-glyph--${bookmarkLook(bookmark)}`);
+  el.innerHTML = "wordsOnly" in el.dataset ? "" : markOf(bookmark);
   el.append(word ? `${name} · ${word}` : name);
   el.title = title;
+}
+
+const markOf = (bookmark) => glyph("bookmark", `desk-glyph desk-bookmark-glyph desk-bookmark-glyph--${bookmarkLook(bookmark)}`);
+
+/** Draw a bookmark's mark alone, where a row keeps its marks (the Notebook's list), and remember whose it is, to be drawn again. */
+export function drawBookmarkMark(el, bookmark) {
+  el.dataset.bookmarkMark = bookmark.id;
+  el.innerHTML = markOf(bookmark);
 }
 
 /** Whether this tab is moving the bookmark `id` right now. */
@@ -215,6 +226,7 @@ export function syncBookmarkLines(root = document) {
   for (const el of root?.querySelectorAll?.("[data-bookmark]") ?? []) {
     drawBookmarkLine(el, { id: el.dataset.bookmark }, el.dataset.kindName);
   }
+  for (const el of root?.querySelectorAll?.("[data-bookmark-mark]") ?? []) drawBookmarkMark(el, { id: el.dataset.bookmarkMark });
 }
 
 /**
