@@ -24,7 +24,7 @@
 import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import { IDBFactory, IDBKeyRange } from "fake-indexeddb";
-import { settle, window } from "./helpers/browser-env.mjs";
+import { settle, studyDrawn, window } from "./helpers/browser-env.mjs";
 import { createSheet, makeModule } from "../src/lib/desk-sheets.mjs";
 import { createCollection, itemMember } from "../src/lib/desk-collections.mjs";
 import { createRecord } from "../src/lib/desk-records.mjs";
@@ -79,7 +79,7 @@ async function boot(url = "http://localhost/study/") {
   document.title = TITLE;
   run++;
   await import(`../src/scripts/desk/desk-page.js?places=${run}`);
-  await settle(80);
+  await studyDrawn();
 }
 
 /**

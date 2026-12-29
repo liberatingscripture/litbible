@@ -90,7 +90,7 @@ import { openRecordForm } from "./record-form.js";
 import { shownName } from "../../lib/desk-bookmark-names.mjs";
 import { openButtonMenu } from "./button-menu.js";
 import { openAddRecords } from "./collections/add-records.js";
-import { make } from "./dom.js";
+import { make, rowTick } from "./dom.js";
 import { glyph, newTabMark } from "./glyphs.js";
 import { undoEntry } from "./history.js";
 import { openLabelsPopover } from "./labels-ui.js";
@@ -427,25 +427,8 @@ export function createNotebookList({ env, announce = () => {}, readLines = readC
     row.setAttribute("aria-selected", "false");
     const main = make("div", "desk-nb__main");
     main.append(topFor(r, paper), ...[wordsFor(r), aboutFor(r), changeFor(r)].filter(Boolean));
-    row.append(...(paper ? [] : [tickFor()]), markFor(r), main);
+    row.append(...(paper ? [] : [rowTick()]), markFor(r), main);
     return row;
-  }
-
-  /**
-   * A row's tick box, shown while anything is chosen (E335). It is a picture
-   * of the row's `aria-selected`: inert, so the press is the row's and an
-   * option holds no control of its own. The span is the box's whole column,
-   * so a press near the box is one on it.
-   */
-  function tickFor() {
-    const tick = make("span", "desk-nb__tick");
-    tick.setAttribute("aria-hidden", "true");
-    const box = make("input", "kit-check");
-    box.type = "checkbox";
-    box.tabIndex = -1;
-    box.inert = true;
-    tick.append(box);
-    return tick;
   }
 
   /** A row's mark, at its left: a note's own, a highlight's pen, a bookmark's ribbon, or the pin of what is saved. Its kind is said in words beside it. */

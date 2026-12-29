@@ -3031,7 +3031,10 @@ needs:
   shown but not offered. Choosing rows (Ctrl or Shift adds) brings a bar
   to the pane's foot, "2 chosen · Clear · Add to sheet," which adds them
   after the part chosen on the page; or a row drags onto the page, where a
-  green line shows where it lands. A note goes on as a text part headed
+  green line shows where it lands. **While any row is chosen every row has
+  a tick box, and a second click lets go of one** (BVJ, 2026-12-28, E337),
+  as in the Notebook ("Select, then act"); another sheet beside does the
+  same. A note goes on as a text part headed
   "From my notes · Luke 3:8." Ordering, removing, and renaming stay in the
   place. The bar is at the foot because in the tab row, at 320px, it cut
   off the open tab's name.

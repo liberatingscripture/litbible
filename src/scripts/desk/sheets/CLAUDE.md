@@ -393,7 +393,16 @@ when it is one of them, else itself alone). **Add is one write at a
 time**: a press while its write runs does nothing, and meanwhile the
 button is `aria-disabled` with no reason (NB8-8), else unavailable with
 its reason (no sheet open, the sheet still opening, a newer format's, or
-the tab's own `cannot`). A passage's words are read once
+the tab's own `cannot`). **While any row is chosen, every row that can be
+has a tick box** (BVJ, 2026-12-28, E337; `chooseRows`' `ticks`), as the
+Notebook's do (E335): it adds the row or takes it away, a second click lets
+go of a chosen row, and once several are chosen a click anywhere on a row
+adds or takes away. The box is in every row from the first draw
+(`rowTick`) and `data-choosing` on the list shows it, so choosing still
+takes no node out of the page (SH-39). It stands at the start of the small
+line, before the reference, since these rows keep no column for marks: a
+box beside the words wrapped them anew and made rows taller at the first
+click. A passage's words are read once
 (`passageReader` over `readPassageWords`, which loads `sheet-lit.js` the
 first time) and shown as one plain line (`plainWords`: no verse numbers
 or footnote letters), the copy kept with it first. A new tab that offers

@@ -9100,8 +9100,33 @@ word for word:
     “3…” first; it now leaves whole.
   - *The entries stay chosen* after it, so the same ones can go into a
     collection next.
-  Tick boxes in the lists that stand beside an open sheet were offered as a
-  later step and are not decided.
+  Tick boxes in the lists that stand beside an open sheet, offered with this
+  as a later step, are E337.
+  Status: built on the website, for BVJ to see on the branch's preview.
+- **E337, wish: tick boxes in a collection or another sheet open beside a
+  sheet.** Claude had offered this after E336: “When you have a collection or
+  another sheet open beside the sheet you're working on, you can select
+  several items there to add, but only with Ctrl or Shift.” BVJ, 2026-12-28,
+  quoting it: “Don't forget about this.”
+  **Built:** the Notebook's way (E335), in both tabs. A click chooses an item
+  and a second lets go of it. While any is chosen, every item that can go on
+  the sheet has a tick box, and once several are chosen a click anywhere on
+  one adds it or takes it away. Ctrl, Shift, the keys, a drag of what is
+  chosen, “Clear,” and “Add to sheet” work as before; once they are added the
+  choice, and so the boxes, are gone.
+  **Claude's choices, for BVJ to see:**
+  - *Where the box is.* Before the small line under the words (“John 3:16 ·
+    Passage”), so it is beside the reference, as the Notebook's is. These rows
+    keep no column at their left; a box there wrapped the words anew and
+    made short rows a line taller at the first click. As built nothing moves.
+  - *The open sheet's own row* in its collection has no box, since it can't go
+    on itself.
+  - *Left alone:* a collection beside the Notebook, where there is nothing to
+    choose (E304), and the lists of all sheets and all collections (E286).
+  **Also:** the tests that open Study waited a fixed 80 milliseconds for it to
+  draw, and on a busy computer one read an empty page and failed (once, while
+  E336 was checked). They wait until Study has drawn (`studyDrawn`,
+  `test/helpers/browser-env.mjs`).
   Status: built on the website, for BVJ to see on the branch's preview.
 
 **Work sessions** (proposed by Claude, 2026-11-02; a grouping of the open

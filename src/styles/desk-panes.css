@@ -1316,6 +1316,35 @@ html[data-font="dyslexic"] .desk-nb__field {
   cursor: grab;
 }
 
+/* While anything is chosen, every row has a tick box, as the Notebook's do
+   (BVJ, 2026-12-28; E337). These rows keep no column for marks, so the box
+   goes at the start of the small line, before the reference: no row's words
+   move or wrap anew, and no row changes height, as the boxes come and go. A
+   row that can't be chosen has none, and stays as it is. */
+.desk-beside__list[data-choosing] .desk-beside__row[draggable="true"] {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  gap: 0 var(--space-2);
+}
+
+.desk-beside__list[data-choosing] .desk-beside__row[draggable="true"] > .desk-nb__words {
+  grid-area: 1 / 1 / auto / -1;
+  margin-bottom: var(--space-1);
+}
+
+.desk-beside__list[data-choosing] .desk-beside__row[draggable="true"] > .desk-nb__line {
+  grid-area: 2 / 2;
+}
+
+/* Its place is the line's start, out to the row's left and lower edges, for the press. */
+.desk-beside__list[data-choosing] .desk-nb__tick {
+  grid-area: 2 / 1;
+  grid-auto-rows: 1lh;
+  margin: calc(-1 * var(--space-1)) calc(-1 * var(--space-2)) calc(-1 * var(--space-2)) calc(-1 * var(--space-3));
+  padding: var(--space-1) var(--space-2) var(--space-2) var(--space-3);
+  font-size: calc(var(--size-small-label) * var(--desk-ui, 1));
+}
+
 /* Beside the Notebook (E304), the rows are only shown, with no fill, so a
    hairline parts each from the one before (E309; BVJ, 2026-12-08, from
    Fable's review), the gap given to it. */

@@ -35,6 +35,23 @@ export function chosenMark() {
 }
 
 /**
+ * A row's tick box, shown while anything in its list is chosen (E335, E337;
+ * `data-choosing` on the list). It is a picture of the row's `aria-selected`:
+ * inert, so the press is the row's and an option holds no control of its own.
+ * The span is the box's whole place, so a press near the box is one on it.
+ */
+export function rowTick() {
+  const tick = make("span", "desk-nb__tick");
+  tick.setAttribute("aria-hidden", "true");
+  const box = make("input", "kit-check");
+  box.type = "checkbox";
+  box.tabIndex = -1;
+  box.inert = true;
+  tick.append(box);
+  return tick;
+}
+
+/**
  * Give an element these words, changing nothing where they are its words
  * already, and changing its one text node in place where it has one. Chrome
  * ends the undo step being typed whenever a page removes a node, anywhere in

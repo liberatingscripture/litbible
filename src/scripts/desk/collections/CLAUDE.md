@@ -560,8 +560,8 @@ sheet," says how "Sheet…" and it choose).
   (`plainWords`, no verse numbers or footnote letters), cut at three lines.
   This sheet's row shows, unavailable: the arrows reach it, and nothing
   chooses or drags it.
-- **Choosing is the Notebook's** (`desk-choose.mjs`; ST-45), and moves no
-  other tab. The foot bar is the Search tab's (`.desk-stab__pickbar`),
+- **Choosing is the Notebook's** (`desk-choose.mjs`; ST-45), its tick boxes
+  and second click among it (E337), and moves no other tab. The foot bar is the Search tab's (`.desk-stab__pickbar`),
   “2 chosen · Clear · Add to sheet,” Add to sheet unavailable with its
   reason while the page's editor isn't there or the sheet is a newer
   format's. Choosing, the bar, a row's drag, and reading a passage's words
