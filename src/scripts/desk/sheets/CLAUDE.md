@@ -545,7 +545,7 @@ inventory and that no desk rule paints a control.
    state's "Take the tour" (AC-01), the lists' Open while rows are
    chosen (E286), when New sheet… and New collection… are put away, and
    (E327: **a view with a likeliest action fills it**) the Trash's Restore
-   all, Manage labels' Add, and the Back up window's "Download full
+   all, the page of labels' New label… (E338), and the Back up window's "Download full
    backup," which steps down to plain while a merge asks
    (`leadMerge`, `export-import.js`), so the merge's yes is the window's
    one filled button.
@@ -573,7 +573,7 @@ inventory and that no desk rule paints a control.
    (`kit-btn--danger-tinted`) where it is as likely as the answers beside
    it: a delete question's yes (`ask-in-place.js`), the lists' Delete…,
    and the Trash's Empty trash… (E327). Plain red words where it is a level
-   less likely (the note editor's Delete, a row's Delete in Manage labels).
+   less likely (the note editor's Delete).
 Rows (a menu's, a list's, the Print menu's choices), tabs (the panel's),
 rows of choices (the Greek's Dictionary, a collection's order), fields,
 and the color dots are the kit's too. A disabled button keeps its fill and edge and says so in its words, never by fading.

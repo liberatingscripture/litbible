@@ -1786,7 +1786,8 @@ New page), and took the answers (“2, yes / 3, yes … / 5, yes”).
   About the place's name in the line under the header lists the place's
   pages; "The line under the header," "The places' lists and the rails.")
   **Study's rows are the Study sidebar's places**: Scripture, Notebook,
-  Sheets, and Collections ("Study and its places"). So the decisions that
+  Sheets, Collections, and Labels ("Study and its places"; Labels since
+  2026-12-29, E338). So the decisions that
   assumed a Study menu hold: "New" beside a Study feature and "Take the
   tour" for a first-time visitor ("Nothing interrupts the reader"), and
   sheets within reach from any page. "Help for study tools" leaves the
@@ -2417,7 +2418,7 @@ tools have a home).
 | Today on /notebook | In the Study Desk |
 |--------------------|-------------------|
 | The list and its filters (words, kind, color, label) | Notes on "Everything"; the sidebar's Notebook opens it there |
-| Labels: make, rename, delete | "Manage labels…" beside the filters; the last line of Label ▾ since 2026-12-28 ("The Notebook," "The rows, looked at again") |
+| Labels: make, rename, delete | "Manage labels…" beside the filters; the last line of Label ▾ since 2026-12-28 ("The Notebook," "The rows, looked at again"); a page of their own in the sidebar since 2026-12-29 ("Study and its places," "Labels in the sidebar") |
 | Delete all notes, all sheets, all collections, and Empty the trash now | Choosing rows, then Delete…, for what is chosen; the four bulk deletes, which reach labels and templates too, were All settings' last section ("The Notebook," which corrects this row) until Q491 made each its place's: Choose all, then Delete…, and the Trash's "Empty trash…" |
 | Back up, its "Other formats" (Markdown, and Web Annotation for other tools), and Merge a backup | The sidebar foot's "Back up…," one window holding all three (the other formats were in no line here until the docs audit of 2026-11-29 named them; they keep their home with the backup, as BVJ's “as long as the tools have a home” asks) |
 | Trash (30 days) | Trash in the sidebar, opening as a tab (not drawn yet) |
@@ -2545,7 +2546,8 @@ words" and, for the Notebook's own list, the chips' line under the words:
   hairline, on the line the rows' words start on, with the "you are here"
   dot in the column of the marks.
 - **"Manage labels…" is the last line of Label ▾**, so the filters keep to
-  one line.
+  one line. (Since 2026-12-29 it is "Manage labels" and goes to the page of
+  labels: "Study and its places," "Labels in the sidebar.")
 - **A saved footnote is in its chapter**, at its verse, as in the app, not
   in a "Saved footnotes" section at the end.
 
@@ -2631,7 +2633,7 @@ The drawing puts "Advent" and "Sermon ideas" on notes. That would reverse
 **E149** (BVJ, 2026-11-17: “Labels are for bookmarks”), so it isn't taken:
 Label… acts on bookmarks, the Label filter's counts count bookmarks, and
 renaming and deleting stay in "Manage labels…" ("The Study Desk"; in
-Label ▾ since E332). The
+Label ▾ since E332, and on a page of their own since E338). The
 format and the apps' sync are untouched, as the proposal says.
 
 ### All settings holds the rest
@@ -2659,7 +2661,7 @@ its place. In the Notebook, All sheets (the reader's templates with them),
 and All collections, Choose all (Ctrl+A, or More's "Choose all" in the
 Notebook), then Delete…: one undoable step, whose records wait in the trash.
 The Trash's "Empty trash…" empties it at once. Labels go one at a time in
-"Manage labels…." Backup is the sidebar foot's "Back up…." The help page's
+"Manage labels…" (all at once too, from their page, since E338). Backup is the sidebar foot's "Back up…." The help page's
 "Deleting everything" gives the steps for a shared computer, then clearing
 the site's data.
 
@@ -2672,7 +2674,7 @@ gone, the page held only settings each made elsewhere too, so it went
 **Every /notebook link keeps working, its anchors too**: `#backup` opens the
 Back up window, `#whats-new` opens "Changed since you marked it," `#q=`
 (search's link into the notebook) opens Everything filtered by its words,
-`#labels` opens Manage labels…, and any other anchor opens Everything. The
+`#labels` opens the page of labels (Manage labels… until E338), and any other anchor opens Everything. The
 help page, the first-use line, the Notes tab, and search link to them
 today.
 
@@ -2956,7 +2958,8 @@ the header's.
 ### The places
 
 - **The sidebar, top to bottom**: Scripture, Notebook, Sheets (the three
-  most recent, and All sheets), Collections (the same), and Trash, with the
+  most recent, and All sheets), Collections (the same), Labels (since
+  2026-12-29; "Labels in the sidebar," below), and Trash, with the
   foot "The Study Desk" drew. Each row opens its place in the page's
   panes. The sidebar marks the place that is open with a tint and a green
   bar; folded, it marks the group's icon.
@@ -3000,6 +3003,35 @@ the header's.
   they open Search in Scripture; in Scripture they work as "The Study Desk"
   says.
 
+### Labels in the sidebar (decided 2026-12-29, E338)
+
+BVJ, of “Manage labels…,” the last line of the Notebook's Label ▾: “it's
+just not quite the same as it is handled in the app, where it is prominent.
+It's possible on the site, just more buried.” The Android app opens its
+Notebook with two rows, Collections and Labels, each with its count. Claude
+showed BVJ pictures of four ways. Two were in the Notebook itself (a row of
+labels over the list, and a strip beside it), one put the three most used
+labels under a sidebar row, and one was that row alone. BVJ chose the last:
+“build the Labels row in the sidebar.”
+
+- **Labels is a row of the sidebar**, after Collections and before Trash,
+  with its count and the tag icon, seen from every place in Study, folded
+  or not. It shows with no label yet, as Collections does. No label is
+  named under it.
+- **It opens a page drawn as the Collections page is**: "Labels," "New
+  label…," and every label by name with what carries it ("4 saved passages,
+  1 saved footnote").
+- **A label opens the Notebook with only what carries it.** Label ▾ there
+  says which, and lets it go; Back is the page.
+- **The Manage labels window is gone.** The page adds, renames, and deletes,
+  and adds everything with a label to a collection.
+- **The header's Study menu gains the row**, since its rows are the
+  sidebar's places.
+- **Kept**: the Label ▾ filter and the labels beside each reference. Nothing
+  is added over the Notebook's list.
+
+What the build settled for itself is in the queue (Q496).
+
 ### What each place shows beside it
 
 Each place does one job, so the pane beside it offers what that job
@@ -3011,6 +3043,7 @@ needs:
 | Notebook | Reread and tend what is kept | The LIT, This verse, Greek, Search, a collection | The LIT, This verse |
 | A collection | Gather around a theme | The LIT, Search, Notes | The LIT, Search |
 | A sheet | Build a handout | The LIT, Search, Notes, a collection, another sheet | Its collection, the LIT, Search, Notes |
+| Labels | Make, rename, and open a label | Nothing | |
 | Trash | Restore or empty | Nothing | |
 
 - **A collection beside a sheet is BVJ's addition**: “I think it's

@@ -11,8 +11,8 @@
 //                   collection…" row makes a collection holding them. (Notes'
 //                   "Add these 12 to a collection…," E176's, went with its
 //                   search and label filter at Featherboa's Checkpoint B.)
-//   openAddLabel    a label's "Add all saved passages labeled Advent…," in Manage
-//                   labels… (manage-labels.js): the same
+//   openAddLabel    a label's "Add all to collection…," on Study's page of labels
+//                   (labels-pane.js): the same
 //                   window with decision 23's two choices above the list, "Only
 //                   the 12 labeled Advent now" (items) and "These 12, and any
 //                   you label Advent from now on" (a rule member).

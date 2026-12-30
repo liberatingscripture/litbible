@@ -16,9 +16,9 @@
 // - **The filter row**: a field that filters by words, Kind ▾, Color ▾ (with
 //   highlights) and Label ▾, each a menu of choices with their counts, and
 //   the order, "Sort by: Book ▾" or "Sort by: Newest ▾" (BDR's E238, Q414,
-//   E323). Label ▾ ends in "Manage labels…" (manage-labels.js), its one line
-//   while there is no label yet. The menus are list-menus.js's, which a
-//   chapter's Notes shares.
+//   E323). Label ▾ ends in "Manage labels," which goes to Study's page of
+//   labels (labels-pane.js; E338), its one line while there is no label yet.
+//   The menus are list-menus.js's, which a chapter's Notes shares.
 // - **"Changed since you marked it: 3 · Show"**, while publishes have touched
 //   the reader's verses since each was marked (NB-16): Show narrows the list
 //   to them and counts as looking, which takes the sidebar's dot away. Each
@@ -95,7 +95,6 @@ import { glyph, newTabMark } from "./glyphs.js";
 import { undoEntry } from "./history.js";
 import { openLabelsPopover } from "./labels-ui.js";
 import { drawFilterButton, drawSortButton, listMenuButton, openListMenu, sortChoices } from "./list-menus.js";
-import { openManageLabels } from "./manage-labels.js";
 import { fillNoteWords } from "./note-words.js";
 import { printLook } from "./print-look.js";
 import { colorOf, highlightedWords, keepLines, readChapterLines } from "./record-words.js";
@@ -208,7 +207,6 @@ export function createNotebookList({ env, announce = () => {}, readLines = readC
   // The order (Q414): Bible order under each chapter's name, or newest first.
   const sortButton = listMenuButton("sort", "Sort by", (b) => openSortMenu(b));
   filtersBox.append(field, kindButton, colorButton, labelButton, sortButton);
-  const manageLabels = () => openManageLabels({ store, ctx, trigger: labelButton, announce });
 
   /* ── "Changed since you marked it" ── */
   const notice = make("p", "desk-nb__notice");
@@ -252,6 +250,7 @@ export function createNotebookList({ env, announce = () => {}, readLines = readC
   let menu = null; // the open menu's handle
   let asking = false;
   let readSeq = 0;
+  let haveRead = false; // the notebook was read once
   let gone = false;
   let headingSeq = 0;
   let near = null; // watches for the saved passages' rows whose verses aren't read yet
@@ -280,6 +279,8 @@ export function createNotebookList({ env, announce = () => {}, readLines = readC
     labelsById = labelMap(records);
     if (entries) changed = changedMarks(entries, all);
     draw();
+    haveRead = true;
+    if (wanted.labelId) showLabel(wanted.labelId);
     await readChanges(mine);
   }
 
@@ -350,7 +351,7 @@ export function createNotebookList({ env, announce = () => {}, readLines = readC
     drawSortButton(sortButton, sort);
   }
 
-  /** Label ▾'s choices; none before there is a label, when its menu is Manage labels… alone. */
+  /** Label ▾'s choices; none before there is a label, when its menu is Manage labels alone. */
   function labelMenu() {
     return liveLabels(records).length ? labelChoices(records, all, filters, labelsById, changed) : [];
   }
@@ -892,7 +893,7 @@ export function createNotebookList({ env, announce = () => {}, readLines = readC
       id: `deskNbFilter${n}-${key}`,
       choices,
       value: filters[key] ?? null,
-      command: key === "labelId" ? { label: "Manage labels…", popup: "dialog", run: manageLabels } : null,
+      command: key === "labelId" ? { label: "Manage labels", run: () => env.showLabels?.() } : null,
       onPick: (value) => {
         filters = chooseFilter(filters, key, value);
         revealed = LIST_PAGE_SIZE;
@@ -997,7 +998,7 @@ export function createNotebookList({ env, announce = () => {}, readLines = readC
   }
 
   /* ── Old addresses: /notebook's anchors (NB-30) ── */
-  const wanted = { changed: false };
+  const wanted = { changed: false, labelId: null };
   function open(hash) {
     const { open: what, query } = notebookAnchor(hash);
     if (query) {
@@ -1007,7 +1008,7 @@ export function createNotebookList({ env, announce = () => {}, readLines = readC
       draw();
     }
     if (what === "backup") openBackup({ store, ctx });
-    else if (what === "labels") manageLabels();
+    else if (what === "labels") env.showLabels?.();
     else if (what === "changed") {
       // The changes are known once the release notes are read.
       if (changed.size) showChanged(true);
@@ -1017,10 +1018,14 @@ export function createNotebookList({ env, announce = () => {}, readLines = readC
 
   /**
    * The list narrowed to one label, for "Show only Advent" in a This verse
-   * beside it, which has no label filter (E255). What else narrowed the list
-   * gives way, and focus goes to Label ▾, which says the label and lets it go.
+   * beside it, which has no label filter (E255), and for a label opened on
+   * the page of labels (E338), which asks as the place opens: the notebook
+   * not yet read, it waits for that. What else narrowed the list gives way,
+   * and focus goes to Label ▾, which says the label and lets it go.
    */
   function showLabel(labelId) {
+    wanted.labelId = haveRead ? null : labelId;
+    if (!haveRead) return;
     menu?.close(false);
     window.clearTimeout(queryTimer);
     queryTimer = 0;

@@ -7381,6 +7381,25 @@ From BVJ's messages after Checkpoint B (2026-12-01):
   search the verses too, which reads every saved passage's chapter at the
   first word typed; (3) hide Label ▾ until there is a label, as before.
   Cost: (2) about 40 lines. Recommendation: as built, BVJ to look.
+- **Q496. The page of labels** (E338; SD-50, NB-22, NB-30, ST-17, HD-07).
+  BVJ, 2026-12-29, to pictures of four ways: “build the Labels row in the
+  sidebar.” What the picture left to the build, as built: (1) **Delete… asks
+  first every time**, as the lists of sheets and collections do, where the
+  window deleted a label no rule used at once; it says what the label comes
+  off (“It comes off 4 saved passages and 1 saved footnote, which stay in
+  your Notebook”), and the undo bar still brings it back; (2) **several
+  labels can be deleted at once**, chosen as any list's rows are, where the
+  window took them one at a time (Q491); Open, Rename…, and Add all to
+  collection… are for one; (3) “Add all to collection…” is one button, and a
+  label on both saved passages and saved footnotes asks which in a small
+  menu, since each has its own rule; (4) Label ▾'s last line stays, as
+  “Manage labels” with no ellipsis, and goes to the page, as `#labels` does;
+  (5) with no label yet the page says what labels are, with a link to the
+  help page; (6) the sidebar's New… doesn't offer a new label, which wasn't
+  in the picture. Other choices: (1) delete at once, with the undo bar
+  alone; (4) take the line out, now that the sidebar has the row; (6) add
+  “New label…” there. Cost: about 5 lines each. Recommendation: as built,
+  BVJ to look.
 
 ## Questions answered before the run
 

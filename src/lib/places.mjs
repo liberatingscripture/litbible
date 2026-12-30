@@ -101,6 +101,7 @@ export const PLACES = deepFreeze([
       { key: "notebook", label: "Notebook", href: "/study/?notebook" },
       { key: "sheets", label: "Sheets", href: "/study/?sheets" },
       { key: "collections", label: "Collections", href: "/study/?collections" },
+      { key: "labels", label: "Labels", href: "/study/?labels" },
     ],
   },
   {

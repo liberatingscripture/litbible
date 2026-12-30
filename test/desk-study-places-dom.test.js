@@ -313,6 +313,61 @@ test("All sheets is a place of Study: the list in its own pane, a sheet opened t
   assert.deepEqual(stored().open, { kind: "sheet-list" });
 });
 
+test("Labels from the sidebar: its page in one pane, the line and the address; a label opened there is the Notebook with only what carries it, and Back is the page (E338)", async () => {
+  const store = await openStore({ ctx: labelCtx });
+  let n = 0;
+  const make = (kind, fields) => createRecord(kind, fields, { ...labelCtx(), id: `00000000-0000-4000-9100-${String(++n).padStart(12, "0")}` });
+  const advent = await store.save(make("label", { name: "Advent" }));
+  const at = { bookKey: "matthew", chapter: 1 };
+  const kept = await store.save(make("savedPassage", { ...at, verse: 1, endVerse: 1, labels: [advent.id] }));
+  const other = await store.save(make("savedPassage", { ...at, verse: 2, endVerse: 2 }));
+  await boot();
+  press(sideRow("labels"));
+  await until(() => own()?.querySelector('.desk-label-list [role="option"]'), 4000, "the page of labels");
+  assert.ok(own().classList.contains("desk-pane--label-list"));
+  assert.equal(own().getAttribute("aria-label"), "Labels");
+  assert.deepEqual(line(), ["Study", "Labels"]);
+  assert.equal(document.title, `Labels · ${TITLE}`);
+  assert.equal(`${location.pathname}${location.search}`, "/study/?labels");
+  assert.equal(sideRow("labels").getAttribute("aria-current"), "page");
+  assert.deepEqual(countChoices(), [], "one pane, as the lists have");
+  assert.equal(tabPanes().length, 0);
+  assert.deepEqual(stored().open, { kind: "label-list" });
+
+  const row = own().querySelector('[role="option"]');
+  press(row);
+  row.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
+  await until(() => line().at(-1) === "Notebook", 4000, "the Notebook's place");
+  assert.equal(`${location.pathname}${location.search}`, "/study/?notebook");
+  const button = () => own().querySelector('[data-filter="labelId"]');
+  await until(() => button()?.textContent.trim() === "Advent", 4000, "Label ▾ naming it");
+  assert.deepEqual([...own().querySelectorAll('.desk-nb__list [role="option"]')].map((r) => r.dataset.id), [kept.id]);
+  assert.ok(document.activeElement === button(), "focus on its Label ▾");
+
+  window.happyDOM.setURL("http://localhost/study/?labels");
+  window.dispatchEvent(new window.PopStateEvent("popstate"));
+  await until(() => own()?.querySelector(".desk-label-list"), 4000, "the page again");
+  assert.deepEqual(line(), ["Study", "Labels"]);
+  for (const r of [kept, other, advent]) await store.remove(r.id);
+  await quiet();
+});
+
+test("an old /notebook#labels arrives at the page of labels, and #labels in the Notebook goes there (E338)", async () => {
+  await boot("http://localhost/study/?notebook#labels");
+  await until(() => own()?.querySelector(".desk-label-list"), 4000, "the page of labels");
+  assert.equal(`${location.pathname}${location.search}${location.hash}`, "/study/?labels");
+  assert.deepEqual(line(), ["Study", "Labels"]);
+
+  await quiet();
+  await boot("http://localhost/study/?notebook");
+  await until(() => own()?.querySelector(".desk-nb__count, .desk-nb"), 4000, "the Notebook");
+  window.happyDOM.setURL("http://localhost/study/?notebook#labels");
+  window.dispatchEvent(new window.Event("hashchange"));
+  await until(() => own()?.querySelector(".desk-label-list"), 4000, "the page of labels");
+  assert.equal(`${location.pathname}${location.search}${location.hash}`, "/study/?labels");
+  await quiet();
+});
+
 test("a place whose sheet or collection is gone becomes its list in the same history entry, and one never shown says so; ‹ All collections is a new entry (Q352)", async () => {
   const ctx = { client: "web/test", contentVersion: "v1" };
   const opCtx = () => ({ now: new Date().toISOString(), ...ctx });

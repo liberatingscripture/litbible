@@ -17,6 +17,9 @@
 //   Delete….
 // - **The list of collections**: Open (one) and Delete….
 //
+// The page of labels has its own (desk-label-list.mjs; E338), by the same
+// rules (`statesOf`).
+//
 // Delete… asks in place and deletes everything chosen in one change, which
 // one Ctrl+Z, or the bar's Undo, brings back; every kind waits in the Trash.
 //
@@ -51,7 +54,7 @@ export const DELETE_FAILED = "That couldn’t be saved in this browser, so nothi
  * Each command's state for the chosen records: `{ key, label, popup, ok,
  * reason }`. With nothing chosen nothing is ok, and nothing gives a reason.
  */
-function statesOf(commands, list, reasons) {
+export function statesOf(commands, list, reasons) {
   return commands.map((c) => ({ ...c, ok: list.length > 0 && !reasons[c.key], reason: list.length ? reasons[c.key] ?? null : null }));
 }
 

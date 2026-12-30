@@ -17,7 +17,8 @@
 //
 // Its form is `nameForm`, which the collections list also opens in place,
 // under its "New collection" (E190; BVJ, 2026-11-19), so a field, the "Type a
-// name first." line and the two buttons are one thing in both.
+// name first." line and the two buttons are one thing in both. The page of
+// labels opens it under "New label…" the same way (E338): `formUnderButton`.
 
 import { createFloatWindow } from "../../float-window.js";
 import { claimPickSlot, placePick } from "../pick-window.js";
@@ -100,6 +101,99 @@ export function nameForm({ id, lead = "", submit, fields, onSubmit, onCancel, on
     else onDone();
   });
   return { form, lead: leadLine, inputs, problem, cancel, save };
+}
+
+/**
+ * A list's form, opened in place under `opener`: "New collection…" (E190) and
+ * "New label…" (E338). Hidden until asked for. The opener says what pressing
+ * it does now, as New sheet's does (E121): its own name and the primary look
+ * while the form is shut, "Cancel," tinted, while it is open, so the form's
+ * own button is the view's one primary button then (E126). Cancel, the opener
+ * and Escape close it, giving focus back to the opener.
+ *
+ * The list of collections is drawn again at every change to the notebook, so
+ * what the form holds lives in `state` ({ open, and each field's words by its
+ * key }), the host's, and a form drawn again opens as the last one was left.
+ * `keys(name)` gives a control's focus key ("new-name", "new-description",
+ * "new-create", "new-cancel"), so the host can keep focus in a field across a
+ * redraw.
+ *
+ * @param {{ id: string, opener: HTMLButtonElement, name: string, submit: string,
+ *   fields: { key: string, label: string, multiline?: boolean, maxLength?: number }[],
+ *   state: Record<string, string | boolean>, keys?: (name: string) => string,
+ *   onSubmit: (values: Record<string, string>, putAway: () => void) => (string | null | void | Promise<string | null | void>) }} options
+ *   `name` is the form's own; `onSubmit` returns a sentence to show under the
+ *   fields, or calls `putAway` once it has written.
+ * @returns {HTMLElement & { toggle: () => void, show: (focus?: boolean) => void, shut: () => void }}
+ */
+export function formUnderButton({ id, opener, name, submit, fields, state, keys = (k) => k, onSubmit }) {
+  const shutName = opener.textContent;
+  const showState = (open) => {
+    opener.textContent = open ? "Cancel" : shutName;
+    opener.classList.toggle("desk-sheet__btn--primary", !open);
+    opener.classList.toggle("desk-sheet__btn--tinted", open);
+    opener.setAttribute("aria-expanded", String(open));
+  };
+  const box = make("div", "desk-sheet__passage-form collection-page__new");
+  box.id = id;
+  // Its words go with it, on Cancel as a cancelled window's do, and once
+  // written, so the next one starts empty.
+  const putAway = () => {
+    state.open = false;
+    for (const f of fields) state[f.key] = "";
+    for (const input of inputs.values()) input.value = "";
+    problem.textContent = "";
+    box.hidden = true;
+    showState(false);
+  };
+  const close = () => {
+    putAway();
+    opener.focus();
+  };
+  const { form, inputs, problem, cancel, save } = nameForm({
+    id,
+    submit,
+    fields: fields.map((f) => ({ ...f, value: state[f.key] ?? "" })),
+    onSubmit: (values) => onSubmit(values, putAway),
+    onCancel: close,
+    onDone: () => {},
+  });
+  form.setAttribute("aria-label", name);
+  for (const [key, input] of inputs) {
+    input.dataset.focusKey = keys(`new-${key}`);
+    input.addEventListener("input", () => (state[key] = input.value));
+  }
+  cancel.dataset.focusKey = keys("new-cancel");
+  save.dataset.focusKey = keys("new-create");
+  box.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape") return;
+    e.preventDefault();
+    e.stopPropagation();
+    close();
+  });
+  box.append(form);
+  opener.setAttribute("aria-controls", id);
+
+  /** Open it (it may be open already), focus in its first field unless `focus` is false. */
+  box.show = (focus = true) => {
+    state.open = true;
+    box.hidden = false;
+    showState(true);
+    if (focus) inputs.get(fields[0].key).focus();
+  };
+  box.toggle = () => (box.hidden ? box.show() : close());
+  // Put away with no word lost, where focus is elsewhere: rows chosen in the
+  // list take its opener's place (NB-11). Not Cancel: what was typed waits in
+  // `state` for the next press of the opener.
+  box.shut = () => {
+    if (box.hidden) return;
+    state.open = false;
+    box.hidden = true;
+    showState(false);
+  };
+  box.hidden = !state.open;
+  showState(state.open);
+  return box;
 }
 
 /**

@@ -68,7 +68,7 @@ export const sortChoices = () => SORTS.map((s) => ({ value: s.value, label: s.la
  * hears the choice (null for All); `onClose(close)` is button-menu.js's.
  * `command` (`{ label, popup?, run }`) is one line more, under a hairline
  * after the choices: something to do rather than a choice, as the Notebook
- * place's Label ▾ ends in "Manage labels…". With no choices it stands alone.
+ * place's Label ▾ ends in "Manage labels." With no choices it stands alone.
  * Returns the menu's handle (`{ close(refocus) }`).
  */
 export function openListMenu({ button, id, choices, value, command = null, onPick, onClose }) {

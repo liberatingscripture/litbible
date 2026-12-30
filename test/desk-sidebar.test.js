@@ -3,7 +3,7 @@
 // Study's sidebar (src/scripts/desk/sidebar.js; Featherboa's Phase 9c,
 // SITE-FEATHERBOA.md, "The sidebar" and "Study and its places"; SD-44 to
 // SD-46, ST-17 to ST-19, ST-22, ST-68, NB-33, NB-34, SU-10, SU-11, NX-24),
-// driven in a browser DOM over a fake notebook: its five places and where
+// driven in a browser DOM over a fake notebook: its six places and where
 // each goes, a plain press on one (`onPlace`) against a modified one, the mark (Scripture at first, then `update({ open })`: a listed sheet on its line, an unlisted one on its group, folded the group's icon, kept through a redraw), Scripture's passage at its right,
 // the counts and the three most recent sheets and collections (none drawn for
 // a count of none, redrawn when the notebook changes, focus kept), the news
@@ -148,7 +148,10 @@ test("sidebarLists counts what Notes counts, and lists the three most recent she
     { id: "c2", name: "Advent series" },
     { id: "c1", name: "Gifts of the Spirit" },
   ]);
-  assert.deepEqual(sidebarLists(null), { notebook: 0, sheets: { count: 0, recent: [] }, collections: { count: 0, recent: [] } });
+  assert.deepEqual(sidebarLists(null), { notebook: 0, sheets: { count: 0, recent: [] }, collections: { count: 0, recent: [] }, labels: 0 });
+  // Two label records with one name are one label (E338).
+  const label = (id, name) => ({ id, kind: "label", name, created: at, modified: at });
+  assert.equal(sidebarLists([label("a", "Advent"), label("b", "advent"), label("c", "Lent")]).labels, 2);
 });
 
 test("besideChoices lists the sheets (not templates, never the place's own) or collections a pane beside a sheet can open, newest first (Q312)", () => {
@@ -184,6 +187,7 @@ test("the places, top to bottom, each a row of the kit's that goes to its place'
       ["notebook", "Notebook", "/study/?notebook"],
       ["sheets", "Sheets", "/study/?sheets"],
       ["collections", "Collections", "/study/?collections"],
+      ["labels", "Labels", "/study/?labels"],
       ["trash", "Trash", "/study/?trash"],
     ],
   );
@@ -228,6 +232,7 @@ test("a plain press on a place calls onPlace with it and keeps the page from loa
   const gifts = itemLinks(side, "collections")[1];
   assert.equal(press(row(side, "scripture")), true);
   assert.equal(press(row(side, "notebook")), true);
+  assert.equal(press(row(side, "labels")), true);
   assert.equal(press(row(side, "trash")), true);
   assert.equal(press(lent), true);
   assert.equal(press(gifts), true);
@@ -238,6 +243,7 @@ test("a plain press on a place calls onPlace with it and keeps the page from loa
   assert.deepEqual(heard, [
     { kind: "scripture" },
     { kind: "notebook" },
+    { kind: "label-list" },
     { kind: "trash" },
     { kind: "sheet", id: "s4" },
     { kind: "collection", id: "c1" },
@@ -281,7 +287,10 @@ test("update({ open }) moves the mark: exactly one row each time, a listed sheet
   assert.deepEqual(marked(side), ["item:All collections"]);
   side.update({ folded: true });
   assert.deepEqual(marked(side), ["collections"], "folded, on its group's icon");
+  side.update({ open: { kind: "label-list" } });
+  assert.deepEqual(marked(side), ["labels"], "Labels has no list under it, folded or not (E338)");
   side.update({ folded: false });
+  assert.deepEqual(marked(side), ["labels"]);
   side.update({ open: { kind: "trash" } });
   assert.deepEqual(marked(side), ["trash"]);
   side.update({ passage: "John 3" });
@@ -343,6 +352,8 @@ test("the counts, and the three most recent sheets and collections, then their �
   assert.equal(aside(side, "notebook").textContent, ", 4");
   assert.equal(aside(side, "sheets").textContent, ", 4");
   assert.equal(aside(side, "collections").textContent, ", 2");
+  assert.equal(aside(side, "labels").textContent, ", 1");
+  assert.equal(row(side, "labels").closest("li").querySelector(".desk-side__items") === null, true, "no names under Labels (E338)");
   assert.equal(aside(side, "trash").textContent, "");
   assert.equal(items(side, "sheets").hidden, false);
   assert.deepEqual(
@@ -371,11 +382,11 @@ test("the counts, and the three most recent sheets and collections, then their �
 
 test("a count of none draws nothing: no number, no list, no “All”", async () => {
   resetDom("http://localhost/study/");
-  const store = fakeStore(RECORDS.filter((r) => r.kind === "label"));
+  const store = fakeStore(RECORDS.filter((r) => r.kind === "trash"));
   const side = createSidebar({ store });
   document.body.append(side.el);
   await side.refresh();
-  for (const k of ["notebook", "sheets", "collections"]) assert.equal(aside(side, k).textContent, "", `${k}: no “0”`);
+  for (const k of ["notebook", "sheets", "collections", "labels"]) assert.equal(aside(side, k).textContent, "", `${k}: no “0”`);
   assert.equal(items(side, "sheets").hidden, true);
   assert.equal(items(side, "collections").hidden, true);
   assert.equal(itemLinks(side, "sheets").length, 0);
@@ -816,7 +827,7 @@ test("each part a tour points at has its name", async () => {
   assert.equal(side.el.dataset.tour, "sidebar");
   assert.deepEqual(
     [...side.el.querySelectorAll(".desk-side__place")].map((r) => r.dataset.tour),
-    ["place-scripture", "place-notebook", "place-sheets", "place-collections", "place-trash"],
+    ["place-scripture", "place-notebook", "place-sheets", "place-collections", "place-labels", "place-trash"],
   );
   assert.equal(side.newButton.dataset.tour, "new");
   assert.equal(side.helpButton.dataset.tour, "help");

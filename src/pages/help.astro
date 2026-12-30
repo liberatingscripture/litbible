@@ -405,11 +405,12 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
                   chapter’s page, Study at that chapter),
                   <a href="/study/?notebook">Notebook</a>
                   (everything you have kept, as a place in Study),
-                  <a href="/study/?sheets">Sheets</a>, and
-                  <a href="/study/?collections">Collections</a> (the lists of
-                  your sheets and your collections, as places in Study).</li>
+                  <a href="/study/?sheets">Sheets</a>,
+                  <a href="/study/?collections">Collections</a>, and
+                  <a href="/study/?labels">Labels</a> (the lists of
+                  your sheets, collections, and labels, as places in Study).</li>
                 <li><strong>In Study</strong>, the sidebar at the left lists its
-                  places: Scripture, Notebook, Sheets, Collections, and Trash
+                  places: Scripture, Notebook, Sheets, Collections, Labels, and Trash
                   (see <a href="#study-places">Places and the sidebar</a>).
                   “Help,” at its foot, has “Help for study tools,” which opens
                   this page.</li>
@@ -580,10 +581,19 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
                 in the Notebook tab, or choose saved passages and saved
                 footnotes in
                 <a href="#notebook-place">the Notebook in Study</a> and press
-                “Label…” there. The Notebook filters by a label, and the last
-                line of its Label ▾, “Manage labels…,” makes, renames, and
-                deletes them. They belong to you;
+                “Label…” there. They belong to you;
                 they are not the topics the site uses for its own chapters.
+              </p>
+              <p>
+                <strong>All your labels</strong> are in “Labels,” in Study’s
+                sidebar, each with how many saved passages and saved footnotes
+                carry it. “New label…” makes one. Choose a label and
+                press “Open,” and the Notebook shows only what
+                carries it; Label ▾ there lets it go, or changes to another. Choose
+                a label to rename it, to add everything with it to a
+                collection, or to delete it. Deleting a label deletes nothing
+                it was on. “Manage labels,” the last line of the Notebook’s
+                Label ▾, opens the same list.
               </p>
               <p>
                 A saved passage’s or saved footnote’s labels stand under it (in
@@ -861,6 +871,8 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
                   the collection it is in beside it, if it is in one. A
                   collection opens with the LIT and Search beside it (see
                   <a href="#collections">How collections work</a>).</li>
+                <li><strong>Labels</strong>, with a count, lists every label
+                  you have made (see <a href="#labels">Labels</a>).</li>
                 <li><strong>Trash</strong> holds what you have deleted or
                   removed, for {TRASH_DAYS} days (see
                   <a href="#delete-everything">The trash, and deleting
@@ -877,7 +889,7 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
               </p>
               <p>
                 <strong>The title row</strong>, across the top, names the place:
-                “Study / Scripture,” “Study / Notebook,” or “Study / Trash.” In
+                “Study / Scripture,” “Study / Notebook,” “Study / Labels,” or “Study / Trash.” In
                 a sheet or a collection, “Sheets ▾” or “Collections ▾” comes
                 before its name, and it is the whole line on their lists: a
                 menu of the others you changed most recently, then “New
@@ -942,9 +954,8 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
                 each, with no chapter names over the rows (“128 kept, sorted
                 by Newest”). The words find a saved passage by its reference
                 and labels, not by its verses’ words, which the search box
-                finds. “Manage labels…,” the last line of Label ▾, makes,
-                renames, and deletes your labels (see
-                <a href="#labels">Labels</a>).
+                finds. “Manage labels,” the last line of Label ▾, opens
+                the list of your labels (see <a href="#labels">Labels</a>).
               </p>
               <p>
                 <strong>When the text changes.</strong> If the translation
@@ -1751,11 +1762,12 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
               <p>
                 <strong>From a label:</strong> filter the Notebook by a
                 label, then Ctrl+A (⌘A on a Mac) chooses every row the filters
-                leave, and “Add to collection…” adds them. A label’s “Add all saved passages labeled Advent…,” in
-                “Manage labels…,” asks which you mean: “Only the 12 labeled Advent now,” or “These 12, and any you
+                leave, and “Add to collection…” adds them. Or choose the label in
+                “Labels,” in Study’s sidebar, and press “Add all to
+                collection…,” which asks which you mean: “Only the 12 labeled Advent now,” or “These 12, and any you
                 label Advent from now on.” The second makes a rule. A label on
-                saved footnotes has “Add all saved footnotes labeled Advent…”
-                too, with its own rule.
+                saved passages and saved footnotes both asks which of the two
+                to add, since each has its own rule.
               </p>
               <p>
                 <strong>Finding things:</strong> a collection’s place in Study
@@ -2309,8 +2321,8 @@ const feedbackLead = stage ? `Study is in ${stage}, and the site` : "The site";
                   filters and search
                   first, since they leave rows out. “Choose all,” in “More,”
                   does the same as Ctrl+A.</li>
-                <li><strong>Labels</strong>: “Manage labels…,” in the
-                  Notebook’s Label ▾, deletes them one at a time.</li>
+                <li><strong>Labels</strong>: every label. What’s labeled
+                  stays in your Notebook.</li>
                 <li><strong>All sheets</strong>: every sheet, and your own
                   templates.</li>
                 <li><strong>All collections</strong>: every collection. What’s
