@@ -9151,6 +9151,20 @@ word for word:
   **Also:** a label asked for as the Notebook opens was dropped before the
   list had read it (`showLabel`); it waits now.
   Status: built on the website, for BVJ to see on the branch's preview.
+- **E339, bug: a menu stays where it was when the window is resized.** Found
+  by Claude while building E338; BVJ, 2026-12-29: “Fix it.” The Notebook's
+  Kind ▾, Label ▾, and “Sort by” are placed once, under their button, so a
+  scroll or a resize is meant to put them away (DK6-2). A resize threw
+  instead: its target is the window, and the check for a scroll inside the
+  menu took only a Node. In Chrome the menu stayed in six resizes of ten, up
+  to about 400 pixels from its button; in the other four something else
+  closed it. Every menu of `button-menu.js` had it: the chips'
+  beside a passage, a sheet's Insert, a collection's Add, and the page of
+  labels' too.
+  **Fixed:** a resize closes it, whatever its target.
+  `test/desk-button-menu-dom.test.js` holds it, with a `contains` as strict as
+  a browser's, since happy-dom's isn't.
+  Status: fixed on the website.
 
 **Work sessions** (proposed by Claude, 2026-11-02; a grouping of the open
 items above, not a decision. E4 is folded into E9, E10 is done on the
