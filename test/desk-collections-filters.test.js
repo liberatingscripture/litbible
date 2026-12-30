@@ -82,7 +82,7 @@ test("Study has no My collections, as it has no My sheets: its sidebar names the
   const side = createSidebar({ store: null });
   document.body.append(side.el);
   const words = [...side.el.querySelectorAll(".desk-side__place .desk-side__word")].map((w) => w.textContent);
-  assert.deepEqual(words, ["Scripture", "Notebook", "Sheets", "Collections", "Trash"]);
+  assert.deepEqual(words, ["Scripture", "Notebook", "Sheets", "Collections", "Labels", "Trash"]);
   assert.ok(!side.el.textContent.includes("My "), "no place, row, or command says “My”");
   side.destroy();
 });

@@ -9174,6 +9174,29 @@ word for word:
   E336 was checked). They wait until Study has drawn (`studyDrawn`,
   `test/helpers/browser-env.mjs`).
   Status: built on the website, for BVJ to see on the branch's preview.
+- **E338, wish: labels are easier to find.** BDR's ask 63 passed on BVJ's
+  wish, from testing Android 1.6, for a place that lists every label. BVJ,
+  2026-12-29, told that “Manage labels…” is one: “yeah, that exists; it's
+  just not quite the same as it is handled in the app, where it is
+  prominent. It's possible on the site, just more buried.” Claude showed
+  pictures of four ways; BVJ sent two of the Android app's screens (its
+  Notebook opening with Collections and Labels as rows with counts, and its
+  page of labels), then: “build the Labels row in the sidebar.”
+  **Built:** “Labels” in Study's sidebar, after Collections, with its count,
+  and in the header's Study menu. It opens a page of labels (`/study/?labels`)
+  drawn as the list of collections is, each with how many saved passages and
+  saved footnotes carry it. A label opens the Notebook with only those. “New
+  label…,” Rename…, Add all to collection…, and Delete… are there, and the
+  Manage labels window is gone; Label ▾'s last line and an old `#labels` link
+  go to the page. The filter and the labels beside each reference are as they
+  were, and nothing is added over the Notebook's list.
+  **Claude's choices, for BVJ to see,** are in Q496
+  (`SITE-FEATHERBOA-BUILD.md`): Delete… asks every time now, and takes several
+  labels at once. The decision is in `SITE-FEATHERBOA.md`, "Labels in the
+  sidebar."
+  **Also:** a label asked for as the Notebook opens was dropped before the
+  list had read it (`showLabel`); it waits now.
+  Status: built on the website, for BVJ to see on the branch's preview.
 
 **Work sessions** (proposed by Claude, 2026-11-02; a grouping of the open
 items above, not a decision. E4 is folded into E9, E10 is done on the

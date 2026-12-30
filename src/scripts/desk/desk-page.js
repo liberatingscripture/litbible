@@ -30,6 +30,8 @@
 //   same pane. New sheet… and New collection… (the sidebar's New…, the
 //   line's menu, `&new` in the address) open that list with its templates
 //   or its form (`newRecord`).
+// - **"Labels"** (E338) is a page alone too (labels-pane.js). A label opened
+//   there shows the Notebook with only what carries it (`openLabel`).
 // - **A sheet someone shared** (`?shared`, Phase 11d; SH-42) is a place
 //   alone too, keeping nothing: the sheet the tab's history entry holds
 //   (sheets.astro's head script puts it there), read only in its own pane
@@ -103,6 +105,7 @@
 //   every body goes when another place opens.
 
 import { collectionName, holdsItem } from "../../lib/desk-collections.mjs";
+import { notebookAnchor } from "../../lib/desk-notebook-place.mjs";
 import { sheetName } from "../../lib/desk-sheet-passages.mjs";
 import {
   FOLLOWERS,
@@ -211,8 +214,11 @@ import { setSharedOpener } from "./sheets/sheet-file.js";
 /** Scripture's place: where "Open in Scripture" goes, and the Trash's Search. */
 const SCRIPTURE = Object.freeze({ kind: "scripture" });
 
+/** The page of labels: where "Manage labels" goes (E338). */
+const LABELS = Object.freeze({ kind: "label-list" });
+
 /** The line's word for a place there is one of (a sheet's and a collection's line is its group and its name; a shared sheet's, these words and its name). */
-const PLACE_WORDS = { scripture: "Scripture", notebook: "Notebook", trash: "Trash", shared: "Shared sheet" };
+const PLACE_WORDS = { scripture: "Scripture", notebook: "Notebook", trash: "Trash", "label-list": "Labels", shared: "Shared sheet" };
 
 /** Each kind of record's group, as the line names it ("Sheets ▾"). */
 const GROUPS = { sheet: "Sheets", collection: "Collections" };
@@ -221,7 +227,7 @@ const GROUPS = { sheet: "Sheets", collection: "Collections" };
 const MENU_MAX = 10;
 
 /** The address's parameters this page reads, which a place's address leaves out; any other is kept. */
-const PAGE_PARAMS = ["place", "layout", "greek", "intro", "desk-tour", "sheet-tour", "notebook", "trash", "sheet", "collection", "sheets", "collections", "new", "present", "shared", "part"];
+const PAGE_PARAMS = ["place", "layout", "greek", "intro", "desk-tour", "sheet-tour", "notebook", "trash", "sheet", "collection", "sheets", "collections", "labels", "new", "present", "shared", "part"];
 
 /** The least height the panes are cut to (fitHeight). */
 const MIN_HEIGHT = 160;
@@ -368,7 +374,10 @@ async function start() {
   // opened once the tabs are drawn (below); `&layout=reading`, which stood
   // for Read View, is ignored (RP-43).
   const address = parseAddress("/study", location.search);
-  const arrival = address.place ?? SCRIPTURE;
+  // An old /notebook#labels, which forwards to the Notebook with its anchor, is the page of labels now (E338).
+  const wantsLabels = address.place?.kind === "notebook" && notebookAnchor(location.hash).open === "labels";
+  if (wantsLabels) history.replaceState(history.state, "", `${location.pathname}${location.search}`);
+  const arrival = wantsLabels ? LABELS : address.place ?? SCRIPTURE;
   state = arrive(state, { place: arrival, at: address.at, greek: null }, placeCtx(arrival, null));
   const wantsTour = new URLSearchParams(location.search).has("desk-tour");
   const wantsSheetTour = new URLSearchParams(location.search).has("sheet-tour");
@@ -1801,6 +1810,13 @@ async function start() {
     },
     // A collection's place, from its tab's "Open Wilderness" (ST-43).
     showCollection: (id) => goToPlace({ kind: "collection", id }, { focus: true }),
+    // The page of labels, from the last line of the Notebook's Label ▾, and
+    // back from it: the Notebook with only what carries one label (E338).
+    showLabels: () => goToPlace(LABELS, { focus: true }),
+    openLabel: (id) => {
+      goToPlace({ kind: "notebook" });
+      own?.showLabel(id);
+    },
     // A sheet's place, from the Sheet tab's "Open “Echo study”" (ST-39).
     openSheet: (id) => goToPlace({ kind: "sheet", id }, { focus: true }),
     // Study's empty state in the Notebook tab, while the notebook holds nothing

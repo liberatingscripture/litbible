@@ -97,8 +97,9 @@ async function openList(records = notebook(), { readVerses = async () => "" } = 
   const store = fakeStore(records);
   const moves = [];
   const said = [];
+  const went = [];
   const list = createNotebookList({
-    env: { store, ctx, showPassage: (p) => moves.push(p) },
+    env: { store, ctx, showPassage: (p) => moves.push(p), showLabels: () => went.push("labels") },
     announce: (m) => said.push(m),
     readLines: async () => null,
     readVerses,
@@ -107,7 +108,7 @@ async function openList(records = notebook(), { readVerses = async () => "" } = 
   open.push(list);
   await settle();
   await settle();
-  return { list, el: list.el, store, moves, said };
+  return { list, el: list.el, store, moves, said, went };
 }
 
 const rowsOf = (el) => [...el.querySelectorAll('[role="option"]')];
@@ -209,38 +210,45 @@ test("a bookmark's mark in the list follows its state, and its line keeps its wo
   }
 });
 
-test("Label ▾ ends in “Manage labels…,” and holds it alone before there is a label; #labels opens the same window (E332)", async () => {
-  const winName = () => document.querySelector(".desk-manage-labels .lit-window__title")?.textContent;
-  const closeWindow = () => document.querySelector(".desk-manage-labels .lit-panel__close").click();
-  const { el, list } = await openList();
-  assert.equal([...el.querySelectorAll("button")].some((b) => b.textContent === "Manage labels…"), false, "no button of its own in the row");
+test("Label ▾ ends in “Manage labels,” and holds it alone before there is a label; it and #labels go to Study's page of labels (E332, E338)", async () => {
+  const { el, list, went } = await openList();
+  assert.equal([...el.querySelectorAll("button")].some((b) => /Manage labels/.test(b.textContent)), false, "no button of its own in the row");
   const label = el.querySelector('[data-filter="labelId"]');
   click(label);
   const lines = [...menuOf(label).querySelectorAll('[role^="menuitem"]')];
-  assert.equal(lines.at(-1).textContent, "Manage labels…");
+  assert.equal(lines.at(-1).textContent, "Manage labels", "no ellipsis: it goes to a page");
   assert.equal(lines.at(-1).getAttribute("role"), "menuitem", "something to do, not a choice");
-  assert.equal(lines.at(-1).getAttribute("aria-haspopup"), "dialog");
+  assert.equal(lines.at(-1).hasAttribute("aria-haspopup"), false);
   assert.equal(lines.at(-1).previousElementSibling.getAttribute("role"), "separator");
   click(lines.at(-1));
   await settle();
-  assert.equal(winName(), "Manage labels");
+  assert.deepEqual(went, ["labels"]);
   assert.deepEqual(ids(el), ORDER, "it filters nothing");
-  closeWindow();
-  await settle();
-  assert.equal(winName(), undefined);
   list.open("#labels");
-  await settle();
-  assert.equal(winName(), "Manage labels");
-  closeWindow();
-  await settle();
+  assert.deepEqual(went, ["labels", "labels"]);
 
   const none = await openList(notebook().filter((r) => r.kind !== "label"));
   const button = none.el.querySelector('[data-filter="labelId"]');
   assert.equal(button.hidden, false, "the way to a first label");
   click(button);
-  assert.deepEqual([...menuOf(button).querySelectorAll('[role^="menuitem"]')].map((l) => l.textContent), ["Manage labels…"]);
+  assert.deepEqual([...menuOf(button).querySelectorAll('[role^="menuitem"]')].map((l) => l.textContent), ["Manage labels"]);
   assert.equal(menuOf(button).querySelector('[role="separator"]'), null);
   click(button);
+});
+
+test("a label asked for as the list is made narrows it once the notebook is read (E338)", async () => {
+  const records = notebook();
+  const label = records.find((r) => r.kind === "label");
+  const list = createNotebookList({ env: { store: fakeStore(records), ctx, showPassage: () => {} }, readLines: async () => null, readVerses: async () => "" });
+  document.body.append(list.el);
+  open.push(list);
+  list.showLabel(label.id);
+  await settle();
+  await settle();
+  const button = list.el.querySelector('[data-filter="labelId"]');
+  assert.equal(button.textContent.trim(), label.name);
+  assert.equal(document.activeElement === button, true, "focus on Label ▾, which lets it go");
+  assert.ok(ids(list.el).length > 0 && ids(list.el).every((id) => records.find((r) => r.id === id).labels?.includes(label.id)));
 });
 
 test("a click chooses a row alone and takes the LIT tab beside to its verse; Ctrl adds and Shift reaches, moving nothing (NB-08, NB-13)", async () => {

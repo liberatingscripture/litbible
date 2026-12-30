@@ -68,8 +68,8 @@
 // chapter in view changes, and the row shows while the list holds two marks,
 // or one with a filter on. The whole notebook's words filter and choosing rows
 // to act on them stay the place's (notebook-list.js); labels (M8) are made
-// there (Manage labels…) and put on a bookmark there, in its window, or with
-// its row's "Label…".
+// on Study's page of labels (labels-pane.js) and put on a bookmark there, in
+// its window, or with its row's "Label…".
 //
 // This is also what "What I've kept" was (E17, BVJ, 2026-11-02; the notebook
 // page's list until Featherboa's Phase 10): a count in words, and the list

@@ -46,7 +46,7 @@ file as it ships; a bug or preference BVJ raises in daily use goes in
 |-------|------|---------|
 | `/notebook` | `notebook.astro` | The notebook page's old address: since Phase 10 it forwards at once to `/study/?notebook`, keeping its query and anchor (rule 13). No Layout; noindex, out of the sitemap (a `notebook/` prefix rule in `astro.config.mjs`) and Pagefind |
 | `/help` | `help.astro` (`desk-help.css`) | **The site's help page, under About, not Study's** (BVJ, 2026-12-22; Q494): Study is the page at /study, and the Notebook, sheets, collections, and the Greek are named beside it, never as its parts. It opens with reading (`src/pages/CLAUDE.md`), then one page for all of them (BVJ, 2026-11-07). `/notebook/help/` redirects to it, `/desk/help` and `/study/help` don't (`redirects` in `astro.config.mjs`; the static redirect page drops a `#fragment`, so link `HELP_HREF`/`WAYS_HREF`, never the old address). A static page that reads without the desk, on any device: indexed and in the sitemap since Study's beta opened (queue Q386), and out of Pagefind. **A feature that adds a pane, a menu item, or a sheet tool gets its sentence there**; counts come from `MAX_PANES` and `TRASH_DAYS`, never typed. **Its verbs, the tours', and every message of Study's** (BVJ, 2026-12-21, E331; `test/helpers/featherboa-labels.mjs`): a control, key, row, word, or verse number is pressed, never clicked, picked, selected, or chosen; words dragged over are selected; choosing is between options. Parts of topics with a contents list (`parts` in its frontmatter; E125): a new topic gets a row there, an old `id` stays on its topic's heading, and nothing is folded away (`test/desk-help-page.test.js`) |
-| `/study` | `study.astro` | Study, the Study Desk as a page of its own (D9): its title row, its sidebar, and one to three panes of tabs. noindex, out of the sitemap and Pagefind. Where Study isn't (a phone, a tablet, no JavaScript) it is Study's sentence and the two stores (`SMALL_SCREEN_LINE`; `test/featherboa-small-screens.test.js`), as on a computer where Study couldn't start (rule 1). `?desk-tour` starts its tour; `?notebook`, `?sheet=`, `?collection=`, `?trash`, `?shared` (a sheet someone shared), and the lists `?sheets` and `?collections` are its places (rule 18, with `&new` and `&present`), and `?sheet-tour` starts the Sheets tour in the list's place. **`/desk` and `/desk/help`, its old addresses, don't forward** (ST-12): they are the 404 page, which guesses nothing for them. See "The rules", rule 18 |
+| `/study` | `study.astro` | Study, the Study Desk as a page of its own (D9): its title row, its sidebar, and one to three panes of tabs. noindex, out of the sitemap and Pagefind. Where Study isn't (a phone, a tablet, no JavaScript) it is Study's sentence and the two stores (`SMALL_SCREEN_LINE`; `test/featherboa-small-screens.test.js`), as on a computer where Study couldn't start (rule 1). `?desk-tour` starts its tour; `?notebook`, `?sheet=`, `?collection=`, `?trash`, `?shared` (a sheet someone shared), and the lists `?sheets`, `?collections`, and `?labels` are its places (rule 18, with `&new` and `&present`), and `?sheet-tour` starts the Sheets tour in the list's place. **`/desk` and `/desk/help`, its old addresses, don't forward** (ST-12): they are the 404 page, which guesses nothing for them. See "The rules", rule 18 |
 | `/sheets` | `sheets.astro` | A sheet's old address (3i), which **since Phase 11d forwards to Study** (its head script): a sheet, the list, `?sheet-tour`, or a shared sheet (`#share1.<data>`, to `?shared` by its history entry) to its place there. It stays for what only it hosts: the presenter view's window (`&view=presenter`) and a shared sheet where Study isn't; its own list and editor went in Phase 13 (SH-40). Same treatment as `/study`. Routes in full: `sheets/CLAUDE.md`, "The ways in" and rules 19 to 21 |
 | `/collections` | `collections.astro` | The collections page's old address (D13), which **since Phase 11d forwards to Study** as `/notebook` does: `?id=` to the collection's place, anything else to the list, with a meta refresh to the list without scripts and no Layout. noindex, out of the sitemap (a `collections` rule in `astro.config.mjs`). Its rules: `collections/CLAUDE.md` |
 
@@ -604,8 +604,8 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        first row chosen (`placeAsk`, E275). It prints as the list of what is kept, as filtered (BA152;
        More's Print…). A row is its mark, its reference, chips, kind, and
        day, then its words, the LIT's in gray (a saved passage's two lines
-       from `verse-words.js`; E332). Manage labels… (`manage-labels.js`) ends
-       its Label ▾, the Back up window (`backup-window.js`) the foot line's. Its old
+       from `verse-words.js`; E332). Manage labels ends
+       its Label ▾ and goes to the page of labels ("Labels," below), the Back up window (`backup-window.js`) the foot line's. Its old
        page, `/notebook`, forwards there with its query and anchor, which
        `notebookAnchor` opens (`#backup`, `#labels`, `#whats-new`, `#q=`).
        **/study/ and /sheets/ hide their note for where Study isn't under
@@ -659,7 +659,7 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        deletion. **Deleting in bulk is each place's own** (BVJ, 2026-12-10,
        Q491): a list's Choose all
        (Ctrl+A), then Delete…, one undoable step, and the Trash's "Empty
-       trash…," which isn't. Labels go one at a time in Manage labels….
+       trash…," which isn't. Labels go from their page.
      - **Labels** (`desk-labels.mjs`): M8's tags, on saved passages and saved
        footnotes (E324; bookmarks' from E149 until then; `LABELED_KINDS`;
        others' stored labels stay), names unique ignoring case
@@ -671,6 +671,15 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        it (`labelIds`). Anything new
        that reads labels goes through `liveLabels`, `labelMap`, `labelsOf` or
        `shownLabels`, never the raw records, or the label shows twice.
+       **Their page is a place of Study's, `?labels`** (E338; BVJ,
+       2026-12-29: “build the Labels row in the sidebar”; the kind
+       `label-list`, `labels-pane.js` over `desk-label-list.mjs`), in place of
+       the Manage labels window: a listbox as the lists' (`choose-rows.js`),
+       with New label… (`formUnderButton`, `name-window.js`), Rename…, Add all
+       to collection… (`openAddLabel`), and Delete…. A label is no place, so
+       it isn't in `LISTS`: opening one is `env.openLabel`, the Notebook
+       narrowed to it (`showLabel`, which waits for the list's first read).
+       The sidebar's row has a count and never names under it (BVJ's choice).
      - **Saved passages** (format kind 13, `savedPassage`;
        `desk-saved-passages.mjs`, `desk/save-choices.js`,
        `desk/saved-passage-form.js`, `desk/label-boxes.js`; E324, BVJ
@@ -1011,7 +1020,7 @@ one only for what happy-dom can't do (layout, a real IME) or a CSS rule.
        `openingPlace` says, then as left; a sheet opened from its
        collection brings that collection. **The address names the place**
        (`placeAddress`: `?notebook`, `?sheet=`, `?collection=`, `?trash`,
-       the lists `?sheets` and `?collections`, which keep nothing and
+       the lists `?sheets`, `?collections`, and `?labels` (alone, with no `&new`), which keep nothing and
        whose pane, renamed, becomes the place of a record opened from it,
        and `?shared`, which keeps nothing and is never restored;
        `sheets/CLAUDE.md`, rule 21):

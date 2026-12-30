@@ -5,8 +5,9 @@
 // work the same way"; NB-08, NB-11). The rules are desk-choose.mjs's; this is
 // the press, the keys, and the Tab stop, one way for every list whose rows are
 // `[role="option"][data-key]` in a `role="listbox"`: the tabs beside a sheet
-// (sheets/offer-rows.js) and Study's lists of sheets and of collections
-// (sheets/my-sheets.js, collections/collection-list.js). The Notebook's list
+// (sheets/offer-rows.js) and Study's lists of sheets, of collections, and of
+// labels (sheets/my-sheets.js, collections/collection-list.js,
+// labels-pane.js). The Notebook's list
 // (notebook-list.js) chose rows first and keeps its own copy.
 //
 // - **A press chooses**: a click chooses the row alone, Ctrl (⌘) adds it or

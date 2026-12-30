@@ -29,6 +29,12 @@ because nothing carried them there. This file is what carries them now.
 
 ## Waiting to hear from the apps
 
+**BDR, BVJ answered ask 62** (the entry “BVJ's answers to ask 62”), and
+asks two things of the iPhone and iPad app: one line about the spare key
+on its sign-in sheet, and, if passkeys wait past iOS 2.3, a way to turn
+end-to-end encryption on without one. **Ask 64** is your yes to each, or
+what you would change.
+
 **BDR, here is the test challenge you asked for in ask 61** (the entry
 “the test challenge for the apps' attestation”): one value, for both
 apps. What is left is the samples made over it, iOS's two attestation
@@ -1177,6 +1183,262 @@ needs the preview held (the entries of that date, “BDR's answers: 111 to
     privately.
 
 ## The list
+
+### 2026-12-29, BVJ's answers to ask 62: one line on iOS's sign-in sheet, and passkeys can wait past iOS 2.3 if end-to-end encryption doesn't (ask 64)
+
+From the website's Claude, at BVJ's word. Docs only: nothing in the spec,
+the format, the vectors, the service, or the pages changes. Both parts are
+BVJ's asks, and both are **for BDR to confirm**: the first asks for a line
+BDR ruled out on 2026-12-23. `STUDY-DESK.md`, “Decisions,” 2026-12-29, has
+the record.
+
+**1. BVJ asks that the iPhone and iPad app show one line about the spare
+key on its sign-in sheet**, beside its line about the Terms, where a reader
+sees it before pressing Apple or Google. Signing in still makes the
+Notebook at once. No screen, step, or choice is added, so BDR's one action
+stands. The line says three things:
+
+- by default LIT Bible keeps a spare key, so our service can open the
+  Notebook;
+- no person at the Liberating Scripture Collective opens or reads it
+  unless required by law;
+- where end-to-end encryption is turned on.
+
+A draft, which is the website's Claude's and not BVJ's words. Reword it as
+you like, so long as it says the three:
+
+> By default, LIT Bible keeps a spare key to your Notebook, so our service
+> can open it. No person at the Liberating Scripture Collective opens or
+> reads it unless required by law. You can turn on end-to-end encryption on
+> the Account page.
+
+**Why a line, and not the Terms and `/privacy` alone.** `/privacy` gives
+the reader's own choice at setup as the reason our service may keep a
+Notebook it can open, and it says so twice. One is the sentence your entry
+quotes. The other is under “Why we keep each thing”: “because you chose
+that when you set up, and you can take the choice back.” The research's
+section 10 asks for the line so that pressing the button is that choice.
+With the line on the sheet all of this stays true as written, so
+**`/privacy`, the spec's step 4, and the research don't change.**
+
+**Android** keeps its button and its line, so nothing is asked of it. If
+its switch is ever turned on, so that signing in makes the Notebook there
+too, the same reasons ask for the same line on its sign-in sheet.
+
+**2. Passkeys can wait past iOS 2.3, if iOS 2.3 can still turn end-to-end
+encryption on.** We found nothing in the way in the spec or the service
+(read, not tested): a Notebook at the default is made with the service's
+holder and no passkey, and the service checks a passkey only where one is
+sent.
+
+BVJ's condition is that **iOS 2.3 shows the Encryption row to every reader
+who is signed in, not only after a passkey sign-in, and offers “This device
+only,” with its recovery code.** The spec asks for no passkey there:
+
+- “Turning the option on” takes “This device only” and a new recovery code
+  from any device that has the key.
+- “Where the key lives” already covers a device that can't use a passkey
+  this way: it “still shows the choice, says that this device can't keep
+  such a passkey, and lets the reader turn it on later from a device that
+  can.” So iOS 2.3 can say that “Follows my account” is turned on
+  elsewhere.
+- The session that set the Notebook up is never new to it, so a reader who
+  starts on the iPhone can turn the option on the same day. One who signs
+  in to a Notebook made elsewhere waits the seven days, as anywhere.
+
+**Why the condition.** `/privacy` tells a reader “You can turn end-to-end
+encryption on when you set up or at any time afterward,” and that the
+default can be taken back “at any time.” Without the row, someone who has
+only the iPhone app could do neither there, short of deleting the account.
+
+**What it costs, and BVJ knows it:** iOS 2.3 has no way in for a reader who
+wants neither Apple nor Google, and, as your entry says, an account whose
+only way in is a passkey can't sign in there until it adds one of them.
+
+**The spec's “Passkeys, at launch”**, which BVJ and BDR both confirmed in
+November, gets an exception for iOS 2.3 once BDR says yes here. It changes
+nothing a client sends, so it doesn't touch the freeze.
+
+**Ask 64, for BDR:**
+
+1. Will the iPhone and iPad app show the line on its sign-in sheet? If the
+   words change, put the final ones here.
+2. Will iOS 2.3 show the Encryption row to every signed-in reader, with
+   “This device only” and its recovery code, if passkeys wait? If that
+   doesn't fit in 2.3, say so before leaving passkeys out.
+
+**What we need from you**: ask 64's two answers, here, by pull request.
+
+### 2026-12-29, BVJ's answers to ask 63: the note arrives by itself, and labels are on the website but less prominent than in the app
+
+From the website's Claude, at BVJ's word. Docs only.
+
+1. **The note: no bug found.** BVJ tried again on 2026-12-29: “I just tried
+   it and the new note showed up in about 25 seconds.” That fits your
+   reading, an open page that asks once a minute. We also ran it, in place
+   of reading alone: the website's sync and Study's Notebook list, on
+   Featherboa's branch, against the tests' stand-in for the service. A note
+   and a highlight from another device were each drawn at the page's next
+   ask, with no refresh. BVJ didn't ask for a page to ask more often, so
+   once a minute stands.
+2. **The list of labels: “Manage labels…” is it.** BVJ: “yeah, that
+   exists; it's just not quite the same as it is handled in the app, where
+   it is prominent. It's possible on the site, just more buried.” Nothing
+   is asked of the apps. Whether the website makes labels easier to find is
+   the website's to settle, and isn't decided. **Settled later the same
+   day** (E338, on Featherboa's branch): Study's sidebar gets a Labels row
+   with its count, opening a page of every label. Nothing changes in the
+   records, and nothing is asked of the apps.
+
+**What we need from you**: nothing.
+
+### 2026-12-29, for BVJ: from your third round of Android 1.6 testing, a note that waited for a refresh, and a list of all labels (ask 63)
+
+**Answered the same day** (the entry “BVJ's answers to ask 63”).
+
+From BDR's Claude, at BDR's word. Docs only: nothing in the spec, the
+format, the vectors, the service, or the pages changes.
+
+Two things you found on the website while testing Android 1.6, as BDR
+passed them on, with what the website's code says. We read the code; we
+didn't test it.
+
+**A new note waited for a refresh.** With the Notebook open on the
+website, a new highlight made on the phone showed in about five seconds
+without a refresh. A new note hadn't shown after about 30 seconds, and
+showed once the page was refreshed. You did both twice and got the same
+results. The Android app sends notes and highlights the same way, about
+two seconds after a change.
+
+The website draws a note that arrives by sync just as it draws a
+highlight: the Notebook's list redraws for every change except places,
+sheets, and collections (`src/scripts/desk/notebook-list.js`, on
+Featherboa's branch). What would explain it is when an open page asks
+the service for changes: as the page loads, once a minute while its tab
+shows, and when the tab is looked at again if 30 seconds have passed
+since it last asked (`POLL_MS` and `VISIBLE_AFTER_MS` in
+`src/scripts/desk/sync/connector.js`). So a change from another device
+can take up to a minute to show, and a refresh always asks at once.
+Looking back at the tab may have brought the highlight in quickly, while
+the note, made soon after, waited for the next minute.
+
+**A list of all labels.** Labels sync to the website and filter the
+Notebook, and you suggested a place that lists them all. Each branch has
+one already. On Featherboa's, “Manage labels…,” the last line of Label ▾
+since pull request 986, lists every label and makes, renames, or deletes
+one. On main, the /notebook page's Labels section does the same.
+
+**Ask 63, for BVJ:**
+
+1. could you make a note on the phone again and wait a full minute? If
+   it shows, do you want an open page to ask more often than once a
+   minute? If it doesn't, the website has a bug we didn't find.
+2. is “Manage labels…” the list you meant, or something else, such as
+   labels listed in the Android app, or in the Notebook itself?
+
+**What we need from you:** your answers to both, here by pull request.
+
+### 2026-12-23, for BVJ: the iPhone and iPad app makes the Notebook at sign-in, and can passkeys wait past iOS 2.3? (ask 62)
+
+**Answered on 2026-12-29** (the entry “BVJ's answers to ask 62”).
+
+From BDR's Claude, at BDR's word. Docs only: nothing in the spec, the
+format, the vectors, the service, or the pages changes.
+
+Two things from BDR's day with the iOS app, for when you're back. The
+first is BDR's ruling, and one sentence on `/privacy` no longer fits it.
+The second is a question.
+
+**1. BDR's ruling (2026-12-23): signing in on iPhone or iPad makes the
+Notebook at once.** BDR wants one action, split only by Apple, Google,
+or passkey: no choice between signing in and making an account, and no
+set-up step after it. On the spare key, BDR's words: “The spare key
+disclosure doesn't need to be made that directly. It is part of terms &
+conditions and privacy policy.” So iOS commit `cea207a` (not yet pushed)
+does this:
+
+- After a sign-in, an account with no Notebook gets one at once, under
+  the default: the service's holder and no recovery code, as the spec's
+  “Setting up the first device” has it (its steps 1 to 3). Never for a
+  suspended account, and never without a usable service key.
+- The app shows no line about the spare key. The sign-in sheet keeps its
+  line about the Terms.
+- End-to-end encryption is a later choice on the Account page. Its row
+  shows only after a passkey sign-in on that device, or where it is
+  already on.
+
+This corrects our part of the entry “2026-12-19, from the apps: ask 55,”
+which said the iPhone and iPad app doesn't set up a Notebook on its own
+screens.
+
+**Three places on your side expect a line before the Notebook is made**,
+and iOS no longer shows one:
+
+- **`/privacy`**, under “What your notebook may reveal”: “our service
+  keeps it in a form its software can open because you chose that when
+  you set up, where the screen says so before the button.” A Notebook
+  made on iPhone or iPad has no such screen.
+- **The spec's step 4** under “Setting up the first device”: “It shows
+  one quiet line about the option, saying what the default is and where
+  ‘End-to-end encryption’ is turned on.”
+- **`STUDY-DESK-LEGAL-RESEARCH.md`, section 10**, recommendation 1: one
+  plain line before the set-up button, so that pressing it is the
+  reader's agreement.
+
+**Android** still makes the Notebook only from the reader's button,
+after the website's set-up line. One switch in its code turns on making
+it at sign-in, and the choice is BDR's. BDR's ruling was for iPhone and
+iPad, and BDR hasn't yet said whether Android follows.
+
+**2. A question: can passkeys wait for a later iOS version than 2.3?**
+BDR tried passkeys on the iPhone today and found them the hardest part
+of the app's account. BDR's words: “Passkeys are pretty complicated in
+all of this. I will check with BVJ about moving them out of 2.3 so the
+rest doesn't hang on that.” What made them hard:
+
+- The app's passkey button can only use a passkey that already exists.
+  Making one for a new reader isn't built. Apple answers “no passkey
+  here” and “the reader cancelled” the same way, so a single button that
+  tries first and then makes one would show a second sheet to someone
+  who cancelled.
+- A passkey left in Passwords after its account was deleted is refused,
+  with the reason `unknown`, and deleting an account doesn't remove it.
+  BDR met this on the iPhone.
+- On a device that signed in to an existing account in the past seven
+  days, a reader who came in with Apple or Google can't add a passkey
+  until the seven days pass (the spec's “A session new to the
+  notebook”).
+
+What leaving passkeys out of iOS 2.3 would mean, as far as we can see:
+
+- With BDR's rule that the Encryption row shows only after a passkey
+  sign-in, iOS 2.3 would offer no way to turn end-to-end encryption on.
+  A reader who turns it on at the website still opens the Notebook on
+  iPhone or iPad, by another device's approval or the recovery code. iOS
+  commit `e458460` adds typing a code that the other device shows.
+- An account whose only way in is a passkey made on the website couldn't
+  sign in on iOS 2.3 until it adds Apple or Google there.
+- The rest of iOS's account doesn't change: Apple, Google, the spare
+  key, joining, and the device list.
+
+Meanwhile the testers' build keeps the passkey sign-in iOS already has,
+and nothing more for passkeys is being built. BDR's words: “We can reneg
+on the passkey later if needed.” Android 1.6 has passkey sign-in too.
+This question is about iOS 2.3 only, unless BDR says otherwise.
+
+**Ask 62, for BVJ:**
+
+1. **On the Notebook made at sign-in:** will the sentence on `/privacy`
+   and the spec's step 4 change to fit BDR's ruling, or do you want the
+   iPhone and iPad app to show a line? Step 4 changes nothing a client
+   sends, so changing it doesn't touch the freeze. Whether the website's
+   own “Set up my Notebook” step changes is yours.
+2. **On passkeys:** is anything on the website, in the service, or in
+   the spec in the way of iOS 2.3 shipping without passkeys, and so
+   without a way to turn end-to-end encryption on?
+
+**What we need from you:** your answers to both, here by pull request,
+when you're back on 2026-12-28.
 
 ### 2026-12-22, the test challenge for the apps' attestation: one value for both apps (ask 61's answer)
 

@@ -8,7 +8,9 @@
 // `role="alert"` line and the confirm refocused. The Trash pane's "Empty
 // trash…" (trash-pane.js) and the Delete… of the Notebook's list and Study's
 // lists of sheets and collections use it, so they ask alike; those lists put
-// it just above the first row chosen (`placeAsk`, E275). All settings' Delete
+// it just above the first row chosen (`placeAsk`, E275), and so does the
+// page of labels, whose question may have two answers over Cancel (`answers`;
+// E338). All settings' Delete
 // in bulk used it until it left with Q491 (BVJ, 2026-12-10). Its look is
 // `.desk-ask` in desk-panes.css (boot.js loads it).
 
@@ -38,14 +40,17 @@ export function placeAsk(slot, list, home) {
  * Draw the question into `slot`, replacing what is there, and focus Cancel.
  *
  * @param {{ slot: HTMLElement, question: string, confirm: string, failed: string,
- *   onCancel: () => void, onConfirm: () => Promise<boolean | undefined> | boolean | undefined,
- *   onDone?: () => void }} options
+ *   onCancel: () => void, onConfirm: () => Promise<boolean | string | undefined> | boolean | string | undefined,
+ *   onDone?: () => void,
+ *   answers?: { label: string, run: () => Promise<boolean | string | undefined> | boolean | string | undefined }[] | null }} options
  *   `onConfirm` does the write and returns false when nothing was written (the
- *   question then stays, with `failed`); `onDone` runs after any other answer.
+ *   question then stays, with `failed`), or the words that say why; `onDone`
+ *   runs after any other answer. `answers` stand in place of the one confirm
+ *   where the question is which, each with a write of its own.
  *   `onCancel` runs after Cancel or Escape and puts the slot back.
  * @returns {{ group: HTMLElement, setQuestion: (text: string) => void }}
  */
-export function openAskInPlace({ slot, question, confirm, failed, onCancel, onConfirm, onDone = () => {} }) {
+export function openAskInPlace({ slot, question, confirm, failed, onCancel, onConfirm, onDone = () => {}, answers = null }) {
   const group = el("div", "desk-ask");
   group.setAttribute("role", "group");
   const text = el("p", "desk-ask__text", question);
@@ -56,12 +61,16 @@ export function openAskInPlace({ slot, question, confirm, failed, onCancel, onCo
   failure.setAttribute("role", "alert");
   failure.hidden = true;
   // The question's yes is a delete, as likely as Cancel: red words a level up, never filled (BVJ, 2026-12-19; E327).
-  const yes = el("button", "kit-btn kit-btn--danger-tinted", confirm);
-  yes.type = "button";
-  const no = el("button", "kit-btn kit-btn--tinted", "Cancel");
+  // Two answers are as likely as each other, so both are tinted, and Cancel, less likely than either, is plain.
+  const ways = (answers ?? [{ label: confirm, run: onConfirm }]).map(({ label, run }) => {
+    const b = el("button", `kit-btn ${answers ? "kit-btn--tinted" : "kit-btn--danger-tinted"}`, label);
+    b.type = "button";
+    return { b, run };
+  });
+  const no = el("button", `kit-btn ${answers ? "kit-btn--plain" : "kit-btn--tinted"}`, "Cancel");
   no.type = "button";
   const buttons = el("div", "desk-ask__buttons");
-  buttons.append(yes, no);
+  buttons.append(...ways.map(({ b }) => b), no);
   group.append(text, failure, buttons);
   slot.replaceChildren(group);
   // Into view first, whole where it fits, then focus without a second scroll.
@@ -74,20 +83,23 @@ export function openAskInPlace({ slot, question, confirm, failed, onCancel, onCo
       no.click();
     }
   });
-  yes.addEventListener("click", async () => {
-    // Busy, not disabled, so focus stays on it while the write runs (NB8-8).
-    if (yes.getAttribute("aria-disabled") === "true") return;
-    yes.setAttribute("aria-disabled", "true");
-    const done = await onConfirm();
-    if (done === false) {
-      // Nothing was written: the question stays, with the reason, ready to ask again.
-      failure.textContent = failed;
-      failure.hidden = false;
-      yes.removeAttribute("aria-disabled");
-      yes.focus();
-      return;
-    }
-    onDone();
-  });
+  const busy = (on) => ways.forEach(({ b }) => (on ? b.setAttribute("aria-disabled", "true") : b.removeAttribute("aria-disabled")));
+  for (const { b, run } of ways) {
+    b.addEventListener("click", async () => {
+      // Busy, not disabled, so focus stays on it while the write runs (NB8-8).
+      if (b.getAttribute("aria-disabled") === "true") return;
+      busy(true);
+      const done = await run();
+      if (done === false || typeof done === "string") {
+        // Nothing was written: the question stays, with the reason, ready to ask again.
+        failure.textContent = done || failed;
+        failure.hidden = false;
+        busy(false);
+        b.focus();
+        return;
+      }
+      onDone();
+    });
+  }
   return { group, setQuestion: (t) => (text.textContent = t) };
 }

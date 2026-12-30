@@ -83,7 +83,7 @@ test("the desk's fields, cards and controls stand apart from what they sit on (E
   // cards take a color of their own; nothing paints the pane's body. The
   // Collections pane draws its list from the same classes, so its cards match
   // (BVJ, 2026-11-19).
-  const paneCards = rule(".desk-pane :is(.desk-sheet, .desk-collections)");
+  const paneCards = rule(".desk-pane :is(.desk-sheet, .desk-collections, .desk-label-list)");
   assert.match(paneCards, /--desk-card:\s*var\(--desk-pane-card\)/);
   assert.doesNotMatch(paneCards, /background/);
   // Controls are the kit's, which holds every state to 4.5:1 words and 3:1

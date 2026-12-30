@@ -17,7 +17,7 @@
 //     folded? }                     true while the sidebar is folded (SD-46)
 //
 // A place (`kind`: "scripture", "notebook", "sheet", "collection", "trash",
-// the two lists, "sheet-list" and "collection-list", and "shared", a sheet
+// the lists, "sheet-list", "collection-list", and "label-list", and "shared", a sheet
 // someone shared):
 //
 //   { id?,             a sheet's or collection's record id
@@ -39,8 +39,9 @@
 // and `count` (1 or 2) says whether it is shown. A pane that is hidden keeps
 // its tabs, so 2 to 1 to 2 returns them. The Trash is one pane with no tabs
 // and no count control: `panes` is empty. So are the lists of sheets and of
-// collections (Phase 11d: "All sheets," "All collections"), which keep no
-// state at all: `getPlace` gives each the same empty place (`LIST_PLACE`).
+// collections (Phase 11d: "All sheets," "All collections"), and of labels
+// (E338), which keep no state at all: `getPlace` gives each the same empty
+// place (`LIST_PLACE`).
 // So is a sheet someone shared (11d, `?shared`), which keeps nothing either:
 // its sheet is in the tab's history entry (`history.state.litSharedSheet`,
 // put there by sheets.astro's head script), never in the state, which never
@@ -105,9 +106,15 @@ export const MAX_KEPT = 20;
 /** The reason key for a count the window can't hold (desk-layout's NEEDS_TEXT key, "Needs a wider window"). */
 export const NEEDS_WIDER = "wider";
 
-export const PLACES = Object.freeze(["scripture", "notebook", "sheet", "collection", "trash", "sheet-list", "collection-list", "shared"]);
-/** Each list's place, and the kind of record it lists: the list's own pane opens one of those as its place. */
+export const PLACES = Object.freeze(["scripture", "notebook", "sheet", "collection", "trash", "sheet-list", "collection-list", "label-list", "shared"]);
+/**
+ * Each list's place, and the kind of record it lists: the list's own pane opens
+ * one of those as its place. Not the labels' ("label-list"; E338): a label is
+ * no place, and opening one shows the Notebook with only what carries it.
+ */
 export const LISTS = Object.freeze({ "sheet-list": "sheet", "collection-list": "collection" });
+/** Each list's own word in Study's address: "/study/?sheets", "/study/?collections", "/study/?labels". */
+const LIST_PARAMS = Object.freeze({ "sheet-list": "sheets", "collection-list": "collections", "label-list": "labels" });
 /** The list place of a kind of record ("sheet" → "sheet-list"), or null. */
 export const listOf = (kind) => Object.keys(LISTS).find((k) => LISTS[k] === kind) ?? null;
 export const KINDS = Object.freeze(["lit", "greek", "footnotes", "verse", "mine", "search", "collection", "sheet"]);
@@ -128,8 +135,8 @@ const OFFERS = {
 };
 
 const SIDE_PLACES = new Set(["notebook", "sheet", "collection"]);
-/** The places that are their own pane alone: no tabs, no count, no passage (the Trash, the two lists, and a shared sheet). */
-const ALONE = new Set(["trash", "sheet-list", "collection-list", "shared"]);
+/** The places that are their own pane alone: no tabs, no count, no passage (the Trash, the lists, and a shared sheet). */
+const ALONE = new Set(["trash", "sheet-list", "collection-list", "label-list", "shared"]);
 /** A list's place, and a shared sheet's: the same each time, since neither keeps anything (`getPlace`). */
 const LIST_PLACE = Object.freeze({ count: 1, panes: Object.freeze([]), working: null, widths: Object.freeze({}), lit: null, at: null, seq: 1 });
 /** Widths within a tenth of a percent of even count as even (as desk-layout's isEven did). */
@@ -374,7 +381,7 @@ export function getPlace(state, ref = null) {
   const r = refOf(state, ref);
   if (r.kind === "sheet") return state.sheets.find((e) => e.id === r.id) ?? null;
   if (r.kind === "collection") return state.collections.find((e) => e.id === r.id) ?? null;
-  if (Object.hasOwn(LISTS, r.kind) || r.kind === "shared") return LIST_PLACE;
+  if (Object.hasOwn(LIST_PARAMS, r.kind) || r.kind === "shared") return LIST_PLACE;
   return state[r.kind] ?? null;
 }
 
@@ -1454,6 +1461,7 @@ export function parseAddress(pathname, search = "", { studyPath = "/study" } = {
     else if (q.has("trash")) out.place = { kind: "trash" };
     else if (q.has("sheets")) out.place = { kind: "sheet-list" };
     else if (q.has("collections")) out.place = { kind: "collection-list" };
+    else if (q.has("labels")) out.place = { kind: "label-list" };
     else out.place = { kind: "scripture" };
   } else if (path === "/notebook") {
     out.place = { kind: "notebook" };
@@ -1475,16 +1483,13 @@ export function parseAddress(pathname, search = "", { studyPath = "/study" } = {
   return out;
 }
 
-/** Each list's own word in Study's address: "/study/?sheets", "/study/?collections". */
-const LIST_PARAMS = Object.freeze({ "sheet-list": "sheets", "collection-list": "collections" });
-
 /**
  * A place's own address in Study (Phase 9d, ST-06), which the page keeps in
  * the address bar as the reader moves between places, so Back returns to the
  * place before and a place's address can be kept or shared: "/study/" for
  * Scripture, "/study/?notebook", "/study/?trash", "/study/?sheet=<id>",
- * "/study/?collection=<id>", the lists, "/study/?sheets" and
- * "/study/?collections", and a shared sheet's, "/study/?shared" (Phase 11d).
+ * "/study/?collection=<id>", the lists, "/study/?sheets",
+ * "/study/?collections", and "/study/?labels", and a shared sheet's, "/study/?shared" (Phase 11d).
  * `parseAddress` reads each back as its place; anything that isn't one gives
  * Scripture's.
  */
