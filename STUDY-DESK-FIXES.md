@@ -9022,6 +9022,13 @@ word for word:
      New's Greek line no longer promises “every place it appears” from the
      word's card, which “Find this word” searches for. Entries above quote
      the words as they were.
+  5. *BVJ's words from the board* (2026-12-29, “Apply my choices from the
+     board”), six paragraphs of the help page: the top of the page, the list
+     of the study tools, two on labels, the sidebar, and the title row. BVJ's
+     list of the tools opened “Study has five parts,” written before Q494; it
+     opens “There are five” instead, and its line on the Greek is reworded.
+     Two paragraphs are held to talk over (all your collections, and dragging
+     search results), and those not reviewed yet are as they were.
   Status: built on the website, for BVJ to review on the board and the
   branch's preview.
 - **E332, look: the Notebook's list beside the app's.** BVJ, 2026-12-28,
