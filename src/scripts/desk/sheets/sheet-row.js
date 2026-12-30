@@ -400,7 +400,7 @@ export function createSheetRow({ store, getSheet, getCopy, readOnly, ready, pape
     write().then((ok) => {
       if (destroyed || outcome === "cancelled") return;
       if (outcome === "failed") showNotice("The copy couldn’t be made. The sheet is unchanged: try again in a moment.");
-      else showNotice(ok ? `${COPY_NAMES[copy]} copied. Paste it into your document.` : "Your browser didn’t allow the copy. Choose Copy again.");
+      else showNotice(ok ? `${COPY_NAMES[copy]} copied. Paste it into your document.` : "Your browser didn’t allow the copy. Press Copy again.");
     });
   }
 

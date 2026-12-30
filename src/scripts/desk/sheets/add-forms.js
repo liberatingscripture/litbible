@@ -75,7 +75,7 @@ function collectionChoice(host, records, box, close) {
     wrap.append(line);
     return wrap;
   }
-  wrap.append(make("p", "desk-sheet__empty", "Choosing one adds everything in it at once, in the order its page shows."));
+  wrap.append(make("p", "desk-sheet__empty", "Pressing one adds everything in it at once, in the order its page shows."));
   const ul = make("ul", "desk-sheet__from-list");
   for (const c of list) {
     const li = make("li");

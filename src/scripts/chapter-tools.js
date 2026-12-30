@@ -860,7 +860,7 @@ function openVerseMenu(
   // says the menu can cover more than one verse before a reader picks one.
   const hint = document.createElement("p");
   hint.className = "lit-panel__hint";
-  hint.textContent = (touch ? "Tap" : "Click") + " another verse number to select a range.";
+  hint.textContent = (touch ? "Tap" : "Press") + " another verse number to select a range.";
   panel.appendChild(hint);
 
   // Moved by the reader (dragged, or reopened where it was put): its choices

@@ -176,7 +176,7 @@ export function statusWords(status, format = {}) {
       line = "Your account is full, so changes made here aren’t syncing. They are saved in this browser.";
       if (status.limits) detail.push(`An account can hold up to ${ceilingWords(status.limits)}.`);
       detail.push(
-        `${pending > 0 ? `${plural(pending, "change")} will wait here. ` : ""}Sync will try again in ${roughly((status.retry ?? 3600) * 1000)}. Choose “Reconnect” to try now.`,
+        `${pending > 0 ? `${plural(pending, "change")} will wait here. ` : ""}Sync will try again in ${roughly((status.retry ?? 3600) * 1000)}. Press “Reconnect” to try now.`,
       );
       break;
     case "removed":

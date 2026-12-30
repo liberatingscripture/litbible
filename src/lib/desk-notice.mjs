@@ -54,7 +54,7 @@ export const NOTICES_TITLE = "Notices from LIT Bible";
  * reader in full, with its link and "OK."
  */
 export const noticeLine = (count) =>
-  count === 1 ? "LIT Bible has put a notice on your account. Choose “Review” to read it." : `LIT Bible has put ${count} notices on your account. Choose “Review” to read them.`;
+  count === 1 ? "LIT Bible has put a notice on your account. Press “Review” to read it." : `LIT Bible has put ${count} notices on your account. Press “Review” to read them.`;
 
 /** What the dot on the header's account button means, to a screen reader, while a notice waits. */
 export const NOTICE_DOT_WORDS = "A notice from LIT Bible";

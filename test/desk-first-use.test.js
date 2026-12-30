@@ -329,7 +329,7 @@ test("the Study Desk tour has its own steps, wording and parts", () => {
   // tab stops following by its More's switch (CT-12); since Q198 (2026-12-02)
   // one LIT tab leads, in BVJ's words.
   assert.equal(DESK_TOUR_STEPS[2].title, "Reading in sync");
-  assert.match(stepBody(DESK_TOUR_STEPS[2], null), /follow the LIT\. Move through the LIT, and they move with it\. With two LIT tabs open, they follow the one marked “Lead\.” Close a tab’s lock, at the end of its passage, and it stays where it is\.$/);
+  assert.match(stepBody(DESK_TOUR_STEPS[2], null), /follow the LIT\. Move through the LIT, and they move with it\. With two LIT tabs open, they follow the one marked “Lead\.” Close the lock on This verse, Greek, or Footnotes, at the end of its passage, and that tab stays where it is\.$/);
 });
 
 test("the three tours share no step id, so each one's list means only its own", () => {
@@ -515,7 +515,7 @@ test("the notebook tour was cut from 14 steps to 10 (BVJ, 2026-11-02), and retir
   // The menu step names what the cut steps taught; "Move as I read" is left
   // to the help page and the Edit bookmark form (Audit 4, TR4-2; BVJ, 2026-11-07).
   // Featherboa (BS-01): the four actions across the menu's top, by their names.
-  assert.match(stepBody(TOUR_STEPS[0], "study"), /“Highlight,” “Note,” “Save,” “Bookmark,” and “Copy”/);
+  assert.match(stepBody(TOUR_STEPS[0], "study"), /“Highlight” marks the verse at once, “Note” opens a note, and “Save,” “Bookmark,” “Copy,” and “Share”/);
   assert.doesNotMatch(stepBody(TOUR_STEPS[0], "study"), /My Notebook|Add a note/);
   assert.match(stepBody(TOUR_STEPS.find((s) => s.id === "note"), "study"), /^“Note” opens this\./);
   assert.doesNotMatch(stepBody(TOUR_STEPS[0], "study"), /Move as I read/);

@@ -692,7 +692,7 @@ export function createPassageBody({ m, readOnly, getSheet, update, say, fill = n
 
   /** How to blank words and change a blank, at the head of the list (E129, E293). */
   function howNote() {
-    return make("p", "desk-sheet__how", "Click or drag across words in the passage to blank them. Click a blank to change its hint or remove it.");
+    return make("p", "desk-sheet__how", "To blank words in the passage, press one or drag across several. Press a blank to change its hint or remove it.");
   }
 
   function markBlanks(located) {
@@ -1070,7 +1070,7 @@ export function createPassageBody({ m, readOnly, getSheet, update, say, fill = n
       // nothing prints, rather than drop the hint in silence.
       return [make("p", "desk-sheet__problem", "This verse has more than one Greek word of this key term, so no hint prints here until you choose its traditional word from the menu.")];
     }
-    if (first.status === "changed") return [make("p", "desk-sheet__problem", `The blanked words have changed since you chose them (they were ${quoted(first.blank.exact)}), so this blank covers the closest match.`)];
+    if (first.status === "changed") return [make("p", "desk-sheet__problem", `The blanked words have changed since you blanked them (they were ${quoted(first.blank.exact)}), so this blank covers the closest match.`)];
     return [];
   }
 
@@ -1290,7 +1290,7 @@ export function createPassageBody({ m, readOnly, getSheet, update, say, fill = n
     w.tabIndex = 0;
     w.dataset.focusKey = "passage-words";
     w.setAttribute("role", "group");
-    w.setAttribute("aria-label", "Passage text. Use the arrow keys to move by word or line, Shift to choose more words, and Enter to blank the chosen words or change their blank. With a mouse, click a word, double-click it, or drag across words.");
+    w.setAttribute("aria-label", "Passage text. Use the arrow keys to move by word or line, Shift to select more words, and Enter to blank the selected words or change their blank. With a mouse, press a word or drag across several.");
     let pressing = false; // the mouse is down in the passage: the press decides the cursor
     let goalX = null; // the column an Up or Down run keeps to
     const said = (list) => {
@@ -1416,7 +1416,7 @@ export function createPassageBody({ m, readOnly, getSheet, update, say, fill = n
     // "Nothing interrupts the reader"; E293).
     if (!located.length && editable) {
       const invite = make(actionsBox ? "span" : "p", "desk-sheet__invite");
-      invite.append(make("span", "desk-sheet__invite-words", "No blanks yet. Click any words to leave a blank for the group to fill in."));
+      invite.append(make("span", "desk-sheet__invite-words", "No blanks yet. Press any word to leave a blank for the group to fill in."));
       const use = firstUse();
       if (use) {
         const go = make("button", "kit-btn kit-btn--tinted desk-sheet__try", "Try a key term");

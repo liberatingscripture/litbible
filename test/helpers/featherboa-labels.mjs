@@ -91,6 +91,20 @@ export const RULES = [
     pattern: /Show in the footnotes|Move to the other side|Merge a backup…|Move to the \$\{/g,
     why: "no article: “Show in footnotes,” “Move to other side,” “Move to right pane,” “Merge backup…” (Q405)",
   },
+  {
+    // A control, a word, or a verse number is pressed (BVJ, 2026-12-21).
+    id: "click",
+    pattern: /\b[Cc]lick (?:a|an|the|any|another|on|it|or drag)\b/g,
+    why: "“press,” never “click” (E331)",
+  },
+  {
+    // Choosing is between options, so a button's name follows “press.” The
+    // four kept are options: a printer in the print window, one of two
+    // places for the key, the search's language, and the kinds of mark.
+    id: "choose-button",
+    pattern: /\b[Cc]hoose “(?!Save as PDF|This device only|Greek”|Note,”)[^”]{1,40}”/g,
+    why: "a button is pressed; “choose” is between options (E331)",
+  },
 ];
 
 /** Every place a rule finds, as { rel, line, rule, text }. */

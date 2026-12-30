@@ -726,7 +726,7 @@ export function createSheetText({ html, label, placeholder, idPrefix, onChange }
       if (linkAnchor) {
         closeLinkForm();
         act(removeLink);
-      } else showLinkError("Type an address, or choose Cancel.");
+      } else showLinkError("Type an address, or press Cancel.");
       return;
     }
     const href = normalizeAddress(raw);

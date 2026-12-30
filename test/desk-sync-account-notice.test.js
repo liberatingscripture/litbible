@@ -669,7 +669,7 @@ test("a notice waiting on the account page is said once on the page being read: 
   await until(() => page.bar.shown.length === 1, "the bar");
   const shown = page.bar.shown[0];
   assert.equal(shown.message, noticeLine(1));
-  assert.equal(shown.message, "LIT Bible has put a notice on your account. Choose “Review” to read it.");
+  assert.equal(shown.message, "LIT Bible has put a notice on your account. Press “Review” to read it.");
   assert.deepEqual(shown.choices.map((c) => [c.label, c.primary === true]), [[REVIEW_WORDS, true]], "the notice itself is on the account page, so the bar can't put it away");
   assert.equal(html().getAttribute(ACCOUNT_ATTR), "notice");
   assert.equal(says(page.account), NOTICE_DOT_WORDS);
