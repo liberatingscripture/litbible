@@ -125,8 +125,9 @@ export function openButtonMenu({ button, id, label, items, className = "", onPic
     window.addEventListener("keydown", drop, true);
   };
   // The menu is placed once, so any scroll or resize leaves it floating
-  // away from its button: close, as the pane menus do (DK6-2).
-  const away = (e) => { if (!menu.contains(e.target)) close(false); };
+  // away from its button: close, as the pane menus do (DK6-2). A resize's
+  // target is the window, which is no Node, and `contains` throws on it (E339).
+  const away = (e) => { if (e.type === "resize" || !menu.contains(e.target)) close(false); };
   items.forEach(({ label: words, type, disabled = false, why = null, href = null, checked = null, count = null, apart = false, popup = null }, i) => {
     if (apart) {
       const rule = make("div", "desk-pane__menu-line");
