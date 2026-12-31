@@ -41,11 +41,12 @@ export const LIMITS = Object.freeze({
   challengeBytes: 32,
   userHandleBytes: 64, // WebAuthn's ceiling for a user handle; the service makes 32
   clientDataBytes: 4096, // a passkey response's clientDataJSON
-  attestationBytes: 16384, // its attestationObject
+  attestationBytes: 16384, // its attestationObject, and an App Attest object (src/attestation.js)
   authenticatorDataBytes: 1024, // its authenticatorData, when signing in
   signatureBytes: 1024, // its signature
   idTokenChars: 8192, // an identity token from Apple or Google
   codeChars: 1024, // Apple's authorization code
+  integrityTokenChars: 16384, // a Play Integrity token (src/attestation.js)
   redirectChars: 2048, // the redirect address a web sign-in with Apple used
   subjectChars: 255, // a provider's id for an account
 });

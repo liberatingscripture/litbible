@@ -22,7 +22,7 @@
 // token, and a passkey's public key, id, and flags from a registration. No
 // name and no email address is read, stored, or logged.
 
-import { after, answer, bad, now, readJson, refuse } from "./http.js";
+import { after, answer, bad, fromAnApp, now, readJson, refuse } from "./http.js";
 import { LIMITS, fromBase64url, needBytes, toBase64url } from "./check.js";
 import { raced } from "./db.js";
 import { createSession } from "./session.js";
@@ -30,6 +30,7 @@ import { ProviderDown, TokenRefused } from "./jwt.js";
 import { appleExchange, appleOn, appleRevoke, checkIdToken, googleOn } from "./providers.js";
 import { checkAssertion, checkRegistration } from "./webauthn.js";
 import { needTurnstile, turnstileSiteKey } from "./turnstile.js";
+import { attestOut, checkAttestation, needAttestation } from "./attestation.js";
 import {
   CHALLENGE_MS,
   creationOptions,
@@ -53,10 +54,15 @@ export function signInWays(env) {
   return [...(appleOn(env) ? ["apple"] : []), ...(googleOn(env) ? ["google"] : []), ...(passkeysOn(env) ? ["passkey"] : [])];
 }
 
-/** GET /sign-in, from anyone: which ways to sign in are on here, and Turnstile's site key where it is on (src/turnstile.js). */
+/**
+ * GET /sign-in, from anyone: which ways to sign in are on here, Turnstile's
+ * site key where it is on (src/turnstile.js), and which of the apps' proofs
+ * are checked, where any is (src/attestation.js).
+ */
 export function getSignIn({ env }) {
   const turnstile = turnstileSiteKey(env);
-  return answer({ ways: signInWays(env), ...(turnstile ? { turnstile } : {}) });
+  const attest = attestOut(env);
+  return answer({ ways: signInWays(env), ...(turnstile ? { turnstile } : {}), ...(attest ? { attest } : {}) });
 }
 
 /* ── Challenges ─────────────────────────────────────────────────────────── */
@@ -82,14 +88,14 @@ export async function issueChallenge(env, purpose, { account = null, handle = nu
 /**
  * Uses a challenge up: it is deleted as it is read, so of two requests that
  * answer one challenge only the first finds it. One that ran out, was used,
- * was made for another purpose, or never was is "gone," and whatever purpose
- * it had, it is spent.
+ * was made for a purpose not named here, or never was is "gone," and whatever
+ * purpose it had, it is spent.
  */
-export async function useChallenge(env, challenge, purpose) {
+export async function useChallenge(env, challenge, ...purposes) {
   const row = await env.DB.prepare("DELETE FROM challenges WHERE id = ? RETURNING purpose, account, handle, expires")
     .bind(challenge)
     .first();
-  if (!row || row.expires <= now() || row.purpose !== purpose) refuse(410, "gone", { what: "challenge" });
+  if (!row || row.expires <= now() || !purposes.includes(row.purpose)) refuse(410, "gone", { what: "challenge" });
   return row;
 }
 
@@ -166,25 +172,35 @@ export async function postPasskeySignIn({ request, env }) {
 }
 
 /**
+ * What a challenge for a new account is for: a browser's, or an app's (its
+ * options were asked for with no `Origin`). Kept with the challenge because
+ * an app's must be answered with a proof where one is required
+ * (src/attestation.js), whatever headers the answer comes with.
+ */
+const NEW_PASSKEY = "passkey_new";
+const NEW_PASSKEY_APP = "passkey_new_app";
+
+/**
  * POST /sign-in/new-passkey/options, from anyone: what to ask in order to
  * make a passkey and an account with it. Where Turnstile is on, a browser's
  * request first passes its check, before a challenge is made or anything is
- * written; an app's request (no `Origin`) is not checked (src/turnstile.js).
+ * written; an app's request (no `Origin`) is not checked (src/turnstile.js),
+ * and its challenge is kept as an app's.
  */
 export async function postNewPasskeyOptions({ request, env }) {
   await needTurnstile(env, request);
   const handle = toBase64url(crypto.getRandomValues(new Uint8Array(32)));
-  const { challenge, expires } = await issueChallenge(env, "passkey_new", { handle });
+  const { challenge, expires } = await issueChallenge(env, fromAnApp(request) ? NEW_PASSKEY_APP : NEW_PASSKEY, { handle });
   return answer({ publicKey: creationOptions({ rpId: rpIdFor(passkeyConfig(env), request), challenge, handle }), expires });
 }
 
 /**
- * Checks a new passkey's answer against the challenge it must be for, and
- * returns what the service keeps of it and the challenge's own row. Shared
- * with "Ways to sign in" (src/ways.js).
+ * Checks a new passkey's answer against the challenge it must be for (one
+ * made for any of `purposes`), and returns what the service keeps of it and
+ * the challenge's own row. Shared with "Ways to sign in" (src/ways.js).
  */
-export async function registered(env, given, purpose) {
-  const challenge = await useChallenge(env, given.challenge, purpose);
+export async function registered(env, given, ...purposes) {
+  const challenge = await useChallenge(env, given.challenge, ...purposes);
   const rpId = needOrigin(env, given.origin);
   const passkey = await passkeyCheck(() =>
     checkRegistration({ attestationObject: given.attestationObject, credentialId: fromBase64url(given.id), rpId }),
@@ -201,13 +217,19 @@ export function insertPasskey(db, { id, account, credential, passkey, time }) {
 
 /**
  * POST /sign-in/new-passkey, from anyone: { credential }, a new passkey's
- * answer. Checks as `POST /sign-in/passkey` does, for a registration, and
- * that no account has the passkey already. Then: a new account, with the
- * passkey as its one way in, and a session.
+ * answer, and from an app its proof that it is the app (`appAttest` or
+ * `playIntegrity`; src/attestation.js). Checks as `POST /sign-in/passkey`
+ * does, for a registration; then the proof, last, so that a request that
+ * would fail anyway never costs its check; and that no account has the
+ * passkey already. Then: a new account, with the passkey as its one way in,
+ * and a session.
  */
 export async function postNewPasskey({ request, env }) {
-  const given = await needRegistration((await readJson(request)).credential);
-  const { challenge, passkey } = await registered(env, given, "passkey_new");
+  const body = await readJson(request);
+  const proof = needAttestation(env, body);
+  const given = await needRegistration(body.credential);
+  const { challenge, passkey } = await registered(env, given, NEW_PASSKEY, NEW_PASSKEY_APP);
+  await checkAttestation(env, { proof, challenge: given.challenge, app: challenge.purpose !== NEW_PASSKEY });
   const way = { id: crypto.randomUUID(), account: crypto.randomUUID(), kind: "passkey", subject: given.id, syncs: passkey.syncs ? 1 : 0, created: now() };
   try {
     await env.DB.batch([

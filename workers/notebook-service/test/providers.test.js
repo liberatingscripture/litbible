@@ -189,7 +189,8 @@ describe("providers, where they are not configured", () => {
   });
 
   it("lists the ways as { time, ways } in the order apple, google, passkey (BVJ, 2026-11-26)", async () => {
-    const res = await call("GET", "/sign-in", { env: on });
+    // The apps' attestation cleared: test/attestation.test.js has its member.
+    const res = await call("GET", "/sign-in", { env: { ...on, APP_ATTEST_APP_ID: undefined } });
     expect(res.status).toBe(200);
     expect(Object.keys(res.body)).toEqual(["time", "ways"]);
     expect(res.body.ways).toContain("apple");

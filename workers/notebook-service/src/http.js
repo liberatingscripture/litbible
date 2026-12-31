@@ -29,6 +29,7 @@ const MESSAGES = {
   preview_secret: "That is not the preview's secret.",
   passkey_refused: "That passkey's answer did not pass the service's checks.",
   token_refused: "That identity token did not pass the service's checks.",
+  attestation_refused: "That proof that this is the app did not pass the service's checks.",
   provider: "Apple, Google, or Cloudflare's Turnstile could not be reached, or answered something the service can't use. Try again.",
   bad_request: "The request is not in the form the interface gives.",
   not_allowed: "The interface does not allow that.",
@@ -59,6 +60,15 @@ export class Refusal extends Error {
 export function refuse(status, code, extra) {
   throw new Refusal(status, code, extra);
 }
+
+/**
+ * Whether a request came from an app, as far as a request can say: a browser
+ * always sends `Origin` on a POST, and an app sends none. The one test behind
+ * both doors to a new account, so that every request that begins one is
+ * asked for one proof or the other: Turnstile's of a browser
+ * (src/turnstile.js), attestation of an app (src/attestation.js).
+ */
+export const fromAnApp = (request) => !request.headers.has("origin");
 
 /** A malformed request: `field` names the member, in the request's own spelling. */
 export const bad = (field) => refuse(400, "bad_request", { field });

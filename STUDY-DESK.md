@@ -6514,7 +6514,9 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
      closing “Try it once on the preview” becomes a record that it was.
    - **The apps prove they are the apps** (BDR; the spec's “Still open,”
      86): App Attest on iOS and Play Integrity on Android, which BVJ
-     requires before accounts open in the apps (decision 2). Not built.
+     requires before accounts open in the apps (decision 2). **The
+     service's half is built (2026-12-30) and required nowhere yet; the
+     apps' halves are not.**
      **Before the apps' public release with accounts, not before the
      private beta** (BVJ, 2026-12-17, under “Decisions”). **The service's
      half is BVJ's side's, and comes first**: what each app sends and when
@@ -6525,9 +6527,24 @@ Christmas, which is likely to come before phase 1 is ready to release anyway.
      are the apps”), and **BVJ took all twelve picks the same day**
      (“Still open,” 161 to 172; under “Decisions”). BDR confirmed them
      (asks 50 and 51), and BVJ kept 162 after ask 51 (under
-     “Decisions”). Not built. The apps have a test challenge to make the
-     service's test samples over (2026-12-22, ask 61), and the samples
-     come from BDR.
+     “Decisions”). **Built in the service on 2026-12-30**: a proof that is
+     sent is checked, and an app that sends none is answered as before.
+     The preview takes it when its pull request merges, and production at
+     BVJ's next deploy. **Owed, in order**:
+     1. BDR's three test samples, made over the test challenge
+        (2026-12-22, ask 61). Until they come, three of the service's
+        tests are marked “todo,” and the checks are held to Apple's
+        published example and to proofs the tests make.
+     2. Play Integrity's two keys, from BDR as files, set by BVJ on the
+        preview and then on production (the service's README, “The apps'
+        attestation”). Until then no Android proof is checked anywhere.
+     3. Each app's half, tried against the preview (ask 65).
+     4. `ATTESTATION_REQUIRED` on in production, in the change that opens
+        accounts. **Not decided, for BVJ**: the spec has that switch need
+        both apps' checks, so it waits for Android's keys even if iOS 2.3
+        opens with no passkey sign-up (ask 64). An app that offers only
+        Apple and Google is untouched by it. It is what stops a program
+        that sends no `Origin`, whatever the apps offer.
    - **Both stores' privacy forms** (BDR; decision 9, and
      `STUDY-DESK-FOR-THE-APPS.md`, ask 25.3): the plain fields and the
      notebook declared as collected, answered for the default, where LIT
