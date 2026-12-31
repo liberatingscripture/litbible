@@ -49,12 +49,14 @@ three on 2026-12-21**, 73 in a way that keeps Apple as a way in, and none is bui
 unchanged. None changes what a client sends. What is left to settle is ask 60 of
 `STUDY-DESK-FOR-THE-APPS.md`.
 
-**The apps’ attestation is designed and not built** (2026-12-18; “The service’s interface,” “The
-apps prove they are the apps”): what the iOS app sends for App Attest and the Android app for
+**The apps’ attestation is built in the service, and required nowhere yet** (designed 2026-12-18,
+built 2026-12-30; “The service’s interface,” “The apps prove they are the apps”; the preview takes
+it when its pull request merges): what the iOS app sends for App Attest and the Android app for
 Play Integrity when it makes a passkey account, and when the service checks it, which BVJ requires
 before the apps’ public release with accounts (86). It only adds to the interface. Its twelve
-choices are picks under “Still open,” 161 to 172. **BVJ took all twelve as written on 2026-12-18**
-(“Yes, all twelve”), and they wait on BDR (`STUDY-DESK-FOR-THE-APPS.md`, ask 50).
+choices are picks under “Still open,” 161 to 172, which BVJ took as written and BDR confirmed on
+2026-12-18. Neither app sends its half yet, and what the service still waits for is at the end of
+that section.
 
 **A notice the service can put on a reader’s devices is built in the service** (2026-12-15;
 “The service’s interface,” “A notice from the service”; the preview takes it when its pull
@@ -515,7 +517,7 @@ the website; Android may take Tink or write HKDF and HPKE on the platform’s pr
 | `lit-holder/1` | first line | a holder record’s AAD |
 | `lit-holder-card/1` | first line | a holder card’s AAD |
 | `lit-approve/1 request`, `lit-approve/1 grant` | first line | the two approval MACs |
-| `lit-attest/1` | first line | the request’s hash an app attests over when it makes a passkey account (designed 2026-12-18, not built; “The apps prove they are the apps”) |
+| `lit-attest/1` | first line | the request’s hash an app attests over when it makes a passkey account (in the service since 2026-12-30; “The apps prove they are the apps”) |
 
 The `/1` is this version. A later version changes the labels, so nothing made under one can be taken
 for the other.
@@ -2406,7 +2408,8 @@ is at most 500 rows and 4,194,304 characters of ciphertext as text, and always a
 An account has at most 20 ways in. In a passkey’s response, `clientDataJSON` is at most 4,096
 bytes, `attestationObject` 16,384, `authenticatorData` 37 to 1,024, `signature` 1,024, and
 `userHandle` 64; Apple’s authorization code is at most 1,024 characters and a redirect address
-2,048.
+2,048. An app’s proof with a new passkey is at most 16,384 bytes (`appAttest`) or 16,384 characters
+(`playIntegrity`).
 
 ### Three kinds of session
 
@@ -3691,11 +3694,11 @@ nothing captured from one sign-in can be played again.
 
 | Request | From | The service checks | Then |
 |---|---|---|---|
-| `GET /sign-in` | anyone | nothing | Answers which ways to sign in are on |
+| `GET /sign-in` | anyone | nothing | Answers which ways to sign in are on, and which of the apps’ proofs are checked, where any is (“The apps prove they are the apps”) |
 | `POST /sign-in/passkey/options` | anyone | nothing | A challenge, inside the options a client passes to its platform to use a passkey |
 | `POST /sign-in/passkey` with the passkey’s response | anyone | its form, and that it carries no PRF result; the client data’s type, and that it wasn’t made in another site’s frame; the challenge; the origin; that the passkey is one the service knows; the user handle, if one came; the authenticator data (the relying party, presence, verification, the backup flags); the signature; that the counter went forward | A session for the passkey’s account |
 | `POST /sign-in/new-passkey/options`, with `{ "turnstile": "<token>" }` from a browser where the check is on | anyone | where Turnstile is on and the request carries an `Origin` header: the token, with Cloudflare, before anything else is done; otherwise nothing | A challenge and a new user handle, inside the options for making a passkey |
-| `POST /sign-in/new-passkey` with the new passkey’s response | anyone | the same as far as the origin; then the attestation object’s form; the authenticator data; that the credential id named is the one made; the public key’s algorithm and form; that no account has the passkey | A new account with the passkey as its one way in, and a session |
+| `POST /sign-in/new-passkey` with the new passkey’s response | anyone | the same as far as the origin; then the attestation object’s form; the authenticator data; that the credential id named is the one made; the public key’s algorithm and form; an app’s proof, where one is sent or required (“The apps prove they are the apps”); that no account has the passkey | A new account with the passkey as its one way in, and a session |
 | `POST /sign-in/challenge` | anyone | nothing | A challenge for Apple or Google to carry back |
 | `POST /sign-in/apple` with the challenge, the identity token, and Apple’s authorization code | anyone | the form; the challenge; the token’s signature under Apple’s published keys, then its issuer, audience, times, nonce, and subject; then, the first time through each client, that Apple trades the code for a refresh token | A session for the account that Apple account signs in to, or for a new account if there is none |
 | `POST /sign-in/google` with the challenge and the identity token | anyone | the form; the challenge; the token, as for Apple, under Google’s keys | The same |
@@ -3755,10 +3758,11 @@ POST /sign-in/google        { "challenge": "<32 bytes>", "idToken": "<the token>
   `which: "turnstile"`. A token is good once, so a client that is refused gets a new one from
   the widget before it asks again. **A request with no `Origin` (an app’s) is not checked, and
   its body is not read**, as before. Only a browser sends `Origin`, and Turnstile needs a
-  browser, so until the apps attest themselves **a program can skip the check by sending no
-  `Origin`**: this closes the website’s door and leaves the apps’ open. Every other sign-in
-  request, `POST /sign-in/new-passkey` included, is unchanged. **What would close the apps’ door
-  is designed and not built** (2026-12-18): “The apps prove they are the apps,” below.
+  browser, so **a program can skip the check by sending no `Origin`**: this closes the website’s
+  door and leaves the apps’ open wherever the apps’ proof isn’t required. **What closes the apps’
+  door is built, and required nowhere yet** (2026-12-30): “The apps prove they are the apps,”
+  below. Every other sign-in request is unchanged by Turnstile, `POST /sign-in/new-passkey`
+  included.
 - **Every sign-in answers the same four members**: `token`, the session, shown this once;
   `expires`; `created`, true when this request made the account; and `way`, the way in that was
   used, as `GET /account` lists it. The session is signed in. On an account with a notebook the
@@ -3939,15 +3943,21 @@ DELETE /ways/<id>
   wrong form) is `gone` with `what: "way"`. A twentieth way in is the last: the next is
   `too_many` with `what: "ways"`.
 
-### The apps prove they are the apps (designed 2026-12-18, not built)
+### The apps prove they are the apps (designed 2026-12-18, in the service since 2026-12-30)
 
-**Designed, not built: nothing in this section is in the service yet.** It answers “Still open,”
-86, and ask 49.3 of `STUDY-DESK-FOR-THE-APPS.md`: what each app sends to prove it is the real app,
-and when the service checks it. Every choice it makes is a pick under “Still open,” 161 to 172,
-**and BVJ took all twelve as written on 2026-12-18** (“Yes, all twelve”); they wait on BDR (ask
-50). It only adds to the interface: one member of
+**Built in the service on 2026-12-30, as this section says it; the preview takes it when its pull
+request merges, and production at BVJ’s next deploy.** It answers “Still open,” 86, and ask 49.3
+of `STUDY-DESK-FOR-THE-APPS.md`: what each app sends to prove it is the real app, and when the
+service checks it. Every choice it makes is a pick under “Still open,” 161 to 172, **and BVJ took
+all twelve as written on 2026-12-18** (“Yes, all twelve”); BDR confirmed them that day (asks 50
+and 51). It only adds to the interface: one member of
 `GET /sign-in`’s answer, one member of `POST /sign-in/new-passkey`, one rule, and one refusal. A
-client that sends nothing new is answered as today until a deployment requires the proof (163).
+client that sends nothing new is answered as before until a deployment requires the proof (163).
+
+**Where it stands** (2026-12-30): App Attest is checked wherever an app sends one. Play Integrity
+isn’t checked until its two keys arrive and are set, so `with` names `appAttest` alone, and an
+Android app’s member is ignored. Nothing requires either. What is owed is under “What the
+deployment holds, and who provides it.”
 
 **What attestation is.** Apple and Google each give an app a way to prove to its own service that
 a request comes from the real app, unaltered, on a real phone. **On an iPhone it is Apple’s App
@@ -4160,22 +4170,28 @@ must be told to add.
   together, so both are secrets.
 - **`ATTESTATION_REQUIRED`**, a variable: `on` where an app’s new passkey account must carry a proof
   (163). Production takes it in the change that opens accounts, and the preview never does. A
-  deployment that requires the proof must check both, which the service’s config test will hold.
+  deployment that requires the proof must check both, which the service’s config test holds.
 - **From BDR, for iOS**: the App Attest capability on the app’s identifier in the Apple developer
-  account; the App ID’s prefix; and, for the service’s tests, one attestation object from a
-  development build, made over the request’s hash for a challenge the website’s side gives. It holds
-  nothing personal: Apple’s certificates, a key identifier, and a receipt.
+  account; the App ID’s prefix (**confirmed**: `9KL9F7A3CR`, the team’s id); and, for the
+  service’s tests, attestation objects made over the request’s hash for a challenge the website’s
+  side gives, one from the development environment and one from production’s. They hold nothing
+  personal: Apple’s certificates, a key identifier, and a receipt. **Not here yet** (2026-12-30).
+  Until they are, the check is held to Apple’s own published example, under Apple’s real root, and
+  to objects the tests make.
 - **From BDR, for Android**: Play Integrity on in Play Console with the Cloud project linked
   (already on BDR’s list); Play Console switched to keys BDR manages, and the two keys handed to BVJ
   as files, the way Apple’s key came; and **no switch back to Google’s keys without telling BVJ
   first**, since switching back stops the downloaded keys at once, and every Android passkey account
-  with them (167).
+  with them (167). And, for the tests, one opened verdict from an internal-testing build, over the
+  same challenge. **Neither the keys nor the verdict is here yet** (2026-12-30), so no real token
+  has been opened: the first will be the first sign-up the Android app sends the preview once the
+  keys are set there.
 - **From BVJ**: the picks (taken, all twelve, on 2026-12-18); the two secrets set from BDR’s files
   by path, never opened, pasted, or attached in a conversation (`workers/CLAUDE.md`); and
   `ATTESTATION_REQUIRED` in production’s configuration, in the change that opens accounts.
-- **Building the checks is a later step of its own**: a pull request to `workers/notebook-service/`,
-  which redeploys the preview when it merges, built to this section and the picks as BVJ took them,
-  with BDR’s answers to ask 50.
+- **The checks are built** (2026-12-30): `src/attestation.js`, `src/app-attest.js`, and
+  `src/play-integrity.js` in `workers/notebook-service/`, whose README has the commands that set the
+  two keys (“The apps’ attestation”).
 
 ### The preview’s way in
 
@@ -4232,6 +4248,7 @@ there to save the client a request.
 | `not_allowed` | 422 | `rule`, below | The request is well formed and breaks a rule of the interface |
 | `passkey_refused` | 403 | `reason`, the check that failed (under “Signing in”) | A passkey’s answer didn’t pass. **Start the sign-in again** from new options; for `unknown`, the service has no such passkey |
 | `token_refused` | 403 | `reason`, the check that failed (under “Signing in”) | An identity token from Apple or Google, or Apple’s code, didn’t pass. **Start the sign-in again** |
+| `attestation_refused` | 403 | `reason`, the check that failed (under “The apps prove they are the apps”) | An app’s proof that it is the app didn’t pass, and this device can’t make a passkey account here. **Offer the reader another way**; a retry starts from new options |
 | `provider` | 502 | `which`: `apple`, `google`, or `turnstile` | Apple, Google, or Cloudflare’s Turnstile check (under “Signing in”) couldn’t be reached, or answered wrongly. Nothing was written. Try again later (for `turnstile`, with a new token) |
 | `too_large` | 413 | `limit`, and `what: "rows"` for too many rows; or, for the account’s ceiling, `what: "account"` and `limits: { rows, bytes }` | **Too large**: a body over 4,194,304 bytes (`limit` alone), or more than 500 rows in one request (`what: "rows"`, `limit`). Or **the account is full** (`what: "account"`, under “Records”): nothing of the push was stored, and sending it again changes nothing until the account shrinks |
 | `too_many` | 429 | `what`: `devices`, `holders`, `approvals`, or `ways`; `limit` | A list is full, or three approvals are in progress |
@@ -4265,13 +4282,14 @@ word `suspended`, in the table. Only `not_found` (a path the service doesn’t h
 and `sign_in` come before it. `POST /notices/shown` answers `not_open`; `not_allowed` by the
 rule `new_session`, with `until`; and `bad_request` with `field` `ids` or `ids[1]`.
 
-**From the apps’ attestation, designed 2026-12-18 and not built** (under “The apps prove they are
+**From the apps’ attestation, in the service since 2026-12-30** (under “The apps prove they are
 the apps”; “Still open,” 172): `not_allowed` gains the rule `attestation` (a new passkey account
 from an app, where the deployment requires the proof, carried none), and a new word,
 `attestation_refused` (403), carries `reason`: `form`, `chain`, `nonce`, `key`, `app`, `counter`,
 or `environment` for App Attest, and `form`, `test`, `nonce`, `package`, `time`, `app`, or
 `device` for Play Integrity. A client treats them alike: this device can’t make a passkey account
-here, and the reader is offered another way. Neither word is answered until the service is built.
+here, and the reader is offered another way. The rule is answered only where the proof is required,
+which is nowhere yet.
 
 **“Conflict” is not a refusal**: it is one row’s answer inside a `POST /rows` that was answered
 200 (above). **“Waiting” is not a refusal either**: a request that must wait is answered 200 with
@@ -5417,11 +5435,12 @@ the service and the reference are as they were.
    service is unchanged.
 4. **The freeze’s date**, 2026-12-22, where this file said “tentatively 2026-12-24.”
 
-## Designed for the apps’ attestation (not built)
+## Designed for the apps’ attestation (built 2026-12-30)
 
-Written on 2026-12-18 for ask 49.3 of `STUDY-DESK-FOR-THE-APPS.md` (BVJ’s answer the same day:
+**The service’s half is built as this says** (2026-12-30), and nothing below changed in the
+building but the words that said it wasn’t. Written on 2026-12-18 for ask 49.3 of `STUDY-DESK-FOR-THE-APPS.md` (BVJ’s answer the same day:
 “this weekend”), from Android’s four points in the entry “from the apps: asks 47.1 and 47.2” and
-Apple’s and Google’s own pages, read that day. **Additions only, and none of it built**: no
+Apple’s and Google’s own pages, read that day. **Additions only**: no
 request, answer, check, or vector that exists changed, and the service and the reference are as
 they were. Each addition is one an interface may take after the freeze, since a client that sends
 nothing new is answered as before.
@@ -5433,7 +5452,7 @@ nothing new is answered as before.
 3. **One rule and one word** under “What the service answers when it refuses”: `attestation`, and
    `attestation_refused`.
 4. **Twelve picks**, “Still open,” 161 to 172, with a pointer from 86. **BVJ took all twelve as
-   written on 2026-12-18** (“Yes, all twelve”), and each waits on BDR (ask 50).
+   written on 2026-12-18** (“Yes, all twelve”), and BDR confirmed them that day (asks 50 and 51).
 5. **Pointers** from “Signing in” (Turnstile) and “How often a client may ask.”
 
 The entry “BVJ’s answers to ask 49” expected a Google credential the service would decode Play
@@ -6042,9 +6061,9 @@ Changing one before the freeze is cheap. The numbers go on from 73:
     (92) bounds one account, not how many. **BDR, 2026-11-29: yes, both apps attest before
     launch**, with the design as built. **BVJ, 2026-12-17: before the apps’ public release with
     accounts, not before their private beta** (`STUDY-DESK.md`, “Decisions”). **Both interfaces
-    are designed and not built** (2026-12-18): “The apps prove they are the apps,” under “The
-    service’s interface,” with its choices as picks 161 to 172. **BVJ took all twelve as written
-    that day**, and they wait on BDR (ask 50).
+    are designed** (2026-12-18: “The apps prove they are the apps,” under “The service’s
+    interface,” with its choices as picks 161 to 172, which BVJ took and BDR confirmed that day),
+    **and the service’s half is built** (2026-12-30). Each app’s half is BDR’s to build.
 87. **The link a QR code carries is `https://litbible.net/account/connect/#a=<16 characters>`,
     the code’s characters unbroken.** “The link” recommended this shape and left the exact
     address to be settled. The website’s account page shows it as a QR code beside the code in
@@ -6946,14 +6965,14 @@ the words’ step).
      reader to a distinction the page explains two sections earlier. **For BDR**: nothing; an
      app shows a notice as `GET /account` lists it.
 
-**161 to 172 are the apps’ attestation, designed and not built** (2026-12-18; “The apps prove they
-are the apps,” and “Designed for the apps’ attestation”). Each is a choice the design made, with a
+**161 to 172 are the apps’ attestation** (designed 2026-12-18, in the service since 2026-12-30;
+“The apps prove they are the apps,” and “Designed for the apps’ attestation”). Each is a choice the design made, with a
 pick and the other way, and each was put to BVJ in plain words, written for a reader who has never
 met attestation (“What attestation is”). **BVJ took all twelve as written on 2026-12-18**: asked
 “Take the twelve attestation picks (161 to 172) as recommended?”, BVJ answered “Yes, all twelve”
 (`STUDY-DESK.md`, “Decisions,” 2026-12-18, the apps’ attestation). **BDR said all twelve work for
-both apps** (`STUDY-DESK-FOR-THE-APPS.md`, asks 50 and 51, 2026-12-18), and the service has none of
-it yet.
+both apps** (`STUDY-DESK-FOR-THE-APPS.md`, asks 50 and 51, 2026-12-18), and the service has them
+as written.
 
 161. **Only an app’s new passkey account asks for the proof** (“Which request carries it”). Three
      requests can make an account: a new passkey, and a first Sign in with Apple or with Google.

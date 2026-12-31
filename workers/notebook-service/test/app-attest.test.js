@@ -146,10 +146,15 @@ describe('refused "nonce"', () => {
     ["another nonce", { nonce: other }],
     ["a nonce cut short", { nonce: other.subarray(0, 31) }],
     ["no nonce in the certificate", { nonceValue: null }],
-    ["a nonce that isn't in a sequence", { nonceValue: der(0x04, other) }],
-    ["an empty sequence", { nonceValue: der(0x30) }],
-    ["a sequence that holds two", { nonceValue: der(0x30, der(0xa1, der(0x04, other)), der(0xa1, der(0x04, other))) }],
-    ["bytes that are not DER", { nonceValue: bytes(0x30, 0x7f) }],
+    // The right 32 bytes, each time in another shape.
+    ["the right nonce, not in a sequence", { nonceValue: (nonce) => der(0x04, nonce) }],
+    ["the right nonce, without its tag", { nonceValue: (nonce) => der(0x30, der(0x04, nonce)) }],
+    ["the right nonce, in another tag", { nonceValue: (nonce) => der(0x30, der(0xa2, der(0x04, nonce))) }],
+    ["the right nonce, and a second one after it", { nonceValue: (nonce) => der(0x30, der(0xa1, der(0x04, nonce)), der(0xa1, der(0x04, other))) }],
+    ["the right nonce, and more in its tag", { nonceValue: (nonce) => der(0x30, der(0xa1, der(0x04, nonce), der(0x04, other))) }],
+    ["the right nonce, and more after the sequence", { nonceValue: (nonce) => concat(der(0x30, der(0xa1, der(0x04, nonce))), bytes(0x05, 0x00)) }],
+    ["an empty sequence", { nonceValue: () => der(0x30) }],
+    ["bytes that are not DER", { nonceValue: () => bytes(0x30, 0x7f) }],
   ]) {
     it(`for ${what}`, async () => expect(await made(o)).toBe("nonce"));
   }
@@ -259,8 +264,11 @@ describe("src/x509.js", () => {
   it("refuses the same extension twice, and a key that is not an uncompressed point", async () => {
     const twice = await certificate({ ...good, extensions: [["2.5.29.15", bytes(0)], ["2.5.29.15", bytes(0)]] });
     refuses(() => readCertificate(twice));
-    const compressed = await certificate({ ...good, point: concat(bytes(0x02), new Uint8Array(32)) });
-    refuses(() => readCertificate(compressed));
+    // One coordinate alone, and two of the right length that don't say they are two.
+    for (const point of [concat(bytes(0x02), new Uint8Array(32)), concat(bytes(0x06), new Uint8Array(64))]) {
+      const other = await certificate({ ...good, point });
+      refuses(() => readCertificate(other));
+    }
   });
 
   it("reads an authority only from a certificate that says TRUE", async () => {

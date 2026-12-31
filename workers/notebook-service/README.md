@@ -57,6 +57,11 @@ src/cbor.js        the small CBOR reader webauthn.js needs
 src/providers.js   Apple's and Google's identity tokens, and the two calls to Apple
 src/jwt.js         RS256 tokens against a provider's published keys; the token Apple asks us to sign
 src/turnstile.js   Cloudflare Turnstile before a new account, from a browser (off until configured)
+src/attestation.js the apps' own proof with a new passkey account: which kinds are checked, when one is required
+src/app-attest.js  checking Apple's App Attest (iOS); src/apple-root.js holds Apple's root certificate
+src/play-integrity.js  opening and checking a Play Integrity verdict (Android), with no call to Google
+src/x509.js        the small reader of certificates app-attest.js needs
+src/attestation-errors.js  the two ways those checks can end badly
 src/account.js     GET /account, POST /session/proof, POST /notebook, POST /notices/shown
 src/notices.js     A NOTICE FROM THE SERVICE: which notices a session is listed, the mark, the sweep.
                    Nothing in src/ writes a notice or suspends an account
@@ -114,6 +119,10 @@ what each must and must not have.
 | `APPLE_PRIVATE_KEY` | Wrangler secret, **set in the preview** (2026-11-27) and required in both since 2026-12-17; **set in production** (2026-12-18) | That key, the text of the `.p8` file. Sign in with Apple is off until all four of Apple's are set. **Replaced 2026-11-30 by BDR's second key** ("Apple and Google" below) |
 | `TURNSTILE_SITE_KEY` | variable, **set in the preview** (2026-11-25); written for production too (2026-12-17) | The site key of the notebook service's Turnstile widget. Public by design: `GET /sign-in` hands it to the website, which shows the widget with it ("Turnstile before a new account" below) |
 | `TURNSTILE_SECRET` | Wrangler secret, **set in the preview** (2026-11-25) and required in both since 2026-12-17; **set in production** (2026-12-18) | That widget's secret key. The check is off until both this and the site key are set |
+| `APP_ATTEST_APP_ID` | variable, written for both (2026-12-30) | The iOS app's App ID: its team's id, a period, and its bundle id. App Attest is checked where it is set ("The apps' attestation" below) |
+| `PLAY_INTEGRITY_PACKAGE` | variable, written for both (2026-12-30) | The Android app's package. Play Integrity is checked where this and the next two are all set |
+| `PLAY_INTEGRITY_DECRYPTION_KEY`, `PLAY_INTEGRITY_VERIFICATION_KEY` | Wrangler secrets, **not set anywhere yet**, so required nowhere yet | The two keys Play Console gives BDR: one opens a verdict, and one checks that Google signed it. Each is one line of base64 |
+| `ATTESTATION_REQUIRED` | variable, **set nowhere yet** | `on` where an app's new passkey account must carry a proof that passes. Production takes it in the change that opens accounts; the preview never does |
 | `SERVICE_KEY_CURRENT` | variable, **set in the preview** (2026-12-13) and **in production** (2026-12-18), each naming its own key | The id (`sk`) of the service's current key, as digits: `1`. A notebook can be at the default only where this, the next, and the secret are all set ("The service key" below) |
 | `SERVICE_KEY_PUBLIC_<sk>` | variable, **`SERVICE_KEY_PUBLIC_1` set in the preview** (2026-12-13) and **in production** (2026-12-18), two different keys | That key's public half: the 65 bytes of a P-256 point, in base64url. Public by design: `GET /account` hands it to every client, which seals a spare key to it |
 | `SERVICE_KEY_<sk>` | Wrangler secret, **`SERVICE_KEY_1` set in the preview** (2026-12-13) and **in production** (2026-12-18), required in both | That key's private half, 32 bytes in base64url. **The one secret here that can open a reader's notes** (those of a reader who keeps the default). No person uses it, and it was never shown to anyone. No copy of the preview's exists outside Cloudflare (BVJ, 2026-12-13); production's has one offline copy, in BVJ's sealed instructions |
@@ -249,6 +258,12 @@ against a local D1 made from the real migrations.
   the deployment's own fault (a wrong secret), an app's request
   (no `Origin`) let through unchecked, and the secret in no answer or log
   line. Siteverify is stood in for, and `fetch` replaced, as for Apple.
+- `attestation.test.js`, `app-attest.test.js`, `play-integrity.test.js`, and
+  `app-attest-example.test.js`: the apps' attestation, through the routes
+  and check by check, against certificates and tokens the tests make
+  (`test/attest-kit.js`), and against the example Apple publishes, under
+  Apple's real root. **Three tests are marked "todo"**: they wait for the
+  real samples from the apps ("The apps' attestation" below).
 - `http.test.js`: the time on every answer, bodies, CORS, and that no token,
   proof, id, body, challenge, credential, identity token, or code reaches a
   log.
@@ -639,10 +654,10 @@ Where the deployment holds both `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET`:
   is. Cloudflare's docs advise checking the `action` too where one is
   set; the website sets none, so it is not checked.
 - **A request with no `Origin` is not checked.** Only a browser sends one,
-  and the iOS and Android apps send none. So until the apps attest
-  themselves (App Attest, Play Integrity: a question for BDR), a program can
-  skip the check by sending no `Origin`. This closes the website's door and
-  leaves the apps' open, bounded by the limits as before.
+  and the iOS and Android apps send none. So a program can skip the check
+  by sending no `Origin`. This closes the website's door and leaves the
+  apps' open, bounded by the limits as before, until a deployment requires
+  the apps' own proof ("The apps' attestation" below).
 
 The secret goes to siteverify and nowhere else: it is in no answer and no
 log line (`test/turnstile.test.js`). The address a request came from is
@@ -691,6 +706,91 @@ origins: `ALLOWED_ORIGINS=https://litbible.net,http://localhost:4321,https://exa
 (locally only; the deployed values in `wrangler.jsonc` never name it). A
 local server's siteverify call still goes to Cloudflare, so it needs a
 network.
+
+## The apps' attestation
+
+**Built 2026-12-30, and required nowhere yet.** The spec's "The apps prove
+they are the apps" is what it does; its "Still open," 161 to 172, is why.
+It closes the door Turnstile leaves open: with it required, a request with
+no `Origin` can make a passkey account only from the real app on a real
+phone or tablet.
+
+- **`GET /sign-in` names what is checked**, as `attest`, with `required`.
+  An app reads it before it offers an account with a passkey.
+- **The proof rides on `POST /sign-in/new-passkey`**: `appAttest` from the
+  iOS app, `playIntegrity` from the Android app, made over the challenge the
+  options gave. It is checked after the passkey and before anything is
+  written, and it is refused as `attestation_refused` with the check that
+  failed. Nothing of it is kept or logged.
+- **One that is sent is checked, required or not.** Where nothing is
+  required, an app that sends none is answered as it always was.
+- **Whether a challenge is an app's is kept with it** (`challenges.purpose`,
+  `passkey_new_app`), so a program can't begin as an app and finish as a
+  browser. This needed no migration.
+- **The preview also takes development builds and Play Console's test
+  responses**; production refuses both.
+
+| | App Attest (iOS) | Play Integrity (Android) |
+|---|---|---|
+| The preview | checked | **not yet**: its two keys aren't here |
+| Production | checked from its next deploy | **not yet**, the same |
+| Required | nowhere | nowhere |
+
+### Setting Play Integrity's two keys (BVJ)
+
+BDR makes them in Play Console, by switching the app's classic requests to
+keys the developer manages. BDR uploads a public key of their own, downloads
+an encrypted file, opens it, and hands over **two files, each holding one
+key's base64 and nothing else**. Both are secrets. They are set from the
+files by path, and never opened, pasted, or attached in a conversation with
+an assistant. In PowerShell, from this directory:
+
+```powershell
+Get-Content -Raw "<path to the decryption key's file>" | npx wrangler secret put PLAY_INTEGRITY_DECRYPTION_KEY --env preview
+```
+
+```powershell
+Get-Content -Raw "<path to the verification key's file>" | npx wrangler secret put PLAY_INTEGRITY_VERIFICATION_KEY --env preview
+```
+
+The same two with `--env production` set production's. A line break at a
+file's end does no harm. **Play Integrity is checked from the moment both
+are set**, with no deploy: `GET /sign-in` then names `playIntegrity` too.
+**If the two are swapped, or one isn't a key,** every Android sign-up with a
+passkey that carries a verdict answers `error` (500), and the log's
+`failure` says `AttestationSettingBroken`. Set them again. To turn the check
+off, delete either: `npx wrangler secret delete <name> --env <env>`.
+
+**BDR must not switch Play Console back to Google's keys without telling BVJ
+first**: that stops these two at once, and with them every Android passkey
+account (the spec's 167).
+
+### Requiring it (with the change that opens accounts)
+
+In one pull request, for production alone: `"ATTESTATION_REQUIRED": "on"` in
+`env.production.vars`, and the two `PLAY_INTEGRITY_*` names in its
+`secrets.required`, so a deploy without them fails loudly.
+`test/config.test.js` fails if the first is there without the second, or if
+the preview is ever given it. **The spec has a deployment that requires the
+proof check both kinds**, so the two keys must be set in production first.
+From then on an app that sends no proof can't make a passkey account there.
+Sign in with Apple and with Google are never asked for one, and neither is
+signing in to an account that exists.
+
+### What is owed
+
+- **Three samples from the apps**, made over the test challenge in
+  `STUDY-DESK-FOR-THE-APPS.md` (ask 61): two App Attest objects from the iOS
+  app, one from each of Apple's environments, and one opened verdict from an
+  internal-testing build of the Android app. Each replaces a `null` in
+  `test/fixtures/attestation-samples.json`, and its "todo" test then runs.
+- **The two Play keys**, above.
+- **No real Play token has been opened.** The tests make their own, sealed
+  and signed with keys they make, from Google's description of the form. The
+  first real one will be the first passkey account the Android app makes on
+  the preview after the keys are set: watch `npx wrangler tail --env preview`
+  while BDR tries it.
+- **The apps' halves**, which are BDR's.
 
 ## Who can deploy and roll back
 
@@ -1122,7 +1222,8 @@ page. **Nothing is built, and here is why.**
     member of that request for the website alone.
   - *In the apps*: Turnstile needs a browser. The native answer is Apple's
     App Attest and Google's Play Integrity, each a real piece of work in
-    BDR's apps and a new member of the request. That is BDR's to weigh.
+    BDR's apps and a new member of the request. **The service's half was
+    built on 2026-12-30** ("The apps' attestation" above).
   - *Here, alone*: the hourly run could delete accounts that have no
     notebook and no session after some weeks. That bounds the clutter and
     stops nobody, and it would leave a real reader who made a passkey and
@@ -1133,8 +1234,8 @@ page. **Nothing is built, and here is why.**
   **BVJ said yes to Turnstile on the website's sign-in page (2026-11-24)**;
   step 4h built the widget's place on that page and the token's check
   here, both off until a widget and its secret exist ("Turnstile before a
-  new account" above). Whether the apps attest is asked of BDR (the spec's
-  "Still open," 68 and 86).
+  new account" above). BVJ requires the apps to attest before their public
+  release with accounts (the spec's "Still open," 86).
 
 ### What was checked against the vendors' own pages, and what was not
 
@@ -1399,8 +1500,8 @@ something on Cloudflare or GitHub.
    it would cost a day of testing. What BVJ chose instead: the account's
    ceiling and the limit on pushes (Audit 9), and **the apps proving they
    are the apps before accounts open** (App Attest and Play Integrity; the
-   spec's “Still open,” 86), so a program can't make accounts without end
-   through the apps' door. Moving to Paid later is one change in the
+   spec's “Still open,” 86; "The apps' attestation" above), so a program
+   can't make accounts without end through the apps' door. Moving to Paid later is one change in the
    dashboard's Workers plans ($5 a month); record it in
    `DISASTER-RECOVERY.md`.
 2. **Make the database, in North America**:
@@ -1550,8 +1651,9 @@ Nothing below changes a request that exists; each adds beside it.
   check on the preview after step 4f" above).
 - **Bot protection at sign-up**: the service's Turnstile check is on in
   the preview since 2026-11-25 ("Turnstile before a new account" above),
-  and production takes the same two when it is deployed; the apps' side
-  waits on BDR.
+  and production takes the same two when it is deployed. The service's
+  half of the apps' side is built (2026-12-30), and what it waits for is in
+  "The apps' attestation," "What is owed," above.
 - **Apple's revoke has never met Apple**, like the rest of Sign in with
   Apple. With Apple on in the preview, delete an Apple test account and see
   the app gone from the Apple Account's "Sign in with Apple" list.

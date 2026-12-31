@@ -117,8 +117,8 @@ const aaguidOf = (text) => {
  * Overrides, each changing one thing. Of the authenticator data: appId,
  * aaguid (text), count, flags, credentialId, tail (bytes after the key).
  * Of the key's certificate: leafFrom, leafTo, leafBy (another issuer's keys),
- * nonce (the 32 bytes), nonceValue (the extension's whole value; null leaves
- * it out), leafInnerHash. Of the second: caFrom, caTo, caBy, caSays (whether
+ * nonce (the 32 bytes), nonceValue (the extension's whole value, a function
+ * of the 32 bytes; null leaves it out), leafInnerHash. Of the second: caFrom, caTo, caBy, caSays (whether
  * it says it is an authority), caExtensions (outright), caHash, caKeys. Of
  * the object: x5c (a function of the two), receipt, fmt, attStmt and authData
  * (functions of what they would be), object (a function of the whole Map).
@@ -144,7 +144,7 @@ export async function appAttest(hash, o = {}) {
   const authData = o.authData ? o.authData(whole) : whole;
 
   const nonce = o.nonce ?? (await sha256(concat(authData, hash)));
-  const nonceValue = o.nonceValue === undefined ? sequence(der(0xa1, octets(nonce))) : o.nonceValue;
+  const nonceValue = o.nonceValue === undefined ? sequence(der(0xa1, octets(nonce))) : o.nonceValue && o.nonceValue(nonce);
   const issuer = o.caKeys ?? caKeys;
   const leaf = await certificate({
     keys,

@@ -43,6 +43,13 @@ curl -s https://notebook-preview.litbible.net/     # or production's address
   `"what":"account"`, 413)**: it holds 100,000 rows or 100 MB. See (6).
 - **Only Apple sign-ins fail (`provider`, 502)**: Apple is unreachable or
   its key is wrong. Nothing else is affected. See (5).
+- **Only new accounts with a passkey fail, and only from an app**: the apps'
+  attestation. `attestation_refused` (403) names the check that said no.
+  `error` with `AttestationSettingBroken` in the log means one of Play
+  Integrity's two keys is wrong: set them again, or delete one to turn that
+  check off (README, "The apps' attestation"). If every Android phone is
+  refused with `form`, ask BDR whether Play Console was switched back to
+  Google's keys, which stops ours at once.
 - **Harm that rolling back can't stop** (the stored data is what's wrong,
   or one account is filling the database or spending the day's writes):
   switch the service off (10), then find the cause.
@@ -227,6 +234,7 @@ notebook: the deleting statement asks again.
 | A deploy token (`CLOUDFLARE_API_TOKEN`) | Cloudflare dashboard, Account API tokens: "Roll," then update the GitHub environment's secret. It can deploy Workers and run migrations. It can't read a secret back, **but code it deploys can use the spare key's secret**, so after a leak check the Worker's deployments for one nobody made (`npx wrangler deployments list --env …`), and if there is one, treat the service key as leaked too (11) |
 | `PREVIEW_SECRET` | Set a new one (`npx wrangler secret put PREVIEW_SECRET --env preview`), update `NOTEBOOK_PREVIEW_SECRET` in GitHub, give it to BDR privately. It reaches test data only |
 | `APPLE_PRIVATE_KEY` | (5) |
+| `PLAY_INTEGRITY_DECRYPTION_KEY`, `PLAY_INTEGRITY_VERIFICATION_KEY` | BDR makes a new pair in Play Console, and BVJ sets both (README, "The apps' attestation"). They open and check Google's verdicts about a phone, and reach no reader's data |
 | `SERVICE_KEY_<sk>`, the spare key's secret | (11). **The one leak here that can open a reader's notes**, and only together with the database or a sign-in to that reader's account |
 | A copy of the database | Tell BVJ. Notebooks in it are sealed. A reader who keeps the default has a spare key in it, sealed to the service key, which opens nothing without `SERVICE_KEY_<sk>`; that secret is never in the database or its backups. What is plain: Apple's and Google's account ids, passkeys' public keys, Apple's refresh tokens, dates, the record of hand-overs, and session token hashes (not tokens). Revoke Apple's tokens by rotating the Apple key, and end every session: `DELETE FROM sessions` |
 

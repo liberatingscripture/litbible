@@ -215,8 +215,7 @@ notice or suspending an account (its 12).
   - **Turnstile before a new account (`src/turnstile.js`) is on only where
     both `TURNSTILE_SITE_KEY` (a variable) and `TURNSTILE_SECRET` (a
     secret) are set**, and checks only a request with an `Origin` (a
-    browser's), so the apps pass unchecked until they attest (the spec's
-    "Still open," 86). **Both are set on the preview since 2026-11-25**
+    browser's); the apps' door has a guard of its own, next. **Both are set on the preview since 2026-11-25**
     (BVJ's widget, for `litbible.net` alone), and the secret is in its
     `secrets.required`. Production takes the same widget: its site key is
     written and its secret required (2026-12-17), and the secret was set
@@ -228,6 +227,17 @@ notice or suspending an account (its 12).
     if siteverify's `hostname` is the host of one of `ALLOWED_ORIGINS`**,
     whole (BVJ, 2026-11-26); `action` is not checked, since the website
     sets none.
+  - **The apps' attestation (`src/attestation.js`, `src/app-attest.js`,
+    `src/play-integrity.js`) is checked where it is configured and required
+    nowhere yet** (2026-12-30; README, "The apps' attestation"). A proof
+    that is sent is always checked. `ATTESTATION_REQUIRED` goes on in
+    production in the change that opens accounts, with the two
+    `PLAY_INTEGRITY_*` secrets added to `secrets.required`, and never on
+    the preview (`test/config.test.js`). Whether a challenge is an app's is
+    kept with the challenge, never read from the second request's headers.
+    Apple's root is in the code (`src/apple-root.js`), with no setting that
+    replaces it. The two Play keys are set from BDR's files by path, never
+    opened, pasted, or attached in a conversation.
   - **The Android origins in `wrangler.jsonc` and the certificates in
     `public/.well-known/assetlinks.json` change together**; the root's
     `test/link-files.test.js` fails when they differ. Those two link
