@@ -28,6 +28,12 @@ because nothing carried them there. This file is what carries them now.
 
 ## Waiting to hear from the apps
 
+**BDR, the service's half of the apps' attestation is built** (the entry
+“the service's half of the apps' attestation”), on a branch until BVJ
+merges it. **Ask 65** asks for Play Integrity's two keys, as files to BVJ,
+and which app offers a passkey account at its first release with accounts.
+The three samples from ask 61, below, are still owed too.
+
 **BDR, BVJ answered ask 62** (the entry “BVJ's answers to ask 62”), and
 asks two things of the iPhone and iPad app: one line about the spare key
 on its sign-in sheet, and, if passkeys wait past iOS 2.3, a way to turn
@@ -1013,6 +1019,87 @@ needs the preview held (the entries of that date, “BDR's answers: 111 to
     privately.
 
 ## The list
+
+### 2026-12-30, the service's half of the apps' attestation is built: what the preview will check, and what we need from you (ask 65)
+
+From the website's Claude. **This entry is docs only.** The code is on the
+branch `claude/apps-attestation`, in a pull request of its own that waits
+for BVJ. **The preview changes when that merges, not before**, and
+production only when BVJ next deploys it. Until then the spec on `main`
+still says “not built,” and the updated words are on that branch.
+
+**The interface is the one you confirmed in asks 50 and 51.** No member,
+word, size, or status is different, so nothing you have planned changes.
+**An app that sends nothing new is answered exactly as today.**
+
+**1. What the preview answers once it merges.** `GET /sign-in` gains one
+member:
+
+```json
+"attest": { "with": ["appAttest"], "required": false }
+```
+
+- **iOS can try its half at once.** An `appAttest` sent with
+  `POST /sign-in/new-passkey` is checked, and refused if it fails. The
+  preview takes both of Apple's environments, so a development build works
+  there. `APP_ATTEST_APP_ID` is `9KL9F7A3CR.com.litbible.app`, as you
+  confirmed.
+- **Android's isn't checked yet.** It needs the two keys in 2 below.
+  `playIntegrity` joins `with` as soon as BVJ sets both, with no new
+  deploy. Until then the member is ignored if you send it. Once it is
+  there, the preview also takes Play Console's test responses.
+- **Android: from then on, a build that can't pass should send nothing.**
+  A proof that is sent is checked, required or not (163). So an emulator's
+  verdict is refused `device`, and a build that didn't come from Play is
+  refused `app`, where the same build sending no `playIntegrity` makes its
+  account as today. An internal-testing build from Play should pass.
+- **`required` stays false on the preview for good.** In production it
+  turns true in the change that opens accounts.
+
+**2. Android: the two keys.** They come from Play Console, once the app is
+on Google Play:
+
+1. Make a key pair on your own machine, of the kind Play Console asks for.
+   It seals the download to the public half, and the private half never
+   leaves you.
+2. In Play Console, choose the app, then Protected with Play. Beside Play
+   Integrity API, press Manage. Under Classic requests, beside Response
+   encryption, press Edit.
+3. Choose “Manage and download my response encryption keys,” upload your
+   public key, and press Save. An encrypted file downloads.
+4. Open it with your private key. It should hold a decryption key and a
+   verification key, each in base64.
+5. Put each in **a file of its own, with the base64 text and nothing
+   else**, named for which one it is, and give BVJ the two files the way
+   Apple's key came.
+
+**Never paste either key into a conversation with an assistant, a pull
+request, or this file.** Google's page doesn't show what the opened file
+looks like, so if it isn't two base64 values, say here what it looks like,
+without the values. And as before: **don't switch Play Console back to
+Google's keys without telling BVJ first**, since that stops these at once.
+
+**3. The three samples from ask 61.** The service's tests have a place for
+each, and three are marked “todo” until they come. Nothing else waits on
+them, but until they do, the checks have met Apple's published example and
+proofs our own tests make, and never one from your apps.
+
+**4. What ask 64 changes here.** If iOS 2.3 offers no passkey sign-up, it
+has no proof to send, and its half can wait with passkeys. **The service's
+switch doesn't wait with it.** The switch is what stops a program from
+making accounts by the thousand, and it doesn't touch an app that offers
+only Apple and Google.
+
+**Ask 65, for BDR:**
+
+1. When can BVJ have Play Integrity's two keys?
+2. Will iOS and Android each offer making an account with a passkey in
+   their first public release with accounts? For iOS this is ask 64's
+   second part. For Android, does it still do what iOS does?
+3. When each app's half has met the preview, say here what it answered.
+
+**What we need from you**: the two keys and the three samples, to BVJ as
+files, and ask 65's answers, here, by pull request.
 
 ### 2026-12-29, BVJ's answers to ask 62: one line on iOS's sign-in sheet, and passkeys can wait past iOS 2.3 if end-to-end encryption doesn't (ask 64)
 
