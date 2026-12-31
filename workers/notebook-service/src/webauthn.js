@@ -164,12 +164,14 @@ async function importPublicKey(jwk) {
 }
 
 /**
- * An ECDSA signature as WebCrypto wants it: r and s, 32 bytes each. A passkey
- * sends it in ASN.1 (a SEQUENCE of two INTEGERs). Null when it isn't that.
+ * An ECDSA signature as WebCrypto wants it: r and s, `size` bytes each: 32
+ * for P-256 (every passkey's), 48 for P-384 (Apple's certificates;
+ * src/app-attest.js). A passkey and a certificate carry it in ASN.1 (a
+ * SEQUENCE of two INTEGERs). Null when it isn't that.
  */
-export function ecdsaSignatureFromDer(der) {
-  // A P-256 signature is at most 72 bytes, so every length here is one byte.
-  if (der.length < 8 || der.length > 72 || der[0] !== 0x30 || der[1] !== der.length - 2) return null;
+export function ecdsaSignatureFromDer(der, size = 32) {
+  // At most 72 bytes for P-256 and 104 for P-384, so every length here is one byte.
+  if (der.length < 8 || der.length > 2 * size + 8 || der[0] !== 0x30 || der[1] !== der.length - 2) return null;
   let at = 2;
   const integer = () => {
     if (der[at] !== 0x02) return null;
@@ -180,14 +182,14 @@ export function ecdsaSignatureFromDer(der) {
     at += length;
     if (value[0] & 0x80) return null; // negative
     while (value.length > 1 && value[0] === 0) value = value.subarray(1);
-    return value.length <= 32 ? value : null;
+    return value.length <= size ? value : null;
   };
   const r = integer();
   const s = r && integer();
   if (!r || !s || at !== der.length) return null;
-  const raw = new Uint8Array(64);
-  raw.set(r, 32 - r.length);
-  raw.set(s, 64 - s.length);
+  const raw = new Uint8Array(2 * size);
+  raw.set(r, size - r.length);
+  raw.set(s, 2 * size - s.length);
   return raw;
 }
 

@@ -20,6 +20,8 @@ const SECRET = "1x0000000000000000000000000000000AA";
 const ON = { TURNSTILE_SITE_KEY: SITE_KEY, TURNSTILE_SECRET: SECRET };
 /** The two cleared, whatever the preview's configuration sets. */
 const NEITHER = { TURNSTILE_SITE_KEY: undefined, TURNSTILE_SECRET: undefined };
+/** The apps' attestation cleared too, for a test of all that GET /sign-in says (test/attestation.test.js has its member). */
+const NO_ATTEST = { APP_ATTEST_APP_ID: undefined };
 const TOKEN = "XXXX.DUMMY.TOKEN.XXXX";
 /** The host the widget is on: the host of the preview's ALLOWED_ORIGINS that is the site. */
 const SITE_HOST = new URL(ORIGIN).hostname;
@@ -59,13 +61,13 @@ const challenges = async () => (await env.DB.prepare("SELECT COUNT(*) AS n FROM 
 describe("configuration", () => {
   it("is off with neither, with the site key alone, and with the secret alone: GET /sign-in has no member", async () => {
     for (const more of [{}, { TURNSTILE_SITE_KEY: SITE_KEY }, { TURNSTILE_SECRET: SECRET }, { TURNSTILE_SITE_KEY: " ", TURNSTILE_SECRET: SECRET }]) {
-      const answer = await must("GET", "/sign-in", { env: { ...NEITHER, ...more } });
+      const answer = await must("GET", "/sign-in", { env: { ...NEITHER, ...NO_ATTEST, ...more } });
       expect(Object.keys(answer), JSON.stringify(Object.keys(more))).toEqual(["time", "ways"]);
     }
   });
 
   it("is on with both: GET /sign-in carries the site key, and never the secret", async () => {
-    const { status, body } = await call("GET", "/sign-in", { env: ON });
+    const { status, body } = await call("GET", "/sign-in", { env: { ...ON, ...NO_ATTEST } });
     expect(status).toBe(200);
     expect(body).toEqual({ time: expect.any(String), ways: ["passkey"], turnstile: SITE_KEY });
     expect(JSON.stringify(body)).not.toContain(SECRET);

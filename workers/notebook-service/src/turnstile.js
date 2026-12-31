@@ -19,10 +19,10 @@
 // ONLY A REQUEST WITH AN `Origin` IS CHECKED. Only a browser sends one, and
 // Turnstile needs a browser, so the iOS and Android apps (which send none)
 // are not asked for a token. That means a program can skip the check by
-// sending no `Origin` header: this closes the website's door and leaves the
-// apps' open, until the apps attest themselves (App Attest, Play
-// Integrity), which is an open question with BDR ("Still open," 86). The
-// design is Claude's, for BDR to confirm.
+// sending no `Origin` header: this closes the website's door, and the apps'
+// is closed by their attestation (App Attest, Play Integrity;
+// src/attestation.js), where the deployment requires it. Neither door is
+// shut without the other.
 //
 // THE TOKEN MUST HAVE BEEN MADE ON THE SITE (BVJ, 2026-11-26; Audit 9,
 // SEC9's question 2). Siteverify's answer carries `hostname`, "Hostname
@@ -39,7 +39,7 @@
 // in an answer or a log line. The address a request comes from is passed to
 // siteverify as `remoteip`, as Cloudflare asks, and is not kept.
 
-import { notAllowed, readJson, refuse } from "./http.js";
+import { fromAnApp, notAllowed, readJson, refuse } from "./http.js";
 
 export const SITEVERIFY = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
 
@@ -135,7 +135,7 @@ async function siteverify(env, token, request) {
 export async function needTurnstile(env, request) {
   if (!turnstileOn(env)) return;
   // No Origin: an app, which can't show the widget. See the head of this file.
-  if (!request.headers.has("origin")) return;
+  if (fromAnApp(request)) return;
   const body = request.body ? await readJson(request) : {};
   const token = body.turnstile;
   if (typeof token !== "string" || token.length < 1 || token.length > TOKEN_CHARS) notAllowed("turnstile");

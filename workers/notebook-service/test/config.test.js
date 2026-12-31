@@ -9,6 +9,8 @@ import workflow from "../../../.github/workflows/notebook-service-deploy.yml?raw
 import vectorsText from "../../../test/fixtures/notebook-crypto-vectors.json?raw";
 import { env as bindings } from "cloudflare:workers";
 import { currentServiceKey, isPointText } from "../src/spare.js";
+import { attestOut } from "../src/attestation.js";
+import { APP_ID, PACKAGE, playConsole } from "./attest-kit.js";
 
 const vectors = JSON.parse(vectorsText);
 // .dev.vars.example, read by vitest.config.js: Vite won't import a file of that name as text.
@@ -179,6 +181,61 @@ describe("the preview", () => {
     expect(preview.vars.ENVIRONMENT).toBe("preview");
     expect(preview.vars.PREVIEW_SIGN_IN).toBe("on");
     expect(preview.secrets).toEqual({ required: ["PREVIEW_SECRET", "TURNSTILE_SECRET", "APPLE_PRIVATE_KEY", "SERVICE_KEY_1"] });
+  });
+});
+
+describe("the apps' attestation (src/attestation.js)", () => {
+  const SECRETS = ["PLAY_INTEGRITY_DECRYPTION_KEY", "PLAY_INTEGRITY_VERIFICATION_KEY"];
+
+  it("names the same two apps in both environments: the iOS app of the team that signs in with Apple, and the Android app", () => {
+    for (const env of [preview, production]) {
+      expect(env.vars.APP_ATTEST_APP_ID).toBe(`${env.vars.APPLE_TEAM_ID}.${env.vars.APPLE_CLIENT_IDS.split(",")[0]}`);
+      expect(env.vars.APP_ATTEST_APP_ID).toBe(APP_ID);
+      expect(env.vars.PLAY_INTEGRITY_PACKAGE).toBe(PACKAGE);
+    }
+  });
+
+  it("never writes either of Play Console's keys into the file", () => {
+    for (const env of [preview, production]) for (const name of SECRETS) expect(env.vars[name], name).toBeUndefined();
+    expect(raw).not.toMatch(/PLAY_INTEGRITY_(DECRYPTION|VERIFICATION)_KEY"\s*:/);
+  });
+
+  // STUDY-DESK-ENCRYPTION.md, "What the deployment holds, and who provides it."
+  it("is never required on the preview", () => {
+    expect(preview.vars).not.toHaveProperty("ATTESTATION_REQUIRED");
+  });
+
+  it("is off in production until the change that opens accounts, and is \"on\" or absent, never another word", () => {
+    // That change makes this "on"; the test after this one then holds what must come with it.
+    expect(production.vars.ATTESTATION_REQUIRED).toBeUndefined();
+  });
+
+  /** What an environment that requires the proof lacks of checking both kinds: a phone of the kind it can't check could make no account. */
+  const lacking = ({ vars, secrets }) =>
+    "ATTESTATION_REQUIRED" in vars
+      ? [
+          ...(vars.ATTESTATION_REQUIRED === "on" ? [] : ["ATTESTATION_REQUIRED"]),
+          ...["APP_ATTEST_APP_ID", "PLAY_INTEGRITY_PACKAGE"].filter((name) => !vars[name]),
+          ...SECRETS.filter((name) => !secrets.required.includes(name)),
+        ]
+      : [];
+
+  it("checks both kinds wherever it is required: both names, and both of Play Console's keys required to deploy", () => {
+    for (const [name, env] of Object.entries({ preview, production })) expect(lacking(env), name).toEqual([]);
+    // The rule itself, tried on production as it will be: "on" alone isn't enough.
+    const on = (more = []) => ({ vars: { ...production.vars, ATTESTATION_REQUIRED: "on" }, secrets: { required: [...production.secrets.required, ...more] } });
+    expect(lacking(on())).toEqual(SECRETS);
+    expect(lacking(on(SECRETS.slice(0, 1)))).toEqual(SECRETS.slice(1));
+    expect(lacking(on(SECRETS))).toEqual([]);
+    expect(lacking({ ...on(SECRETS), vars: { ...production.vars, ATTESTATION_REQUIRED: "yes" } })).toEqual(["ATTESTATION_REQUIRED"]);
+  });
+
+  it("says what each environment checks today: App Attest, not required; and both once the two keys are set", async () => {
+    const { settings } = await playConsole();
+    for (const env of [preview, production]) {
+      expect(attestOut(env.vars)).toEqual({ with: ["appAttest"], required: false });
+      expect(attestOut({ ...env.vars, ...settings })).toEqual({ with: ["appAttest", "playIntegrity"], required: false });
+    }
   });
 });
 

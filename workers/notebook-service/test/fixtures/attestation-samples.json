@@ -1,0 +1,13 @@
+{
+  "about": "What the apps were asked for on 2026-12-22 (STUDY-DESK-FOR-THE-APPS.md): proofs made on real devices over one fixed challenge, so that the service's checks are held to bytes no test wrote. Each is null until it arrives, and its tests are \"todo\" until then (test/app-attest-example.test.js, test/play-integrity.test.js). To add one, put it in place of the null. None is a secret, and none holds anything about a person.",
+  "challenge": "GYwM6IcgTWumL7sejSM1cMP2y8306KRipb5_6rqyNSI",
+  "requestHash": "CwQpW4jkD0OvaFC2ofXEAXJIP0LZ5RNMdc4fok21dE0",
+  "forms": {
+    "iosDevelopment": "the attestation object, as base64url text with no padding, made with the App Attest environment set to development",
+    "iosProduction": "the same, with it set to production",
+    "androidVerdict": "the decrypted verdict, as the JSON object Google gave, from an internal-testing build"
+  },
+  "iosDevelopment": null,
+  "iosProduction": null,
+  "androidVerdict": null
+}

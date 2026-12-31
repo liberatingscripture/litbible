@@ -99,6 +99,19 @@
         // PROVIDER_CLIENTS names its client.
         "GOOGLE_CLIENT_IDS": "1077802480171-dmm6co1mbb3ilil8nbr37hv42911avnv.apps.googleusercontent.com,1077802480171-od1iajkj8auoqvh4h1k2a1ge2j8g7jm3.apps.googleusercontent.com",
 
+        // The apps' attestation (src/attestation.js; README, "The apps'
+        // attestation"): the iOS app's App ID, which is its team's id and
+        // its bundle id, and the Android app's package. Public, both. With
+        // the App ID set, App Attest is checked whenever an app sends one.
+        // Play Integrity is checked once its two keys from Play Console are
+        // set too, the Wrangler secrets PLAY_INTEGRITY_DECRYPTION_KEY and
+        // PLAY_INTEGRITY_VERIFICATION_KEY, never written here and not yet
+        // required below: BDR hasn't sent them (2026-12-30), and a deploy
+        // would fail without them. NEVER HERE: ATTESTATION_REQUIRED, so the
+        // apps' tests can make accounts from a simulator or an emulator.
+        "APP_ATTEST_APP_ID": "9KL9F7A3CR.com.litbible.app",
+        "PLAY_INTEGRITY_PACKAGE": "com.litbible.app",
+
         // The service key (step SK3; src/spare.js; README, "The service
         // key"). Under the default a notebook has a spare key: a holder
         // whose record a device seals to this key's public half, so that
@@ -186,6 +199,15 @@
         "APPLE_TEAM_ID": "9KL9F7A3CR",
         "APPLE_KEY_ID": "GAFMB7BPZC",
         "GOOGLE_CLIENT_IDS": "1077802480171-dmm6co1mbb3ilil8nbr37hv42911avnv.apps.googleusercontent.com,1077802480171-od1iajkj8auoqvh4h1k2a1ge2j8g7jm3.apps.googleusercontent.com",
+
+        // The apps' attestation, with the preview's two identifiers (README,
+        // "The apps' attestation"). ATTESTATION_REQUIRED = "on" joins them
+        // in the change that opens accounts, and not before: with it, an
+        // app's new passkey account needs a proof that passes. That change
+        // also adds the two PLAY_INTEGRITY_* secrets to `secrets.required`
+        // below, which test/config.test.js holds it to.
+        "APP_ATTEST_APP_ID": "9KL9F7A3CR.com.litbible.app",
+        "PLAY_INTEGRITY_PACKAGE": "com.litbible.app",
 
         // The service key, production's own and never the preview's (as the
         // preview's above; README, "The service key"). BVJ made this pair on

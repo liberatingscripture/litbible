@@ -143,10 +143,12 @@ describe("POST /sign-in/passkey/options", () => {
 /* ── 3. POST /sign-in/new-passkey/options ───────────────────────────────── */
 
 describe("POST /sign-in/new-passkey/options", () => {
-  it("keeps the challenge for the purpose passkey_new, with the user handle it named", async () => {
-    const { publicKey, expires } = await must("POST", "/sign-in/new-passkey/options");
-    const row = await challengeRow(publicKey.challenge);
-    expect(row).toMatchObject({ purpose: "passkey_new", account: null, handle: publicKey.user.id, expires });
+  it("keeps the challenge for the purpose passkey_new, or passkey_new_app for a request with no Origin, with the user handle it named", async () => {
+    for (const [headers, purpose] of [[{ origin: "https://litbible.net" }, "passkey_new"], [{}, "passkey_new_app"]]) {
+      const { publicKey, expires } = await must("POST", "/sign-in/new-passkey/options", { headers });
+      const row = await challengeRow(publicKey.challenge);
+      expect(row).toMatchObject({ purpose, account: null, handle: publicKey.user.id, expires });
+    }
   });
 
   it("sweeps challenges that ran out, as the sign-in options do", async () => {
