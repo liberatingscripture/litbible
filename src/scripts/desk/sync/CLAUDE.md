@@ -15,10 +15,11 @@
 ## Where it stands
 
 Built in the plan's step 4g (2026-11-24; `STUDY-DESK.md`, "Order of work,"
-4, which says what was verified and what was not). **It is switched on for
-nobody**: a browser syncs only once it is linked to an account, only the
-account pages link one (step 4h; `src/scripts/desk/account/CLAUDE.md`), and
-those are closed until opened in one browser with `?account=preview`.
+4, which says what was verified and what was not). **It runs only in a
+linked browser**: a browser syncs only once it is linked to an account, only
+the account pages link one (step 4h; `src/scripts/desk/account/CLAUDE.md`),
+and those are open on the private beta's address, `beta2027.litbible.net`,
+and on litbible.net once Featherboa merges (that file's rule 11).
 **It has run against the deployed preview from `litbible.net`** (BVJ,
 2026-12-17, in Chrome and Edge; `STUDY-DESK.md`, the notice's line under
 "Before accounts open"), with a suspension and its lift among it.
@@ -204,7 +205,7 @@ each one cheap to change: one constant, one function, one place.
       loads `notice-parts.js` to paint them, a stop standing the rest down
       (`account/CLAUDE.md`, rule 17). A new reason for a dot is kept the
       same way, or a page that runs no sync never shows it. The account
-      button's dot is drawn by `global.css`, since `desk-sync.css` is
+      button's dot is drawn by `header.css`, since `desk-sync.css` is
       loaded only where the sync runs; the desk's own places for it stay in
       `desk-sync.css`.
     - **What is new costs a request of its own, `GET /devices`, at most
@@ -343,9 +344,9 @@ makes or shows one (the Notebook's Settings tab, `/notebook`, the account's
 home, and the header's account menu when it opens). An unlinked browser
 never loads the code that fills it. `/sheets` shows nothing of a stop but
 the header's dot, since the notice never comes up over a sheet's page.
-**On /desk and every other page the place is the header's account menu**
+**On /study and every other page the place is the header's account menu**
 (BVJ, 2026-11-24, of Claude's pick: the status lives in that menu and
-"Study Desk ▾" stays as it is; it settles the earlier "tied to the page
+"Study ▾" stays as it is; it settles the earlier "tied to the page
 menu"). The entry is `src/scripts/desk/account/CLAUDE.md`, rule 17. On a
 page that runs no connector (About, say) the menu holds its two links and
 no status, and the button its dot (rule 11). **On the account page the stop
@@ -370,7 +371,7 @@ what the sync leaves to the reader:
   beside "Stop syncing in this browser" (`unlink`).
 - **The reader's yes for `replace: true`.** A browser linked to another
   notebook is refused unless the caller passes it; the one place that does
-  is "Join the new notebook" (the account file's rule 15).
+  is "Join the new Notebook" (the account file's rule 15).
 - **Several sentences on the desk become false in a linked browser**
   ("kept in this browser," "never leaves this browser"); the list is under
   step 4g in `STUDY-DESK.md`. One is changed (`keptLine` in

@@ -14,8 +14,9 @@
 // empty one also stops an ancestor's title showing). The
 // words are for the eye: the control's accessible name already says what it
 // does, so the tooltip is `aria-hidden`. Keep the name and the tip in step;
-// a tip may add the state in words ("Pin footnote a (pinned)"), never
-// something a screen reader needs and doesn't get.
+// a pressed toggle's tip may name the press to come ("Unpin footnote a" on
+// the pressed "Pin footnote a"), never something a screen reader needs and
+// doesn't get.
 //
 // A finger gets no tooltip (there is no hover, and a tap is the press).
 // Listeners go on the document once, the first time a tip is set, so a page
@@ -51,7 +52,12 @@ export function setTip(el, text) {
   // "Drag to move this pane") from showing over this tip.
   el.setAttribute("title", "");
   el.setAttribute("data-tip", text);
-  if (target === el && tip && !tip.hidden) tip.textContent = text;
+  // Showing already, it takes its place again: the words, and the control
+  // they changed with, may be wider or elsewhere (Study's fold button).
+  if (target === el && tip && !tip.hidden) {
+    tip.textContent = text;
+    place();
+  }
   install();
 }
 
@@ -68,7 +74,10 @@ function make() {
   document.body.append(tip);
 }
 
-function place() {
+/** Place the tip beside its control; `first`, as it first shows, also sets
+ *  which way it rises (global.css, .lit-tip--above; Q194), and only then, so
+ *  moving on to the next control never starts the rise again. */
+function place(first = false) {
   if (!tip || !target) return;
   const r = target.getBoundingClientRect();
   const t = tip.getBoundingClientRect();
@@ -79,6 +88,7 @@ function place() {
   left = Math.min(Math.max(EDGE, left), Math.max(EDGE, innerWidth - EDGE - t.width));
   tip.style.top = `${Math.round(top)}px`;
   tip.style.left = `${Math.round(left)}px`;
+  if (first) tip.classList.toggle("lit-tip--above", top < r.top);
 }
 
 function show(el) {
@@ -88,9 +98,10 @@ function show(el) {
   if (!text || !el.isConnected) return;
   if (!tip) make();
   target = el;
+  const first = tip.hidden;
   tip.textContent = text;
   tip.hidden = false;
-  place();
+  place(first);
   // A control taken off the page while its tip shows (a popover closing, a
   // pane redrawn) takes the tip with it.
   clearInterval(watch);

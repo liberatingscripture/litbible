@@ -57,7 +57,7 @@ export function passageFromVerses(chapter, where, verse, endVerse = verse, conte
 }
 
 /**
- * A typed reference as a passage ("+ Passage"), checked against the chapter:
+ * A typed reference as a passage ("Passage…"), checked against the chapter:
  * { fields } to add, or { problem } to show the reader. `ref` is
  * parseReference's ({ bookKey, chapter, verse, rangeEnd }); `chapter` is the
  * chapter's anchor text, or null when it couldn't be read.

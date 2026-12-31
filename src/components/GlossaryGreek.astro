@@ -1,0 +1,35 @@
+---
+// The Greek line under an entry's headline pair (GL-18): "πίστις pistis".
+// The Greek is the alignment's lemma map's own spelling of the entry's word
+// (scripts/lib/glossary-lemmas.mjs), found by the entry's transliteration, so
+// no entry gains a field; the map is checked against the text and against each
+// entry's `greek` (test/term-words.test.js). An entry the map can't match
+// shows its transliteration alone. Drawn for /glossary and for Home's pairs.
+import { GLOSSARY_LEMMAS, lemmaWords } from "../../scripts/lib/glossary-lemmas.mjs";
+import "../styles/glossary-pair.css";
+
+interface Props {
+  id: string;
+  /** The entry's `greek`, its transliteration ("pistis"). */
+  greek: string;
+  class?: string;
+}
+const { id, greek: translit, class: className } = Astro.props;
+
+const greekOf = (): string | null => {
+  try {
+    const words = lemmaWords(id);
+    const lemmas = (GLOSSARY_LEMMAS as Record<string, string[]>)[id] ?? [];
+    const at = words.findIndex(([, tr]) => tr.toLowerCase() === translit.toLowerCase());
+    return at >= 0 ? lemmas[at] : null;
+  } catch {
+    return null;
+  }
+};
+const word = greekOf();
+---
+
+<p class:list={["entry-greek", className]} data-pagefind-ignore>
+  {word && <span class="entry-greek__word" lang="grc">{word}</span>}
+  <span class="entry-greek__translit">{translit}</span>
+</p>

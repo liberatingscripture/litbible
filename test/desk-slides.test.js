@@ -218,7 +218,7 @@ test("a long title is set smaller so its lines fit (DK3-1); a short one keeps th
 test("slides saved from the participant version carry no speaker notes at all (SEC3-3)", async () => {
   const leader = deckSlides(screens(), { credit: DOC_CREDIT });
   const participant = deckSlides(screens(), { credit: DOC_CREDIT, participant: true });
-  assert.ok(leader.some((s) => s.notes.length), "the leader's version keeps them (E37)");
+  assert.ok(leader.some((s) => s.notes.length), "the leader's copy keeps them (E37)");
   assert.deepEqual(participant.map((s) => s.notes), participant.map(() => []));
   assert.deepEqual(participant.map((s) => [s.kind, s.heading]), leader.map((s) => [s.kind, s.heading]), "the slides themselves are the same");
   const entries = unzip(await pptxFile({ title: "John 1", slides: participant }, { title: "John 1", date: 0 }));
@@ -341,6 +341,54 @@ test(".odp: mimetype first and stored, the manifest's parts, each well-formed, o
   assert.ok(entries.some((e) => e.name === "Pictures/code1.png"));
 });
 
+test("the slides name present mode's faces: Source Sans 3 for the words, Fraunces for the titles, Greek and Hebrew as the screen draws them", async () => {
+  const faces = {
+    title: "Faces",
+    slides: deckSlides(
+      [
+        { kind: "start", title: "Love, ἀγάπη", subtitle: "", codes: [], addresses: "", notes: [] },
+        { kind: "passage", heading: "Peace, שָׁלוֹם", revealed: [para(T("Love ἀγάπη and peace שָׁלוֹם"))], covered: null, footnotes: [], notes: [] },
+      ],
+      { credit: DOC_CREDIT },
+    ),
+  };
+  const never = /Crimson Text|Inter\b|Playpen/;
+
+  // .pptx: each run names its face; the master's styles and the theme say the same.
+  const pptx = unzip(await pptxFile(faces, { title: "Faces", date: 0 }));
+  const runFaces = (name, text) =>
+    findAll(xmlOf(pptx, name), "a:r").filter((r) => textOf(r) === text).map((r) => findAll(r, "a:latin")[0].attrs.typeface);
+  assert.deepEqual(runFaces("ppt/slides/slide1.xml", "Love, "), ["Fraunces"]);
+  assert.deepEqual(runFaces("ppt/slides/slide1.xml", "ἀγάπη"), ["Cardo"], "Greek in a title");
+  assert.deepEqual(runFaces("ppt/slides/slide2.xml", "שָׁלוֹם"), ["Cardo", "Noto Sans Hebrew"], "Hebrew in a title, then in the words");
+  assert.deepEqual(runFaces("ppt/slides/slide2.xml", "ἀγάπη"), ["Source Sans 3"], "Greek in the words");
+  assert.deepEqual(runFaces("ppt/slides/slide2.xml", "Love "), ["Source Sans 3"]);
+  const master = xmlOf(pptx, "ppt/slideMasters/slideMaster1.xml");
+  const level1 = (style) => findAll(findAll(findAll(master, style)[0], "a:lvl1pPr")[0], "a:defRPr")[0];
+  assert.equal(findAll(level1("p:titleStyle"), "a:latin")[0].attrs.typeface, "Fraunces");
+  assert.equal(findAll(level1("p:titleStyle"), "a:cs")[0].attrs.typeface, "Cardo");
+  assert.equal(findAll(level1("p:bodyStyle"), "a:latin")[0].attrs.typeface, "Source Sans 3");
+  assert.equal(findAll(level1("p:bodyStyle"), "a:cs")[0].attrs.typeface, "Noto Sans Hebrew");
+  const theme = xmlOf(pptx, "ppt/theme/theme1.xml");
+  assert.equal(findAll(findAll(theme, "a:majorFont")[0], "a:latin")[0].attrs.typeface, "Fraunces");
+  assert.equal(findAll(findAll(theme, "a:minorFont")[0], "a:latin")[0].attrs.typeface, "Source Sans 3");
+  for (const e of pptx) if (/\.xml$/.test(e.name)) assert.doesNotMatch(e.data.toString("utf8"), never, e.name);
+
+  // .odp: each span's automatic style, and the faces declared.
+  const odp = unzip(await odpFile(faces, { title: "Faces", date: 0 }));
+  const content = xmlOf(odp, "content.xml");
+  const auto = new Map(findAll(content, "style:style").map((s) => [s.attrs["style:name"], s]));
+  const props = (span) => findAll(auto.get(span.attrs["text:style-name"]), "style:text-properties")[0].attrs;
+  const spans = (text) => findAll(content, "text:span").filter((s) => textOf(s) === text).map(props);
+  assert.deepEqual(spans("Love, ").map((p) => p["style:font-name"]), ["Fraunces"]);
+  assert.deepEqual(spans("ἀγάπη").map((p) => p["style:font-name"]), ["Cardo", "Source Sans 3"], "Greek in a title, then in the words");
+  assert.deepEqual(spans("שָׁלוֹם").map((p) => p["style:font-name-complex"]), ["Cardo", "Noto Sans Hebrew"], "Hebrew in a title, then in the words");
+  assert.deepEqual(spans("Love ").map((p) => p["style:font-name"]), ["Source Sans 3"]);
+  const declared = findAll(content, "style:font-face").map((f) => f.attrs["style:name"]);
+  for (const name of ["Source Sans 3", "Fraunces", "Noto Sans Hebrew", "Cardo"]) assert.ok(declared.includes(name), name);
+  for (const e of odp) if (e.name.endsWith(".xml")) assert.doesNotMatch(e.data.toString("utf8"), never, e.name);
+});
+
 /* ── The menu, and loading ────────────────────────────────────────────── */
 
 test("Save as has a Slides group: PowerPoint, OpenDocument, and a PDF through Print", () => {
@@ -354,7 +402,7 @@ test("Save as has a Slides group: PowerPoint, OpenDocument, and a PDF through Pr
 
 const STATIC_IMPORT = /^\s*(?:import|export)\s[^;]*?\sfrom\s+["'](\.[^"']+)["']|^\s*import\s+["'](\.[^"']+)["']/gm;
 
-test("the slides load only when chosen: the sheet page reaches none of them by a static import", () => {
+test("the slides load only when chosen: neither Study's row nor the sheet page reaches them by a static import", () => {
   const seen = new Set();
   const walk = (file) => {
     const rel = relative(root, file).replaceAll("\\", "/");
@@ -365,17 +413,19 @@ test("the slides load only when chosen: the sheet page reaches none of them by a
       if (existsSync(to)) walk(to);
     }
   };
+  walk(join(root, "src/scripts/desk/sheets/sheet-row.js"));
   walk(join(root, "src/scripts/desk/sheets/sheet-page.js"));
   for (const file of ["src/lib/desk-slides.mjs", "src/lib/desk-slides-pptx.mjs", "src/lib/desk-slides-odp.mjs", "src/scripts/desk/sheets/sheet-slides.js"]) {
-    assert.ok(!seen.has(file), `${file} is not in the sheet page's chunk`);
+    assert.ok(!seen.has(file), `${file} is not in the row's or the page's chunk`);
   }
-  const page = readFileSync(join(root, "src/scripts/desk/sheets/sheet-page.js"), "utf8");
-  assert.ok(page.includes('import("./sheet-slides.js")'));
+  // More's "Save as ▸" loads them when a slide is chosen (sheet-row.js).
+  const row = readFileSync(join(root, "src/scripts/desk/sheets/sheet-row.js"), "utf8");
+  assert.ok(row.includes('import("./sheet-slides.js")'));
   const save = readFileSync(join(root, "src/scripts/desk/sheets/sheet-save.js"), "utf8");
   for (const file of ["desk-slides-pptx.mjs", "desk-slides-odp.mjs"]) assert.ok(save.includes(`import("../../../lib/${file}")`));
 });
 
-test("the sheet editor loads only when chosen: the sheet page reaches it by a dynamic import alone (S12)", () => {
+test("the sheet page never loads the editor: a sheet changes in Study since its list and editor went (Phase 13, SH-40)", () => {
   const seen = new Set();
   const walk = (file) => {
     const rel = relative(root, file).replaceAll("\\", "/");
@@ -387,9 +437,11 @@ test("the sheet editor loads only when chosen: the sheet page reaches it by a dy
     }
   };
   walk(join(root, "src/scripts/desk/sheets/sheet-page.js"));
-  for (const file of ["src/scripts/desk/sheets/sheet-page-edit.js", "src/scripts/desk/sheets/sheet-editor.js", "src/scripts/desk/history.js"]) {
+  for (const file of ["src/scripts/desk/sheets/sheet-editor.js", "src/scripts/desk/sheets/my-sheets.js", "src/scripts/desk/history.js"]) {
     assert.ok(!seen.has(file), `${file} is not in the sheet page's chunk`);
   }
   const page = readFileSync(join(root, "src/scripts/desk/sheets/sheet-page.js"), "utf8");
-  assert.ok(page.includes('import("./sheet-page-edit.js")'));
+  assert.doesNotMatch(page, /import\("\.\/sheet-(?:editor|page-edit|page-list)\.js"\)/, "nor by a dynamic import");
+  assert.equal(existsSync(join(root, "src/scripts/desk/sheets/sheet-page-edit.js")), false, "the page's editor is gone");
+  assert.equal(existsSync(join(root, "src/scripts/desk/sheets/sheet-page-list.js")), false, "and its list");
 });

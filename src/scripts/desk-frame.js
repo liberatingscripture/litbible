@@ -5,6 +5,8 @@
 // part of the page frame, and floating panels keep clear of it). Tiny on
 // purpose: lit-panel.js and the desk's gate import it on every page.
 
+import { isAppPlatform } from "../lib/app-platform.mjs";
+
 /** Matches the panel and anything inside it. */
 export const DOCK_SELECTOR = "[data-desk-dock]";
 
@@ -33,9 +35,8 @@ export const PROSE_NOTES = false;
  * edge the panel's top edge lines up with, where its reading area ends (`end`,
  * below), and `move`: the elements that make up the column, which are what
  * move left when the margin is too narrow for the panel. Only those move, so
- * full-width bands (the license band, the glossary's cream band) and the tool
- * row above the text stay put at their full width. Read View's column is its
- * toolbar and its text together, since the toolbar is the wider.
+ * full-width bands (the glossary's cream band) and the tool
+ * row above the text stay put at their full width.
  *
  * global.css hides the Notebook button on every other page with a :has()
  * rule naming the same first selectors; test/desk-frame.test.js holds the
@@ -46,12 +47,15 @@ export const PROSE_NOTES = false;
 // Where each page's reading area ends: the seam where the page's own
 // background meets the footer's colour, and the panel's travel stops `gap`
 // above it (BVJ, 2026-10-06: the same 16px it keeps on the right). On the
-// scripture pages the license band right above the footer (the source-text
-// notice, SblgntNotice) counts as part of the footer, so the seam is its
-// top. On the glossary it is the end of the cream band, and on an article
+// scripture pages that is the footer's top line (until 2026-12-01 the
+// source-text notice's, a band right above it; Q285). On the glossary it is
+// the end of the cream band, and on an article
 // the panel stops exactly at the bottom of the card. Without an `end`, or
 // if its element is missing, the panel stops 16px above the end of <main>.
-const LICENSE_BAND = { selector: ".scripture-disclaimer", at: "top", gap: 16 };
+// A chapter's rail meets the footer with no gap (BVJ, 2026-11-29): beside the
+// text the Notebook is the right pane, and its line runs down to the footer's
+// own; floating, the card keeps its 16px inside the rail (desk.css).
+const FOOTER = { selector: ".site-footer", at: "top", gap: 16 };
 
 // Every page that has had the panel, Chapter View first (margin.js tells it
 // by its place).
@@ -59,8 +63,12 @@ export const ALL_SURFACES = [
   {
     kind: "chapter",
     column: [".scripture-layout--scripture .scripture-main"],
-    title: "#chapter-title",
-    end: LICENSE_BAND,
+    // From the top of <main>, right under the place line (BVJ, 2026-11-29):
+    // the right pane's line meets the line's progress line, and the rail
+    // runs beside every chapter the page reads on into, those above its own
+    // included. A chapter's heading (#chapter-title) was its start before.
+    start: "main",
+    end: { ...FOOTER, gap: 0 },
     move: [".scripture-layout--scripture .scripture-main"],
   },
   {
@@ -68,15 +76,8 @@ export const ALL_SURFACES = [
     prose: true,
     column: [".scripture-layout--intro .scripture-main"],
     title: "#chapter-title",
-    end: LICENSE_BAND,
+    end: FOOTER,
     move: [".scripture-layout--intro .scripture-main"],
-  },
-  {
-    kind: "read",
-    column: [".rm-page .rm-reader", ".rm-page .rm-toolbar"],
-    title: ".rm-page .rm-title",
-    end: LICENSE_BAND,
-    move: [".rm-page > .rm-toolbar", ".rm-page > .rm-resume-chip", ".rm-page > .rm-reader"],
   },
   {
     kind: "article",
@@ -110,7 +111,7 @@ export const ALL_SURFACES = [
   },
 ];
 
-/** The pages that have the Notebook panel now: Chapter View and Read View in version 1. */
+/** The pages that have the Notebook panel now: a chapter's page, in version 1 (Read View retired in Featherboa's Phase 4). */
 export const READING_SURFACES = ALL_SURFACES.filter((s) => PROSE_NOTES || !s.prose);
 
 /**
@@ -127,9 +128,11 @@ export function readingSurface(doc = document) {
   return READING_SURFACES.find((s) => doc.querySelector(s.column[0])) ?? null;
 }
 
-// What Layout.astro's pre-paint script and src/scripts/desk/margin.js put on
-// <html> for the Notebook.
-const DESK_ATTRS = ["data-desk", "data-desk-panel", "data-desk-expanded", "data-desk-widths", "data-desk-no-notebook"];
+// What Layout.astro's pre-paint script, src/scripts/desk/margin.js and
+// src/scripts/desk/panel.js (data-desk-shown, the panel expanded) put on
+// <html> for the Notebook; data-desk-panes is the Read page's three panes,
+// the Notebook beside the text as the right pane.
+const DESK_ATTRS = ["data-desk", "data-desk-panel", "data-desk-panes", "data-desk-expanded", "data-desk-shown", "data-desk-widths", "data-desk-no-notebook"];
 // --desk-move is MOVE_PROP in src/lib/desk-margin.mjs, written out because
 // this file imports no desk module; test/desk-frame.test.js holds the two.
 const DESK_PROPS = ["--desk-measure", "--desk-width", "--desk-dock-width", "--desk-bar-center", "--desk-move"];
@@ -142,19 +145,40 @@ const DESK_PROPS = ["--desk-measure", "--desk-width", "--desk-dock-width", "--de
  * page is the ordinary reader's page, its buttons hidden (global.css). Also
  * takes away the rail and the width handles, and the column's move left
  * (stamped before paint, E137, or the Notebook's own if it got that far),
- * and the tray rows stage one added.
+ * and the tray rows stage one added. Where Study had been stamped on, Study's
+ * own pages then say it couldn't start (DOWN_ATTR, Q388).
  */
 export function standDown(doc = document) {
   const root = doc.documentElement;
+  if (root.getAttribute("data-desk") === "on") root.setAttribute(DOWN_ATTR, "");
   for (const a of DESK_ATTRS) root.removeAttribute(a);
   for (const p of DESK_PROPS) root.style.removeProperty(p);
   for (const el of doc.querySelectorAll(".desk-rail, .desk-gutters")) el.remove();
-  // The Display tray's Notebook rows and key lines (note-settings.js, added in
-  // stage one) would be switches that do nothing (NB6-2).
+  // The Display tray's "Your marks" (note-settings.js, added in stage one)
+  // would be a switch that does nothing (NB6-2).
   for (const el of doc.querySelectorAll("#fontTray [data-desk]")) el.remove();
-  doc.querySelector("#fontTray [aria-describedby='deskVerseNumbersHint']")?.removeAttribute("aria-describedby");
   const surface = readingSurface(doc);
   for (const sel of surface?.move ?? []) for (const el of doc.querySelectorAll(sel)) el.style.translate = "";
+}
+
+/**
+ * What <html> carries on a computer where Study couldn't start (Q388): its
+ * code failed to load or start (standDown), or the browser refuses the site's
+ * storage, so the pre-paint script never stamped Study on (cantStart). /study
+ * and /sheets then say “Study couldn’t start in this browser…”
+ * (CANT_START_LINE) in place of the phone's sentence and the stores
+ * (desk-page.css, sheets-page.css).
+ */
+export const DOWN_ATTR = "data-desk-down";
+
+/**
+ * The gate's call on Study's own pages where Study wasn't stamped on: on a
+ * computer that can only be a browser refusing the site's storage, since every
+ * computer is stamped since Study's opening, so the page says Study couldn't
+ * start. A phone or tablet keeps its sentence and the stores.
+ */
+export function cantStart(doc = document, nav = navigator) {
+  if (!isAppPlatform(nav)) doc.documentElement.setAttribute(DOWN_ATTR, "");
 }
 
 /**

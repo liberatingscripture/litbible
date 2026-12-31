@@ -2,7 +2,7 @@
 //
 // What a sheet can take from the notebook (STUDY-DESK-FIXES.md, E62; BVJ,
 // 2026-11-08): the reader's notes, highlights and pinned footnotes, offered
-// in the Sheets pane's "+ From my notes…" chooser and brought onto the sheet
+// in the Sheets pane's "From my notes…" chooser and brought onto the sheet
 // as ordinary parts. It replaces N6's "+ For discussion", which gathered only
 // the notes marked as questions, a habit few readers have: "The options for
 // sheets need to be more flexible than that, more useful to more people."
@@ -20,13 +20,16 @@
 //     offered, the most recently changed first, at most FROM_NOTES_MAX.
 //   - Each kind becomes one part: a note marked `question` a `question`
 //     module (its reference in bold, then the words, with lines to write
-//     on), any other note or a pinned footnote a `text` module (the
-//     reference in bold, then the note's words or the footnote's), and a
-//     highlight a `passage` module of its verses (part of a verse kept as
-//     the passage's quote, as passageFromRecord does).
+//     on), any other note a `text` module headed “From my notes · Luke
+//     3:8” in bold, then its words (Featherboa's ST-47; Phase 11e), a pinned
+//     footnote a `text` module (the reference in bold, then the footnote's
+//     words), and a highlight a `passage` module of its verses (part of a
+//     verse kept as the passage's quote, as passageFromRecord does).
 //   - A note or footnote whose text is already a module's on the sheet is
 //     marked `onSheet`, as is a highlight whose verses a passage module
-//     already covers exactly, so the chooser can show it as there already.
+//     already covers exactly, so the chooser can show it as there already. A
+//     note put on before ST-47, with its reference alone in bold, counts too
+//     (`noteForms`).
 //   - The sheet's limit on modules is respected (fitModules): what doesn't
 //     fit is counted as `dropped`.
 //
@@ -81,12 +84,39 @@ function paragraphsOf(text) {
  */
 export function noteHtml(record) {
   const ref = escapeHtml(recordReference(record));
+  // A note (not a question) says where it came from (ST-47).
+  const head = record?.kind === "note" && record.marker !== "question" ? (ref ? `${FROM_MY_NOTES} · ${ref}` : FROM_MY_NOTES) : ref;
+  return textWith(head, record);
+}
+
+/** What a note's text part opens with, before its reference (ST-47). */
+export const FROM_MY_NOTES = "From my notes";
+
+/** `head` in bold, then the record's words (a note's or a pinned footnote's), as sheet html. */
+function textWith(head, record) {
   const parts = record?.kind === "footnotePin" ? paragraphsOf(record.footnote) : paragraphsOf(record?.body);
   const html = parts.length
-    ? parts.map((p, i) => `<p>${i === 0 && ref ? `<strong>${ref}</strong> ` : ""}${p}</p>`).join("")
-    : `<p><strong>${ref}</strong></p>`;
+    ? parts.map((p, i) => `<p>${i === 0 && head ? `<strong>${head}</strong> ` : ""}${p}</p>`).join("")
+    : `<p><strong>${head}</strong></p>`;
   return sanitizeSheetHtml(html);
 }
+
+/**
+ * Every form of a record's text a sheet may hold, today's first: a note put
+ * on before ST-47 opened with its reference alone, so it is still found on
+ * the sheet, marked there already, and counted when it goes on again (E302).
+ *
+ * @param {object} record a note or footnotePin on verses
+ * @returns {string[]}
+ */
+export function noteForms(record) {
+  const now = noteHtml(record);
+  const before = textWith(escapeHtml(recordReference(record)), record);
+  return before === now ? [now] : [now, before];
+}
+
+/** Whether the sheet's texts (`texts`, a Set of html) hold the record's, in any of its forms. */
+export const textOnSheet = (texts, record) => noteForms(record).some((h) => texts.has(h));
 
 /** The words a chooser shows under a record's reference: a note's, a footnote's, or a highlight's. */
 export function itemWords(record) {
@@ -139,7 +169,7 @@ export function notebookItems(sheet, records) {
     record: r,
     kind,
     words: itemWords(r),
-    onSheet: kind === "highlight" ? covered.has(`${r.bookKey} ${r.chapter} ${r.verse} ${end}`) : texts.has(noteHtml(r)),
+    onSheet: kind === "highlight" ? covered.has(`${r.bookKey} ${r.chapter} ${r.verse} ${end}`) : textOnSheet(texts, r),
   }));
 }
 
@@ -169,9 +199,10 @@ export function partsFor(items, { chapter = () => null, contentVersion = null, l
 }
 
 /**
- * The chosen items less any the sheet now holds. The chooser's own box is
- * disabled for these, but its list was read when it opened: a note put on the
- * sheet from another tab (or by an undo) since would be added twice (PC8B-1).
+ * The chosen items less any the sheet now holds. They go on all the same,
+ * and the bar counts the rest as repeats (E302). The chooser marks the ones
+ * it found when it opened, but a note put on the sheet from another tab (or by
+ * an undo) since is held too, so this reads the sheet as saved (PC8B-1).
  *
  * @param {object} sheet the sheet as it is now saved
  * @param {object[]} records the notebook's records

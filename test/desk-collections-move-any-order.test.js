@@ -33,7 +33,7 @@ const make = (kind, fields) => createRecord(kind, fields, { ...ctx, id: nextId()
 const advent = make("label", { name: "Advent" });
 const n1 = make("note", { bookKey: "luke", chapter: 1, verse: 30, endVerse: 30, body: "Do not be afraid", marker: "note" });
 const h1 = make("highlight", { bookKey: "luke", chapter: 1, verse: 50, endVerse: 50, color: "yellow", quote: { exact: "mercy" } });
-const b1 = make("bookmark", { bookKey: "luke", chapter: 2, verse: 7, endVerse: 7, label: "", labels: [advent.id] });
+const b1 = make("savedPassage", { bookKey: "luke", chapter: 2, verse: 7, endVerse: 7, labels: [advent.id] });
 const records = [advent, n1, h1, b1];
 const P1 = passageMember({ bookKey: "luke", chapter: 1, verse: 26, endVerse: 38 }, { id: nextId() });
 const P2 = passageMember({ bookKey: "john", chapter: 3, verse: 16, endVerse: 16 }, { id: nextId() });
@@ -54,9 +54,9 @@ const keyOf = (c, label, order = "mine") => shownRows(c, records, order).find((r
 
 test("shownRows: the rows as drawn, without group labels; Bible order's nested rows right after their passage", () => {
   const c = built();
-  assert.deepEqual(shown(c, "bible"), ["luke 1:26", "note", "highlight", "bookmark (rule)", "john 3:16"]);
-  assert.deepEqual(shown(c, "type"), ["luke 1:26", "john 3:16", "note", "highlight", "bookmark (rule)"]);
-  assert.deepEqual(shown(c, "mine"), ["john 3:16", "highlight", "note", "luke 1:26", "bookmark (rule)"]);
+  assert.deepEqual(shown(c, "bible"), ["luke 1:26", "note", "highlight", "savedPassage (rule)", "john 3:16"]);
+  assert.deepEqual(shown(c, "type"), ["luke 1:26", "john 3:16", "note", "highlight", "savedPassage (rule)"]);
+  assert.deepEqual(shown(c, "mine"), ["john 3:16", "highlight", "note", "luke 1:26", "savedPassage (rule)"]);
 });
 
 test("isArranged: the flag, or a heading made before it; choosing an order doesn't arrange", () => {
@@ -72,20 +72,20 @@ test("isArranged: the flag, or a heading made before it; choosing an order doesn
 
 test("not arranged, Bible order: My order becomes the order on screen, with the move made", () => {
   const c = built();
-  const moved = moveShown(c, "bible", keyOf(c, "john 3:16", "bible"), keyOf(c, "bookmark (rule)", "bible"), records, later);
+  const moved = moveShown(c, "bible", keyOf(c, "john 3:16", "bible"), keyOf(c, "savedPassage (rule)", "bible"), records, later);
   assert.equal(moved.order, "mine");
   assert.equal(moved.arranged, true);
-  assert.deepEqual(names(moved, "mine"), ["luke 1:26", "note", "highlight", "john 3:16", "bookmark (rule)"]);
+  assert.deepEqual(names(moved, "mine"), ["luke 1:26", "note", "highlight", "john 3:16", "savedPassage (rule)"]);
   assert.deepEqual(validateRecord(moved), []);
   // A rule's bookmark the move puts above a member is an item where it stands.
   const down = moveShown(c, "bible", keyOf(c, "highlight", "bible"), keyOf(c, "john 3:16", "bible"), records, later);
-  assert.deepEqual(names(down, "mine"), ["luke 1:26", "note", "bookmark", "highlight", "john 3:16"]);
+  assert.deepEqual(names(down, "mine"), ["luke 1:26", "note", "savedPassage", "highlight", "john 3:16"]);
 });
 
 test("not arranged, By type: My order starts from the groups' order, labels left out", () => {
   const c = built("type");
   const moved = moveShown(c, "type", keyOf(c, "note", "type"), keyOf(c, "john 3:16", "type"), records, later);
-  assert.deepEqual(names(moved, "mine"), ["luke 1:26", "note", "john 3:16", "highlight", "bookmark (rule)"]);
+  assert.deepEqual(names(moved, "mine"), ["luke 1:26", "note", "john 3:16", "highlight", "savedPassage (rule)"]);
 });
 
 test("arranged: the move is made in My order beside the row it passed, and the rest stays", () => {
@@ -94,17 +94,17 @@ test("arranged: the move is made in My order beside the row it passed, and the r
   c = moveRow(c, keyOf(c, "luke 1:26"), keyOf(c, "john 3:16"), records, ctx);
   c = addHeading(c, "Week 1", keyOf(c, "luke 1:26"), records, ctx);
   c = setOrder(c, "bible", ctx);
-  assert.deepEqual(names(c, "mine"), ["# Week 1", "luke 1:26", "john 3:16", "highlight", "note", "bookmark (rule)"]);
-  assert.deepEqual(shown(c, "bible"), ["luke 1:26", "note", "highlight", "bookmark (rule)", "john 3:16"]);
+  assert.deepEqual(names(c, "mine"), ["# Week 1", "luke 1:26", "john 3:16", "highlight", "note", "savedPassage (rule)"]);
+  assert.deepEqual(shown(c, "bible"), ["luke 1:26", "note", "highlight", "savedPassage (rule)", "john 3:16"]);
 
   // Down past the note on screen: just below the note in My order.
   const down = moveShown(c, "bible", keyOf(c, "luke 1:26", "bible"), keyOf(c, "highlight", "bible"), records, later);
   assert.equal(down.order, "mine");
-  assert.deepEqual(names(down, "mine"), ["# Week 1", "john 3:16", "highlight", "note", "luke 1:26", "bookmark (rule)"]);
+  assert.deepEqual(names(down, "mine"), ["# Week 1", "john 3:16", "highlight", "note", "luke 1:26", "savedPassage (rule)"]);
 
   // Up above the rule's bookmark on screen: just above it in My order, at the end of the members.
-  const up = moveShown(c, "bible", keyOf(c, "john 3:16", "bible"), keyOf(c, "bookmark (rule)", "bible"), records, later);
-  assert.deepEqual(names(up, "mine"), ["# Week 1", "luke 1:26", "highlight", "note", "john 3:16", "bookmark (rule)"]);
+  const up = moveShown(c, "bible", keyOf(c, "john 3:16", "bible"), keyOf(c, "savedPassage (rule)", "bible"), records, later);
+  assert.deepEqual(names(up, "mine"), ["# Week 1", "luke 1:26", "highlight", "note", "john 3:16", "savedPassage (rule)"]);
 
   // Already true of My order (the highlight is just above the note there): only the order changes.
   const same = moveShown(c, "bible", keyOf(c, "highlight", "bible"), keyOf(c, "note", "bible"), records, later);

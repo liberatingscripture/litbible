@@ -2,8 +2,9 @@
 //
 // A sheet's copy as Rich Text (STUDY-DESK-FIXES.md, E37): plain 7-bit text
 // that Word, WordPad, TextEdit, Pages and LibreOffice all open, written from
-// the document model (desk-sheet-doc.mjs). No zip. Loaded by sheet-page.js's
-// "Save as" only when "Rich text (.rtf)" is chosen.
+// the document model (desk-sheet-doc.mjs). No zip. Loaded by sheet-save.js
+// (More's "Save as" on a sheet's row in Study) only when "Rich text (.rtf)"
+// is chosen.
 //
 // Every character past ASCII is written as \uN? (a UTF-16 unit, signed, with
 // "?" for a reader that can't), so Greek and Hebrew survive. Hebrew runs are
@@ -12,11 +13,13 @@
 // them. Lists are indented paragraphs with their own bullet or number, which
 // every reader shows alike; ruled lines are paragraph borders, with a
 // "between" border so neighbors don't join into one box. A code to scan is
-// its PNG, as hex. Fonts are named, never embedded: Crimson Text with Georgia
-// as its stand-in, and Cardo for Greek and Hebrew. LIT_CREDIT_LINE is the
-// final paragraph and the document's comment (\doccomm).
+// its PNG, as hex. Fonts are named, never embedded, each with its stand-in:
+// the screen's faces (DOC_FONTS), Source Sans 3 for the words and Fraunces
+// for the headings; Greek in the words' face, Hebrew in Noto Sans Hebrew, and
+// both in Cardo inside a heading. LIT_CREDIT_LINE is the final paragraph and
+// the document's comment (\doccomm).
 
-import { DOC_BOX, DOC_COLORS, DOC_CREDIT, DOC_FONTS, DOC_MARKS, DOC_PAGE_NUMBER, DOC_PAPERS, CODE_CM, docRuns, pageNumberAt } from "./desk-sheet-doc.mjs";
+import { DOC_BOX, DOC_COLORS, DOC_CREDIT, DOC_FONTS, DOC_MARKS, DOC_PAGE_NUMBER, DOC_PAPERS, CODE_CM, docRuns, pageNumberAt, scriptFont } from "./desk-sheet-doc.mjs";
 
 const BASE_HALF_POINTS = 24;
 
@@ -55,23 +58,31 @@ export function rtfEscape(text) {
   return out;
 }
 
+// The font table, \f0 to \f3: the words', the headings', Hebrew's, and Greek's
+// and Hebrew's inside a heading, each a sans ("swiss") or a serif ("roman").
+const FONTS = [
+  [DOC_FONTS.text, "swiss", DOC_FONTS.textFallback],
+  [DOC_FONTS.heading, "roman", DOC_FONTS.headingFallback],
+  [DOC_FONTS.hebrew, "swiss", DOC_FONTS.hebrewFallback],
+  [DOC_FONTS.headingScript, "roman", DOC_FONTS.headingScriptFallback],
+];
+const fontIndex = (name) => FONTS.findIndex(([font]) => font === name);
+
 const HEADER =
   "{\\rtf1\\ansi\\ansicpg1252\\deff0\\uc1\n" +
-  `{\\fonttbl{\\f0\\froman\\fcharset0 ${DOC_FONTS.text}{\\*\\falt ${DOC_FONTS.textFallback}};}` +
-  `{\\f1\\froman\\fcharset0 ${DOC_FONTS.ancient}{\\*\\falt ${DOC_FONTS.ancientFallback}};}` +
-  `{\\f2\\fswiss\\fcharset0 ${DOC_FONTS.small}{\\*\\falt ${DOC_FONTS.smallFallback}};}}\n` +
+  `{\\fonttbl${FONTS.map(([name, family, alt], i) => `{\\f${i}\\f${family}\\fcharset0 ${name}{\\*\\falt ${alt}};}`).join("")}}\n` +
   `{\\colortbl;${COLORS.map((c) => `\\red${parseInt(c.slice(1, 3), 16)}\\green${parseInt(c.slice(3, 5), 16)}\\blue${parseInt(c.slice(5, 7), 16)};`).join("")}}\n` +
   "{\\stylesheet{\\s0\\f0\\fs24 Normal;}" +
-  "{\\s1\\sbasedon0\\snext0\\keepn\\sa120\\outlinelevel0\\b\\f0\\fs40 heading 1;}" +
-  "{\\s2\\sbasedon0\\snext0\\keepn\\sb280\\sa80\\outlinelevel1\\b\\f0\\fs30 heading 2;}" +
-  "{\\s3\\sbasedon0\\snext0\\keepn\\sb200\\sa60\\outlinelevel2\\b\\f0\\fs26 heading 3;}}\n";
+  "{\\s1\\sbasedon0\\snext0\\keepn\\sa120\\outlinelevel0\\b\\f1\\fs40 heading 1;}" +
+  "{\\s2\\sbasedon0\\snext0\\keepn\\sb280\\sa80\\outlinelevel1\\b\\f1\\fs30 heading 2;}" +
+  "{\\s3\\sbasedon0\\snext0\\keepn\\sb200\\sa60\\outlinelevel2\\b\\f1\\fs26 heading 3;}}\n";
 
 /** What each kind of paragraph starts with after \pard\plain, and its text size in half-points. */
 const PARA = {
   normal: ["\\sa120\\f0\\fs24", 24],
-  h1: ["\\s1\\keepn\\sa120\\outlinelevel0\\b\\f0\\fs40", 40],
-  h2: ["\\s2\\keepn\\sb280\\sa80\\outlinelevel1\\b\\f0\\fs30", 30],
-  h3: ["\\s3\\keepn\\sb200\\sa60\\outlinelevel2\\b\\f0\\fs26", 26],
+  h1: ["\\s1\\keepn\\sa120\\outlinelevel0\\b\\f1\\fs40", 40],
+  h2: ["\\s2\\keepn\\sb280\\sa80\\outlinelevel1\\b\\f1\\fs30", 30],
+  h3: ["\\s3\\keepn\\sb200\\sa60\\outlinelevel2\\b\\f1\\fs26", 26],
   subtitle: [`\\sa120\\i\\cf${SUBTLE}\\f0\\fs24`, 24],
   tag: ["\\keepn\\sa60\\i\\f0\\fs20", 20],
   note: ["\\li240\\sa60\\f0\\fs20", 20],
@@ -83,11 +94,12 @@ const PARA = {
   ruled: [`\\sb0\\sa0\\sl-640\\slmult0\\brdrb\\brdrs\\brdrw10\\brsp20\\brdrcf${GRAY}\\brdrbtw\\brdrs\\brdrw10\\brsp20\\brdrcf${GRAY}\\f0\\fs24`, 24],
   answer: ["\\keepn\\li240\\sa60\\b\\f0\\fs24", 24],
   code: ["\\keepn\\qr\\sa0\\f0\\fs24", 24],
-  caption: ["\\qr\\sa120\\f2\\fs14", 14],
+  caption: ["\\qr\\sa120\\f0\\fs14", 14],
   foot: ["\\sa60\\f0\\fs20", 20],
 };
 
-function runRtf(run, halfPoints) {
+/** A run's RTF; `heading` when it lies in a heading, whose Greek and Hebrew are Cardo's. */
+function runRtf(run, halfPoints, heading = false) {
   const c = [];
   if (run.b) c.push("\\b");
   if (run.i) c.push("\\i");
@@ -98,12 +110,14 @@ function runRtf(run, halfPoints) {
   if (run.color) c.push(`\\cf${colorIndex(run.color)}`);
   if (run.mark) c.push(`\\chcbpat${colorIndex(run.mark)}\\highlight${colorIndex(run.mark)}`);
   if (run.size && run.size !== 1) c.push(`\\fs${Math.max(2, Math.round(halfPoints * run.size))}`);
-  if (run.script === "greek") c.push("\\f1\\lang1032");
-  if (run.script === "hebrew") c.push("\\rtlch\\af1\\alang1037\\f1");
+  if (run.script) {
+    const f = fontIndex(scriptFont(run.script, heading));
+    c.push(run.script === "hebrew" ? `\\rtlch\\af${f}\\alang1037\\f${f}` : `\\f${f}\\lang1032`);
+  }
   return `{${c.join("")}${c.length ? " " : ""}${rtfEscape(run.text)}}`;
 }
 
-function runsRtf(runs, halfPoints) {
+function runsRtf(runs, halfPoints, heading = false) {
   let out = "";
   let link = null;
   const close = () => {
@@ -122,10 +136,10 @@ function runsRtf(runs, halfPoints) {
     if (run.href) {
       if (link && link.href !== run.href) close();
       link ??= { href: run.href, rtf: "" };
-      link.rtf += runRtf(run, halfPoints);
+      link.rtf += runRtf(run, halfPoints, heading);
     } else {
       close();
-      out += runRtf(run, halfPoints);
+      out += runRtf(run, halfPoints, heading);
     }
   }
   close();
@@ -135,7 +149,8 @@ function runsRtf(runs, halfPoints) {
 function para(kind, runs = [], { align = null, indent = false, extra = "" } = {}) {
   const [start, halfPoints] = PARA[kind];
   const a = align && ALIGN[align] ? ALIGN[align] : "";
-  return `\\pard\\plain${sized(start)}${a}${indent ? "\\li480" : ""}${extra} ${runsRtf(runs, hp(halfPoints))}\\par\n`;
+  const heading = /^h[1-3]$/.test(kind);
+  return `\\pard\\plain${sized(start)}${a}${indent ? "\\li480" : ""}${extra} ${runsRtf(runs, hp(halfPoints), heading)}\\par\n`;
 }
 
 // A heading or tag that is plain text: spaces as a browser shows them, and Greek or Hebrew marked.
@@ -245,7 +260,7 @@ function body(blocks, quoted = false, width = 0) {
 function pageNumbers(margin) {
   const at = pageNumberAt(margin);
   const number = (align) =>
-    `\\pard\\plain\\${align}\\sb0\\sa0\\f2\\fs${DOC_PAGE_NUMBER.pt * 2}\\cf${colorIndex(DOC_PAGE_NUMBER.color)} ` +
+    `\\pard\\plain\\${align}\\sb0\\sa0\\f0\\fs${DOC_PAGE_NUMBER.pt * 2}\\cf${colorIndex(DOC_PAGE_NUMBER.color)} ` +
     "{\\field{\\*\\fldinst PAGE}{\\fldrslt 1}}\\par";
   return (
     `\\sectd\\titlepg\\headery${at}\\footery${at}\n` +

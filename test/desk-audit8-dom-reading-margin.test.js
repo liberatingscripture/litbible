@@ -19,8 +19,9 @@ function margin() {
   closePanel({ force: true });
   document.body.innerHTML = `<div class="chapter-paragraphs"><p id="line">For God so loved the world.</p></div>`;
   const textBox = document.querySelector(".chapter-paragraphs");
-  // Room in the margin for circles but not for notes in full.
-  textBox.getBoundingClientRect = () => ({ left: 100, right: 700, top: 0, bottom: 100, width: 600, height: 100 });
+  // Room right of the text for circles but not for notes in full: it ends
+  // 124px short of happy-dom's 1024px window.
+  textBox.getBoundingClientRect = () => ({ left: 300, right: 900, top: 0, bottom: 100, width: 600, height: 100 });
   const range = document.createRange();
   range.selectNodeContents(document.getElementById("line"));
   const source = {

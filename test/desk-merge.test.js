@@ -13,11 +13,26 @@ import { readFileSync } from "node:fs";
 
 import { mergeRecords, mergeSets } from "../src/lib/desk-merge.mjs";
 import { planWrite } from "../src/lib/desk-store-core.mjs";
+import { tiebreak as serviceRowWins } from "../src/lib/desk-sync.mjs";
 
 const vectors = JSON.parse(readFileSync(new URL("./fixtures/merge-vectors.json", import.meta.url), "utf8"));
 const clone = (x) => JSON.parse(JSON.stringify(x));
-/** A case's options: its `now`, and the arriving copy's `exported` time when it gives one. */
-const opts = (c) => ({ now: c.now, ...(c.exported ? { exported: c.exported } : {}) });
+/** The fields a case may carry. One the runner doesn't read fails, so a misspelled `service` can't pass as a case with no service. */
+const CASE_FIELDS = new Set(["name", "rule", "now", "exported", "service", "skipped", "local", "incoming", "expect"]);
+/**
+ * A case's options: its `now`, the arriving copy's `exported` time when it
+ * gives one, and, when the case names the side that holds the service's rows
+ * (`service`, vectors version 17), the tiebreak the website's sync passes
+ * (desk-sync.mjs): the service's row wins an exact tie. `incoming` is the
+ * only side a service's rows arrive on, and any other value is refused, never
+ * read as "no service."
+ */
+function opts(c) {
+  const out = { now: c.now, ...(c.exported ? { exported: c.exported } : {}) };
+  if (!("service" in c)) return out;
+  if (c.service !== "incoming") throw new Error(`${c.name}: service is ${JSON.stringify(c.service)}, and "incoming" is the only side the service's rows arrive on`);
+  return { ...out, tiebreak: serviceRowWins };
+}
 
 /** What the store holds once a plan has been committed. */
 function apply(local, plan) {
@@ -40,12 +55,14 @@ function shuffled(items, seed) {
 }
 
 test("the vectors are well formed", () => {
-  assert.equal(vectors.version, 9);
+  assert.equal(vectors.version, 17);
   assert.ok(vectors.cases.length >= 15);
   const names = vectors.cases.map((c) => c.name);
   assert.equal(new Set(names).size, names.length, "case names are unique");
   for (const c of vectors.cases) {
     assert.ok(["a", "b", "c", "collapse", "keep", "clamp", "skip", "migrate"].includes(c.rule), `${c.name}: rule`);
+    for (const field of Object.keys(c)) assert.ok(CASE_FIELDS.has(field), `${c.name}: "${field}" is not a field this runner reads`);
+    if ("service" in c) assert.equal(c.service, "incoming", `${c.name}: service`);
     assert.deepEqual(
       c.expect.map((r) => r.id),
       c.expect.map((r) => r.id).sort(),
@@ -98,13 +115,23 @@ const ONE_SIDED = new Set([
   "a-same-instant-written-two-ways-keeps-local",
   "a-exact-tie-keeps-local",
   "keep-older-trash-record-takes-its-deletedKind-from-what-it-holds",
+  // Two copies of a collection whose editedAt ties: the local copy leads, as on rule a's exact tie (vectors version 10).
+  "a-collection-the-same-verses-added-on-both-are-kept-once-a-tie-keeps-the-local-copy-s",
+  // A highlight's member replaced on one copy, an add on the other: neither moves
+  // editedAt, so they tie and the local copy's order leads (BDR, 2026-12-09).
+  "a-collection-a-highlight-s-member-replaced-and-an-add-both-hold",
+  "a-collection-a-highlight-s-member-replaced-and-an-add-both-hold-other-way",
+  // Two copies of one trash record whose held copies tie: the local copy's stays (vectors version 17, the rule with no service).
+  "collapse-one-trash-id-held-copies-that-tie-keep-the-local-copy-s",
 ]);
 // A migrate case changes the shape of what arrives, never of what is local.
 for (const c of vectors.cases) if (c.rule === "migrate") ONE_SIDED.add(c.name);
 for (const c of vectors.cases.filter((c) => !["clamp", "skip"].includes(c.rule) && !ONE_SIDED.has(c.name))) {
   test(`vector ${c.name}: A into B equals B into A`, () => {
     const ab = mergeSets(clone(c.local), clone(c.incoming), opts(c));
-    const ba = mergeSets(clone(c.incoming), clone(c.local), opts(c));
+    // Turned round, the service's rows are the local side, so the tiebreak turns with them.
+    const back = c.service ? { ...opts(c), tiebreak: (l, i) => -serviceRowWins(i, l) } : opts(c);
+    const ba = mergeSets(clone(c.incoming), clone(c.local), back);
     assert.deepEqual(ba, ab);
   });
 }
@@ -442,31 +469,50 @@ test("three devices that create, edit, delete, restore and swap copies end with 
 /* ── A bookmark's place and its other fields merge apart (audit 3 DI3-3; vectors version 5) ─ */
 
 const a2bookmark = (id, now, extra = {}) =>
-  createForAudit2("bookmark", { bookKey: "john", chapter: 3, verse: 16, endVerse: 16, label: "Advent", follow: true, ...extra }, { ...A2, now, id });
+  createForAudit2("bookmark", { bookKey: "john", chapter: 3, verse: 16, endVerse: 16, name: "Advent", follow: true, ...extra }, { ...A2, now, id });
 
-test("DI3-3: a rename, a label and 'Move as I read' turned off on the phone survive the desktop's later move, through the real writes", () => {
+test("DI3-3: a rename on the phone survives the desktop's later move, through the real writes", () => {
   const b = a2bookmark("00000000-0000-4000-8000-0000000000c1", "2026-11-04T11:00:00.000Z");
-  const phone = editForAudit2(b, { label: "Advent, week 2", labels: ["l1"] }, { now: "2026-11-04T12:00:00.000Z", client: "ios/2.1" });
+  const phone = editForAudit2(b, { name: "Advent, week 2" }, { now: "2026-11-04T12:00:00.000Z", client: "ios/2.1" });
   const desktop = editForAudit2(b, { verse: 14, endVerse: 14 }, { now: "2026-11-04T12:00:02.000Z" });
   for (const [x, y] of [[phone, desktop], [desktop, phone]]) {
     const [m] = mergeSets([x], [y], { now: A2_NOW });
-    assert.equal(m.label, "Advent, week 2");
-    assert.deepEqual(m.labels, ["l1"]);
+    assert.equal(m.name, "Advent, week 2");
+    assert.equal(m.follow, true);
     assert.equal(m.verse, 14);
     assert.equal(m.modified, desktop.modified);
     assert.equal(m.editedAt, phone.editedAt);
     assert.equal(m.placedAt, desktop.placedAt);
     assert.equal(m.client, desktop.client);
+    // Merged again, nothing changes.
+    assert.deepEqual(mergeRecords([m], [phone, desktop], { now: A2_NOW }), { put: [], remove: [], skipped: [], ahead: [] });
   }
-  const { follow: _f, ...off } = editForAudit2(b, { follow: undefined }, { now: "2026-11-04T12:00:00.000Z", client: "ios/2.1" });
-  const [m] = mergeSets([off], [desktop], { now: A2_NOW });
-  assert.equal("follow" in m, false, "turned off stays off");
-  assert.equal(m.verse, 14);
-  // Merged again, nothing changes.
-  assert.deepEqual(mergeRecords([m], [desktop, off], { now: A2_NOW }), { put: [], remove: [], skipped: [], ahead: [] });
 });
 
-test("DI3-3: three devices that rename, move, stop, delete and restore bookmarks and swap copies end with one notebook (property)", () => {
+/* ── A bookmark that stayed put is a saved passage on both sides (E324; vectors version 16) ─ */
+
+test("E324: a bookmark that stayed put, stored here in its old shape, meets the saved passage another device read it as", () => {
+  const old = a2bookmark("00000000-0000-4000-8000-0000000000c2", "2026-12-01T09:00:00.000Z", { follow: undefined, label: "Comfort", labels: ["l1"] });
+  delete old.follow;
+  const { follow: _f, from: _from, placedAt: _p, editedAt: _e, label: _l, ...rest } = old;
+  const theirs = { ...rest, kind: "savedPassage", labels: ["l1", "l2"], modified: "2026-12-05T09:00:00.000Z", client: "ios/2.3" };
+  const plan = mergeRecords([old], [theirs], { now: "2026-12-12T12:00:00.000Z" });
+  assert.deepEqual(plan.skipped, [], "one id, one kind: nothing is skipped");
+  assert.deepEqual(plan.put, [theirs]);
+  // The other way round: the old shape arriving loses to the newer saved passage here, and nothing is written.
+  assert.deepEqual(mergeRecords([theirs], [old], { now: "2026-12-12T12:00:00.000Z" }), { put: [], remove: [], skipped: [], ahead: [] });
+});
+
+test("E324: a record merged in today's shape alone is not written back for it (rule 5)", () => {
+  const old = a2bookmark("00000000-0000-4000-8000-0000000000c3", "2026-12-01T09:00:00.000Z", { label: "Sermon prep" });
+  delete old.name;
+  const note = createForAudit2("note", { bookKey: "john", chapter: 3, verse: 16, body: "x", marker: "note" }, { ...A2, now: "2026-12-02T09:00:00.000Z", id: "00000000-0000-4000-8000-0000000000c4" });
+  const plan = mergeRecords([old], [note], { now: "2026-12-12T12:00:00.000Z" });
+  assert.deepEqual(plan.put, [note], "the old bookmark is read with its name, and not written for that");
+  assert.equal(mergeSets([old], [note], { now: "2026-12-12T12:00:00.000Z" }).find((r) => r.id === old.id).name, "Sermon prep");
+});
+
+test("DI3-3: three devices that rename, move, delete and restore bookmarks and swap copies end with one notebook (property)", () => {
   let seed = 20261107;
   const rnd = (n) => {
     seed = (seed * 1664525 + 1013904223) >>> 0;
@@ -498,16 +544,15 @@ test("DI3-3: three devices that rename, move, stop, delete and restore bookmarks
         mine.push(made);
       } else if (op === 1 && live.length) {
         const r = live[rnd(live.length)];
-        mine.splice(mine.indexOf(r), 1, editForAudit2(r, { label: `name ${tick}` }, { now: iso(tick) }));
+        mine.splice(mine.indexOf(r), 1, editForAudit2(r, { name: `name ${tick}` }, { now: iso(tick) }));
       } else if (op === 2 && live.length) {
         const r = live[rnd(live.length)];
         const verse = 1 + rnd(30);
         mine.splice(mine.indexOf(r), 1, editForAudit2(r, { verse, endVerse: verse }, { now: iso(tick) }));
       } else if (op === 3 && live.length) {
         const r = live[rnd(live.length)];
-        const next = editForAudit2(r, { follow: r.follow ? undefined : true }, { now: iso(tick) });
-        if (next.follow === undefined) delete next.follow;
-        mine.splice(mine.indexOf(r), 1, next);
+        // Since E324 every bookmark moves: a second rename, as a reader names one after placing it.
+        mine.splice(mine.indexOf(r), 1, editForAudit2(r, { name: `Bookmark ${tick}` }, { now: iso(tick) }));
       } else if (op === 4 && live.length) {
         const r = live[rnd(live.length)];
         mine.splice(mine.indexOf(r), 1, trashForAudit2(r, { ...A2, now: iso(tick), id: `00000000-0000-4000-8000-b${String(++ids).padStart(11, "0")}` }));
@@ -738,4 +783,107 @@ test("4d: three clocks hours apart end with one notebook too, once the slowest h
   // An hour slow, right, and two hours fast; settled three hours and a few minutes on.
   const failed = clocksDiverge(99, [-3_600_000, 0, 7_200_000], 11_000, 2000, agreedOrder);
   assert.equal(failed, null, failed ? `history ${failed.history} ended with different notebooks` : "");
+});
+
+/* ── The service's row wins an exact tie (vectors version 17) ─────────── */
+
+// Under sync, when a device's copy and the row the service holds for one
+// record tie exactly, the service's row wins (BDR, 2026-11-29; BVJ,
+// 2026-11-30; STUDY-DESK-FORMAT.md, "Clocks"). A vector says which side holds
+// the service's rows (`service: "incoming"`), and `opts` turns that into the
+// tiebreak the website's sync passes, so these cases run against the
+// connector's own rule (SERVICE_WINS_TIE, desk-sync.mjs).
+
+test("v17: a case's `service` is read or refused, never passed over", () => {
+  const c = { name: "a case", now: NOW };
+  assert.equal(opts(c).tiebreak, undefined, "no service: no tiebreak, and the local copy stays");
+  assert.ok(opts({ ...c, service: "incoming" }).tiebreak({}, {}) < 0, "the incoming copy is the service's row, and wins");
+  for (const misread of ["local", "Incoming", "", true, null]) {
+    assert.throws(() => opts({ ...c, service: misread }), /service/, `service: ${JSON.stringify(misread)}`);
+  }
+});
+
+// The sync cases no tie decides: a device's own row coming back, a later
+// stamp, and the two places the rule stops (rule b's equal times; two trash
+// records for one deletion). Every other sync case must give another answer
+// when the service's row doesn't win, or its `service` is decoration and a
+// client that never reads the field passes.
+const SETTLED_WITHOUT_THE_TIE = new Set([
+  "a-sync-the-device-the-service-s-row-came-from-keeps-it",
+  "a-sync-three-clocks-the-phone-takes-the-later-stamp",
+  "a-sync-three-clocks-the-desktop-keeps-the-row-it-pushed",
+  "b-sync-equal-times-the-deletion-stands-though-the-edit-is-the-service-s-row",
+  "collapse-sync-equal-deletion-times-the-lower-id-survives-though-the-other-is-the-service-s-row",
+]);
+
+test("v17: every case that names the service's rows needs them to win, but the ones no tie decides", () => {
+  const sync = vectors.cases.filter((c) => "service" in c);
+  assert.equal(sync.length, 12);
+  for (const name of SETTLED_WITHOUT_THE_TIE) assert.ok(sync.some((c) => c.name === name), `${name} is not a sync case`);
+  for (const c of sync) {
+    const { tiebreak: _serviceRowWins, ...withNoService } = opts(c);
+    const got = mergeSets(clone(c.local), clone(c.incoming), withNoService);
+    if (SETTLED_WITHOUT_THE_TIE.has(c.name)) assert.deepEqual(got, c.expect, `${c.name}: a tie decides it after all`);
+    else assert.notDeepEqual(got, c.expect, `${c.name} passes without the service's row winning`);
+  }
+});
+
+test("v17: the plain tie is one pair of edits, and whichever the service took first is what both devices hold", () => {
+  const takes = vectorNamed("a-sync-an-exact-tie-goes-to-the-service-s-row");
+  const keeps = vectorNamed("a-sync-the-device-the-service-s-row-came-from-keeps-it");
+  const otherWay = vectorNamed("a-sync-an-exact-tie-goes-to-the-service-s-row-other-way");
+  assert.equal(takes.local[0].modified, takes.incoming[0].modified, "an exact tie");
+  assert.notDeepEqual(takes.local, takes.incoming);
+  // One row on the service, merged on each of the two devices.
+  assert.deepEqual(keeps.incoming, takes.incoming);
+  assert.deepEqual(keeps.local, takes.incoming, "the device the row came from");
+  assert.deepEqual(takes.expect, takes.incoming);
+  assert.deepEqual(keeps.expect, takes.expect, "both devices hold the same record");
+  // The same two edits with the other one pushed first: the other edit stands. No rule that reads the copies passes both.
+  assert.deepEqual(otherWay.local, takes.incoming);
+  assert.deepEqual(otherWay.incoming, takes.local);
+  assert.deepEqual(otherWay.expect, takes.local);
+  // With no service each device keeps its own (`a-exact-tie-keeps-local`), and they never agree.
+  assert.deepEqual(mergeSets(clone(takes.local), clone(takes.incoming), { now: takes.now }), takes.local);
+});
+
+test("v17: the three-clock vectors are one row from the service, merged on each device at its own clock, ending alike", () => {
+  const tablet = vectorNamed("a-sync-three-clocks-the-tablet-takes-the-service-s-row-on-the-tie");
+  const phone = vectorNamed("a-sync-three-clocks-the-phone-takes-the-later-stamp");
+  const desktop = vectorNamed("a-sync-three-clocks-the-desktop-keeps-the-row-it-pushed");
+  // The stamps are what the website's writes give: the phone three minutes fast at true noon, then the
+  // desktop (right) at 12:01 and the tablet (two minutes slow) at true 12:02, each over the phone's version.
+  const base = { ...phone.local[0], modified: "2026-12-18T11:00:00.000Z" };
+  const phoneEdit = editForAudit2(base, { body: phone.local[0].body }, { now: "2026-12-18T12:03:00.000Z", client: "ios/2.3" });
+  const desktopEdit = editForAudit2(phoneEdit, { body: desktop.local[0].body }, { now: "2026-12-18T12:01:00.000Z", client: "web/2026.12" });
+  const tabletEdit = editForAudit2(phoneEdit, { body: tablet.local[0].body }, { now: "2026-12-18T12:00:00.000Z", client: "android/2.3" });
+  assert.deepEqual([phoneEdit], phone.local);
+  assert.deepEqual([desktopEdit], desktop.local);
+  assert.deepEqual([tabletEdit], tablet.local);
+  assert.equal(tabletEdit.modified, desktopEdit.modified, "two devices behind the phone's stamp write the same time");
+  // One row on the service, the desktop's, and one true moment by three clocks.
+  for (const c of [tablet, phone, desktop]) assert.deepEqual(c.incoming, desktop.local);
+  assert.equal(Date.parse(desktop.now) - Date.parse(tablet.now), 2 * 60_000);
+  assert.equal(Date.parse(phone.now) - Date.parse(desktop.now), 3 * 60_000);
+  assert.deepEqual(tablet.expect, desktop.expect);
+  assert.deepEqual(phone.expect, desktop.expect, "all three hold the same record");
+  // Nothing was clamped: the service's row is within the five minutes of the slowest clock.
+  assert.ok(Date.parse(desktop.local[0].modified) <= Date.parse(tablet.now) + CLOCK_TOLERANCE_MS);
+  // With no service the tablet keeps its own edit, and the three never end alike (step 4d's finding).
+  assert.deepEqual(mergeSets(clone(tablet.local), clone(tablet.incoming), { now: tablet.now }), tablet.local);
+});
+
+test("v17: one trash record's held copies that tie keep the service's row's, and the local one with no service", () => {
+  const sync = vectorNamed("collapse-sync-one-trash-id-held-copies-that-tie-keep-the-service-s-row-s");
+  const plain = vectorNamed("collapse-one-trash-id-held-copies-that-tie-keep-the-local-copy-s");
+  assert.deepEqual(plain.local, sync.local);
+  assert.deepEqual(plain.incoming, sync.incoming);
+  const [mine, theirs] = [sync.local[0], sync.incoming[0]];
+  assert.equal(mine.id, theirs.id, "one trash record");
+  assert.equal(mine.deletedAt, theirs.deletedAt);
+  assert.equal(mine.record.modified, theirs.record.modified, "the held copies tie");
+  assert.notEqual(mine.record.body, theirs.record.body);
+  assert.deepEqual(sync.expect, sync.incoming);
+  assert.deepEqual(plain.expect, plain.local);
+  assert.equal("service" in plain, false);
 });

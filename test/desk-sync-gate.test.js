@@ -106,12 +106,12 @@ test("the account page's own file brings no encryption: a phone that signs in lo
   assert.deepEqual(
     imports(ACCOUNT_PAGE, DYNAMIC_IMPORT).sort(),
     [HEADER_ENTRY, "src/scripts/desk/account/notebook.js", "src/scripts/desk/account/turnstile.js"],
-    "and what it loads on demand is these: the header's entry (a computer with the desk on), the half with the key, and the widget",
+    "and what it loads on demand is these: the header's entry (on every device), the half with the key, and the widget",
   );
 });
 
-test("the header's account entry is one small read: what says a browser is linked, the tooltip, and the dot's painter only where a dot stands", () => {
-  // desk-gate.js loads it on every page of a computer with the Study Desk on and accounts open, so it stays this small.
+test("the header's account entry is two small reads: what says a browser is linked or signed in, the tooltip, and the dot's painter only where a dot stands", () => {
+  // desk-gate.js loads it on every page where accounts are open, a phone's and a tablet's too (BVJ, 2026-12-19), so it stays this small.
   assert.deepEqual(imports(HEADER_ENTRY, STATIC_IMPORT).sort(), [LINK, "src/scripts/tip.js"]);
   assert.deepEqual(imports("src/scripts/tip.js", STATIC_IMPORT), []);
   // On a page that runs no sync it shows the dot the syncing pages left (BVJ, 2026-12-17), loading the one painter

@@ -144,7 +144,7 @@ test("a suspended account: the home shows the notice as the stop, with “Write 
   const stop = root().querySelector(".account__stop--suspended");
   assert.equal(stop.querySelector("p").textContent, notice.text);
   assert.equal(stop.querySelector(".account__notice-meta").textContent, `Reference: ${refOf(notice.id)}`);
-  const link = stop.querySelector("a.account__more");
+  const link = stop.querySelector(".account__links a.kit-go"); // a link on its own line, under the words
   assert.equal(link.getAttribute("href"), "/contact/");
   assert.equal(link.textContent, "Write to us");
   assert.ok(home.button(WORDS.stopLeave), "syncing can be stopped here");

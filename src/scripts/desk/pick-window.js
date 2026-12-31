@@ -22,19 +22,20 @@
 // and End jump; Enter or Space on a row picks it, and Enter in the box picks
 // the one row left, else moves to the first. Escape in a box holding words
 // only clears it (the next press closes, as the Notebook's search does). A
-// letter typed on a row goes back to the box. When the window closes by its ×,
-// Escape or a pick, focus goes back where the reader came from (`back`), never
-// to the page (BA21).
+// letter typed on a row goes back to the box. A short list has no box
+// (`filter: false`; E313), and focus starts on its choices or its first row.
+// When the window closes by its ×, Escape or a pick, focus goes back where the
+// reader came from (`back`), never to the page (BA21).
 
 import { createFloatWindow } from "../float-window.js";
 import { dockWidth } from "../desk-frame.js";
+import { windowRoom } from "../window-room.js";
 import { filterPicks, pickCountLine } from "../../lib/desk-pick.mjs";
 import { make } from "./dom.js";
 
 const EDGE = 8;
 const WIDTH = 340;
 const MAX_HEIGHT = 480;
-const MIN_HEIGHT = 200;
 
 let seq = 0;
 /** The open window's handle, or null. */
@@ -42,19 +43,21 @@ let current = null;
 
 /**
  * Where a pick window sits: where the menu it came from was (`near`), kept
- * clear of the Notebook when it takes room at the right, and inside the
- * window; without `near`, near the top of the free room. Shared with the
- * windows that look like this one but are not a list (collections/name-window.js).
+ * clear of the Notebook when it takes room at the right, under the header,
+ * and inside the window; without `near`, near the top of the free room.
+ * Shared with the windows that look like this one but are not a list
+ * (collections/name-window.js).
  */
 export function placePick(el, near = null) {
-  const room = innerWidth - dockWidth();
-  el.style.maxHeight = `${Math.max(MIN_HEIGHT, Math.min(MAX_HEIGHT, innerHeight - 2 * EDGE))}px`;
+  const across = innerWidth - dockWidth();
+  const room = windowRoom();
+  el.style.setProperty("--window-most", `${MAX_HEIGHT}px`);
   const w = el.offsetWidth || WIDTH;
   const h = el.offsetHeight;
-  const left = near ? near.left : (room - w) / 2;
+  const left = near ? near.left : (across - w) / 2;
   const top = near ? near.top : 64;
-  el.style.left = `${Math.max(EDGE, Math.min(left, room - w - EDGE))}px`;
-  el.style.top = `${Math.max(EDGE, Math.min(top, innerHeight - h - EDGE))}px`;
+  el.style.left = `${Math.max(EDGE, Math.min(left, across - w - EDGE))}px`;
+  el.style.top = `${Math.max(room.top + EDGE, Math.min(top, room.bottom - h - EDGE))}px`;
 }
 
 /**
@@ -80,7 +83,7 @@ export function claimPickSlot(handle) {
  *   onPick: (item: { id: string, name: string, detail?: string }) => void,
  *   back?: HTMLElement | (() => HTMLElement | null) | null,
  *   near?: { left: number, top: number } | null, className?: string,
- *   action?: { label: string, onPress: (choice: string | null) => void } | null,
+ *   action?: { label: string, onPress: (choice: string | null) => void } | null, filter?: boolean,
  *   choices?: { label: string, options: { value: string, label: string }[], value?: string } | null }} options
  *   `heading` is the small label in the header ("Add to sheet"), `title` the
  *   window's name ("All sheets"), `lead` a line under it saying what a pick
@@ -97,10 +100,13 @@ export function claimPickSlot(handle) {
  *   and any you label Advent from now on"): the option chosen when the window
  *   closes is the second argument of `onPick` and the argument of
  *   `action.onPress`; the first is chosen unless `value` names another.
+ *   `filter: false` leaves the box out, for a list that is never more than a
+ *   handful (a color, a marker; E313): focus starts on the choices, else the
+ *   first row, and the count line says only that there are none.
  * @returns {{ el: HTMLElement, update: (items: object[]) => void,
  *   close: (reason?: string) => void, isOpen: () => boolean }}
  */
-export function openPickWindow({ heading, title, lead = "", filterLabel = "Filter by title", noun, items, onPick, back = null, near = null, className = "", action = null, choices = null }) {
+export function openPickWindow({ heading, title, lead = "", filterLabel = "Filter by title", noun, items, onPick, back = null, near = null, className = "", action = null, choices = null, filter = true }) {
   current?.close("replaced");
   const id = `deskPick${++seq}`;
   let all = [...(items ?? [])];
@@ -178,7 +184,7 @@ export function openPickWindow({ heading, title, lead = "", filterLabel = "Filte
     }
     nodes.push(group);
   }
-  nodes.push(label, input, count, list);
+  nodes.push(...(filter ? [label, input] : []), count, list);
   body.append(...nodes);
 
   const rows = () => [...list.querySelectorAll(".desk-pick__row")].filter((b) => !b.disabled && b.getAttribute("aria-disabled") !== "true");
@@ -221,6 +227,7 @@ export function openPickWindow({ heading, title, lead = "", filterLabel = "Filte
     list.replaceChildren(...(action ? [actionRow()] : []), ...shown.map(row));
     list.hidden = shown.length === 0 && !action;
     count.textContent = pickCountLine(shown.length, all.length, input.value, noun);
+    count.hidden = !filter && all.length > 0;
   }
 
   function pick(item) {
@@ -254,10 +261,10 @@ export function openPickWindow({ heading, title, lead = "", filterLabel = "Filte
     if (at < 0) return;
     let to = null;
     if (e.key === "ArrowDown") to = live[Math.min(at + 1, live.length - 1)];
-    else if (e.key === "ArrowUp") to = at === 0 ? input : live[at - 1];
+    else if (e.key === "ArrowUp") to = at === 0 ? (filter ? input : live[0]) : live[at - 1];
     else if (e.key === "Home") to = live[0];
     else if (e.key === "End") to = live[live.length - 1];
-    else if (e.key.length === 1 && e.key !== " " && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    else if (filter && e.key.length === 1 && e.key !== " " && !e.ctrlKey && !e.metaKey && !e.altKey) {
       // A letter goes on into the box, which takes focus before the key lands.
       input.focus();
       return;
@@ -275,7 +282,7 @@ export function openPickWindow({ heading, title, lead = "", filterLabel = "Filte
     draw();
     if (was == null) return;
     const again = rows().find((b) => b.dataset.pick === was);
-    (again ?? input).focus({ preventScroll: true });
+    (again ?? (filter ? input : rows()[0]))?.focus({ preventScroll: true });
   }
 
   const handle = { el: win.el, update, close: (reason = "close") => win.close(reason), isOpen: () => win.isOpen() };
@@ -283,7 +290,8 @@ export function openPickWindow({ heading, title, lead = "", filterLabel = "Filte
   draw();
   window.addEventListener("pagehide", onPageHide);
   win.show({ focus: false });
-  input.focus({ preventScroll: true });
+  const first = filter ? input : (body.querySelector("input[type=radio]:checked") ?? rows()[0]);
+  first?.focus({ preventScroll: true });
   return handle;
 }
 

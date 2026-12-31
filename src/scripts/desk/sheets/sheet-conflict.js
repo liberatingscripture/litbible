@@ -30,7 +30,7 @@ export function askContinue({ content, idSuffix }) {
     box.setAttribute("role", "group");
     box.setAttribute("aria-labelledby", text.id);
     const go = button("Continue", "desk-sheet__btn desk-sheet__btn--primary");
-    const no = button("Cancel", "desk-sheet__btn desk-sheet__btn--quiet");
+    const no = button("Cancel", "desk-sheet__btn desk-sheet__btn--tinted");
     const hint = describe(go, "Changes made in either tab show in the other.");
     go.addEventListener("click", () => resolve(true));
     no.addEventListener("click", () => resolve(false));
@@ -70,8 +70,8 @@ export function showConflict(card, m, from, { idSuffix, label, change, opCtx, sa
   words.id = `deskSheetConflict-${idSuffix}-${id}`;
   line.setAttribute("role", "group");
   line.setAttribute("aria-labelledby", words.id);
-  const show = button("Show that version", "desk-sheet__btn desk-sheet__btn--quiet");
-  const keep = button("Keep mine", "desk-sheet__btn desk-sheet__btn--quiet");
+  const show = button("Show that version", "desk-sheet__btn desk-sheet__btn--tinted");
+  const keep = button("Keep mine", "desk-sheet__btn desk-sheet__btn--tinted");
   const fields = () => Object.entries(card.inst?.fields ?? {});
   show.addEventListener("click", () => {
     const theirs = card.theirs;

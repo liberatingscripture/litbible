@@ -1,6 +1,6 @@
 // A paper copy keeps one page break where removed parts left two (Audit 8,
 // GF8b-12, decision 11, BVJ 2026-11-10): a Leader only part between two
-// breaks leaves the participant's version one break, and a copy never starts
+// breaks leaves the participant's copy one break, and a copy never starts
 // or ends with one.
 
 import { test } from "node:test";

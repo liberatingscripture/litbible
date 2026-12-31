@@ -35,6 +35,19 @@ test("update shows the passage in the field and names the neighbors on the arrow
   assert.equal(prev.getAttribute("aria-disabled"), "false");
 });
 
+test("a control for the field's end is in the field's own box, after it, and what is wrong is said under both (Q198)", () => {
+  const end = document.createElement("button");
+  end.type = "button";
+  const b = createPassageBar({ id: "e", set: () => {}, end });
+  const box = b.el.querySelector(".desk-passage__box");
+  assert.deepEqual([...box.children].map((x) => x.tagName), ["INPUT", "BUTTON"]);
+  assert.ok(box.lastElementChild === end);
+  assert.deepEqual([...b.el.children].map((x) => x.classList[0]), ["desk-passage__step", "sr-only", "desk-passage__box", "desk-passage__step", "desk-passage__error"]);
+  assert.equal(b.el.querySelector("label").htmlFor, box.firstElementChild.id, "the field keeps its label");
+  // Without one, the field stands in the bar as it did.
+  assert.equal(bar.el.querySelector(".desk-passage__box"), null);
+});
+
 test("the arrows ask for the neighboring chapter, across books, and are inert at the ends", () => {
   const [prev, next] = steps();
   prev.click();

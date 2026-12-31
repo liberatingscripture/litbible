@@ -364,14 +364,14 @@ export function noticeWords(notice, record, ref) {
     if (notice?.kind === "changed") {
       return {
         title: "The wording changed",
-        text: "The footnote you pinned has been rewritten. Your pin is on the footnote that now stands in its place.",
+        text: "The footnote you saved has been rewritten. It’s saved on the footnote that now stands in its place.",
         keep: "Keep on the new wording",
       };
     }
     if (notice?.kind === "lost") {
       return {
         title: "Not in the text",
-        text: `The footnote you pinned on ${ref} isn’t in the text any more, so it can’t be shown on the page.`,
+        text: `The footnote you saved on ${ref} isn’t in the text any more, so it can’t be shown on the page.`,
         keep: null,
       };
     }

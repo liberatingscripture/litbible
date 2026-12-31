@@ -704,7 +704,7 @@ const holding = (name, ...ids) => addItems(createCollection({ name }, { ...ctx, 
 const collectionsIn = (p) => p.put.filter((r) => r.kind === "collection");
 const itemsOf = (c) => c.members.map((m) => m.recordId);
 
-test("a merge re-points a collection's item at the survivor, in the same plan, and drops a duplicate", () => {
+test("a merge replaces a collection's item with one naming the survivor, in the same plan, and drops a duplicate", () => {
   const a = highlight(at("Love is"), "yellow", { created: "2026-10-03T00:00:00.000Z" });
   const b = highlight(at("patient,"), "yellow", { created: "2026-10-01T00:00:00.000Z" });
   const c = highlight(at("love is kind."), "yellow", { created: "2026-10-02T00:00:00.000Z" });
@@ -717,7 +717,11 @@ test("a merge re-points a collection's item at the survivor, in the same plan, a
   const [one, two] = collectionsIn(p);
   assert.deepEqual(collectionsIn(p).map((x) => x.name), ["Holds a", "Holds a and b"]);
   assert.deepEqual(itemsOf(one), ["x", b.id, "y"]);
-  assert.equal(one.members[1].id, holdsA.members[1].id, "the member keeps its id");
+  // Replaced, not re-pointed (BDR, 2026-12-09): a new member in its place, the
+  // old id on `removed`, and taking the same place arranges nothing.
+  assert.notEqual(one.members[1].id, holdsA.members[1].id, "a new member");
+  assert.deepEqual(one.removed, [holdsA.members[1].id]);
+  assert.equal(one.editedAt, holdsA.editedAt, "the same place: editedAt stays");
   assert.equal(one.modified, NOW);
   assert.deepEqual(itemsOf(two), [b.id], "held already: the duplicate goes");
   assert.deepEqual(p.summary, { merged: 3, trimmed: 0, removed: 0, split: 0, otherColors: 0 }, "the counts are the highlights'");

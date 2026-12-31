@@ -1033,7 +1033,7 @@ test("noticeWords: a pinned footnote is named as one, never as a note or highlig
   const changed = noticeWords(pinNotice(list, pin(), VERSION), pin(), "Romans 8:5");
   assert.equal(changed.title, "The wording changed");
   assert.equal(changed.keep, "Keep on the new wording");
-  assert.match(changed.text, /footnote you pinned/);
+  assert.match(changed.text, /footnote you saved/);
   const lost = noticeWords(pinNotice([], pin(), VERSION), pin(), "Romans 8:5");
   assert.equal(lost.title, "Not in the text");
   assert.equal(lost.keep, null);

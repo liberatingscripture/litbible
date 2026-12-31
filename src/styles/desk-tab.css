@@ -8,9 +8,11 @@
    Every colour is a theme token, so light and dark need no rules here. */
 
 /* The strip of right margin the panel lives in, placed by
-   src/scripts/desk/margin.js: from the top of the reading area to the end of
-   <main>, in document coordinates. It lets clicks through; only the panel
-   takes them. */
+   src/scripts/desk/margin.js: from the top of the reading area (on a
+   chapter, the top of <main>, right under the place line) to the license
+   band or the end of <main>, in document coordinates. It lets clicks
+   through; only the panel takes them. Beside the text its left edge is the
+   right pane's line (desk.css). */
 .desk-rail {
   position: absolute;
   /* Above the page and Read View's sticky toolbar (70), below the shared
@@ -26,35 +28,30 @@
 }
 
 /* The collapsed notebook: a tab at the window's edge, clear of the text
-   (TAB_WIDTH and TAB_EDGE in src/lib/desk-margin.mjs), starting level with
-   the page's heading and pinned 16px from the top as the reader scrolls,
-   like the panel it stands for. */
+   (TAB_WIDTH and TAB_EDGE in src/lib/desk-margin.mjs), starting 16px into
+   the rail and pinned 16px below the header and the place line as the
+   reader scrolls, like the floating card it stands for (desk.css). A plain
+   button, the kit's. */
 .desk-tab {
   display: none;
 }
 
 .desk-rail--collapsed .desk-tab {
   position: sticky;
-  top: 16px;
+  /* Below the header and the place line, as the panel (desk.css). */
+  top: calc(var(--stuck-header, 0px) + var(--stuck-line, 0px) + 16px);
+  margin-top: var(--space-4);
   box-sizing: border-box;
   width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
-  padding: 12px 0 14px;
+  gap: var(--space-2);
+  padding: var(--space-3) 0;
   pointer-events: auto;
-  border: 1px solid rgba(var(--ink-rgb), 0.14);
-  border-radius: 12px;
-  background: var(--surface-raised);
-  color: var(--text);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
-  font: inherit;
+  font-size: inherit;
+  line-height: inherit;
   cursor: pointer;
-}
-
-.desk-tab:hover {
-  background: linear-gradient(rgba(var(--ink-rgb), 0.06), rgba(var(--ink-rgb), 0.06)) var(--surface-raised);
 }
 
 /* While the rest of the desk loads after a press of the tab. */
@@ -65,51 +62,9 @@
 /* The word runs down the tab, reading from the top. */
 .desk-tab__label {
   writing-mode: vertical-rl;
-  font-size: 0.8125rem;
+  font-size: var(--size-label);
   font-weight: 600;
   letter-spacing: 0.02em;
-}
-
-/* "Skip to the Notebook" has nothing to skip to while the Display tray's
-   "Show the Notebook" is off (NB3-10); display: none also takes it out of the
-   tab order. Here, not in desk.css, so stage one's link (Audit 6, NB6-1)
-   is hidden before the shell loads. No colors, so both themes alike. */
-html[data-desk-show="off"] .skip-link[data-desk-skip] {
-  display: none;
-}
-
-/* The Display tray's additions, added by note-settings.js in stage one (the
-   tray's own styles are in global.css). The one line under the Show group's
-   boxes, muted like the tray's list of keys. */
-.font-tray__hint {
-  margin: 6px 0 0;
-  color: rgba(var(--ink-rgb), 0.7);
-  font-size: 0.8125rem;
-  line-height: 1.4;
-}
-
-/* "Reset widths" in the tray, shown only while the reader has set widths. The
-   look is the Edit button's (.desk-panel__reset, in desk.css). With the
-   restyle on, restyle.css's ordinary kind draws it instead (E159). */
-.font-tray__reset {
-  align-self: flex-start;
-  margin-top: 8px;
-  padding: 5px 10px;
-  border: 1px solid rgba(var(--ink-rgb), 0.25);
-  border-radius: 8px;
-  background: transparent;
-  color: var(--text);
-  font: inherit;
-  font-size: 0.8125rem;
-  cursor: pointer;
-}
-
-.font-tray__reset:hover {
-  background: rgba(var(--ink-rgb), 0.07);
-}
-
-.font-tray__reset[hidden] {
-  display: none;
 }
 
 /* The rail doesn't print (BA145): it is appended to <body>, outside what
@@ -117,40 +72,5 @@ html[data-desk-show="off"] .skip-link[data-desk-skip] {
 @media print {
   .desk-rail {
     display: none !important;
-  }
-}
-
-/* The first record written while "kept in this browser" is unanswered marks
-   the tab and the Notebook buttons until the panel is opened (E74; panel.js,
-   nudgePanel). A dot in the text green; in forced colors, Highlight, since a
-   background alone draws nothing there. */
-.desk-tab:is([data-desk-nudge], [data-desk-due]),
-[data-desk-toggle]:is([data-desk-nudge], [data-desk-due]) {
-  position: relative;
-}
-
-.desk-rail--collapsed .desk-tab:is([data-desk-nudge], [data-desk-due]) {
-  position: sticky;
-}
-
-.desk-tab:is([data-desk-nudge], [data-desk-due])::after,
-[data-desk-toggle]:is([data-desk-nudge], [data-desk-due])::after {
-  content: "";
-  position: absolute;
-  top: 5px;
-  right: 5px;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--green-text);
-}
-
-/* The same dot says a backup is due (E113; reminder.js sets data-desk-due).
-   Opening the Notebook clears the first-write mark, never this one. */
-@media (forced-colors: active) {
-  .desk-tab:is([data-desk-nudge], [data-desk-due])::after,
-  [data-desk-toggle]:is([data-desk-nudge], [data-desk-due])::after {
-    forced-color-adjust: none;
-    background: Highlight;
   }
 }

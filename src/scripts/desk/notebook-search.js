@@ -5,7 +5,7 @@
 // "Commands" group. The search tray (searchbar.js) and
 // /search (search.js) reach this file only through loadDeskSearch() in
 // search-core.js, which imports it only when <html data-desk="on">, so a
-// reader without the preview downloads none of it, and it is the only place
+// reader without Study (a phone or tablet) downloads none of it, and it is the only place
 // either of them meets the notebook.
 //
 // Everything happens in this browser. The notebook is read straight out of
@@ -16,6 +16,7 @@
 // textContent), never as HTML.
 
 import { isDeskCommandQuery, listCommands, matchCommands } from "../../lib/desk-commands.mjs";
+import { MARK_SETTINGS, marksOn } from "../../lib/desk-marks.mjs";
 import {
   GREEK_NOTES_KEY,
   greekNotesOn as greekNotesStoredOn,
@@ -23,9 +24,9 @@ import {
 } from "../../lib/desk-greek-notes.mjs";
 import { matchNouns, NOTEBOOK_GROUP_TITLE, notebookSearchHref, searchNotebook } from "../../lib/desk-search.mjs";
 import { readingSurface } from "../desk-frame.js";
-import { followBookmark, stopFollowing } from "./bookmark-follow.js";
+import { followBookmark } from "./bookmark-follow.js";
 import { openCommandsWindow } from "./commands-window.js";
-import { greekChapter, pageChapter, readBook } from "./page.js";
+import { greekChapter, pageChapter } from "./page.js";
 import { readRecords } from "./readonly-notebook.js";
 import { addSearchStyle } from "./search-style.js";
 
@@ -46,8 +47,9 @@ const ensureStyles = addSearchStyle;
 // "Hide my marks" (M1) as it stands in the saved settings. note-settings.js
 // has the same test over the attributes it stamps on <html>, but it runs only
 // where the desk's shell does, and this file also runs on /search; the saved
-// values are what the attributes mirror. Read View's highlights are off by
-// default, so only "on" counts as showing.
+// values are what the attributes mirror, each absent at its default.
+// desk-marks.mjs lists them, so a kind added there (saved passages, E324)
+// counts here too.
 function notesHidden() {
   const get = (key) => {
     try {
@@ -56,12 +58,8 @@ function notesHidden() {
       return null;
     }
   };
-  return (
-    get("lit-desk-notes") === "off" &&
-    get("lit-desk-bookmarks") === "off" &&
-    get("lit-desk-highlights") === "off" &&
-    get("lit-desk-read-highlights") !== "on"
-  );
+  const values = Object.fromEntries(Object.entries(MARK_SETTINGS).map(([name, { key, fallback }]) => [name, get(key) || fallback]));
+  return !marksOn(values);
 }
 
 /**
@@ -79,8 +77,8 @@ export async function search(query, { bookKey = "" } = {}) {
 /* ── Whether a Greek search lists the notes (E11) ────────────────────── */
 
 /**
- * Whether a Greek search under all types lists the reader's notes (the "My
- * notes" checkbox beside it). On unless the reader turned it off; read each
+ * Whether a Greek search under all types or the Greek (E283) lists the
+ * reader's notes (the "Notebook results" checkbox beside it). On unless the reader turned it off; read each
  * time, so the tray and /search stay in step. Storage that can't be read
  * leaves it on.
  */
@@ -107,7 +105,7 @@ export function setGreekNotes(on) {
 
 export { GREEK_NOTES_KEY };
 
-/** The "My notes" checkbox for a Greek search, checked per the saved choice. */
+/** The "Notebook results" checkbox (E283) for a Greek search, checked per the saved choice. */
 export function greekNotesSwitch() {
   const label = document.createElement("label");
   label.className = "greek-notes-switch";
@@ -115,7 +113,7 @@ export function greekNotesSwitch() {
   box.type = "checkbox";
   box.checked = greekNotesOn();
   box.dataset.greekNotes = "";
-  label.append(box, document.createTextNode("My Notes"));
+  label.append(box, document.createTextNode("Notebook results"));
   return label;
 }
 
@@ -126,10 +124,9 @@ function commandContext() {
     surface: Boolean(readingSurface()),
     study: Boolean(pageChapter()),
     greek: Boolean(greekChapter()),
-    print: Boolean(pageChapter() || readBook()),
+    print: Boolean(pageChapter()),
     // The shell marks a browser that keeps no notebook (shell.js).
     keeps: !document.documentElement.hasAttribute("data-desk-no-notebook"),
-    panelOpen: document.documentElement.hasAttribute("data-desk-panel"),
     hidden: notesHidden(),
   };
 }
@@ -224,16 +221,14 @@ function groupShell(title) {
 
 /**
  * A bookmark's result opens it as its row in the Notebook's list does
- * (BVJ, 2026-11-04): one that moves starts following the reader, and one that
- * stays put stops whatever was moving. A modified click opens elsewhere and
- * changes nothing.
+ * (BVJ, 2026-11-04): it starts following the reader. Every bookmark moves
+ * (E324). A modified click opens elsewhere and changes nothing.
  */
 function openAsBookmark(el, hit) {
   if (hit.kind !== "bookmark" || !hit.href) return;
   el.addEventListener("click", (e) => {
     if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button !== 0) return;
-    if (hit.follow) followBookmark({ id: hit.id, bookKey: hit.bookKey }, el.href);
-    else stopFollowing();
+    followBookmark({ id: hit.id, bookKey: hit.bookKey }, el.href);
   });
 }
 
@@ -285,7 +280,7 @@ export function renderTray(host, { commands = [], notebook = null, query = "", o
       const more = document.createElement("a");
       more.className = "desk-more";
       more.href = notebookSearchHref(query);
-      more.textContent = `${rest} more in your notebook`;
+      more.textContent = `${rest} more in your Notebook`;
       group.append(more);
     }
     groups.push(group);

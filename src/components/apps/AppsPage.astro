@@ -5,7 +5,9 @@
  *
  * Both sites render this one component inside their own Layout (litbible's
  * src/pages/apps.astro and LSC's), so the section list is mirrored with
- * everything else and neither site keeps its own copy of it.
+ * everything else and neither site keeps its own copy of it. Each site
+ * passes `classes`, the class names of its own buttons and chips
+ * (render.ts, `Classes`); a site that passes none gets the LSC site's.
  */
 import { getCollection } from 'astro:content';
 import Hero from './Hero.astro';
@@ -15,6 +17,12 @@ import ReaderCallouts from './ReaderCallouts.astro';
 import BigScreens from './BigScreens.astro';
 import HumaneByDesign from './HumaneByDesign.astro';
 import JoinBeta from './JoinBeta.astro';
+import { DEFAULT_CLASSES, type Classes } from './render';
+
+interface Props {
+  classes?: Partial<Classes>;
+}
+const classes: Classes = { ...DEFAULT_CLASSES, ...Astro.props.classes };
 
 const sections = (await getCollection('appsSections'))
   .filter((s) => !s.data.hidden)
@@ -23,12 +31,12 @@ const sections = (await getCollection('appsSections'))
 
 <div class="apps">
   {sections.map(({ data }) =>
-    data.kind === 'hero' ? <Hero section={data} /> :
+    data.kind === 'hero' ? <Hero section={data} classes={classes} /> :
     data.kind === 'about' ? <AboutTranslation section={data} /> :
     data.kind === 'examples' ? <ExamplesSlider section={data} /> :
-    data.kind === 'reader' ? <ReaderCallouts section={data} /> :
+    data.kind === 'reader' ? <ReaderCallouts section={data} classes={classes} /> :
     data.kind === 'bigscreens' ? <BigScreens section={data} /> :
     data.kind === 'humane' ? <HumaneByDesign section={data} /> :
-    <JoinBeta section={data} />
+    <JoinBeta section={data} classes={classes} />
   )}
 </div>

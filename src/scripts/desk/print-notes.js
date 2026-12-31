@@ -1,14 +1,14 @@
 // src/scripts/desk/print-notes.js
 //
-// "Print with my notes" (STUDY-DESK.md, M6): a Chapter View chapter, or the book
-// Read View shows, printed with the reader's notes in a column beside the
+// "Print with my notes" (STUDY-DESK.md, M6): a chapter's page, printed with
+// the reader's notes in a column beside the
 // text and their highlights tinted. The rules are src/lib/desk-print-notes.mjs;
 // this file reads the page and the notebook, builds what print needs, asks
 // the browser to print, and takes all of it away again. The look is the end
 // of desk.css, under @media print and `html[data-desk-print="notes"]`.
 //
 // What it does, in order:
-//   1. reads the chapter's notes and highlights (a book's, in Read View) and
+//   1. reads the chapter's notes and highlights and
 //      finds each note's first word on the page, the way the margin does
 //      (placeRecord against the page's own anchor text), so a note lands
 //      beside the block that holds those words;
@@ -29,10 +29,9 @@
 //      leaving the page as it was (or at the reader's next move, where no
 //      dialog opened; print-look.js, BA35). It never writes a record.
 //
-// The reader's screen switches ("Notes in the margin", "My highlights", Read View's own,
-// "Hide my marks") do not apply: the reader asked for notes on paper, and
-// Read View hides highlights by default only so the book reads straight
-// through. Plain printing (Ctrl+P) is untouched and stays the text and its
+// The reader's screen switches ("Notes in the margin", "My highlights",
+// "Hide my marks") do not apply: the reader asked for notes on paper.
+// Plain printing (Ctrl+P) is untouched and stays the text and its
 // footnotes. Every print that says "with my notes" prints them, the verse
 // menu's, the selection panel's, and one asked for by an address included
 // (BVJ, 2026-11-10): "Hide my marks" is about the screen only.
@@ -40,7 +39,7 @@
 import { offsetsToRange } from "../../lib/desk-anchor-dom.mjs";
 import { markerName } from "../../lib/desk-notes.mjs";
 import { COLORS, placeRecord } from "../../lib/desk-records.mjs";
-import { forChapter, liveRecords, recordReference } from "../../lib/desk-store-core.mjs";
+import { forChapter, recordReference } from "../../lib/desk-store-core.mjs";
 import {
   STRAYS_TITLE,
   blockForVerse,
@@ -51,7 +50,7 @@ import {
 import { markPieces } from "../../lib/desk-print-notes.mjs";
 import { glyph } from "./glyphs.js";
 import { fillNoteWords } from "./note-words.js";
-import { chapterBlocks, chapterTextFor, pageChapter, readBook, readChapterBlocks } from "./page.js";
+import { chapterTextFor, pageChapter, pageTextBox, readOnTextBox } from "./page.js";
 import { onVerses } from "../../lib/desk-print-part.mjs";
 import { printLook } from "./print-look.js";
 
@@ -153,26 +152,38 @@ function wrapMarks(byNode, byElement = new Map()) {
   };
 }
 
-/** Where this page's chapters are, or null: Chapter View's chapter, or the book in Read View. */
-export function surface() {
+/**
+ * Where a chapter this page holds is, for a print, or null: the page's own
+ * chapter (with no `where`, or a `where` naming it), or a published chapter
+ * the page has read on into (`where` naming it; E270, the verse menu's
+ * Print…). `name` is what the print stamps for read-on.js, which prints
+ * that chapter alone ("john-4"; `DESK_PRINT_CHAPTER`).
+ *
+ * @param {{ bookKey: string, chapter: number } | null} [where]
+ */
+export function surface(where = null) {
   const here = pageChapter();
-  if (here) {
-    return {
-      bookKey: here.bookKey,
-      container: document.querySelector(".chapter-paragraphs"),
-      blocksOf: () => Array.from(chapterBlocks()).filter((b) => !b.matches("[data-desk-print-extra]")),
-      only: here.chapter,
-    };
-  }
-  const book = readBook();
-  if (!book) return null;
+  if (!here) return null;
+  const own = !where || (where.bookKey === here.bookKey && where.chapter === here.chapter);
+  const container = own ? pageTextBox() : readOnTextBox(where.bookKey, where.chapter);
+  if (!container) return null;
+  const bookKey = own ? here.bookKey : where.bookKey;
+  const only = own ? here.chapter : where.chapter;
   return {
-    bookKey: book,
-    container: document.querySelector("[data-rm-root] [data-rm-text]"),
-    blocksOf: (chapter) => Array.from(readChapterBlocks(chapter)),
-    only: null,
+    bookKey,
+    container,
+    blocksOf: () => Array.from(container.children).filter((b) => !b.matches("[data-desk-print-extra]")),
+    only,
+    name: `${bookKey}-${only}`,
   };
 }
+
+/**
+ * On <html> while a print of part of a chapter is built and printed: the
+ * chapter it is of ("john-4"), so a page that has read on prints that chapter
+ * and not the page's own (read-on.js reads it at `beforeprint`; E270).
+ */
+export const DESK_PRINT_CHAPTER = "data-desk-print-chapter";
 
 const versesOf = (block) =>
   Array.from(block.querySelectorAll("[data-verse]"), (el) => Number(el.getAttribute("data-verse"))).filter(Number.isInteger);
@@ -211,21 +222,22 @@ export function noteElement(record, how) {
 }
 
 /**
- * Fonts the printed page needs that the screen may not have loaded: the
- * serif print.css sets (used only in print, so a page laid out for the screen
- * hasn't fetched it), and the notes' own face. Bounded, so a slow network
- * never holds the print dialog back for long. Shared with print-room.js (N9),
+ * Fonts the printed page needs that the screen may not have loaded: the text
+ * face and Fraunces print.css sets (the screen draws them too, but not every
+ * weight, style, or letter a print uses), and the notes' own face. Bounded,
+ * so a slow network never holds the print dialog back for long. Shared with print-room.js (N9),
  * which has no notes and passes none.
  */
 export async function printFonts(noteText = "") {
   if (!document.fonts?.load) return;
   const page = (document.querySelector("main")?.textContent ?? "").slice(0, 30000);
   const loads = [
-    document.fonts.load('12pt "Crimson Text"', page),
-    document.fonts.load('italic 12pt "Crimson Text"', page),
-    document.fonts.load('bold 12pt "Crimson Text"', page),
-    document.fonts.load('500 10pt "Playpen Sans"', noteText),
-    document.fonts.load('10pt Inter', noteText),
+    document.fonts.load('12pt "Source Sans 3 Variable"', page),
+    document.fonts.load('italic 12pt "Source Sans 3 Variable"', page),
+    document.fonts.load('bold 12pt "Source Sans 3 Variable"', page),
+    // The head, the headings, and the drop numeral (print.css).
+    document.fonts.load('500 12pt "Fraunces Variable"', `${document.title} 0123456789`),
+    document.fonts.load('10pt "Source Sans 3 Variable"', noteText),
   ].map((p) => p.catch(() => []));
   const patience = new Promise((resolve) => setTimeout(resolve, 2500));
   await Promise.race([Promise.all(loads).then(() => document.fonts.ready), patience]);
@@ -240,19 +252,17 @@ export async function printFonts(noteText = "") {
 export function createPrintNotes({ store }) {
   if (!store) return null;
 
-  /** Whether this page can print with notes: a Chapter View chapter, or Read View. */
+  /** Whether this page can print with notes: a chapter's page. */
   const can = () => Boolean(surface()?.container);
 
   /**
    * Adds the notes' print-only markup to the page and returns its undo and
    * the text the notes are set in. `only` ({ start, end }) limits it to the
-   * records on those verses, which is how "Print ▸" in the verse menu prints
+   * records on those verses, which is how "Print…" in the verse menu prints
    * the notes of just the verses it keeps (print-part.js, E40).
    */
   async function build(s, only = null) {
-    const all = s.only
-      ? forChapter(await store.byChapter(s.bookKey, s.only), s.bookKey, s.only)
-      : liveRecords(await store.all()).filter((r) => r.bookKey === s.bookKey);
+    const all = forChapter(await store.byChapter(s.bookKey, s.only), s.bookKey, s.only);
     const mine = only ? all.filter((r) => onVerses(r, only.start, only.end)) : all;
     const notes = mine.filter((r) => r.kind === "note");
     const marks = mine.filter((r) => r.kind === "highlight");

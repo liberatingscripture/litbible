@@ -1,17 +1,20 @@
 ---
 import { getCollection, render } from 'astro:content';
 import ChurchYearCarousel from './ChurchYearCarousel.astro';
-import { band, type Section } from './render';
+import { band, type Classes, type Section } from './render';
 
 interface Props {
   section: Section<'reader'>;
+  classes: Classes;
 }
-const { section } = Astro.props;
+const { section, classes } = Astro.props;
 
 const callouts = (await getCollection('callouts')).sort(
   (a, b) => a.data.order - b.data.order
 );
 
+// Each card's title is an h2, as a section's is: this section has no title
+// of its own, so h3s here fell under the comparison's (BDR, 2026-11-29).
 ---
 
 <section class:list={['reader', band(section.background)]}>
@@ -26,7 +29,7 @@ const callouts = (await getCollection('callouts')).sort(
             style={`--callout-band: var(--band-${c.data.accent});`}
           >
             <div class="callout__copy">
-              <h3 class="callout__title">{c.data.title}</h3>
+              <h2 class="callout__title">{c.data.title}</h2>
               <div class="callout__body">
                 <Content />
               </div>
@@ -47,7 +50,7 @@ const callouts = (await getCollection('callouts')).sort(
       })}
     </div>
 
-    <ChurchYearCarousel carousel={section.carousel} />
+    <ChurchYearCarousel carousel={section.carousel} chip={classes.chip} />
   </div>
 </section>
 
@@ -77,7 +80,7 @@ const callouts = (await getCollection('callouts')).sort(
     background: linear-gradient(to bottom, transparent, rgb(0 0 0 / var(--band-shade))) var(--callout-band);
     color: #fff;
     --focus-ring: #fff;
-    border-radius: var(--radius-lg);
+    border-radius: var(--apps-radius-card);
     padding: var(--space-7) var(--space-6);
   }
   @media (min-width: 760px) {
@@ -89,22 +92,16 @@ const callouts = (await getCollection('callouts')).sort(
     .callout--image-left .callout__image { order: -1; }
   }
   .callout__title {
-    font-family: var(--font-serif);
-    font-size: var(--text-2xl);
-    font-weight: 500;
-    letter-spacing: var(--tracking-tight);
+    font: var(--apps-type-card);
+    font-variation-settings: var(--apps-axes-display);
+    letter-spacing: var(--apps-track-card);
     color: inherit;
     margin-bottom: var(--space-4);
   }
   .callout__body {
-    font-size: var(--text-lg);
-    line-height: var(--leading-loose);
+    font: var(--apps-type-body);
     color: inherit;
-    max-width: 38ch;
-  }
-  .callout__body :global(em) {
-    font-family: var(--font-serif);
-    font-style: italic;
+    max-width: calc(38 * var(--apps-ch));
   }
 
   .callout__image {

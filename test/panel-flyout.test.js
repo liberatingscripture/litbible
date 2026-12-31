@@ -109,6 +109,9 @@ const doc = {
   body: null,
   activeElement: null,
   listeners: {},
+  // What window-room.js asks: no header, so the window is all the room.
+  documentElement: { dataset: {} },
+  querySelector: () => null,
   createElement: (tag) => new El(tag),
   addEventListener(type, fn, opts = {}) {
     (this.listeners[type] ??= new Set()).add(fn);

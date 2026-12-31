@@ -1,0 +1,30 @@
+---
+// The glossary's order: by the LIT word or by the traditional word, the kit's
+// outlined row of choices (kit.css, .kit-segments). It stands twice, at the
+// top of the rail of entries (glossary.astro) and of "Glossary ▾" in the line
+// (GlossaryLine.astro), and src/scripts/glossary-line.js, which shows it,
+// keeps the two alike. Without JavaScript neither shows: the page is in the
+// order of the LIT word.
+//
+// id: the id its words carry, which names the group.
+import Icon from "./Icon.astro";
+
+interface Props {
+  id: string;
+}
+
+const { id } = Astro.props;
+const ORDERS = [
+  { key: "lit", label: "LIT word" },
+  { key: "traditional", label: "Traditional word" },
+];
+---
+
+<div class="gloss-order" data-gloss-order hidden>
+  <span class="gloss-order__label" id={id}>Order by</span>
+  <div class="kit-choices kit-segments gloss-order__choices" role="group" aria-labelledby={id}>
+    {ORDERS.map(({ key, label }, i) => (
+      <button class="kit-tab" type="button" data-order={key} aria-pressed={i === 0 ? "true" : "false"}><span class="kit-chosen" aria-hidden="true"><Icon name="check" size={16} /></span><span>{label}</span></button>
+    ))}
+  </div>
+</div>

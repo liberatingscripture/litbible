@@ -38,7 +38,7 @@ function open(store) {
   return {
     form,
     save: form.querySelector(".desk-editor__save"),
-    name: form.querySelector(".desk-bookmark-form__name"),
+    name: form.querySelector(".desk-bookmark-form__verse"),
     error: form.querySelector(".desk-editor__error"),
   };
 }

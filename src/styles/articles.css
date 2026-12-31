@@ -1,7 +1,7 @@
 /* =========================================================
    Articles page styles (Astro)
    Uses ONLY:
-   - solid tokens: --cream, --white, --green, --ink, --black
+   - theme tokens: --text, --text-strong, --page-bg, --color-hairline, --green-text, --white
    - rgba(0,0,0,alpha) for overlays/shadows only.
    ========================================================= */
 
@@ -9,33 +9,36 @@
    Hero
    ========================= */
 .articles-hero {
-  background: var(--green);
-  color: var(--white);
-  padding: clamp(72px, 9vh, 108px) var(--gutter) 44px;
+  color: var(--text);
+  padding: clamp(var(--space-8), 9vh, var(--space-9)) var(--gutter) var(--space-7);
 }
 
+/* The hero's own sides are the page's (`--gutter`), and so are .articles's,
+   below: what they hold fills them, so a phone has 24px at each side, as
+   every page has (SZ-18). */
 .articles-hero__inner {
-  width: min(var(--content-max), calc(100% - (var(--gutter) * 2)));
+  width: min(var(--content-max), 100%);
   margin-inline: auto;
   text-align: center;
 }
 
+/* The ten sizes ("Ten sizes"): the page's name is Title, its lede Text,
+   a featured article's title Heading, a card's and the strip's Subhead,
+   and the dates Small label. */
 .articles-hero__title {
-  font-size: clamp(2.25rem, 4vw, 3.25rem);
-  line-height: 1.1;
-  margin: 0 0 12px;
-  color: var(--white);
+  font-size: var(--size-title);
+  line-height: var(--leading-title);
+  margin: 0 0 var(--space-3);
+  color: var(--text-strong);
 }
 
 .articles-hero__subtitle {
-  margin: 0 auto 22px;
+  margin: 0 auto var(--space-5);
   max-width: calc(62 * var(--ch));
-  font-size: 1.05rem;
-  /* Ink at full opacity, not the hero's inherited white: at this size white
-     on #209D50 is 3.5:1 and WCAG AA needs 4.5:1; ink is 4.6:1. The title
-     above stays white — it always renders as large text (3:1 bar). */
-  color: var(--ink);
-  opacity: 1;
+  font-size: var(--size-text);
+  line-height: var(--leading-text);
+  /* The second ink: secondary words on the page, following the theme. */
+  color: rgba(var(--ink-rgb), var(--text-2-alpha));
 }
 
 .articles-hero__search {
@@ -43,23 +46,16 @@
   margin: 0 auto;
 }
 
-/* The search input and button sit straight on the hero's fixed green, so their
-   ring is ink (4.58:1). Pinned on the form, not the hero: the results panel is
-   a sibling with a themed surface of its own and keeps the page's ring. */
-.articles-hero .searchbar__form {
-  --focus-ring: var(--ink);
-}
-
 /* Divider pill */
 /* A hairline under the search box. It was a 10px rounded bar, which read as
    an empty field or a loading placeholder (audit V6). */
 .articles-hero__divider {
-  margin-top: 34px;
+  margin-top: var(--space-6);
   height: 1px;
   width: min(520px, 100%);
   margin-left: auto;
   margin-right: auto;
-  background: rgba(0, 0, 0, 0.18);
+  background: var(--color-hairline);
 }
 
 /* =========================
@@ -69,26 +65,26 @@
 .articles {
   background: var(--page-bg);
   color: var(--text);
-  padding: 36px var(--gutter) 86px;
+  padding: var(--space-6) var(--gutter) var(--space-9);
 }
 
 /* =========================
    Subscribe strip
    ========================= */
 .subscribe-strip {
-  width: min(var(--content-max), calc(100% - (var(--gutter) * 2)));
+  width: min(var(--content-max), 100%);
   margin-inline: auto;
-  margin-bottom: 28px;
+  margin-bottom: var(--space-5);
 
   background: var(--surface-raised);
-  border-radius: 18px;
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
-  padding: 18px;
+  border-radius: var(--radius-float);
+  border: 1px solid var(--color-hairline);
+  padding: var(--space-4);
 }
 
 .subscribe-strip__inner {
   display: grid;
-  gap: 14px;
+  gap: var(--space-3);
   align-items: center;
 }
 
@@ -99,8 +95,9 @@
 }
 
 .subscribe-strip__title {
-  margin: 0 0 4px;
-  font-size: 1.1rem;
+  margin: 0 0 var(--space-1);
+  font-size: var(--size-subhead);
+  line-height: var(--leading-subhead);
   color: var(--text-strong);
 }
 
@@ -111,7 +108,7 @@
 
 .subscribe-strip__form {
   display: grid;
-  gap: 10px;
+  gap: var(--space-2);
   grid-template-columns: 1fr;
 }
 
@@ -130,88 +127,70 @@
 }
 
 .subscribe-strip__feedback {
-  margin: 8px 0 0;
-  font-size: 0.9rem;
+  margin: var(--space-2) 0 0;
+  font-size: var(--size-margin);
+  line-height: var(--leading-margin);
 }
 
+/* The press green for success and red for an error ("Color": red is for
+   deleting and errors), both tokens, so night needs no rule of its own
+   (Checkpoint A: the error was #c0392b, and #ff8a7d at night). */
 .subscribe-strip__feedback--success {
-  color: var(--green-text);
+  color: var(--color-press);
 }
 
 .subscribe-strip__feedback--error {
-  color: #c0392b;
+  color: var(--color-danger);
 }
 
-/* Dark strip (#1d1d1f): the light red is 3.1:1 there; this is 7.4:1 */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .subscribe-strip__feedback--error {
-    color: #ff8a7d;
-  }
-}
-:root[data-theme="dark"] .subscribe-strip__feedback--error {
-  color: #ff8a7d;
+/* The button is the kit's (filled); the form's row sizes it. */
+.subscribe-strip__go {
+  white-space: nowrap;
 }
 
-.subscribe-strip__form input[type="email"] {
-  height: 48px;
-  border-radius: 12px;
-  border: 1px solid var(--field-border);
-  background: var(--surface-input);
-  color: var(--text);
-  padding: 0 14px;
-  font-size: 1rem;
-}
-
-/* CTA button */
-.btn--cta {
-  height: 48px;
-  padding: 0 16px;
-  border-radius: 12px;
-  border: 2px solid var(--green-deep);
-
-  background: var(--green-deep);
-  color: var(--white);
-
-  cursor: pointer;
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
-  transition:
-    transform 180ms ease-in-out,
-    background-color 180ms ease-in-out,
-    color 180ms ease-in-out;
-}
-
-.btn--cta:hover,
-.btn--cta:focus {
-  transform: translateY(-2px);
-  background: var(--surface-raised);
-  color: var(--green-text);
+/* The field takes its column's width and may shrink with it: at its own
+   width (twenty characters) it ran past a 320px phone's edge in OpenDyslexic,
+   on the live site too. */
+.subscribe-strip__form .kit-field {
+  width: 100%;
+  min-width: 0;
 }
 
 /* =========================
    Featured
    ========================= */
 .featured {
-  width: min(var(--content-max), calc(100% - (var(--gutter) * 2)));
+  width: min(var(--content-max), 100%);
   margin-inline: auto;
-  margin-bottom: 28px;
+  margin-bottom: var(--space-5);
 }
 
+/* The card holds the fill and the edge, and its link fills it, as a grid
+   card's does: a link drawn with a fill or an edge reads as a button
+   (src/styles/CLAUDE.md, "The kit"). */
 .featured__card {
-  display: grid;
-  gap: 16px;
-
-  border-radius: 22px;
+  border-radius: var(--radius-float);
   overflow: hidden;
-
   background: var(--surface-raised);
+  border: 1px solid var(--color-hairline);
+}
+
+.featured__inner {
+  display: grid;
+  gap: var(--space-4);
+  height: 100%;
   color: inherit;
   text-decoration: none;
+}
 
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
+/* The whole card is the link: pointed at, its words aren't underlined (the
+   "Read article" in it is, always). */
+.featured__inner:is(:hover, :focus) {
+  text-decoration: none;
 }
 
 @media (min-width: 900px) {
-  .featured__card {
+  .featured__inner {
     grid-template-columns: 1.15fr 1fr;
     min-height: 320px;
   }
@@ -225,32 +204,37 @@
 }
 
 .featured__body {
-  padding: 18px 18px 20px;
+  padding: var(--space-4) var(--space-4) var(--space-4);
   display: grid;
   align-content: start;
-  gap: 10px;
+  gap: var(--space-2);
 }
 
+/* A date is the third ink and a summary the second: a gray is the text at
+   a strength, never a fade (src/styles/CLAUDE.md, "Fonts and theming"). */
 .featured__meta time {
-  font-size: 0.95rem;
-  opacity: 0.75;
+  font-family: var(--font-control);
+  font-size: var(--size-small-label);
+  font-weight: 600;
+  line-height: var(--leading-small-label);
+  color: var(--color-text-3);
 }
 
 .featured__title {
   margin: 0;
-  font-size: clamp(1.6rem, 2.3vw, 2.1rem);
-  line-height: 1.15;
+  font-size: var(--size-heading);
+  line-height: var(--leading-heading);
   color: var(--text-strong);
 }
 
 .featured__summary {
   margin: 0;
   max-width: calc(62 * var(--ch));
-  opacity: 0.9;
+  color: var(--color-text-2);
 }
 
 .featured__link {
-  margin-top: 6px;
+  margin-top: var(--space-1);
   color: var(--green-text);
   text-decoration: underline;
   text-underline-offset: 4px;
@@ -260,11 +244,11 @@
    Grid
    ========================= */
 .articles-grid__inner {
-  width: min(var(--content-max), calc(100% - (var(--gutter) * 2)));
+  width: min(var(--content-max), 100%);
   margin-inline: auto;
 
   display: grid;
-  gap: 22px;
+  gap: var(--space-5);
   grid-template-columns: 1fr;
 }
 
@@ -280,9 +264,9 @@
    ========================= */
 .articles .card {
   background: var(--surface-raised);
-  border-radius: 18px;
+  border-radius: var(--radius-float);
   overflow: hidden;
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
+  border: 1px solid var(--color-hairline);
 }
 
 .articles .card__link {
@@ -323,21 +307,24 @@
 
 /* Prevent text overflow edge-cases inside grid/flex contexts */
 .articles .card__body {
-  padding: 14px 16px 16px;
+  padding: var(--space-3) var(--space-4) var(--space-4);
   display: grid;
-  gap: 10px;
+  gap: var(--space-2);
   min-width: 0;
 }
 
 .articles .card__date {
-  font-size: 0.95rem;
-  opacity: 0.75;
+  font-family: var(--font-control);
+  font-size: var(--size-small-label);
+  font-weight: 600;
+  line-height: var(--leading-small-label);
+  color: var(--color-text-3);
 }
 
 .articles .card__title {
   margin: 0;
-  font-size: 1.45rem;
-  line-height: 1.15;
+  font-size: var(--size-subhead);
+  line-height: var(--leading-subhead);
   color: var(--text-strong);
 }
 
@@ -345,7 +332,7 @@
    Also prevent "peek" artifacts by clamping via max-height. */
 .articles .card__summary {
   margin: 0;
-  opacity: 0.9;
+  color: var(--color-text-2);
 
   white-space: normal;
   overflow-wrap: anywhere;
@@ -373,31 +360,33 @@
 }
 
 /* =========================
-   Tags (pills, not full-width bars)
+   Tags: labels, not controls, drawn as an article's own at its foot
+   (pages/article.css, "Tags, at the foot"): a hairline round Small label
+   words in the second ink. They had a LIT Green edge, which marks and is
+   never a frame (Checkpoint A).
    NOTE: scoped to .articles to avoid styling SearchBar tray chips/results.
    ========================= */
 .articles .tags {
   list-style: none;
   padding: 0;
-  margin: 2px 0 0;
+  margin: var(--space-1) 0 0;
 
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .articles .tag {
   display: inline-flex;
   width: fit-content;
   align-items: center;
-
-  font-size: 0.85rem;
-  padding: 6px 10px;
-  border-radius: 999px;
-
-  background: var(--surface-raised);
-  border: 1px solid var(--green);
-  color: var(--text);
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-press);
+  font-family: var(--font-control);
+  font-size: var(--size-small-label);
+  line-height: var(--leading-small-label);
+  color: var(--color-text-2);
 }
 
 /* =========================================================
@@ -412,10 +401,9 @@
 }
 
 /* (optional) stop the book select from stretching weirdly. Only above the
-   phone breakpoint: SearchBar.astro stacks its two filters in equal columns
-   at 640px and under, and a floor here beat the select's own `min-width: 0`,
-   so on a 411px phone the 180px select outgrew its 163px column and its "i"
-   button landed on the Results-type select beside it. */
+   phone breakpoint: at 640px and under the two menus fill their line, each
+   as wide as the word it shows (search.css), and a floor here would push
+   them onto two where one holds them. */
 @media (min-width: 641px) {
   .articles-hero .searchbar__book {
     min-width: 180px;
@@ -429,7 +417,7 @@
 
 /* =========================================================
    Tray normalization on /articles
-   The hero sets white + centered text; the tray needs ink + left.
+   The hero centers its text; the tray needs left.
    ========================================================= */
 
 /* Your wrapper in articles.astro is .articles-hero-search */
@@ -438,7 +426,7 @@
   color: var(--text);
 }
 
-/* Ensure tray content doesn't inherit hero centering / white text */
+/* Ensure tray content doesn't inherit hero centering */
 .articles-hero-search .searchbar__tray,
 .articles-hero-search .searchbar__tray * {
   text-align: left;
@@ -448,119 +436,4 @@
 /* Keep tray links consistent with site */
 .articles-hero-search .searchbar__tray a {
   color: var(--green-text);
-}
-
-/* =========================================================
-   Single article page
-   ========================================================= */
-
-.article {
-  background: var(--page-bg);
-  color: var(--text);
-  padding: 18px var(--gutter) 86px;
-}
-
-.article__search {
-  width: min(var(--content-max), calc(100% - (var(--gutter) * 2)));
-  margin-inline: auto;
-  margin-bottom: 16px;
-}
-
-.article__card {
-  width: min(var(--content-max), calc(100% - (var(--gutter) * 2)));
-  margin-inline: auto;
-
-  background: var(--surface-raised);
-  border-radius: 22px;
-  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.15);
-  overflow: hidden;
-
-  padding: 18px;
-}
-
-@media (min-width: 900px) {
-  .article__card {
-    padding: 26px;
-  }
-}
-
-.article__back {
-  display: inline-block;
-  margin-bottom: 10px;
-
-  color: var(--green-text);
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-
-.article__hero {
-  margin: 8px 0 18px;
-  border-radius: 18px;
-  overflow: hidden;
-  background: var(--page-bg);
-}
-
-.article__hero-img {
-  width: 100%;
-  height: auto;
-  display: block;
-}
-
-.article__header {
-  display: grid;
-  gap: 10px;
-}
-
-.article__date {
-  opacity: 0.75;
-  /* Follows the Display tray's text size and line spacing through
-     --reading-scale / --reading-leading-extra (see src/styles/CLAUDE.md). */
-  font-size: calc(0.95rem * var(--reading-scale, 1));
-}
-
-.article__title {
-  margin: 0;
-  color: var(--text-strong);
-  line-height: 1.05;
-  font-size: calc(clamp(2rem, 3.6vw, 3rem) * var(--heading-scale, 1));
-}
-
-.article__dek {
-  margin: 0;
-  opacity: 0.9;
-  max-width: calc(70 * var(--ch));
-  font-size: calc(1.05rem * var(--reading-scale, 1));
-  line-height: calc(1.6 + var(--reading-leading-extra, 0));
-}
-
-.article__rule {
-  margin: 18px 0;
-  border: 0;
-  height: 1px;
-  background: rgba(var(--ink-rgb), 0.12);
-}
-
-/* Markdown body defaults. The body is a reading surface: it takes the reader's
-   text size and line spacing (Display tray). Its width is set by the card
-   around it, which the article page sizes to the shared reading measure (see
-   --article-width there). */
-.article__body {
-  font-size: calc(1em * var(--reading-scale, 1));
-  line-height: calc(1.6 + var(--reading-leading-extra, 0));
-}
-
-.article__body :is(p, ul, ol) {
-  line-height: calc(1.7 + var(--reading-leading-extra, 0));
-}
-
-.article__body :is(h2, h3) {
-  color: var(--text-strong);
-  line-height: 1.2;
-  margin-top: 1.6em;
-}
-
-.article__body a {
-  color: var(--green-text);
-  text-decoration: underline;
-  text-underline-offset: 4px;
 }

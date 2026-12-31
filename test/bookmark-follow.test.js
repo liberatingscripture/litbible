@@ -6,7 +6,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 const base = { schema: 1, created: "2026-10-01T00:00:00Z", modified: "2026-10-01T00:00:00Z", client: "web/test", contentVersion: "v1", labels: [] };
-const bookmark = (extra = {}) => ({ ...base, id: "r1", kind: "bookmark", follow: true, label: "Thursday group", bookKey: "romans", chapter: 8, verse: 30, endVerse: 30, ...extra });
+const bookmark = (extra = {}) => ({ ...base, id: "r1", kind: "bookmark", follow: true, name: "Thursday group", bookKey: "romans", chapter: 8, verse: 30, endVerse: 30, ...extra });
 
 function storage(entries = {}) {
   const map = new Map(Object.entries(entries));
@@ -100,7 +100,11 @@ function fakeStore(records, { onGet = null } = {}) {
       }),
     change: (build, opts) =>
       serial(async () => {
-        const plan = await build({ get: read, all: async () => [...map.values()] });
+        const plan = await build({
+          get: read,
+          all: async () => [...map.values()],
+          byChapter: async (bookKey, chapter) => [...map.values()].filter((r) => r.bookKey === bookKey && r.chapter === chapter),
+        });
         if (!plan) return null;
         for (const r of plan.put) map.set(r.id, r);
         writes.push({ plan, opts });
@@ -241,6 +245,44 @@ test("a jump pauses the bookmark where it was and tells the reader once; reading
   assert.equal(told.length, 1);
 });
 
+test("Q486: the followed bookmark never rests on a verse that already has one that moves: it waits a verse back, or on at a chapter's start", async () => {
+  const session = storage({ "lit-desk-follow": flagFor(bookmark()) });
+  const store = fakeStore([
+    bookmark(),
+    bookmark({ id: "r2", name: "Tuesday group", verse: 32, endVerse: 32 }),
+    { ...base, id: "r3", kind: "savedPassage", bookKey: "romans", chapter: 8, verse: 33, endVerse: 33, labels: [] },
+    bookmark({ id: "r4", name: "Sunday", chapter: 9, verse: 1, endVerse: 1 }),
+    bookmark({ id: "r5", name: "Friday", bookKey: "john", chapter: 3, verse: 16, endVerse: 16 }),
+  ]);
+  // Each step is a page of its own, as the follower writes at most every few seconds.
+  const read = async (path, at) => {
+    tab(path, { session });
+    saveLastRead({ ...at, view: "study" });
+    const page = await loadFollower();
+    page.initBookmarkFollow({ store, ctx });
+    await settle();
+    return page;
+  };
+  const where = () => {
+    const r = store.map.get("r1");
+    return `${r.bookKey} ${r.chapter}:${r.verse}`;
+  };
+
+  await read("/romans-8/", { book: "romans", chapter: 8, verse: 32 });
+  assert.equal(where(), "romans 8:31", "8:32 has another that moves: it waits a verse back");
+  await read("/romans-8/", { book: "romans", chapter: 8, verse: 33 });
+  assert.equal(where(), "romans 8:33", "a saved passage there leaves room (E324)");
+  await read("/romans-9/", { book: "romans", chapter: 9, verse: 1 });
+  assert.equal(where(), "romans 9:2", "at a chapter's start, a verse on");
+  assert.equal(store.map.get("r4").verse, 1, "the other is never moved");
+
+  // Paused by a jump to John 3:16, where another moves: “Move it here” steps aside too.
+  const page = await read("/john-3/", { book: "john", chapter: 3, verse: 16 });
+  assert.equal(JSON.parse(session.getItem("lit-desk-follow")).paused, true);
+  assert.equal(await page.moveItHereNow(), true);
+  assert.equal(where(), "john 3:15");
+});
+
 test("a far page that reports twice before the first check still pauses, never moves the bookmark", async () => {
   // A link with a verse (/luke-1/#v1 from Luke 5) reports the arrival and then
   // the landing in one breath; the second must not count the first as reading.
@@ -272,7 +314,7 @@ test("BA102: the move is read and written in one change, so a rename in between 
   const session = storage({ "lit-desk-follow": flagFor(bookmark()) });
   tab("/romans-8/", { session });
   // Another tab renames the bookmark just as the follower reads it.
-  const rename = (s) => s.change(async ({ get }) => ({ put: [{ ...(await get("r1")), label: "Renamed elsewhere" }], remove: [] }));
+  const rename = (s) => s.change(async ({ get }) => ({ put: [{ ...(await get("r1")), name: "Renamed elsewhere" }], remove: [] }));
   const store = fakeStore([bookmark()], { onGet: rename });
   const { initBookmarkFollow } = await loadFollower();
   initBookmarkFollow({ store, ctx });
@@ -280,7 +322,7 @@ test("BA102: the move is read and written in one change, so a rename in between 
   await settle();
   const r = store.map.get("r1");
   assert.equal(r.verse, 12);
-  assert.equal(r.label, "Renamed elsewhere");
+  assert.equal(r.name, "Renamed elsewhere");
 });
 
 test("BA102: a bookmark deleted as the follower reads it is not brought back", async () => {
@@ -319,7 +361,7 @@ function deskPanes(state) {
 
 test("E28: on /desk only the page's own reports count, and another pane taking the lead pauses the follow", async () => {
   const session = storage({ "lit-desk-follow": flagFor(bookmark()) });
-  tab("/desk/", { session });
+  tab("/study/", { session });
   const store = fakeStore([bookmark()]);
   const told = [];
   const state = { leading: "a", lit: ["a", "b"] };
@@ -353,7 +395,7 @@ test("E28: on /desk only the page's own reports count, and another pane taking t
 // the pause its taking the lead had made.
 test("E153: scrolling another LIT pane on from the bookmark never moves it; it waits and asks, and “Move it here” makes that pane its own", async () => {
   const session = storage({ "lit-desk-follow": flagFor(bookmark()) });
-  tab("/desk/", { session });
+  tab("/study/", { session });
   const store = fakeStore([bookmark()]);
   const told = [];
   const state = { leading: "a", lit: ["a", "b"] };
@@ -369,8 +411,8 @@ test("E153: scrolling another LIT pane on from the bookmark never moves it; it w
   for (const [i, verse] of [33, 35, 37].entries()) {
     leadingAt = deskAt("romans", 8, verse);
     desk.hear(leadingAt, "b");
-    // The first report waits out the two seconds since the move; a pause writes nothing.
-    await new Promise((r) => setTimeout(r, i ? 50 : 2100));
+    // The first report waits out the gap since the move; a pause writes nothing.
+    await new Promise((r) => setTimeout(r, i ? 50 : 1200));
   }
   assert.equal(store.map.get("r1").verse, 31, "never moved by the other pane");
   const paused = JSON.parse(session.getItem("lit-desk-follow"));
@@ -392,7 +434,7 @@ test("E153: scrolling another LIT pane on from the bookmark never moves it; it w
 test("E153: a follow whose pane has closed takes the leading pane; one from a chapter page takes /desk's leading pane", async () => {
   // Followed from pane "gone", which the layout no longer has.
   const session = storage({ "lit-desk-follow": JSON.stringify({ id: "r1", bookKey: "romans", pane: "gone" }) });
-  tab("/desk/", { session });
+  tab("/study/", { session });
   const store = fakeStore([bookmark()]);
   const state = { leading: "b", lit: ["b"] };
   const { initBookmarkFollow } = await loadFollower();
@@ -411,7 +453,7 @@ test("E153: a follow whose pane has closed takes the leading pane; one from a ch
 
 test("E28: a far jump on /desk pauses at once, and “Move it here” takes the leading pane's place now", async () => {
   const session = storage({ "lit-desk-follow": flagFor(bookmark()) });
-  tab("/desk/", { session });
+  tab("/study/", { session });
   const store = fakeStore([bookmark()]);
   const told = [];
   let leading = deskAt("john", 3, 16);
@@ -486,7 +528,7 @@ test("a flag stored before tokens gets one, and still follows", async () => {
   assert.ok(typeof f.tab === "string" && f.tab);
 });
 
-test("stopping by hand ends the following and leaves the bookmark where it was, switch still on", async () => {
+test("stopping by hand ends the following and leaves the bookmark where it was", async () => {
   tab("/romans-8/");
   saveLastRead({ book: "romans", chapter: 8, verse: 2, view: "study" });
   const store = fakeStore([bookmark()]);
@@ -502,7 +544,7 @@ test("stopping by hand ends the following and leaves the bookmark where it was, 
 
   stopFollowing();
   assert.equal(isFollowedHere("r1"), false);
-  assert.equal(bookmarkState(bookmark()).word, "Moves", "the switch stays on");
+  assert.equal(bookmarkState(bookmark()).word, "", "not followed, it has no state word (E324: every bookmark moves)");
   saveLastRead({ book: "romans", chapter: 8, verse: 35, view: "study" });
   await settle();
   assert.equal(store.map.get("r1").verse, 31, "it stays where it last was");

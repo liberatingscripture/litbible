@@ -117,9 +117,12 @@ export function markOrigin(term, mark) {
   };
 }
 
-/** A traditional word as a hint prints it: "traditionally believe". */
+/**
+ * A traditional word as a hint prints it, the word in single quotes since it
+ * is named, not used: "traditionally ‘believe’" (E294; BVJ, 2026-12-08).
+ */
 export function traditionalHint(word) {
-  return `traditionally ${word}`;
+  return `traditionally ‘${word}’`;
 }
 
 /**

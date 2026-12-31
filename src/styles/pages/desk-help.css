@@ -1,14 +1,13 @@
 /* =========================================================
    Study Desk help page (E125; BVJ, 2026-11-12): a document
    column with its contents beside it on a wide window and
-   above it on a narrow one. No script of its own (Site 2.0's
-   contents marker, v2-frame.js, is the page's one), and nothing folded
+   above it on a narrow one. No script of its own, and nothing folded
    away: an anchor and find-in-page reach every word.
    Every colour is a theme token, so dark mode needs no rule
    of its own here.
    ========================================================= */
 
-/* With the preview on, the page follows the Display tray's text size and line
+/* With Study on, the page follows the Display tray's text size and line
    spacing (E110; BVJ, 2026-11-12). Behind the gate like the rest of the desk:
    without html[data-desk] the two factors below stay 1 and 0. */
 .nbhelp {
@@ -16,8 +15,8 @@
   --help-leading: 0;
   background-color: var(--page-bg);
   min-height: 100vh;
-  padding-block: clamp(2.5rem, 5vw, 4rem);
-  padding-inline: clamp(1.25rem, 4vw, 2.5rem);
+  padding-block: clamp(var(--space-6), 5vw, var(--space-8));
+  padding-inline: clamp(var(--space-4), 4vw, var(--space-6));
 }
 
 html[data-desk] .nbhelp {
@@ -40,18 +39,19 @@ html[data-desk] .nbhelp {
 }
 
 .nbhelp__header {
-  margin-bottom: clamp(1.75rem, 3.5vw, 2.5rem);
+  margin-bottom: clamp(var(--space-5), 3.5vw, var(--space-6));
 }
 
 .nbhelp__title {
-  font-family: var(--serif, serif);
-  font-size: calc(clamp(2.25rem, 4vw, 3rem) * var(--help-scale, 1));
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: calc(var(--size-title) * var(--help-scale, 1));
   line-height: 1.1;
-  margin: 0 0 0.75rem;
+  margin: 0 0 var(--space-3);
 }
 
 .nbhelp__lede {
-  font-size: calc(clamp(1.1rem, 0.5vw + 1rem, 1.25rem) * var(--help-scale, 1));
+  font-size: calc(var(--size-text) * var(--help-scale, 1));
   line-height: calc(1.72 + var(--help-leading, 0));
   margin: 0;
 }
@@ -59,26 +59,26 @@ html[data-desk] .nbhelp {
 /* ---------- The contents ---------- */
 
 /* The contents are read, not glanced at, so their words stay near the text's
-   size: 17px here and 16px beside the text, the topics a step smaller (BVJ,
-   2026-11-13; they were 13px and 12.5px beside 18px text). */
+   size: Margin, here and beside the text, the topics a step smaller, at Label
+   (BVJ chose 17px here and 16px beside the text on 2026-11-13, where they had
+   been 13px and 12.5px beside 18px text; Featherboa's ten sizes took 17 to
+   16, queue Q374). */
 .nbhelp__toc {
-  font-size: calc(1.0625rem * var(--help-scale, 1));
+  font-size: calc(var(--size-margin) * var(--help-scale, 1));
   line-height: calc(1.45 + var(--help-leading, 0));
-  margin-bottom: clamp(1.75rem, 3.5vw, 2.5rem);
-  padding: 1rem 1.25rem 1.1rem;
+  margin-bottom: clamp(var(--space-5), 3.5vw, var(--space-6));
+  padding: var(--space-4);
   border: 1px solid rgba(var(--ink-rgb), 0.16);
   border-left: 3px solid var(--green-text);
-  border-radius: 6px;
+  border-radius: var(--radius-float);
   background-color: var(--surface-raised);
 }
 
 .nbhelp__toc-title {
-  font-size: calc(0.875rem * var(--help-scale, 1));
+  font-size: calc(var(--size-label) * var(--help-scale, 1));
   font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: rgba(var(--ink-rgb), 0.7);
-  margin: 0 0 0.6rem;
+  color: rgba(var(--ink-rgb), var(--text-3-alpha));
+  margin: 0 0 var(--space-2);
   scroll-margin-top: 1rem;
 }
 
@@ -90,7 +90,7 @@ html[data-desk] .nbhelp {
 }
 
 .nbhelp__toc-parts > li {
-  margin-bottom: 0.7rem;
+  margin-bottom: var(--space-3);
   break-inside: avoid;
 }
 
@@ -100,7 +100,7 @@ html[data-desk] .nbhelp {
 
 .nbhelp__toc a {
   display: block;
-  padding: 0.14rem 0;
+  padding: var(--space-1) 0;
   color: var(--text);
   text-decoration: none;
 }
@@ -111,11 +111,10 @@ html[data-desk] .nbhelp {
   text-underline-offset: 3px;
 }
 
+/* The ring is the site's; a link's takes the pressed corner. */
 .nbhelp__toc a:focus-visible,
 .nbhelp__body a:focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 2px;
-  border-radius: 2px;
+  border-radius: var(--radius-press);
 }
 
 .nbhelp__toc-part {
@@ -127,12 +126,12 @@ html[data-desk] .nbhelp {
 }
 
 .nbhelp__toc-topics {
-  font-size: 0.93em;
+  font-size: calc(var(--size-label) * var(--help-scale, 1));
 }
 
 .nbhelp__toc .nbhelp__toc-topics {
-  margin-top: 0.1rem;
-  padding-left: 0.75rem;
+  margin-top: 0;
+  padding-left: var(--space-3);
   border-left: 1px solid rgba(var(--ink-rgb), 0.16);
 }
 
@@ -141,7 +140,7 @@ html[data-desk] .nbhelp {
 @media (min-width: 40rem) {
   .nbhelp__toc-parts {
     columns: 2;
-    column-gap: 2rem;
+    column-gap: var(--space-6);
   }
 }
 
@@ -151,7 +150,7 @@ html[data-desk] .nbhelp {
   .nbhelp__layout {
     display: grid;
     grid-template-columns: calc(24 * var(--ch)) minmax(0, calc(65 * var(--ch)));
-    column-gap: clamp(2rem, 4vw, 3.5rem);
+    column-gap: clamp(var(--space-6), 4vw, var(--space-7));
     grid-template-rows: auto 1fr;
     align-items: start;
     max-width: none;
@@ -169,26 +168,28 @@ html[data-desk] .nbhelp {
     grid-column: 1;
     grid-row: 1 / span 2;
     position: sticky;
-    top: 1rem;
-    max-height: calc(100vh - 2rem);
+    /* Below the header, which stays at the window's top (header.css, "The
+       header that comes back"). */
+    top: calc(var(--stuck-header, 0px) + var(--stuck-line, 0px) + 1rem);
+    max-height: calc(100vh - var(--stuck-header, 0px) - var(--stuck-line, 0px) - 2rem);
     overflow-y: auto;
     /* A window shorter than the list gets a quiet bar, in the theme's ink. */
     scrollbar-width: thin;
     scrollbar-color: rgba(var(--ink-rgb), 0.3) transparent;
     /* The same off-white box as on a narrow window (BVJ, 2026-11-13). */
     margin-bottom: 0;
-    padding: 0.75rem 0.75rem 0.75rem 1rem;
-    font-size: calc(1rem * var(--help-scale, 1));
+    padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
+    font-size: calc(var(--size-margin) * var(--help-scale, 1));
     line-height: calc(1.35 + var(--help-leading, 0));
   }
 
   /* Tighter rows, so the list scrolls in as few windows as it can. */
   .nbhelp__toc a {
-    padding-block: 0.04rem;
+    padding-block: 0;
   }
 
   .nbhelp__toc-parts > li {
-    margin-bottom: 0.55rem;
+    margin-bottom: var(--space-2);
   }
 
   .nbhelp__toc-parts {
@@ -204,66 +205,67 @@ html[data-desk] .nbhelp {
 /* ---------- The text ---------- */
 
 .nbhelp__body {
-  font-size: calc(clamp(1rem, 0.4vw + 0.9rem, 1.15rem) * var(--help-scale, 1));
+  font-size: calc(var(--size-text) * var(--help-scale, 1));
   line-height: calc(1.75 + var(--help-leading, 0));
 }
 
 .nbhelp__part {
-  margin-bottom: clamp(2rem, 4vw, 3rem);
+  margin-bottom: clamp(var(--space-6), 4vw, var(--space-7));
 }
 
 .nbhelp__part + .nbhelp__part {
   border-top: 2px solid rgba(var(--ink-rgb), 0.16);
-  padding-top: clamp(1.75rem, 3.5vw, 2.5rem);
+  padding-top: clamp(var(--space-5), 3.5vw, var(--space-6));
 }
 
 .nbhelp__topic {
-  margin-top: clamp(1.5rem, 3vw, 2rem);
+  margin-top: clamp(var(--space-5), 3vw, var(--space-6));
 }
 
 .nbhelp__body h2,
 .nbhelp__body h3 {
-  font-family: var(--serif, serif);
+  font-family: var(--font-display);
+  font-weight: 500;
   color: var(--text-strong);
   scroll-margin-top: 1rem;
 }
 
 .nbhelp__body h2 {
-  font-size: calc(clamp(1.7rem, 1.6vw + 1.3rem, 2.15rem) * var(--help-scale, 1));
+  font-size: calc(var(--size-heading) * var(--help-scale, 1));
   line-height: 1.2;
-  margin: 0 0 0.85rem;
+  margin: 0 0 var(--space-3);
 }
 
 .nbhelp__body h3 {
-  font-size: calc(clamp(1.25rem, 0.8vw + 1.05rem, 1.45rem) * var(--help-scale, 1));
+  font-size: calc(var(--size-subhead) * var(--help-scale, 1));
   line-height: 1.25;
-  margin: 0 0 0.6rem;
+  margin: 0 0 var(--space-2);
 }
 
 .nbhelp__body h4 {
   font-size: 1em;
   line-height: 1.3;
-  margin: 1.25rem 0 0.35rem;
+  margin: var(--space-4) 0 var(--space-1);
   color: var(--text-strong);
 }
 
 .nbhelp__body p {
-  margin: 0 0 0.75rem;
+  margin: 0 0 var(--space-3);
 }
 
 .nbhelp__body ul,
 .nbhelp__body ol {
-  margin: 0.25rem 0 0.9rem 1.25rem;
+  margin: var(--space-1) 0 var(--space-4) var(--space-4);
   padding: 0;
 }
 
 .nbhelp__body li {
-  margin-bottom: 0.4rem;
+  margin-bottom: var(--space-2);
 }
 
 .nbhelp__body li > ul {
-  margin-top: 0.4rem;
-  margin-bottom: 0.4rem;
+  margin-top: var(--space-2);
+  margin-bottom: var(--space-2);
 }
 
 .nbhelp__body ul > li::marker {
@@ -280,8 +282,8 @@ html[data-desk] .nbhelp {
 }
 
 .nbhelp__back {
-  font-size: 0.9em;
-  margin: 1.5rem 0 0;
+  font-size: calc(var(--size-label) * var(--help-scale, 1));
+  margin: var(--space-5) 0 0;
 }
 
 .nbhelp__back a::before {

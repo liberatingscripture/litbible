@@ -1018,7 +1018,7 @@ export function turnOnEndToEnd({ lists, where = "device", passkey = null, ...res
 }
 
 /**
- * "Make a new recovery code" (the spec's "A new recovery code"): a new
+ * "Make new recovery code" (the spec's "A new recovery code"): a new
  * holder and code AND a new key, the old recovery holder removed in the
  * same request. Returns changeKey's result; `code` is the new one.
  */

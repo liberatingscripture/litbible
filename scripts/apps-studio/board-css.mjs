@@ -32,27 +32,83 @@ export const SOURCES = [
   "src/components/apps/PlatformIcon.astro",
 ];
 
-/** What the site's global.css gives the page: its tokens, body type, and box sizing. */
+/**
+ * What a site gives the page (apps.css's head lists it): a value for every
+ * `--apps-*` hook and the spacing steps, and the looks of what the mirror
+ * leaves to the site: links, the store buttons, and the carousel's seasons,
+ * by the names the mirror writes when no site passes its own (render.ts,
+ * `DEFAULT_CLASSES`), which is how page.js writes them. The numbers are
+ * litbible.net's (src/styles/pages/apps-site.css over tokens.css), so the
+ * board lays the page out as it ships there, in the system's faces, since
+ * the board can't load the site's; `test/featherboa-apps.test.js` holds
+ * the hooks here to the ones the mirror reads.
+ */
+const SERIF = 'Georgia, "Times New Roman", serif';
+const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
 const BASE = `.replica {
   container: replica / inline-size;
-  --green: #209D50;
-  --green-text: #0F6B33;
-  --green-deep: #0F6B33;
-  --ink: #1D231C;
-  --surface-raised: #FAFAF8;
-  --text: #1D231C;
-  --serif: "Crimson Text", Georgia, "Times New Roman", serif;
-  background: var(--surface-raised);
-  color: var(--text);
-  font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  font-size: 1.125rem;
-  line-height: 1.6;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 96px;
+  --apps-type-hero: 400 clamp(3rem, 2.69rem + 1.31cqw, 3.875rem)/1 ${SERIF};
+  --apps-type-section: 500 1.75rem/1.15 ${SERIF};
+  --apps-type-closing: 500 1.75rem/1.15 ${SERIF};
+  --apps-type-card: 500 1.75rem/1.15 ${SERIF};
+  --apps-type-lede: 400 1.13rem/1.5 ${SANS};
+  --apps-type-body: 400 1.13rem/1.5 ${SANS};
+  --apps-type-scripture: 400 1.33rem/1.52 ${SANS};
+  --apps-type-small: 600 0.78125rem/1.4 ${SANS};
+  --apps-type-note: 400 1rem/1.4 ${SANS};
+  --apps-track-hero: normal;
+  --apps-track-section: normal;
+  --apps-track-card: normal;
+  --apps-track-small: normal;
+  --apps-axes-hero: normal;
+  --apps-axes-display: normal;
+  --apps-case-small: none;
+  --apps-ch: 0.497em;
+  --apps-text: #1D231C;
+  --apps-text-2: rgba(29, 35, 28, 0.78);
+  --apps-text-3: rgba(29, 35, 28, 0.66);
+  --apps-accent: rgba(29, 35, 28, 0.78);
+  --apps-page: #FAFAF8;
+  --apps-tint: rgba(29, 35, 28, 0.04);
+  --apps-hairline: rgba(29, 35, 28, 0.14);
+  --apps-card-lit: #FAFAF8;
+  --apps-card-trad: rgba(29, 35, 28, 0.04);
+  --apps-mark: #209D50;
+  --apps-radius-card: 10px;
+  --apps-device-filter: none;
+  --apps-dur-fade: 180ms;
+  --apps-dur-tint: 260ms;
+  --apps-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --apps-gutter: clamp(24px, 4cqw, 2.5rem);
+  --board-press: #0F6B33;
+  --board-on-press: #FFFFFF;
+  background: var(--apps-page);
+  color: var(--apps-text);
+  font: var(--apps-type-body);
   -webkit-font-smoothing: antialiased;
 }
 .replica[data-theme="dark"] {
-  --surface-raised: #1d1d1f;
-  --text: #F0F0F0;
-  --green-text: #3abf6a;
+  --apps-text: #ECEEE8;
+  --apps-text-2: rgba(236, 238, 232, 0.74);
+  --apps-text-3: rgba(236, 238, 232, 0.578);
+  --apps-accent: rgba(236, 238, 232, 0.74);
+  --apps-page: #111411;
+  --apps-tint: rgba(236, 238, 232, 0.04);
+  --apps-hairline: rgba(236, 238, 232, 0.16);
+  --apps-card-lit: #111411;
+  --apps-card-trad: rgba(236, 238, 232, 0.04);
+  --apps-mark: #2DB463;
+  --board-press: #4DD383;
+  --board-on-press: #111411;
   color-scheme: dark;
 }
 .replica *,
@@ -60,10 +116,65 @@ const BASE = `.replica {
 .replica *::after {
   box-sizing: border-box;
 }
+/* The comparison's reference stays a size under its section's title,
+   where the callouts' and the carousel's titles are at Heading (E262). */
+.replica .examples {
+  --apps-type-card: 500 1.3125rem/1.2 ${SERIF};
+}
 /* global.css's .container, whose bottom padding apps.css's own .container
    leaves in place: every section on the page carries it. */
 .replica .container {
-  padding-bottom: 80px;
+  padding-bottom: 64px;
+}
+.replica a {
+  color: var(--board-press);
+  text-decoration: none;
+}
+.replica a:hover {
+  text-decoration: underline;
+}
+/* Stand-ins for the site's controls: litbible.net's kit, roughly. */
+.replica .btn,
+.replica .church-year__chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  font: 600 0.90625rem/1.4 ${SANS};
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+/* The store buttons are the kit's large size (E261). */
+.replica .btn {
+  min-height: 48px;
+  padding: 0 24px;
+  font-size: 1.13rem;
+}
+.replica .btn:hover {
+  text-decoration: none;
+}
+.replica .btn-primary {
+  background: var(--board-press);
+  color: var(--board-on-press);
+}
+.replica .btn-secondary {
+  background: color-mix(in srgb, var(--board-press) 10%, transparent);
+  color: var(--board-press);
+}
+.replica .church-year__chip {
+  background: transparent;
+  color: #FFFFFF;
+}
+.replica .church-year__chip[aria-selected="true"] {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+  box-shadow: inset 0 -2px 0 #FFFFFF;
+  font-weight: 700;
 }
 `;
 

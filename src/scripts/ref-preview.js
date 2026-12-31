@@ -7,7 +7,13 @@
 //
 //   mouse   hover ~350ms opens; the panel stays while the pointer is over the
 //           link or the panel; it never takes focus; a click navigates as it
-//           always did
+//           always did. While a panel opened on purpose is up (a footnote,
+//           a note's popover, a verse menu), a reference hovered in its words
+//           or anywhere else previews over it, and it stays (lit-panel.js,
+//           showOver; BVJ, 2026-12-05): where Study runs a computer reads its
+//           footnotes in the margin, and the list at the chapter's foot,
+//           where their references previewed, is out of the flow; and a
+//           note's popover left open blocked every reference on the page
 //   touch   the first tap opens the panel as a dialog (a bottom sheet on a
 //           phone) instead of navigating; its "Open …" link navigates
 //   keys    Enter follows the link; focus alone opens nothing
@@ -22,16 +28,19 @@
 
 import { BOOKS, bookKeyToLabel } from "../data/books.js";
 import { versesFromLinkText, previewNumbers } from "../lib/ref-text-verses.mjs";
-import { showPanel, closePanel, currentPanel } from "./lit-panel.js";
+import { showPanel, closePanel, currentPanel, showOver, closeOver, currentOver } from "./lit-panel.js";
+import { iconNode } from "../lib/icons.mjs";
 
 // The Greek tab's search results are previewed too (they link a verse, with a
-// ?greek= word parameter the preview ignores; one for the chapter on screen is
+// Study address (greekHref: /study/?place=john-3:16&greek=16.7), read as its
+// verse; one for the chapter on screen is
 // a button, so it names its verse in data-preview-href instead). So are the
 // Study Desk's Search pane's links to a verse, a topic's chapter, a Greek
 // result and a glossary entry's references (.desk-search__link, 3m); a link
 // there that isn't scripture has no preview, as parseRef finds.
 const SELECTOR = "a.sref, .article__body a[href], .desk-greek__hit, .desk-search__link";
 const HREF_RE = /^\/([0-9a-z]+)-(\d+)\/?(?:\?[^#]*)?(?:#v(\d+)(?:-(\d+))?)?$/;
+const GREEK_RE = /^\/study\/?\?place=([0-9a-z]+)-(\d+):(\d+)&greek=\d+\.\d+$/;
 const MAX_VERSES = 6;
 const OPEN_DELAY = 350;
 const CLOSE_DELAY = 250;
@@ -41,7 +50,10 @@ const CLOSE_DELAY = 250;
  *  written by hand in an article) also gets `spans` and `cited`, read from
  *  those words, so its preview shows the verses and not the chapter's start. */
 function parseRef(a) {
-  const raw = a.dataset.previewHref || a.getAttribute("href") || "";
+  let raw = a.dataset.previewHref || a.getAttribute("href") || "";
+  // A Greek result's address (greekHref) is its verse, for the preview.
+  const greek = raw.match(GREEK_RE);
+  if (greek) raw = `/${greek[1]}-${greek[2]}#v${greek[3]}`;
   const m = raw.match(HREF_RE);
   if (!m || !(m[1] in BOOKS)) return null;
   const chapter = Number(m[2]);
@@ -99,10 +111,11 @@ function buildPanel(ref, draft) {
   header.appendChild(heading);
   const close = document.createElement("button");
   close.type = "button";
-  close.className = "lit-panel__close";
+  close.className = "kit-icon lit-panel__close";
   close.setAttribute("aria-label", "Close preview");
-  close.textContent = "×";
-  close.addEventListener("click", closePanel);
+  close.append(iconNode("close"));
+  // Over a footnote, only the preview goes.
+  close.addEventListener("click", () => (currentOver()?.el === panel ? closeOver() : closePanel()));
   header.appendChild(close);
   panel.appendChild(header);
 
@@ -187,13 +200,26 @@ let hoverTimer = 0;
 let closeTimer = 0;
 
 function openPreview(a, { hover }) {
+  // A link gone from the page while the wait ran (a list drawn again, a tab
+  // closed under the pointer) previews nothing: with no place of its own
+  // the preview stood at the window's top left, over Study's sidebar (E298).
+  if (!a.isConnected) return;
   const ref = parseRef(a);
   if (!ref) return;
+  // A panel opened on purpose is never replaced by a hover: the preview shows
+  // over it. One a hover opened (a preview, a key term's card) it replaces.
+  // Asked when the wait is over, since that panel may have gone.
+  const p = currentPanel();
+  const over = hover && Boolean(p) && !p.hover;
   const panel = buildPanel(ref, a.hasAttribute("data-draft"));
-  showPanel(a, panel, {
-    restoreFocus: hover ? null : a,
-    extra: { kind: "preview", hover },
-  });
+  if (over) {
+    showOver(a, panel, { extra: { kind: "preview", hover } });
+  } else {
+    showPanel(a, panel, {
+      restoreFocus: hover ? null : a,
+      extra: { kind: "preview", hover },
+    });
+  }
   if (hover) {
     panel.addEventListener("pointerenter", () => clearTimeout(closeTimer));
     panel.addEventListener("pointerleave", scheduleClose);
@@ -205,6 +231,7 @@ function openPreview(a, { hover }) {
 function scheduleClose() {
   clearTimeout(closeTimer);
   closeTimer = setTimeout(() => {
+    if (currentOver()?.kind === "preview") return closeOver();
     const p = currentPanel();
     if (p?.kind === "preview" && p.hover) closePanel();
   }, CLOSE_DELAY);
@@ -216,16 +243,30 @@ function previewLink(target) {
 }
 
 // Mouse hover. A panel someone opened on purpose (a verse menu, a footnote,
-// a tapped preview) is never replaced by one that merely passed under the
-// pointer.
+// a note's popover, a tapped preview) is never replaced by one that merely
+// passed under the pointer: the preview shows over it (openPreview).
+/**
+ * A hover's preview whose link has left the page goes at the pointer's next
+ * move off it (E298): no pointerout comes from a link taken out under the
+ * pointer, so nothing else would close it. One opened on purpose keeps its ×.
+ */
+function dropStranded(target) {
+  const over = currentOver();
+  if (over?.kind === "preview" && over.hover && !over.trigger?.isConnected && !over.el.contains(target)) {
+    closeOver();
+    return;
+  }
+  const p = currentPanel();
+  if (p?.kind === "preview" && p.hover && !p.trigger?.isConnected && !p.el.contains(target)) closePanel();
+}
+
 document.addEventListener("pointerover", (e) => {
   if (e.pointerType !== "mouse") return;
+  dropStranded(e.target);
   const a = previewLink(e.target);
   if (!a) return;
   clearTimeout(closeTimer);
-  const p = currentPanel();
-  if (p?.trigger === a) return;
-  if (p && !(p.kind === "preview" && p.hover)) return;
+  if (currentPanel()?.trigger === a || currentOver()?.trigger === a) return;
   clearTimeout(hoverTimer);
   hoverTimer = setTimeout(() => openPreview(a, { hover: true }), OPEN_DELAY);
 });
@@ -235,7 +276,7 @@ document.addEventListener("pointerout", (e) => {
   const a = previewLink(e.target);
   if (!a || a.contains(e.relatedTarget)) return;
   clearTimeout(hoverTimer);
-  if (currentPanel()?.trigger === a) scheduleClose();
+  if (currentPanel()?.trigger === a || currentOver()?.trigger === a) scheduleClose();
 });
 
 // Touch: the first tap previews instead of navigating. The pointer type is

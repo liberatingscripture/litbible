@@ -1,9 +1,7 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import "../styles/pages/liberating-scripture-collective.css";
-import "../styles/v2/collective.css";
 
-import CardCarousel from "../components/CardCarousel.astro";
 import LscMark from "../components/LscMark.astro";
 ---
 
@@ -34,8 +32,8 @@ import LscMark from "../components/LscMark.astro";
   </Fragment>
   <div class="lsc">
     {/* HERO */}
-    <header class="lsc-hero v2-bar">
-      <p class="eyebrow v2-label">An initiative rooted in the LIT Bible</p>
+    <header class="lsc-hero">
+      <p class="eyebrow">An initiative rooted in the LIT Bible</p>
 
       <div class="lsc-lockup">
         <LscMark size={180} class="lsc-logo lsc-logo--hero" />
@@ -55,11 +53,11 @@ import LscMark from "../components/LscMark.astro";
       </p>
 
       <div class="lsc-actions" aria-label="Primary actions">
-        <a class="button button--primary" href="/support/#donate">Donate</a>
-        <a class="button" href="https://liberatingscripture.org/" target="_blank" rel="noopener noreferrer"
+        <a class="button button--primary kit-btn kit-btn--filled" href="/support/#donate">Donate</a>
+        <a class="button kit-btn kit-btn--tinted" href="https://liberatingscripture.org/" target="_blank" rel="noopener noreferrer"
           >Visit liberatingscripture.org</a
         >
-        <a class="button" href="/support/">Get involved</a>
+        <a class="button kit-btn kit-btn--tinted" href="/support/">Get involved</a>
       </div>
     </header>
 
@@ -116,86 +114,7 @@ import LscMark from "../components/LscMark.astro";
     <section id="our-commitments" class="lsc-section">
       <h2>Our Commitments and Goals</h2>
 
-      <div class="lsc-breakout">
-        <CardCarousel
-          ariaLabel="Our commitments and goals carousel"
-          intervalMs={3200}
-        >
-          <article class="lsc-card lsc-card--brief">
-            <h3>
-              <a class="lsc-card__link" href="#make-access">
-                Non-commercial access
-              </a>
-            </h3>
-            <p class="lsc-card__brief">
-              Core resources stay free online, with sustainability pursued
-              without paywalls or extraction.
-            </p>
-          </article>
-
-          <article class="lsc-card lsc-card--brief">
-            <h3>
-              <a class="lsc-card__link" href="#make-community">
-                A collaborative community
-              </a>
-            </h3>
-            <p class="lsc-card__brief">
-              An invitation to co-create, critique, and steward resources with
-              real accountability.
-            </p>
-          </article>
-
-          <article class="lsc-card lsc-card--brief">
-            <h3>
-              <a class="lsc-card__link" href="#make-translation">
-                Open-access translation
-              </a>
-            </h3>
-            <p class="lsc-card__brief">
-              A trauma-informed, liberationist translation designed to be
-              readable, teachable, and auditable.
-            </p>
-          </article>
-
-          <article class="lsc-card lsc-card--brief">
-            <h3>
-              <a class="lsc-card__link" href="#make-courses">
-                Courses and learning resources
-              </a>
-            </h3>
-            <p class="lsc-card__brief">
-              Practical tools, study guides, and short courses for reading
-              scripture with context and care.
-            </p>
-          </article>
-
-          <article class="lsc-card lsc-card--brief">
-            <h3>
-              <a class="lsc-card__link" href="#make-podcasts">
-                Podcasts and public teaching
-              </a>
-            </h3>
-            <p class="lsc-card__brief">
-              Conversations about translation, theology, liberation, and
-              spiritual practice with guests and collaborators.
-            </p>
-          </article>
-
-          <article class="lsc-card lsc-card--brief">
-            <h3>
-              <a class="lsc-card__link" href="#make-support">
-                Conduits to spiritual support
-              </a>
-            </h3>
-            <p class="lsc-card__brief">
-              Curated pathways to consent-based, trauma-aware spiritual
-              companionship and care.
-            </p>
-          </article>
-        </CardCarousel>
-      </div>
-
-      <div class="lsc-details" aria-label="Our commitments and goals details">
+      <div class="lsc-details">
         <article id="make-translation" class="lsc-detail">
           <h3>Open-access translation</h3>
           <p>
@@ -286,10 +205,10 @@ import LscMark from "../components/LscMark.astro";
       </p>
 
       <div class="lsc-actions" aria-label="Connection links">
-        <a class="button button--primary" href="/support/">Get involved</a>
-        <a class="button" href="/support/#donate">Donate</a>
+        <a class="button kit-btn kit-btn--tinted" href="/support/">Get involved</a>
+        <a class="button kit-btn kit-btn--tinted" href="/support/#donate">Donate</a>
         <a
-          class="button"
+          class="button kit-btn kit-btn--tinted"
           href="https://liberatingscripture.org/contact"
           target="_blank"
           rel="noopener noreferrer">Contact (liberatingscripture.org)</a

@@ -14,13 +14,11 @@ import assert from "node:assert/strict";
 
 import { assembleChapter } from "../src/lib/anchor-core.mjs";
 import { verseCopyFor } from "../src/lib/desk-records.mjs";
-import { passageFromOffsets, passageFromVerses, passageReference } from "../src/lib/desk-sheet-passages.mjs";
+import { passageFromOffsets, passageFromVerses } from "../src/lib/desk-sheet-passages.mjs";
 import {
-  checkSummary,
   dayOf,
   dayWords,
   freshCopy,
-  listReferences,
   newestVersion,
   passageAsRecord,
   passageCheck,
@@ -249,60 +247,6 @@ test("passageAsRecord: an ISO time stays in verseCopyAsOf", () => {
 test("passageAsRecord: endVerse defaults to verse", () => {
   const record = passageAsRecord({ bookKey: "john", chapter: 1, verse: 2 });
   assert.equal(record.endVerse, 2);
-});
-
-/* ── listReferences ──────────────────────────────────────────────────── */
-
-test("listReferences: nothing is an empty string", () => {
-  assert.equal(listReferences([]), "");
-});
-
-test("listReferences: one reference is itself", () => {
-  assert.equal(listReferences(["John 1:1–2"]), "John 1:1–2");
-});
-
-test("listReferences: two are joined with and", () => {
-  assert.equal(listReferences(["John 1:1", "Romans 8:1–4"]), "John 1:1 and Romans 8:1–4");
-});
-
-test("listReferences: three take the Oxford comma", () => {
-  assert.equal(listReferences(["A", "B", "C"]), "A, B, and C");
-});
-
-/* ── checkSummary ────────────────────────────────────────────────────── */
-
-test("checkSummary: null when nothing changed", () => {
-  const m = passageFromVerses(chapter, where, 1, 2, VERSION);
-  assert.equal(checkSummary([{ m, check: { state: "same" } }]), null);
-  assert.equal(checkSummary([]), null);
-});
-
-test("checkSummary: one changed passage names its reference", () => {
-  const m = passageFromVerses(chapter, where, 1, 2, VERSION);
-  const summary = checkSummary([{ m, check: passageCheck(changedVerse, m) }]);
-  assert.equal(summary.count, 1);
-  assert.equal(summary.headline, `The wording of ${passageReference(m)} has changed since you added it.`);
-  assert.match(summary.headline, /John 1:1–2/);
-  assert.match(summary.headline, /since you added it\.$/);
-});
-
-test("checkSummary: two changed and one same lists only the two", () => {
-  const a = passageFromVerses(chapter, where, 1, 2, VERSION);
-  const b = passageFromVerses(chapter, where, 2, 2, VERSION);
-  const c = passageFromVerses(chapter, where, 3, 3, VERSION);
-  const items = [
-    { m: a, check: { state: "changed" } },
-    { m: b, check: { state: "same" } },
-    { m: c, check: { state: "changed" } },
-  ];
-  const summary = checkSummary(items);
-  assert.equal(summary.count, 2);
-  assert.equal(
-    summary.headline,
-    `The wording of ${passageReference(a)} and ${passageReference(c)} has changed since you added them.`,
-  );
-  assert.ok(!summary.headline.includes(passageReference(b)));
-  assert.match(summary.headline, /since you added them\.$/);
 });
 
 /* ── newestVersion ───────────────────────────────────────────────────── */

@@ -1,13 +1,14 @@
 // test/privacy-request-record.test.js
 //
 // What /privacy says of Cloudflare's own record of requests
-// (src/pages/CLAUDE.md, "The privacy page and the Terms of Use," rule 9;
+// (src/pages/CLAUDE.md, "The privacy page and the Terms of Use," rule 10;
 // STUDY-DESK-LEGAL-RESEARCH.md, question 20). Cloudflare keeps a record of
 // every request to litbible.net, and LIT Bible's account shows about 30 days
 // of it: the IP address, the user agent, the host and path, and the time
 // (BVJ opened a row on 2026-12-17). So the page says what LIT Bible can see,
 // once, and no sentence says an address is kept nowhere: one that says it
-// isn't kept is about our own code and names it.
+// isn't kept is about our own code and names it. On Featherboa the pages use
+// the site's names (rule 8), so a quoted "Notebook" takes its capital.
 //
 // This reads source text, which a test here usually shouldn't
 // (src/scripts/desk/CLAUDE.md, "Tests"): the thing held is the wording of
@@ -84,7 +85,7 @@ test("the account's sections name the record: what can be seen, for how long, an
   // The service's routes with an id in the path (/devices/:id, /approvals/:id, /ways/:id), in a reader's words.
   assert.match(
     seen,
-    /For a few kinds of request \(naming or removing a device, a device’s request to join your notebook and its answer, and removing a way to sign in\), what was asked for includes the id of that device, request, or way to sign in, and we could match that id to an account\./,
+    /For a few kinds of request \(naming or removing a device, a device’s request to join your Notebook and its answer, and removing a way to sign in\), what was asked for includes the id of that device, request, or way to sign in, and we could match that id to an account\./,
   );
   const kept = accounts.slice(accounts.indexOf("How long each thing is kept:"), accounts.indexOf("Deleting your account."));
   assert.match(kept, /request counts by address: one minute; Cloudflare’s record of requests: what we can see of it reaches back about 30 days;/);
@@ -95,7 +96,7 @@ test("the account's sections name the record: what can be seen, for how long, an
 });
 
 test("the service's routes still carry the ids the page names", () => {
-  // If these move into a request's body, "What can still be seen" loses its sentence (rule 9).
+  // If these move into a request's body, "What can still be seen" loses its sentence (rule 10).
   const routes = read("../workers/notebook-service/src/index.js");
   for (const route of ['"/devices/:id"', '"/approvals/:id"', '"/ways/:id"']) assert.ok(routes.includes(route), route);
 });
@@ -104,7 +105,7 @@ test("/delete-account/ lists the record among what is not deleted, and the runbo
   const stays = section(DELETE, "delete-kept", "delete-after");
   assert.match(
     stays,
-    /Cloudflare’s record of requests\. Cloudflare, which runs our service, keeps its own record of the requests your devices made: when, from which IP address, and what each asked for\. It holds nothing that is in your notebook, and deleting your account doesn’t reach it\. We can see it for about 30 days; our Privacy Policy says what it shows\./,
+    /Cloudflare’s record of requests\. Cloudflare, which runs our service, keeps its own record of the requests your devices made: when, from which IP address, and what each asked for\. It holds nothing that is in your Notebook, and deleting your account doesn’t reach it\. We can see it for about 30 days; our Privacy Policy says what it shows\./,
   );
   assert.match(DELETE, /href="\/privacy\/#privacy-requests"/);
   // The page and the runbook change together (rule 2).

@@ -1,26 +1,25 @@
 // src/lib/desk-search-pane.mjs
 //
-// The rules behind /desk's Search pane (STUDY-DESK.md, "Order of work", 3m):
-// where a result goes, which books the pane's book menu offers, how long a
-// query must be, and what its "add to a sheet" controls say. Pure and
-// unit-tested; the pane that draws it is src/scripts/desk/search-pane.js, which
-// takes what a search finds from search-core.js and never copies its parsing.
+// The rules behind Study's Search tab (STUDY-DESK.md, "Order of work", 3m;
+// rewritten in Featherboa's Phase 9b2 to be /search's tabs and rows): where a
+// result goes, which books the book menu offers, how long a query must be,
+// which tab a search shows, what the tab keeps over a reload, and the words of
+// Select's foot bar. Pure and unit-tested; the tab that draws it is
+// src/scripts/desk/search-pane.js, which takes what a search finds from
+// search-core.js and never copies its parsing.
 //
 // BVJ's answers (2026-11-01, 3m):
-// - the pane stands alone, and its book menu offers "The book I’m reading
-//   (John)", which sets the filter to that book and keeps it when the LIT pane
+// - the tab stands alone, and its book menu offers "The book I’m reading
+//   (John)", which sets the filter to that book and keeps it when the LIT tab
 //   moves;
-// - a glossary result opens in the pane, an article result in a new tab, and
-//   a verse or topic result moves the LIT pane; an intro result opens in a
+// - a glossary result opens in the tab, an article result in a new tab, and
+//   a verse or topic result moves the LIT tab; an intro result opens in a
 //   new tab like an article's (a Book Intro pane showed it from E53 to E173);
-// - results can go on an open Sheets pane's sheet: the checked ones, from the
-//   strip under the verse group's title (E117), or one with a row's +. The
-//   chapters by topic and the Greek's verses have the same (E166).
+// - results can go on a sheet, from Select's foot bar as on /search (SE-27,
+//   SE-28; E117 and E166 drew the per-group strips that bar replaced).
 
 import { BOOKS, BOOK_ORDER, bookKeyToLabel } from "../data/books.js";
 import { hasGreek } from "./greek-detect.mjs";
-import { kindLabel } from "./desk-layout.mjs";
-import { checkedVerses } from "./desk-sheet-gather.mjs";
 
 /** The shortest query searched as the tray does (a Greek query has no minimum). */
 export const MIN_QUERY_LEN = 3;
@@ -45,7 +44,7 @@ export function longEnoughQuery(text, greekOn = false) {
  * - `{ type: "passage", bookKey, chapter, verse }`: a chapter of the LIT (verse
  *   null when the address names none, or a topic's whole chapter), which moves
  *   the LIT pane;
- * - `{ type: "glossary", id }`: an entry, which opens in the pane;
+ * - `{ type: "glossary", id }`: an entry, which opens in the tab;
  * - `{ type: "tab", href }`: anything else (an article, an introduction, a
  *   page of the site, another site), which opens in a new tab. An
  *   introduction has no pane of its own (E173).
@@ -104,127 +103,87 @@ export function bookFilterFor(choice, reading = null) {
 /** A verse row's reference, as the sheet rules take it. */
 export const verseRef = (hit) => ({ bookKey: hit.bookKey, chapter: hit.chapter, verse: hit.verse });
 
-/** The name of a verse row's + button. */
-export const addVerseLabel = (hit) => `Add ${bookKeyToLabel(hit.bookKey)} ${hit.chapter}:${hit.verse} to the sheet`;
-
-/** The name of a chapter row's + button (a chapter by topic, which goes whole; E166). */
-export const addChapterLabel = (c) => `Add ${bookKeyToLabel(c.bookKey)} ${c.chapter} to the sheet`;
-
-/*
- * The strip's buttons (E117; BVJ, 2026-11-12, option A): what they say for
- * `k` of `total` verses checked, in /search's words (`checkedVerses`,
- * desk-sheet-gather.mjs), so each place teaches the other. With none checked
- * they say "checked verses", never "0 verses", and are disabled with the
- * strip's line as their reason. The chapters by topic take the noun
- * "chapter" (E166), as on /search.
- */
-
-/**
- * The strip's main button while a Sheets pane shows a sheet: "Add 3 verses to
- * “Romans 8 study”". The sheet's name is in curly quotes, any quotes inside
- * it turned single. A long name is cut with "…" by the stylesheet only, so
- * the accessible name stays whole.
- */
-export function addCheckedLabel(name, k, total, noun = "verse") {
-  const quoted = String(name ?? "").replace(/“/g, "‘").replace(/”/g, "’");
-  return `Add ${k > 0 ? checkedVerses(k, total, noun) : `checked ${noun}s`} to “${quoted}”`;
-}
-
-/** "New sheet of 3 verses": the main button with no sheet showing, the second beside "Add" otherwise. */
-export const newSheetLabel = (k, total, noun = "verse") =>
-  `New sheet of ${k > 0 ? checkedVerses(k, total, noun) : `checked ${noun}s`}`;
-
-/** The strip's third button, which opens the pick window of every sheet (E167). */
-export const CHOOSE_SHEET = "Choose a sheet…";
-
-/** "Bible order", the verse group's sort, a toggle on its title line (E117). */
-export const BIBLE_ORDER = "Bible order";
-
 /** How many of `total` rows show after one more page, and how many remain hidden. */
 export function nextPage(shown, total, page = PAGE) {
   const next = Math.min(total, Math.max(0, shown) + page);
   return { shown: next, hidden: total - next };
 }
 
+/** The field's placeholder while the Greek is chosen, as /search's. */
+export const GREEK_PLACEHOLDER = "Try πίστις.gen or *.aor.impv";
+
+/**
+ * What the tab keeps over a reload (Phase 9b2): the question and the tab the
+ * reader chose, "greek" for the Greek. `tab` is null for none chosen (the tab
+ * a search opens on is the search's to pick), and for an id that isn't among
+ * `validTabs` (one the page no longer shows, as the Greek where it isn't
+ * searched).
+ *
+ * @param {{ q?: unknown, tab?: unknown } | null | undefined} saved
+ * @param {string[]} validTabs  tab ids the page shows
+ */
+export function normalizeSaved(saved, validTabs) {
+  const q = typeof saved?.q === "string" ? saved.q.trim() : "";
+  const tab = typeof saved?.tab === "string" && validTabs.includes(saved.tab) ? saved.tab : null;
+  return { q, tab };
+}
+
+/**
+ * The tab a search shows. A Greek query is searched in the Greek alone, so it
+ * shows the Greek whatever was chosen (Q77). Otherwise the reader's choice, if
+ * it is a tab the page shows, else `opening`, the tab a search opens on (never
+ * the Greek).
+ *
+ * @param {{ chosen: string|null, opening: string, greekQuery: boolean, validTabs: string[] }} state
+ */
+export function activeTab({ chosen, opening, greekQuery, validTabs }) {
+  if (greekQuery && validTabs.includes("greek")) return "greek";
+  if (chosen && validTabs.includes(chosen)) return chosen;
+  return opening;
+}
+
+/** Which of Select's kinds a tab's rows are of, or null for a tab whose rows can't be chosen. */
+export function pickKindFor(tab) {
+  return tab === "keyword" || tab === "subject" || tab === "greek" ? tab : null;
+}
+
+/**
+ * The Greek word a search prefers: the lemma written `prefer` (the Greek's
+ * "Find this word"), else the commonest. Null for no words.
+ */
+export function preferredLemma(lemmas, prefer = null) {
+  if (!lemmas?.length) return null;
+  const want = typeof prefer === "string" ? prefer.normalize("NFC") : null;
+  return (want && lemmas.find((l) => String(l.lemma).normalize("NFC") === want)) || lemmas[0];
+}
+
+/** The foot bar's count: "3 chosen" (Select, SE-27). */
+export const chosenCount = (k) => `${k} chosen`;
+
+/** The foot bar's main button when a Sheets pane shows a sheet: "Add to “Romans 8 study”". */
+export function addToNamedLabel(name) {
+  const quoted = String(name ?? "").replace(/“/g, "‘").replace(/”/g, "’");
+  return `Add to “${quoted}”`;
+}
+
 /**
  * What a plain click on a passage result says it did (E34; BVJ, 2026-11-05:
- * a result offers the LIT pane or the passage's page, and the LIT pane choice
+ * a result offers the LIT tab or the passage's page, and the LIT tab choice
  * says which happened). `outcome` is desk-page.js's `showPassage`: "moved"
- * the leading LIT pane, "opened" a new one, "replaced" (no LIT pane, none could
- * open, and one took another pane's place) or "placed" (no LIT pane, and no
- * room for one). `label` is the passage, "John 3:16". Empty for anything else,
- * and for the last two: the undo bar and the no-room notice say those
- * (E127: `replacedMessage`, `noWayMessage`), where everyone sees them.
- * `back` names where the moved pane's “←” goes (E168), given once a visit by
- * the pane, so the reader learns where the button is.
+ * the LIT tab the others follow, or "opened" a new one in the working pane
+ * (Featherboa's Phase 9b: nothing is replaced, so nothing else can happen).
+ * `label` is the passage, "John 3:16". Empty for anything else. `back` names
+ * where the moved tab's “←” goes (E168), given once a visit by the pane, so
+ * the reader learns where the button is.
  */
 export function passageMoveMessage(outcome, label, back = "") {
-  if (outcome === "moved" && back) return `The LIT pane moved to ${label}. To go back to ${back}, press ← on its bar.`;
-  if (outcome === "moved") return `The LIT pane moved to ${label}.`;
-  if (outcome === "opened") return `A LIT pane opened at ${label}.`;
+  if (outcome === "moved" && back) return `The LIT tab moved to ${label}. To go back to ${back}, press ← on its bar.`;
+  if (outcome === "moved") return `The LIT tab moved to ${label}.`;
+  if (outcome === "opened") return `A LIT tab opened at ${label}.`;
   return "";
 }
 
-/**
- * The undo bar's words for a pane the desk opened in place of another (E127;
- * BVJ, 2026-11-12): "Sheets shown in place of Greek.", each kind named as
- * its "Show in this pane" menu names it. `extra` is a sentence of what else
- * happened; `at` is the passage a LIT pane opened at.
- */
-export function replacedMessage(kind, replacedKind, { at = "", extra = "" } = {}) {
-  const what = kind === "lit" && at ? `${kindLabel(kind)} shown at ${at}` : `${kindLabel(kind)} shown`;
-  return `${what} in place of ${kindLabel(replacedKind)}.${extra ? ` ${extra}` : ""}`;
-}
-
-const NO_WAY = {
-  lit: { a: "a LIT pane", open: "open the passage on its page" },
-  sheet: { a: "a Sheets pane", open: "open the sheet on its page" },
-  collection: { a: "a Collections pane", open: "open the collection on its page" },
-  greek: { a: "a Greek pane", open: "open the word on its page" },
-  search: { a: "a Search pane", open: "use the search page" },
-  mine: { a: "a My Notes pane", open: "open My Notebook" },
-};
-
-/**
- * The notice for a pane that couldn't open and had none to take the place of
- * (E127): why, and both ways on, closing a pane and trying again or opening it
- * on its page (the notice's link). `reason` is `makeWayFor`'s: "full" (four
- * panes) or "window" (fewer, and the window can't hold another). `search`: a
- * Search pane asked, so it keeps its place too; `collection`, a Collections
- * pane did (D13, decision 29).
- */
-export function noWayMessage(kind, reason, { search = false, collection = false } = {}) {
-  const w = NO_WAY[kind] ?? { a: "another pane", open: "open it on its page" };
-  const asker = search ? "this search" : collection ? "this collection" : null;
-  const keeps = asker
-    ? `LIT panes, panes set to “Stay here,” and ${asker} keep their places`
-    : "LIT panes and panes set to “Stay here” keep their places";
-  if (reason === "window") {
-    return `There’s no room for ${w.a} in a window this size, and no pane can make way: ${keeps}. Make the window larger or close a pane and try again, or ${w.open}.`;
-  }
-  return `There’s no room for ${w.a}, and no pane can make way: ${keeps}. Close a pane and try again, or ${w.open}.`;
-}
-
-/**
- * The words of that notice's link. `what` is the passage ("John 3:16") for a
- * LIT pane; the others need none.
- */
-export function noWayLinkLabel(kind, what = "") {
-  if (kind === "lit") return `Open ${what}`;
-  if (kind === "sheet") return "Open the sheet";
-  if (kind === "collection") return "Open the collection";
-  if (kind === "greek") return "Open the Greek word";
-  if (kind === "mine") return "Open My Notebook";
-  return "Open the search page";
-}
-
-/** The name of a result's link to its passage's own page, which opens in a new tab (E34). */
-export const pageLinkLabel = (label) => `Open ${label} on its page, in a new tab`;
-
-
-/**
- * The words of the pane's link to /search (E115): "Open the search page" while
- * no search has run (the box is empty), "See results on the search page" once one has.
- */
-export const pageLinkText = (searched) =>
-  searched ? "See results on the search page" : "Open the search page";
+// The old panes' notices (E127: "Sheets shown in place of Greek," "There's
+// no room for a Sheets pane…," and their links) went at Checkpoint B (Q319):
+// since Phase 9d a sheet or a collection is a place of its own, and
+// desk-page.js's `showSheet` never replaces a pane or finds no room.

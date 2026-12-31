@@ -1,0 +1,76 @@
+---
+import Layout from "../layouts/Layout.astro";
+import PlatformIcon from "../components/apps/PlatformIcon.astro";
+import { APP_STORE_HREF, CANT_START_LINE, GOOGLE_PLAY_HREF, SMALL_SCREEN_LINE } from "../lib/app-platform.mjs";
+import { scanDraftChapters } from "../lib/draft-chapters.mjs";
+import "../styles/pages/desk-page.css";
+
+/**
+ * Study, a page of its own (SITE-FEATHERBOA.md, "The Study Desk"; STUDY-DESK.md,
+ * D9): the sidebar of its places at the left, and beside it Scripture's panes
+ * of tabs, up to three, under the title row, which is the page's line ("Study
+ * / Scripture"). It was /desk until Featherboa's Phase 9c, and /desk doesn't
+ * forward (ST-12). Everything on it is drawn in the browser by
+ * src/scripts/desk/desk-page.js, which desk-gate.js loads on a computer
+ * (html[data-desk], every computer since Study's public beta, Featherboa's
+ * Phase 14). For everyone else, and with JS off, this is the whole page:
+ * Study's one sentence with the two stores (SITE-FEATHERBOA.md, "Small
+ * screens"; SM-02, BP-15), and without JavaScript a line saying Study needs
+ * it. noindex, out of the sitemap (astro.config.mjs) and out of Pagefind
+ * (Layout's default): its address holds a tool, not words to find.
+ *
+ * A sheet someone shared opens here as `?shared` (Phase 11d; SH-42), its
+ * sheet in this tab's history entry (`history.state.litSharedSheet`), where
+ * sheets.astro's head script puts it before it reloads the entry at this
+ * address, so the sheet is never in this page's address.
+ *
+ * The page carries two things the LIT tab needs (phase 3e): the draft
+ * chapters of each book, so a run of them shows as one stub without
+ * fetching each, and the description a poetry block's aria-describedby
+ * names, as a chapter page does.
+ *
+ * Its header is every page's (Phase 9c), with Study underlined: its
+ * magnifier brings Study's Search tab forward or opens one
+ * (header-search.js), and Aa opens the Display tray with Justify and no View
+ * group (no `scriptureControls`), since the switches that mark up the LIT's
+ * text are each LIT tab's own (E108; lit-show.js). Layout.astro's pre-paint
+ * script still stamps the chapter page's on <html> here as on every page,
+ * and a tab's text leaves them alone (global.css, data-own-marks). "Study" is
+ * the page's heading for screen readers (ST-07), as the line names it for the
+ * eye; every page's line is words beside its heading, never the heading. The
+ * site's footer follows the panes (E143), so the page scrolls: the panes are
+ * always the window's height less the title row, which stays at the window's
+ * top (desk-page.js's fitHeight), and the footer comes up after them.
+ */
+const draftsJson = JSON.stringify(scanDraftChapters().draftChaptersByBook);
+---
+
+<Layout
+  title="Study | Liberation and Inclusion Translation"
+  description="Study on the LIT Bible: the text, your notes, and the Greek side by side."
+  robotsNoindex={true}
+>
+  <div class="desk-page">
+    <h1 class="sr-only">Study</h1>
+    <div id="hbq-description" hidden>Formatted as Hebrew and Semitic poetry with indented parallel lines</div>
+    <script type="application/json" id="desk-drafts" set:html={draftsJson} />
+    <div data-desk-page>
+      <!-- Where Study runs, the page says it is loading until the desk's code
+           replaces it and the note below (BA153). -->
+      <p class="desk-page__loading">Loading Study…</p>
+      <!-- What isn't here says why (SITE-FEATHERBOA.md, "Small screens"; SM-02,
+           BP-15): on a phone or tablet, and without JavaScript, Study is the
+           sentence and the two stores. On a computer where Study couldn't
+           start (html[data-desk-down]), the first line alone (Q388). -->
+      <div class="desk-page__off">
+        <p class="desk-page__down">{CANT_START_LINE}</p>
+        <p class="desk-page__device">{SMALL_SCREEN_LINE}</p>
+        <p class="desk-page__stores">
+          <a class="kit-btn kit-btn--tinted" href={APP_STORE_HREF} target="_blank" rel="noopener noreferrer"><PlatformIcon platform="ios" />App Store</a>
+          <a class="kit-btn kit-btn--tinted" href={GOOGLE_PLAY_HREF} target="_blank" rel="noopener noreferrer"><PlatformIcon platform="android" />Google Play</a>
+        </p>
+        <noscript><p class="desk-page__noscript">On a computer, Study needs JavaScript, which is off in this browser.</p></noscript>
+      </div>
+    </div>
+  </div>
+</Layout>

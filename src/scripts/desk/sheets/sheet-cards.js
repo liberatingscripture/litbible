@@ -9,16 +9,22 @@
 // and whether it can be changed, the open passage form, the moves and the
 // removal, the gap's menu and the line on a part changed in another tab.
 // What each kind of part holds is part-cards.js (`cardBody`, `cardTools`),
-// given the editor's `cardHost`.
+// given the editor's `cardHost`. A tab beside the sheet offers parts by a
+// drag (`wireOffers`, Featherboa's Phase 11e: a collection's rows), which
+// the page shows with the same green line a card's drag does.
 //
 // No module imports sheet-editor.js (LG8-6), so what both need lives here:
 // `TYPE_NAMES` and `headingOf`.
 
+import { iconNode } from "../../../lib/icons.mjs";
 import { MODULE_TYPES } from "../../../lib/desk-sheet-format.mjs";
+import { copiesPart, duplicateWhy } from "../../../lib/desk-sheets.mjs";
 import { movedUnderReader } from "../../../lib/desk-sheet-tabs.mjs";
 import { passageLabel, passageReference } from "../../../lib/desk-sheet-passages.mjs";
-import { buttons, make } from "../dom.js";
+import { buttons, describe, make, setWords } from "../dom.js";
+import { unavailableSentences } from "../menu-reasons.js";
 import { cardBody, cardTools, promptOf } from "./part-cards.js";
+import { heldOffer, takeOffer } from "./sheet-offers.js";
 import { setTip } from "../../tip.js";
 
 const button = buttons("desk-sheet__btn");
@@ -29,7 +35,7 @@ export const TYPE_NAMES = {
   text: "Text",
   question: "Question",
   space: "Space to write",
-  keyTerms: "Key terms box",
+  keyTerms: "Key terms",
   pageBreak: "Page break",
 };
 
@@ -69,6 +75,20 @@ function focusedHeadControl(cardEl) {
 }
 
 /**
+ * The room a part's formatting bar leaves for its controls line (SH-10,
+ * ST-60): the bar sits over the part, above that line, so the card says how
+ * far above its top the line reaches, as `--sheet-head-room`. Measured on
+ * the screen, in its pixels: the line keeps its size when the page is scaled
+ * (--sheet-unzoom), and so does the bar, which reads the room in its own.
+ */
+function roomForBar(cardEl) {
+  const head = cardEl.querySelector(":scope > .desk-sheet__module-head");
+  if (!head || !cardEl.querySelector(".desk-rich-editor")) return;
+  const room = `${Math.max(0, Math.round(cardEl.getBoundingClientRect().top - head.getBoundingClientRect().top))}px`;
+  if (cardEl.style.getPropertyValue("--sheet-head-room") !== room) cardEl.style.setProperty("--sheet-head-room", room);
+}
+
+/**
  * @param {{
  *   cards: Map<string, object>,
  *   cardHost: object,
@@ -81,20 +101,56 @@ function focusedHeadControl(cardEl) {
  *   move: (id: string, by: number, from: HTMLElement) => void,
  *   moveTo: (id: string, to: number) => void,
  *   remove: (id: string, name: string) => void,
+ *   duplicate: (id: string, called: string, from: HTMLElement) => void,
  *   openInsertMenu: (button: HTMLElement, m: object, called: string) => void,
  *   showConflict: (card: object, m: object, from: string) => void,
+ *   putOffer?: (offer: object, before: string | null) => unknown,
  * }} host
  *   `cards` is the editor's map of part id to card ({ el, inst, name, json,
  *   head, fixed, setHead, setPosition, conflict, theirs }), which this fills
  *   and empties; `worked` hears the part last focused or pressed; `moveTo` is
- *   a drop's new place; `forgetForm` drops the passage form when its card goes.
+ *   a drop's new place; `forgetForm` drops the passage form when its card goes;
+ *   `putOffer` takes what a tab beside drops on the page (`wireOffers`).
  */
 export function createSheetCards(host) {
   const { cards, cardHost, idSuffix } = host;
   let list = null;
+  // The part chosen on the page (Featherboa's Phase 11): the one last focused
+  // or pressed, whose green bar and controls line show until another part is
+  // chosen or the page is pressed outside every part.
+  let chosen = null;
+
+  /** Choose a part by its id, or none; each card says so as `data-chosen`. */
+  function choose(id) {
+    chosen = id ?? null;
+    for (const [key, card] of cards) card.el.toggleAttribute("data-chosen", key === chosen);
+  }
   // The gap pill that takes Tab (DK6-1): the one last focused, else the
   // first part's.
   let gapStop = null;
+  // The controls line of the part being worked in, watched while focus is in
+  // it, since a line that wraps or a larger size moves the bar above it.
+  let heads = null;
+
+  /** Measure a card's room for its bar now, and again whenever its controls line changes size. */
+  function watchHead(cardEl) {
+    roomForBar(cardEl);
+    if (typeof ResizeObserver !== "function") return;
+    heads ??= new ResizeObserver((entries) => {
+      for (const entry of entries) {
+        const cardEl = entry.target.parentElement;
+        if (cardEl?.isConnected) roomForBar(cardEl);
+        else heads.unobserve(entry.target);
+      }
+    });
+    const head = cardEl.querySelector(":scope > .desk-sheet__module-head");
+    if (head) heads.observe(head);
+  }
+
+  function unwatchHead(cardEl) {
+    const head = cardEl.querySelector(":scope > .desk-sheet__module-head");
+    if (head) heads?.unobserve(head);
+  }
 
   /** A new list for a sheet's cards, wired for dragging; the cards go in it. */
   function makeList() {
@@ -120,16 +176,28 @@ export function createSheetCards(host) {
     const card = make("div", `desk-sheet__module desk-sheet__module--${known ? m.type : "unknown"}`);
     card.setAttribute("role", "listitem");
     card.dataset.moduleId = m.id;
-    card.addEventListener("focusin", () => host.worked(m.id));
-    card.addEventListener("pointerdown", () => host.worked(m.id));
+    card.toggleAttribute("data-chosen", chosen === m.id);
+    const work = () => {
+      host.worked(m.id);
+      if (chosen !== m.id) choose(m.id);
+    };
+    card.addEventListener("focusin", work);
+    card.addEventListener("pointerdown", work);
+    // Where the part's formatting bar goes, kept while focus is in the part.
+    card.addEventListener("focusin", () => watchHead(card));
+    card.addEventListener("focusout", (e) => {
+      if (!card.contains(e.relatedTarget)) unwatchHead(card);
+    });
     const head = make("div", "desk-sheet__module-head");
     const grip = make("span", "desk-sheet__grip");
     grip.setAttribute("aria-hidden", "true");
     grip.title = "Drag to move";
-    grip.textContent = "⠿";
+    grip.append(iconNode("grip"));
     const label = make("span", "desk-sheet__module-name", known ? TYPE_NAMES[m.type] : "Made by a newer version of the LIT");
     if (m.type === "passage") label.textContent = passageLabel(m);
-    head.append(grip, label);
+    // A sheet that can't be changed here (a newer version's, or one someone
+    // shared) has nothing to drag, so its parts show no grip.
+    head.append(...(readOnly ? [] : [grip]), label);
 
     const tools = make("div", "desk-sheet__module-tools");
     const name = label.textContent;
@@ -138,6 +206,12 @@ export function createSheetCards(host) {
     const called = headingOf(m) ?? name;
     let up = null;
     let down = null;
+    let top = null;
+    let bottom = null;
+    let copy = null;
+    let copyWhy = null;
+    // Where the part stands, for the jumps to the top and the bottom.
+    let at = { i: 0, count: 1 };
     let setHead = null;
     if (!readOnly) {
       if (known) {
@@ -145,23 +219,70 @@ export function createSheetCards(host) {
         tools.append(...own.els);
         setHead = own.update;
       }
-      // Glyphs with no words, so each has the shared tooltip (E72).
-      up = button("↑", "desk-sheet__icon");
+      // Icons with no words, so each has the shared tooltip (E72). To the top
+      // and to the bottom are one move each, of as many places as it takes
+      // (E291; BVJ, 2026-12-08).
+      top = button(iconNode("to-top"), "desk-sheet__icon");
+      top.setAttribute("aria-label", `Move ${name} to the top`);
+      setTip(top, "Move to top");
+      top.addEventListener("click", () => host.move(m.id, -at.i, top));
+      bottom = button(iconNode("to-bottom"), "desk-sheet__icon");
+      bottom.setAttribute("aria-label", `Move ${name} to the bottom`);
+      setTip(bottom, "Move to bottom");
+      bottom.addEventListener("click", () => host.move(m.id, at.count - 1 - at.i, bottom));
+      up = button(iconNode("arrow-up"), "desk-sheet__icon");
       up.setAttribute("aria-label", `Move ${name} up`);
       setTip(up, "Move up");
       up.addEventListener("click", () => host.move(m.id, -1, up));
-      down = button("↓", "desk-sheet__icon");
+      down = button(iconNode("arrow-down"), "desk-sheet__icon");
       down.setAttribute("aria-label", `Move ${name} down`);
       setTip(down, "Move down");
       down.addEventListener("click", () => host.move(m.id, 1, down));
-      const remove = button("×", "desk-sheet__icon");
+      const remove = button(iconNode("close"), "desk-sheet__icon");
       remove.setAttribute("aria-label", `Remove ${name}`);
       setTip(remove, "Remove");
       remove.addEventListener("click", () => host.remove(m.id, name));
-      tools.append(up, down, remove);
+      // Duplicate (E310; BVJ, 2026-12-08: repetition "for liturgical or
+      // didactic effect"): the part copied right after it, on every part but
+      // the key terms box and a newer version's. Unavailable on a full sheet,
+      // never `disabled`, so it keeps focus and says why when pressed.
+      if (copiesPart(m)) {
+        copy = button(iconNode("duplicate"), "desk-sheet__icon");
+        copy.dataset.duplicate = "";
+        copy.setAttribute("aria-label", `Duplicate ${called}`);
+        setTip(copy, "Duplicate");
+        copyWhy = describe(copy, "");
+        copy.removeAttribute("aria-describedby");
+        copy.addEventListener("click", () => host.duplicate(m.id, called, copy));
+      }
+      // Move and Remove are one group, at the end of the heading's row, over
+      // the part's other controls (E290; BVJ, 2026-12-08), so the arrows and
+      // × never part across lines.
+      const moves = make("span", "desk-sheet__card-moves");
+      moves.append(top, up, down, bottom, ...(copy ? [copy] : []), remove);
+      head.append(moves);
+      if (copyWhy) head.append(copyWhy);
     }
     head.append(tools);
-    card.append(head);
+    // A leader-only part says so where the leader's paper prints its tag, and
+    // the participant's copy leaves it out (`data-leader-only`). The words are
+    // for the eye: the Leader only box in the controls line says it to a
+    // screen reader. They are a box in a line of the part's own size, as the
+    // paper's tag is, so the line is as tall as the paper's.
+    const only = make("p", "desk-sheet__only", make("span", "desk-sheet__only-words", "Leader only"));
+    only.setAttribute("aria-hidden", "true");
+    const markLeader = (next) => {
+      const on = next.leaderOnly === true && m.type !== "pageBreak";
+      card.toggleAttribute("data-leader-only", on);
+      only.hidden = !on;
+    };
+    markLeader(m);
+    const showHead = setHead;
+    setHead = (next) => {
+      showHead?.(next);
+      markLeader(next);
+    };
+    card.append(head, only);
 
     const inst = cardBody(cardHost, card, m);
 
@@ -185,11 +306,12 @@ export function createSheetCards(host) {
       const form = host.insertForm();
       if (form?.after === m.id) card.append(form.el);
       const zone = make("div", "desk-sheet__after");
-      const insert = button("+ Add", "desk-sheet__after-btn");
-      insert.setAttribute("aria-label", `Add a part after ${called}`);
+      const insert = button("Add", "desk-sheet__after-btn");
+      insert.prepend(iconNode("new"));
+      insert.setAttribute("aria-label", `Add after ${called}`);
       insert.setAttribute("aria-haspopup", "menu");
       insert.setAttribute("aria-expanded", "false");
-      insert.title = "Add a part here";
+      insert.title = "Add here";
       insert.tabIndex = gapStop === m.id ? 0 : -1;
       insert.setAttribute("aria-describedby", `deskSheetGapKeys-${idSuffix}`);
       insert.addEventListener("click", () => host.openInsertMenu(insert, m, called));
@@ -221,8 +343,21 @@ export function createSheetCards(host) {
       fixed: fixedKey(m),
       setHead,
       setPosition(i, count) {
-        if (up) up.disabled = i === 0;
-        if (down) down.disabled = i === count - 1;
+        at = { i, count };
+        if (up) up.disabled = top.disabled = i === 0;
+        if (down) down.disabled = bottom.disabled = i === count - 1;
+        const why = copy ? duplicateWhy(count) : "";
+        if (copy && why !== copyWhy.textContent) {
+          setWords(copyWhy, why);
+          if (why) {
+            copy.setAttribute("aria-disabled", "true");
+            copy.setAttribute("aria-describedby", copyWhy.id);
+          } else {
+            copy.removeAttribute("aria-disabled");
+            copy.removeAttribute("aria-describedby");
+          }
+          setTip(copy, why ? unavailableSentences([{ label: "Duplicate", why }])[0] : "Duplicate");
+        }
       },
     };
   }
@@ -239,6 +374,9 @@ export function createSheetCards(host) {
     const readOnly = host.readOnly();
     const seen = new Set();
     let headFocus = null;
+    // The parts in the order drawn last, for focus in one this draw takes away.
+    const was = [...list.querySelectorAll(":scope > .desk-sheet__module")].map((el) => el.dataset.moduleId);
+    let lost = null;
     sheet.modules.forEach((m, i) => {
       seen.add(m.id);
       let card = cards.get(m.id);
@@ -287,7 +425,11 @@ export function createSheetCards(host) {
         cards.set(m.id, card);
       }
       card.setPosition(i, sheet.modules.length);
-      if (list.children[i] !== card.el) list.insertBefore(card.el, list.children[i] ?? null);
+      // Counted among the cards alone: the page's spacers lie between them
+      // (sheet-page-layout.js), and moving a card needlessly would take the
+      // reader's focus out of it.
+      const at = list.querySelectorAll(":scope > .desk-sheet__module")[i];
+      if (at !== card.el) list.insertBefore(card.el, at ?? null);
       if (headFocus != null) {
         headControls(card.el)[headFocus]?.focus();
         headFocus = null;
@@ -295,6 +437,8 @@ export function createSheetCards(host) {
     });
     for (const [id, card] of cards) {
       if (seen.has(id)) continue;
+      if (card.el.contains(document.activeElement)) lost = { id, at: focusedHeadControl(card.el) };
+      if (chosen === id) chosen = null;
       if (host.insertForm()?.after === id) host.forgetForm();
       card.inst?.destroy?.();
       card.el.remove();
@@ -331,12 +475,35 @@ export function createSheetCards(host) {
     } else {
       list.parentNode?.querySelector(".desk-sheet__none")?.remove();
     }
+    if (lost) keepFocusNear(lost, was, seen);
+  }
+
+  /**
+   * Focus in a part this draw took away goes to the same control of the part
+   * before it (after it, for the first), else its first button, else the
+   * empty sheet's line, never to the page: Ctrl+Z after Duplicate takes away
+   * the copy whose Duplicate has focus (E310), and another tab may remove the
+   * part the reader is in. Remove moves focus on from there itself (XA8-10).
+   */
+  function keepFocusNear({ id, at }, was, seen) {
+    if (list.contains(document.activeElement)) return;
+    const i = was.indexOf(id);
+    const near = [...was.slice(0, Math.max(i, 0)).reverse(), ...was.slice(i + 1)].find((x) => seen.has(x));
+    const el = near ? cards.get(near)?.el : null;
+    const to = el && ((at != null && headControls(el)[at]) || el.querySelector("button:not(:disabled)"));
+    (to || list.parentNode?.querySelector(".desk-sheet__none"))?.focus?.();
   }
 
   /** A card's part as it now stands is drawn: a save that changed nothing it shows. */
   function settled(id, m) {
     const card = cards.get(id);
     if (!card || !m) return;
+    // Its controls show the change already, but what the page draws of it,
+    // a Leader only part's tag and its rule in the margin, is setHead's
+    // (E297): marked drawn without it, a box ticked showed no tag until the
+    // sheet was opened again. setHead takes no node out of the page and
+    // leaves a minutes field being typed in alone (SH-39).
+    if (card.head !== headKey(m) && card.fixed === fixedKey(m)) card.setHead?.(m);
     card.json = json(m);
     card.head = headKey(m);
   }
@@ -346,6 +513,9 @@ export function createSheetCards(host) {
     for (const card of cards.values()) card.inst?.destroy?.();
     cards.clear();
     gapStop = null;
+    chosen = null;
+    heads?.disconnect();
+    heads = null;
   }
 
   // ---- dragging into order ----
@@ -359,14 +529,7 @@ export function createSheetCards(host) {
     let dragging = null;
     const marker = make("div", "desk-sheet__drop");
     marker.setAttribute("aria-hidden", "true");
-    const indexAt = (y) => {
-      const items = [...el.querySelectorAll(":scope > .desk-sheet__module")];
-      for (let i = 0; i < items.length; i++) {
-        const r = items[i].getBoundingClientRect();
-        if (y < r.top + r.height / 2) return { i, before: items[i] };
-      }
-      return { i: items.length, before: null };
-    };
+    const indexAt = (y) => indexIn(el, y);
     el.addEventListener("dragstart", (e) => {
       const card = e.target.closest?.(".desk-sheet__module");
       if (!card || !card.draggable) return;
@@ -401,5 +564,78 @@ export function createSheetCards(host) {
     el.addEventListener("dragend", end);
   }
 
-  return { makeList, draw, syncGapStop, settled, clear, list: () => list };
+  // ---- parts offered by a tab beside (Phase 11e; ST-46) ----
+
+  /**
+   * A drag from a tab beside the sheet (a collection's rows;
+   * sheets/sheet-offers.js) over `zone`, the page: the green line shows
+   * where its parts land, between the parts, and a drop hands the offer to
+   * the editor (`host.putOffer`, before the part under the line, or at the
+   * end). Heard in the capture phase and stopped there, so the page's layout
+   * never holds a part for it and a part's own editor never takes it for
+   * words. A drag of anything else, or onto a page that can't be changed,
+   * passes by.
+   */
+  function wireOffers(zone) {
+    const marker = make("div", "desk-sheet__drop");
+    marker.setAttribute("aria-hidden", "true");
+    // Only an offer that can go on a sheet (one for a collection alone passes by).
+    const takes = (e) => Boolean(list) && !host.readOnly() && typeof heldOffer(e.dataTransfer)?.parts === "function";
+    const place = (y) => {
+      const { before } = indexIn(list, y);
+      if (before) {
+        if (marker.nextSibling !== before) list.insertBefore(marker, before);
+      } else if (list.lastElementChild !== marker) list.append(marker);
+    };
+    zone.addEventListener(
+      "dragenter",
+      (e) => {
+        if (takes(e)) e.preventDefault();
+      },
+      true,
+    );
+    zone.addEventListener(
+      "dragover",
+      (e) => {
+        if (!takes(e)) return;
+        e.preventDefault();
+        e.dataTransfer.dropEffect = "copy";
+        place(e.clientY);
+      },
+      true,
+    );
+    zone.addEventListener("dragleave", (e) => {
+      if (!marker.isConnected || (e.relatedTarget && zone.contains(e.relatedTarget))) return;
+      marker.remove();
+    });
+    zone.addEventListener(
+      "drop",
+      (e) => {
+        if (!takes(e)) return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        const offer = takeOffer(e.dataTransfer);
+        const { before } = indexIn(list, e.clientY);
+        marker.remove();
+        if (offer) host.putOffer?.(offer, before?.dataset.moduleId ?? null);
+      },
+      true,
+    );
+  }
+
+  return { makeList, draw, syncGapStop, settled, clear, choose, chosen: () => chosen, wireOffers, list: () => list };
+}
+
+/**
+ * Where a drop at `y` (the window's pixels) lands among a list's parts: the
+ * index among them and the part it goes before, or null for after the last.
+ * The line between two parts is each part's middle.
+ */
+function indexIn(el, y) {
+  const items = [...el.querySelectorAll(":scope > .desk-sheet__module")];
+  for (let i = 0; i < items.length; i++) {
+    const r = items[i].getBoundingClientRect();
+    if (y < r.top + r.height / 2) return { i, before: items[i] };
+  }
+  return { i: items.length, before: null };
 }

@@ -1,42 +1,36 @@
 /* =========================================================
-   A sheet's own page (/sheets/; STUDY-DESK.md, phase 3i)
+   /sheets/: what the page still draws (sheets.astro)
    =========================================================
-   The page's frame, its toolbar, and the copy (src/scripts/desk/sheets/sheet-copy.js)
-   on screen and on paper. Only this page loads this file. The reader's own
-   formatted words use `.desk-rich` from desk.css, which the page adds itself.
+   Since Featherboa's Phase 13 the page draws two things (sheet-page.js): the
+   presenter view's window, whose rules are sheet-present.css's
+   (.present-presenter, and its html[data-presenter] rule for this page's
+   box), and a shared sheet on a phone or tablet, whose rules are most of
+   this file. Its list, editor, and versions view went with the Sheets tour,
+   which runs in Study since then (SH-40). Only this page loads this file.
+   The copy itself, on screen and on paper, is sheet-copy.css, and present
+   mode is sheet-present.css; both come before this file in the page's
+   bundle (sheets.astro), and Study loads them too. A sheet's formatted
+   words take `.desk-rich` from desk-sheet-view.css, which the phone adds
+   itself (sheet-view-style.js).
 
-   On screen the copy is drawn on a sheet of the chosen paper's width
-   (--sheet-paper-width, set by sheet-page.js), black on white in either theme,
-   since it is a picture of the page that will print. On paper, print.css
-   already takes away the site's header and footer; the rules at the end take
-   away the toolbar and keep the copy's parts together. */
+   On paper, print.css already takes away the site's header and footer; the
+   rules at the end take away the bar and the notes. */
 
 .sheets-page {
-  padding: clamp(1.5rem, 3vw, 2.5rem) clamp(1rem, 4vw, 2rem) 5rem;
+  padding: clamp(var(--space-5), 3vw, var(--space-6)) clamp(var(--space-4), 4vw, var(--space-6)) var(--space-8);
   max-width: calc(90 * var(--ch));
   margin: 0 auto;
   /* The Display tray's text size reaches this page's own words (E101): the
-     list, the toolbar, the notices and dialogs, and the sheet editor's
-     labels, buttons and notes (desk.css multiplies them by this). Never the
-     sheet's text or the paper, which follow the sheet's own Text size, and
-     never the room's screen. Text that sets no size inherits the scaled
-     size; a size set in rem multiplies by --sheet-ui itself. */
+     phone's bar and notes, and the presenter view. Never the sheet's text
+     or the paper, which follow the sheet's own Text size, and never the
+     room's screen. Text that sets no size inherits the scaled size; a size
+     set in rem multiplies by --sheet-ui itself. */
   --sheet-ui: var(--reading-scale, 1);
   font-size: calc(1em * var(--sheet-ui, 1));
 }
 
-/* What the editor doesn't size inherits this, so it grows with the tray too;
-   a passage's words are the sheet's, so they are set from the root instead. */
-.sheets-page .desk-sheet {
-  font-size: calc(1.125rem * var(--sheet-ui, 1));
-}
-
-.sheets-page .desk-sheet__words {
-  font-size: calc(1.125rem * var(--sheet-text-scale, 1));
-}
-
 .sheets-page__title {
-  margin: 0 0 1rem;
+  margin: 0 0 var(--space-4);
 }
 
 .sheets-page__off,
@@ -46,201 +40,174 @@
   line-height: 1.6;
 }
 
-.sheets-page__list {
-  list-style: none;
-  margin: 1.5rem 0 0;
-  padding: 0;
+/* Where Study isn't, /study's note (study.astro, desk-page.css): Study's
+   sentence, the two stores as the kit's tinted links with each store's
+   mark, and without JavaScript a line for a computer. */
+.sheets-page__off p {
+  margin: 0;
+}
+
+.sheets-page__off .sheets-page__stores {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+}
+
+.sheets-page__stores .kit-btn {
+  gap: var(--space-2);
+}
+
+.sheets-page__off .sheets-page__noscript {
+  margin-top: var(--space-5);
+}
+
+/* ── A shared sheet on a phone or tablet ─────────────────────────────────
+   Audit 6, NB6-8, BVJ's layout A; Featherboa's Phase 11f, SH-43 to SH-45:
+   the banner, then what Share… sends (a leader link's alone) and the three
+   buttons, the kit's, with no box around them; then the copy tabs over the
+   paper, which lies on a tinted desk from edge to edge, as Study draws a
+   sheet in a narrow pane (desk-sheet-page.css). It all scrolls away with
+   the page, and the desk runs down to the footer: the page gives up its
+   own foot for it. */
+.sheets-page:has(> .sheets-page--phone) {
+  padding-bottom: 0;
+}
+
+/* "Shared with you.": the app's note, in the look of Study's notice over a
+   sheet (desk.css's .desk-sheet__about, which a phone doesn't load). */
+.sheets-page__shared {
+  margin: 0 0 var(--space-4);
+  padding: var(--space-2) var(--space-3);
+  border-left: 3px solid var(--green-text);
+  border-radius: 0 var(--radius-press) var(--radius-press) 0;
+  background: rgba(var(--ink-rgb), 0.05);
+  color: var(--color-text-2);
+  font-size: calc(var(--size-label) * var(--sheet-ui, 1));
+  line-height: 1.5;
+}
+
+/* The band fills its row (E128); its words keep a 60-character line. */
+.sheets-page__shared > p {
+  margin: 0;
   max-width: calc(60 * var(--ch));
 }
 
-.sheets-page__list li {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.25rem 0.75rem;
-  padding: 0.6rem 0;
-  border-bottom: 1px solid rgba(var(--ink-rgb), 0.15);
+/* A background draws nothing in forced colors, so an edge marks the band. */
+@media (forced-colors: active) {
+  .sheets-page__shared {
+    border: 1px solid CanvasText;
+    border-left-width: 3px;
+  }
 }
-
-.sheets-page__sheet {
-  font-weight: 600;
-  color: var(--green-text);
-}
-
-.sheets-page__meta {
-  font-size: calc(0.9rem * var(--sheet-ui, 1));
-  opacity: 0.75;
-}
-
-/* The list's rows and "My templates" are a Sheets pane's (desk.css,
-   .desk-sheet__sheets; E64), with Edit (E208), Duplicate, Collections… and
-   Delete in columns. The plain list above is the fallback where they don't
-   load. Wider than the plain list, for the buttons. */
-.sheets-page__sheets,
-.sheets-page__root .desk-sheet__own {
-  max-width: calc(72 * var(--ch));
-}
-
-.sheets-page__sheets {
-  margin-top: 1.5rem;
-}
-
-.sheets-page__root .desk-sheet__own {
-  margin-top: 2rem;
-}
-
-.sheets-page__root .desk-sheet__own .desk-sheet__list-title {
-  font-size: calc(1.25rem * var(--sheet-ui, 1));
-}
-
-/* ── The toolbar ───────────────────────────────────────────────────────── */
 
 .sheets-page__bar {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
-  margin: 0 0 1.5rem;
-  padding: 0.75rem 1rem;
-  border-radius: 10px;
-  background: var(--surface-raised);
-  font-size: calc(0.95rem * var(--sheet-ui, 1));
-}
-
-/* On a computer (BVJ, 2026-11-11): the choices (version, paper), then the
-   buttons with the desk link after Share…, and beside them the checkboxes,
-   Show QR codes over Add answer key, each level with its row and their
-   boxes one above the other. The two checkboxes are one group, so nothing
-   pulls them apart; its gap is what sets Add answer key level with the
-   buttons. The rows take the room they need on one line (max-content); when
-   the bar can't hold that and the group too, it becomes a row of its own
-   between the choices and the buttons (lineUpChecks in sheet-page.js moves
-   it there), rather than standing at the right while the rows wrap around
-   it. The hints are absolutely positioned (.sr-only), so they lay
-   out nothing. */
-.sheets-page__bar--computer {
-  flex-direction: row;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: 0.75rem 1rem;
-}
-
-.sheets-page__main {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  flex: 1 1 auto;
-  width: max-content;
-  max-width: 100%;
-}
-
-.sheets-page__checks {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 1em;
-}
-
-/* On a row of its own (lineUpChecks in sheet-page.js), between the choices
-   and the buttons, the two sit side by side, wrapping only where even that
-   is too narrow. */
-.sheets-page__checks--row {
-  flex-direction: row;
-  flex-wrap: wrap;
-  gap: 0.75rem 1.5rem;
-}
-
-/* Groups sit far apart and a group's own parts close together (BVJ,
-   2026-11-11: "Version, Leader version, and Participant version go
-   together"), so the row reads as "‹ My sheets", Version's choices, then
-   Paper's: 2.5rem between groups against 0.5rem from a legend to its first
-   choice and 0.75rem between choices. */
-.sheets-page__row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.75rem 2.5rem;
-}
-
-.sheets-page__back {
-  color: var(--green-text);
-}
-
-.sheets-page__choice {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 0.75rem;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-
-.sheets-page__choice legend {
-  float: left;
-  margin-right: 0.5rem;
-  font-weight: 600;
-}
-
-/* A radio's own left margin would widen the step from the legend. */
-.sheets-page__choice input[type="radio"] {
-  margin-left: 0;
-}
-
-.sheets-page__choice label,
-.sheets-page__codes {
-  white-space: nowrap;
-  cursor: pointer;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-5);
 }
 
 .sheets-page__actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--space-2);
 }
 
-/* "Edit in Study Desk" leaves the page, so it stands apart from the
-   buttons that act on the sheet here (BVJ, 2026-11-11). */
-.sheets-page__actions .sheets-page__desk-link {
-  margin-left: 1.25rem;
+/* The three share their row evenly, none narrower than its words: one too
+   wide for its share takes a line of its own. */
+.sheets-page__actions > .kit-btn {
+  flex: 1 1 0;
+  min-width: max-content;
 }
 
 .sheets-page__status {
-  font-size: calc(0.9rem * var(--sheet-ui, 1));
-}
-
-/* A shared sheet on a phone or tablet (Audit 6, NB6-8; BVJ picked the mock's
-   layout A): the Version choice, then Present, Print and Share… sharing one
-   row under the banner, scrolling away with the page. */
-.sheets-page--phone .sheets-page__bar {
-  flex-direction: column;
-  align-items: stretch;
-  gap: 0.6rem;
-  padding: 0.6rem 0.75rem;
-}
-
-.sheets-page--phone .sheets-page__actions {
-  margin-left: 0;
-}
-
-.sheets-page--phone .sheets-page__actions .desk-sheet__btn {
-  flex: 1 1 0;
-  min-height: 44px;
-  font-size: calc(0.95rem * var(--sheet-ui, 1));
-}
-
-.sheets-page--phone .sheets-page__status:empty {
-  display: none;
-}
-
-.sheets-page--phone .sheets-page__status {
   flex-basis: 100%;
 }
 
-.sheets-page--phone .sheet-copy {
-  padding: 1.25rem 1rem;
+.sheets-page__status:empty {
+  display: none;
 }
 
-/* ── The copy on screen: a sheet of paper ──────────────────────────────── */
+/* What Share… sends: its label in the look of the Display tray's legends,
+   then the kit's row of choices. */
+.sheets-page__scope {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+}
+
+.sheets-page__scope-label {
+  color: var(--color-text-2);
+  font-family: var(--font-control);
+  font-size: var(--size-label);
+  font-weight: 700;
+  line-height: var(--leading-label);
+}
+
+/* A screen too narrow for the two names on one line: one under the other
+   (OpenDyslexic's on a phone). */
+@supports (container-type: inline-size) {
+  .sheets-page__bar {
+    container: sheetsPageBar / inline-size;
+  }
+
+  @container sheetsPageBar (max-width: 18.5rem) {
+    .sheets-page__scope > .kit-segments {
+      flex-direction: column;
+      --segments-down: 1;
+    }
+  }
+
+  @container sheetsPageBar (max-width: 24.5rem) {
+    html[data-font="dyslexic"] .sheets-page__scope > .kit-segments {
+      flex-direction: column;
+      --segments-down: 1;
+    }
+  }
+}
+
+/* The copy tabs and the desk run to the screen's edges, the tabs' hairline
+   over the desk's tint, and what they hold lines up with the page's column
+   above: on a phone 16px from the edge, as Study's reflowed page sits in a
+   narrow pane. A tablet's column is narrower than its screen (the page's
+   max-width), so the edges are the window's, not the column's: 100vw is
+   the screen's width here, since the viewer runs only on phones and
+   tablets, whose scrollbars lie over the page. */
+.sheets-page__copies,
+.sheets-page__desk {
+  margin-inline: calc(50% - 50vw);
+  padding-inline: calc(50vw - 50%);
+}
+
+.sheets-page__desk {
+  padding-block: var(--space-5) var(--space-7);
+  background: var(--color-tint-strong);
+}
+
+/* The answer key's line (E122), quiet on the desk above the page, as
+   Study's is. */
+.sheets-page__key-note {
+  margin: 0 0 var(--space-3);
+  color: var(--color-text-2);
+  font-size: calc(var(--size-label) * var(--sheet-ui, 1));
+  line-height: var(--leading-label);
+}
+
+@media screen {
+  /* The page as Study reflows it in a narrow pane (desk-sheet-page.css):
+     white, its words at true size, a hairline for its edge in place of a
+     shadow, and its margins the reflowed page's 24pt and 18pt. On paper the
+     copy's own print rules hold (sheet-copy.css). */
+  .sheets-page--phone .sheet-copy {
+    padding: var(--space-6) var(--space-5);
+    box-shadow: 0 0 0 1px rgba(29, 35, 28, 0.16);
+  }
+}
+
+/* ── The paper's box: the copy in it is sheet-copy.css's ──────────────── */
 
 .sheets-page__paper {
   overflow-x: auto;
@@ -248,887 +215,6 @@
 
 .sheets-page__paper[aria-busy="true"] {
   opacity: 0.6;
-}
-
-.sheet-copy {
-  box-sizing: border-box;
-  width: min(100%, var(--sheet-paper-width, 8.5in));
-  margin: 0 auto;
-  padding: var(--sheet-paper-margin, 0.75in);
-  background: #fff;
-  color: #1d231c;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
-  font-family: "Crimson Text", "Crimson Fallback", Georgia, "Times New Roman", serif;
-  font-size: calc(12pt * var(--sheet-text-scale, 1));
-  line-height: 1.45;
-  color-scheme: light;
-  /* The copy is a picture of paper, so it keeps the light theme's colors on
-     screen in either theme: the site's own tokens, and the reader's named
-     colors. */
-  --text: #1d231c;
-  --text-strong: #000;
-  --ink-rgb: 29, 35, 28;
-  --green-text: #0f6b33;
-  /* Its links sit on the white, so their ring is pinned too, or dark theme's
-     would be 2.4:1 on it (BA83; src/styles/CLAUDE.md, fixed surfaces). */
-  --focus-ring: #0f6b33;
-  --surface: #fff;
-  --surface-raised: #fff;
-  --desk-rich-red: #b3261e;
-  --desk-rich-blue: #1d4fb8;
-  --desk-rich-green: #0f6b33;
-  --desk-rich-purple: #6b3fa0;
-  --desk-rich-gray: #595e57;
-  --desk-rich-mark-yellow: rgba(255, 210, 0, 0.36);
-  --desk-rich-mark-green: rgba(160, 210, 40, 0.36);
-  --desk-rich-mark-blue: rgba(70, 150, 255, 0.26);
-  --desk-rich-mark-pink: rgba(255, 95, 165, 0.24);
-}
-
-/* Print layout (BVJ, 2026-11-10): on a computer the copy is laid out as pages
-   of the chosen paper (sheet-pages.js), one under another with a gap, as a
-   word processor shows a document. The sheets are the copy's background, its
-   height a whole number of them; the drop shadow follows the sheets' edges, not
-   the box's, so each page casts its own. Spacers push what would cross a page's
-   foot to the next page's top; on paper they are gone (below). */
-.sheet-copy[data-paged] {
-  background: repeating-linear-gradient(
-    to bottom,
-    #fff 0,
-    #fff var(--sheet-page-height),
-    transparent var(--sheet-page-height),
-    transparent calc(var(--sheet-page-height) + var(--sheet-page-gap))
-  );
-  box-shadow: none;
-  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.22));
-  position: relative;
-}
-
-/* Page numbers as they print (pageRule): page 1's centered in the bottom
-   margin, the rest at the top right in the top margin. The script sets each
-   one's middle. */
-.sheet-page-number {
-  position: absolute;
-  right: var(--sheet-paper-margin, 0.75in);
-  transform: translateY(-50%);
-  font-family: "Inter", "Inter Fallback", system-ui, sans-serif;
-  font-size: 9pt;
-  line-height: 1;
-  color: #595e57;
-  pointer-events: none;
-}
-
-.sheet-page-number--first {
-  right: auto;
-  left: 50%;
-  transform: translate(-50%, -50%);
-}
-
-/* The page break is the gap itself now, so its marker takes no room. */
-.sheet-copy[data-paged] .sheet-copy__break {
-  margin: 0;
-  border: 0;
-}
-
-.sheet-copy[data-paged] .sheet-copy__break::before {
-  display: none;
-}
-
-.sheet-copy a,
-.sheet-copy .desk-rich a {
-  color: #0f6b33;
-}
-
-.sheet-copy__head {
-  margin-bottom: 18pt;
-  padding-bottom: 8pt;
-  border-bottom: 0.75pt solid #1d231c;
-}
-
-/* The paper names no display face: every title on it is the paper's own
-   Crimson Text, as the sheet's headings are (BVJ, 2026-11-22: it shouldn't use
-   Fraunces at all). Bold is set, not inherited, since the restyle gives a
-   heading 600 and the title should print as the other titles do. */
-.sheet-copy__title {
-  margin: 0;
-  font-size: calc(24pt * var(--sheet-text-scale, 1));
-  font-weight: 700;
-  line-height: 1.15;
-}
-
-.sheet-copy__subtitle {
-  margin: 4pt 0 0;
-  font-style: italic;
-}
-
-.sheet-copy > section,
-.sheet-copy > .sheet-copy__missing {
-  margin: 0 0 14pt;
-}
-
-.sheet-copy__tag {
-  display: inline-block;
-  margin: 0 0 4pt;
-  padding: 0 5pt;
-  border: 0.75pt solid #595e57;
-  border-radius: 3pt;
-  font-family: "Inter", "Inter Fallback", system-ui, sans-serif;
-  font-size: calc(8pt * var(--sheet-text-scale, 1));
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-  color: #595e57;
-}
-
-.sheet-copy__passage-head {
-  display: flex;
-  align-items: baseline;
-  gap: 8pt;
-}
-
-/* A passage's reference is an h3 (E222): the title is the h1 and the sheet's
-   own headings ("Opening," "Reading") are h2, 1.35 times the text, so the
-   reference steps down from them in size and in weight. At 14pt and the
-   heading's bold it read as one more section heading, and a leader paging
-   through the sheet could not tell a section from the passage inside it.
-   It takes the paper's own face, like every heading in a sheet's text, and
-   names no display face (BVJ, 2026-11-22: Site 2.0 removed Fraunces from the
-   site's styles), so it never falls back to Georgia on paper. Nor does any
-   other title on the paper. The answer key's references
-   (.sheet-copy__key-ref) are h3 too, at the same 13pt. */
-.sheet-copy__ref {
-  margin: 0 0 4pt;
-  font-size: calc(13pt * var(--sheet-text-scale, 1));
-  font-weight: 600;
-}
-
-.sheet-copy__passage-head .sheet-copy__tag {
-  margin: 0;
-}
-
-.sheet-copy__words p {
-  margin: 0 0 6pt;
-}
-
-.sheet-copy__words blockquote.hbq {
-  margin: 0 0 6pt 1.5em;
-}
-
-.sheet-copy__words .hbq-line {
-  margin: 0;
-  padding-left: 1.5em;
-  text-indent: -1.5em;
-}
-
-.sheet-copy__words sup,
-.sheet-copy__notes sup {
-  line-height: 0;
-}
-
-.sheet-copy__words sup.vn {
-  font-family: "Inter", "Inter Fallback", system-ui, sans-serif;
-  font-size: 0.6em;
-  font-weight: 600;
-  color: #595e57;
-}
-
-.sheet-copy__words sup.vn a,
-.sheet-copy__words sup.vn button {
-  all: unset;
-}
-
-/* A poem's verse number sits in the gutter on a box of its own (global.css).
-   With no height its digit drew above the box, and where a page broke before
-   its line, half of it printed at the foot of the page before (E178). */
-.sheet-copy__words blockquote.hbq .hbq-line sup.vn {
-  line-height: 1.2;
-}
-
-/* A printing footnote's letter: upright, bold and a size up from the verse
-   numbers, so it is found at a glance (E98; BVJ, 2026-11-11: small and
-   italic, it was hard to see). */
-.sheet-copy__fnref {
-  padding: 0 1px;
-  font-size: 0.75em;
-  font-weight: 700;
-  font-variant-ligatures: none;
-}
-
-/* The key-term underline belongs to the screen's lens, not to paper. */
-.sheet-copy .term {
-  text-decoration: none;
-}
-
-/* A link to another site (a footnote's Isaiah or Deuteronomy, which the linker
-   sends to Sefaria) gets restyle.css's new-tab mark after it. The paper has no
-   use for it, and it cost the page twice: it is a box filled with the text
-   color, which print.css clears from every ::after, so on paper it drew
-   nothing and still held 1.2em of the line, a gap before the semicolon that
-   follows the reference (E215). Gone on screen too, so the preview breaks its
-   lines and pages as the paper does. The saved files and Copy never had it:
-   they read the elements, and a pseudo-element isn't one. !important, since
-   restyle.css names the link by its target. */
-.sheet-copy a[target="_blank"]::after {
-  display: none !important;
-}
-
-.sheet-copy__notes {
-  list-style: none;
-  margin: 6pt 0 0;
-  padding: 4pt 0 0;
-  border-top: 0.5pt solid #b5b8b3;
-  font-size: calc(9.5pt * var(--sheet-text-scale, 1));
-  line-height: 1.35;
-}
-
-.sheet-copy__note {
-  display: flex;
-  gap: 5pt;
-  margin: 0 0 3pt;
-}
-
-.sheet-copy__note-label {
-  flex: none;
-  font-weight: 700; /* as the letter in the words (E98) */
-  font-variant-ligatures: none;
-}
-
-.sheet-copy__note-text p {
-  display: inline;
-  margin: 0;
-}
-
-/* A code to scan (S5), beside the first passage from its chapter. */
-.sheet-copy__code {
-  float: right;
-  width: 2.3cm;
-  margin: 0 0 6pt 12pt;
-  text-align: center;
-  font-family: "Inter", "Inter Fallback", system-ui, sans-serif;
-  font-size: calc(7pt * var(--sheet-text-scale, 1));
-  line-height: 1.2;
-}
-
-.sheet-copy__code-art svg {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-.sheet-copy__code figcaption {
-  margin-top: 2pt;
-}
-
-.sheet-copy__passage::after {
-  content: "";
-  display: block;
-  clear: both;
-}
-
-/* A blank (S10): the line, with its hint beneath. On the leader's copy the
-   answer stands on the line. The width doesn't follow the answer's length,
-   which would give it away. */
-.sheet-blank {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  vertical-align: top;
-  margin: 0 0.15em;
-  line-height: 1.2;
-}
-
-.sheet-blank__line {
-  display: inline-block;
-  min-width: 6em;
-  border-bottom: 0.75pt solid #1d231c;
-  text-align: center;
-}
-
-/* A line holding a blank opens up, so the hint beneath has room. */
-.sheet-copy__words :is(p, .hbq-line):has(.sheet-blank__hint) {
-  line-height: 2;
-}
-
-.sheet-blank--participant .sheet-blank__line {
-  height: 1.1em;
-}
-
-.sheet-blank--leader .sheet-blank__line {
-  font-weight: 700;
-}
-
-.sheet-blank__hint {
-  font-family: "Inter", "Inter Fallback", system-ui, sans-serif;
-  font-size: calc(7.5pt * var(--sheet-text-scale, 1));
-  font-style: italic;
-  color: #595e57;
-}
-
-.sheet-copy__rich {
-  font-size: inherit;
-}
-
-.sheet-copy__answer {
-  margin: 6pt 0 0 12pt;
-  padding: 4pt 8pt;
-  border-left: 2pt solid #0f6b33;
-}
-
-.sheet-copy__answer-label {
-  margin: 0 0 2pt;
-  font-family: "Inter", "Inter Fallback", system-ui, sans-serif;
-  font-size: calc(8pt * var(--sheet-text-scale, 1));
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-
-.sheet-copy__lines {
-  margin-top: 4pt;
-}
-
-.sheet-copy__line {
-  height: 24pt;
-  border-bottom: 0.5pt solid #8a8e88;
-}
-
-.sheet-copy__terms {
-  padding: 8pt 10pt;
-  border: 0.75pt solid #1d231c;
-}
-
-.sheet-copy__terms-title {
-  margin: 0 0 4pt;
-  font-size: calc(14pt * var(--sheet-text-scale, 1));
-  font-weight: 700;
-}
-
-.sheet-copy__term-list {
-  margin: 0;
-  padding-left: 1.1em;
-}
-
-.sheet-copy__term-list li {
-  margin: 0 0 3pt;
-}
-
-.sheet-copy__term-list .sheet-blank {
-  vertical-align: baseline;
-}
-
-.sheet-copy__terms-note {
-  margin: 6pt 0 0;
-  font-size: calc(9pt * var(--sheet-text-scale, 1));
-  font-style: italic;
-}
-
-/* What stays together on paper, and on the screen's pages too: these sit
-   outside @media print because sheet-pages.js lays the screen's pages out
-   from their computed values (a continuous screen ignores break-*). A
-   heading never ends a page with its text on the next (E99): a passage's
-   reference, the key terms' title, a heading in a part's text, and a text
-   part that ends in a heading (`--heads`, from renderCopy), which introduces
-   the part after it. */
-.sheet-copy__passage-head,
-.sheet-copy__ref,
-.sheet-copy__terms-title,
-.sheet-copy__key-title,
-.sheet-copy__key-ref,
-.sheet-copy .desk-rich :is(h2, h3),
-.sheet-copy__text--heads {
-  break-after: avoid;
-}
-
-/* A passage's poetry may run onto the next page, as print.css lets it
-   (E178): a verse's first line stays with the next, and a poem never leaves
-   one line alone at either end. */
-.sheet-copy .hbq-line:first-child,
-.sheet-copy .hbq-line:has(.vn),
-.sheet-copy .hbq-line:nth-last-child(2) {
-  break-after: avoid;
-}
-
-/* A passage's footnotes may run onto the next page, but never start one:
-   the first stays with the verses it explains. */
-.sheet-copy__notes {
-  break-before: avoid;
-}
-
-.sheet-copy__question,
-.sheet-copy__terms,
-.sheet-copy__code,
-.sheet-copy__note,
-.sheet-copy__foot {
-  break-inside: avoid;
-}
-
-/* The group's answer key (E102), after the sheet's foot on the participant's
-   version: always a page of its own (E100), on paper, on the screen's pages
-   and in a Word file. Its title, the sheet's name, then each passage's
-   reference over a list of verses and their answers, in two columns. */
-.sheet-copy__key {
-  margin-top: 0;
-  break-before: page;
-}
-
-.sheet-copy__key-title {
-  margin: 0 0 2pt;
-  font-size: calc(16pt * var(--sheet-text-scale, 1));
-  font-weight: 700;
-}
-
-.sheet-copy__key-sheet {
-  margin: 0 0 14pt;
-  font-style: italic;
-}
-
-.sheet-copy__key-ref {
-  margin: 12pt 0 4pt;
-  font-size: calc(13pt * var(--sheet-text-scale, 1));
-  font-weight: 600; /* as a passage's reference (.sheet-copy__ref) */
-}
-
-.sheet-copy__key-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.sheet-copy__key-row {
-  display: grid;
-  grid-template-columns: 4.5em 1fr;
-  margin: 0 0 3pt;
-  break-inside: avoid;
-}
-
-.sheet-copy__key-verse {
-  color: #595e57;
-}
-
-/* The key's own credit, ruled off as the sheet's foot is, since the page
-   may be handed out by itself. */
-.sheet-copy__key-credit {
-  margin: 20pt 0 0;
-  padding-top: 6pt;
-  border-top: 0.5pt solid #1d231c;
-  font-size: calc(8.5pt * var(--sheet-text-scale, 1));
-  line-height: 1.35;
-}
-
-.sheet-copy__break {
-  margin: 18pt 0;
-  border-top: 1px dashed #8a8e88;
-}
-
-.sheet-copy__break::before {
-  content: "Page break";
-  display: block;
-  margin-top: -0.7em;
-  width: max-content;
-  margin-inline: auto;
-  padding: 0 6px;
-  background: #fff;
-  font-family: "Inter", "Inter Fallback", system-ui, sans-serif;
-  font-size: 0.75rem;
-  color: #595e57;
-}
-
-.sheet-copy__missing {
-  font-style: italic;
-  color: #595e57;
-}
-
-.sheet-copy__foot {
-  margin-top: 20pt;
-  padding-top: 6pt;
-  border-top: 0.5pt solid #1d231c;
-  font-size: calc(8.5pt * var(--sheet-text-scale, 1));
-  line-height: 1.35;
-}
-
-.sheet-copy__foot p {
-  margin: 0 0 2pt;
-}
-
-/* ── Checked before printing (S2) ─────────────────────────────────────
-   The passages whose wording changed since they were added, above the paper
-   (sheet-page.js's drawCheck). Screen only: the copy prints today's wording
-   either way. The diffs are the change notice's (.desk-notice__diff). */
-
-/* The band fills its row (E128); its words keep a 60-character line. */
-.sheets-page__check {
-  margin: 0 0 1rem;
-  padding: 0.75rem 1rem;
-  border-left: 3px solid var(--green-text);
-  border-radius: 0 8px 8px 0;
-  background: rgba(var(--ink-rgb), 0.05);
-  line-height: 1.5;
-}
-
-.sheets-page__check > * {
-  max-width: calc(60 * var(--ch));
-}
-
-.sheets-page__check-head {
-  margin: 0 0 0.5rem;
-  font-family: inherit;
-  font-size: calc(1.05rem * var(--sheet-ui, 1));
-  font-weight: 700;
-  letter-spacing: normal;
-  line-height: 1.4;
-}
-
-.sheets-page__check-list {
-  margin: 0 0 0.5rem;
-  padding: 0;
-  list-style: none;
-}
-
-.sheets-page__check-list li + li {
-  margin-top: 0.5rem;
-}
-
-.sheets-page__check-ref {
-  margin: 0 0 0.25rem;
-  font-weight: 600;
-}
-
-.sheets-page__check-advice {
-  margin: 0;
-}
-
-/* The "what prints" notice (sheet-page.js's drawLeaks): the participant
-   version, when a blank's words print elsewhere on it. Quiet, screen only.
-   The answer key's note (E102) is the same quiet notice. */
-/* The bands fill their row (E128). The key note is a paragraph with no
-   wrapper, so its words keep a 60-character line by a right padding that
-   leaves the text 60 characters wide (the 3px rule and the 1rem left padding
-   come off the row first; the 1rem floor covers a narrow row). */
-.sheets-page__key-note,
-.sheets-page__leaks {
-  margin: 0 0 1rem;
-  padding: 0.6rem 1rem;
-  border-left: 3px solid var(--green-text);
-  border-radius: 0 8px 8px 0;
-  background: rgba(var(--ink-rgb), 0.05);
-  font-size: calc(0.95rem * var(--sheet-ui, 1));
-  line-height: 1.5;
-}
-
-.sheets-page__key-note {
-  padding-inline-end: max(1rem, calc(100% - 60 * var(--ch) - 1rem - 3px));
-}
-
-.sheets-page__leaks > * {
-  max-width: calc(60 * var(--ch));
-}
-
-.sheets-page__leaks-head {
-  margin: 0 0 0.25rem;
-  font-weight: 600;
-}
-
-.sheets-page__leaks-list {
-  margin: 0;
-  padding-left: 1.2rem;
-}
-
-.sheets-page__keybox {
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-/* Hidden on the leader's version and on a shared sheet (E102), it still
-   holds its cell (E88): a bar that gains and loses a box moved the paper.
-   visibility keeps it out of the tab order and from screen readers. */
-.sheets-page__keybox[hidden] {
-  display: inline;
-  visibility: hidden;
-}
-
-/* ── Sharing (3k; STUDY-DESK.md, S8) ───────────────────────────────────
-   "Shared with you" above a shared sheet, the Share dialog, "Open a shared
-   file" under the list, and the phone's "Copy the link" (sheet-share-gate.js,
-   which runs without desk.css, so its button is styled here). */
-
-.sheets-page__shared {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem 0.75rem;
-  margin: 0 0 1rem;
-  padding: 0.75rem 1rem;
-  border-left: 3px solid var(--green-text);
-  background: rgba(var(--ink-rgb), 0.05);
-  border-radius: 0 8px 8px 0;
-  line-height: 1.5;
-}
-
-/* The band fills its row (E128); its words keep a 60-character line. */
-.sheets-page__shared p {
-  margin: 0;
-  flex: 1 1 20rem;
-}
-
-.sheets-page__shared > p {
-  max-width: calc(60 * var(--ch));
-}
-
-/* The line after an import is one sentence with a link in it. As a flex row
-   its text, link and period were three items: a gap before the link and the
-   period alone on a line (E105). The band is the paragraph here, so its
-   words keep a 60-character line by the right padding (E128; the key note's
-   rule above). */
-.sheets-page__shared--line {
-  display: block;
-  padding-inline-end: max(1rem, calc(100% - 60 * var(--ch) - 1rem - 3px));
-}
-
-/* "New sheet…" and its templates on the list (S12, part 1, step 2). */
-.sheets-page__new {
-  margin-block: 1rem 0.5rem;
-}
-
-.sheets-page__new .sheets-page__status {
-  margin-left: 0.75rem;
-}
-
-.sheets-page__new .desk-sheet__templates {
-  max-width: calc(60 * var(--ch));
-  margin-top: 0.5rem;
-}
-
-.sheets-page__open-file {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem 0.75rem;
-}
-
-.sheets-page__dialog {
-  width: min(32rem, calc(100vw - 2rem));
-  padding: 1.25rem 1.5rem;
-  border: 1px solid rgba(var(--ink-rgb), 0.2);
-  border-radius: 12px;
-  background: var(--surface-raised);
-  color: var(--text);
-  line-height: 1.5;
-}
-
-.sheets-page__dialog::backdrop {
-  background: rgba(0, 0, 0, 0.4);
-}
-
-.sheets-page__dialog h2 {
-  margin: 0 0 0.75rem;
-  padding-right: 2.25rem;
-  font-size: calc(1.25rem * var(--sheet-ui, 1));
-}
-
-/* The corner close (×); the dialog is positioned, so it holds it. */
-.sheets-page__dialog-x {
-  position: absolute;
-  top: 0.75rem;
-  right: 0.75rem;
-}
-
-.sheets-page__dialog .sheets-page__choice {
-  display: grid;
-  gap: 0.35rem;
-  margin: 0 0 0.75rem;
-}
-
-.sheets-page__dialog .sheets-page__choice legend {
-  float: none;
-  margin: 0 0 0.25rem;
-}
-
-.sheets-page__dialog .sheets-page__choice label {
-  white-space: normal;
-}
-
-.sheets-page__dialog-note {
-  margin: 0 0 0.75rem;
-  font-size: calc(0.875rem * var(--sheet-ui, 1));
-  opacity: 0.85;
-}
-
-/* The note after the buttons' row keeps the step the notes above have. */
-.sheets-page__dialog-note--after {
-  margin-top: 0.75rem;
-}
-
-/* The Share dialog's "Include the answer key" (E122): a step in, under the
-   participant's version, which it belongs to. */
-.sheets-page__dialog .sheets-page__choice .sheets-page__dialog-key {
-  margin-left: 1.6rem;
-}
-
-.sheets-page__dialog-key[hidden] {
-  display: none;
-}
-
-/* "Sends: …" (E122): what the choice puts in the link, as a notice from the
-   app, with the "what prints" notice's tint and green rule. */
-.sheets-page__dialog-sends {
-  margin: 0 0 0.75rem;
-  padding: 0.5rem 0.65rem;
-  border-left: 3px solid var(--green-text);
-  border-radius: 0 6px 6px 0;
-  background: rgba(var(--ink-rgb), 0.05);
-  font-size: calc(0.875rem * var(--sheet-ui, 1));
-}
-
-.sheets-page__dialog-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
-/* The commercial confirmation's findings (E94): the License card's sentences. */
-.sheets-page__commercial-list {
-  margin: 0 0 0.75rem;
-  padding-left: 1.25rem;
-}
-
-.sheets-page__commercial-list li + li {
-  margin-top: 0.35rem;
-}
-
-.sheets-page__dialog .sheets-page__status {
-  min-height: 1.5em;
-  margin: 0.5rem 0 0;
-}
-
-.sheets-page__share-code {
-  margin: 0.5rem 0 0;
-}
-
-.sheets-page__share-code img {
-  display: block;
-  background: #fff;
-  border-radius: 4px;
-}
-
-.sheets-page__share-code figcaption {
-  margin-top: 0.35rem;
-  font-size: calc(0.875rem * var(--sheet-ui, 1));
-}
-
-.sheets-page__copy-link {
-  padding: 0.5rem 1rem;
-  border: 0;
-  border-radius: 8px;
-  background: var(--green-deep);
-  color: #fff;
-  font: inherit;
-  cursor: pointer;
-}
-
-.sheets-page__copy-link:focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: 2px;
-}
-
-/* The copy glyph on the Copy button (E36), set on the text's line. */
-.sheets-page__copy-glyph {
-  width: 1.1em;
-  height: 1.1em;
-  margin-inline-end: 0.35em;
-  vertical-align: -0.2em;
-  flex: none;
-}
-
-/* "Save as ▾" (E37, sheet-save.js): a menu under its button, in the toolbar's
-   type, opening leftward since the button sits near the toolbar's right end.
-   Themed by tokens only, so it needs no dark-mode rule of its own. */
-.sheets-page__save {
-  position: relative;
-  display: inline-flex;
-}
-
-.sheets-page__save-button {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3em;
-}
-
-.sheets-page__save-more {
-  display: inline-flex;
-}
-
-.sheets-page__save-menu {
-  position: absolute;
-  top: calc(100% + 6px);
-  right: 0;
-  z-index: 20;
-  box-sizing: border-box;
-  width: max-content;
-  max-width: min(22rem, calc(100vw - 2rem));
-  padding: 6px;
-  border: 1px solid rgba(var(--ink-rgb), 0.14);
-  border-radius: 12px;
-  background: var(--surface-raised);
-  color: var(--text);
-  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.18);
-  font-size: calc(0.9375rem * var(--sheet-ui, 1));
-  /* sheet-save.js cuts it to the room above the window's foot (E179). */
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
-
-.sheets-page__save-menu[hidden] {
-  display: none;
-}
-
-.sheets-page__save-version {
-  margin: 0;
-  padding: 6px 10px 4px;
-  font-weight: 600;
-}
-
-.sheets-page__save-group + .sheets-page__save-group {
-  margin-top: 5px;
-  padding-top: 5px;
-  border-top: 1px solid rgba(var(--ink-rgb), 0.12);
-}
-
-.sheets-page__save-head {
-  margin: 0;
-  padding: 4px 10px 2px;
-  font-size: calc(0.8125rem * var(--sheet-ui, 1));
-  color: rgba(var(--ink-rgb), 0.72);
-}
-
-.sheets-page__save-item {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  box-sizing: border-box;
-  width: 100%;
-  padding: 7px 10px;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  color: var(--text);
-  font: inherit;
-  line-height: 1.3;
-  text-align: left;
-  cursor: pointer;
-}
-
-.sheets-page__save-item:hover,
-.sheets-page__save-item:focus-visible {
-  background: rgba(var(--ink-rgb), 0.08);
-}
-
-.sheets-page__save-item:focus-visible {
-  outline: 2px solid var(--focus-ring);
-  outline-offset: -2px;
-}
-
-.sheets-page__save-hint {
-  font-size: calc(0.8125rem * var(--sheet-ui, 1));
-  color: rgba(var(--ink-rgb), 0.72);
 }
 
 /* ── On paper ──────────────────────────────────────────────────────────── */
@@ -1141,8 +227,7 @@
   }
 
   .sheets-page__bar,
-  .sheets-page__check,
-  .sheets-page__leaks,
+  .sheets-page__copies,
   .sheets-page__key-note,
   .sheets-page__shared,
   .sheets-page__title,
@@ -1150,715 +235,21 @@
     display: none !important;
   }
 
+  /* A phone's desk is the screen's: on paper the copy is the page. */
+  .sheets-page__desk {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: none !important;
+  }
+
   .sheets-page__paper {
     overflow: visible;
   }
-
-  /* The page's own margins come from the paper's @page rule. */
-  .sheet-copy {
-    width: auto;
-    padding: 0;
-    box-shadow: none;
-  }
-
-  /* The screen's pages give way to the printer's own. */
-  .sheet-copy[data-paged] {
-    height: auto !important;
-    background: none;
-    filter: none;
-  }
-
-  .sheet-page-gap,
-  .sheet-page-number {
-    display: none !important;
-  }
-
-  /* print.css sets every font to the serif and every color to black; a
-     sheet's named styles are the leader's choice, so they print (more
-     specific, so these win), with backgrounds kept. */
-  .sheet-copy .desk-rich span[data-font="sans"] {
-    font-family: "Inter", "Inter Fallback", system-ui, sans-serif !important;
-  }
-
-  /* The one display face left on the paper is a leader's own choice of the
-     Display style (a stored font in the sheet's format), not a title. */
-  .sheet-copy .desk-rich span[data-font="display"] {
-    font-family: "Fraunces", "Fraunces Fallback", Georgia, serif !important;
-  }
-
-  .sheet-copy .desk-rich span[data-font="handwriting"] {
-    font-family: "Playpen Sans", Inter, system-ui, sans-serif !important;
-  }
-
-  .sheet-copy .desk-rich span[data-font="atkinson"] {
-    font-family: "Atkinson Hyperlegible Next Variable", Inter, system-ui, sans-serif !important;
-  }
-
-  .sheet-copy .sheet-blank__hint,
-  .sheet-copy .sheet-copy__tag,
-  .sheet-copy .sheet-copy__code,
-  .sheet-copy .sheet-copy__answer-label,
-  .sheet-copy .sheet-copy__words sup.vn {
-    font-family: "Inter", "Inter Fallback", system-ui, sans-serif !important;
-  }
-
-  .sheet-copy .desk-rich span[data-color="red"] { color: #b3261e !important; }
-  .sheet-copy .desk-rich span[data-color="blue"] { color: #1d4fb8 !important; }
-  .sheet-copy .desk-rich span[data-color="green"] { color: #0f6b33 !important; }
-  .sheet-copy .desk-rich span[data-color="purple"] { color: #6b3fa0 !important; }
-  .sheet-copy .desk-rich span[data-color="gray"],
-  .sheet-copy .sheet-blank__hint,
-  .sheet-copy .sheet-copy__words sup.vn {
-    color: #595e57 !important;
-  }
-
-  .sheet-copy .desk-rich span[data-mark] {
-    print-color-adjust: exact;
-    -webkit-print-color-adjust: exact;
-  }
-  .sheet-copy .desk-rich span[data-mark="yellow"] { background-color: #ffeea3 !important; }
-  .sheet-copy .desk-rich span[data-mark="green"] { background-color: #ddefb2 !important; }
-  .sheet-copy .desk-rich span[data-mark="blue"] { background-color: #cfe4ff !important; }
-  .sheet-copy .desk-rich span[data-mark="pink"] { background-color: #ffd9e9 !important; }
-
-  .sheet-copy__break {
-    break-after: page;
-    margin: 0;
-    border: 0;
-  }
-
-  .sheet-copy__break::before {
-    display: none;
-  }
-}
-
-/* ── Present mode (3j; STUDY-DESK.md, S6, M2, M3) ─────────────────────────
-   The presentation (src/scripts/desk/sheets/sheet-present.js) covers the page and is
-   dark in either theme, since a projector's light floods a room: a near-black
-   ground, cream words. Its colors are pinned here, never the theme's, and so
-   is its focus ring (LIT Green, above the 4.58:1 it has on ink). The
-   presenter view's previews draw the same screens at projector proportions,
-   so they share these rules. Type is sized per screen by the script
-   (--present-size, the largest that fits), and every part of a screen is
-   measured in em from it. */
-
-html[data-presenting],
-html[data-presenting] body {
-  overflow: hidden;
-}
-
-.present-stage,
-.present-preview__surface {
-  color-scheme: dark;
-  --present-ground: #111511;
-  --present-words: #f2eee4;
-  --present-quiet: #a7ada3;
-  --present-accent: #5fcf86;
-  --text: var(--present-words);
-  --text-strong: #fff;
-  --ink-rgb: 242, 238, 228;
-  --green-text: var(--present-accent);
-  --focus-ring: var(--green);
-  --desk-rich-red: #ff8a80;
-  --desk-rich-blue: #8ab4ff;
-  --desk-rich-green: #7ed69c;
-  --desk-rich-purple: #c9a4f2;
-  --desk-rich-gray: #b3b8af;
-  --desk-rich-mark-yellow: rgba(255, 210, 0, 0.32);
-  --desk-rich-mark-green: rgba(160, 210, 40, 0.3);
-  --desk-rich-mark-blue: rgba(70, 150, 255, 0.32);
-  --desk-rich-mark-pink: rgba(255, 95, 165, 0.3);
-  background: var(--present-ground);
-  color: var(--present-words);
-}
-
-.present-stage {
-  position: fixed;
-  inset: 0;
-  z-index: 10000;
-  outline: none;
-}
-
-.present-stage:not(.is-awake) {
-  cursor: none;
-}
-
-.present-stage__frame {
-  position: absolute;
-  inset: 0;
-}
-
-.present-preview__surface {
-  position: relative;
-  transform: scale(var(--present-scale, 0.5));
-  transform-origin: 0 0;
-}
-
-.present-screen {
-  box-sizing: border-box;
-  display: flex;
-  width: 100%;
-  height: 100%;
-  overflow: auto;
-  padding: 6vh 7vw;
-  font-family: "Inter", "Inter Fallback", system-ui, sans-serif;
-  font-size: var(--present-size, 48px);
-  line-height: 1.38;
-  scrollbar-width: thin;
-}
-
-.present-preview__surface .present-screen {
-  padding: 54px 112px;
-}
-
-.present-screen__body {
-  width: 100%;
-  max-width: 32em;
-  margin: auto;
-}
-
-.present-screen a {
-  color: var(--present-accent);
-}
-
-.present-screen__title {
-  margin: 0;
-  font-family: "Fraunces", "Fraunces Fallback", Georgia, serif;
-  font-size: 1.5em;
-  line-height: 1.1;
-  color: var(--present-words);
-}
-
-.present-screen__subtitle {
-  margin: 0.3em 0 0;
-  font-size: 0.75em;
-  font-style: italic;
-  color: var(--present-quiet);
-}
-
-.present-screen__codes {
-  margin-top: 1.2em;
-}
-
-.present-screen__follow {
-  margin: 0 0 0.4em;
-  font-size: 0.6em;
-  color: var(--present-quiet);
-}
-
-.present-screen__code-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.8em;
-}
-
-/* Big enough to scan from the back of a room: one code (E90), so it can be. */
-.present-screen .sheet-copy__code {
-  float: none;
-  width: 8em;
-  margin: 0;
-  font-size: 1em;
-  text-align: center;
-  color: var(--present-words);
-}
-
-.present-screen .sheet-copy__code-art svg {
-  border-radius: 0.12em;
-}
-
-.present-screen .sheet-copy__code figcaption {
-  margin-top: 0.3em;
-  font-size: 0.5em;
-}
-
-.present-screen__addresses {
-  margin: 0.8em 0 0;
-  font-size: 0.5em;
-  color: var(--present-quiet);
-}
-
-.present-screen__ref {
-  margin: 0 0 0.45em;
-  font-family: "Fraunces", "Fraunces Fallback", Georgia, serif;
-  font-size: 0.7em;
-  font-weight: 600;
-  color: var(--present-accent);
-}
-
-.present-screen__words p {
-  margin: 0 0 0.5em;
-}
-
-.present-screen__words blockquote.hbq {
-  margin: 0 0 0.5em 1.2em;
-}
-
-.present-screen__words .hbq-line {
-  margin: 0;
-  padding-left: 1.2em;
-  text-indent: -1.2em;
-}
-
-.present-screen__words sup {
-  line-height: 0;
-}
-
-.present-screen__words sup.vn {
-  font-size: 0.5em;
-  font-weight: 600;
-  color: var(--present-quiet);
-}
-
-.present-screen__words sup.vn :is(a, button) {
-  all: unset;
-}
-
-.present-screen__words .sheet-copy__fnref,
-.present-screen__note .sheet-copy__note-label {
-  font-style: italic;
-  font-variant-ligatures: none;
-  color: var(--present-accent);
-}
-
-.present-screen__words .sheet-copy__fnref {
-  font-size: 0.5em;
-}
-
-/* Footnotes come up over the lower part of the screen, at a size of their
-   own, so a long note neither shrinks the verses nor goes unreadable; the
-   verses keep their place and come back when the notes go down. */
-.present-screen {
-  position: relative;
-}
-
-.present-screen__notes {
-  position: absolute;
-  left: 4%;
-  right: 4%;
-  bottom: 4%;
-  box-sizing: border-box;
-  max-height: 56%;
-  margin: 0;
-  padding: 0.8em 1.1em;
-  overflow: auto;
-  border: 1px solid rgba(242, 238, 228, 0.28);
-  border-radius: 0.5em;
-  background: #1b211b;
-  box-shadow: 0 -0.6em 2em rgba(0, 0, 0, 0.55);
-  list-style: none;
-  font-size: var(--present-notes-size, 0.55em);
-  line-height: 1.4;
-}
-
-.present-screen__note {
-  display: flex;
-  gap: 0.5em;
-  margin: 0 0 0.35em;
-}
-
-.present-screen__note .sheet-copy__note-label {
-  flex: none;
-  min-width: 1em;
-  font-weight: 600;
-}
-
-.present-screen__rich :is(h2, h3) {
-  font-family: "Fraunces", "Fraunces Fallback", Georgia, serif;
-  line-height: 1.15;
-}
-
-.present-screen__question {
-  font-size: 1.1em;
-  font-weight: 500;
-}
-
-.present-screen__terms .sheet-copy__terms-title {
-  margin: 0 0 0.5em;
-  font-family: "Fraunces", "Fraunces Fallback", Georgia, serif;
-  font-size: 0.9em;
-  color: var(--present-accent);
-}
-
-.present-screen__terms .sheet-copy__term-list {
-  margin: 0;
-  padding-left: 1em;
-  font-size: 0.8em;
-}
-
-.present-screen__terms .sheet-copy__term-list li {
-  margin: 0 0 0.3em;
-}
-
-.present-screen__terms .sheet-blank__line {
-  min-width: 4em;
-  border-bottom: 0.07em solid var(--present-words);
-}
-
-.present-screen__terms .sheet-copy__terms-note,
-.present-screen__missing {
-  font-size: 0.55em;
-  color: var(--present-quiet);
-}
-
-/* A blank on the screen (S6): the words and their cover share one cell, so
-   the reveal moves nothing beside them; whichever isn't showing keeps its
-   room. A cover is the traditional word, dashed beneath, or a line with the
-   leader's hint below it. */
-.sheet-blank--present {
-  display: inline-grid;
-  margin: 0 0.1em;
-  line-height: inherit;
-  vertical-align: baseline;
-}
-
-.sheet-blank--present > * {
-  grid-area: 1 / 1;
-  justify-self: center;
-  transition: opacity 0.25s ease, visibility 0.25s;
-}
-
-.sheet-blank--present[data-revealed="false"] > .sheet-blank__answer,
-.sheet-blank--present[data-revealed="true"] > .sheet-blank__cover {
-  visibility: hidden;
-  opacity: 0;
-}
-
-.sheet-blank--present[data-revealed="true"] > .sheet-blank__answer {
-  color: #fff;
-  background: rgba(95, 207, 134, 0.22);
-  border-radius: 0.12em;
-  box-shadow: 0 0 0 0.08em rgba(95, 207, 134, 0.22);
-}
-
-.sheet-blank--present .sheet-blank__cover {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.sheet-blank--present .sheet-blank__word {
-  font-style: italic;
-  color: var(--present-quiet);
-  border-bottom: 0.06em dashed var(--present-accent);
-}
-
-.sheet-blank--present .sheet-blank__line {
-  min-width: 4em;
-  height: 1.1em;
-  border-bottom: 0.07em solid var(--present-words);
-}
-
-.sheet-blank--present .sheet-blank__hint {
-  margin-top: 0.15em;
-  font-size: 0.45em;
-  font-style: italic;
-  line-height: 1;
-  color: var(--present-quiet);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .sheet-blank--present > * {
-    transition: none;
-  }
-}
-
-/* The strip of controls: out of sight until the pointer moves or a control
-   has focus, so a still screen shows only the text. */
-.present-stage__strip {
-  position: absolute;
-  left: 50%;
-  bottom: 1.2rem;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 0.4rem;
-  max-width: calc(100% - 2rem);
-  padding: 0.45rem 0.6rem;
-  transform: translateX(-50%);
-  border-radius: 0.6rem;
-  background: rgba(0, 0, 0, 0.78);
-  opacity: 0;
-  transition: opacity 0.2s ease;
-  font-family: "Inter", "Inter Fallback", system-ui, sans-serif;
-  font-size: 0.9rem;
-}
-
-.present-stage.is-awake .present-stage__strip,
-.present-stage--touch .present-stage__strip,
-.present-stage__strip:focus-within,
-.present-stage__strip:hover {
-  opacity: 1;
-}
-
-/* On a phone (NB6-8) the strip is a bar along the bottom, always showing;
-   sheet-present.js fits the screen above it. */
-.present-stage--touch .present-stage__strip {
-  left: 0;
-  right: 0;
-  bottom: 0;
-  max-width: none;
-  transform: none;
-  gap: 0.3rem;
-  padding: 0.4rem 0.5rem calc(0.4rem + env(safe-area-inset-bottom, 0px));
-  border-radius: 0;
-}
-
-.present-stage--touch .present-btn {
-  min-height: 40px;
-  padding: 0.3rem 0.6rem;
-}
-
-.present-stage__where {
-  padding: 0 0.4rem;
-  color: var(--present-quiet);
-  font-variant-numeric: tabular-nums;
-}
-
-.present-btn {
-  padding: 0.4rem 0.75rem;
-  border: 1px solid rgba(242, 238, 228, 0.35);
-  border-radius: 0.4rem;
-  background: rgba(242, 238, 228, 0.08);
-  color: var(--present-words);
-  font: inherit;
-  cursor: pointer;
-}
-
-.present-btn:hover {
-  background: rgba(242, 238, 228, 0.18);
-}
-
-.present-btn:disabled {
-  opacity: 0.45;
-  cursor: default;
-}
-
-.present-btn[aria-pressed="true"] {
-  border-color: var(--present-accent);
-  background: rgba(95, 207, 134, 0.22);
-}
-
-.present-btn:focus-visible {
-  outline: 3px solid var(--focus-ring);
-  outline-offset: 2px;
-}
-
-/* ── The presenter view (M2) ─────────────────────────────────────────────
-   An ordinary page in the reader's own theme, on the leader's screen, with
-   the room's screens previewed dark. */
-
-html[data-presenter] .sheets-page {
-  max-width: none;
-  padding-bottom: 2rem;
-}
-
-.present-presenter__head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.5rem 1.25rem;
-  margin-bottom: 0.75rem;
-}
-
-.present-presenter__title {
-  margin: 0;
-  font-size: calc(1.5rem * var(--sheet-ui, 1));
-}
-
-.present-presenter__where {
-  flex: 1;
-  margin: 0;
-}
-
-.present-presenter__clock {
-  margin: 0;
-  font-size: calc(1.6rem * var(--sheet-ui, 1));
-  font-variant-numeric: tabular-nums;
-}
-
-.present-presenter__plan,
-.present-presenter__part-time {
-  margin: 0;
-  font-variant-numeric: tabular-nums;
-  color: var(--text-muted, inherit);
-}
-
-/* Past the planned time: quiet, not an alarm. */
-.present-presenter__part-time.is-over {
-  font-style: italic;
-}
-
-.present-presenter__blank {
-  margin: 0.5rem 0 0;
-  padding: 0.4rem 0.75rem;
-  border-left: 3px solid var(--green-text);
-  background: rgba(var(--ink-rgb), 0.05);
-}
-
-.present-preview.is-blank .present-preview__viewport {
-  opacity: 0.25;
-}
-
-/* Blank: the room's screen is plain black, the words gone. */
-.present-stage.is-blank {
-  background: #000;
-}
-
-.present-stage.is-blank .present-stage__frame {
-  visibility: hidden;
-}
-
-.present-presenter__status:empty {
-  display: none;
-}
-
-.present-presenter__status {
-  margin: 0 0 0.75rem;
-  padding: 0.5rem 0.75rem;
-  border-left: 3px solid var(--green-text);
-  background: rgba(var(--ink-rgb), 0.05);
-}
-
-.present-presenter__main {
-  display: grid;
-  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-  gap: 1.5rem;
-  align-items: start;
-}
-
-@media (max-width: 900px) {
-  .present-presenter__main {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-.present-preview {
-  margin: 0;
-}
-
-.present-preview__caption {
-  margin: 0 0 0.35rem;
-  font-weight: 600;
-}
-
-.present-preview__viewport {
-  position: relative;
-  aspect-ratio: 16 / 9;
-  overflow: hidden;
-  border-radius: 0.5rem;
-  background: #111511;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
-}
-
-.present-preview__none {
-  margin: 0;
-  padding: 112px;
-  font-size: 64px;
-  color: #a7ada3;
-}
-
-.present-presenter__controls {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-top: 0.75rem;
-}
-
-.present-presenter .present-btn,
-.present-btn--quiet {
-  border-color: rgba(var(--ink-rgb), 0.3);
-  background: var(--surface-raised);
-  color: var(--text);
-}
-
-.present-presenter .present-btn:hover {
-  background: rgba(var(--ink-rgb), 0.08);
-}
-
-.present-presenter .present-btn[aria-pressed="true"] {
-  border-color: var(--green-text);
-  background: rgba(var(--ink-rgb), 0.08);
-}
-
-/* The Notes toggle in forced colors (BA141): its pressed state is a
-   background and a border color, which forced colors replaces, so it takes
-   the selection's pair. Both selectors, since the presenter view's rule is
-   the more specific. */
-@media (forced-colors: active) {
-  .present-btn[aria-pressed="true"],
-  .present-presenter .present-btn[aria-pressed="true"] {
-    border-color: Highlight;
-    background: Highlight;
-    color: HighlightText;
-  }
-}
-
-.present-notes {
-  margin-bottom: 1.5rem;
-  padding: 0.75rem 1rem;
-  border-radius: 0.5rem;
-  background: var(--surface-raised);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
-}
-
-.present-notes__title {
-  margin: 0 0 0.5rem;
-  font-size: calc(1.1rem * var(--sheet-ui, 1));
-}
-
-.present-notes__head {
-  margin: 0.75rem 0 0.25rem;
-  font-size: calc(1rem * var(--sheet-ui, 1));
-}
-
-.present-notes__blanks {
-  margin: 0;
-  padding-left: 1.4rem;
-}
-
-/* 0.7 keeps it at 4.5:1 or more on the light page (BA143). */
-.present-notes__blanks li.is-revealed {
-  color: rgba(var(--ink-rgb), 0.7);
-}
-
-.present-notes__line,
-.present-notes__none {
-  margin: 0.5rem 0 0;
-  color: rgba(var(--ink-rgb), 0.75);
-}
-
-.present-notes__part {
-  margin-top: 0.75rem;
-  padding-top: 0.5rem;
-  border-top: 1px solid rgba(var(--ink-rgb), 0.15);
-}
-
-.present-notes__part .sheet-copy__tag {
-  display: inline-block;
-  padding: 0 0.35rem;
-  border: 1px solid rgba(var(--ink-rgb), 0.4);
-  border-radius: 3px;
-  font-size: calc(0.7rem * var(--sheet-ui, 1));
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-}
-
-.present-presenter__keys {
-  margin: 1.25rem 0 0;
-  font-size: calc(0.9rem * var(--sheet-ui, 1));
-  color: rgba(var(--ink-rgb), 0.75);
-}
-
-@media print {
-  .present-stage {
-    display: none !important;
-  }
 }
 
-/* Shown in place of the note while the desk's code loads, when the pre-paint
-   script has stamped the preview on (BA153). If the desk fails to load, the
-   gate's standDown() takes the stamp off and the note comes back. */
+/* Shown in place of the note while the desk's code loads, where the pre-paint
+   script has stamped Study on (BA153). If the desk fails to load, the gate's
+   standDown() takes the stamp off and the note comes back. */
 .sheets-page__loading {
   display: none;
   margin: 0;
@@ -1873,85 +264,17 @@ html[data-desk="on"] .sheets-page__off {
   display: none;
 }
 
-/* Save as ▸ Slides ▸ PDF… (E37 phase B; sheet-slides.js): the slides, one to
-   a page the size of a slide, printed for "Save as PDF". The container is on
-   the page only for that print: laid out off screen to be measured
-   (data-sheet-slides="measure"), then shown on paper alone ("print"). Dark as
-   present mode's room screen in either theme, and printed with its colors. */
-.sheet-slides-print {
+/* A computer where Study couldn't start (Q388): /study's line for it in
+   place of the phone's sentence and the stores (desk-page.css). */
+.sheets-page__down {
   display: none;
 }
 
-html[data-sheet-slides="measure"] .sheet-slides-print {
+html[data-desk-down] .sheets-page__down {
   display: block;
-  position: fixed;
-  top: 0;
-  left: -200vw;
-  visibility: hidden;
 }
 
-.sheet-slide {
-  position: relative;
-  width: var(--slide-width);
-  height: var(--slide-height);
-  overflow: hidden;
-  print-color-adjust: exact;
-  -webkit-print-color-adjust: exact;
-}
-
-.sheet-slide__box {
-  position: absolute;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  line-height: 1.2;
-}
-
-.sheet-slide__p {
-  margin: 0;
-}
-
-.sheet-slide__mark {
-  display: inline-block;
-  min-width: 0.32in;
-  margin-left: -0.32in;
-}
-
-.sheet-slide__code {
-  position: absolute;
-  image-rendering: pixelated;
-}
-
-@media print {
-  html[data-sheet-slides="print"] body > :not(.sheet-slides-print) {
-    display: none !important;
-  }
-
-  html[data-sheet-slides="print"],
-  html[data-sheet-slides="print"] body {
-    margin: 0 !important;
-    padding: 0 !important;
-    background: none !important;
-  }
-
-  html[data-sheet-slides="print"] .sheet-slides-print {
-    display: block !important;
-  }
-
-  /* print.css turns every color to black and every font to the serif; the
-     slides carry their own, set inline on each run and box. */
-  html[data-sheet-slides="print"] .sheet-slide,
-  html[data-sheet-slides="print"] .sheet-slide * {
-    print-color-adjust: exact !important;
-    -webkit-print-color-adjust: exact !important;
-  }
-
-  html[data-sheet-slides="print"] .sheet-slide {
-    break-after: page;
-    break-inside: avoid;
-  }
-
-  html[data-sheet-slides="print"] .sheet-slide:last-child {
-    break-after: auto;
-  }
+html[data-desk-down] .sheets-page__device,
+html[data-desk-down] .sheets-page__stores {
+  display: none;
 }

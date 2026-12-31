@@ -1731,7 +1731,7 @@ say so. Medium on recommendation 3's timing, which is a judgment.
 **Written into `/privacy` on 2026-12-17, effective 2026-12-18, and BVJ
 approved the words as written** (“They stand”; BVJ's decision 7 of that
 day, `STUDY-DESK.md`, “Decisions”; `src/pages/CLAUDE.md`, “The privacy
-page and the Terms of Use,” rule 9, has what the page now says and what
+page and the Terms of Use,” rule 10, has what the page now says and what
 keeps it true). **On recommendation 4, BVJ decided the same day that the
 three ids stay in the service's paths** (decision 8), so the page names
 those requests. Three things in the words go past the sentence above, each

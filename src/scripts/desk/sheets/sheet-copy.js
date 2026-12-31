@@ -1,7 +1,8 @@
 // src/scripts/desk/sheets/sheet-copy.js
 //
 // A sheet drawn as one of its two copies (STUDY-DESK.md, S4; "Order of work",
-// 3i), for /sheets/ to show, print and copy. The leader's copy has
+// 3i), which a sheet's row in Study prints, copies, and saves, and /sheets
+// shows on a phone. The leader's copy has
 // every part, the answers to blanks and to questions; the participant's has
 // the passages with their blanks (a line, and the hint beneath), the questions
 // with lines to write on, the key terms box, and no part marked Leader only.
@@ -28,12 +29,11 @@ import {
 import { blankHint, blankWords, collectKeyTerms, footnoteRows, termForWords } from "../../../lib/desk-sheet-lit.mjs";
 import { blankCover, footnotesInPlay, plannedTotal } from "../../../lib/desk-present.mjs";
 import { partialEnds, passageReference, sheetName } from "../../../lib/desk-sheet-passages.mjs";
-import { newestVersion, textAsOfLine } from "../../../lib/desk-sheet-check.mjs";
 import { LIT_CREDIT_LINE } from "../../../lib/lit-credit.mjs";
 import { qrSvg } from "../../../lib/qr-svg.mjs";
 import { sheetTextScale, sheetTextSize } from "../../../lib/desk-sheet-format.mjs";
 import { answerKeyGroups, findLeaks } from "../../../lib/desk-sheet-leaks.mjs";
-import { locateBlanks, passageWords, readPassage, UNREAD_PASSAGE_ON_PAPER } from "./sheet-lit.js";
+import { blankElement, keyTermList, locateBlanks, noteItem, passageWords, readPassage, sheetFoot, UNREAD_PASSAGE_ON_PAPER } from "./sheet-lit.js";
 import { make } from "../dom.js";
 
 /** Lines to write on: one ruled line each, as borders, which print where backgrounds don't. */
@@ -48,25 +48,6 @@ export function rich(html, cls = "") {
   const box = make("div", `desk-rich sheet-copy__rich ${cls}`.trim());
   box.innerHTML = sheetHtmlForShow(html);
   return box;
-}
-
-/**
- * A blank as it prints. On the participant's copy, a line with the hint
- * beneath; on the leader's, the answer itself, underlined, with the same hint.
- */
-function blankElement({ copy, answer, hint }) {
-  const span = make("span", `sheet-blank sheet-blank--${copy}`);
-  const line = make("span", "sheet-blank__line");
-  if (copy === "participant") {
-    line.setAttribute("role", "img");
-    line.setAttribute("aria-label", "blank");
-  } else {
-    line.append(answer);
-  }
-  span.append(line);
-  if (hint) span.append(make("span", "sheet-blank__hint", hint));
-  span.dataset.hint = hint ?? "";
-  return span;
 }
 
 /**
@@ -200,22 +181,7 @@ function passageSection(m, view, { copy, allBlanks, code }) {
   if (notes.length) {
     const list = make("ol", "sheet-copy__notes");
     list.setAttribute("aria-label", `Footnotes to ${passageReference(m)}`);
-    for (const r of notes) {
-      const li = make("li", "sheet-copy__note");
-      li.append(make("span", "sheet-copy__note-label", view.labels.get(r.id) ?? ""));
-      const body = make("span", "sheet-copy__note-text");
-      const source = view.source.footnoteBody(r.id);
-      if (source) {
-        const clone = document.importNode(source, true);
-        clone.querySelectorAll(".footnote-backlink").forEach((x) => x.remove());
-        clone.querySelectorAll("[id]").forEach((x) => x.removeAttribute("id"));
-        body.append(...clone.childNodes);
-      } else {
-        body.textContent = r.text;
-      }
-      li.append(body);
-      list.append(li);
-    }
+    for (const r of notes) list.append(noteItem(view, r, "sheet-copy__note"));
     section.append(list);
   }
   return section;
@@ -249,20 +215,8 @@ export function presentPassage(m, view, { allBlanks }) {
     notes = make("ol", "present-screen__notes");
     notes.setAttribute("aria-label", `Footnotes to ${passageReference(m)}`);
     for (const r of listed) {
-      const li = make("li", "present-screen__note");
+      const li = noteItem(view, r, "present-screen__note");
       li.dataset.note = r.id;
-      li.append(make("span", "sheet-copy__note-label", view.labels.get(r.id) ?? ""));
-      const body = make("span", "sheet-copy__note-text");
-      const source = view.source.footnoteBody(r.id);
-      if (source) {
-        const clone = document.importNode(source, true);
-        clone.querySelectorAll(".footnote-backlink").forEach((x) => x.remove());
-        clone.querySelectorAll("[id]").forEach((x) => x.removeAttribute("id"));
-        body.append(...clone.childNodes);
-      } else {
-        body.textContent = r.text;
-      }
-      li.append(body);
       notes.append(li);
     }
   }
@@ -330,24 +284,7 @@ export function keyTermsSection(m, views, modules, copy, blanks, { paper = false
     section.append(make("p", "sheet-copy__missing", "None of the sheet’s passages uses a key term."));
     return section;
   }
-  const ul = make("ul", "sheet-copy__term-list");
-  for (const t of terms) {
-    const li = make("li");
-    // Renderings that are all blank print as one blank, not a row of them.
-    const shown = t.renderings.every((r) => r.blank) ? t.renderings.slice(0, 1) : t.renderings;
-    shown.forEach((r, i) => {
-      if (i) li.append(document.createTextNode(" / "));
-      if (r.blank) li.append(blankElement({ copy, answer: null, hint: null }));
-      else li.append(make("strong", null, r.text));
-    });
-    if (t.traditional) li.append(document.createTextNode(`, traditionally ${t.traditional}`));
-    if (t.greek) {
-      li.append(document.createTextNode(", "));
-      li.append(make("em", null, t.greek));
-    }
-    ul.append(li);
-  }
-  section.append(ul);
+  section.append(keyTermList(terms, copy));
   const note = blankedTermsNote(blanked);
   if (note) section.append(make("p", "sheet-copy__terms-note", note));
   return section;
@@ -370,7 +307,7 @@ export function codeFigure(code, caption = `Scan to read ${code.label}`) {
  *
  * @param {object} sheet the sheet record
  * @param {{ copy: "leader" | "participant", codes?: boolean, answerKey?: boolean }} opts
- *   `answerKey`: the participant's version ends with the group's answer key,
+ *   `answerKey`: the participant's copy ends with the group's answer key,
  *   a page of its own (E102; never the leader's, which shows every answer)
  * @returns {Promise<HTMLElement>}
  */
@@ -422,7 +359,7 @@ export async function renderCopy(sheet, { copy, codes = true, answerKey = false 
     } else if (m.type === "pageBreak") {
       // One break where removed parts left two, and none before the first part
       // (GF8b-12): a Leader only part between two breaks leaves both on the
-      // participant's version, and some browsers print a blank page for that.
+      // participant's copy, and some browsers print a blank page for that.
       const last = article.lastElementChild;
       if (last === head || last?.classList.contains("sheet-copy__break")) continue;
       const br = make("div", "sheet-copy__break");
@@ -434,16 +371,9 @@ export async function renderCopy(sheet, { copy, codes = true, answerKey = false 
 
   // Nor one after the last part.
   if (article.lastElementChild?.classList.contains("sheet-copy__break")) article.lastElementChild.remove();
-  if (article.lastElementChild === head) article.append(make("p", "sheet-copy__missing", "Nothing on this version yet."));
+  if (article.lastElementChild === head) article.append(make("p", "sheet-copy__missing", "Nothing on this copy yet."));
 
-  const foot = make("footer", "sheet-copy__foot");
-  foot.append(make("p", "sheet-copy__credit", LIT_CREDIT_LINE));
-  if (chapters.length) foot.append(make("p", "sheet-copy__addresses", chapters.map((c) => c.printable).join(" · ")));
-  const read = [...views.values()].filter((v) => v.ok);
-  const newest = newestVersion(read.map((v) => v.contentVersion));
-  const asOf = textAsOfLine(newest, read.find((v) => v.contentVersion === newest)?.contentUpdated);
-  if (asOf) foot.append(make("p", "sheet-copy__as-of", asOf));
-  article.append(foot);
+  article.append(sheetFoot(chapters, [...views.values()]));
 
   // The key is a page of its own (E100), so it follows the foot: the sheet
   // ends with its credit, and the key's page holds the key alone, with its
@@ -478,13 +408,14 @@ export async function copyChecks(sheet, copy) {
 
 /**
  * The group's answer key (E102; BVJ, 2026-11-11, Fable's option B), at the
- * end of the participant's version when asked for and never stored on the
+ * end of the participant's copy when asked for and never stored on the
  * sheet: the sheet's name, then each passage's reference and a line per
  * verse holding a blank that prints, its answers in reading order, then the
  * credit. A list, so a screen reader hears "Verse 35: hungry, stranger".
- * Null when no passage has a blank that prints.
+ * Null when no passage has a blank that prints. Study's page draws the same
+ * key as its participant's copy's last page (sheet-page-paper.js).
  */
-function answerKeySection(sheet, modules, views) {
+export function answerKeySection(sheet, modules, views) {
   const groups = answerKeyGroups(
     modules
       .filter((m) => m.type === "passage" && views.get(m.id)?.ok)
@@ -526,7 +457,7 @@ function printedWords(el) {
 }
 
 /**
- * Where a blank's words print again on the participant version (the "what
+ * Where a blank's words print again on the participant's copy (the "what
  * prints" check, desk-sheet-leaks.mjs). `article` is that version as drawn.
  * Returns [{ words, ref, where, kind }], empty when there is nothing to say.
  */

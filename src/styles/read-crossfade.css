@@ -1,0 +1,61 @@
+/* =========================================================
+   The crossfade between /read and a chapter (BVJ, 2026-12-01; Q291: “let’s
+   try it”). A chapter picked on /read, and /read from a chapter's header,
+   is an ordinary page load; where the browser draws a transition between
+   pages (Chrome, Edge, and Safari; Firefox loads as before), the books and
+   the chapter cross over at Settled while the header, the line, and a
+   phone's bottom bar hold still, so the chapter seems to open where the
+   grid was. Only /read and a chapter's page load this file, and a page
+   takes part only where both sides opt in, so no other page fades; from
+   one chapter to another the page loads as before
+   (src/scripts/read-crossfade.js says no). A reader whose device asks for
+   less motion gets none: the opt-in is only there without that setting.
+   src/layouts/CLAUDE.md has the whole rule.
+   ========================================================= */
+
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+
+/* One crossfade at one speed: the page leaving and the page arriving take
+   the same time on the one curve, so what the two share (the paper, the
+   margins) stays as it was all through. */
+::view-transition-group(root),
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--dur-settled);
+  animation-timing-function: var(--ease);
+}
+
+/* The header, the line, and a phone's bottom bar hold still: each shows the
+   page it goes to at once, where it stands there, with nothing moving or
+   fading. Each is on the page once; a name given twice would cancel the
+   transition. */
+.site-header {
+  view-transition-name: lit-header;
+}
+
+.place-line {
+  view-transition-name: lit-line;
+}
+
+.phone-bar {
+  view-transition-name: lit-phone-bar;
+}
+
+::view-transition-group(lit-header),
+::view-transition-group(lit-line),
+::view-transition-group(lit-phone-bar),
+::view-transition-new(lit-header),
+::view-transition-new(lit-line),
+::view-transition-new(lit-phone-bar) {
+  animation: none;
+}
+
+::view-transition-old(lit-header),
+::view-transition-old(lit-line),
+::view-transition-old(lit-phone-bar) {
+  display: none;
+}

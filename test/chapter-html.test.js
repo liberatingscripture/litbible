@@ -26,6 +26,7 @@ import assert from "node:assert/strict";
 import {
   prepareStudyParagraph,
   prepareReadParagraph,
+  breakSlashRuns,
 } from "../src/lib/chapter-html.ts";
 
 /** Fresh per-chapter state, matching what the real page templates pass. */
@@ -421,4 +422,50 @@ test("normalizeHbqVerseGlue: is idempotent when .hbq-first / .hbq-rest are alrea
   assert.ok(out.includes('<span class="hbq-rest"> words here now.</span>'));
   // Not double-wrapped: exactly one hbq-first span.
   assert.equal((out.match(/hbq-first/g) || []).length, 1);
+});
+
+/* ── Q178: a first word joined by dashes ─────────────────────────────── */
+
+const textOf = (html) =>
+  html.replace(/<[^>]*>/g, "").replace(/&nbsp;/g, " ").replace(/&#8288;/g, "");
+
+test("vglue: a first word joined by dashes glues the number to its first piece only", () => {
+  const html =
+    '<p id="p1"><span class="vglue"><sup id="v24" class="vn">24</sup>&nbsp;Then—unexpectedly—there</span> was a storm.</p>';
+  const out = prepareStudyParagraph(html, "matthew", 8, new Set(), freshState());
+  assert.match(out, /<span class="vglue"><sup[^>]*>24<\/sup><span class="vn-gap">&nbsp;<\/span>Then—<\/span>unexpectedly—there was a storm\./);
+  // The drawn text is letter for letter what it was.
+  const plain = prepareStudyParagraph(
+    '<p id="p1"><span class="vglue"><sup id="v24" class="vn">24</sup>&nbsp;Then</span> was.</p>', "matthew", 8, new Set(), freshState());
+  assert.equal(textOf(out), "24 Then—unexpectedly—there was a storm.");
+  assert.ok(plain.includes("Then</span>"));
+});
+
+test("vglue: a dash with nothing after it, or a tag across it, leaves the glue whole", () => {
+  const trailing = prepareStudyParagraph(
+    '<p id="p1"><span class="vglue"><sup id="v1" class="vn">1</sup>&nbsp;Then—</span> more.</p>', "matthew", 8, new Set(), freshState());
+  assert.match(trailing, /Then—<\/span> more\./);
+  const across = prepareStudyParagraph(
+    '<p id="p1"><span class="vglue"><sup id="v1" class="vn">1</sup>&nbsp;<em>Then—now</em></span> more.</p>', "matthew", 8, new Set(), freshState());
+  assert.match(across, /<em>Then—now<\/em><\/span> more\./);
+});
+
+/* ── Q180: a break after a slash between letters, in a footnote ──────── */
+
+test("breakSlashRuns: a <wbr> after each slash between letters, text unchanged", () => {
+  const html = "Or ‘affliction/oppression/suffering/distress’ and/or 1/2.";
+  const out = breakSlashRuns(html);
+  assert.equal(
+    out,
+    "Or ‘affliction/<wbr>oppression/<wbr>suffering/<wbr>distress’ and/<wbr>or 1/2.",
+  );
+  assert.equal(out.replace(/<wbr>/g, ""), html);
+});
+
+test("breakSlashRuns: leaves web addresses, links, and tags alone", () => {
+  const url = 'See https://example.com/some/path and www.site.org/a/b and example.com/x/y.';
+  assert.equal(breakSlashRuns(url), url);
+  const link = '<a href="https://a.org/b/c" class="x/y">one/two</a> three/four';
+  assert.equal(breakSlashRuns(link), '<a href="https://a.org/b/c" class="x/y">one/two</a> three/<wbr>four');
+  assert.equal(breakSlashRuns("no slash"), "no slash");
 });

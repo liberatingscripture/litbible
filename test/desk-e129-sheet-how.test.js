@@ -1,6 +1,7 @@
-// E129: the instruction under an editable passage's words ("Click a word,
-// double-click it, …") is drawn as the sheet's other notes are, smaller and
-// dimmer, so it never reads as more of the passage. It had a class no rule
+// E129: the instruction with an editable passage's blanks ("To blank words in
+// the passage…", at the head of All blanks since E293) is drawn as the
+// sheet's other notes are, smaller and dimmer,
+// so it never reads as more of the passage. It had a class no rule
 // styled, so it took the passage's own size and ink. Reopened (BVJ,
 // 2026-11-13): at a larger Display tray size it was larger than the passage,
 // so a line above it and italics now set it apart too.
@@ -32,8 +33,11 @@ test("the instruction shares the sheet's note rule: smaller and dimmer than the 
   assert.ok(rules.length > 0, ".desk-sheet__how has a rule");
   const note = rules.find(([selectors]) => selectors.includes(".desk-sheet__empty"));
   assert.ok(note, "it is styled with the “No blanks yet” note");
-  assert.match(note[1], /font-size:\s*calc\(0\.875rem \* var\(--sheet-ui, 1\)\)/);
-  assert.match(note[1], /color:\s*rgba\(var\(--ink-rgb\), 0\.75\)/);
+  // Label's 14.5px, under the passage's 16 (Margin; desk.css, `.desk-pane
+  // .desk-sheet__words`).
+  assert.match(note[1], /font-size:\s*calc\(var\(--size-label\) \* var\(--sheet-ui, 1\)\)/);
+  // The second ink (Featherboa's grays, Phase 1).
+  assert.match(note[1], /color:\s*rgba\(var\(--ink-rgb\), var\(--text-2-alpha\)\)/);
 });
 
 test("a line above the instruction sets it apart from the passage at any text size, and it is italic", () => {
@@ -48,7 +52,7 @@ test("a line above the instruction sets it apart from the passage at any text si
 });
 
 test("the passage's instruction is drawn with that class, not the hint select's", () => {
-  const line = lit.split("\n").find((l) => l.includes("Click a word, double-click it"));
+  const line = lit.split("\n").find((l) => l.includes("To blank words in the passage"));
   assert.ok(line, "the instruction is still drawn in sheet-lit.js");
   assert.match(line, /make\("p", "desk-sheet__how"/);
 });

@@ -1,9 +1,8 @@
-// The Search pane's checks and its strip (E117), driven in a browser DOM: Bible
-// order on the title line, a box on every verse, the strip's box that checks
-// them all, the count line, and the buttons, which add nothing while nothing
-// is checked. A file of its own because the verse index is cached once loaded,
-// and these tests need several verses (desk-audit8-dom-search-pane.test.js
-// has one).
+// The Search tab's Select and its foot bar, over the verse rows (E117, SE-27,
+// SE-28; rebuilt in Featherboa's Phase 9b2 as /search's own Select: a button
+// at the tabs' right, a box on each row, "N chosen" and the add buttons in a
+// bar at the tab's foot). Driven in a browser DOM: the verse index is the
+// test's own and the store is a fake that keeps what is written.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -11,38 +10,29 @@ import { settle, window } from "./helpers/browser-env.mjs";
 
 const VERSES = {
   verses: {
-    john: {
-      3: [
-        "There was one who loved the light.",
-        "This one loved the truth.",
-        "Those who loved the darkness turned away.",
-        "For God so loved the world.",
-        "Whoever loved the child was glad.",
-      ],
-    },
+    john: { 3: ["For God so loved the world that he gave his only child.", "Loved ones, God loved us.", "Everyone who loved is born of God."] },
+    romans: { 8: ["Nothing can separate us from the love of God."] },
   },
-  vocab: ["loved", "light", "truth", "darkness", "world", "child", "glad", "turned"],
+  vocab: ["god", "loved", "world", "child", "gave", "love"],
 };
 const reply = (body, ok = true) => ({
   ok,
   status: ok ? 200 : 404,
   text: async () => (typeof body === "string" ? body : JSON.stringify(body)),
-  json: async () => {
-    if (!ok) throw new Error("404");
-    return body;
-  },
+  json: async () => (typeof body === "string" ? JSON.parse(body) : body),
 });
-globalThis.fetch = async (url) => (String(url).split("?")[0] === "/search/verses.json" ? reply(VERSES) : reply("", false));
+globalThis.fetch = async (url) => {
+  const path = String(url).split("?")[0];
+  if (path === "/search/verses.json") return reply(VERSES);
+  return reply("", false);
+};
 globalThis.__pagefind = { search: async () => ({ results: [] }) };
 
 const { createSearchPane } = await import("../src/scripts/desk/search-pane.js");
-const { createSheet } = await import("../src/lib/desk-sheets.mjs");
+const { createSheet, makeModule } = await import("../src/lib/desk-sheets.mjs");
+const { takeReveal } = await import("../src/scripts/desk/sheets/sheet-reveal.js");
 
-// Elements are compared by identity: a failed assert.equal on two DOM nodes
-// prints the whole happy-dom object graph.
-const same = (a, b, message) => assert.ok(a === b, message ?? "not the same element");
-
-async function until(fn, tries = 200) {
+async function until(fn, tries = 300) {
   for (let i = 0; i < tries; i++) {
     const v = fn();
     if (v) return v;
@@ -71,233 +61,178 @@ function memoryStore(sheets = []) {
       return plan;
     },
     lastEntry: () => ({ id: "entry" }),
+    byKind: async (kind) => sheets.filter((s) => s.kind === kind),
   };
 }
 
 let n = 0;
-/** A pane searched for "loved" (five verses), with a Sheets pane's target the test can set. */
-async function mount({ store = memoryStore(), showSheet = () => ({ outcome: "open", changed: false }) } = {}) {
-  for (const old of document.querySelectorAll(".desk-search")) old.remove();
+function mount({ store = memoryStore() } = {}) {
   document.documentElement.dataset.desk = "off";
   let target = null;
+  const shown = [];
   const hearers = new Set();
-  const paneId = `p${++n}`;
   const pane = createSearchPane({
-    paneId,
+    paneId: `p${++n}`,
     env: {
       store,
       ctx: () => ({ client: "web/test", contentVersion: "v1" }),
       showPassage: () => "moved",
-      showSheet,
+      // desk-page.js's answer: the sheet's place opened, Undo taking it back.
+      showSheet: (id) => (shown.push(id), { changed: true, undoLayout: () => shown.push("undo layout") }),
       openGreekHit: () => {},
+      backPlace: () => "",
     },
     getPlace: () => ({ bookKey: "john" }),
     sheets: { addTarget: () => target, onAddTarget: (fn) => (hearers.add(fn), () => hearers.delete(fn)) },
   });
   document.body.append(pane.el);
   const $ = (sel) => pane.el.querySelector(sel);
-  const typeSel = $("select[aria-label='Kind of result']");
-  typeSel.value = "keyword";
-  typeSel.dispatchEvent(new window.Event("change", { bubbles: true }));
-  const input = $("input[type=search]");
-  const search = async (q, count) => {
-    type(input, q);
-    await until(() => pane.el.querySelectorAll(".desk-search__row--verse").length === count && $(".desk-search__pick"));
-  };
-  await search("loved", 5);
+  const $$ = (sel) => [...pane.el.querySelectorAll(sel)];
   const setTarget = (t) => {
     target = t;
     for (const fn of hearers) fn();
   };
-  const box = (v) => [...pane.el.querySelectorAll(".desk-search__check")].find((b) => b.getAttribute("aria-label") === `Include John 3:${v} in the sheet`);
-  const heard = () => pane.el.querySelector(":scope > p[role=status]").textContent;
-  const line = () => $(".desk-search__pick-line").textContent.replace("Clear checks", "").trim();
-  return { pane, paneId, $, store, setTarget, box, heard, line, search };
+  return { pane, $, $$, store, shown, setTarget, input: $("input.desk-stab__input"), selectBtn: $(".search-tools__select") };
 }
+async function searched(view) {
+  type(view.input, "loved");
+  await until(() => view.$(".search-row__link"));
+}
+const boxes = ($$) => $$(".search-row__pick[data-pick]");
+const passagesOf = (sheet) => sheet.modules.filter((m) => m.type === "passage").map((p) => [p.bookKey, p.chapter, p.verse]);
+const said = () => until(() => document.querySelector(".desk-undo__text")?.textContent);
 
-test("E117: Bible order sits on the title line, small and at the right, as a toggle", async () => {
-  const { $, box, line } = await mount();
-  const head = $("[data-group='keyword'] .desk-search__group-head");
-  assert.ok(head, "the title line is a row");
-  assert.ok(head.querySelector(".desk-search__group-title"), "holding the group's title");
-  const sort = head.querySelector(".desk-search__sort");
-  assert.ok(sort, "and the sort, beside it");
-  assert.equal(sort.textContent, "Bible order");
-  assert.equal(sort.getAttribute("aria-pressed"), "false");
-  assert.equal($(".desk-search__pick").contains(sort), false, "not in the strip");
-
-  toggle(box(2), true);
-  click(sort);
-  const again = $(".desk-search__sort");
-  assert.equal(again.getAttribute("aria-pressed"), "true");
-  same(document.activeElement, again, "focus stays on the toggle the redraw put back");
-  assert.equal(box(2).checked, true, "the checks outlive the redraw");
-  assert.equal(line(), "1 of 5 checked.");
+test("E117, SE-27: Select shows once there are rows, puts a box on every verse, and a foot bar reads “N chosen”", async () => {
+  const v = mount();
+  assert.equal(v.selectBtn.hidden, true, "nothing to choose before a search");
+  await searched(v);
+  assert.equal(v.selectBtn.hidden, false);
+  assert.equal(v.selectBtn.getAttribute("aria-pressed"), "false");
+  assert.equal(boxes(v.$$).length, 0, "no boxes until Select is on");
+  assert.equal(v.$(".search-pickbar").hidden, true);
+  click(v.selectBtn);
+  assert.equal(v.selectBtn.getAttribute("aria-pressed"), "true");
+  assert.ok(boxes(v.$$).length >= 3, "every verse has a box");
+  assert.equal(v.$(".search-pickbar").hidden, false);
+  assert.equal(v.$(".search-pickbar__count").textContent, "0 chosen");
+  toggle(boxes(v.$$)[0], true);
+  toggle(boxes(v.$$)[1], true);
+  assert.equal(v.$(".search-pickbar__count").textContent, "2 chosen");
+  assert.ok(boxes(v.$$)[0].closest("li").classList.contains("search-row--picked"));
+  toggle(boxes(v.$$)[0], false);
+  assert.equal(v.$(".search-pickbar__count").textContent, "1 chosen");
 });
 
-test("E117: every verse has a box, and the strip's box checks them all, clears them, and shows some", async () => {
-  const { $, box, heard, line, pane } = await mount();
-  const rows = [...pane.el.querySelectorAll(".desk-search__row--verse")];
-  assert.equal(rows.length, 5);
-  for (const row of rows) assert.ok(row.querySelector("input[type=checkbox].desk-search__check"), "a box on every verse");
-  const all = $(".desk-search__check-all");
-  assert.equal(all.type, "checkbox");
-  assert.equal(all.getAttribute("aria-label"), "Check all 5 verses");
-  assert.equal(line(), "Check the verses you want, or check all 5.");
-  assert.equal($(".desk-search__pick-clear").hidden, true, "nothing to clear");
-  assert.equal($(".desk-search__pick").classList.contains("desk-search__pick--some"), false);
-
-  toggle(box(3), true);
-  assert.equal(all.checked, false);
-  assert.equal(all.indeterminate, true, "some checked");
-  assert.equal(line(), "1 of 5 checked.");
-  assert.equal($(".desk-search__pick-count").textContent, "1 of 5", "the count is set apart");
-  assert.ok(box(3).closest(".desk-search__row").classList.contains("desk-search__row--picked"), "the checked row is marked");
-  assert.equal(box(1).closest(".desk-search__row").classList.contains("desk-search__row--picked"), false);
-  assert.ok($(".desk-search__pick").classList.contains("desk-search__pick--some"), "the strip takes the rule");
-  assert.equal(await until(() => heard()), "1 of 5 checked.", "said once, politely");
-
-  toggle(all, true);
-  assert.equal(all.indeterminate, false);
-  assert.equal(all.checked, true);
-  assert.equal(line(), "All 5 checked.");
-  for (const v of [1, 2, 3, 4, 5]) assert.equal(box(v).checked, true);
-  assert.equal(pane.el.querySelectorAll(".desk-search__row--picked").length, 5);
-
-  toggle(all, false);
-  for (const v of [1, 2, 3, 4, 5]) assert.equal(box(v).checked, false);
-  assert.equal(pane.el.querySelectorAll(".desk-search__row--picked").length, 0);
-  assert.equal(line(), "Check the verses you want, or check all 5.");
-  assert.equal(await until(() => heard() === "No verses checked." && heard()), "No verses checked.");
-
-  toggle(box(1), true);
-  toggle(box(5), true);
-  const clear = $(".desk-search__pick-clear");
-  assert.equal(clear.hidden, false);
-  assert.equal(clear.textContent, "Clear checks");
-  click(clear);
-  assert.equal(line(), "Check the verses you want, or check all 5.");
-  assert.equal(box(1).checked || box(5).checked, false);
-  same(document.activeElement, all, "Clear checks hides itself, so focus goes to the box beside it");
-});
-
-test("E117: a new search starts with nothing checked, and one verse reads as one", async () => {
-  const { $, box, line, search } = await mount();
-  toggle(box(2), true);
-  await search("truth", 1);
-  assert.equal($(".desk-search__check-all").getAttribute("aria-label"), "Check the verse");
-  assert.equal(line(), "Check the verse to add it.");
-  toggle($(".desk-search__check"), true);
-  assert.equal(line(), "The verse is checked.");
-  await search("loved", 5);
-  assert.equal(box(2).checked, false, "the checks belonged to the other search");
-  assert.equal(line(), "Check the verses you want, or check all 5.");
-});
-
-test("E117: with nothing checked the buttons add nothing, are described by the line, and a press says why", async () => {
-  const { $, box, heard, store } = await mount();
-  const add = $(".desk-search__sheet--add");
-  const fresh = $(".desk-search__sheet--new");
-  assert.equal(add.hidden, true, "no Sheets pane shows a sheet");
-  assert.equal(fresh.hidden, false);
-  assert.ok(fresh.classList.contains("desk-search__btn--primary"), "New sheet stands alone as the primary");
-  assert.equal(fresh.getAttribute("aria-disabled"), "true");
-  assert.equal(fresh.disabled, false, "still focusable");
-  assert.equal(fresh.getAttribute("aria-describedby"), $(".desk-search__pick-line").id);
-  assert.equal(fresh.getAttribute("aria-label"), "New sheet of checked verses", "never “0 verses”");
-  assert.equal(fresh.querySelector(".desk-search__label").textContent, "New sheet of checked verses");
-
-  click(fresh);
-  await settle(30);
-  assert.equal(store.writes.length, 0, "nothing was added");
-  assert.equal(await until(() => heard()), "Check the verses you want, or check all 5.", "the press says why");
-
-  toggle(box(1), true);
-  toggle(box(2), true);
-  assert.equal(fresh.getAttribute("aria-disabled"), null);
-  assert.equal(fresh.getAttribute("aria-describedby"), null);
-  assert.equal(fresh.getAttribute("aria-label"), "New sheet of 2 verses");
-  // The width never moves: the labels it can read at other counts sit under it, unheard.
-  const room = [...fresh.querySelectorAll(".desk-search__label-room")];
-  assert.deepEqual(room.map((s) => s.textContent), ["New sheet of checked verses", "New sheet of all 5 verses"]);
-  for (const s of room) assert.equal(s.getAttribute("aria-hidden"), "true");
-});
-
-test("E117: with a Sheets pane showing a sheet, Add is the primary and New sheet the ordinary", async () => {
-  const { $, box, setTarget, pane } = await mount();
-  const add = $(".desk-search__sheet--add");
-  const fresh = $(".desk-search__sheet--new");
-  const pluses = () => [...pane.el.querySelectorAll(".desk-search__add")];
-  assert.ok(pluses().every((b) => b.hidden), "no + without a sheet to add to");
-
-  setTarget({ id: "s1", name: "Faith", ready: () => {} });
-  assert.equal(add.hidden, false);
-  assert.ok(add.classList.contains("desk-search__btn--primary"));
-  assert.equal(fresh.classList.contains("desk-search__btn--primary"), false, "one primary in the strip");
-  assert.equal(add.getAttribute("aria-label"), "Add checked verses to “Faith”");
+test("E117: with nothing chosen the add buttons are unavailable and a press says why", async () => {
+  const v = mount();
+  await searched(v);
+  click(v.selectBtn);
+  const add = v.$(".search-pickbar__add");
   assert.equal(add.getAttribute("aria-disabled"), "true");
-  assert.equal(pluses().length, 5);
-  assert.ok(pluses().every((b) => !b.hidden), "the + stays on every verse");
-
-  for (const v of [1, 2, 4]) toggle(box(v), true);
-  assert.equal(add.getAttribute("aria-label"), "Add 3 verses to “Faith”");
-  assert.equal(fresh.getAttribute("aria-label"), "New sheet of 3 verses");
-  assert.equal(add.getAttribute("aria-disabled"), null);
-
-  setTarget(null);
-  assert.equal(add.hidden, true);
-  assert.ok(fresh.classList.contains("desk-search__btn--primary"), "New sheet is the primary again");
-  assert.ok(pluses().every((b) => b.hidden));
+  click(add);
+  assert.equal(v.$(".search-pickbar__count").textContent, "Choose a result first.");
+  toggle(boxes(v.$$)[0], true);
+  assert.equal(add.hasAttribute("aria-disabled"), false);
 });
 
-test("E117: a long sheet name is cut only on screen: the whole name is the button's name and its tooltip", async () => {
-  const { $, box, setTarget } = await mount();
-  const name = "Tuesday evening group: the signs in John, weeks one to six";
-  setTarget({ id: "s1", name, ready: () => {} });
-  toggle(box(2), true);
-  const add = $(".desk-search__sheet--add");
-  const whole = `Add 1 verse to “${name}”`;
-  assert.equal(add.getAttribute("aria-label"), whole);
-  assert.equal(add.getAttribute("data-tip"), whole);
-  assert.equal(add.getAttribute("title"), "", "the shared tooltip, not the browser's");
-  assert.equal(add.querySelector(".desk-search__label").textContent, whole, "the words are all there; CSS ends them in “…”");
+test("Cancel ends Select and forgets the choices; a new search starts with none", async () => {
+  const v = mount();
+  await searched(v);
+  click(v.selectBtn);
+  toggle(boxes(v.$$)[0], true);
+  click(v.$(".search-pickbar__cancel"));
+  assert.equal(v.$(".search-pickbar").hidden, true);
+  assert.equal(boxes(v.$$).length, 0);
+  click(v.selectBtn);
+  assert.equal(v.$(".search-pickbar__count").textContent, "0 chosen");
 });
 
-test("E117: the + adds its one verse to the sheet a Sheets pane shows", async () => {
-  const sheet = createSheet({ title: "Faith", modules: [] }, { now: "2026-11-12T12:00:00.000Z", client: "web/test", contentVersion: "v1" });
+test("E117: with a Sheets pane showing a sheet, “Add to “name”” is the primary and Add to sheet… the other", async () => {
+  const v = mount();
+  await searched(v);
+  click(v.selectBtn);
+  const named = v.$(".search-pickbar__named");
+  assert.equal(named.hidden, true);
+  v.setTarget({ id: "s1", name: "Romans 8 study", ready: () => {} });
+  assert.equal(named.hidden, false);
+  assert.equal(named.textContent, "Add to “Romans 8 study”");
+  assert.ok(named.classList.contains("kit-btn--filled"));
+  assert.equal(v.$(".search-pickbar__add").classList.contains("kit-btn--filled"), false);
+  v.setTarget(null);
+  assert.equal(named.hidden, true);
+  assert.ok(v.$(".search-pickbar__add").classList.contains("kit-btn--filled"));
+});
+
+test("SH8-3: the named button adds the chosen verses to that sheet in one write, and Select ends", async () => {
+  const sheet = createSheet(
+    { title: "Study", modules: [makeModule("text", { html: "<p>Opening</p>" })] },
+    { now: "2026-11-09T12:00:00.000Z", client: "web/test", contentVersion: "v1" },
+  );
   const store = memoryStore([sheet]);
-  const { box, setTarget } = await mount({ store });
-  setTarget({ id: sheet.id, name: "Faith", ready: () => {} });
-  toggle(box(1), true); // a check doesn't change what the + adds
-  const plus = box(4).closest(".desk-search__row").querySelector(".desk-search__add");
-  assert.equal(plus.getAttribute("aria-label").includes("John 3:4"), true);
-  click(plus);
+  const v = mount({ store });
+  await searched(v);
+  v.setTarget({ id: sheet.id, name: "Study", ready: () => {} });
+  click(v.selectBtn);
+  toggle(boxes(v.$$)[0], true);
+  toggle(boxes(v.$$)[1], true);
+  click(v.$(".search-pickbar__named"));
   await until(() => store.writes.length);
-  const passages = store.writes[0].sheet.modules.filter((m) => m.type === "passage");
-  assert.equal(passages.length, 1);
-  assert.equal(passages[0].bookKey, "john");
-  assert.equal(passages[0].chapter, 3);
-  assert.equal(passages[0].verse, 4);
-  assert.equal(passages[0].endVerse, 4);
+  assert.equal(store.writes.length, 1, "one transaction");
+  const added = passagesOf(store.writes[0].sheet);
+  assert.equal(added.length, 1, "two neighboring verses are one passage");
+  assert.equal(added[0][0], "john");
+  assert.match(await said(), /Study/);
+  assert.equal(v.selectBtn.getAttribute("aria-pressed"), "false", "Select ended");
+  assert.deepEqual(v.shown, [], "a named add shows nothing");
 });
 
-test("E117: New sheet of N makes a sheet of the checked verses and shows it by E127's one rule", async () => {
-  const shown = [];
+test("E117, Q203: “Add to sheet…” opens a chooser whose New sheet makes a sheet and opens its place, with Undo", async () => {
   const store = memoryStore();
-  const showSheet = (id, from) => {
-    shown.push([id, from]);
-    return { outcome: "replaced", replaced: { kind: "greek" }, changed: true, undoLayout: () => {} };
-  };
-  const { $, box, paneId } = await mount({ store, showSheet });
-  toggle(box(1), true);
-  toggle(box(2), true);
-  toggle(box(4), true);
-  click($(".desk-search__sheet--new"));
-  await until(() => shown.length);
-  const sheet = store.writes[0].sheet;
-  assert.deepEqual(shown, [[sheet.id, paneId]], "env.showSheet, with this pane as the one asking");
-  const passages = sheet.modules.filter((m) => m.type === "passage");
-  assert.deepEqual(passages.map((p) => [p.verse, p.endVerse]), [[1, 2], [4, 4]], "only the checked verses, neighbors joined");
-  const said = await until(() => document.querySelector(".desk-undo__text")?.textContent);
-  assert.match(said, /in place of Greek\./, "the undo bar says which pane gave its place");
+  const v = mount({ store });
+  await searched(v);
+  click(v.selectBtn);
+  toggle(boxes(v.$$)[0], true);
+  click(v.$(".search-pickbar__add"));
+  const make = await until(() => [...document.querySelectorAll("button")].find((b) => b.textContent === "New sheet"));
+  click(make);
+  await until(() => store.writes.length);
+  assert.equal(passagesOf(store.writes[0].sheet).length, 1);
+  assert.match(store.writes[0].sheet.title, /loved/i, "named for the search");
+  const text = await said();
+  // Its place is open, so the bar says only what was made (the old panes'
+  // "own page" and "no room" went in Q319), with no link to where it is.
+  assert.doesNotMatch(text, /own page|no room|in place of/);
+  assert.deepEqual(v.shown, [store.writes[0].sheet.id], "the host was asked to show it");
+  assert.ok(!document.querySelector(".desk-undo a"), "no link: the reader is at the sheet");
+  assert.ok(document.querySelector(".desk-undo__undo"), "Undo is offered");
+});
+
+test("E298: an add to a kept sheet asks for the passages it put on to be brought into view, and a new sheet asks nothing", async () => {
+  const sheet = createSheet(
+    { title: "Study", modules: [makeModule("text", { html: "<p>Opening</p>" })] },
+    { now: "2026-12-08T12:00:00.000Z", client: "web/test", contentVersion: "v1" },
+  );
+  const store = memoryStore([sheet]);
+  const v = mount({ store });
+  await searched(v);
+  v.setTarget({ id: sheet.id, name: "Study", ready: () => {} });
+  click(v.selectBtn);
+  toggle(boxes(v.$$)[0], true);
+  click(v.$(".search-pickbar__named"));
+  await until(() => store.writes.length);
+  await said();
+  const put = store.writes[0].sheet.modules.filter((m) => m.type === "passage").map((m) => m.id);
+  assert.equal(put.length, 1);
+  assert.deepEqual(takeReveal(sheet.id, () => true), put, "the passage it put on, asked for by id");
+  assert.equal(takeReveal(sheet.id, () => true), null, "once");
+
+  const fresh = memoryStore();
+  const w = mount({ store: fresh });
+  await searched(w);
+  click(w.selectBtn);
+  toggle(boxes(w.$$)[0], true);
+  click(w.$(".search-pickbar__add"));
+  click(await until(() => [...document.querySelectorAll("button")].find((b) => b.textContent === "New sheet")));
+  await until(() => fresh.writes.length);
+  assert.equal(takeReveal(fresh.writes[0].sheet.id, () => true), null, "a new sheet opens at its top, which is them");
 });

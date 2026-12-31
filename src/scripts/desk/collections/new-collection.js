@@ -9,13 +9,14 @@
 //   Sheets pane's "New sheet" opens its templates in place. The command row's
 //   "New collection…" opens the same card in its pane.
 // - `openNewCollection`, the name window (name-window.js), for the ways in
-//   that have no list to open on: "Add to collection ▸ / New collection…"
-//   opens it from a passage with `firstMember` (the passage as a member, or
-//   an item) and a `lead` saying what the new collection will start with
-//   ("Luke 2:10 will be its first passage."), and the pick window's and My
-//   Notebook's lines open it too.
+//   that have no list to open on: the pick window's and the Notebook's
+//   "New collection…" open it with `members`, and `firstMember` (one member)
+//   with a `lead` saying what the new collection will start with ("Luke 2:10
+//   will be its first passage.") stays for one, though since E324 a passage
+//   starts a collection through Save's "New collection" field instead.
 //
-// Both draw their fields with `nameForm` (name-window.js): Name, which is
+// Both draw their fields with `nameForm` (name-window.js), the first through
+// `formUnderButton`, which "New label…" shares (E338): Name, which is
 // required, and an optional Description (E174). The module knows nothing of
 // the page: it writes through `store.change` and hands the new collection to
 // `onCreated`.
@@ -28,8 +29,7 @@
 import { collectionTooBig } from "../../../lib/desk-collection-format.mjs";
 import { createCollection } from "../../../lib/desk-collections.mjs";
 import { planSave } from "../../../lib/desk-store-core.mjs";
-import { make } from "../dom.js";
-import { nameForm, openNameWindow } from "./name-window.js";
+import { formUnderButton, openNameWindow } from "./name-window.js";
 
 const FAILED = "That couldn’t be saved in this browser, so nothing was made. Try again.";
 
@@ -54,7 +54,7 @@ async function writeNew({ store, ctx, name, description = "", members = [], onCr
     });
   } catch (err) {
     if (collectionTooBig(err)) return "That collection is too big to keep.";
-    console.error("Study Desk: the collection couldn’t be made", err);
+    console.error("Study: the collection couldn’t be made", err);
     return FAILED;
   }
   onCreated(made, store.lastEntry?.() ?? null);
@@ -64,11 +64,11 @@ async function writeNew({ store, ctx, name, description = "", members = [], onCr
 /**
  * Open the window. `ctx` is what a record is stamped with ({ client,
  * contentVersion }). `firstMember` becomes the collection's first member; `members`
- * (step 5: "Add these 12 to a collection…" and a label's shortcut) start it
+ * (step 5: "Add to collection…" on rows chosen, and a label's shortcut) start it
  * with several, or with a rule.
  * `onCreated(collection, entry)` is called after the write, with the history
  * entry that undoes it. `heading` names where the window was opened from:
- * from a passage it is "Add to collection".
+ * by default "Add to collection", the rows' command.
  *
  * @param {{ store: object, ctx: () => object,
  *   near?: { left: number, top: number } | null,
@@ -92,53 +92,26 @@ export function openNewCollection({ store, ctx, near = null, firstMember = null,
 
 /**
  * The list's form, opened in place under `opener` (E190), as a Sheets pane's
- * template chooser opens under "New sheet" (my-sheets.js, `templateChooser`).
- * Hidden until asked for. The opener says what pressing it does now, as New
- * sheet's does (E121): its own name and the primary look while the form is
- * shut, "Cancel" in the ordinary look while it is open, so the form's Create
- * is the view's one primary button then (E126). Cancel, the opener and Escape
- * close it, giving focus back to the opener; Create closes it and hands the
- * new collection to `onCreated`.
- *
- * The list is drawn again at every change to the notebook, so what the form
- * holds lives in `state` ({ open, name, description }), the host's, and a
- * form drawn again opens as the last one was left. `keys(name)` gives a
- * control's focus key ("new-name", "new-description", "new-create",
- * "new-cancel"), so the host can keep focus in a field across a redraw.
+ * template chooser opens under "New sheet" (my-sheets.js, `templateChooser`):
+ * `formUnderButton`'s (name-window.js), over the collection's fields. Create
+ * closes it and hands the new collection to `onCreated`.
  *
  * @param {{ store: object, ctx: () => object, opener: HTMLButtonElement, idSuffix?: string,
  *   state: { open: boolean, name: string, description: string },
  *   keys: (name: string) => string,
  *   onCreated: (collection: object, entry: object | null) => void }} options
- * @returns {HTMLElement & { toggle: () => void, show: (focus?: boolean) => void }}
+ * @returns {HTMLElement & { toggle: () => void, show: (focus?: boolean) => void, shut: () => void }}
  */
 export function newCollectionForm({ store, ctx, opener, idSuffix = "", state, keys, onCreated }) {
-  const id = `collectionNew${idSuffix ? `-${idSuffix}` : ""}`;
-  const shutName = opener.textContent;
-  const showState = (open) => {
-    opener.textContent = open ? "Cancel" : shutName;
-    opener.classList.toggle("desk-sheet__btn--primary", !open);
-    opener.setAttribute("aria-expanded", String(open));
-  };
-  const box = make("div", "desk-sheet__passage-form collection-page__new");
-  box.id = id;
-  // Cancel means it: what was typed goes with the form, as a cancelled
-  // window's words do, so the next "New collection" starts empty.
-  const close = () => {
-    state.open = false;
-    state.name = "";
-    state.description = "";
-    for (const input of inputs.values()) input.value = "";
-    problem.textContent = "";
-    box.hidden = true;
-    showState(false);
-    opener.focus();
-  };
-  const { form, inputs, problem, cancel, save } = nameForm({
-    id,
+  return formUnderButton({
+    id: `collectionNew${idSuffix ? `-${idSuffix}` : ""}`,
+    opener,
+    name: "New collection",
     submit: "Create",
-    fields: FIELDS.map((f) => ({ ...f, value: state[f.key] ?? "" })),
-    onSubmit: ({ name, description = "" }) =>
+    fields: FIELDS,
+    state,
+    keys,
+    onSubmit: ({ name, description = "" }, putAway) =>
       writeNew({
         store,
         ctx,
@@ -147,43 +120,9 @@ export function newCollectionForm({ store, ctx, opener, idSuffix = "", state, ke
         // The form is put away before the host takes over the view, as a
         // template picked shuts the Sheets chooser.
         onCreated: (made, entry) => {
-          state.open = false;
-          state.name = "";
-          state.description = "";
-          box.hidden = true;
-          showState(false);
+          putAway();
           onCreated(made, entry);
         },
       }),
-    onCancel: close,
-    onDone: () => {},
   });
-  form.setAttribute("aria-label", "New collection");
-  for (const [key, input] of inputs) {
-    input.dataset.focusKey = keys(`new-${key}`);
-    input.addEventListener("input", () => (state[key] = input.value));
-  }
-  cancel.dataset.focusKey = keys("new-cancel");
-  save.dataset.focusKey = keys("new-create");
-  box.addEventListener("keydown", (e) => {
-    if (e.key !== "Escape") return;
-    e.preventDefault();
-    e.stopPropagation();
-    close();
-  });
-  box.append(form);
-  opener.setAttribute("aria-controls", id);
-
-  const name = inputs.get("name");
-  /** Open it (it may be open already), focus in Name unless `focus` is false. */
-  box.show = (focus = true) => {
-    state.open = true;
-    box.hidden = false;
-    showState(true);
-    if (focus) name.focus();
-  };
-  box.toggle = () => (box.hidden ? box.show() : close());
-  box.hidden = !state.open;
-  showState(state.open);
-  return box;
 }

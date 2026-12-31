@@ -3,11 +3,12 @@
  * build-og-images.mjs — per-chapter / per-intro social share cards.
  *
  * Generates public/og/<slug>.png (1200×630) for every chapter page
- * (john-3.png), every book intro (john-intro.png), and the /apps promo page
- * (apps.png). Wired into the build before `astro build`; [slug].astro,
- * [book]-intro.astro and apps.astro reference the files via Layout's ogImage
- * prop. A website asset, NOT part of the app contract — it must never move
- * under public/api/.
+ * (john-3.png), every book intro (john-intro.png), the /apps promo page
+ * (apps.png), and the What's New page (whats-new-<id>.png, the newest
+ * entry's; renderWhatsNewCard). Wired into the build before `astro build`;
+ * [slug].astro, [book]-intro.astro, apps.astro and whats-new.astro reference
+ * the files via Layout's ogImage prop. A website asset, NOT part of the app
+ * contract — it must never move under public/api/.
  *
  * Design (owner-approved 2026-07-09, FIXLIST F3; reworked 2026-07-19 for
  * legibility when the card is scaled down to a phone-sized link preview).
@@ -41,6 +42,7 @@ import { fileURLToPath } from "node:url";
 import opentype from "opentype.js";
 import sharp from "sharp";
 import { BOOKS, bookKeyToLabel } from "../src/data/books.js";
+import { WHATS_NEW, cardHref, picturesOf } from "../src/lib/whats-new.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
@@ -294,6 +296,84 @@ async function renderAppsCard() {
     .toFile(path.join(OUT_DIR, "apps.png"));
 }
 
+/**
+ * The What's New share card: the newest entry's (src/lib/whats-new.mjs),
+ * written to its own address (cardHref), so a new entry's card is a new file
+ * and a link preview never keeps an old one. The chapter cards' lockup and
+ * footer; "What’s new" in green over the card's title in the hero's face,
+ * wrapped to three lines at most and sized to fit; and, when the card names
+ * one, the entry's picture at the right, as wide as the apps card's tile
+ * column allows, its corners rounded. Fraunces draws every word but the
+ * lockup and the footer, since the Inter subset has no comma or curly
+ * apostrophe. A title that won't fit three lines throws: shorten it.
+ */
+const NEWS_PICTURE = { x: 640, y: 228, width: 470, radius: 12 };
+
+function wrapTitle(text, size, maxWidth) {
+  const lines = [];
+  for (const word of text.split(/\s+/)) {
+    const tried = lines.length ? `${lines[lines.length - 1]} ${word}` : word;
+    if (lines.length && width(fraunces, tried, size) <= maxWidth) lines[lines.length - 1] = tried;
+    else lines.push(word);
+  }
+  return lines.every((line) => width(fraunces, line, size) <= maxWidth) ? lines : null;
+}
+
+async function renderWhatsNewCard() {
+  const entry = WHATS_NEW[0];
+  const card = entry?.card;
+  if (!card) throw new Error(`build-og-images: the newest What's New entry (${entry?.id}) has no card (src/pages/CLAUDE.md, "The What's New page," rule 5)`);
+  const picture = card.picture ? picturesOf(entry).find((p) => p.src === card.picture) : null;
+  const X = 90;
+  const colW = (picture ? NEWS_PICTURE.x - 60 : WIDTH - 90) - X;
+  const EYEBROW = "What’s new";
+  assertGlyphs(fraunces, EYEBROW);
+  assertGlyphs(fraunces, card.title);
+
+  let size = 80;
+  let lines = wrapTitle(card.title, size, colW);
+  while (size > 52 && (!lines || lines.length > 3)) {
+    size -= 2;
+    lines = wrapTitle(card.title, size, colW);
+  }
+  if (!lines || lines.length > 3) {
+    throw new Error(`build-og-images: the What's New card's title ${JSON.stringify(card.title)} doesn't fit three lines: shorten it`);
+  }
+
+  const e = EMBLEM;
+  const eyebrowY = 246;
+  const firstY = eyebrowY + Math.round(size * 1.2);
+  const step = Math.round(size * 1.1);
+  const barY = firstY + step * (lines.length - 1) + 40;
+  const siteW = width(inter, SITE, 42);
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${HEIGHT}" viewBox="0 0 ${WIDTH} ${HEIGHT}">
+<rect width="${WIDTH}" height="${HEIGHT}" fill="${INK}"/>
+${textPath(inter, WORDMARK, e.cx + e.r + 23, 131, 44, `fill="${CREAM}"`)}
+${textPath(fraunces, EYEBROW, X, eyebrowY, 48, `fill="${GREEN_LIGHT}"`)}
+${lines.map((line, i) => textPath(fraunces, line, X, firstY + step * i, size, `fill="${CREAM_BRIGHT}"`)).join("\n")}
+<rect x="${X + 4}" y="${barY}" width="180" height="10" fill="${GREEN}"/>
+${textPath(inter, SITE, 1110 - siteW, 582, 42, `fill="${GREEN_LIGHT}"`)}
+</svg>`;
+
+  const layers = [{ input: await logoAt(e.d), left: Math.round(e.cx - e.d / 2), top: Math.round(e.cy - e.d / 2) }];
+  if (picture) {
+    const { x, y, width: w, radius } = NEWS_PICTURE;
+    const h = Math.round((w * picture.height) / picture.width);
+    const corners = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><rect width="${w}" height="${h}" rx="${radius}" fill="#fff"/></svg>`);
+    const shot = await sharp(path.join(ROOT, "public", ...picture.src.split("/").filter(Boolean)))
+      .resize(w, h)
+      .composite([{ input: corners, blend: "dest-in" }])
+      .png()
+      .toBuffer();
+    layers.push({ input: shot, left: x, top: y });
+  }
+  await sharp(Buffer.from(svg))
+    .composite(layers)
+    // No palette: a screenshot's antialiased text bands when quantized.
+    .png({ compressionLevel: 9 })
+    .toFile(path.join(OUT_DIR, cardHref(entry).split("/").pop()));
+}
+
 const jobs = [];
 for (const [bookKey, chapterCount] of Object.entries(BOOKS)) {
   const label = bookKeyToLabel(bookKey);
@@ -313,7 +393,8 @@ for (let i = 0; i < jobs.length; i += CONCURRENCY) {
   );
 }
 await renderAppsCard();
+await renderWhatsNewCard();
 
 console.log(
-  `build-og-images: wrote ${jobs.length + 1} cards to public/og/ in ${((Date.now() - started) / 1000).toFixed(1)}s`,
+  `build-og-images: wrote ${jobs.length + 2} cards to public/og/ in ${((Date.now() - started) / 1000).toFixed(1)}s`,
 );

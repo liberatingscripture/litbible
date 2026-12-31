@@ -15,6 +15,11 @@ const { renderCopy } = await import("../src/scripts/desk/sheets/sheet-copy.js");
 const { readCopy } = await import("../src/scripts/desk/sheets/sheet-word.js");
 const { docHtml, docText } = await import("../src/lib/desk-sheet-doc.mjs");
 
+// Copy names Fraunces on every heading it writes (OS-21; desk-sheet-doc.test.js
+// holds the faces), so a heading is matched here with that style.
+const FACE = "font-family:Fraunces,Georgia,serif";
+const heading = (level, text, more = "") => new RegExp(`<h${level} style="${FACE}${more}">${text}</h${level}>`);
+
 const ctx = { client: "web/test", contentVersion: "v1", now: "2026-11-22T12:00:00.000Z" };
 const sheet = createSheet(
   {
@@ -46,14 +51,14 @@ test("Copy and the files read it as a level 3 heading, with its blank line in th
   const ref = doc.blocks.find((b) => b.type === "section" && b.text === "Matthew 25:31–46");
   assert.equal(ref.level, 3);
   const html = docHtml(doc);
-  assert.match(html, /<h2>Reading<\/h2>/);
-  assert.match(html, /<h3>Matthew 25:31–46<\/h3>/);
-  assert.doesNotMatch(html, /<h2>Matthew 25:31–46<\/h2>/);
+  assert.match(html, heading(2, "Reading"));
+  assert.match(html, heading(3, "Matthew 25:31–46"));
+  assert.doesNotMatch(html, /<h2[^>]*>Matthew 25:31–46<\/h2>/);
   assert.match(docText(doc), /Reading\n\nMatthew 25:31–46\n/, "a blank line still sets the passage apart in the plain text");
 });
 
 test("a section with no level stays an h2: the key terms' and the answer key's titles", () => {
   const html = docHtml({ blocks: [{ type: "section", text: "Key terms", flush: true }, { type: "section", text: "Answer key" }], size: 12 });
-  assert.match(html, /<h2 style="margin-top:0">Key terms<\/h2>/);
-  assert.match(html, /<h2>Answer key<\/h2>/);
+  assert.match(html, heading(2, "Key terms", ";margin-top:0"));
+  assert.match(html, heading(2, "Answer key"));
 });

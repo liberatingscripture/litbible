@@ -1,8 +1,8 @@
 // src/scripts/desk/sheets/sheet-slides.js
 //
 // A sheet as slides (STUDY-DESK-FIXES.md, E37 phase B; BVJ, 2026-11-06), for
-// the Slides group of "Save as ▾" on /sheets/. Loaded by sheet-page.js only
-// when a Slides item is chosen.
+// the Slides group of More's "Save as" on a sheet's row in Study. Loaded by
+// sheet-row.js only when a Slides item is chosen.
 //
 // `readSlides` reads present mode's own screens (sheet-present.js's
 // prepareDeck), so a slide shows what the room would see: each passage drawn
@@ -16,14 +16,14 @@
 // here, for a PDF) draw it.
 //
 // Slides are the room's, so they show the same whichever version is on
-// screen; only the leader's version has speaker notes (SEC3-3; BVJ,
-// 2026-11-07): saved from the participant version they carry no answers and
-// no Leader only parts, as the menu's "Participant version" line says.
+// screen; only the leader's copy has speaker notes (SEC3-3; BVJ,
+// 2026-11-07): saved from the participant's copy they carry no answers and
+// no Leader only parts, as the menu's "Participant’s copy" line says.
 
 import { DOC_CREDIT, docRuns } from "../../../lib/desk-sheet-doc.mjs";
 import { revealedWords, roomAddresses, roomCodes } from "../../../lib/desk-present.mjs";
 import { passageReference, sheetName } from "../../../lib/desk-sheet-passages.mjs";
-import { SLIDE, SLIDE_FONTS, SLIDE_LOOK, SLIDE_PT, bodyPoints, deckSlides, slideBoxes, slideParagraphs, titlePoints } from "../../../lib/desk-slides.mjs";
+import { SLIDE, SLIDE_LOOK, SLIDE_PT, bodyPoints, deckSlides, slideBoxes, slideParagraphs, titlePoints } from "../../../lib/desk-slides.mjs";
 import { qrSvg } from "../../../lib/qr-svg.mjs";
 import { rich } from "./sheet-copy.js";
 import { prepareDeck } from "./sheet-present.js";
@@ -117,7 +117,7 @@ async function codesWithPng(codes) {
       out.push({ ...c, png });
     } catch (err) {
       missing += 1;
-      console.error("Study Desk: a code to scan couldn't be drawn for the slides", err);
+      console.error("Study: a code to scan couldn't be drawn for the slides", err);
     }
   }
   return { codes: out, missing };
@@ -128,7 +128,7 @@ async function codesWithPng(codes) {
  * code on the first slide with its PNG.
  *
  * @param {object} sheet
- * @param {{ participant?: boolean }} [opts] the participant version is on screen: no speaker notes
+ * @param {{ participant?: boolean }} [opts] the participant's copy is on screen: no speaker notes
  */
 export async function readSlides(sheet, { participant = false } = {}) {
   const deck = await prepareDeck(sheet);
@@ -204,8 +204,8 @@ export async function readSlides(sheet, { participant = false } = {}) {
 /* ── The PDF: the slides printed, one to a page ───────────────────────── */
 
 // Every declaration is !important: print.css sets every color to black, every
-// background to none and every font to the serif, all !important, and only an
-// inline !important outranks that.
+// background to none and every element's face to the text face (a heading's to
+// Fraunces), all !important, and only an inline !important outranks that.
 const css = (o) =>
   Object.entries(o)
     .filter(([, v]) => v != null && v !== "")
@@ -224,7 +224,7 @@ function runHtml(run, look, holder) {
   if (run.script) span.lang = run.script === "greek" ? "grc" : "he";
   span.style.cssText = css({
     color: run.color ?? look.color,
-    "font-family": run.script ? '"Cardo", "Times New Roman", serif' : look.font,
+    "font-family": look.font,
     "font-weight": run.b ? "700" : null,
     "font-style": run.i ? "italic" : null,
     "text-decoration": [run.u ? "underline" : "", run.s ? "line-through" : ""].join(" ").trim() || null,
@@ -262,10 +262,10 @@ function boxEl(box, paras, { pt, color, font, b = false, i = false, align = null
       "font-size": p.scale !== 1 ? `${p.scale}em` : null,
       "font-weight": p.b ? "700" : null,
       "font-style": p.i ? "italic" : null,
-      "font-family": p.heading ? `"${SLIDE_FONTS.heading}", ${SLIDE_FONTS.headingFallback}, serif` : null,
+      "font-family": p.heading ? HEAD_FONT : null,
     });
     if (p.list) pe.append(make("span", "sheet-slide__mark", p.list.label));
-    const pFont = p.heading ? `"${SLIDE_FONTS.heading}", ${SLIDE_FONTS.headingFallback}, serif` : font;
+    const pFont = p.heading ? HEAD_FONT : font;
     if (p.list) pe.firstChild.style.cssText = css({ color, "font-family": pFont });
     for (const run of p.runs) runHtml(run, { color, font: pFont }, pe);
     inner.append(pe);
@@ -276,8 +276,12 @@ function boxEl(box, paras, { pt, color, font, b = false, i = false, align = null
 }
 
 const plain = (text) => [{ runs: docRuns([{ t: "text", text: text ?? "" }]), marL: 0, indent: 0, scale: 1, list: null }];
-const TEXT_FONT = '"Crimson Text", Georgia, serif';
-const HEAD_FONT = `"${SLIDE_FONTS.heading}", ${SLIDE_FONTS.headingFallback}, serif`;
+// Present mode's faces, the ones the files name (SLIDE_FONTS), here by the
+// screen's own tokens, whose families carry Greek and Hebrew by range
+// (greek-hebrew-fonts.css: Source Sans 3's Greek and Noto Sans Hebrew in the
+// words, Cardo in a title), so a run of either names no face of its own.
+const TEXT_FONT = "var(--font-text)";
+const HEAD_FONT = "var(--font-display)";
 
 function slideEl(slide) {
   const el = make("section", "sheet-slide");

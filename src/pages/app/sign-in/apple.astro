@@ -29,7 +29,10 @@
 //
 // Without Layout's pre-paint script a theme forced in the Display tray isn't
 // applied: the page follows the device's light or dark setting, which
-// global.css's dark block already covers.
+// tokens.css's dark blocks already cover. tokens.css comes first, as in
+// Layout.astro: since Featherboa the colors, sizes, and faces' names are
+// there, and global.css alone would draw this page without them.
+import "../../../styles/tokens.css";
 import "../../../styles/global.css";
 import "../../../styles/pages/app-return.css";
 ---

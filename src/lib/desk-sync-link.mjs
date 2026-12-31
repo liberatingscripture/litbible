@@ -4,7 +4,9 @@
 // plan's step 4g). Pure, and small on purpose: the notebook's store and the
 // desk's first stage read it to decide whether to download the connector at
 // all, so nothing here may import the connector, the sync rules, or the
-// encryption.
+// encryption. The header's account entry reads it too, on every page where
+// accounts are open: the link where Study runs, and the account page's own
+// sign-in where it doesn't (`peekSignedIn`).
 //
 // THE LINK is one value in the notebook's own meta store (the `meta` table of
 // the `lit-desk` database, beside "last backed up"), under SYNC_META:
@@ -229,7 +231,50 @@ export function dotsFrom(kept, link) {
  *
  * @param {{ idb: IDBFactory, link: string, timeout?: number }} options
  */
-export function peekDots({ idb, link, timeout = 3000 }) {
+export const peekDots = ({ idb, link, timeout = 3000 }) => peekKv({ idb, keys: ["link", "dots", "news", "seen"], timeout }).then((kept) => (kept ? dotsFrom(kept, link) : null));
+
+/**
+ * Whether the account page's own sign-in stands in this browser (`account` in
+ * the sync's database, src/scripts/desk/sync/sync-db.js): what a phone or a
+ * tablet keeps once it signs in, since only Study links a notebook, so that
+ * its header can say it is signed in (BVJ, 2026-12-19: “they should be able
+ * to tell if the device is signed in or not and give access to the account
+ * settings”). A sign-in whose end has passed is none: a session that only
+ * signs in is never made longer (STUDY-DESK-ENCRYPTION.md, "How long a
+ * session lasts"), so its end is the one it was given. Nor is one kept for a
+ * service this page may not use. Yes or no: the token is never handed on.
+ *
+ * @param {unknown} kept the stored value
+ * @param {{ pageOrigin: string, now: number }} at
+ */
+export function signedInFrom(kept, { pageOrigin, now }) {
+  if (!kept || typeof kept !== "object" || kept.v !== 1) return false;
+  if (typeof kept.token !== "string" || !kept.token) return false;
+  if (!allowedService(kept.service, pageOrigin)) return false;
+  const end = typeof kept.expires === "string" ? Date.parse(kept.expires) : NaN;
+  return !(end <= now);
+}
+
+/**
+ * The same, read without the account page and without creating the database:
+ * for the header's account entry where Study isn't. False where it can't tell.
+ *
+ * @param {{ idb: IDBFactory, pageOrigin: string, now?: number, timeout?: number }} options
+ * @returns {Promise<boolean>}
+ */
+export const peekSignedIn = ({ idb, pageOrigin, now = Date.now(), timeout = 3000 }) =>
+  peekKv({ idb, keys: ["account"], timeout }).then((kept) => (kept ? signedInFrom(kept.account, { pageOrigin, now }) : false));
+
+/**
+ * Values from the sync's own database, read without the sync and without
+ * creating the database (holdsDatabase says why): an object of the keys asked
+ * for, or null where the browser holds no such database or it can't be read.
+ * Only the sync and the account page make it, with its tables.
+ *
+ * @param {{ idb: IDBFactory, keys: string[], timeout: number }} options
+ * @returns {Promise<Record<string, unknown> | null>}
+ */
+function peekKv({ idb, keys, timeout }) {
   return new Promise((resolve) => {
     let done = false;
     const finish = (answer, db = null) => {
@@ -254,7 +299,6 @@ export function peekDots({ idb, link, timeout = 3000 }) {
         finish(null);
         return;
       }
-      // Never made here: only a browser that is linked has one, made by the sync with its tables.
       open.onupgradeneeded = () => open.transaction.abort();
       open.onerror = (e) => {
         e?.preventDefault?.();
@@ -268,13 +312,13 @@ export function peekDots({ idb, link, timeout = 3000 }) {
           const tx = db.transaction(SYNC_KV, "readonly");
           const store = tx.objectStore(SYNC_KV);
           const kept = {};
-          for (const key of ["link", "dots", "news", "seen"]) {
+          for (const key of keys) {
             const req = store.get(key);
             req.onsuccess = () => {
               kept[key] = req.result;
             };
           }
-          tx.oncomplete = () => finish(dotsFrom(kept, link), db);
+          tx.oncomplete = () => finish(kept, db);
           tx.onerror = () => finish(null, db);
           tx.onabort = () => finish(null, db);
         } catch {

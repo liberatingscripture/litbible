@@ -330,8 +330,9 @@ test("a pick in the window adds the passage as a flyout pick does, with the undo
   assert.deepEqual([passages[0].bookKey, passages[0].chapter, passages[0].verse, passages[0].endVerse], ["john", 3, 16, 16]);
   assert.equal(barText(), "John 3:16 added to “S0.”");
   const link = document.querySelector(".desk-undo__link");
-  assert.match(link?.textContent ?? "", /^Open the sheet\b/);
-  assert.match(link.getAttribute("href"), new RegExp(`/sheets/\\?id=${encodeURIComponent(s0.id)}$`));
+  // "Open sheet" (CT-05), to the sheet's place in Study (Phase 11d).
+  assert.match(link?.textContent ?? "", /^Open sheet\b/);
+  assert.match(link.getAttribute("href"), new RegExp(`/study/\\?sheet=${encodeURIComponent(s0.id)}$`));
   assert.equal(focused() === document.querySelector("#v16"), true, "focus is on the verse number, not the page");
 });
 
@@ -386,7 +387,7 @@ test("E172: Create makes the sheet with the title typed, holding the passage, sa
     [["passage", "john", 3, 16, 16]],
   );
   assert.equal(barText(), "John 3:16 added to “Lent study.”");
-  assert.match(document.querySelector(".desk-undo__link").getAttribute("href"), new RegExp(`/sheets/\\?id=${encodeURIComponent(made.id)}$`));
+  assert.match(document.querySelector(".desk-undo__link").getAttribute("href"), new RegExp(`/study/\\?sheet=${encodeURIComponent(made.id)}$`));
   assert.equal(focused() === document.querySelector("#v16"), true, "focus is on the verse number");
 });
 

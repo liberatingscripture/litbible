@@ -16,7 +16,7 @@
 // scripture or its notes, and they pass through the pipeline's whitespace
 // collapsing and bracket stripping untouched (neither is whitespace). They are
 // not "\n"-style sentinels: only the copies that paste as rich text ever insert
-// them, so Share…, a verse image and a link never see one.
+// them, so Share text…, a verse image and a link never see one.
 //
 // Italics and bold (bold is rare, but a few verses and notes carry it), plus the
 // two superscripts the page itself shows: the verse numbers a range carries

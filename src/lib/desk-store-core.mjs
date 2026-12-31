@@ -13,6 +13,8 @@
 // builds its own plan; planWrite is what checks it before the shell commits it.
 
 import { BOOK_ORDER, bookKeyToLabel } from "../data/books.js";
+import { verseCount } from "../data/verse-counts.js";
+import { isVerseGap } from "../data/verse-gaps.js";
 import { chapterPath, isChapterAddress } from "./desk-passage.mjs";
 import { editRecord, emptyTrashRecord, restoreFromTrash, trashRecord, validateRecord } from "./desk-records.mjs";
 
@@ -93,9 +95,10 @@ export function planDelete(record, ctx) {
 /**
  * The bookmarks on one verse. `except` is the id of the one this tab is
  * following: it only rests at its verse and does not belong to it until the
- * follow ends (BVJ, 2026-11-04), so the verse's menu and the rule below leave it
- * out. A verse holds at most one bookmark that stays put and one that moves,
- * but a copy can bring more.
+ * follow ends (BVJ, 2026-11-04), so the verse menu's lines and Remove leave it
+ * out. It still counts as the verse's one (BVJ, 2026-12-05, Q485), so the
+ * rules below take no `except`. A verse holds at most one bookmark (every
+ * bookmark moves, since E324), but a copy can bring more.
  */
 export function bookmarksOn(records, { bookKey, chapter, verse }, { except = null } = {}) {
   return (records ?? []).filter(
@@ -104,51 +107,99 @@ export function bookmarksOn(records, { bookKey, chapter, verse }, { except = nul
   );
 }
 
-/** Whether a bookmark is of the kind that moves (its "Move as I read" is on). */
-const movesKind = (r) => r?.follow === true;
-
-/**
- * Which values of "Move as I read" a bookmark on this verse may take: the kind
- * the verse doesn't already hold (BVJ, 2026-11-04). Its own value is always
- * allowed, so a bookmark that is already a second of its kind can be edited.
- * `except` is the bookmark being followed, who doesn't count.
- *
- * @returns {{ moves: boolean, stays: boolean }}
- */
-export function followChoices(records, record, { except = null } = {}) {
-  const others = bookmarksOn(records, record, { except }).filter((r) => r.id !== record.id);
-  const mine = movesKind(record);
-  return {
-    moves: mine || !others.some(movesKind),
-    stays: !mine || !others.some((r) => !movesKind(r)),
-  };
-}
-
 /**
  * Bookmark a verse, planned over the notebook as it is now (`records`, read in
  * the same transaction as the write): the new bookmark, or null and nothing
- * written when the verse already holds one of its kind (it stays put, or it
- * moves), so a second press, or a press before the panel has read the chapter,
- * never saves two (BA16). `except` is the bookmark this tab is following.
+ * written when the verse already holds one, so a second press, or a press
+ * before the panel has read the chapter, never saves two (BA16). The bookmark
+ * this tab is following counts where it rests (BVJ, 2026-12-05, Q485).
  */
-export function planBookmark(records, record, options = {}) {
-  const same = bookmarksOn(records, record, options).some((r) => movesKind(r) === movesKind(record));
-  return same ? null : planSave(record);
+export function planBookmark(records, record) {
+  return bookmarksOn(records, record).length ? null : planSave(record);
+}
+
+/**
+ * Whether another bookmark is on `record`'s verse. The bookmark this tab
+ * follows lands on any verse as the reader reads, but it can't be left on one
+ * that already has a bookmark (BVJ, 2026-12-05, Q485), so a verse never keeps
+ * two.
+ */
+export function anotherMovesOn(records, record) {
+  return bookmarksOn(records, record).some((r) => r.id !== record.id);
+}
+
+/* ── Saved passages (kind 13; E324) ─────────────────────────────────── */
+
+/** The last verse a record covers. */
+const lastVerse = (r) => r.endVerse ?? r.verse;
+
+/**
+ * The saved passages on exactly these verses (`{ bookKey, chapter, verse,
+ * endVerse? }`). Saved passages may overlap, but two on exactly the same
+ * verses are one too many (BVJ, 2026-12-12): Save on verses already saved
+ * offers Unsave instead. A copy can still bring a second.
+ */
+export function savedOn(records, place) {
+  const end = lastVerse(place);
+  return (records ?? []).filter(
+    (r) =>
+      r?.kind === "savedPassage" &&
+      r.bookKey === place.bookKey &&
+      r.chapter === place.chapter &&
+      r.verse === place.verse &&
+      lastVerse(r) === end,
+  );
+}
+
+/** The saved passages that cover `verse` of a chapter, however many verses each holds. */
+export function savedCovering(records, { bookKey, chapter, verse }) {
+  return (records ?? []).filter(
+    (r) => r?.kind === "savedPassage" && r.bookKey === bookKey && r.chapter === chapter && r.verse <= verse && lastVerse(r) >= verse,
+  );
+}
+
+/**
+ * Save a passage, planned over the notebook as it is now: the new saved
+ * passage, or null and nothing written when those exact verses are saved
+ * already, so a second press never saves two.
+ */
+export function planSavePassage(records, record) {
+  return savedOn(records, record).length ? null : planSave(record);
+}
+
+/**
+ * Where the bookmark this tab follows rests when the reader is at `pos`
+ * (`{ bookKey, chapter, verse }`): that verse, unless another bookmark that
+ * moves is on it. Then it steps aside to the nearest verse before it in the
+ * chapter without one, or at a chapter's start the nearest after it, passing
+ * over a verse the LIT leaves out (BVJ, 2026-12-05, Q486). So however a
+ * follow ends, a closed tab included, which runs no code, its verse is left
+ * with one bookmark that moves. Null when every verse of the chapter has one.
+ * `records` are the chapter's.
+ */
+export function restingPlace(records, record, pos) {
+  const free = (verse) =>
+    !isVerseGap(pos.bookKey, pos.chapter, verse) &&
+    !anotherMovesOn(records, { id: record.id, bookKey: pos.bookKey, chapter: pos.chapter, verse });
+  if (free(pos.verse)) return pos;
+  for (let verse = pos.verse - 1; verse >= 1; verse--) if (free(verse)) return { ...pos, verse };
+  const last = verseCount(pos.bookKey, pos.chapter);
+  for (let verse = pos.verse + 1; verse <= last; verse++) if (free(verse)) return { ...pos, verse };
+  return null;
 }
 
 /**
  * Remove a bookmark on a verse, each through its trash record, so the mark
- * goes from the margin (BA16). Given `id`, that one and any identical copy a
- * sync brought (the same name and kind); else every one the verse holds.
- * Null when there is none. `trash` lists the trash records.
+ * goes from the margin (BA16). Given `id`, that one and any other a sync
+ * brought to the verse; else every one the verse holds (the one this tab
+ * rests there, `except`, never). Null when there is none. `trash` lists the
+ * trash records.
  */
 export function planUnbookmark(records, place, ctx, { id = null, except = null } = {}) {
   const held = bookmarksOn(records, place, { except });
-  const chosen = id ? held.find((r) => r.id === id) : null;
   // Asked for one that isn't on the verse (it went, or it is the one resting): nothing is removed.
-  if (id && !chosen) return null;
-  const targets = chosen ? held.filter((r) => r.id === id || ((r.label ?? "") === (chosen.label ?? "") && movesKind(r) === movesKind(chosen))) : held;
-  const plans = targets.map((r) => planDelete(r, ctx));
+  if (id && !held.some((r) => r.id === id)) return null;
+  const plans = held.map((r) => planDelete(r, ctx));
   if (!plans.length) return null;
   return {
     put: plans.flatMap((p) => p.put),
@@ -416,17 +467,6 @@ export function recordHref(r) {
   return r.endVerse && r.endVerse !== r.verse ? `${path}#v${r.verse}-${r.endVerse}` : `${path}#v${r.verse}`;
 }
 
-/**
- * The Read View link for a record on the text: the verse in its book's Read
- * View (`/read/romans/#romans-8-v3`, Read View's own verse ids), or the
- * chapter (`#ch-8`) for one with no verse. Null for one not on the text.
- */
-export function recordReadHref(r) {
-  if (!isChapterAddress(r?.bookKey, r?.chapter)) return null;
-  const path = `/read/${r.bookKey}/`;
-  return r.verse ? `${path}#${r.bookKey}-${r.chapter}-v${r.verse}` : `${path}#ch-${r.chapter}`;
-}
-
 const KIND_NAMES = {
   highlight: "Highlight",
   note: "Note",
@@ -435,8 +475,9 @@ const KIND_NAMES = {
   markRule: "Mark rule",
   label: "Label",
   sheet: "Sheet",
-  footnotePin: "Pinned footnote",
+  footnotePin: "Saved footnote",
   collection: "Collection",
+  savedPassage: "Saved passage",
 };
 
 /** What a reader calls a record's kind. An unknown kind is just "Item". */
@@ -447,13 +488,14 @@ export function kindName(kind) {
 /**
  * The verb for taking a record away, so every surface speaks the same one
  * (Audit 2, CP-7): a mark put on the text (a bookmark, a highlight) is
- * removed, a pinned footnote is unpinned, and anything the reader typed or
+ * removed, a saved passage or footnote is unsaved (E324), and anything the reader typed or
  * named (a note, a label, a sheet, a collection) is deleted. [button, past tense].
  */
 const TAKE_OFF = {
   bookmark: ["Remove", "removed"],
   highlight: ["Remove", "removed"],
-  footnotePin: ["Unpin", "unpinned"],
+  footnotePin: ["Unsave", "unsaved"],
+  savedPassage: ["Unsave", "unsaved"],
   collection: ["Delete", "deleted"],
 };
 export function takeOff(kind) {

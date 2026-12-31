@@ -8,6 +8,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
+import { namesOf } from "../scripts/lib/kit-lists.mjs";
 import {
   GLYPH_WIDTH, PILL_EDGE, PILL_OFFSET, PIN_FALLBACK, PIN_MARGIN, footnotePillPlace,
 } from "../src/lib/desk-footnote-pills.mjs";
@@ -62,18 +63,25 @@ test("Pin is never placed anywhere but the left margin, and never off the window
   }
 });
 
-// GLYPH_WIDTH restates desk.css: a 14px glyph, 8px of padding each side, a 1px border.
-test("GLYPH_WIDTH matches the thumbtack pill desk.css draws", () => {
+// GLYPH_WIDTH restates desk.css and the kit: a 14px glyph, 8px of padding
+// each side (desk.css, a spacing step from tokens.css), and the 1px edge of
+// the kit's tinted chip (kit.css).
+test("GLYPH_WIDTH matches the thumbtack pill desk.css and the kit draw", () => {
   const css = readFileSync(new URL("../src/styles/desk.css", import.meta.url), "utf8");
+  const kit = readFileSync(new URL("../src/styles/kit.css", import.meta.url), "utf8");
+  const tokens = readFileSync(new URL("../src/styles/tokens.css", import.meta.url), "utf8");
   const rule = /\.desk-pin--glyph \{([^}]*)\}/.exec(css)[1];
-  const pad = /padding: \d+px (\d+)px;/.exec(rule);
-  assert.ok(pad, "side padding in px");
-  const border = /\.desk-pin \{[^}]*border: (\d+)px solid/.exec(css);
-  const glyph = /ICON_PIN = `<svg[^>]*\swidth="(\d+)"/.exec(
+  const side = /padding: \S+ (\S+);/.exec(rule)?.[1] ?? "";
+  const step = /^var\(--space-(\d)\)$/.exec(side);
+  const pad = Number(step ? new RegExp(`--space-${step[1]}:\\s*(\\d+)px;`).exec(tokens)?.[1] : /^(\d+)px$/.exec(side)?.[1]);
+  assert.ok(Number.isFinite(pad), "side padding, a step or px");
+  assert.ok(namesOf(kit, "tinted").includes(".desk-pin"), "Pin is the kit's tinted chip");
+  const border = /:is\(\.kit-btn--tinted,[^{]*\{[^}]*border: (\d+)px solid/.exec(kit);
+  const glyph = /ICON_PIN = icon\("pin", \{ size: (\d+) \}\)/.exec(
     readFileSync(new URL("../src/scripts/desk/pins.js", import.meta.url), "utf8"),
   );
   assert.ok(border && glyph, "the border and the glyph's width");
-  assert.equal(Number(glyph[1]) + 2 * Number(pad[1]) + 2 * Number(border[1]), GLYPH_WIDTH);
+  assert.equal(Number(glyph[1]) + 2 * pad + 2 * Number(border[1]), GLYPH_WIDTH);
 });
 
 test("desk.css never draws Pin on the note's line", () => {
@@ -89,7 +97,7 @@ test("E82: Pin shows on hover, focus, a link's target and while pinned, and is h
   const pin = "\\.footnotes > li\\.desk-fn";
   assert.match(css, new RegExp(`\\n${pin} > \\.desk-fn-pills > \\.desk-pin \\{\\s*opacity: 0;`));
   // It waits before hiding, so the pointer can cross the text-width line to reach it.
-  assert.match(css, /transition: opacity 120ms ease-out 400ms;/);
+  assert.match(css, /transition: opacity var\(--dur-quick\) var\(--ease\) 400ms;/);
   const shown = new RegExp(
     `${pin}:hover > \\.desk-fn-pills > \\.desk-pin,\\s*` +
       `${pin}:focus-within > \\.desk-fn-pills > \\.desk-pin,\\s*` +
@@ -98,7 +106,8 @@ test("E82: Pin shows on hover, focus, a link's target and while pinned, and is h
   );
   assert.match(css, shown);
   // Never taken out of the tab order or the layout.
-  const block = css.slice(css.indexOf("/* Pin shows only for the footnote"), css.indexOf("/* The popover:"));
+  const block = css.slice(css.indexOf("/* Pin shows only for the footnote"), css.indexOf("/* This verse: under the note's words"));
+  assert.ok(block.length > 0 && block.length < 4000, "the block is the Pin's own rules");
   assert.equal(/display:\s*none|visibility:\s*hidden/.test(block), false);
   // The space between Pin and its footnote belongs to the row's hover.
   assert.match(css, /\.footnotes > li\.desk-fn > \.desk-fn-pills \{[^}]*right: 100%;\s*padding-right: 14px;/);

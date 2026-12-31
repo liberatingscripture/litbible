@@ -21,6 +21,7 @@
 import { BOOKS, BOOK_ORDER } from "../data/books.js";
 import { passageFromVerses } from "./desk-sheet-passages.mjs";
 import { SHEET_LIMITS } from "./desk-sheet-format.mjs";
+import { againNote } from "./desk-sheet-add.mjs";
 
 const ORDER = new Map(BOOK_ORDER.map((key, i) => [key, i]));
 
@@ -171,14 +172,17 @@ const quoted = (name) => String(name ?? "").replace(/“/g, "‘").replace(/”/
  * `leftOut` counts the passages the sheet had no room for, and `unread` the
  * chapters whose last verse couldn't be read (passagesFromChapters' `unknown`),
  * told apart, since only the first has anything to do with the limit (BA131).
+ * `again` counts the passages the sheet held already, which go on again and
+ * are said (`againNote`; E302).
  *
- * @param {{ made: boolean, name: string, added: number, leftOut?: number, unread?: number }} what
+ * @param {{ made: boolean, name: string, added: number, leftOut?: number, unread?: number, again?: number }} what
  */
-export function gatherMessage({ made, name, added, leftOut = 0, unread = 0 }) {
+export function gatherMessage({ made, name, added, leftOut = 0, unread = 0, again = 0 }) {
   const lead = made
     ? `Made “${quoted(name)}” with ${plural(added, "passage", "passages")}.`
     : `Added ${plural(added, "passage", "passages")} to “${quoted(name)}.”`;
   const parts = [lead];
+  if (again > 0) parts.push(againNote(again, added).trim());
   if (leftOut) {
     const rest = `${leftOut} more ${leftOut === 1 ? "passage" : "passages"} didn’t fit`;
     parts.push(`${rest}, since a sheet holds at most ${SHEET_LIMITS.modules} parts.`);

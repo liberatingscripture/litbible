@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 /**
  * build-apps-qr.mjs — regenerates public/images/apps-qr.svg, the QR code the
- * app announcement (src/components/AppsLaunchPopover.astro) shows on a
- * computer, so a reader can point their phone at it and land on /apps.
+ * app announcement (src/components/AppsLaunchPopover.astro, retired and kept
+ * unimported since 2026-12-04) shows on a computer, so a reader can point
+ * their phone at it and land on /apps.
  *
  * Deliberately NOT part of `npm run build`, the same arrangement as
  * build:favicons: the output is a committed static file that only changes

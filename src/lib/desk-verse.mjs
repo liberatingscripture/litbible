@@ -82,7 +82,7 @@ export function gapNote(candidates, chapter, verse) {
 
 /**
  * How many of the reader's notes cover each verse: a Map from verse number to
- * count. Only notes count (a bookmark marks a place and says nothing), and a
+ * count. Only notes count (a bookmark or a saved passage marks a place and says nothing), and a
  * note on verses 3 to 5 counts once on each of 3, 4 and 5. A verse no note
  * covers is not in the map.
  */
@@ -138,6 +138,21 @@ export function bookmarkedVerses(records, { except = null } = {}) {
   return verses;
 }
 
+/**
+ * The verses a saved passage covers, as a Set (E324): every verse of each one,
+ * however many overlap.
+ */
+export function savedVerses(records) {
+  const verses = new Set();
+  for (const r of records ?? []) {
+    if (r?.kind !== "savedPassage") continue;
+    const s = span(r);
+    if (!s) continue;
+    for (let v = s.from; v <= s.to; v++) verses.add(v);
+  }
+  return verses;
+}
+
 /** "yellow", "yellow and pink", "yellow, green, and pink": the Oxford comma (BVJ, 2026-10-14). */
 function joinWords(words) {
   if (words.length < 2) return words.join("");
@@ -151,7 +166,8 @@ function joinWords(words) {
  * 2026-10-27): "Verse 1", "Verse 28, bookmarked", "Verse 1, highlighted
  * yellow", "Verse 1, 1 note of mine", "Verse 1, bookmarked, highlighted yellow
  * and pink, 2 notes of mine". `bookmarked` is whether the verse holds one (see
- * bookmarkedVerses). `colors` is a list of colour names as highlightColors gives
+ * bookmarkedVerses), and `saved` whether a saved passage covers it (savedVerses,
+ * E324: "Verse 3, saved"). `colors` is a list of colour names as highlightColors gives
  * them. A missing or empty list, and a missing count, are none. Colours are
  * named in COLORS order whatever order they arrive in, and a name not in COLORS
  * is left out, so the label always matches what the page draws.
@@ -163,12 +179,13 @@ function joinWords(words) {
  * changed since I marked it" or "… 2 changed since I marked them". None adds
  * nothing.
  */
-export function verseLabel(verse, noteCount, colors = [], changed = 0, bookmarked = false) {
+export function verseLabel(verse, noteCount, colors = [], changed = 0, bookmarked = false, saved = false) {
   const n = Number(noteCount) || 0;
   const c = Number(changed) || 0;
   const shown = COLORS.filter((color) => (colors ?? []).includes(color));
   const parts = [`Verse ${verse}`];
   if (bookmarked) parts.push("bookmarked");
+  if (saved) parts.push("saved");
   if (shown.length) parts.push(`highlighted ${joinWords(shown)}`);
   if (n > 0) parts.push(`${n} ${n === 1 ? "note" : "notes"} of mine`);
   if (c > 0) parts.push(`${c} changed since I marked ${c === 1 ? "it" : "them"}`);

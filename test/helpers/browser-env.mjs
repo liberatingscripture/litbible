@@ -9,7 +9,7 @@
 // `await import(...)` so the hooks are in place first.
 //
 //   import { settle, resetDom } from "./helpers/browser-env.mjs";
-//   const { createKeptList } = await import("../src/scripts/desk/kept-list.js");
+//   const { createNotebookList } = await import("../src/scripts/desk/notebook-list.js");
 //
 // It is not a full browser: no layout (sizes are 0), no IndexedDB (use
 // fake-indexeddb, or a fake store), and focus moves only by `.focus()`.
@@ -62,6 +62,22 @@ export async function settle(ms = 0) {
   await new Promise((r) => setTimeout(r, ms));
   await new Promise((r) => window.requestAnimationFrame(() => r()));
   await new Promise((r) => setTimeout(r, 0));
+}
+
+/**
+ * Waits until Study (desk-page.js, just imported) has drawn: its "Loading
+ * Study…" line gone and a pane in its place, then `settle(80)` for what
+ * follows. It opens the notebook first, which a busy computer can take longer
+ * over than any fixed wait allows, and a test that went on then read an empty
+ * page.
+ */
+export async function studyDrawn(ms = 10000) {
+  const end = Date.now() + ms;
+  while (document.querySelector(".desk-page__loading") || !document.querySelector(".desk-ws__panes > .desk-pane")) {
+    if (Date.now() > end) throw new Error("timed out waiting for Study to draw");
+    await new Promise((r) => setTimeout(r, 10));
+  }
+  await settle(80);
 }
 
 /** An empty body and a fresh address, between tests. */

@@ -134,7 +134,7 @@ test("traditionalWord: lowercase, without the glossary's disambiguator", () => {
   assert.equal(traditionalWord({ traditional: "Good [2]" }), "good");
   assert.equal(traditionalWord({ traditional: "Gehenna/Hell" }), "gehenna/hell");
   assert.equal(traditionalWord(null), "");
-  assert.equal(traditionalHint("believe"), "traditionally believe");
+  assert.equal(traditionalHint("believe"), "traditionally ‘believe’");
 });
 
 test("markChoices: the family words the mark's verse holds, each pair once", () => {

@@ -67,7 +67,7 @@ export function containsPhrase(text, phrase) {
 }
 
 /**
- * Every place a blank's words print on the participant version.
+ * Every place a blank's words print on the participant's copy.
  *
  * @param {{ passageId: string, ref: string, exact: string, telltale?: string, also?: string }[]} blanks
  *   the blanks that print, with the passage each is in (`telltale` and `also`
@@ -147,7 +147,7 @@ export function leakSentence(l) {
 
 /**
  * The answer key's groups (E102; BVJ, 2026-11-11, Fable's option B): the
- * key is the group's, the last page of the participant's version, so each
+ * key is the group's, the last page of the participant's copy, so each
  * answer is found by the verse it is in, which the sheet already prints. A
  * passage with no blank that prints is left out; within one, a verse's
  * answers share its line in reading order. No numbers and no hints: the
