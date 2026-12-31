@@ -727,8 +727,10 @@ phone or tablet.
 - **Whether a challenge is an app's is kept with it** (`challenges.purpose`,
   `passkey_new_app`), so a program can't begin as an app and finish as a
   browser. This needed no migration.
-- **The preview also takes development builds and Play Console's test
-  responses**; production refuses both.
+- **The preview also takes development builds of the iOS app and Play
+  Console's test responses**; production refuses both. An emulator, or an
+  Android build that didn't come from Play, must send nothing: its verdict
+  is refused (`device`, `app`) on the preview too.
 
 | | App Attest (iOS) | Play Integrity (Android) |
 |---|---|---|

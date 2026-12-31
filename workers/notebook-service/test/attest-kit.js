@@ -73,14 +73,15 @@ const DAY = 24 * 60 * 60 * 1000;
 
 /**
  * A certificate for `keys`, signed with `by`. `extensions` is a list of
- * [identifier, value's bytes, critical?].
+ * [identifier, value's bytes, critical?], and `parameters` what follows the
+ * signature algorithm's identifier, in both places it is named.
  */
-export async function certificate({ keys, by, hash = "SHA-256", from, to, extensions = [], point = null, innerHash = hash }) {
+export async function certificate({ keys, by, hash = "SHA-256", from, to, extensions = [], point = null, innerHash = hash, parameters = NONE }) {
   const name = sequence(der(0x31, sequence(oid("2.5.4.3"), der(0x0c, utf8("a test's")))));
   const signed = sequence(
     der(0xa0, der(0x02, Uint8Array.of(2))),
     der(0x02, crypto.getRandomValues(new Uint8Array(8)).map((b, i) => (i ? b : 1))),
-    sequence(oid(SIGNATURES[innerHash])),
+    sequence(oid(SIGNATURES[innerHash]), parameters),
     name,
     sequence(time(from), time(to)),
     name,
@@ -88,7 +89,7 @@ export async function certificate({ keys, by, hash = "SHA-256", from, to, extens
     ...(extensions.length ? [der(0xa3, sequence(...extensions.map(([id, value, critical]) => sequence(oid(id), critical ? TRUE : NONE, octets(value)))))] : []),
   );
   const signature = derSignature(new Uint8Array(await crypto.subtle.sign({ name: "ECDSA", hash }, by.privateKey, signed)));
-  return sequence(signed, sequence(oid(SIGNATURES[hash])), bits(signature));
+  return sequence(signed, sequence(oid(SIGNATURES[hash]), parameters), bits(signature));
 }
 
 const basicConstraints = (ca) => ["2.5.29.19", sequence(ca ? TRUE : NONE), true];
@@ -118,9 +119,9 @@ const aaguidOf = (text) => {
  * aaguid (text), count, flags, credentialId, tail (bytes after the key).
  * Of the key's certificate: leafFrom, leafTo, leafBy (another issuer's keys),
  * nonce (the 32 bytes), nonceValue (the extension's whole value, a function
- * of the 32 bytes; null leaves it out), leafInnerHash. Of the second: caFrom, caTo, caBy, caSays (whether
- * it says it is an authority), caExtensions (outright), caHash, caKeys. Of
- * the object: x5c (a function of the two), receipt, fmt, attStmt and authData
+ * of the 32 bytes; null leaves it out), leafInnerHash. Of the second: caFrom,
+ * caTo, caBy, caSays (whether it says it is an authority), caExtensions
+ * (outright), caHash, caKeys. Of the object: x5c (a function of the two), receipt, fmt, attStmt and authData
  * (functions of what they would be), object (a function of the whole Map).
  */
 export async function appAttest(hash, o = {}) {

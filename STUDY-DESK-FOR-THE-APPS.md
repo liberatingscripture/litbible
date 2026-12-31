@@ -1048,6 +1048,11 @@ member:
   `playIntegrity` joins `with` as soon as BVJ sets both, with no new
   deploy. Until then the member is ignored if you send it. Once it is
   there, the preview also takes Play Console's test responses.
+- **Android: from then on, a build that can't pass should send nothing.**
+  A proof that is sent is checked, required or not (163). So an emulator's
+  verdict is refused `device`, and a build that didn't come from Play is
+  refused `app`, where the same build sending no `playIntegrity` makes its
+  account as today. An internal-testing build from Play should pass.
 - **`required` stays false on the preview for good.** In production it
   turns true in the change that opens accounts.
 

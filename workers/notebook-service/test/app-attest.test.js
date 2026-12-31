@@ -55,6 +55,14 @@ describe("a good attestation", () => {
     expect(await verdict(object, { at: from - 1000 })).toBe("chain");
     expect(await verdict(object, { at: to + 1000 })).toBe("chain");
   });
+
+  it("stops passing when Apple's root itself runs out, whatever the other two say", async () => {
+    // The stand-in root is good for 3,650 days each way (test/attest-kit.js).
+    const wide = { leafFrom: Date.now() - 5000 * DAY, leafTo: Date.now() + 5000 * DAY, caFrom: Date.now() - 5000 * DAY, caTo: Date.now() + 5000 * DAY };
+    const object = await appAttest(HASH, wide);
+    expect(await verdict(object)).toBe("passed");
+    for (const days of [-4000, 4000]) expect(await verdict(object, { at: Date.now() + days * DAY }), days).toBe("chain");
+  });
 });
 
 describe('refused "form"', () => {
@@ -244,6 +252,14 @@ describe("src/x509.js", () => {
   });
 
   const good = { keys, by: keys, from: Date.parse("2026-01-02T03:04:05Z"), to: Date.parse("2051-06-07T08:09:10Z") };
+
+  it("refuses a certificate with a fourth part, and one whose signature algorithm says more than its name", async () => {
+    const parts = derItems(readDerWhole(await certificate(good), 0x30).body).map((part) => part.whole);
+    expect(readCertificate(der(0x30, concat(...parts))).curve.name).toBe("P-256");
+    refuses(() => readCertificate(der(0x30, concat(...parts, bytes(0x05, 0x00)))));
+    const told = await certificate({ ...good, parameters: bytes(0x05, 0x00) });
+    refuses(() => readCertificate(told));
+  });
 
   it("reads a certificate's dates in both forms, UTCTime and GeneralizedTime", async () => {
     const { from, to, ca, curve } = readCertificate(await certificate(good));

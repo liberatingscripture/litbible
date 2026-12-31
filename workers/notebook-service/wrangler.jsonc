@@ -108,7 +108,8 @@
         // PLAY_INTEGRITY_VERIFICATION_KEY, never written here and not yet
         // required below: BDR hasn't sent them (2026-12-30), and a deploy
         // would fail without them. NEVER HERE: ATTESTATION_REQUIRED, so the
-        // apps' tests can make accounts from a simulator or an emulator.
+        // apps' tests can make accounts from a simulator or an emulator,
+        // which send no proof (one that is sent is checked all the same).
         "APP_ATTEST_APP_ID": "9KL9F7A3CR.com.litbible.app",
         "PLAY_INTEGRITY_PACKAGE": "com.litbible.app",
 
